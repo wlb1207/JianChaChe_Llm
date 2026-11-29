@@ -413,9 +413,9 @@ public sealed partial class MainViewModel
             ? "调用本机哈希校验的 5 域参数化 APDL 模板，约 10 秒完成 4 工况实算复核并回传应力/挠度/风摆回执"
             : "汇总额定工作、6 级抗风、1.25 倍动载与 1.5 倍静载边界条件及 5 域 APDL 校核要点";
         var simPrompt = simCanLaunch
-            ? "帮我用本地 ANSYS 实算复核方案 B"
+            ? "帮我用本地 ANSYS 实算纯钢 5 域轻量化方案"
             : "结合我当前模型与已挂载规范，帮我梳理 ANSYS APDL 有限元校核需要设置的工况、载荷边界和验收判据";
-        var simActionCue = simCanLaunch ? "点击实算复核方案 B →" : "点击整理仿真工况 →";
+        var simActionCue = simCanLaunch ? "点击启动本机 4 工况实算 →" : "点击整理仿真工况 →";
 
         return
         [

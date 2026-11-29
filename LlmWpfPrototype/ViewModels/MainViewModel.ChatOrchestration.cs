@@ -135,22 +135,71 @@ public sealed partial class MainViewModel
         var snapshot = BuildRuntimeContextSnapshot();
         var active = ActiveProject;
 
-        var pendingNote = !string.IsNullOrWhiteSpace(snapshot.PendingCadEditSummary)
-            ? $"（另外提醒：当前还有一项待确认的改模计划——{snapshot.PendingCadEditSummary}，您可以直接回复“确认修改”或“取消修改”。）"
-            : active is { CurrentVersionNumber: > 0 }
-                ? $"（当前已定位到 **{active.Name} · {active.VersionTag}** 版本。）"
-                : string.Empty;
+        var statusHints = new List<string>();
+        if (!string.IsNullOrWhiteSpace(snapshot.PendingCadEditSummary))
+        {
+            statusHints.Add($"当前有一项待确认改模计划（{snapshot.PendingCadEditSummary}），可直接回复“确认修改”或“取消修改”");
+        }
+        if (active is { CurrentVersionNumber: > 0 })
+        {
+            statusHints.Add($"已定位到 **{active.Name} · {active.VersionTag}**");
+        }
+        if (!snapshot.IsSolidWorksModelOpened)
+        {
+            statusHints.Add("SolidWorks 工作模型当前未连接，发送“打开当前模型”即可加载");
+        }
+        if (snapshot.IsFiveDomainApdlVerificationReady)
+        {
+            statusHints.Add("本机 ANSYS 5 域 4 工况实算通道已就绪");
+        }
+
+        var runtimeNoteLine = statusHints.Count > 0
+            ? $"\n\n**当前运行态**：{string.Join("；", statusHints)}。"
+            : string.Empty;
 
         return $"""
-您好！欢迎使用**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的 5 域模型与实算校准上下文。{pendingNote}我可以协助您完成以下工作（无需记忆零件名或尺寸）：
+您好！欢迎使用**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的 5 域模型与 ANSYS 实算校准上下文。我可以协助您完成以下核心工程工作（无需记忆零件名或尺寸）：
 
-- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及 19 张高清矢量图，并支持一键导出含 6 张 300-DPI 图谱的 Word 计算书；
-- **多视角 5 域智能设计评估**：直接描述减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海强腐蚀或铝板跨材需求，自动输出 Pareto 方案、护栏拦截与定量反事实排除；
-- **SolidWorks 参数化改模**：打开工作副本，经确认后一次性安全联动修改 5 域 Tier 1 零干涉白名单（22 件 / 227 实例，含红管联动与失败自动回滚）；
-- **ANSYS APDL 仿真协同**：发送“用本地 ANSYS 实算复核方案 B”（或任意方案/自定义参数），约 10 秒完成本机 4 工况实算复核并回传合规回执，亦可拉起本地 APDL 启动器界面。
+- **多视角 5 域智能设计推演**：直接描述减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海强腐蚀或铝板跨材需求，自动按 4 步工程推演输出 **3 套梯度方案横向对比表**、危险边界拦截与定量反事实排除；
+- **SolidWorks 参数化改模（5 域零干涉）**：打开工作副本，经您确认后一次性安全联动修改 5 域 Tier 1 白名单（**22 件 / 227 实例**，含横向红管自动长度补偿与重建失败全量回滚）；
+- **ANSYS APDL 仿真协同（本机实算复核）**：内置哈希校验的 5 域 4 工况参数化模板，约 **10~20 秒**即可调起本机 ANSYS 完成满载 / 偏载+6 级风 / 动静载真实求解并回传合规回执，亦可随时启动本地 APDL 界面；
+- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及 **19 张高清矢量工程图**；
+- **多模态工程识图与 Word 计算书**：支持直接上传工程图纸、仿真云图或软件报错截图做边界诊断，支持多方案项目派生与一键导出含 **6 张 300-DPI 图谱**与本机实算留档的图文 Word 设计计算书。{runtimeNoteLine}
 
-请问您现在想先从哪一项开始？也可以点击上方「展开设计简报」直接使用快捷入口。
+您可以直接点击下方的快捷体验胶囊开始，或直接告诉我您的工程目标；也可以点击上方「展开设计简报」查看模型状态与规范红线。
 """.Trim();
+    }
+
+    private static IReadOnlyList<ChatSuggestedAction> BuildStarterSuggestedActions(bool isModelOpened)
+    {
+        return
+        [
+            new ChatSuggestedAction(
+                Label: "⚖️ 5域减重且刚度不降",
+                Prompt: "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？",
+                Kind: "Explore"),
+            new ChatSuggestedAction(
+                Label: "🏋️ 提载 1.6→2.4 吨 + 沿海抗风",
+                Prompt: "现在想把额定载重从 1.6 吨提到 2.4 吨，同时沿海风大不想让它太晃，结构怎么配合调整比较合理？",
+                Kind: "Explore"),
+            new ChatSuggestedAction(
+                Label: "🛡️ 试探红线：3mm钢板+60×60腹杆",
+                Prompt: "我打算把走道花纹板减薄到 3mm，顺便把腹杆扩大到 60x60，再把门架 H150 改一下，这样行不行？或者走道板换铝花纹板怎么样？",
+                Kind: "Explore"),
+            new ChatSuggestedAction(
+                Label: "📐 规范查证：JT/T 1430 vs GB/T 3811",
+                Prompt: "对比 JT/T 1430-2022 与 GB/T 3811-2008 对桥梁检查车悬臂静挠度、桁架弦杆长细比及 Q355B 许用应力的规定",
+                Kind: "Sim"),
+            isModelOpened
+                ? new ChatSuggestedAction(
+                    Label: "📋 查看 5 域可编辑构件",
+                    Prompt: "查询可编辑参数",
+                    Kind: "Cad")
+                : new ChatSuggestedAction(
+                    Label: "🔧 打开当前 SolidWorks 模型",
+                    Prompt: "打开当前模型",
+                    Kind: "Cad")
+        ];
     }
 
     private static string BuildPendingSlotSummary(PendingModificationContext context)

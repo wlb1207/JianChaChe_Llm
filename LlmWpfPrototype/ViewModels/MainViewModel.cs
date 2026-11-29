@@ -1364,8 +1364,11 @@ public sealed partial class MainViewModel : ObservableObject
                 : (!string.IsNullOrWhiteSpace(replyOnlyIntent.FallbackReply)
                     ? replyOnlyIntent.FallbackReply
                     : BuildQuestionOnlySafetyReply(userInput));
+            var starterActions = replyOnlyIntent.Intent is UserIntentKind.Greeting or UserIntentKind.CapabilityQuestion
+                ? BuildStarterSuggestedActions(IsModelOpenForLocalReply())
+                : null;
             AppendLogForTask(task, $"[AI Reply] {finalReplyOnlyText}");
-            AddAssistantMessageForTask(task, finalReplyOnlyText);
+            AddAssistantMessageForTask(task, finalReplyOnlyText, suggestedActions: starterActions);
             RecordConversationTurnForTask(task, userInput, finalReplyOnlyText);
             return;
         }
@@ -4678,14 +4681,15 @@ public sealed partial class MainViewModel : ObservableObject
         {
             UserIntentKind.Greeting => BuildDynamicGreetingReply(),
             UserIntentKind.CapabilityQuestion => """
-我是**桥梁检查车智能设计助手**，当前已载入**不可伸缩单层桥梁检查车（JC-GD-NG）**设计上下文，可以协助您完成以下工作：
+我是**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的 5 域模型与 ANSYS 实算校准上下文，可以协助您完成以下工作（覆盖需求推演、有限元实算、三维改模到计算书交付全流程）：
 
-- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及高清矢量工程图；
-- **结构咨询与方案评估**：结合本车当前截面与受力特点，讨论轻量化、刚度、稳定性、焊缝与选材边界；
-- **SolidWorks 参数化改模**：打开或检查当前工作模型、查询可编辑参数，并在您确认后联动修改上/下弦杆截面与壁厚；
-- **ANSYS APDL 仿真协同**：拉起本地 APDL 启动器界面，辅助梳理校核流程或准备分析脚本。
+- **多视角 5 域智能设计推演**：直接描述减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海强腐蚀或铝板跨材需求，自动按 4 步工程推演输出 **3 套梯度方案横向对比表**、危险边界拦截与定量反事实排除；
+- **SolidWorks 参数化改模（5 域零干涉）**：打开工作副本，经您确认后一次性安全联动修改 5 域 Tier 1 白名单（**22 件 / 227 实例**，含横向红管自动长度补偿与重建失败全量回滚）；
+- **ANSYS APDL 仿真协同（本机实算复核）**：内置哈希校验的 5 域 4 工况参数化模板，约 **10~20 秒**即可调起本机 ANSYS 完成满载 / 偏载+6 级风 / 动静载真实求解并回传合规回执，亦可随时启动本地 APDL 界面；
+- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及 **19 张高清矢量工程图**；
+- **多模态工程识图与 Word 计算书**：支持直接上传工程图纸、仿真云图或软件报错截图做边界诊断，支持多方案项目派生与一键导出含 **6 张 300-DPI 图谱**与本机实算留档的图文 Word 设计计算书。
 
-请问您现在想先从哪一项开始？也可以点击上方「展开设计简报」直接使用快捷入口。
+您可以直接点击下方的快捷体验胶囊开始，或直接告诉我您的工程目标；也可以点击上方「展开设计简报」查看模型状态与规范红线。
 """.Trim(),
             UserIntentKind.NextStepQuery => isModelOpened
                 ? hasQueriedEditableParameters

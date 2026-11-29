@@ -142,7 +142,7 @@ public sealed record FiveDomainVerificationReport(
         }
         else
         {
-            sb.Append("由于存在上述规范或局部承载红线提示，系统不建议直接按此参数写入三维模型；建议改选合规的方案 B（纯钢 3.5 mm）或方案 C（5.0 mm 铝花纹板）重新复核。");
+            sb.Append("由于存在上述规范或局部承载红线提示，系统不建议直接按此参数写入三维模型；建议改选合规的纯钢 3.5 mm 5 域方案或 5.0 mm 铝花纹板跨材方案重新复核。");
         }
 
         return sb.ToString().TrimEnd();
@@ -531,6 +531,21 @@ public static class FiveDomainApdlVerificationService
             }
         }
 
+        // 4.5 Natural descriptive preset phrase (avoids forcing users to remember internal letters)
+        var descriptiveLetter = ResolveDescriptivePresetLetter(text);
+        if (!string.IsNullOrWhiteSpace(descriptiveLetter) &&
+            TryResolvePresetByLetter(descriptiveLetter, out var dTag, out var dLabel, out var dTarget, out var dCorr))
+        {
+            request = new FiveDomainVerificationRequest(
+                CaseLabel: $"verify_{SanitizeCaseSlug(dTag)}",
+                SchemeLabel: dLabel,
+                ScenarioTag: dTag,
+                TargetParameters: dTarget,
+                CorrosionLevel: descriptiveLetter == "F" ? CorrosionEnvironmentLevel.Severe : corrosion == CorrosionEnvironmentLevel.Moderate ? dCorr : corrosion,
+                ResolutionSource: $"descriptive_preset_{descriptiveLetter}");
+            return true;
+        }
+
         // 5. Fallback: verify current active project's 5-domain state (synced with current chords)
         var currentState = BuildSyncedProjectState(activeProject);
         request = new FiveDomainVerificationRequest(
@@ -746,6 +761,54 @@ public static class FiveDomainApdlVerificationService
         schemeLabel = string.Empty;
         target = new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m);
         return false;
+    }
+
+    private static string? ResolveDescriptivePresetLetter(string text)
+    {
+        if (text.Contains("强腐蚀", StringComparison.Ordinal))
+        {
+            return "F";
+        }
+
+        if (text.Contains("2.4吨", StringComparison.Ordinal) || text.Contains("2.4 吨", StringComparison.Ordinal) ||
+            text.Contains("2400", StringComparison.Ordinal) || text.Contains("提载", StringComparison.Ordinal))
+        {
+            return "E";
+        }
+
+        if (text.Contains("铝花纹板", StringComparison.Ordinal) || text.Contains("铝板", StringComparison.Ordinal) ||
+            text.Contains("铝走道", StringComparison.Ordinal) || text.Contains("跨材", StringComparison.Ordinal))
+        {
+            return "C";
+        }
+
+        if (text.Contains("抗风", StringComparison.Ordinal) || text.Contains("提刚", StringComparison.Ordinal))
+        {
+            return "D";
+        }
+
+        if (text.Contains("越轻越刚", StringComparison.Ordinal) || text.Contains("刚度不降", StringComparison.Ordinal) ||
+            text.Contains("保守减重", StringComparison.Ordinal))
+        {
+            return "A";
+        }
+
+        if (text.Contains("纯钢", StringComparison.Ordinal) &&
+            (text.Contains("5域", StringComparison.Ordinal) || text.Contains("5 域", StringComparison.Ordinal) ||
+             text.Contains("五域", StringComparison.Ordinal) || text.Contains("轻量化", StringComparison.Ordinal) ||
+             text.Contains("减重", StringComparison.Ordinal)))
+        {
+            return "B";
+        }
+
+        if ((text.Contains("5域轻量化", StringComparison.Ordinal) || text.Contains("5 域轻量化", StringComparison.Ordinal) ||
+             text.Contains("五域轻量化", StringComparison.Ordinal)) &&
+            !text.Contains("当前", StringComparison.Ordinal))
+        {
+            return "B";
+        }
+
+        return null;
     }
 
     private static bool TryResolvePresetByCode(

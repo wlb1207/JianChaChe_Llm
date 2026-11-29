@@ -2742,6 +2742,66 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Transparent 4-step reasoning, contextual 方案1/2/3 resolution & interactive decision chips");
 }
 
+// =========================================================================
+// V3 Greeting / Capability Showcase, Starter Chips & Descriptive APDL Check
+// =========================================================================
+{
+    var greetPromptMethod = typeof(LlmService).GetMethod("BuildUnifiedConversationSystemPrompt",
+        BindingFlags.Static | BindingFlags.NonPublic)!;
+    var v3GreetPrompt = (string)greetPromptMethod.Invoke(null, new object?[]
+    {
+        new LlmChatRequestOptions(ReplyOnlyMode: true, IntentLabel: "Greeting", AllowApdlLauncherAction: false)
+    })!;
+    var v3CapPrompt = (string)greetPromptMethod.Invoke(null, new object?[]
+    {
+        new LlmChatRequestOptions(ReplyOnlyMode: true, IntentLabel: "CapabilityQuestion", AllowApdlLauncherAction: false)
+    })!;
+    foreach (var promptText in new[] { v3GreetPrompt, v3CapPrompt })
+    {
+        Require(promptText.Contains("多视角 5 域智能设计推演", StringComparison.Ordinal) &&
+                promptText.Contains("22 件 / 227 实例", StringComparison.Ordinal) &&
+                promptText.Contains("19 张高清矢量工程图", StringComparison.Ordinal) &&
+                promptText.Contains("多模态工程识图与 Word 计算书", StringComparison.Ordinal) &&
+                promptText.Contains("6 张 300-DPI 图谱", StringComparison.Ordinal),
+            "V3 greeting/capability prompt missing upgraded 5-item capabilities.");
+    }
+
+    var greetTempRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks_V3Greet_" + Guid.NewGuid().ToString("N"));
+    var greetStore = new DesignProjectStoreService(greetTempRoot, workspaceOptions);
+    var greetLlm = new FakeLlm();
+    var greetVm = new MainViewModel(greetLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: greetStore);
+
+    var greetMsg = await SendAsync(greetVm, "你好");
+    Require(greetMsg.HasSuggestedActions &&
+            greetMsg.SuggestedActions.Count >= 5 &&
+            greetMsg.SuggestedActions.Any(a => a.Kind == "Explore") &&
+            greetMsg.SuggestedActions.Any(a => a.Kind == "Sim") &&
+            greetMsg.SuggestedActions.Any(a => a.Kind == "Cad"),
+        $"Greeting reply did not attach full starter decision chips (count={greetMsg.SuggestedActions.Count}).");
+
+    var capMsg = await SendAsync(greetVm, "你能做什么？");
+    Require(capMsg.HasSuggestedActions && capMsg.SuggestedActions.Count >= 5,
+        $"Capability reply did not attach starter decision chips (count={capMsg.SuggestedActions.Count}).");
+
+    var buildGreetMethod = typeof(MainViewModel).GetMethod("BuildDynamicGreetingReply",
+        BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var fallbackGreetingText = (string)buildGreetMethod.Invoke(greetVm, null)!;
+    Require(fallbackGreetingText.Contains("多视角 5 域智能设计推演", StringComparison.Ordinal) &&
+            fallbackGreetingText.Contains("多模态工程识图与 Word 计算书", StringComparison.Ordinal) &&
+            !fallbackGreetingText.Contains("方案 B", StringComparison.Ordinal),
+        "Fallback greeting text did not upgrade to v3 or still contains bare 方案 B.");
+
+    Require(FiveDomainApdlVerificationService.TryParseVerificationRequest(
+                "帮我用本地 ANSYS 实算纯钢 5 域轻量化方案", null, null, out var naturalSteelReq) &&
+            naturalSteelReq is not null &&
+            naturalSteelReq.ScenarioTag == "S03_OURS_MOD_LW_T4_P35",
+        "Natural descriptive APDL prompt failed to resolve S03_OURS_MOD_LW_T4_P35.");
+
+    try { Directory.Delete(greetTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS V3 full-capability Greeting/Capability showcase, starter chips & natural descriptive APDL prompt");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
