@@ -18,5 +18,6 @@
     <Content Include="$(AppOutput)\KnowledgeBase\**\*" CopyToOutputDirectory="Always" Link="KnowledgeBase\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Data\*.json" CopyToOutputDirectory="Always" Link="Data\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Templates\*" CopyToOutputDirectory="Always" Link="Templates\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Assets\FiveDomain\*.png" CopyToOutputDirectory="Always" Link="Assets\FiveDomain\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -552,7 +552,25 @@ public sealed class DesignProjectStoreService
         }
 
         sb.AppendLine();
-        sb.AppendLine("## 二、版本演进时间线（Checkpoints）");
+        sb.AppendLine("## 二、五域零干涉实时状态与本机 ANSYS 18.0 实算复核记录");
+        sb.AppendLine();
+        var fState = project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        sb.AppendLine($"- **当前 5 域参数**：`{fState.CompactSummary}` · 额定活载 `{fState.RatedLiveLoadKg:0} kg`（来源：{fState.Source}）");
+        sb.AppendLine($"- **累计本机 ANSYS 实算次数**：{project.Metrics.VerifiedApdlRuns} 次 | **安全护栏拦截次数**：{project.Metrics.SafetyInterceptions} 次");
+        if (project.FiveDomainSimulations is { Count: > 0 } mdSims)
+        {
+            sb.AppendLine();
+            sb.AppendLine("| 时间 | 复核方案 | 总重 (kg) | Δ质量 (kg) | LC1 应力/挠度 | LC2 应力/挠度/风摆 | LC4 静载 | 合规结论 |");
+            sb.AppendLine("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |");
+            foreach (var r in mdSims)
+            {
+                var dmSign = r.DeltaMassKg >= 0 ? "+" : string.Empty;
+                sb.AppendLine($"| {r.ExecutedAt:MM-dd HH:mm} | {r.SchemeLabel} | {r.MassTotalKg:0.0} | {dmSign}{r.DeltaMassKg:0.0} | {r.Lc1StressMpa:0.0} MPa / {r.Lc1DeflectionMm:0.00} mm | {r.Lc2StressMpa:0.0} MPa / {r.Lc2DeflectionMm:0.00} / {r.Lc2WindSwayMm:0.00} mm | {r.Lc4StressMpa:0.0} MPa | {(r.CompliancePassed ? "通过" : "红线告警")} |");
+            }
+        }
+
+        sb.AppendLine();
+        sb.AppendLine("## 三、版本演进时间线（Checkpoints）");
         sb.AppendLine();
         sb.AppendLine("| 版本 | 时间 | 变更摘要 | 上弦杆 | 下弦杆 | 下桁架 | CAD耗时(ms) |");
         sb.AppendLine("| :---: | :--- | :--- | :---: | :---: | :---: | :---: |");

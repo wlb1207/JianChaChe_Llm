@@ -2521,6 +2521,94 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 3 Module C: 5-domain Tier-1 zero-interference CAD actuator (22 parts/227 instances), hard guardrails, red-tube linkage & transactional confirmation");
 }
 
+// =========================================================================
+// Stage 3 Module D: Upgraded Illustrated Word Report (6 Figures + 5-Domain Pareto + In-Loop ANSYS) & UI Polish
+// =========================================================================
+{
+    var modDTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modD-test-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(modDTempRoot);
+    var modDStore = new DesignProjectStoreService(modDTempRoot, workspaceOptions);
+    var projD = modDStore.ActiveProject!;
+    projD.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(
+        new FiveDomainParameterTarget(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m), "已确认5域改模(方案B)");
+    projD.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+    {
+        CaseLabel = "verify_s03_live",
+        SchemeLabel = "方案B（中腐蚀 5 域协同零干涉纯钢减重）",
+        ScenarioTag = "S03_OURS_MOD_LW_T4_P35",
+        ExecutedAt = DateTime.Now,
+        ElapsedMs = 10420,
+        Succeeded = true,
+        Parameters = projD.FiveDomainState.Clone(),
+        MassTotalKg = 4827.43,
+        DeltaMassKg = -760.20,
+        DeltaMassPct = -13.61,
+        MassSteelKg = 3849.49,
+        MassPlateKg = 977.94,
+        Lc1StressMpa = 91.97,
+        Lc1EtaPct = 38.34,
+        Lc1DeflectionMm = 11.80,
+        Lc2StressMpa = 122.30,
+        Lc2EtaPct = 46.16,
+        Lc2DeflectionMm = 17.27,
+        Lc2WindSwayMm = 17.38,
+        Lc3StressMpa = 97.58,
+        Lc3DeflectionMm = 12.49,
+        Lc4StressMpa = 103.19,
+        Lc4EtaPct = 35.46,
+        Lc4DeflectionMm = 13.18,
+        Lc5LiveDeflectionMm = 2.80,
+        CompliancePassed = true,
+        ComplianceVerdict = "全部通过"
+    });
+    projD.Metrics.VerifiedApdlRuns = 1;
+    modDStore.SaveProject(projD);
+
+    var reportOutDir = Path.Combine(modDTempRoot, "reports");
+    var docxD = modDStore.ExportProjectWordReport(projD.Id, reportOutDir);
+    var mdD = modDStore.ExportProjectMarkdownReport(projD.Id, reportOutDir);
+    Require(File.Exists(docxD) && File.Exists(mdD), "Module D did not export both .docx and .md reports.");
+
+    using (var zip = System.IO.Compression.ZipFile.OpenRead(docxD))
+    {
+        var entries = zip.Entries.Select(e => e.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var i = 1; i <= 6; i++)
+        {
+            Require(entries.Contains($"word/media/figure_{i}.png"),
+                $"Module D .docx missing embedded figure_{i}.png (entries: {string.Join(", ", entries)}).");
+        }
+
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        var parsedXml = System.Xml.Linq.XDocument.Parse(xml);
+        Require(parsedXml.Root is not null &&
+                xml.Contains("五域零干涉协同设计与多方案 Pareto 对比矩阵", StringComparison.Ordinal) &&
+                xml.Contains("本机 ANSYS 18.0 五域四工况实算复核记录", StringComparison.Ordinal) &&
+                xml.Contains("4827.4", StringComparison.Ordinal) &&
+                xml.Contains("92.0 MPa", StringComparison.Ordinal) &&
+                xml.Contains("11.80 mm", StringComparison.Ordinal) &&
+                xml.Contains("图 6", StringComparison.Ordinal) &&
+                !xml.Contains(":\\", StringComparison.Ordinal),
+            "Module D Word document.xml missing 5-domain Pareto matrix, in-loop ANSYS record, or leaked a drive path.");
+    }
+
+    var mdText = File.ReadAllText(mdD);
+    Require(mdText.Contains("五域零干涉实时状态与本机 ANSYS 18.0 实算复核记录", StringComparison.Ordinal) &&
+            mdText.Contains("4827.4", StringComparison.Ordinal) &&
+            mdText.Contains("92.0 MPa", StringComparison.Ordinal),
+        "Module D Markdown export missing 5-domain ANSYS verification table.");
+
+    var uiVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: modDStore);
+    Require(uiVm.QuickPrompts.Any(p => p.Contains("5 域", StringComparison.Ordinal)) &&
+            uiVm.QuickPrompts.Any(p => p.Contains("ANSYS", StringComparison.Ordinal)) &&
+            uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("5 域", StringComparison.Ordinal),
+        "Module D workbench UI QuickPrompts or ScenarioCards did not reflect 5-domain v3 upgrade.");
+
+    try { Directory.Delete(modDTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 3 Module D: 6-figure illustrated Word calculation book (5-domain Pareto + in-loop ANSYS records), Markdown upgrade & workbench UI polish");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
