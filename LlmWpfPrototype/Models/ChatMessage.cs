@@ -2,6 +2,8 @@ using LlmWpfPrototype.Services.Rag;
 
 namespace LlmWpfPrototype.Models;
 
+public sealed record ChatSuggestedAction(string Label, string Prompt, string Kind = "Sim");
+
 public sealed class ChatMessage
 {
     public bool IsUser { get; set; }
@@ -38,7 +40,11 @@ public sealed class ChatMessage
 
     public IReadOnlyList<ChatImageAttachment> AttachedImages { get; set; } = [];
 
+    public IReadOnlyList<ChatSuggestedAction> SuggestedActions { get; set; } = [];
+
     public bool HasAttachedImages => AttachedImages.Count > 0;
+
+    public bool HasSuggestedActions => !IsUser && !IsSystemWelcomeAnchor && SuggestedActions.Count > 0;
 
     public bool HasVisibleText => !string.IsNullOrWhiteSpace(Text);
 

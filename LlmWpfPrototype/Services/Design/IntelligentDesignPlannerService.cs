@@ -132,7 +132,14 @@ public sealed record IntelligentDesignPlanResult(
         var b = Calibration.Baseline;
         var m = Calibration.MassCalibration;
 
-        sb.AppendLine("【阶段2.5实算校准的5域需求驱动智能设计推理简报（全部数据来自本地ANSYS 18.0 BC3 4工况实算与SolidWorks总装干涉实测，回答时请直接引用以下核实数据并给出反事实排除解释，严禁编造未经实算的新数值）】");
+        sb.AppendLine("【阶段2.5实算校准的5域需求驱动智能设计推理简报（全部数据来自本地ANSYS 18.0 BC3 4工况实算与SolidWorks总装干涉实测）】");
+        sb.AppendLine("【强制呈现规范（让用户清晰感受到透明的工程智能推理，绝不跳步、绝不先抛未知代号）】：");
+        sb.AppendLine("  1) 严禁一上来直接说“方案B最划算”等未解释代号！必须严格按以下 4 个小节使用 Markdown 标题、列表与横向对比表格组织回复：");
+        sb.AppendLine("     - `### 一、需求拆解与工程约束`：把用户口语翻译为量化目标权重 + 三规范/局部踩踏/总装零干涉硬约束；");
+        sb.AppendLine("     - `### 二、整车 5 域受力诊断与优化机理`：结合下方健康画像，用 2~3 条精准洞察讲清“本车受力瓶颈与高杠杆冗余区在哪、为什么优先动这些部位”；");
+        sb.AppendLine("     - `### 三、为您生成的 3 套 5 域梯度方案横向对比`：必须先用 Markdown 表格并列展示全部 3 套候选方案（统一按 `方案1` / `方案2` / `方案3` 顺序命名，并在最优项标出 `★ 首选推荐`），每行必须包含：方案定位、核心改动域、总重/减重、满载应力/挠度、偏载+6级风挠度/侧摆、核心取舍；表格后再用 1~2 句话说明推荐理由；");
+        sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：用定量实算证据说明为什么排除其他改法，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演 5 域改模，或直接说出新的权重偏好。");
+        sb.AppendLine("  2) 回复中的所有方案编号请统一称呼为 `方案1`、`方案2`、`方案3`（不要混用未交代过的“方案A/方案B”内部代号），数值严格引用下方实算数据，严禁编造新数值。");
         sb.AppendLine($"- 已识别用户工程需求视角：主视角={FormatPerspective(Demand.PrimaryPerspective)}" +
                       (Demand.ActivePerspectives.Count > 1
                           ? $"；兼顾视角={string.Join("、", Demand.ActivePerspectives.Skip(1).Select(FormatPerspective))}"
@@ -141,7 +148,7 @@ public sealed record IntelligentDesignPlanResult(
                       (Demand.CorrosionExplicitlySpecified ? "（用户指定）" : "（室外桥梁常态默认，GB/T 3811 闭口管壁厚≥4.0 mm）") +
                       $"；目标额定活载={Demand.TargetRatedLiveLoadKg:0} kg" +
                       (Demand.PreferNoWeightIncrease ? "；偏好不增重/净减重" : string.Empty) +
-                      (Demand.PreferNoStiffnessLoss ? "；偏好不牺牲刚度" : string.Empty) +
+                      (Demand.PreferNoStiffnessLoss ? "；重点偏好不牺牲悬臂刚度" : string.Empty) +
                       "。");
 
         sb.AppendLine($"- 本车5域基准健康画像（ANSYS 18.0 BC3简支滚动约束，ESIZE=150mm 误差<0.12%，一阶模态 {Calibration.ModalFrequenciesHz.F1:0.000} Hz，悬挂总重 {b.MassTotalKg:0.0} kg，较SW标定误差 {m.CalibrationDeltaPct:+0.00;-0.00}%；基准 LC1={b.Lc1StressMpa:0.00} MPa/{b.Lc1DeflectionMm:0.00} mm，LC2偏载+6级风={b.Lc2StressMpa:0.00} MPa/{b.Lc2DeflectionMm:0.00} mm/侧摆 {b.Lc2WindSwayMm:0.00} mm，LC5纯活载挠度={b.Lc5LiveDeflectionMm:0.00} mm << L'/400={b.CantileverLiveDeflectionLimitJtt1430Mm:0.0} mm）：");
@@ -168,12 +175,12 @@ public sealed record IntelligentDesignPlanResult(
 
         if (RecommendedOptions.Count > 0)
         {
-            sb.AppendLine("- 【按需求自动生成的 Pareto 排序候选方案（均已通过 ANSYS 18.0 5工况实算与三规范/局部板弯校验，无需用户自己凑尺寸）】");
+            sb.AppendLine("- 【按需求自动生成的 Pareto 排序候选方案（请在第三节全部列出横向对比表格，统一使用 方案1 / 方案2 / 方案3 编号）】");
             foreach (var opt in RecommendedOptions)
             {
                 var dmSign = opt.DeltaMassKg >= 0 ? "+" : string.Empty;
                 sb.AppendLine(
-                    $"  * 【{opt.OptionCode}】{opt.Title}（{opt.CadTierBadge}）" +
+                    $"  * 【{opt.OptionCode}】{StripLegacyLetterPrefix(opt.Title)}（{opt.CadTierBadge}）" +
                     $"\n    - 5域规格：{opt.SpecSummary}" +
                     $"\n    - 实算性能：总重 {opt.MassTotalKg:0.0} kg（{dmSign}{opt.DeltaMassKg:0.0} kg / {dmSign}{opt.DeltaMassPct:0.00}%）；LC1满载 {opt.Lc1StressMpa:0.0} MPa（η={opt.Lc1EtaPct:0.0}%）/ 悬臂挠度 {opt.Lc1DeflectionMm:0.00} mm；LC2偏载+6级风 {opt.Lc2StressMpa:0.0} MPa（η={opt.Lc2EtaPct:0.0}%）/ 挠度 {opt.Lc2DeflectionMm:0.00} mm / 侧摆 {opt.Lc2WindSwayMm:0.00} mm；LC4 1.5倍静载 {opt.Lc4StaticStressMpa:0.0} MPa（η={opt.Lc4EtaPct:0.0}%）。" +
                     $"\n    - 推荐依据：{opt.RationaleSummary}");
@@ -187,17 +194,92 @@ public sealed record IntelligentDesignPlanResult(
 
         if (CounterfactualExclusions.Count > 0)
         {
-            sb.AppendLine("- 【定量反事实排除解释（回答时请主动向用户讲清“为什么不改其他部位/不采用常见误区”）】");
+            sb.AppendLine("- 【定量反事实排除解释（在第四节用精炼条目向用户讲清“为什么不改其他部位/不采用常见误区”）】");
             foreach (var cf in CounterfactualExclusions)
             {
                 sb.AppendLine($"  * 排除项「{cf.RejectedAlternative}」：实算证据={cf.QuantitativeEvidence}；工程机理={cf.EngineeringReason}");
             }
         }
 
-        sb.AppendLine("- 【模型边界透明声明与下一步引导】：上述 ANSYS 实算针对 4 铰支点以下悬挂桁架本体（不含上方 H150 固定门架柔度、轮轨变形及 3D 焊趾局部应力集中 SCF≈1.5~2.0；30×30×3 护栏支座区存在 108~123 MPa 刚接次应力但低于许用值）。所有候选方案均不会擅自修改模型；用户选定方案后，可进一步进行本地 ANSYS 复核或在确认后通过 SolidWorks 零干涉执行器同步更新 3D 模型。");
+        sb.AppendLine("- 【模型边界透明声明】：上述 ANSYS 实算针对 4 铰支点以下悬挂桁架本体（不含上方 H150 固定门架柔度、轮轨变形及 3D 焊趾局部应力集中 SCF≈1.5~2.0；30×30×3 护栏支座区存在 108~123 MPa 刚接次应力但低于许用值）。所有候选方案均尚未修改三维模型。");
 
         return sb.ToString().TrimEnd();
     }
+
+    public IReadOnlyList<ChatSuggestedAction> BuildSuggestedActions(bool isModelOpened)
+    {
+        var actions = new List<ChatSuggestedAction>();
+        var executableOptions = RecommendedOptions
+            .Select((opt, idx) => (Opt: opt, Num: idx + 1))
+            .Where(x => x.Opt.IsFullyAutoCadExecutable)
+            .Take(2)
+            .ToArray();
+
+        foreach (var (opt, num) in executableOptions)
+        {
+            var shortName = BuildShortOptionLabel(opt.ScenarioTag);
+            actions.Add(new ChatSuggestedAction(
+                Label: $"🔬 本机 ANSYS 实算：方案{num}（{shortName}）",
+                Prompt: $"帮我用本地 ANSYS 实算复核方案{num}",
+                Kind: "Sim"));
+        }
+
+        if (executableOptions.Length > 0)
+        {
+            var primary = executableOptions[0];
+            var shortName = BuildShortOptionLabel(primary.Opt.ScenarioTag);
+            actions.Add(new ChatSuggestedAction(
+                Label: isModelOpened
+                    ? $"🔧 按方案{primary.Num}（{shortName}）预演 5 域改模"
+                    : $"🔧 预演方案{primary.Num}（{shortName}）5 域改模清单",
+                Prompt: $"按方案{primary.Num}同步修改 SolidWorks 模型",
+                Kind: "Cad"));
+        }
+
+        if (executableOptions.Length > 1)
+        {
+            var second = executableOptions[1];
+            var shortName = BuildShortOptionLabel(second.Opt.ScenarioTag);
+            actions.Add(new ChatSuggestedAction(
+                Label: $"🔧 改选方案{second.Num}（{shortName}）预演改模",
+                Prompt: $"按方案{second.Num}同步修改 SolidWorks 模型",
+                Kind: "Cad"));
+        }
+
+        // Add one contrasting engineering perspective chip so user feels live multi-perspective exploration!
+        var exploreAction = Demand.PrimaryPerspective switch
+        {
+            DesignDemandPerspective.StiffnessAndWind => new ChatSuggestedAction(
+                "📐 换个视角：提载到 2.4 吨怎么改？",
+                "现在想把额定载重从 1.6 吨提到 2.4 吨，同时沿海风大不想让它太晃，结构怎么配合调整比较合理？",
+                "Explore"),
+            DesignDemandPerspective.StrengthAndLoadUpgrade => new ChatSuggestedAction(
+                "📐 换个视角：常规载重下极限轻量化",
+                "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？",
+                "Explore"),
+            _ => new ChatSuggestedAction(
+                "📐 换个视角：提升抗风刚度且不增重",
+                "悬臂端感觉有点软，沿海大风侧摆大，怎么把刚度和抗风提上来，最好别增重？",
+                "Explore")
+        };
+        actions.Add(exploreAction);
+
+        return actions;
+    }
+
+    private static string StripLegacyLetterPrefix(string title) =>
+        Regex.Replace(title ?? string.Empty, @"^方案[A-F](?:（[^）]*）)?[:：]\s*", string.Empty, RegexOptions.CultureInvariant);
+
+    private static string BuildShortOptionLabel(string scenarioTag) => scenarioTag.ToUpperInvariant() switch
+    {
+        "S02_OURS_TIP_G4T4_P35" => "保守·越轻越刚",
+        "S03_OURS_MOD_LW_T4_P35" => "均衡·纯钢减重",
+        "S04_OURS_MOD_LW_AL5MM" => "进阶·跨材铝板",
+        "S05_OURS_STIFF_LIGHT" => "抗风增刚·净减重",
+        "S07_OURS_LOAD_2400KG_OPT" => "2.4吨提载协同",
+        "S08_OURS_SEVERE_CORR_T6" => "强腐蚀6mm合规",
+        _ => "5域方案"
+    };
 
     private static string FormatPerspective(DesignDemandPerspective perspective) => perspective switch
     {
@@ -382,7 +464,13 @@ public static class IntelligentDesignPlannerService
                                     input.Contains("不降刚度", StringComparison.Ordinal) ||
                                     input.Contains("不影响刚度", StringComparison.Ordinal) ||
                                     input.Contains("保持刚度", StringComparison.Ordinal) ||
-                                    input.Contains("挠度不能", StringComparison.Ordinal);
+                                    input.Contains("挠度不能", StringComparison.Ordinal) ||
+                                    input.Contains("刚度别变差", StringComparison.Ordinal) ||
+                                    input.Contains("刚度尽量别变差", StringComparison.Ordinal) ||
+                                    input.Contains("刚度也尽量别变差", StringComparison.Ordinal) ||
+                                    input.Contains("刚度不要变差", StringComparison.Ordinal) ||
+                                    input.Contains("不损失刚度", StringComparison.Ordinal) ||
+                                    input.Contains("别变软", StringComparison.Ordinal);
 
         var preferZeroInterference = input.Contains("零干涉", StringComparison.Ordinal) ||
                                      input.Contains("不改外廓", StringComparison.Ordinal) ||

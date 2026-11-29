@@ -250,6 +250,10 @@ public static class FiveDomainSolidWorksPlanService
         @"(?:方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])|(?<![A-Za-z])(?<letter>[A-Fa-f])\s*方案)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    private static readonly Regex SchemeIndexRegex = new(
+        @"(?:方案\s*(?<num>[1-3])(?![0-9])|第\s*(?<num>[1-3])\s*(?:套|个)?方案|(?<![0-9])(?<num>[1-3])\s*号方案)",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private static readonly Regex ScenarioCodeRegex = new(
         @"\b(?<code>S0[2-8])\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -278,7 +282,8 @@ public static class FiveDomainSolidWorksPlanService
         DesignProjectRecord? activeProject,
         FiveDomainDesignOption? lastRecommendedOption,
         FiveDomainVerificationReport? lastVerifiedReport,
-        out FiveDomainCadPlan? plan)
+        out FiveDomainCadPlan? plan,
+        IReadOnlyList<FiveDomainDesignOption>? lastPresentedOptions = null)
     {
         plan = null;
         if (string.IsNullOrWhiteSpace(userInput))
@@ -314,7 +319,7 @@ public static class FiveDomainSolidWorksPlanService
 
         // 1. Fixed Portal H150 (G5) — Tier 2 Advisory Only (HARD BLOCK from auto-CAD mutation!)
         if ((text.Contains("门架", StringComparison.Ordinal) || text.Contains("H150", StringComparison.OrdinalIgnoreCase) || text.Contains("HW175", StringComparison.OrdinalIgnoreCase)) &&
-            !SchemeLetterRegex.IsMatch(text))
+            !SchemeLetterRegex.IsMatch(text) && !SchemeIndexRegex.IsMatch(text))
         {
             plan = CreateBlockedPlan(
                 "固定门架 H150（G5）列为 Tier 2 工艺变更提示域，系统禁止自动修改三维模型。\n" +
@@ -323,8 +328,8 @@ public static class FiveDomainSolidWorksPlanService
             return true;
         }
 
-        // 2. Full 5-domain scheme apply (方案A~F / S02~S08 / 刚复核方案 / 刚推荐方案)
-        if (TryBuildFullSchemePlan(text, current, activeProject, lastRecommendedOption, lastVerifiedReport, whitelist, out plan))
+        // 2. Full 5-domain scheme apply (方案1~3 / 方案A~F / S02~S08 / 刚复核方案 / 刚推荐方案)
+        if (TryBuildFullSchemePlan(text, current, activeProject, lastRecommendedOption, lastVerifiedReport, lastPresentedOptions, whitelist, out plan))
         {
             return true;
         }
@@ -344,10 +349,13 @@ public static class FiveDomainSolidWorksPlanService
         DesignProjectRecord? activeProject,
         FiveDomainDesignOption? lastRecommendedOption,
         FiveDomainVerificationReport? lastVerifiedReport,
+        IReadOnlyList<FiveDomainDesignOption>? lastPresentedOptions,
         FiveDomainCadWhitelistDocument whitelist,
         out FiveDomainCadPlan? plan)
     {
         plan = null;
+        var hasExplicitSchemeRef = SchemeLetterRegex.IsMatch(text) || SchemeIndexRegex.IsMatch(text) || ScenarioCodeRegex.IsMatch(text) ||
+                                   text.Contains("保守方案", StringComparison.Ordinal) || text.Contains("均衡方案", StringComparison.Ordinal) || text.Contains("铝板方案", StringComparison.Ordinal);
         var hasCadTargetCue = text.Contains("模型", StringComparison.Ordinal) ||
                               text.Contains("solidworks", StringComparison.OrdinalIgnoreCase) ||
                               text.Contains("改模", StringComparison.Ordinal) ||
@@ -362,7 +370,7 @@ public static class FiveDomainSolidWorksPlanService
                               text.Contains("推进", StringComparison.Ordinal) ||
                               text.Contains("就按", StringComparison.Ordinal) ||
                               text.Contains("就用", StringComparison.Ordinal) ||
-                              (SchemeLetterRegex.IsMatch(text) && (text.Contains("按照", StringComparison.Ordinal) || text.Contains("照着", StringComparison.Ordinal) || text.Contains("采用", StringComparison.Ordinal) || text.Contains("做吧", StringComparison.Ordinal) || text.Contains("改吧", StringComparison.Ordinal)));
+                              (hasExplicitSchemeRef && (text.Contains("按照", StringComparison.Ordinal) || text.Contains("照着", StringComparison.Ordinal) || text.Contains("采用", StringComparison.Ordinal) || text.Contains("做吧", StringComparison.Ordinal) || text.Contains("改吧", StringComparison.Ordinal)));
         if (!hasCadTargetCue)
         {
             return false;
@@ -372,15 +380,60 @@ public static class FiveDomainSolidWorksPlanService
         string schemeLabel = string.Empty;
         FiveDomainParameterTarget? target = null;
 
-        var letterMatch = SchemeLetterRegex.Match(text);
-        if (letterMatch.Success &&
-            FiveDomainApdlVerificationService.TryResolvePresetByLetter(letterMatch.Groups["letter"].Value, out var tagL, out var labelL, out var targetL, out _))
+        var indexMatch = SchemeIndexRegex.Match(text);
+        if (indexMatch.Success && int.TryParse(indexMatch.Groups["num"].Value, out var optNum) && optNum is >= 1 and <= 3)
         {
-            scenarioTag = tagL;
-            schemeLabel = labelL;
-            target = targetL;
+            if (lastPresentedOptions is not null && optNum <= lastPresentedOptions.Count)
+            {
+                var chosen = lastPresentedOptions[optNum - 1];
+                if (!chosen.IsFullyAutoCadExecutable)
+                {
+                    plan = CreateBlockedPlan($"方案{optNum}（{chosen.Title}）属于基准对照项，不涉及自动改模；请改选其他可执行方案。");
+                    return true;
+                }
+                scenarioTag = chosen.ScenarioTag;
+                schemeLabel = $"方案{optNum}（{chosen.Title}）";
+                target = chosen.TargetParameters;
+            }
+            else
+            {
+                var fallbackLetter = optNum switch { 1 => "B", 2 => "A", _ => "C" };
+                if (FiveDomainApdlVerificationService.TryResolvePresetByLetter(fallbackLetter, out var fbTag, out var fbLabel, out var fbTarget, out _))
+                {
+                    scenarioTag = fbTag;
+                    schemeLabel = $"方案{optNum}（{fbLabel}）";
+                    target = fbTarget;
+                }
+            }
+        }
+        else if (text.Contains("保守方案", StringComparison.Ordinal) &&
+                 FiveDomainApdlVerificationService.TryResolvePresetByLetter("A", out var tagCons, out var labelCons, out var targetCons, out _))
+        {
+            scenarioTag = tagCons; schemeLabel = labelCons; target = targetCons;
+        }
+        else if (text.Contains("均衡方案", StringComparison.Ordinal) &&
+                 FiveDomainApdlVerificationService.TryResolvePresetByLetter("B", out var tagBal, out var labelBal, out var targetBal, out _))
+        {
+            scenarioTag = tagBal; schemeLabel = labelBal; target = targetBal;
+        }
+        else if (text.Contains("铝板方案", StringComparison.Ordinal) &&
+                 FiveDomainApdlVerificationService.TryResolvePresetByLetter("C", out var tagAl, out var labelAl, out var targetAl, out _))
+        {
+            scenarioTag = tagAl; schemeLabel = labelAl; target = targetAl;
         }
         else
+        {
+            var letterMatch = SchemeLetterRegex.Match(text);
+            if (letterMatch.Success &&
+                FiveDomainApdlVerificationService.TryResolvePresetByLetter(letterMatch.Groups["letter"].Value, out var tagL, out var labelL, out var targetL, out _))
+            {
+                scenarioTag = tagL;
+                schemeLabel = labelL;
+                target = targetL;
+            }
+        }
+
+        if (target is null)
         {
             var codeMatch = ScenarioCodeRegex.Match(text);
             if (codeMatch.Success)

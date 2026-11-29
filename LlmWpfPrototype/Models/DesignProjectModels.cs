@@ -166,6 +166,13 @@ public sealed class PersistedChatImageAttachment
     };
 }
 
+public sealed class PersistedChatSuggestedAction
+{
+    public string Label { get; set; } = string.Empty;
+    public string Prompt { get; set; } = string.Empty;
+    public string Kind { get; set; } = "Sim";
+}
+
 public sealed class PersistedChatMessage
 {
     public bool IsUser { get; set; }
@@ -186,6 +193,8 @@ public sealed class PersistedChatMessage
 
     public List<PersistedChatImageAttachment> AttachedImages { get; set; } = [];
 
+    public List<PersistedChatSuggestedAction> SuggestedActions { get; set; } = [];
+
     public DateTime Timestamp { get; set; } = DateTime.Now;
 
     public ChatMessage ToRuntimeChatMessage() => new()
@@ -202,6 +211,11 @@ public sealed class PersistedChatMessage
             : [],
         AttachedImages = AttachedImages is { Count: > 0 }
             ? AttachedImages.Select(a => a.ToRuntimeAttachment()).ToList()
+            : [],
+        SuggestedActions = SuggestedActions is { Count: > 0 }
+            ? SuggestedActions.Where(a => !string.IsNullOrWhiteSpace(a.Label) && !string.IsNullOrWhiteSpace(a.Prompt))
+                .Select(a => new ChatSuggestedAction(a.Label, a.Prompt, string.IsNullOrWhiteSpace(a.Kind) ? "Sim" : a.Kind))
+                .ToList()
             : [],
         Timestamp = Timestamp
     };
@@ -220,6 +234,9 @@ public sealed class PersistedChatMessage
             : [],
         AttachedImages = message.AttachedImages is { Count: > 0 }
             ? message.AttachedImages.Select(PersistedChatImageAttachment.FromRuntimeAttachment).ToList()
+            : [],
+        SuggestedActions = message.SuggestedActions is { Count: > 0 }
+            ? message.SuggestedActions.Select(a => new PersistedChatSuggestedAction { Label = a.Label, Prompt = a.Prompt, Kind = a.Kind }).ToList()
             : [],
         Timestamp = message.Timestamp
     };

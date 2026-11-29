@@ -54,12 +54,15 @@ public sealed partial class MainViewModel
             : null;
 
         var activeProj = _projectStore?.ActiveProject;
+        _pendingTurnSuggestedActions = [];
         if (!string.IsNullOrWhiteSpace(currentUserInput))
         {
             var probedPlan = IntelligentDesignPlannerService.GeneratePlan(currentUserInput, activeProj);
             if (probedPlan.Demand.IsDemandDrivenDesignIntent && probedPlan.RecommendedOptions.Count > 0)
             {
                 _lastRecommendedFiveDomainOption = probedPlan.RecommendedOptions[0];
+                _lastPresentedFiveDomainOptions = probedPlan.RecommendedOptions;
+                _pendingTurnSuggestedActions = probedPlan.BuildSuggestedActions(isModelOpened);
                 if (activeProj is not null)
                 {
                     activeProj.LastRecommendedScenarioTag = probedPlan.RecommendedOptions[0].ScenarioTag;

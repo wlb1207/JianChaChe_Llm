@@ -16,6 +16,8 @@ public sealed partial class MainViewModel
     private readonly SimulationOptions _simulationOptions;
     private readonly Action<string> _startAnsysLauncher;
     private FiveDomainDesignOption? _lastRecommendedFiveDomainOption;
+    private IReadOnlyList<FiveDomainDesignOption> _lastPresentedFiveDomainOptions = [];
+    private IReadOnlyList<ChatSuggestedAction> _pendingTurnSuggestedActions = [];
     private FiveDomainVerificationReport? _lastVerifiedFiveDomainReport;
 
     /// <summary>
@@ -333,7 +335,8 @@ public sealed partial class MainViewModel
                 input,
                 ActiveProject,
                 _lastRecommendedFiveDomainOption,
-                out var request) || request is null)
+                out var request,
+                _lastPresentedFiveDomainOptions) || request is null)
         {
             return false;
         }
@@ -395,7 +398,15 @@ public sealed partial class MainViewModel
             AppendLogForTask(task, $"[APDL 5-Domain] Failed={report.ErrorMessage}");
         }
 
-        AddAssistantMessageForTask(task, receiptMarkdown);
+        IReadOnlyList<ChatSuggestedAction>? simNextActions = report.Succeeded && report.CompliancePassed
+            ?
+            [
+                new ChatSuggestedAction("🔧 按刚复核通过的方案预演 5 域改模", "应用刚复核的方案到模型", "Cad"),
+                new ChatSuggestedAction("📐 换个视角：提升抗风刚度且不增重", "悬臂端感觉有点软，沿海大风侧摆大，怎么把刚度和抗风提上来，最好别增重？", "Explore")
+            ]
+            : null;
+
+        AddAssistantMessageForTask(task, receiptMarkdown, suggestedActions: simNextActions);
         _memoryStore.RecordActionTurn(
             input,
             receiptMarkdown,

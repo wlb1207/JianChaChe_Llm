@@ -273,11 +273,24 @@ public sealed partial class MainViewModel
         bool isLocalKnowledge = false,
         IReadOnlyList<LocalChatEvidence>? localSources = null,
         string? localCitationStatus = null,
-        string roleDisplay = "AI")
+        string roleDisplay = "AI",
+        IReadOnlyList<ChatSuggestedAction>? suggestedActions = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
             return;
+        }
+
+        IReadOnlyList<ChatSuggestedAction> resolvedActions = suggestedActions ?? [];
+        if (resolvedActions.Count == 0 &&
+            !isLocalKnowledge &&
+            string.Equals(roleDisplay, "AI", StringComparison.Ordinal) &&
+            _pendingTurnSuggestedActions.Count > 0 &&
+            !text.Contains("失败", StringComparison.Ordinal) &&
+            !text.Contains("已取消", StringComparison.Ordinal))
+        {
+            resolvedActions = _pendingTurnSuggestedActions;
+            _pendingTurnSuggestedActions = [];
         }
 
         if (IsTaskActiveOnUi(task))
@@ -289,7 +302,8 @@ public sealed partial class MainViewModel
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalSources = localSources ?? [],
-                LocalCitationStatus = localCitationStatus ?? string.Empty
+                LocalCitationStatus = localCitationStatus ?? string.Empty,
+                SuggestedActions = resolvedActions
             });
             return;
         }
@@ -303,6 +317,7 @@ public sealed partial class MainViewModel
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalCitationStatus = localCitationStatus ?? string.Empty,
+                SuggestedActions = resolvedActions.Select(a => new PersistedChatSuggestedAction { Label = a.Label, Prompt = a.Prompt, Kind = a.Kind }).ToList(),
                 Timestamp = DateTime.Now
             };
             _projectStore.AppendBackgroundConversationResult(

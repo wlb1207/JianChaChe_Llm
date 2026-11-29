@@ -1795,6 +1795,53 @@
                                                     </ContentControl.ContentTemplate>
                                                 </ContentControl>
 
+                                                <!-- 智能设计交互决策条：一键复核方案 / 预演改模 / 切换视角 -->
+                                                <Border Margin="0,10,0,0"
+                                                        Padding="10,8"
+                                                        Background="#FFF8FAFC"
+                                                        BorderBrush="#FFE2E8F0"
+                                                        BorderThickness="1"
+                                                        CornerRadius="10"
+                                                        Visibility="{Binding HasSuggestedActions, Converter={StaticResource BoolToVis}}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="下一步智能决策（点击直接执行，或直接打字调整偏好）"
+                                                                   FontSize="11.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#FF64748B"
+                                                                   Margin="0,0,0,6" />
+                                                        <ItemsControl ItemsSource="{Binding SuggestedActions}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel Orientation="Horizontal" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate DataType="{x:Type models:ChatSuggestedAction}">
+                                                                    <Button x:Name="DecisionPillButton"
+                                                                            Margin="0,0,6,6"
+                                                                            Style="{StaticResource VisionPresetPillButtonStyle}"
+                                                                            Content="{Binding Label}"
+                                                                            ToolTip="{Binding Prompt}"
+                                                                            Command="{Binding DataContext.SendQuickPromptCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                            CommandParameter="{Binding Prompt}" />
+                                                                    <DataTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="Cad">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFECFDF5" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="BorderBrush" Value="#FFA7F3D0" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF047857" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="Explore">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFFFFFFF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="BorderBrush" Value="#FFCBD5E1" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF334155" />
+                                                                        </DataTrigger>
+                                                                    </DataTemplate.Triggers>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+
                                                 <!-- 失败/取消回复常驻恢复操作栏：一键重试或撤回重编辑 -->
                                                 <StackPanel Orientation="Horizontal"
                                                             Margin="0,10,0,0"

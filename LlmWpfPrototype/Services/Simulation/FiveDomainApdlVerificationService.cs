@@ -236,6 +236,10 @@ public static class FiveDomainApdlVerificationService
         @"(?:方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])|(?<![A-Za-z])(?<letter>[A-Fa-f])\s*方案)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    private static readonly Regex SchemeIndexRegex = new(
+        @"(?:方案\s*(?<num>[1-3])(?![0-9])|第\s*(?<num>[1-3])\s*(?:套|个)?方案|(?<![0-9])(?<num>[1-3])\s*号方案)",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private static readonly Regex ScenarioCodeRegex = new(
         @"\b(?<code>S0[1-8])\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -347,7 +351,8 @@ public static class FiveDomainApdlVerificationService
         string? userInput,
         DesignProjectRecord? activeProject,
         FiveDomainDesignOption? lastRecommendedOption,
-        out FiveDomainVerificationRequest? request)
+        out FiveDomainVerificationRequest? request,
+        IReadOnlyList<FiveDomainDesignOption>? lastPresentedOptions = null)
     {
         request = null;
         if (string.IsNullOrWhiteSpace(userInput))
@@ -379,7 +384,7 @@ public static class FiveDomainApdlVerificationService
 
         var hasSolverCue = SolverCuePhrases.Any(c => text.Contains(c, StringComparison.OrdinalIgnoreCase));
         var hasExecuteVerb = ExecuteVerbPhrases.Any(v => text.Contains(v, StringComparison.OrdinalIgnoreCase));
-        var hasSchemeRef = SchemeLetterRegex.IsMatch(text) || ScenarioCodeRegex.IsMatch(text) ||
+        var hasSchemeRef = SchemeLetterRegex.IsMatch(text) || SchemeIndexRegex.IsMatch(text) || ScenarioCodeRegex.IsMatch(text) ||
                            text.Contains("推荐方案", StringComparison.Ordinal) ||
                            text.Contains("刚才的方案", StringComparison.Ordinal) ||
                            text.Contains("刚推荐", StringComparison.Ordinal) ||
@@ -398,6 +403,39 @@ public static class FiveDomainApdlVerificationService
             : text.Contains("轻腐蚀", StringComparison.Ordinal)
                 ? CorrosionEnvironmentLevel.Mild
                 : CorrosionEnvironmentLevel.Moderate;
+
+        // 0. Contextual numbered scheme (方案1 / 方案2 / 方案3) from the table just presented to the user
+        var indexMatch = SchemeIndexRegex.Match(text);
+        if (indexMatch.Success && int.TryParse(indexMatch.Groups["num"].Value, out var optNum) && optNum is >= 1 and <= 3)
+        {
+            if (lastPresentedOptions is not null && optNum <= lastPresentedOptions.Count)
+            {
+                var chosen = lastPresentedOptions[optNum - 1];
+                request = new FiveDomainVerificationRequest(
+                    CaseLabel: $"verify_{SanitizeCaseSlug(chosen.ScenarioTag)}",
+                    SchemeLabel: $"方案{optNum}（{chosen.Title}）",
+                    ScenarioTag: chosen.ScenarioTag,
+                    TargetParameters: chosen.TargetParameters,
+                    CorrosionLevel: string.Equals(chosen.ScenarioTag, "S08_OURS_SEVERE_CORR_T6", StringComparison.OrdinalIgnoreCase)
+                        ? CorrosionEnvironmentLevel.Severe
+                        : corrosion,
+                    ResolutionSource: $"presented_option_{optNum}");
+                return true;
+            }
+
+            var fallbackLetter = optNum switch { 1 => "B", 2 => "A", _ => "C" };
+            if (TryResolvePresetByLetter(fallbackLetter, out var fbTag, out var fbLabel, out var fbTarget, out var fbCorr))
+            {
+                request = new FiveDomainVerificationRequest(
+                    CaseLabel: $"verify_{SanitizeCaseSlug(fbTag)}",
+                    SchemeLabel: $"方案{optNum}（{fbLabel}）",
+                    ScenarioTag: fbTag,
+                    TargetParameters: fbTarget,
+                    CorrosionLevel: fbCorr,
+                    ResolutionSource: $"default_option_{optNum}");
+                return true;
+            }
+        }
 
         // 1. Explicit scheme letter (方案A..F) or scenario code (S01..S08)
         var letterMatch = SchemeLetterRegex.Match(text);

@@ -2676,6 +2676,72 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Chat UX Polish: withdraw-to-edit, one-click retry, natural A方案 phrasing & sticky Stage 2.5 follow-up grounding");
 }
 
+// =========================================================================
+// Transparent 4-Step Reasoning, Contextual 方案1/2/3 & Interactive Decision Chips
+// =========================================================================
+{
+    var smartTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-smart-chips-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(smartTempRoot);
+    var smartStore = new DesignProjectStoreService(smartTempRoot, workspaceOptions);
+    var smartVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: smartStore);
+
+    // 1. User says "悬臂刚度也尽量别变差" -> PreferNoStiffnessLoss=True -> Option 1 is S02 (越轻越刚), Option 2 is S04 (铝板), Option 3 is S03 (纯钢均衡)
+    var stiffLwReply = await SendAsync(smartVm, "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？");
+    var promptSent = llm.LastOptions?.RuntimeContextSummary ?? string.Empty;
+    Require(promptSent.Contains("强制呈现规范", StringComparison.Ordinal) &&
+            promptSent.Contains("严禁一上来直接说“方案B最划算”", StringComparison.Ordinal) &&
+            promptSent.Contains("### 三、为您生成的 3 套 5 域梯度方案横向对比", StringComparison.Ordinal),
+        "4-step transparent reasoning blueprint missing from RuntimeContextSummary!");
+    Require(stiffLwReply.HasSuggestedActions &&
+            stiffLwReply.SuggestedActions.Count >= 4 &&
+            stiffLwReply.SuggestedActions.Any(a => a.Kind == "Sim" && a.Prompt.Contains("方案1", StringComparison.Ordinal)) &&
+            stiffLwReply.SuggestedActions.Any(a => a.Kind == "Cad" && a.Prompt.Contains("方案1", StringComparison.Ordinal)) &&
+            stiffLwReply.SuggestedActions.Any(a => a.Kind == "Explore"),
+        $"Interactive decision chips were not attached to demand-driven AI reply (count={stiffLwReply.SuggestedActions.Count}).");
+
+    // 2. Clicking / typing "按方案1同步修改 SolidWorks 模型" resolves contextually to Option 1 (S02 越轻越刚: G4+G6)!
+    var opt1CadReply = await SendAsync(smartVm, "按方案1同步修改 SolidWorks 模型");
+    Require(smartVm.HasPendingCadConfirmation &&
+            opt1CadReply.Text.Contains("方案1", StringComparison.Ordinal) &&
+            opt1CadReply.Text.Contains("G4", StringComparison.Ordinal) &&
+            opt1CadReply.Text.Contains("G6", StringComparison.Ordinal) &&
+            !opt1CadReply.Text.Contains("G1 主桁架上弦杆", StringComparison.Ordinal),
+        "Contextual 方案1 did not resolve to S02 (G4+G6) from the just-presented options: " + opt1CadReply.Text);
+    smartVm.CancelPendingBusinessCommand.Execute(null);
+
+    // 3. Clicking / typing "帮我用本地 ANSYS 实算复核方案3" resolves contextually to Option 3 (S03 纯钢 5 域)!
+    ApdlBatchRequest? capturedOpt3 = null;
+    smartVm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        capturedOpt3 = req;
+        IReadOnlyList<ApdlMetric> fakeMetrics =
+        [
+            new("mass_total", 4827.43, "kg"), new("mass_steel", 3849.49, "kg"), new("mass_plate", 977.94, "kg"),
+            new("mass_g1", 468.78, "kg"), new("mass_g2", 441.51, "kg"), new("mass_g2c", 148.51, "kg"),
+            new("mass_g3", 1044.77, "kg"), new("mass_g4", 658.66, "kg"),
+            new("lc1_smain", 91.966, "MPa"), new("lc1_uytip", 11.803, "mm"),
+            new("lc1_sg1", 71.377, "MPa"), new("lc1_sg2", 77.096, "MPa"), new("lc1_sg2c", 71.952, "MPa"),
+            new("lc1_sg3", 91.966, "MPa"), new("lc1_sg4", 22.135, "MPa"),
+            new("lc2_smain", 122.297, "MPa"), new("lc2_uytip", 17.269, "mm"), new("lc2_uzmax", 17.384, "mm"),
+            new("lc2_sg1", 83.783, "MPa"), new("lc2_sg2", 84.661, "MPa"), new("lc2_sg2c", 85.516, "MPa"),
+            new("lc2_sg3", 122.297, "MPa"), new("lc2_sg4", 18.500, "MPa"),
+            new("lc3_smain", 97.579, "MPa"), new("lc3_uytip", 12.490, "mm"),
+            new("lc4_smain", 103.191, "MPa"), new("lc4_uytip", 13.177, "mm"),
+            new("lc5_uytip", 2.801, "mm")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, @"E:\FakeRunDir\opt3", 0, fakeMetrics, "ok"));
+    };
+    var opt3SimReply = await SendAsync(smartVm, "帮我用本地 ANSYS 实算复核方案3");
+    Require(capturedOpt3 is not null && capturedOpt3.NumericBindings["WEB_T"] == 4.0 &&
+            opt3SimReply.HasSuggestedActions &&
+            opt3SimReply.SuggestedActions.Any(a => a.Kind == "Cad"),
+        "Contextual 方案3 ANSYS check did not resolve S03 or attach follow-up CAD decision chip.");
+
+    try { Directory.Delete(smartTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Transparent 4-step reasoning, contextual 方案1/2/3 resolution & interactive decision chips");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",

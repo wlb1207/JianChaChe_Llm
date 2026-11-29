@@ -877,7 +877,8 @@ public sealed partial class MainViewModel : ObservableObject
                     ActiveProject,
                     _lastRecommendedFiveDomainOption,
                     _lastVerifiedFiveDomainReport,
-                    out var fiveDomainCadPlan) &&
+                    out var fiveDomainCadPlan,
+                    _lastPresentedFiveDomainOptions) &&
                 fiveDomainCadPlan is not null)
             {
                 ClearPendingModificationIntent();
@@ -4381,11 +4382,22 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void AddAssistantMessage(string message)
     {
+        IReadOnlyList<ChatSuggestedAction> resolvedActions = [];
+        if (_pendingTurnSuggestedActions.Count > 0 &&
+            !string.IsNullOrWhiteSpace(message) &&
+            !message.Contains("失败", StringComparison.Ordinal) &&
+            !message.Contains("已取消", StringComparison.Ordinal))
+        {
+            resolvedActions = _pendingTurnSuggestedActions;
+            _pendingTurnSuggestedActions = [];
+        }
+
         ChatMessages.Add(new ChatMessage
         {
             IsUser = false,
             RoleDisplay = "AI",
-            Text = message
+            Text = message,
+            SuggestedActions = resolvedActions
         });
     }
 
