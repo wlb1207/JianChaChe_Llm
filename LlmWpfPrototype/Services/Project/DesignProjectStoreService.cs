@@ -123,6 +123,9 @@ public sealed class DesignProjectStoreService
             UpperChord = source.UpperChord.Clone(),
             LowerChord = source.LowerChord.Clone(),
             LowerTruss = source.LowerTruss.Clone(),
+            FiveDomainState = source.FiveDomainState?.Clone() ?? FiveDomainStateRecord.CreateBaseline(),
+            FiveDomainSimulations = source.FiveDomainSimulations?.Select(s => s.Clone()).ToList() ?? [],
+            LastRecommendedScenarioTag = source.LastRecommendedScenarioTag,
             VersionHistory = source.VersionHistory.Select(v => v.Clone()).ToList()
         };
 
@@ -466,6 +469,7 @@ public sealed class DesignProjectStoreService
         project.UpperChord = MemberSectionSpecRecord.CreateBaseline("upper_chord", "上弦杆");
         project.LowerChord = MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆");
         project.LowerTruss = MemberSectionSpecRecord.CreateBaseline("lower_truss", "下桁架");
+        project.FiveDomainState = FiveDomainStateRecord.CreateBaseline();
         project.CurrentVersionNumber++;
         project.UpdatedAt = DateTime.Now;
         project.VersionHistory.Add(CreateCheckpoint(project, project.CurrentVersionNumber, "重置恢复至母型基准 70×70×5 mm", 0));

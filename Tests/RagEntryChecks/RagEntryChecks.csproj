@@ -17,5 +17,6 @@
     <Content Include="$(AppOutput)\DisclosurePolicy\*.json" CopyToOutputDirectory="Always" Link="DisclosurePolicy\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\KnowledgeBase\**\*" CopyToOutputDirectory="Always" Link="KnowledgeBase\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Data\*.json" CopyToOutputDirectory="Always" Link="Data\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Templates\*" CopyToOutputDirectory="Always" Link="Templates\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

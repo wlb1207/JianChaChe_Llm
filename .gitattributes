@@ -6,6 +6,7 @@
 # The disclosure guard pins exact SHA-256 bytes of policy and verified knowledge docs.
 LlmWpfPrototype/DisclosurePolicy/approved-sources.json -text whitespace=cr-at-eol
 LlmWpfPrototype/KnowledgeBase/**/*.md -text
+LlmWpfPrototype/Templates/*.inp -text
 
 ###############################################################################
 # Set default behavior for command prompt diff.

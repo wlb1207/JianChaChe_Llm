@@ -6,6 +6,7 @@ using System.Text;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
+using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -14,6 +15,13 @@ public sealed partial class MainViewModel
 {
     private readonly SimulationOptions _simulationOptions;
     private readonly Action<string> _startAnsysLauncher;
+    private FiveDomainDesignOption? _lastRecommendedFiveDomainOption;
+    private FiveDomainVerificationReport? _lastVerifiedFiveDomainReport;
+
+    /// <summary>
+    /// Optional test seam for deterministic in-loop ANSYS 5-domain verification checks without launching MAPDL.
+    /// </summary>
+    public Func<ApdlBatchRequest, CancellationToken, Task<ApdlBatchRunResult>>? FiveDomainApdlBatchRunnerOverride { get; set; }
 
     private enum SimulationCommand { None, OpenAnsys, ReadBaseline, RunStudy }
 
@@ -317,5 +325,95 @@ public sealed partial class MainViewModel
 
         if (process is null)
             throw new InvalidOperationException("无法创建 ANSYS 启动器进程。");
+    }
+
+    private async Task<bool> TryHandleFiveDomainApdlVerificationAsync(string input, ActiveConversationTask task)
+    {
+        if (!FiveDomainApdlVerificationService.TryParseVerificationRequest(
+                input,
+                ActiveProject,
+                _lastRecommendedFiveDomainOption,
+                out var request) || request is null)
+        {
+            return false;
+        }
+
+        AppendLogForTask(task, $"[APDL 5-Domain] Matched={request.ScenarioTag}; Source={request.ResolutionSource}; Case={request.CaseLabel}");
+        var solverPath = FiveDomainApdlBatchRunnerOverride is null ? ResolveEffectiveAnsysSolverPath() : "TEST_OVERRIDE";
+        if (FiveDomainApdlBatchRunnerOverride is null && string.IsNullOrWhiteSpace(solverPath))
+        {
+            const string missingSolverReply = "未在本机自动检测到 ANSYS Mechanical APDL 批处理求解器（支持 ANSYS 18.0 ~ 2025 R1+）。请先确认本机已安装 ANSYS 或先发送“打开 APDL”定位启动器目录。";
+            AddAssistantMessageForTask(task, missingSolverReply);
+            _memoryStore.RecordActionTurn(
+                input,
+                missingSolverReply,
+                "verify_five_domain_apdl",
+                "未检测到本机 ANSYS 批处理求解器，未启动实算",
+                succeeded: false,
+                ConversationTurnKind.SimulationAction);
+            PersistActiveConversationSnapshot(input);
+            return true;
+        }
+
+        UpdateTaskProgress(task, $"正在运行本地 ANSYS 五域四工况实算复核（{request.SchemeLabel}，预计 10~15 秒）...");
+        var protectedPaths = new[]
+        {
+            AppPaths.ProjectRoot,
+            _workspaceManager.InitialModelFolder,
+            _workspaceManager.WorkingModelFolder
+        }.Where(p => !string.IsNullOrWhiteSpace(p) && Path.IsPathFullyQualified(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        var report = await FiveDomainApdlVerificationService.VerifyAsync(
+            request,
+            solverPath,
+            protectedPaths,
+            customRunner: FiveDomainApdlBatchRunnerOverride,
+            cancellationToken: task.Cancellation.Token);
+
+        var receiptMarkdown = report.ToChatReceiptMarkdown();
+        if (report.Succeeded)
+        {
+            _lastVerifiedFiveDomainReport = report;
+            if (ActiveProject is { } activeProj)
+            {
+                var record = report.ToPersistedRecord();
+                activeProj.FiveDomainSimulations.Add(record);
+                activeProj.Metrics.VerifiedApdlRuns++;
+                if (!string.IsNullOrWhiteSpace(report.ScenarioTag) && report.ScenarioTag.StartsWith("S0", StringComparison.OrdinalIgnoreCase))
+                {
+                    activeProj.LastRecommendedScenarioTag = report.ScenarioTag;
+                }
+                activeProj.UpdatedAt = DateTime.Now;
+                _projectStore.SaveProject(activeProj);
+            }
+
+            AppendLogForTask(task,
+                $"[APDL 5-Domain] Succeeded=True; Mass={report.MassTotalKg:0.0}kg; LC1={report.Lc1StressMpa:0.0}MPa/{report.Lc1DeflectionMm:0.00}mm; LC2={report.Lc2StressMpa:0.0}MPa/{report.Lc2DeflectionMm:0.00}mm/uz={report.Lc2WindSwayMm:0.00}mm; Compliant={report.CompliancePassed}");
+        }
+        else
+        {
+            AppendLogForTask(task, $"[APDL 5-Domain] Failed={report.ErrorMessage}");
+        }
+
+        AddAssistantMessageForTask(task, receiptMarkdown);
+        _memoryStore.RecordActionTurn(
+            input,
+            receiptMarkdown,
+            "verify_five_domain_apdl",
+            report.Succeeded
+                ? $"完成 {report.SchemeLabel} 本地 ANSYS 四工况实算复核（总重 {report.MassTotalKg:0.0} kg，LC1 {report.Lc1StressMpa:0.0} MPa / {report.Lc1DeflectionMm:0.00} mm，{(report.CompliancePassed ? "合规通过" : "存在红线告警")}）"
+                : $"本地 ANSYS 五域实算复核未完成：{report.SchemeLabel}",
+            report.Succeeded && report.CompliancePassed,
+            ConversationTurnKind.SimulationAction);
+        if (IsTaskActiveOnUi(task))
+        {
+            StatusMessage = report.Succeeded
+                ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 四工况实算复核（{report.ElapsedMs / 1000.0:0.0} s）。"
+                : "本地 ANSYS 五域实算复核未完成。";
+            PersistActiveConversationSnapshot(input);
+            RefreshWelcomeDashboard();
+        }
+
+        return true;
     }
 }

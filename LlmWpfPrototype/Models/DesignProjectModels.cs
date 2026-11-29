@@ -317,6 +317,172 @@ public sealed class DesignProjectMetrics
     public int ConfirmedCadModifications { get; set; }
 
     public int SafetyInterceptions { get; set; }
+
+    public int VerifiedApdlRuns { get; set; }
+}
+
+public sealed class FiveDomainStateRecord
+{
+    public decimal UpperB { get; set; } = 70m;
+    public decimal UpperH { get; set; } = 70m;
+    public decimal UpperT { get; set; } = 5m;
+    public decimal LowerB { get; set; } = 70m;
+    public decimal LowerH { get; set; } = 70m;
+    public decimal LowerT { get; set; } = 5m;
+    public decimal Col70T { get; set; } = 5m;
+    public decimal WebT { get; set; } = 5m;
+    public decimal TowerT { get; set; } = 5m;
+    public decimal PlateMidT { get; set; } = 4.0m;
+    public decimal PlateIncT { get; set; } = 4.0m;
+    public double PlateMatRatio { get; set; } = 1.0;
+    public double RatedLiveLoadKg { get; set; } = 1600.0;
+    public string Source { get; set; } = "母型基准";
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+    [JsonIgnore]
+    public bool IsAluminumDeck => PlateMatRatio < 0.6;
+
+    [JsonIgnore]
+    public string PlateSpecText => IsAluminumDeck
+        ? $"5052铝 {PlateMidT:0.#} mm"
+        : PlateMidT == PlateIncT
+            ? $"Q355B钢 {PlateMidT:0.#} mm"
+            : $"中跨钢 {PlateMidT:0.#} / 斜段钢 {PlateIncT:0.#} mm";
+
+    [JsonIgnore]
+    public string CompactSummary =>
+        $"G1={UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}, G2={LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}, G2C=t{Col70T:0.#}, G3=t{WebT:0.#}, G4=t{TowerT:0.#}, G6={PlateSpecText}";
+
+    public FiveDomainParameterTarget ToParameterTarget() => new(
+        UpperB, UpperH, UpperT,
+        LowerB, LowerH, LowerT,
+        Col70T, WebT, TowerT,
+        PlateMidT, PlateIncT,
+        PlateMatRatio, RatedLiveLoadKg);
+
+    public static FiveDomainStateRecord FromParameterTarget(FiveDomainParameterTarget target, string source) => new()
+    {
+        UpperB = target.UpperB,
+        UpperH = target.UpperH,
+        UpperT = target.UpperT,
+        LowerB = target.LowerB,
+        LowerH = target.LowerH,
+        LowerT = target.LowerT,
+        Col70T = target.Col70T,
+        WebT = target.WebT,
+        TowerT = target.TowerT,
+        PlateMidT = target.PlateMidT,
+        PlateIncT = target.PlateIncT,
+        PlateMatRatio = target.PlateMatRatio,
+        RatedLiveLoadKg = target.RatedLiveLoadKg,
+        Source = source,
+        UpdatedAt = DateTime.Now
+    };
+
+    public FiveDomainStateRecord Clone() => new()
+    {
+        UpperB = UpperB,
+        UpperH = UpperH,
+        UpperT = UpperT,
+        LowerB = LowerB,
+        LowerH = LowerH,
+        LowerT = LowerT,
+        Col70T = Col70T,
+        WebT = WebT,
+        TowerT = TowerT,
+        PlateMidT = PlateMidT,
+        PlateIncT = PlateIncT,
+        PlateMatRatio = PlateMatRatio,
+        RatedLiveLoadKg = RatedLiveLoadKg,
+        Source = Source,
+        UpdatedAt = UpdatedAt
+    };
+
+    public static FiveDomainStateRecord CreateBaseline() => new();
+}
+
+public sealed class FiveDomainSimulationRecord
+{
+    public string CaseLabel { get; set; } = string.Empty;
+    public string SchemeLabel { get; set; } = string.Empty;
+    public string ScenarioTag { get; set; } = string.Empty;
+    public DateTime ExecutedAt { get; set; } = DateTime.Now;
+    public long ElapsedMs { get; set; }
+    public bool Succeeded { get; set; }
+    public FiveDomainStateRecord Parameters { get; set; } = FiveDomainStateRecord.CreateBaseline();
+    public double MassTotalKg { get; set; }
+    public double DeltaMassKg { get; set; }
+    public double DeltaMassPct { get; set; }
+    public double MassSteelKg { get; set; }
+    public double MassPlateKg { get; set; }
+    public double Lc1StressMpa { get; set; }
+    public double Lc1EtaPct { get; set; }
+    public double Lc1DeflectionMm { get; set; }
+    public double Lc2StressMpa { get; set; }
+    public double Lc2EtaPct { get; set; }
+    public double Lc2DeflectionMm { get; set; }
+    public double Lc2WindSwayMm { get; set; }
+    public double Lc3StressMpa { get; set; }
+    public double Lc3DeflectionMm { get; set; }
+    public double Lc4StressMpa { get; set; }
+    public double Lc4EtaPct { get; set; }
+    public double Lc4DeflectionMm { get; set; }
+    public double Lc5LiveDeflectionMm { get; set; }
+    public double Lc1G1StressMpa { get; set; }
+    public double Lc1G2StressMpa { get; set; }
+    public double Lc1G2CStressMpa { get; set; }
+    public double Lc1G3StressMpa { get; set; }
+    public double Lc1G4StressMpa { get; set; }
+    public double Lc2G1StressMpa { get; set; }
+    public double Lc2G2StressMpa { get; set; }
+    public double Lc2G2CStressMpa { get; set; }
+    public double Lc2G3StressMpa { get; set; }
+    public double Lc2G4StressMpa { get; set; }
+    public bool CompliancePassed { get; set; }
+    public string ComplianceVerdict { get; set; } = string.Empty;
+    public List<string> ComplianceNotes { get; set; } = [];
+
+    public FiveDomainSimulationRecord Clone() => new()
+    {
+        CaseLabel = CaseLabel,
+        SchemeLabel = SchemeLabel,
+        ScenarioTag = ScenarioTag,
+        ExecutedAt = ExecutedAt,
+        ElapsedMs = ElapsedMs,
+        Succeeded = Succeeded,
+        Parameters = Parameters.Clone(),
+        MassTotalKg = MassTotalKg,
+        DeltaMassKg = DeltaMassKg,
+        DeltaMassPct = DeltaMassPct,
+        MassSteelKg = MassSteelKg,
+        MassPlateKg = MassPlateKg,
+        Lc1StressMpa = Lc1StressMpa,
+        Lc1EtaPct = Lc1EtaPct,
+        Lc1DeflectionMm = Lc1DeflectionMm,
+        Lc2StressMpa = Lc2StressMpa,
+        Lc2EtaPct = Lc2EtaPct,
+        Lc2DeflectionMm = Lc2DeflectionMm,
+        Lc2WindSwayMm = Lc2WindSwayMm,
+        Lc3StressMpa = Lc3StressMpa,
+        Lc3DeflectionMm = Lc3DeflectionMm,
+        Lc4StressMpa = Lc4StressMpa,
+        Lc4EtaPct = Lc4EtaPct,
+        Lc4DeflectionMm = Lc4DeflectionMm,
+        Lc5LiveDeflectionMm = Lc5LiveDeflectionMm,
+        Lc1G1StressMpa = Lc1G1StressMpa,
+        Lc1G2StressMpa = Lc1G2StressMpa,
+        Lc1G2CStressMpa = Lc1G2CStressMpa,
+        Lc1G3StressMpa = Lc1G3StressMpa,
+        Lc1G4StressMpa = Lc1G4StressMpa,
+        Lc2G1StressMpa = Lc2G1StressMpa,
+        Lc2G2StressMpa = Lc2G2StressMpa,
+        Lc2G2CStressMpa = Lc2G2CStressMpa,
+        Lc2G3StressMpa = Lc2G3StressMpa,
+        Lc2G4StressMpa = Lc2G4StressMpa,
+        CompliancePassed = CompliancePassed,
+        ComplianceVerdict = ComplianceVerdict,
+        ComplianceNotes = [.. ComplianceNotes]
+    };
 }
 
 public sealed class DesignProjectRecord
@@ -348,6 +514,12 @@ public sealed class DesignProjectRecord
     public MemberSectionSpecRecord LowerChord { get; set; } = MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆");
 
     public MemberSectionSpecRecord LowerTruss { get; set; } = MemberSectionSpecRecord.CreateBaseline("lower_truss", "下桁架");
+
+    public FiveDomainStateRecord FiveDomainState { get; set; } = FiveDomainStateRecord.CreateBaseline();
+
+    public List<FiveDomainSimulationRecord> FiveDomainSimulations { get; set; } = [];
+
+    public string? LastRecommendedScenarioTag { get; set; }
 
     public List<DesignVersionCheckpoint> VersionHistory { get; set; } = [];
 

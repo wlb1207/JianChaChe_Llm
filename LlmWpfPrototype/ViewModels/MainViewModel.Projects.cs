@@ -284,9 +284,9 @@ public sealed partial class MainViewModel
 
     public string CurrentLowerTrussHud => $"下桁架：{(ActiveProject?.LowerTruss ?? MemberSectionSpecRecord.CreateBaseline("lower_truss", "下桁架")).HudDisplayText}";
 
-    public bool HasPendingCadConfirmation => _pendingBusinessPlan is not null && !IsAssistantBusy;
+    public bool HasPendingCadConfirmation => HasAnyPendingCadPlan && !IsAssistantBusy;
 
-    public string PendingCadConfirmationSummary => _pendingBusinessPlan is null
+    public string PendingCadConfirmationSummary => !HasAnyPendingCadPlan
         ? string.Empty
         : BuildPendingBusinessPlanSummary();
 
@@ -512,13 +512,13 @@ public sealed partial class MainViewModel
         });
         CancelPendingBusinessCommand = new RelayCommand(() =>
         {
-            if (_pendingBusinessPlan is null) return;
+            if (!HasAnyPendingCadPlan) return;
             ClearPendingBusinessPlan();
             AppendLog("[Confirmation] DimensionPlanCancelledByUser; Dispatched=False");
             const string cancellationReply = "已取消这项待确认的尺寸修改，未执行 CAD 写入。";
             AddAssistantMessage(cancellationReply);
             AppendConversationHistory("取消修改", cancellationReply);
-        }, () => _pendingBusinessPlan is not null && !IsAssistantBusy);
+        }, () => HasAnyPendingCadPlan && !IsAssistantBusy);
         SendQuickPromptCommand = new AsyncRelayCommand<string>(async prompt =>
         {
             if (string.IsNullOrWhiteSpace(prompt) || IsAssistantBusy) return;

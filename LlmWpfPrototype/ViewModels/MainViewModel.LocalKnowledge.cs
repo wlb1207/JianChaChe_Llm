@@ -25,8 +25,8 @@ public sealed partial class MainViewModel
         }
     }
     public bool IsChatBusy => CanCancelActiveTask;
-    public bool CanConfirmBusiness => _pendingBusinessPlan is not null && !IsCurrentConversationBusy && !IsCadExclusiveOperationRunning
-        && DesignStatus == StatusPendingConfirmation && Parameters.Any();
+    public bool CanConfirmBusiness => HasAnyPendingCadPlan && !IsCurrentConversationBusy && !IsCadExclusiveOperationRunning
+        && DesignStatus == StatusPendingConfirmation && (_pendingFiveDomainCadPlan is not null || Parameters.Any());
     public AsyncRelayCommand CancelChatCommand => _cancelChatCommand ??= new AsyncRelayCommand(() => {
         CancelActiveTaskForCurrentView();
         return Task.CompletedTask;

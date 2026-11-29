@@ -457,7 +457,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (IsSimulationEntryInput(UserInput))
                 return "发送";
 
-            if (_pendingBusinessPlan is not null)
+            if (HasAnyPendingCadPlan)
             {
                 return string.IsNullOrWhiteSpace(UserInput) ? "确认修改" : "发送";
             }
@@ -570,7 +570,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (DesignStatus == StatusPendingConfirmation)
         {
-            return Parameters.Any() || _pendingBusinessPlan is not null && !string.IsNullOrWhiteSpace(UserInput);
+            return Parameters.Any() || _pendingFiveDomainCadPlan is not null || (_pendingBusinessPlan is not null && !string.IsNullOrWhiteSpace(UserInput));
         }
 
         return !string.IsNullOrWhiteSpace(UserInput);
@@ -578,7 +578,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool CanReparse()
     {
-        return !IsCurrentConversationBusy && !IsCadExclusiveOperationRunning && _pendingBusinessPlan is null &&
+        return !IsCurrentConversationBusy && !IsCadExclusiveOperationRunning && !HasAnyPendingCadPlan &&
                ChatMessages.Count > 0 && !IsSimulationEntryInput(UserInput);
     }
 
@@ -652,7 +652,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (DesignStatus == StatusPendingConfirmation)
             {
-                if (_pendingBusinessPlan is not null)
+                if (HasAnyPendingCadPlan)
                 {
                     if (!string.IsNullOrWhiteSpace(UserInput) || HasPendingImages)
                     {
@@ -660,7 +660,14 @@ public sealed partial class MainViewModel : ObservableObject
                         return;
                     }
 
-                    await ExecuteConfirmedBusinessPlanAsync();
+                    if (_pendingFiveDomainCadPlan is not null)
+                    {
+                        await ExecuteConfirmedFiveDomainCadPlanAsync();
+                    }
+                    else
+                    {
+                        await ExecuteConfirmedBusinessPlanAsync();
+                    }
                     return;
                 }
 
@@ -737,7 +744,12 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (!hasImages && IsBusinessConfirmationText(input))
         {
-            if (_pendingBusinessPlan is not null)
+            if (_pendingFiveDomainCadPlan is not null)
+            {
+                AppendLog("[Confirmation] FiveDomainChatConfirmationCommand=True");
+                await ExecuteConfirmedFiveDomainCadPlanAsync();
+            }
+            else if (_pendingBusinessPlan is not null)
             {
                 AppendLog("[Confirmation] ChatConfirmationCommand=True");
                 await ExecuteConfirmedBusinessPlanAsync();
@@ -780,7 +792,7 @@ public sealed partial class MainViewModel : ObservableObject
                                  IsPossibleResetWorkspaceRequest(input) ||
                                  (_pendingResetWorkspaceConfirmation && IsResetConfirmationCommand(input));
 
-            if (_pendingBusinessPlan is not null)
+            if (HasAnyPendingCadPlan)
             {
                 if (isNegativeOrCancel)
                 {
@@ -850,6 +862,41 @@ public sealed partial class MainViewModel : ObservableObject
                     "你是想打开一份全新的、未修改过的初始模型吗？如果是，请发送：确认重置并打开初始模型。");
             }
 
+            if (!isNegativeOrCancel && await TryHandleFiveDomainApdlVerificationAsync(input, task))
+            {
+                return;
+            }
+
+            var hasNormativeSignal = ChatTurnRouter.HasStrongNormativeEngineeringSignal(input);
+            var canTryDeterministicCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasNormativeSignal;
+
+            if (canTryDeterministicCadEdit &&
+                FiveDomainSolidWorksPlanService.TryBuildPlan(
+                    input,
+                    ActiveProject,
+                    _lastRecommendedFiveDomainOption,
+                    _lastVerifiedFiveDomainReport,
+                    out var fiveDomainCadPlan) &&
+                fiveDomainCadPlan is not null)
+            {
+                ClearPendingModificationIntent();
+                if (fiveDomainCadPlan.IsBlockedByGuardrail)
+                {
+                    if (ActiveProject is { } activeProjGuard)
+                    {
+                        activeProjGuard.Metrics.SafetyInterceptions++;
+                        _projectStore.SaveProject(activeProjGuard);
+                    }
+                    AppendLogForTask(task, "[FiveDomainCAD] BlockedByGuardrail=True; Dispatched=False");
+                    AddAssistantMessageForTask(task, fiveDomainCadPlan.GuardrailBlockMessage);
+                    RecordConversationTurnForTask(task, input, fiveDomainCadPlan.GuardrailBlockMessage);
+                    return;
+                }
+
+                QueueFiveDomainCadPlanForConfirmation(fiveDomainCadPlan, input);
+                return;
+            }
+
             var shouldBypassPendingForClarification = isNegativeOrCancel || apdlLaunchCandidate || ShouldBypassPendingModificationForClarification(
                     input,
                     normalizedInput,
@@ -863,9 +910,6 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 return;
             }
-
-            var hasNormativeSignal = ChatTurnRouter.HasStrongNormativeEngineeringSignal(input);
-            var canTryDeterministicCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasNormativeSignal;
 
             StatusMessage = "正在思考并分析您的问题，请稍候...";
             AppendLog("开始分析用户输入。");

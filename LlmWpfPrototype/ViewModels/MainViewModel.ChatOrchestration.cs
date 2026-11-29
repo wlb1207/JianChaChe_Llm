@@ -46,7 +46,7 @@ public sealed partial class MainViewModel
         var kbCatalogSummary = kbSearchService.BuildKnowledgeBaseCatalogSummary();
         var isLocalKnowledgeAvailable = !kbCatalogSummary.StartsWith("未检测到", StringComparison.Ordinal);
 
-        var pendingCadSummary = _pendingBusinessPlan is null
+        var pendingCadSummary = !HasAnyPendingCadPlan
             ? null
             : BuildPendingBusinessPlanSummary();
         var pendingSlotSummary = _pendingModificationContext?.IsActive == true
@@ -54,11 +54,34 @@ public sealed partial class MainViewModel
             : null;
 
         var activeProj = _projectStore?.ActiveProject;
+        if (!string.IsNullOrWhiteSpace(currentUserInput))
+        {
+            var probedPlan = IntelligentDesignPlannerService.GeneratePlan(currentUserInput, activeProj);
+            if (probedPlan.Demand.IsDemandDrivenDesignIntent && probedPlan.RecommendedOptions.Count > 0)
+            {
+                _lastRecommendedFiveDomainOption = probedPlan.RecommendedOptions[0];
+                if (activeProj is not null)
+                {
+                    activeProj.LastRecommendedScenarioTag = probedPlan.RecommendedOptions[0].ScenarioTag;
+                }
+            }
+        }
+
         var projectContextBlock = BuildProjectLongTermMemoryPromptBlock();
         var liveDimensionsBlock = BuildLiveStructureDimensionsPromptBlock();
         var engineeringKnowledgeBlock = BridgeCarDesignKnowledgeService.BuildContextualEngineeringGuidance(
             currentUserInput,
             activeProj);
+        if (activeProj?.FiveDomainSimulations is { Count: > 0 } sims)
+        {
+            var latestSim = sims[^1];
+            var simSummary = $"【最近一次本机 ANSYS 18.0 五域四工况实算复核记录（{latestSim.ExecutedAt:HH:mm}，{latestSim.SchemeLabel}）】\n" +
+                             $"- 5域参数：{latestSim.Parameters.CompactSummary}；额定活载 {latestSim.Parameters.RatedLiveLoadKg:0} kg；总重 {latestSim.MassTotalKg:0.0} kg（{latestSim.DeltaMassKg:+0.0;-0.0} kg）。\n" +
+                             $"- 实算结果：LC1={latestSim.Lc1StressMpa:0.0} MPa / {latestSim.Lc1DeflectionMm:0.00} mm；LC2={latestSim.Lc2StressMpa:0.0} MPa / {latestSim.Lc2DeflectionMm:0.00} mm / 侧摆 {latestSim.Lc2WindSwayMm:0.00} mm；LC4={latestSim.Lc4StressMpa:0.0} MPa；LC5纯活载={latestSim.Lc5LiveDeflectionMm:0.00} mm；合规判定：{latestSim.ComplianceVerdict}。";
+            engineeringKnowledgeBlock = string.IsNullOrWhiteSpace(engineeringKnowledgeBlock)
+                ? simSummary
+                : $"{engineeringKnowledgeBlock}\n\n{simSummary}";
+        }
 
         return new AssistantRuntimeContextSnapshot(
             IsSolidWorksModelOpened: isModelOpened,

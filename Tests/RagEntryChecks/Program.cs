@@ -2308,6 +2308,219 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 3 Module A: 6-perspective 5-domain brain, counterfactual exclusions, local-plate/corrosion/interference guardrails & routing");
 }
 
+// =========================================================================
+// Stage 3 Module B: Local ANSYS 18.0 5-Domain 4-Loadcase In-Loop Verification
+// =========================================================================
+{
+    // 1. Pinned template existence + exact SHA-256 verification
+    var tplPath = FiveDomainApdlVerificationService.ResolveReviewedTemplatePath();
+    Require(File.Exists(tplPath), "Reviewed 5-domain APDL template missing: " + tplPath);
+    var actualSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(tplPath)));
+    Require(string.Equals(actualSha, FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase),
+        $"Pinned 5-domain APDL template SHA-256 mismatch: {actualSha}");
+
+    // 2. Intent parser precision & negative/launcher guardrails
+    Require(!FiveDomainApdlVerificationService.TryParseVerificationRequest("打开 APDL", null, null, out _),
+        "Plain launcher open command must NOT trigger batch verification.");
+    Require(!FiveDomainApdlVerificationService.TryParseVerificationRequest("不要跑 ANSYS 仿真", null, null, out _),
+        "Negative phrase must NOT trigger batch verification.");
+    Require(!FiveDomainApdlVerificationService.TryParseVerificationRequest("APDL 命令流怎么写？", null, null, out _),
+        "Tutorial question must NOT trigger batch verification.");
+    Require(!FiveDomainApdlVerificationService.TryParseVerificationRequest("按方案 B 修改 SolidWorks 模型", null, null, out _),
+        "CAD apply command must NOT trigger batch verification.");
+
+    Require(FiveDomainApdlVerificationService.TryParseVerificationRequest("帮我用本地 ANSYS 实算复核方案 B", null, null, out var reqB) &&
+            reqB is not null && reqB.ScenarioTag == "S03_OURS_MOD_LW_T4_P35" &&
+            reqB.TargetParameters.WebT == 4m && reqB.TargetParameters.PlateMidT == 3.5m,
+        "Scheme B APDL verification request failed to parse.");
+
+    Require(FiveDomainApdlVerificationService.TryParseVerificationRequest("跑一下方案 E 的四工况仿真校核", null, null, out var reqE) &&
+            reqE is not null && reqE.ScenarioTag == "S07_OURS_LOAD_2400KG_OPT" &&
+            Math.Abs(reqE.TargetParameters.RatedLiveLoadKg - 2400.0) < 0.1,
+        "Scheme E 2400kg APDL verification request failed to parse.");
+
+    Require(FiveDomainApdlVerificationService.TryParseVerificationRequest("用 ANSYS 实算一下上弦 80x80x5 下弦 80x80x6 端塔 4mm 走道板 3.0mm", null, null, out var reqCustom) &&
+            reqCustom is not null && reqCustom.ScenarioTag == "CUSTOM_5DOMAIN" &&
+            reqCustom.TargetParameters.UpperB == 80m && reqCustom.TargetParameters.LowerT == 6m &&
+            reqCustom.TargetParameters.TowerT == 4m && reqCustom.TargetParameters.PlateMidT == 3.0m,
+        "Custom inline 5-domain APDL verification request failed to parse.");
+
+    // 3. End-to-end MainViewModel in-loop execution with deterministic mock runner
+    var simTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modB-test-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(simTempRoot);
+    var simStore = new DesignProjectStoreService(simTempRoot, workspaceOptions);
+    var simVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: simStore);
+
+    ApdlBatchRequest? capturedBatchReq = null;
+    simVm.FiveDomainApdlBatchRunnerOverride = (batchReq, _) =>
+    {
+        capturedBatchReq = batchReq;
+        IReadOnlyList<ApdlMetric> fakeMetrics =
+        [
+            new("mass_total", 4827.43, "kg"), new("mass_steel", 3849.49, "kg"), new("mass_plate", 977.94, "kg"),
+            new("mass_g1", 468.78, "kg"), new("mass_g2", 441.51, "kg"), new("mass_g2c", 148.51, "kg"),
+            new("mass_g3", 1044.77, "kg"), new("mass_g4", 658.66, "kg"),
+            new("lc1_smain", 91.966, "MPa"), new("lc1_uytip", 11.803, "mm"),
+            new("lc1_sg1", 71.377, "MPa"), new("lc1_sg2", 77.096, "MPa"), new("lc1_sg2c", 71.952, "MPa"),
+            new("lc1_sg3", 91.966, "MPa"), new("lc1_sg4", 22.135, "MPa"),
+            new("lc2_smain", 122.297, "MPa"), new("lc2_uytip", 17.269, "mm"), new("lc2_uzmax", 17.384, "mm"),
+            new("lc2_sg1", 83.783, "MPa"), new("lc2_sg2", 84.661, "MPa"), new("lc2_sg2c", 85.516, "MPa"),
+            new("lc2_sg3", 122.297, "MPa"), new("lc2_sg4", 18.500, "MPa"),
+            new("lc3_smain", 97.579, "MPa"), new("lc3_uytip", 12.490, "mm"),
+            new("lc4_smain", 103.191, "MPa"), new("lc4_uytip", 13.177, "mm"),
+            new("lc5_uytip", 2.801, "mm")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, @"E:\FakeRunDir\case1", 0, fakeMetrics, "ok"));
+    };
+
+    var cadCallsBeforeSim = cad.MutatingCalls;
+    var simReply = await SendAsync(simVm, "帮我用本地 ANSYS 实算复核方案 B");
+    Require(capturedBatchReq is not null && capturedBatchReq.NumericBindings["WEB_T"] == 4.0 && capturedBatchReq.NumericBindings["T_PLATE_MID"] == 3.5,
+        "MainViewModel did not dispatch Scheme B bindings to 5-domain APDL runner.");
+    Require(simReply.Text.Contains("4827.4 kg", StringComparison.Ordinal) &&
+            simReply.Text.Contains("92.0", StringComparison.Ordinal) &&
+            simReply.Text.Contains("11.80", StringComparison.Ordinal) &&
+            simReply.Text.Contains("17.38 mm", StringComparison.Ordinal) &&
+            simReply.Text.Contains("全部通过", StringComparison.Ordinal) &&
+            !simReply.Text.Contains(":\\", StringComparison.Ordinal) &&
+            cad.MutatingCalls == cadCallsBeforeSim,
+        "Module B receipt formatting, compliance verdict, or path privacy check failed: " + simReply.Text);
+    Require(simVm.ActiveProject is { FiveDomainSimulations.Count: 1 } && simVm.ActiveProject.Metrics.VerifiedApdlRuns == 1,
+        "Module B did not persist FiveDomainSimulationRecord onto ActiveProject.");
+
+    // Non-compliant 3.0mm steel plate run MUST explicitly fail compliance verdict!
+    var badPlateReply = await SendAsync(simVm, "用 ANSYS 实算一下上弦 70x70x4 下弦 70x70x4 端塔 4mm 走道板 3.0mm");
+    Require(badPlateReply.Text.Contains("[不通过]", StringComparison.Ordinal) &&
+            badPlateReply.Text.Contains("3.5 kN", StringComparison.Ordinal) &&
+            simVm.ActiveProject is { FiveDomainSimulations.Count: >= 2 } &&
+            simVm.ActiveProject.FiveDomainSimulations[^1].CompliancePassed == false,
+        "Module B failed to flag 3.0mm steel walkway plate as non-compliant: " + badPlateReply.Text);
+
+    try { Directory.Delete(simTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 3 Module B: hash-pinned 5-domain ANSYS verification, intent parser, receipt formatting, compliance guard & project persistence");
+}
+
+// =========================================================================
+// Stage 3 Module C: 5-Domain Tier-1 Zero-Interference SolidWorks Actuator
+// =========================================================================
+{
+    var wlDoc = FiveDomainCadWhitelistLoader.Load();
+    var tier1New = wlDoc.Domains.Where(d => d.Tier == "TIER1_ZERO_INTERFERENCE").ToArray();
+    Require(tier1New.Length == 4 &&
+            tier1New.Sum(d => d.PartCount) == 22 &&
+            tier1New.Sum(d => d.InstanceCount) == 227,
+        $"Tier-1 whitelist expected 4 domains / 22 parts / 227 instances, got {tier1New.Length} / {tier1New.Sum(d => d.PartCount)} / {tier1New.Sum(d => d.InstanceCount)}.");
+
+    // Ensure every Tier-1 fixture file exists in our fake workspace so BuildDimensionUpdateRequestsAsync verifies real working paths!
+    foreach (var d in tier1New)
+    {
+        foreach (var p in d.Parts)
+        {
+            WriteFixture(p.RelPath);
+            var workingCopy = Path.Combine(workspaceOptions.WorkingModelFolder, p.RelPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(workingCopy)!);
+            if (!File.Exists(workingCopy)) File.WriteAllText(workingCopy, "working fixture");
+        }
+    }
+    foreach (var extraRel in new[]
+             {
+                 @"桁架1\4-方管70×70×5-1603.SLDPRT", @"桁架2\5-方管70×70×5-6000.SLDPRT",
+                 @"桁架1\2-方管70×70×5-379.SLDPRT", @"桁架2\2-方管70×70×5-1202.SLDPRT",
+                 @"桁架1\34-方管70×70×5×6575.SLDPRT", @"桁架1\33-方管70×70×5×838.SLDPRT",
+                 @"桁架2\10-方管70×70×5-6375.SLDPRT", @"桁架2\1-方管70×70×5-1159.SLDPRT",
+                 @"桁架1\10-方管70×70×5×1280.SLDPRT", @"桁架2\20-方管70×70×5-1280.SLDPRT"
+             })
+    {
+        WriteFixture(extraRel);
+        var workingCopy = Path.Combine(workspaceOptions.WorkingModelFolder, extraRel);
+        Directory.CreateDirectory(Path.GetDirectoryName(workingCopy)!);
+        if (!File.Exists(workingCopy)) File.WriteAllText(workingCopy, "working fixture");
+    }
+
+    var modCTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modC-test-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(modCTempRoot);
+    var modCStore = new DesignProjectStoreService(modCTempRoot, workspaceOptions);
+    var modCVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: modCStore);
+
+    // 1. Hard Guardrail Blocks (0 CAD calls, 0 pending confirmation)
+    var callsBeforeGuards = cad.MutatingCalls;
+    var blockPlate = await SendAsync(modCVm, "把走道花纹板厚度改成 3 mm");
+    Require(blockPlate.Text.Contains("局部踩踏硬拦截", StringComparison.Ordinal) &&
+            blockPlate.Text.Contains("214~311 MPa", StringComparison.Ordinal) &&
+            !modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "3mm steel plate was not hard-blocked: " + blockPlate.Text);
+
+    var blockWebOuter = await SendAsync(modCVm, "把主桁架腹杆改成 60x60x5");
+    Require(blockWebOuter.Text.Contains("+139 处穿模干涉", StringComparison.Ordinal) &&
+            !modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "60x60 web outer change was not hard-blocked: " + blockWebOuter.Text);
+
+    var blockPortal = await SendAsync(modCVm, "把门架 H150 改成 HW175");
+    Require(blockPortal.Text.Contains("Tier 2 工艺变更提示域", StringComparison.Ordinal) &&
+            blockPortal.Text.Contains("+58~+96", StringComparison.Ordinal) &&
+            !modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "G5 Portal H150 auto-mutation was not blocked: " + blockPortal.Text);
+
+    var blockThinTube = await SendAsync(modCVm, "把端部塔架壁厚改成 3 mm");
+    Require(blockThinTube.Text.Contains("4.0 mm", StringComparison.Ordinal) &&
+            !modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "3mm moderate-corrosion closed tube wall was not blocked: " + blockThinTube.Text);
+
+    // 2. Cancel safety for single-domain Tier-1 edit
+    var queuePlate = await SendAsync(modCVm, "把走道花纹板厚度改成 3.5 mm");
+    Require(modCVm.HasPendingCadConfirmation && modCVm.CanConfirmBusiness && queuePlate.Text.Contains("待确认 5 域零干涉", StringComparison.Ordinal),
+        "3.5mm steel walkway plate did not queue 5-domain confirmation.");
+    await SendAsync(modCVm, "取消修改");
+    Require(!modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "Cancel did not clear pending 5-domain CAD plan.");
+
+    // 3. Single-domain G4 End-Tower confirm & execute (4 parts / 84 instances)
+    var queueTower = await SendAsync(modCVm, "把端部塔架壁厚改成 4 mm");
+    Require(modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
+        "G4 end-tower 4mm did not wait for confirmation.");
+    var updatesBeforeTower = cad.Updates.Count;
+    var towerReceipt = await SendAsync(modCVm, "确认修改");
+    Require(cad.Updates.Count == updatesBeforeTower + 1 &&
+            cad.Updates[^1].Count == 4 &&
+            cad.Updates[^1].All(u => u.Value == "4" && u.DimensionName.Contains("D5@拉伸-薄壁1", StringComparison.Ordinal)) &&
+            towerReceipt.Text.Contains("4 个独立零件", StringComparison.Ordinal) &&
+            modCVm.ActiveProject is { FiveDomainState.TowerT: 4m },
+        "Confirmed G4 end-tower update did not dispatch exact 4 parts: " + towerReceipt.Text);
+
+    // 4. Full 5-Domain Scheme B (S03) apply -> all 6 domains + 17-花纹板 dual thickness!
+    var queueSchemeB = await SendAsync(modCVm, "按方案 B 同步修改 SolidWorks 模型");
+    Require(modCVm.HasPendingCadConfirmation && queueSchemeB.Text.Contains("方案B", StringComparison.Ordinal),
+        "Scheme B full 5-domain CAD apply did not queue confirmation.");
+    var updatesBeforeB = cad.Updates.Count;
+    var schemeBReceipt = await SendAsync(modCVm, "确认修改");
+    Require(cad.Updates.Count == updatesBeforeB + 1, "Scheme B did not invoke UpdateDimensionsAsync.");
+    var bBatch = cad.Updates[^1];
+    Require(bBatch.Any(u => u.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && u.DimensionName.Contains("D3@草图1", StringComparison.Ordinal) && u.Value == "3.5") &&
+            bBatch.Any(u => u.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && u.DimensionName.Contains("D4@草图1", StringComparison.Ordinal) && u.Value == "3.5") &&
+            bBatch.Any(u => u.PartFilePath.Contains("12-方管50×50×5-6187", StringComparison.Ordinal) && u.Value == "4") &&
+            bBatch.Any(u => u.PartFilePath.Contains("32-筋板70×70×5×1530", StringComparison.Ordinal) && u.Value == "4") &&
+            bBatch.Any(u => u.PartFilePath.Contains("4-方管70×70×5-1603", StringComparison.Ordinal) && u.DimensionName.Contains("D5@拉伸-薄壁1", StringComparison.Ordinal) && u.Value == "4") &&
+            modCVm.ActiveProject is { UpperChord.ThicknessMm: 4m, LowerChord.ThicknessMm: 4m, FiveDomainState: { WebT: 4m, TowerT: 4m, Col70T: 4m, PlateMidT: 3.5m } } &&
+            !schemeBReceipt.Text.Contains(":\\", StringComparison.Ordinal),
+        $"Scheme B full 5-domain batch incomplete (count={bBatch.Count}): " + schemeBReceipt.Text);
+
+    // 5. Full 5-Domain Scheme D (S05, 80x80x5 chords) -> verifies automatic red-tube 1270mm linkage!
+    var queueSchemeD = await SendAsync(modCVm, "把方案 D 应用到 SolidWorks 模型");
+    Require(modCVm.HasPendingCadConfirmation && queueSchemeD.Text.Contains("1270 mm", StringComparison.Ordinal),
+        "Scheme D did not report 1270mm red-tube linkage in confirmation bubble.");
+    var updatesBeforeD = cad.Updates.Count;
+    await SendAsync(modCVm, "确认修改");
+    Require(cad.Updates.Count == updatesBeforeD + 1 &&
+            cad.Updates[^1].Count(u => u.ParameterName == "upper_chord.linked_red_tube_length" && u.Value == "1270") == 2 &&
+            modCVm.ActiveProject is { UpperChord.WidthMm: 80m, LowerChord.WidthMm: 80m },
+        "Scheme D did not dispatch BOTH 1270mm linked red tubes.");
+
+    try { Directory.Delete(modCTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 3 Module C: 5-domain Tier-1 zero-interference CAD actuator (22 parts/227 instances), hard guardrails, red-tube linkage & transactional confirmation");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",

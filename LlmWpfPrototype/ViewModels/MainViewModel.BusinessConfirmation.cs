@@ -1,6 +1,11 @@
+using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using System.Text.Json;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services;
+using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -14,15 +19,21 @@ public sealed partial class MainViewModel
     private string _pendingBusinessExecutionInput = string.Empty;
     private string _pendingBusinessParameters = string.Empty;
     private readonly List<QueuedRollbackStep> _pendingFollowUpRollbackSteps = [];
+    private FiveDomainCadPlan? _pendingFiveDomainCadPlan;
+    private string _pendingFiveDomainCadInput = string.Empty;
+
+    private bool HasAnyPendingCadPlan => _pendingBusinessPlan is not null || _pendingFiveDomainCadPlan is not null;
 
     private void ClearPendingBusinessPlan()
     {
-        if (_pendingBusinessPlan is null && _pendingFollowUpRollbackSteps.Count == 0) return;
+        if (_pendingBusinessPlan is null && _pendingFiveDomainCadPlan is null && _pendingFollowUpRollbackSteps.Count == 0) return;
         _pendingBusinessPlan = null;
         _pendingBusinessInput = string.Empty;
         _pendingBusinessExecutionInput = string.Empty;
         _pendingBusinessParameters = string.Empty;
         _pendingFollowUpRollbackSteps.Clear();
+        _pendingFiveDomainCadPlan = null;
+        _pendingFiveDomainCadInput = string.Empty;
         Parameters.Clear();
         MissingItems.Clear();
         DesignStatus = StatusWaitingInput;
@@ -31,6 +42,10 @@ public sealed partial class MainViewModel
 
     private string BuildPendingBusinessPlanSummary()
     {
+        if (_pendingFiveDomainCadPlan is not null)
+        {
+            return _pendingFiveDomainCadPlan.BuildConfirmationSummary();
+        }
         var summary = string.Join("；", Parameters.Select(p => $"{ResolveParameterDisplayName(p)} = {p.Value} {p.Unit}".Trim()));
         if (!string.IsNullOrWhiteSpace(_pendingBusinessExecutionInput) &&
             _trussMemberCommandParser.TryParse(_pendingBusinessExecutionInput, out var parsed) &&
@@ -203,7 +218,188 @@ public sealed partial class MainViewModel
     }
 
     private Task ConfirmPendingBusinessAsync() =>
-        CanConfirmBusiness ? ExecuteConfirmedBusinessPlanAsync(fromConfirmationButton: true) : Task.CompletedTask;
+        CanConfirmBusiness
+            ? (_pendingFiveDomainCadPlan is not null
+                ? ExecuteConfirmedFiveDomainCadPlanAsync(fromConfirmationButton: true)
+                : ExecuteConfirmedBusinessPlanAsync(fromConfirmationButton: true))
+            : Task.CompletedTask;
+
+    private void QueueFiveDomainCadPlanForConfirmation(FiveDomainCadPlan plan, string input)
+    {
+        _pendingBusinessPlan = null;
+        _pendingBusinessInput = string.Empty;
+        _pendingBusinessExecutionInput = string.Empty;
+        _pendingBusinessParameters = string.Empty;
+        _pendingFollowUpRollbackSteps.Clear();
+
+        _pendingFiveDomainCadPlan = plan;
+        _pendingFiveDomainCadInput = input;
+        DesignStatus = StatusPendingConfirmation;
+        StatusMessage = "5 域零干涉改模计划尚未执行，等待确认。";
+        var reply = plan.BuildConfirmationBubbleText();
+        AddAssistantMessage(reply);
+        AppendConversationHistory(input, reply);
+        AppendLog($"[Confirmation] FiveDomainCadPlanQueued; Scheme={plan.SchemeLabel}; Parts={plan.TotalAffectedParts}; Instances={plan.TotalAffectedInstances}; Dispatched=False");
+        RefreshSummaryProperties();
+        RefreshActionState();
+    }
+
+    private async Task ExecuteConfirmedFiveDomainCadPlanAsync(bool fromConfirmationButton = false)
+    {
+        var plan = _pendingFiveDomainCadPlan!;
+        var input = _pendingFiveDomainCadInput;
+        var summary = plan.BuildConfirmationSummary();
+        if (fromConfirmationButton)
+        {
+            AddUserMessage($"确认执行 5 域改模（{plan.SchemeLabel}）");
+            PersistActiveConversationSnapshot();
+        }
+
+        _pendingFiveDomainCadPlan = null;
+        _pendingFiveDomainCadInput = string.Empty;
+        _isGeneratingModel = true;
+        var task = BeginConversationTask($"正在通过单一事务写入 5 域零干涉 SolidWorks 尺寸（{plan.TotalAffectedParts} 件 / {plan.TotalAffectedInstances} 实例）...", isCadExclusive: true);
+        RefreshActionState();
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            AppendLogForTask(task, $"[Confirmation] FiveDomainCadPlanConfirmed; Scheme={plan.SchemeLabel}; Dispatching=True");
+
+            // Ensure working model folder exists before resolving working part files
+            await _workspaceManager.EnsureWorkspaceInitializedAsync(msg => AppendLogForTask(task, msg));
+
+            List<SolidWorksDimensionUpdateRequest> requests;
+            bool updated;
+            if (_solidWorksService is SolidWorksService concreteCad)
+            {
+                (requests, updated) = await concreteCad.RunCadCommandAsync(async () =>
+                {
+                    var reqs = await FiveDomainSolidWorksPlanService.BuildDimensionUpdateRequestsAsync(
+                        plan,
+                        _workspaceManager.WorkingModelFolder,
+                        _solidWorksService,
+                        msg => AppendLogForTask(task, msg),
+                        task.Cancellation.Token);
+                    var ok = reqs.Count > 0 && await _solidWorksService.UpdateDimensionsAsync(
+                        reqs,
+                        msg => AppendLogForTask(task, msg),
+                        task.Cancellation.Token);
+                    return (reqs, ok);
+                }, task.Cancellation.Token);
+            }
+            else
+            {
+                requests = await FiveDomainSolidWorksPlanService.BuildDimensionUpdateRequestsAsync(
+                    plan,
+                    _workspaceManager.WorkingModelFolder,
+                    _solidWorksService,
+                    msg => AppendLogForTask(task, msg),
+                    task.Cancellation.Token);
+                updated = requests.Count > 0 && await _solidWorksService.UpdateDimensionsAsync(
+                    requests,
+                    msg => AppendLogForTask(task, msg),
+                    task.Cancellation.Token);
+            }
+
+            stopwatch.Stop();
+
+            if (!updated)
+            {
+                DesignStatus = StatusFailed;
+                const string failReply = "5 域零干涉 SolidWorks 改模未完成（事务已自动回滚以保护当前工作模型，未保存错误状态）。请先确认工作总装配已在 SolidWorks 中打开，或查看高级调试日志。";
+                StatusMessage = "5 域改模未完成，已自动回滚。";
+                AddAssistantMessageForTask(task, failReply);
+                _memoryStore.RecordActionTurn(input, failReply, "update_five_domain_solidworks", $"5域改模失败并回滚：{plan.SchemeLabel}", false, ConversationTurnKind.CadAction);
+                PersistActiveConversationSnapshot();
+                return;
+            }
+
+            var uniqueParts = requests.Select(r => r.PartFilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            var t = plan.TargetParameters;
+            string versionTag = "V1";
+            if (ActiveProject is { } activeProj)
+            {
+                activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(t, $"已确认5域改模({plan.SchemeLabel})");
+                var upperUpd = plan.ModifyG1Upper ? ((decimal?)t.UpperB, (decimal?)t.UpperH, (decimal?)t.UpperT) : ((decimal?, decimal?, decimal?)?)null;
+                var lowerUpd = plan.ModifyG2Lower ? ((decimal?)t.LowerB, (decimal?)t.LowerH, (decimal?)t.LowerT) : ((decimal?, decimal?, decimal?)?)null;
+                var cp = _projectStore.RecordConfirmedModification(
+                    activeProj,
+                    $"5域零干涉改模：{plan.SchemeLabel}（{uniqueParts}件/{requests.Count}尺寸）",
+                    upperUpd,
+                    lowerUpd,
+                    lowerUpd,
+                    stopwatch.ElapsedMilliseconds);
+                versionTag = cp.VersionTag;
+            }
+
+            _lastModifiedParameterSummary = summary;
+            _hasUnsavedModelChanges = false;
+            _lastExecutableActionSucceeded = true;
+            DesignStatus = StatusCompleted;
+            StatusMessage = $"已完成 5 域零干涉改模（{uniqueParts} 个零件 / {requests.Count} 个尺寸，版本 {versionTag}）。";
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"### ✅ 已完成 5 域零干涉 SolidWorks 事务改模 · {plan.SchemeLabel}（版本 **{versionTag}**）");
+            sb.AppendLine();
+            sb.AppendLine($"- **实写统计**：本次单一事务共更新 **{uniqueParts} 个独立零件 / {requests.Count} 个驱动尺寸**（对应总装约 **{plan.TotalAffectedInstances} 个实例**），全部通过重建、保存与回读核对（耗时 {stopwatch.ElapsedMilliseconds} ms）。");
+            foreach (var ch in plan.DomainChanges)
+            {
+                sb.AppendLine($"  - **{ch.DomainId} {ch.DomainName}**：{ch.ChangeDescription}");
+            }
+            if (plan.IncludeRedTubeLinkage && plan.RedTubeTargetLengthMm.HasValue)
+            {
+                sb.AppendLine($"  - **上弦横向红管联动**：已同步更新至 **{plan.RedTubeTargetLengthMm.Value:0.#} mm**。");
+            }
+            if (plan.RequiresAluminumMaterialChangeNote)
+            {
+                sb.AppendLine("  - ⚠️ **铝板换材工艺单**：几何厚度已更新为 5.0 mm，请在 BOM / 材料库中同步切换为 5052 铝合金并加装钢铝绝缘防电偶垫片。");
+            }
+            sb.AppendLine();
+            sb.Append("下一步：您可以发送“**用本地 ANSYS 实算复核当前模型**”执行 4 工况实算复核，或点击左侧「导出 Word 计算书」生成完整图文报告。");
+
+            var receipt = sb.ToString().TrimEnd();
+            AddAssistantMessageForTask(task, receipt);
+            _memoryStore.RecordActionTurn(
+                input,
+                receipt,
+                "update_five_domain_solidworks",
+                $"5域零干涉改模成功：{plan.SchemeLabel}（{uniqueParts}件/{requests.Count}尺寸，{versionTag}）",
+                succeeded: true,
+                ConversationTurnKind.CadAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                SyncVersionHistoryCollection();
+                RefreshProjectHudProperties();
+                RebuildProjectSidebarItems();
+                RefreshWelcomeDashboard();
+                PersistActiveConversationSnapshot();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            DesignStatus = StatusWaitingInput;
+            StatusMessage = "已取消 5 域尺寸修改执行。";
+            AppendLogForTask(task, "[Confirmation] FiveDomainCadPlanCancelledDuringExecution=True");
+            AddAssistantMessageForTask(task, "已取消等待，当前 5 域三维尺寸写入操作已停止。", roleDisplay: "系统");
+            PersistActiveConversationSnapshot();
+        }
+        catch (Exception ex)
+        {
+            DesignStatus = StatusFailed;
+            var safeMsg = System.Text.RegularExpressions.Regex.Replace(ex.Message, @"[A-Za-z]:\\[^\s；;。，,]+", "[当前工作模型目录]");
+            StatusMessage = $"5 域改模失败：{safeMsg}";
+            AppendLogForTask(task, $"[FiveDomainCAD] Failed: {ex.Message}", ex);
+            AddAssistantMessageForTask(task, $"5 域改模未完成：{safeMsg}");
+            _memoryStore.RecordActionTurn(input, $"5 域改模未完成：{safeMsg}", "update_five_domain_solidworks", $"5域改模异常：{safeMsg}", false, ConversationTurnKind.CadAction);
+            PersistActiveConversationSnapshot();
+        }
+        finally
+        {
+            _isGeneratingModel = false;
+            EndConversationTask(task);
+            RefreshActionState();
+        }
+    }
 
     private async Task ExecuteConfirmedBusinessPlanAsync(bool fromConfirmationButton = false)
     {
