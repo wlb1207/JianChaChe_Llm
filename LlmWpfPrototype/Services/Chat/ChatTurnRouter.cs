@@ -107,7 +107,8 @@ public static class ChatTurnRouter
             isExplicitModificationCommand ||
             isApdlLaunchCandidate ||
             IsProjectParameterOrDesignConsultation(input, normalizedInput) ||
-            IsModelAnchoredDesignEvaluation(input, normalizedInput))
+            IsModelAnchoredDesignEvaluation(input, normalizedInput) ||
+            IsDemandDrivenIntelligentDesignRequest(input, normalizedInput))
         {
             return false;
         }
@@ -249,6 +250,36 @@ public static class ChatTurnRouter
         }
 
         return DesignEvaluationTerms.Any(term => normalizedInput.Contains(term, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Keeps high-level, demand-driven multi-domain structural optimization / perspective requests
+    /// (e.g. "中腐蚀环境下尽量减重但刚度不能变差", "把额定载重从1.6吨提到2.4吨怎么改最划算", "悬臂太软抗风侧摆大怎么优化")
+    /// on the unified design advisor path where the 5-domain deterministic planner & ANSYS calibration pack run —
+    /// while strictly preserving formal standard/clause/diagram lookup routing to local RAG!
+    /// </summary>
+    public static bool IsDemandDrivenIntelligentDesignRequest(string input, string normalizedInput)
+    {
+        if (string.IsNullOrWhiteSpace(input) || string.IsNullOrWhiteSpace(normalizedInput))
+        {
+            return false;
+        }
+
+        // Formal standard citation, clause, or diagram lookup MUST still route to verified local RAG.
+        if (StandardCodeRegex.IsMatch(input) ||
+            ExplicitNormativeLookupTerms.Any(term => input.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+            input.Contains("附图", StringComparison.Ordinal) ||
+            input.Contains("插图", StringComparison.Ordinal) ||
+            input.Contains("示意图", StringComparison.Ordinal) ||
+            input.Contains("焊缝质量等级", StringComparison.Ordinal) ||
+            input.Contains("安全系数是多少", StringComparison.Ordinal) ||
+            input.Contains("许用应力是多少", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var demand = LlmWpfPrototype.Services.Design.IntelligentDesignPlannerService.ParseDemand(input);
+        return demand.IsDemandDrivenDesignIntent;
     }
 
     public static bool ShouldPreservePendingCadPlan(

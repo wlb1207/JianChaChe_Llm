@@ -72,7 +72,9 @@ public static class BridgeCarDesignKnowledgeService
         sb.AppendLine(BuildVehicleBaselineAndRangeSummary());
 
         var input = currentUserInput?.Trim() ?? string.Empty;
+        var fiveDomainPlan = IntelligentDesignPlannerService.GeneratePlan(input, activeProject);
         var wantsDesignGuidance = string.IsNullOrWhiteSpace(input) ||
+                                  fiveDomainPlan.Demand.IsDemandDrivenDesignIntent ||
                                   DesignGuidanceTriggerTerms.Any(term => input.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
                                   CandidateSpecRegex.IsMatch(input) ||
                                   StandaloneWallThicknessRegex.IsMatch(input);
@@ -175,6 +177,12 @@ public static class BridgeCarDesignKnowledgeService
                     }
                 }
             }
+        }
+
+        if (fiveDomainPlan.Demand.IsDemandDrivenDesignIntent)
+        {
+            sb.AppendLine();
+            sb.AppendLine(fiveDomainPlan.ToPromptBlock());
         }
 
         return sb.ToString().TrimEnd();

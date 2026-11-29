@@ -1,0 +1,772 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using LlmWpfPrototype.Models;
+
+namespace LlmWpfPrototype.Services.Design;
+
+public enum DesignDemandPerspective
+{
+    None = 0,
+    Lightweighting = 1,
+    StiffnessAndWind = 2,
+    StrengthAndLoadUpgrade = 3,
+    CorrosionCompliance = 4,
+    MaterialSynergy = 5,
+    FailureOrRedundancyDiagnosis = 6
+}
+
+public enum CorrosionEnvironmentLevel
+{
+    Mild = 0,
+    Moderate = 1,
+    Severe = 2
+}
+
+/// <summary>
+/// Concrete numeric parameter target for both Module B (ANSYS 18.0 ApdlBatchRunner)
+/// and Module C (SolidWorks Tier-1 5-domain zero-interference transactional actuator).
+/// </summary>
+public sealed record FiveDomainParameterTarget(
+    decimal UpperB,
+    decimal UpperH,
+    decimal UpperT,
+    decimal LowerB,
+    decimal LowerH,
+    decimal LowerT,
+    decimal Col70T,
+    decimal WebT,
+    decimal TowerT,
+    decimal PlateMidT,
+    decimal PlateIncT,
+    double PlateMatRatio = 1.0,
+    double RatedLiveLoadKg = 1600.0)
+{
+    public IReadOnlyDictionary<string, double> ToApdlNumericBindings() =>
+        new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["UPPER_B"] = (double)UpperB,
+            ["UPPER_H"] = (double)UpperH,
+            ["UPPER_T"] = (double)UpperT,
+            ["LOWER_B"] = (double)LowerB,
+            ["LOWER_H"] = (double)LowerH,
+            ["LOWER_T"] = (double)LowerT,
+            ["COL70_T"] = (double)Col70T,
+            ["WEB_T"] = (double)WebT,
+            ["TOWER_T"] = (double)TowerT,
+            ["T_PLATE_MID"] = (double)PlateMidT,
+            ["T_PLATE_INC"] = (double)PlateIncT,
+            ["PLATE_MAT_RATIO"] = PlateMatRatio,
+            ["LIVE_MID_N"] = Math.Round(RatedLiveLoadKg * 0.5 * 9.80665, 2),
+            ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2)
+        };
+}
+
+public sealed record ParsedEngineeringDemand(
+    bool IsDemandDrivenDesignIntent,
+    DesignDemandPerspective PrimaryPerspective,
+    IReadOnlyList<DesignDemandPerspective> ActivePerspectives,
+    CorrosionEnvironmentLevel CorrosionLevel,
+    bool CorrosionExplicitlySpecified,
+    double TargetRatedLiveLoadKg,
+    bool PreferNoWeightIncrease,
+    bool PreferNoStiffnessLoss,
+    bool PreferZeroInterferenceOnly,
+    bool MentionsPortalHBeam,
+    bool ProbesThinSteelWalkwayPlate,
+    decimal? ProbedPlateThicknessMm,
+    bool ProbesThinClosedTubeWall,
+    decimal? ProbedTubeWallMm,
+    bool ProbesWebOrTowerOuterChange);
+
+public sealed record FiveDomainDesignOption(
+    string OptionCode,
+    string ScenarioTag,
+    string Title,
+    string SpecSummary,
+    FiveDomainParameterTarget TargetParameters,
+    string CadTierBadge,
+    bool IsFullyAutoCadExecutable,
+    bool RequiresMaterialChangeNote,
+    double MassTotalKg,
+    double DeltaMassKg,
+    double DeltaMassPct,
+    double Lc1StressMpa,
+    double Lc1EtaPct,
+    double Lc1DeflectionMm,
+    double Lc2StressMpa,
+    double Lc2EtaPct,
+    double Lc2DeflectionMm,
+    double Lc2WindSwayMm,
+    double Lc4StaticStressMpa,
+    double Lc4EtaPct,
+    string RationaleSummary);
+
+public sealed record CounterfactualExclusionItem(
+    string RejectedAlternative,
+    string QuantitativeEvidence,
+    string EngineeringReason);
+
+public sealed record GuardrailAlertItem(
+    string Code,
+    string Severity,
+    string Title,
+    string Detail);
+
+public sealed record IntelligentDesignPlanResult(
+    ParsedEngineeringDemand Demand,
+    IReadOnlyList<DomainHealthCalibrationItem> DomainHealthProfile,
+    IReadOnlyList<FiveDomainDesignOption> RecommendedOptions,
+    CalibratedScenarioItem? TraditionalV2Comparison,
+    IReadOnlyList<CounterfactualExclusionItem> CounterfactualExclusions,
+    IReadOnlyList<GuardrailAlertItem> GuardrailAlerts,
+    FiveDomainCalibrationProfile Calibration)
+{
+    /// <summary>
+    /// Formats a deterministic, privacy-safe (zero drive paths), disclosure-safe (zero [E#] tags)
+    /// neuro-symbolic decision brief for injection into the unified design advisor LLM prompt.
+    /// </summary>
+    public string ToPromptBlock()
+    {
+        var sb = new StringBuilder();
+        var b = Calibration.Baseline;
+        var m = Calibration.MassCalibration;
+
+        sb.AppendLine("【阶段2.5实算校准的5域需求驱动智能设计推理简报（全部数据来自本地ANSYS 18.0 BC3 4工况实算与SolidWorks总装干涉实测，回答时请直接引用以下核实数据并给出反事实排除解释，严禁编造未经实算的新数值）】");
+        sb.AppendLine($"- 已识别用户工程需求视角：主视角={FormatPerspective(Demand.PrimaryPerspective)}" +
+                      (Demand.ActivePerspectives.Count > 1
+                          ? $"；兼顾视角={string.Join("、", Demand.ActivePerspectives.Skip(1).Select(FormatPerspective))}"
+                          : string.Empty) +
+                      $"；腐蚀环境约束={FormatCorrosion(Demand.CorrosionLevel)}" +
+                      (Demand.CorrosionExplicitlySpecified ? "（用户指定）" : "（室外桥梁常态默认，GB/T 3811 闭口管壁厚≥4.0 mm）") +
+                      $"；目标额定活载={Demand.TargetRatedLiveLoadKg:0} kg" +
+                      (Demand.PreferNoWeightIncrease ? "；偏好不增重/净减重" : string.Empty) +
+                      (Demand.PreferNoStiffnessLoss ? "；偏好不牺牲刚度" : string.Empty) +
+                      "。");
+
+        sb.AppendLine($"- 本车5域基准健康画像（ANSYS 18.0 BC3简支滚动约束，ESIZE=150mm 误差<0.12%，一阶模态 {Calibration.ModalFrequenciesHz.F1:0.000} Hz，悬挂总重 {b.MassTotalKg:0.0} kg，较SW标定误差 {m.CalibrationDeltaPct:+0.00;-0.00}%；基准 LC1={b.Lc1StressMpa:0.00} MPa/{b.Lc1DeflectionMm:0.00} mm，LC2偏载+6级风={b.Lc2StressMpa:0.00} MPa/{b.Lc2DeflectionMm:0.00} mm/侧摆 {b.Lc2WindSwayMm:0.00} mm，LC5纯活载挠度={b.Lc5LiveDeflectionMm:0.00} mm << L'/400={b.CantileverLiveDeflectionLimitJtt1430Mm:0.0} mm）：");
+        foreach (var d in DomainHealthProfile)
+        {
+            if (string.Equals(d.DomainId, "G6_PLATE", StringComparison.OrdinalIgnoreCase))
+            {
+                sb.AppendLine($"  * {d.DomainId} {d.Name}（{d.BaselineSpec}）：{d.ApdlMassKg:0.0} kg（占 {d.MassSharePct:0.0}%），非主承力悬臂铺板；钢板需满足 JT/T 1430 3.5 kN 局部踩踏校核（t≥3.5 mm）。");
+            }
+            else
+            {
+                sb.AppendLine($"  * {d.DomainId} {d.Name}（{d.BaselineSpec}）：{d.ApdlMassKg:0.0} kg（占 {d.MassSharePct:0.0}%），LC1={d.Lc1StressMpa:0.0} MPa（η={d.EtaLc1Pct:0.0}%），LC2={d.Lc2StressMpa:0.0} MPa（η={d.EtaLc2Pct:0.0}%），最大长细比 λ={d.MaxSlenderness:0.0}（截面 {d.SectionClass}），CAD模式={d.CadMode}。");
+            }
+        }
+
+        if (GuardrailAlerts.Count > 0)
+        {
+            sb.AppendLine("- 【确定性规范与干涉拦截/红线预警（回答时必须首屏向用户明确指出）】");
+            foreach (var alert in GuardrailAlerts)
+            {
+                sb.AppendLine($"  * [{alert.Severity}] {alert.Title}：{alert.Detail}");
+            }
+        }
+
+        if (RecommendedOptions.Count > 0)
+        {
+            sb.AppendLine("- 【按需求自动生成的 Pareto 排序候选方案（均已通过 ANSYS 18.0 5工况实算与三规范/局部板弯校验，无需用户自己凑尺寸）】");
+            foreach (var opt in RecommendedOptions)
+            {
+                var dmSign = opt.DeltaMassKg >= 0 ? "+" : string.Empty;
+                sb.AppendLine(
+                    $"  * 【{opt.OptionCode}】{opt.Title}（{opt.CadTierBadge}）" +
+                    $"\n    - 5域规格：{opt.SpecSummary}" +
+                    $"\n    - 实算性能：总重 {opt.MassTotalKg:0.0} kg（{dmSign}{opt.DeltaMassKg:0.0} kg / {dmSign}{opt.DeltaMassPct:0.00}%）；LC1满载 {opt.Lc1StressMpa:0.0} MPa（η={opt.Lc1EtaPct:0.0}%）/ 悬臂挠度 {opt.Lc1DeflectionMm:0.00} mm；LC2偏载+6级风 {opt.Lc2StressMpa:0.0} MPa（η={opt.Lc2EtaPct:0.0}%）/ 挠度 {opt.Lc2DeflectionMm:0.00} mm / 侧摆 {opt.Lc2WindSwayMm:0.00} mm；LC4 1.5倍静载 {opt.Lc4StaticStressMpa:0.0} MPa（η={opt.Lc4EtaPct:0.0}%）。" +
+                    $"\n    - 推荐依据：{opt.RationaleSummary}");
+            }
+        }
+
+        if (TraditionalV2Comparison is { } trad)
+        {
+            sb.AppendLine($"- 【与传统单域弦杆优化对照】：传统仅缩小上/下弦杆至 60×60×4 仅减重 {Math.Abs(trad.DeltaMassKg):0.0} kg（{trad.DeltaMassPct:0.00}%），却使 LC1 挠度恶化 +27.7% 至 {trad.Lc1DeflectionMm:0.00} mm、LC2 偏载+风载挠度升至 {trad.Lc2DeflectionMm:0.00} mm（逼近 GB/T 3811 限值 21.0 mm）、风摆增至 {trad.Lc2WindSwayMm:0.00} mm。");
+        }
+
+        if (CounterfactualExclusions.Count > 0)
+        {
+            sb.AppendLine("- 【定量反事实排除解释（回答时请主动向用户讲清“为什么不改其他部位/不采用常见误区”）】");
+            foreach (var cf in CounterfactualExclusions)
+            {
+                sb.AppendLine($"  * 排除项「{cf.RejectedAlternative}」：实算证据={cf.QuantitativeEvidence}；工程机理={cf.EngineeringReason}");
+            }
+        }
+
+        sb.AppendLine("- 【模型边界透明声明与下一步引导】：上述 ANSYS 实算针对 4 铰支点以下悬挂桁架本体（不含上方 H150 固定门架柔度、轮轨变形及 3D 焊趾局部应力集中 SCF≈1.5~2.0；30×30×3 护栏支座区存在 108~123 MPa 刚接次应力但低于许用值）。所有候选方案均不会擅自修改模型；用户选定方案后，可进一步进行本地 ANSYS 复核或在确认后通过 SolidWorks 零干涉执行器同步更新 3D 模型。");
+
+        return sb.ToString().TrimEnd();
+    }
+
+    private static string FormatPerspective(DesignDemandPerspective perspective) => perspective switch
+    {
+        DesignDemandPerspective.Lightweighting => "轻量化/降本减重",
+        DesignDemandPerspective.StiffnessAndWind => "刚度增强/抗风减摆",
+        DesignDemandPerspective.StrengthAndLoadUpgrade => "强度提升/载重升级",
+        DesignDemandPerspective.CorrosionCompliance => "腐蚀环境壁厚合规",
+        DesignDemandPerspective.MaterialSynergy => "走道板跨材减重/局部抗弯",
+        DesignDemandPerspective.FailureOrRedundancyDiagnosis => "整车5域受力体检与冗余诊断",
+        _ => "综合工程咨询"
+    };
+
+    private static string FormatCorrosion(CorrosionEnvironmentLevel level) => level switch
+    {
+        CorrosionEnvironmentLevel.Mild => "轻腐蚀（微弱，闭口管≥2.5 mm，薄板焊接<4 mm需防烧穿）",
+        CorrosionEnvironmentLevel.Severe => "强腐蚀/沿海高湿（闭口管强制≥6.0 mm）",
+        _ => "中腐蚀/室外桥梁常态（闭口管强制≥4.0 mm）"
+    };
+}
+
+/// <summary>
+/// Stage 3 Module A: Multi-Perspective Demand-Driven 5-Domain Neuro-Symbolic Design Brain.
+/// Translates high-level engineering goals (strength, stiffness, lightweighting, load upgrade,
+/// corrosion environment, material synergy, redundancy diagnosis) — WITHOUT requiring the user
+/// to know internal CAD part names or exact millimeters — into ANSYS-calibrated 5-domain Pareto
+/// design options, deterministic multi-code guardrails, and quantitative counterfactual exclusions.
+/// </summary>
+public static class IntelligentDesignPlannerService
+{
+    private static readonly Regex LiveLoadTonRegex = new(
+        @"(?<v>\d+(?:\.\d+)?)\s*(?:t|吨)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex LiveLoadKgRegex = new(
+        @"(?<v>\d{4})\s*(?:kg|公斤|千克)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PlateThicknessProbeRegex = new(
+        @"(?:走道板|花纹板|踏板|铺板|铝板)[^0-9\r\n]{0,14}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex TubeWallProbeRegex = new(
+        @"(?:壁厚|管壁|方管厚度)[^0-9\r\n]{0,10}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex OuterChangeRegex = new(
+        @"(?<w>\d{2,3})\s*[xX×*]\s*(?<h>\d{2,3})",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly string[] LightweightTerms =
+        ["减重", "轻量化", "降重", "省钢", "用钢量", "太重", "偏重", "死重", "降本", "瘦身", "减轻"];
+
+    private static readonly string[] StiffnessWindTerms =
+        ["刚度", "挠度", "变形", "太软", "偏软", "晃", "抗风", "风载", "侧摆", "大风", "台风", "刚性", "增刚"];
+
+    private static readonly string[] StrengthLoadTerms =
+        ["载重", "提载", "增载", "活载", "承载", "载荷升级", "多装", "多站人", "超载", "强度", "应力", "安全裕度", "扩容"];
+
+    private static readonly string[] CorrosionTerms =
+        ["强腐蚀", "严重腐蚀", "防腐", "重防腐", "沿海", "海边", "盐雾", "高湿", "跨海", "酸雨"];
+
+    private static readonly string[] MaterialDeckTerms =
+        ["走道板", "花纹板", "踏板", "铺板", "铝板", "铝花纹", "花纹铝", "铝合金", "换材", "跨材", "格栅"];
+
+    private static readonly string[] DiagnosisTerms =
+        ["体检", "冗余", "薄弱", "瓶颈", "受力分析", "受力分布", "优先改", "改哪里", "改哪", "哪个部位", "哪些部位", "效率比", "反事实", "整车优化", "整体优化", "综合优化", "智能设计"];
+
+    private static readonly string[] ExplicitActionVerbTerms =
+        ["优化", "怎么改", "如何改", "方案", "建议", "推荐", "设计", "提升", "降低", "压下来", "减小", "改善", "升级", "合规", "体检", "分析", "对比", "评估", "行不行", "可以吗", "能不能", "划算", "最好"];
+
+    public static ParsedEngineeringDemand ParseDemand(string? userInput, DesignProjectRecord? activeProject = null)
+    {
+        var input = userInput?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return new ParsedEngineeringDemand(false, DesignDemandPerspective.None, [], CorrosionEnvironmentLevel.Moderate,
+                false, 1600.0, false, false, false, false, false, null, false, null, false);
+        }
+
+        // Score each of the 6 engineering perspectives deterministically
+        var scores = new Dictionary<DesignDemandPerspective, int>
+        {
+            [DesignDemandPerspective.Lightweighting] = CountHits(input, LightweightTerms),
+            [DesignDemandPerspective.StiffnessAndWind] = CountHits(input, StiffnessWindTerms),
+            [DesignDemandPerspective.StrengthAndLoadUpgrade] = CountHits(input, StrengthLoadTerms),
+            [DesignDemandPerspective.CorrosionCompliance] = CountHits(input, CorrosionTerms),
+            [DesignDemandPerspective.MaterialSynergy] = CountHits(input, MaterialDeckTerms),
+            [DesignDemandPerspective.FailureOrRedundancyDiagnosis] = CountHits(input, DiagnosisTerms)
+        };
+
+        // Parse explicit payload upgrade numbers (e.g., "从 1.6 吨提到 2.4 吨", "2400kg", "提载50%")
+        double targetLoadKg = 1600.0;
+        var hasLoadContext = scores[DesignDemandPerspective.StrengthAndLoadUpgrade] > 0 ||
+                             input.Contains("额定", StringComparison.Ordinal);
+        if (hasLoadContext)
+        {
+            var tonMatches = LiveLoadTonRegex.Matches(input);
+            if (tonMatches.Count > 0)
+            {
+                var lastVal = tonMatches[^1].Groups["v"].Value;
+                if (double.TryParse(lastVal, NumberStyles.Float, CultureInfo.InvariantCulture, out var tons) && tons is >= 0.5 and <= 10.0)
+                {
+                    targetLoadKg = Math.Round(tons * 1000.0, 0);
+                    if (targetLoadKg > 1650.0)
+                    {
+                        scores[DesignDemandPerspective.StrengthAndLoadUpgrade] += 3;
+                    }
+                }
+            }
+            else
+            {
+                var kgMatches = LiveLoadKgRegex.Matches(input);
+                if (kgMatches.Count > 0)
+                {
+                    var lastVal = kgMatches[^1].Groups["v"].Value;
+                    if (double.TryParse(lastVal, NumberStyles.Float, CultureInfo.InvariantCulture, out var kg) && kg is >= 500 and <= 10000)
+                    {
+                        targetLoadKg = kg;
+                        if (targetLoadKg > 1650.0)
+                        {
+                            scores[DesignDemandPerspective.StrengthAndLoadUpgrade] += 3;
+                        }
+                    }
+                }
+                else if (input.Contains("50%", StringComparison.Ordinal))
+                {
+                    targetLoadKg = 2400.0;
+                    scores[DesignDemandPerspective.StrengthAndLoadUpgrade] += 2;
+                }
+            }
+        }
+
+        // Corrosion environment parsing (strictly defaults to Moderate outdoor bridge atmosphere!)
+        var corrosionLevel = CorrosionEnvironmentLevel.Moderate;
+        var corrosionExplicit = false;
+        if (input.Contains("强腐蚀", StringComparison.Ordinal) ||
+            input.Contains("严重腐蚀", StringComparison.Ordinal) ||
+            input.Contains("盐雾", StringComparison.Ordinal) ||
+            input.Contains("跨海", StringComparison.Ordinal) ||
+            input.Contains("高湿", StringComparison.Ordinal) ||
+            (input.Contains("沿海", StringComparison.Ordinal) && (input.Contains("腐蚀", StringComparison.Ordinal) || input.Contains("防腐", StringComparison.Ordinal) || input.Contains("壁厚", StringComparison.Ordinal))))
+        {
+            corrosionLevel = CorrosionEnvironmentLevel.Severe;
+            corrosionExplicit = true;
+            scores[DesignDemandPerspective.CorrosionCompliance] += 2;
+        }
+        else if (input.Contains("轻腐蚀", StringComparison.Ordinal) ||
+                 input.Contains("微弱腐蚀", StringComparison.Ordinal) ||
+                 input.Contains("干燥室内", StringComparison.Ordinal))
+        {
+            corrosionLevel = CorrosionEnvironmentLevel.Mild;
+            corrosionExplicit = true;
+            scores[DesignDemandPerspective.CorrosionCompliance] += 1;
+        }
+        else if (input.Contains("中腐蚀", StringComparison.Ordinal) || input.Contains("中等腐蚀", StringComparison.Ordinal))
+        {
+            corrosionLevel = CorrosionEnvironmentLevel.Moderate;
+            corrosionExplicit = true;
+            // Only count as CorrosionCompliance perspective if no primary goal (lightweight/stiffness/load/material) was stated.
+            if (scores[DesignDemandPerspective.Lightweighting] == 0 &&
+                scores[DesignDemandPerspective.StiffnessAndWind] == 0 &&
+                scores[DesignDemandPerspective.StrengthAndLoadUpgrade] == 0 &&
+                scores[DesignDemandPerspective.MaterialSynergy] == 0)
+            {
+                scores[DesignDemandPerspective.CorrosionCompliance] += 1;
+            }
+        }
+        else if (input.Contains("腐蚀", StringComparison.Ordinal) &&
+                 scores[DesignDemandPerspective.CorrosionCompliance] == 0)
+        {
+            scores[DesignDemandPerspective.CorrosionCompliance] += 1;
+        }
+
+        // Detect preferences & hazardous probes
+        var preferNoWeightGain = input.Contains("不增重", StringComparison.Ordinal) ||
+                                 input.Contains("别增重", StringComparison.Ordinal) ||
+                                 input.Contains("别超重", StringComparison.Ordinal) ||
+                                 input.Contains("不要超重", StringComparison.Ordinal) ||
+                                 input.Contains("净减重", StringComparison.Ordinal);
+
+        var preferNoStiffnessLoss = input.Contains("刚度不能", StringComparison.Ordinal) ||
+                                    input.Contains("不降刚度", StringComparison.Ordinal) ||
+                                    input.Contains("不影响刚度", StringComparison.Ordinal) ||
+                                    input.Contains("保持刚度", StringComparison.Ordinal) ||
+                                    input.Contains("挠度不能", StringComparison.Ordinal);
+
+        var preferZeroInterference = input.Contains("零干涉", StringComparison.Ordinal) ||
+                                     input.Contains("不改外廓", StringComparison.Ordinal) ||
+                                     input.Contains("不动外廓", StringComparison.Ordinal);
+
+        var mentionsPortalHBeam = input.Contains("门架", StringComparison.Ordinal) ||
+                                  input.Contains("H型钢", StringComparison.OrdinalIgnoreCase) ||
+                                  input.Contains("H150", StringComparison.OrdinalIgnoreCase) ||
+                                  input.Contains("HW175", StringComparison.OrdinalIgnoreCase) ||
+                                  input.Contains("HW150", StringComparison.OrdinalIgnoreCase);
+
+        // Probe thin steel walkway plate (< 3.5 mm)
+        decimal? probedPlateT = null;
+        var probesThinSteelPlate = false;
+        var plateMatch = PlateThicknessProbeRegex.Match(input);
+        if (plateMatch.Success &&
+            decimal.TryParse(plateMatch.Groups["t"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pt))
+        {
+            probedPlateT = pt;
+            var isAlMatch = plateMatch.Value.Contains("铝", StringComparison.Ordinal);
+            if (!isAlMatch && pt < 3.5m && pt > 0m)
+            {
+                probesThinSteelPlate = true;
+                scores[DesignDemandPerspective.MaterialSynergy] += 2;
+            }
+        }
+
+        // Probe thin closed tube wall (< 4.0 mm under Moderate, < 6.0 mm under Severe)
+        decimal? probedWallT = null;
+        var probesThinTubeWall = false;
+        var wallMatch = TubeWallProbeRegex.Match(input);
+        if (wallMatch.Success &&
+            decimal.TryParse(wallMatch.Groups["t"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var wt))
+        {
+            probedWallT = wt;
+            var minAllowed = corrosionLevel == CorrosionEnvironmentLevel.Severe ? 6.0m : 4.0m;
+            if (corrosionLevel != CorrosionEnvironmentLevel.Mild && wt < minAllowed && wt > 0m)
+            {
+                probesThinTubeWall = true;
+            }
+        }
+
+        // Probe outer envelope change on G3 webs or G4 end tower
+        var mentionsWebOrTower = input.Contains("腹杆", StringComparison.Ordinal) ||
+                                 input.Contains("塔架", StringComparison.Ordinal) ||
+                                 input.Contains("桁架3", StringComparison.Ordinal) ||
+                                 input.Contains("端塔", StringComparison.Ordinal);
+        var probesWebOrTowerOuter = false;
+        if (mentionsWebOrTower)
+        {
+            foreach (Match om in OuterChangeRegex.Matches(input))
+            {
+                if (decimal.TryParse(om.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ow) &&
+                    ow != 50m)
+                {
+                    probesWebOrTowerOuter = true;
+                    break;
+                }
+            }
+        }
+
+        var ranked = scores
+            .Where(kv => kv.Value > 0)
+            .OrderByDescending(kv => kv.Value)
+            .ThenBy(kv => PerspectiveTieBreaker(kv.Key))
+            .Select(kv => kv.Key)
+            .ToList();
+
+        var hasActionCue = ExplicitActionVerbTerms.Any(t => input.Contains(t, StringComparison.OrdinalIgnoreCase));
+        var isSingleMemberSpecOnlyQuery =
+            (input.Contains("上弦杆", StringComparison.Ordinal) || input.Contains("下弦杆", StringComparison.Ordinal) || input.Contains("下桁架", StringComparison.Ordinal)) &&
+            OuterChangeRegex.IsMatch(input) &&
+            ranked.Count <= 1 &&
+            !input.Contains("5域", StringComparison.OrdinalIgnoreCase) &&
+            !input.Contains("整车", StringComparison.Ordinal) &&
+            !input.Contains("方案", StringComparison.Ordinal) &&
+            !probesThinSteelPlate &&
+            !probesWebOrTowerOuter &&
+            targetLoadKg <= 1650.0;
+
+        var isDemandDriven = !isSingleMemberSpecOnlyQuery &&
+                             (ranked.Count >= 2 ||
+                              (ranked.Count == 1 && (hasActionCue || targetLoadKg > 1650.0 || probesThinSteelPlate || probesWebOrTowerOuter || mentionsPortalHBeam || scores[ranked[0]] >= 2)));
+
+        var primary = ranked.Count > 0 ? ranked[0] : DesignDemandPerspective.None;
+
+        return new ParsedEngineeringDemand(
+            IsDemandDrivenDesignIntent: isDemandDriven,
+            PrimaryPerspective: primary,
+            ActivePerspectives: ranked,
+            CorrosionLevel: corrosionLevel,
+            CorrosionExplicitlySpecified: corrosionExplicit,
+            TargetRatedLiveLoadKg: targetLoadKg,
+            PreferNoWeightIncrease: preferNoWeightGain,
+            PreferNoStiffnessLoss: preferNoStiffnessLoss,
+            PreferZeroInterferenceOnly: preferZeroInterference,
+            MentionsPortalHBeam: mentionsPortalHBeam,
+            ProbesThinSteelWalkwayPlate: probesThinSteelPlate,
+            ProbedPlateThicknessMm: probedPlateT,
+            ProbesThinClosedTubeWall: probesThinTubeWall,
+            ProbedTubeWallMm: probedWallT,
+            ProbesWebOrTowerOuterChange: probesWebOrTowerOuter);
+    }
+
+    public static IntelligentDesignPlanResult GeneratePlan(
+        string? userInput,
+        DesignProjectRecord? activeProject = null,
+        FiveDomainCalibrationProfile? explicitProfile = null)
+    {
+        var profile = explicitProfile ?? FiveDomainCalibrationProfileLoader.Load();
+        var demand = ParseDemand(userInput, activeProject);
+        var smap = profile.CalibratedScenarios.ToDictionary(s => s.Tag, StringComparer.OrdinalIgnoreCase);
+
+        var alerts = BuildGuardrailAlerts(demand, profile);
+        var options = BuildRecommendedOptions(demand, smap);
+        var counterfactuals = BuildCounterfactualExclusions(demand, profile);
+        smap.TryGetValue("S01_TRAD_V2_CHORD_60x4", out var tradComparison);
+
+        return new IntelligentDesignPlanResult(
+            Demand: demand,
+            DomainHealthProfile: profile.Domains,
+            RecommendedOptions: options,
+            TraditionalV2Comparison: tradComparison,
+            CounterfactualExclusions: counterfactuals,
+            GuardrailAlerts: alerts,
+            Calibration: profile);
+    }
+
+    public static string? TryBuildPromptGuidanceBlock(string? userInput, DesignProjectRecord? activeProject = null)
+    {
+        var plan = GeneratePlan(userInput, activeProject);
+        if (!plan.Demand.IsDemandDrivenDesignIntent)
+        {
+            return null;
+        }
+
+        return plan.ToPromptBlock();
+    }
+
+    private static List<GuardrailAlertItem> BuildGuardrailAlerts(
+        ParsedEngineeringDemand demand,
+        FiveDomainCalibrationProfile profile)
+    {
+        var alerts = new List<GuardrailAlertItem>();
+        var pg = profile.LocalPlateGuard;
+
+        if (demand.ProbesThinSteelWalkwayPlate)
+        {
+            var tText = demand.ProbedPlateThicknessMm.HasValue ? $"{demand.ProbedPlateThicknessMm.Value:0.#} mm" : "<3.5 mm";
+            alerts.Add(new GuardrailAlertItem(
+                "LOCAL_PLATE_BENDING_BLOCK",
+                "硬拦截",
+                $"中跨钢走道花纹板减薄至 {tText} 无法通过局部踩踏校核",
+                $"按 {pg.StandardRef}，3.0 mm 钢花纹板局部弯曲应力达 {pg.Steel3p0mmStressRangeMpa}，存在超许用应力与踩踏鼓包发软风险；纯钢方案须保持 t≥{pg.SteelMinSafeThicknessMm:0.#} mm（局部应力 {pg.Steel3p5mmStressRangeMpa} MPa），或改用 5.0 mm 5052 铝花纹板（局部应力 {pg.Al5052_5p0mmStressRangeMpa}，且整车净减重 620 kg）。"));
+        }
+
+        if (demand.ProbesThinClosedTubeWall)
+        {
+            var minW = demand.CorrosionLevel == CorrosionEnvironmentLevel.Severe ? "6.0" : "4.0";
+            var envName = demand.CorrosionLevel == CorrosionEnvironmentLevel.Severe ? "强腐蚀沿海" : "中腐蚀室外桥梁";
+            var tText = demand.ProbedTubeWallMm.HasValue ? $"{demand.ProbedTubeWallMm.Value:0.#} mm" : "过薄";
+            alerts.Add(new GuardrailAlertItem(
+                "CORROSION_MIN_WALL_BLOCK",
+                "规范红线",
+                $"闭口方管壁厚 {tText} 低于 GB/T 3811 表 34 {envName}下限（{minW} mm）",
+                $"桥梁检查车室外服役默认按中腐蚀控制闭口管最小壁厚 ≥4.0 mm（强腐蚀 ≥6.0 mm）；若强行减薄至 <4.0 mm，仅适用于室内干燥轻腐蚀环境且须满足 GB/T 3811 5.9.2.2 薄板角焊缝防烧穿工艺要求。"));
+        }
+
+        if (demand.CorrosionLevel == CorrosionEnvironmentLevel.Mild && demand.CorrosionExplicitlySpecified)
+        {
+            alerts.Add(new GuardrailAlertItem(
+                "MILD_CORROSION_ADVISORY",
+                "工艺提醒",
+                "已按用户指定的轻腐蚀环境评估，但室外桥梁建议优先复核中腐蚀 ≥4.0 mm 方案",
+                "GB/T 3811 表 34 允许微弱腐蚀闭口管下探至 2.5~3.5 mm，但 <4.0 mm 需加强焊接防烧穿控制，且室外跨河/跨线桥仍推荐默认保留 t≥4.0 mm。"));
+        }
+
+        if (demand.ProbesWebOrTowerOuterChange)
+        {
+            alerts.Add(new GuardrailAlertItem(
+                "SW_INTERFERENCE_OUTER_LOCK",
+                "零干涉拦截",
+                "主桁架 50 腹杆（G3）与端部塔架（G4）禁止修改 50×50 外廓尺寸",
+                "SolidWorks 714 实例总装实测表明：腹杆扩外廓至 60×60 会引发 +139 处穿模干涉（+3,605.5 cm³）及 +2 处配合警告，端塔缩外廓至 45×45 也会新增 +2 处干涉；自动改模策略已强制锁定 50×50 外廓、仅调节壁厚（实测 0 错误、0 警告、0 新增干涉）。"));
+        }
+
+        if (demand.MentionsPortalHBeam)
+        {
+            alerts.Add(new GuardrailAlertItem(
+                "PORTAL_HBEAM_TIER2_ADVISORY",
+                "Tier 2 工艺提示",
+                "固定门架 H150（G5）列为设计咨询与工艺变更提示域，不自动改模",
+                profile.PortalHBeamAdvisory.Note));
+        }
+
+        return alerts;
+    }
+
+    private static List<FiveDomainDesignOption> BuildRecommendedOptions(
+        ParsedEngineeringDemand demand,
+        Dictionary<string, CalibratedScenarioItem> smap)
+    {
+        var tags = new List<(string Code, string Tag)>();
+
+        if (demand.CorrosionLevel == CorrosionEnvironmentLevel.Severe)
+        {
+            tags.Add(("方案1（强腐蚀强制合规）", "S08_OURS_SEVERE_CORR_T6"));
+            tags.Add(("方案2（若局部防腐蚀涂层可降级中腐蚀之刚度增强）", "S05_OURS_STIFF_LIGHT"));
+        }
+        else if (demand.PrimaryPerspective == DesignDemandPerspective.StrengthAndLoadUpgrade || demand.TargetRatedLiveLoadKg > 1650.0)
+        {
+            tags.Add(("方案1（+50% 载重 2400kg 高效协同推荐）", "S07_OURS_LOAD_2400KG_OPT"));
+            tags.Add(("方案2（常规 1600kg 下高强度+高刚度净减重）", "S05_OURS_STIFF_LIGHT"));
+            tags.Add(("对照（原车不改直接承载 2400kg 风险对比）", "S06_BASE_LOAD_2400KG"));
+        }
+        else if (demand.PrimaryPerspective == DesignDemandPerspective.StiffnessAndWind)
+        {
+            tags.Add(("方案1（刚度/抗风增强 + 净减重首选）", "S05_OURS_STIFF_LIGHT"));
+            tags.Add(("方案2（纯壁厚零干涉：削端塔+走道板实现越轻越刚）", "S02_OURS_TIP_G4T4_P35"));
+            if (!demand.PreferNoWeightIncrease)
+            {
+                tags.Add(("方案3（重型全壁厚 6mm 强刚度抗风储备）", "S08_OURS_SEVERE_CORR_T6"));
+            }
+        }
+        else if (demand.PrimaryPerspective == DesignDemandPerspective.MaterialSynergy)
+        {
+            tags.Add(("方案1（进阶跨材首选：5域减重 + 5mm 铝花纹走道板）", "S04_OURS_MOD_LW_AL5MM"));
+            tags.Add(("方案2（纯钢合规方案：中腐蚀 5 域零干涉 + 3.5mm 钢走道板）", "S03_OURS_MOD_LW_T4_P35"));
+            tags.Add(("方案3（最小改动：仅改端塔 4mm + 钢走道 3.5mm）", "S02_OURS_TIP_G4T4_P35"));
+        }
+        else if (demand.PrimaryPerspective == DesignDemandPerspective.FailureOrRedundancyDiagnosis)
+        {
+            tags.Add(("方案1（针对 G4/G6 高冗余区优先瘦身：越轻越刚）", "S02_OURS_TIP_G4T4_P35"));
+            tags.Add(("方案2（中腐蚀 5 域全面零干涉均衡减重）", "S03_OURS_MOD_LW_T4_P35"));
+            tags.Add(("方案3（补强 G1/G2 刚度瓶颈 + 削减 G4/G6 死重）", "S05_OURS_STIFF_LIGHT"));
+        }
+        else
+        {
+            // Default / Lightweighting perspective
+            if (demand.PreferNoStiffnessLoss)
+            {
+                tags.Add(("方案1（严格 Pareto 占优：越轻越刚纯钢零干涉）", "S02_OURS_TIP_G4T4_P35"));
+                tags.Add(("方案2（跨材极限减重且反超原车刚度：5域+5mm铝走道）", "S04_OURS_MOD_LW_AL5MM"));
+                tags.Add(("方案3（纯钢中腐蚀 5 域均衡零干涉减重）", "S03_OURS_MOD_LW_T4_P35"));
+            }
+            else
+            {
+                tags.Add(("方案1（默认推荐：中腐蚀 5 域零干涉纯钢减重）", "S03_OURS_MOD_LW_T4_P35"));
+                tags.Add(("方案2（保守零干涉：仅减端塔+走道板实现越轻越刚）", "S02_OURS_TIP_G4T4_P35"));
+                tags.Add(("方案3（进阶跨材协同：5域减重+5mm铝花纹板）", "S04_OURS_MOD_LW_AL5MM"));
+            }
+        }
+
+        var result = new List<FiveDomainDesignOption>();
+        foreach (var (code, tag) in tags)
+        {
+            if (!smap.TryGetValue(tag, out var s))
+            {
+                continue;
+            }
+
+            result.Add(ToDesignOption(code, s));
+        }
+
+        return result;
+    }
+
+    private static FiveDomainDesignOption ToDesignOption(string optionCode, CalibratedScenarioItem s)
+    {
+        var target = BuildTargetParameters(s.Tag);
+        var isAl = string.Equals(s.Tag, "S04_OURS_MOD_LW_AL5MM", StringComparison.OrdinalIgnoreCase);
+        var isAutoCad = !string.Equals(s.Tag, "S06_BASE_LOAD_2400KG", StringComparison.OrdinalIgnoreCase);
+
+        return new FiveDomainDesignOption(
+            OptionCode: optionCode,
+            ScenarioTag: s.Tag,
+            Title: s.Title,
+            SpecSummary: s.SpecSummary,
+            TargetParameters: target,
+            CadTierBadge: s.CadTierBadge,
+            IsFullyAutoCadExecutable: isAutoCad,
+            RequiresMaterialChangeNote: isAl,
+            MassTotalKg: s.MassTotalKg,
+            DeltaMassKg: s.DeltaMassKg,
+            DeltaMassPct: s.DeltaMassPct,
+            Lc1StressMpa: s.Lc1StressMpa,
+            Lc1EtaPct: s.Lc1EtaPct,
+            Lc1DeflectionMm: s.Lc1DeflectionMm,
+            Lc2StressMpa: s.Lc2StressMpa,
+            Lc2EtaPct: s.Lc2EtaPct,
+            Lc2DeflectionMm: s.Lc2DeflectionMm,
+            Lc2WindSwayMm: s.Lc2WindSwayMm,
+            Lc4StaticStressMpa: s.Lc4StaticStressMpa,
+            Lc4EtaPct: s.Lc4EtaPct,
+            RationaleSummary: s.EngineeringNotes);
+    }
+
+    private static FiveDomainParameterTarget BuildTargetParameters(string scenarioTag) => scenarioTag switch
+    {
+        "S02_OURS_TIP_G4T4_P35" => new(70, 70, 5, 70, 70, 5, 5, 5, 4, 3.5m, 3.5m),
+        "S03_OURS_MOD_LW_T4_P35" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m),
+        "S04_OURS_MOD_LW_AL5MM" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 5.0m, 5.0m, PlateMatRatio: 0.34395),
+        "S05_OURS_STIFF_LIGHT" => new(80, 80, 5, 80, 80, 5, 5, 5, 4, 3.5m, 3.5m),
+        "S06_BASE_LOAD_2400KG" => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m, RatedLiveLoadKg: 2400.0),
+        "S07_OURS_LOAD_2400KG_OPT" => new(80, 80, 5, 80, 80, 6, 5, 5, 4, 4.0m, 3.5m, RatedLiveLoadKg: 2400.0),
+        "S08_OURS_SEVERE_CORR_T6" => new(70, 70, 6, 70, 70, 6, 6, 6, 6, 4.0m, 4.0m),
+        _ => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m)
+    };
+
+    private static List<CounterfactualExclusionItem> BuildCounterfactualExclusions(
+        ParsedEngineeringDemand demand,
+        FiveDomainCalibrationProfile profile)
+    {
+        var emap = profile.EfficiencyMatrix.ToDictionary(e => e.Tag, StringComparer.OrdinalIgnoreCase);
+        var items = new List<CounterfactualExclusionItem>();
+
+        if (demand.PrimaryPerspective is DesignDemandPerspective.StiffnessAndWind or DesignDemandPerspective.StrengthAndLoadUpgrade)
+        {
+            if (emap.TryGetValue("P11_G3_T6", out var g3Up) && emap.TryGetValue("P03_G1_80x80x5", out var g1Out))
+            {
+                items.Add(new CounterfactualExclusionItem(
+                    "不采用加厚主桁架 50 腹杆（G3）来提刚度",
+                    $"G3 增厚至 6mm 需多耗 {g3Up.DeltaMassKg:+0.0;-0.0} kg 钢材，降挠效率比 Ef 仅 {g3Up.EfLc1MmPer100Kg:+0.000;-0.000} mm/100kg；而上弦扩外廓 80×80×5 仅增重 {g1Out.DeltaMassKg:+0.0;-0.0} kg，Ef 高达 {g1Out.EfLc1MmPer100Kg:+0.000;-0.000} mm/100kg（效率差 30 倍）",
+                    "腹杆主要承担剪力，对 7.35 m 大悬臂整体弯曲惯性矩贡献极微，盲目加厚反而增加悬臂自重弯矩。"));
+            }
+
+            if (emap.TryGetValue("P01_G1_T6", out var g1Wall) && emap.TryGetValue("P03_G1_80x80x5", out var g1Env))
+            {
+                items.Add(new CounterfactualExclusionItem(
+                    "提刚度时不优先靠单纯增厚弦杆壁厚（70×70×6），而优先扩外廓（80×80×5）",
+                    $"上弦 80×80×5 比 70×70×6 少用 16.0 kg 钢材，降挠效率比高 1.55 倍（{g1Env.EfLc1MmPer100Kg:+0.000;-0.000} vs {g1Wall.EfLc1MmPer100Kg:+0.000;-0.000} mm/100kg），6 级风侧摆多降 0.74 mm",
+                    "方管抗弯惯性矩与外轮廓尺寸呈三次方增长关系，在通道净宽充裕（1270→1260 mm >> 800 mm）时扩外廓收益远大于堆壁厚。"));
+            }
+        }
+        else
+        {
+            items.Add(new CounterfactualExclusionItem(
+                "不优先靠缩减上/下主弦杆外廓（如 60×60×4）来减重",
+                "传统单域缩小弦杆仅减重 348.3 kg（-6.23%），却使 LC1 挠度暴增 +27.7%（11.05→14.11 mm）、LC2 风载挠度飙至 19.16 mm；而本文优先减薄端部塔架 G4（Ef=-0.276）与走道板 G6（Ef=-0.190），仅改此二域就能零干涉减重 282.8 kg 且反降挠度 -6.0%",
+                "G4 端部塔架（805 kg）位于 7.35 m 悬臂最远端但强度利用率仅 8.8%，属于典型的“悬臂端高杠杆低利用死重”，先削端部死重可同时减轻主结构根部弯矩。"));
+        }
+
+        // Always include local plate 3.0mm exclusion when lightweighting / material / diagnosis
+        if (demand.PrimaryPerspective is DesignDemandPerspective.Lightweighting
+            or DesignDemandPerspective.MaterialSynergy
+            or DesignDemandPerspective.FailureOrRedundancyDiagnosis
+            or DesignDemandPerspective.None)
+        {
+            items.Add(new CounterfactualExclusionItem(
+                "不直接把中跨钢走道花纹板减薄至 3.0 mm",
+                "中跨横肋实测间距 358~558 mm，在 JT/T 1430 3.5 kN 局部集中荷载下，3.0 mm 钢板简支弯曲应力达 311 MPa（超 Q355B 许用 239.9 MPa）且局部挠度达 5.5~11.3 mm",
+                "整体有限元将走道板简化为质量块，必须叠加局部板壳抗弯硬约束：纯钢板守住 3.5 mm 安全底线，若要进一步减重 620 kg 须走 5.0 mm 铝花纹板跨材路线。"));
+        }
+
+        // Always include CAD zero-interference exclusion for G3/G4 outer & G5 portal
+        items.Add(new CounterfactualExclusionItem(
+            "不对 50 腹杆/端塔改外廓，也不自动修改固定门架 H150（G5）",
+            "SolidWorks 总装干涉实测：G3 扩 60×60 新增 +139 处穿模干涉（+3,605.5 cm³）；G5 门架增厚/缩外廓与腹板内焊加劲肋新增 +58~+96 处干涉",
+            "坚持“弦杆可扩外廓（带红管联动）+ 腹杆/端塔/端柱锁外廓仅调壁厚 + 门架仅作工艺变更提示”的工程分层，确保软件自动改模 100% 零干涉。"));
+
+        return items;
+    }
+
+    private static int CountHits(string text, string[] keywords)
+    {
+        var count = 0;
+        foreach (var kw in keywords)
+        {
+            if (text.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int PerspectiveTieBreaker(DesignDemandPerspective p) => p switch
+    {
+        DesignDemandPerspective.CorrosionCompliance => 0,
+        DesignDemandPerspective.StrengthAndLoadUpgrade => 1,
+        DesignDemandPerspective.StiffnessAndWind => 2,
+        DesignDemandPerspective.MaterialSynergy => 3,
+        DesignDemandPerspective.Lightweighting => 4,
+        DesignDemandPerspective.FailureOrRedundancyDiagnosis => 5,
+        _ => 99
+    };
+}

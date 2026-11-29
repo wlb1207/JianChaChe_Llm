@@ -2210,6 +2210,104 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS multimodal image recognition: preprocessing, 4-image cap, zero-typing send, Method-2 presets, OpenAI image_url payload & persistence");
 }
 
+// =========================================================================
+// Stage 3 Module A Checks: 6-Perspective Demand-Driven 5-Domain Brain,
+// Quantitative Counterfactual Exclusions, Guardrails & Chat Routing
+// =========================================================================
+{
+    var cal = FiveDomainCalibrationProfileLoader.Load();
+    Require(cal.Domains.Count == 6 && cal.EfficiencyMatrix.Count >= 10 && cal.CalibratedScenarios.Count >= 7,
+        $"5-domain calibration JSON did not load completely: domains={cal.Domains.Count}, eff={cal.EfficiencyMatrix.Count}, scen={cal.CalibratedScenarios.Count}");
+    Require(Math.Abs(cal.Baseline.MassTotalKg - 5587.63) < 0.1 && Math.Abs(cal.ModalFrequenciesHz.F1 - 1.280) < 0.01,
+        $"Stage 2.5 BC3 baseline calibration mismatch: M={cal.Baseline.MassTotalKg}, F1={cal.ModalFrequenciesHz.F1}");
+
+    // Perspective 1: Lightweighting without part names or millimeters
+    var lwPlan = IntelligentDesignPlannerService.GeneratePlan("中腐蚀环境下帮我做个轻量化减重方案，不要影响安全");
+    Require(lwPlan.Demand.IsDemandDrivenDesignIntent &&
+            lwPlan.Demand.PrimaryPerspective == DesignDemandPerspective.Lightweighting &&
+            lwPlan.Demand.CorrosionLevel == CorrosionEnvironmentLevel.Moderate &&
+            lwPlan.RecommendedOptions.Any(o => o.ScenarioTag == "S03_OURS_MOD_LW_T4_P35" && o.DeltaMassKg < -750) &&
+            lwPlan.RecommendedOptions.Any(o => o.ScenarioTag == "S02_OURS_TIP_G4T4_P35") &&
+            lwPlan.CounterfactualExclusions.Any(c => c.QuantitativeEvidence.Contains("-0.276", StringComparison.Ordinal)) &&
+            lwPlan.CounterfactualExclusions.Any(c => c.QuantitativeEvidence.Contains("311 MPa", StringComparison.Ordinal)),
+        "Lightweighting demand plan did not generate expected 5-domain Pareto options and counterfactual exclusions.");
+
+    // Perspective 2: Stiffness & coastal wind without weight gain
+    var stiffPlan = IntelligentDesignPlannerService.GeneratePlan("悬臂端感觉有点软，沿海大风侧摆大，怎么把刚度和抗风提上来，最好别增重");
+    Require(stiffPlan.Demand.IsDemandDrivenDesignIntent &&
+            stiffPlan.Demand.PrimaryPerspective == DesignDemandPerspective.StiffnessAndWind &&
+            stiffPlan.Demand.PreferNoWeightIncrease &&
+            stiffPlan.RecommendedOptions[0].ScenarioTag == "S05_OURS_STIFF_LIGHT" &&
+            stiffPlan.RecommendedOptions[0].DeltaMassKg < 0 &&
+            stiffPlan.CounterfactualExclusions.Any(c => c.QuantitativeEvidence.Contains("+0.022", StringComparison.Ordinal)),
+        "Stiffness+wind demand plan did not rank S05 first or cite G3 Ef=+0.022 counterfactual.");
+
+    // Perspective 3: +50% Rated Load Upgrade (1.6t -> 2.4t) & APDL bindings check
+    var loadPlan = IntelligentDesignPlannerService.GeneratePlan("我想把额定载重从 1.6 吨提到 2.4 吨，结构怎么配合改最划算");
+    Require(loadPlan.Demand.IsDemandDrivenDesignIntent &&
+            loadPlan.Demand.PrimaryPerspective == DesignDemandPerspective.StrengthAndLoadUpgrade &&
+            Math.Abs(loadPlan.Demand.TargetRatedLiveLoadKg - 2400.0) < 1.0 &&
+            loadPlan.RecommendedOptions[0].ScenarioTag == "S07_OURS_LOAD_2400KG_OPT",
+        "Load-upgrade 2.4t demand plan did not parse 2400kg or select S07.");
+    var loadPrompt = loadPlan.ToPromptBlock();
+    Require(loadPrompt.Contains("82.6 MPa", StringComparison.Ordinal) &&
+            loadPrompt.Contains("9.94 mm", StringComparison.Ordinal) &&
+            loadPrompt.Contains("+221.5 kg", StringComparison.Ordinal) &&
+            loadPrompt.Contains("+88.8 kg", StringComparison.Ordinal) &&
+            !loadPrompt.Contains("831 MPa", StringComparison.Ordinal),
+        "Prompt block numeric formatting regression detected: " + loadPrompt);
+
+    var apdlBindings = loadPlan.RecommendedOptions[0].TargetParameters.ToApdlNumericBindings();
+    Require(Math.Abs(apdlBindings["LIVE_MID_N"] - 11767.98) < 0.1 && Math.Abs(apdlBindings["UPPER_B"] - 80.0) < 0.01,
+        "S07 APDL numeric bindings mismatch.");
+
+    // Perspective 4: Severe Coastal Corrosion compliance
+    var corrPlan = IntelligentDesignPlannerService.GeneratePlan("沿海高湿盐雾强腐蚀环境，这套检查车怎么改才能满足防腐蚀要求");
+    Require(corrPlan.Demand.IsDemandDrivenDesignIntent &&
+            corrPlan.Demand.CorrosionLevel == CorrosionEnvironmentLevel.Severe &&
+            corrPlan.RecommendedOptions[0].ScenarioTag == "S08_OURS_SEVERE_CORR_T6",
+        "Severe corrosion demand plan did not enforce t>=6mm S08 scheme.");
+
+    // Perspective 5: Material Synergy + 3.0mm Steel Walkway Plate Hard Guardrail Block
+    var platePlan = IntelligentDesignPlannerService.GeneratePlan("走道花纹板减薄到 3mm 行不行？或者换铝花纹板能轻多少？");
+    Require(platePlan.Demand.IsDemandDrivenDesignIntent &&
+            platePlan.Demand.ProbesThinSteelWalkwayPlate &&
+            platePlan.GuardrailAlerts.Any(a => a.Code == "LOCAL_PLATE_BENDING_BLOCK") &&
+            platePlan.RecommendedOptions.Any(o => o.ScenarioTag == "S04_OURS_MOD_LW_AL5MM" && o.RequiresMaterialChangeNote),
+        "Thin 3.0mm steel walkway plate probe was not blocked or did not offer 5mm Al deck option.");
+
+    // Perspective 6: Diagnosis + G3 Outer Interference Lock + G5 Portal Tier-2 Advisory
+    var diagPlan = IntelligentDesignPlannerService.GeneratePlan("帮我做个整车受力体检，哪些部位最冗余？另外腹杆改成 60x60 或者改门架 H150 行不行？");
+    Require(diagPlan.Demand.IsDemandDrivenDesignIntent &&
+            diagPlan.GuardrailAlerts.Any(a => a.Code == "SW_INTERFERENCE_OUTER_LOCK") &&
+            diagPlan.GuardrailAlerts.Any(a => a.Code == "PORTAL_HBEAM_TIER2_ADVISORY"),
+        "Diagnosis + G3 outer + G5 portal H150 guardrails were not triggered.");
+
+    // End-to-end MainViewModel routing, privacy & disclosure guard check
+    var designBefore = llm.DesignRequests.Count;
+    var ragBefore = llm.KnowledgeRequests.Count;
+    var cadBefore = cad.MutatingCalls;
+    await SendAsync(vm, "我想给这台检查车做轻量化减重，不要影响刚度和安全，怎么改最划算？");
+    var brainCtx = llm.LastOptions?.RuntimeContextSummary ?? string.Empty;
+    Require(llm.DesignRequests.Count == designBefore + 1 &&
+            llm.KnowledgeRequests.Count == ragBefore &&
+            llm.LastOptions?.ReplyOnlyMode == true &&
+            cad.MutatingCalls == cadBefore &&
+            brainCtx.Contains("阶段2.5实算校准的5域需求驱动智能设计推理简报", StringComparison.Ordinal) &&
+            brainCtx.Contains("定量反事实排除解释", StringComparison.Ordinal) &&
+            !brainCtx.Contains(":\\", StringComparison.Ordinal),
+        "Demand-driven lightweighting turn did not stay on unified advisor path or leaked private paths: " + brainCtx);
+    rejectLegacy.Invoke(null, new object?[] { llm.DesignRequests.Last().History, brainCtx });
+
+    // Formal standard citation query MUST still route to verified local RAG (zero routing regression!)
+    var ragBeforeNorm = llm.KnowledgeRequests.Count;
+    await SendAsync(vm, "按 GB/T 3811 静强度安全系数是多少？");
+    Require(llm.KnowledgeRequests.Count == ragBeforeNorm + 1,
+        "Formal GB/T 3811 standard lookup was misrouted away from local RAG!");
+
+    Console.WriteLine("PASS Stage 3 Module A: 6-perspective 5-domain brain, counterfactual exclusions, local-plate/corrosion/interference guardrails & routing");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
