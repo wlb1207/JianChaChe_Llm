@@ -39,7 +39,8 @@ public sealed record LlmChatRequestOptions(
     string? IntentLabel = null,
     bool AllowApdlLauncherAction = false,
     string? RuntimeContextSummary = null,
-    IReadOnlyList<LlmImagePayload>? UserImages = null);
+    IReadOnlyList<LlmImagePayload>? UserImages = null,
+    Action<string>? OnStreamingDelta = null);
 
 public interface ILlmService
 {

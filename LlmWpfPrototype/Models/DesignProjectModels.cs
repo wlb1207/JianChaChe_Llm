@@ -357,6 +357,10 @@ public sealed class FiveDomainStateRecord
     public decimal PlateIncT { get; set; } = 4.0m;
     public double PlateMatRatio { get; set; } = 1.0;
     public double RatedLiveLoadKg { get; set; } = 1600.0;
+    public decimal PortalTf { get; set; } = 7.0m;
+    public decimal PortalTw { get; set; } = 10.0m;
+    public decimal GuardrailT { get; set; } = 3.0m;
+    public decimal FlangeT { get; set; } = 20.0m;
     public string Source { get; set; } = "母型基准";
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
@@ -372,14 +376,15 @@ public sealed class FiveDomainStateRecord
 
     [JsonIgnore]
     public string CompactSummary =>
-        $"G1={UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}, G2={LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}, G2C=t{Col70T:0.#}, G3=t{WebT:0.#}, G4=t{TowerT:0.#}, G6={PlateSpecText}";
+        $"上弦 {UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}、下弦 {LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}、端柱 t{Col70T:0.#}、腹杆 t{WebT:0.#}、端塔/爬梯 t{TowerT:0.#}、门架 H150(t_f={PortalTf:0.#}/t_w={PortalTw:0.#})、走道板 {PlateSpecText}、护栏 t{GuardrailT:0.#}、法兰 t{FlangeT:0.#}";
 
     public FiveDomainParameterTarget ToParameterTarget() => new(
         UpperB, UpperH, UpperT,
         LowerB, LowerH, LowerT,
         Col70T, WebT, TowerT,
         PlateMidT, PlateIncT,
-        PlateMatRatio, RatedLiveLoadKg);
+        PlateMatRatio, RatedLiveLoadKg,
+        PortalTf, PortalTw, GuardrailT, FlangeT);
 
     public static FiveDomainStateRecord FromParameterTarget(FiveDomainParameterTarget target, string source) => new()
     {
@@ -396,6 +401,10 @@ public sealed class FiveDomainStateRecord
         PlateIncT = target.PlateIncT,
         PlateMatRatio = target.PlateMatRatio,
         RatedLiveLoadKg = target.RatedLiveLoadKg,
+        PortalTf = target.PortalTf,
+        PortalTw = target.PortalTw,
+        GuardrailT = target.GuardrailT,
+        FlangeT = target.FlangeT,
         Source = source,
         UpdatedAt = DateTime.Now
     };
@@ -415,6 +424,10 @@ public sealed class FiveDomainStateRecord
         PlateIncT = PlateIncT,
         PlateMatRatio = PlateMatRatio,
         RatedLiveLoadKg = RatedLiveLoadKg,
+        PortalTf = PortalTf,
+        PortalTw = PortalTw,
+        GuardrailT = GuardrailT,
+        FlangeT = FlangeT,
         Source = Source,
         UpdatedAt = UpdatedAt
     };
@@ -436,6 +449,9 @@ public sealed class FiveDomainSimulationRecord
     public double DeltaMassPct { get; set; }
     public double MassSteelKg { get; set; }
     public double MassPlateKg { get; set; }
+    public double MassPortalKg { get; set; }
+    public double MassGuardrailKg { get; set; }
+    public double MassVehicleKg { get; set; }
     public double Lc1StressMpa { get; set; }
     public double Lc1EtaPct { get; set; }
     public double Lc1DeflectionMm { get; set; }
@@ -449,6 +465,9 @@ public sealed class FiveDomainSimulationRecord
     public double Lc4EtaPct { get; set; }
     public double Lc4DeflectionMm { get; set; }
     public double Lc5LiveDeflectionMm { get; set; }
+    public double PortalStressLc1Mpa { get; set; }
+    public double PortalStressLc2Mpa { get; set; }
+    public double PortalStressLc4Mpa { get; set; }
     public double Lc1G1StressMpa { get; set; }
     public double Lc1G2StressMpa { get; set; }
     public double Lc1G2CStressMpa { get; set; }
@@ -462,6 +481,14 @@ public sealed class FiveDomainSimulationRecord
     public bool CompliancePassed { get; set; }
     public string ComplianceVerdict { get; set; } = string.Empty;
     public List<string> ComplianceNotes { get; set; } = [];
+    public string CaseDirectory { get; set; } = string.Empty;
+    public string DbFilePath { get; set; } = string.Empty;
+    public string ContourDisplacementRelativePath { get; set; } = string.Empty;
+    public string ContourStressRelativePath { get; set; } = string.Empty;
+    public string ContourModalRelativePath { get; set; } = string.Empty;
+    public double[] ModalFrequenciesHz { get; set; } = [];
+    public string ModalEffMassSummary { get; set; } = string.Empty;
+    public string AutoDiagnosisSummary { get; set; } = string.Empty;
 
     public FiveDomainSimulationRecord Clone() => new()
     {
@@ -477,6 +504,9 @@ public sealed class FiveDomainSimulationRecord
         DeltaMassPct = DeltaMassPct,
         MassSteelKg = MassSteelKg,
         MassPlateKg = MassPlateKg,
+        MassPortalKg = MassPortalKg,
+        MassGuardrailKg = MassGuardrailKg,
+        MassVehicleKg = MassVehicleKg,
         Lc1StressMpa = Lc1StressMpa,
         Lc1EtaPct = Lc1EtaPct,
         Lc1DeflectionMm = Lc1DeflectionMm,
@@ -490,6 +520,9 @@ public sealed class FiveDomainSimulationRecord
         Lc4EtaPct = Lc4EtaPct,
         Lc4DeflectionMm = Lc4DeflectionMm,
         Lc5LiveDeflectionMm = Lc5LiveDeflectionMm,
+        PortalStressLc1Mpa = PortalStressLc1Mpa,
+        PortalStressLc2Mpa = PortalStressLc2Mpa,
+        PortalStressLc4Mpa = PortalStressLc4Mpa,
         Lc1G1StressMpa = Lc1G1StressMpa,
         Lc1G2StressMpa = Lc1G2StressMpa,
         Lc1G2CStressMpa = Lc1G2CStressMpa,
@@ -502,7 +535,51 @@ public sealed class FiveDomainSimulationRecord
         Lc2G4StressMpa = Lc2G4StressMpa,
         CompliancePassed = CompliancePassed,
         ComplianceVerdict = ComplianceVerdict,
-        ComplianceNotes = [.. ComplianceNotes]
+        ComplianceNotes = [.. ComplianceNotes],
+        CaseDirectory = CaseDirectory,
+        DbFilePath = DbFilePath,
+        ContourDisplacementRelativePath = ContourDisplacementRelativePath,
+        ContourStressRelativePath = ContourStressRelativePath,
+        ContourModalRelativePath = ContourModalRelativePath,
+        ModalFrequenciesHz = ModalFrequenciesHz is { Length: > 0 } ? [.. ModalFrequenciesHz] : [],
+        ModalEffMassSummary = ModalEffMassSummary,
+        AutoDiagnosisSummary = AutoDiagnosisSummary
+    };
+}
+
+public sealed class CadCaeSyncAuditRecord
+{
+    public string VersionTag { get; set; } = "V0";
+    public DateTime SyncedAt { get; set; } = DateTime.Now;
+    public string SyncedFileName { get; set; } = string.Empty;
+    public string CurrentModelFileName { get; set; } = "current_model.inp";
+    public string SyncedFullPath { get; set; } = string.Empty;
+    public string TemplateSha256 { get; set; } = string.Empty;
+    public bool TripleCheckPassed { get; set; }
+    public bool VersionTagMatched { get; set; }
+    public bool NumericParityPassed { get; set; }
+    public double MaxAbsDiffMm { get; set; }
+    public bool AxisOrientationChecked { get; set; }
+    public int VerifiedParameterCount { get; set; }
+    public string CompactParameterSpec { get; set; } = string.Empty;
+    public string AuditSummary { get; set; } = string.Empty;
+
+    public CadCaeSyncAuditRecord Clone() => new()
+    {
+        VersionTag = VersionTag,
+        SyncedAt = SyncedAt,
+        SyncedFileName = SyncedFileName,
+        CurrentModelFileName = CurrentModelFileName,
+        SyncedFullPath = SyncedFullPath,
+        TemplateSha256 = TemplateSha256,
+        TripleCheckPassed = TripleCheckPassed,
+        VersionTagMatched = VersionTagMatched,
+        NumericParityPassed = NumericParityPassed,
+        MaxAbsDiffMm = MaxAbsDiffMm,
+        AxisOrientationChecked = AxisOrientationChecked,
+        VerifiedParameterCount = VerifiedParameterCount,
+        CompactParameterSpec = CompactParameterSpec,
+        AuditSummary = AuditSummary
     };
 }
 
@@ -539,6 +616,8 @@ public sealed class DesignProjectRecord
     public FiveDomainStateRecord FiveDomainState { get; set; } = FiveDomainStateRecord.CreateBaseline();
 
     public List<FiveDomainSimulationRecord> FiveDomainSimulations { get; set; } = [];
+
+    public CadCaeSyncAuditRecord? LastCadCaeSync { get; set; }
 
     public string? LastRecommendedScenarioTag { get; set; }
 

@@ -1,0 +1,56 @@
+{
+  "templateFile": "jc_gd_ng_5domain_verified.inp",
+  "templateSha256": "2792ECB81A3F433AA10D15ED462F8E6CBDB28409737B4013BE30E48EF2C49772",
+  "loadCase": "LC2 组合B（自重+走道板+偏载+6级侧风，GB/T 3811 & JT/T 1430）",
+  "material": "Q355B（E=2.06e5 MPa，泊松比 0.28，密度 7850 kg/m3）",
+  "supports": "BC3 顶部 4200 mm 门架左固定铰支 + 右活动滚动铰支（Y=0，释放 ROTZ）",
+  "loads": "整车自重 + 1113.93 kg 走道板质量块 + 额定 1600 kg 偏载 + 6 级风载（q=125 Pa）",
+  "sectionParameters": {
+    "width": "UPPER_B",
+    "height": "UPPER_H",
+    "wall": "UPPER_T"
+  },
+  "fixedParameters": {
+    "LOWER_B": 70.0,
+    "LOWER_H": 70.0,
+    "LOWER_T": 5.0,
+    "COL70_T": 5.0,
+    "WEB_T": 5.0,
+    "TOWER_T": 5.0,
+    "T_PLATE_MID": 4.0,
+    "T_PLATE_INC": 4.0,
+    "PLATE_MAT_RATIO": 1.0,
+    "LIVE_MID_N": 7845.32,
+    "LIVE_END_N": 3922.66,
+    "PORTAL_TF": 7.0,
+    "PORTAL_TW": 10.0,
+    "GUARD_T": 3.0,
+    "FLANGE_T": 20.0,
+    "DO_MODAL": 0.0,
+    "DO_PNG": 0.0
+  },
+  "baseline": {
+    "widthMm": 70.0,
+    "heightMm": 70.0,
+    "wallMm": 5.0
+  },
+  "candidates": [
+    {
+      "id": "g1_70x70x4_wall_opt",
+      "widthMm": 70.0,
+      "heightMm": 70.0,
+      "wallMm": 4.0
+    },
+    {
+      "id": "g1_60x60x4_outer_shrink",
+      "widthMm": 60.0,
+      "heightMm": 60.0,
+      "wallMm": 4.0
+    }
+  ],
+  "limits": {
+    "maxStressMpa": 264.9,
+    "maxDisplacementMm": 21.0
+  },
+  "timeoutSeconds": 180
+}

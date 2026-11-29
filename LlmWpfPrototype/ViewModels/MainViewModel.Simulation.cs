@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
@@ -24,6 +25,21 @@ public sealed partial class MainViewModel
     /// Optional test seam for deterministic in-loop ANSYS 5-domain verification checks without launching MAPDL.
     /// </summary>
     public Func<ApdlBatchRequest, CancellationToken, Task<ApdlBatchRunResult>>? FiveDomainApdlBatchRunnerOverride { get; set; }
+
+    /// <summary>
+    /// Optional test seam for CAD/CAE auto-sync output directory isolation.
+    /// </summary>
+    public string? CadCaeApdlSyncDirectoryOverride { get; set; }
+
+    /// <summary>
+    /// Optional test seam for standalone APDL export directory isolation.
+    /// </summary>
+    public string? ApdlExportDirectoryOverride { get; set; }
+
+    /// <summary>
+    /// Optional test seam for ANSYS GUI .db launcher verification without spawning external GUI windows.
+    /// </summary>
+    public Action<string, string, bool>? AnsysGuiDbLauncherOverride { get; set; }
 
     private enum SimulationCommand { None, OpenAnsys, ReadBaseline, RunStudy }
 
@@ -196,12 +212,12 @@ public sealed partial class MainViewModel
                     }
 
                     var studyFile = Path.GetFullPath(_simulationOptions.StudyFile, AppPaths.BundledConfigDirectory);
-                    var runRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "Sanliu", "ApdlRuns");
+                    var studyProtectedPaths = BuildSimulationProtectedPaths();
+                    var runRoot = FiveDomainApdlVerificationService.ResolveIsolatedRunRoot(studyProtectedPaths);
+                    var studySolver = ResolveEffectiveAnsysSolverPath();
                     AddAssistantMessage("正在按算例中的截面和工况进行比较。每组求解都有独立的输入、日志和结果。");
-                    var study = await LightweightStudy.RunAsync(studyFile, _simulationOptions.SolverPath, runRoot,
-                        [AppPaths.ProjectRoot, _workspaceManager.InitialModelFolder, _workspaceManager.WorkingModelFolder]);
-                    var studyReply = study.ToDisplayText();
+                    var study = await LightweightStudy.RunAsync(studyFile, studySolver, runRoot, studyProtectedPaths);
+                    var studyReply = Regex.Replace(study.ToDisplayText(), @"[A-Za-z]:\\[^\s；;。，,]+", "[本地隔离算例目录]", RegexOptions.CultureInvariant);
                     AddAssistantMessage(studyReply);
                     var studySucceeded = string.IsNullOrWhiteSpace(study.Error) && study.Cases.Count > 0;
                     _memoryStore.RecordActionTurn(
@@ -329,6 +345,186 @@ public sealed partial class MainViewModel
             throw new InvalidOperationException("无法创建 ANSYS 启动器进程。");
     }
 
+    private string[] BuildSimulationProtectedPaths() =>
+        new[]
+        {
+            AppPaths.ProjectRoot,
+            _workspaceManager.InitialModelFolder,
+            _workspaceManager.WorkingModelFolder
+        }.Where(p => !string.IsNullOrWhiteSpace(p) && Path.IsPathFullyQualified(p))
+         .Distinct(StringComparer.OrdinalIgnoreCase)
+         .ToArray();
+
+    private CadCaeSyncAuditRecord? TrySyncProjectToApdlAfterCadCommit(
+        DesignProjectRecord project,
+        ActiveConversationTask? task)
+    {
+        try
+        {
+            var audit = CadCaeApdlSyncService.SyncProjectToApdl(
+                project,
+                syncDirectoryOverride: CadCaeApdlSyncDirectoryOverride,
+                protectedPaths: BuildSimulationProtectedPaths());
+            _projectStore?.SaveProject(project);
+            var logLine = $"[CadCaeSync] Version={audit.VersionTag}; TripleCheck={audit.TripleCheckPassed}; MaxDiffMm={audit.MaxAbsDiffMm:0.0000}; Params={audit.VerifiedParameterCount}; File={audit.SyncedFileName}";
+            if (task is not null) AppendLogForTask(task, logLine);
+            else AppendLog(logLine);
+            return audit;
+        }
+        catch (Exception ex)
+        {
+            var errLine = $"[CadCaeSync] Failed: {ex.Message}";
+            if (task is not null) AppendLogForTask(task, errLine, ex);
+            else AppendLog(errLine, ex);
+            return null;
+        }
+    }
+
+    private async Task<bool> TryHandleApdlSyncAndPostActionsAsync(string input, ActiveConversationTask task)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return false;
+        }
+
+        var text = input.Trim();
+        var isQuestion = text.Contains('?') || text.Contains('？') ||
+                         text.Contains("怎么", StringComparison.Ordinal) ||
+                         text.Contains("如何", StringComparison.Ordinal) ||
+                         text.Contains("吗", StringComparison.Ordinal);
+        if (isQuestion)
+        {
+            return false;
+        }
+
+        // 1. Export standalone runnable APDL script (.mac) for current project state
+        if ((text.Contains("导出", StringComparison.Ordinal) || text.Contains("生成", StringComparison.Ordinal)) &&
+            (text.Contains("APDL", StringComparison.OrdinalIgnoreCase) || text.Contains("命令流", StringComparison.Ordinal)) &&
+            !text.Contains("Word", StringComparison.OrdinalIgnoreCase) &&
+            !text.Contains("计算书", StringComparison.Ordinal))
+        {
+            var project = ActiveProject ?? new DesignProjectRecord { Id = "default", Name = "默认检查车项目" };
+            var includeModal = text.Contains("模态", StringComparison.Ordinal);
+            var exportDir = !string.IsNullOrWhiteSpace(ApdlExportDirectoryOverride)
+                ? ApdlExportDirectoryOverride
+                : Path.Combine(AppPaths.BaseDirectory, "reports", "apdl_exports");
+            var (_, audit) = CadCaeApdlSyncService.ExportStandaloneRunnableApdl(
+                project,
+                exportDir,
+                includeModal: includeModal,
+                renderContours: true);
+
+            var reply = new StringBuilder();
+            reply.AppendLine($"### 📄 已导出当前方案独立可运行 APDL 命令流（版本 **{audit.VersionTag}**）");
+            reply.AppendLine();
+            reply.AppendLine($"- **导出脚本文件名**：`{audit.SyncedFileName}`（纯 ASCII 编码，已包含实车几何、BC3 支座、4+1 国标工况、白底全彩 3D 云图输出{(includeModal ? "及前 6 阶模态分析" : string.Empty)}）");
+            reply.AppendLine($"- **对应整车规格**：`{audit.CompactParameterSpec}`");
+            reply.AppendLine($"- **CAD/CAE 三重一致性校验**：{(audit.TripleCheckPassed ? "✅ 全部通过" : "⚠️ 存在偏差")}（{audit.AuditSummary}）");
+            reply.AppendLine("- **使用方式**：可在 ANSYS Mechanical APDL 中直接通过 `File -> Read Input from...` 或命令行 `/INPUT` 导入运行；也可直接点击下方按钮由系统在后台本机实算。");
+
+            var msg = reply.ToString().TrimEnd();
+            IReadOnlyList<ChatSuggestedAction> actions =
+            [
+                new ChatSuggestedAction("🔬 立即用本机 ANSYS 实算当前模型", "用本地 ANSYS 实算复核刚同步模型", "Sim"),
+                new ChatSuggestedAction("〰️ 实算当前模型（含前6阶模态）", "用本地 ANSYS 对刚同步模型做模态分析并实算", "Sim")
+            ];
+            AddAssistantMessageForTask(task, msg, suggestedActions: actions);
+            _memoryStore.RecordActionTurn(input, msg, "export_standalone_apdl", $"导出独立可运行 APDL 命令流：{audit.SyncedFileName}", audit.TripleCheckPassed, ConversationTurnKind.SimulationAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                StatusMessage = $"已导出当前版本完整 APDL 命令流：{audit.SyncedFileName}";
+                PersistActiveConversationSnapshot(input);
+            }
+            return true;
+        }
+
+        // 2. Open ANSYS Mechanical APDL GUI with latest solved .db database
+        if ((text.Contains("ANSYS GUI", StringComparison.OrdinalIgnoreCase) ||
+             text.Contains("查看云图", StringComparison.Ordinal) ||
+             text.Contains("打开结果", StringComparison.Ordinal) ||
+             text.Contains("打开实算结果", StringComparison.Ordinal) ||
+             text.Contains("交互查看", StringComparison.Ordinal)) &&
+            (text.Contains("ANSYS", StringComparison.OrdinalIgnoreCase) ||
+             text.Contains("云图", StringComparison.Ordinal) ||
+             text.Contains("结果", StringComparison.Ordinal) ||
+             text.Contains(".db", StringComparison.OrdinalIgnoreCase)))
+        {
+            var caseDir = _lastVerifiedFiveDomainReport?.CaseDirectory;
+            var isModal = _lastVerifiedFiveDomainReport?.ModalFrequenciesHz is { Count: > 0 };
+            if (string.IsNullOrWhiteSpace(caseDir))
+            {
+                var lastSim = ActiveProject?.FiveDomainSimulations?.LastOrDefault(s => !string.IsNullOrWhiteSpace(s.CaseDirectory));
+                if (lastSim is not null)
+                {
+                    caseDir = lastSim.CaseDirectory;
+                    isModal = lastSim.ModalFrequenciesHz is { Length: > 0 };
+                }
+            }
+
+            bool launched;
+            string guiMsg;
+            if (AnsysGuiDbLauncherOverride is not null)
+            {
+                if (string.IsNullOrWhiteSpace(caseDir))
+                {
+                    launched = false;
+                    guiMsg = "当前还没有可供查看的本机 ANSYS 实算数据库（.db）。请先执行一次本机 ANSYS 实算复核。";
+                }
+                else
+                {
+                    var solverPath = ResolveEffectiveAnsysSolverPath();
+                    AnsysGuiDbLauncherOverride(string.IsNullOrWhiteSpace(solverPath) ? "TEST_SOLVER" : solverPath, caseDir, isModal);
+                    launched = true;
+                    guiMsg = "已拉起本机 ANSYS Mechanical APDL 交互界面，并自动加载最近一次实算的 `truss_case.db` 三维有限元数据库与云图脚本（`resume_view.mac`）。";
+                }
+            }
+            else
+            {
+                var solverPath = ResolveEffectiveAnsysSolverPath();
+                launched = FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase(solverPath, caseDir ?? string.Empty, isModal, out guiMsg);
+            }
+
+            AddAssistantMessageForTask(task, guiMsg);
+            _memoryStore.RecordActionTurn(input, guiMsg, "open_ansys_gui_with_db", launched ? "带 .db 数据库启动 ANSYS GUI 查看 3D 结果" : "未能带 .db 打开 ANSYS GUI", launched, ConversationTurnKind.SimulationAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                StatusMessage = launched ? "已启动 ANSYS GUI 并自动加载最近一次实算数据库。" : "未检测到可打开的实算数据库。";
+                PersistActiveConversationSnapshot(input);
+            }
+            return true;
+        }
+
+        // 3. One-click run deterministic auto-diagnosis next-round target (auto-fix or next-round lightweighting)
+        if (text.Contains("自动修正方案", StringComparison.Ordinal) ||
+            text.Contains("下一轮减重建议", StringComparison.Ordinal) ||
+            text.Contains("智能调参建议", StringComparison.Ordinal) ||
+            text.Contains("一键实算 5 mm 铝板深度减重", StringComparison.Ordinal))
+        {
+            var diag = _lastVerifiedFiveDomainReport?.AutoDiagnosis;
+            if (diag?.SuggestedNextTarget is null)
+            {
+                const string noDiagReply = "当前暂无待验证的自动反推调参建议。请先运行一次本机 ANSYS 实算复核，系统将根据实算受力分布自动生成下一轮优化或修正建议。";
+                AddAssistantMessageForTask(task, noDiagReply);
+                PersistActiveConversationSnapshot(input);
+                return true;
+            }
+
+            var nextRequest = new FiveDomainVerificationRequest(
+                CaseLabel: "verify_auto_suggested",
+                SchemeLabel: diag.SuggestedNextLabel ?? "系统智能反推建议方案",
+                ScenarioTag: "AUTO_DIAGNOSIS_SUGGESTED",
+                TargetParameters: diag.SuggestedNextTarget,
+                CorrosionLevel: _lastVerifiedFiveDomainReport!.CorrosionLevel,
+                ResolutionSource: "auto_diagnosis_next_step",
+                IncludeModal: false,
+                RenderContours: true);
+            await ExecuteFiveDomainVerificationRequestAsync(input, nextRequest, task);
+            return true;
+        }
+
+        return false;
+    }
+
     private async Task<bool> TryHandleFiveDomainApdlVerificationAsync(string input, ActiveConversationTask task)
     {
         if (!FiveDomainApdlVerificationService.TryParseVerificationRequest(
@@ -341,7 +537,16 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        AppendLogForTask(task, $"[APDL 5-Domain] Matched={request.ScenarioTag}; Source={request.ResolutionSource}; Case={request.CaseLabel}");
+        await ExecuteFiveDomainVerificationRequestAsync(input, request, task);
+        return true;
+    }
+
+    private async Task ExecuteFiveDomainVerificationRequestAsync(
+        string input,
+        FiveDomainVerificationRequest request,
+        ActiveConversationTask task)
+    {
+        AppendLogForTask(task, $"[APDL 5-Domain] Matched={request.ScenarioTag}; Source={request.ResolutionSource}; Case={request.CaseLabel}; Modal={request.IncludeModal}; Png={request.RenderContours}");
         var solverPath = FiveDomainApdlBatchRunnerOverride is null ? ResolveEffectiveAnsysSolverPath() : "TEST_OVERRIDE";
         if (FiveDomainApdlBatchRunnerOverride is null && string.IsNullOrWhiteSpace(solverPath))
         {
@@ -355,16 +560,13 @@ public sealed partial class MainViewModel
                 succeeded: false,
                 ConversationTurnKind.SimulationAction);
             PersistActiveConversationSnapshot(input);
-            return true;
+            return;
         }
 
-        UpdateTaskProgress(task, $"正在运行本地 ANSYS 五域四工况实算复核（{request.SchemeLabel}，预计 10~15 秒）...");
-        var protectedPaths = new[]
-        {
-            AppPaths.ProjectRoot,
-            _workspaceManager.InitialModelFolder,
-            _workspaceManager.WorkingModelFolder
-        }.Where(p => !string.IsNullOrWhiteSpace(p) && Path.IsPathFullyQualified(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        UpdateTaskProgress(task, request.IncludeModal
+            ? $"正在运行本地 ANSYS 整车多工况 + 前 6 阶模态实算与 3D 云图渲染（{request.SchemeLabel}）..."
+            : $"正在运行本地 ANSYS 整车多工况实算复核与 3D 云图渲染（{request.SchemeLabel}）...");
+        var protectedPaths = BuildSimulationProtectedPaths();
 
         var report = await FiveDomainApdlVerificationService.VerifyAsync(
             request,
@@ -373,13 +575,14 @@ public sealed partial class MainViewModel
             customRunner: FiveDomainApdlBatchRunnerOverride,
             cancellationToken: task.Cancellation.Token);
 
+        var (contourAttachments, dispRelPath, stressRelPath, modalRelPath) = ArchiveVerificationContours(report);
         var receiptMarkdown = report.ToChatReceiptMarkdown();
         if (report.Succeeded)
         {
             _lastVerifiedFiveDomainReport = report;
             if (ActiveProject is { } activeProj)
             {
-                var record = report.ToPersistedRecord();
+                var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath);
                 activeProj.FiveDomainSimulations.Add(record);
                 activeProj.Metrics.VerifiedApdlRuns++;
                 if (!string.IsNullOrWhiteSpace(report.ScenarioTag) && report.ScenarioTag.StartsWith("S0", StringComparison.OrdinalIgnoreCase))
@@ -391,40 +594,106 @@ public sealed partial class MainViewModel
             }
 
             AppendLogForTask(task,
-                $"[APDL 5-Domain] Succeeded=True; Mass={report.MassTotalKg:0.0}kg; LC1={report.Lc1StressMpa:0.0}MPa/{report.Lc1DeflectionMm:0.00}mm; LC2={report.Lc2StressMpa:0.0}MPa/{report.Lc2DeflectionMm:0.00}mm/uz={report.Lc2WindSwayMm:0.00}mm; Compliant={report.CompliancePassed}");
+                $"[APDL 5-Domain] Succeeded=True; Mass={report.MassTotalKg:0.0}kg; LC1={report.Lc1StressMpa:0.0}MPa/{report.Lc1DeflectionMm:0.00}mm; LC2={report.Lc2StressMpa:0.0}MPa/{report.Lc2DeflectionMm:0.00}mm/uz={report.Lc2WindSwayMm:0.00}mm; Contours={contourAttachments.Count}; ModalCount={report.ModalFrequenciesHz?.Count ?? 0}; Compliant={report.CompliancePassed}");
         }
         else
         {
             AppendLogForTask(task, $"[APDL 5-Domain] Failed={report.ErrorMessage}");
         }
 
-        IReadOnlyList<ChatSuggestedAction>? simNextActions = report.Succeeded && report.CompliancePassed
-            ?
-            [
-                new ChatSuggestedAction("🔧 按刚复核通过的方案预演 5 域改模", "应用刚复核的方案到模型", "Cad"),
-                new ChatSuggestedAction("📐 换个视角：提升抗风刚度且不增重", "悬臂端感觉有点软，沿海大风侧摆大，怎么把刚度和抗风提上来，最好别增重？", "Explore")
-            ]
-            : null;
+        var simActionsList = new List<ChatSuggestedAction>();
+        if (report.Succeeded)
+        {
+            if (report.CompliancePassed)
+            {
+                simActionsList.Add(new ChatSuggestedAction("🔧 预演同步改模到 SolidWorks", "应用刚复核的方案到模型", "Cad"));
+            }
+            if (report.AutoDiagnosis?.SuggestedNextTarget is not null && !string.IsNullOrWhiteSpace(report.AutoDiagnosis.SuggestedNextActionLabel))
+            {
+                var prompt = !report.CompliancePassed
+                    ? "一键实算自动修正方案"
+                    : report.AutoDiagnosis.SuggestedNextActionLabel.Contains("铝", StringComparison.Ordinal)
+                        ? "一键实算 5 mm 铝板深度减重"
+                        : "一键实算下一轮减重建议";
+                simActionsList.Add(new ChatSuggestedAction(report.AutoDiagnosis.SuggestedNextActionLabel, prompt, "Sim"));
+            }
+            if (!string.IsNullOrWhiteSpace(report.DbFilePath) || AnsysGuiDbLauncherOverride is not null)
+            {
+                simActionsList.Add(new ChatSuggestedAction("🖥️ 在 ANSYS GUI 中打开 3D 结果", "在 ANSYS GUI 中打开结果", "Explore"));
+            }
+            simActionsList.Add(new ChatSuggestedAction("📄 导出当前方案完整 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore"));
+        }
 
-        AddAssistantMessageForTask(task, receiptMarkdown, suggestedActions: simNextActions);
+        AddAssistantMessageForTask(
+            task,
+            receiptMarkdown,
+            suggestedActions: simActionsList.Count > 0 ? simActionsList : null,
+            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null);
         _memoryStore.RecordActionTurn(
             input,
             receiptMarkdown,
             "verify_five_domain_apdl",
             report.Succeeded
-                ? $"完成 {report.SchemeLabel} 本地 ANSYS 四工况实算复核（总重 {report.MassTotalKg:0.0} kg，LC1 {report.Lc1StressMpa:0.0} MPa / {report.Lc1DeflectionMm:0.00} mm，{(report.CompliancePassed ? "合规通过" : "存在红线告警")}）"
-                : $"本地 ANSYS 五域实算复核未完成：{report.SchemeLabel}",
+                ? $"完成 {report.SchemeLabel} 本地 ANSYS 实算复核（总重 {report.MassTotalKg:0.0} kg，LC1 {report.Lc1StressMpa:0.0} MPa / {report.Lc1DeflectionMm:0.00} mm，{(report.CompliancePassed ? "合规通过" : "存在红线告警")}）"
+                : $"本地 ANSYS 实算复核未完成：{report.SchemeLabel}",
             report.Succeeded && report.CompliancePassed,
             ConversationTurnKind.SimulationAction);
         if (IsTaskActiveOnUi(task))
         {
             StatusMessage = report.Succeeded
-                ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 四工况实算复核（{report.ElapsedMs / 1000.0:0.0} s）。"
-                : "本地 ANSYS 五域实算复核未完成。";
+                ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 实算复核（{report.ElapsedMs / 1000.0:0.0} s）。"
+                : "本地 ANSYS 实算复核未完成。";
             PersistActiveConversationSnapshot(input);
             RefreshWelcomeDashboard();
         }
+    }
 
-        return true;
+    private (List<ChatImageAttachment> Attachments, string? DispRel, string? StressRel, string? ModalRel) ArchiveVerificationContours(
+        FiveDomainVerificationReport report)
+    {
+        var list = new List<ChatImageAttachment>();
+        string? dispRel = null;
+        string? stressRel = null;
+        string? modalRel = null;
+
+        if (!report.Succeeded)
+        {
+            return (list, dispRel, stressRel, modalRel);
+        }
+
+        var scope = string.IsNullOrWhiteSpace(ActiveProject?.Id) ? "ansys_contours" : $"{ActiveProject.Id}_contours";
+
+        ChatImageAttachment? TryArchiveOne(string? sourcePath, string friendlyTitle)
+        {
+            if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+            {
+                return null;
+            }
+
+            try
+            {
+                var att = ChatImageAttachmentService.SaveFromFile(sourcePath, scopeFolder: scope);
+                att.FileName = friendlyTitle;
+                return att;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        var dispAtt = TryArchiveOne(report.ContourDisplacementSourcePath, $"LC2_3D总位移云图（挠度{report.Lc2DeflectionMm:0.00}mm）.png");
+        if (dispAtt is not null) { list.Add(dispAtt); dispRel = dispAtt.RelativePath; }
+
+        var stressAtt = TryArchiveOne(report.ContourStressSourcePath, $"LC2_3D等效应力云图（{report.Lc2StressMpa:0.0}MPa）.png");
+        if (stressAtt is not null) { list.Add(stressAtt); stressRel = stressAtt.RelativePath; }
+
+        if (report.ModalFrequenciesHz is { Count: > 0 } && !string.IsNullOrWhiteSpace(report.ContourModalSourcePath))
+        {
+            var modalAtt = TryArchiveOne(report.ContourModalSourcePath, $"第1阶模态3D振型云图（{report.ModalFrequenciesHz[0]:0.00}Hz）.png");
+            if (modalAtt is not null) { list.Add(modalAtt); modalRel = modalAtt.RelativePath; }
+        }
+
+        return (list, dispRel, stressRel, modalRel);
     }
 }

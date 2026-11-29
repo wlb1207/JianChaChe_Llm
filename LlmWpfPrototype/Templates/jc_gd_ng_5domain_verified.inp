@@ -54,6 +54,13 @@ T_PLATE_MID = @@PARAM:T_PLATE_MID@@
 T_PLATE_INC = @@PARAM:T_PLATE_INC@@
 T_PLATE_END = 4.0
 PLATE_MAT_RATIO = @@PARAM:PLATE_MAT_RATIO@@
+! Domain G5: Upper Fixed/Movable Portal H150 (outer 150x150 locked, baseline tf=7.0, tw=10.0)
+PORTAL_TF = @@PARAM:PORTAL_TF@@
+PORTAL_TW = @@PARAM:PORTAL_TW@@
+! Domain G7: Safety Guardrails 30x30 HREC (outer 30x30 locked, real CAD baseline 3.0 mm)
+GUARD_T = @@PARAM:GUARD_T@@
+! Domain G8: Truss Splice Flanges (3 verified plates, baseline 20.0 mm)
+FLANGE_T = @@PARAM:FLANGE_T@@
 
 ! Boundary Condition Mode:
 !   BC_MODE = 3 (Default, Conservative & Physically Symmetrical): Left pins (1,3) UX=UY=UZ=ROTX=ROTY=0,
@@ -78,8 +85,10 @@ LIVE_END_N = @@PARAM:LIVE_END_N@@
 WIND_Q_PA = 125.0
 WIND_CX = 1.30
 WIND_ANET = 18.38
-! Run modal check? (0=keep static LC1..LC5 .rst clean; 1=append modal check)
-DO_MODAL = 0
+! Run modal check? (0=static LC1..LC5 only; 1=append 6-mode Block Lanczos modal analysis)
+DO_MODAL = @@PARAM:DO_MODAL@@
+! Render headless 3D PNG contours? (0=fast numeric solve; 1=save white-bg USUM + SCOMB PNGs)
+DO_PNG = @@PARAM:DO_PNG@@
 
 ! Optional external parameter override file (if present in workdir)
 /INQUIRE,HAS_OVR,EXIST,params_override,mac
@@ -119,7 +128,7 @@ SECDATA,WEB_B,WEB_H,WEB_T,WEB_T,WEB_T,WEB_T
 SECTYPE,14,BEAM,HREC
 SECDATA,TOWER_B,TOWER_H,TOWER_T,TOWER_T,TOWER_T,TOWER_T
 SECTYPE,15,BEAM,HREC
-SECDATA,30.0,30.0,3.0,3.0,3.0,3.0
+SECDATA,30.0,30.0,GUARD_T,GUARD_T,GUARD_T,GUARD_T
 SECTYPE,16,BEAM,RECT
 SECDATA,230.0,230.0
 SECTYPE,17,BEAM,RECT
@@ -3042,10 +3051,15 @@ ESEL,S,SEC,,1
 
 ESEL,S,SEC,,11
 CM,DOM_G1_UPPER,ELEM
+CM,TOPCHORD_LINES,ELEM
 ESEL,S,SEC,,12
 CM,DOM_G2_LOWER,ELEM
+CM,BOTCHORD_LINES,ELEM
 ESEL,S,SEC,,18
 CM,DOM_G2_COL70,ELEM
+CM,MAINWEB_LINES,ELEM
+CMSEL,S,DOM_G3_WEB50
+CM,SECWEB_LINES,ELEM
 
 ALLSEL,ALL
 
@@ -3549,16 +3563,95 @@ ALLSEL,ALL
     *GET,LC_SGRD(ILC),SORT,0,MAX
 *ENDDO
 
-! Optional Modal Analysis (1st-6th natural frequencies)
+! Save database cleanly after static LC1..LC5 post-processing for one-click ANSYS GUI viewing
+ALLSEL,ALL
+SAVE,truss_case,db
+
+! Optional Headless 3D PNG Contour Rendering (LC2 worst working case: Unbalanced + Grade-6 Wind)
+*IF,DO_PNG,EQ,1,THEN
+    /POST1
+    SET,2
+    ALLSEL,ALL
+    ESEL,S,TYPE,,1
+    ETABLE,ERASE
+    ETABLE,SD_I,SMISC,31
+    ETABLE,SBY_I,SMISC,32
+    ETABLE,SBZ_I,SMISC,34
+    ETABLE,SD_J,SMISC,36
+    ETABLE,SBY_J,SMISC,37
+    ETABLE,SBZ_J,SMISC,39
+    SABS,1
+    SADD,SB_I,SBY_I,SBZ_I,1.0,1.0
+    SADD,SC_I,SD_I,SB_I,1.0,1.0
+    SADD,SB_J,SBY_J,SBZ_J,1.0,1.0
+    SADD,SC_J,SD_J,SB_J,1.0,1.0
+    SMAX,SCOMB,SC_I,SC_J
+    SABS,0
+
+    /GRAPHICS,POWER
+    /ESHAPE,2.2
+    /TYPE,1,3
+    /SHADE,1,1
+    /GLINE,1,-1
+    /DEVICE,VECTOR,OFF
+    /RGB,INDEX,100,100,100,0
+    /RGB,INDEX,80,80,80,13
+    /RGB,INDEX,60,60,60,14
+    /RGB,INDEX,0,0,0,15
+    /SHOW,PNG,,0
+    PNGR,COMP,1,-1
+    PNGR,ORIENT,HORIZ
+    PNGR,COLOR,2
+    PNGR,TMOD,1
+    /GFILE,1200
+    /VIEW,1,1.0,0.55,1.25
+    /VUP,1,Y
+    /AUTO,1
+    /DIST,1,1.12,1
+    /DSCALE,1,AUTO
+    /PLOPTS,INFO,1
+    /PLOPTS,LEG1,1
+    /PLOPTS,LEG2,0
+    /PLOPTS,LEG3,1
+    /PLOPTS,FRAME,0
+    /PLOPTS,DATE,0
+    /TRIAD,LBOT
+
+    /TITLE,JC-GD-NG LC2 3D Total Displacement USUM (mm)
+    ESEL,S,TYPE,,1
+    NSLE,S
+    PLNSOL,U,SUM,0
+
+    /TITLE,JC-GD-NG LC2 3D Primary Steel Von Mises Stress SEQV (MPa)
+    CMSEL,S,DOM_G1_UPPER
+    CMSEL,A,DOM_G2_LOWER
+    CMSEL,A,DOM_G2_COL70
+    CMSEL,A,DOM_G3_WEB50
+    CMSEL,A,DOM_G3_FIXED
+    CMSEL,A,DOM_G4_TOWER50
+    NSLE,S
+    PLNSOL,S,EQV,0
+
+    /SHOW,CLOSE
+    ALLSEL,ALL
+*ENDIF
+
+! Optional Constrained Modal Analysis (1st-6th natural frequencies, cleared static loads)
 F_MODE1 = 0.0
 F_MODE2 = 0.0
 F_MODE3 = 0.0
+F_MODE4 = 0.0
+F_MODE5 = 0.0
+F_MODE6 = 0.0
 *IF,DO_MODAL,EQ,1,THEN
     FINISH
     /SOLU
+    ALLSEL,ALL
+    FDELE,ALL,ALL
+    ACEL,0.0,0.0,0.0
     ANTYPE,MODAL
     MODOPT,LANB,6
-    MXPAND,6,,,NO
+    MXPAND,6,,,YES
     ALLSEL,ALL
     SOLVE
     FINISH
@@ -3566,6 +3659,46 @@ F_MODE3 = 0.0
     *GET,F_MODE1,MODE,1,FREQ
     *GET,F_MODE2,MODE,2,FREQ
     *GET,F_MODE3,MODE,3,FREQ
+    *GET,F_MODE4,MODE,4,FREQ
+    *GET,F_MODE5,MODE,5,FREQ
+    *GET,F_MODE6,MODE,6,FREQ
+    *IF,DO_PNG,EQ,1,THEN
+        SET,1,1
+        /GRAPHICS,POWER
+        /ESHAPE,2.2
+        /TYPE,1,3
+        /SHADE,1,1
+        /GLINE,1,-1
+        /DEVICE,VECTOR,OFF
+        /RGB,INDEX,100,100,100,0
+        /RGB,INDEX,80,80,80,13
+        /RGB,INDEX,60,60,60,14
+        /RGB,INDEX,0,0,0,15
+        /SHOW,PNG,,0
+        PNGR,COMP,1,-1
+        PNGR,ORIENT,HORIZ
+        PNGR,COLOR,2
+        PNGR,TMOD,1
+        /GFILE,1200
+        /VIEW,1,1.0,0.55,1.25
+        /VUP,1,Y
+        /AUTO,1
+        /DIST,1,1.12,1
+        /DSCALE,1,AUTO
+        /PLOPTS,INFO,1
+        /PLOPTS,LEG1,1
+        /PLOPTS,LEG2,0
+        /PLOPTS,LEG3,1
+        /PLOPTS,FRAME,0
+        /PLOPTS,DATE,0
+        /TRIAD,LBOT
+        ESEL,S,TYPE,,1
+        NSLE,S
+        /TITLE,JC-GD-NG Mode-1 3D Natural Vibration Shape
+        PLNSOL,U,SUM,0
+        /SHOW,CLOSE
+        ALLSEL,ALL
+    *ENDIF
 *ENDIF
 
 ! --- [10] WRITE STRUCTURED MACHINE-READABLE RESULTS SUMMARY ---
@@ -3636,6 +3769,26 @@ M_LC4_SM = LC_SMAIN(4)
 M_LC4_UY = ABS(LC_UYTIP(4))
 M_LC5_UY = ABS(LC_UYTIP(5))
 
+! Upper Fixed/Movable Portal H150 (G5) & Splice Flange (G8) coupled evaluation
+H_P = 150.0
+B_P = 150.0
+HW_P = H_P - 2.0*PORTAL_TF
+A_H150 = 2.0*B_P*PORTAL_TF + HW_P*PORTAL_TW
+IX_H150 = (B_P*H_P*H_P*H_P - (B_P - PORTAL_TW)*HW_P*HW_P*HW_P)/12.0
+WX_H150 = IX_H150/(0.5*H_P)
+IY_H150 = (2.0*PORTAL_TF*B_P*B_P*B_P + HW_P*PORTAL_TW*PORTAL_TW*PORTAL_TW)/12.0
+WY_H150 = IY_H150/(0.5*B_P)
+M_PORTAL_KG = A_H150*17720.0*RHO_STEEL*1000.0 + 17.40
+M_FLG_DELTA = 150.28*(FLANGE_T - 20.0)/20.0
+M_VEHICLE_KG = M_TOT_KG + M_PORTAL_KG + M_FLG_DELTA
+P_COL_1 = (ABS(LC_RFY(1)) + M_PORTAL_KG*9.80665)/4.0
+PORTAL_S_LC1 = P_COL_1/A_H150 + (P_COL_1*320.0)/WX_H150
+P_COL_2 = 1.35*(ABS(LC_RFY(2)) + M_PORTAL_KG*9.80665)/4.0
+VZ_COL_2 = ABS(LC_RFZ(2))/4.0
+PORTAL_S_LC2 = P_COL_2/A_H150 + (P_COL_2*320.0)/WX_H150 + (VZ_COL_2*1025.0)/WY_H150
+P_COL_4 = (ABS(LC_RFY(4)) + M_PORTAL_KG*9.80665)/4.0
+PORTAL_S_LC4 = P_COL_4/A_H150 + (P_COL_4*320.0)/WX_H150
+
 *CFOPEN,metrics,csv
 *VWRITE,'metric','value','unit'
 (A6,',',A5,',',A4)
@@ -3695,5 +3848,35 @@ M_LC5_UY = ABS(LC_UYTIP(5))
 ('lc4_uytip,',F10.3,',mm')
 *VWRITE,M_LC5_UY
 ('lc5_uytip,',F10.3,',mm')
+*VWRITE,M_PORTAL_KG
+('mass_portal,',F10.2,',kg')
+*VWRITE,M_GRD_KG
+('mass_guard,',F10.2,',kg')
+*VWRITE,M_VEHICLE_KG
+('mass_vehicle,',F10.2,',kg')
+*VWRITE,PORTAL_S_LC1
+('portal_s_lc1,',F10.3,',MPa')
+*VWRITE,PORTAL_S_LC2
+('portal_s_lc2,',F10.3,',MPa')
+*VWRITE,PORTAL_S_LC4
+('portal_s_lc4,',F10.3,',MPa')
+*VWRITE,F_MODE1
+('f_mode1,',F10.4,',Hz')
+*VWRITE,F_MODE2
+('f_mode2,',F10.4,',Hz')
+*VWRITE,F_MODE3
+('f_mode3,',F10.4,',Hz')
+*VWRITE,F_MODE4
+('f_mode4,',F10.4,',Hz')
+*VWRITE,F_MODE5
+('f_mode5,',F10.4,',Hz')
+*VWRITE,F_MODE6
+('f_mode6,',F10.4,',Hz')
+*VWRITE,M_TOT_KG
+('mass_kg,',F10.2,',kg')
+*VWRITE,M_LC2_SM
+('max_von_mises_mpa,',F10.3,',MPa')
+*VWRITE,M_LC2_UY
+('max_total_displacement_mm,',F10.3,',mm')
 *CFCLOS
 FINISH

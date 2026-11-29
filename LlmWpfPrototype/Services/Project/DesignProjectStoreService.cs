@@ -125,6 +125,7 @@ public sealed class DesignProjectStoreService
             LowerTruss = source.LowerTruss.Clone(),
             FiveDomainState = source.FiveDomainState?.Clone() ?? FiveDomainStateRecord.CreateBaseline(),
             FiveDomainSimulations = source.FiveDomainSimulations?.Select(s => s.Clone()).ToList() ?? [],
+            LastCadCaeSync = source.LastCadCaeSync?.Clone(),
             LastRecommendedScenarioTag = source.LastRecommendedScenarioTag,
             VersionHistory = source.VersionHistory.Select(v => v.Clone()).ToList()
         };

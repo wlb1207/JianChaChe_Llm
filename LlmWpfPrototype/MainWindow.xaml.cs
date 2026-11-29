@@ -83,6 +83,16 @@ public partial class MainWindow : Window
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
         SizeChanged += MainWindow_SizeChanged;
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _viewModel?.CanCancelActiveTask == true && _viewModel.CancelChatCommand.CanExecute(null))
+        {
+            e.Handled = true;
+            _viewModel.CancelChatCommand.Execute(null);
+        }
     }
 
     private void OnFocusUserInputRequested()

@@ -1,5 +1,5 @@
 {
-  "version": "stage1-verified-2026-11-29",
+  "version": "stage1e-8domain-72parts-verified-2026-11-29",
   "master_model_status": "UNTOUCHED_READ_ONLY",
   "git_safety": {
     "frozen_v2_branch": "feature-intent-guard-v2",
@@ -9,7 +9,7 @@
   "assembly_baseline": {
     "unique_parts": 113,
     "active_instances": 714,
-    "q355b_total_mass_kg": 6534.57,
+    "q355b_total_mass_kg": 6535.42,
     "sw_unassigned_material_mass_kg": 832.4289,
     "baseline_rebuild_errors": 0,
     "baseline_rebuild_warnings": 0,
@@ -17,495 +17,209 @@
     "baseline_interference_vol_cm3": 14580.345
   },
   "coverage_summary": {
+    "existing_v2_editable_plus_linked_parts": 11,
+    "existing_v2_editable_plus_linked_instances": 39,
     "existing_v2_editable_plus_linked_kg": 1041.35,
-    "existing_v2_pct": 15.94,
-    "tier1_zero_interference_expansion_kg": 3238.1,
-    "tier1_total_with_existing_kg": 4279.45,
-    "tier1_total_pct": 65.49,
-    "tier2_hbeam_rebuild_clean_with_stiffener_note_kg": 484.38,
-    "tier1_plus_tier2_total_kg": 4763.83,
-    "tier1_plus_tier2_total_pct": 72.9,
+    "existing_v2_pct": 15.93,
+    "tier1_zero_interference_expansion_parts": 60,
+    "tier1_zero_interference_expansion_instances": 396,
+    "tier1_zero_interference_expansion_kg": 4753.05,
+    "tier1_total_with_existing_parts": 71,
+    "tier1_total_with_existing_instances": 435,
+    "tier1_total_with_existing_kg": 5794.4,
+    "tier1_total_pct": 88.66,
+    "grand_simultaneous_rebuild_verified": {
+      "parts_modified_together": 67,
+      "dErr": 0,
+      "dWarn": 0,
+      "dMassKg": -942.1,
+      "dInfCnt": -2,
+      "addedInterferenceGroups": 0,
+      "dInfVolCm3": -2212.211
+    },
     "excluded_nonstandard_parts": [
       {
         "rel_path": "桁架1\\3-方管70×70×5-1603.SLDPRT",
         "mass_kg": 64.9,
-        "reason": "非薄壁特征（实体拉伸+二次切除无显式壁厚驱动尺寸），安全排除"
+        "reason": "实体拉伸+二次切除无显式壁厚驱动尺寸，安全排除"
       },
       {
         "rel_path": "桁架1\\7-方管50×50×5×1748.SLDPRT",
         "mass_kg": 86.7,
-        "reason": "Sweep 扫描异形建模，安全排除"
+        "reason": "Sweep 扫描建模无薄壁驱动尺寸，安全排除"
       },
       {
         "rel_path": "桁架1\\5-方管50×50×5-1603.SLDPRT",
         "mass_kg": 51.0,
-        "reason": "Sweep 扫描异形建模，安全排除"
+        "reason": "Sweep 扫描建模无薄壁驱动尺寸，安全排除"
+      },
+      {
+        "rel_path": "桁架3\\上下爬梯\\翻盖门\\2-花纹铝板.SLDPRT",
+        "mass_kg": 23.9,
+        "reason": "总装实测改厚会引发翻盖门合页参考配合警告 WARN(51)，安全排除"
+      },
+      {
+        "rel_path": "桁架3\\8-花纹板4×100×900.SLDPRT",
+        "mass_kg": 11.3,
+        "reason": "总装实测加厚至 5mm 与 4-不锈钢荷叶产生 0.52 cm³ 局部接触，安全排除"
+      },
+      {
+        "rel_path": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "mass_kg": 81.5,
+        "reason": "背部定位凸台紧贴 30/31/32 筋板，减薄会产生筋板边缘干涉，安全排除"
+      },
+      {
+        "rel_path": "门架图\\固定门架\\9-槽钢.sldprt",
+        "mass_kg": 15.4,
+        "reason": "由配置表驱动且顶紧门架 H150 内侧腹板（tw=10mm 处齐平），通过限制 tw<=10.0mm 保持零接触且免改配置表"
       }
     ]
   },
   "domains": [
     {
       "domain_id": "G1_G2_EXISTING",
-      "name": "主桁架上/下弦杆（既有核心域，含3件红管联动补偿）",
+      "name": "主桁架上/下弦杆（含横向红管自动长度联动）",
       "tier": "EXISTING_VERIFIED",
       "part_count": 11,
+      "instance_count": 39,
       "mass_kg": 1041.35,
-      "allowed_cad_modes": [
-        "OuterSectionWithRedTubeLinkage",
-        "WallThickness"
-      ],
-      "assembly_verification": "已在 v2 通过 33 组回归与事务读回校验，保持原逻辑零侵入"
+      "recommended_cad_mode": "OuterSectionWithRedTubeLinkage"
     },
     {
-      "domain_id": "G4_END_TOWER",
-      "name": "悬臂端部塔架 50×50×5 骨架（桁架3）",
+      "domain_id": "G1G2_END_COLUMNS",
+      "name": "主桁架 70 系端框过渡立柱",
       "tier": "TIER1_ZERO_INTERFERENCE",
-      "part_count": 4,
-      "instance_count": 84,
-      "mass_kg": 758.6,
+      "part_count": 2,
+      "instance_count": 12,
+      "mass_kg": 177.76,
       "recommended_cad_mode": "WallThicknessOnly",
-      "safe_bounds_mm": {
-        "wall_min": 3.5,
-        "wall_max": 8.0,
-        "outer_locked": [
-          50,
-          50
-        ]
-      },
-      "assembly_test_evidence": {
-        "wall_4mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -138.22,
-          "dInfCnt": 0,
-          "dInfVolCm3": 0.0
-        },
-        "outer_45x45x4": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -205.64,
-          "dInfCnt": 2,
-          "dInfVolCm3": 16.394,
-          "note": "改外廓会新增2处装配干涉，建议锁定50×50外廓仅调壁厚"
-        }
-      },
       "parts": [
-        {
-          "rel_path": "桁架3\\5-方管50×50×5-1300.SLDPRT",
-          "qty": 30,
-          "mass_kg": 275.6,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架3\\4-方管50×50×5-900.SLDPRT",
-          "qty": 40,
-          "mass_kg": 254.4,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架3\\2-方管50×50×5-3370.SLDPRT",
-          "qty": 8,
-          "mass_kg": 190.5,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架3\\17-方管50×50×5-900.SLDPRT",
-          "qty": 6,
-          "mass_kg": 38.1,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        }
-      ]
-    },
-    {
-      "domain_id": "G6_WALKWAY_PLATES",
-      "name": "主走道花纹板厚度（含折弯踏板双壁厚联动）",
-      "tier": "TIER1_ZERO_INTERFERENCE",
-      "part_count": 5,
-      "instance_count": 33,
-      "mass_kg": 1163.6,
-      "recommended_cad_mode": "PlateThickness",
-      "safe_bounds_mm": {
-        "thickness_min": 2.5,
-        "thickness_max": 6.0
-      },
-      "material_note": "桁架3\\上下爬梯\\2-花纹铝板1230×980×4-.SLDPRT 名称标注为铝板，Stage 2 APDL 质量标定时需区分钢/铝密度",
-      "assembly_test_evidence": {
-        "plate_3mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -290.29,
-          "dInfCnt": 0,
-          "dInfVolCm3": -6.178
-        },
-        "plate_5mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": 289.87,
-          "dInfCnt": 0,
-          "dInfVolCm3": 6.364
-        }
-      },
-      "parts": [
-        {
-          "rel_path": "桁架2\\17-花纹板-4×683×1200.SLDPRT",
-          "qty": 22,
-          "mass_kg": 562.9,
-          "modeling": "BentProfileDualThickness",
-          "dims": {
-            "thickness_dims": [
-              "D3@草图1",
-              "D4@草图1"
-            ]
-          }
-        },
-        {
-          "rel_path": "桁架1\\35-花纹板4×7490×1270.SLDPRT",
-          "qty": 1,
-          "mass_kg": 316.6,
-          "modeling": "FlatExtrude",
-          "dims": {
-            "thickness_dims": [
-              "D1@凸台-拉伸1"
-            ]
-          }
-        },
-        {
-          "rel_path": "桁架2\\16-花纹板-4×170×6158.SLDPRT",
-          "qty": 4,
-          "mass_kg": 130.3,
-          "modeling": "FlatExtrude",
-          "dims": {
-            "thickness_dims": [
-              "D1@凸台-拉伸1"
-            ]
-          }
-        },
-        {
-          "rel_path": "桁架2\\15-花纹板-4×100×6251.SLDPRT",
-          "qty": 4,
-          "mass_kg": 78.1,
-          "modeling": "FlatExtrude",
-          "dims": {
-            "thickness_dims": [
-              "D1@凸台-拉伸1"
-            ]
-          }
-        },
-        {
-          "rel_path": "桁架3\\上下爬梯\\2-花纹铝板1230×980×4-.SLDPRT",
-          "qty": 2,
-          "mass_kg": 75.7,
-          "modeling": "FlatExtrude",
-          "dims": {
-            "thickness_dims": [
-              "D1@凸台-拉伸1"
-            ]
-          }
-        }
+        { "rel_path": "桁架1\\1-方管70×70×5-1530.SLDPRT", "qty": 8, "mass_kg": 124.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\32-筋板70×70×5×1530.SLDPRT", "qty": 4, "mass_kg": 52.86, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } }
       ]
     },
     {
       "domain_id": "G3_MAIN_TRUSS_WEBS",
-      "name": "主桁架 50×50×5 规整薄壁腹杆/斜撑/横撑",
+      "name": "主桁架 50 系规整腹杆/斜撑/横撑（全量 24 件闭合）",
       "tier": "TIER1_ZERO_INTERFERENCE",
-      "part_count": 11,
-      "instance_count": 98,
-      "mass_kg": 1138.2,
+      "part_count": 24,
+      "instance_count": 151,
+      "mass_kg": 1493.59,
       "recommended_cad_mode": "WallThicknessOnly",
-      "safe_bounds_mm": {
-        "wall_min": 3.5,
-        "wall_max": 8.0,
-        "outer_locked": [
-          50,
-          50
-        ]
-      },
-      "assembly_test_evidence": {
-        "wall_4mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -227.64,
-          "dInfCnt": 0,
-          "dInfVolCm3": -2027.849
-        },
-        "outer_45x45x4": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -338.79,
-          "dInfCnt": 2,
-          "dInfVolCm3": -2155.676
-        },
-        "outer_60x60x5": {
-          "dErr": 0,
-          "dWarn": 2,
-          "dMassKg": 278.05,
-          "dInfCnt": 139,
-          "dInfVolCm3": 3605.49,
-          "note": "增大腹杆外廓至60mm会引发+2配合警告及+139处穿模干涉，必须锁定50×50外廓仅调壁厚（或仅在APDL中探索外廓并输出加工变更单）"
-        }
-      },
       "parts": [
-        {
-          "rel_path": "桁架2\\12-方管50×50×5-6187.SLDPRT",
-          "qty": 6,
-          "mass_kg": 261.6,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\7-方管50×50×5-1834.SLDPRT",
-          "qty": 16,
-          "mass_kg": 204.3,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\13-方管50×50×5-1200.SLDPRT",
-          "qty": 24,
-          "mass_kg": 201.7,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架1\\6-方管50×50×5-1603.SLDPRT",
-          "qty": 10,
-          "mass_kg": 108.1,
-          "dims": {
-            "width": "D1@草图2",
-            "height": "D2@草图2",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\6-方管50×50×5-1530.SLDPRT",
-          "qty": 10,
-          "mass_kg": 108.1,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架1\\20-方管50×50×5×1280.SLDPRT",
-          "qty": 9,
-          "mass_kg": 81.4,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架1\\15-方管50×50×5×1200.SLDPRT",
-          "qty": 9,
-          "mass_kg": 76.3,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架1\\13-方管50×50×5×5267.SLDPRT",
-          "qty": 2,
-          "mass_kg": 74.4,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\4-方管50×50×5-1755.SLDPRT",
-          "qty": 4,
-          "mass_kg": 49.2,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架1\\21-方管50×50×5×1535.SLDPRT",
-          "qty": 4,
-          "mass_kg": 42.5,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\3-方管50×50×5-1429.SLDPRT",
-          "qty": 4,
-          "mass_kg": 39.9,
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        }
+        { "rel_path": "桁架2\\12-方管50×50×5-6187.SLDPRT", "qty": 6, "mass_kg": 261.6, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\7-方管50×50×5-1834.SLDPRT", "qty": 16, "mass_kg": 204.3, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\13-方管50×50×5-1200.SLDPRT", "qty": 24, "mass_kg": 201.7, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\6-方管50×50×5-1603.SLDPRT", "qty": 10, "mass_kg": 108.1, "dims": { "width": "D1@草图2", "height": "D2@草图2", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\6-方管50×50×5-1530.SLDPRT", "qty": 10, "mass_kg": 108.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\20-方管50×50×5×1280.SLDPRT", "qty": 9, "mass_kg": 81.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\15-方管50×50×5×1200.SLDPRT", "qty": 9, "mass_kg": 76.3, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\13-方管50×50×5×5267.SLDPRT", "qty": 2, "mass_kg": 74.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\4-方管50×50×5-1755.SLDPRT", "qty": 4, "mass_kg": 49.2, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\21-方管50×50×5×1535.SLDPRT", "qty": 4, "mass_kg": 42.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\3-方管50×50×5-1429.SLDPRT", "qty": 4, "mass_kg": 39.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\25-方管50×50×5-615.SLDPRT", "qty": 8, "mass_kg": 34.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\12-方管50×50×5×1180.SLDPRT", "qty": 4, "mass_kg": 33.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\11-方管50×50×5×1125.SLDPRT", "qty": 4, "mass_kg": 31.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\22-方管50×50×5×738.SLDPRT", "qty": 4, "mass_kg": 19.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\19-方管50×50×5×1335.SLDPRT", "qty": 2, "mass_kg": 18.6, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\16-方管50×50×5×1280.SLDPRT", "qty": 2, "mass_kg": 18.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\14-方管50×50×5-1280.SLDPRT", "qty": 2, "mass_kg": 17.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\23-方管50×50×5×1260.SLDPRT", "qty": 2, "mass_kg": 17.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\24-方管50×50×5-1159.SLDPRT", "qty": 2, "mass_kg": 15.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\14-方管50×50×5×165.SLDPRT", "qty": 10, "mass_kg": 11.7, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\28-方管50×50×5×1336.SLDPRT", "qty": 1, "mass_kg": 9.3, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\36-方管50×50×5×690.SLDPRT", "qty": 2, "mass_kg": 9.0, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\21-方管50×50×5-120.SLDPRT", "qty": 10, "mass_kg": 8.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } }
       ]
     },
     {
-      "domain_id": "G1G2_END_COLUMNS",
-      "name": "主桁架 70×70 / 70×50 端框过渡柱补齐",
+      "domain_id": "G4_END_TOWER",
+      "name": "悬臂端部塔架与上下爬梯 50 系方管骨架（100% 闭合）",
       "tier": "TIER1_ZERO_INTERFERENCE",
-      "part_count": 2,
-      "instance_count": 12,
-      "mass_kg": 177.8,
+      "part_count": 11,
+      "instance_count": 108,
+      "mass_kg": 893.52,
       "recommended_cad_mode": "WallThicknessOnly",
-      "safe_bounds_mm": {
-        "wall_min": 4.0,
-        "wall_max": 10.0
-      },
-      "assembly_test_evidence": {
-        "wall_4mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -33.25,
-          "dInfCnt": 0,
-          "dInfVolCm3": -0.42
-        },
-        "outer_60mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -52.46,
-          "dInfCnt": 8,
-          "dInfVolCm3": 66.292
-        }
-      },
       "parts": [
-        {
-          "rel_path": "桁架1\\1-方管70×70×5-1530.SLDPRT",
-          "qty": 8,
-          "mass_kg": 124.9,
-          "actual_baseline_mm": [
-            70,
-            70,
-            5
-          ],
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        },
-        {
-          "rel_path": "桁架2\\32-筋板70×70×5×1530.SLDPRT",
-          "qty": 4,
-          "mass_kg": 52.9,
-          "actual_baseline_mm": [
-            70,
-            50,
-            5
-          ],
-          "note": "文件名写70×70，实测为70×50×5矩形管",
-          "dims": {
-            "width": "D1@草图1",
-            "height": "D2@草图1",
-            "thickness": "D5@拉伸-薄壁1"
-          }
-        }
+        { "rel_path": "桁架3\\5-方管50×50×5-1300.SLDPRT", "qty": 30, "mass_kg": 275.6, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\4-方管50×50×5-900.SLDPRT", "qty": 40, "mass_kg": 254.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\2-方管50×50×5-3370.SLDPRT", "qty": 8, "mass_kg": 190.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\17-方管50×50×5-900.SLDPRT", "qty": 6, "mass_kg": 38.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\13-方管50×50×5-1354.SLDPRT", "qty": 2, "mass_kg": 19.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\12-方管50×50×5-300.SLDPRT", "qty": 8, "mass_kg": 17.0, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\20-方管50×50×5-600.SLDPRT", "qty": 2, "mass_kg": 8.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\上下爬梯\\踏板上-1200.SLDPRT", "qty": 4, "mass_kg": 33.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\上下爬梯\\中间板.SLDPRT", "qty": 4, "mass_kg": 26.9, "dims": { "width": "D1@草图2", "height": "D2@草图2", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\上下爬梯\\踏板下1050.SLDPRT", "qty": 2, "mass_kg": 14.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架3\\上下爬梯\\踏板上-1050.SLDPRT", "qty": 2, "mass_kg": 14.8, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } }
       ]
     },
     {
       "domain_id": "G5_PORTAL_HBEAM",
-      "name": "固定门架 H150×150×10×7 主梁与立柱",
-      "tier": "TIER2_REBUILD_CLEAN_WITH_STIFFENER_OVERLAP_NOTE",
-      "part_count": 3,
-      "instance_count": 12,
-      "mass_kg": 484.38,
-      "recommended_cad_mode": "HBeamSection_WithStiffenerAdvisory",
-      "sketch_mapping_verified": {
-        "H_total_height": [
-          "D1@草图1"
-        ],
-        "B_flange_width": [
-          "D2@草图1",
-          "D3@草图1"
-        ],
-        "tf_flange_thickness": [
-          "D4@草图1",
-          "D5@草图1",
-          "D6@草图1"
-        ],
-        "tw_web_thickness": [
-          "D7@草图1"
-        ],
-        "baseline_cad_values_mm": {
-          "H": 150,
-          "B": 150,
-          "tf": 7,
-          "tw": 10
-        },
-        "note": "原厂CAD草图中腹板厚D7=10mm、翼缘厚D4~D6=7mm（与国标HW150×150×7×10的tw/tf恰好互换）；单件与总装重建均0错误0警告，但因门架腹板内焊接有固定尺寸加劲肋，向内加厚翼缘/腹板或缩小H/B会与加劲肋产生局部边缘干涉，升级至HW175×175仅增+2处轻微干涉。"
-      },
-      "assembly_test_evidence": {
-        "thickness_plus2mm": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": 114.17,
-          "dInfCnt": 58,
-          "dInfVolCm3": 428.757
-        },
-        "envelope_HW175": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": 128.91,
-          "dInfCnt": 2,
-          "dInfVolCm3": 952.95
-        },
-        "envelope_HW125": {
-          "dErr": 0,
-          "dWarn": 0,
-          "dMassKg": -115.32,
-          "dInfCnt": 96,
-          "dInfVolCm3": -157.195
-        }
-      },
+      "name": "上部固定/活动门架 H150 型钢 + 内焊加劲肋自动联动",
+      "tier": "TIER1_ZERO_INTERFERENCE",
+      "part_count": 5,
+      "instance_count": 44,
+      "mass_kg": 498.77,
+      "recommended_cad_mode": "HBeamFlangeWebWithStiffenerLinkage",
       "parts": [
-        {
-          "rel_path": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
-          "qty": 4,
-          "mass_kg": 226.3
-        },
-        {
-          "rel_path": "门架图\\固定门架\\5-型钢H150×150×10×7-1740.SLDPRT",
-          "qty": 4,
-          "mass_kg": 188.6
-        },
-        {
-          "rel_path": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
-          "qty": 4,
-          "mass_kg": 69.5
-        }
+        { "rel_path": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT", "qty": 4, "mass_kg": 226.3, "modeling": "HBeamFlangeWeb", "dims": { "thickness_dims": ["D4@草图1", "D5@草图1", "D6@草图1"], "thickness": "D7@草图1" } },
+        { "rel_path": "门架图\\固定门架\\5-型钢H150×150×10×7-1740.SLDPRT", "qty": 4, "mass_kg": 188.6, "modeling": "HBeamFlangeWeb", "dims": { "thickness_dims": ["D4@草图1", "D5@草图1", "D6@草图1"], "thickness": "D7@草图1" } },
+        { "rel_path": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT", "qty": 4, "mass_kg": 69.5, "modeling": "HBeamFlangeWeb", "dims": { "thickness_dims": ["D4@草图1", "D5@草图1", "D6@草图1"], "thickness": "D7@草图1" } },
+        { "rel_path": "门架图\\固定门架\\8-板-8×70×130.SLDPRT", "qty": 24, "mass_kg": 12.2, "modeling": "LinkedPortalWebStiffener", "dims": { "width": "D1@草图1", "height": "D2@草图1" } },
+        { "rel_path": "门架图\\固定门架\\2-板-8×70×70.SLDPRT", "qty": 8, "mass_kg": 2.1, "modeling": "LinkedPortalCornerStiffener", "dims": { "width": "D1@草图1", "height": "D2@草图1" } }
+      ]
+    },
+    {
+      "domain_id": "G6_WALKWAY_PLATES",
+      "name": "全车走道花纹板、端平台板与防坠踢脚板（含折弯双厚联动）",
+      "tier": "TIER1_ZERO_INTERFERENCE",
+      "part_count": 11,
+      "instance_count": 45,
+      "mass_kg": 1340.25,
+      "recommended_cad_mode": "PlateThickness",
+      "parts": [
+        { "rel_path": "桁架2\\17-花纹板-4×683×1200.SLDPRT", "qty": 22, "mass_kg": 562.9, "modeling": "BentProfileDualThickness", "dims": { "thickness_dims": ["D3@草图1", "D4@草图1"] } },
+        { "rel_path": "桁架1\\35-花纹板4×7490×1270.SLDPRT", "qty": 1, "mass_kg": 316.6, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架2\\16-花纹板-4×170×6158.SLDPRT", "qty": 4, "mass_kg": 130.3, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架2\\15-花纹板-4×100×6251.SLDPRT", "qty": 4, "mass_kg": 78.1, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架3\\上下爬梯\\2-花纹铝板1230×980×4-.SLDPRT", "qty": 2, "mass_kg": 75.7, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架1\\26-花纹板4×100×7824.SLDPRT", "qty": 2, "mass_kg": 49.1, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架3\\16-花纹板4×910×1265.SLDPRT", "qty": 2, "mass_kg": 46.0, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸2"] } },
+        { "rel_path": "桁架2\\11-花纹板-4×470×1200.SLDPRT", "qty": 2, "mass_kg": 35.3, "modeling": "BentProfileDualThickness", "dims": { "thickness_dims": ["D3@草图1", "D4@草图1"] } },
+        { "rel_path": "桁架2\\18-花纹板-4×400×1200.SLDPRT", "qty": 2, "mass_kg": 30.0, "modeling": "BentProfileDualThickness", "dims": { "thickness_dims": ["D1@草图2", "D2@草图2"] } },
+        { "rel_path": "桁架3\\6-花纹板4×100×1300.SLDPRT", "qty": 2, "mass_kg": 8.2, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架2\\26-花纹板-4×100×1280.SLDPRT", "qty": 2, "mass_kg": 8.0, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } }
+      ]
+    },
+    {
+      "domain_id": "G7_SAFETY_GUARDRAILS",
+      "name": "全车安全护栏 30×30 方管系统（100% 闭合）",
+      "tier": "TIER1_ZERO_INTERFERENCE",
+      "part_count": 4,
+      "instance_count": 12,
+      "mass_kg": 198.88,
+      "recommended_cad_mode": "WallThicknessOnly",
+      "parts": [
+        { "rel_path": "桁架2\\9-方管30×30×5-6705.SLDPRT", "qty": 4, "mass_kg": 68.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架2\\8-方管30×30×5-6650.SLDPRT", "qty": 4, "mass_kg": 67.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\25-方管30×30×3-5270+2×600＋2×431.SLDPRT", "qty": 2, "mass_kg": 32.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\24-方管30×30×3-5270+2×364＋2×440.SLDPRT", "qty": 2, "mass_kg": 30.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } }
+      ]
+    },
+    {
+      "domain_id": "G8_SPLICE_FLANGES",
+      "name": "桁架分段对接法兰板",
+      "tier": "TIER1_ZERO_INTERFERENCE",
+      "part_count": 3,
+      "instance_count": 24,
+      "mass_kg": 150.28,
+      "recommended_cad_mode": "PlateThickness",
+      "parts": [
+        { "rel_path": "桁架2\\22-法兰板20×230×230.SLDPRT", "qty": 8, "mass_kg": 52.6, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架2\\19-法兰板-20×190×210.SLDPRT", "qty": 8, "mass_kg": 48.8, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } },
+        { "rel_path": "桁架3\\1-20×190×210.SLDPRT", "qty": 8, "mass_kg": 48.8, "modeling": "FlatExtrude", "dims": { "thickness_dims": ["D1@凸台-拉伸1"] } }
       ]
     }
   ],

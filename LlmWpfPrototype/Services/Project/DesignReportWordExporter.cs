@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Rag;
 
@@ -44,7 +45,7 @@ public static class DesignReportWordExporter
             project.LowerChord.WidthMm, project.LowerChord.HeightMm, project.LowerChord.ThicknessMm,
             DesignBoundaryMemberRole.LowerChord, project.LowerChord, profile);
 
-        var embeddedImages = DiscoverKeyReportFigures();
+        var embeddedImages = DiscoverKeyReportFigures(project);
 
         var body = new XElement(W + "body");
 
@@ -113,8 +114,8 @@ public static class DesignReportWordExporter
         var fiveState = project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
         body.Add(CreateHeading("三、五域零干涉协同设计与多方案 Pareto 对比矩阵（ANSYS 18.0 BC3 实算校准）"));
         body.Add(CreateParagraph(
-            $"当前项目 5 域实时参数：{fiveState.CompactSummary}；额定活载 {fiveState.RatedLiveLoadKg:0} kg（来源：{fiveState.Source}）。" +
-            $"SolidWorks 总装 714 实例零干涉白名单覆盖 Tier 1 主承力钢材 {fiveCal.MassCalibration.Tier1ZeroInterferenceCoveragePct:0.00}%（新增 22 件 / 227 实例），固定门架 H150（G5）列为 Tier 2 工艺变更提示域以保证自动改模 100% 零干涉。",
+            $"当前项目整车参数：{fiveState.CompactSummary}；额定活载 {fiveState.RatedLiveLoadKg:0} kg（来源：{fiveState.Source}）。" +
+            "SolidWorks 714 实例总装零干涉白名单已覆盖主桁架弦杆、端柱、腹杆、端部塔架与爬梯、上部固定/活动门架 H150（含内焊加劲肋联动）、走道板、安全护栏及对接法兰共 8 大结构域（71 件 / 435 实例，占整车 Q355B 钢材 88.66%），同时严格锁定易干涉外廓以保证自动改模 100% 零干涉。",
             fontSizeHalfPt: 18, bold: false, colorHex: "334155", spaceAfter: 100));
 
         if (fiveCal.CalibratedScenarios.Count > 0)
@@ -140,8 +141,25 @@ public static class DesignReportWordExporter
                 colWidthsDxa: [2750, 1300, 1220, 1220, 760, 880, 870]));
         }
 
-        // Section 4: Real In-Loop Local ANSYS 18.0 Verification Records
-        body.Add(CreateHeading("四、本机 ANSYS 18.0 五域四工况实算复核记录（In-Loop 闭环留档）"));
+        // Section 4: Real In-Loop Local ANSYS 18.0 Verification Records & CAD/CAE Sync Audit
+        body.Add(CreateHeading("四、本机 ANSYS 18.0 五域四工况实算复核记录与 CAD/CAE 同源同步留档"));
+        if (project.LastCadCaeSync is { } syncAudit)
+        {
+            body.Add(CreateParagraph("4.1 SolidWorks 与 ANSYS APDL 同源自动同步三重一致性核验记录",
+                fontSizeHalfPt: 21, bold: true, colorHex: "0369A1", spaceBefore: 80, spaceAfter: 60));
+            body.Add(CreateTable(
+                ["同步版本", "版本化 APDL 脚本", "版本绑定校验", "参数回读最大偏差", "局部轴向与 BC3 支座校验", "综合核验结论"],
+                [[
+                    syncAudit.VersionTag,
+                    syncAudit.SyncedFileName,
+                    syncAudit.VersionTagMatched ? "一致" : "不一致",
+                    $"{syncAudit.MaxAbsDiffMm:0.0000} mm（≤ 0.001 mm）",
+                    syncAudit.AxisOrientationChecked ? "通过（HREC/K10003·10004/BC3）" : "存在异常",
+                    syncAudit.TripleCheckPassed ? "三重校验全部通过" : "存在告警"
+                ]],
+                colWidthsDxa: [850, 1750, 1050, 1750, 2150, 1450]));
+        }
+
         if (project.FiveDomainSimulations is { Count: > 0 } simRuns)
         {
             var simRows = simRuns.Select(r =>
@@ -160,15 +178,25 @@ public static class DesignReportWordExporter
             }).ToList();
 
             body.Add(CreateTable(
-                ["时间与复核方案", "5 域实算规格", "总重/Δ(kg)", "LC1 满载", "LC2 偏载+6级风", "静载/纯活载", "结论与耗时"],
+                ["时间与复核方案", "整车实算规格", "总重/Δ(kg)", "LC1 满载", "LC2 偏载+6级风", "静载/纯活载", "结论与耗时"],
                 simRows,
                 colWidthsDxa: [1650, 2150, 1150, 1050, 1280, 960, 760]));
+
+            var modalRun = simRuns.LastOrDefault(r => r.ModalFrequenciesHz is { Length: > 0 });
+            if (modalRun is not null)
+            {
+                var freqLine = string.Join(" / ", modalRun.ModalFrequenciesHz.Select((f, i) => $"f{i + 1}={f:0.000} Hz"));
+                body.Add(CreateParagraph(
+                    $"最新模态动力学实算（{modalRun.SchemeLabel}，Block Lanczos）：{freqLine}。" +
+                    (string.IsNullOrWhiteSpace(modalRun.ModalEffMassSummary) ? string.Empty : " " + modalRun.ModalEffMassSummary),
+                    fontSizeHalfPt: 18, bold: false, colorHex: "334155", spaceBefore: 80, spaceAfter: 80));
+            }
         }
         else
         {
             var b = fiveCal.Baseline;
             body.Add(CreateParagraph(
-                $"本项目尚未执行额外自定义 ANSYS 批处理实算；当前直接引用已完成 32 组零报错校准的 ANSYS 18.0 BC3 基准数据（悬挂总重 {b.MassTotalKg:0.0} kg，LC1 {b.Lc1StressMpa:0.0} MPa / {b.Lc1DeflectionMm:0.00} mm，LC2 {b.Lc2StressMpa:0.0} MPa / {b.Lc2DeflectionMm:0.00} mm / 侧摆 {b.Lc2WindSwayMm:0.00} mm，一阶模态 {fiveCal.ModalFrequenciesHz.F1:0.000} Hz）。在聊天框发送“用本地 ANSYS 实算复核方案 B”即可自动补充实算留档。",
+                $"本项目尚未执行额外自定义 ANSYS 批处理实算；当前直接引用已完成零报错校准的 ANSYS 18.0 BC3 基准数据（悬挂总重 {b.MassTotalKg:0.0} kg，LC1 {b.Lc1StressMpa:0.0} MPa / {b.Lc1DeflectionMm:0.00} mm，LC2 {b.Lc2StressMpa:0.0} MPa / {b.Lc2DeflectionMm:0.00} mm / 侧摆 {b.Lc2WindSwayMm:0.00} mm，一阶模态 {fiveCal.ModalFrequenciesHz.F1:0.000} Hz）。在聊天框发送“用本地 ANSYS 实算复核当前模型”或指定方案即可自动补充实算留档。",
                 fontSizeHalfPt: 18, bold: false, colorHex: "475569", spaceAfter: 100));
         }
 
@@ -245,7 +273,7 @@ public static class DesignReportWordExporter
         return reportPath;
     }
 
-    private static List<EmbeddedImage> DiscoverKeyReportFigures()
+    private static List<EmbeddedImage> DiscoverKeyReportFigures(DesignProjectRecord project)
     {
         var kbRoot = new KnowledgeBaseLoader().ResolveKnowledgeBaseRootPath();
         var candidates = new (string RelPath, string Caption)[]
@@ -269,8 +297,8 @@ public static class DesignReportWordExporter
         var fiveDomainFigCandidates = new (string FileName, string Caption)[]
         {
             ("fig3_1_mesh_convergence.png", "图 4  ANSYS 18.0 悬挂桁架模型网格无关性收敛验证曲线（ESIZE=150 mm 误差 < 0.12%）"),
-            ("fig3_2_domain_health_and_efficiency.png", "图 5  本车五域受力健康画像与单位质量降挠效率比（Ef）矩阵"),
-            ("fig3_3_scenario_pareto_comparison.png", "图 6  传统单域弦杆优化与本文五域零干涉协同设计多方案 Pareto 对比图")
+            ("fig3_2_domain_health_and_efficiency.png", "图 5  本车结构域受力健康画像与单位质量降挠效率比（Ef）矩阵"),
+            ("fig3_3_scenario_pareto_comparison.png", "图 6  传统单域弦杆优化与整车多域零干涉协同设计多方案 Pareto 对比图")
         };
 
         var assetsRoots = new[]
@@ -287,6 +315,34 @@ public static class DesignReportWordExporter
             var (w, h) = ReadPngDimensions(full);
             result.Add(new EmbeddedImage($"rIdImg{idx}", $"word/media/figure_{idx}.png", full, caption, w, h, idx));
             idx++;
+        }
+
+        // Embed the latest live ANSYS 18.0 3D contour PNGs rendered in this project (displacement, Von Mises stress, Mode-1)
+        var latestWithContours = project.FiveDomainSimulations?
+            .LastOrDefault(s =>
+                !string.IsNullOrWhiteSpace(s.ContourDisplacementRelativePath) ||
+                !string.IsNullOrWhiteSpace(s.ContourStressRelativePath) ||
+                !string.IsNullOrWhiteSpace(s.ContourModalRelativePath));
+        if (latestWithContours is not null)
+        {
+            var liveContours = new (string RelPath, string CaptionSuffix)[]
+            {
+                (latestWithContours.ContourDisplacementRelativePath,
+                    $"本机 ANSYS 18.0 实算 LC2 3D 总位移云图（{latestWithContours.SchemeLabel}，最大悬臂挠度 {latestWithContours.Lc2DeflectionMm:0.00} mm）"),
+                (latestWithContours.ContourStressRelativePath,
+                    $"本机 ANSYS 18.0 实算 LC2 3D 主钢结构等效应力云图（{latestWithContours.SchemeLabel}，最大应力 {latestWithContours.Lc2StressMpa:0.0} MPa）"),
+                (latestWithContours.ContourModalRelativePath,
+                    $"本机 ANSYS 18.0 实算第 1 阶模态 3D 振型云图（{latestWithContours.SchemeLabel}，基频 {(latestWithContours.ModalFrequenciesHz is { Length: > 0 } ? latestWithContours.ModalFrequenciesHz[0] : 0):0.000} Hz）")
+            };
+            foreach (var (relPath, captionSuffix) in liveContours)
+            {
+                if (string.IsNullOrWhiteSpace(relPath)) continue;
+                var full = ChatImageAttachmentService.TryResolveSafeAttachmentPath(relPath);
+                if (string.IsNullOrWhiteSpace(full) || !File.Exists(full)) continue;
+                var (w, h) = ReadPngDimensions(full);
+                result.Add(new EmbeddedImage($"rIdImg{idx}", $"word/media/figure_{idx}.png", full, $"图 {idx}  {captionSuffix}", w, h, idx));
+                idx++;
+            }
         }
 
         return result;

@@ -777,6 +777,10 @@ public sealed partial class MainViewModel : ObservableObject
 
         var task = BeginConversationTask("正在分析设计意图并准备上下文...");
         ReplyOnlyIntentContext? replyOnlyIntent = null;
+        ChatMessage? streamingBubble = null;
+        var streamingBuffer = new StringBuilder();
+        var streamingLock = new object();
+        var streamSuppressedAsJson = false;
         try
         {
             _lastDispatchHandled = false;
@@ -863,6 +867,11 @@ public sealed partial class MainViewModel : ObservableObject
                     "你是想打开一份全新的、未修改过的初始模型吗？如果是，请发送：确认重置并打开初始模型。");
             }
 
+            if (!isNegativeOrCancel && await TryHandleApdlSyncAndPostActionsAsync(input, task))
+            {
+                return;
+            }
+
             if (!isNegativeOrCancel && await TryHandleFiveDomainApdlVerificationAsync(input, task))
             {
                 return;
@@ -870,8 +879,19 @@ public sealed partial class MainViewModel : ObservableObject
 
             var hasNormativeSignal = ChatTurnRouter.HasStrongNormativeEngineeringSignal(input);
             var canTryDeterministicCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasNormativeSignal;
+            var hasExplicitStandardOrCheckQuery =
+                Regex.IsMatch(input, @"(?:GB|JT|JTG|JB|NB|YB)\s*[/／]?\s*T?\s*[A-Z]?\d", RegexOptions.IgnoreCase) ||
+                input.Contains("规范", StringComparison.Ordinal) ||
+                input.Contains("标准", StringComparison.Ordinal) ||
+                input.Contains("条文", StringComparison.Ordinal) ||
+                input.Contains("条款", StringComparison.Ordinal) ||
+                input.Contains("校核", StringComparison.Ordinal) ||
+                input.Contains("计算书", StringComparison.Ordinal) ||
+                input.Contains("许用", StringComparison.Ordinal) ||
+                input.Contains("安全系数", StringComparison.Ordinal);
+            var canTryMultiDomainCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasExplicitStandardOrCheckQuery;
 
-            if (canTryDeterministicCadEdit &&
+            if (canTryMultiDomainCadEdit &&
                 FiveDomainSolidWorksPlanService.TryBuildPlan(
                     input,
                     ActiveProject,
@@ -1028,6 +1048,78 @@ public sealed partial class MainViewModel : ObservableObject
             var runtimeContextSummary = BuildRuntimeContextSnapshot(input).ToPromptBlock();
             AppendLogForTask(task, $"[ConversationHistory] BeforeRequest HistoryCount={mainHistory.Count}");
             AppendLogForTask(task, $"[ConversationHistory] RequestMessages.Count={mainHistory.Count + 2}");
+            var canStreamPlainReply = replyOnlyIntent is not null && !apdlLaunchCandidate;
+            var lastStreamFlushTick = 0L;
+            var minFlushIntervalTicks = (long)(Stopwatch.Frequency * 0.065);
+            Action<string>? streamingCallback = canStreamPlainReply
+                ? delta =>
+                {
+                    if (string.IsNullOrEmpty(delta) || task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    string? textToDisplay = null;
+                    bool firstChunk = false;
+                    lock (streamingLock)
+                    {
+                        if (streamSuppressedAsJson)
+                        {
+                            return;
+                        }
+
+                        streamingBuffer.Append(delta);
+                        var current = streamingBuffer.ToString();
+                        var trimmedStart = current.TrimStart();
+                        if (trimmedStart.Length > 0 && (trimmedStart[0] == '{' || trimmedStart.StartsWith("```json", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            streamSuppressedAsJson = true;
+                            return;
+                        }
+
+                        var nowTicks = Stopwatch.GetTimestamp();
+                        if (streamingBubble is null || nowTicks - lastStreamFlushTick >= minFlushIntervalTicks)
+                        {
+                            firstChunk = streamingBubble is null;
+                            lastStreamFlushTick = nowTicks;
+                            textToDisplay = current;
+                        }
+                    }
+
+                    if (textToDisplay is null)
+                    {
+                        return;
+                    }
+
+                    ExecuteOnUiThread(() =>
+                    {
+                        if (task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested || !IsTaskActiveOnUi(task))
+                        {
+                            return;
+                        }
+
+                        if (streamingBubble is null)
+                        {
+                            streamingBubble = new ChatMessage
+                            {
+                                IsUser = false,
+                                RoleDisplay = "智能设计助手",
+                                Text = textToDisplay
+                            };
+                            ChatMessages.Add(streamingBubble);
+                            if (firstChunk)
+                            {
+                                UpdateTaskProgress(task, "正在实时生成回复（可随时点「■ 停止」暂停并保留已生成正文）...");
+                            }
+                        }
+                        else
+                        {
+                            streamingBubble.Text = textToDisplay;
+                        }
+                    });
+                }
+                : null;
+
             var requestOptions = apdlLaunchCandidate
                 ? new LlmChatRequestOptions(
                     ReplyOnlyMode: replyOnlyIntent is not null,
@@ -1039,7 +1131,8 @@ public sealed partial class MainViewModel : ObservableObject
                         ReplyOnlyMode: true,
                         IntentLabel: replyOnlyIntent.IntentLabel,
                         AllowApdlLauncherAction: false,
-                        RuntimeContextSummary: runtimeContextSummary)
+                        RuntimeContextSummary: runtimeContextSummary,
+                        OnStreamingDelta: streamingCallback)
                     : new LlmChatRequestOptions(
                         ReplyOnlyMode: false,
                         IntentLabel: null,
@@ -1048,12 +1141,21 @@ public sealed partial class MainViewModel : ObservableObject
             UpdateTaskProgress(task, "正在结合本车模型与规范边界生成回复...");
             var json = await _llmService.ParseDesignRequirementAsync(input, mainHistory, requestOptions, task.Cancellation.Token);
             task.Cancellation.Token.ThrowIfCancellationRequested();
+            if (task.SuppressCancelNotice)
+            {
+                return;
+            }
             SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
 
             var parseResult = DeserializeParseResult(json);
             if (IsTaskActiveOnUi(task))
             {
                 JsonOutput = BuildDebugJsonDisplay(json, requestOptions, parseResult);
+                if (streamingBubble is not null)
+                {
+                    ChatMessages.Remove(streamingBubble);
+                    streamingBubble = null;
+                }
             }
             if (parseResult is null)
             {
@@ -1073,6 +1175,53 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            if (task.SuppressCancelNotice)
+            {
+                if (streamingBubble is not null && IsTaskActiveOnUi(task))
+                {
+                    ChatMessages.Remove(streamingBubble);
+                    streamingBubble = null;
+                }
+                AppendLogForTask(task, "[Task] 用户在思考期间撤回或重发，已静默中止旧任务。");
+                return;
+            }
+
+            string partialStreamed;
+            lock (streamingLock)
+            {
+                partialStreamed = streamSuppressedAsJson ? string.Empty : streamingBuffer.ToString().TrimEnd();
+            }
+
+            if (!string.IsNullOrWhiteSpace(partialStreamed) && IsTaskActiveOnUi(task))
+            {
+                var pausedText = $"{partialStreamed}\n\n> *（已手动停止生成，已取消等待；可点击下方「立即重试」重新生成或「撤回并重新编辑」修改提问）*";
+                if (streamingBubble is not null && ChatMessages.Contains(streamingBubble))
+                {
+                    streamingBubble.Text = pausedText;
+                    streamingBubble.IsFailureOrCancelled = true;
+                }
+                else
+                {
+                    ChatMessages.Add(new ChatMessage
+                    {
+                        IsUser = false,
+                        RoleDisplay = "智能设计助手",
+                        Text = pausedText,
+                        IsFailureOrCancelled = true
+                    });
+                }
+
+                AppendLogForTask(task, $"[Task] 用户手动暂停流式生成，保留已输出正文（chars={partialStreamed.Length}）。");
+                if (_pendingBusinessPlan is null)
+                {
+                    DesignStatus = StatusWaitingInput;
+                }
+                StatusMessage = "已手动停止生成，已保留当前已输出正文。";
+                PersistActiveConversationSnapshot();
+                RefreshSummaryProperties();
+                return;
+            }
+
             const string cancelReply = "已取消等待，当前操作已停止。";
             AppendLogForTask(task, "[Task] 用户主动取消当前任务。");
             AddAssistantMessageForTask(task, cancelReply, roleDisplay: "系统");
@@ -1089,6 +1238,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (LlmResponseParseException ex)
         {
+            if (streamingBubble is not null && IsTaskActiveOnUi(task))
+            {
+                ChatMessages.Remove(streamingBubble);
+                streamingBubble = null;
+            }
             if (replyOnlyIntent is not null)
             {
                 SetLlmRuntimeStatus("异常", "ChatGPT 返回格式解析失败，点击可重新检测");
@@ -1142,6 +1296,17 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            if (streamingBubble is not null && IsTaskActiveOnUi(task))
+            {
+                ChatMessages.Remove(streamingBubble);
+                streamingBubble = null;
+            }
+
+            if (task.SuppressCancelNotice)
+            {
+                return;
+            }
+
             if (replyOnlyIntent is not null)
             {
                 SetLlmRuntimeStatus("异常", $"ChatGPT 连接异常：{ex.Message}，点击立即重试");
@@ -1767,6 +1932,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (_projectStore is not null && ActiveProject is { } resetProject)
             {
                 _projectStore.ResetProjectSnapshotToBaseline(resetProject);
+                TrySyncProjectToApdlAfterCadCommit(resetProject, task: null);
                 SyncVersionHistoryCollection();
                 RefreshProjectHudProperties();
                 RebuildProjectSidebarItems();
@@ -2958,7 +3124,7 @@ public sealed partial class MainViewModel : ObservableObject
                 : $"{displayName}：可修改{string.Join("、", capabilities)}");
         }
 
-        lines.Add("5域零干涉扩展白名单（Tier 1，22件/227实例，覆盖65.49%钢材）：G2C 70系端框过渡柱（2件/12实例，仅壁厚）、G3 主桁架50腹杆（11件/98实例，仅壁厚）、G4 悬臂端部塔架桁架3（4件/84实例，仅壁厚）、G6 走道花纹板（5件/33实例，含17号折弯板双壁厚，纯钢≥3.5mm）；支持一键应用方案A~F并经用户确认后单一事务写入；G5 固定门架H150列为Tier 2工艺提示域不自动改模");
+        lines.Add("整车 8 域零干涉扩展白名单（总装实测 71 件 / 435 实例，覆盖 88.66% 整车 Q355B 钢材）：G1/G2 主桁架上/下弦杆（可改外廓+壁厚，自动联动横向红管）、G2C 70系端框过渡柱（2件/12实例，仅壁厚）、G3 主桁架50系腹杆（24件/151实例，全量闭合仅壁厚）、G4 悬臂端部塔架与上下爬梯（11件/108实例，100%闭合仅壁厚）、G5 上部固定/活动门架H150（5件/44实例，锁150×150外廓可调翼缘5.5~8.5mm与腹板7.0~10.0mm，自动联动修切24件内焊加劲肋与8件角部筋板）、G6 全车走道花纹板与端平台板（11件/45实例，含3件折弯双壁厚板，纯钢≥3.5mm）、G7 全车安全护栏30×30方管（4件/12实例，锁外廓可调壁厚2.5~4.5mm）、G8 桁架分段对接法兰板（3件/24实例，16~24mm）；支持按推荐方案或单部位指令经确认后单一事务写入，失败全量回滚");
 
         return lines;
     }
@@ -3756,6 +3922,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (_projectStore is not null && ActiveProject is { } resetProject)
             {
                 _projectStore.ResetProjectSnapshotToBaseline(resetProject);
+                TrySyncProjectToApdlAfterCadCommit(resetProject, task: null);
                 SyncVersionHistoryCollection();
                 RefreshProjectHudProperties();
                 RebuildProjectSidebarItems();
@@ -4681,15 +4848,15 @@ public sealed partial class MainViewModel : ObservableObject
         {
             UserIntentKind.Greeting => BuildDynamicGreetingReply(),
             UserIntentKind.CapabilityQuestion => """
-我是**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的 5 域模型与 ANSYS 实算校准上下文，可以协助您完成以下工作（覆盖需求推演、有限元实算、三维改模到计算书交付全流程）：
+我是**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文，可以协助您完成以下工作：
 
-- **多视角 5 域智能设计推演**：直接描述减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海强腐蚀或铝板跨材需求，自动按 4 步工程推演输出 **3 套梯度方案横向对比表**、危险边界拦截与定量反事实排除；
-- **SolidWorks 参数化改模（5 域零干涉）**：打开工作副本，经您确认后一次性安全联动修改 5 域 Tier 1 白名单（**22 件 / 227 实例**，含横向红管自动长度补偿与重建失败全量回滚）；
-- **ANSYS APDL 仿真协同（本机实算复核）**：内置哈希校验的 5 域 4 工况参数化模板，约 **10~20 秒**即可调起本机 ANSYS 完成满载 / 偏载+6 级风 / 动静载真实求解并回传合规回执，亦可随时启动本地 APDL 界面；
-- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及 **19 张高清矢量工程图**；
-- **多模态工程识图与 Word 计算书**：支持直接上传工程图纸、仿真云图或软件报错截图做边界诊断，支持多方案项目派生与一键导出含 **6 张 300-DPI 图谱**与本机实算留档的图文 Word 设计计算书。
+- **整车智能方案推演**：直接说出减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海防腐蚀或走道板换材等需求，自动进行受力诊断、生成 **3 套梯度方案横向对比**，并拦截超限与干涉风险；
+- **SolidWorks 参数化改模**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰等整车主要结构，自动完成跨零件联动防干涉补偿与失败全量回滚；
+- **ANSYS APDL 仿真协同**：直接调用本机 ANSYS 执行满载、偏载抗风及动静载多工况有限元实算复核，自动回传应力、挠度、风摆、上部门架受力与合规结论，也可随时启动本地 APDL 界面；
+- **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构与焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
+- **工程识图与设计计算书**：支持直接上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生与一键导出图文 Word 设计计算书。
 
-您可以直接点击下方的快捷体验胶囊开始，或直接告诉我您的工程目标；也可以点击上方「展开设计简报」查看模型状态与规范红线。
+您可以直接点击下方的快捷入口开始体验，或直接告诉我您想解决的工程问题；也可以点击上方「展开设计简报」查看当前模型规格与设计边界。
 """.Trim(),
             UserIntentKind.NextStepQuery => isModelOpened
                 ? hasQueriedEditableParameters

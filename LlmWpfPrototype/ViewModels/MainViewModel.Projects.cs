@@ -126,9 +126,9 @@ public sealed partial class MainViewModel
 
     public IReadOnlyList<string> QuickPrompts { get; } =
     [
-        "帮我做中腐蚀 5 域轻量化优化，刚度尽量别变差",
+        "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差",
         "把额定载重从 1.6 吨提到 2.4 吨怎么改最划算？",
-        "帮我用本地 ANSYS 实算纯钢 5 域轻量化方案",
+        "帮我用本地 ANSYS 实算纯钢整车轻量化方案",
         "打开当前模型"
     ];
 
@@ -666,7 +666,7 @@ public sealed partial class MainViewModel
             var path = _projectStore.ExportProjectWordReport(target.Id, AppPaths.ReportsDirectory);
             AppendLog($"[Project] 已导出图文 Word 计算书：{path}");
             StatusMessage = $"已导出图文 Word 计算书：{Path.GetFileName(path)}（位于 reports 目录）";
-            AddAssistantMessage($"已生成项目《{target.Name}》图文 Word 设计计算书：`{Path.GetFileName(path)}`（含双口径力学对比、6 规范边界核对清单、5 域 Pareto 方案矩阵、本机 ANSYS 四工况实算留档、6 张 300-DPI 工程与有限元图谱及版本演进时间线，保存在 `reports` 文件夹）。");
+            AddAssistantMessage($"已生成项目《{target.Name}》图文 Word 设计计算书：`{Path.GetFileName(path)}`（包含截面力学对比、工程规范边界核对清单、多方案对比矩阵、本机 ANSYS 实算留档、结构与有限元配图及版本演进时间线，保存在 `reports` 文件夹）。");
             PersistActiveConversationSnapshot();
         });
 
@@ -1228,6 +1228,8 @@ public sealed partial class MainViewModel
         }
 
         _projectStore.RecordConfirmedModification(active, summary, upper, lowerChord, lowerTruss);
+        active.FiveDomainState = LlmWpfPrototype.Services.Simulation.CadCaeApdlSyncService.BuildUnifiedState(active);
+        TrySyncProjectToApdlAfterCadCommit(active, task: null);
         SyncVersionHistoryCollection();
         RefreshProjectHudProperties();
         RebuildProjectSidebarItems();

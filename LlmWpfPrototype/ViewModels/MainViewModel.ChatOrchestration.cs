@@ -150,7 +150,7 @@ public sealed partial class MainViewModel
         }
         if (snapshot.IsFiveDomainApdlVerificationReady)
         {
-            statusHints.Add("本机 ANSYS 5 域 4 工况实算通道已就绪");
+            statusHints.Add("本机 ANSYS 多工况实算复核已就绪");
         }
 
         var runtimeNoteLine = statusHints.Count > 0
@@ -158,15 +158,15 @@ public sealed partial class MainViewModel
             : string.Empty;
 
         return $"""
-您好！欢迎使用**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的 5 域模型与 ANSYS 实算校准上下文。我可以协助您完成以下核心工程工作（无需记忆零件名或尺寸）：
+您好！欢迎使用**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文。我可以协助您完成以下工作：
 
-- **多视角 5 域智能设计推演**：直接描述减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海强腐蚀或铝板跨材需求，自动按 4 步工程推演输出 **3 套梯度方案横向对比表**、危险边界拦截与定量反事实排除；
-- **SolidWorks 参数化改模（5 域零干涉）**：打开工作副本，经您确认后一次性安全联动修改 5 域 Tier 1 白名单（**22 件 / 227 实例**，含横向红管自动长度补偿与重建失败全量回滚）；
-- **ANSYS APDL 仿真协同（本机实算复核）**：内置哈希校验的 5 域 4 工况参数化模板，约 **10~20 秒**即可调起本机 ANSYS 完成满载 / 偏载+6 级风 / 动静载真实求解并回传合规回执，亦可随时启动本地 APDL 界面；
-- **工程规范与附图查证**：检索已挂载的 6 本国标/行标（JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591、GB 50661）核心条文、公式及 **19 张高清矢量工程图**；
-- **多模态工程识图与 Word 计算书**：支持直接上传工程图纸、仿真云图或软件报错截图做边界诊断，支持多方案项目派生与一键导出含 **6 张 300-DPI 图谱**与本机实算留档的图文 Word 设计计算书。{runtimeNoteLine}
+- **整车智能方案推演**：直接说出减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海防腐蚀或走道板换材等需求，自动进行受力诊断、生成 **3 套梯度方案横向对比**，并拦截超限与干涉风险；
+- **SolidWorks 参数化改模**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰等整车主要结构，自动完成跨零件联动防干涉补偿与失败全量回滚；
+- **ANSYS APDL 仿真协同**：直接调用本机 ANSYS 执行满载、偏载抗风及动静载多工况有限元实算复核，自动回传应力、挠度、风摆、上部门架受力与合规结论，也可随时启动本地 APDL 界面；
+- **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构与焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
+- **工程识图与设计计算书**：支持直接上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生与一键导出图文 Word 设计计算书。{runtimeNoteLine}
 
-您可以直接点击下方的快捷体验胶囊开始，或直接告诉我您的工程目标；也可以点击上方「展开设计简报」查看模型状态与规范红线。
+您可以直接点击下方的快捷入口开始体验，或直接告诉我您想解决的工程问题；也可以点击上方「展开设计简报」查看当前模型规格与设计边界。
 """.Trim();
     }
 
@@ -175,7 +175,7 @@ public sealed partial class MainViewModel
         return
         [
             new ChatSuggestedAction(
-                Label: "⚖️ 5域减重且刚度不降",
+                Label: "⚖️ 整车轻量化且刚度不降",
                 Prompt: "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？",
                 Kind: "Explore"),
             new ChatSuggestedAction(
@@ -183,8 +183,8 @@ public sealed partial class MainViewModel
                 Prompt: "现在想把额定载重从 1.6 吨提到 2.4 吨，同时沿海风大不想让它太晃，结构怎么配合调整比较合理？",
                 Kind: "Explore"),
             new ChatSuggestedAction(
-                Label: "🛡️ 试探红线：3mm钢板+60×60腹杆",
-                Prompt: "我打算把走道花纹板减薄到 3mm，顺便把腹杆扩大到 60x60，再把门架 H150 改一下，这样行不行？或者走道板换铝花纹板怎么样？",
+                Label: "🛡️ 门架/护栏/走道板边界试探",
+                Prompt: "我打算把走道花纹板减薄到 3mm，顺便把腹杆扩大到 60x60，再把上部门架 H150 改一下，这样行不行？或者走道板换铝花纹板怎么样？",
                 Kind: "Explore"),
             new ChatSuggestedAction(
                 Label: "📐 规范查证：JT/T 1430 vs GB/T 3811",
@@ -192,7 +192,7 @@ public sealed partial class MainViewModel
                 Kind: "Sim"),
             isModelOpened
                 ? new ChatSuggestedAction(
-                    Label: "📋 查看 5 域可编辑构件",
+                    Label: "📋 查看整车可编辑构件",
                     Prompt: "查询可编辑参数",
                     Kind: "Cad")
                 : new ChatSuggestedAction(

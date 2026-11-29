@@ -1,22 +1,64 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using LlmWpfPrototype.Services.Rag;
 
 namespace LlmWpfPrototype.Models;
 
 public sealed record ChatSuggestedAction(string Label, string Prompt, string Kind = "Sim");
 
-public sealed class ChatMessage
+public sealed class ChatMessage : INotifyPropertyChanged
 {
+    private string _text = string.Empty;
+    private bool _isFailureOrCancelled;
+    private IReadOnlyList<ChatSuggestedAction> _suggestedActions = [];
+    private IReadOnlyList<ChatImageAttachment> _attachedImages = [];
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
     public bool IsUser { get; set; }
 
     public string RoleDisplay { get; set; } = string.Empty;
 
-    public string Text { get; set; } = string.Empty;
+    public string Text
+    {
+        get => _text;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (string.Equals(_text, next, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _text = next;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasVisibleText));
+            OnPropertyChanged(nameof(IsFailureReply));
+        }
+    }
 
     public bool IsLocalKnowledgeReply { get; set; }
 
     public bool IsSystemWelcomeAnchor { get; set; }
 
-    public bool IsFailureOrCancelled { get; set; }
+    public bool IsFailureOrCancelled
+    {
+        get => _isFailureOrCancelled;
+        set
+        {
+            if (_isFailureOrCancelled == value)
+            {
+                return;
+            }
+
+            _isFailureOrCancelled = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsFailureReply));
+        }
+    }
 
     public bool IsFailureReply =>
         !IsUser && !IsSystemWelcomeAnchor && (IsFailureOrCancelled || IsRecognizedFailureText(Text));
@@ -29,18 +71,38 @@ public sealed class ChatMessage
         return text.Contains("智能理解结果解析失败", StringComparison.Ordinal) ||
                text.Contains("智能理解服务调用失败", StringComparison.Ordinal) ||
                text.Contains("已取消等待", StringComparison.Ordinal) ||
+               text.Contains("已手动停止生成", StringComparison.Ordinal) ||
                text.Contains("调用失败", StringComparison.Ordinal) ||
                text.Contains("模型修改失败", StringComparison.Ordinal) ||
                text.Contains("5 域改模未完成", StringComparison.Ordinal) ||
+               text.Contains("整车联动改模未完成", StringComparison.Ordinal) ||
                text.Contains("实算复核未完成", StringComparison.Ordinal) ||
                text.Contains("操作未完成", StringComparison.Ordinal);
     }
 
     public IReadOnlyList<LocalChatEvidence> LocalSources { get; set; } = [];
 
-    public IReadOnlyList<ChatImageAttachment> AttachedImages { get; set; } = [];
+    public IReadOnlyList<ChatImageAttachment> AttachedImages
+    {
+        get => _attachedImages;
+        set
+        {
+            _attachedImages = value ?? [];
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasAttachedImages));
+        }
+    }
 
-    public IReadOnlyList<ChatSuggestedAction> SuggestedActions { get; set; } = [];
+    public IReadOnlyList<ChatSuggestedAction> SuggestedActions
+    {
+        get => _suggestedActions;
+        set
+        {
+            _suggestedActions = value ?? [];
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasSuggestedActions));
+        }
+    }
 
     public bool HasAttachedImages => AttachedImages.Count > 0;
 

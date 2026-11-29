@@ -176,7 +176,13 @@ public sealed record FiveDomainCadPlan(
     decimal? RedTubeTargetLengthMm,
     bool RequiresAluminumMaterialChangeNote,
     IReadOnlyList<FiveDomainCadDomainChangeSummary> DomainChanges,
-    IReadOnlyList<string> Advisories)
+    IReadOnlyList<string> Advisories,
+    bool ModifyG5Portal = false,
+    bool ModifyG7Guardrails = false,
+    bool ModifyG8Flanges = false,
+    bool IncludePortalStiffenerLinkage = false,
+    decimal? PortalStiffenerWidthMm = null,
+    decimal? PortalStiffenerHeightMm = null)
 {
     public int TotalAffectedParts => DomainChanges.Sum(d => d.PartCount);
     public int TotalAffectedInstances => DomainChanges.Sum(d => d.InstanceCount);
@@ -190,9 +196,9 @@ public sealed record FiveDomainCadPlan(
     public string BuildConfirmationBubbleText()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"待确认 5 域零干涉 SolidWorks 改模计划：**{SchemeLabel}**");
+        sb.AppendLine($"待确认整车多域零干涉 SolidWorks 改模计划：**{SchemeLabel}**");
         sb.AppendLine();
-        sb.AppendLine($"- **联动覆盖范围**：共 **{TotalAffectedParts} 个独立零件 / {TotalAffectedInstances} 个总装实例**（全部属于 Stage 1 实测 **Tier 1 零干涉白名单**，外廓锁定域仅改壁厚，不触发穿模干涉）。");
+        sb.AppendLine($"- **联动覆盖范围**：共 **{TotalAffectedParts} 个独立零件 / {TotalAffectedInstances} 个总装实例**（全部属于总装实测零干涉白名单，外廓锁定构件仅调壁厚，不触发穿模干涉）。");
         foreach (var ch in DomainChanges)
         {
             sb.AppendLine($"  - **{ch.DomainId} {ch.DomainName}**：{ch.ChangeDescription}（{ch.PartCount} 件 / {ch.InstanceCount} 实例；{ch.CadTierNote}）");
@@ -201,7 +207,13 @@ public sealed record FiveDomainCadPlan(
         if (IncludeRedTubeLinkage && RedTubeTargetLengthMm.HasValue)
         {
             var clearWidth = RedTubeTargetLengthMm.Value - 10m;
-            sb.AppendLine($"  - **上弦横向红管自动联动**：同步补偿缩/扩至 **{RedTubeTargetLengthMm.Value:0.#} mm**（通道净宽约 **{clearWidth:0.#} mm** ≫ 800 mm，JT/T 1430 表 2）。");
+            sb.AppendLine($"  - **跨零件联动 1（上弦横向红管补偿）**：同步缩/扩至 **{RedTubeTargetLengthMm.Value:0.#} mm**（通道净宽约 **{clearWidth:0.#} mm** ≫ 800 mm，JT/T 1430 表 2）。");
+        }
+
+        if (IncludePortalStiffenerLinkage && PortalStiffenerWidthMm.HasValue && PortalStiffenerHeightMm.HasValue)
+        {
+            var cornerSize = Math.Min(70m, PortalStiffenerWidthMm.Value);
+            sb.AppendLine($"  - **跨零件联动 2（上部门架内焊加劲肋修切）**：24 件腹板加劲肋同步修切至 **{PortalStiffenerWidthMm.Value:0.##}×{PortalStiffenerHeightMm.Value:0.##} mm**，8 件角部筋板限幅 **{cornerSize:0.##}×{cornerSize:0.##} mm**（自动避开吊板与型钢内腔，0 新增干涉）。");
         }
 
         if (RequiresAluminumMaterialChangeNote)
@@ -263,8 +275,20 @@ public static class FiveDomainSolidWorksPlanService
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex ThicknessNumberRegex = new(
-        @"(?:壁厚|板厚|厚度|改成|改为|调到|调成|减至|减薄至|减到|加厚至|加厚到|升至|改为|变成|设为|取)\s*(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        @"(?:壁厚|板厚|厚度|改成|改为|调到|调成|减至|减薄至|减到|加厚至|加厚到|升至|变成|设为|取)\s*(?<t>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PortalFlangeRegex = new(
+        @"(?:翼缘(?:厚|厚度|壁厚)?|t_?f)\s*(?:改成|改为|调到|调成|减至|减薄至|加厚至|设为|=|:|：)?\s*(?<v>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PortalWebRegex = new(
+        @"(?:腹板(?:厚|厚度|壁厚)?|t_?w)\s*(?:改成|改为|调到|调成|减至|减薄至|加厚至|设为|=|:|：)?\s*(?<v>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PortalOuterEnvelopeRegex = new(
+        @"(?:HW\s*(?:175|125|200)|H\s*(?:175|125|200)|(?:175|125|200)\s*[xX×*]\s*(?:175|125|200))",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly string[] CadApplyVerbs =
     [
@@ -317,14 +341,56 @@ public static class FiveDomainSolidWorksPlanService
         var current = BuildCurrentState(activeProject);
         var whitelist = FiveDomainCadWhitelistLoader.Load();
 
-        // 1. Fixed Portal H150 (G5) — Tier 2 Advisory Only (HARD BLOCK from auto-CAD mutation!)
-        if ((text.Contains("门架", StringComparison.Ordinal) || text.Contains("H150", StringComparison.OrdinalIgnoreCase) || text.Contains("HW175", StringComparison.OrdinalIgnoreCase)) &&
+        // 1. Upper Fixed/Movable Portal H150 (G5):
+        //    - Outer envelope changes (HW175 / HW125 / generic portal swap without flange/web wall specs) -> HARD BLOCK (Tier 2 advisory!)
+        //    - Locked 150x150 outer with explicit flange/web thickness -> Auto-executable Tier 1 WITH automatic stiffener linkage!
+        if ((text.Contains("门架", StringComparison.Ordinal) || text.Contains("H150", StringComparison.OrdinalIgnoreCase) || text.Contains("HW175", StringComparison.OrdinalIgnoreCase) || text.Contains("HW125", StringComparison.OrdinalIgnoreCase)) &&
             !SchemeLetterRegex.IsMatch(text) && !SchemeIndexRegex.IsMatch(text))
         {
-            plan = CreateBlockedPlan(
-                "固定门架 H150（G5）列为 Tier 2 工艺变更提示域，系统禁止自动修改三维模型。\n" +
-                "- **总装实测依据**：原厂门架 H150 腹板内焊有固定尺寸加劲肋（且草图腹板 10 mm / 翼缘 7 mm 与国标 HW150 互换），向内加厚或缩外廓会引发 **+58~+96 处边缘干涉**，升级 HW175 仍有 **+2 处轻微干涉**。\n" +
-                "- **工程建议**：如需调整固定门架型钢，请单独出加劲肋同步修切工艺变更单；本软件自动改模严格限定在 100% 零干涉的 Tier 1 五大主承力域（覆盖 65.49% 钢材）。");
+            var tfMatch = PortalFlangeRegex.Match(text);
+            var twMatch = PortalWebRegex.Match(text);
+            var hasExplicitPortalWall = tfMatch.Success || twMatch.Success;
+            if (PortalOuterEnvelopeRegex.IsMatch(text) || !hasExplicitPortalWall)
+            {
+                plan = CreateBlockedPlan(
+                    "固定/活动门架 H150（G5）外廓换型（如 HW175 / HW125）列为 Tier 2 工艺变更提示域，系统禁止自动修改 150×150 外廓尺寸。\n" +
+                    "- **总装实测依据**：原厂门架 H150 腹板内焊有 24 件加劲肋与 8 件角部筋板，直接更换外廓或单改壁厚不修切加劲肋会引发 **+58~+96 处穿模干涉**，且改变 150×150 外廓会影响桥面轨距配合。\n" +
+                    "- **零干涉自动联动替代指令**：若需优化门架用钢或承载，可在锁定 150×150 外廓前提下自动调节翼缘/腹板壁厚并联动修切内焊加劲肋（例如发送 `把门架 H150 翼缘改成 6 mm 腹板改成 8 mm` 或 `把门架翼缘加厚到 8 mm`），实测 0 错误、0 警告、0 新增干涉。");
+                return true;
+            }
+
+            var targetTf = tfMatch.Success && decimal.TryParse(tfMatch.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedTf)
+                ? parsedTf : current.PortalTf;
+            var targetTw = twMatch.Success && decimal.TryParse(twMatch.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedTw)
+                ? parsedTw : current.PortalTw;
+
+            if (targetTw > 10.0m)
+            {
+                plan = CreateBlockedPlan(
+                    $"已触发 **G5 门架零干涉硬拦截**：门架 H150 腹板厚度 `{targetTw:0.#} mm` 超过基线 `10.0 mm` 时，内侧腹板面会挤压横连 9 号槽钢引发 6 处干涉（6.15 cm³）。\n" +
+                    "- **安全替代指令**：请保持腹板 `tw ∈ [7.0, 10.0] mm`，若需强化门架抗弯可优先加厚翼缘至 `8.0~8.5 mm`（例如 `把门架 H150 翼缘改成 8 mm 腹板保持 10 mm`）。");
+                return true;
+            }
+
+            if (targetTf < 5.5m || targetTf > 8.5m || targetTw < 7.0m)
+            {
+                plan = CreateBlockedPlan(
+                    $"已触发 **G5 门架安全壁厚拦截**：锁定 150×150 外廓的 H150 零干涉调节范围为翼缘 `tf ∈ [5.5, 8.5] mm`、腹板 `tw ∈ [7.0, 10.0] mm`（当前请求 `tf={targetTf:0.#} mm, tw={targetTw:0.#} mm`）。");
+                return true;
+            }
+
+            var portalTarget = current.ToParameterTarget() with
+            {
+                PortalTf = targetTf,
+                PortalTw = targetTw
+            };
+            plan = BuildSingleDomainPlanCore(
+                $"上部固定/活动门架 H150（翼缘 {targetTf:0.#} mm / 腹板 {targetTw:0.#} mm + 加劲肋自动联动）",
+                "SINGLE_G5_PORTAL",
+                portalTarget,
+                modG2C: false, modG3: false, modG4: false, modG6: false,
+                whitelist,
+                modG5: true);
             return true;
         }
 
@@ -533,15 +599,22 @@ public static class FiveDomainSolidWorksPlanService
                             text.Contains("花纹板", StringComparison.Ordinal) ||
                             text.Contains("踏板", StringComparison.Ordinal) ||
                             text.Contains("铺板", StringComparison.Ordinal);
+        var mentionsGuardrail = text.Contains("护栏", StringComparison.Ordinal) ||
+                                text.Contains("扶手", StringComparison.Ordinal) ||
+                                text.Contains("栏杆", StringComparison.Ordinal);
+        var mentionsFlange = text.Contains("法兰板", StringComparison.Ordinal) ||
+                             text.Contains("拼接法兰", StringComparison.Ordinal) ||
+                             text.Contains("对接法兰", StringComparison.Ordinal) ||
+                             text.Contains("法兰", StringComparison.Ordinal);
 
-        if (!mentionsTower && !mentionsWeb && !mentionsCol70 && !mentionsPlate)
+        if (!mentionsTower && !mentionsWeb && !mentionsCol70 && !mentionsPlate && !mentionsGuardrail && !mentionsFlange)
         {
             return false;
         }
 
-        // Outer-section change check on outer-locked domains (G3 / G4 / G2C)
+        // Outer-section change check on outer-locked domains (G3 / G4 / G2C / G7)
         var outerMatch = OuterSectionRegex.Match(text);
-        if (outerMatch.Success && (mentionsWeb || mentionsTower || mentionsCol70))
+        if (outerMatch.Success && (mentionsWeb || mentionsTower || mentionsCol70 || mentionsGuardrail))
         {
             if (decimal.TryParse(outerMatch.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ow) &&
                 decimal.TryParse(outerMatch.Groups["h"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var oh))
@@ -559,6 +632,15 @@ public static class FiveDomainSolidWorksPlanService
                 {
                     plan = CreateBlockedPlan(
                         $"已触发 **Tier 1 零干涉硬拦截**：70 系端框过渡柱（G2C）禁止修改外廓尺寸（当前请求 `{ow:0.#}×{oh:0.#}`，实测改外廓至 60×60 新增 **+8 处装配干涉**）。请改为仅调整壁厚（例如 `把端框过渡柱壁厚改成 4 mm`）。");
+                    return true;
+                }
+
+                if (mentionsGuardrail && (ow != 30m || oh != 30m))
+                {
+                    plan = CreateBlockedPlan(
+                        $"已触发 **Tier 1 零干涉硬拦截**：全车安全护栏（G7）禁止修改 30×30 外廓尺寸（当前请求 `{ow:0.#}×{oh:0.#}`）。\n" +
+                        "- **SolidWorks 总装实测证据**：30×30 护栏扩至 35×35 会撞穿主桁架立柱/腹杆新增 **+76 处穿模干涉（+274.8 cm³）**。\n" +
+                        "- **安全替代指令**：仅调整护栏壁厚（例如 `把安全护栏壁厚改成 4 mm` 或 `把安全护栏壁厚改成 2.5 mm`），实测 0 错误、0 警告、0 新增干涉。");
                     return true;
                 }
             }
@@ -624,6 +706,46 @@ public static class FiveDomainSolidWorksPlanService
             return true;
         }
 
+        if (mentionsGuardrail)
+        {
+            if (tVal < 2.5m || tVal > 4.5m)
+            {
+                plan = CreateBlockedPlan(
+                    $"已触发 **安全护栏壁厚护栏拦截**：全车 30×30 安全护栏（G7）实测零干涉壁厚范围为 `2.5~4.5 mm`（原厂模型实测壁厚为 `3.0 mm`，当前请求 `{tVal:0.#} mm`）。请改为 `2.5~4.5 mm`（沿海防锈建议 `4.0 mm`）。");
+                return true;
+            }
+
+            var guardTarget = next with { GuardrailT = tVal };
+            plan = BuildSingleDomainPlanCore(
+                $"全车安全护栏 G7 壁厚 {tVal:0.#} mm",
+                "SINGLE_G7_GUARDRAIL",
+                guardTarget,
+                modG2C: false, modG3: false, modG4: false, modG6: false,
+                whitelist,
+                modG7: true);
+            return true;
+        }
+
+        if (mentionsFlange)
+        {
+            if (tVal < 16.0m || tVal > 24.0m)
+            {
+                plan = CreateBlockedPlan(
+                    $"已触发 **对接法兰板厚度护栏拦截**：桁架分段对接法兰板（G8，基线 `20 mm`）安全调节范围为 `16.0~24.0 mm`（当前请求 `{tVal:0.#} mm`）。请改为 `16~24 mm`（已自动排除紧贴筋板的 29 号法兰板）。");
+                return true;
+            }
+
+            var flangeTarget = next with { FlangeT = tVal };
+            plan = BuildSingleDomainPlanCore(
+                $"桁架分段对接法兰板 G8 板厚 {tVal:0.#} mm",
+                "SINGLE_G8_FLANGE",
+                flangeTarget,
+                modG2C: false, modG3: false, modG4: false, modG6: false,
+                whitelist,
+                modG8: true);
+            return true;
+        }
+
         // Closed tube wall bounds check (G2C / G3 / G4)
         var minTubeWall = text.Contains("轻腐蚀", StringComparison.Ordinal) ? 3.5m : 4.0m;
         if (tVal < minTubeWall)
@@ -676,28 +798,35 @@ public static class FiveDomainSolidWorksPlanService
         var modG2C = target.Col70T != current.Col70T || !forceIncludeChangedOnly && target.Col70T != 5m;
         var modG3 = target.WebT != current.WebT || !forceIncludeChangedOnly && target.WebT != 5m;
         var modG4 = target.TowerT != current.TowerT || !forceIncludeChangedOnly && target.TowerT != 5m;
+        var modG5 = target.PortalTf != current.PortalTf || target.PortalTw != current.PortalTw ||
+                    !forceIncludeChangedOnly && (target.PortalTf != 7.0m || target.PortalTw != 10.0m);
         var modG6 = target.PlateMidT != current.PlateMidT || target.PlateIncT != current.PlateIncT || Math.Abs(target.PlateMatRatio - current.PlateMatRatio) > 0.05 ||
                     !forceIncludeChangedOnly && (target.PlateMidT != 4.0m || target.PlateIncT != 4.0m || target.PlateMatRatio < 0.6);
+        var modG7 = target.GuardrailT != current.GuardrailT || !forceIncludeChangedOnly && target.GuardrailT != 3.0m;
+        var modG8 = target.FlangeT != current.FlangeT || !forceIncludeChangedOnly && target.FlangeT != 20.0m;
 
         // If scheme leaves G1/G2 unchanged vs baseline & current (e.g. Scheme A S02 only touches G4 + G6), avoid unnecessary writes!
         if (target.UpperB == current.UpperB && target.UpperH == current.UpperH && target.UpperT == current.UpperT) modG1 = false;
         if (target.LowerB == current.LowerB && target.LowerH == current.LowerH && target.LowerT == current.LowerT) modG2 = false;
 
         // If everything already matches current state, include all non-baseline domains of the scheme so user can re-apply idempotently
-        if (!modG1 && !modG2 && !modG2C && !modG3 && !modG4 && !modG6)
+        if (!modG1 && !modG2 && !modG2C && !modG3 && !modG4 && !modG5 && !modG6 && !modG7 && !modG8)
         {
             modG1 = target.UpperB != 70m || target.UpperT != 5m;
             modG2 = target.LowerB != 70m || target.LowerT != 5m;
             modG2C = target.Col70T != 5m;
             modG3 = target.WebT != 5m;
             modG4 = target.TowerT != 5m;
+            modG5 = target.PortalTf != 7.0m || target.PortalTw != 10.0m;
             modG6 = target.PlateMidT != 4.0m || target.PlateIncT != 4.0m || target.PlateMatRatio < 0.6;
+            modG7 = target.GuardrailT != 3.0m;
+            modG8 = target.FlangeT != 20.0m;
         }
 
-        // Still nothing different from baseline -> apply G4+G6 baseline restore
-        if (!modG1 && !modG2 && !modG2C && !modG3 && !modG4 && !modG6)
+        // Still nothing different from baseline -> apply baseline restore across main truss & plates
+        if (!modG1 && !modG2 && !modG2C && !modG3 && !modG4 && !modG5 && !modG6 && !modG7 && !modG8)
         {
-            modG1 = modG2 = modG2C = modG3 = modG4 = modG6 = true;
+            modG1 = modG2 = modG2C = modG3 = modG4 = modG5 = modG6 = modG7 = modG8 = true;
         }
 
         var changes = new List<FiveDomainCadDomainChangeSummary>();
@@ -722,24 +851,48 @@ public static class FiveDomainSolidWorksPlanService
         if (modG3)
         {
             var d = FindDomain(whitelist, "G3_MAIN_TRUSS_WEBS");
-            changes.Add(new("G3", "主桁架 50 系腹杆/斜撑", $"外廓 50×50 锁定，壁厚 → {target.WebT:0.#} mm", d?.PartCount ?? 11, d?.InstanceCount ?? 98, "Tier 1 零干涉"));
+            changes.Add(new("G3", "主桁架 50 系腹杆/斜撑/横撑", $"外廓 50×50 锁定，壁厚 → {target.WebT:0.#} mm", d?.PartCount ?? 24, d?.InstanceCount ?? 151, "Tier 1 全量闭合零干涉"));
         }
 
         if (modG4)
         {
             var d = FindDomain(whitelist, "G4_END_TOWER");
-            changes.Add(new("G4", "悬臂端部塔架骨架（桁架3）", $"外廓 50×50 锁定，壁厚 → {target.TowerT:0.#} mm", d?.PartCount ?? 4, d?.InstanceCount ?? 84, "Tier 1 零干涉"));
+            changes.Add(new("G4", "悬臂端部塔架与上下爬梯骨架", $"外廓 50×50 锁定，壁厚 → {target.TowerT:0.#} mm", d?.PartCount ?? 11, d?.InstanceCount ?? 108, "Tier 1 100%闭合零干涉"));
+        }
+
+        decimal? stiffW = null;
+        decimal? stiffH = null;
+        if (modG5)
+        {
+            var d = FindDomain(whitelist, "G5_PORTAL_HBEAM");
+            stiffW = (150m - target.PortalTw) / 2m - 0.5m;
+            stiffH = 150m - 2m * target.PortalTf - 0.5m;
+            changes.Add(new("G5", "上部固定/活动门架 H150（含内焊加劲肋联动）",
+                $"外廓 150×150 锁定，翼缘 {target.PortalTf:0.#} mm / 腹板 {target.PortalTw:0.#} mm，加劲肋自动修切至 {stiffW:0.##}×{stiffH:0.##} mm",
+                d?.PartCount ?? 5, d?.InstanceCount ?? 44, "双跨零件联动零干涉"));
         }
 
         if (modG6)
         {
             var d = FindDomain(whitelist, "G6_WALKWAY_PLATES");
             var plateText = target.PlateMatRatio < 0.6
-                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含17号折弯板双壁厚联动）"
+                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
                 : target.PlateMidT == target.PlateIncT
-                    ? $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含17号折弯板双壁厚联动）"
+                    ? $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
                     : $"中跨钢 {target.PlateMidT:0.#} mm / 斜段钢 {target.PlateIncT:0.#} mm";
-            changes.Add(new("G6", "走道花纹板", plateText, d?.PartCount ?? 5, d?.InstanceCount ?? 33, "Tier 1 零干涉 + 3.5kN局部校核通过"));
+            changes.Add(new("G6", "全车走道花纹板与端平台板", plateText, d?.PartCount ?? 11, d?.InstanceCount ?? 45, "Tier 1 零干涉 + 3.5kN局部校核通过"));
+        }
+
+        if (modG7)
+        {
+            var d = FindDomain(whitelist, "G7_SAFETY_GUARDRAILS");
+            changes.Add(new("G7", "全车安全护栏 30×30 方管", $"外廓 30×30 锁定，壁厚 → {target.GuardrailT:0.#} mm", d?.PartCount ?? 4, d?.InstanceCount ?? 12, "Tier 1 100%闭合零干涉"));
+        }
+
+        if (modG8)
+        {
+            var d = FindDomain(whitelist, "G8_SPLICE_FLANGES");
+            changes.Add(new("G8", "桁架分段对接法兰板", $"板厚 → {target.FlangeT:0.#} mm（自动排除29号筋板贴合件）", d?.PartCount ?? 3, d?.InstanceCount ?? 24, "Tier 1 零干涉"));
         }
 
         var includeRedTube = modG1 && target.UpperB != 70m;
@@ -747,7 +900,7 @@ public static class FiveDomainSolidWorksPlanService
         var advisories = new List<string>();
         if (target.RatedLiveLoadKg > 1650.0)
         {
-            advisories.Add($"本方案按额定载重 {target.RatedLiveLoadKg:0} kg（+50%）协同强化，同步改模后建议核对螺栓拼接法兰与主支管连接焊脚尺寸。");
+            advisories.Add($"本方案按额定载重 {target.RatedLiveLoadKg:0} kg（+50%）协同强化，已同步补强上部门架翼缘与分段对接法兰，改模后建议同步核对螺栓等级与焊脚尺寸。");
         }
 
         return new FiveDomainCadPlan(
@@ -766,7 +919,13 @@ public static class FiveDomainSolidWorksPlanService
             RedTubeTargetLengthMm: redTubeLen,
             RequiresAluminumMaterialChangeNote: target.PlateMatRatio < 0.6,
             DomainChanges: changes,
-            Advisories: advisories);
+            Advisories: advisories,
+            ModifyG5Portal: modG5,
+            ModifyG7Guardrails: modG7,
+            ModifyG8Flanges: modG8,
+            IncludePortalStiffenerLinkage: modG5,
+            PortalStiffenerWidthMm: stiffW,
+            PortalStiffenerHeightMm: stiffH);
     }
 
     private static FiveDomainCadPlan BuildSingleDomainPlanCore(
@@ -777,7 +936,10 @@ public static class FiveDomainSolidWorksPlanService
         bool modG3,
         bool modG4,
         bool modG6,
-        FiveDomainCadWhitelistDocument whitelist)
+        FiveDomainCadWhitelistDocument whitelist,
+        bool modG5 = false,
+        bool modG7 = false,
+        bool modG8 = false)
     {
         var changes = new List<FiveDomainCadDomainChangeSummary>();
         if (modG2C)
@@ -789,22 +951,46 @@ public static class FiveDomainSolidWorksPlanService
         if (modG3)
         {
             var d = FindDomain(whitelist, "G3_MAIN_TRUSS_WEBS");
-            changes.Add(new("G3", "主桁架 50 系腹杆/斜撑", $"外廓 50×50 锁定，壁厚 → {target.WebT:0.#} mm", d?.PartCount ?? 11, d?.InstanceCount ?? 98, "Tier 1 零干涉"));
+            changes.Add(new("G3", "主桁架 50 系腹杆/斜撑/横撑", $"外廓 50×50 锁定，壁厚 → {target.WebT:0.#} mm", d?.PartCount ?? 24, d?.InstanceCount ?? 151, "Tier 1 全量闭合零干涉"));
         }
 
         if (modG4)
         {
             var d = FindDomain(whitelist, "G4_END_TOWER");
-            changes.Add(new("G4", "悬臂端部塔架骨架（桁架3）", $"外廓 50×50 锁定，壁厚 → {target.TowerT:0.#} mm", d?.PartCount ?? 4, d?.InstanceCount ?? 84, "Tier 1 零干涉"));
+            changes.Add(new("G4", "悬臂端部塔架与上下爬梯骨架", $"外廓 50×50 锁定，壁厚 → {target.TowerT:0.#} mm", d?.PartCount ?? 11, d?.InstanceCount ?? 108, "Tier 1 100%闭合零干涉"));
+        }
+
+        decimal? stiffW = null;
+        decimal? stiffH = null;
+        if (modG5)
+        {
+            var d = FindDomain(whitelist, "G5_PORTAL_HBEAM");
+            stiffW = (150m - target.PortalTw) / 2m - 0.5m;
+            stiffH = 150m - 2m * target.PortalTf - 0.5m;
+            changes.Add(new("G5", "上部固定/活动门架 H150（含内焊加劲肋联动）",
+                $"外廓 150×150 锁定，翼缘 {target.PortalTf:0.#} mm / 腹板 {target.PortalTw:0.#} mm，加劲肋自动修切至 {stiffW:0.##}×{stiffH:0.##} mm",
+                d?.PartCount ?? 5, d?.InstanceCount ?? 44, "双跨零件联动零干涉"));
         }
 
         if (modG6)
         {
             var d = FindDomain(whitelist, "G6_WALKWAY_PLATES");
             var desc = target.PlateMatRatio < 0.6
-                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含17号折弯板双壁厚联动）"
-                : $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含17号折弯板双壁厚联动）";
-            changes.Add(new("G6", "走道花纹板", desc, d?.PartCount ?? 5, d?.InstanceCount ?? 33, "Tier 1 零干涉 + 3.5kN局部校核通过"));
+                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
+                : $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）";
+            changes.Add(new("G6", "全车走道花纹板与端平台板", desc, d?.PartCount ?? 11, d?.InstanceCount ?? 45, "Tier 1 零干涉 + 3.5kN局部校核通过"));
+        }
+
+        if (modG7)
+        {
+            var d = FindDomain(whitelist, "G7_SAFETY_GUARDRAILS");
+            changes.Add(new("G7", "全车安全护栏 30×30 方管", $"外廓 30×30 锁定，壁厚 → {target.GuardrailT:0.#} mm", d?.PartCount ?? 4, d?.InstanceCount ?? 12, "Tier 1 100%闭合零干涉"));
+        }
+
+        if (modG8)
+        {
+            var d = FindDomain(whitelist, "G8_SPLICE_FLANGES");
+            changes.Add(new("G8", "桁架分段对接法兰板", $"板厚 → {target.FlangeT:0.#} mm（自动排除29号筋板贴合件）", d?.PartCount ?? 3, d?.InstanceCount ?? 24, "Tier 1 零干涉"));
         }
 
         return new FiveDomainCadPlan(
@@ -823,7 +1009,13 @@ public static class FiveDomainSolidWorksPlanService
             RedTubeTargetLengthMm: null,
             RequiresAluminumMaterialChangeNote: modG6 && target.PlateMatRatio < 0.6,
             DomainChanges: changes,
-            Advisories: []);
+            Advisories: [],
+            ModifyG5Portal: modG5,
+            ModifyG7Guardrails: modG7,
+            ModifyG8Flanges: modG8,
+            IncludePortalStiffenerLinkage: modG5,
+            PortalStiffenerWidthMm: stiffW,
+            PortalStiffenerHeightMm: stiffH);
     }
 
     /// <summary>
@@ -972,13 +1164,66 @@ public static class FiveDomainSolidWorksPlanService
             AppendWallOnlyWhitelistDomain(whitelist, "G3_MAIN_TRUSS_WEBS", "g3.web50", "主桁架50腹杆", t.WebT, AddReq);
         }
 
-        // --- G4: End Tower 50 Skeleton (wall thickness only, outer 50x50 locked) ---
+        // --- G4: End Tower & Access Ladder 50 Skeleton (11 parts / 108 inst, wall thickness only) ---
         if (plan.ModifyG4EndTower)
         {
-            AppendWallOnlyWhitelistDomain(whitelist, "G4_END_TOWER", "g4.tower50", "悬臂端部塔架", t.TowerT, AddReq);
+            AppendWallOnlyWhitelistDomain(whitelist, "G4_END_TOWER", "g4.tower50", "悬臂端部塔架与爬梯", t.TowerT, AddReq);
         }
 
-        // --- G6: Walkway Checker Plates (5 parts / 33 instances incl. 17-花纹板 dual thickness) ---
+        // --- G5: Upper Fixed/Movable Portal H150 + Automatic Internal Stiffener Linkage (5 parts / 44 inst) ---
+        if (plan.ModifyG5Portal)
+        {
+            var portalDomain = FindDomain(whitelist, "G5_PORTAL_HBEAM");
+            if (portalDomain is not null)
+            {
+                var stiffW = (150m - t.PortalTw) / 2m - 0.5m;
+                var stiffH = 150m - 2m * t.PortalTf - 0.5m;
+                var cornerSize = Math.Min(70m, stiffW);
+                var idx = 0;
+                foreach (var part in portalDomain.Parts)
+                {
+                    idx++;
+                    var partBase = Path.GetFileNameWithoutExtension(part.RelPath);
+                    if (string.Equals(part.Modeling, "HBeamFlangeWeb", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var fIdx = 0;
+                        foreach (var fDim in part.Dims.ThicknessDims)
+                        {
+                            fIdx++;
+                            AddReq($"g5.portal.{idx}.tf.{fIdx}", $"门架H150翼缘厚({partBase})", part.RelPath, fDim, t.PortalTf);
+                        }
+                        if (!string.IsNullOrWhiteSpace(part.Dims.Thickness))
+                        {
+                            AddReq($"g5.portal.{idx}.tw", $"门架H150腹板厚({partBase})", part.RelPath, part.Dims.Thickness, t.PortalTw);
+                        }
+                    }
+                    else if (string.Equals(part.Modeling, "LinkedPortalWebStiffener", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrWhiteSpace(part.Dims.Width))
+                        {
+                            AddReq("g5.portal.linked_stiffener.width", $"门架联动加劲肋宽({partBase})", part.RelPath, part.Dims.Width, stiffW);
+                        }
+                        if (!string.IsNullOrWhiteSpace(part.Dims.Height))
+                        {
+                            AddReq("g5.portal.linked_stiffener.height", $"门架联动加劲肋高({partBase})", part.RelPath, part.Dims.Height, stiffH);
+                        }
+                    }
+                    else if (string.Equals(part.Modeling, "LinkedPortalCornerStiffener", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrWhiteSpace(part.Dims.Width))
+                        {
+                            AddReq("g5.portal.linked_corner.width", $"门架角部筋板宽({partBase})", part.RelPath, part.Dims.Width, cornerSize);
+                        }
+                        if (!string.IsNullOrWhiteSpace(part.Dims.Height))
+                        {
+                            AddReq("g5.portal.linked_corner.height", $"门架角部筋板高({partBase})", part.RelPath, part.Dims.Height, cornerSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- G6: Walkway Checker Plates (11 parts / 45 inst incl. 3 bent dual-thickness plates & 16-花纹板) ---
         if (plan.ModifyG6Plates)
         {
             var plateDomain = FindDomain(whitelist, "G6_WALKWAY_PLATES");
@@ -1005,7 +1250,34 @@ public static class FiveDomainSolidWorksPlanService
             }
         }
 
-        logWriter($"[FiveDomainCAD] PlannedRequests={requests.Count}; UniqueParts={requests.Select(r => r.PartFilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count()}; Scheme={plan.SchemeLabel}");
+        // --- G7: Safety Guardrails 30x30 (4 parts / 12 inst, wall thickness only, outer 30x30 locked) ---
+        if (plan.ModifyG7Guardrails)
+        {
+            AppendWallOnlyWhitelistDomain(whitelist, "G7_SAFETY_GUARDRAILS", "g7.guard30", "安全护栏30方管", t.GuardrailT, AddReq);
+        }
+
+        // --- G8: Truss Splice Flanges (3 parts / 24 inst, plate thickness only) ---
+        if (plan.ModifyG8Flanges)
+        {
+            var flangeDomain = FindDomain(whitelist, "G8_SPLICE_FLANGES");
+            if (flangeDomain is not null)
+            {
+                var idx = 0;
+                foreach (var part in flangeDomain.Parts)
+                {
+                    idx++;
+                    var dimIdx = 0;
+                    foreach (var dimName in part.Dims.ThicknessDims)
+                    {
+                        dimIdx++;
+                        AddReq($"g8.flange.{idx}.{dimIdx}", $"对接法兰板厚度({Path.GetFileNameWithoutExtension(part.RelPath)})",
+                            part.RelPath, dimName, t.FlangeT);
+                    }
+                }
+            }
+        }
+
+        logWriter($"[EightDomainCAD] PlannedRequests={requests.Count}; UniqueParts={requests.Select(r => r.PartFilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count()}; Scheme={plan.SchemeLabel}");
         return requests;
     }
 
@@ -1051,6 +1323,24 @@ public static class FiveDomainSolidWorksPlanService
         if (redLen - 10m < 800m)
         {
             blockMessage = $"已拦截：上弦杆外宽 {t.UpperB:0.#} mm 将使通道净宽降至 {redLen - 10m:0.#} mm（< JT/T 1430 800 mm 下限）。";
+            return false;
+        }
+
+        if (t.PortalTf < 5.5m || t.PortalTf > 8.5m || t.PortalTw < 7.0m || t.PortalTw > 10.0m)
+        {
+            blockMessage = $"已拦截：上部门架 H150 翼缘/腹板壁厚（tf={t.PortalTf:0.#} mm / tw={t.PortalTw:0.#} mm）超出零干涉安全范围（tf∈[5.5, 8.5] mm, tw∈[7.0, 10.0] mm）。";
+            return false;
+        }
+
+        if (t.GuardrailT < 2.5m || t.GuardrailT > 4.5m)
+        {
+            blockMessage = $"已拦截：安全护栏壁厚 {t.GuardrailT:0.#} mm 超出零干涉安全范围（2.5~4.5 mm）。";
+            return false;
+        }
+
+        if (t.FlangeT < 16.0m || t.FlangeT > 24.0m)
+        {
+            blockMessage = $"已拦截：对接法兰板厚度 {t.FlangeT:0.#} mm 超出安全范围（16.0~24.0 mm）。";
             return false;
         }
 

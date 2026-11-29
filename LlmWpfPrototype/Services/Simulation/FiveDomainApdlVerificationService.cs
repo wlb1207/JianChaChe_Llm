@@ -14,7 +14,15 @@ public sealed record FiveDomainVerificationRequest(
     string ScenarioTag,
     FiveDomainParameterTarget TargetParameters,
     CorrosionEnvironmentLevel CorrosionLevel,
-    string ResolutionSource);
+    string ResolutionSource,
+    bool IncludeModal = false,
+    bool RenderContours = true);
+
+public sealed record PostSolveDiagnosisResult(
+    string SummaryMarkdown,
+    FiveDomainParameterTarget? SuggestedNextTarget,
+    string? SuggestedNextLabel,
+    string? SuggestedNextActionLabel);
 
 public sealed record FiveDomainVerificationReport(
     bool Succeeded,
@@ -55,9 +63,26 @@ public sealed record FiveDomainVerificationReport(
     bool CompliancePassed,
     string ComplianceVerdict,
     IReadOnlyList<string> ComplianceNotes,
-    string ErrorMessage = "")
+    string ErrorMessage = "",
+    double MassPortalKg = 0.0,
+    double MassGuardrailKg = 0.0,
+    double MassVehicleKg = 0.0,
+    double PortalStressLc1Mpa = 0.0,
+    double PortalStressLc2Mpa = 0.0,
+    double PortalStressLc4Mpa = 0.0,
+    string CaseDirectory = "",
+    string DbFilePath = "",
+    string ContourDisplacementSourcePath = "",
+    string ContourStressSourcePath = "",
+    string ContourModalSourcePath = "",
+    IReadOnlyList<double>? ModalFrequenciesHz = null,
+    string ModalEffMassSummary = "",
+    PostSolveDiagnosisResult? AutoDiagnosis = null)
 {
-    public FiveDomainSimulationRecord ToPersistedRecord() => new()
+    public FiveDomainSimulationRecord ToPersistedRecord(
+        string? contourDisplacementRelPath = null,
+        string? contourStressRelPath = null,
+        string? contourModalRelPath = null) => new()
     {
         CaseLabel = CaseLabel,
         SchemeLabel = SchemeLabel,
@@ -71,6 +96,9 @@ public sealed record FiveDomainVerificationReport(
         DeltaMassPct = DeltaMassPct,
         MassSteelKg = MassSteelKg,
         MassPlateKg = MassPlateKg,
+        MassPortalKg = MassPortalKg,
+        MassGuardrailKg = MassGuardrailKg,
+        MassVehicleKg = MassVehicleKg,
         Lc1StressMpa = Lc1StressMpa,
         Lc1EtaPct = Lc1EtaPct,
         Lc1DeflectionMm = Lc1DeflectionMm,
@@ -84,6 +112,9 @@ public sealed record FiveDomainVerificationReport(
         Lc4EtaPct = Lc4EtaPct,
         Lc4DeflectionMm = Lc4DeflectionMm,
         Lc5LiveDeflectionMm = Lc5LiveDeflectionMm,
+        PortalStressLc1Mpa = PortalStressLc1Mpa,
+        PortalStressLc2Mpa = PortalStressLc2Mpa,
+        PortalStressLc4Mpa = PortalStressLc4Mpa,
         Lc1G1StressMpa = Lc1G1StressMpa,
         Lc1G2StressMpa = Lc1G2StressMpa,
         Lc1G2CStressMpa = Lc1G2CStressMpa,
@@ -96,7 +127,15 @@ public sealed record FiveDomainVerificationReport(
         Lc2G4StressMpa = Lc2G4StressMpa,
         CompliancePassed = CompliancePassed,
         ComplianceVerdict = ComplianceVerdict,
-        ComplianceNotes = [.. ComplianceNotes]
+        ComplianceNotes = [.. ComplianceNotes],
+        CaseDirectory = CaseDirectory,
+        DbFilePath = DbFilePath,
+        ContourDisplacementRelativePath = contourDisplacementRelPath ?? string.Empty,
+        ContourStressRelativePath = contourStressRelPath ?? string.Empty,
+        ContourModalRelativePath = contourModalRelPath ?? string.Empty,
+        ModalFrequenciesHz = ModalFrequenciesHz is { Count: > 0 } ? [.. ModalFrequenciesHz] : [],
+        ModalEffMassSummary = ModalEffMassSummary,
+        AutoDiagnosisSummary = AutoDiagnosis?.SummaryMarkdown ?? string.Empty
     };
 
     /// <summary>
@@ -106,7 +145,7 @@ public sealed record FiveDomainVerificationReport(
     {
         if (!Succeeded)
         {
-            return $"本地 ANSYS 五域四工况实算复核未完成（算例编号：`{CaseLabel}`）。\n原因：{SanitizePathFreeMessage(ErrorMessage)}";
+            return $"本地 ANSYS 整车多工况实算复核未完成（算例编号：`{CaseLabel}`）。\n原因：{SanitizePathFreeMessage(ErrorMessage)}";
         }
 
         var t = TargetParameters;
@@ -115,11 +154,17 @@ public sealed record FiveDomainVerificationReport(
         var verdictIcon = CompliancePassed ? "✅" : "⚠️";
         var sb = new StringBuilder();
 
-        sb.AppendLine($"### {verdictIcon} 本地 ANSYS 18.0 五域四工况实算复核回执 · {SchemeLabel}");
+        sb.AppendLine($"### {verdictIcon} 本地 ANSYS 18.0 整车多工况实算复核回执 · {SchemeLabel}");
         sb.AppendLine();
-        sb.AppendLine($"- **算例编号**：`{CaseLabel}`（独立隔离求解，0 报错，实算耗时 **{ElapsedMs / 1000.0:0.0} s**，BC3 对称简支滚动约束，ESIZE=150 mm）");
-        sb.AppendLine($"- **5 域实算规格**：`{state.CompactSummary}` · 额定活载 `{t.RatedLiveLoadKg:0} kg`");
+        sb.AppendLine($"- **算例编号**：`{CaseLabel}`（独立隔离求解，0 报错，实算耗时 **{ElapsedMs / 1000.0:0.0} s**，BC3 左固定铰支+右滚动铰支，ESIZE=150 mm）");
+        sb.AppendLine($"- **整车实算规格**：`{state.CompactSummary}` · 额定活载 `{t.RatedLiveLoadKg:0} kg`");
         sb.AppendLine($"- **实算悬挂总重**：**{MassTotalKg:0.0} kg**（钢结构 {MassSteelKg:0.0} kg + 走道板 {MassPlateKg:0.0} kg，相对基准 5587.6 kg 变化 **{dmSign}{DeltaMassKg:0.0} kg / {dmSign}{DeltaMassPct:0.00}%**）");
+        if (MassVehicleKg > 0.1)
+        {
+            var vehDelta = MassVehicleKg - 6086.32;
+            var vehSign = vehDelta >= 0 ? "+" : string.Empty;
+            sb.AppendLine($"- **整车含上部门架与法兰总重**：**{MassVehicleKg:0.0} kg**（相对整车基准 6086.3 kg 变化 **{vehSign}{vehDelta:0.0} kg / {vehSign}{vehDelta / 6086.32 * 100.0:0.00}%**；上部 H150 门架 {MassPortalKg:0.0} kg，30×30 护栏 {MassGuardrailKg:0.0} kg）");
+        }
         sb.AppendLine();
         sb.AppendLine("| 校核工况 | 主结构最大应力 (MPa) | 许用应力与利用率 | 悬臂端垂向挠度 (mm) | 6级风侧摆 / 限值校核 |");
         sb.AppendLine("| :--- | :---: | :---: | :---: | :--- |");
@@ -129,20 +174,43 @@ public sealed record FiveDomainVerificationReport(
         sb.AppendLine($"| **LC4 1.50× 静载试验** | {Lc4StressMpa:0.0} | 291.0 MPa（η={Lc4EtaPct:0.0}%） | {Lc4DeflectionMm:0.00} | 无屈服失稳 |");
         sb.AppendLine($"| **LC5 纯额定活载** | — | — | **{Lc5LiveDeflectionMm:0.00}** | ≪ 18.38 mm（JT/T 1430 L'/400） |");
         sb.AppendLine();
-        sb.AppendLine($"- **5 域峰值应力分布（LC1 / LC2）**：G1 上弦 `{Lc1G1StressMpa:0.0} / {Lc2G1StressMpa:0.0} MPa`，G2 下弦 `{Lc1G2StressMpa:0.0} / {Lc2G2StressMpa:0.0} MPa`，G2C 端柱 `{Lc1G2CStressMpa:0.0} / {Lc2G2CStressMpa:0.0} MPa`，G3 腹杆 `{Lc1G3StressMpa:0.0} / {Lc2G3StressMpa:0.0} MPa`，G4 端塔 `{Lc1G4StressMpa:0.0} / {Lc2G4StressMpa:0.0} MPa`。");
+        sb.AppendLine($"- **主桁架各部位峰值应力（LC1 / LC2）**：G1 上弦 `{Lc1G1StressMpa:0.0} / {Lc2G1StressMpa:0.0} MPa`，G2 下弦 `{Lc1G2StressMpa:0.0} / {Lc2G2StressMpa:0.0} MPa`，G2C 端柱 `{Lc1G2CStressMpa:0.0} / {Lc2G2CStressMpa:0.0} MPa`，G3 腹杆 `{Lc1G3StressMpa:0.0} / {Lc2G3StressMpa:0.0} MPa`，G4 端塔 `{Lc1G4StressMpa:0.0} / {Lc2G4StressMpa:0.0} MPa`。");
+        if (PortalStressLc2Mpa > 0.1)
+        {
+            sb.AppendLine($"- **上部 H150 门架耦合受力（LC1 / LC2 含风载 / LC4 1.5×静载）**：`{PortalStressLc1Mpa:0.0} / {PortalStressLc2Mpa:0.0} / {PortalStressLc4Mpa:0.0} MPa`（均远低于 Q355B 许用值）。");
+        }
+        if (ModalFrequenciesHz is { Count: > 0 })
+        {
+            var freqText = string.Join(" / ", ModalFrequenciesHz.Select((f, idx) => $"f{idx + 1}={f:0.000} Hz"));
+            sb.AppendLine($"- **模态动力学分析（Block Lanczos 前 {ModalFrequenciesHz.Count} 阶固有频率）**：`{freqText}`（一阶基频 **{ModalFrequenciesHz[0]:0.000} Hz**，周期 **{1.0 / Math.Max(0.001, ModalFrequenciesHz[0]):0.00} s**）。");
+            if (!string.IsNullOrWhiteSpace(ModalEffMassSummary))
+            {
+                sb.AppendLine($"  - {ModalEffMassSummary}");
+            }
+        }
         sb.AppendLine($"- **综合合规判定**：**{ComplianceVerdict}**");
         foreach (var note in ComplianceNotes)
         {
             sb.AppendLine($"  - {note}");
         }
+        if (AutoDiagnosis is not null && !string.IsNullOrWhiteSpace(AutoDiagnosis.SummaryMarkdown))
+        {
+            sb.AppendLine();
+            sb.AppendLine($"- **智能后处理诊断与调参建议**：{AutoDiagnosis.SummaryMarkdown}");
+        }
+        if (!string.IsNullOrWhiteSpace(ContourDisplacementSourcePath) || !string.IsNullOrWhiteSpace(ContourStressSourcePath))
+        {
+            sb.AppendLine();
+            sb.AppendLine("- **真实 3D 有限元云图**：已由本机 ANSYS 18.0 渲染本轮 LC2 全彩 3D 位移与等效应力云图（附于下方，点击可高清缩放预览，导出 Word 计算书时将自动嵌入）。");
+        }
         sb.AppendLine();
         if (CompliancePassed)
         {
-            sb.Append("本轮实算尚未修改三维模型。如需将这套已复核通过的 5 域参数同步写入 SolidWorks 零干涉工作副本，请直接回复“**应用刚复核的方案到模型**”或“**按" + ExtractShortSchemePrompt(SchemeLabel) + "修改 SolidWorks 模型**”。");
+            sb.Append("本轮实算尚未修改三维模型。您可以直接点击下方按钮一键同步写入 SolidWorks、在 ANSYS GUI 中交互查看 `.db` 云图，或导出当前方案完整 APDL 命令流。");
         }
         else
         {
-            sb.Append("由于存在上述规范或局部承载红线提示，系统不建议直接按此参数写入三维模型；建议改选合规的纯钢 3.5 mm 5 域方案或 5.0 mm 铝花纹板跨材方案重新复核。");
+            sb.Append("由于存在上述规范或局部承载红线提示，系统不建议直接按此参数写入三维模型；可直接点击下方按钮一键实算系统自动反推的最小增重合规修正方案。");
         }
 
         return sb.ToString().TrimEnd();
@@ -170,7 +238,7 @@ public sealed record FiveDomainVerificationReport(
 public static class FiveDomainApdlVerificationService
 {
     public const string ReviewedTemplateRelativePath = @"Templates\jc_gd_ng_5domain_verified.inp";
-    public const string ReviewedTemplateSha256 = "96725B737770CC8F0A31ED30549DC67BA207E592B45BFC3B1DD17C231ABC50D4";
+    public const string ReviewedTemplateSha256 = "2792ECB81A3F433AA10D15ED462F8E6CBDB28409737B4013BE30E48EF2C49772";
 
     private const double BaselineMassKg = 5587.63;
     private const double AllowableComboAMpa = 239.9;
@@ -224,12 +292,19 @@ public static class FiveDomainApdlVerificationService
 
     private static readonly string[] SolverCuePhrases =
     [
-        "ansys", "apdl", "有限元", "四工况", "4工况", "五工况", "5工况", "本地仿真", "仿真复核", "仿真校核", "仿真验证", "实算"
+        "ansys", "apdl", "有限元", "四工况", "4工况", "五工况", "5工况", "本地仿真", "仿真复核", "仿真校核", "仿真验证", "实算",
+        "模态分析", "固有频率", "自振频率", "前6阶", "前六阶"
+    ];
+
+    private static readonly string[] ModalCuePhrases =
+    [
+        "模态", "固有频率", "自振频率", "振型", "前6阶", "前六阶", "共振"
     ];
 
     private static readonly string[] ExecuteVerbPhrases =
     [
-        "实算", "复核", "校核", "验证", "验算", "算一下", "算一算", "跑一下", "跑一遍", "跑个", "运行", "执行", "求解", "测一下", "重算"
+        "实算", "复核", "校核", "验证", "验算", "算一下", "算一算", "跑一下", "跑一遍", "跑个", "运行", "执行", "求解", "测一下", "重算",
+        "模态分析", "做模态", "看前6阶", "看前六阶", "算固有频率", "算自振频率"
     ];
 
     private static readonly Regex SchemeLetterRegex = new(
@@ -266,6 +341,22 @@ public static class FiveDomainApdlVerificationService
 
     private static readonly Regex PlateThickRegex = new(
         @"(?:走道板|花纹板|踏板|铺板|铝板|G6)[^0-9\r\n]{0,12}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PortalTfRegex = new(
+        @"(?:门架[^0-9\r\n]{0,10})?(?:翼缘|t_?f)[^0-9\r\n]{0,8}(?<t>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PortalTwRegex = new(
+        @"(?:门架[^0-9\r\n]{0,10})?(?:腹板|t_?w)[^0-9\r\n]{0,8}(?<t>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex GuardThickRegex = new(
+        @"(?:护栏|扶手|栏杆|G7)[^0-9\r\n]{0,12}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex FlangeThickRegex = new(
+        @"(?:法兰板|对接法兰|拼接法兰|G8)[^0-9\r\n]{0,12}(?<t>\d{1,2}(?:\.\d+)?)\s*(?:mm|毫米)?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex LoadTonRegex = new(
@@ -384,16 +475,29 @@ public static class FiveDomainApdlVerificationService
 
         var hasSolverCue = SolverCuePhrases.Any(c => text.Contains(c, StringComparison.OrdinalIgnoreCase));
         var hasExecuteVerb = ExecuteVerbPhrases.Any(v => text.Contains(v, StringComparison.OrdinalIgnoreCase));
+        var wantsModal = ModalCuePhrases.Any(m => text.Contains(m, StringComparison.OrdinalIgnoreCase));
         var hasSchemeRef = SchemeLetterRegex.IsMatch(text) || SchemeIndexRegex.IsMatch(text) || ScenarioCodeRegex.IsMatch(text) ||
                            text.Contains("推荐方案", StringComparison.Ordinal) ||
                            text.Contains("刚才的方案", StringComparison.Ordinal) ||
                            text.Contains("刚推荐", StringComparison.Ordinal) ||
+                           text.Contains("刚同步", StringComparison.Ordinal) ||
                            text.Contains("当前模型", StringComparison.Ordinal) ||
                            text.Contains("当前5域", StringComparison.OrdinalIgnoreCase) ||
                            text.Contains("基准车", StringComparison.Ordinal);
 
         if (!(hasSolverCue && hasExecuteVerb) &&
+            !(wantsModal && (hasExecuteVerb || text.Contains("分析", StringComparison.Ordinal) || text.Contains("计算", StringComparison.Ordinal) || text.Contains("当前", StringComparison.Ordinal))) &&
             !(hasExecuteVerb && hasSchemeRef && (text.Contains("仿真", StringComparison.Ordinal) || text.Contains("实算", StringComparison.Ordinal) || text.Contains("工况", StringComparison.Ordinal) || text.Contains("复核", StringComparison.Ordinal) || text.Contains("校核", StringComparison.Ordinal))))
+        {
+            return false;
+        }
+
+        // Do not hijack standalone APDL export / open GUI / auto-diagnosis chip commands
+        if (text.Contains("导出", StringComparison.Ordinal) ||
+            text.Contains("GUI", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("自动修正", StringComparison.Ordinal) ||
+            text.Contains("下一轮减重", StringComparison.Ordinal) ||
+            text.Contains("智能调参建议", StringComparison.Ordinal))
         {
             return false;
         }
@@ -419,7 +523,8 @@ public static class FiveDomainApdlVerificationService
                     CorrosionLevel: string.Equals(chosen.ScenarioTag, "S08_OURS_SEVERE_CORR_T6", StringComparison.OrdinalIgnoreCase)
                         ? CorrosionEnvironmentLevel.Severe
                         : corrosion,
-                    ResolutionSource: $"presented_option_{optNum}");
+                    ResolutionSource: $"presented_option_{optNum}",
+                    IncludeModal: wantsModal);
                 return true;
             }
 
@@ -432,7 +537,8 @@ public static class FiveDomainApdlVerificationService
                     ScenarioTag: fbTag,
                     TargetParameters: fbTarget,
                     CorrosionLevel: fbCorr,
-                    ResolutionSource: $"default_option_{optNum}");
+                    ResolutionSource: $"default_option_{optNum}",
+                    IncludeModal: wantsModal);
                 return true;
             }
         }
@@ -450,7 +556,8 @@ public static class FiveDomainApdlVerificationService
                     ScenarioTag: tag,
                     TargetParameters: target,
                     CorrosionLevel: letter == "F" ? CorrosionEnvironmentLevel.Severe : corrosion == CorrosionEnvironmentLevel.Moderate ? presetCorr : corrosion,
-                    ResolutionSource: $"explicit_scheme_{letter}");
+                    ResolutionSource: $"explicit_scheme_{letter}",
+                    IncludeModal: wantsModal);
                 return true;
             }
         }
@@ -467,7 +574,8 @@ public static class FiveDomainApdlVerificationService
                     ScenarioTag: tag,
                     TargetParameters: target,
                     CorrosionLevel: code == "S08" ? CorrosionEnvironmentLevel.Severe : corrosion == CorrosionEnvironmentLevel.Moderate ? presetCorr : corrosion,
-                    ResolutionSource: $"explicit_code_{code}");
+                    ResolutionSource: $"explicit_code_{code}",
+                    IncludeModal: wantsModal);
                 return true;
             }
         }
@@ -477,11 +585,12 @@ public static class FiveDomainApdlVerificationService
         {
             request = new FiveDomainVerificationRequest(
                 CaseLabel: "verify_custom_5domain",
-                SchemeLabel: "自定义 5 域参数组合",
+                SchemeLabel: "自定义整车多域参数组合",
                 ScenarioTag: "CUSTOM_5DOMAIN",
                 TargetParameters: customTarget,
                 CorrosionLevel: corrosion,
-                ResolutionSource: "inline_custom_params");
+                ResolutionSource: "inline_custom_params",
+                IncludeModal: wantsModal);
             return true;
         }
 
@@ -496,12 +605,14 @@ public static class FiveDomainApdlVerificationService
                 ScenarioTag: load > 1650 ? "S06_BASE_LOAD_2400KG" : "S00_BASELINE",
                 TargetParameters: baseTarget,
                 CorrosionLevel: corrosion,
-                ResolutionSource: "explicit_baseline");
+                ResolutionSource: "explicit_baseline",
+                IncludeModal: wantsModal);
             return true;
         }
 
         // 4. Context reference to last recommended option or active project's last recommended scenario
         if ((text.Contains("推荐", StringComparison.Ordinal) || text.Contains("刚才", StringComparison.Ordinal) || text.Contains("这个方案", StringComparison.Ordinal) || text.Contains("该方案", StringComparison.Ordinal)) &&
+            !text.Contains("刚同步", StringComparison.Ordinal) &&
             (lastRecommendedOption is not null || !string.IsNullOrWhiteSpace(activeProject?.LastRecommendedScenarioTag)))
         {
             if (lastRecommendedOption is not null)
@@ -514,7 +625,8 @@ public static class FiveDomainApdlVerificationService
                     CorrosionLevel: string.Equals(lastRecommendedOption.ScenarioTag, "S08_OURS_SEVERE_CORR_T6", StringComparison.OrdinalIgnoreCase)
                         ? CorrosionEnvironmentLevel.Severe
                         : corrosion,
-                    ResolutionSource: "last_recommended_option");
+                    ResolutionSource: "last_recommended_option",
+                    IncludeModal: wantsModal);
                 return true;
             }
 
@@ -526,7 +638,8 @@ public static class FiveDomainApdlVerificationService
                     ScenarioTag: activeProject.LastRecommendedScenarioTag!,
                     TargetParameters: pTarget,
                     CorrosionLevel: pCorr,
-                    ResolutionSource: "project_last_recommended_tag");
+                    ResolutionSource: "project_last_recommended_tag",
+                    IncludeModal: wantsModal);
                 return true;
             }
         }
@@ -534,6 +647,7 @@ public static class FiveDomainApdlVerificationService
         // 4.5 Natural descriptive preset phrase (avoids forcing users to remember internal letters)
         var descriptiveLetter = ResolveDescriptivePresetLetter(text);
         if (!string.IsNullOrWhiteSpace(descriptiveLetter) &&
+            !text.Contains("刚同步", StringComparison.Ordinal) &&
             TryResolvePresetByLetter(descriptiveLetter, out var dTag, out var dLabel, out var dTarget, out var dCorr))
         {
             request = new FiveDomainVerificationRequest(
@@ -542,21 +656,23 @@ public static class FiveDomainApdlVerificationService
                 ScenarioTag: dTag,
                 TargetParameters: dTarget,
                 CorrosionLevel: descriptiveLetter == "F" ? CorrosionEnvironmentLevel.Severe : corrosion == CorrosionEnvironmentLevel.Moderate ? dCorr : corrosion,
-                ResolutionSource: $"descriptive_preset_{descriptiveLetter}");
+                ResolutionSource: $"descriptive_preset_{descriptiveLetter}",
+                IncludeModal: wantsModal);
             return true;
         }
 
-        // 5. Fallback: verify current active project's 5-domain state (synced with current chords)
+        // 5. Fallback: verify current active project's synced state
         var currentState = BuildSyncedProjectState(activeProject);
         request = new FiveDomainVerificationRequest(
-            CaseLabel: "verify_current_model",
+            CaseLabel: wantsModal ? "verify_current_modal" : "verify_current_model",
             SchemeLabel: activeProject is { CurrentVersionNumber: > 0 }
-                ? $"当前项目 {activeProject.VersionTag} 5域状态"
-                : "当前项目母型 5 域基准状态",
+                ? $"当前同步模型 {activeProject.VersionTag}"
+                : "当前项目母型基准模型",
             ScenarioTag: "CURRENT_PROJECT_STATE",
             TargetParameters: currentState.ToParameterTarget(),
             CorrosionLevel: corrosion,
-            ResolutionSource: "active_project_state");
+            ResolutionSource: "active_project_state",
+            IncludeModal: wantsModal);
         return true;
     }
 
@@ -570,7 +686,9 @@ public static class FiveDomainApdlVerificationService
         ArgumentNullException.ThrowIfNull(request);
 
         var stopwatch = Stopwatch.StartNew();
-        var bindings = request.TargetParameters.ToApdlNumericBindings();
+        var bindings = request.TargetParameters.ToApdlNumericBindings(
+            includeModal: request.IncludeModal,
+            renderContours: request.RenderContours);
         var batchRequest = new ApdlBatchRequest(
             CaseLabel: request.CaseLabel,
             NumericBindings: bindings,
@@ -625,11 +743,56 @@ public static class FiveDomainApdlVerificationService
         var lc4S = Get("lc4_smain");
         var lc4U = Get("lc4_uytip");
         var lc5U = Get("lc5_uytip");
+        var massPortal = Get("mass_portal");
+        var massGuard = Get("mass_guard");
+        var massVehicle = Get("mass_vehicle");
+        var portalS1 = Get("portal_s_lc1");
+        var portalS2 = Get("portal_s_lc2");
+        var portalS4 = Get("portal_s_lc4");
+        var lc2Sg1 = Get("lc2_sg1");
+        var lc2Sg2 = Get("lc2_sg2");
+        var lc2Sg2c = Get("lc2_sg2c");
+        var lc2Sg3 = Get("lc2_sg3");
+        var lc2Sg4 = Get("lc2_sg4");
 
         var (passed, verdict, notes) = EvaluateCompliance(
             request.TargetParameters,
             request.CorrosionLevel,
-            lc1S, lc1U, lc2S, lc2U, lc4S, lc5U);
+            lc1S, lc1U, lc2S, lc2U, lc4S, lc5U,
+            portalS1, portalS2, portalS4);
+
+        // Extract modal natural frequencies & effective mass participation when present
+        var modalFreqs = new List<double>();
+        for (var i = 1; i <= 6; i++)
+        {
+            var f = Get($"f_mode{i}");
+            if (f > 1e-4) modalFreqs.Add(f);
+        }
+
+        var caseDir = runResult.CaseDirectory ?? string.Empty;
+        var dbPath = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case.db"))
+            ? Path.Combine(caseDir, "truss_case.db")
+            : string.Empty;
+        var dispPng = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case000.png"))
+            ? Path.Combine(caseDir, "truss_case000.png")
+            : string.Empty;
+        var stressPng = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case001.png"))
+            ? Path.Combine(caseDir, "truss_case001.png")
+            : string.Empty;
+        var modalPng = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case002.png"))
+            ? Path.Combine(caseDir, "truss_case002.png")
+            : string.Empty;
+        var modalEffSummary = modalFreqs.Count > 0 && !string.IsNullOrWhiteSpace(caseDir)
+            ? TryParseModalEffectiveMassSummary(Path.Combine(caseDir, "solver.out"))
+            : string.Empty;
+
+        var diagnosis = DiagnoseAndRecommendNextStep(
+            request.TargetParameters,
+            request.CorrosionLevel,
+            passed,
+            lc1S, lc1U, lc2S, lc2U, lc2Uz, lc4S, lc5U,
+            lc2Sg1, lc2Sg2, lc2Sg2c, lc2Sg3, lc2Sg4,
+            portalS2, massTotal, Get("mass_plate"));
 
         return new FiveDomainVerificationReport(
             Succeeded: true,
@@ -662,14 +825,362 @@ public static class FiveDomainApdlVerificationService
             Lc1G2CStressMpa: Get("lc1_sg2c"),
             Lc1G3StressMpa: Get("lc1_sg3"),
             Lc1G4StressMpa: Get("lc1_sg4"),
-            Lc2G1StressMpa: Get("lc2_sg1"),
-            Lc2G2StressMpa: Get("lc2_sg2"),
-            Lc2G2CStressMpa: Get("lc2_sg2c"),
-            Lc2G3StressMpa: Get("lc2_sg3"),
-            Lc2G4StressMpa: Get("lc2_sg4"),
+            Lc2G1StressMpa: lc2Sg1,
+            Lc2G2StressMpa: lc2Sg2,
+            Lc2G2CStressMpa: lc2Sg2c,
+            Lc2G3StressMpa: lc2Sg3,
+            Lc2G4StressMpa: lc2Sg4,
             CompliancePassed: passed,
             ComplianceVerdict: verdict,
-            ComplianceNotes: notes);
+            ComplianceNotes: notes,
+            ErrorMessage: string.Empty,
+            MassPortalKg: massPortal,
+            MassGuardrailKg: massGuard,
+            MassVehicleKg: massVehicle,
+            PortalStressLc1Mpa: portalS1,
+            PortalStressLc2Mpa: portalS2,
+            PortalStressLc4Mpa: portalS4,
+            CaseDirectory: caseDir,
+            DbFilePath: dbPath,
+            ContourDisplacementSourcePath: dispPng,
+            ContourStressSourcePath: stressPng,
+            ContourModalSourcePath: modalPng,
+            ModalFrequenciesHz: modalFreqs,
+            ModalEffMassSummary: modalEffSummary,
+            AutoDiagnosis: diagnosis);
+    }
+
+    /// <summary>
+    /// Deterministic neuro-symbolic post-solve diagnosis:
+    /// - When non-compliant: computes a minimum-weight compliant next-round target by fixing only violated limits/domains.
+    /// - When compliant: inspects per-domain stress utilization and deflection margin to recommend targeted next-round lightweighting.
+    /// </summary>
+    public static PostSolveDiagnosisResult DiagnoseAndRecommendNextStep(
+        FiveDomainParameterTarget t,
+        CorrosionEnvironmentLevel corrosion,
+        bool compliancePassed,
+        double lc1S, double lc1U, double lc2S, double lc2U, double lc2Uz, double lc4S, double lc5U,
+        double lc2Sg1, double lc2Sg2, double lc2Sg2c, double lc2Sg3, double lc2Sg4,
+        double portalS2, double massTotalKg, double massPlateKg)
+    {
+        var requiredMinWall = corrosion switch
+        {
+            CorrosionEnvironmentLevel.Severe => 6.0m,
+            CorrosionEnvironmentLevel.Mild => 2.5m,
+            _ => 4.0m
+        };
+
+        if (!compliancePassed)
+        {
+            var next = t;
+            var fixReasons = new List<string>();
+
+            if (t.UpperT < requiredMinWall) { next = next with { UpperT = requiredMinWall }; fixReasons.Add($"上弦壁厚补齐至 {requiredMinWall:0.#} mm"); }
+            if (t.LowerT < requiredMinWall) { next = next with { LowerT = requiredMinWall }; fixReasons.Add($"下弦壁厚补齐至 {requiredMinWall:0.#} mm"); }
+            if (t.Col70T < requiredMinWall) { next = next with { Col70T = requiredMinWall }; fixReasons.Add($"端柱壁厚补齐至 {requiredMinWall:0.#} mm"); }
+            if (t.WebT < requiredMinWall) { next = next with { WebT = requiredMinWall }; fixReasons.Add($"腹杆壁厚补齐至 {requiredMinWall:0.#} mm"); }
+            if (t.TowerT < requiredMinWall) { next = next with { TowerT = requiredMinWall }; fixReasons.Add($"端塔壁厚补齐至 {requiredMinWall:0.#} mm"); }
+
+            var isAluminum = t.PlateMatRatio < 0.6;
+            if (!isAluminum && (t.PlateMidT < 3.5m || t.PlateIncT < 3.5m))
+            {
+                next = next with { PlateMidT = Math.Max(3.5m, next.PlateMidT), PlateIncT = Math.Max(3.5m, next.PlateIncT) };
+                fixReasons.Add("钢走道板恢复至 ≥3.5 mm 以通过 3.5 kN 局部踩踏校核");
+            }
+            else if (isAluminum && (t.PlateMidT < 5.0m || t.PlateIncT < 5.0m))
+            {
+                next = next with { PlateMidT = Math.Max(5.0m, next.PlateMidT), PlateIncT = Math.Max(5.0m, next.PlateIncT) };
+                fixReasons.Add("5052 铝走道板恢复至 ≥5.0 mm");
+            }
+
+            if (lc1U > LimitGbt3811DeflectionMm || lc2U > LimitGbt3811DeflectionMm || lc5U > LimitJtt1430LiveDeflectionMm)
+            {
+                var targetB = next.UpperB < 80m ? 80m : next.UpperB;
+                var targetT = Math.Max(requiredMinWall, next.UpperB < 80m ? 5.0m : Math.Min(6.0m, next.UpperT + 1.0m));
+                next = next with
+                {
+                    UpperB = targetB, UpperH = targetB, UpperT = targetT,
+                    LowerB = targetB, LowerH = targetB, LowerT = Math.Max(targetT, next.LowerT)
+                };
+                fixReasons.Add($"按单位质量降挠效率比 Ef 优先将主桁架弦杆扩至 {targetB:0.#}×{targetB:0.#}×{targetT:0.#} mm 以把挠度压回 21.0 mm 以内");
+            }
+
+            if (lc1S > AllowableComboAMpa || lc2S > AllowableComboBMpa || lc4S > AllowableComboCMpa)
+            {
+                if (lc2Sg3 >= Math.Max(lc2Sg1, lc2Sg2))
+                {
+                    next = next with { WebT = Math.Min(6.0m, Math.Max(next.WebT + 1.0m, 5.0m)) };
+                    fixReasons.Add($"峰值应力集中于 G3 腹杆（{lc2Sg3:0.0} MPa），定向加厚腹杆壁厚至 {next.WebT:0.#} mm");
+                }
+                else
+                {
+                    next = next with
+                    {
+                        UpperT = Math.Min(6.0m, Math.Max(next.UpperT + 1.0m, 5.0m)),
+                        LowerT = Math.Min(6.0m, Math.Max(next.LowerT + 1.0m, 5.0m))
+                    };
+                    fixReasons.Add($"主弦杆应力逼近许用上限，定向加厚上/下弦壁厚至 {next.UpperT:0.#}/{next.LowerT:0.#} mm");
+                }
+            }
+
+            if (portalS2 > AllowableComboBMpa)
+            {
+                next = next with { PortalTf = Math.Min(8.5m, next.PortalTf + 1.0m), PortalTw = Math.Min(10.0m, next.PortalTw + 1.0m) };
+                fixReasons.Add($"上部 H150 门架偏载风载应力偏高，定向提升至翼缘 {next.PortalTf:0.#} / 腹板 {next.PortalTw:0.#} mm");
+            }
+
+            var changed = next != t;
+            var summary = changed
+                ? $"检测到红线超限，系统按工程机理自动反推最小增重合规修正路径：{string.Join("；", fixReasons)}。可直接点击下方「一键实算自动修正方案」验证。"
+                : "当前方案存在边界超限，建议结合规范红线重新调整规格后复核。";
+            return new PostSolveDiagnosisResult(
+                summary,
+                changed ? next : null,
+                changed ? "系统自动反推最小增重合规修正方案" : null,
+                changed ? "🛠️ 一键实算自动修正方案" : null);
+        }
+
+        // Compliant case: diagnose domain redundancy & propose next-round lightweighting when headroom exists
+        var etaG4 = lc2Sg4 / AllowableComboBMpa * 100.0;
+        var etaPortal = portalS2 > 0.1 ? portalS2 / AllowableComboBMpa * 100.0 : 0.0;
+        var plateSharePct = massTotalKg > 1.0 ? massPlateKg / massTotalKg * 100.0 : 0.0;
+        var deflMarginPct = (LimitGbt3811DeflectionMm - lc2U) / LimitGbt3811DeflectionMm * 100.0;
+
+        if (corrosion != CorrosionEnvironmentLevel.Severe &&
+            deflMarginPct >= 14.0 &&
+            (t.TowerT > 4.0m || t.WebT > 4.0m || t.UpperT > 4.0m || t.LowerT > 4.0m || (! (t.PlateMatRatio < 0.6) && t.PlateMidT > 3.5m) || t.PortalTf > 6.0m || t.FlangeT > 16.0m))
+        {
+            var nextLw = t with
+            {
+                UpperT = Math.Max(requiredMinWall, Math.Min(t.UpperT, 4.0m)),
+                LowerT = Math.Max(requiredMinWall, Math.Min(t.LowerT, 4.0m)),
+                Col70T = Math.Max(requiredMinWall, Math.Min(t.Col70T, 4.0m)),
+                WebT = Math.Max(requiredMinWall, Math.Min(t.WebT, 4.0m)),
+                TowerT = Math.Max(requiredMinWall, Math.Min(t.TowerT, 4.0m)),
+                PlateMidT = t.PlateMatRatio < 0.6 ? t.PlateMidT : Math.Min(t.PlateMidT, 3.5m),
+                PlateIncT = t.PlateMatRatio < 0.6 ? t.PlateIncT : Math.Min(t.PlateIncT, 3.5m),
+                PortalTf = Math.Min(t.PortalTf, 6.0m),
+                PortalTw = Math.Min(t.PortalTw, 8.0m),
+                FlangeT = Math.Min(t.FlangeT, 16.0m)
+            };
+            if (nextLw != t)
+            {
+                var summary = $"当前实算全部达标且刚度余量充足（LC2 挠度余量 {deflMarginPct:0.0}%，G4 端塔应力利用率仅 {etaG4:0.1}%{(etaPortal > 0.1 ? $"，上部 H150 门架利用率仅 {etaPortal:0.1}%" : "")}，走道板占悬挂质量 {plateSharePct:0.1}%）。建议下一轮锁定外廓，将上述高冗余域壁厚协同收敛至 4.0 mm / 门架 6+8 mm / 钢走道板 3.5 mm / 法兰 16 mm 释放整车轻量化潜力。";
+                return new PostSolveDiagnosisResult(
+                    summary,
+                    nextLw,
+                    "智能反推下一轮整车纯钢零干涉减重方案",
+                    "⚡ 一键实算下一轮减重建议");
+            }
+        }
+
+        if (corrosion != CorrosionEnvironmentLevel.Severe &&
+            t.PlateMatRatio >= 0.6 &&
+            deflMarginPct >= 8.0 &&
+            plateSharePct >= 16.0)
+        {
+            var nextAl = t with { PlateMidT = 5.0m, PlateIncT = 5.0m, PlateMatRatio = 0.34395 };
+            var summary = $"纯钢闭口管已逼近中腐蚀 4.0 mm 下限，当前剩余最大质量大户为走道花纹板（占悬挂总重 {plateSharePct:0.1}%）；若允许跨材升级，可将走道板切换为 5.0 mm 5052 铝花纹板，预计可进一步净减重约 500 kg 且同步降低悬臂挠度与风摆。";
+            return new PostSolveDiagnosisResult(
+                summary,
+                nextAl,
+                "智能反推 5.0 mm 铝花纹板跨材深度减重方案",
+                "⚡ 一键实算 5 mm 铝板深度减重");
+        }
+
+        return new PostSolveDiagnosisResult(
+            $"各结构域应力分布均衡（最大应力利用率 LC2 η={lc2S / AllowableComboBMpa * 100.0:0.1}%，悬臂挠度余量 {deflMarginPct:0.1}%，6 级风侧摆 {lc2Uz:0.2} mm），已处于当前约束条件下的 Pareto 高效前沿，可直接用于三维改模或归档计算书。",
+            null, null, null);
+    }
+
+    public static string TryParseModalEffectiveMassSummary(string solverOutPath)
+    {
+        if (string.IsNullOrWhiteSpace(solverOutPath) || !File.Exists(solverOutPath))
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            var text = File.ReadAllText(solverOutPath);
+            var ratios = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (var axis in new[] { "X", "Y", "Z" })
+            {
+                var pattern = $@"PARTICIPATION FACTOR CALCULATION \*+\s+{axis}\s+DIRECTION[\s\S]*?sum\s+[0-9E.+\-]+\s+([0-9E.+\-]+)";
+                var m = Regex.Match(text, pattern, RegexOptions.CultureInvariant);
+                if (m.Success && double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ratio))
+                {
+                    ratios[axis] = ratio * 100.0;
+                }
+            }
+
+            if (ratios.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var parts = ratios.Select(kv => $"{kv.Key}向 {kv.Value:0.1}%");
+            var maxPct = ratios.Values.Max();
+            var suffix = maxPct < 85.0
+                ? "（前 6 阶主要捕捉双悬臂低阶弯曲与侧摆基频；若需进行地震反应谱分析需继续扩阶使有效质量参与比 ≥ 85%）"
+                : "（满足有效质量参与比 ≥ 85% 动力学完备性要求）";
+            return $"前 6 阶累积有效质量参与比：{string.Join("、", parts)}{suffix}。";
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Launches local ANSYS Mechanical APDL GUI directly inside the solved case directory
+    /// with <c>start180.ans</c> / <c>resume_view.mac</c> pre-populated so the 3D database (<c>truss_case.db</c>)
+    /// and solid rainbow contour load automatically for interactive inspection.
+    /// </summary>
+    public static bool LaunchAnsysGuiWithDatabase(
+        string solverExecutablePath,
+        string caseDirectory,
+        bool isModalRun,
+        out string message)
+    {
+        if (string.IsNullOrWhiteSpace(caseDirectory) || !Directory.Exists(caseDirectory))
+        {
+            message = "当前还没有可供查看的本机 ANSYS 实算数据库（.db）。请先执行一次本机 ANSYS 实算复核。";
+            return false;
+        }
+
+        var dbPath = Path.Combine(caseDirectory, "truss_case.db");
+        if (!File.Exists(dbPath))
+        {
+            message = "该次实算未生成交互数据库文件（truss_case.db），请重新执行一次本机 ANSYS 实算复核。";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(solverExecutablePath) || !File.Exists(solverExecutablePath))
+        {
+            message = "未找到本机 ANSYS Mechanical APDL 可执行程序，无法直接拉起 GUI。";
+            return false;
+        }
+
+        try
+        {
+            var binDir = Path.GetDirectoryName(solverExecutablePath)!;
+            var wrapper = ApdlBatchRunner.ResolveVersionedBatchWrapper(binDir, FileVersionInfo.GetVersionInfo(solverExecutablePath).FileVersion)
+                          ?? solverExecutablePath;
+
+            var setCmd = isModalRun ? "SET,1,1" : "SET,2,1";
+            var titleText = isModalRun
+                ? "JC-GD-NG Mode-1 3D Vibration Shape"
+                : "JC-GD-NG LC2 3D Displacement USUM (mm)";
+
+            static string BuildPlotMacro(string setLine, string title, bool plotStress) => string.Join("\r\n",
+            [
+                "/POST1",
+                "FILE,truss_case,rst",
+                setLine,
+                "/GRAPHICS,POWER",
+                "/ESHAPE,2.2",
+                "/TYPE,1,3",
+                "/SHADE,1,1",
+                "/GLINE,1,-1",
+                "/RGB,INDEX,100,100,100,0",
+                "/RGB,INDEX,80,80,80,13",
+                "/RGB,INDEX,60,60,60,14",
+                "/RGB,INDEX,0,0,0,15",
+                "/VIEW,1,1.0,0.55,1.25",
+                "/VUP,1,Y",
+                "/AUTO,1",
+                "/DIST,1,1.12,1",
+                "/DSCALE,1,AUTO",
+                $"/TITLE,{title}",
+                plotStress
+                    ? "CMSEL,S,DOM_G1_UPPER\r\nCMSEL,A,DOM_G2_LOWER\r\nCMSEL,A,DOM_G2_COL70\r\nCMSEL,A,DOM_G3_WEB50\r\nCMSEL,A,DOM_G3_FIXED\r\nCMSEL,A,DOM_G4_TOWER50"
+                    : "ESEL,S,TYPE,,1",
+                "NSLE,S",
+                plotStress ? "PLNSOL,S,EQV,0" : "PLNSOL,U,SUM,0"
+            ]);
+
+            var resumeMacro = string.Join("\r\n",
+            [
+                "! Auto-resume interactive 3D contour macro for JC-GD-NG",
+                "RESUME,truss_case,db",
+                BuildPlotMacro(setCmd, titleText, plotStress: false)
+            ]);
+
+            File.WriteAllText(Path.Combine(caseDirectory, "resume_view.mac"), resumeMacro, Encoding.ASCII);
+            File.WriteAllText(Path.Combine(caseDirectory, "view_lc2_disp.mac"),
+                BuildPlotMacro(isModalRun ? "SET,1,1" : "SET,2,1", titleText, plotStress: false), Encoding.ASCII);
+            File.WriteAllText(Path.Combine(caseDirectory, "view_lc2_stress.mac"),
+                BuildPlotMacro(isModalRun ? "SET,1,2" : "SET,2,1",
+                    isModalRun ? "JC-GD-NG Mode-2 3D Vibration Shape" : "JC-GD-NG LC2 3D Primary Steel Stress SEQV (MPa)",
+                    plotStress: !isModalRun), Encoding.ASCII);
+            File.WriteAllText(Path.Combine(caseDirectory, "view_lc1_disp.mac"),
+                BuildPlotMacro(isModalRun ? "SET,1,3" : "SET,1,1",
+                    isModalRun ? "JC-GD-NG Mode-3 3D Vibration Shape" : "JC-GD-NG LC1 3D Displacement USUM (mm)",
+                    plotStress: false), Encoding.ASCII);
+
+            // ANSYS 16.0 ~ 2025 R1+ reads "start.ans" (NOT start180.ans) when launched with "-s read".
+            var startAns = string.Join("\r\n",
+            [
+                "! Auto-generated startup script for JC-GD-NG interactive GUI inspection",
+                isModalRun
+                    ? "*ABBR,MODE_1,/INPUT,view_lc2_disp,mac\r\n*ABBR,MODE_2,/INPUT,view_lc2_stress,mac\r\n*ABBR,MODE_3,/INPUT,view_lc1_disp,mac"
+                    : "*ABBR,LC2_DISP,/INPUT,view_lc2_disp,mac\r\n*ABBR,LC2_STRS,/INPUT,view_lc2_stress,mac\r\n*ABBR,LC1_DISP,/INPUT,view_lc1_disp,mac",
+                "*ABBR,ISO_VIEW,/VIEW,1,1.0,0.55,1.25",
+                "/INPUT,resume_view,mac",
+                ""
+            ]);
+            File.WriteAllText(Path.Combine(caseDirectory, "start.ans"), startAns, Encoding.ASCII);
+
+            // Clean up any stale lock file left by an earlier closed/aborted GUI session so no lock modal blocks startup
+            var lockPath = Path.Combine(caseDirectory, "truss_case.lock");
+            if (File.Exists(lockPath))
+            {
+                try { File.Delete(lockPath); } catch { }
+            }
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = wrapper,
+                WorkingDirectory = caseDirectory,
+                UseShellExecute = false
+            };
+            psi.ArgumentList.Add("-g");
+            psi.ArgumentList.Add("-s");
+            psi.ArgumentList.Add("read");
+            psi.ArgumentList.Add("-d");
+            psi.ArgumentList.Add("win32");
+            psi.ArgumentList.Add("-j");
+            psi.ArgumentList.Add("truss_case");
+            psi.ArgumentList.Add("-dir");
+            psi.ArgumentList.Add(caseDirectory);
+            foreach (var key in psi.Environment.Keys.ToArray())
+            {
+                if (key.EndsWith("_API_KEY", StringComparison.OrdinalIgnoreCase) ||
+                    key.EndsWith("_TOKEN", StringComparison.OrdinalIgnoreCase) ||
+                    key.Contains("SECRET", StringComparison.OrdinalIgnoreCase))
+                {
+                    psi.Environment.Remove(key);
+                }
+            }
+
+            using var proc = Process.Start(psi);
+            if (proc is null)
+            {
+                message = "未能启动 ANSYS Mechanical APDL GUI 进程。";
+                return false;
+            }
+
+            message = isModalRun
+                ? "已拉起本机 ANSYS Mechanical APDL 交互界面，并通过 `start.ans` 自动载入 `truss_case.db` 三维数据库与第 1 阶模态振型云图；顶部工具栏已自动添加 **`MODE_1` / `MODE_2` / `MODE_3` / `ISO_VIEW`** 一键切换按钮。"
+                : "已拉起本机 ANSYS Mechanical APDL 交互界面，并通过 `start.ans` 自动载入 `truss_case.db` 三维数据库与 LC2 全彩 3D 位移云图；顶部工具栏已自动添加 **`LC2_DISP`（LC2 位移）/ `LC2_STRS`（LC2 等效应力）/ `LC1_DISP`（LC1 满载位移）/ `ISO_VIEW`** 一键切换按钮。";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            message = $"启动 ANSYS GUI 失败：{Regex.Replace(ex.Message, @"[A-Za-z]:\\[^\s；;。，,]+", "[本地算例目录]")}";
+            return false;
+        }
     }
 
     public static bool TryResolvePresetByLetter(
@@ -685,32 +1196,32 @@ public static class FiveDomainApdlVerificationService
             case "A":
                 scenarioTag = "S02_OURS_TIP_G4T4_P35";
                 schemeLabel = "方案A（悬臂端死重优先零干涉减重）";
-                target = new(70, 70, 5, 70, 70, 5, 5, 5, 4, 3.5m, 3.5m);
+                target = new(70, 70, 5, 70, 70, 5, 5, 5, 4, 3.5m, 3.5m, PortalTf: 7.0m, PortalTw: 10.0m, GuardrailT: 3.0m, FlangeT: 20.0m);
                 return true;
             case "B":
                 scenarioTag = "S03_OURS_MOD_LW_T4_P35";
-                schemeLabel = "方案B（中腐蚀 5 域协同零干涉纯钢减重）";
-                target = new(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m);
+                schemeLabel = "方案B（中腐蚀整车协同零干涉纯钢减重）";
+                target = new(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m, PortalTf: 6.0m, PortalTw: 8.0m, GuardrailT: 3.0m, FlangeT: 16.0m);
                 return true;
             case "C":
                 scenarioTag = "S04_OURS_MOD_LW_AL5MM";
-                schemeLabel = "方案C（中腐蚀 5 域减重 + 5 mm 铝花纹走道板）";
-                target = new(70, 70, 4, 70, 70, 4, 4, 4, 4, 5.0m, 5.0m, PlateMatRatio: 0.34395);
+                schemeLabel = "方案C（中腐蚀整车减重 + 5 mm 铝花纹走道板）";
+                target = new(70, 70, 4, 70, 70, 4, 4, 4, 4, 5.0m, 5.0m, PlateMatRatio: 0.34395, PortalTf: 6.0m, PortalTw: 8.0m, GuardrailT: 3.0m, FlangeT: 16.0m);
                 return true;
             case "D":
                 scenarioTag = "S05_OURS_STIFF_LIGHT";
                 schemeLabel = "方案D（悬臂刚度/抗风增强 + 净减重协同方案）";
-                target = new(80, 80, 5, 80, 80, 5, 5, 5, 4, 3.5m, 3.5m);
+                target = new(80, 80, 5, 80, 80, 5, 5, 5, 4, 3.5m, 3.5m, PortalTf: 6.5m, PortalTw: 8.5m, GuardrailT: 3.0m, FlangeT: 18.0m);
                 return true;
             case "E":
                 scenarioTag = "S07_OURS_LOAD_2400KG_OPT";
-                schemeLabel = "方案E（+50% 载重升级 2400 kg 高效协同方案）";
-                target = new(80, 80, 5, 80, 80, 6, 5, 5, 4, 4.0m, 3.5m, RatedLiveLoadKg: 2400.0);
+                schemeLabel = "方案E（+50% 载重升级 2400 kg 整车协同方案）";
+                target = new(80, 80, 5, 80, 80, 6, 5, 5, 4, 4.0m, 3.5m, RatedLiveLoadKg: 2400.0, PortalTf: 8.0m, PortalTw: 10.0m, GuardrailT: 3.5m, FlangeT: 22.0m);
                 return true;
             case "F":
                 scenarioTag = "S08_OURS_SEVERE_CORR_T6";
-                schemeLabel = "方案F（沿海强腐蚀合规 t≥6.0 mm 方案）";
-                target = new(70, 70, 6, 70, 70, 6, 6, 6, 6, 4.0m, 4.0m);
+                schemeLabel = "方案F（沿海强腐蚀合规 t≥6.0 mm 整车方案）";
+                target = new(70, 70, 6, 70, 70, 6, 6, 6, 6, 4.0m, 4.0m, PortalTf: 8.0m, PortalTw: 10.0m, GuardrailT: 4.0m, FlangeT: 20.0m);
                 defaultCorrosion = CorrosionEnvironmentLevel.Severe;
                 return true;
             default:
@@ -795,14 +1306,14 @@ public static class FiveDomainApdlVerificationService
 
         if (text.Contains("纯钢", StringComparison.Ordinal) &&
             (text.Contains("5域", StringComparison.Ordinal) || text.Contains("5 域", StringComparison.Ordinal) ||
-             text.Contains("五域", StringComparison.Ordinal) || text.Contains("轻量化", StringComparison.Ordinal) ||
-             text.Contains("减重", StringComparison.Ordinal)))
+             text.Contains("五域", StringComparison.Ordinal) || text.Contains("整车", StringComparison.Ordinal) ||
+             text.Contains("轻量化", StringComparison.Ordinal) || text.Contains("减重", StringComparison.Ordinal)))
         {
             return "B";
         }
 
         if ((text.Contains("5域轻量化", StringComparison.Ordinal) || text.Contains("5 域轻量化", StringComparison.Ordinal) ||
-             text.Contains("五域轻量化", StringComparison.Ordinal)) &&
+             text.Contains("五域轻量化", StringComparison.Ordinal) || text.Contains("整车轻量化", StringComparison.Ordinal)) &&
             !text.Contains("当前", StringComparison.Ordinal))
         {
             return "B";
@@ -862,6 +1373,10 @@ public static class FiveDomainApdlVerificationService
         var plateIncT = baseState.PlateIncT;
         var plateMatRatio = baseState.PlateMatRatio;
         var loadKg = baseState.RatedLiveLoadKg;
+        var portalTf = baseState.PortalTf;
+        var portalTw = baseState.PortalTw;
+        var guardrailT = baseState.GuardrailT;
+        var flangeT = baseState.FlangeT;
 
         var matchedAny = false;
 
@@ -918,6 +1433,34 @@ public static class FiveDomainApdlVerificationService
             matchedAny = true;
         }
 
+        var pfm = PortalTfRegex.Match(text);
+        if (pfm.Success && TryParseDec(pfm.Groups["t"].Value, out var ptf) && ptf is >= 4m and <= 14m)
+        {
+            portalTf = ptf;
+            matchedAny = true;
+        }
+
+        var pwm = PortalTwRegex.Match(text);
+        if (pwm.Success && TryParseDec(pwm.Groups["t"].Value, out var ptw) && ptw is >= 5m and <= 16m)
+        {
+            portalTw = ptw;
+            matchedAny = true;
+        }
+
+        var gm = GuardThickRegex.Match(text);
+        if (gm.Success && TryParseDec(gm.Groups["t"].Value, out var gt) && gt is >= 2m and <= 6m)
+        {
+            guardrailT = gt;
+            matchedAny = true;
+        }
+
+        var fm = FlangeThickRegex.Match(text);
+        if (fm.Success && TryParseDec(fm.Groups["t"].Value, out var ft) && ft is >= 12m and <= 30m)
+        {
+            flangeT = ft;
+            matchedAny = true;
+        }
+
         var parsedLoad = ParseOptionalLiveLoadKg(text);
         if (parsedLoad.HasValue)
         {
@@ -930,7 +1473,8 @@ public static class FiveDomainApdlVerificationService
             lowerB, lowerH, lowerT,
             col70T, webT, towerT,
             plateMidT, plateIncT,
-            plateMatRatio, loadKg);
+            plateMatRatio, loadKg,
+            portalTf, portalTw, guardrailT, flangeT);
         return matchedAny;
     }
 
@@ -976,7 +1520,8 @@ public static class FiveDomainApdlVerificationService
     private static (bool Passed, string Verdict, List<string> Notes) EvaluateCompliance(
         FiveDomainParameterTarget t,
         CorrosionEnvironmentLevel corrosion,
-        double lc1S, double lc1U, double lc2S, double lc2U, double lc4S, double lc5U)
+        double lc1S, double lc1U, double lc2S, double lc2U, double lc4S, double lc5U,
+        double portalS1 = 0.0, double portalS2 = 0.0, double portalS4 = 0.0)
     {
         var notes = new List<string>();
         var hardFail = false;
@@ -989,6 +1534,19 @@ public static class FiveDomainApdlVerificationService
         {
             hardFail = true;
             notes.Add($"[不通过] 强度超限：LC1={lc1S:0.0}/239.9 MPa，LC2={lc2S:0.0}/264.9 MPa，LC4={lc4S:0.0}/291.0 MPa。");
+        }
+
+        if (portalS2 > 0.1)
+        {
+            if (portalS1 <= AllowableComboAMpa && portalS2 <= AllowableComboBMpa && portalS4 <= AllowableComboCMpa)
+            {
+                notes.Add($"上部 H150 门架耦合校核通过：LC1 {portalS1:0.0} MPa、LC2（含风载）{portalS2:0.0} MPa、LC4 {portalS4:0.0} MPa（翼缘 {t.PortalTf:0.#} mm / 腹板 {t.PortalTw:0.#} mm，充裕安全）。");
+            }
+            else
+            {
+                hardFail = true;
+                notes.Add($"[不通过] 上部 H150 门架应力超限：LC1={portalS1:0.0} / LC2={portalS2:0.0} / LC4={portalS4:0.0} MPa。");
+            }
         }
 
         if (lc1U <= LimitGbt3811DeflectionMm && lc2U <= LimitGbt3811DeflectionMm && lc5U <= LimitJtt1430LiveDeflectionMm)

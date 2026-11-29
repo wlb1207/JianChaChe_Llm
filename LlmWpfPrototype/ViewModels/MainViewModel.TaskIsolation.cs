@@ -10,6 +10,7 @@ public sealed partial class MainViewModel
     private const string DefaultConversationTaskKey = "__default_conversation__";
     private readonly object _activeTasksSync = new();
     private readonly Dictionary<string, ActiveConversationTask> _activeTasks = new(StringComparer.OrdinalIgnoreCase);
+    private System.Threading.Timer? _busyElapsedTimer;
 
     internal sealed class ActiveConversationTask
     {
@@ -17,8 +18,10 @@ public sealed partial class MainViewModel
         public required string ProjectId { get; init; }
         public required string ConversationId { get; init; }
         public required CancellationTokenSource Cancellation { get; init; }
+        public DateTime StartedUtc { get; init; } = DateTime.UtcNow;
         public bool IsRag { get; set; }
         public bool IsCadExclusive { get; set; }
+        public bool SuppressCancelNotice { get; set; }
         public string ProgressText { get; set; } = "正在处理，请稍候...";
         public List<LogEntryItem> BackgroundLogs { get; } = [];
     }
@@ -72,22 +75,19 @@ public sealed partial class MainViewModel
             var currentTask = TryGetActiveTaskForCurrentView();
             if (currentTask is not null)
             {
-                if (currentTask.IsRag && !string.IsNullOrWhiteSpace(ChatStatus))
-                {
-                    return ChatStatus;
-                }
-
-                return string.IsNullOrWhiteSpace(currentTask.ProgressText)
-                    ? "正在处理，请稍候..."
-                    : currentTask.ProgressText;
+                var baseText = currentTask.IsRag && !string.IsNullOrWhiteSpace(ChatStatus)
+                    ? ChatStatus
+                    : (string.IsNullOrWhiteSpace(currentTask.ProgressText) ? "正在处理，请稍候..." : currentTask.ProgressText);
+                return FormatProgressWithElapsed(baseText, currentTask.StartedUtc);
             }
 
             var cadTask = TryGetRunningCadExclusiveTask();
             if (cadTask is not null)
             {
-                return string.IsNullOrWhiteSpace(cadTask.ProgressText)
+                var baseText = string.IsNullOrWhiteSpace(cadTask.ProgressText)
                     ? "正在执行 SolidWorks 三维操作，请稍候..."
                     : cadTask.ProgressText;
+                return FormatProgressWithElapsed(baseText, cadTask.StartedUtc);
             }
 
             if (_isGeneratingModel)
@@ -97,6 +97,81 @@ public sealed partial class MainViewModel
 
             return "正在处理，请稍候...";
         }
+    }
+
+    private static string FormatProgressWithElapsed(string baseText, DateTime startedUtc)
+    {
+        if (baseText.Contains("正在停止", StringComparison.Ordinal))
+        {
+            return baseText;
+        }
+
+        var secs = (int)Math.Floor((DateTime.UtcNow - startedUtc).TotalSeconds);
+        return secs >= 2 ? $"{baseText}  ·  已耗时 {secs}s" : baseText;
+    }
+
+    public bool ShowSendPrimaryButton => !CanCancelActiveTask;
+
+    private void SyncBusyElapsedTimer()
+    {
+        bool anyRunning;
+        lock (_activeTasksSync)
+        {
+            anyRunning = _activeTasks.Count > 0;
+        }
+
+        if (anyRunning)
+        {
+            _busyElapsedTimer ??= new System.Threading.Timer(_ =>
+            {
+                ExecuteOnUiThread(() => OnPropertyChanged(nameof(BusyBannerText)));
+            }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        }
+        else if (_busyElapsedTimer is not null)
+        {
+            try { _busyElapsedTimer.Dispose(); } catch { }
+            _busyElapsedTimer = null;
+        }
+    }
+
+    /// <summary>
+    /// Immediately cancels and detaches the active non-CAD task in the current conversation so
+    /// the user can withdraw/edit or resend immediately without waiting for remote socket teardown
+    /// and without inserting a "已取消等待" system message.
+    /// </summary>
+    private bool CancelAndDetachCurrentConversationTaskForWithdraw()
+    {
+        ActiveConversationTask? detached = null;
+        lock (_activeTasksSync)
+        {
+            if (_activeTasks.TryGetValue(CurrentConversationTaskKey, out var task) && !task.IsCadExclusive)
+            {
+                task.SuppressCancelNotice = true;
+                _activeTasks.Remove(CurrentConversationTaskKey);
+                detached = task;
+            }
+        }
+
+        if (detached is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!detached.Cancellation.IsCancellationRequested)
+            {
+                detached.Cancellation.Cancel();
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        _chatCancellation?.Cancel();
+        SyncBusyElapsedTimer();
+        NotifyTaskIsolationStateChanged();
+        return true;
     }
 
     /// <summary>
@@ -153,6 +228,7 @@ public sealed partial class MainViewModel
             _activeTasks[key] = task;
         }
 
+        SyncBusyElapsedTimer();
         NotifyTaskIsolationStateChanged();
         return task;
     }
@@ -223,6 +299,7 @@ public sealed partial class MainViewModel
         {
         }
 
+        SyncBusyElapsedTimer();
         NotifyTaskIsolationStateChanged();
     }
 
@@ -274,9 +351,10 @@ public sealed partial class MainViewModel
         IReadOnlyList<LocalChatEvidence>? localSources = null,
         string? localCitationStatus = null,
         string roleDisplay = "AI",
-        IReadOnlyList<ChatSuggestedAction>? suggestedActions = null)
+        IReadOnlyList<ChatSuggestedAction>? suggestedActions = null,
+        IReadOnlyList<ChatImageAttachment>? attachedImages = null)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        if (string.IsNullOrWhiteSpace(text) || task is { SuppressCancelNotice: true })
         {
             return;
         }
@@ -293,6 +371,10 @@ public sealed partial class MainViewModel
             _pendingTurnSuggestedActions = [];
         }
 
+        var resolvedImages = attachedImages is { Count: > 0 }
+            ? attachedImages.Select(a => a.Clone()).ToList()
+            : new List<ChatImageAttachment>();
+
         if (IsTaskActiveOnUi(task))
         {
             ChatMessages.Add(new ChatMessage
@@ -303,6 +385,7 @@ public sealed partial class MainViewModel
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalSources = localSources ?? [],
                 LocalCitationStatus = localCitationStatus ?? string.Empty,
+                AttachedImages = resolvedImages,
                 SuggestedActions = resolvedActions
             });
             return;
@@ -317,6 +400,7 @@ public sealed partial class MainViewModel
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalCitationStatus = localCitationStatus ?? string.Empty,
+                AttachedImages = resolvedImages.Select(PersistedChatImageAttachment.FromRuntimeAttachment).ToList(),
                 SuggestedActions = resolvedActions.Select(a => new PersistedChatSuggestedAction { Label = a.Label, Prompt = a.Prompt, Kind = a.Kind }).ToList(),
                 Timestamp = DateTime.Now
             };
@@ -488,6 +572,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(IsAssistantBusy));
             OnPropertyChanged(nameof(IsChatBusy));
             OnPropertyChanged(nameof(CanCancelActiveTask));
+            OnPropertyChanged(nameof(ShowSendPrimaryButton));
             OnPropertyChanged(nameof(CanSwitchProjectOrConversation));
             OnPropertyChanged(nameof(BusyBannerText));
             NotifyUiBusyAndConfirmationChanged();

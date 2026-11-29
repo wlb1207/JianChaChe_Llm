@@ -772,7 +772,15 @@ public sealed partial class SolidWorksService : ISolidWorksService
                 }
 
                 preparedUpdates.Add(preparedUpdate);
-                touchedDocuments[NormalizeFilePath(preparedUpdate.Model.GetPathName())] = preparedUpdate.Model;
+                var docPathKey = NormalizeFilePath(preparedUpdate.Model.GetPathName());
+                if (string.IsNullOrWhiteSpace(docPathKey))
+                {
+                    docPathKey = NormalizeFilePath(preparedUpdate.Request.PartFilePath);
+                }
+                if (!string.IsNullOrWhiteSpace(docPathKey))
+                {
+                    touchedDocuments[docPathKey] = preparedUpdate.Model;
+                }
             }
 
             foreach (var preparedUpdate in preparedUpdates)
@@ -2556,14 +2564,24 @@ public sealed partial class SolidWorksService : ISolidWorksService
         return normalizedFilePath.StartsWith(normalizedFolder, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string NormalizeFilePath(string path)
+    private static string NormalizeFilePath(string? path)
     {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
         return Path.GetFullPath(path.Trim());
     }
 
-    private static string NormalizeDirectoryPath(string path)
+    private static string NormalizeDirectoryPath(string? path)
     {
         var normalizedPath = NormalizeFilePath(path);
+        if (string.IsNullOrWhiteSpace(normalizedPath))
+        {
+            return string.Empty;
+        }
+
         return normalizedPath.EndsWith(Path.DirectorySeparatorChar)
             ? normalizedPath
             : normalizedPath + Path.DirectorySeparatorChar;

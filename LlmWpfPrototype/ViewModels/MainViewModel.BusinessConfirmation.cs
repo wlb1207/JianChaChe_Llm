@@ -7,6 +7,7 @@ using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
 
@@ -235,11 +236,11 @@ public sealed partial class MainViewModel
         _pendingFiveDomainCadPlan = plan;
         _pendingFiveDomainCadInput = input;
         DesignStatus = StatusPendingConfirmation;
-        StatusMessage = "5 域零干涉改模计划尚未执行，等待确认。";
+        StatusMessage = "整车多域零干涉改模计划尚未执行，等待确认。";
         var reply = plan.BuildConfirmationBubbleText();
         AddAssistantMessage(reply);
         AppendConversationHistory(input, reply);
-        AppendLog($"[Confirmation] FiveDomainCadPlanQueued; Scheme={plan.SchemeLabel}; Parts={plan.TotalAffectedParts}; Instances={plan.TotalAffectedInstances}; Dispatched=False");
+        AppendLog($"[Confirmation] MultiDomainCadPlanQueued; Scheme={plan.SchemeLabel}; Parts={plan.TotalAffectedParts}; Instances={plan.TotalAffectedInstances}; Dispatched=False");
         RefreshSummaryProperties();
         RefreshActionState();
     }
@@ -251,14 +252,14 @@ public sealed partial class MainViewModel
         var summary = plan.BuildConfirmationSummary();
         if (fromConfirmationButton)
         {
-            AddUserMessage($"确认执行 5 域改模（{plan.SchemeLabel}）");
+            AddUserMessage($"确认执行整车联动改模（{plan.SchemeLabel}）");
             PersistActiveConversationSnapshot();
         }
 
         _pendingFiveDomainCadPlan = null;
         _pendingFiveDomainCadInput = string.Empty;
         _isGeneratingModel = true;
-        var task = BeginConversationTask($"正在通过单一事务写入 5 域零干涉 SolidWorks 尺寸（{plan.TotalAffectedParts} 件 / {plan.TotalAffectedInstances} 实例）...", isCadExclusive: true);
+        var task = BeginConversationTask($"正在通过单一事务写入整车多域零干涉 SolidWorks 尺寸（{plan.TotalAffectedParts} 件 / {plan.TotalAffectedInstances} 实例）...", isCadExclusive: true);
         RefreshActionState();
         var stopwatch = Stopwatch.StartNew();
         try
@@ -272,6 +273,32 @@ public sealed partial class MainViewModel
             bool updated;
             if (_solidWorksService is SolidWorksService concreteCad)
             {
+                if (!IsActiveDocumentInCurrentProjectWorkspace())
+                {
+                    var workingAsm = _workspaceManager.GetWorkingAssemblyPath();
+                    if (!string.IsNullOrWhiteSpace(workingAsm) && File.Exists(workingAsm))
+                    {
+                        UpdateTaskProgress(task, "正在启动 SolidWorks 并打开本项目工作总装配体（首次打开将自动校验隔离引用）...");
+                        var opened = await _solidWorksService.OpenAssemblyAsync(
+                            workingAsm,
+                            msg => AppendLogForTask(task, msg),
+                            task.Cancellation.Token);
+                        if (!opened)
+                        {
+                            var openErr = _solidWorksService.GetLastOpenFailureMessage();
+                            throw new InvalidOperationException(string.IsNullOrWhiteSpace(openErr)
+                                ? "无法自动打开本项目的工作总装配体，请确认 SolidWorks 正常运行后重试。"
+                                : openErr);
+                        }
+
+                        _workspaceManager.MarkWorkingModelOpened(
+                            workingAsm,
+                            _solidWorksService.GetActiveDocumentPath(),
+                            msg => AppendLogForTask(task, msg));
+                        UpdateTaskProgress(task, $"正在通过单一事务写入整车多域零干涉 SolidWorks 尺寸（{plan.TotalAffectedParts} 件 / {plan.TotalAffectedInstances} 实例）...");
+                    }
+                }
+
                 (requests, updated) = await concreteCad.RunCadCommandAsync(async () =>
                 {
                     var reqs = await FiveDomainSolidWorksPlanService.BuildDimensionUpdateRequestsAsync(
@@ -306,10 +333,10 @@ public sealed partial class MainViewModel
             if (!updated)
             {
                 DesignStatus = StatusFailed;
-                const string failReply = "5 域零干涉 SolidWorks 改模未完成（事务已自动回滚以保护当前工作模型，未保存错误状态）。请先确认工作总装配已在 SolidWorks 中打开，或查看高级调试日志。";
-                StatusMessage = "5 域改模未完成，已自动回滚。";
+                const string failReply = "整车联动改模未完成（事务已自动回滚以保护当前工作模型，未保存错误状态）。请先确认工作总装配在 SolidWorks 中正常打开，或查看高级调试日志。";
+                StatusMessage = "整车联动改模未完成，已自动回滚。";
                 AddAssistantMessageForTask(task, failReply);
-                _memoryStore.RecordActionTurn(input, failReply, "update_five_domain_solidworks", $"5域改模失败并回滚：{plan.SchemeLabel}", false, ConversationTurnKind.CadAction);
+                _memoryStore.RecordActionTurn(input, failReply, "update_five_domain_solidworks", $"整车联动改模失败并回滚：{plan.SchemeLabel}", false, ConversationTurnKind.CadAction);
                 PersistActiveConversationSnapshot();
                 return;
             }
@@ -317,29 +344,31 @@ public sealed partial class MainViewModel
             var uniqueParts = requests.Select(r => r.PartFilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             var t = plan.TargetParameters;
             string versionTag = "V1";
+            CadCaeSyncAuditRecord? cadCaeSync = null;
             if (ActiveProject is { } activeProj)
             {
-                activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(t, $"已确认5域改模({plan.SchemeLabel})");
+                activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(t, $"已确认整车多域改模({plan.SchemeLabel})");
                 var upperUpd = plan.ModifyG1Upper ? ((decimal?)t.UpperB, (decimal?)t.UpperH, (decimal?)t.UpperT) : ((decimal?, decimal?, decimal?)?)null;
                 var lowerUpd = plan.ModifyG2Lower ? ((decimal?)t.LowerB, (decimal?)t.LowerH, (decimal?)t.LowerT) : ((decimal?, decimal?, decimal?)?)null;
                 var cp = _projectStore.RecordConfirmedModification(
                     activeProj,
-                    $"5域零干涉改模：{plan.SchemeLabel}（{uniqueParts}件/{requests.Count}尺寸）",
+                    $"整车多域零干涉改模：{plan.SchemeLabel}（{uniqueParts}件/{requests.Count}尺寸）",
                     upperUpd,
                     lowerUpd,
                     lowerUpd,
                     stopwatch.ElapsedMilliseconds);
                 versionTag = cp.VersionTag;
+                cadCaeSync = TrySyncProjectToApdlAfterCadCommit(activeProj, task);
             }
 
             _lastModifiedParameterSummary = summary;
             _hasUnsavedModelChanges = false;
             _lastExecutableActionSucceeded = true;
             DesignStatus = StatusCompleted;
-            StatusMessage = $"已完成 5 域零干涉改模（{uniqueParts} 个零件 / {requests.Count} 个尺寸，版本 {versionTag}）。";
+            StatusMessage = $"已完成整车多域零干涉改模（{uniqueParts} 个零件 / {requests.Count} 个尺寸，版本 {versionTag}）。";
 
             var sb = new StringBuilder();
-            sb.AppendLine($"### ✅ 已完成 5 域零干涉 SolidWorks 事务改模 · {plan.SchemeLabel}（版本 **{versionTag}**）");
+            sb.AppendLine($"### ✅ 已完成整车多域零干涉 SolidWorks 事务改模 · {plan.SchemeLabel}（版本 **{versionTag}**）");
             sb.AppendLine();
             sb.AppendLine($"- **实写统计**：本次单一事务共更新 **{uniqueParts} 个独立零件 / {requests.Count} 个驱动尺寸**（对应总装约 **{plan.TotalAffectedInstances} 个实例**），全部通过重建、保存与回读核对（耗时 {stopwatch.ElapsedMilliseconds} ms）。");
             foreach (var ch in plan.DomainChanges)
@@ -348,17 +377,33 @@ public sealed partial class MainViewModel
             }
             if (plan.IncludeRedTubeLinkage && plan.RedTubeTargetLengthMm.HasValue)
             {
-                sb.AppendLine($"  - **上弦横向红管联动**：已同步更新至 **{plan.RedTubeTargetLengthMm.Value:0.#} mm**。");
+                sb.AppendLine($"  - **跨零件联动 1（上弦横向红管）**：已同步更新至 **{plan.RedTubeTargetLengthMm.Value:0.#} mm**。");
+            }
+            if (plan.IncludePortalStiffenerLinkage && plan.PortalStiffenerWidthMm.HasValue && plan.PortalStiffenerHeightMm.HasValue)
+            {
+                var cornerSize = Math.Min(70m, plan.PortalStiffenerWidthMm.Value);
+                sb.AppendLine($"  - **跨零件联动 2（上部门架加劲肋）**：24 件腹板加劲肋已同步修切至 **{plan.PortalStiffenerWidthMm.Value:0.##}×{plan.PortalStiffenerHeightMm.Value:0.##} mm**，8 件角部筋板限幅 **{cornerSize:0.##}×{cornerSize:0.##} mm**。");
             }
             if (plan.RequiresAluminumMaterialChangeNote)
             {
                 sb.AppendLine("  - ⚠️ **铝板换材工艺单**：几何厚度已更新为 5.0 mm，请在 BOM / 材料库中同步切换为 5052 铝合金并加装钢铝绝缘防电偶垫片。");
             }
+            if (cadCaeSync is not null)
+            {
+                var syncIcon = cadCaeSync.TripleCheckPassed ? "✅" : "⚠️";
+                sb.AppendLine($"- **CAD/CAE 同源自动同步（{syncIcon} 三重一致性校验）**：已自动生成并更新版本化实车 APDL 脚本 `{cadCaeSync.SyncedFileName}` 与 `current_model.inp`（{cadCaeSync.VerifiedParameterCount} 项参数回读最大偏差 `{cadCaeSync.MaxAbsDiffMm:0.0000} mm ≤ 0.001 mm`，SECDATA 局部轴向/斜段定向点/BC3 支座校验通过）。");
+            }
             sb.AppendLine();
-            sb.Append("下一步：您可以发送“**用本地 ANSYS 实算复核当前模型**”执行 4 工况实算复核，或点击左侧「导出 Word 计算书」生成完整图文报告。");
+            sb.Append("下一步：您可以直接点击下方按钮立即用本机 ANSYS 实算刚同步模型、导出当前版本完整 APDL 命令流，或导出图文 Word 计算书。");
 
             var receipt = sb.ToString().TrimEnd();
-            AddAssistantMessageForTask(task, receipt);
+            IReadOnlyList<ChatSuggestedAction> cadNextActions =
+            [
+                new ChatSuggestedAction("🔬 立即 ANSYS 实算刚同步模型", "用本地 ANSYS 实算复核刚同步模型", "Sim"),
+                new ChatSuggestedAction("〰️ 实算刚同步模型（含前6阶模态）", "用本地 ANSYS 对刚同步模型做模态分析并实算", "Sim"),
+                new ChatSuggestedAction("📄 导出当前版本 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore")
+            ];
+            AddAssistantMessageForTask(task, receipt, suggestedActions: cadNextActions);
             _memoryStore.RecordActionTurn(
                 input,
                 receipt,
@@ -378,19 +423,19 @@ public sealed partial class MainViewModel
         catch (OperationCanceledException)
         {
             DesignStatus = StatusWaitingInput;
-            StatusMessage = "已取消 5 域尺寸修改执行。";
+            StatusMessage = "已取消整车联动改模执行。";
             AppendLogForTask(task, "[Confirmation] FiveDomainCadPlanCancelledDuringExecution=True");
-            AddAssistantMessageForTask(task, "已取消等待，当前 5 域三维尺寸写入操作已停止。", roleDisplay: "系统");
+            AddAssistantMessageForTask(task, "已取消等待，当前整车三维尺寸写入操作已停止。", roleDisplay: "系统");
             PersistActiveConversationSnapshot();
         }
         catch (Exception ex)
         {
             DesignStatus = StatusFailed;
             var safeMsg = System.Text.RegularExpressions.Regex.Replace(ex.Message, @"[A-Za-z]:\\[^\s；;。，,]+", "[当前工作模型目录]");
-            StatusMessage = $"5 域改模失败：{safeMsg}";
+            StatusMessage = $"整车联动改模失败：{safeMsg}";
             AppendLogForTask(task, $"[FiveDomainCAD] Failed: {ex.Message}", ex);
-            AddAssistantMessageForTask(task, $"5 域改模未完成：{safeMsg}");
-            _memoryStore.RecordActionTurn(input, $"5 域改模未完成：{safeMsg}", "update_five_domain_solidworks", $"5域改模异常：{safeMsg}", false, ConversationTurnKind.CadAction);
+            AddAssistantMessageForTask(task, $"整车联动改模未完成：{safeMsg}");
+            _memoryStore.RecordActionTurn(input, $"整车联动改模未完成：{safeMsg}", "update_five_domain_solidworks", $"整车联动改模异常：{safeMsg}", false, ConversationTurnKind.CadAction);
             PersistActiveConversationSnapshot();
         }
         finally

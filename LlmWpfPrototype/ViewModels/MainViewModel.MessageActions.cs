@@ -27,7 +27,9 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        if (IsCurrentConversationBusy || IsCadExclusiveOperationRunning)
+        // Only lock withdraw/retry during an exclusive SolidWorks 3D write/rebuild transaction so the assembly cannot be corrupted.
+        // During ordinary LLM thinking, RAG search, image analysis, or ANSYS waiting, users can withdraw/edit or retry at any time!
+        if (IsCadExclusiveOperationRunning)
         {
             return false;
         }
@@ -131,14 +133,18 @@ public sealed partial class MainViewModel
             return;
         }
 
+        var interruptedActiveTask = IsCurrentConversationBusy && CancelAndDetachCurrentConversationTaskForWithdraw();
+
         if (!TryRollbackConversationFromUserIndex(userIndex, out var restoredText, out _))
         {
             return;
         }
 
         UserInput = restoredText;
-        StatusMessage = "已撤回该轮对话并回填至输入框，可修改后重新发送。";
-        AppendLog($"[Chat] Withdrew turn at messageIndex={userIndex} back to input box (chars={restoredText.Length}).");
+        StatusMessage = interruptedActiveTask
+            ? "已中止当前思考并将提问撤回至输入框，修改后可直接回车重发。"
+            : "已撤回该轮对话并回填至输入框，可修改后重新发送。";
+        AppendLog($"[Chat] Withdrew turn at messageIndex={userIndex} back to input box (chars={restoredText.Length}, interruptedActiveTask={interruptedActiveTask}).");
         FocusUserInputRequested?.Invoke();
     }
 
@@ -148,6 +154,8 @@ public sealed partial class MainViewModel
         {
             return;
         }
+
+        var interruptedActiveTask = IsCurrentConversationBusy && CancelAndDetachCurrentConversationTaskForWithdraw();
 
         if (!TryRollbackConversationFromUserIndex(userIndex, out var restoredText, out var restoredImages))
         {
@@ -159,7 +167,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        AppendLog($"[Chat] Retrying turn from messageIndex={userIndex} (chars={restoredText.Length}, images={restoredImages.Count}).");
+        AppendLog($"[Chat] Retrying turn from messageIndex={userIndex} (chars={restoredText.Length}, images={restoredImages.Count}, interruptedActiveTask={interruptedActiveTask}).");
         UserInput = restoredText;
         StatusMessage = "正在重新发送该轮消息...";
         await SendUserMessageAsync();

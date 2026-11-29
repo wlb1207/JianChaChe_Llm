@@ -20,6 +20,7 @@ Require(Path.TrimEndingDirectorySeparator(AppPaths.BaseDirectory) == Path.TrimEn
 var workspaceRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks", Guid.NewGuid().ToString("N"));
 var settings = AppConfigLoader.LoadSettings();
 var configuredLlmOptions = JsonSerializer.Deserialize<LlmOptions>(JsonSerializer.Serialize(settings.Llm))!;
+var configuredInitialModelFolder = settings.SolidWorksWorkspace?.InitialModelFolder ?? string.Empty;
 settings.Llm.Mode = "Mock";
 settings.SolidWorksWorkspace = new SolidWorksWorkspaceOptions
 {
@@ -2293,7 +2294,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             llm.KnowledgeRequests.Count == ragBefore &&
             llm.LastOptions?.ReplyOnlyMode == true &&
             cad.MutatingCalls == cadBefore &&
-            brainCtx.Contains("阶段2.5实算校准的5域需求驱动智能设计推理简报", StringComparison.Ordinal) &&
+            brainCtx.Contains("阶段2.5实算校准的整车8域需求驱动智能设计推理简报", StringComparison.Ordinal) &&
             brainCtx.Contains("定量反事实排除解释", StringComparison.Ordinal) &&
             !brainCtx.Contains(":\\", StringComparison.Ordinal),
         "Demand-driven lightweighting turn did not stay on unified advisor path or leaked private paths: " + brainCtx);
@@ -2402,15 +2403,15 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 }
 
 // =========================================================================
-// Stage 3 Module C: 5-Domain Tier-1 Zero-Interference SolidWorks Actuator
+// Stage 3 Module C: Full-Vehicle 8-Domain (71 Parts / 435 Instances / 88.66%) Zero-Interference SolidWorks Actuator
 // =========================================================================
 {
     var wlDoc = FiveDomainCadWhitelistLoader.Load();
     var tier1New = wlDoc.Domains.Where(d => d.Tier == "TIER1_ZERO_INTERFERENCE").ToArray();
-    Require(tier1New.Length == 4 &&
-            tier1New.Sum(d => d.PartCount) == 22 &&
-            tier1New.Sum(d => d.InstanceCount) == 227,
-        $"Tier-1 whitelist expected 4 domains / 22 parts / 227 instances, got {tier1New.Length} / {tier1New.Sum(d => d.PartCount)} / {tier1New.Sum(d => d.InstanceCount)}.");
+    Require(tier1New.Length == 7 &&
+            tier1New.Sum(d => d.PartCount) == 60 &&
+            tier1New.Sum(d => d.InstanceCount) == 396,
+        $"Tier-1 8-domain whitelist expected 7 new domains / 60 parts / 396 instances, got {tier1New.Length} / {tier1New.Sum(d => d.PartCount)} / {tier1New.Sum(d => d.InstanceCount)}.");
 
     // Ensure every Tier-1 fixture file exists in our fake workspace so BuildDimensionUpdateRequestsAsync verifies real working paths!
     foreach (var d in tier1New)
@@ -2470,55 +2471,65 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
     // 2. Cancel safety for single-domain Tier-1 edit
     var queuePlate = await SendAsync(modCVm, "把走道花纹板厚度改成 3.5 mm");
-    Require(modCVm.HasPendingCadConfirmation && modCVm.CanConfirmBusiness && queuePlate.Text.Contains("待确认 5 域零干涉", StringComparison.Ordinal),
-        "3.5mm steel walkway plate did not queue 5-domain confirmation.");
+    Require(modCVm.HasPendingCadConfirmation && modCVm.CanConfirmBusiness && queuePlate.Text.Contains("待确认整车多域零干涉", StringComparison.Ordinal),
+        "3.5mm steel walkway plate did not queue multi-domain confirmation: " + queuePlate.Text);
     await SendAsync(modCVm, "取消修改");
     Require(!modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
-        "Cancel did not clear pending 5-domain CAD plan.");
+        "Cancel did not clear pending multi-domain CAD plan.");
 
-    // 3. Single-domain G4 End-Tower confirm & execute (4 parts / 84 instances)
+    // 3. Single-domain G4 End-Tower & Access Ladder confirm & execute (11 parts / 108 instances, 100% closed!)
     var queueTower = await SendAsync(modCVm, "把端部塔架壁厚改成 4 mm");
     Require(modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
         "G4 end-tower 4mm did not wait for confirmation.");
     var updatesBeforeTower = cad.Updates.Count;
     var towerReceipt = await SendAsync(modCVm, "确认修改");
     Require(cad.Updates.Count == updatesBeforeTower + 1 &&
-            cad.Updates[^1].Count == 4 &&
+            cad.Updates[^1].Count == 11 &&
             cad.Updates[^1].All(u => u.Value == "4" && u.DimensionName.Contains("D5@拉伸-薄壁1", StringComparison.Ordinal)) &&
-            towerReceipt.Text.Contains("4 个独立零件", StringComparison.Ordinal) &&
+            towerReceipt.Text.Contains("11 个独立零件", StringComparison.Ordinal) &&
             modCVm.ActiveProject is { FiveDomainState.TowerT: 4m },
-        "Confirmed G4 end-tower update did not dispatch exact 4 parts: " + towerReceipt.Text);
+        "Confirmed G4 end-tower+ladder update did not dispatch exact 11 parts: " + towerReceipt.Text);
 
-    // 4. Full 5-Domain Scheme B (S03) apply -> all 6 domains + 17-花纹板 dual thickness!
+    // 4. Full 8-Domain Scheme B (S03) apply -> G1/G2/G2C/G3(24)/G4(11)/G5(H150+stiffeners)/G6(11 incl. 3 bent)/G8(3 flanges)!
     var queueSchemeB = await SendAsync(modCVm, "按方案 B 同步修改 SolidWorks 模型");
-    Require(modCVm.HasPendingCadConfirmation && queueSchemeB.Text.Contains("方案B", StringComparison.Ordinal),
-        "Scheme B full 5-domain CAD apply did not queue confirmation.");
+    Require(modCVm.HasPendingCadConfirmation && queueSchemeB.Text.Contains("方案B", StringComparison.Ordinal) &&
+            queueSchemeB.Text.Contains("跨零件联动 2", StringComparison.Ordinal),
+        "Scheme B full 8-domain CAD apply did not queue confirmation with Portal Stiffener Linkage 2.");
     var updatesBeforeB = cad.Updates.Count;
     var schemeBReceipt = await SendAsync(modCVm, "确认修改");
     Require(cad.Updates.Count == updatesBeforeB + 1, "Scheme B did not invoke UpdateDimensionsAsync.");
     var bBatch = cad.Updates[^1];
     Require(bBatch.Any(u => u.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && u.DimensionName.Contains("D3@草图1", StringComparison.Ordinal) && u.Value == "3.5") &&
             bBatch.Any(u => u.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && u.DimensionName.Contains("D4@草图1", StringComparison.Ordinal) && u.Value == "3.5") &&
+            bBatch.Any(u => u.PartFilePath.Contains("16-花纹板4×910×1265", StringComparison.Ordinal) && u.DimensionName.Contains("D1@凸台-拉伸2", StringComparison.Ordinal) && u.Value == "3.5") &&
             bBatch.Any(u => u.PartFilePath.Contains("12-方管50×50×5-6187", StringComparison.Ordinal) && u.Value == "4") &&
             bBatch.Any(u => u.PartFilePath.Contains("32-筋板70×70×5×1530", StringComparison.Ordinal) && u.Value == "4") &&
             bBatch.Any(u => u.PartFilePath.Contains("4-方管70×70×5-1603", StringComparison.Ordinal) && u.DimensionName.Contains("D5@拉伸-薄壁1", StringComparison.Ordinal) && u.Value == "4") &&
-            modCVm.ActiveProject is { UpperChord.ThicknessMm: 4m, LowerChord.ThicknessMm: 4m, FiveDomainState: { WebT: 4m, TowerT: 4m, Col70T: 4m, PlateMidT: 3.5m } } &&
+            bBatch.Any(u => u.PartFilePath.Contains("7-型钢H150", StringComparison.Ordinal) && u.DimensionName.Contains("D4@草图1", StringComparison.Ordinal) && u.Value == "6") &&
+            bBatch.Any(u => u.PartFilePath.Contains("8-板-8×70×130", StringComparison.Ordinal) && u.DimensionName.Contains("D1@草图1", StringComparison.Ordinal) && u.Value == "70.5") &&
+            bBatch.Any(u => u.PartFilePath.Contains("8-板-8×70×130", StringComparison.Ordinal) && u.DimensionName.Contains("D2@草图1", StringComparison.Ordinal) && u.Value == "137.5") &&
+            bBatch.Any(u => u.PartFilePath.Contains("2-板-8×70×70", StringComparison.Ordinal) && u.Value == "70") &&
+            bBatch.Any(u => u.PartFilePath.Contains("22-法兰板20×230×230", StringComparison.Ordinal) && u.Value == "16") &&
+            modCVm.ActiveProject is { UpperChord.ThicknessMm: 4m, LowerChord.ThicknessMm: 4m, FiveDomainState: { WebT: 4m, TowerT: 4m, Col70T: 4m, PlateMidT: 3.5m, PortalTf: 6.0m, PortalTw: 8.0m, FlangeT: 16.0m } } &&
             !schemeBReceipt.Text.Contains(":\\", StringComparison.Ordinal),
-        $"Scheme B full 5-domain batch incomplete (count={bBatch.Count}): " + schemeBReceipt.Text);
+        $"Scheme B full 8-domain batch incomplete (count={bBatch.Count}): " + schemeBReceipt.Text);
 
-    // 5. Full 5-Domain Scheme D (S05, 80x80x5 chords) -> verifies automatic red-tube 1270mm linkage!
+    // 5. Full 8-Domain Scheme D (S05, 80x80x5 chords + portal tf=6.5/tw=8.5) -> verifies BOTH Linkage 1 (1270mm red tubes) AND Linkage 2 (70.25x136.5mm stiffeners)!
     var queueSchemeD = await SendAsync(modCVm, "把方案 D 应用到 SolidWorks 模型");
-    Require(modCVm.HasPendingCadConfirmation && queueSchemeD.Text.Contains("1270 mm", StringComparison.Ordinal),
-        "Scheme D did not report 1270mm red-tube linkage in confirmation bubble.");
+    Require(modCVm.HasPendingCadConfirmation && queueSchemeD.Text.Contains("1270 mm", StringComparison.Ordinal) &&
+            queueSchemeD.Text.Contains("70.25×136.5 mm", StringComparison.Ordinal),
+        "Scheme D did not report BOTH 1270mm red-tube linkage and 70.25x136.5mm portal stiffener linkage.");
     var updatesBeforeD = cad.Updates.Count;
     await SendAsync(modCVm, "确认修改");
     Require(cad.Updates.Count == updatesBeforeD + 1 &&
             cad.Updates[^1].Count(u => u.ParameterName == "upper_chord.linked_red_tube_length" && u.Value == "1270") == 2 &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g5.portal.linked_stiffener.width" && u.Value == "70.25") &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g5.portal.linked_stiffener.height" && u.Value == "136.5") &&
             modCVm.ActiveProject is { UpperChord.WidthMm: 80m, LowerChord.WidthMm: 80m },
-        "Scheme D did not dispatch BOTH 1270mm linked red tubes.");
+        "Scheme D did not dispatch BOTH 1270mm linked red tubes and portal stiffener linkage.");
 
     try { Directory.Delete(modCTempRoot, recursive: true); } catch { }
-    Console.WriteLine("PASS Stage 3 Module C: 5-domain Tier-1 zero-interference CAD actuator (22 parts/227 instances), hard guardrails, red-tube linkage & transactional confirmation");
+    Console.WriteLine("PASS Stage 3 Module C: Full-vehicle 8-domain zero-interference CAD actuator (60 new / 71 total parts, 435 instances), hard guardrails, double cross-part linkage & transactional confirmation");
 }
 
 // =========================================================================
@@ -2600,10 +2611,13 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
     var uiVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
         new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: modDStore);
-    Require(uiVm.QuickPrompts.Any(p => p.Contains("5 域", StringComparison.Ordinal)) &&
+    Require(uiVm.QuickPrompts.Any(p => p.Contains("轻量化", StringComparison.Ordinal)) &&
             uiVm.QuickPrompts.Any(p => p.Contains("ANSYS", StringComparison.Ordinal)) &&
-            uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("5 域", StringComparison.Ordinal),
-        "Module D workbench UI QuickPrompts or ScenarioCards did not reflect 5-domain v3 upgrade.");
+            uiVm.QuickPrompts.All(p => !p.Contains("5 域", StringComparison.Ordinal)) &&
+            uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("整车", StringComparison.Ordinal) &&
+            !uiVm.WelcomeDashboard.ScenarioCards[1].Description.Contains("22 件", StringComparison.Ordinal) &&
+            !uiVm.WelcomeDashboard.ScenarioCards[3].Description.Contains("哈希校验", StringComparison.Ordinal),
+        "Module D workbench UI QuickPrompts or ScenarioCards still contain developer jargon or missed full-vehicle upgrade.");
 
     try { Directory.Delete(modDTempRoot, recursive: true); } catch { }
     Console.WriteLine("PASS Stage 3 Module D: 6-figure illustrated Word calculation book (5-domain Pareto + in-loop ANSYS records), Markdown upgrade & workbench UI polish");
@@ -2663,14 +2677,15 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             uxVm.ChatMessages[^1].Text.Contains("方案A", StringComparison.Ordinal),
         "RetryMessageCommand left duplicate/failed bubbles or did not re-execute cleanly.");
 
-    // 3. Verify RuntimeContextSummary truthfully advertises 5-domain Tier-1 whitelist & sticky Stage 2.5 calibration on follow-up turns
+    // 3. Verify RuntimeContextSummary truthfully advertises 8-domain zero-interference whitelist & sticky Stage 2.5 calibration on follow-up turns
     uxVm.CancelPendingBusinessCommand.Execute(null);
     await SendAsync(uxVm, "A方案和B方案的主要区别是什么？");
     var followUpCtx = llm.LastOptions?.RuntimeContextSummary ?? string.Empty;
-    Require(followUpCtx.Contains("5域零干涉扩展白名单", StringComparison.Ordinal) &&
+    Require(followUpCtx.Contains("8 域零干涉扩展白名单", StringComparison.Ordinal) &&
+            followUpCtx.Contains("88.66%", StringComparison.Ordinal) &&
             followUpCtx.Contains("阶段2.5实算校准", StringComparison.Ordinal) &&
             followUpCtx.Contains("绝不得否认或撤回已注入的实算数据", StringComparison.Ordinal),
-        "Follow-up RuntimeContextSummary missing 5-domain capability or Stage 2.5 calibration grounding!");
+        "Follow-up RuntimeContextSummary missing 8-domain capability or Stage 2.5 calibration grounding!");
 
     try { Directory.Delete(uxTempRoot, recursive: true); } catch { }
     Console.WriteLine("PASS Chat UX Polish: withdraw-to-edit, one-click retry, natural A方案 phrasing & sticky Stage 2.5 follow-up grounding");
@@ -2691,7 +2706,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var promptSent = llm.LastOptions?.RuntimeContextSummary ?? string.Empty;
     Require(promptSent.Contains("强制呈现规范", StringComparison.Ordinal) &&
             promptSent.Contains("严禁一上来直接说“方案B最划算”", StringComparison.Ordinal) &&
-            promptSent.Contains("### 三、为您生成的 3 套 5 域梯度方案横向对比", StringComparison.Ordinal),
+            promptSent.Contains("### 三、为您生成的 3 套整车梯度方案横向对比", StringComparison.Ordinal),
         "4-step transparent reasoning blueprint missing from RuntimeContextSummary!");
     Require(stiffLwReply.HasSuggestedActions &&
             stiffLwReply.SuggestedActions.Count >= 4 &&
@@ -2758,12 +2773,18 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     })!;
     foreach (var promptText in new[] { v3GreetPrompt, v3CapPrompt })
     {
-        Require(promptText.Contains("多视角 5 域智能设计推演", StringComparison.Ordinal) &&
-                promptText.Contains("22 件 / 227 实例", StringComparison.Ordinal) &&
-                promptText.Contains("19 张高清矢量工程图", StringComparison.Ordinal) &&
-                promptText.Contains("多模态工程识图与 Word 计算书", StringComparison.Ordinal) &&
-                promptText.Contains("6 张 300-DPI 图谱", StringComparison.Ordinal),
-            "V3 greeting/capability prompt missing upgraded 5-item capabilities.");
+        Require(promptText.Contains("整车智能方案推演", StringComparison.Ordinal) &&
+                promptText.Contains("SolidWorks 参数化改模", StringComparison.Ordinal) &&
+                promptText.Contains("ANSYS APDL 仿真协同", StringComparison.Ordinal) &&
+                promptText.Contains("工程规范与附图查证", StringComparison.Ordinal) &&
+                promptText.Contains("工程识图与设计计算书", StringComparison.Ordinal) &&
+                promptText.Contains("上部固定/活动门架", StringComparison.Ordinal) &&
+                promptText.Contains("安全护栏", StringComparison.Ordinal) &&
+                promptText.Contains("对接法兰", StringComparison.Ordinal) &&
+                !promptText.Contains("22 件 / 227 实例", StringComparison.Ordinal) &&
+                !promptText.Contains("6 张 300-DPI 图谱", StringComparison.Ordinal) &&
+                !promptText.Contains("19 张高清矢量工程图", StringComparison.Ordinal),
+            "V3 de-jargonized greeting/capability prompt missing full-vehicle capabilities or leaked banned jargon.");
     }
 
     var greetTempRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks_V3Greet_" + Guid.NewGuid().ToString("N"));
@@ -2787,19 +2808,451 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var buildGreetMethod = typeof(MainViewModel).GetMethod("BuildDynamicGreetingReply",
         BindingFlags.Instance | BindingFlags.NonPublic)!;
     var fallbackGreetingText = (string)buildGreetMethod.Invoke(greetVm, null)!;
-    Require(fallbackGreetingText.Contains("多视角 5 域智能设计推演", StringComparison.Ordinal) &&
-            fallbackGreetingText.Contains("多模态工程识图与 Word 计算书", StringComparison.Ordinal) &&
-            !fallbackGreetingText.Contains("方案 B", StringComparison.Ordinal),
-        "Fallback greeting text did not upgrade to v3 or still contains bare 方案 B.");
+    var bannedJargon = new[] { "22 件", "227 实例", "300-DPI", "19 张", "6 本国标", "4 工况模板", "5 域", "哈希校验", "约 10~20 秒", "方案 B" };
+    Require(fallbackGreetingText.Contains("整车智能方案推演", StringComparison.Ordinal) &&
+            fallbackGreetingText.Contains("上部固定/活动门架", StringComparison.Ordinal) &&
+            fallbackGreetingText.Contains("工程识图与设计计算书", StringComparison.Ordinal) &&
+            bannedJargon.All(b => !fallbackGreetingText.Contains(b, StringComparison.Ordinal)),
+        "Fallback greeting text failed de-jargonization or full-vehicle showcase check: " + fallbackGreetingText);
 
     Require(FiveDomainApdlVerificationService.TryParseVerificationRequest(
-                "帮我用本地 ANSYS 实算纯钢 5 域轻量化方案", null, null, out var naturalSteelReq) &&
+                "帮我用本地 ANSYS 实算纯钢整车轻量化方案", null, null, out var naturalSteelReq) &&
             naturalSteelReq is not null &&
             naturalSteelReq.ScenarioTag == "S03_OURS_MOD_LW_T4_P35",
         "Natural descriptive APDL prompt failed to resolve S03_OURS_MOD_LW_T4_P35.");
 
     try { Directory.Delete(greetTempRoot, recursive: true); } catch { }
-    Console.WriteLine("PASS V3 full-capability Greeting/Capability showcase, starter chips & natural descriptive APDL prompt");
+    Console.WriteLine("PASS V3 de-jargonized full-vehicle Greeting/Capability showcase, starter chips & natural descriptive APDL prompt");
+}
+
+// =========================================================================
+// Stage 1E Full-Vehicle 8-Domain (71 Parts / 435 Instances / 88.66%) Double-Linkage & Real-Model Path Audit
+// =========================================================================
+{
+    var wlDoc = FiveDomainCadWhitelistLoader.Load();
+    var realMasterDir = configuredInitialModelFolder;
+    if (!string.IsNullOrWhiteSpace(realMasterDir) && Directory.Exists(realMasterDir))
+    {
+        var missingMaster = new List<string>();
+        foreach (var d in wlDoc.Domains.Where(x => x.Tier == "TIER1_ZERO_INTERFERENCE"))
+        {
+            foreach (var p in d.Parts)
+            {
+                var full = Path.Combine(realMasterDir, p.RelPath);
+                if (!File.Exists(full)) missingMaster.Add(p.RelPath);
+            }
+        }
+        Require(missingMaster.Count == 0,
+            $"Real 初始模型 missing {missingMaster.Count} whitelist parts: {string.Join(", ", missingMaster)}");
+    }
+
+    var eTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-stage1e-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(eTempRoot);
+    var eStore = new DesignProjectStoreService(eTempRoot, workspaceOptions);
+    var eVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: eStore);
+
+    // 1. G5 Portal H150 locked-outer wall optimization WITH automatic stiffener linkage (tf=6, tw=8 -> 8-板 70.5x137.5, 2-板 clamped 70x70)
+    var qPortalOk = await SendAsync(eVm, "把门架 H150 翼缘改成 6 mm 腹板改成 8 mm");
+    Require(eVm.HasPendingCadConfirmation && qPortalOk.Text.Contains("70.5×137.5 mm", StringComparison.Ordinal) &&
+            qPortalOk.Text.Contains("跨零件联动 2", StringComparison.Ordinal),
+        "G5 Portal tf=6/tw=8 did not queue stiffener linkage plan: " + qPortalOk.Text);
+    var updBeforePortal = cad.Updates.Count;
+    await SendAsync(eVm, "确认修改");
+    Require(cad.Updates.Count == updBeforePortal + 1 &&
+            cad.Updates[^1].Count(u => u.PartFilePath.Contains("型钢H150", StringComparison.Ordinal)) == 12 &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g5.portal.linked_stiffener.width" && u.Value == "70.5") &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g5.portal.linked_stiffener.height" && u.Value == "137.5") &&
+            cad.Updates[^1].All(u => !u.ParameterName.StartsWith("g5.portal.linked_corner", StringComparison.Ordinal) || u.Value == "70"),
+        "Confirmed G5 Portal tf=6/tw=8 did not dispatch 3 H150 beams + linked 8-板 + clamped 2-板.");
+
+    // 2. G5 Portal tw > 10mm MUST be hard-blocked (protects 9-槽钢 inner web face!)
+    var blockPortalWeb = await SendAsync(eVm, "把门架 H150 翼缘改成 8 mm 腹板改成 12 mm");
+    Require(!eVm.HasPendingCadConfirmation && blockPortalWeb.Text.Contains("9 号槽钢", StringComparison.Ordinal),
+        "G5 Portal tw=12mm was not hard-blocked for 9-槽钢 clearance: " + blockPortalWeb.Text);
+
+    // 3. G7 Safety Guardrails: 35x35 outer MUST be hard-blocked (+76 clashes), while 4mm wall passes cleanly (4 parts)
+    var blockGuardOuter = await SendAsync(eVm, "把安全护栏改成 35x35x3");
+    Require(!eVm.HasPendingCadConfirmation && blockGuardOuter.Text.Contains("+76 处穿模干涉", StringComparison.Ordinal),
+        "35x35 safety guardrail outer change was not hard-blocked: " + blockGuardOuter.Text);
+
+    var qGuardOk = await SendAsync(eVm, "把安全护栏壁厚改成 4 mm");
+    Require(eVm.HasPendingCadConfirmation && qGuardOk.Text.Contains("G7", StringComparison.Ordinal),
+        "G7 guardrail 4mm wall did not queue confirmation.");
+    var updBeforeGuard = cad.Updates.Count;
+    await SendAsync(eVm, "确认修改");
+    Require(cad.Updates.Count == updBeforeGuard + 1 && cad.Updates[^1].Count == 4 &&
+            cad.Updates[^1].All(u => u.Value == "4"),
+        "Confirmed G7 guardrail update did not dispatch exact 4 parts.");
+
+    // 4. G8 Splice Flanges: 16mm passes cleanly (3 parts, excluding 29-法兰板25)
+    var qFlangeOk = await SendAsync(eVm, "把对接法兰板厚度改成 16 mm");
+    Require(eVm.HasPendingCadConfirmation && qFlangeOk.Text.Contains("G8", StringComparison.Ordinal),
+        "G8 splice flange 16mm did not queue confirmation.");
+    var updBeforeFlange = cad.Updates.Count;
+    await SendAsync(eVm, "确认修改");
+    Require(cad.Updates.Count == updBeforeFlange + 1 && cad.Updates[^1].Count == 3 &&
+            cad.Updates[^1].All(u => u.Value == "16" && !u.PartFilePath.Contains("29-法兰板", StringComparison.Ordinal)),
+        "Confirmed G8 splice flange update did not dispatch exact 3 safe parts.");
+
+    // 5. Scheme E (S07 2400kg) fires ALL 8 domains + BOTH Linkages simultaneously + ANSYS Portal stress receipt!
+    var qSchemeE = await SendAsync(eVm, "按方案 E 同步修改 SolidWorks 模型");
+    Require(eVm.HasPendingCadConfirmation &&
+            qSchemeE.Text.Contains("跨零件联动 1", StringComparison.Ordinal) &&
+            qSchemeE.Text.Contains("跨零件联动 2", StringComparison.Ordinal) &&
+            qSchemeE.Text.Contains("G7", StringComparison.Ordinal) &&
+            qSchemeE.Text.Contains("G8", StringComparison.Ordinal),
+        "Scheme E (S07 2400kg) did not engage BOTH cross-part linkages + G7 + G8.");
+    eVm.CancelPendingBusinessCommand.Execute(null);
+
+    ApdlBatchRequest? capturedS07 = null;
+    eVm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        capturedS07 = req;
+        IReadOnlyList<ApdlMetric> m8 =
+        [
+            new("mass_total", 5662.47, "kg"), new("mass_steel", 4644.96, "kg"), new("mass_plate", 1017.52, "kg"),
+            new("mass_g1", 665.88, "kg"), new("mass_g2", 742.54, "kg"), new("mass_g2c", 182.82, "kg"),
+            new("mass_g3", 1277.57, "kg"), new("mass_g4", 658.66, "kg"),
+            new("lc1_smain", 82.362, "MPa"), new("lc1_uytip", 9.930, "mm"),
+            new("lc1_sg1", 63.653, "MPa"), new("lc1_sg2", 58.160, "MPa"), new("lc1_sg2c", 66.363, "MPa"),
+            new("lc1_sg3", 82.362, "MPa"), new("lc1_sg4", 19.766, "MPa"),
+            new("lc2_smain", 113.002, "MPa"), new("lc2_uytip", 16.499, "mm"), new("lc2_uzmax", 12.490, "mm"),
+            new("lc2_sg1", 74.062, "MPa"), new("lc2_sg2", 70.817, "MPa"), new("lc2_sg2c", 77.495, "MPa"),
+            new("lc2_sg3", 113.002, "MPa"), new("lc2_sg4", 17.775, "MPa"),
+            new("lc3_smain", 88.441, "MPa"), new("lc3_uytip", 10.637, "mm"),
+            new("lc4_smain", 94.520, "MPa"), new("lc4_uytip", 11.344, "mm"),
+            new("lc5_uytip", 2.892, "mm"),
+            new("mass_portal", 537.64, "kg"), new("mass_guard", 238.56, "kg"), new("mass_vehicle", 6215.14, "kg"),
+            new("portal_s_lc1", 41.485, "MPa"), new("portal_s_lc2", 64.822, "MPa"), new("portal_s_lc4", 47.273, "MPa")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, @"E:\FakeRunDir\s07", 0, m8, "ok"));
+    };
+    var s07SimReply = await SendAsync(eVm, "帮我用本地 ANSYS 实算复核方案 E");
+    Require(capturedS07 is not null &&
+            capturedS07.NumericBindings["PORTAL_TF"] == 8.0 &&
+            capturedS07.NumericBindings["GUARD_T"] == 3.5 &&
+            capturedS07.NumericBindings["FLANGE_T"] == 22.0 &&
+            s07SimReply.Text.Contains("6215.1 kg", StringComparison.Ordinal) &&
+            s07SimReply.Text.Contains("上部 H150 门架耦合受力", StringComparison.Ordinal) &&
+            s07SimReply.Text.Contains("64.8", StringComparison.Ordinal) &&
+            !s07SimReply.Text.Contains(":\\", StringComparison.Ordinal),
+        "Stage 1E S07 ANSYS portal/guardrail coupling verification failed: " + s07SimReply.Text);
+
+    try { Directory.Delete(eTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 1E: Real 初始模型 71-part path audit, G5 Portal stiffener linkage, G7 guardrail & G8 flange actuators, double-linkage S07 & ANSYS portal coupling");
+}
+
+// =========================================================================
+// Stage 4 Closed-Loop CAD/CAE Auto-Sync, Triple Consistency Audit, Live 3D Contours,
+// Modal Analysis, ANSYS GUI .db Launch, Post-Solve Diagnosis, Word Live Embedding & Study Config
+// =========================================================================
+{
+    var syncTempRoot = Path.Combine(Path.GetTempPath(), "LlmWpfCadCaeSync_" + Guid.NewGuid().ToString("N")[..8]);
+    var syncApdlDir = Path.Combine(syncTempRoot, "apdl_sync");
+    var exportApdlDir = Path.Combine(syncTempRoot, "apdl_exports");
+    var fakeCaseDir = Path.Combine(syncTempRoot, "fake_solved_case");
+    Directory.CreateDirectory(syncTempRoot);
+    Directory.CreateDirectory(fakeCaseDir);
+
+    // 1. Verify bundled real-vehicle baseline APDL & LightweightStudy JSON integrity
+    var origBaselinePath = Path.Combine(AppPaths.BaseDirectory, "APDL", "original_bridge_car.txt");
+    Require(File.Exists(origBaselinePath), "Bundled real-vehicle APDL\\original_bridge_car.txt missing.");
+    var origText = File.ReadAllText(origBaselinePath, Encoding.ASCII);
+    Require(origText.Length > 50000 &&
+            origText.Contains("BC_MODE = 3", StringComparison.Ordinal) &&
+            origText.Contains("GRAV_Y = 9806.65", StringComparison.Ordinal) &&
+            origText.Contains("TOPCHORD_LINES", StringComparison.Ordinal) &&
+            !origText.Contains("Y,5014.86", StringComparison.Ordinal) &&
+            !origText.Contains("SPOPT,", StringComparison.Ordinal) &&
+            !origText.Contains("@@PARAM:", StringComparison.Ordinal),
+        "Bundled original_bridge_car.txt failed real-vehicle APDL sanity checks.");
+
+    var studyJsonPath = Path.Combine(AppPaths.BaseDirectory, "Templates", "jc_gd_ng_lightweight_study.json");
+    Require(File.Exists(studyJsonPath), "Bundled Templates\\jc_gd_ng_lightweight_study.json missing.");
+    var studyJsonText = File.ReadAllText(studyJsonPath);
+    Require(studyJsonText.Contains(FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase) &&
+            studyJsonText.Contains("jc_gd_ng_5domain_verified.inp", StringComparison.Ordinal),
+        "Bundled jc_gd_ng_lightweight_study.json SHA-256 or templateFile mismatch.");
+
+    var sStore = new DesignProjectStoreService(Path.Combine(syncTempRoot, "projects"), workspaceOptions);
+    var sVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: sStore)
+    {
+        CadCaeApdlSyncDirectoryOverride = syncApdlDir,
+        ApdlExportDirectoryOverride = exportApdlDir
+    };
+
+    // 2. Multi-domain CAD commit -> auto-sync jc_gd_ng_V1.inp + current_model.inp + Triple Consistency Audit + zero drive paths
+    await SendAsync(sVm, "按方案 B 同步修改 SolidWorks 模型");
+    Require(sVm.HasPendingCadConfirmation, "Scheme B CAD plan did not queue confirmation.");
+    var syncCadReceipt = await SendAsync(sVm, "确认修改");
+    var projSync = sStore.ActiveProject!;
+    Require(projSync.LastCadCaeSync is { TripleCheckPassed: true, VersionTag: "V1", VersionTagMatched: true, NumericParityPassed: true, AxisOrientationChecked: true } &&
+            projSync.LastCadCaeSync.MaxAbsDiffMm <= 1e-3 &&
+            File.Exists(Path.Combine(syncApdlDir, "jc_gd_ng_V1.inp")) &&
+            File.Exists(Path.Combine(syncApdlDir, "current_model.inp")) &&
+            syncCadReceipt.Text.Contains("CAD/CAE 同源自动同步", StringComparison.Ordinal) &&
+            syncCadReceipt.Text.Contains("jc_gd_ng_V1.inp", StringComparison.Ordinal) &&
+            !syncCadReceipt.Text.Contains(":\\", StringComparison.Ordinal) &&
+            syncCadReceipt.SuggestedActions.Any(a => a.Prompt.Contains("实算复核刚同步模型", StringComparison.Ordinal)) &&
+            syncCadReceipt.SuggestedActions.Any(a => a.Prompt.Contains("导出当前方案完整 APDL 命令流", StringComparison.Ordinal)),
+        "Multi-domain CAD commit did not auto-sync APDL with Triple Consistency Audit: " + syncCadReceipt.Text);
+
+    // 3. Single-chord CAD edit -> auto-sync jc_gd_ng_V2.inp with UPPER_B=60, UPPER_H=60
+    await SendAsync(sVm, "把桁架上弦杆截面改成 60x60");
+    await SendAsync(sVm, "确认修改");
+    var v2Text = File.ReadAllText(Path.Combine(syncApdlDir, "jc_gd_ng_V2.inp"), Encoding.ASCII);
+    Require(projSync.LastCadCaeSync is { TripleCheckPassed: true, VersionTag: "V2" } &&
+            v2Text.Contains("UPPER_B = 60", StringComparison.Ordinal) &&
+            v2Text.Contains("UPPER_H = 60", StringComparison.Ordinal),
+        "Single-chord CAD edit did not auto-sync jc_gd_ng_V2.inp with updated chord dimensions.");
+
+    // 4. Failed CAD transaction MUST NOT overwrite current_model.inp or advance LastCadCaeSync
+    var currentBeforeFail = File.ReadAllText(Path.Combine(syncApdlDir, "current_model.inp"), Encoding.ASCII);
+    cad.ForceUpdateFailure = true;
+    try
+    {
+        await SendAsync(sVm, "按方案 D 同步修改 SolidWorks 模型");
+        await SendAsync(sVm, "确认修改");
+    }
+    finally
+    {
+        cad.ForceUpdateFailure = false;
+    }
+    Require(projSync.LastCadCaeSync!.VersionTag == "V2" &&
+            !File.Exists(Path.Combine(syncApdlDir, "jc_gd_ng_V3.inp")) &&
+            File.ReadAllText(Path.Combine(syncApdlDir, "current_model.inp"), Encoding.ASCII) == currentBeforeFail,
+        "Failed/rolled-back SolidWorks transaction must NOT overwrite current_model.inp or advance CAD/CAE sync state.");
+
+    // 5. Standalone APDL export command produces valid .mac with Triple Audit and zero drive paths
+    var exportReply = await SendAsync(sVm, "导出当前方案完整 APDL 命令流");
+    var exportedMacs = Directory.GetFiles(exportApdlDir, "jc_gd_ng_*.mac");
+    Require(exportedMacs.Length == 1 &&
+            exportReply.Text.Contains("独立可运行 APDL 命令流", StringComparison.Ordinal) &&
+            exportReply.Text.Contains("三重一致性校验", StringComparison.Ordinal) &&
+            !exportReply.Text.Contains(":\\", StringComparison.Ordinal),
+        "Standalone APDL export command failed or leaked drive paths: " + exportReply.Text);
+
+    // 6. Live 3D contours in assistant chat bubble + Modal analysis (DO_MODAL=1, DO_PNG=1) + GUI .db launcher + Word embedding
+    // Create valid minimal 1x1 PNGs for truss_case000/001/002.png + truss_case.db + solver.out participation table
+    var tinyPngBytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+    File.WriteAllBytes(Path.Combine(fakeCaseDir, "truss_case000.png"), tinyPngBytes);
+    File.WriteAllBytes(Path.Combine(fakeCaseDir, "truss_case001.png"), tinyPngBytes);
+    File.WriteAllBytes(Path.Combine(fakeCaseDir, "truss_case002.png"), tinyPngBytes);
+    File.WriteAllText(Path.Combine(fakeCaseDir, "truss_case.db"), "mock db");
+    File.WriteAllText(Path.Combine(fakeCaseDir, "solver.out"),
+        "***** PARTICIPATION FACTOR CALCULATION *****  X  DIRECTION\n  sum  1.27679  0.228503\n" +
+        "***** PARTICIPATION FACTOR CALCULATION *****  Y  DIRECTION\n  sum  3.12000  0.558000\n" +
+        "***** PARTICIPATION FACTOR CALCULATION *****  Z  DIRECTION\n  sum  3.20343  0.573308\n");
+
+    ApdlBatchRequest? capturedModalReq = null;
+    sVm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        capturedModalReq = req;
+        IReadOnlyList<ApdlMetric> modalMetrics =
+        [
+            new("mass_total", 5587.63, "kg"), new("mass_steel", 4473.70, "kg"), new("mass_plate", 1113.93, "kg"),
+            new("mass_g1", 577.10, "kg"), new("mass_g2", 543.53, "kg"), new("mass_g2c", 182.82, "kg"),
+            new("mass_g3", 1277.57, "kg"), new("mass_g4", 805.42, "kg"),
+            new("lc1_smain", 86.424, "MPa"), new("lc1_uytip", 11.051, "mm"),
+            new("lc1_sg1", 66.805, "MPa"), new("lc1_sg2", 71.599, "MPa"), new("lc1_sg2c", 68.396, "MPa"),
+            new("lc1_sg3", 86.424, "MPa"), new("lc1_sg4", 21.039, "MPa"),
+            new("lc2_smain", 112.996, "MPa"), new("lc2_uytip", 15.842, "mm"), new("lc2_uzmax", 14.897, "mm"),
+            new("lc2_sg1", 77.298, "MPa"), new("lc2_sg2", 78.163, "MPa"), new("lc2_sg2c", 79.781, "MPa"),
+            new("lc2_sg3", 112.996, "MPa"), new("lc2_sg4", 17.540, "MPa"),
+            new("lc3_smain", 91.174, "MPa"), new("lc3_uytip", 11.624, "mm"),
+            new("lc4_smain", 95.923, "MPa"), new("lc4_uytip", 12.197, "mm"),
+            new("lc5_uytip", 2.336, "mm"),
+            new("mass_portal", 498.69, "kg"), new("mass_guard", 208.34, "kg"), new("mass_vehicle", 6086.32, "kg"),
+            new("portal_s_lc1", 40.668, "MPa"), new("portal_s_lc2", 66.581, "MPa"), new("portal_s_lc4", 44.901, "MPa"),
+            new("f_mode1", 1.2805, "Hz"), new("f_mode2", 1.3763, "Hz"), new("f_mode3", 2.2340, "Hz"),
+            new("f_mode4", 3.0099, "Hz"), new("f_mode5", 3.9304, "Hz"), new("f_mode6", 5.1653, "Hz")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, fakeCaseDir, 0, modalMetrics, "ok"));
+    };
+
+    var guiLaunchedCases = new List<(string Solver, string CaseDir, bool IsModal)>();
+    sVm.AnsysGuiDbLauncherOverride = (solver, cdir, isMod) => guiLaunchedCases.Add((solver, cdir, isMod));
+
+    var modalReply = await SendAsync(sVm, "用本地 ANSYS 对原车基准模型做模态分析并实算");
+    Require(capturedModalReq is not null &&
+            capturedModalReq.NumericBindings["DO_MODAL"] == 1.0 &&
+            capturedModalReq.NumericBindings["DO_PNG"] == 1.0 &&
+            modalReply.AttachedImages.Count == 3 &&
+            modalReply.AttachedImages.All(img => !img.RelativePath.Contains(":\\", StringComparison.Ordinal)) &&
+            modalReply.Text.Contains("f1=1.281 Hz", StringComparison.Ordinal) &&
+            modalReply.Text.Contains("有效质量参与比", StringComparison.Ordinal) &&
+            modalReply.Text.Contains("智能后处理诊断与调参建议", StringComparison.Ordinal) &&
+            modalReply.SuggestedActions.Any(a => a.Prompt.Contains("一键实算下一轮减重建议", StringComparison.Ordinal)) &&
+            modalReply.SuggestedActions.Any(a => a.Prompt.Contains("在 ANSYS GUI 中打开结果", StringComparison.Ordinal)) &&
+            !modalReply.Text.Contains(":\\", StringComparison.Ordinal),
+        "Modal + 3D contour + auto-diagnosis verification failed: " + modalReply.Text);
+
+    // One-click ANSYS GUI .db open
+    var guiReply = await SendAsync(sVm, "在 ANSYS GUI 中打开结果");
+    Require(guiLaunchedCases.Count == 1 && guiLaunchedCases[0].CaseDir == fakeCaseDir && guiLaunchedCases[0].IsModal &&
+            guiReply.Text.Contains("truss_case.db", StringComparison.Ordinal) &&
+            !guiReply.Text.Contains(":\\", StringComparison.Ordinal),
+        "ANSYS GUI .db launch command did not route cleanly: " + guiReply.Text);
+
+    // One-click Word report must embed BOTH Triple Consistency Audit table, modal frequencies, AND the 3 live 3D contour PNGs!
+    var docxOutDir = Path.Combine(syncTempRoot, "word_out");
+    var docxPath = DesignReportWordExporter.Export(projSync, [], docxOutDir);
+    using (var zip = System.IO.Compression.ZipFile.OpenRead(docxPath))
+    {
+        var docEntry = zip.GetEntry("word/document.xml")!;
+        string docXmlText;
+        using (var sr = new StreamReader(docEntry.Open())) docXmlText = sr.ReadToEnd();
+        var mediaPngs = zip.Entries.Where(e => e.FullName.StartsWith("word/media/", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToList();
+        Require(docXmlText.Contains("三重一致性核验记录", StringComparison.Ordinal) &&
+                docXmlText.Contains("f1=1.281 Hz", StringComparison.Ordinal) &&
+                docXmlText.Contains("3D 总位移云图", StringComparison.Ordinal) &&
+                docXmlText.Contains("3D 主钢结构等效应力云图", StringComparison.Ordinal) &&
+                docXmlText.Contains("第 1 阶模态 3D 振型云图", StringComparison.Ordinal) &&
+                mediaPngs.Count >= 9,
+            $"Word report missing Triple Audit, modal summary, or live 3D contours (mediaPngs={mediaPngs.Count}).");
+    }
+
+    // 7. Deterministic post-solve non-compliant auto-fix test (thin 3.0mm plate + 23.5mm excessive deflection -> auto-fixes to 80x80 + plate>=3.5mm!)
+    ApdlBatchRequest? capturedAutoFixReq = null;
+    sVm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        capturedAutoFixReq = req;
+        var isFixed = req.NumericBindings["UPPER_B"] >= 80.0 && req.NumericBindings["T_PLATE_MID"] >= 3.5;
+        IReadOnlyList<ApdlMetric> diagMetrics =
+        [
+            new("mass_total", isFixed ? 5480.0 : 4950.0, "kg"), new("mass_steel", 4400.0, "kg"), new("mass_plate", 1080.0, "kg"),
+            new("mass_g1", 577.1, "kg"), new("mass_g2", 543.5, "kg"), new("mass_g2c", 182.8, "kg"),
+            new("mass_g3", 1277.6, "kg"), new("mass_g4", 805.4, "kg"),
+            new("lc1_smain", isFixed ? 92.0 : 120.0, "MPa"), new("lc1_uytip", isFixed ? 12.1 : 18.2, "mm"),
+            new("lc1_sg1", 70.0, "MPa"), new("lc1_sg2", 72.0, "MPa"), new("lc1_sg2c", 68.0, "MPa"),
+            new("lc1_sg3", 92.0, "MPa"), new("lc1_sg4", 20.0, "MPa"),
+            new("lc2_smain", isFixed ? 118.0 : 145.0, "MPa"), new("lc2_uytip", isFixed ? 16.5 : 23.5, "mm"), new("lc2_uzmax", 14.0, "mm"),
+            new("lc2_sg1", 80.0, "MPa"), new("lc2_sg2", 82.0, "MPa"), new("lc2_sg2c", 80.0, "MPa"),
+            new("lc2_sg3", 118.0, "MPa"), new("lc2_sg4", 18.0, "MPa"),
+            new("lc3_smain", 95.0, "MPa"), new("lc3_uytip", 12.8, "mm"),
+            new("lc4_smain", 102.0, "MPa"), new("lc4_uytip", 13.5, "mm"),
+            new("lc5_uytip", 2.6, "mm")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, fakeCaseDir, 0, diagMetrics, "ok"));
+    };
+
+    var badSimReply = await SendAsync(sVm, "帮我用本地 ANSYS 实算走道板 3.0 mm");
+    Require(badSimReply.Text.Contains("未通过全部工程合规红线", StringComparison.Ordinal) &&
+            badSimReply.SuggestedActions.Any(a => a.Prompt.Contains("一键实算自动修正方案", StringComparison.Ordinal)),
+        "Non-compliant run did not trigger deterministic auto-fix suggestion chip: " + badSimReply.Text);
+    var autoFixedReply = await SendAsync(sVm, "一键实算自动修正方案");
+    Require(capturedAutoFixReq is not null &&
+            capturedAutoFixReq.NumericBindings["UPPER_B"] == 80.0 &&
+            capturedAutoFixReq.NumericBindings["T_PLATE_MID"] >= 3.5 &&
+            autoFixedReply.Text.Contains("全部通过", StringComparison.Ordinal),
+        "One-click auto-fix chip did not resolve chord stiffness + plate local bending redlines: " + autoFixedReply.Text);
+
+    try { Directory.Delete(syncTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 4 Closed-Loop: CAD/CAE auto-sync + Triple Audit, rollback non-overwrite, standalone .mac export, live 3D contours in chat & Word, modal analysis, GUI .db launch, and deterministic post-solve auto-fix");
+}
+
+// =========================================================================
+// Stage 4B Hardening: SolidWorks Empty-Path Fix + Thinking-Time Withdraw + Live Stream Pause Retain
+// =========================================================================
+{
+    // 1. SolidWorksService.NormalizeFilePath / NormalizeDirectoryPath must gracefully return "" on empty/null ActiveDoc paths (no ArgumentException!)
+    var normFileMethod = typeof(SolidWorksService).GetMethod("NormalizeFilePath", BindingFlags.Static | BindingFlags.NonPublic)!;
+    var normDirMethod = typeof(SolidWorksService).GetMethod("NormalizeDirectoryPath", BindingFlags.Static | BindingFlags.NonPublic)!;
+    Require((string)normFileMethod.Invoke(null, new object?[] { string.Empty })! == string.Empty &&
+            (string)normFileMethod.Invoke(null, new object?[] { "   " })! == string.Empty &&
+            (string)normDirMethod.Invoke(null, new object?[] { string.Empty })! == string.Empty,
+        "SolidWorksService.NormalizeFilePath/NormalizeDirectoryPath threw or returned non-empty on blank ActiveDoc path.");
+
+    // 2. Thinking-time WithdrawMessageCommand must stay enabled while LLM is thinking, cancel the in-flight request silently, restore input, and emit zero ghost bubble
+    var uxTemp = Path.Combine(Path.GetTempPath(), "LlmWpfStreamWithdraw_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(uxTemp);
+    var uxStore = new DesignProjectStoreService(uxTemp, workspaceOptions);
+    var uxVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: uxStore);
+
+    var thinkingStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    var inFlightCancelled = false;
+    llm.AsyncDesignHandler = async (_, ct) =>
+    {
+        thinkingStarted.TrySetResult();
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(20), ct);
+            return """{"reply":"不应出现的延迟回复","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[]}""";
+        }
+        catch (OperationCanceledException)
+        {
+            inFlightCancelled = true;
+            throw;
+        }
+    };
+    try
+    {
+        uxVm.UserInput = "我想给这台检查车做轻量化减重，该怎么改最划算？";
+        var countBefore = uxVm.ChatMessages.Count;
+        var runTask = uxVm.PrimaryActionCommand.ExecuteAsync();
+        await thinkingStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var activeUserBubble = uxVm.ChatMessages.Last(m => m.IsUser);
+        Require(uxVm.IsCurrentConversationBusy && uxVm.CanCancelActiveTask && !uxVm.ShowSendPrimaryButton &&
+                uxVm.WithdrawMessageCommand.CanExecute(activeUserBubble) &&
+                uxVm.RetryMessageCommand.CanExecute(activeUserBubble),
+            "Withdraw/Retry must remain enabled during non-CAD LLM thinking and ShowSendPrimaryButton must toggle to Stop.");
+        uxVm.WithdrawMessageCommand.Execute(activeUserBubble);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(5));
+        Require(inFlightCancelled &&
+                !uxVm.IsCurrentConversationBusy &&
+                uxVm.ShowSendPrimaryButton &&
+                uxVm.UserInput.Contains("轻量化减重", StringComparison.Ordinal) &&
+                uxVm.ChatMessages.Count == countBefore &&
+                !uxVm.ChatMessages.Any(m => m.Text.Contains("已取消等待", StringComparison.Ordinal)),
+            $"Thinking-time withdraw failed (cancelled={inFlightCancelled}, count={uxVm.ChatMessages.Count}/{countBefore}, input={uxVm.UserInput}).");
+    }
+    finally
+    {
+        llm.AsyncDesignHandler = null;
+    }
+
+    // 3. Live SSE Streaming + Stop/Pause mid-stream MUST retain partial streamed text with manual-stop notice
+    var firstDeltaSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    llm.AsyncDesignWithOptionsHandler = async (_, opts, ct) =>
+    {
+        opts?.OnStreamingDelta?.Invoke("### 一、需求拆解\n已识别中腐蚀减重与刚度优先目标。");
+        firstDeltaSent.TrySetResult();
+        await Task.Delay(TimeSpan.FromSeconds(20), ct);
+        return "complete";
+    };
+    try
+    {
+        uxVm.UserInput = "帮我分析轻量化怎么改最划算？";
+        var streamTask = uxVm.PrimaryActionCommand.ExecuteAsync();
+        await firstDeltaSent.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        // Confirm partial streamed text appeared live in ChatMessages BEFORE cancel
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (DateTime.UtcNow < deadline && !uxVm.ChatMessages.Any(m => !m.IsUser && m.Text.Contains("已识别中腐蚀减重", StringComparison.Ordinal)))
+        {
+            await Task.Delay(25);
+        }
+        Require(uxVm.ChatMessages.Any(m => !m.IsUser && m.Text.Contains("已识别中腐蚀减重", StringComparison.Ordinal)),
+            "Live streaming delta did not appear in assistant bubble before completion.");
+
+        await uxVm.CancelChatCommand.ExecuteAsync();
+        await streamTask.WaitAsync(TimeSpan.FromSeconds(5));
+        var pausedBubble = uxVm.ChatMessages.Last();
+        Require(!pausedBubble.IsUser &&
+                pausedBubble.Text.Contains("已识别中腐蚀减重", StringComparison.Ordinal) &&
+                pausedBubble.Text.Contains("已手动停止生成", StringComparison.Ordinal) &&
+                pausedBubble.IsFailureReply,
+            "Mid-stream pause did not retain partial streamed text or mark bubble retryable: " + pausedBubble.Text);
+    }
+    finally
+    {
+        llm.AsyncDesignWithOptionsHandler = null;
+    }
+
+    try { Directory.Delete(uxTemp, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 4B: SolidWorks empty-path fix, thinking-time withdraw-to-edit, Stop button toggle, and live SSE streaming pause-retain");
 }
 
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
@@ -2872,6 +3325,7 @@ public class FakeCad : DispatchProxy
     public SolidWorksSessionDiagnostics? CustomDiagnostics { get; set; }
     public Func<string, CancellationToken, Task<bool>>? AsyncOpenHandler { get; set; }
     public string? CustomOpenFailureMessage { get; set; }
+    public bool ForceUpdateFailure { get; set; }
 
     protected override object? Invoke(MethodInfo? method, object?[]? args)
     {
@@ -2939,6 +3393,10 @@ public class FakeCad : DispatchProxy
                 });
             case nameof(ISolidWorksService.UpdateDimensionsAsync):
                 MutatingCalls++;
+                if (ForceUpdateFailure)
+                {
+                    return Task.FromResult(false);
+                }
                 Updates.Add(((IReadOnlyList<SolidWorksDimensionUpdateRequest>)args![0]!).ToArray());
                 return Task.FromResult(true);
             default:
@@ -2957,6 +3415,7 @@ sealed class FakeLlm : ILlmService
     public bool ForceMixedApdlAction { get; set; }
     public string? CustomDesignReply { get; set; }
     public Func<string, CancellationToken, Task<string>>? AsyncDesignHandler { get; set; }
+    public Func<string, LlmChatRequestOptions?, CancellationToken, Task<string>>? AsyncDesignWithOptionsHandler { get; set; }
     public LlmChatRequestOptions? LastOptions { get; private set; }
 
     public Task<string> ParseDesignRequirementAsync(string userInput, IReadOnlyList<ConversationMessage>? history = null,
@@ -2964,6 +3423,10 @@ sealed class FakeLlm : ILlmService
     {
         DesignRequests.Add((userInput, history?.ToArray() ?? []));
         LastOptions = options;
+        if (AsyncDesignWithOptionsHandler is not null)
+        {
+            return AsyncDesignWithOptionsHandler(userInput, options, cancellationToken);
+        }
         if (AsyncDesignHandler is not null)
         {
             return AsyncDesignHandler(userInput, cancellationToken);

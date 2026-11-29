@@ -67,7 +67,7 @@ public sealed record AssistantRuntimeContextSnapshot(
                 ? "配置了路径但本机未找到可执行文件"
                 : "未配置";
         var studyState = IsFiveDomainApdlVerificationReady
-            ? "已内置哈希校验的 5 域 4 工况 ANSYS APDL 实算模板（发送“用本地 ANSYS 实算复核方案1 / 纯钢 5 域轻量化方案”等指令即可在 10~20 秒内执行真实本地批处理求解）"
+            ? "已就绪本机 ANSYS 整车多工况参数化实算通道（发送“用本地 ANSYS 实算复核方案1 / 纯钢整车轻量化方案”等指令即可自动执行本地有限元批处理求解）"
             : IsLightweightStudyConfigured
                 ? "已配置（可发送“运行轻量化仿真”执行批处理对比）"
                 : "尚未配置算例文件（当前可先基于截面力学计算与规范分析方案，或启动本地 APDL 界面/起草脚本，暂不可一键自动批处理求解）";

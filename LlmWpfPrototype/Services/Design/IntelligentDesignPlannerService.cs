@@ -25,7 +25,7 @@ public enum CorrosionEnvironmentLevel
 
 /// <summary>
 /// Concrete numeric parameter target for both Module B (ANSYS 18.0 ApdlBatchRunner)
-/// and Module C (SolidWorks Tier-1 5-domain zero-interference transactional actuator).
+/// and Module C (SolidWorks Full-Vehicle 8-Domain / 71-Part Zero-Interference transactional actuator).
 /// </summary>
 public sealed record FiveDomainParameterTarget(
     decimal UpperB,
@@ -40,9 +40,15 @@ public sealed record FiveDomainParameterTarget(
     decimal PlateMidT,
     decimal PlateIncT,
     double PlateMatRatio = 1.0,
-    double RatedLiveLoadKg = 1600.0)
+    double RatedLiveLoadKg = 1600.0,
+    decimal PortalTf = 7.0m,
+    decimal PortalTw = 10.0m,
+    decimal GuardrailT = 3.0m,
+    decimal FlangeT = 20.0m)
 {
-    public IReadOnlyDictionary<string, double> ToApdlNumericBindings() =>
+    public IReadOnlyDictionary<string, double> ToApdlNumericBindings(
+        bool includeModal = false,
+        bool renderContours = false) =>
         new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
             ["UPPER_B"] = (double)UpperB,
@@ -58,7 +64,13 @@ public sealed record FiveDomainParameterTarget(
             ["T_PLATE_INC"] = (double)PlateIncT,
             ["PLATE_MAT_RATIO"] = PlateMatRatio,
             ["LIVE_MID_N"] = Math.Round(RatedLiveLoadKg * 0.5 * 9.80665, 2),
-            ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2)
+            ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2),
+            ["PORTAL_TF"] = (double)PortalTf,
+            ["PORTAL_TW"] = (double)PortalTw,
+            ["GUARD_T"] = (double)GuardrailT,
+            ["FLANGE_T"] = (double)FlangeT,
+            ["DO_MODAL"] = includeModal ? 1.0 : 0.0,
+            ["DO_PNG"] = renderContours ? 1.0 : 0.0
         };
 }
 
@@ -77,7 +89,8 @@ public sealed record ParsedEngineeringDemand(
     decimal? ProbedPlateThicknessMm,
     bool ProbesThinClosedTubeWall,
     decimal? ProbedTubeWallMm,
-    bool ProbesWebOrTowerOuterChange);
+    bool ProbesWebOrTowerOuterChange,
+    bool ProbesGuardrailOuterChange = false);
 
 public sealed record FiveDomainDesignOption(
     string OptionCode,
@@ -132,13 +145,13 @@ public sealed record IntelligentDesignPlanResult(
         var b = Calibration.Baseline;
         var m = Calibration.MassCalibration;
 
-        sb.AppendLine("【阶段2.5实算校准的5域需求驱动智能设计推理简报（全部数据来自本地ANSYS 18.0 BC3 4工况实算与SolidWorks总装干涉实测）】");
-        sb.AppendLine("【强制呈现规范（让用户清晰感受到透明的工程智能推理，绝不跳步、绝不先抛未知代号）】：");
+        sb.AppendLine("【阶段2.5实算校准的整车8域需求驱动智能设计推理简报（全部数据来自本地ANSYS 18.0 BC3 实算与SolidWorks 714实例总装零干涉实测，覆盖88.66%整车Q355B钢材/71个独立零件/435个装配实例）】");
+        sb.AppendLine("【强制呈现规范（让用户清晰感受到透明的工程智能推理，绝不跳步、绝不先抛未知代号、不堆砌晦涩内部术语）】：");
         sb.AppendLine("  1) 严禁一上来直接说“方案B最划算”等未解释代号！必须严格按以下 4 个小节使用 Markdown 标题、列表与横向对比表格组织回复：");
-        sb.AppendLine("     - `### 一、需求拆解与工程约束`：把用户口语翻译为量化目标权重 + 三规范/局部踩踏/总装零干涉硬约束；");
-        sb.AppendLine("     - `### 二、整车 5 域受力诊断与优化机理`：结合下方健康画像，用 2~3 条精准洞察讲清“本车受力瓶颈与高杠杆冗余区在哪、为什么优先动这些部位”；");
-        sb.AppendLine("     - `### 三、为您生成的 3 套 5 域梯度方案横向对比`：必须先用 Markdown 表格并列展示全部 3 套候选方案（统一按 `方案1` / `方案2` / `方案3` 顺序命名，并在最优项标出 `★ 首选推荐`），每行必须包含：方案定位、核心改动域、总重/减重、满载应力/挠度、偏载+6级风挠度/侧摆、核心取舍；表格后再用 1~2 句话说明推荐理由；");
-        sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：用定量实算证据说明为什么排除其他改法，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演 5 域改模，或直接说出新的权重偏好。");
+        sb.AppendLine("     - `### 一、需求拆解与工程约束`：把用户口语翻译为量化目标权重 + 强度/刚度/腐蚀壁厚/走道踩踏/总装零干涉硬约束；");
+        sb.AppendLine("     - `### 二、整车结构受力诊断与优化机理`：结合下方各结构部位健康画像，用 2~3 条精准洞察讲清“主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及拼接法兰的受力瓶颈与高杠杆冗余区在哪、为什么优先动这些部位”；");
+        sb.AppendLine("     - `### 三、为您生成的 3 套整车梯度方案横向对比`：必须先用 Markdown 表格并列展示全部 3 套候选方案（统一按 `方案1` / `方案2` / `方案3` 顺序命名，并在最优项标出 `★ 首选推荐`），每行必须包含：方案定位、核心改动部位（含上部H150门架/法兰/护栏协同说明）、总重/减重、满载应力/挠度、偏载+6级风挠度/侧摆、核心取舍；表格后再用 1~2 句话说明推荐理由；");
+        sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：用定量实算证据说明为什么排除其他改法，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演三维联动改模，或直接说出新的权重偏好。");
         sb.AppendLine("  2) 回复中的所有方案编号请统一称呼为 `方案1`、`方案2`、`方案3`（不要混用未交代过的“方案A/方案B”内部代号），数值严格引用下方实算数据，严禁编造新数值。");
         sb.AppendLine($"- 已识别用户工程需求视角：主视角={FormatPerspective(Demand.PrimaryPerspective)}" +
                       (Demand.ActivePerspectives.Count > 1
@@ -201,7 +214,11 @@ public sealed record IntelligentDesignPlanResult(
             }
         }
 
-        sb.AppendLine("- 【模型边界透明声明】：上述 ANSYS 实算针对 4 铰支点以下悬挂桁架本体（不含上方 H150 固定门架柔度、轮轨变形及 3D 焊趾局部应力集中 SCF≈1.5~2.0；30×30×3 护栏支座区存在 108~123 MPa 刚接次应力但低于许用值）。所有候选方案均尚未修改三维模型。");
+        sb.AppendLine("- 【整车上部结构与双跨零件联动扩展实测】：");
+        sb.AppendLine("  * 上部固定/活动门架 H150（498.8 kg，含 3 种共用 H150 型钢 + 24 件内焊腹板加劲肋 + 8 件角部筋板）：锁定 150×150 外廓（保桥面轮轨距），翼缘/腹板壁厚在 tf∈[5.5, 8.5] mm、tw∈[7.0, 10.0] mm 内自动联动修切加劲肋（宽=(150-tw)/2-0.5、高=150-2*tf-0.5）实现 0 报错 0 新增干涉（减薄至 tf=6/tw=8 额外再省 76.8 kg，重型提载/强腐蚀可升至 tf=8/tw=10 强化门架抗弯）；");
+        sb.AppendLine("  * 全车安全护栏 30×30 方管（4 件/12 实例/198.9 kg，实测原厂模型壁厚均为 3.0 mm，即使文件名标注 5 mm）：外廓锁定 30×30（改 35×35 会撞穿立柱引发 +76 处干涉），壁厚可在 2.5~4.5 mm 零干涉调节（沿海强腐蚀建议从 3 mm 补强至 4 mm，+56.5 kg）；");
+        sb.AppendLine("  * 桁架分段对接法兰板（3 件/24 实例/150.3 kg，基线 20 mm）：可在 16~24 mm 零干涉调节（减至 16 mm 省 31.1 kg，2.4 吨提载可加厚至 22 mm）；29 号法兰板因背部定位凸台贴紧筋板已安全隔离排除。");
+        sb.AppendLine("- 【模型边界透明声明】：上述基准曲线来自悬挂桁架本体 4 铰支点以下 ANSYS 18.0 BC3 实算，同时本机 ANSYS 模板已支持实时耦合上部 H150 门架支反力校核与 30×30 护栏三维壁厚求解（不含 3D 焊趾局部应力集中 SCF≈1.5~2.0）。所有候选方案均尚未修改三维模型。");
 
         return sb.ToString().TrimEnd();
     }
@@ -230,8 +247,8 @@ public sealed record IntelligentDesignPlanResult(
             var shortName = BuildShortOptionLabel(primary.Opt.ScenarioTag);
             actions.Add(new ChatSuggestedAction(
                 Label: isModelOpened
-                    ? $"🔧 按方案{primary.Num}（{shortName}）预演 5 域改模"
-                    : $"🔧 预演方案{primary.Num}（{shortName}）5 域改模清单",
+                    ? $"🔧 按方案{primary.Num}（{shortName}）预演联动改模"
+                    : $"🔧 预演方案{primary.Num}（{shortName}）改模清单",
                 Prompt: $"按方案{primary.Num}同步修改 SolidWorks 模型",
                 Kind: "Cad"));
         }
@@ -532,6 +549,24 @@ public static class IntelligentDesignPlannerService
             }
         }
 
+        // Probe outer envelope change on G7 safety guardrails (!= 30x30)
+        var mentionsGuardrail = input.Contains("护栏", StringComparison.Ordinal) ||
+                                input.Contains("扶手", StringComparison.Ordinal) ||
+                                input.Contains("栏杆", StringComparison.Ordinal);
+        var probesGuardrailOuter = false;
+        if (mentionsGuardrail)
+        {
+            foreach (Match om in OuterChangeRegex.Matches(input))
+            {
+                if (decimal.TryParse(om.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ow) &&
+                    ow != 30m)
+                {
+                    probesGuardrailOuter = true;
+                    break;
+                }
+            }
+        }
+
         var ranked = scores
             .Where(kv => kv.Value > 0)
             .OrderByDescending(kv => kv.Value)
@@ -545,15 +580,17 @@ public static class IntelligentDesignPlannerService
             OuterChangeRegex.IsMatch(input) &&
             ranked.Count <= 1 &&
             !input.Contains("5域", StringComparison.OrdinalIgnoreCase) &&
+            !input.Contains("8域", StringComparison.OrdinalIgnoreCase) &&
             !input.Contains("整车", StringComparison.Ordinal) &&
             !input.Contains("方案", StringComparison.Ordinal) &&
             !probesThinSteelPlate &&
             !probesWebOrTowerOuter &&
+            !probesGuardrailOuter &&
             targetLoadKg <= 1650.0;
 
         var isDemandDriven = !isSingleMemberSpecOnlyQuery &&
                              (ranked.Count >= 2 ||
-                              (ranked.Count == 1 && (hasActionCue || targetLoadKg > 1650.0 || probesThinSteelPlate || probesWebOrTowerOuter || mentionsPortalHBeam || scores[ranked[0]] >= 2)));
+                              (ranked.Count == 1 && (hasActionCue || targetLoadKg > 1650.0 || probesThinSteelPlate || probesWebOrTowerOuter || probesGuardrailOuter || mentionsPortalHBeam || scores[ranked[0]] >= 2)));
 
         var primary = ranked.Count > 0 ? ranked[0] : DesignDemandPerspective.None;
 
@@ -572,7 +609,8 @@ public static class IntelligentDesignPlannerService
             ProbedPlateThicknessMm: probedPlateT,
             ProbesThinClosedTubeWall: probesThinTubeWall,
             ProbedTubeWallMm: probedWallT,
-            ProbesWebOrTowerOuterChange: probesWebOrTowerOuter);
+            ProbesWebOrTowerOuterChange: probesWebOrTowerOuter,
+            ProbesGuardrailOuterChange: probesGuardrailOuter);
     }
 
     public static IntelligentDesignPlanResult GeneratePlan(
@@ -657,13 +695,22 @@ public static class IntelligentDesignPlannerService
                 "SolidWorks 714 实例总装实测表明：腹杆扩外廓至 60×60 会引发 +139 处穿模干涉（+3,605.5 cm³）及 +2 处配合警告，端塔缩外廓至 45×45 也会新增 +2 处干涉；自动改模策略已强制锁定 50×50 外廓、仅调节壁厚（实测 0 错误、0 警告、0 新增干涉）。"));
         }
 
+        if (demand.ProbesGuardrailOuterChange)
+        {
+            alerts.Add(new GuardrailAlertItem(
+                "GUARDRAIL_OUTER_LOCK",
+                "零干涉拦截",
+                "安全护栏（G7）禁止修改 30×30 外廓尺寸",
+                "SolidWorks 总装实测表明：30×30 安全护栏扩外廓至 35×35 会与主桁架立柱/腹杆产生 +76 处穿模干涉（+274.8 cm³）；系统已锁定 30×30 外廓，仅支持在 2.5~4.5 mm 范围内零干涉调节护栏管壁厚（原厂模型实测壁厚为 3.0 mm）。"));
+        }
+
         if (demand.MentionsPortalHBeam)
         {
             alerts.Add(new GuardrailAlertItem(
                 "PORTAL_HBEAM_TIER2_ADVISORY",
-                "Tier 2 工艺提示",
-                "固定门架 H150（G5）列为设计咨询与工艺变更提示域，不自动改模",
-                profile.PortalHBeamAdvisory.Note));
+                "门架外廓拦截 + 壁厚加劲肋联动",
+                "上部固定/活动门架 H150（G5）：禁止改动 150×150 外廓（如 HW175/HW125），但支持锁定外廓的翼缘/腹板壁厚 + 加劲肋自动联动改模",
+                "总装实测：更换 HW175/HW125 外廓或单独加厚腹板不修加劲肋会引发 +58~+96 处穿模干涉且影响桥面轨距；但锁定 150×150 外廓，在 tf∈[5.5, 8.5] mm、tw∈[7.0, 10.0] mm 范围内同步联动修切 24 件内焊腹板加劲肋与角部筋板，实测 0 错误、0 警告、0 新增干涉（减薄至 tf=6/tw=8 可额外减重 76.8 kg，提载可增厚翼缘至 8.0 mm）。"));
         }
 
         return alerts;
@@ -770,14 +817,14 @@ public static class IntelligentDesignPlannerService
 
     private static FiveDomainParameterTarget BuildTargetParameters(string scenarioTag) => scenarioTag switch
     {
-        "S02_OURS_TIP_G4T4_P35" => new(70, 70, 5, 70, 70, 5, 5, 5, 4, 3.5m, 3.5m),
-        "S03_OURS_MOD_LW_T4_P35" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m),
-        "S04_OURS_MOD_LW_AL5MM" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 5.0m, 5.0m, PlateMatRatio: 0.34395),
-        "S05_OURS_STIFF_LIGHT" => new(80, 80, 5, 80, 80, 5, 5, 5, 4, 3.5m, 3.5m),
-        "S06_BASE_LOAD_2400KG" => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m, RatedLiveLoadKg: 2400.0),
-        "S07_OURS_LOAD_2400KG_OPT" => new(80, 80, 5, 80, 80, 6, 5, 5, 4, 4.0m, 3.5m, RatedLiveLoadKg: 2400.0),
-        "S08_OURS_SEVERE_CORR_T6" => new(70, 70, 6, 70, 70, 6, 6, 6, 6, 4.0m, 4.0m),
-        _ => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m)
+        "S02_OURS_TIP_G4T4_P35" => new(70, 70, 5, 70, 70, 5, 5, 5, 4, 3.5m, 3.5m, PortalTf: 7.0m, PortalTw: 10.0m, GuardrailT: 3.0m, FlangeT: 20.0m),
+        "S03_OURS_MOD_LW_T4_P35" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 3.5m, 3.5m, PortalTf: 6.0m, PortalTw: 8.0m, GuardrailT: 3.0m, FlangeT: 16.0m),
+        "S04_OURS_MOD_LW_AL5MM" => new(70, 70, 4, 70, 70, 4, 4, 4, 4, 5.0m, 5.0m, PlateMatRatio: 0.34395, PortalTf: 6.0m, PortalTw: 8.0m, GuardrailT: 3.0m, FlangeT: 16.0m),
+        "S05_OURS_STIFF_LIGHT" => new(80, 80, 5, 80, 80, 5, 5, 5, 4, 3.5m, 3.5m, PortalTf: 6.5m, PortalTw: 8.5m, GuardrailT: 3.0m, FlangeT: 18.0m),
+        "S06_BASE_LOAD_2400KG" => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m, RatedLiveLoadKg: 2400.0, PortalTf: 7.0m, PortalTw: 10.0m, GuardrailT: 3.0m, FlangeT: 20.0m),
+        "S07_OURS_LOAD_2400KG_OPT" => new(80, 80, 5, 80, 80, 6, 5, 5, 4, 4.0m, 3.5m, RatedLiveLoadKg: 2400.0, PortalTf: 8.0m, PortalTw: 10.0m, GuardrailT: 3.5m, FlangeT: 22.0m),
+        "S08_OURS_SEVERE_CORR_T6" => new(70, 70, 6, 70, 70, 6, 6, 6, 6, 4.0m, 4.0m, PortalTf: 8.0m, PortalTw: 10.0m, GuardrailT: 4.0m, FlangeT: 20.0m),
+        _ => new(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m, PortalTf: 7.0m, PortalTw: 10.0m, GuardrailT: 3.0m, FlangeT: 20.0m)
     };
 
     private static List<CounterfactualExclusionItem> BuildCounterfactualExclusions(
@@ -825,11 +872,11 @@ public static class IntelligentDesignPlannerService
                 "整体有限元将走道板简化为质量块，必须叠加局部板壳抗弯硬约束：纯钢板守住 3.5 mm 安全底线，若要进一步减重 620 kg 须走 5.0 mm 铝花纹板跨材路线。"));
         }
 
-        // Always include CAD zero-interference exclusion for G3/G4 outer & G5 portal
+        // Always include CAD zero-interference exclusion for outer-locked domains & portal outer envelope
         items.Add(new CounterfactualExclusionItem(
-            "不对 50 腹杆/端塔改外廓，也不自动修改固定门架 H150（G5）",
-            "SolidWorks 总装干涉实测：G3 扩 60×60 新增 +139 处穿模干涉（+3,605.5 cm³）；G5 门架增厚/缩外廓与腹板内焊加劲肋新增 +58~+96 处干涉",
-            "坚持“弦杆可扩外廓（带红管联动）+ 腹杆/端塔/端柱锁外廓仅调壁厚 + 门架仅作工艺变更提示”的工程分层，确保软件自动改模 100% 零干涉。"));
+            "不对腹杆/端塔/安全护栏改外廓，也不盲目更换上部门架 H150 外轮廓（如 HW175/HW125）",
+            "SolidWorks 714 实例总装实测：50 腹杆扩 60×60 新增 +139 处穿模干涉（+3,605.5 cm³）；30×30 护栏扩 35×35 新增 +76 处穿模干涉（+274.8 cm³）；门架改外廓或单改壁厚不修加劲肋新增 +58~+96 处干涉",
+            "坚持“主弦杆可扩外廓（带横向红管自动联动）+ 上部门架 H150 锁外廓调翼缘/腹板壁厚（带 24 件内焊加劲肋自动联动）+ 腹杆/端塔/端柱/护栏锁外廓调壁厚 + 走道板/对接法兰调板厚”的整车 8 域分层策略，确保全车 88.66% 钢材自动改模 100% 零干涉。"));
 
         return items;
     }

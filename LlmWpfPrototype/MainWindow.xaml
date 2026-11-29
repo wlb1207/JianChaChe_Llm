@@ -1675,14 +1675,14 @@
                                                                 Style="{StaticResource BubbleCopyButtonStyle}"
                                                                 Margin="4,0,0,0"
                                                                 Content="撤回编辑"
-                                                                ToolTip="撤回该轮及后续消息并回填到输入框，方便修改后重发"
+                                                                ToolTip="撤回该轮并回填到输入框修改（思考期间也可一键打断并撤回；SolidWorks 写模事务期间锁定）"
                                                                 Command="{Binding DataContext.WithdrawMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}" />
                                                         <Button x:Name="RetryBubbleButton"
                                                                 Style="{StaticResource BubbleCopyButtonStyle}"
                                                                 Margin="2,0,0,0"
                                                                 Content="重试"
-                                                                ToolTip="清理本轮失败/旧回复并直接重新发送"
+                                                                ToolTip="中止当前思考（如在运行）并重新发送该轮消息"
                                                                 Command="{Binding DataContext.RetryMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}" />
                                                         <Button x:Name="CopyBubbleButton"
@@ -1727,9 +1727,9 @@
                                                                      Markup="{Binding Text}"
                                                                      HideSourceReferences="False" />
 
-                                                <!-- 用户消息附带图片缩略图（点击可高清缩放预览） -->
+                                                <!-- 消息附带图片缩略图（用户上传图纸 / ANSYS 3D 实算云图，点击可高清缩放预览） -->
                                                 <ItemsControl x:Name="UserAttachedImagesStrip"
-                                                              Margin="0,2,0,6"
+                                                              Margin="0,6,0,6"
                                                               ItemsSource="{Binding AttachedImages}"
                                                               Visibility="{Binding HasAttachedImages, Converter={StaticResource BoolToVis}}">
                                                     <ItemsControl.ItemsPanel>
@@ -1739,7 +1739,7 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Button Margin="0,0,8,6"
+                                                            <Button Margin="0,0,10,8"
                                                                     Padding="0"
                                                                     BorderThickness="0"
                                                                     Background="Transparent"
@@ -1752,19 +1752,20 @@
                                                                         BorderBrush="#FF93C5FD"
                                                                         BorderThickness="1"
                                                                         CornerRadius="8"
-                                                                        Padding="3">
+                                                                        Padding="4">
                                                                     <StackPanel>
-                                                                        <Border CornerRadius="6" ClipToBounds="True" MaxWidth="168" MaxHeight="126">
+                                                                        <Border CornerRadius="6" ClipToBounds="True" MaxWidth="236" MaxHeight="168">
                                                                             <Image Source="{Binding ThumbnailBitmap}"
                                                                                    Stretch="Uniform"
-                                                                                   MaxWidth="168"
-                                                                                   MaxHeight="126"
+                                                                                   MaxWidth="236"
+                                                                                   MaxHeight="168"
                                                                                    RenderOptions.BitmapScalingMode="HighQuality" />
                                                                         </Border>
-                                                                        <TextBlock Margin="2,3,2,0"
-                                                                                   MaxWidth="164"
-                                                                                   FontSize="10.5"
-                                                                                   Foreground="#FF475569"
+                                                                        <TextBlock Margin="2,4,2,0"
+                                                                                   MaxWidth="232"
+                                                                                   FontSize="11"
+                                                                                   FontWeight="Medium"
+                                                                                   Foreground="#FF334155"
                                                                                    TextTrimming="CharacterEllipsis"
                                                                                    Text="{Binding FileName}" />
                                                                     </StackPanel>
@@ -2171,12 +2172,21 @@
                                        FontSize="11.5"
                                        Foreground="#FF94A3B8"
                                        VerticalAlignment="Center"
-                                       Text="Enter 发送 · Shift+Enter 换行 · Ctrl+V 贴图" />
+                                       Text="Enter 发送 · Shift+Enter 换行 · Ctrl+V 贴图 · Esc 停止" />
                             <Button MinWidth="92"
                                     Height="36"
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Content="{Binding PrimaryActionText}"
-                                    Command="{Binding PrimaryActionCommand}" />
+                                    Command="{Binding PrimaryActionCommand}"
+                                    Visibility="{Binding ShowSendPrimaryButton, Converter={StaticResource BoolToVis}}" />
+                            <Button MinWidth="92"
+                                    Height="36"
+                                    Style="{StaticResource DangerSoftButtonStyle}"
+                                    FontWeight="SemiBold"
+                                    Content="■ 停止"
+                                    ToolTip="停止当前思考、生成或仿真（快捷键 Esc）；已流式输出的正文将被保留"
+                                    Command="{Binding CancelChatCommand}"
+                                    Visibility="{Binding CanCancelActiveTask, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

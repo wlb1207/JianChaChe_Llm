@@ -389,33 +389,33 @@ public sealed partial class MainViewModel
     {
         var isIterated = active is not null && active.CurrentVersionNumber > 0;
 
-        // 左上：设计方案评估（6视角需求驱动 5 域智能优化，用户无需记零件名或毫米数）
-        var consultTitle = isIterated ? "延续当前版本开展 5 域智能优化" : "多视角 5 域协同轻量化智能设计";
+        // 左上：设计方案评估（整车多目标智能优化，用户无需记零件名或毫米数）
+        var consultTitle = isIterated ? "延续当前版本开展整车智能优化" : "整车多目标协同轻量化智能设计";
         var consultDesc = isIterated
-            ? $"结合当前 {active!.VersionTag} 实时截面（上 {upper.SpecText} / 下 {lower.SpecText}），输出 5 域 Pareto 方案与反事实排除解释"
-            : "直接说工程目标（减重/提刚抗风/载重升级/强腐蚀），自动输出基于 ANSYS 实算校准的 5 域零干涉方案";
+            ? $"结合当前 {active!.VersionTag} 实时截面（上 {upper.SpecText} / 下 {lower.SpecText}），输出整车梯度对比方案与边界分析"
+            : "直接说工程目标（减重/提刚抗风/载重升级/强腐蚀），自动输出基于有限元实算校准的整车零干涉优化方案";
         var consultPrompt = isIterated
-            ? $"结合我当前模型 {active!.VersionTag}（上弦杆 {upper.SpecText} mm、下弦杆 {lower.SpecText} mm），下一步 5 域轻量化减重优先怎么优化更稳妥？有哪些结构边界与反事实排除建议？"
-            : "我想给这台检查车做 5 域轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？";
+            ? $"结合我当前模型 {active!.VersionTag}（上弦杆 {upper.SpecText} mm、下弦杆 {lower.SpecText} mm），下一步整车轻量化减重优先怎么优化更稳妥？有哪些结构边界与反事实排除建议？"
+            : "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？";
 
-        // 右上：SolidWorks 建模（未开模先开模；已开模再查可编辑构件，覆盖 Tier 1 22件/227实例）
-        var cadTitle = isModelOpened ? "应用 5 域零干涉方案或查看可编辑构件" : "打开当前 SolidWorks 工作模型";
+        // 右上：SolidWorks 建模（覆盖整车 8 大结构域 71 件 / 435 实例零干涉联动改模）
+        var cadTitle = isModelOpened ? "执行整车联动改模或查看可编辑构件" : "打开当前 SolidWorks 工作模型";
         var cadDesc = isModelOpened
-            ? "三维工作副本已就绪，支持一键确认同步 5 域 Tier 1 零干涉方案（22 件 / 227 实例，含红管自动联动）"
-            : "自动准备隔离工作副本并在 SolidWorks 中打开总装配体，支持 5 域零干涉事务改模与自动回滚";
+            ? "三维工作副本已就绪，支持一键确认联动修改主桁架、上部门架、走道板、护栏与法兰等整车主要结构"
+            : "自动准备隔离工作副本并在 SolidWorks 中打开总装配体，支持整车多部位零干涉事务改模与自动回滚";
         var cadPrompt = isModelOpened ? "查询可编辑参数" : "打开当前模型";
         var cadActionCue = isModelOpened ? "点击查看可编辑构件 →" : "点击执行：打开当前模型 →";
 
-        // 右下：ANSYS APDL 仿真（支持 10 秒本机 ANSYS 18.0 五域四工况实算复核！）
+        // 右下：ANSYS APDL 仿真（本机 ANSYS 18.0 多工况实算复核）
         var simCanLaunch = isApdlConfigured && !isApdlRunning;
-        var simTitle = simCanLaunch ? "本机 ANSYS 18.0 五域四工况实算复核" : "梳理本车仿真工况与验收红线";
+        var simTitle = simCanLaunch ? "本机 ANSYS 18.0 多工况实算复核" : "梳理本车仿真工况与验收红线";
         var simDesc = simCanLaunch
-            ? "调用本机哈希校验的 5 域参数化 APDL 模板，约 10 秒完成 4 工况实算复核并回传应力/挠度/风摆回执"
-            : "汇总额定工作、6 级抗风、1.25 倍动载与 1.5 倍静载边界条件及 5 域 APDL 校核要点";
+            ? "直接调起本机 ANSYS 完成满载、偏载抗风及动静载多工况有限元实算，自动回传应力、挠度与门架校核回执"
+            : "汇总额定工作、6 级抗风、1.25 倍动载与 1.5 倍静载边界条件及 APDL 校核要点";
         var simPrompt = simCanLaunch
-            ? "帮我用本地 ANSYS 实算纯钢 5 域轻量化方案"
+            ? "帮我用本地 ANSYS 实算纯钢整车轻量化方案"
             : "结合我当前模型与已挂载规范，帮我梳理 ANSYS APDL 有限元校核需要设置的工况、载荷边界和验收判据";
-        var simActionCue = simCanLaunch ? "点击启动本机 4 工况实算 →" : "点击整理仿真工况 →";
+        var simActionCue = simCanLaunch ? "点击启动本机 ANSYS 实算 →" : "点击整理仿真工况 →";
 
         return
         [
@@ -440,7 +440,7 @@ public sealed partial class MainViewModel
                 TagBackgroundHex: "#FFEEF2FF",
                 TagForegroundHex: "#FF4338CA",
                 Title: "跨规范查证公式与核心限值",
-                Description: "检索已挂载的 JT/T 1430、GB/T 3811、GB 50017、GB/T 6728、GB/T 1591 与 GB 50661 原文、公式与高清矢量附图",
+                Description: "检索桥梁检查车、起重机、钢结构与焊接相关国家/行业标准的核心条文、计算公式与构造参考图",
                 Prompt: "对比 JT/T 1430-2022 与 GB/T 3811-2008 对桥梁检查车悬臂静挠度、桁架弦杆长细比及 Q355B 许用应力的规定",
                 ActionCue: "点击检索多规范原文 →"),
             new WelcomeScenarioCardItem(
