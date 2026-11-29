@@ -254,6 +254,7 @@ public sealed partial class MainViewModel : ObservableObject
         ShowErrorsOnlyCommand = _showErrorsOnlyCommand;
         TestLlmConnectionCommand = _testLlmConnectionCommand;
         InitializeImageInputCommands();
+        InitializeMessageActionCommands();
 
         LoadMappingItems();
         RefreshScanState();
@@ -2952,6 +2953,8 @@ public sealed partial class MainViewModel : ObservableObject
                 ? displayName
                 : $"{displayName}：可修改{string.Join("、", capabilities)}");
         }
+
+        lines.Add("5域零干涉扩展白名单（Tier 1，22件/227实例，覆盖65.49%钢材）：G2C 70系端框过渡柱（2件/12实例，仅壁厚）、G3 主桁架50腹杆（11件/98实例，仅壁厚）、G4 悬臂端部塔架桁架3（4件/84实例，仅壁厚）、G6 走道花纹板（5件/33实例，含17号折弯板双壁厚，纯钢≥3.5mm）；支持一键应用方案A~F并经用户确认后单一事务写入；G5 固定门架H150列为Tier 2工艺提示域不自动改模");
 
         return lines;
     }

@@ -2609,6 +2609,73 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 3 Module D: 6-figure illustrated Word calculation book (5-domain Pareto + in-loop ANSYS records), Markdown upgrade & workbench UI polish");
 }
 
+// =========================================================================
+// Chat UX Polish: Withdraw-to-Edit, One-Click Retry, Natural "A方案" Phrasing & Follow-up Context Persistence
+// =========================================================================
+{
+    // 1. Natural phrasing: "A方案" / "所以你按照A方案来做吧" and "用ANSYS算一下B方案"
+    Require(FiveDomainSolidWorksPlanService.TryBuildPlan("所以你按照A方案来做吧", null, null, null, out var planA) &&
+            planA is not null && !planA.IsBlockedByGuardrail &&
+            planA.ScenarioTag == "S02_OURS_TIP_G4T4_P35" &&
+            planA.ModifyG4EndTower && planA.ModifyG6Plates && !planA.ModifyG1Upper,
+        "Natural '所以你按照A方案来做吧' did not resolve Scheme A (G4+G6) CAD plan.");
+
+    Require(FiveDomainApdlVerificationService.TryParseVerificationRequest("用ANSYS算一下B方案", null, null, out var reqBShort) &&
+            reqBShort is not null && reqBShort.ScenarioTag == "S03_OURS_MOD_LW_T4_P35",
+        "Natural '用ANSYS算一下B方案' did not resolve Scheme B APDL verification request.");
+
+    // 2. Chat withdraw-to-edit & one-click retry on failed/normal bubbles
+    var uxTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-ux-retry-test-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(uxTempRoot);
+    var uxStore = new DesignProjectStoreService(uxTempRoot, workspaceOptions);
+    var uxVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: uxStore);
+
+    var focusRaised = false;
+    uxVm.FocusUserInputRequested += () => focusRaised = true;
+
+    // Simulate a normal turn followed by a failed turn
+    await SendAsync(uxVm, "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全");
+    var countAfterTurn1 = uxVm.ChatMessages.Count;
+    var failUserMsg = new ChatMessage { IsUser = true, RoleDisplay = "您", Text = "所以你按照A方案来做吧" };
+    var failAiMsg = new ChatMessage { IsUser = false, RoleDisplay = "AI", Text = "智能理解服务调用失败，请检查网络、API Key 或模型配置。" };
+    uxVm.ChatMessages.Add(failUserMsg);
+    uxVm.ChatMessages.Add(failAiMsg);
+    Require(failAiMsg.IsFailureReply && uxVm.WithdrawMessageCommand.CanExecute(failAiMsg) && uxVm.RetryMessageCommand.CanExecute(failAiMsg),
+        "Failed AI bubble was not recognized as IsFailureReply or retry/withdraw commands were disabled.");
+
+    // Withdraw from the failed AI bubble -> removes failed pair, restores exact user text, focuses input box
+    uxVm.WithdrawMessageCommand.Execute(failAiMsg);
+    Require(uxVm.ChatMessages.Count == countAfterTurn1 &&
+            uxVm.UserInput == "所以你按照A方案来做吧" &&
+            focusRaised,
+        $"WithdrawMessageCommand did not cleanly remove failed turn & restore input (count={uxVm.ChatMessages.Count}, input={uxVm.UserInput}).");
+
+    // Re-add a failed pair and click One-Click Retry -> deletes failed pair (no duplicate user bubble!) and immediately executes Scheme A plan!
+    var failUserMsg2 = new ChatMessage { IsUser = true, RoleDisplay = "您", Text = "所以你按照A方案来做吧" };
+    var failAiMsg2 = new ChatMessage { IsUser = false, RoleDisplay = "AI", Text = "智能理解结果解析失败，请稍后重试或换一种说法。" };
+    uxVm.ChatMessages.Add(failUserMsg2);
+    uxVm.ChatMessages.Add(failAiMsg2);
+    await uxVm.RetryMessageCommand.ExecuteAsync(failAiMsg2);
+    Require(uxVm.ChatMessages.Count(m => m.IsUser && m.Text == "所以你按照A方案来做吧") == 1 &&
+            uxVm.ChatMessages.All(m => !m.IsFailureReply) &&
+            uxVm.HasPendingCadConfirmation &&
+            uxVm.ChatMessages[^1].Text.Contains("方案A", StringComparison.Ordinal),
+        "RetryMessageCommand left duplicate/failed bubbles or did not re-execute cleanly.");
+
+    // 3. Verify RuntimeContextSummary truthfully advertises 5-domain Tier-1 whitelist & sticky Stage 2.5 calibration on follow-up turns
+    uxVm.CancelPendingBusinessCommand.Execute(null);
+    await SendAsync(uxVm, "A方案和B方案的主要区别是什么？");
+    var followUpCtx = llm.LastOptions?.RuntimeContextSummary ?? string.Empty;
+    Require(followUpCtx.Contains("5域零干涉扩展白名单", StringComparison.Ordinal) &&
+            followUpCtx.Contains("阶段2.5实算校准", StringComparison.Ordinal) &&
+            followUpCtx.Contains("绝不得否认或撤回已注入的实算数据", StringComparison.Ordinal),
+        "Follow-up RuntimeContextSummary missing 5-domain capability or Stage 2.5 calibration grounding!");
+
+    try { Directory.Delete(uxTempRoot, recursive: true); } catch { }
+    Console.WriteLine("PASS Chat UX Polish: withdraw-to-edit, one-click retry, natural A方案 phrasing & sticky Stage 2.5 follow-up grounding");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",

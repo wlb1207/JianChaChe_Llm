@@ -247,7 +247,7 @@ public static class FiveDomainSolidWorksPlanService
     ];
 
     private static readonly Regex SchemeLetterRegex = new(
-        @"方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])",
+        @"(?:方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])|(?<![A-Za-z])(?<letter>[A-Fa-f])\s*方案)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex ScenarioCodeRegex = new(
@@ -264,7 +264,8 @@ public static class FiveDomainSolidWorksPlanService
 
     private static readonly string[] CadApplyVerbs =
     [
-        "应用", "写入", "同步", "修改", "改成", "改为", "改模", "执行", "落地", "采用", "更新模型", "改一下", "调成", "调到", "减薄", "加厚"
+        "应用", "写入", "同步", "修改", "改成", "改为", "改模", "执行", "落地", "采用", "更新模型", "改一下", "调成", "调到", "减薄", "加厚",
+        "按照", "照着", "来做", "来改", "就按", "就用", "按", "实施", "推进"
     ];
 
     /// <summary>
@@ -354,7 +355,14 @@ public static class FiveDomainSolidWorksPlanService
                               text.Contains("应用", StringComparison.Ordinal) ||
                               text.Contains("写入", StringComparison.Ordinal) ||
                               text.Contains("执行", StringComparison.Ordinal) ||
-                              text.Contains("落地", StringComparison.Ordinal);
+                              text.Contains("落地", StringComparison.Ordinal) ||
+                              text.Contains("来做", StringComparison.Ordinal) ||
+                              text.Contains("来改", StringComparison.Ordinal) ||
+                              text.Contains("实施", StringComparison.Ordinal) ||
+                              text.Contains("推进", StringComparison.Ordinal) ||
+                              text.Contains("就按", StringComparison.Ordinal) ||
+                              text.Contains("就用", StringComparison.Ordinal) ||
+                              (SchemeLetterRegex.IsMatch(text) && (text.Contains("按照", StringComparison.Ordinal) || text.Contains("照着", StringComparison.Ordinal) || text.Contains("采用", StringComparison.Ordinal) || text.Contains("做吧", StringComparison.Ordinal) || text.Contains("改吧", StringComparison.Ordinal)));
         if (!hasCadTargetCue)
         {
             return false;

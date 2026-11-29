@@ -94,7 +94,7 @@ public static class BridgeCarDesignKnowledgeService
 
         sb.AppendLine();
         sb.AppendLine("【桥梁检查车截面改型设计思路与仿真驱动原则（回答设计咨询或评价用户尺寸时请主动结合本车模型与上述规范条款说明）】");
-        sb.AppendLine("- 严禁脱离模型或虚报未仿真定量结果：所有建议必须结合当前项目真实的上/下弦杆尺寸、本车 7.35 m 大悬臂受力特征（斜桁架上弦受拉、下弦受压）、几何联动（红管补偿、通道净宽、法兰与主支管匹配）及上述具体规范条款来说明；在尚未完成有限元仿真前，只做定性工程趋势与规范边界核对，严禁提前编造或直接宣称“可减重 XX%”或“刚度提升 XX%”，定量减重与最终合格判定以 ANSYS APDL 有限元仿真校核为准。");
+        sb.AppendLine("- 严禁脱离模型或虚报未仿真定量结果：所有建议必须结合当前项目真实的上/下弦杆与 5 域尺寸、本车 7.35 m 大悬臂受力特征（斜桁架上弦受拉、下弦受压）、几何联动（红管补偿、通道净宽、法兰与主支管匹配）及上述具体规范条款来说明；对于下方已注入的阶段 2.5 ANSYS 18.0 BC3 实算校准方案（方案 A~F）及本机实算复核记录，可直接引用其核实数据，绝不得否认或撤回已注入的实算数据；仅对未在下方校准/实算表中的新规格严禁凭空编造定量数值。");
         sb.AppendLine("- 开放探索、提示而非死锁：不要用人为写死的窄范围提前限制用户（如不要声称只能取 60~90 mm）；当候选方案触及某条规范风险（如壁厚 <4 mm 低于 GB/T 3811 表34 中等腐蚀限值，或 b₀/t 逼近 GB 50017 40εk）时，应明确指出对应条款与风险，支持用户结合仿真结果迭代权衡。");
 
         var inferredRole = InferMemberRoleFromInput(input);
@@ -179,7 +179,11 @@ public static class BridgeCarDesignKnowledgeService
             }
         }
 
-        if (fiveDomainPlan.Demand.IsDemandDrivenDesignIntent)
+        var mentionsFiveDomainSchemeOrFollowUp =
+            Regex.IsMatch(input, @"(?:方案\s*[A-Fa-f]|[A-Fa-f]\s*方案|S0[1-8]|5域|五域|端塔|端部塔架|走道板|花纹板|腹杆|门架)", RegexOptions.IgnoreCase) ||
+            !string.IsNullOrWhiteSpace(activeProject?.LastRecommendedScenarioTag);
+
+        if (fiveDomainPlan.Demand.IsDemandDrivenDesignIntent || mentionsFiveDomainSchemeOrFollowUp)
         {
             sb.AppendLine();
             sb.AppendLine(fiveDomainPlan.ToPromptBlock());

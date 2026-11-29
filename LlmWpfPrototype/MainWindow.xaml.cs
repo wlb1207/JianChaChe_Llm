@@ -77,11 +77,21 @@ public partial class MainWindow : Window
         if (_viewModel is not null)
         {
             _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+            _viewModel.FocusUserInputRequested += OnFocusUserInputRequested;
         }
 
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
         SizeChanged += MainWindow_SizeChanged;
+    }
+
+    private void OnFocusUserInputRequested()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            UserInputTextBox.Focus();
+            UserInputTextBox.CaretIndex = UserInputTextBox.Text?.Length ?? 0;
+        }, DispatcherPriority.Input);
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)

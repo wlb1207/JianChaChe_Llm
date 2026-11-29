@@ -233,7 +233,7 @@ public static class FiveDomainApdlVerificationService
     ];
 
     private static readonly Regex SchemeLetterRegex = new(
-        @"方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])",
+        @"(?:方案\s*(?<letter>[A-Fa-f])(?![A-Za-z])|(?<![A-Za-z])(?<letter>[A-Fa-f])\s*方案)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex ScenarioCodeRegex = new(

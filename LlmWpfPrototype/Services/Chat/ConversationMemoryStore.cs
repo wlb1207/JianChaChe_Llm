@@ -217,6 +217,19 @@ public sealed class ConversationMemoryStore
         LastApdlLauncherStartedAt = null;
     }
 
+    /// <summary>
+    /// Trims recorded conversation turns to at most <paramref name="maxTurnsToKeep"/> earliest turns,
+    /// used when the user withdraws or retries a failed/earlier chat turn so stale turns never leak into LLM memory.
+    /// </summary>
+    public void TruncateTurnsToCount(int maxTurnsToKeep)
+    {
+        var target = Math.Max(0, maxTurnsToKeep);
+        if (_turns.Count > target)
+        {
+            _turns.RemoveRange(target, _turns.Count - target);
+        }
+    }
+
     public List<PersistedTurnRecord> ExportPersistedTurns() =>
         _turns.Select(t => new PersistedTurnRecord
         {

@@ -105,7 +105,8 @@ public sealed partial class MainViewModel
             LiveStructureDimensionsBlock: liveDimensionsBlock,
             EngineeringKnowledgeGuidanceBlock: engineeringKnowledgeBlock,
             LocalKnowledgeBaseCatalogSummary: isLocalKnowledgeAvailable ? kbCatalogSummary : null,
-            SolidWorksStatusDetail: solidWorksStatusDetail);
+            SolidWorksStatusDetail: solidWorksStatusDetail,
+            IsFiveDomainApdlVerificationReady: isApdlSolverAvailable && File.Exists(FiveDomainApdlVerificationService.ResolveReviewedTemplatePath()));
     }
 
     private string BuildWelcomeMessage()

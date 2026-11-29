@@ -178,6 +178,8 @@ public sealed class PersistedChatMessage
 
     public bool IsSystemWelcomeAnchor { get; set; }
 
+    public bool IsFailureOrCancelled { get; set; }
+
     public string LocalCitationStatus { get; set; } = string.Empty;
 
     public List<PersistedLocalEvidence> LocalSources { get; set; } = [];
@@ -193,6 +195,7 @@ public sealed class PersistedChatMessage
         Text = Text,
         IsLocalKnowledgeReply = IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = IsSystemWelcomeAnchor || IsLegacySystemWelcomeText(IsUser, IsLocalKnowledgeReply, Text),
+        IsFailureOrCancelled = IsFailureOrCancelled,
         LocalCitationStatus = LocalCitationStatus,
         LocalSources = LocalSources is { Count: > 0 }
             ? LocalSources.Select((s, idx) => s.ToRuntimeEvidence(idx + 1)).ToList()
@@ -210,6 +213,7 @@ public sealed class PersistedChatMessage
         Text = message.Text,
         IsLocalKnowledgeReply = message.IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = message.IsSystemWelcomeAnchor,
+        IsFailureOrCancelled = message.IsFailureOrCancelled,
         LocalCitationStatus = message.LocalCitationStatus,
         LocalSources = message.LocalSources is { Count: > 0 }
             ? message.LocalSources.Select(PersistedLocalEvidence.FromRuntimeEvidence).ToList()

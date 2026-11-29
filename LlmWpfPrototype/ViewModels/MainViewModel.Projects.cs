@@ -427,6 +427,8 @@ public sealed partial class MainViewModel
         _cancelChatCommand?.RaiseCanExecuteChanged();
         CancelPendingBusinessCommand?.RaiseCanExecuteChanged();
         SendQuickPromptCommand?.RaiseCanExecuteChanged();
+        RetryMessageCommand?.RaiseCanExecuteChanged();
+        WithdrawMessageCommand?.RaiseCanExecuteChanged();
         PickImagesCommand?.RaiseCanExecuteChanged();
         ClearPendingImagesCommand?.RaiseCanExecuteChanged();
         SendImagePresetCommand?.RaiseCanExecuteChanged();

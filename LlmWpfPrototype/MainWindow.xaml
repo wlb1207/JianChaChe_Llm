@@ -1667,13 +1667,31 @@
                                                 HorizontalAlignment="Left">
                                             <StackPanel>
                                                 <DockPanel Margin="0,0,0,6">
-                                                    <Button x:Name="CopyBubbleButton"
-                                                            DockPanel.Dock="Right"
-                                                            Style="{StaticResource BubbleCopyButtonStyle}"
-                                                            Content="复制"
-                                                            Opacity="0"
-                                                            ToolTip="复制此条回复内容"
-                                                            Click="CopyBubbleButton_Click" />
+                                                    <StackPanel x:Name="BubbleActionsPanel"
+                                                                DockPanel.Dock="Right"
+                                                                Orientation="Horizontal"
+                                                                Opacity="0">
+                                                        <Button x:Name="WithdrawBubbleButton"
+                                                                Style="{StaticResource BubbleCopyButtonStyle}"
+                                                                Margin="4,0,0,0"
+                                                                Content="撤回编辑"
+                                                                ToolTip="撤回该轮及后续消息并回填到输入框，方便修改后重发"
+                                                                Command="{Binding DataContext.WithdrawMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button x:Name="RetryBubbleButton"
+                                                                Style="{StaticResource BubbleCopyButtonStyle}"
+                                                                Margin="2,0,0,0"
+                                                                Content="重试"
+                                                                ToolTip="清理本轮失败/旧回复并直接重新发送"
+                                                                Command="{Binding DataContext.RetryMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button x:Name="CopyBubbleButton"
+                                                                Style="{StaticResource BubbleCopyButtonStyle}"
+                                                                Margin="2,0,0,0"
+                                                                Content="复制"
+                                                                ToolTip="复制此条回复内容"
+                                                                Click="CopyBubbleButton_Click" />
+                                                    </StackPanel>
 
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Border x:Name="RoleAvatar"
@@ -1776,6 +1794,26 @@
                                                         </DataTemplate>
                                                     </ContentControl.ContentTemplate>
                                                 </ContentControl>
+
+                                                <!-- 失败/取消回复常驻恢复操作栏：一键重试或撤回重编辑 -->
+                                                <StackPanel Orientation="Horizontal"
+                                                            Margin="0,10,0,0"
+                                                            Visibility="{Binding IsFailureReply, Converter={StaticResource BoolToVis}}">
+                                                    <Button Style="{StaticResource VisionPresetPillButtonStyle}"
+                                                            Content="↻ 立即重试"
+                                                            Margin="0,0,8,0"
+                                                            ToolTip="删除本条失败记录并直接重新发送上一句"
+                                                            Command="{Binding DataContext.RetryMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Style="{StaticResource GhostButtonStyle}"
+                                                            Padding="10,3.5"
+                                                            FontSize="12"
+                                                            Foreground="#FF475569"
+                                                            Content="↩ 撤回并重新编辑"
+                                                            ToolTip="撤回本轮问答并把原话放回输入框供修改"
+                                                            Command="{Binding DataContext.WithdrawMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
                                             </StackPanel>
                                         </Border>
                                         <DataTemplate.Triggers>
@@ -1785,8 +1823,12 @@
                                             <DataTrigger Binding="{Binding RoleDisplay}" Value="AI">
                                                 <Setter TargetName="RoleHeaderText" Property="Text" Value="智能设计助手" />
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsFailureReply}" Value="True">
+                                                <Setter TargetName="Bubble" Property="Background" Value="#FFFEF2F2" />
+                                                <Setter TargetName="Bubble" Property="BorderBrush" Value="#FFFECACA" />
+                                            </DataTrigger>
                                             <Trigger SourceName="Bubble" Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="CopyBubbleButton" Property="Opacity" Value="1" />
+                                                <Setter TargetName="BubbleActionsPanel" Property="Opacity" Value="1" />
                                             </Trigger>
                                             <DataTrigger Binding="{Binding IsLocalKnowledgeReply}" Value="True">
                                                 <Setter TargetName="FormattedAiReply" Property="Visibility" Value="Collapsed" />
@@ -1805,6 +1847,7 @@
                                                 <Setter TargetName="RoleHeaderText" Property="Visibility" Value="Collapsed" />
                                                 <Setter TargetName="FormattedAiReply" Property="Visibility" Value="Collapsed" />
                                                 <Setter TargetName="CopyBubbleButton" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="RetryBubbleButton" Property="Content" Value="重发" />
                                             </DataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>

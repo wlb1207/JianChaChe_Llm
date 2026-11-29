@@ -14,6 +14,26 @@ public sealed class ChatMessage
 
     public bool IsSystemWelcomeAnchor { get; set; }
 
+    public bool IsFailureOrCancelled { get; set; }
+
+    public bool IsFailureReply =>
+        !IsUser && !IsSystemWelcomeAnchor && (IsFailureOrCancelled || IsRecognizedFailureText(Text));
+
+    public bool CanShowBubbleActions => !IsSystemWelcomeAnchor;
+
+    private static bool IsRecognizedFailureText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        return text.Contains("智能理解结果解析失败", StringComparison.Ordinal) ||
+               text.Contains("智能理解服务调用失败", StringComparison.Ordinal) ||
+               text.Contains("已取消等待", StringComparison.Ordinal) ||
+               text.Contains("调用失败", StringComparison.Ordinal) ||
+               text.Contains("模型修改失败", StringComparison.Ordinal) ||
+               text.Contains("5 域改模未完成", StringComparison.Ordinal) ||
+               text.Contains("实算复核未完成", StringComparison.Ordinal) ||
+               text.Contains("操作未完成", StringComparison.Ordinal);
+    }
+
     public IReadOnlyList<LocalChatEvidence> LocalSources { get; set; } = [];
 
     public IReadOnlyList<ChatImageAttachment> AttachedImages { get; set; } = [];
