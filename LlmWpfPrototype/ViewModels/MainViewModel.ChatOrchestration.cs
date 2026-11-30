@@ -119,12 +119,13 @@ public sealed partial class MainViewModel
 
         if (_projectStore is not null && ActiveProject is { } active)
         {
+            var matCode = VehicleMaterialCatalogService.GetMaterial(active.FiveDomainState?.TrussMaterialCode, v.MaterialGrade).Code;
             if (active.CurrentVersionNumber > 0)
             {
-                return $"已进入【{active.Name}（{active.VersionTag}）】· 车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}），当前上弦杆 `{active.UpperChord.SpecText} mm`、下弦杆 `{active.LowerChord.SpecText} mm`。";
+                return $"已进入【{active.Name}（{active.VersionTag}）】· 车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}，主桁架 {matCode}），当前上弦杆 `{active.UpperChord.SpecText} mm`、下弦杆 `{active.LowerChord.SpecText} mm`。";
             }
 
-            return $"已进入【{active.Name}（{active.VersionTag}）】· 车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}，{v.MaterialGrade}，上/下弦杆 `{active.UpperChord.SpecText} mm`），已挂载多标准工程规范知识库。";
+            return $"已进入【{active.Name}（{active.VersionTag}）】· 车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}，主桁架 {matCode}，上/下弦杆 `{active.UpperChord.SpecText} mm`），已挂载多标准工程规范知识库。";
         }
 
         return $"车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}，{v.MaterialGrade}，母型 `{v.BaselineWidthMm:0.#}×{v.BaselineHeightMm:0.#}×{v.BaselineThicknessMm:0.#} mm`），已挂载多标准工程规范知识库。";
@@ -174,6 +175,18 @@ public sealed partial class MainViewModel
     {
         return
         [
+            new ChatSuggestedAction(
+                Label: "🤖 大模型 ReAct 自主多轮寻优（最多3轮）",
+                Prompt: "请针对中腐蚀环境下兼顾减重与7.35m悬臂抗风刚度，让大模型自主多轮实算寻优（最多3轮）",
+                Kind: "Sim"),
+            new ChatSuggestedAction(
+                Label: "🔬 四维全套实算（强度+刚度+12阶模态+疲劳）",
+                Prompt: "用本地 ANSYS 对当前模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算",
+                Kind: "Sim"),
+            new ChatSuggestedAction(
+                Label: "🧪 分部位材料库与一键预设",
+                Prompt: "查看分部位材料库与一键预设",
+                Kind: "Explore"),
             new ChatSuggestedAction(
                 Label: "⚖️ 整车轻量化且刚度不降",
                 Prompt: "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？",

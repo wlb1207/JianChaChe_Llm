@@ -293,8 +293,165 @@ public static class FiveDomainSolidWorksPlanService
     private static readonly string[] CadApplyVerbs =
     [
         "应用", "写入", "同步", "修改", "改成", "改为", "改模", "执行", "落地", "采用", "更新模型", "改一下", "调成", "调到", "减薄", "加厚",
-        "按照", "照着", "来做", "来改", "就按", "就用", "按", "实施", "推进"
+        "按照", "照着", "来做", "来改", "就按", "就用", "按", "实施", "推进", "直接改", "改了吧", "改吧", "确认修改"
     ];
+
+    /// <summary>
+    /// Bridges GPT-parsed update_solidworks_dimensions parameters covering any non-chord domain
+    /// (G2C end columns, G3 webs, G4 end tower, G5 portal H150, G6 walkway plates, G7 guardrails, G8 flanges)
+    /// into a real transactional 8-domain SolidWorks confirmation plan so GPT-driven edits never hit legacy PendingMapping.
+    /// </summary>
+    public static bool TryBuildPlanFromLlmParameters(
+        LlmParseResult? parseResult,
+        DesignProjectRecord? activeProject,
+        out FiveDomainCadPlan? plan)
+    {
+        plan = null;
+        if (parseResult?.Parameters is null || parseResult.Parameters.Count == 0)
+        {
+            return false;
+        }
+
+        var current = BuildCurrentState(activeProject);
+        var next = current.ToParameterTarget();
+        var whitelist = FiveDomainCadWhitelistLoader.Load();
+        var matchedNonChordDomain = false;
+        var labels = new List<string>();
+        var rawHints = new StringBuilder();
+
+        foreach (var p in parseResult.Parameters)
+        {
+            if (p is null) continue;
+            var valueText = p.Value is { } je
+                ? (je.ValueKind == System.Text.Json.JsonValueKind.String ? je.GetString() ?? string.Empty : je.ToString())
+                : string.Empty;
+            var key = $"{p.Name} {p.DisplayName} {string.Join(' ', p.Target ?? [])}".Trim();
+            rawHints.Append(key).Append(' ').Append(valueText).Append(' ');
+            var numMatch = Regex.Match(valueText, @"(?<v>\d+(?:\.\d+)?)", RegexOptions.CultureInvariant);
+            if (!numMatch.Success || !decimal.TryParse(numMatch.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var val))
+            {
+                continue;
+            }
+
+            var isTower = key.Contains("端塔", StringComparison.Ordinal) || key.Contains("塔架", StringComparison.Ordinal) ||
+                          key.Contains("爬梯", StringComparison.Ordinal) || key.Contains("G4", StringComparison.OrdinalIgnoreCase);
+            var isPlate = key.Contains("走道", StringComparison.Ordinal) || key.Contains("花纹板", StringComparison.Ordinal) ||
+                          key.Contains("踏板", StringComparison.Ordinal) || key.Contains("端平台", StringComparison.Ordinal) ||
+                          key.Contains("板厚", StringComparison.Ordinal) || key.Contains("铝板", StringComparison.Ordinal) ||
+                          key.Contains("G6", StringComparison.OrdinalIgnoreCase);
+            var isWeb = key.Contains("腹杆", StringComparison.Ordinal) || key.Contains("斜撑", StringComparison.Ordinal) ||
+                        key.Contains("G3", StringComparison.OrdinalIgnoreCase);
+            var isCol70 = key.Contains("端柱", StringComparison.Ordinal) || key.Contains("过渡柱", StringComparison.Ordinal) ||
+                          key.Contains("G2C", StringComparison.OrdinalIgnoreCase);
+            var isPortal = key.Contains("门架", StringComparison.Ordinal) || key.Contains("H150", StringComparison.OrdinalIgnoreCase) ||
+                           key.Contains("G5", StringComparison.OrdinalIgnoreCase);
+            var isGuard = key.Contains("护栏", StringComparison.Ordinal) || key.Contains("栏杆", StringComparison.Ordinal) ||
+                          key.Contains("扶手", StringComparison.Ordinal) || key.Contains("G7", StringComparison.OrdinalIgnoreCase);
+            var isFlange = key.Contains("法兰", StringComparison.Ordinal) || key.Contains("G8", StringComparison.OrdinalIgnoreCase);
+
+            if (isTower)
+            {
+                next = next with { TowerT = val };
+                matchedNonChordDomain = true;
+                labels.Add($"端部塔架壁厚 {val:0.#} mm");
+            }
+            else if (isPlate)
+            {
+                var isAl = key.Contains("铝", StringComparison.Ordinal) || valueText.Contains("铝", StringComparison.Ordinal);
+                next = next with { PlateMidT = val, PlateIncT = val, PlateMatRatio = isAl ? 0.34395 : 1.0 };
+                matchedNonChordDomain = true;
+                labels.Add(isAl ? $"走道板 5052 铝 {val:0.#} mm" : $"走道花纹板 {val:0.#} mm");
+            }
+            else if (isWeb)
+            {
+                next = next with { WebT = val };
+                matchedNonChordDomain = true;
+                labels.Add($"主桁架腹杆壁厚 {val:0.#} mm");
+            }
+            else if (isCol70)
+            {
+                next = next with { Col70T = val };
+                matchedNonChordDomain = true;
+                labels.Add($"端框过渡柱壁厚 {val:0.#} mm");
+            }
+            else if (isPortal)
+            {
+                if (key.Contains("腹板", StringComparison.Ordinal) || key.Contains("tw", StringComparison.OrdinalIgnoreCase))
+                {
+                    next = next with { PortalTw = val };
+                    matchedNonChordDomain = true;
+                    labels.Add($"门架腹板 {val:0.#} mm");
+                }
+                else
+                {
+                    next = next with { PortalTf = val };
+                    matchedNonChordDomain = true;
+                    labels.Add($"门架翼缘 {val:0.#} mm");
+                }
+            }
+            else if (isGuard)
+            {
+                next = next with { GuardrailT = val };
+                matchedNonChordDomain = true;
+                labels.Add($"安全护栏壁厚 {val:0.#} mm");
+            }
+            else if (isFlange)
+            {
+                next = next with { FlangeT = val };
+                matchedNonChordDomain = true;
+                labels.Add($"对接法兰板 {val:0.#} mm");
+            }
+            else if (key.Contains("上弦", StringComparison.Ordinal))
+            {
+                var spec = OuterSectionRegex.Match(valueText);
+                if (spec.Success &&
+                    decimal.TryParse(spec.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var w) &&
+                    decimal.TryParse(spec.Groups["h"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var h))
+                {
+                    var t = spec.Groups["t"].Success && decimal.TryParse(spec.Groups["t"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var tv) ? tv : next.UpperT;
+                    next = next with { UpperB = w, UpperH = h, UpperT = t };
+                    labels.Add($"上弦杆 {w:0.#}×{h:0.#}×{t:0.#} mm");
+                }
+                else if (key.Contains("壁厚", StringComparison.Ordinal))
+                {
+                    next = next with { UpperT = val };
+                    labels.Add($"上弦杆壁厚 {val:0.#} mm");
+                }
+            }
+            else if (key.Contains("下弦", StringComparison.Ordinal) || key.Contains("下桁架", StringComparison.Ordinal))
+            {
+                var spec = OuterSectionRegex.Match(valueText);
+                if (spec.Success &&
+                    decimal.TryParse(spec.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var w) &&
+                    decimal.TryParse(spec.Groups["h"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var h))
+                {
+                    var t = spec.Groups["t"].Success && decimal.TryParse(spec.Groups["t"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var tv) ? tv : next.LowerT;
+                    next = next with { LowerB = w, LowerH = h, LowerT = t };
+                    labels.Add($"下弦杆 {w:0.#}×{h:0.#}×{t:0.#} mm");
+                }
+                else if (key.Contains("壁厚", StringComparison.Ordinal))
+                {
+                    next = next with { LowerT = val };
+                    labels.Add($"下弦杆壁厚 {val:0.#} mm");
+                }
+            }
+        }
+
+        if (!matchedNonChordDomain)
+        {
+            return false;
+        }
+
+        if (!TryValidateTargetGuardrails(next, out var blockReason))
+        {
+            plan = CreateBlockedPlan(blockReason);
+            return true;
+        }
+
+        var schemeLabel = labels.Count > 0 ? $"大模型多域联动改模（{string.Join(" + ", labels)}）" : "大模型多域联动改模";
+        plan = BuildPlanFromTarget(schemeLabel, "LLM_BRIDGED_MULTIDOMAIN", current, next, whitelist, forceIncludeChangedOnly: true);
+        return true;
+    }
 
     /// <summary>
     /// Parses either a full 5-domain scheme apply request OR a direct new Tier-1 domain command
@@ -436,6 +593,9 @@ public static class FiveDomainSolidWorksPlanService
                               text.Contains("推进", StringComparison.Ordinal) ||
                               text.Contains("就按", StringComparison.Ordinal) ||
                               text.Contains("就用", StringComparison.Ordinal) ||
+                              text.Contains("直接改", StringComparison.Ordinal) ||
+                              text.Contains("改了吧", StringComparison.Ordinal) ||
+                              (text.Contains("确认修改", StringComparison.Ordinal) && (lastVerifiedReport is { Succeeded: true } || lastRecommendedOption is not null)) ||
                               (hasExplicitSchemeRef && (text.Contains("按照", StringComparison.Ordinal) || text.Contains("照着", StringComparison.Ordinal) || text.Contains("采用", StringComparison.Ordinal) || text.Contains("做吧", StringComparison.Ordinal) || text.Contains("改吧", StringComparison.Ordinal)));
         if (!hasCadTargetCue)
         {
@@ -537,7 +697,10 @@ public static class FiveDomainSolidWorksPlanService
                 schemeLabel = lastVerifiedReport.SchemeLabel;
                 target = lastVerifiedReport.TargetParameters;
             }
-            else if (text.Contains("推荐", StringComparison.Ordinal) || text.Contains("刚才的方案", StringComparison.Ordinal) || text.Contains("该方案", StringComparison.Ordinal) || text.Contains("这个方案", StringComparison.Ordinal))
+            else if (text.Contains("推荐", StringComparison.Ordinal) || text.Contains("刚才的方案", StringComparison.Ordinal) ||
+                     text.Contains("该方案", StringComparison.Ordinal) || text.Contains("这个方案", StringComparison.Ordinal) ||
+                     text.Contains("直接改", StringComparison.Ordinal) || text.Contains("改了吧", StringComparison.Ordinal) ||
+                     (text.Contains("确认修改", StringComparison.Ordinal) && (lastVerifiedReport is { Succeeded: true } || lastRecommendedOption is not null)))
             {
                 if (lastVerifiedReport is { Succeeded: true, CompliancePassed: true })
                 {
@@ -783,6 +946,27 @@ public static class FiveDomainSolidWorksPlanService
             modG6: false,
             whitelist);
         return true;
+    }
+
+    /// <summary>
+    /// Builds a zero-interference SolidWorks 8-domain confirmation plan directly from any valid custom
+    /// FiveDomainParameterTarget (e.g., synthesized and verified by the LLM Design Agent).
+    /// </summary>
+    public static FiveDomainCadPlan BuildPlanFromCustomTarget(
+        string schemeLabel,
+        string scenarioTag,
+        DesignProjectRecord? activeProject,
+        FiveDomainParameterTarget target)
+    {
+        var current = BuildCurrentState(activeProject);
+        var whitelist = FiveDomainCadWhitelistLoader.Load();
+        return BuildPlanFromTarget(
+            schemeLabel,
+            scenarioTag,
+            current,
+            target,
+            whitelist,
+            forceIncludeChangedOnly: true);
     }
 
     private static FiveDomainCadPlan BuildPlanFromTarget(

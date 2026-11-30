@@ -218,6 +218,7 @@
             <ColumnDefinition x:Name="SidebarColumn" Width="288" MinWidth="236" MaxWidth="400" />
             <ColumnDefinition x:Name="SplitterColumn" Width="10" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <!-- ==================== 左侧：项目管理与多次跟进会话侧边栏 ==================== -->
@@ -447,7 +448,29 @@
                                             <MenuItem Header="{Binding PinActionText}"
                                                       Command="{Binding PlacementTarget.Tag.TogglePinProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                                            <MenuItem Header="导出图文 Word 计算书 (.docx)"
+                                            <Separator />
+                                            <MenuItem Header="分部位材料配置面板..."
+                                                      FontWeight="SemiBold"
+                                                      Foreground="#FF1E293B"
+                                                      Command="{Binding PlacementTarget.Tag.OpenMaterialConfigPanelCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="快速切换整车材料预设"
+                                                      Tag="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                                <MenuItem Header="全钢重载标准版（Q355B）"
+                                                          Command="{Binding Parent.Tag.ApplyMaterialPresetCommand, RelativeSource={RelativeSource Self}}"
+                                                          CommandParameter="ALL_STEEL_Q355B" />
+                                                <MenuItem Header="钢架 + 5052 铝板轻量化版"
+                                                          Command="{Binding Parent.Tag.ApplyMaterialPresetCommand, RelativeSource={RelativeSource Self}}"
+                                                          CommandParameter="STEEL_TRUSS_AL_DECK" />
+                                                <MenuItem Header="全铝桁架 + 钢门架超轻版（6061-T6）"
+                                                          Command="{Binding Parent.Tag.ApplyMaterialPresetCommand, RelativeSource={RelativeSource Self}}"
+                                                          CommandParameter="AL_TRUSS_STEEL_PORTAL" />
+                                            </MenuItem>
+                                            <MenuItem Header="🔒 确认定型并发布正式交付包"
+                                                      FontWeight="SemiBold"
+                                                      Foreground="#FF047857"
+                                                      Command="{Binding PlacementTarget.Tag.FreezeAndReleaseProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="导出当前草稿 Word 计算书 (.docx)"
                                                       Command="{Binding PlacementTarget.Tag.ExportProjectWordReportCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                             <MenuItem Header="导出项目设计及实验报告 (.md)"
@@ -664,83 +687,126 @@
                                VerticalAlignment="Center"
                                Text="桥梁检查车智能设计助手" />
 
-                    <!-- AI 连通状态胶囊（四态颜色 + 连接中呼吸过渡 + 点击一键重连） -->
-                    <Button Grid.Column="2"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            VerticalAlignment="Center"
-                            Command="{Binding ReconnectLlmCommand}"
-                            ToolTip="{Binding LlmStatusTooltip}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="StatusPillBorder"
-                                        Padding="11,5.5"
-                                        Background="#FFF8FAFC"
-                                        BorderBrush="#FFE2E8F0"
-                                        BorderThickness="1"
-                                        CornerRadius="14">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Ellipse x:Name="LlmStatusDot"
-                                                 Width="8"
-                                                 Height="8"
-                                                 Margin="0,0,7,0"
-                                                 VerticalAlignment="Center"
-                                                 Fill="#FF94A3B8" />
-                                        <TextBlock x:Name="LlmStatusText"
-                                                   FontSize="12.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#FF334155"
-                                                   Text="{Binding GptStatusSummary}" />
-                                    </StackPanel>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsLlmStatusConnecting}" Value="True">
-                                        <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFFFFBEB" />
-                                        <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFFDE68A" />
-                                        <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FFF59E0B" />
-                                        <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF92400E" />
-                                        <DataTrigger.EnterActions>
-                                            <BeginStoryboard x:Name="ConnectingPulseStoryboard">
-                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                    <DoubleAnimation Storyboard.TargetName="LlmStatusDot"
-                                                                     Storyboard.TargetProperty="Opacity"
-                                                                     From="1.0"
-                                                                     To="0.25"
-                                                                     Duration="0:0:0.7" />
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </DataTrigger.EnterActions>
-                                        <DataTrigger.ExitActions>
-                                            <StopStoryboard BeginStoryboardName="ConnectingPulseStoryboard" />
-                                        </DataTrigger.ExitActions>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsLlmStatusOnline}" Value="True">
-                                        <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFF0FDF4" />
-                                        <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFBBF7D0" />
-                                        <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FF16A34A" />
-                                        <Setter TargetName="LlmStatusDot" Property="Opacity" Value="1.0" />
-                                        <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF166534" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsLlmStatusError}" Value="True">
-                                        <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFFEF2F2" />
-                                        <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFFECACA" />
-                                        <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FFDC2626" />
-                                        <Setter TargetName="LlmStatusDot" Property="Opacity" Value="1.0" />
-                                        <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF991B1B" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsLlmStatusMock}" Value="True">
-                                        <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFF8FAFC" />
-                                        <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFE2E8F0" />
-                                        <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FF64748B" />
-                                        <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF475569" />
-                                    </DataTrigger>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="StatusPillBorder" Property="Opacity" Value="0.88" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+                    <!-- 右上角：配置 API Key（在线时自动隐藏，仅异常/缺Key时显示）+ AI 连通状态胶囊 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Margin="0,0,8,0"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                VerticalAlignment="Center"
+                                Click="ConfigureApiKeyButton_Click"
+                                Visibility="{Binding IsLlmStatusError, Converter={StaticResource BoolToVis}}"
+                                ToolTip="配置云端大模型 API Key（本机 Windows DPAPI 加密保存，独立启动永久有效）">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="KeyBtnBorder"
+                                            Padding="9,5"
+                                            Background="#FFFFF7ED"
+                                            BorderBrush="#FFFDBA74"
+                                            BorderThickness="1"
+                                            CornerRadius="13">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="🔑" FontSize="11.5" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="KeyBtnText"
+                                                       Text="配置 Key"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FFC2410C"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="KeyBtnBorder" Property="Background" Value="#FFFFEDD5" />
+                                            <Setter TargetName="KeyBtnBorder" Property="BorderBrush" Value="#FFFB923C" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- AI 连通状态胶囊（四态颜色 + 连接中呼吸过渡 + 左键一键重连 / 右键更换 API Key） -->
+                        <Button Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                VerticalAlignment="Center"
+                                Command="{Binding ReconnectLlmCommand}"
+                                ToolTip="{Binding LlmStatusTooltip}">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="🔄 重新检测 ChatGPT 连通性" Command="{Binding ReconnectLlmCommand}" />
+                                    <MenuItem Header="🔑 配置 / 更换本机 API Key..." Click="ConfigureApiKeyButton_Click" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="StatusPillBorder"
+                                            Padding="11,5.5"
+                                            Background="#FFF8FAFC"
+                                            BorderBrush="#FFE2E8F0"
+                                            BorderThickness="1"
+                                            CornerRadius="14">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse x:Name="LlmStatusDot"
+                                                     Width="8"
+                                                     Height="8"
+                                                     Margin="0,0,7,0"
+                                                     VerticalAlignment="Center"
+                                                     Fill="#FF94A3B8" />
+                                            <TextBlock x:Name="LlmStatusText"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FF334155"
+                                                       Text="{Binding GptStatusSummary}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsLlmStatusConnecting}" Value="True">
+                                            <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFFFFBEB" />
+                                            <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFFDE68A" />
+                                            <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FFF59E0B" />
+                                            <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF92400E" />
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="ConnectingPulseStoryboard">
+                                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                        <DoubleAnimation Storyboard.TargetName="LlmStatusDot"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         From="1.0"
+                                                                         To="0.25"
+                                                                         Duration="0:0:0.7" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="ConnectingPulseStoryboard" />
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsLlmStatusOnline}" Value="True">
+                                            <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFF0FDF4" />
+                                            <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFBBF7D0" />
+                                            <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FF16A34A" />
+                                            <Setter TargetName="LlmStatusDot" Property="Opacity" Value="1.0" />
+                                            <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF166534" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsLlmStatusError}" Value="True">
+                                            <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFFEF2F2" />
+                                            <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFFECACA" />
+                                            <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FFDC2626" />
+                                            <Setter TargetName="LlmStatusDot" Property="Opacity" Value="1.0" />
+                                            <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF991B1B" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsLlmStatusMock}" Value="True">
+                                            <Setter TargetName="StatusPillBorder" Property="Background" Value="#FFF8FAFC" />
+                                            <Setter TargetName="StatusPillBorder" Property="BorderBrush" Value="#FFE2E8F0" />
+                                            <Setter TargetName="LlmStatusDot" Property="Fill" Value="#FF64748B" />
+                                            <Setter TargetName="LlmStatusText" Property="Foreground" Value="#FF475569" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="StatusPillBorder" Property="Opacity" Value="0.88" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -837,6 +903,92 @@
                                            Foreground="#FF334155"
                                            VerticalAlignment="Center"
                                            Text="设计对话" />
+                                <!-- Phase 1: Design Stage Badge (Exploring vs Frozen) -->
+                                <Border Margin="10,0,0,0"
+                                        Padding="8,2.5"
+                                        CornerRadius="10"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center"
+                                        ToolTip="探索优化期不自动生成计算说明书；确认最终方案后可在左侧项目右键菜单点击「确认定型并发布正式交付包」或直接对话定型">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#FFF0F9FF" />
+                                            <Setter Property="BorderBrush" Value="#FFBAE6FD" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveProjectIsFrozen}" Value="True">
+                                                    <Setter Property="Background" Value="#FFECFDF5" />
+                                                    <Setter Property="BorderBrush" Value="#FF6EE7B7" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding ActiveProjectStageBadge}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#FF0369A1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ActiveProjectIsFrozen}" Value="True">
+                                                        <Setter Property="Foreground" Value="#FF047857" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                                <!-- Phase 1: Right-Side Branch Material Studio Toggle Button -->
+                                <Button Margin="8,0,0,0"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ToggleMaterialConfigPanelCommand}"
+                                        ToolTip="点击在右侧打开/关闭「分部位材料配置附属窗口」（不挤压中间对话区）">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="MatPillBorder"
+                                                    Padding="10,3.5"
+                                                    CornerRadius="12"
+                                                    Background="#FFEEF2FF"
+                                                    BorderBrush="#FFC7D2FE"
+                                                    BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="MatDot"
+                                                             Width="6.5"
+                                                             Height="6.5"
+                                                             Margin="0,0,6,0"
+                                                             Fill="#FF4F46E5"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="MatLabel"
+                                                               FontSize="11.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#FF312E81"
+                                                               Text="{Binding ActiveProjectMaterialShortBadge}" />
+                                                    <TextBlock x:Name="MatChevron"
+                                                               Text=" ▸"
+                                                               FontSize="11"
+                                                               Foreground="#FF4F46E5"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FFE0E7FF" />
+                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF818CF8" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsMaterialConfigPanelExpanded}" Value="True">
+                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FF1E293B" />
+                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF1E293B" />
+                                                    <Setter TargetName="MatDot" Property="Fill" Value="#FF818CF8" />
+                                                    <Setter TargetName="MatLabel" Property="Foreground" Value="#FFFFFFFF" />
+                                                    <Setter TargetName="MatChevron" Property="Foreground" Value="#FFC7D2FE" />
+                                                    <Setter TargetName="MatChevron" Property="Text" Value=" ◂" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
                                 <TextBlock Margin="10,0,0,0"
                                            FontSize="12"
                                            Foreground="#FF94A3B8"
@@ -1241,12 +1393,182 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- 2. 2×2 场景化工程任务卡片 -->
-                                <TextBlock Margin="4,11,0,6"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="#FF64748B"
-                                           Text="选择典型工程场景直接开始，或在下方输入您的设计意图：" />
+                                <!-- 2. 第一步：新话题开屏「推荐用材方案」引导条（原地生效，上方简报与红线实时同步） -->
+                                <Border Margin="0,10,0,0"
+                                        Padding="14,11"
+                                        Background="#FFF8FAFC"
+                                        BorderBrush="#FFD5DEE8"
+                                        BorderThickness="1"
+                                        CornerRadius="11">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right"
+                                                    Cursor="Hand"
+                                                    FocusVisualStyle="{x:Null}"
+                                                    Command="{Binding OpenAdvancedZoneMaterialPanelCommand}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="CustLinkBorder"
+                                                                Padding="9,3"
+                                                                CornerRadius="7"
+                                                                Background="#FFEEF2FF"
+                                                                BorderBrush="#FFC7D2FE"
+                                                                BorderThickness="1">
+                                                            <TextBlock Text="按部位单独自定义 / AI 查新牌号 ▸"
+                                                                       FontSize="11"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#FF3730A3" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="CustLinkBorder" Property="Background" Value="#FFE0E7FF" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="18" Height="18" CornerRadius="9" Background="#FF1E293B" Margin="0,0,7,0">
+                                                    <TextBlock Text="1" FontSize="10.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock Text="第一步 · 确定本车用材方案（推荐）"
+                                                           FontSize="12.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#FF0F172A"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Margin="8,0,0,0"
+                                                           Text="点击即可切换，上方设计红线与后续仿真、计算书将自动同步"
+                                                           FontSize="11"
+                                                           Foreground="#FF64748B"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="9" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="9" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button Grid.Column="0"
+                                                    Cursor="Hand"
+                                                    FocusVisualStyle="{x:Null}"
+                                                    Command="{Binding SelectWelcomeMaterialPresetCommand}"
+                                                    CommandParameter="ALL_STEEL_Q355B">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="WCard" Padding="11,8" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="9">
+                                                            <StackPanel>
+                                                                <DockPanel>
+                                                                    <TextBlock x:Name="WCheck" DockPanel.Dock="Right" Text="✓ 已选" FontSize="10.5" FontWeight="Bold" Foreground="#FF1E293B" Visibility="Collapsed" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Ellipse Width="7.5" Height="7.5" Fill="#FF475569" Margin="0,0,6,0" />
+                                                                        <TextBlock Text="全钢重载标准版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                                <TextBlock Margin="13,3,0,0" Text="全车 Q355B · 刚度最高 · 造价最省" FontSize="11" Foreground="#FF64748B" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsAllSteelPresetActive}" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF1E293B" />
+                                                                <Setter TargetName="WCard" Property="BorderThickness" Value="1.6" />
+                                                                <Setter TargetName="WCard" Property="Background" Value="#FFF1F5F9" />
+                                                                <Setter TargetName="WCheck" Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF475569" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+
+                                            <Button Grid.Column="2"
+                                                    Cursor="Hand"
+                                                    FocusVisualStyle="{x:Null}"
+                                                    Command="{Binding SelectWelcomeMaterialPresetCommand}"
+                                                    CommandParameter="STEEL_TRUSS_AL_DECK">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="WCard" Padding="11,8" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="9">
+                                                            <StackPanel>
+                                                                <DockPanel>
+                                                                    <TextBlock x:Name="WCheck" DockPanel.Dock="Right" Text="✓ 已选" FontSize="10.5" FontWeight="Bold" Foreground="#FF0F766E" Visibility="Collapsed" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Ellipse Width="7.5" Height="7.5" Fill="#FF0D9488" Margin="0,0,6,0" />
+                                                                        <TextBlock Text="钢架 + 铝板轻量化版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                                <TextBlock Margin="13,3,0,0" Text="Q355B 桁架 + 5052 铝走道 · 减重约 500 kg" FontSize="11" Foreground="#FF64748B" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSteelTrussAlDeckPresetActive}" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF0D9488" />
+                                                                <Setter TargetName="WCard" Property="BorderThickness" Value="1.6" />
+                                                                <Setter TargetName="WCard" Property="Background" Value="#FFF0FDFA" />
+                                                                <Setter TargetName="WCheck" Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF0D9488" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+
+                                            <Button Grid.Column="4"
+                                                    Cursor="Hand"
+                                                    FocusVisualStyle="{x:Null}"
+                                                    Command="{Binding SelectWelcomeMaterialPresetCommand}"
+                                                    CommandParameter="AL_TRUSS_STEEL_PORTAL">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="WCard" Padding="11,8" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="9">
+                                                            <StackPanel>
+                                                                <DockPanel>
+                                                                    <TextBlock x:Name="WCheck" DockPanel.Dock="Right" Text="✓ 已选" FontSize="10.5" FontWeight="Bold" Foreground="#FF4338CA" Visibility="Collapsed" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Ellipse Width="7.5" Height="7.5" Fill="#FF4F46E5" Margin="0,0,6,0" />
+                                                                        <TextBlock Text="全铝桁架 + 钢门架超轻版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                                <TextBlock Margin="13,3,0,0" Text="6061-T6 铝架 + Q355B 门架 · 减重超 55%" FontSize="11" Foreground="#FF64748B" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsAlTrussSteelPortalPresetActive}" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                                                <Setter TargetName="WCard" Property="BorderThickness" Value="1.6" />
+                                                                <Setter TargetName="WCard" Property="Background" Value="#FFEEF2FF" />
+                                                                <Setter TargetName="WCheck" Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 3. 第二步：2×2 场景化工程任务卡片 -->
+                                <StackPanel Orientation="Horizontal" Margin="4,11,0,6" VerticalAlignment="Center">
+                                    <Border Width="18" Height="18" CornerRadius="9" Background="#FF0284C7" Margin="0,0,7,0">
+                                        <TextBlock Text="2" FontSize="10.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FF334155"
+                                               VerticalAlignment="Center"
+                                               Text="第二步 · 选择典型工程场景开始设计，或直接在下方输入您的需求：" />
+                                </StackPanel>
 
                                 <ItemsControl ItemsSource="{Binding WelcomeDashboard.ScenarioCards}">
                                     <ItemsControl.ItemsPanel>
@@ -2461,5 +2783,379 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- ==================== 右侧附属分支窗口：分部位材料配置工作台（侧栏式独立弹出，不挤压主对话区） ==================== -->
+        <Border Grid.Column="3"
+                Width="346"
+                Margin="10,0,0,0"
+                Background="#FFF2F5FA"
+                BorderBrush="#FFCBD5E1"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True"
+                Visibility="{Binding IsMaterialConfigPanelExpanded, Converter={StaticResource BoolToVis}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#FF0F172A" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 右侧分支窗口顶部深板岩标题头 -->
+                <Border Grid.Row="0" Background="#FF1E293B" Padding="14,11">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Width="26"
+                                Height="26"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                ToolTip="关闭右侧材料配置窗口"
+                                Command="{Binding ToggleMaterialConfigPanelCommand}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="SideCloseBg" CornerRadius="6" Background="#FF334155">
+                                        <TextBlock Text="✕" FontSize="11.5" FontWeight="Bold" Foreground="#FFE2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="SideCloseBg" Property="Background" Value="#FF475569" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF818CF8" Margin="0,0,8,0" />
+                                <TextBlock Text="分部位材料配置"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="White" />
+                            </StackPanel>
+                            <TextBlock Margin="12,3,0,0"
+                                       Text="内置 16 种国标牌号 · 实时联动仿真与计算书"
+                                       FontSize="10.5"
+                                       Foreground="#FF94A3B8" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- 右侧分支窗口主体滚动内容 -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="12,12,12,14">
+                    <StackPanel>
+                        <!-- 区块一：推荐整车组合 -->
+                        <TextBlock Text="一、推荐整车组合（一键生效）"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FF1E293B"
+                                   Margin="2,0,0,7" />
+
+                        <Button Margin="0,0,0,7"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Command="{Binding ApplyMaterialPresetCommand}"
+                                CommandParameter="ALL_STEEL_Q355B">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="SidePresetCard" Padding="11,9" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock x:Name="SideMark" DockPanel.Dock="Right" Text="✓ 当前" FontSize="10.5" FontWeight="Bold" Foreground="#FF1E293B" Visibility="Collapsed" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="8" Height="8" Fill="#FF475569" Margin="0,0,7,0" />
+                                                    <TextBlock Text="全钢重载标准版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <TextBlock Margin="15,3,0,0" Text="全车 Q355B · 刚度最高 · 同材焊接" FontSize="11" Foreground="#FF64748B" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsAllSteelPresetActive}" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF1E293B" />
+                                            <Setter TargetName="SidePresetCard" Property="BorderThickness" Value="1.5" />
+                                            <Setter TargetName="SidePresetCard" Property="Background" Value="#FFF8FAFC" />
+                                            <Setter TargetName="SideMark" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF475569" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Margin="0,0,0,7"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Command="{Binding ApplyMaterialPresetCommand}"
+                                CommandParameter="STEEL_TRUSS_AL_DECK">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="SidePresetCard" Padding="11,9" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock x:Name="SideMark" DockPanel.Dock="Right" Text="✓ 当前" FontSize="10.5" FontWeight="Bold" Foreground="#FF0F766E" Visibility="Collapsed" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="8" Height="8" Fill="#FF0D9488" Margin="0,0,7,0" />
+                                                    <TextBlock Text="钢架 + 铝板轻量化版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <TextBlock Margin="15,3,0,0" Text="Q355B 主架 + 5052 铝板 · 减重约 500 kg" FontSize="11" Foreground="#FF64748B" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsSteelTrussAlDeckPresetActive}" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF0D9488" />
+                                            <Setter TargetName="SidePresetCard" Property="BorderThickness" Value="1.5" />
+                                            <Setter TargetName="SidePresetCard" Property="Background" Value="#FFF0FDFA" />
+                                            <Setter TargetName="SideMark" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF0D9488" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Margin="0,0,0,14"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Command="{Binding ApplyMaterialPresetCommand}"
+                                CommandParameter="AL_TRUSS_STEEL_PORTAL">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="SidePresetCard" Padding="11,9" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock x:Name="SideMark" DockPanel.Dock="Right" Text="✓ 当前" FontSize="10.5" FontWeight="Bold" Foreground="#FF4338CA" Visibility="Collapsed" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="8" Height="8" Fill="#FF4F46E5" Margin="0,0,7,0" />
+                                                    <TextBlock Text="全铝桁架 + 钢门架超轻版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <TextBlock Margin="15,3,0,0" Text="6061-T6 铝架 + Q355B 门架 + 3003 铝板" FontSize="11" Foreground="#FF64748B" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsAlTrussSteelPortalPresetActive}" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                            <Setter TargetName="SidePresetCard" Property="BorderThickness" Value="1.5" />
+                                            <Setter TargetName="SidePresetCard" Property="Background" Value="#FFEEF2FF" />
+                                            <Setter TargetName="SideMark" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- 区块二：按检查车 4 个部位分别指定材料 -->
+                        <TextBlock Text="二、按检查车 4 个部位单独调整"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FF1E293B"
+                                   Margin="2,0,0,2" />
+                        <TextBlock Text="想单独更换某部位材质时在此调整，改完点下方应用"
+                                   FontSize="10.5"
+                                   Foreground="#FF64748B"
+                                   Margin="2,0,0,8" />
+
+                        <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="① 主承重桁架与端塔" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E293B" />
+                                <TextBlock Text="上/下弦杆、斜腹杆、爬梯与对接法兰" FontSize="10.5" Foreground="#FF64748B" Margin="0,1.5,0,6" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding TrussMaterialOptions}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Code"
+                                          SelectedValue="{Binding SelectedTrussMaterialCode, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="② 顶部轨道门架" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E293B" />
+                                <TextBlock Text="顶部固定/活动门架 · 规范强制钢材" FontSize="10.5" Foreground="#FF64748B" Margin="0,1.5,0,6" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding PortalMaterialOptions}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Code"
+                                          SelectedValue="{Binding SelectedPortalMaterialCode, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="③ 安全防护栏杆" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E293B" />
+                                <TextBlock Text="平台护栏 · 须与主桁架同为钢或同为铝" FontSize="10.5" Foreground="#FF64748B" Margin="0,1.5,0,6" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding GuardrailMaterialOptions}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Code"
+                                          SelectedValue="{Binding SelectedGuardrailMaterialCode, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,9">
+                            <StackPanel>
+                                <TextBlock Text="④ 走道踩踏花纹板" FontSize="12" FontWeight="SemiBold" Foreground="#FF1E293B" />
+                                <TextBlock Text="底部工作通道及两端作业平台铺板" FontSize="10.5" Foreground="#FF64748B" Margin="0,1.5,0,6" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding PlateMaterialOptions}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Code"
+                                          SelectedValue="{Binding SelectedPlateMaterialCode, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 实时合规提示条（悬停查看完整国标公式） -->
+                        <Border Padding="10,7"
+                                Margin="0,0,0,9"
+                                CornerRadius="8"
+                                BorderThickness="1"
+                                ToolTip="{Binding MaterialDraftPreviewTooltip}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#FFF0FDF4" />
+                                    <Setter Property="BorderBrush" Value="#FFBBF7D0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MaterialDraftHasError}" Value="True">
+                                            <Setter Property="Background" Value="#FFFFF1F2" />
+                                            <Setter Property="BorderBrush" Value="#FFFECDD3" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock FontSize="11"
+                                       LineHeight="17"
+                                       FontWeight="Medium"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding MaterialDraftPreviewSummary}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#FF166534" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MaterialDraftHasError}" Value="True">
+                                                <Setter Property="Foreground" Value="#FF9F1239" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+
+                        <!-- 主应用按钮 -->
+                        <Button Height="35"
+                                Margin="0,0,0,15"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Command="{Binding ApplyCustomZoneMaterialsCommand}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="SideApplyBtn" CornerRadius="9" Background="#FF1E293B">
+                                        <TextBlock Text="应用所选分部位材料配置"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="SideApplyBtn" Property="Background" Value="#FF0F172A" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="SideApplyBtn" Property="Background" Value="#FF334155" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- 区块三：库外新材料 AI 检索 -->
+                        <Border Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10" Padding="11,10">
+                            <StackPanel>
+                                <TextBlock Text="三、库外牌号 AI 检索并入库"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FF1E293B" />
+                                <TextBlock Text="输入内置库外的国标/欧标牌号，大模型自动检索物性并经国标公式核验，确认后永久加入下拉列表"
+                                           FontSize="10.5"
+                                           LineHeight="16"
+                                           Foreground="#FF64748B"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,8" />
+
+                                <Grid Margin="0,0,0,7">
+                                    <TextBox Height="32"
+                                             Padding="9,4"
+                                             FontSize="12"
+                                             Text="{Binding CustomMaterialSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Margin="10,0,8,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="11.5"
+                                               Foreground="#FF94A3B8"
+                                               IsHitTestVisible="False"
+                                               Text="输入牌号（如 S355J2 / Q295NH）">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CustomMaterialSearchText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+
+                                <ComboBox Margin="0,0,0,8"
+                                          Style="{StaticResource ModernComboBoxStyle}"
+                                          SelectedValuePath="Tag"
+                                          SelectedValue="{Binding SelectedLookupTargetZone, Mode=TwoWay}">
+                                    <ComboBoxItem Content="用于主承重桁架" Tag="Truss" />
+                                    <ComboBoxItem Content="用于顶部轨道门架" Tag="Portal" />
+                                    <ComboBoxItem Content="用于安全防护栏杆" Tag="Guardrail" />
+                                    <ComboBoxItem Content="用于走道花纹板" Tag="WalkwayPlate" />
+                                    <ComboBoxItem Content="仅收录进材料库" Tag="CatalogOnly" />
+                                </ComboBox>
+
+                                <Button Height="32"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        Command="{Binding SearchCustomMaterialWithAiCommand}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="SideAiBtn" CornerRadius="8" Background="#FFEEF2FF" BorderBrush="#FFC7D2FE" BorderThickness="1">
+                                                <TextBlock Text="AI 检索并复核入库"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#FF3730A3"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="SideAiBtn" Property="Background" Value="#FFE0E7FF" />
+                                                    <Setter TargetName="SideAiBtn" Property="BorderBrush" Value="#FF818CF8" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

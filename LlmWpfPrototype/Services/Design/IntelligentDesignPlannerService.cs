@@ -44,12 +44,34 @@ public sealed record FiveDomainParameterTarget(
     decimal PortalTf = 7.0m,
     decimal PortalTw = 10.0m,
     decimal GuardrailT = 3.0m,
-    decimal FlangeT = 20.0m)
+    decimal FlangeT = 20.0m,
+    string TrussMaterialCode = "Q355B",
+    string PortalMaterialCode = "Q355B",
+    string GuardrailMaterialCode = "Q355B",
+    string PlateMaterialCode = "")
 {
+    public string EffectivePlateMaterialCode =>
+        !string.IsNullOrWhiteSpace(PlateMaterialCode)
+            ? PlateMaterialCode
+            : (PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+
     public IReadOnlyDictionary<string, double> ToApdlNumericBindings(
         bool includeModal = false,
-        bool renderContours = false) =>
-        new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
+        bool renderContours = false,
+        bool modalPrestressed = true,
+        bool includeFatigue = true)
+    {
+        var trussMat = VehicleMaterialCatalogService.GetMaterial(TrussMaterialCode, "Q355B");
+        var portalMat = VehicleMaterialCatalogService.GetMaterial(PortalMaterialCode, "Q355B");
+        var guardMat = VehicleMaterialCatalogService.GetMaterial(
+            string.IsNullOrWhiteSpace(GuardrailMaterialCode) ? trussMat.Code : GuardrailMaterialCode,
+            trussMat.Code);
+        var plateMat = VehicleMaterialCatalogService.GetMaterial(EffectivePlateMaterialCode, PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+        var effectivePlateRatio = !string.IsNullOrWhiteSpace(PlateMaterialCode)
+            ? plateMat.DensityRatioVsSteel
+            : PlateMatRatio;
+
+        return new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
             ["UPPER_B"] = (double)UpperB,
             ["UPPER_H"] = (double)UpperH,
@@ -62,16 +84,26 @@ public sealed record FiveDomainParameterTarget(
             ["TOWER_T"] = (double)TowerT,
             ["T_PLATE_MID"] = (double)PlateMidT,
             ["T_PLATE_INC"] = (double)PlateIncT,
-            ["PLATE_MAT_RATIO"] = PlateMatRatio,
+            ["PLATE_MAT_RATIO"] = effectivePlateRatio,
             ["LIVE_MID_N"] = Math.Round(RatedLiveLoadKg * 0.5 * 9.80665, 2),
             ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2),
             ["PORTAL_TF"] = (double)PortalTf,
             ["PORTAL_TW"] = (double)PortalTw,
             ["GUARD_T"] = (double)GuardrailT,
             ["FLANGE_T"] = (double)FlangeT,
+            ["TRUSS_E"] = trussMat.ElasticModulusMpa,
+            ["TRUSS_NU"] = trussMat.PoissonRatio,
+            ["TRUSS_RHO"] = trussMat.DensityTonnePerMm3,
+            ["GUARD_E"] = guardMat.ElasticModulusMpa,
+            ["GUARD_NU"] = guardMat.PoissonRatio,
+            ["GUARD_RHO"] = guardMat.DensityTonnePerMm3,
+            ["PORTAL_RHO"] = portalMat.DensityTonnePerMm3,
             ["DO_MODAL"] = includeModal ? 1.0 : 0.0,
+            ["MODAL_PRESTRESS"] = modalPrestressed ? 1.0 : 0.0,
+            ["DO_FATIGUE"] = includeFatigue ? 1.0 : 0.0,
             ["DO_PNG"] = renderContours ? 1.0 : 0.0
         };
+    }
 }
 
 public sealed record ParsedEngineeringDemand(
@@ -152,7 +184,7 @@ public sealed record IntelligentDesignPlanResult(
         sb.AppendLine("     - `### 二、整车结构受力诊断与优化机理`：结合下方各结构部位健康画像，用 2~3 条精准洞察讲清“主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及拼接法兰的受力瓶颈与高杠杆冗余区在哪、为什么优先动这些部位”；");
         sb.AppendLine("     - `### 三、为您生成的 3 套整车梯度方案横向对比`：必须先用 Markdown 表格并列展示全部 3 套候选方案（统一按 `方案1` / `方案2` / `方案3` 顺序命名，并在最优项标出 `★ 首选推荐`），每行必须包含：方案定位、核心改动部位（含上部H150门架/法兰/护栏协同说明）、总重/减重、满载应力/挠度、偏载+6级风挠度/侧摆、核心取舍；表格后再用 1~2 句话说明推荐理由；");
         sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：用定量实算证据说明为什么排除其他改法，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演三维联动改模，或直接说出新的权重偏好。");
-        sb.AppendLine("  2) 回复中的所有方案编号请统一称呼为 `方案1`、`方案2`、`方案3`（不要混用未交代过的“方案A/方案B”内部代号），数值严格引用下方实算数据，严禁编造新数值。");
+        sb.AppendLine("  2) 回复中的所有方案编号请统一称呼为 `方案1`、`方案2`、`方案3`（不要混用未交代过的“方案A/方案B”内部代号），数值严格引用下方实算数据，严禁编造新数值；下方实算方案为物理参考锚点（Reference Anchors），若用户提出了非标定制活载或特殊组合权重（如 2.0 吨 / 2.2 吨等），请充分结合 8 域力学机理给出针对性定制推理，并提示用户可一键启动「大模型 ReAct 自主多轮实算寻优」让大模型直接定制参数并闭环调用 ANSYS 18.0 求解验证。");
         sb.AppendLine($"- 已识别用户工程需求视角：主视角={FormatPerspective(Demand.PrimaryPerspective)}" +
                       (Demand.ActivePerspectives.Count > 1
                           ? $"；兼顾视角={string.Join("、", Demand.ActivePerspectives.Skip(1).Select(FormatPerspective))}"
@@ -262,6 +294,11 @@ public sealed record IntelligentDesignPlanResult(
                 Prompt: $"按方案{second.Num}同步修改 SolidWorks 模型",
                 Kind: "Cad"));
         }
+
+        actions.Add(new ChatSuggestedAction(
+            Label: "🤖 让大模型自主多轮实算寻优（最多3轮）",
+            Prompt: $"请针对「{FormatPerspective(Demand.PrimaryPerspective)}，额定活载 {Demand.TargetRatedLiveLoadKg:0} kg」让大模型自主多轮实算寻优（最多3轮）",
+            Kind: "Sim"));
 
         // Add one contrasting engineering perspective chip so user feels live multi-perspective exploration!
         var exploreAction = Demand.PrimaryPerspective switch

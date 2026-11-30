@@ -146,7 +146,139 @@ public sealed partial class LlmService : ILlmService
 
     }
 
+    public bool IsLiveLlmAvailable
+    {
+        get
+        {
+            var mode = NormalizeMode(_options.Mode);
+            if (mode == LocalMode)
+            {
+                return true;
+            }
 
+            if (mode == CloudMode)
+            {
+                return !string.IsNullOrWhiteSpace(GetApiKey());
+            }
+
+            return false;
+        }
+    }
+
+    public async Task<string> CompleteAgentPromptAsync(
+        string systemPrompt,
+        string userPrompt,
+        IReadOnlyList<LlmImagePayload>? images = null,
+        Action<string>? onStreamingDelta = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(systemPrompt) || string.IsNullOrWhiteSpace(userPrompt))
+        {
+            throw new ArgumentException("Agent 系统提示词与用户输入不能为空。");
+        }
+
+        var mode = NormalizeMode(_options.Mode);
+        if (mode == MockMode)
+        {
+            throw new InvalidOperationException("当前为离线模拟模式，无法执行云端大模型 Agent 推理。");
+        }
+
+        EnsureProviderIsSupported();
+
+        var apiKey = GetApiKey(out var keySource);
+        if (mode == CloudMode && string.IsNullOrWhiteSpace(apiKey))
+        {
+            var envName = string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName.Trim();
+            throw new InvalidOperationException($"未检测到云端大模型 API Key（{envName} 为空，请点击右上角「配置 Key」输入）。");
+        }
+
+        if (string.IsNullOrWhiteSpace(_options.ApiBaseUrl))
+        {
+            throw new InvalidOperationException("ApiBaseUrl cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_options.Model))
+        {
+            throw new InvalidOperationException("Model cannot be empty.");
+        }
+
+        var requestUrl = BuildChatCompletionsUrl(_options.ApiBaseUrl);
+        var requestPath = TryGetRequestPath(requestUrl);
+        var shouldUseStreaming = ShouldUseStreaming(requestPath);
+        var requestId = Guid.NewGuid().ToString("N");
+
+        EmitDiagnostic($"[LLM Agent] Sending agent turn. KeySource={keySource}; Stream={shouldUseStreaming}; Images={images?.Count ?? 0}");
+
+        var payload = BuildPayload(
+            userPrompt,
+            conversationHistory: null,
+            responseFormatMode: ResponseFormatMode.None,
+            systemPrompt: systemPrompt,
+            stream: shouldUseStreaming,
+            userImages: images);
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, requestUrl);
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        }
+
+        request.Headers.TryAddWithoutValidation("X-Client-Request-Id", requestId);
+        request.Content = new StringContent(
+            JsonSerializer.Serialize(payload, JsonOptions),
+            Encoding.UTF8,
+            "application/json");
+
+        try
+        {
+            using var response = await _httpClient.SendAsync(
+                request,
+                shouldUseStreaming ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead,
+                cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                EmitDiagnostic($"[LLM Agent] Failed HTTP={(int)response.StatusCode}; Body={Truncate(errorBody, RawErrorPreviewLimit)}");
+                throw new InvalidOperationException($"大模型 Agent 请求失败（HTTP {(int)response.StatusCode}）。");
+            }
+
+            string content;
+            if (shouldUseStreaming)
+            {
+                var streamingResult = await ReadStreamingChatCompletionAsync(response, cancellationToken, onStreamingDelta);
+                content = streamingResult.Content;
+            }
+            else
+            {
+                var responseText = await response.Content.ReadAsStringAsync(cancellationToken);
+                using var doc = JsonDocument.Parse(responseText);
+                content = doc.RootElement
+                    .GetProperty("choices")[0]
+                    .GetProperty("message")
+                    .GetProperty("content")
+                    .GetString() ?? string.Empty;
+            }
+
+            content = SanitizeExternalWebCitations(content).Trim();
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                throw new InvalidOperationException("大模型 Agent 返回内容为空。");
+            }
+
+            if (!string.IsNullOrEmpty(apiKey) && content.Contains(apiKey, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("响应疑似含凭据，已拦截。");
+            }
+
+            EmitDiagnostic($"[LLM Agent] Completed. Chars={content.Length}");
+            return content;
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException("大模型 Agent 推理超时，请检查网络连接或稍后重试。", ex);
+        }
+    }
 
     public async Task<LlmConnectionTestResult> ProbeConnectivityAsync(CancellationToken cancellationToken = default)
     {
@@ -158,8 +290,23 @@ public sealed partial class LlmService : ILlmService
                 "mock", "mock", null, null, null, null);
         }
 
-        var apiKey = GetApiKey();
+        var apiKey = GetApiKey(out var keySource);
         var apiKeyExists = !string.IsNullOrWhiteSpace(apiKey);
+        var envName = string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName.Trim();
+        EmitDiagnostic($"[LLM Probe] Mode={_options.Mode}; ApiKeyExists={apiKeyExists}; Source={keySource}");
+
+        if (NormalizeMode(_options.Mode) == CloudMode && !apiKeyExists)
+        {
+            return new LlmConnectionTestResult(
+                false, _options.ApiBaseUrl, _options.Model, false,
+                null, 0,
+                null, null, null, null, null, null, null,
+                string.Empty, string.Empty, null,
+                nameof(InvalidOperationException),
+                $"未检测到 API Key（环境变量 {envName} 为空，请点击右上角「配置 Key」输入）",
+                null);
+        }
+
         var stopwatch = Stopwatch.StartNew();
         try
         {
@@ -726,7 +873,8 @@ Current supported actions/commands:
 
             {
 
-                throw new InvalidOperationException("Cloud mode requires an API key from the configured environment variable.");
+                var envName = string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName.Trim();
+                throw new InvalidOperationException($"未检测到云端大模型 API Key（{envName} 为空），请点击右上角「配置 Key」输入本机加密 API Key。");
 
             }
 
@@ -1665,24 +1813,18 @@ Current supported actions/commands:
 
 
 
-    private string GetApiKey()
+    private string GetApiKey() => GetApiKey(out _);
 
+    private string GetApiKey(out string source)
     {
-
         if (!string.Equals(_options.Mode, CloudMode, StringComparison.OrdinalIgnoreCase))
-
         {
-
+            source = "非云端模式无需 Key";
             return string.Empty;
-
         }
 
-
-
-        var envName = string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName;
-
-        return Environment.GetEnvironmentVariable(envName) ?? string.Empty;
-
+        var envName = string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName.Trim();
+        return LocalSecretStore.ResolveApiKey(envName, out source);
     }
 
 

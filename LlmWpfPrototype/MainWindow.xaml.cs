@@ -595,4 +595,146 @@ public partial class MainWindow : Window
         var targetHeight = Math.Max(220d, ActualHeight * 0.30d);
         AdvancedDebugTabControl.Height = targetHeight;
     }
+
+    private void ConfigureApiKeyButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is null)
+        {
+            return;
+        }
+
+        var envName = _viewModel.ConfiguredApiKeyEnvName;
+        var currentKey = LocalSecretStore.ResolveApiKey(envName, out var currentSource);
+        var masked = LocalSecretStore.GetMaskedPreview(currentKey);
+
+        var dialog = new Window
+        {
+            Title = "配置云端大模型 API Key",
+            Owner = this,
+            Width = 500,
+            SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = System.Windows.Media.Brushes.White,
+            FontFamily = FontFamily
+        };
+
+        var root = new StackPanel { Margin = new Thickness(20) };
+        root.Children.Add(new TextBlock
+        {
+            Text = "配置 ChatGPT / OpenAI 兼容接口 API Key",
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(15, 23, 42))
+        });
+
+        root.Children.Add(new TextBlock
+        {
+            Margin = new Thickness(0, 6, 0, 12),
+            Text = $"当前模型：{_viewModel.ConfiguredModelName} · 环境变量名：{envName}\n当前状态：{currentSource}（{masked}）\n密钥仅通过 Windows DPAPI 在本机当前用户账户下加密存储，绝不写入项目代码或配置文件。",
+            FontSize = 12,
+            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(71, 85, 105)),
+            TextWrapping = TextWrapping.Wrap,
+            LineHeight = 19
+        });
+
+        root.Children.Add(new TextBlock
+        {
+            Text = "请输入新的 API Key（例如 sk-...）：",
+            FontSize = 12.5,
+            FontWeight = FontWeights.Medium,
+            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(51, 65, 85)),
+            Margin = new Thickness(0, 0, 0, 6)
+        });
+
+        var keyBox = new PasswordBox
+        {
+            Height = 34,
+            Padding = new Thickness(8, 5, 8, 5),
+            FontSize = 13,
+            VerticalContentAlignment = VerticalAlignment.Center
+        };
+        root.Children.Add(keyBox);
+
+        var syncUserEnvCheck = new System.Windows.Controls.CheckBox
+        {
+            Content = $"同时写入当前 Windows 用户环境变量 {envName}（推荐：直接双击启动程序也永久有效）",
+            IsChecked = true,
+            Margin = new Thickness(0, 10, 0, 16),
+            FontSize = 12,
+            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(51, 65, 85))
+        };
+        root.Children.Add(syncUserEnvCheck);
+
+        var buttonsPanel = new DockPanel { LastChildFill = false };
+        var clearBtn = new System.Windows.Controls.Button
+        {
+            Content = "清除本机 Key",
+            Padding = new Thickness(12, 6, 12, 6),
+            FontSize = 12.5,
+            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(185, 28, 28)),
+            Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(254, 242, 242)),
+            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(254, 202, 202)),
+            BorderThickness = new Thickness(1),
+            Cursor = System.Windows.Input.Cursors.Hand
+        };
+        DockPanel.SetDock(clearBtn, Dock.Left);
+        clearBtn.Click += (_, _) =>
+        {
+            LocalSecretStore.DeleteApiKey(envName, alsoClearUserEnvironment: syncUserEnvCheck.IsChecked == true);
+            dialog.DialogResult = true;
+            dialog.Close();
+        };
+
+        var cancelBtn = new System.Windows.Controls.Button
+        {
+            Content = "取消",
+            Padding = new Thickness(14, 6, 14, 6),
+            Margin = new Thickness(8, 0, 0, 0),
+            FontSize = 12.5,
+            IsCancel = true,
+            Cursor = System.Windows.Input.Cursors.Hand
+        };
+        DockPanel.SetDock(cancelBtn, Dock.Right);
+
+        var saveBtn = new System.Windows.Controls.Button
+        {
+            Content = "保存并测试连通",
+            Padding = new Thickness(16, 6, 16, 6),
+            FontSize = 12.5,
+            FontWeight = FontWeights.SemiBold,
+            IsDefault = true,
+            Foreground = System.Windows.Media.Brushes.White,
+            Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(2, 132, 199)),
+            BorderThickness = new Thickness(0),
+            Cursor = System.Windows.Input.Cursors.Hand
+        };
+        DockPanel.SetDock(saveBtn, Dock.Right);
+        saveBtn.Click += (_, _) =>
+        {
+            var entered = keyBox.Password?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(entered))
+            {
+                System.Windows.MessageBox.Show(dialog, "请输入有效的 API Key，或点击左下角「清除本机 Key」。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            LocalSecretStore.SaveApiKey(entered, envName, alsoPersistToUserEnvironment: syncUserEnvCheck.IsChecked == true);
+            dialog.DialogResult = true;
+            dialog.Close();
+        };
+
+        buttonsPanel.Children.Add(clearBtn);
+        buttonsPanel.Children.Add(cancelBtn);
+        buttonsPanel.Children.Add(saveBtn);
+        root.Children.Add(buttonsPanel);
+
+        dialog.Content = root;
+        dialog.Loaded += (_, _) => keyBox.Focus();
+
+        if (dialog.ShowDialog() == true)
+        {
+            _ = _viewModel.ProbeLlmConnectionAsync(isStartupProbe: false);
+        }
+    }
 }

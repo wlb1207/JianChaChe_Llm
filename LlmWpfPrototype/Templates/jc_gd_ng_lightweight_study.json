@@ -1,6 +1,6 @@
 {
   "templateFile": "jc_gd_ng_5domain_verified.inp",
-  "templateSha256": "2792ECB81A3F433AA10D15ED462F8E6CBDB28409737B4013BE30E48EF2C49772",
+  "templateSha256": "7605994730E7B43E724C6C5272D99FF94F986146B8593BEC87196BC3264B0F8F",
   "loadCase": "LC2 组合B（自重+走道板+偏载+6级侧风，GB/T 3811 & JT/T 1430）",
   "material": "Q355B（E=2.06e5 MPa，泊松比 0.28，密度 7850 kg/m3）",
   "supports": "BC3 顶部 4200 mm 门架左固定铰支 + 右活动滚动铰支（Y=0，释放 ROTZ）",
@@ -26,7 +26,16 @@
     "PORTAL_TW": 10.0,
     "GUARD_T": 3.0,
     "FLANGE_T": 20.0,
+    "TRUSS_E": 206000.0,
+    "TRUSS_NU": 0.28,
+    "TRUSS_RHO": 7.85e-9,
+    "GUARD_E": 206000.0,
+    "GUARD_NU": 0.28,
+    "GUARD_RHO": 7.85e-9,
+    "PORTAL_RHO": 7.85e-9,
     "DO_MODAL": 0.0,
+    "MODAL_PRESTRESS": 0.0,
+    "DO_FATIGUE": 0.0,
     "DO_PNG": 0.0
   },
   "baseline": {

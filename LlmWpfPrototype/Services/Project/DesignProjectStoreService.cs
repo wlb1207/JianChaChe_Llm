@@ -457,6 +457,7 @@ public sealed class DesignProjectStoreService
         project.CurrentVersionNumber++;
         project.Metrics.ConfirmedCadModifications++;
         project.IsWorkspaceMaterialized = true;
+        project.DesignStage = "Exploring";
         project.UpdatedAt = now;
 
         var checkpoint = CreateCheckpoint(project, project.CurrentVersionNumber, summary, elapsedMs);
@@ -471,6 +472,7 @@ public sealed class DesignProjectStoreService
         project.LowerChord = MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆");
         project.LowerTruss = MemberSectionSpecRecord.CreateBaseline("lower_truss", "下桁架");
         project.FiveDomainState = FiveDomainStateRecord.CreateBaseline();
+        project.DesignStage = "Exploring";
         project.CurrentVersionNumber++;
         project.UpdatedAt = DateTime.Now;
         project.VersionHistory.Add(CreateCheckpoint(project, project.CurrentVersionNumber, "重置恢复至母型基准 70×70×5 mm", 0));
@@ -606,6 +608,39 @@ public sealed class DesignProjectStoreService
             .Select(summary => (summary, TryLoadConversation(project.Id, summary.Id)))
             .ToList();
         return DesignReportWordExporter.Export(project, conversations, outputDirectory);
+    }
+
+    /// <summary>
+    /// Phase 1: Exploration-Silence -> Freeze/Release Gate entry point.
+    /// Evaluates all 4 release gates, freezes the milestone if passed, exports the multi-material
+    /// Word calculation book + matching runnable APDL script + release_manifest.json, and persists project state.
+    /// </summary>
+    public DesignReleaseExecutionResult ExecuteProjectFreezeAndRelease(
+        string projectId,
+        string reportsRootDirectory,
+        string? companyNameOverride = null,
+        string? bridgeProjectNameOverride = null,
+        string? docPrefixOverride = null,
+        string? releaseNotes = null)
+    {
+        var project = GetProjectById(projectId) ?? ActiveProject
+            ?? throw new InvalidOperationException("当前没有可定型发布的设计项目。");
+        var conversations = project.Conversations
+            .Select(summary => (summary, TryLoadConversation(project.Id, summary.Id)))
+            .ToList();
+        var result = DesignReleaseGateService.ExecuteFreezeAndRelease(
+            project,
+            conversations,
+            reportsRootDirectory,
+            companyNameOverride,
+            bridgeProjectNameOverride,
+            docPrefixOverride,
+            releaseNotes);
+        if (result.Succeeded)
+        {
+            SaveProject(project);
+        }
+        return result;
     }
 
     private void LoadOrInitialize()

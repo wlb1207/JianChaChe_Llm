@@ -63,6 +63,10 @@ public sealed class DesignProjectItemViewModel : ObservableObject
 
     public string VersionBadgeText => Record.VersionBadgeText;
 
+    public string StageBadgeText => Record.StageBadgeText;
+
+    public bool IsFrozen => Record.IsFrozen;
+
     public string WorkspaceBadgeText => Record.IsWorkspaceMaterialized ? "独立副本" : "按需生成";
 
     public string ArchiveActionText => Record.IsArchived ? "取消归档" : "归档项目";
@@ -96,6 +100,8 @@ public sealed class DesignProjectItemViewModel : ObservableObject
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(RawName));
         OnPropertyChanged(nameof(VersionBadgeText));
+        OnPropertyChanged(nameof(StageBadgeText));
+        OnPropertyChanged(nameof(IsFrozen));
         OnPropertyChanged(nameof(WorkspaceBadgeText));
         OnPropertyChanged(nameof(ArchiveActionText));
         OnPropertyChanged(nameof(PinActionText));
@@ -110,6 +116,14 @@ public sealed partial class MainViewModel
     private bool _isProjectFilterExpanded;
     private bool _isVersionPanelExpanded;
     private bool _isEditingProjectMeta;
+    private bool _isMaterialConfigPanelExpanded;
+    private bool _isAdvancedZoneMaterialExpanded;
+    private string _selectedTrussMaterialCode = "Q355B";
+    private string _selectedPortalMaterialCode = "Q355B";
+    private string _selectedGuardrailMaterialCode = "Q355B";
+    private string _selectedPlateMaterialCode = "Q355B";
+    private string _customMaterialSearchText = string.Empty;
+    private string _selectedLookupTargetZone = "Truss";
     private string _projectSearchKeyword = string.Empty;
     private string _projectFilterMode = "Active"; // All | Active | Archived
     private string _editingProjectName = string.Empty;
@@ -174,6 +188,204 @@ public sealed partial class MainViewModel
 
     public RelayCommand<DesignProjectItemViewModel> ExportProjectReportCommand { get; private set; } = null!;
     public RelayCommand<DesignProjectItemViewModel> ExportProjectWordReportCommand { get; private set; } = null!;
+    public RelayCommand<DesignProjectItemViewModel> FreezeAndReleaseProjectCommand { get; private set; } = null!;
+    public RelayCommand<string> ApplyMaterialPresetCommand { get; private set; } = null!;
+    public RelayCommand<string> SelectWelcomeMaterialPresetCommand { get; private set; } = null!;
+    public RelayCommand ToggleMaterialConfigPanelCommand { get; private set; } = null!;
+    public RelayCommand OpenMaterialConfigPanelCommand { get; private set; } = null!;
+    public RelayCommand ToggleAdvancedZoneMaterialCommand { get; private set; } = null!;
+    public RelayCommand OpenAdvancedZoneMaterialPanelCommand { get; private set; } = null!;
+    public RelayCommand ApplyCustomZoneMaterialsCommand { get; private set; } = null!;
+    public AsyncRelayCommand SearchCustomMaterialWithAiCommand { get; private set; } = null!;
+
+    public bool IsAdvancedZoneMaterialExpanded
+    {
+        get => _isAdvancedZoneMaterialExpanded;
+        set => SetProperty(ref _isAdvancedZoneMaterialExpanded, value);
+    }
+
+    public string ActiveMaterialPresetId
+    {
+        get
+        {
+            var s = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            return VehicleMaterialCatalogService.InferPresetId(
+                s.TrussMaterialCode, s.PortalMaterialCode, s.GuardrailMaterialCode, s.EffectivePlateMaterialCode);
+        }
+    }
+
+    public bool IsAllSteelPresetActive =>
+        string.Equals(ActiveMaterialPresetId, "ALL_STEEL_Q355B", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsSteelTrussAlDeckPresetActive =>
+        string.Equals(ActiveMaterialPresetId, "STEEL_TRUSS_AL_DECK", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsAlTrussSteelPortalPresetActive =>
+        string.Equals(ActiveMaterialPresetId, "AL_TRUSS_STEEL_PORTAL", StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<EngineeringMaterialSpec> TrussMaterialOptions =>
+        VehicleMaterialCatalogService.GetMaterialsForZone("Truss");
+
+    public IReadOnlyList<EngineeringMaterialSpec> PortalMaterialOptions =>
+        VehicleMaterialCatalogService.GetMaterialsForZone("Portal");
+
+    public IReadOnlyList<EngineeringMaterialSpec> GuardrailMaterialOptions =>
+        VehicleMaterialCatalogService.GetMaterialsForZone("Guardrail");
+
+    public IReadOnlyList<EngineeringMaterialSpec> PlateMaterialOptions =>
+        VehicleMaterialCatalogService.GetMaterialsForZone("WalkwayPlate");
+
+    public string CustomMaterialSearchText
+    {
+        get => _customMaterialSearchText;
+        set => SetProperty(ref _customMaterialSearchText, value);
+    }
+
+    public string SelectedLookupTargetZone
+    {
+        get => _selectedLookupTargetZone;
+        set => SetProperty(ref _selectedLookupTargetZone, value);
+    }
+
+    private void RefreshMaterialOptionLists()
+    {
+        OnPropertyChanged(nameof(TrussMaterialOptions));
+        OnPropertyChanged(nameof(PortalMaterialOptions));
+        OnPropertyChanged(nameof(GuardrailMaterialOptions));
+        OnPropertyChanged(nameof(PlateMaterialOptions));
+        SyncMaterialDraftFromActiveProject();
+    }
+
+    public bool IsMaterialConfigPanelExpanded
+    {
+        get => _isMaterialConfigPanelExpanded;
+        set
+        {
+            if (SetProperty(ref _isMaterialConfigPanelExpanded, value) && value)
+            {
+                SyncMaterialDraftFromActiveProject();
+            }
+        }
+    }
+
+    public string SelectedTrussMaterialCode
+    {
+        get => _selectedTrussMaterialCode;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            var prevIsAl = VehicleMaterialCatalogService.GetMaterial(_selectedTrussMaterialCode, "Q355B").IsAluminum;
+            if (SetProperty(ref _selectedTrussMaterialCode, value))
+            {
+                var nextIsAl = VehicleMaterialCatalogService.GetMaterial(value, "Q355B").IsAluminum;
+                if (prevIsAl != nextIsAl)
+                {
+                    // Auto-sync welded guardrail family with truss to avoid accidental dissimilar-metal lock
+                    _selectedGuardrailMaterialCode = value;
+                    OnPropertyChanged(nameof(SelectedGuardrailMaterialCode));
+                }
+                NotifyMaterialDraftPreviewChanged();
+            }
+        }
+    }
+
+    public string SelectedPortalMaterialCode
+    {
+        get => _selectedPortalMaterialCode;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _selectedPortalMaterialCode, value))
+            {
+                NotifyMaterialDraftPreviewChanged();
+            }
+        }
+    }
+
+    public string SelectedGuardrailMaterialCode
+    {
+        get => _selectedGuardrailMaterialCode;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _selectedGuardrailMaterialCode, value))
+            {
+                NotifyMaterialDraftPreviewChanged();
+            }
+        }
+    }
+
+    public string SelectedPlateMaterialCode
+    {
+        get => _selectedPlateMaterialCode;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _selectedPlateMaterialCode, value))
+            {
+                NotifyMaterialDraftPreviewChanged();
+            }
+        }
+    }
+
+    public bool MaterialDraftHasError =>
+        !VehicleMaterialCatalogService.ValidateAndResolveLimits(
+            SelectedTrussMaterialCode, SelectedPortalMaterialCode, SelectedGuardrailMaterialCode, SelectedPlateMaterialCode).IsValid;
+
+    public string MaterialDraftPreviewSummary
+    {
+        get
+        {
+            var val = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+                SelectedTrussMaterialCode, SelectedPortalMaterialCode, SelectedGuardrailMaterialCode, SelectedPlateMaterialCode);
+            if (!val.IsValid)
+            {
+                return "选材冲突：" + string.Join("；", val.Errors);
+            }
+
+            var truss = VehicleMaterialCatalogService.GetMaterial(SelectedTrussMaterialCode, "Q355B");
+            var deflRule = truss.IsAluminum
+                ? $"铝结构 L'/250（≤ {val.CantileverLiveDeflectionLimitMm:0.0} mm）"
+                : $"钢结构 L'/400（≤ {val.CantileverLiveDeflectionLimitMm:0.0} mm）";
+            var strengthDesc = truss.IsAluminum
+                ? $"{truss.Code} 焊态有效强度 {truss.WeldedHazStrengthMpa:0} MPa（GB 50429）"
+                : $"{truss.Code} 屈服强度 {truss.YieldStrengthMpa:0} MPa（国标许用上限将在仿真校核时自动套用）";
+            var galvHint = val.RequiresGalvanicIsolation ? " · 钢/铝接触面须加绝缘垫片" : string.Empty;
+            return $"选材合规 · 悬臂挠度按{deflRule}控制 · 主桁架采用 {strengthDesc}{galvHint}";
+        }
+    }
+
+    public string MaterialDraftPreviewTooltip
+    {
+        get
+        {
+            var truss = VehicleMaterialCatalogService.GetMaterial(SelectedTrussMaterialCode, "Q355B");
+            if (truss.IsAluminum)
+            {
+                return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 铝结构悬臂限值 L'/250 = 29.40 mm；GB 50429—2007 焊态热影响区（HAZ）有效强度 {truss.WeldedHazStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得许用上限 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa。";
+            }
+
+            return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 钢结构悬臂限值 L'/400 = 18.38 mm；GB/T 3811—2008 表22 按屈服强度 {truss.YieldStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得表22许用 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa（式28高强钢保守值 {truss.ConservativeComboAMpa:0.0} / {truss.ConservativeComboBMpa:0.0} / {truss.ConservativeComboCMpa:0.0} MPa）。";
+        }
+    }
+
+    private void NotifyMaterialDraftPreviewChanged()
+    {
+        OnPropertyChanged(nameof(MaterialDraftHasError));
+        OnPropertyChanged(nameof(MaterialDraftPreviewSummary));
+        OnPropertyChanged(nameof(MaterialDraftPreviewTooltip));
+    }
+
+    private void SyncMaterialDraftFromActiveProject()
+    {
+        var state = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        _selectedTrussMaterialCode = VehicleMaterialCatalogService.GetMaterial(state.TrussMaterialCode, "Q355B").Code;
+        _selectedPortalMaterialCode = VehicleMaterialCatalogService.GetMaterial(state.PortalMaterialCode, "Q355B").Code;
+        _selectedGuardrailMaterialCode = VehicleMaterialCatalogService.GetMaterial(state.GuardrailMaterialCode, _selectedTrussMaterialCode).Code;
+        _selectedPlateMaterialCode = VehicleMaterialCatalogService.GetMaterial(state.EffectivePlateMaterialCode, "Q355B").Code;
+        OnPropertyChanged(nameof(SelectedTrussMaterialCode));
+        OnPropertyChanged(nameof(SelectedPortalMaterialCode));
+        OnPropertyChanged(nameof(SelectedGuardrailMaterialCode));
+        OnPropertyChanged(nameof(SelectedPlateMaterialCode));
+        NotifyMaterialDraftPreviewChanged();
+    }
 
     public AsyncRelayCommand OpenCurrentProjectModelCommand { get; private set; } = null!;
 
@@ -190,6 +402,18 @@ public sealed partial class MainViewModel
     public bool HasActiveProject => ActiveProject is not null;
 
     public string ActiveProjectDisplayName => ActiveProject?.Name ?? string.Empty;
+
+    public string ActiveProjectStageBadge => ActiveProject?.StageBadgeText ?? string.Empty;
+
+    public bool ActiveProjectIsFrozen => ActiveProject?.IsFrozen ?? false;
+
+    public string ActiveProjectMaterialSummary => ActiveProject is null
+        ? string.Empty
+        : VehicleMaterialCatalogService.FormatMaterialProfileCompact(ActiveProject.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline());
+
+    public string ActiveProjectMaterialShortBadge => ActiveProject is null
+        ? string.Empty
+        : VehicleMaterialCatalogService.FormatMaterialShortButtonLabel(ActiveProject.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline());
 
     public bool HasZeroProjects => (_projectStore?.Projects.Count ?? 0) == 0;
 
@@ -302,6 +526,12 @@ public sealed partial class MainViewModel
     public bool IsLlmStatusMock => string.Equals(_llmRuntimeStatus, "离线模拟", StringComparison.Ordinal);
 
     public string LlmStatusTooltip => _llmStatusTooltip;
+
+    public string ConfiguredApiKeyEnvName =>
+        string.IsNullOrWhiteSpace(_options.ApiKeyEnvName) ? "OPENAI_API_KEY" : _options.ApiKeyEnvName.Trim();
+
+    public string ConfiguredModelName =>
+        string.IsNullOrWhiteSpace(_options.Model) ? "未配置模型" : _options.Model.Trim();
 
     private void SetLlmRuntimeStatus(string status, string? tooltip = null)
     {
@@ -668,6 +898,133 @@ public sealed partial class MainViewModel
             StatusMessage = $"已导出图文 Word 计算书：{Path.GetFileName(path)}（位于 reports 目录）";
             AddAssistantMessage($"已生成项目《{target.Name}》图文 Word 设计计算书：`{Path.GetFileName(path)}`（包含截面力学对比、工程规范边界核对清单、多方案对比矩阵、本机 ANSYS 实算留档、结构与有限元配图及版本演进时间线，保存在 `reports` 文件夹）。");
             PersistActiveConversationSnapshot();
+        });
+
+        FreezeAndReleaseProjectCommand = new RelayCommand<DesignProjectItemViewModel>(item =>
+        {
+            var target = item?.Record ?? ActiveProject;
+            if (target is null) return;
+            ExecuteFreezeAndReleaseForProject(target, out var reply, out var actions);
+            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
+            PersistActiveConversationSnapshot();
+        });
+
+        ApplyMaterialPresetCommand = new RelayCommand<string>(presetId =>
+        {
+            var target = ActiveProject;
+            if (target is null || string.IsNullOrWhiteSpace(presetId)) return;
+            var preset = VehicleMaterialCatalogService.GetPreset(presetId);
+            if (preset is null) return;
+            var parsed = new ParsedMaterialSwitchCommand(
+                IsQueryOnly: false,
+                PresetId: preset.Id,
+                TrussMaterialCode: preset.TrussMaterialCode,
+                PortalMaterialCode: preset.PortalMaterialCode,
+                GuardrailMaterialCode: preset.GuardrailMaterialCode,
+                PlateMaterialCode: preset.PlateMaterialCode,
+                SummaryDescription: $"切换为【{preset.Name}】预设");
+            if (ApplyMaterialSwitchToProject(target, parsed, out var reply, out var actions))
+            {
+                SyncMaterialDraftFromActiveProject();
+                IsMaterialConfigPanelExpanded = false;
+            }
+            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
+            PersistActiveConversationSnapshot();
+        });
+
+        SelectWelcomeMaterialPresetCommand = new RelayCommand<string>(presetId =>
+        {
+            var target = ActiveProject;
+            if (target is null || string.IsNullOrWhiteSpace(presetId)) return;
+            var preset = VehicleMaterialCatalogService.GetPreset(presetId);
+            if (preset is null) return;
+            var parsed = new ParsedMaterialSwitchCommand(
+                IsQueryOnly: false,
+                PresetId: preset.Id,
+                TrussMaterialCode: preset.TrussMaterialCode,
+                PortalMaterialCode: preset.PortalMaterialCode,
+                GuardrailMaterialCode: preset.GuardrailMaterialCode,
+                PlateMaterialCode: preset.PlateMaterialCode,
+                SummaryDescription: $"选用【{preset.Name}】");
+            if (ApplyMaterialSwitchToProject(target, parsed, out _, out _))
+            {
+                SyncMaterialDraftFromActiveProject();
+                StatusMessage = $"已选定整车用材方案：{preset.Name}（上方简报与红线已同步更新，可直接点击第二步开始设计）";
+            }
+        });
+
+        ToggleMaterialConfigPanelCommand = new RelayCommand(() =>
+        {
+            if (ActiveProject is null) return;
+            IsMaterialConfigPanelExpanded = !IsMaterialConfigPanelExpanded;
+        });
+
+        OpenMaterialConfigPanelCommand = new RelayCommand(() =>
+        {
+            if (ActiveProject is null) return;
+            SyncMaterialDraftFromActiveProject();
+            IsMaterialConfigPanelExpanded = true;
+        });
+
+        ToggleAdvancedZoneMaterialCommand = new RelayCommand(() =>
+        {
+            IsAdvancedZoneMaterialExpanded = !IsAdvancedZoneMaterialExpanded;
+        });
+
+        OpenAdvancedZoneMaterialPanelCommand = new RelayCommand(() =>
+        {
+            if (ActiveProject is null) return;
+            SyncMaterialDraftFromActiveProject();
+            IsAdvancedZoneMaterialExpanded = true;
+            IsMaterialConfigPanelExpanded = true;
+        });
+
+        ApplyCustomZoneMaterialsCommand = new RelayCommand(() =>
+        {
+            var target = ActiveProject;
+            if (target is null) return;
+            var parsed = new ParsedMaterialSwitchCommand(
+                IsQueryOnly: false,
+                PresetId: null,
+                TrussMaterialCode: SelectedTrussMaterialCode,
+                PortalMaterialCode: SelectedPortalMaterialCode,
+                GuardrailMaterialCode: SelectedGuardrailMaterialCode,
+                PlateMaterialCode: SelectedPlateMaterialCode,
+                SummaryDescription: $"主桁架 {SelectedTrussMaterialCode} · 门架 {SelectedPortalMaterialCode} · 护栏 {SelectedGuardrailMaterialCode} · 走道板 {SelectedPlateMaterialCode}");
+            if (ApplyMaterialSwitchToProject(target, parsed, out var reply, out var actions))
+            {
+                SyncMaterialDraftFromActiveProject();
+                IsMaterialConfigPanelExpanded = false;
+            }
+            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
+            PersistActiveConversationSnapshot();
+        });
+
+        SearchCustomMaterialWithAiCommand = new AsyncRelayCommand(async () =>
+        {
+            var grade = (CustomMaterialSearchText ?? string.Empty).Trim();
+            if (ActiveProject is null || string.IsNullOrWhiteSpace(grade))
+            {
+                StatusMessage = "请先在输入框填写要检索的库外材料牌号（如 S355J2、Q295NH、7075-T6）。";
+                return;
+            }
+            var zone = string.IsNullOrWhiteSpace(SelectedLookupTargetZone) ? "Truss" : SelectedLookupTargetZone;
+            var zoneLabel = LlmMaterialLookupService.TranslateZoneName(zone);
+            IsMaterialConfigPanelExpanded = false;
+            CustomMaterialSearchText = string.Empty;
+            // Route through the unified chat task pipeline so user IMMEDIATELY sees their message bubble,
+            // live "🔍 正在调用大模型检索..." progress bar, Stop button, and automatic scroll-to-bottom!
+            var prompt = string.Equals(zone, "CatalogOnly", StringComparison.OrdinalIgnoreCase)
+                ? $"检索新材料 {grade}（仅收录进材料库）"
+                : $"检索新材料 {grade}（用于{zoneLabel}）";
+            if (SendQuickPromptCommand.CanExecute(prompt))
+            {
+                await SendQuickPromptCommand.ExecuteAsync(prompt);
+            }
+            else
+            {
+                await ExecuteAiMaterialLookupCoreAsync(grade, zone, prompt, task: null);
+            }
         });
 
         OpenCurrentProjectModelCommand = new AsyncRelayCommand(OpenCurrentProjectModelFromUiAsync, () => CanSwitchProjectOrConversation);
@@ -1294,6 +1651,18 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ActiveProject));
         OnPropertyChanged(nameof(HasActiveProject));
         OnPropertyChanged(nameof(ActiveProjectDisplayName));
+        OnPropertyChanged(nameof(ActiveProjectStageBadge));
+        OnPropertyChanged(nameof(ActiveProjectIsFrozen));
+        OnPropertyChanged(nameof(ActiveProjectMaterialSummary));
+        OnPropertyChanged(nameof(ActiveProjectMaterialShortBadge));
+        OnPropertyChanged(nameof(ActiveMaterialPresetId));
+        OnPropertyChanged(nameof(IsAllSteelPresetActive));
+        OnPropertyChanged(nameof(IsSteelTrussAlDeckPresetActive));
+        OnPropertyChanged(nameof(IsAlTrussSteelPortalPresetActive));
+        if (!IsMaterialConfigPanelExpanded)
+        {
+            SyncMaterialDraftFromActiveProject();
+        }
         OnPropertyChanged(nameof(HasZeroProjects));
         OnPropertyChanged(nameof(ShowEmptyProjectsState));
         OnPropertyChanged(nameof(EmptyProjectsHintText));

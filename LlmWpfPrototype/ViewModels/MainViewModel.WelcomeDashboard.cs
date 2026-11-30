@@ -199,11 +199,17 @@ public sealed partial class MainViewModel
         var versionTag = active?.VersionTag ?? "V0";
         var upper = active?.UpperChord ?? MemberSectionSpecRecord.CreateBaseline("upper_chord", "上弦杆");
         var lower = active?.LowerChord ?? MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆");
+        var fiveState = active?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var activeTrussMat = VehicleMaterialCatalogService.GetMaterial(fiveState.TrussMaterialCode, v.MaterialGrade);
+        var activePortalMat = VehicleMaterialCatalogService.GetMaterial(fiveState.PortalMaterialCode, v.MaterialGrade);
+        var activePlateMat = VehicleMaterialCatalogService.GetMaterial(fiveState.EffectivePlateMaterialCode, v.MaterialGrade);
+        var activeMatVal = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+            activeTrussMat.Code, activePortalMat.Code, fiveState.GuardrailMaterialCode, activePlateMat.Code);
 
         var upperEval = DesignBoundaryEvaluationService.EvaluateMemberSection(
-            upper.WidthMm, upper.HeightMm, upper.ThicknessMm, DesignBoundaryMemberRole.UpperChord, upper, profile);
+            upper.WidthMm, upper.HeightMm, upper.ThicknessMm, DesignBoundaryMemberRole.UpperChord, upper, profile, activeTrussMat);
         var lowerEval = DesignBoundaryEvaluationService.EvaluateMemberSection(
-            lower.WidthMm, lower.HeightMm, lower.ThicknessMm, DesignBoundaryMemberRole.LowerChord, lower, profile);
+            lower.WidthMm, lower.HeightMm, lower.ThicknessMm, DesignBoundaryMemberRole.LowerChord, lower, profile, activeTrussMat);
 
         var upperBrief = BuildMemberBrief(
             "上弦杆 · 斜桁架受拉主弦",
@@ -257,18 +263,33 @@ public sealed partial class MainViewModel
         var isKbReady = !kbSummary.StartsWith("未检测到", StringComparison.Ordinal);
         var kbBadgeText = FormatCompactKbBadge(kbSummary, isKbReady);
 
-        var cantileverLimit = Math.Round(v.CantileverLengthMm / jtt.SteelCantileverDeflectionDivisor, 1, MidpointRounding.AwayFromZero);
-        var allowableComboA = DesignBoundaryEvaluationService.ComputeAllowableStressMpa(v, g3811, g3811.SafetyFactorComboA);
-        var epsKRaw = (decimal)Math.Sqrt((double)(g50017.EpsilonKReferenceFyMpa / Math.Max(1m, v.YieldStrengthMpa)));
+        var isAlTruss = activeTrussMat.IsAluminum;
+        var cantDivisor = isAlTruss ? 250m : jtt.SteelCantileverDeflectionDivisor;
+        var cantileverLimit = Math.Round((decimal)activeMatVal.CantileverLiveDeflectionLimitMm, 1, MidpointRounding.AwayFromZero);
+        var allowableComboA = (decimal)activeTrussMat.ConservativeComboAMpa;
+        var epsKRaw = (decimal)Math.Sqrt((double)(g50017.EpsilonKReferenceFyMpa / Math.Max(1m, (decimal)activeTrussMat.YieldStrengthMpa)));
         var axialRatioLimit = Math.Round(g50017.AxialCompressionLocalStabilityFactor * epsKRaw, 1, MidpointRounding.AwayFromZero);
+
+        var stressChipText = isAlTruss
+            ? $"{activeTrussMat.Code} 焊态 HAZ 许用 ≈ {allowableComboA:0.#} MPa（GB 50429 组合A）"
+            : $"{activeTrussMat.Code} 许用应力 ≈ {allowableComboA:0.#} MPa（{g3811.StandardCode} 表22 组合A）";
+        var wallChipText = isAlTruss
+            ? $"铝型材最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（焊接结构下限）"
+            : $"闭口最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（{g3811.StandardCode} 表34 中等腐蚀）";
 
         var redlines = new[]
         {
-            $"悬臂挠度 ≤ {cantileverLimit:0.#} mm（{jtt.StandardCode} 表3 L'/{jtt.SteelCantileverDeflectionDivisor}）",
-            $"{v.MaterialGrade} 许用应力 ≈ {allowableComboA:0.#} MPa（{g3811.StandardCode} 表22 组合A）",
-            $"闭口最小壁厚 ≥ {g3811.ClosedSectionMinWallModerateMm:0.#} mm（{g3811.StandardCode} 表34 中等腐蚀）",
+            $"悬臂挠度 ≤ {cantileverLimit:0.#} mm（{jtt.StandardCode} 表3 L'/{cantDivisor:0}）",
+            stressChipText,
+            wallChipText,
             $"局部稳定 b₀/t ≤ {axialRatioLimit:0.#}（{g50017.StandardCode} 7.3.1 40εk）"
         };
+
+        var subtitleMaterialTag =
+            string.Equals(activeTrussMat.Code, activePortalMat.Code, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(activeTrussMat.Code, activePlateMat.Code, StringComparison.OrdinalIgnoreCase)
+                ? activeTrussMat.Code
+                : $"{activeTrussMat.Code}架 / {activePortalMat.Code}门 / {activePlateMat.Code}板";
 
         var hasFollowUpNote = active is not null && (active.CurrentVersionNumber > 0 || active.Conversations.Count > 1);
         var followUpNote = string.Empty;
@@ -293,7 +314,7 @@ public sealed partial class MainViewModel
             ProjectName: projectName,
             VersionTag: versionTag,
             ModelCodeBadge: v.VehicleName,
-            VehicleSubtitle: $"行业标准分类（{jtt.StandardCode}）：{v.StandardModelCode}（{v.StandardModelDescription}） · 总跨 {v.TotalSpanMm / 1000m:0.00} m · 两侧 {v.CantileverLengthMm / 1000m:0.00} m 大悬臂 · {v.MaterialGrade}",
+            VehicleSubtitle: $"行业标准分类（{jtt.StandardCode}）：{v.StandardModelCode}（{v.StandardModelDescription}） · 总跨 {v.TotalSpanMm / 1000m:0.00} m · 两侧 {v.CantileverLengthMm / 1000m:0.00} m 大悬臂 · {subtitleMaterialTag}",
             FollowUpNote: followUpNote,
             HasFollowUpNote: hasFollowUpNote,
             KbStatusText: kbBadgeText,

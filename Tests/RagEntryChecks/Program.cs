@@ -322,10 +322,15 @@ var rejectLegacy = typeof(KnowledgeDisclosureGuard).GetMethod("RejectKnowledgeOn
     BindingFlags.Static | BindingFlags.NonPublic)!;
 rejectLegacy.Invoke(null, new object?[] { historyAfterApdl, "刚才启动器打开了吗？" });
 
-// Polite editable-parameter query must NOT be blocked by '?' or '吗'.
+// Polite editable-parameter query must NOT be blocked by '?' or '吗', and must present plain 8-zone table + 4 quick chips + annotated vehicle diagram.
 var politeQueryReply = await SendAsync(vm, "能帮我查一下可编辑参数吗？");
-Require(llm.LastOptions?.ReplyOnlyMode == false && politeQueryReply.Text.Contains("当前可编辑项"),
-    "Polite editable-parameter query was blocked by question guard. " + politeQueryReply.Text);
+Require(llm.LastOptions?.ReplyOnlyMode == false &&
+        politeQueryReply.Text.Contains("当前可编辑项", StringComparison.Ordinal) &&
+        politeQueryReply.Text.Contains("悬臂端塔架与爬梯", StringComparison.Ordinal) &&
+        politeQueryReply.SuggestedActions.Count == 4 &&
+        politeQueryReply.AttachedImages.Count == 1 &&
+        !politeQueryReply.AttachedImages[0].RelativePath.Contains(":\\", StringComparison.Ordinal),
+    $"Polite editable-parameter query missing plain table / chips / diagram (chips={politeQueryReply.SuggestedActions.Count}, imgs={politeQueryReply.AttachedImages.Count}). {politeQueryReply.Text}");
 
 // Lower chord & lower truss MUST now require explicit confirmation, and side questions must preserve the pending plan.
 var updatesBeforeLowerChord = cad.Updates.Count;
@@ -3255,6 +3260,870 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 4B: SolidWorks empty-path fix, thinking-time withdraw-to-edit, Stop button toggle, and live SSE streaming pause-retain");
 }
 
+// =========================================================================
+// Stage 5: Genuine LLM-Driven ReAct Closed-Loop Agent + DPAPI Secret Store + Multimodal Reflection
+// =========================================================================
+{
+    // 1. Native Windows DPAPI LocalSecretStore round-trip (zero plaintext on disk) + accurate missing-key probe
+    var secretTemp = Path.Combine(Path.GetTempPath(), "LlmWpfSecretTest_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(secretTemp);
+    const string testEnvName = "SANLIU_STAGE5_DPAPI_KEY";
+    const string sampleSecret = "sk-stage5-demo-secret-9876543210";
+    try
+    {
+        LocalSecretStore.SaveApiKey(sampleSecret, testEnvName, alsoPersistToUserEnvironment: false, storeDirectoryOverride: secretTemp);
+        var secretFiles = Directory.GetFiles(secretTemp, "*.dpapi");
+        Require(secretFiles.Length == 1, "LocalSecretStore did not write encrypted .dpapi file.");
+        var rawFileText = Encoding.UTF8.GetString(File.ReadAllBytes(secretFiles[0]));
+        Require(!rawFileText.Contains(sampleSecret, StringComparison.Ordinal),
+            "DPAPI secret file leaked plaintext API key!");
+
+        var resolved = LocalSecretStore.ResolveApiKey(testEnvName, out var keySource, storeDirectoryOverride: secretTemp);
+        Require(resolved == sampleSecret && keySource.Contains("DPAPI", StringComparison.OrdinalIgnoreCase),
+            $"DPAPI resolve mismatch: resolvedLen={resolved.Length}, source={keySource}");
+
+        LocalSecretStore.DeleteApiKey(testEnvName, alsoClearUserEnvironment: false, storeDirectoryOverride: secretTemp);
+        var afterDelete = LocalSecretStore.ResolveApiKey(testEnvName, out _, storeDirectoryOverride: secretTemp);
+        Require(string.IsNullOrEmpty(afterDelete), "LocalSecretStore.DeleteApiKey did not clear secret.");
+
+        // Missing API key in Cloud mode MUST short-circuit before HTTP and report clear missing-key reason (NOT HTTP 401!)
+        var missingKeyLlm = new LlmService(new LlmOptions
+        {
+            Mode = "Cloud",
+            Provider = "OpenAI",
+            ApiBaseUrl = "https://example.invalid/v1",
+            Model = "gpt-test",
+            ApiKeyEnvName = "SANLIU_DEFINITELY_MISSING_KEY_999"
+        }, dictionary);
+        Require(!missingKeyLlm.IsLiveLlmAvailable, "Cloud LlmService without API key must report IsLiveLlmAvailable=false.");
+        var probeRes = await missingKeyLlm.ProbeConnectivityAsync();
+        Require(!probeRes.Succeeded &&
+                !probeRes.ApiKeyExists &&
+                probeRes.StatusCode is null &&
+                (probeRes.ExceptionMessage?.Contains("未检测到 API Key", StringComparison.Ordinal) ?? false),
+            $"Missing-key probe gave misleading status: HTTP={probeRes.StatusCode}, msg={probeRes.ExceptionMessage}");
+    }
+    finally
+    {
+        try { Directory.Delete(secretTemp, recursive: true); } catch { }
+    }
+
+    // 2. Cloud mode offline (no LLM key) vs online multimodal reflection + custom LLM parameter execution
+    var s5Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage5Agent_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s5Temp);
+    var s5Store = new DesignProjectStoreService(s5Temp, workspaceOptions);
+    var s5CloudOptions = new LlmOptions
+    {
+        Mode = "Cloud",
+        Provider = "OpenAI",
+        ApiBaseUrl = "https://example.invalid/v1",
+        Model = "gpt-6.1-sol",
+        ApiKeyEnvName = "SANLIU_STAGE5_FAKE_KEY"
+    };
+    var s5Llm = new FakeLlm();
+    var s5Vm = new MainViewModel(s5Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        s5CloudOptions, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s5Store);
+
+    // Valid minimal 1x1 PNG bytes so multimodal contour image loader attaches real PNGs
+    var tinyPngBytes = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1EAAAAASUVORK5CYII=");
+    var solvedRequests = new List<ApdlBatchRequest>();
+    s5Vm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        solvedRequests.Add(req);
+        var caseDir = Path.Combine(s5Temp, "runs", $"{req.CaseLabel}_{solvedRequests.Count}");
+        Directory.CreateDirectory(caseDir);
+        File.WriteAllText(Path.Combine(caseDir, "truss_case.db"), "mock db");
+        File.WriteAllBytes(Path.Combine(caseDir, "truss_case000.png"), tinyPngBytes);
+        File.WriteAllBytes(Path.Combine(caseDir, "truss_case001.png"), tinyPngBytes);
+        var upperB = req.NumericBindings["UPPER_B"];
+        var liveN = req.NumericBindings["LIVE_MID_N"];
+        var massTotal = upperB >= 80 ? 5280.0 : upperB >= 75 ? 5120.0 : 5480.0;
+        var lc2Defl = upperB >= 80 ? 15.10 : upperB >= 75 ? 16.40 : 17.85;
+        var lc2Stress = liveN > 10000 ? 132.5 : 110.2;
+        var metrics = new List<ApdlMetric>
+        {
+            new("mass_total", massTotal, "kg"), new("mass_steel", massTotal - 975.0, "kg"), new("mass_plate", 975.0, "kg"),
+            new("mass_g1", 890, "kg"), new("mass_g2", 890, "kg"), new("mass_g2c", 220, "kg"), new("mass_g3", 1420, "kg"), new("mass_g4", 710, "kg"),
+            new("mass_portal", 445, "kg"), new("mass_guard", 230, "kg"), new("mass_vehicle", massTotal + 675, "kg"),
+            new("lc1_smain", 96.4, "MPa"), new("lc1_uytip", 11.10, "mm"),
+            new("lc1_sg1", 72, "MPa"), new("lc1_sg2", 78, "MPa"), new("lc1_sg2c", 74, "MPa"), new("lc1_sg3", 96.4, "MPa"), new("lc1_sg4", 19.5, "MPa"),
+            new("lc2_smain", lc2Stress, "MPa"), new("lc2_uytip", lc2Defl, "mm"), new("lc2_uzmax", 14.80, "mm"),
+            new("lc2_sg1", 85, "MPa"), new("lc2_sg2", 89, "MPa"), new("lc2_sg2c", 86, "MPa"), new("lc2_sg3", lc2Stress, "MPa"), new("lc2_sg4", 21.0, "MPa"),
+            new("lc3_smain", 104.0, "MPa"), new("lc3_uytip", 11.95, "mm"),
+            new("lc4_smain", 118.5, "MPa"), new("lc4_uytip", 12.80, "mm"),
+            new("lc5_uytip", 2.95, "mm"),
+            new("portal_s_lc1", 44.0, "MPa"), new("portal_s_lc2", 71.2, "MPa"), new("portal_s_lc4", 49.5, "MPa")
+        };
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, caseDir, 0, metrics, "OK"));
+    };
+
+    // 2a. Offline Cloud mode MUST NOT pretend local if-else rules are AI
+    var offlineSimReply = await SendAsync(s5Vm, "用本地 ANSYS 实算复核基准车");
+    Require(offlineSimReply.Text.Contains("当前未连接云端大模型", StringComparison.Ordinal) &&
+            !offlineSimReply.SuggestedActions.Any(a => a.Prompt.Contains("下一轮减重建议", StringComparison.Ordinal)),
+        "Offline Cloud mode must report honest offline notice instead of local rule-engine diagnosis: " + offlineSimReply.Text);
+
+    // 2b. Online Cloud LLM multimodal reflection receives REAL 3D contour PNG images & authors custom non-preset 75x75/2200kg parameters
+    var reflectionImagesCount = 0;
+    s5Llm.AgentPromptHandler = (_, userPrompt, imgs, _) =>
+    {
+        reflectionImagesCount = imgs?.Count ?? 0;
+        Require(userPrompt.Contains("LC2 偏载+6级风", StringComparison.Ordinal), "Reflection prompt missing real ANSYS metrics.");
+        return Task.FromResult("""
+        ```json
+        {
+          "contour_observation": "LC2 位移云图显示最大变形集中于悬臂最远端，应力热点位于主桁架斜腹杆根部，端塔区呈深蓝低应力。",
+          "diagnosis": "当前方案整体安全裕度充裕，端塔应力利用率低于 10%，可定制 75x75x4.5 弦杆与 4.0mm 端塔兼顾 2200kg 活载。",
+          "converged": false,
+          "suggested_next_label": "大模型反思定制 75×75 均衡提载方案",
+          "suggested_next_action_label": "🤖 一键实算大模型推荐的下一轮参数",
+          "rationale": "提升上/下弦外廓至 75mm 并收薄高冗余端塔",
+          "suggested_next_parameters": {
+            "upper_b": 75, "upper_h": 75, "upper_t": 4.5,
+            "lower_b": 75, "lower_h": 75, "lower_t": 4.5,
+            "col70_t": 4.5, "web_t": 4.5, "tower_t": 4.0,
+            "plate_mid_t": 3.5, "plate_inc_t": 3.5, "plate_material": "steel",
+            "rated_live_load_kg": 2200,
+            "portal_tf": 6.5, "portal_tw": 9.0,
+            "guardrail_t": 4.0, "flange_t": 18.0
+          }
+        }
+        ```
+        """);
+    };
+
+    var reflectedReply = await SendAsync(s5Vm, "用本地 ANSYS 实算复核基准车");
+    Require(reflectionImagesCount == 2 &&
+            reflectedReply.Text.Contains("大模型多模态云图实算反思", StringComparison.Ordinal) &&
+            reflectedReply.Text.Contains("最大变形集中于悬臂最远端", StringComparison.Ordinal) &&
+            reflectedReply.SuggestedActions.Any(a => a.Prompt.Contains("一键实算大模型推荐的下一轮参数", StringComparison.Ordinal)),
+        $"Multimodal LLM reflection did not receive 2 PNGs or render LLM custom suggestion (imgs={reflectionImagesCount}): {reflectedReply.Text}");
+
+    // Clicking the LLM-authored next-step chip MUST run ANSYS with LLM's custom 75x75 & 2200kg parameters!
+    var llmNextReply = await SendAsync(s5Vm, "一键实算大模型推荐的下一轮参数");
+    var lastCustomReq = solvedRequests[^1];
+    Require(Math.Abs(lastCustomReq.NumericBindings["UPPER_B"] - 75.0) < 0.01 &&
+            Math.Abs(lastCustomReq.NumericBindings["GUARD_T"] - 4.0) < 0.01 &&
+            Math.Abs(lastCustomReq.NumericBindings["FLANGE_T"] - 18.0) < 0.01 &&
+            llmNextReply.Text.Contains("2200 kg", StringComparison.Ordinal),
+        "One-click LLM reflected next-step did not execute LLM custom 75x75/2200kg parameters in ANSYS.");
+
+    // 3. Genuine Multi-Round LLM ReAct Loop with Guardrail Violation -> LLM Self-Correction -> 2nd Round Convergence -> Word Export
+    var reactStep = 0;
+    s5Llm.AgentPromptHandler = (sysPrompt, userPrompt, imgs, _) =>
+    {
+        reactStep++;
+        if (reactStep == 1)
+        {
+            // Intentionally violate TWO hard guardrails (3.0mm steel walkway plate + 12.0mm portal web) to verify LLM self-correction!
+            return Task.FromResult("""
+            {
+              "thought": "初稿尝试把钢走道板减到 3.0mm 并加厚门架腹板到 12mm。",
+              "scheme_label": "初稿越界试探方案",
+              "parameters": {
+                "upper_b": 75, "upper_h": 75, "upper_t": 4.5,
+                "lower_b": 75, "lower_h": 75, "lower_t": 4.5,
+                "col70_t": 4.5, "web_t": 4.5, "tower_t": 4.0,
+                "plate_mid_t": 3.0, "plate_inc_t": 3.0, "plate_material": "steel",
+                "rated_live_load_kg": 2200,
+                "portal_tf": 7.0, "portal_tw": 12.0,
+                "guardrail_t": 4.0, "flange_t": 18.0
+              }
+            }
+            """);
+        }
+        if (reactStep == 2)
+        {
+            // Confirm physical guardrail feedback was fed BACK to LLM!
+            Require(userPrompt.Contains("3.5 kN", StringComparison.Ordinal) &&
+                    userPrompt.Contains("9 号槽钢", StringComparison.Ordinal),
+                "Physics guardrail violations were NOT fed back to the LLM for self-correction!");
+            return Task.FromResult("""
+            {
+              "thought": "已吸收物理与零干涉护栏反馈：将钢走道板恢复至 3.5mm 且门架腹板保持 9.0mm，避免踩踏超限与 9 号槽钢干涉。",
+              "scheme_label": "2.2吨抗风自修正初轮方案",
+              "parameters": {
+                "upper_b": 75, "upper_h": 75, "upper_t": 4.5,
+                "lower_b": 75, "lower_h": 75, "lower_t": 4.5,
+                "col70_t": 4.5, "web_t": 4.5, "tower_t": 4.0,
+                "plate_mid_t": 3.5, "plate_inc_t": 3.5, "plate_material": "steel",
+                "rated_live_load_kg": 2200,
+                "portal_tf": 6.5, "portal_tw": 9.0,
+                "guardrail_t": 4.0, "flange_t": 18.0
+              }
+            }
+            """);
+        }
+        if (reactStep == 3)
+        {
+            // Round 1 multimodal reflection -> request Round 2 refinement (80x80x4.5)
+            Require((imgs?.Count ?? 0) == 2, "Round 1 reflection in ReAct loop did not receive 3D contour images.");
+            return Task.FromResult("""
+            {
+              "contour_observation": "第1轮 LC2 云图悬臂端挠度 16.40mm，仍有进一步提刚空间。",
+              "diagnosis": "建议第2轮将上/下弦杆扩至 80×80×4.5 以进一步压低 2.2 吨偏载挠度。",
+              "converged": false,
+              "suggested_next_label": "2.2吨抗风 80×80 精修收敛方案",
+              "suggested_next_action_label": "🤖 一键实算大模型推荐的下一轮参数",
+              "rationale": "扩外廓至 80mm 提升悬臂刚度",
+              "suggested_next_parameters": {
+                "upper_b": 80, "upper_h": 80, "upper_t": 4.5,
+                "lower_b": 80, "lower_h": 80, "lower_t": 4.5,
+                "col70_t": 4.5, "web_t": 4.5, "tower_t": 4.0,
+                "plate_mid_t": 3.5, "plate_inc_t": 3.5, "plate_material": "steel",
+                "rated_live_load_kg": 2200,
+                "portal_tf": 6.5, "portal_tw": 9.0,
+                "guardrail_t": 4.0, "flange_t": 18.0
+              }
+            }
+            """);
+        }
+
+        // Round 2 reflection -> converged = true!
+        Require((imgs?.Count ?? 0) == 2, "Round 2 reflection in ReAct loop did not receive 3D contour images.");
+        return Task.FromResult("""
+        {
+          "contour_observation": "第2轮 LC2 悬臂挠度已压降至 15.10mm，应力与变形分布均匀。",
+          "diagnosis": "第2轮在 2200 kg 活载下实现净减重且悬臂刚度优异，所有规范与零干涉约束全面通过，收敛完成。",
+          "converged": true,
+          "suggested_next_label": null,
+          "suggested_next_action_label": null,
+          "rationale": "已收敛至 Pareto 平衡点",
+          "suggested_next_parameters": null
+        }
+        """);
+    };
+
+    var loopReply = await SendAsync(s5Vm, "请针对 2.2 吨额定活载与沿海抗风减重，让大模型自主多轮实算寻优（最多2轮）");
+    Require(loopReply.Text.Contains("大模型 ReAct 闭环自主多轮实算寻优报告", StringComparison.Ordinal) &&
+            loopReply.Text.Contains("拦截→LLM自修正", StringComparison.Ordinal) &&
+            loopReply.Text.Contains("2200 kg", StringComparison.Ordinal) &&
+            loopReply.AttachedImages.Count == 2 &&
+            loopReply.SuggestedActions.Any(a => a.Prompt.Contains("应用刚复核的方案到模型", StringComparison.Ordinal)),
+        "Autonomous ReAct optimization loop did not complete self-correction + 2-round convergence: " + loopReply.Text);
+
+    var s5Proj = s5Store.ActiveProject!;
+    Require(s5Proj.LlmOptimizationTrajectories.Count == 1 &&
+            s5Proj.LlmOptimizationTrajectories[0].Converged &&
+            s5Proj.LlmOptimizationTrajectories[0].Rounds.Count == 2 &&
+            !s5Proj.LlmOptimizationTrajectories[0].Rounds[0].GuardrailPassedInitially &&
+            s5Proj.LlmOptimizationTrajectories[0].Rounds[0].SelfCorrectedByLlm,
+        "LlmOptimizationTrajectoryRecord was not accurately persisted on DesignProjectRecord.");
+
+    // Verify Word .docx calculation book exports section 4.2 with full ReAct trajectory!
+    var s5DocxDir = Path.Combine(s5Temp, "word_out");
+    var s5DocxPath = DesignReportWordExporter.Export(s5Proj, [], s5DocxDir);
+    using (var z = System.IO.Compression.ZipFile.OpenRead(s5DocxPath))
+    {
+        var docEntry = z.GetEntry("word/document.xml")!;
+        using var sr = new StreamReader(docEntry.Open(), Encoding.UTF8);
+        var docXml = sr.ReadToEnd();
+        Require(docXml.Contains("附录 A  大模型 ReAct 闭环推理与自主多轮实算寻优轨迹", StringComparison.Ordinal) &&
+                docXml.Contains("拦截→大模型自修正", StringComparison.Ordinal),
+            "Exported Word calculation book did not include Appendix A LLM ReAct trajectory.");
+    }
+
+    try { Directory.Delete(s5Temp, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 5 LLM ReAct Agent: DPAPI secret store, accurate missing-key probe, multimodal 3D contour reflection, guardrail self-correction loop, and Word trajectory export");
+}
+
+// =========================================================================
+// Stage 6: GPT->8-Domain CAD Bridge Fix (V1 Stub Removed) + 4D Simulation
+// (Static + 12-Mode Prestressed Modal + GB/T 3811 & GB 50017 Dual-Standard Fatigue)
+// =========================================================================
+{
+    var s6Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage6_4D_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s6Temp);
+    var s6Store = new DesignProjectStoreService(Path.Combine(s6Temp, "projects"), workspaceOptions);
+    var s6SyncDir = Path.Combine(s6Temp, "apdl_sync");
+    var s6Llm = new FakeLlm();
+    var s6CloudOptions = new LlmOptions
+    {
+        Mode = "Cloud",
+        Provider = "OpenAI",
+        ApiBaseUrl = "https://example.invalid/v1",
+        Model = "gpt-6.1-sol",
+        ApiKeyEnvName = "SANLIU_STAGE6_FAKE_KEY"
+    };
+    var s6Vm = new MainViewModel(s6Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        s6CloudOptions, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s6Store)
+    {
+        CadCaeApdlSyncDirectoryOverride = s6SyncDir
+    };
+
+    // 1. Reproduce exact 13:34 user incident: GPT returns non-chord parameters (G4 tower 4mm + G6 plate 3.5mm)
+    //    MUST bridge straight to 8-domain SolidWorks actuator (NEVER PendingMapping / V1 stub!)
+    s6Llm.AsyncDesignHandler = (_, _) => Task.FromResult("""
+    {
+      "reply": "好的，我将为您把端部塔架及上下爬梯方管壁厚改为 4 mm、全车走道花纹板厚度改为 3.5 mm。",
+      "actions": ["update_solidworks_dimensions"],
+      "commands": [],
+      "parameters": [
+        {"name": "端部塔架及上下爬梯方管壁厚", "value": "4", "unit": "mm"},
+        {"name": "全车走道花纹板与端平台板厚度", "value": "3.5", "unit": "mm"}
+      ],
+      "needConfirmation": true,
+      "questions": []
+    }
+    """);
+    var bridgePreviewReply = await SendAsync(s6Vm, "把刚才那两个轻量部位按建议调一下");
+    s6Llm.AsyncDesignHandler = null;
+    Require(s6Vm.HasPendingCadConfirmation &&
+            bridgePreviewReply.Text.Contains("SolidWorks", StringComparison.OrdinalIgnoreCase) &&
+            bridgePreviewReply.Text.Contains("22 个独立零件", StringComparison.Ordinal) &&
+            bridgePreviewReply.Text.Contains("153 个总装实例", StringComparison.Ordinal) &&
+            !bridgePreviewReply.Text.Contains("尚未配置真实 SolidWorks 映射", StringComparison.Ordinal),
+        "GPT->8-Domain CAD bridge failed to route G4+G6 parameters to multi-domain actuator: " + bridgePreviewReply.Text);
+
+    var cadCallsBeforeBridge = cad.MutatingCalls;
+    var bridgeConfirmReply = await SendAsync(s6Vm, "确认修改，你直接改了吧");
+    Require(cad.MutatingCalls > cadCallsBeforeBridge &&
+            !bridgeConfirmReply.Text.Contains("尚未配置真实 SolidWorks 映射", StringComparison.Ordinal) &&
+            bridgeConfirmReply.Text.Contains("CAD/CAE 同源自动同步", StringComparison.Ordinal),
+        "Colloquial confirmation after GPT->8-Domain bridge failed or hit V1 stub: " + bridgeConfirmReply.Text);
+
+    // 2. Deterministic Dual-Standard Fatigue & Modal Resonance Math Audit (verbatim GB/T 3811 Table 31/33 + GB 50017 Ch 16)
+    var allowK3R078 = FatigueAndModalEvaluationService.ComputeGbt3811AllowableStressMpa(103.7, 0.7802, isCompression: false);
+    var allowK4R078 = FatigueAndModalEvaluationService.ComputeGbt3811AllowableStressMpa(62.2, 0.7802, isCompression: false);
+    var allowK3NegR = FatigueAndModalEvaluationService.ComputeGbt3811AllowableStressMpa(103.7, -0.5, isCompression: false);
+    // Exact check (r > 0): 1.67 * 103.7 / (1 - (1 - 103.7/220.5)*0.7802) = 295.16 MPa; K4 = 236.14 MPa; r=-0.5 -> 5/4*103.7 = 129.625 MPa
+    Require(Math.Abs(allowK3R078 - 295.16) < 0.25 &&
+            Math.Abs(allowK4R078 - 236.14) < 0.25 &&
+            Math.Abs(allowK3NegR - 129.625) < 0.10,
+        $"GB/T 3811 Table 31 allowable stress formula mismatch: K3(0.78)={allowK3R078:0.00}, K4(0.78)={allowK4R078:0.00}, K3(-0.5)={allowK3NegR:0.00}");
+    var goodmanSf = FatigueAndModalEvaluationService.ComputeModifiedGoodmanSafetyFactor(
+        sigmaMinMpa: 67.428, sigmaMaxMpa: 86.424, suMpa: 490.0, seMpa: 180.0);
+    Require(goodmanSf > 4.0 && goodmanSf < 5.5, $"Modified Goodman SF out of physical range: {goodmanSf:0.00}");
+
+    // 3. End-to-End 4D Simulation (Static + 12-Mode Prestressed Modal + Full-Mesh CSV E5 Fatigue + 6 Contour PNGs + Cloud LLM Reflection + Word 4.3/4.4)
+    var s6CaseDir = Path.Combine(s6Temp, "runs", "case_4d_full");
+    Directory.CreateDirectory(s6CaseDir);
+    var tinyPngBytes6 = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1EAAAAASUVORK5CYII=");
+    for (var imgIdx = 0; imgIdx < 6; imgIdx++)
+    {
+        File.WriteAllBytes(Path.Combine(s6CaseDir, $"truss_case00{imgIdx}.png"), tinyPngBytes6);
+    }
+    File.WriteAllText(Path.Combine(s6CaseDir, "truss_case.db"), "mock 4d db");
+    File.WriteAllText(Path.Combine(s6CaseDir, "solver.out"),
+        "***** PARTICIPATION FACTOR CALCULATION *****  X  DIRECTION\n  sum  1.36450  0.244200\n" +
+        "***** PARTICIPATION FACTOR CALCULATION *****  Y  DIRECTION\n  sum  3.28550  0.588000\n" +
+        "***** PARTICIPATION FACTOR CALCULATION *****  Z  DIRECTION\n  sum  4.32650  0.774300\n");
+    File.WriteAllText(Path.Combine(s6CaseDir, "fatigue_elem_stress.csv"),
+        "elem_id,dom_id,smin_lc6_mpa,smax_lc1_mpa,smax_lc2_mpa,ds_cyc_mpa,r_ratio,cx_mm,cy_mm,cz_mm\n" +
+        "101,1,45.20,66.80,77.30,21.60,0.6766,1200,400,0\n" +
+        "202,2,50.10,71.60,78.16,21.50,0.6997,1200,-400,0\n" +
+        "303,3,48.50,68.40,79.78,19.90,0.7091,0,0,0\n" +
+        "404,4,67.43,86.42,113.00,19.00,0.7802,3200,120,0\n" +
+        "505,5,15.00,21.04,17.54,6.04,0.7129,7200,600,0\n");
+
+    ApdlBatchRequest? captured4DReq = null;
+    s6Vm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        captured4DReq = req;
+        IReadOnlyList<ApdlMetric> m4d =
+        [
+            new("mass_total", 5587.63, "kg"), new("mass_steel", 4473.70, "kg"), new("mass_plate", 1113.93, "kg"),
+            new("mass_g1", 577.10, "kg"), new("mass_g2", 543.53, "kg"), new("mass_g2c", 182.82, "kg"),
+            new("mass_g3", 1277.57, "kg"), new("mass_g4", 805.42, "kg"),
+            new("mass_portal", 498.69, "kg"), new("mass_guard", 208.34, "kg"), new("mass_vehicle", 6086.32, "kg"),
+            new("lc1_smain", 86.424, "MPa"), new("lc1_uytip", 11.051, "mm"),
+            new("lc1_sg1", 66.805, "MPa"), new("lc1_sg2", 71.599, "MPa"), new("lc1_sg2c", 68.396, "MPa"),
+            new("lc1_sg3", 86.424, "MPa"), new("lc1_sg4", 21.039, "MPa"),
+            new("lc2_smain", 112.996, "MPa"), new("lc2_uytip", 15.842, "mm"), new("lc2_uzmax", 14.897, "mm"),
+            new("lc2_sg1", 77.298, "MPa"), new("lc2_sg2", 78.163, "MPa"), new("lc2_sg2c", 79.781, "MPa"),
+            new("lc2_sg3", 112.996, "MPa"), new("lc2_sg4", 17.540, "MPa"),
+            new("lc3_smain", 91.174, "MPa"), new("lc3_uytip", 11.624, "mm"),
+            new("lc4_smain", 95.923, "MPa"), new("lc4_uytip", 12.197, "mm"),
+            new("lc5_uytip", 2.336, "mm"),
+            new("portal_s_lc1", 40.668, "MPa"), new("portal_s_lc2", 66.581, "MPa"), new("portal_s_lc4", 44.901, "MPa"),
+            new("portal_s_lc6", 31.100, "MPa"), new("portal_ds_cyc", 9.568, "MPa"),
+            new("f_mode1", 1.2647, "Hz"), new("f_mode2", 1.3614, "Hz"), new("f_mode3", 2.2271, "Hz"),
+            new("f_mode4", 3.0012, "Hz"), new("f_mode5", 3.9188, "Hz"), new("f_mode6", 5.1492, "Hz"),
+            new("f_mode7", 6.4120, "Hz"), new("f_mode8", 7.8205, "Hz"), new("f_mode9", 8.9540, "Hz"),
+            new("f_mode10", 10.2110, "Hz"), new("f_mode11", 11.5890, "Hz"), new("f_mode12", 12.9261, "Hz")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, s6CaseDir, 0, m4d, "ok"));
+    };
+
+    var llm4DImageCount = 0;
+    var llm4DSawModalAndFatigue = false;
+    s6Llm.AgentPromptHandler = (_, userPrompt, imgs, _) =>
+    {
+        llm4DImageCount = imgs?.Count ?? 0;
+        llm4DSawModalAndFatigue = userPrompt.Contains("12 阶", StringComparison.Ordinal) &&
+                                  userPrompt.Contains("双国标疲劳校核", StringComparison.Ordinal) &&
+                                  userPrompt.Contains("E5", StringComparison.Ordinal);
+        return Task.FromResult("""
+        {
+          "contour_observation": "疲劳应力幅云图与前三阶预应力模态振型均表现平滑，无异常局部应力奇异。",
+          "diagnosis": "满载预应力一阶基频 1.265 Hz 避开低频风振，E5 级 K3/K4 疲劳安全系数充裕。",
+          "converged": true,
+          "suggested_next_label": null,
+          "suggested_next_action_label": null,
+          "rationale": "四维仿真全项达标",
+          "suggested_next_parameters": null
+        }
+        """);
+    };
+
+    var reply4D = await SendAsync(s6Vm, "用本地 ANSYS 对原车基准模型做强度刚度、前12阶预应力模态与 E5 疲劳全套实算");
+    Require(captured4DReq is not null &&
+            captured4DReq.NumericBindings["DO_MODAL"] == 1.0 &&
+            captured4DReq.NumericBindings["MODAL_PRESTRESS"] == 1.0 &&
+            captured4DReq.NumericBindings["DO_FATIGUE"] == 1.0 &&
+            reply4D.AttachedImages.Count == 6 &&
+            reply4D.Text.Contains("满载预应力模态（PSTRES,ON）", StringComparison.Ordinal) &&
+            reply4D.Text.Contains("f12=12.926 Hz", StringComparison.Ordinal) &&
+            reply4D.Text.Contains("E5", StringComparison.Ordinal) &&
+            reply4D.Text.Contains("GB/T 3811", StringComparison.Ordinal) &&
+            reply4D.Text.Contains("GB 50017", StringComparison.Ordinal) &&
+            reply4D.Text.Contains("BEAM188 梁单元名义应力", StringComparison.Ordinal) &&
+            llm4DImageCount == 3 &&
+            llm4DSawModalAndFatigue &&
+            !reply4D.Text.Contains(":\\", StringComparison.Ordinal),
+        $"4D simulation verification failed (imgs={reply4D.AttachedImages.Count}, llmImgs={llm4DImageCount}, llmSaw={llm4DSawModalAndFatigue}): {reply4D.Text}");
+
+    // 4. Colloquial post-simulation CAD apply handoff ("确认修改，你直接改了吧") MUST queue 8-domain plan!
+    var colloquialApplyReply = await SendAsync(s6Vm, "确认修改，你直接改了吧");
+    Require(s6Vm.HasPendingCadConfirmation &&
+            colloquialApplyReply.Text.Contains("SolidWorks", StringComparison.OrdinalIgnoreCase) &&
+            !colloquialApplyReply.Text.Contains("尚未配置真实 SolidWorks 映射", StringComparison.Ordinal),
+        "Colloquial confirmation after ANSYS run did not hand off to 8-domain SolidWorks actuator: " + colloquialApplyReply.Text);
+
+    // 5. Export Word .docx and verify Sections 4.3 (12-mode modal), 4.4 (dual-standard fatigue), AND embedded fatigue/mode1~3 PNGs!
+    var s6Proj = s6Store.ActiveProject!;
+    var s6DocxDir = Path.Combine(s6Temp, "word_out");
+    var s6DocxPath = DesignReportWordExporter.Export(s6Proj, [], s6DocxDir);
+    using (var z = System.IO.Compression.ZipFile.OpenRead(s6DocxPath))
+    {
+        var docEntry = z.GetEntry("word/document.xml")!;
+        using var sr = new StreamReader(docEntry.Open(), Encoding.UTF8);
+        var docXml = sr.ReadToEnd();
+        var mediaPngs = z.Entries.Where(e => e.FullName.StartsWith("word/media/", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToList();
+        Require(docXml.Contains("4.3 模态动力学分析", StringComparison.Ordinal) &&
+                docXml.Contains("第 12 阶", StringComparison.Ordinal) &&
+                docXml.Contains("12.926 Hz", StringComparison.Ordinal) &&
+                docXml.Contains("4.4 结构疲劳强度与循环寿命校核", StringComparison.Ordinal) &&
+                docXml.Contains("E5", StringComparison.Ordinal) &&
+                docXml.Contains("3D 疲劳循环应力幅云图", StringComparison.Ordinal) &&
+                docXml.Contains("第 2 阶模态 3D 振型云图", StringComparison.Ordinal) &&
+                docXml.Contains("第 3 阶模态 3D 振型云图", StringComparison.Ordinal) &&
+                mediaPngs.Count >= 12,
+            $"Word report missing 4D modal/fatigue sections or 6 live contours (mediaPngs={mediaPngs.Count}).");
+    }
+
+    try { Directory.Delete(s6Temp, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 6 4D-Simulation & CAD-Bridge: GPT->8-domain bridge (V1 stub removed), colloquial apply, GB/T 3811+GB 50017 fatigue, 12-mode prestressed modal, 6 live 3D contours, LLM multimodal 4D reflection, and Word 4.3/4.4 export");
+}
+
+// =========================================================================
+// Stage 7: Enterprise Stamped Review-Grade Calculation Book & Standalone Blank Template
+// =========================================================================
+{
+    var s7Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage7Template_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s7Temp);
+    var blankTemplatePath = Path.Combine(s7Temp, "JC-GD-NG_标准计算说明书模板.docx");
+    DesignReportWordExporter.ExportStandardBlankTemplate(blankTemplatePath);
+    Require(File.Exists(blankTemplatePath) && new FileInfo(blankTemplatePath).Length > 100_000,
+        "Standalone blank calculation book template (.docx) was not generated.");
+
+    using (var zip = System.IO.Compression.ZipFile.OpenRead(blankTemplatePath))
+    {
+        var entries = zip.Entries.Select(e => e.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Require(entries.Contains("word/header1.xml") &&
+                entries.Contains("word/footer1.xml") &&
+                entries.Contains("word/styles.xml") &&
+                entries.Contains("word/document.xml"),
+            "Blank template missing running header/footer/styles OOXML parts.");
+
+        string ReadEntry(string name)
+        {
+            using var sr = new StreamReader(zip.GetEntry(name)!.Open(), Encoding.UTF8);
+            return sr.ReadToEnd();
+        }
+
+        var hdrXml = ReadEntry("word/header1.xml");
+        var ftrXml = ReadEntry("word/footer1.xml");
+        var styXml = ReadEntry("word/styles.xml");
+        var docXml = ReadEntry("word/document.xml");
+
+        // Ensure all XML parts parse cleanly
+        _ = System.Xml.Linq.XDocument.Parse(hdrXml);
+        _ = System.Xml.Linq.XDocument.Parse(ftrXml);
+        _ = System.Xml.Linq.XDocument.Parse(styXml);
+        _ = System.Xml.Linq.XDocument.Parse(docXml);
+
+        Require(hdrXml.Contains("桥梁检查车结构设计计算说明书", StringComparison.Ordinal) &&
+                ftrXml.Contains("PAGE", StringComparison.Ordinal) &&
+                ftrXml.Contains("NUMPAGES", StringComparison.Ordinal) &&
+                styXml.Contains("Heading1", StringComparison.Ordinal) &&
+                styXml.Contains("Heading2", StringComparison.Ordinal),
+            "Header, native PAGE/NUMPAGES footer, or outline Heading1/Heading2 styles missing.");
+
+        Require(docXml.Contains("titlePg", StringComparison.Ordinal) &&
+                docXml.Contains("文件签署与技术审定栏", StringComparison.Ordinal) &&
+                docXml.Contains("文件修订记录与目录导航", StringComparison.Ordinal) &&
+                docXml.Contains("第一章  工程概况、设计依据与材料许用指标", StringComparison.Ordinal) &&
+                docXml.Contains("239.9", StringComparison.Ordinal) &&
+                docXml.Contains("231.1", StringComparison.Ordinal) &&
+                docXml.Contains("第二章  整车 8 大结构域截面规格与六大规范边界核对", StringComparison.Ordinal) &&
+                docXml.Contains("G8", StringComparison.Ordinal) &&
+                docXml.Contains("第三章  设计载荷计算与工况组合", StringComparison.Ordinal) &&
+                docXml.Contains("125.0 Pa", StringComparison.Ordinal) &&
+                docXml.Contains("第五章  轨道支座反力、整机抗倾覆稳定性与抗风防滑验算", StringComparison.Ordinal) &&
+                docXml.Contains("表 54", StringComparison.Ordinal) &&
+                docXml.Contains("式 142~143", StringComparison.Ordinal) &&
+                docXml.Contains("第六章  关键连接（焊缝、高强度螺栓法兰）与局部构件校核", StringComparison.Ordinal) &&
+                docXml.Contains("10.9S", StringComparison.Ordinal) &&
+                docXml.Contains("第八章  综合校核结论、制造工艺与出厂验收要求", StringComparison.Ordinal) &&
+                !docXml.Contains("Stage 2.5", StringComparison.Ordinal) &&
+                !docXml.Contains("Moderate 合规", StringComparison.Ordinal) &&
+                !docXml.Contains("Severe 合规", StringComparison.Ordinal) &&
+                !docXml.Contains("Checkpoints", StringComparison.Ordinal) &&
+                !docXml.Contains(":\\", StringComparison.Ordinal),
+            "Enterprise review-grade calculation book template failed content/consistency/cleanliness audit.");
+    }
+
+    // Optional CLI trigger to refresh bundled standalone blank templates in Templates/ & reports/
+    if (args.Contains("--emit-standard-template", StringComparer.Ordinal))
+    {
+        var targets = new[]
+        {
+            @"e:\反力架\反力架\三六重工v2\LlmWpfPrototype\Templates\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx",
+            @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows\reports\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx"
+        };
+        foreach (var targetPath in targets)
+        {
+            try
+            {
+                DesignReportWordExporter.ExportStandardBlankTemplate(targetPath);
+                Console.WriteLine($"EMITTED_TEMPLATE: {targetPath}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                var altPath = Path.Combine(
+                    Path.GetDirectoryName(targetPath)!,
+                    $"JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板_{DateTime.Now:yyyyMMdd_HHmm}.docx");
+                DesignReportWordExporter.ExportStandardBlankTemplate(altPath);
+                Console.WriteLine($"EMITTED_TEMPLATE_ALT (primary open in Word/WPS): {altPath}");
+            }
+        }
+    }
+
+    try { Directory.Delete(s7Temp, recursive: true); } catch { }
+    Console.WriteLine("PASS Stage 7 Enterprise Review-Grade Calculation Book: formal cover/sign-off, running header & PAGE/NUMPAGES footer, dual 239.9/231.1 MPa basis, 8-domain table, loads/overturning/anti-slip/weld/10.9S bolt checks, detachable appendices, and zero dev jargon");
+}
+
+// =========================================================================
+// Stage 8: Phase 1 Per-Domain Material Presets, Multi-Material APDL & Freeze/Release Gate
+// =========================================================================
+{
+    var s8Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage8Phase1_" + Guid.NewGuid().ToString("N")[..8]);
+    var s8ReleaseDir = Path.Combine(s8Temp, "releases");
+    Directory.CreateDirectory(s8ReleaseDir);
+
+    // 1. Material catalog & guardrail verification (16 built-in industrial grades + 3 presets)
+    var s8CustomMatFile = Path.Combine(s8Temp, "custom-materials.json");
+    VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = s8CustomMatFile;
+    VehicleMaterialCatalogService.ResetCache();
+    try
+    {
+    var matCatalog = VehicleMaterialCatalogService.Load();
+    Require(matCatalog.Materials.Count >= 16 && matCatalog.Presets.Count >= 3 &&
+            matCatalog.Materials.Any(m => m.Code == "6082-T6") &&
+            matCatalog.Materials.Any(m => m.Code == "Q420B") &&
+            matCatalog.Materials.Any(m => m.Code == "304") &&
+            matCatalog.Materials.Any(m => m.Code == "5083-H116"),
+        $"Expected >=16 materials and >=3 presets, got {matCatalog.Materials.Count} / {matCatalog.Presets.Count}.");
+
+    var illegalPortal = VehicleMaterialCatalogService.ValidateAndResolveLimits("Q355B", "6061-T6", "Q355B", "Q355B");
+    Require(!illegalPortal.IsValid && illegalPortal.Errors.Any(e => e.Contains("JT/T 1430", StringComparison.Ordinal)),
+        "Material guardrail failed to block aluminum H150 portal.");
+
+    var illegalWeld = VehicleMaterialCatalogService.ValidateAndResolveLimits("Q355B", "Q355B", "6061-T6", "Q355B");
+    Require(!illegalWeld.IsValid && illegalWeld.Errors.Any(e => e.Contains("异种金属", StringComparison.Ordinal)),
+        "Material guardrail failed to block steel-truss + aluminum-guardrail dissimilar weld.");
+
+    var validAlTruss = VehicleMaterialCatalogService.ValidateAndResolveLimits("6061-T6", "Q355B", "6061-T6", "3003");
+    Require(validAlTruss.IsValid &&
+            Math.Abs(validAlTruss.CantileverLiveDeflectionLimitMm - 29.40) < 0.01 &&
+            validAlTruss.RequiresGalvanicIsolation,
+        $"Aluminum truss validation mismatch: valid={validAlTruss.IsValid}, lim={validAlTruss.CantileverLiveDeflectionLimitMm}, galv={validAlTruss.RequiresGalvanicIsolation}");
+
+    // 2. End-to-end ViewModel: Material query -> guardrail block -> client aluminum preset -> Release hard-block -> 4D multi-material solve -> Release pass -> Re-exploration
+    var s8Store = new DesignProjectStoreService(Path.Combine(s8Temp, "projects"), workspaceOptions);
+    var s8Proj = s8Store.ActiveProject!;
+    var s8Vm = new MainViewModel(
+        new FakeLlm(), dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s8Store)
+    {
+        ReleaseOutputDirectoryOverride = s8ReleaseDir
+    };
+
+    var queryMatReply = await SendAsync(s8Vm, "查看分部位材料库与一键预设");
+    Require(queryMatReply.Text.Contains("6061-T6", StringComparison.Ordinal) &&
+            queryMatReply.Text.Contains("Q355B", StringComparison.Ordinal) &&
+            queryMatReply.Text.Contains("全钢标准版", StringComparison.Ordinal),
+        "Material catalog query reply incomplete: " + queryMatReply.Text);
+
+    var blockedPortalReply = await SendAsync(s8Vm, "把上部门架改成 6061-T6 铝合金");
+    Require(blockedPortalReply.Text.Contains("护栏拦截", StringComparison.Ordinal) &&
+            string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase),
+        "Chat material guardrail did not block aluminum portal: " + blockedPortalReply.Text);
+
+    var switchAlReply = await SendAsync(s8Vm, "切换为全铝桁架+钢门架超轻版预设");
+    Require(string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.GuardrailMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PlateMaterialCode, "3003", StringComparison.OrdinalIgnoreCase) &&
+            s8Proj.FiveDomainState.PlateMidT >= 5.0m &&
+            switchAlReply.Text.Contains("29.40 mm", StringComparison.Ordinal) &&
+            Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
+        "Aluminum preset switch or exploration-silence failed: " + switchAlReply.Text);
+
+    // 2B. Verify WelcomeDashboard & compact header badge dynamically synchronize to 6061-T6 (zero stale Q355B / 18.4 mm conflict!)
+    Require(s8Vm.ActiveProjectMaterialShortBadge == "选材：6061铝架+钢门架" &&
+            s8Vm.WelcomeDashboard.VehicleSubtitle.Contains("6061-T6架 / Q355B门 / 3003板", StringComparison.Ordinal) &&
+            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("29.4 mm", StringComparison.Ordinal) && r.Contains("L'/250", StringComparison.Ordinal)) &&
+            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("6061-T6", StringComparison.Ordinal) && r.Contains("81.1 MPa", StringComparison.Ordinal)) &&
+            !s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("231.1 MPa", StringComparison.Ordinal)),
+        $"WelcomeDashboard still showed stale Q355B after switching to 6061-T6: badge={s8Vm.ActiveProjectMaterialShortBadge}; sub={s8Vm.WelcomeDashboard.VehicleSubtitle}; redlines={string.Join(" | ", s8Vm.WelcomeDashboard.RedlineItems)}");
+
+    // 3. Freeze/Release MUST be hard-blocked before running matching multi-material ANSYS solve
+    var blockedReleaseReply = await SendAsync(s8Vm, "确认最终定型并发布交付包");
+    Require(!s8Proj.IsFrozen &&
+            blockedReleaseReply.Text.Contains("硬拦截", StringComparison.Ordinal) &&
+            Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
+        "Release gate failed to hard-block unverified design: " + blockedReleaseReply.Text);
+
+    // 4. Run 4D ANSYS verification on active 6061-T6 aluminum truss + Q355B steel portal + 3003 plate
+    var s8CaseDir = Path.Combine(s8Temp, "runs", "case_al6061_4d");
+    Directory.CreateDirectory(s8CaseDir);
+    File.WriteAllText(Path.Combine(s8CaseDir, "truss_case.db"), "mock al db");
+    File.WriteAllText(Path.Combine(s8CaseDir, "fatigue_elem_stress.csv"),
+        "elem_id,dom_id,smin_lc6_mpa,smax_lc1_mpa,smax_lc2_mpa,ds_cyc_mpa,r_ratio,cx_mm,cy_mm,cz_mm\n" +
+        "404,4,24.51,43.44,71.82,18.93,0.5642,3200,120,0\n");
+
+    ApdlBatchRequest? capturedAlReq = null;
+    s8Vm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+    {
+        capturedAlReq = req;
+        // Return realistic aluminum-truss values (LC2 deflection 24.50 mm > 21.0 steel limit, but < 29.40 aluminum L'/250 limit!)
+        IReadOnlyList<ApdlMetric> alMetrics =
+        [
+            new("mass_total", 2037.68, "kg"), new("mass_steel", 1538.72, "kg"), new("mass_plate", 498.95, "kg"),
+            new("mass_g1", 198.48, "kg"), new("mass_g2", 186.93, "kg"), new("mass_g2c", 62.87, "kg"),
+            new("mass_g3", 439.42, "kg"), new("mass_g4", 277.02, "kg"),
+            new("mass_portal", 498.69, "kg"), new("mass_guard", 71.66, "kg"), new("mass_vehicle", 2536.37, "kg"),
+            new("lc1_smain", 43.436, "MPa"), new("lc1_uytip", 16.576, "mm"),
+            new("lc1_sg1", 31.2, "MPa"), new("lc1_sg2", 34.5, "MPa"), new("lc1_sg2c", 33.1, "MPa"),
+            new("lc1_sg3", 43.436, "MPa"), new("lc1_sg4", 10.2, "MPa"),
+            new("lc2_smain", 71.820, "MPa"), new("lc2_uytip", 24.500, "mm"), new("lc2_uzmax", 28.100, "mm"),
+            new("lc2_sg1", 49.0, "MPa"), new("lc2_sg2", 52.3, "MPa"), new("lc2_sg2c", 54.1, "MPa"),
+            new("lc2_sg3", 71.820, "MPa"), new("lc2_sg4", 12.1, "MPa"),
+            new("lc3_smain", 48.200, "MPa"), new("lc3_uytip", 18.300, "mm"),
+            new("lc4_smain", 52.901, "MPa"), new("lc4_uytip", 20.100, "mm"),
+            new("lc5_uytip", 6.989, "mm"),
+            new("portal_s_lc1", 19.8, "MPa"), new("portal_s_lc2", 42.1, "MPa"), new("portal_s_lc4", 24.0, "MPa"),
+            new("portal_s_lc6", 13.5, "MPa"), new("portal_ds_cyc", 6.3, "MPa"),
+            new("f_mode1", 1.2121, "Hz"), new("f_mode2", 1.3292, "Hz"), new("f_mode3", 2.1380, "Hz"),
+            new("f_mode4", 2.9001, "Hz"), new("f_mode5", 3.7450, "Hz"), new("f_mode6", 4.9802, "Hz"),
+            new("f_mode7", 6.1200, "Hz"), new("f_mode8", 7.4200, "Hz"), new("f_mode9", 8.6100, "Hz"),
+            new("f_mode10", 9.9500, "Hz"), new("f_mode11", 11.2100, "Hz"), new("f_mode12", 12.5595, "Hz")
+        ];
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, s8CaseDir, 0, alMetrics, "ok"));
+    };
+
+    var alSimReply = await SendAsync(s8Vm, "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算");
+    Require(capturedAlReq is not null &&
+            Math.Abs(capturedAlReq.NumericBindings["TRUSS_E"] - 69000.0) < 0.1 &&
+            Math.Abs(capturedAlReq.NumericBindings["TRUSS_RHO"] - 2.70e-9) < 1e-12 &&
+            Math.Abs(capturedAlReq.NumericBindings["GUARD_E"] - 69000.0) < 0.1 &&
+            Math.Abs(capturedAlReq.NumericBindings["PORTAL_RHO"] - 7.85e-9) < 1e-12 &&
+            alSimReply.Text.Contains("6061-T6", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("L'/250", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("29.40 mm", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("GB 50429", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("全部通过", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("悬臂挠度余量 16.7%", StringComparison.Ordinal) &&
+            Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
+        $"Multi-material aluminum 4D simulation failed: {alSimReply.Text}");
+
+    // 5. Explicit Freeze & Release Gate -> PASS and emit multi-material Word .docx + .mac + release_manifest.json
+    s8Proj.ReleaseCompanyName = "测试桥梁管养集团";
+    s8Proj.ReleaseBridgeProjectName = "长江某特大桥梁底固定轨道检查车工程";
+    var releasePassReply = await SendAsync(s8Vm, "确认最终定型并发布交付包");
+    Require(s8Proj.IsFrozen &&
+            s8Vm.ActiveProjectIsFrozen &&
+            s8Proj.FrozenVersionTag == "V0-R1" &&
+            s8Proj.ReleaseHistory.Count == 1 &&
+            releasePassReply.Text.Contains("方案已正式定型发布", StringComparison.Ordinal),
+        "Freeze & Release gate did not succeed after matching 4D solve: " + releasePassReply.Text);
+
+    var releaseDirs = Directory.GetDirectories(s8ReleaseDir, "Release_*");
+    Require(releaseDirs.Length == 1, $"Expected 1 Release_ directory, found {releaseDirs.Length}");
+    var relDocx = Directory.GetFiles(releaseDirs[0], "*.docx").Single();
+    var relMac = Directory.GetFiles(releaseDirs[0], "*.mac").Single();
+    var relManifest = Path.Combine(releaseDirs[0], "release_manifest.json");
+    Require(File.Exists(relManifest), "release_manifest.json missing in release package.");
+
+    var macText = File.ReadAllText(relMac, Encoding.ASCII);
+    Require(macText.Contains("TRUSS_E", StringComparison.Ordinal) && macText.Contains("69000", StringComparison.Ordinal),
+        "Released .mac script missing 6061-T6 TRUSS_E=69000 binding.");
+    var manifestJson = File.ReadAllText(relManifest, Encoding.UTF8);
+    Require(manifestJson.Contains("6061-T6", StringComparison.Ordinal) &&
+            manifestJson.Contains("3003", StringComparison.Ordinal) &&
+            manifestJson.Contains("\"allFourDimensionsVerified\": true", StringComparison.OrdinalIgnoreCase),
+        "release_manifest.json missing expected aluminum release metadata.");
+
+    using (var rz = System.IO.Compression.ZipFile.OpenRead(relDocx))
+    {
+        using var rsr = new StreamReader(rz.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+        var relDocXml = rsr.ReadToEnd();
+        _ = System.Xml.Linq.XDocument.Parse(relDocXml);
+        Require(relDocXml.Contains("6061-T6", StringComparison.Ordinal) &&
+                relDocXml.Contains("3003", StringComparison.Ordinal) &&
+                relDocXml.Contains("L'/250", StringComparison.Ordinal) &&
+                relDocXml.Contains("29.40", StringComparison.Ordinal) &&
+                relDocXml.Contains("ER4043", StringComparison.Ordinal) &&
+                relDocXml.Contains("测试桥梁管养集团", StringComparison.Ordinal) &&
+                relDocXml.Contains("长江某特大桥梁底固定轨道检查车工程", StringComparison.Ordinal) &&
+                relDocXml.Contains("正式定型受控版", StringComparison.Ordinal) &&
+                !relDocXml.Contains(":\\", StringComparison.Ordinal),
+            "Released multi-material Word calculation book failed aluminum/metadata/cleanliness checks.");
+    }
+
+    // 6. Post-freeze edit automatically returns project to Exploring & blocks stale release while keeping ReleaseHistory
+    var backToSteelReply = await SendAsync(s8Vm, "切换为全钢标准版预设");
+    Require(!s8Proj.IsFrozen &&
+            s8Proj.DesignStage == "Exploring" &&
+            s8Proj.ReleaseHistory.Count == 1 &&
+            backToSteelReply.Text.Contains("探索优化中", StringComparison.Ordinal),
+        "Post-freeze material edit did not return project to Exploring state: " + backToSteelReply.Text);
+
+    var blockedAfterChangeReply = await SendAsync(s8Vm, "确认最终定型并发布交付包");
+    Require(!s8Proj.IsFrozen &&
+            blockedAfterChangeReply.Text.Contains("硬拦截", StringComparison.Ordinal) &&
+            blockedAfterChangeReply.Text.Contains("主桁架材料", StringComparison.Ordinal),
+        "Release gate failed to detect post-freeze material change mismatch: " + blockedAfterChangeReply.Text);
+
+    // 7. Multi-part natural-language switching + hypothetical question guard + UI drawer ApplyCustomZoneMaterialsCommand
+    Require(!VehicleMaterialCatalogService.TryParseMaterialCommand("或者走道板换铝花纹板怎么样？", out _) &&
+            !VehicleMaterialCatalogService.TryParseMaterialCommand("Q355B的许用应力是多少？", out _),
+        "Hypothetical/normative question was falsely hijacked as a material switch command.");
+
+    var multiZoneReply = await SendAsync(s8Vm, "把主桁架改成 6061-T6，走道板用 3003，门架用 Q235B");
+    Require(string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.GuardrailMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PlateMaterialCode, "3003", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q235B", StringComparison.OrdinalIgnoreCase),
+        "Multi-part chat material switch failed: " + multiZoneReply.Text);
+
+    s8Vm.OpenMaterialConfigPanelCommand.Execute(null);
+    Require(s8Vm.IsMaterialConfigPanelExpanded &&
+            string.Equals(s8Vm.SelectedTrussMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Vm.SelectedPortalMaterialCode, "Q235B", StringComparison.OrdinalIgnoreCase),
+        "Material config panel did not sync active project state on open.");
+
+    s8Vm.SelectedTrussMaterialCode = "Q355D";
+    s8Vm.SelectedPlateMaterialCode = "5052-H32";
+    Require(!s8Vm.MaterialDraftHasError &&
+            string.Equals(s8Vm.SelectedGuardrailMaterialCode, "Q355D", StringComparison.OrdinalIgnoreCase),
+        "Material drawer failed to auto-sync guardrail family or validate Q355D+5052-H32.");
+
+    s8Vm.ApplyCustomZoneMaterialsCommand.Execute(null);
+    Require(!s8Vm.IsMaterialConfigPanelExpanded &&
+            string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "Q355D", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q235B", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(s8Proj.FiveDomainState.PlateMaterialCode, "5052-H32", StringComparison.OrdinalIgnoreCase),
+        "ApplyCustomZoneMaterialsCommand did not apply selected per-part materials.");
+
+    // 8. Out-of-catalog AI material lookup -> deterministic formula verification -> engineer confirmation -> permanent persistence + non-weldable 7075-T6 hard-block
+    var s8AiLlm = new FakeLlm();
+    var s8AiCloudOptions = new LlmOptions { Mode = "Cloud", Provider = "OpenAI", ApiBaseUrl = "https://example.invalid/v1", Model = "gpt-6.1-sol" };
+    var s8AiVm = new MainViewModel(
+        s8AiLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        s8AiCloudOptions, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s8Store)
+    {
+        ReleaseOutputDirectoryOverride = s8ReleaseDir
+    };
+
+    // Case A: Out-of-catalog European structural steel S355J2 -> deterministic dual allowable 239.9 / 231.1 MPa -> confirm & save to custom-materials.json
+    s8AiLlm.AgentPromptHandler = (_, _, _, _) => Task.FromResult("""
+    {
+      "found": true,
+      "code": "S355J2",
+      "display_name": "S355J2 欧标低温低合金结构钢",
+      "family": "Steel",
+      "standard_ref": "EN 10025-2",
+      "elastic_modulus_mpa": 210000,
+      "poisson_ratio": 0.28,
+      "density_kg_per_m3": 7850,
+      "yield_strength_mpa": 355,
+      "tensile_strength_mpa": 470,
+      "is_weldable": true,
+      "welded_haz_factor": 1.0,
+      "recommended_zones": ["Truss", "Portal", "Guardrail", "Flange"],
+      "process_note": "欧标 -20℃ 低温冲击结构钢，配套 E50/ER50-6 低氢焊材。",
+      "source_basis": "EN 10025-2:2019"
+    }
+    """);
+    var lookupS355Reply = await SendAsync(s8AiVm, "把主桁架换成 S355J2");
+    Require(lookupS355Reply.Text.Contains("AI 检索新材料参数确认卡", StringComparison.Ordinal) &&
+            lookupS355Reply.Text.Contains("S355J2", StringComparison.Ordinal) &&
+            lookupS355Reply.Text.Contains("239.9", StringComparison.Ordinal) &&
+            lookupS355Reply.Text.Contains("231.1", StringComparison.Ordinal) &&
+            lookupS355Reply.SuggestedActions.Any(a => a.Prompt == "确认保存并应用新材料"),
+        "AI material lookup card for S355J2 failed: " + lookupS355Reply.Text);
+
+    var confirmS355Reply = await SendAsync(s8AiVm, "确认保存并应用新材料");
+    Require(File.Exists(s8CustomMatFile) &&
+            File.ReadAllText(s8CustomMatFile, Encoding.UTF8).Contains("S355J2", StringComparison.Ordinal) &&
+            s8AiVm.TrussMaterialOptions.Any(m => m.Code == "S355J2") &&
+            string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "S355J2", StringComparison.OrdinalIgnoreCase) &&
+            confirmS355Reply.Text.Contains("永久保存至本机自定义材料库", StringComparison.Ordinal),
+        "Confirm & save custom AI material S355J2 failed: " + confirmS355Reply.Text);
+
+    // Case B: Non-weldable aerospace aluminum 7075-T6 -> MUST NOT be swallowed as 6061-T6, MUST be hard-blocked for welded truss!
+    s8AiLlm.AgentPromptHandler = (_, _, _, _) => Task.FromResult("""
+    {
+      "found": true,
+      "code": "7075-T6",
+      "display_name": "7075-T6 超硬航空铝合金",
+      "family": "Aluminum",
+      "standard_ref": "GB/T 3190 / AMS 4045",
+      "elastic_modulus_mpa": 71700,
+      "poisson_ratio": 0.33,
+      "density_kg_per_m3": 2810,
+      "yield_strength_mpa": 503,
+      "tensile_strength_mpa": 572,
+      "is_weldable": true,
+      "welded_haz_factor": 0.5,
+      "recommended_zones": ["Truss"],
+      "process_note": "超高强航空铝",
+      "source_basis": "GB/T 3190"
+    }
+    """);
+    var lookup7075Reply = await SendAsync(s8AiVm, "把主桁架改成 7075-T6 铝合金");
+    Require(lookup7075Reply.Text.Contains("7075-T6", StringComparison.Ordinal) &&
+            lookup7075Reply.Text.Contains("严禁熔焊", StringComparison.Ordinal) &&
+            lookup7075Reply.Text.Contains("目标部位红线拦截", StringComparison.Ordinal) &&
+            !lookup7075Reply.SuggestedActions.Any(a => a.Prompt == "确认保存并应用新材料") &&
+            string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "S355J2", StringComparison.OrdinalIgnoreCase),
+        "7075-T6 non-weldable guardrail failed: " + lookup7075Reply.Text);
+
+    }
+    finally
+    {
+        VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = null;
+        VehicleMaterialCatalogService.ResetCache();
+        try { Directory.Delete(s8Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 8 Phase-1 Material-Presets, AI-Lookup & Release-Gate: 16 built-in materials + 3 presets, dynamic WelcomeDashboard (zero Q355B hardcoding), multi-part NLP + UI drawer, AI custom material lookup/verify/persist (S355J2 + 7075-T6 non-weldable block), 6061-T6 APDL & L'/250=29.40mm, exploration-silence & 4-gate freeze/release");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
@@ -3416,7 +4285,24 @@ sealed class FakeLlm : ILlmService
     public string? CustomDesignReply { get; set; }
     public Func<string, CancellationToken, Task<string>>? AsyncDesignHandler { get; set; }
     public Func<string, LlmChatRequestOptions?, CancellationToken, Task<string>>? AsyncDesignWithOptionsHandler { get; set; }
+    public Func<string, string, IReadOnlyList<LlmImagePayload>?, CancellationToken, Task<string>>? AgentPromptHandler { get; set; }
     public LlmChatRequestOptions? LastOptions { get; private set; }
+    public bool IsLiveLlmAvailable => AgentPromptHandler is not null;
+
+    public Task<string> CompleteAgentPromptAsync(
+        string systemPrompt,
+        string userPrompt,
+        IReadOnlyList<LlmImagePayload>? images = null,
+        Action<string>? onStreamingDelta = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (AgentPromptHandler is not null)
+        {
+            return AgentPromptHandler(systemPrompt, userPrompt, images, cancellationToken);
+        }
+
+        throw new InvalidOperationException("No AgentPromptHandler configured on FakeLlm.");
+    }
 
     public Task<string> ParseDesignRequirementAsync(string userInput, IReadOnlyList<ConversationMessage>? history = null,
         LlmChatRequestOptions? options = null, CancellationToken cancellationToken = default)

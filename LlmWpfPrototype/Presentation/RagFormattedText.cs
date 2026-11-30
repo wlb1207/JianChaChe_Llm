@@ -212,7 +212,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
                     Margin = new Thickness(0, afterBlank && document.Blocks.Count > 0 ? 5 : 0, 0, 2)
                 };
                 afterBlank = false;
-                codeParagraph.Inlines.Add(new Run(line) { FontFamily = new FontFamily("Consolas") });
+                codeParagraph.Inlines.Add(new Run(line) { FontFamily = new FontFamily("Consolas, Microsoft YaHei UI") });
                 document.Blocks.Add(codeParagraph);
                 continue;
             }
@@ -454,7 +454,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             {
                 target.Add(new Run(" " + match.Value[1..^1] + " ")
                 {
-                    FontFamily = new FontFamily("Consolas"),
+                    FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
                     Background = InlineCodeBackground,
                     Foreground = InlineCodeForeground
                 });

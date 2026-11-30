@@ -20,6 +20,7 @@ public sealed partial class MainViewModel
     private IReadOnlyList<FiveDomainDesignOption> _lastPresentedFiveDomainOptions = [];
     private IReadOnlyList<ChatSuggestedAction> _pendingTurnSuggestedActions = [];
     private FiveDomainVerificationReport? _lastVerifiedFiveDomainReport;
+    private CustomMaterialLookupDraft? _pendingCustomMaterialDraft;
 
     /// <summary>
     /// Optional test seam for deterministic in-loop ANSYS 5-domain verification checks without launching MAPDL.
@@ -40,6 +41,11 @@ public sealed partial class MainViewModel
     /// Optional test seam for ANSYS GUI .db launcher verification without spawning external GUI windows.
     /// </summary>
     public Action<string, string, bool>? AnsysGuiDbLauncherOverride { get; set; }
+
+    /// <summary>
+    /// Optional test seam for Phase 1 Freeze/Release package directory isolation.
+    /// </summary>
+    public string? ReleaseOutputDirectoryOverride { get; set; }
 
     private enum SimulationCommand { None, OpenAnsys, ReadBaseline, RunStudy }
 
@@ -397,6 +403,13 @@ public sealed partial class MainViewModel
             return false;
         }
 
+        // 0. Genuine LLM-Driven Autonomous Multi-Round ReAct Optimization Loop (up to 3 ANSYS 18.0 rounds)
+        if (LlmDesignAgentService.IsAutonomousOptimizationCommand(text, out var requestedMaxRounds))
+        {
+            await ExecuteAutonomousLlmOptimizationLoopAsync(input, requestedMaxRounds, task);
+            return true;
+        }
+
         // 1. Export standalone runnable APDL script (.mac) for current project state
         if ((text.Contains("导出", StringComparison.Ordinal) || text.Contains("生成", StringComparison.Ordinal)) &&
             (text.Contains("APDL", StringComparison.OrdinalIgnoreCase) || text.Contains("命令流", StringComparison.Ordinal)) &&
@@ -404,7 +417,9 @@ public sealed partial class MainViewModel
             !text.Contains("计算书", StringComparison.Ordinal))
         {
             var project = ActiveProject ?? new DesignProjectRecord { Id = "default", Name = "默认检查车项目" };
-            var includeModal = text.Contains("模态", StringComparison.Ordinal);
+            var includeModal = text.Contains("模态", StringComparison.Ordinal) ||
+                               text.Contains("四维", StringComparison.Ordinal) ||
+                               text.Contains("全套", StringComparison.Ordinal);
             var exportDir = !string.IsNullOrWhiteSpace(ApdlExportDirectoryOverride)
                 ? ApdlExportDirectoryOverride
                 : Path.Combine(AppPaths.BaseDirectory, "reports", "apdl_exports");
@@ -417,7 +432,7 @@ public sealed partial class MainViewModel
             var reply = new StringBuilder();
             reply.AppendLine($"### 📄 已导出当前方案独立可运行 APDL 命令流（版本 **{audit.VersionTag}**）");
             reply.AppendLine();
-            reply.AppendLine($"- **导出脚本文件名**：`{audit.SyncedFileName}`（纯 ASCII 编码，已包含实车几何、BC3 支座、4+1 国标工况、白底全彩 3D 云图输出{(includeModal ? "及前 6 阶模态分析" : string.Empty)}）");
+            reply.AppendLine($"- **导出脚本文件名**：`{audit.SyncedFileName}`（纯 ASCII 编码，已包含实车几何、BC3 支座、4+1 国标静力工况、LC6⇄LC1 疲劳循环应力幅提取、白底全彩 3D 云图输出{(includeModal ? "及前 12 阶满载预应力模态分析" : string.Empty)}）");
             reply.AppendLine($"- **对应整车规格**：`{audit.CompactParameterSpec}`");
             reply.AppendLine($"- **CAD/CAE 三重一致性校验**：{(audit.TripleCheckPassed ? "✅ 全部通过" : "⚠️ 存在偏差")}（{audit.AuditSummary}）");
             reply.AppendLine("- **使用方式**：可在 ANSYS Mechanical APDL 中直接通过 `File -> Read Input from...` 或命令行 `/INPUT` 导入运行；也可直接点击下方按钮由系统在后台本机实算。");
@@ -426,7 +441,7 @@ public sealed partial class MainViewModel
             IReadOnlyList<ChatSuggestedAction> actions =
             [
                 new ChatSuggestedAction("🔬 立即用本机 ANSYS 实算当前模型", "用本地 ANSYS 实算复核刚同步模型", "Sim"),
-                new ChatSuggestedAction("〰️ 实算当前模型（含前6阶模态）", "用本地 ANSYS 对刚同步模型做模态分析并实算", "Sim")
+                new ChatSuggestedAction("〰️ 四维全套实算（含12阶预应力模态+疲劳）", "用本地 ANSYS 对刚同步模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim")
             ];
             AddAssistantMessageForTask(task, msg, suggestedActions: actions);
             _memoryStore.RecordActionTurn(input, msg, "export_standalone_apdl", $"导出独立可运行 APDL 命令流：{audit.SyncedFileName}", audit.TripleCheckPassed, ConversationTurnKind.SimulationAction);
@@ -494,28 +509,32 @@ public sealed partial class MainViewModel
             return true;
         }
 
-        // 3. One-click run deterministic auto-diagnosis next-round target (auto-fix or next-round lightweighting)
+        // 3. One-click run post-solve next-round target (LLM multimodal reflection or offline mock diagnosis)
         if (text.Contains("自动修正方案", StringComparison.Ordinal) ||
             text.Contains("下一轮减重建议", StringComparison.Ordinal) ||
+            text.Contains("大模型推荐的下一轮参数", StringComparison.Ordinal) ||
+            text.Contains("大模型合规修正方案", StringComparison.Ordinal) ||
             text.Contains("智能调参建议", StringComparison.Ordinal) ||
             text.Contains("一键实算 5 mm 铝板深度减重", StringComparison.Ordinal))
         {
             var diag = _lastVerifiedFiveDomainReport?.AutoDiagnosis;
             if (diag?.SuggestedNextTarget is null)
             {
-                const string noDiagReply = "当前暂无待验证的自动反推调参建议。请先运行一次本机 ANSYS 实算复核，系统将根据实算受力分布自动生成下一轮优化或修正建议。";
+                const string noDiagReply = "当前暂无待验证的下一轮调参建议。请先运行一次本机 ANSYS 实算复核，大模型将结合真实有限元指标与 3D 云图自动生成下一轮优化或修正建议。";
                 AddAssistantMessageForTask(task, noDiagReply);
                 PersistActiveConversationSnapshot(input);
                 return true;
             }
 
+            var isLlmNext = diag.DiagnosisSource.Contains("大模型", StringComparison.Ordinal) ||
+                            diag.DiagnosisSource.Contains("LLM", StringComparison.OrdinalIgnoreCase);
             var nextRequest = new FiveDomainVerificationRequest(
-                CaseLabel: "verify_auto_suggested",
-                SchemeLabel: diag.SuggestedNextLabel ?? "系统智能反推建议方案",
-                ScenarioTag: "AUTO_DIAGNOSIS_SUGGESTED",
+                CaseLabel: isLlmNext ? "verify_llm_reflected" : "verify_auto_suggested",
+                SchemeLabel: diag.SuggestedNextLabel ?? (isLlmNext ? "大模型反思推荐方案" : "系统智能反推建议方案"),
+                ScenarioTag: isLlmNext ? "LLM_REFLECTION_SUGGESTED" : "AUTO_DIAGNOSIS_SUGGESTED",
                 TargetParameters: diag.SuggestedNextTarget,
                 CorrosionLevel: _lastVerifiedFiveDomainReport!.CorrosionLevel,
-                ResolutionSource: "auto_diagnosis_next_step",
+                ResolutionSource: isLlmNext ? "llm_reflection_next_step" : "auto_diagnosis_next_step",
                 IncludeModal: false,
                 RenderContours: true);
             await ExecuteFiveDomainVerificationRequestAsync(input, nextRequest, task);
@@ -523,6 +542,119 @@ public sealed partial class MainViewModel
         }
 
         return false;
+    }
+
+    private async Task ExecuteAutonomousLlmOptimizationLoopAsync(
+        string input,
+        int requestedMaxRounds,
+        ActiveConversationTask task)
+    {
+        if (!_llmService.IsLiveLlmAvailable)
+        {
+            const string offlineReply =
+                "当前未连接云端大模型（未检测到 API Key 或处于离线模拟模式），无法启动 **大模型 ReAct 自主多轮实算寻优**。\n\n" +
+                "- 请点击界面右上角 **「🔑 配置 Key」** 填入您的 API Key 并保存测试，待状态胶囊变为绿色 **● ChatGPT / 在线** 后，再次点击即可启用大模型自主参数推演、物理护栏自修正与 3D 云图多轮闭环寻优。";
+            AddAssistantMessageForTask(task, offlineReply);
+            _memoryStore.RecordActionTurn(input, offlineReply, "llm_autonomous_optimization", "未连接云端大模型，未启动自主多轮寻优", succeeded: false, ConversationTurnKind.SimulationAction);
+            PersistActiveConversationSnapshot(input);
+            return;
+        }
+
+        var solverPath = FiveDomainApdlBatchRunnerOverride is null ? ResolveEffectiveAnsysSolverPath() : "TEST_OVERRIDE";
+        if (FiveDomainApdlBatchRunnerOverride is null && string.IsNullOrWhiteSpace(solverPath))
+        {
+            const string missingSolverReply = "未在本机自动检测到 ANSYS Mechanical APDL 批处理求解器，无法启动大模型闭环实算寻优。请先确认本机已安装 ANSYS 18.0+。";
+            AddAssistantMessageForTask(task, missingSolverReply);
+            _memoryStore.RecordActionTurn(input, missingSolverReply, "llm_autonomous_optimization", "未检测到本机 ANSYS 求解器", succeeded: false, ConversationTurnKind.SimulationAction);
+            PersistActiveConversationSnapshot(input);
+            return;
+        }
+
+        var corrosion = LlmDesignAgentService.InferCorrosionLevel(input);
+        var effectiveGoal = input.Trim();
+        if (effectiveGoal.Length <= 28 && !string.IsNullOrWhiteSpace(ActiveProject?.DesignGoalSummary))
+        {
+            effectiveGoal = $"{effectiveGoal}（结合当前项目目标：{ActiveProject.DesignGoalSummary}）";
+        }
+
+        var protectedPaths = BuildSimulationProtectedPaths();
+        AppendLogForTask(task, $"[LLM ReAct Loop] Started; MaxRounds={requestedMaxRounds}; Corrosion={corrosion}");
+        UpdateTaskProgress(task, $"🤖 正在启动大模型 ReAct 自主闭环寻优（最多 {requestedMaxRounds} 轮真实 ANSYS 18.0 求解）...");
+
+        var loopResult = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
+            _llmService,
+            effectiveGoal,
+            ActiveProject,
+            corrosion,
+            requestedMaxRounds,
+            solveRunner: (req, ct) => FiveDomainApdlVerificationService.VerifyAsync(
+                req,
+                solverPath,
+                protectedPaths,
+                customRunner: FiveDomainApdlBatchRunnerOverride,
+                cancellationToken: ct,
+                includeDeterministicPostDiagnosis: false),
+            onProgress: msg => UpdateTaskProgress(task, msg),
+            cancellationToken: task.Cancellation.Token);
+
+        SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
+
+        var finalReport = loopResult.FinalReport;
+        List<ChatImageAttachment> contourAttachments = [];
+        string? dispRel = null, stressRel = null, modalRel = null, fatigueRel = null, modal2Rel = null, modal3Rel = null;
+        if (finalReport is { Succeeded: true })
+        {
+            _lastVerifiedFiveDomainReport = finalReport;
+            (contourAttachments, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel) = ArchiveVerificationContours(finalReport);
+        }
+
+        if (ActiveProject is { } activeProj)
+        {
+            activeProj.LlmOptimizationTrajectories.Add(loopResult.Trajectory);
+            if (finalReport is { Succeeded: true })
+            {
+                activeProj.FiveDomainSimulations.Add(finalReport.ToPersistedRecord(dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel));
+                activeProj.Metrics.VerifiedApdlRuns += loopResult.Trajectory.Rounds.Count(r => r.AnsysSucceeded);
+            }
+            activeProj.UpdatedAt = DateTime.Now;
+            _projectStore.SaveProject(activeProj);
+        }
+
+        AppendLogForTask(task,
+            $"[LLM ReAct Loop] Finished; Succeeded={loopResult.Succeeded}; Converged={loopResult.Converged}; Rounds={loopResult.Trajectory.Rounds.Count}; SelfCorrected={loopResult.Trajectory.Rounds.Any(r => r.SelfCorrectedByLlm)}");
+
+        var loopActions = new List<ChatSuggestedAction>();
+        if (finalReport is { Succeeded: true })
+        {
+            if (finalReport.CompliancePassed)
+            {
+                loopActions.Add(new ChatSuggestedAction("🔧 预演将大模型收敛方案同步改模到 SolidWorks", "应用刚复核的方案到模型", "Cad"));
+            }
+            if (!string.IsNullOrWhiteSpace(finalReport.DbFilePath) || AnsysGuiDbLauncherOverride is not null)
+            {
+                loopActions.Add(new ChatSuggestedAction("🖥️ 在 ANSYS GUI 中打开 3D 结果", "在 ANSYS GUI 中打开结果", "Explore"));
+            }
+            loopActions.Add(new ChatSuggestedAction("📄 导出当前方案完整 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore"));
+        }
+
+        AddAssistantMessageForTask(
+            task,
+            loopResult.ReceiptMarkdown,
+            suggestedActions: loopActions.Count > 0 ? loopActions : null,
+            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null);
+        _memoryStore.RecordActionTurn(
+            input,
+            loopResult.ReceiptMarkdown,
+            "llm_autonomous_optimization",
+            loopResult.Trajectory.FinalVerdict,
+            loopResult.Succeeded,
+            ConversationTurnKind.SimulationAction);
+        if (IsTaskActiveOnUi(task))
+        {
+            StatusMessage = $"大模型自主闭环寻优完成（共 {loopResult.Trajectory.Rounds.Count} 轮实算）。";
+            PersistActiveConversationSnapshot(input);
+            RefreshWelcomeDashboard();
+        }
     }
 
     private async Task<bool> TryHandleFiveDomainApdlVerificationAsync(string input, ActiveConversationTask task)
@@ -537,14 +669,59 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        await ExecuteFiveDomainVerificationRequestAsync(input, request, task);
+        string? llmSynthesisHeader = null;
+        var explicitlyTargetsCurrentOrModal =
+            input.Contains("当前模型", StringComparison.Ordinal) ||
+            input.Contains("当前材料", StringComparison.Ordinal) ||
+            input.Contains("刚同步", StringComparison.Ordinal) ||
+            input.Contains("当前项目", StringComparison.Ordinal) ||
+            input.Contains("当前5域", StringComparison.OrdinalIgnoreCase) ||
+            input.Contains("模态", StringComparison.Ordinal) ||
+            input.Contains("疲劳", StringComparison.Ordinal) ||
+            input.Contains("四维", StringComparison.Ordinal) ||
+            input.Contains("全套", StringComparison.Ordinal);
+
+        if (string.Equals(request.ResolutionSource, "active_project_state", StringComparison.Ordinal) &&
+            !explicitlyTargetsCurrentOrModal &&
+            _llmService.IsLiveLlmAvailable)
+        {
+            UpdateTaskProgress(task, "🧠 正在由大模型根据您的定制工程目标自主拟定整车 8 域参数...");
+            var synth = await LlmDesignAgentService.SynthesizeCustomVerificationTargetAsync(
+                _llmService,
+                input,
+                ActiveProject,
+                request.CorrosionLevel,
+                task.Cancellation.Token);
+            if (synth.Succeeded && synth.TargetParameters is not null)
+            {
+                SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
+                request = request with
+                {
+                    CaseLabel = "verify_llm_custom",
+                    SchemeLabel = synth.SchemeLabel,
+                    ScenarioTag = "LLM_CUSTOM_SYNTHESIZED",
+                    TargetParameters = synth.TargetParameters,
+                    ResolutionSource = "llm_agent_synthesized"
+                };
+                var sbHeader = new StringBuilder();
+                sbHeader.AppendLine($"- **🤖 大模型自主定制决策**：{synth.Thought}");
+                if (synth.SelfCorrected && synth.GuardrailNotes.Count > 0)
+                {
+                    sbHeader.AppendLine($"- **🛡️ 物理护栏交互自修正**：初稿触及硬约束并已由大模型自行修正（{string.Join("；", synth.GuardrailNotes)}）。");
+                }
+                llmSynthesisHeader = sbHeader.ToString().TrimEnd();
+            }
+        }
+
+        await ExecuteFiveDomainVerificationRequestAsync(input, request, task, llmSynthesisHeader);
         return true;
     }
 
     private async Task ExecuteFiveDomainVerificationRequestAsync(
         string input,
         FiveDomainVerificationRequest request,
-        ActiveConversationTask task)
+        ActiveConversationTask task,
+        string? llmSynthesisHeader = null)
     {
         AppendLogForTask(task, $"[APDL 5-Domain] Matched={request.ScenarioTag}; Source={request.ResolutionSource}; Case={request.CaseLabel}; Modal={request.IncludeModal}; Png={request.RenderContours}");
         var solverPath = FiveDomainApdlBatchRunnerOverride is null ? ResolveEffectiveAnsysSolverPath() : "TEST_OVERRIDE";
@@ -564,25 +741,76 @@ public sealed partial class MainViewModel
         }
 
         UpdateTaskProgress(task, request.IncludeModal
-            ? $"正在运行本地 ANSYS 整车多工况 + 前 6 阶模态实算与 3D 云图渲染（{request.SchemeLabel}）..."
-            : $"正在运行本地 ANSYS 整车多工况实算复核与 3D 云图渲染（{request.SchemeLabel}）...");
+            ? $"正在运行本地 ANSYS 整车四维全套实算（静力强度刚度 + 12阶预应力模态 + {request.FatigueWorkClass} 疲劳）与 3D 云图渲染（{request.SchemeLabel}）..."
+            : $"正在运行本地 ANSYS 整车多工况 + {request.FatigueWorkClass} 疲劳实算复核与 3D 云图渲染（{request.SchemeLabel}）...");
         var protectedPaths = BuildSimulationProtectedPaths();
+
+        var isOfflineMockMode = string.Equals(_options.Mode, "Mock", StringComparison.OrdinalIgnoreCase);
+        var useDeterministicMockDiagnosis = isOfflineMockMode && !_llmService.IsLiveLlmAvailable;
 
         var report = await FiveDomainApdlVerificationService.VerifyAsync(
             request,
             solverPath,
             protectedPaths,
             customRunner: FiveDomainApdlBatchRunnerOverride,
-            cancellationToken: task.Cancellation.Token);
+            cancellationToken: task.Cancellation.Token,
+            includeDeterministicPostDiagnosis: useDeterministicMockDiagnosis);
 
-        var (contourAttachments, dispRelPath, stressRelPath, modalRelPath) = ArchiveVerificationContours(report);
+        var (contourAttachments, dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath) = ArchiveVerificationContours(report);
+
+        if (report.Succeeded)
+        {
+            if (_llmService.IsLiveLlmAvailable)
+            {
+                UpdateTaskProgress(task, $"本机 ANSYS 实算已完成（{report.ElapsedMs / 1000.0:0.0} s），正在由大模型结合多工况数据与 3D 云图深度反思...");
+                var reflection = await LlmDesignAgentService.ReflectOnSimulationAsync(
+                    _llmService,
+                    report,
+                    userGoal: input,
+                    contourAttachments: contourAttachments,
+                    cancellationToken: task.Cancellation.Token);
+                if (reflection.Succeeded && reflection.Diagnosis is not null)
+                {
+                    report = report with { AutoDiagnosis = reflection.Diagnosis };
+                    SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
+                    AppendLogForTask(task, $"[LLM Reflection] Succeeded=True; Source={reflection.Diagnosis.DiagnosisSource}; Converged={reflection.Converged}; HasNextTarget={reflection.Diagnosis.SuggestedNextTarget is not null}");
+                }
+                else
+                {
+                    report = report with
+                    {
+                        AutoDiagnosis = new PostSolveDiagnosisResult(
+                            $"云端大模型本轮反思未完成（{reflection.ErrorMessage}），以上数据均为本机 ANSYS 18.0 真实求解结果。",
+                            null, null, null, "云端大模型暂不可达")
+                    };
+                    AppendLogForTask(task, $"[LLM Reflection] Failed={reflection.ErrorMessage}");
+                }
+            }
+            else if (!isOfflineMockMode)
+            {
+                report = report with
+                {
+                    AutoDiagnosis = new PostSolveDiagnosisResult(
+                        "当前未连接云端大模型（未检测到 API Key），以上仅展示本机 ANSYS 18.0 真实物理校核数据。点击右上角 **「🔑 配置 Key」** 连接 ChatGPT 后，将自动启用大模型多模态云图反思与自主多轮寻优。",
+                        null, null, null, "本地物理校核（云端未连接）")
+                };
+            }
+        }
+
         var receiptMarkdown = report.ToChatReceiptMarkdown();
+        if (!string.IsNullOrWhiteSpace(llmSynthesisHeader) && report.Succeeded)
+        {
+            var firstNewline = receiptMarkdown.IndexOf('\n');
+            receiptMarkdown = firstNewline > 0
+                ? receiptMarkdown.Insert(firstNewline + 1, "\n" + llmSynthesisHeader + "\n")
+                : llmSynthesisHeader + "\n\n" + receiptMarkdown;
+        }
         if (report.Succeeded)
         {
             _lastVerifiedFiveDomainReport = report;
             if (ActiveProject is { } activeProj)
             {
-                var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath);
+                var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath);
                 activeProj.FiveDomainSimulations.Add(record);
                 activeProj.Metrics.VerifiedApdlRuns++;
                 if (!string.IsNullOrWhiteSpace(report.ScenarioTag) && report.ScenarioTag.StartsWith("S0", StringComparison.OrdinalIgnoreCase))
@@ -610,16 +838,32 @@ public sealed partial class MainViewModel
             }
             if (report.AutoDiagnosis?.SuggestedNextTarget is not null && !string.IsNullOrWhiteSpace(report.AutoDiagnosis.SuggestedNextActionLabel))
             {
-                var prompt = !report.CompliancePassed
-                    ? "一键实算自动修正方案"
-                    : report.AutoDiagnosis.SuggestedNextActionLabel.Contains("铝", StringComparison.Ordinal)
-                        ? "一键实算 5 mm 铝板深度减重"
-                        : "一键实算下一轮减重建议";
+                var isLlmDiag = report.AutoDiagnosis.DiagnosisSource.Contains("大模型", StringComparison.Ordinal) ||
+                                report.AutoDiagnosis.DiagnosisSource.Contains("LLM", StringComparison.OrdinalIgnoreCase);
+                var prompt = isLlmDiag
+                    ? (!report.CompliancePassed ? "一键实算大模型合规修正方案" : "一键实算大模型推荐的下一轮参数")
+                    : !report.CompliancePassed
+                        ? "一键实算自动修正方案"
+                        : report.AutoDiagnosis.SuggestedNextActionLabel.Contains("铝", StringComparison.Ordinal)
+                            ? "一键实算 5 mm 铝板深度减重"
+                            : "一键实算下一轮减重建议";
                 simActionsList.Add(new ChatSuggestedAction(report.AutoDiagnosis.SuggestedNextActionLabel, prompt, "Sim"));
+            }
+            if (_llmService.IsLiveLlmAvailable)
+            {
+                simActionsList.Add(new ChatSuggestedAction("🤖 让大模型自主多轮实算寻优（最多3轮）", "让大模型基于当前结果自主多轮实算寻优（最多3轮）", "Sim"));
+            }
+            if (!request.IncludeModal)
+            {
+                simActionsList.Add(new ChatSuggestedAction("〰️ 补充 12 阶预应力模态 + 疲劳全套实算", "用本地 ANSYS 对当前模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"));
             }
             if (!string.IsNullOrWhiteSpace(report.DbFilePath) || AnsysGuiDbLauncherOverride is not null)
             {
                 simActionsList.Add(new ChatSuggestedAction("🖥️ 在 ANSYS GUI 中打开 3D 结果", "在 ANSYS GUI 中打开结果", "Explore"));
+            }
+            if (report.CompliancePassed)
+            {
+                simActionsList.Add(new ChatSuggestedAction("🔒 确认定型并发布交付包", "确认最终定型并发布交付包", "Explore"));
             }
             simActionsList.Add(new ChatSuggestedAction("📄 导出当前方案完整 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore"));
         }
@@ -648,17 +892,20 @@ public sealed partial class MainViewModel
         }
     }
 
-    private (List<ChatImageAttachment> Attachments, string? DispRel, string? StressRel, string? ModalRel) ArchiveVerificationContours(
+    private (List<ChatImageAttachment> Attachments, string? DispRel, string? StressRel, string? ModalRel, string? FatigueRel, string? Modal2Rel, string? Modal3Rel) ArchiveVerificationContours(
         FiveDomainVerificationReport report)
     {
         var list = new List<ChatImageAttachment>();
         string? dispRel = null;
         string? stressRel = null;
         string? modalRel = null;
+        string? fatigueRel = null;
+        string? modal2Rel = null;
+        string? modal3Rel = null;
 
         if (!report.Succeeded)
         {
-            return (list, dispRel, stressRel, modalRel);
+            return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel);
         }
 
         var scope = string.IsNullOrWhiteSpace(ActiveProject?.Id) ? "ansys_contours" : $"{ActiveProject.Id}_contours";
@@ -688,12 +935,377 @@ public sealed partial class MainViewModel
         var stressAtt = TryArchiveOne(report.ContourStressSourcePath, $"LC2_3D等效应力云图（{report.Lc2StressMpa:0.0}MPa）.png");
         if (stressAtt is not null) { list.Add(stressAtt); stressRel = stressAtt.RelativePath; }
 
+        if (!string.IsNullOrWhiteSpace(report.ContourFatigueSourcePath))
+        {
+            var fatTitle = report.FatigueReport is not null
+                ? $"疲劳循环应力幅3D云图（Δσ_max={report.FatigueReport.MaxDeltaSigmaMpa:0.0}MPa）.png"
+                : "疲劳循环应力幅3D云图（LC6⇄LC1）.png";
+            var fatAtt = TryArchiveOne(report.ContourFatigueSourcePath, fatTitle);
+            if (fatAtt is not null) { list.Add(fatAtt); fatigueRel = fatAtt.RelativePath; }
+        }
+
         if (report.ModalFrequenciesHz is { Count: > 0 } && !string.IsNullOrWhiteSpace(report.ContourModalSourcePath))
         {
             var modalAtt = TryArchiveOne(report.ContourModalSourcePath, $"第1阶模态3D振型云图（{report.ModalFrequenciesHz[0]:0.00}Hz）.png");
             if (modalAtt is not null) { list.Add(modalAtt); modalRel = modalAtt.RelativePath; }
         }
 
-        return (list, dispRel, stressRel, modalRel);
+        if (report.ModalFrequenciesHz is { Count: > 1 } && !string.IsNullOrWhiteSpace(report.ContourModal2SourcePath))
+        {
+            var modal2Att = TryArchiveOne(report.ContourModal2SourcePath, $"第2阶模态3D振型云图（{report.ModalFrequenciesHz[1]:0.00}Hz）.png");
+            if (modal2Att is not null) { list.Add(modal2Att); modal2Rel = modal2Att.RelativePath; }
+        }
+
+        if (report.ModalFrequenciesHz is { Count: > 2 } && !string.IsNullOrWhiteSpace(report.ContourModal3SourcePath))
+        {
+            var modal3Att = TryArchiveOne(report.ContourModal3SourcePath, $"第3阶模态3D振型云图（{report.ModalFrequenciesHz[2]:0.00}Hz）.png");
+            if (modal3Att is not null) { list.Add(modal3Att); modal3Rel = modal3Att.RelativePath; }
+        }
+
+        return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel);
+    }
+
+    // =========================================================================
+    // Phase 1: Per-Domain Material Presets, AI Out-of-Catalog Lookup & Freeze/Release Gate
+    // =========================================================================
+    private async Task<bool> TryHandleMaterialAndReleaseCommandsAsync(string input, ActiveConversationTask task)
+    {
+        if (ActiveProject is null)
+        {
+            return false;
+        }
+
+        // 0. Pending AI-retrieved custom material confirmation / cancellation
+        if (_pendingCustomMaterialDraft is { Succeeded: true, Material: not null } pendingMat)
+        {
+            var norm = input.Trim();
+            if (norm.Contains("取消新材料", StringComparison.Ordinal) ||
+                norm.Contains("取消入库", StringComparison.Ordinal) ||
+                string.Equals(norm, "取消", StringComparison.Ordinal))
+            {
+                _pendingCustomMaterialDraft = null;
+                var cancelReply = $"已取消将 `{pendingMat.Material.Code}` 加入本机自定义材料库，当前项目材料配置未作修改。";
+                AddAssistantMessageForTask(task, cancelReply);
+                if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot(input);
+                return true;
+            }
+
+            if (norm.Contains("确认保存并应用新材料", StringComparison.Ordinal) ||
+                norm.Contains("确认入库", StringComparison.Ordinal) ||
+                norm.Contains("确认保存新材料", StringComparison.Ordinal))
+            {
+                _pendingCustomMaterialDraft = null;
+                var savedMat = pendingMat.Material;
+                VehicleMaterialCatalogService.SaveCustomMaterial(savedMat);
+                RefreshMaterialOptionLists();
+
+                if (string.Equals(pendingMat.TargetZone, "CatalogOnly", StringComparison.OrdinalIgnoreCase) || !pendingMat.CanApplyToRequestedZone)
+                {
+                    var saveOnlyReply = $"### ✅ 已将新材料 `{savedMat.Code}` 永久写入本机自定义材料库\n\n- **牌号**：{savedMat.DisplayName}（{savedMat.StandardRef}）\n- **核心参数**：E = {savedMat.ElasticModulusMpa:0} MPa，ρ = {savedMat.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 **{savedMat.AllowableComboAMpa:0.0} / {savedMat.AllowableComboBMpa:0.0} / {savedMat.AllowableComboCMpa:0.0} MPa**\n- 现已同步出现在顶部 **「🧪 选材」** 下拉菜单中，您可随时点选或通过对话调用。";
+                    AddAssistantMessageForTask(task, saveOnlyReply, suggestedActions: BuildMaterialPresetSuggestedActions());
+                    if (IsTaskActiveOnUi(task))
+                    {
+                        StatusMessage = $"已将新材料 {savedMat.Code} 永久保存至本机材料库。";
+                        PersistActiveConversationSnapshot(input);
+                    }
+                    return true;
+                }
+
+                var parsedApply = new ParsedMaterialSwitchCommand(
+                    IsQueryOnly: false,
+                    PresetId: null,
+                    TrussMaterialCode: string.Equals(pendingMat.TargetZone, "Truss", StringComparison.OrdinalIgnoreCase) ? savedMat.Code : null,
+                    PortalMaterialCode: string.Equals(pendingMat.TargetZone, "Portal", StringComparison.OrdinalIgnoreCase) ? savedMat.Code : null,
+                    GuardrailMaterialCode: string.Equals(pendingMat.TargetZone, "Guardrail", StringComparison.OrdinalIgnoreCase)
+                        ? savedMat.Code
+                        : (string.Equals(pendingMat.TargetZone, "Truss", StringComparison.OrdinalIgnoreCase) ? savedMat.Code : null),
+                    PlateMaterialCode: string.Equals(pendingMat.TargetZone, "WalkwayPlate", StringComparison.OrdinalIgnoreCase) ? savedMat.Code : null,
+                    SummaryDescription: $"入库并应用 AI 检索新材料 `{savedMat.Code}` → {LlmMaterialLookupService.TranslateZoneName(pendingMat.TargetZone)}");
+
+                ApplyMaterialSwitchToProject(ActiveProject, parsedApply, out var applyReply, out var applyActions);
+                var combinedReply = $"✅ 已将 **`{savedMat.Code}`** 永久保存至本机自定义材料库（下拉菜单已实时同步）！\n\n{applyReply}";
+                AddAssistantMessageForTask(task, combinedReply, suggestedActions: applyActions.Count > 0 ? applyActions : null);
+                _memoryStore.RecordActionTurn(
+                    input,
+                    combinedReply,
+                    "save_custom_material",
+                    $"确认入库并应用自定义材料 {savedMat.Code}",
+                    succeeded: true,
+                    ConversationTurnKind.SimulationAction);
+                if (IsTaskActiveOnUi(task))
+                {
+                    PersistActiveConversationSnapshot(input);
+                }
+                return true;
+            }
+        }
+
+        // 1. Explicit Freeze & Release Gate command
+        if (Services.Project.DesignReleaseGateService.IsReleaseCommand(input, out _))
+        {
+            ExecuteFreezeAndReleaseForProject(ActiveProject, out var releaseReply, out var releaseActions);
+            AddAssistantMessageForTask(task, releaseReply, suggestedActions: releaseActions.Count > 0 ? releaseActions : null);
+            _memoryStore.RecordActionTurn(
+                input,
+                releaseReply,
+                "freeze_and_release",
+                ActiveProject.IsFrozen ? $"定型发布成功：{ActiveProject.FrozenVersionTag}" : "定型发布闸门拦截，待补跑同源实算",
+                ActiveProject.IsFrozen,
+                ConversationTurnKind.SimulationAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                PersistActiveConversationSnapshot(input);
+            }
+            return true;
+        }
+
+        // 2. Per-domain material catalog query or built-in/custom switch command
+        if (VehicleMaterialCatalogService.TryParseMaterialCommand(input, out var matCmd) && matCmd is not null)
+        {
+            if (matCmd.IsQueryOnly)
+            {
+                var state = ActiveProject.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+                var overview = VehicleMaterialCatalogService.BuildMaterialCatalogOverviewMarkdown(state);
+                var actions = BuildMaterialPresetSuggestedActions();
+                AddAssistantMessageForTask(task, overview, suggestedActions: actions);
+                _memoryStore.RecordActionTurn(
+                    input,
+                    overview,
+                    "query_material_catalog",
+                    "展示分部位可选材料库与 3 套整车预设",
+                    succeeded: true,
+                    ConversationTurnKind.SimulationAction);
+                if (IsTaskActiveOnUi(task))
+                {
+                    PersistActiveConversationSnapshot(input);
+                }
+                return true;
+            }
+
+            var applied = ApplyMaterialSwitchToProject(ActiveProject, matCmd, out var switchReply, out var switchActions);
+            AddAssistantMessageForTask(task, switchReply, suggestedActions: switchActions.Count > 0 ? switchActions : null);
+            _memoryStore.RecordActionTurn(
+                input,
+                switchReply,
+                "switch_vehicle_material",
+                applied ? $"已更新分部位材料：{matCmd.SummaryDescription}" : $"材料切换被护栏拦截：{matCmd.SummaryDescription}",
+                applied,
+                ConversationTurnKind.SimulationAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                PersistActiveConversationSnapshot(input);
+            }
+            return true;
+        }
+
+        // 3. Out-of-catalog new material -> LLM auto-lookup + deterministic formula verification + confirmation card
+        if (VehicleMaterialCatalogService.TryParseUnknownMaterialRequest(input, out var unknownReq) && unknownReq is not null)
+        {
+            await ExecuteAiMaterialLookupCoreAsync(unknownReq.RequestedGrade, unknownReq.TargetZone, input, task);
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task ExecuteAiMaterialLookupCoreAsync(
+        string requestedGrade,
+        string targetZone,
+        string originalInput,
+        ActiveConversationTask? task)
+    {
+        if (ActiveProject is null) return;
+        var state = ActiveProject.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        if (task is not null)
+        {
+            UpdateTaskProgress(task, $"🔍 正在调用大模型检索库外材料 `{requestedGrade}` 物理参数并用国标公式确定性复核...");
+        }
+        else
+        {
+            StatusMessage = $"正在检索新材料 {requestedGrade} 并执行确定性公式校核...";
+        }
+
+        var ct = task?.Cancellation.Token ?? CancellationToken.None;
+        var draft = await LlmMaterialLookupService.LookupAndVerifyAsync(_llmService, requestedGrade, targetZone, state, ct);
+        var actions = new List<ChatSuggestedAction>();
+        if (draft.Succeeded && draft.Material is not null)
+        {
+            _pendingCustomMaterialDraft = draft;
+            if (draft.CanApplyToRequestedZone)
+            {
+                var label = string.Equals(draft.TargetZone, "CatalogOnly", StringComparison.OrdinalIgnoreCase)
+                    ? $"✅ 确认参数无误，永久保存 {draft.Material.Code} 到材料库"
+                    : $"✅ 确认入库并应用 {draft.Material.Code} 到{LlmMaterialLookupService.TranslateZoneName(draft.TargetZone)}";
+                actions.Add(new ChatSuggestedAction(label, "确认保存并应用新材料", "Cad"));
+            }
+            actions.Add(new ChatSuggestedAction("❌ 取消入库", "取消新材料入库", "Explore"));
+        }
+        else
+        {
+            _pendingCustomMaterialDraft = null;
+            actions.AddRange(BuildMaterialPresetSuggestedActions());
+        }
+
+        if (task is not null)
+        {
+            AddAssistantMessageForTask(task, draft.ConfirmationMarkdown, suggestedActions: actions);
+            if (IsTaskActiveOnUi(task))
+            {
+                StatusMessage = draft.Succeeded ? $"已完成新材料 {draft.Material?.Code} 检索与复核，等待工程师确认入库。" : $"未完成新材料 {requestedGrade} 检索。";
+                PersistActiveConversationSnapshot(originalInput);
+            }
+        }
+        else
+        {
+            AddAssistantMessage(draft.ConfirmationMarkdown, suggestedActions: actions);
+            StatusMessage = draft.Succeeded ? $"已完成新材料 {draft.Material?.Code} 检索与复核，请在对话中确认入库。" : $"未完成新材料 {requestedGrade} 检索。";
+            PersistActiveConversationSnapshot();
+        }
+        _memoryStore.RecordActionTurn(
+            originalInput,
+            draft.ConfirmationMarkdown,
+            "ai_lookup_custom_material",
+            draft.Succeeded ? $"AI 检索新材料 {draft.Material?.Code}（待工程师确认入库）" : $"AI 检索新材料 {requestedGrade} 未通过或离线",
+            draft.Succeeded && draft.CanApplyToRequestedZone,
+            ConversationTurnKind.SimulationAction);
+    }
+
+    private static IReadOnlyList<ChatSuggestedAction> BuildMaterialPresetSuggestedActions() =>
+    [
+        new ChatSuggestedAction("全钢重载标准版（Q355B）", "切换为全钢标准版预设", "Explore"),
+        new ChatSuggestedAction("钢架 + 5052 铝板轻量化版", "切换为钢桁架+铝走道板预设", "Explore"),
+        new ChatSuggestedAction("全铝桁架 + 钢门架超轻版（6061-T6）", "切换为全铝桁架+钢门架超轻版预设", "Explore"),
+        new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim")
+    ];
+
+    private bool ApplyMaterialSwitchToProject(
+        DesignProjectRecord project,
+        ParsedMaterialSwitchCommand parsed,
+        out string replyMarkdown,
+        out IReadOnlyList<ChatSuggestedAction> actions)
+    {
+        project.FiveDomainState ??= FiveDomainStateRecord.CreateBaseline();
+        var state = project.FiveDomainState;
+
+        var nextTruss = parsed.TrussMaterialCode ?? state.TrussMaterialCode;
+        var nextPortal = parsed.PortalMaterialCode ?? state.PortalMaterialCode;
+        var nextGuard = parsed.GuardrailMaterialCode ?? state.GuardrailMaterialCode;
+        var nextPlate = parsed.PlateMaterialCode ?? state.EffectivePlateMaterialCode;
+
+        var val = VehicleMaterialCatalogService.ValidateAndResolveLimits(nextTruss, nextPortal, nextGuard, nextPlate);
+        if (!val.IsValid)
+        {
+            var errSb = new StringBuilder();
+            errSb.AppendLine("### 🛡️ 分部位选材工程护栏拦截");
+            errSb.AppendLine();
+            errSb.AppendLine($"您请求的切换（{parsed.SummaryDescription}）未通过规范与焊接工艺相容性核验，**当前项目材料未改动**：");
+            foreach (var err in val.Errors)
+            {
+                errSb.AppendLine($"- ❌ {err}");
+            }
+            errSb.AppendLine();
+            errSb.Append("请直接点击下方 3 套合法整车材料预设，或修正冲突部位后再切换。");
+            replyMarkdown = errSb.ToString();
+            actions = BuildMaterialPresetSuggestedActions();
+            StatusMessage = "分部位材料切换已被工程护栏拦截。";
+            return false;
+        }
+
+        var plateSpec = VehicleMaterialCatalogService.GetMaterial(nextPlate, "Q355B");
+        var trussSpec = VehicleMaterialCatalogService.GetMaterial(nextTruss, "Q355B");
+        var preset = parsed.PresetId is not null ? VehicleMaterialCatalogService.GetPreset(parsed.PresetId) : null;
+
+        state.TrussMaterialCode = trussSpec.Code;
+        state.PortalMaterialCode = VehicleMaterialCatalogService.GetMaterial(nextPortal, "Q355B").Code;
+        state.GuardrailMaterialCode = VehicleMaterialCatalogService.GetMaterial(nextGuard, trussSpec.Code).Code;
+        state.PlateMaterialCode = plateSpec.Code;
+        state.PlateMatRatio = plateSpec.DensityRatioVsSteel;
+        state.MaterialPresetId = VehicleMaterialCatalogService.InferPresetId(
+            state.TrussMaterialCode, state.PortalMaterialCode, state.GuardrailMaterialCode, state.PlateMaterialCode);
+
+        var plateAutoBumped = false;
+        if (plateSpec.IsAluminum)
+        {
+            var minPlate = preset?.RecommendedPlateThicknessMm > 0 ? Math.Max(5.0m, preset.RecommendedPlateThicknessMm) : 5.0m;
+            if (state.PlateMidT < minPlate) { state.PlateMidT = minPlate; plateAutoBumped = true; }
+            if (state.PlateIncT < minPlate) { state.PlateIncT = minPlate; plateAutoBumped = true; }
+        }
+
+        state.Source = $"分部位材料配置（{parsed.SummaryDescription}）";
+        state.UpdatedAt = DateTime.Now;
+
+        var wasFrozen = project.IsFrozen;
+        project.DesignStage = "Exploring";
+        project.UpdatedAt = DateTime.Now;
+        _projectStore.SaveProject(project);
+        RefreshProjectHudProperties();
+        RebuildProjectSidebarItems();
+
+        var deflRule = trussSpec.IsAluminum ? "JT/T 1430 表 3 铝合金桁架 L'/250" : "JT/T 1430 表 3 钢桁架 L'/400";
+        var sb = new StringBuilder();
+        sb.AppendLine($"### 🧪 已更新整车分部位材料配置 · {project.Name}（{project.VersionTag}）");
+        sb.AppendLine();
+        sb.AppendLine($"- **生效配置**：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
+        sb.AppendLine($"- **主桁架材料卡（APDL MAT,1）**：`{trussSpec.Code}`（E = {trussSpec.ElasticModulusMpa:0} MPa，ρ = {trussSpec.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 **{trussSpec.AllowableComboAMpa:0.0} / {trussSpec.AllowableComboBMpa:0.0} / {trussSpec.AllowableComboCMpa:0.0} MPa**）");
+        sb.AppendLine($"- **自动切换挠度红线**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**（{deflRule}），满载总挠度 ≤ **{val.CantileverTotalDeflectionLimitMm:0.0} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**");
+        if (plateAutoBumped)
+        {
+            sb.AppendLine($"- **局部踩踏防超限联动**：因走道板已切换为 `{plateSpec.Code}` 铝合金花纹板，系统已自动将走道板厚补齐至 **{state.PlateMidT:0.#} mm**（满足 3.5 kN 局部踩踏下限 ≥ 5.0 mm）。");
+        }
+        foreach (var adv in val.EngineeringAdvisories)
+        {
+            sb.AppendLine($"- **工程工艺提醒**：{adv}");
+        }
+        if (wasFrozen)
+        {
+            sb.AppendLine("- **阶段状态更新**：因材料方案发生变更，项目已自动切回「探索优化中」草稿态（历史已定型发布包保持只读留档）；完成新一轮 ANSYS 实算后可再次定型发布。");
+        }
+        sb.AppendLine();
+        sb.Append("探索优化期不会自动生成计算说明书；请先点击下方按钮用本机 ANSYS 实算当前材料方案，确认最终定型后再一键发布正式交付包。");
+
+        replyMarkdown = sb.ToString();
+        actions =
+        [
+            new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
+            new ChatSuggestedAction("切回全钢重载标准版（Q355B）", "切换为全钢标准版预设", "Explore"),
+            new ChatSuggestedAction("切换全铝桁架 + 钢门架超轻版", "切换为全铝桁架+钢门架超轻版预设", "Explore")
+        ];
+        StatusMessage = $"已更新分部位材料：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}";
+        AppendLog($"[Material] {project.Name} -> {VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
+        return true;
+    }
+
+    private void ExecuteFreezeAndReleaseForProject(
+        DesignProjectRecord project,
+        out string replyMarkdown,
+        out IReadOnlyList<ChatSuggestedAction> actions)
+    {
+        var reportsDir = string.IsNullOrWhiteSpace(ReleaseOutputDirectoryOverride)
+            ? AppPaths.ReportsDirectory
+            : ReleaseOutputDirectoryOverride;
+        var result = _projectStore.ExecuteProjectFreezeAndRelease(project.Id, reportsDir);
+        replyMarkdown = result.Message;
+
+        if (result.Succeeded)
+        {
+            RefreshProjectHudProperties();
+            RebuildProjectSidebarItems();
+            StatusMessage = $"项目《{project.Name}》已定型发布（{project.FrozenVersionTag}），交付包已生成至 reports 目录。";
+            AppendLog($"[Release] Frozen {project.Name} ({project.FrozenVersionTag}) -> {result.ReleaseDirectory}");
+            actions =
+            [
+                new ChatSuggestedAction("🧪 查看或切换分部位材料预设", "查看分部位材料库与一键预设", "Explore")
+            ];
+        }
+        else
+        {
+            StatusMessage = "定型发布被一致性闸门拦截：请先补跑与当前模型同源的 ANSYS 四维实算。";
+            AppendLog($"[Release] Blocked for {project.Name}: mismatches={string.Join(",", result.Readiness.ParameterMismatches)}");
+            actions =
+            [
+                new ChatSuggestedAction("🔬 立即补跑四维全套实算（打通定型闸门）", "用本地 ANSYS 对当前模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
+                new ChatSuggestedAction("🧪 查看当前分部位材料配置", "查看分部位材料库与一键预设", "Explore")
+            ];
+        }
     }
 }

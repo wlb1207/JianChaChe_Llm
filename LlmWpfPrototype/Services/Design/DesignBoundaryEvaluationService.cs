@@ -68,13 +68,18 @@ public static class DesignBoundaryEvaluationService
         decimal thicknessMm,
         DesignBoundaryMemberRole memberRole,
         MemberSectionSpecRecord? currentMemberSpec = null,
-        DesignBoundaryProfile? profile = null)
+        DesignBoundaryProfile? profile = null,
+        EngineeringMaterialSpec? activeMaterial = null)
     {
         var activeProfile = profile ?? DesignBoundaryProfileLoader.Load();
         var vehicle = activeProfile.Vehicle;
         var gb3811 = activeProfile.GbT3811;
         var gb50017 = activeProfile.Gb50017;
         var jtt1430 = activeProfile.JtT1430;
+
+        var matCode = activeMaterial?.Code ?? vehicle.MaterialGrade;
+        var isAluminum = activeMaterial?.IsAluminum == true;
+        var activeYieldMpa = activeMaterial is not null ? (decimal)activeMaterial.YieldStrengthMpa : vehicle.YieldStrengthMpa;
 
         var memberName = memberRole switch
         {
@@ -89,7 +94,7 @@ public static class DesignBoundaryEvaluationService
             vehicle.BaselineHeightMm,
             vehicle.BaselineThicknessMm);
 
-        var epsilonKRaw = (decimal)Math.Sqrt((double)(gb50017.EpsilonKReferenceFyMpa / Math.Max(1m, vehicle.YieldStrengthMpa)));
+        var epsilonKRaw = (decimal)Math.Sqrt((double)(gb50017.EpsilonKReferenceFyMpa / Math.Max(1m, activeYieldMpa)));
         var epsilonK = Math.Round(epsilonKRaw, 3, MidpointRounding.AwayFromZero);
         var baseRMin = ComputeMinGyrationRadiusMm(baselineCalc);
 
@@ -146,7 +151,7 @@ public static class DesignBoundaryEvaluationService
 
         var widthThicknessSb = new StringBuilder();
         widthThicknessSb.Append(
-            $"{vehicle.MaterialGrade}（εk≈{epsilonK:0.000}）净宽厚比 b₀/t={netRatio:0.#}（{gb50017.StandardCode} 表3.5.1 压弯 {sectionClass}，表7.2.1-1 属 {columnCurveClass}截面）");
+            $"{matCode}（εk≈{epsilonK:0.000}）净宽厚比 b₀/t={netRatio:0.#}（{gb50017.StandardCode} 表3.5.1 压弯 {sectionClass}，表7.2.1-1 属 {columnCurveClass}截面）");
         if (exceedsAxial)
         {
             widthThicknessSb.Append(
@@ -261,12 +266,24 @@ public static class DesignBoundaryEvaluationService
 
         var modelLinkageSummary = string.Join("；", linkageParts);
 
-        // 4. Simulation verification redlines anchored to THIS 7.35 m cantilever Q355B vehicle
-        var cantileverLimitJtt = Math.Round(vehicle.CantileverLengthMm / jtt1430.SteelCantileverDeflectionDivisor, 1, MidpointRounding.AwayFromZero);
+        // 4. Simulation verification redlines anchored to THIS 7.35 m cantilever vehicle (steel or aluminum adaptive)
+        var cantDivisor = isAluminum ? 250m : jtt1430.SteelCantileverDeflectionDivisor;
+        var midDivisor = isAluminum ? 500m : jtt1430.SteelMidspanDeflectionDivisor;
+        var cantileverLimitJtt = Math.Round(vehicle.CantileverLengthMm / cantDivisor, 1, MidpointRounding.AwayFromZero);
         var cantileverLimit3811 = Math.Round(vehicle.CantileverLengthMm / gb3811.CantileverDeflectionDivisor, 1, MidpointRounding.AwayFromZero);
-        var midspanLimitJtt = Math.Round(vehicle.GantryRailCenterSpacingMm / jtt1430.SteelMidspanDeflectionDivisor, 1, MidpointRounding.AwayFromZero);
-        var allowableComboA = ComputeAllowableStressMpa(vehicle, gb3811, gb3811.SafetyFactorComboA);
-        var allowableComboB = ComputeAllowableStressMpa(vehicle, gb3811, gb3811.SafetyFactorComboB);
+        var midspanLimitJtt = Math.Round(vehicle.GantryRailCenterSpacingMm / midDivisor, 1, MidpointRounding.AwayFromZero);
+        var allowableComboA = activeMaterial is not null
+            ? (decimal)activeMaterial.ConservativeComboAMpa
+            : ComputeAllowableStressMpa(vehicle, gb3811, gb3811.SafetyFactorComboA);
+        var allowableComboB = activeMaterial is not null
+            ? (decimal)activeMaterial.ConservativeComboBMpa
+            : ComputeAllowableStressMpa(vehicle, gb3811, gb3811.SafetyFactorComboB);
+        var nominalComboA = activeMaterial is not null
+            ? (decimal)activeMaterial.AllowableComboAMpa
+            : Math.Round(vehicle.YieldStrengthMpa / gb3811.SafetyFactorComboA, 1);
+        var nominalComboB = activeMaterial is not null
+            ? (decimal)activeMaterial.AllowableComboBMpa
+            : Math.Round(vehicle.YieldStrengthMpa / gb3811.SafetyFactorComboB, 1);
 
         var roleFocus = memberRole switch
         {
@@ -278,8 +295,11 @@ public static class DesignBoundaryEvaluationService
                 $"主弦杆须按 {gb3811.StandardCode} 表28 复核受压长细比 ≤{gb3811.ChordCompressionMaxSlenderness}、受拉 ≤{gb3811.ChordTensionMaxSlenderness}（斜桁架上弦受拉、下弦受压）"
         };
 
+        var strengthCheckPhrase = isAluminum
+            ? $"{matCode} 焊态热影响区 HAZ 许用应力（GB 50429—2007：组合A {nominalComboA:0.#} MPa / 组合B {nominalComboB:0.#} MPa）"
+            : $"{matCode} 静强度许用应力（{gb3811.StandardCode} 表22 屈服比值：组合A {nominalComboA:0.#} MPa / 组合B {nominalComboB:0.#} MPa；按式28高强钢屈强比保守修正值：组合A {allowableComboA:0.#} MPa / 组合B {allowableComboB:0.#} MPa）";
         var simulationChecklistSummary =
-            $"{roleFocus}；后续 ANSYS APDL 仿真必复核：① {vehicle.CantileverLengthMm / 1000m:0.00} m 悬臂端静挠度 ≤{cantileverLimitJtt:0.#} mm（{jtt1430.StandardCode} 表3 L'/400，严于 {gb3811.StandardCode} L₁/350≈{cantileverLimit3811:0.#} mm）及 {vehicle.GantryRailCenterSpacingMm / 1000m:0.00} m 跨中挠度 ≤{midspanLimitJtt:0.#} mm（L/800）；② {vehicle.MaterialGrade} 静强度许用应力（{gb3811.StandardCode} 表22/式28 保守值：组合A ≈{allowableComboA:0.#} MPa、组合B ≈{allowableComboB:0.#} MPa）；③ {jtt1430.StandardCode} 附录A {jtt1430.DynamicTestLoadFactor:0.##} 倍动载与 {jtt1430.StaticCapacityTestLoadFactor:0.##} 倍静载承载工况（卸载无残余变形）。";
+            $"{roleFocus}；后续 ANSYS APDL 仿真必复核：① {vehicle.CantileverLengthMm / 1000m:0.00} m 悬臂端静挠度 ≤{cantileverLimitJtt:0.#} mm（{jtt1430.StandardCode} 表3 L'/{cantDivisor:0}，{(isAluminum ? "铝合金悬臂口径" : $"严于 {gb3811.StandardCode} L₁/350≈{cantileverLimit3811:0.#} mm")}）及 {vehicle.GantryRailCenterSpacingMm / 1000m:0.00} m 跨中挠度 ≤{midspanLimitJtt:0.#} mm（L/{midDivisor:0}）；② {strengthCheckPhrase}；③ {jtt1430.StandardCode} 附录A {jtt1430.DynamicTestLoadFactor:0.##} 倍动载与 {jtt1430.StaticCapacityTestLoadFactor:0.##} 倍静载承载工况（卸载无残余变形）。";
 
         // 5. GB/T 6728-2025 standard hollow section catalog + rounded-corner mechanics + Table B.1 wall tolerance
         var rounded = GbT6728SectionCatalogService.Evaluate(widthMm, heightMm, thicknessMm);
@@ -303,10 +323,13 @@ public static class DesignBoundaryEvaluationService
         var weldingDetailingSummary =
             $"动载桁架角焊缝最小焊脚 hf≥{dynMinFillet:0.##} mm（表5.4.2，不超过较薄板厚，静载 t≤6 mm 可为 3 mm）、{edgeMaxFilletText}；相贯节点角焊缝计算厚度按 he=min(tc, 1.07tb) 核对（表5.3.6-2）；与折线法兰或厚板对接若厚度差 >{transitionAllowedDiff:0.#} mm 须按 1:2.5 平缓过渡（表5.4.4）";
 
-        // 7. GB/T 1591-2018 Q355 steel grade, CEV & low-temperature impact check
+        // 7. Active material grade & impact toughness / HAZ check
         var yieldByThickness = thicknessMm <= 16m ? "≥355 MPa" : "≥345 MPa";
-        var steelMaterialSummary =
-            $"{vehicle.MaterialGrade}（t={thicknessMm:0.##} mm，GB/T 1591-2018 表7 上屈服 ReH {yieldByThickness}、表2 碳当量 CEV≤0.45%）；常温/温暖地区采用 Q355B（表11 +20℃ KV2≥34 J），若服役桥位冬季最低温低于 0℃/-20℃ 建议升级 Q355C/D/ND 并按 7.4.2.2 核对薄壁试样要求";
+        var steelMaterialSummary = activeMaterial is null || string.Equals(matCode, "Q355B", StringComparison.OrdinalIgnoreCase)
+            ? $"{matCode}（t={thicknessMm:0.##} mm，GB/T 1591-2018 表7 上屈服 ReH {yieldByThickness}、表2 碳当量 CEV≤0.45%）；常温/温暖地区采用 Q355B（表11 +20℃ KV2≥34 J），若服役桥位冬季最低温低于 0℃/-20℃ 建议升级 Q355C/D/ND 并按 7.4.2.2 核对薄壁试样要求"
+            : isAluminum
+                ? $"{activeMaterial.DisplayName}（{activeMaterial.StandardRef}，E={activeMaterial.ElasticModulusMpa:0} MPa，ρ={activeMaterial.DensityKgPerM3:0} kg/m³，母材 Rp0.2={activeMaterial.YieldStrengthMpa:0} MPa，焊态 HAZ 有效强度≈{activeMaterial.WeldedHazStrengthMpa:0} MPa）；须配 ER4043/ER5356 铝焊丝与 100% PT 探伤"
+                : $"{activeMaterial.DisplayName}（{activeMaterial.StandardRef}，E={activeMaterial.ElasticModulusMpa:0} MPa，ReH={activeMaterial.YieldStrengthMpa:0} MPa，Rm={activeMaterial.TensileStrengthMpa:0} MPa）；{activeMaterial.ProcessNote}";
 
         var highlights = new List<string>
         {

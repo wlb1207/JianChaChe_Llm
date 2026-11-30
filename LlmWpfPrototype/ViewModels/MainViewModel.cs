@@ -684,9 +684,8 @@ public sealed partial class MainViewModel : ObservableObject
 
                 if (!HasExecutableMappings())
                 {
-                    DesignStatus = StatusCompleted;
-                    StatusMessage = "参数已确认，当前阶段仅保留识别结果，尚未配置真实模型映射。";
-                    AddAssistantMessage("参数已确认。当前阶段仅完成桁架参数识别，尚未配置真实 SolidWorks 映射，因此不会自动修改模型。");
+                    DesignStatus = StatusWaitingInput;
+                    StatusMessage = "等待输入设计需求或模型修改指令。";
                     RefreshSummaryProperties();
                     RefreshActionState();
                     return;
@@ -754,6 +753,25 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 AppendLog("[Confirmation] ChatConfirmationCommand=True");
                 await ExecuteConfirmedBusinessPlanAsync();
+            }
+            else if (FiveDomainSolidWorksPlanService.TryBuildPlan(
+                         input,
+                         ActiveProject,
+                         _lastRecommendedFiveDomainOption,
+                         _lastVerifiedFiveDomainReport,
+                         out var colloquialPlan,
+                         _lastPresentedFiveDomainOptions) &&
+                     colloquialPlan is not null)
+            {
+                if (colloquialPlan.IsBlockedByGuardrail)
+                {
+                    AddAssistantMessage(colloquialPlan.GuardrailBlockMessage);
+                    AppendConversationHistory(input, colloquialPlan.GuardrailBlockMessage);
+                }
+                else
+                {
+                    QueueFiveDomainCadPlanForConfirmation(colloquialPlan, input);
+                }
             }
             else
             {
@@ -865,6 +883,11 @@ public sealed partial class MainViewModel : ObservableObject
                     UserIntentKind.Unknown,
                     "ResetWorkspaceConfirmationPrompt",
                     "你是想打开一份全新的、未修改过的初始模型吗？如果是，请发送：确认重置并打开初始模型。");
+            }
+
+            if (!isNegativeOrCancel && await TryHandleMaterialAndReleaseCommandsAsync(input, task))
+            {
+                return;
             }
 
             if (!isNegativeOrCancel && await TryHandleApdlSyncAndPostActionsAsync(input, task))
@@ -1569,6 +1592,45 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        // Bridge GPT-parsed multi-domain / non-chord parameters (G2C/G3/G4/G5/G6/G7/G8) directly to the 8-domain SolidWorks
+        // confirmation gate even when GPT sets needConfirmation=true (with no open clarification questions), so GPT edits
+        // NEVER get swallowed as plain text or fall into legacy chord-only PendingMapping!
+        if (!isConfirmedCadPlan &&
+            (parseResult.Questions is null || parseResult.Questions.Count == 0) &&
+            parseResult.Actions.Any(action => string.Equals(action, "update_solidworks_dimensions", StringComparison.OrdinalIgnoreCase)) &&
+            FiveDomainSolidWorksPlanService.TryBuildPlanFromLlmParameters(parseResult, ActiveProject, out var earlyBridgedPlan) &&
+            earlyBridgedPlan is not null)
+        {
+            if (!IsTaskActiveOnUi(task))
+            {
+                const string switchedNotice = "因您已切换至其他对话，本轮尺寸修改计划未排队，请切回本对话后重新提交。";
+                AddAssistantMessageForTask(task, switchedNotice, roleDisplay: "系统");
+                return;
+            }
+
+            if (_pendingBusinessPlan is not null)
+            {
+                ClearPendingBusinessPlan();
+            }
+
+            if (earlyBridgedPlan.IsBlockedByGuardrail)
+            {
+                if (ActiveProject is { } activeProjGuard)
+                {
+                    activeProjGuard.Metrics.SafetyInterceptions++;
+                    _projectStore.SaveProject(activeProjGuard);
+                }
+                AppendLogForTask(task, "[FiveDomainCAD] BridgedFromLlmBlockedByGuardrail=True; Dispatched=False");
+                AddAssistantMessageForTask(task, earlyBridgedPlan.GuardrailBlockMessage);
+                RecordConversationTurnForTask(task, userInput, earlyBridgedPlan.GuardrailBlockMessage);
+                return;
+            }
+
+            AppendLogForTask(task, $"[FiveDomainCAD] BridgedFromLlmParameters=True; Parts={earlyBridgedPlan.TotalAffectedParts}; Instances={earlyBridgedPlan.TotalAffectedInstances}");
+            QueueFiveDomainCadPlanForConfirmation(earlyBridgedPlan, userInput);
+            return;
+        }
+
         if (parseResult.NeedConfirmation)
         {
             AppendLogForTask(task, "[IntentGuard] BlockedModificationBecauseNeedConfirmation=True");
@@ -1659,6 +1721,29 @@ public sealed partial class MainViewModel : ObservableObject
                 ClearPendingBusinessPlan();
             }
 
+            // Bridge GPT-parsed multi-domain / non-chord parameters (G2C/G3/G4/G5/G6/G7/G8) directly to the 8-domain SolidWorks actuator
+            // so GPT edits NEVER fall into legacy chord-only PendingMapping!
+            if (FiveDomainSolidWorksPlanService.TryBuildPlanFromLlmParameters(parseResult, ActiveProject, out var bridgedFiveDomainPlan) &&
+                bridgedFiveDomainPlan is not null)
+            {
+                if (bridgedFiveDomainPlan.IsBlockedByGuardrail)
+                {
+                    if (ActiveProject is { } activeProjGuard)
+                    {
+                        activeProjGuard.Metrics.SafetyInterceptions++;
+                        _projectStore.SaveProject(activeProjGuard);
+                    }
+                    AppendLogForTask(task, "[FiveDomainCAD] BridgedFromLlmBlockedByGuardrail=True; Dispatched=False");
+                    AddAssistantMessageForTask(task, bridgedFiveDomainPlan.GuardrailBlockMessage);
+                    RecordConversationTurnForTask(task, userInput, bridgedFiveDomainPlan.GuardrailBlockMessage);
+                    return;
+                }
+
+                AppendLogForTask(task, $"[FiveDomainCAD] BridgedFromLlmParameters=True; Parts={bridgedFiveDomainPlan.TotalAffectedParts}; Instances={bridgedFiveDomainPlan.TotalAffectedInstances}");
+                QueueFiveDomainCadPlanForConfirmation(bridgedFiveDomainPlan, userInput);
+                return;
+            }
+
             parseResult.NeedConfirmation = true;
             BindParameters(parseResult);
             QueueBusinessPlanForConfirmation(parseResult, userInput);
@@ -1724,8 +1809,21 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (!string.IsNullOrWhiteSpace(finalReply))
         {
+            var isQueryEditableParams = (parseResult?.Actions ?? []).Any(action =>
+                string.Equals(action, "query_editable_parameters", StringComparison.OrdinalIgnoreCase));
+            IReadOnlyList<ChatSuggestedAction>? extraActions = isQueryEditableParams
+                ? BuildEditableParametersSuggestedActions()
+                : null;
+            IReadOnlyList<ChatImageAttachment>? extraImages = isQueryEditableParams
+                ? TryBuildEditableZonesGuideAttachments()
+                : null;
+
             AppendLog($"[AI Reply] {finalReply}");
-            AddAssistantMessage(finalReply);
+            AddAssistantMessageForTask(
+                task,
+                finalReply,
+                suggestedActions: extraActions,
+                attachedImages: extraImages);
             AppendLog("[System] 最终回复如下：");
             if (dispatchResult.Handled)
             {
@@ -2862,8 +2960,23 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static bool IsBusinessConfirmationText(string text)
     {
+        if (string.IsNullOrWhiteSpace(text) || IsNegativeOrCancelModificationText(text))
+        {
+            return false;
+        }
+
         var normalized = NormalizeIntentText(text).TrimEnd('。', '！', '.', '!');
-        return normalized is "确认修改" or "确认本次修改";
+        if (normalized is "确认修改" or "确认本次修改" or "确认执行" or "确认执行改模"
+            or "直接改" or "直接改吧" or "你直接改吧" or "你直接改了吧" or "改了吧" or "好的直接改")
+        {
+            return true;
+        }
+
+        var hasDigits = normalized.Any(char.IsDigit);
+        return !hasDigits && normalized.Length <= 24 &&
+               (normalized.StartsWith("确认修改", StringComparison.Ordinal) ||
+                normalized.StartsWith("确认本次修改", StringComparison.Ordinal) ||
+                normalized.StartsWith("确认执行改模", StringComparison.Ordinal));
     }
 
     private Task RouteLocallyParsedChordEditAsync(LlmParseResult plan, string input)
@@ -3051,41 +3164,73 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var isModelOpened = IsModelOpenForLocalReply();
         var builder = new StringBuilder();
-        if (!isModelOpened)
-        {
-            builder.AppendLine("当前尚未检测到已打开模型，执行修改前请先打开或确认 SolidWorks 模型。");
-            builder.AppendLine();
-        }
-
-        var editableParameterLines = BuildEditableParameterLines();
-        builder.AppendLine("当前可编辑项：");
-        if (editableParameterLines.Count == 0)
-        {
-            builder.AppendLine("- 当前未读取到可编辑项配置，请检查参数映射配置。");
-        }
-        else
-        {
-            foreach (var line in editableParameterLines)
-            {
-                builder.Append("- ").AppendLine(line);
-            }
-        }
-
+        builder.AppendLine("### 📋 当前可编辑项 · 全车 8 大部位一眼看懂");
         builder.AppendLine();
-        if (!string.IsNullOrWhiteSpace(dispatchReply) && editableParameterLines.Count == 0)
-        {
-            builder.AppendLine(dispatchReply.Trim());
-            builder.AppendLine();
-        }
-
-        builder.AppendLine("下一步你可以这样输入：");
-        builder.AppendLine("- 把上弦杆截面改成你需要的规格");
-        builder.AppendLine("- 把下弦杆壁厚改成指定数值");
+        builder.AppendLine("您**不需要记任何零件编号或尺寸名**，直接对照下方示意图说出想改的部位就行（软件会自动防碰撞、防报错，改模前先出清单待您确认，原厂模型始终受保护）：");
         builder.AppendLine();
-        builder.AppendLine(isModelOpened
-            ? "模型已打开后，可继续直接说明要修改的构件，以及宽度、高度、壁厚或截面规格。"
-            : "你可以先参考以上可编辑项；执行修改前，请先打开或确认 SolidWorks 当前模型。");
+        builder.AppendLine("| 图中编号与部位 | 在车上起什么作用 | 支持怎么改（安全范围） | 直接可以这样说 |");
+        builder.AppendLine("| :--- | :--- | :--- | :--- |");
+        builder.AppendLine("| **① 主桁架上、下弦杆** | 整车最核心的承力主梁 | 改方管粗细（`60~100 mm`）和壁厚（`4~8 mm`），横向红管自动跟着防撞 | `把上弦杆改成 80×80×5` |");
+        builder.AppendLine("| **② 主桁架腹杆（斜撑/横撑）** | 连接上下弦的斜杆与横杆 | 外观不变，调管壁厚薄（`4~8 mm`） | `把腹杆壁厚改成 4 mm` |");
+        builder.AppendLine("| **③ 端部过渡立柱** | 主桁架两端的竖向连接柱 | 外观不变，调管壁厚薄（`4~8 mm`） | `把端柱壁厚改成 4 mm` |");
+        builder.AppendLine("| **④ 悬臂端塔架与爬梯** | 悬臂最远端的塔架与爬梯骨架 | 外观不变，调管壁厚薄（`4~8 mm`，**减重最划算**） | `把端部塔架壁厚改成 4 mm` |");
+        builder.AppendLine("| **⑤ 上部桥面门架（H150）** | 架在桥面上撑起整车的门架 | 保持轨距不变，调翼缘（`5.5~8.5 mm`）和腹板（`7~10 mm`），内部加劲肋自动跟着修切 | `把门架翼缘改成 6 mm 腹板改成 8 mm` |");
+        builder.AppendLine("| **⑥ 全车走道防滑花纹板** | 工人站立行走的防滑踏板 | 调钢板厚度（`3.5~8 mm`）或换轻质铝板（`5~8 mm`） | `把走道板改成 3.5 mm` |");
+        builder.AppendLine("| **⑦ 全车安全护栏** | 走道两侧的防护栏杆 | 外观不变，调管壁厚薄（`2.5~4.5 mm`，沿海防锈可加厚） | `把护栏壁厚改成 4 mm` |");
+        builder.AppendLine("| **⑧ 桁架对接法兰板** | 各段桁架之间的螺栓连接板 | 调钢板厚度（`16~24 mm`） | `把法兰板厚度改成 16 mm` |");
+        builder.AppendLine();
+        builder.AppendLine("> 💡 **不懂尺寸怎么搭配也没关系**：直接说出您的想法（比如“我想减重但悬臂不能变软”或“载重提到 2.2 吨”），大模型会自动替您搭配这 8 个部位的尺寸并调用本机 ANSYS 算好再请您确认。");
+        builder.AppendLine();
+        builder.Append(isModelOpened
+            ? "下方附有 **整车 8 大可改部位高清示意图**（点击可放大）和 **一键体验按钮**，直接点一个试试看即可！"
+            : "下方附有 **整车 8 大可改部位高清示意图**（点击可放大）和 **一键体验按钮**；您也可以直接点击体验（先出清单待您确认，确认后会自动按需打开模型副本）。");
         return builder.ToString().TrimEnd();
+    }
+
+    private static IReadOnlyList<ChatSuggestedAction> BuildEditableParametersSuggestedActions() =>
+    [
+        new ChatSuggestedAction(
+            Label: "🤖 不想自己选尺寸？让大模型自主多轮寻优",
+            Prompt: "请针对中腐蚀环境下兼顾减重与悬臂抗风刚度，让大模型自主多轮实算寻优（最多2轮）",
+            Kind: "Sim"),
+        new ChatSuggestedAction(
+            Label: "🔧 试试改上部门架（翼缘6 / 腹板8 mm）",
+            Prompt: "把门架 H150 翼缘改成 6 mm 腹板改成 8 mm",
+            Kind: "Cad"),
+        new ChatSuggestedAction(
+            Label: "🔧 试试把端部塔架减薄到 4 mm",
+            Prompt: "把端部塔架壁厚改成 4 mm",
+            Kind: "Cad"),
+        new ChatSuggestedAction(
+            Label: "🔧 试试走道花纹板减薄到 3.5 mm",
+            Prompt: "把走道花纹板厚度改成 3.5 mm",
+            Kind: "Cad")
+    ];
+
+    private static IReadOnlyList<ChatImageAttachment>? TryBuildEditableZonesGuideAttachments()
+    {
+        var candidates = new[]
+        {
+            Path.Combine(AppPaths.BaseDirectory, "Assets", "FiveDomain", "fig_vehicle_editable_zones.png"),
+            Path.Combine(AppPaths.ProjectRoot, "Assets", "FiveDomain", "fig_vehicle_editable_zones.png")
+        };
+
+        var sourcePath = candidates.FirstOrDefault(File.Exists);
+        if (string.IsNullOrWhiteSpace(sourcePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            var att = ChatImageAttachmentService.SaveFromFile(sourcePath, scopeFolder: "guide_figures");
+            att.FileName = "整车8大可改部位标注示意图（点击放大）.png";
+            return [att];
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private List<string> BuildEditableParameterLines()
@@ -3124,7 +3269,14 @@ public sealed partial class MainViewModel : ObservableObject
                 : $"{displayName}：可修改{string.Join("、", capabilities)}");
         }
 
-        lines.Add("整车 8 域零干涉扩展白名单（总装实测 71 件 / 435 实例，覆盖 88.66% 整车 Q355B 钢材）：G1/G2 主桁架上/下弦杆（可改外廓+壁厚，自动联动横向红管）、G2C 70系端框过渡柱（2件/12实例，仅壁厚）、G3 主桁架50系腹杆（24件/151实例，全量闭合仅壁厚）、G4 悬臂端部塔架与上下爬梯（11件/108实例，100%闭合仅壁厚）、G5 上部固定/活动门架H150（5件/44实例，锁150×150外廓可调翼缘5.5~8.5mm与腹板7.0~10.0mm，自动联动修切24件内焊加劲肋与8件角部筋板）、G6 全车走道花纹板与端平台板（11件/45实例，含3件折弯双壁厚板，纯钢≥3.5mm）、G7 全车安全护栏30×30方管（4件/12实例，锁外廓可调壁厚2.5~4.5mm）、G8 桁架分段对接法兰板（3件/24实例，16~24mm）；支持按推荐方案或单部位指令经确认后单一事务写入，失败全量回滚");
+        lines.Add("整车 8 域零干涉扩展白名单（总装实测 71 件 / 435 实例，覆盖 88.66% 整车 Q355B 钢材，含 2 组跨零件防干涉联动）：");
+        lines.Add("G2C 70系端框过渡柱（2件/12实例）：锁70×70外廓，可调壁厚 4.0~8.0 mm（零干涉）");
+        lines.Add("G3 主桁架50系腹杆（24件/151实例）：锁50×50外廓，全量闭合可调壁厚 4.0~8.0 mm（零干涉）");
+        lines.Add("G4 悬臂端部塔架与上下爬梯（11件/108实例）：锁50×50外廓，100%闭合可调壁厚 4.0~8.0 mm（零干涉）");
+        lines.Add("G5 上部固定/活动门架H150（5件/44实例）：锁150×150外廓，可调翼缘 5.5~8.5 mm、腹板 7.0~10.0 mm，自动联动修切 24 件内焊加劲肋与 8 件角部筋板");
+        lines.Add("G6 全车走道花纹板与端平台板（11件/45实例，含3件折弯双壁厚板）：纯钢 3.5~8.0 mm 或 5052 铝板 5.0~8.0 mm");
+        lines.Add("G7 全车30×30安全护栏（4件/12实例）：锁30×30外廓，可调壁厚 2.5~4.5 mm");
+        lines.Add("G8 桁架分段对接法兰板（3件/24实例）：可调板厚 16.0~24.0 mm（已隔离29号凸台法兰）");
 
         return lines;
     }
@@ -4550,10 +4702,11 @@ public sealed partial class MainViewModel : ObservableObject
         });
     }
 
-    private void AddAssistantMessage(string message)
+    private void AddAssistantMessage(string message, IReadOnlyList<ChatSuggestedAction>? suggestedActions = null)
     {
-        IReadOnlyList<ChatSuggestedAction> resolvedActions = [];
-        if (_pendingTurnSuggestedActions.Count > 0 &&
+        IReadOnlyList<ChatSuggestedAction> resolvedActions = suggestedActions ?? [];
+        if (resolvedActions.Count == 0 &&
+            _pendingTurnSuggestedActions.Count > 0 &&
             !string.IsNullOrWhiteSpace(message) &&
             !message.Contains("失败", StringComparison.Ordinal) &&
             !message.Contains("已取消", StringComparison.Ordinal))

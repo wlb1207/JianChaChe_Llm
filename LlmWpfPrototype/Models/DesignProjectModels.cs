@@ -361,22 +361,43 @@ public sealed class FiveDomainStateRecord
     public decimal PortalTw { get; set; } = 10.0m;
     public decimal GuardrailT { get; set; } = 3.0m;
     public decimal FlangeT { get; set; } = 20.0m;
+    public string TrussMaterialCode { get; set; } = "Q355B";
+    public string PortalMaterialCode { get; set; } = "Q355B";
+    public string GuardrailMaterialCode { get; set; } = "Q355B";
+    public string PlateMaterialCode { get; set; } = "Q355B";
+    public string MaterialPresetId { get; set; } = "ALL_STEEL_Q355B";
     public string Source { get; set; } = "母型基准";
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
     [JsonIgnore]
-    public bool IsAluminumDeck => PlateMatRatio < 0.6;
+    public bool IsAluminumDeck => PlateMatRatio < 0.6 ||
+                                  string.Equals(PlateMaterialCode, "5052-H32", StringComparison.OrdinalIgnoreCase) ||
+                                  string.Equals(PlateMaterialCode, "3003", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
+    public bool IsAluminumTruss => string.Equals(TrussMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) ||
+                                   string.Equals(TrussMaterialCode, "6082-T6", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
+    public string EffectivePlateMaterialCode =>
+        !string.IsNullOrWhiteSpace(PlateMaterialCode) &&
+        !(string.Equals(PlateMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase) && PlateMatRatio < 0.6)
+            ? PlateMaterialCode
+            : (PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
 
     [JsonIgnore]
     public string PlateSpecText => IsAluminumDeck
-        ? $"5052铝 {PlateMidT:0.#} mm"
+        ? $"{EffectivePlateMaterialCode}铝 {PlateMidT:0.#} mm"
         : PlateMidT == PlateIncT
-            ? $"Q355B钢 {PlateMidT:0.#} mm"
+            ? $"{EffectivePlateMaterialCode}钢 {PlateMidT:0.#} mm"
             : $"中跨钢 {PlateMidT:0.#} / 斜段钢 {PlateIncT:0.#} mm";
 
     [JsonIgnore]
     public string CompactSummary =>
-        $"上弦 {UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}、下弦 {LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}、端柱 t{Col70T:0.#}、腹杆 t{WebT:0.#}、端塔/爬梯 t{TowerT:0.#}、门架 H150(t_f={PortalTf:0.#}/t_w={PortalTw:0.#})、走道板 {PlateSpecText}、护栏 t{GuardrailT:0.#}、法兰 t{FlangeT:0.#}";
+        $"上弦 {UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}、下弦 {LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}、端柱 t{Col70T:0.#}、腹杆 t{WebT:0.#}、端塔/爬梯 t{TowerT:0.#}、门架 H150(翼缘{PortalTf:0.#}/腹板{PortalTw:0.#})、走道板 {PlateSpecText}、护栏 t{GuardrailT:0.#}、法兰 t{FlangeT:0.#}" +
+        (IsAluminumTruss || !string.Equals(TrussMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase) || !string.Equals(PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase)
+            ? $"（主桁架{TrussMaterialCode}/门架{PortalMaterialCode}/护栏{GuardrailMaterialCode}）"
+            : string.Empty);
 
     public FiveDomainParameterTarget ToParameterTarget() => new(
         UpperB, UpperH, UpperT,
@@ -384,30 +405,45 @@ public sealed class FiveDomainStateRecord
         Col70T, WebT, TowerT,
         PlateMidT, PlateIncT,
         PlateMatRatio, RatedLiveLoadKg,
-        PortalTf, PortalTw, GuardrailT, FlangeT);
+        PortalTf, PortalTw, GuardrailT, FlangeT,
+        TrussMaterialCode, PortalMaterialCode, GuardrailMaterialCode, EffectivePlateMaterialCode);
 
-    public static FiveDomainStateRecord FromParameterTarget(FiveDomainParameterTarget target, string source) => new()
+    public static FiveDomainStateRecord FromParameterTarget(FiveDomainParameterTarget target, string source)
     {
-        UpperB = target.UpperB,
-        UpperH = target.UpperH,
-        UpperT = target.UpperT,
-        LowerB = target.LowerB,
-        LowerH = target.LowerH,
-        LowerT = target.LowerT,
-        Col70T = target.Col70T,
-        WebT = target.WebT,
-        TowerT = target.TowerT,
-        PlateMidT = target.PlateMidT,
-        PlateIncT = target.PlateIncT,
-        PlateMatRatio = target.PlateMatRatio,
-        RatedLiveLoadKg = target.RatedLiveLoadKg,
-        PortalTf = target.PortalTf,
-        PortalTw = target.PortalTw,
-        GuardrailT = target.GuardrailT,
-        FlangeT = target.FlangeT,
-        Source = source,
-        UpdatedAt = DateTime.Now
-    };
+        var plateCode = !string.IsNullOrWhiteSpace(target.PlateMaterialCode)
+            ? target.PlateMaterialCode
+            : (target.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+        var trussCode = string.IsNullOrWhiteSpace(target.TrussMaterialCode) ? "Q355B" : target.TrussMaterialCode;
+        var portalCode = string.IsNullOrWhiteSpace(target.PortalMaterialCode) ? "Q355B" : target.PortalMaterialCode;
+        var guardCode = string.IsNullOrWhiteSpace(target.GuardrailMaterialCode) ? trussCode : target.GuardrailMaterialCode;
+        return new()
+        {
+            UpperB = target.UpperB,
+            UpperH = target.UpperH,
+            UpperT = target.UpperT,
+            LowerB = target.LowerB,
+            LowerH = target.LowerH,
+            LowerT = target.LowerT,
+            Col70T = target.Col70T,
+            WebT = target.WebT,
+            TowerT = target.TowerT,
+            PlateMidT = target.PlateMidT,
+            PlateIncT = target.PlateIncT,
+            PlateMatRatio = target.PlateMatRatio,
+            RatedLiveLoadKg = target.RatedLiveLoadKg,
+            PortalTf = target.PortalTf,
+            PortalTw = target.PortalTw,
+            GuardrailT = target.GuardrailT,
+            FlangeT = target.FlangeT,
+            TrussMaterialCode = trussCode,
+            PortalMaterialCode = portalCode,
+            GuardrailMaterialCode = guardCode,
+            PlateMaterialCode = plateCode,
+            MaterialPresetId = VehicleMaterialCatalogService.InferPresetId(trussCode, portalCode, guardCode, plateCode),
+            Source = source,
+            UpdatedAt = DateTime.Now
+        };
+    }
 
     public FiveDomainStateRecord Clone() => new()
     {
@@ -428,6 +464,11 @@ public sealed class FiveDomainStateRecord
         PortalTw = PortalTw,
         GuardrailT = GuardrailT,
         FlangeT = FlangeT,
+        TrussMaterialCode = TrussMaterialCode,
+        PortalMaterialCode = PortalMaterialCode,
+        GuardrailMaterialCode = GuardrailMaterialCode,
+        PlateMaterialCode = PlateMaterialCode,
+        MaterialPresetId = MaterialPresetId,
         Source = Source,
         UpdatedAt = UpdatedAt
     };
@@ -485,9 +526,21 @@ public sealed class FiveDomainSimulationRecord
     public string DbFilePath { get; set; } = string.Empty;
     public string ContourDisplacementRelativePath { get; set; } = string.Empty;
     public string ContourStressRelativePath { get; set; } = string.Empty;
+    public string ContourFatigueRelativePath { get; set; } = string.Empty;
     public string ContourModalRelativePath { get; set; } = string.Empty;
+    public string ContourModal2RelativePath { get; set; } = string.Empty;
+    public string ContourModal3RelativePath { get; set; } = string.Empty;
     public double[] ModalFrequenciesHz { get; set; } = [];
+    public bool ModalPrestressed { get; set; }
     public string ModalEffMassSummary { get; set; } = string.Empty;
+    public string ModalResonanceSummary { get; set; } = string.Empty;
+    public string FatigueWorkClass { get; set; } = "E4";
+    public double FatigueMinSafetyFactorK3 { get; set; }
+    public double FatigueMinSafetyFactorK4 { get; set; }
+    public double FatigueMaxDeltaSigmaMpa { get; set; }
+    public string FatigueControllingDomain { get; set; } = string.Empty;
+    public bool FatiguePassedK3 { get; set; }
+    public string FatigueVerdict { get; set; } = string.Empty;
     public string AutoDiagnosisSummary { get; set; } = string.Empty;
 
     public FiveDomainSimulationRecord Clone() => new()
@@ -540,9 +593,21 @@ public sealed class FiveDomainSimulationRecord
         DbFilePath = DbFilePath,
         ContourDisplacementRelativePath = ContourDisplacementRelativePath,
         ContourStressRelativePath = ContourStressRelativePath,
+        ContourFatigueRelativePath = ContourFatigueRelativePath,
         ContourModalRelativePath = ContourModalRelativePath,
+        ContourModal2RelativePath = ContourModal2RelativePath,
+        ContourModal3RelativePath = ContourModal3RelativePath,
         ModalFrequenciesHz = ModalFrequenciesHz is { Length: > 0 } ? [.. ModalFrequenciesHz] : [],
+        ModalPrestressed = ModalPrestressed,
         ModalEffMassSummary = ModalEffMassSummary,
+        ModalResonanceSummary = ModalResonanceSummary,
+        FatigueWorkClass = FatigueWorkClass,
+        FatigueMinSafetyFactorK3 = FatigueMinSafetyFactorK3,
+        FatigueMinSafetyFactorK4 = FatigueMinSafetyFactorK4,
+        FatigueMaxDeltaSigmaMpa = FatigueMaxDeltaSigmaMpa,
+        FatigueControllingDomain = FatigueControllingDomain,
+        FatiguePassedK3 = FatiguePassedK3,
+        FatigueVerdict = FatigueVerdict,
         AutoDiagnosisSummary = AutoDiagnosisSummary
     };
 }
@@ -583,11 +648,143 @@ public sealed class CadCaeSyncAuditRecord
     };
 }
 
+public sealed class LlmOptimizationRoundRecord
+{
+    public int RoundNumber { get; set; }
+    public string Thought { get; set; } = string.Empty;
+    public FiveDomainStateRecord ProposedParameters { get; set; } = FiveDomainStateRecord.CreateBaseline();
+    public bool GuardrailPassedInitially { get; set; } = true;
+    public List<string> GuardrailFeedbackNotes { get; set; } = [];
+    public bool SelfCorrectedByLlm { get; set; }
+    public bool AnsysSucceeded { get; set; }
+    public long AnsysElapsedMs { get; set; }
+    public double MassTotalKg { get; set; }
+    public double DeltaMassKg { get; set; }
+    public double Lc1StressMpa { get; set; }
+    public double Lc1DeflectionMm { get; set; }
+    public double Lc2StressMpa { get; set; }
+    public double Lc2DeflectionMm { get; set; }
+    public double Lc2WindSwayMm { get; set; }
+    public double Lc4StressMpa { get; set; }
+    public double Lc5LiveDeflectionMm { get; set; }
+    public bool CompliancePassed { get; set; }
+    public string ContourObservation { get; set; } = string.Empty;
+    public string LlmReflection { get; set; } = string.Empty;
+    public bool LlmConverged { get; set; }
+
+    public LlmOptimizationRoundRecord Clone() => new()
+    {
+        RoundNumber = RoundNumber,
+        Thought = Thought,
+        ProposedParameters = ProposedParameters.Clone(),
+        GuardrailPassedInitially = GuardrailPassedInitially,
+        GuardrailFeedbackNotes = [.. GuardrailFeedbackNotes],
+        SelfCorrectedByLlm = SelfCorrectedByLlm,
+        AnsysSucceeded = AnsysSucceeded,
+        AnsysElapsedMs = AnsysElapsedMs,
+        MassTotalKg = MassTotalKg,
+        DeltaMassKg = DeltaMassKg,
+        Lc1StressMpa = Lc1StressMpa,
+        Lc1DeflectionMm = Lc1DeflectionMm,
+        Lc2StressMpa = Lc2StressMpa,
+        Lc2DeflectionMm = Lc2DeflectionMm,
+        Lc2WindSwayMm = Lc2WindSwayMm,
+        Lc4StressMpa = Lc4StressMpa,
+        Lc5LiveDeflectionMm = Lc5LiveDeflectionMm,
+        CompliancePassed = CompliancePassed,
+        ContourObservation = ContourObservation,
+        LlmReflection = LlmReflection,
+        LlmConverged = LlmConverged
+    };
+}
+
+public sealed class LlmOptimizationTrajectoryRecord
+{
+    public DateTime ExecutedAt { get; set; } = DateTime.Now;
+    public string UserGoal { get; set; } = string.Empty;
+    public string CorrosionLevel { get; set; } = "中腐蚀（闭口管 ≥4.0 mm）";
+    public int MaxRounds { get; set; } = 3;
+    public bool Converged { get; set; }
+    public string FinalVerdict { get; set; } = string.Empty;
+    public FiveDomainStateRecord? FinalParameters { get; set; }
+    public List<LlmOptimizationRoundRecord> Rounds { get; set; } = [];
+
+    public LlmOptimizationTrajectoryRecord Clone() => new()
+    {
+        ExecutedAt = ExecutedAt,
+        UserGoal = UserGoal,
+        CorrosionLevel = CorrosionLevel,
+        MaxRounds = MaxRounds,
+        Converged = Converged,
+        FinalVerdict = FinalVerdict,
+        FinalParameters = FinalParameters?.Clone(),
+        Rounds = Rounds.Select(r => r.Clone()).ToList()
+    };
+}
+
+public sealed class DesignReleaseRecord
+{
+    public string ReleaseTag { get; set; } = "R1";
+    public string VersionTag { get; set; } = "V0";
+    public DateTime ReleasedAt { get; set; } = DateTime.Now;
+    public string CompanyName { get; set; } = string.Empty;
+    public string BridgeProjectName { get; set; } = string.Empty;
+    public string DocNumber { get; set; } = string.Empty;
+    public string ReleaseFolderName { get; set; } = string.Empty;
+    public string WordReportFileName { get; set; } = string.Empty;
+    public string ApdlScriptFileName { get; set; } = string.Empty;
+    public string MaterialProfileSummary { get; set; } = string.Empty;
+    public string ParameterSummary { get; set; } = string.Empty;
+    public double MassTotalKg { get; set; }
+    public bool AllFourDimensionsVerified { get; set; }
+    public string ReleaseNotes { get; set; } = string.Empty;
+
+    public DesignReleaseRecord Clone() => new()
+    {
+        ReleaseTag = ReleaseTag,
+        VersionTag = VersionTag,
+        ReleasedAt = ReleasedAt,
+        CompanyName = CompanyName,
+        BridgeProjectName = BridgeProjectName,
+        DocNumber = DocNumber,
+        ReleaseFolderName = ReleaseFolderName,
+        WordReportFileName = WordReportFileName,
+        ApdlScriptFileName = ApdlScriptFileName,
+        MaterialProfileSummary = MaterialProfileSummary,
+        ParameterSummary = ParameterSummary,
+        MassTotalKg = MassTotalKg,
+        AllFourDimensionsVerified = AllFourDimensionsVerified,
+        ReleaseNotes = ReleaseNotes
+    };
+}
+
 public sealed class DesignProjectRecord
 {
     public string Id { get; set; } = string.Empty;
 
     public string Name { get; set; } = "默认检查车设计项目";
+
+    public string DesignStage { get; set; } = "Exploring";
+
+    public string FrozenVersionTag { get; set; } = string.Empty;
+
+    public DateTime? FrozenAt { get; set; }
+
+    public string ReleaseCompanyName { get; set; } = string.Empty;
+
+    public string ReleaseBridgeProjectName { get; set; } = string.Empty;
+
+    public string ReleaseDocPrefix { get; set; } = "JC-GD-NG";
+
+    public List<DesignReleaseRecord> ReleaseHistory { get; set; } = [];
+
+    [JsonIgnore]
+    public bool IsFrozen => string.Equals(DesignStage, "Frozen", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
+    public string StageBadgeText => IsFrozen
+        ? $"已定型发布 {(string.IsNullOrWhiteSpace(FrozenVersionTag) ? VersionTag : FrozenVersionTag)}"
+        : "探索优化中";
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
@@ -616,6 +813,8 @@ public sealed class DesignProjectRecord
     public FiveDomainStateRecord FiveDomainState { get; set; } = FiveDomainStateRecord.CreateBaseline();
 
     public List<FiveDomainSimulationRecord> FiveDomainSimulations { get; set; } = [];
+
+    public List<LlmOptimizationTrajectoryRecord> LlmOptimizationTrajectories { get; set; } = [];
 
     public CadCaeSyncAuditRecord? LastCadCaeSync { get; set; }
 

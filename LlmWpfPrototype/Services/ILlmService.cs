@@ -46,10 +46,19 @@ public interface ILlmService
 {
     event Action<string>? DiagnosticLogEmitted;
 
+    bool IsLiveLlmAvailable { get; }
+
     Task<string> ParseDesignRequirementAsync(
         string userInput,
         IReadOnlyList<ConversationMessage>? conversationHistory = null,
         LlmChatRequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default);
+
+    Task<string> CompleteAgentPromptAsync(
+        string systemPrompt,
+        string userPrompt,
+        IReadOnlyList<LlmImagePayload>? images = null,
+        Action<string>? onStreamingDelta = null,
         CancellationToken cancellationToken = default);
 
     Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default);
