@@ -166,6 +166,19 @@ public static class DesignReleaseGateService
                         : "当前仅完成静力/疲劳或缺少 12 阶预应力模态数据；建议补跑一次「四维全套实算」让计算书 4.3/4.4 章节及 6 张云图全满配（当前仍可放行发布）。"));
         }
 
+        // Gate 5 (Advisory / Non-blocking): SolidWorks 3D Material & Mass Parity Status
+        var swSync = project.LastSolidWorksMaterialSync;
+        var swSyncedAndMatched = swSync is not null && swSync.MatchesState(state) && swSync.UpdatedPartCount > 0;
+        checks.Add(new ReleaseGateCheckItem(
+            GateName: "闸门 5 · SolidWorks 三维模型材质与总重同源核对",
+            Passed: swSyncedAndMatched,
+            IsHardBlock: false,
+            Detail: swSyncedAndMatched
+                ? $"已同源回写（{swSync!.SyncedAt:MM-dd HH:mm}，{swSync.UpdatedPartCount}/{swSync.TotalUniqueParts} 零件 / {swSync.TotalActiveInstances} 实例，实测总装质量 {swSync.AssemblyMassKg:0.0} kg，质心 {swSync.CenterOfMassText}）。"
+                : swSync is not null
+                    ? $"提醒：SolidWorks 三维模型仍停留在旧材质组合（{swSync.TrussMaterialCode}/{swSync.PortalMaterialCode}/{swSync.PlateMaterialCode}），建议点击「同步 SolidWorks 三维材质与总重」使三维模型、BOM 与计算书同源（不阻塞本次发布）。"
+                    : "提醒：尚未向 SolidWorks 三维零件写入当前材料库与 BOM 属性，建议定型前执行一次「同步 SolidWorks 三维材质与总重」（不阻塞本次发布）。"));
+
         var hardBlocked = checks.Any(c => !c.Passed && c.IsHardBlock);
         var hasWarnings = checks.Any(c => !c.Passed && !c.IsHardBlock);
         return new DesignReleaseReadinessResult(
@@ -292,8 +305,28 @@ public static class DesignReleaseGateService
             {
                 wordCalculationBook = Path.GetFileName(docxPath),
                 runnableApdlScript = Path.GetFileName(apdlPath),
-                cad2DStatus = "Phase 2 预留接口：将自动读取本清单驱动甲方母版 DWG 导出 10 张生产图与 PDF"
-            }
+                cad2DStatus = "Phase 2 预留接口：将自动读取本清单驱动母版 DWG 导出 10 张生产图与 PDF"
+            },
+            solidWorksMassSummary = project.LastSolidWorksMaterialSync is { } swMass && swMass.MatchesState(state)
+                ? new
+                {
+                    synced = true,
+                    swMass.SyncedAt,
+                    swMass.MaterialSignature,
+                    swMass.TotalUniqueParts,
+                    swMass.UpdatedPartCount,
+                    swMass.TotalActiveInstances,
+                    swMass.AssemblyMassKg,
+                    swMass.AssemblyVolumeM3,
+                    swMass.AssemblySurfaceAreaM2,
+                    centerOfMassMm = new[] { swMass.CenterOfMassXMm, swMass.CenterOfMassYMm, swMass.CenterOfMassZMm },
+                    zoneBreakdown = swMass.ZoneBreakdown
+                }
+                : (object)new
+                {
+                    synced = false,
+                    note = "尚未执行 SolidWorks 三维零件材质回写"
+                }
         };
         File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifestPayload, JsonOptions), Encoding.UTF8);
 

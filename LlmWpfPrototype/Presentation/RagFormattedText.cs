@@ -710,7 +710,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
 
                 var cue = new TextBlock
                 {
-                    Text = "点击查看大图（支持 Ctrl + 滚轮缩放）",
+                    Text = "点击查看大图（支持鼠标滚轮直接缩放）",
                     FontSize = 11,
                     Foreground = BrushFromRgb(2, 132, 199)
                 };
@@ -891,33 +891,155 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             FontSize = 12.5
         };
 
-        void ApplyZoom(double next)
+        var isPanning = false;
+        System.Windows.Point panStartPoint = default;
+        var panStartH = 0.0;
+        var panStartV = 0.0;
+
+        void UpdatePanCursor()
         {
-            zoomScale = Math.Clamp(next, 0.5, 3.5);
+            if (isPanning)
+            {
+                scroller.Cursor = Cursors.ScrollAll;
+                return;
+            }
+
+            var canPan = scroller.ScrollableWidth > 0.5 || scroller.ScrollableHeight > 0.5;
+            scroller.Cursor = canPan ? Cursors.Hand : Cursors.Arrow;
+        }
+
+        void ApplyZoom(double next, System.Windows.Point? anchorInScroller = null)
+        {
+            var prevScale = zoomScale;
+            var clamped = Math.Clamp(next, 0.25, 5.0);
+            if (Math.Abs(clamped - prevScale) < 0.0005)
+            {
+                return;
+            }
+
+            var relX = 0.5;
+            var relY = 0.5;
+            if (anchorInScroller is { } pt && scroller.ExtentWidth > 1 && scroller.ExtentHeight > 1)
+            {
+                relX = (scroller.HorizontalOffset + pt.X) / scroller.ExtentWidth;
+                relY = (scroller.VerticalOffset + pt.Y) / scroller.ExtentHeight;
+            }
+
+            zoomScale = clamped;
             scaleTransform.ScaleX = zoomScale;
             scaleTransform.ScaleY = zoomScale;
             zoomLabel.Text = $"{Math.Round(zoomScale * 100):0}%";
+
+            scroller.UpdateLayout();
+            if (anchorInScroller is { } anchorPt)
+            {
+                scroller.ScrollToHorizontalOffset(Math.Max(0, relX * scroller.ExtentWidth - anchorPt.X));
+                scroller.ScrollToVerticalOffset(Math.Max(0, relY * scroller.ExtentHeight - anchorPt.Y));
+            }
+
+            UpdatePanCursor();
         }
 
+        static bool IsInsideScrollBar(DependencyObject? source)
+        {
+            var cur = source;
+            while (cur is not null)
+            {
+                if (cur is System.Windows.Controls.Primitives.ScrollBar)
+                {
+                    return true;
+                }
+
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+
+            return false;
+        }
+
+        // Direct mouse wheel zoom (no Ctrl key required) anchored smoothly at the cursor position
         scroller.PreviewMouseWheel += (_, e) =>
         {
-            if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            e.Handled = true;
+            var factor = e.Delta > 0 ? 1.15 : (1.0 / 1.15);
+            ApplyZoom(zoomScale * factor, e.GetPosition(scroller));
+        };
+
+        // Smooth left-click drag pan when zoomed in, plus double-click quick reset / 180% zoom
+        scroller.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (IsInsideScrollBar(e.OriginalSource as DependencyObject))
+            {
+                return;
+            }
+
+            if (e.ClickCount == 2)
             {
                 e.Handled = true;
-                ApplyZoom(zoomScale + (e.Delta > 0 ? 0.2 : -0.2));
+                var targetScale = Math.Abs(zoomScale - 1.0) > 0.05 ? 1.0 : 1.8;
+                ApplyZoom(targetScale, e.GetPosition(scroller));
+                return;
+            }
+
+            if (scroller.ScrollableWidth > 0.5 || scroller.ScrollableHeight > 0.5)
+            {
+                isPanning = true;
+                panStartPoint = e.GetPosition(scroller);
+                panStartH = scroller.HorizontalOffset;
+                panStartV = scroller.VerticalOffset;
+                scroller.CaptureMouse();
+                UpdatePanCursor();
+                e.Handled = true;
             }
         };
 
+        scroller.PreviewMouseMove += (_, e) =>
+        {
+            if (!isPanning)
+            {
+                return;
+            }
+
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                isPanning = false;
+                scroller.ReleaseMouseCapture();
+                UpdatePanCursor();
+                return;
+            }
+
+            var current = e.GetPosition(scroller);
+            scroller.ScrollToHorizontalOffset(Math.Max(0, panStartH - (current.X - panStartPoint.X)));
+            scroller.ScrollToVerticalOffset(Math.Max(0, panStartV - (current.Y - panStartPoint.Y)));
+        };
+
+        scroller.PreviewMouseLeftButtonUp += (_, _) =>
+        {
+            if (!isPanning)
+            {
+                return;
+            }
+
+            isPanning = false;
+            scroller.ReleaseMouseCapture();
+            UpdatePanCursor();
+        };
+
+        scroller.LostMouseCapture += (_, _) =>
+        {
+            isPanning = false;
+            UpdatePanCursor();
+        };
+
         var zoomOutBtn = new System.Windows.Controls.Button { Content = "缩小 -", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 0) };
-        zoomOutBtn.Click += (_, _) => ApplyZoom(zoomScale - 0.25);
+        zoomOutBtn.Click += (_, _) => ApplyZoom(zoomScale / 1.2);
         var resetBtn = new System.Windows.Controls.Button { Content = "适合窗口 100%", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 0) };
         resetBtn.Click += (_, _) => ApplyZoom(1.0);
         var zoomInBtn = new System.Windows.Controls.Button { Content = "放大 +", Padding = new Thickness(10, 3, 10, 3) };
-        zoomInBtn.Click += (_, _) => ApplyZoom(zoomScale + 0.25);
+        zoomInBtn.Click += (_, _) => ApplyZoom(zoomScale * 1.2);
 
         var hintLabel = new TextBlock
         {
-            Text = "提示：按住 Ctrl + 鼠标滚轮可自由缩放 · Esc 关闭窗口",
+            Text = "提示：鼠标滚轮直接缩放 · 按住左键拖动平移 · 双击重置 · Esc 关闭",
             VerticalAlignment = VerticalAlignment.Center,
             Foreground = BrushFromRgb(100, 116, 139),
             FontSize = 12

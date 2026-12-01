@@ -52,7 +52,7 @@
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Top"
                                     Cursor="Hand"
-                                    ToolTip="点击打开高清矢量图放大窗口（支持 Ctrl + 滚轮缩放）"
+                                    ToolTip="点击打开高清矢量图放大窗口（支持鼠标滚轮直接缩放与拖拽平移）"
                                     Tag="{Binding}"
                                     Click="DirectFigureCardButton_Click">
                                 <StackPanel>

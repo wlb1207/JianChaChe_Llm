@@ -7,7 +7,7 @@
         xmlns:ui="clr-namespace:LlmWpfPrototype.Presentation"
         xmlns:vm="clr-namespace:LlmWpfPrototype.ViewModels"
         mc:Ignorable="d"
-        Title="桥梁检查车智能设计助手"
+        Title="桥梁检查车智能设计平台"
         Height="920"
         Width="1440"
         MinHeight="600"
@@ -17,6 +17,7 @@
         Background="#FFF4F6F9">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <ui:LocalKnowledgeAssetPathToBitmapConverter x:Key="AssetPathToBitmap" />
 
         <Style x:Key="SidebarIconButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
@@ -442,6 +443,8 @@
                                                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                             <MenuItem Header="同步 SolidWorks 实测尺寸"
                                                       Command="{Binding PlacementTarget.Tag.SyncLiveDimensionsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="同步 SolidWorks 三维材质与总重"
+                                                      Command="{Binding PlacementTarget.Tag.SyncSolidWorksMaterialsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                             <MenuItem Header="基于此项目派生新方案 (Fork)"
                                                       Command="{Binding PlacementTarget.Tag.ForkProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -680,12 +683,18 @@
                         </Canvas>
                     </Button>
 
-                    <TextBlock Grid.Column="1"
-                               FontSize="17.5"
-                               FontWeight="Bold"
-                               Foreground="#FF0F172A"
-                               VerticalAlignment="Center"
-                               Text="桥梁检查车智能设计助手" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontSize="17.5"
+                                   FontWeight="Bold"
+                                   Foreground="#FF0F172A"
+                                   VerticalAlignment="Center"
+                                   Text="桥梁检查车智能设计平台" />
+                        <TextBlock Margin="10,2,0,0"
+                                   FontSize="11.5"
+                                   Foreground="#FF64748B"
+                                   VerticalAlignment="Center"
+                                   Text="选材 · 三维改模 · 四维仿真 · 规范溯源 · 定型交付" />
+                    </StackPanel>
 
                     <!-- 右上角：配置 API Key（在线时自动隐藏，仅异常/缺Key时显示）+ AI 连通状态胶囊 -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -890,13 +899,63 @@
                             BorderBrush="#FFF1F5F9"
                             BorderThickness="0,0,0,1">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right"
-                                    Height="29"
-                                    Padding="12,0"
-                                    FontSize="12"
-                                    Content="+ 新建跟进对话"
-                                    ToolTip="在当前项目下开启新对话，保留旧对话并共享当前模型快照"
-                                    Command="{Binding CreateNewConversationCommand}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Margin="0,0,8,0"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ToggleSideChatPanelCommand}"
+                                        ToolTip="打开/关闭右侧「侧边追问对话」（快捷键 Ctrl+E；也可在任意回复中划词直接引用或追问）">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="SideChatPillBorder"
+                                                    Padding="10,4.5"
+                                                    CornerRadius="12"
+                                                    Background="#FFF0F9FF"
+                                                    BorderBrush="#FFBAE6FD"
+                                                    BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="SideChatDot"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF0284C7"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="SideChatLabel"
+                                                               FontSize="11.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#FF0369A1"
+                                                               Text="侧边追问" />
+                                                    <TextBlock x:Name="SideChatKey"
+                                                               Margin="4,0,0,0"
+                                                               FontSize="10.5"
+                                                               Foreground="#FF64748B"
+                                                               Text="Ctrl+E" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FFE0F2FE" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF38BDF8" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsSideChatPanelExpanded}" Value="True">
+                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FF1E293B" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF1E293B" />
+                                                    <Setter TargetName="SideChatDot" Property="Fill" Value="#FF38BDF8" />
+                                                    <Setter TargetName="SideChatLabel" Property="Foreground" Value="#FFFFFFFF" />
+                                                    <Setter TargetName="SideChatKey" Property="Foreground" Value="#FF94A3B8" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Height="29"
+                                        Padding="12,0"
+                                        FontSize="12"
+                                        Content="+ 新建跟进对话"
+                                        ToolTip="在当前设计方案下按主题新开独立对话（共享当前三维模型与用材，方便区分选材/改模/仿真；当前已是空白对话时将自动复用）"
+                                        Command="{Binding CreateNewConversationCommand}" />
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock FontSize="14.5"
                                            FontWeight="SemiBold"
@@ -1186,210 +1245,315 @@
                                                        Text="{Binding WelcomeDashboard.FollowUpNote}" />
                                         </Border>
 
-                                        <!-- 中部：上/下弦杆实时截面与规范体检双卡 -->
-                                        <Grid Margin="0,10,0,0">
+                                        <!-- 方案 C 主体：左 4 部位交互结构示意图 + 右整车核心指标与极简规范红线 -->
+                                        <Grid Margin="0,11,0,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="10" />
-                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="1.05*" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="1.15*" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- 上弦杆实时卡 -->
+                                            <!-- 左侧：JC-GD-NG 整车四部位交互矢量示意图（悬停看参数与合规，点击打开分部位调材面板） -->
                                             <Border Grid.Column="0"
                                                     Background="White"
                                                     BorderBrush="#FFE2E8F0"
                                                     BorderThickness="1"
-                                                    CornerRadius="9"
-                                                    Padding="12,9">
-                                                <StackPanel>
-                                                    <DockPanel>
-                                                        <Border DockPanel.Dock="Right"
+                                                    CornerRadius="10"
+                                                    Padding="11,9">
+                                                <DockPanel>
+                                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                                        <Button DockPanel.Dock="Right"
                                                                 Padding="7,2"
-                                                                CornerRadius="10"
-                                                                VerticalAlignment="Center"
-                                                                ToolTip="{Binding WelcomeDashboard.UpperChord.StatusBadgeTooltip}">
-                                                            <Border.Style>
-                                                                <Style TargetType="Border">
-                                                                    <Setter Property="Background" Value="#FFECFDF5" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding WelcomeDashboard.UpperChord.HasWarning}" Value="True">
-                                                                            <Setter Property="Background" Value="#FFFEF3C7" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
+                                                                FontSize="11"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="#FF0369A1"
+                                                                Background="#FFF0F9FF"
+                                                                BorderBrush="#FFBAE6FD"
+                                                                BorderThickness="1"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                Content="分部位调材 →"
+                                                                ToolTip="打开右侧「分部位用材配置」面板，精细微调各部位材质并同步 SolidWorks 实体总重"
+                                                                Command="{Binding OpenAdvancedZoneMaterialPanelCommand}" />
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#FF1E293B"
+                                                                       Text="整车四部位结构与用材分布" />
+                                                            <TextBlock Margin="6,0,0,0"
+                                                                       FontSize="10.5"
+                                                                       Foreground="#FF94A3B8"
+                                                                       VerticalAlignment="Center"
+                                                                       Text="悬停看详情 · 点击调材" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+
+                                                    <Viewbox Stretch="Uniform" VerticalAlignment="Center" MaxHeight="246">
+                                                        <Canvas Width="480" Height="250" Background="Transparent">
+                                                            <Canvas.Resources>
+                                                                <Style x:Key="ZoneSchematicPillButtonStyle" TargetType="Button">
+                                                                    <Setter Property="Cursor" Value="Hand" />
+                                                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                                                    <Setter Property="Padding" Value="0" />
+                                                                    <Setter Property="BorderThickness" Value="0" />
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="Button">
+                                                                                <Border x:Name="PillBorder"
+                                                                                        Background="{TemplateBinding Background}"
+                                                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                                                        BorderThickness="1.2"
+                                                                                        CornerRadius="7"
+                                                                                        Padding="7,3.5">
+                                                                                    <ContentPresenter />
+                                                                                </Border>
+                                                                                <ControlTemplate.Triggers>
+                                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                                        <Setter TargetName="PillBorder" Property="BorderThickness" Value="1.8" />
+                                                                                        <Setter TargetName="PillBorder" Property="Opacity" Value="0.94" />
+                                                                                    </Trigger>
+                                                                                </ControlTemplate.Triggers>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
                                                                 </Style>
-                                                            </Border.Style>
-                                                            <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding WelcomeDashboard.UpperChord.StatusBadgeText}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Foreground" Value="#FF047857" />
+                                                            </Canvas.Resources>
+
+                                                            <!-- 顶部箱梁包络区轻提示（解释 U 型 32° 斜桁架包覆桥底的悬挂关系） -->
+                                                            <Border Canvas.Left="150" Canvas.Top="2" Width="180" Padding="6,2"
+                                                                    CornerRadius="9" Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1">
+                                                                <TextBlock HorizontalAlignment="Center" FontSize="9.2" FontWeight="Medium"
+                                                                           Foreground="#FF64748B" Text="桥梁箱梁包络区 · 梁底双轨悬挂" />
+                                                            </Border>
+
+                                                            <!-- 真实 SolidWorks 三维总装配体高清实体渲染图（随全钢 / 铝桁架方案自动同步外观） -->
+                                                            <Image Canvas.Left="33" Canvas.Top="8" Width="414" Height="220"
+                                                                   Stretch="Uniform"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                                                   ToolTip="基于本车 SolidWorks 真实三维总装配体（113 种构件 / 714 实例）渲染；点击四周部位卡片可调整对应材质">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Hero/vehicle_3d_steel.png" />
                                                                         <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding WelcomeDashboard.UpperChord.HasWarning}" Value="True">
-                                                                                <Setter Property="Foreground" Value="#FFB45309" />
+                                                                            <DataTrigger Binding="{Binding WelcomeDashboard.IsAluminumHeroVisual}" Value="True">
+                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Hero/vehicle_3d_aluminum.png" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </Border>
-                                                        <TextBlock FontSize="12"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="#FF475569"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="{Binding WelcomeDashboard.UpperChord.RoleTitle}" />
-                                                    </DockPanel>
-                                                    <TextBlock Margin="0,4,0,3"
-                                                               FontSize="16"
-                                                               FontWeight="Bold"
-                                                               Foreground="#FF0F172A"
-                                                               Text="{Binding WelcomeDashboard.UpperChord.SpecText}" />
-                                                    <TextBlock FontSize="11.5"
-                                                               Foreground="#FF475569"
-                                                               TextWrapping="Wrap"
-                                                               Text="{Binding WelcomeDashboard.UpperChord.Line1}" />
-                                                    <TextBlock Margin="0,1.5,0,0"
-                                                               FontSize="11.5"
-                                                               Foreground="#FF64748B"
-                                                               TextWrapping="Wrap"
-                                                               Text="{Binding WelcomeDashboard.UpperChord.Line2}" />
-                                                </StackPanel>
+                                                                </Image.Style>
+                                                            </Image>
+
+                                                            <!-- 四部位精准引出线与锚点圆点（按真实 3D 模型坐标对齐，零穿字、零遮挡） -->
+                                                            <!-- ② 顶部轨道门架（琥珀橙） -->
+                                                            <Line X1="184" Y1="62" X2="212" Y2="149" Stroke="#FFD97706" StrokeThickness="1.35" StrokeDashArray="2.5,2" />
+                                                            <Ellipse Canvas.Left="208.5" Canvas.Top="145.5" Width="7" Height="7" Fill="#FFD97706" Stroke="White" StrokeThickness="1.2" />
+
+                                                            <!-- ③ 安全防护栏杆（翠绿） -->
+                                                            <Line X1="316" Y1="62" X2="344" Y2="165" Stroke="#FF059669" StrokeThickness="1.35" StrokeDashArray="2.5,2" />
+                                                            <Ellipse Canvas.Left="340.5" Canvas.Top="161.5" Width="7" Height="7" Fill="#FF059669" Stroke="White" StrokeThickness="1.2" />
+
+                                                            <!-- ① 主桁架与端塔（工程蓝） -->
+                                                            <Line X1="122" Y1="202" X2="122" Y2="163" Stroke="#FF0284C7" StrokeThickness="1.35" StrokeDashArray="2.5,2" />
+                                                            <Ellipse Canvas.Left="118.5" Canvas.Top="159.5" Width="7" Height="7" Fill="#FF0284C7" Stroke="White" StrokeThickness="1.2" />
+
+                                                            <!-- ④ 走道花纹板（靛蓝） -->
+                                                            <Line X1="381" Y1="202" X2="381" Y2="172" Stroke="#FF4F46E5" StrokeThickness="1.35" StrokeDashArray="2.5,2" />
+                                                            <Ellipse Canvas.Left="377.5" Canvas.Top="168.5" Width="7" Height="7" Fill="#FF4F46E5" Stroke="White" StrokeThickness="1.2" />
+
+                                                            <!-- 交互标注牌 ②：顶部轨道门架（U 型空腔左上） -->
+                                                            <Button Canvas.Left="110" Canvas.Top="28" Width="126"
+                                                                    Style="{StaticResource ZoneSchematicPillButtonStyle}"
+                                                                    Background="{Binding WelcomeDashboard.PortalZone.SoftBgHex}"
+                                                                    BorderBrush="{Binding WelcomeDashboard.PortalZone.BorderHex}"
+                                                                    ToolTip="{Binding WelcomeDashboard.PortalZone.Tooltip}"
+                                                                    Command="{Binding OpenAdvancedZoneMaterialPanelCommand}">
+                                                                <StackPanel>
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <Ellipse Width="6" Height="6" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                                 Fill="{Binding WelcomeDashboard.PortalZone.AccentHex}" />
+                                                                        <TextBlock FontSize="9.8" FontWeight="SemiBold" Foreground="#FF334155"
+                                                                                   Text="{Binding WelcomeDashboard.PortalZone.ShortTitle}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock Margin="10,1,0,0" FontSize="10.2" FontWeight="Bold"
+                                                                               Foreground="{Binding WelcomeDashboard.PortalZone.AccentHex}"
+                                                                               Text="{Binding WelcomeDashboard.PortalZone.MaterialCode}" />
+                                                                </StackPanel>
+                                                            </Button>
+
+                                                            <!-- 交互标注牌 ③：安全防护栏杆（U 型空腔右上） -->
+                                                            <Button Canvas.Left="248" Canvas.Top="28" Width="126"
+                                                                    Style="{StaticResource ZoneSchematicPillButtonStyle}"
+                                                                    Background="{Binding WelcomeDashboard.GuardrailZone.SoftBgHex}"
+                                                                    BorderBrush="{Binding WelcomeDashboard.GuardrailZone.BorderHex}"
+                                                                    ToolTip="{Binding WelcomeDashboard.GuardrailZone.Tooltip}"
+                                                                    Command="{Binding OpenAdvancedZoneMaterialPanelCommand}">
+                                                                <StackPanel>
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <Ellipse Width="6" Height="6" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                                 Fill="{Binding WelcomeDashboard.GuardrailZone.AccentHex}" />
+                                                                        <TextBlock FontSize="9.8" FontWeight="SemiBold" Foreground="#FF334155"
+                                                                                   Text="{Binding WelcomeDashboard.GuardrailZone.ShortTitle}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock Margin="10,1,0,0" FontSize="10.2" FontWeight="Bold"
+                                                                               Foreground="{Binding WelcomeDashboard.GuardrailZone.AccentHex}"
+                                                                               Text="{Binding WelcomeDashboard.GuardrailZone.MaterialCode}" />
+                                                                </StackPanel>
+                                                            </Button>
+
+                                                            <!-- 交互标注牌 ①：主桁架与端塔（左下空白区） -->
+                                                            <Button Canvas.Left="4" Canvas.Top="202" Width="158"
+                                                                    Style="{StaticResource ZoneSchematicPillButtonStyle}"
+                                                                    Background="{Binding WelcomeDashboard.TrussZone.SoftBgHex}"
+                                                                    BorderBrush="{Binding WelcomeDashboard.TrussZone.BorderHex}"
+                                                                    ToolTip="{Binding WelcomeDashboard.TrussZone.Tooltip}"
+                                                                    Command="{Binding OpenAdvancedZoneMaterialPanelCommand}">
+                                                                <StackPanel>
+                                                                    <DockPanel>
+                                                                        <TextBlock DockPanel.Dock="Right" FontSize="10" FontWeight="Bold"
+                                                                                   Foreground="{Binding WelcomeDashboard.TrussZone.AccentHex}"
+                                                                                   Text="{Binding WelcomeDashboard.TrussZone.MaterialCode}" />
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Ellipse Width="6" Height="6" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                                     Fill="{Binding WelcomeDashboard.TrussZone.AccentHex}" />
+                                                                            <TextBlock FontSize="9.8" FontWeight="SemiBold" Foreground="#FF334155"
+                                                                                       Text="{Binding WelcomeDashboard.TrussZone.ShortTitle}" />
+                                                                        </StackPanel>
+                                                                    </DockPanel>
+                                                                    <TextBlock Margin="10,1.5,0,0" FontSize="8.8" Foreground="#FF64748B"
+                                                                               Text="{Binding WelcomeDashboard.TrussZone.SpecSummary}" />
+                                                                </StackPanel>
+                                                            </Button>
+
+                                                            <!-- 交互标注牌 ④：走道花纹板（右下空白区） -->
+                                                            <Button Canvas.Left="330" Canvas.Top="202" Width="146"
+                                                                    Style="{StaticResource ZoneSchematicPillButtonStyle}"
+                                                                    Background="{Binding WelcomeDashboard.PlateZone.SoftBgHex}"
+                                                                    BorderBrush="{Binding WelcomeDashboard.PlateZone.BorderHex}"
+                                                                    ToolTip="{Binding WelcomeDashboard.PlateZone.Tooltip}"
+                                                                    Command="{Binding OpenAdvancedZoneMaterialPanelCommand}">
+                                                                <StackPanel>
+                                                                    <DockPanel>
+                                                                        <TextBlock DockPanel.Dock="Right" FontSize="10" FontWeight="Bold"
+                                                                                   Foreground="{Binding WelcomeDashboard.PlateZone.AccentHex}"
+                                                                                   Text="{Binding WelcomeDashboard.PlateZone.MaterialCode}" />
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Ellipse Width="6" Height="6" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                                     Fill="{Binding WelcomeDashboard.PlateZone.AccentHex}" />
+                                                                            <TextBlock FontSize="9.8" FontWeight="SemiBold" Foreground="#FF334155"
+                                                                                       Text="{Binding WelcomeDashboard.PlateZone.ShortTitle}" />
+                                                                        </StackPanel>
+                                                                    </DockPanel>
+                                                                    <TextBlock Margin="10,1.5,0,0" FontSize="8.8" Foreground="#FF64748B"
+                                                                               Text="{Binding WelcomeDashboard.PlateZone.SpecSummary}" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </Canvas>
+                                                    </Viewbox>
+                                                </DockPanel>
                                             </Border>
 
-                                            <!-- 下弦杆实时卡 -->
-                                            <Border Grid.Column="2"
-                                                    Background="White"
-                                                    BorderBrush="#FFE2E8F0"
-                                                    BorderThickness="1"
-                                                    CornerRadius="9"
-                                                    Padding="12,9">
-                                                <StackPanel>
-                                                    <DockPanel>
-                                                        <Border DockPanel.Dock="Right"
-                                                                Padding="7,2"
-                                                                CornerRadius="10"
-                                                                VerticalAlignment="Center"
-                                                                ToolTip="{Binding WelcomeDashboard.LowerChord.StatusBadgeTooltip}">
-                                                            <Border.Style>
-                                                                <Style TargetType="Border">
-                                                                    <Setter Property="Background" Value="#FFECFDF5" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding WelcomeDashboard.LowerChord.HasWarning}" Value="True">
-                                                                            <Setter Property="Background" Value="#FFFEF3C7" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Border.Style>
-                                                            <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding WelcomeDashboard.LowerChord.StatusBadgeText}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Foreground" Value="#FF047857" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding WelcomeDashboard.LowerChord.HasWarning}" Value="True">
-                                                                                <Setter Property="Foreground" Value="#FFB45309" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </Border>
-                                                        <TextBlock FontSize="12"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="#FF475569"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="{Binding WelcomeDashboard.LowerChord.RoleTitle}" />
-                                                    </DockPanel>
-                                                    <TextBlock Margin="0,4,0,3"
-                                                               FontSize="16"
-                                                               FontWeight="Bold"
-                                                               Foreground="#FF0F172A"
-                                                               Text="{Binding WelcomeDashboard.LowerChord.SpecText}" />
-                                                    <TextBlock FontSize="11.5"
-                                                               Foreground="#FF475569"
-                                                               TextWrapping="Wrap"
-                                                               Text="{Binding WelcomeDashboard.LowerChord.Line1}" />
-                                                    <TextBlock Margin="0,1.5,0,0"
-                                                               FontSize="11.5"
-                                                               Foreground="#FF64748B"
-                                                               TextWrapping="Wrap"
-                                                               Text="{Binding WelcomeDashboard.LowerChord.Line2}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
+                                            <!-- 右侧：上 2×2 整车核心指标卡 + 下极简核心设计红线（悬停看完整条款） -->
+                                            <Grid Grid.Column="2">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="9" />
+                                                    <RowDefinition Height="*" />
+                                                </Grid.RowDefinitions>
 
-                                        <!-- 底部：绑定本车的三规范核心控制红线条 + 一键查看高清结构示意图 -->
-                                        <Border Margin="0,9,0,0"
-                                                Padding="10,6"
-                                                CornerRadius="8"
-                                                Background="#FFF8FAFC"
-                                                BorderBrush="#FFE2E8F0"
-                                                BorderThickness="1">
-                                            <DockPanel>
-                                                <StackPanel DockPanel.Dock="Right"
-                                                            Orientation="Horizontal"
-                                                            VerticalAlignment="Center"
-                                                            Margin="8,0,0,0">
-                                                    <Button Padding="8,2.5"
-                                                            FontSize="11.5"
-                                                            Foreground="#FF0369A1"
-                                                            Background="#FFF0F9FF"
-                                                            BorderBrush="#FFBAE6FD"
-                                                            BorderThickness="1"
-                                                            Cursor="Hand"
-                                                            Content="联动断面图"
-                                                            ToolTip="打开高清矢量图：查看主桁架弦杆截面与横向红管自动补偿联动关系"
-                                                            Command="{Binding PreviewVehicleLinkageDiagramCommand}" />
-                                                    <Button Margin="6,0,0,0"
-                                                            Padding="8,2.5"
-                                                            FontSize="11.5"
-                                                            Foreground="#FF047857"
-                                                            Background="#FFECFDF5"
-                                                            BorderBrush="#FFA7F3D0"
-                                                            BorderThickness="1"
-                                                            Cursor="Hand"
-                                                            Content="整车挠度图"
-                                                            ToolTip="打开高清矢量图：查看本车 18.90 m 总跨、7.35 m 悬臂静挠度与静动载试验边界"
-                                                            Command="{Binding PreviewVehicleDeflectionDiagramCommand}" />
-                                                    <Button Margin="6,0,0,0"
-                                                            Padding="8,2.5"
-                                                            FontSize="11.5"
-                                                            Foreground="#FF6D28D9"
-                                                            Background="#FFF5F3FF"
-                                                            BorderBrush="#FFDDD6FE"
-                                                            BorderThickness="1"
-                                                            Cursor="Hand"
-                                                            Content="{Binding WelcomeDashboard.KnowledgeFigureGalleryButtonText}"
-                                                            ToolTip="按规范分类浏览全部内置高清矢量工程图（含 GB 50661 焊接图、GB 50017、GB/T 3811、GB/T 6728、GB/T 1591 与 JT/T 1430）"
-                                                            Command="{Binding OpenKnowledgeFigureGalleryCommand}" />
-                                                </StackPanel>
-                                                <TextBlock DockPanel.Dock="Left"
-                                                           Margin="0,3,8,0"
-                                                           FontSize="11.5"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="#FF334155"
-                                                           VerticalAlignment="Top"
-                                                           Text="本车核心边界红线" />
-                                                <ItemsControl ItemsSource="{Binding WelcomeDashboard.RedlineItems}">
+                                                <!-- 2×2 整车核心 KPI -->
+                                                <ItemsControl Grid.Row="0" ItemsSource="{Binding WelcomeDashboard.VehicleKpis}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
-                                                            <WrapPanel />
+                                                            <UniformGrid Columns="2" />
                                                         </ItemsPanelTemplate>
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Border Margin="0,1.5,6,1.5"
-                                                                    Padding="7,2"
-                                                                    CornerRadius="6"
+                                                            <Border Margin="3.5"
                                                                     Background="White"
                                                                     BorderBrush="#FFE2E8F0"
-                                                                    BorderThickness="1">
-                                                                <TextBlock FontSize="11.5"
-                                                                           Foreground="#FF475569"
-                                                                           Text="{Binding}" />
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="9"
+                                                                    Padding="11,8"
+                                                                    ToolTip="{Binding Tooltip}">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="3.5" />
+                                                                        <ColumnDefinition Width="9" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Border Grid.Column="0"
+                                                                            CornerRadius="2"
+                                                                            Background="{Binding AccentHex}" />
+                                                                    <StackPanel Grid.Column="2">
+                                                                        <TextBlock FontSize="11"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="#FF64748B"
+                                                                                   Text="{Binding Label}" />
+                                                                        <TextBlock Margin="0,2,0,1.5"
+                                                                                   FontSize="15.5"
+                                                                                   FontWeight="Bold"
+                                                                                   Foreground="#FF0F172A"
+                                                                                   TextTrimming="CharacterEllipsis"
+                                                                                   Text="{Binding Value}" />
+                                                                        <TextBlock FontSize="10.8"
+                                                                                   Foreground="#FF64748B"
+                                                                                   TextTrimming="CharacterEllipsis"
+                                                                                   Text="{Binding SubText}" />
+                                                                    </StackPanel>
+                                                                </Grid>
                                                             </Border>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                            </DockPanel>
-                                        </Border>
+
+                                                <!-- 核心设计红线（学术规范极简标准号，悬停展示完整条款与计算依据） -->
+                                                <Border Grid.Row="2"
+                                                        Margin="3.5,0,3.5,3.5"
+                                                        Padding="11,8"
+                                                        CornerRadius="9"
+                                                        Background="#FFF8FAFC"
+                                                        BorderBrush="#FFE2E8F0"
+                                                        BorderThickness="1">
+                                                    <StackPanel>
+                                                        <DockPanel Margin="0,0,0,6">
+                                                            <TextBlock DockPanel.Dock="Right"
+                                                                       FontSize="10.5"
+                                                                       Foreground="#FF94A3B8"
+                                                                       VerticalAlignment="Center"
+                                                                       Text="悬停查看条款依据" />
+                                                            <TextBlock FontSize="11.8"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#FF334155"
+                                                                       VerticalAlignment="Center"
+                                                                       Text="核心设计红线" />
+                                                        </DockPanel>
+                                                        <ItemsControl ItemsSource="{Binding WelcomeDashboard.RedlineBadges}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border Margin="0,2,6,2"
+                                                                            Padding="8,3"
+                                                                            CornerRadius="6"
+                                                                            Background="White"
+                                                                            BorderBrush="#FFE2E8F0"
+                                                                            BorderThickness="1"
+                                                                            ToolTip="{Binding Tooltip}">
+                                                                        <TextBlock FontSize="11.5"
+                                                                                   Foreground="#FF334155"
+                                                                                   Text="{Binding Text}" />
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
@@ -1776,135 +1940,52 @@
                                                        Text="{Binding WelcomeDashboard.VehicleSubtitle}" />
                                         </DockPanel>
 
-                                        <Grid Margin="0,9,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="10" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Border Grid.Column="0" Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="8" Padding="11,8">
-                                                <StackPanel>
-                                                    <DockPanel>
-                                                        <Border DockPanel.Dock="Right"
-                                                                Padding="7,1.5"
-                                                                CornerRadius="9"
-                                                                VerticalAlignment="Center"
-                                                                ToolTip="{Binding WelcomeDashboard.UpperChord.StatusBadgeTooltip}">
-                                                            <Border.Style>
-                                                                <Style TargetType="Border">
-                                                                    <Setter Property="Background" Value="#FFECFDF5" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding WelcomeDashboard.UpperChord.HasWarning}" Value="True">
-                                                                            <Setter Property="Background" Value="#FFFEF3C7" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Border.Style>
-                                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Text="{Binding WelcomeDashboard.UpperChord.StatusBadgeText}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Foreground" Value="#FF047857" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding WelcomeDashboard.UpperChord.HasWarning}" Value="True">
-                                                                                <Setter Property="Foreground" Value="#FFB45309" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </Border>
-                                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" VerticalAlignment="Center">
-                                                            <Run Text="{Binding WelcomeDashboard.UpperChord.RoleTitle, Mode=OneWay}" />
-                                                            <Run Text=" · " />
-                                                            <Run Text="{Binding WelcomeDashboard.UpperChord.SpecText, Mode=OneWay}" Foreground="#FF0F172A" FontWeight="Bold" />
-                                                        </TextBlock>
-                                                    </DockPanel>
-                                                    <TextBlock Margin="0,4,0,0" FontSize="11.5" Foreground="#FF475569" TextWrapping="Wrap" Text="{Binding WelcomeDashboard.UpperChord.Line1}" />
-                                                    <TextBlock Margin="0,1.5,0,0" FontSize="11" Foreground="#FF64748B" TextWrapping="Wrap" Text="{Binding WelcomeDashboard.UpperChord.Line2}" />
-                                                </StackPanel>
-                                            </Border>
-                                            <Border Grid.Column="2" Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="8" Padding="11,8">
-                                                <StackPanel>
-                                                    <DockPanel>
-                                                        <Border DockPanel.Dock="Right"
-                                                                Padding="7,1.5"
-                                                                CornerRadius="9"
-                                                                VerticalAlignment="Center"
-                                                                ToolTip="{Binding WelcomeDashboard.LowerChord.StatusBadgeTooltip}">
-                                                            <Border.Style>
-                                                                <Style TargetType="Border">
-                                                                    <Setter Property="Background" Value="#FFECFDF5" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding WelcomeDashboard.LowerChord.HasWarning}" Value="True">
-                                                                            <Setter Property="Background" Value="#FFFEF3C7" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Border.Style>
-                                                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Text="{Binding WelcomeDashboard.LowerChord.StatusBadgeText}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Foreground" Value="#FF047857" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding WelcomeDashboard.LowerChord.HasWarning}" Value="True">
-                                                                                <Setter Property="Foreground" Value="#FFB45309" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </Border>
-                                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#FF334155" VerticalAlignment="Center">
-                                                            <Run Text="{Binding WelcomeDashboard.LowerChord.RoleTitle, Mode=OneWay}" />
-                                                            <Run Text=" · " />
-                                                            <Run Text="{Binding WelcomeDashboard.LowerChord.SpecText, Mode=OneWay}" Foreground="#FF0F172A" FontWeight="Bold" />
-                                                        </TextBlock>
-                                                    </DockPanel>
-                                                    <TextBlock Margin="0,4,0,0" FontSize="11.5" Foreground="#FF475569" TextWrapping="Wrap" Text="{Binding WelcomeDashboard.LowerChord.Line1}" />
-                                                    <TextBlock Margin="0,1.5,0,0" FontSize="11" Foreground="#FF64748B" TextWrapping="Wrap" Text="{Binding WelcomeDashboard.LowerChord.Line2}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
+                                        <!-- 紧凑 4 项整车核心指标条 -->
+                                        <ItemsControl Margin="0,9,0,0" ItemsSource="{Binding WelcomeDashboard.VehicleKpis}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="4" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="0,0,8,0"
+                                                            Background="White"
+                                                            BorderBrush="#FFE2E8F0"
+                                                            BorderThickness="1"
+                                                            CornerRadius="8"
+                                                            Padding="9,6"
+                                                            ToolTip="{Binding Tooltip}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="3" />
+                                                                <ColumnDefinition Width="7" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="0" CornerRadius="1.5" Background="{Binding AccentHex}" />
+                                                            <StackPanel Grid.Column="2">
+                                                                <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="#FF64748B" Text="{Binding Label}" />
+                                                                <TextBlock Margin="0,1.5,0,1" FontSize="13.5" FontWeight="Bold" Foreground="#FF0F172A"
+                                                                           TextTrimming="CharacterEllipsis" Text="{Binding Value}" />
+                                                                <TextBlock FontSize="10" Foreground="#FF64748B"
+                                                                           TextTrimming="CharacterEllipsis" Text="{Binding SubText}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
 
+                                        <!-- 紧凑核心设计红线条（极简标准号 + 悬停查看条款依据，不再放独立看图按钮） -->
                                         <DockPanel Margin="0,8,0,0">
-                                            <StackPanel DockPanel.Dock="Right"
-                                                        Orientation="Horizontal"
-                                                        VerticalAlignment="Center"
-                                                        Margin="8,0,0,0">
-                                                <Button Padding="8,2.5"
-                                                        FontSize="11"
-                                                        Foreground="#FF0369A1"
-                                                        Background="#FFF0F9FF"
-                                                        BorderBrush="#FFBAE6FD"
-                                                        BorderThickness="1"
-                                                        Cursor="Hand"
-                                                        Content="联动断面图"
-                                                        ToolTip="查看本车上/下弦杆截面与红管补偿联动高清矢量图"
-                                                        Command="{Binding PreviewVehicleLinkageDiagramCommand}" />
-                                                <Button Margin="6,0,0,0"
-                                                        Padding="8,2.5"
-                                                        FontSize="11"
-                                                        Foreground="#FF047857"
-                                                        Background="#FFECFDF5"
-                                                        BorderBrush="#FFA7F3D0"
-                                                        BorderThickness="1"
-                                                        Cursor="Hand"
-                                                        Content="整车挠度图"
-                                                        ToolTip="查看本车总体立面、悬臂静挠度与试验载荷高清矢量图"
-                                                        Command="{Binding PreviewVehicleDeflectionDiagramCommand}" />
-                                                <Button Margin="6,0,0,0"
-                                                        Padding="8,2.5"
-                                                        FontSize="11"
-                                                        Foreground="#FF6D28D9"
-                                                        Background="#FFF5F3FF"
-                                                        BorderBrush="#FFDDD6FE"
-                                                        BorderThickness="1"
-                                                        Cursor="Hand"
-                                                        Content="{Binding WelcomeDashboard.KnowledgeFigureGalleryButtonText}"
-                                                        ToolTip="按规范分类浏览全部内置高清矢量工程图，点击放大缩放"
-                                                        Command="{Binding OpenKnowledgeFigureGalleryCommand}" />
-                                            </StackPanel>
-                                            <ItemsControl ItemsSource="{Binding WelcomeDashboard.RedlineItems}">
+                                            <TextBlock DockPanel.Dock="Left"
+                                                       Margin="0,3,8,0"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FF334155"
+                                                       VerticalAlignment="Top"
+                                                       Text="核心设计红线" />
+                                            <ItemsControl ItemsSource="{Binding WelcomeDashboard.RedlineBadges}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
                                                         <WrapPanel />
@@ -1912,8 +1993,14 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Margin="0,1.5,6,1.5" Padding="7,2" CornerRadius="6" Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1">
-                                                            <TextBlock FontSize="11" Foreground="#FF475569" Text="{Binding}" />
+                                                        <Border Margin="0,1.5,6,1.5"
+                                                                Padding="7,2"
+                                                                CornerRadius="6"
+                                                                Background="White"
+                                                                BorderBrush="#FFE2E8F0"
+                                                                BorderThickness="1"
+                                                                ToolTip="{Binding Tooltip}">
+                                                            <TextBlock FontSize="11" Foreground="#FF475569" Text="{Binding Text}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -2007,6 +2094,20 @@
                                                                 ToolTip="中止当前思考（如在运行）并重新发送该轮消息"
                                                                 Command="{Binding DataContext.RetryMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}" />
+                                                        <Button x:Name="QuoteBubbleButton"
+                                                                Style="{StaticResource BubbleCopyButtonStyle}"
+                                                                Margin="2,0,0,0"
+                                                                Content="引用"
+                                                                ToolTip="引用此条回复到主输入框继续追问（也可直接划词选中局部文字按 Ctrl+L）"
+                                                                Command="{Binding DataContext.QuoteMessageToMainInputCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button x:Name="SideChatBubbleButton"
+                                                                Style="{StaticResource BubbleCopyButtonStyle}"
+                                                                Margin="2,0,0,0"
+                                                                Content="侧边追问"
+                                                                ToolTip="在右侧打开独立侧边追问窗口解释此条内容（也可划词按 Ctrl+E）"
+                                                                Command="{Binding DataContext.OpenSideChatWithMessageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
                                                         <Button x:Name="CopyBubbleButton"
                                                                 Style="{StaticResource BubbleCopyButtonStyle}"
                                                                 Margin="2,0,0,0"
@@ -2096,6 +2197,88 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
+
+                                                <!-- 普通 ChatGPT/智能设计回复自动匹配的规范/结构配图辅助说明（仅在相关工程主题下展示，点击放大） -->
+                                                <Border x:Name="RegularContextualFiguresBlock"
+                                                        Margin="0,10,0,0"
+                                                        Padding="11,9"
+                                                        BorderBrush="#FFBAE6FD"
+                                                        BorderThickness="1"
+                                                        Background="#FFF8FCFF"
+                                                        CornerRadius="8"
+                                                        Visibility="{Binding ShowRegularContextualFigures, Converter={StaticResource BoolToVis}}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding DirectReplyFiguresHeader}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#FF0369A1"
+                                                                   Margin="0,0,0,8" />
+                                                        <ItemsControl ItemsSource="{Binding DirectReplyFigures}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Button Margin="0,0,10,8"
+                                                                            Padding="9,8"
+                                                                            Width="300"
+                                                                            Background="White"
+                                                                            BorderBrush="#FFCBD5E1"
+                                                                            BorderThickness="1"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            VerticalContentAlignment="Top"
+                                                                            Cursor="Hand"
+                                                                            ToolTip="点击打开高清矢量图放大窗口（支持鼠标滚轮直接缩放与拖拽平移）"
+                                                                            Tag="{Binding}"
+                                                                            Click="ContextualFigureCardButton_Click">
+                                                                        <StackPanel>
+                                                                            <DockPanel Margin="0,0,0,6">
+                                                                                <TextBlock DockPanel.Dock="Right"
+                                                                                           Text="点击放大 ↗"
+                                                                                           FontSize="10.5"
+                                                                                           FontWeight="Medium"
+                                                                                           Foreground="#FF0284C7"
+                                                                                           VerticalAlignment="Center" />
+                                                                                <Border HorizontalAlignment="Left"
+                                                                                        Padding="6,1.5"
+                                                                                        CornerRadius="5"
+                                                                                        Background="#FFE0F2FE"
+                                                                                        BorderBrush="#FFBAE6FD"
+                                                                                        BorderThickness="1">
+                                                                                    <TextBlock Text="{Binding StandardLabel}"
+                                                                                               FontSize="10.5"
+                                                                                               FontWeight="SemiBold"
+                                                                                               Foreground="#FF0369A1" />
+                                                                                </Border>
+                                                                            </DockPanel>
+                                                                            <Border Background="White"
+                                                                                    BorderBrush="#FFE2E8F0"
+                                                                                    BorderThickness="1"
+                                                                                    CornerRadius="6"
+                                                                                    Padding="4"
+                                                                                    MinHeight="130">
+                                                                                <Image Source="{Binding RelativeAssetPath, Converter={StaticResource AssetPathToBitmap}}"
+                                                                                       Stretch="Uniform"
+                                                                                       MaxWidth="272"
+                                                                                       MaxHeight="178"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                            </Border>
+                                                                            <TextBlock Margin="0,6,0,0"
+                                                                                       Text="{Binding Title}"
+                                                                                       FontSize="11.5"
+                                                                                       FontWeight="SemiBold"
+                                                                                       Foreground="#FF0F172A"
+                                                                                       TextWrapping="Wrap" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
 
                                                 <!-- 用户消息：保持原样清晰只读文本 -->
                                                 <TextBox x:Name="UserPlainText"
@@ -2216,6 +2399,8 @@
                                                 <Setter TargetName="RoleAvatarText" Property="Foreground" Value="White" />
                                                 <Setter TargetName="RoleHeaderText" Property="Visibility" Value="Collapsed" />
                                                 <Setter TargetName="FormattedAiReply" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="QuoteBubbleButton" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="SideChatBubbleButton" Property="Visibility" Value="Collapsed" />
                                                 <Setter TargetName="CopyBubbleButton" Property="Visibility" Value="Collapsed" />
                                                 <Setter TargetName="RetryBubbleButton" Property="Content" Value="重发" />
                                             </DataTrigger>
@@ -2339,10 +2524,55 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 待发送工程图片预览条 + 方式2一键快捷识图胶囊（仅附带图片时自动展开） -->
+                    <!-- 待发送划词引用卡片（Ctrl+L 或浮窗点击「引用」后显示，发送时自动作为上下文带给 AI） -->
                     <Border Grid.Row="0"
+                            Margin="0,0,0,8"
+                            Padding="10,7"
+                            Background="#FFF0F9FF"
+                            BorderBrush="#FFBAE6FD"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Visibility="{Binding HasPendingQuote, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3.5" />
+                                <ColumnDefinition Width="9" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" CornerRadius="2" Background="#FF0284C7" />
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FF0369A1"
+                                           Text="❝ 已引用回复片段（输入想追问的内容，或直接按 Enter 请助手通俗解释）" />
+                                <TextBlock Margin="0,2.5,0,0"
+                                           FontSize="12"
+                                           Foreground="#FF334155"
+                                           TextWrapping="Wrap"
+                                           MaxHeight="42"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding PendingQuotePreview}" />
+                            </StackPanel>
+                            <Button Grid.Column="3"
+                                    Width="22"
+                                    Height="22"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Style="{StaticResource SidebarIconButtonStyle}"
+                                    Content="✕"
+                                    FontSize="11"
+                                    Foreground="#FF64748B"
+                                    ToolTip="取消本次引用"
+                                    Command="{Binding ClearPendingQuoteCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 待发送工程图片预览条 + 方式2一键快捷识图胶囊（仅附带图片时自动展开） -->
+                    <Border Grid.Row="1"
                             Margin="0,0,0,8"
                             Padding="10,8"
                             Background="#FFF8FAFC"
@@ -2453,7 +2683,7 @@
                     </Border>
 
                     <!-- 多行输入文本框（Enter 发送，Shift+Enter 换行，Ctrl+V 可直接粘贴截图） -->
-                    <Grid Grid.Row="1" MinHeight="64" MaxHeight="150">
+                    <Grid Grid.Row="2" MinHeight="64" MaxHeight="150">
                         <TextBox x:Name="UserInputTextBox"
                                  Style="{StaticResource BorderlessTextBoxStyle}"
                                  Text="{Binding UserInput, UpdateSourceTrigger=PropertyChanged}"
@@ -2468,7 +2698,7 @@
                                    Foreground="#FF94A3B8"
                                    FontSize="13.5"
                                    IsHitTestVisible="False"
-                                   Text="请输入您的设计问题、规范咨询或模型操作指令（支持 Ctrl+V 粘贴截图或拖入图片）…"
+                                   Text="请输入您的设计问题、规范咨询或模型操作指令（支持划词 Ctrl+L 引用 / Ctrl+E 侧边追问 / Ctrl+V 贴图）…"
                                    TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -2488,7 +2718,7 @@
                     </Grid>
 
                     <!-- 底部精简工具栏 + 发送主按钮 -->
-                    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <DockPanel Grid.Row="3" Margin="0,8,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Margin="0,0,12,0"
                                        FontSize="11.5"
@@ -2835,7 +3065,7 @@
                                            Foreground="White" />
                             </StackPanel>
                             <TextBlock Margin="12,3,0,0"
-                                       Text="内置 16 种国标牌号 · 实时联动仿真与计算书"
+                                       Text="内置 16 种国标牌号 · 联动三维模型、仿真与计算书"
                                        FontSize="10.5"
                                        Foreground="#FF94A3B8" />
                         </StackPanel>
@@ -3053,7 +3283,7 @@
 
                         <!-- 主应用按钮 -->
                         <Button Height="35"
-                                Margin="0,0,0,15"
+                                Margin="0,0,0,10"
                                 Cursor="Hand"
                                 FocusVisualStyle="{x:Null}"
                                 Command="{Binding ApplyCustomZoneMaterialsCommand}">
@@ -3078,6 +3308,88 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
+
+                        <!-- SolidWorks 三维零件材质回写与总重同源卡片 -->
+                        <Border Background="White"
+                                BorderBrush="#FFD5DEE8"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="11,9"
+                                Margin="0,0,0,14"
+                                ToolTip="{Binding SolidWorksMaterialSyncTooltip}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Ellipse Width="7.5"
+                                             Height="7.5"
+                                             Margin="0,0,6,0"
+                                             VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="#FFF59E0B" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSolidWorksMaterialSynced}" Value="True">
+                                                        <Setter Property="Fill" Value="#FF10B981" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Text="SolidWorks 三维材质与总重同源"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FF1E293B"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <TextBlock FontSize="11"
+                                           LineHeight="16"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8"
+                                           Text="{Binding SolidWorksMaterialSyncStatusText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#FF92400E" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSolidWorksMaterialSynced}" Value="True">
+                                                    <Setter Property="Foreground" Value="#FF047857" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <Button Height="32"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        Command="{Binding SyncSolidWorksMaterialsCommand}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="SideSwSyncBtn"
+                                                    CornerRadius="8"
+                                                    Background="#FFECFDF5"
+                                                    BorderBrush="#FF6EE7B7"
+                                                    BorderThickness="1">
+                                                <TextBlock Text="回写 SolidWorks 三维材质并重算总重"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#FF047857"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="SideSwSyncBtn" Property="Background" Value="#FFD1FAE5" />
+                                                    <Setter TargetName="SideSwSyncBtn" Property="BorderBrush" Value="#FF10B981" />
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="SideSwSyncBtn" Property="Background" Value="#FFA7F3D0" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                        </Border>
 
                         <!-- 区块三：库外新材料 AI 检索 -->
                         <Border Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10" Padding="11,10">
@@ -3157,5 +3469,422 @@
                 </ScrollViewer>
             </Grid>
         </Border>
+
+        <!-- ==================== 右侧附属分支窗口：独立侧边追问对话（划词 Ctrl+E 随时答疑，不污染主流程） ==================== -->
+        <Border Grid.Column="3"
+                Width="372"
+                Margin="10,0,0,0"
+                Background="#FFF8FAFC"
+                BorderBrush="#FFCBD5E1"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True"
+                Visibility="{Binding IsSideChatPanelExpanded, Converter={StaticResource BoolToVis}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#FF0F172A" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 顶部深板岩标题栏 -->
+                <Border Grid.Row="0" Background="#FF1E293B" Padding="14,11">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Margin="0,0,6,0"
+                                    Padding="8,3"
+                                    Cursor="Hand"
+                                    FocusVisualStyle="{x:Null}"
+                                    ToolTip="清空侧边追问记录与引用片段"
+                                    Command="{Binding ClearSideChatMessagesCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="SideClearBg" CornerRadius="6" Background="#FF334155" Padding="8,3.5">
+                                            <TextBlock Text="清空" FontSize="11" Foreground="#FFE2E8F0" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="SideClearBg" Property="Background" Value="#FF475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Width="26"
+                                    Height="26"
+                                    Cursor="Hand"
+                                    FocusVisualStyle="{x:Null}"
+                                    ToolTip="关闭侧边追问窗口（快捷键 Ctrl+E）"
+                                    Command="{Binding ToggleSideChatPanelCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="SideChatCloseBg" CornerRadius="6" Background="#FF334155">
+                                            <TextBlock Text="✕" FontSize="11.5" FontWeight="Bold" Foreground="#FFE2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="SideChatCloseBg" Property="Background" Value="#FF475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF38BDF8" Margin="0,0,8,0" />
+                                <TextBlock Text="侧边追问对话"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="White" />
+                            </StackPanel>
+                            <TextBlock Margin="12,3,0,0"
+                                       Text="划词 Ctrl+E 随时答疑 · 独立纯解释不误改模型"
+                                       FontSize="10.5"
+                                       Foreground="#FF94A3B8" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- 置顶引用上下文 + 一键快捷追问胶囊 -->
+                <Border Grid.Row="1"
+                        Margin="10,10,10,0"
+                        Padding="10,8"
+                        Background="#FFF0F9FF"
+                        BorderBrush="#FFBAE6FD"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Visibility="{Binding HasSideChatQuotedContext, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Width="20"
+                                    Height="20"
+                                    Style="{StaticResource SidebarIconButtonStyle}"
+                                    Content="✕"
+                                    FontSize="10.5"
+                                    Foreground="#FF64748B"
+                                    ToolTip="移除当前置顶引用片段"
+                                    Command="{Binding ClearSideChatQuoteCommand}" />
+                            <TextBlock FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FF0369A1"
+                                       VerticalAlignment="Center"
+                                       Text="❝ 当前追问的引用片段" />
+                        </DockPanel>
+                        <TextBlock Margin="0,4,0,7"
+                                   FontSize="11.5"
+                                   Foreground="#FF334155"
+                                   TextWrapping="Wrap"
+                                   MaxHeight="58"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding SideChatQuotedPreview}" />
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Margin="0,0,5,4"
+                                    Style="{StaticResource VisionPresetPillButtonStyle}"
+                                    FontSize="11"
+                                    Content="💡 通俗解释"
+                                    Command="{Binding SendSideChatQuickPromptCommand}"
+                                    CommandParameter="请用大白话通俗解释我引用的这段内容到底是什么意思，不要堆专业术语。" />
+                            <Button Margin="0,0,5,4"
+                                    Style="{StaticResource VisionPresetPillButtonStyle}"
+                                    FontSize="11"
+                                    Content="📐 规范与公式依据"
+                                    Command="{Binding SendSideChatQuickPromptCommand}"
+                                    CommandParameter="请说明我引用这段内容背后的工程规范依据、计算公式与参数含义。" />
+                            <Button Margin="0,0,5,4"
+                                    Style="{StaticResource VisionPresetPillButtonStyle}"
+                                    FontSize="11"
+                                    Content="🔧 对本车有何影响"
+                                    Command="{Binding SendSideChatQuickPromptCommand}"
+                                    CommandParameter="请结合我当前这台桥梁检查车的材料与截面参数，说明这段内容对实际设计有什么影响？" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 侧边追问消息流 -->
+                <Grid Grid.Row="2">
+                    <!-- 空状态引导 -->
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Margin="24"
+                                Visibility="{Binding ShowSideChatEmptyState, Converter={StaticResource BoolToVis}}">
+                        <Border Width="42" Height="42" CornerRadius="21" Background="#FFE0F2FE" HorizontalAlignment="Center" Margin="0,0,0,10">
+                            <TextBlock Text="💬" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="看不懂某段回复？划词就能随时问"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FF1E293B"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center" />
+                        <TextBlock Margin="0,6,0,0"
+                                   FontSize="11.8"
+                                   Foreground="#FF64748B"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   LineHeight="19"
+                                   Text="在主对话任意回复中用鼠标拖选看不懂的术语、公式或标准限值，点击浮窗「侧边对话」或按 Ctrl+E，即可在这里一对一追问，不打断主设计流程。" />
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="SideChatScrollViewer"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="10,10,10,8"
+                                  Visibility="{Binding HasSideChatMessages, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding SideChatMessages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:ChatMessage}">
+                                    <Border x:Name="SideBubble"
+                                            Margin="0,0,0,10"
+                                            Padding="11,8"
+                                            Background="White"
+                                            BorderBrush="#FFE2E8F0"
+                                            BorderThickness="1"
+                                            CornerRadius="11">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,4">
+                                                <StackPanel x:Name="SideBubbleActions"
+                                                            DockPanel.Dock="Right"
+                                                            Orientation="Horizontal">
+                                                    <Button Style="{StaticResource BubbleCopyButtonStyle}"
+                                                            Content="引用回主对话"
+                                                            ToolTip="将这条答疑结论引用回左侧主输入框"
+                                                            Command="{Binding DataContext.QuoteSideChatReplyToMainCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Margin="2,0,0,0"
+                                                            Style="{StaticResource BubbleCopyButtonStyle}"
+                                                            Content="复制"
+                                                            Click="CopyBubbleButton_Click" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="SideRoleText"
+                                                           FontSize="11.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#FF0369A1"
+                                                           VerticalAlignment="Center"
+                                                           Text="{Binding RoleDisplay}" />
+                                            </DockPanel>
+
+                                            <ui:RagFormattedText x:Name="SideAiText"
+                                                                 FontSize="13"
+                                                                 Markup="{Binding Text}"
+                                                                 HideSourceReferences="False" />
+
+                                            <TextBlock x:Name="SideUserText"
+                                                       Visibility="Collapsed"
+                                                       FontSize="13"
+                                                       Foreground="#FF0F172A"
+                                                       TextWrapping="Wrap"
+                                                       Text="{Binding Text}" />
+
+                                            <!-- 侧边答疑上下文配图（如有相关规范图） -->
+                                            <ItemsControl Margin="0,8,0,0"
+                                                          ItemsSource="{Binding DirectReplyFigures}"
+                                                          Visibility="{Binding ShowRegularContextualFigures, Converter={StaticResource BoolToVis}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Margin="0,0,0,6"
+                                                                Padding="6"
+                                                                Background="#FFF8FCFF"
+                                                                BorderBrush="#FFBAE6FD"
+                                                                BorderThickness="1"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                Cursor="Hand"
+                                                                ToolTip="点击打开高清矢量图放大窗口（支持鼠标滚轮直接缩放与拖拽平移）"
+                                                                Tag="{Binding}"
+                                                                Click="ContextualFigureCardButton_Click">
+                                                            <StackPanel>
+                                                                <Image Source="{Binding RelativeAssetPath, Converter={StaticResource AssetPathToBitmap}}"
+                                                                       Stretch="Uniform"
+                                                                       MaxHeight="135"
+                                                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                <TextBlock Margin="0,4,0,0"
+                                                                           FontSize="11"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="#FF0369A1"
+                                                                           TextWrapping="Wrap"
+                                                                           Text="{Binding Title}" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                            <Setter TargetName="SideBubble" Property="Background" Value="#FFE0F2FE" />
+                                            <Setter TargetName="SideBubble" Property="BorderBrush" Value="#FFBAE6FD" />
+                                            <Setter TargetName="SideBubble" Property="Margin" Value="24,0,0,10" />
+                                            <Setter TargetName="SideRoleText" Property="Foreground" Value="#FF0284C7" />
+                                            <Setter TargetName="SideAiText" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="SideUserText" Property="Visibility" Value="Visible" />
+                                            <Setter TargetName="SideBubbleActions" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsFailureReply}" Value="True">
+                                            <Setter TargetName="SideBubble" Property="Background" Value="#FFFEF2F2" />
+                                            <Setter TargetName="SideBubble" Property="BorderBrush" Value="#FFFECACA" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 底部侧边追问输入栏 -->
+                <Border Grid.Row="3"
+                        Padding="10,9"
+                        Background="White"
+                        BorderBrush="#FFE2E8F0"
+                        BorderThickness="0,1,0,0">
+                    <StackPanel>
+                        <TextBlock Margin="2,0,0,5"
+                                   FontSize="11"
+                                   Foreground="#FF0284C7"
+                                   Text="{Binding SideChatStatusText}"
+                                   Visibility="{Binding IsSideChatBusy, Converter={StaticResource BoolToVis}}" />
+                        <Border Background="#FFF8FAFC"
+                                BorderBrush="#FFCBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="8,6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0" MinHeight="42" MaxHeight="96">
+                                    <TextBox x:Name="SideChatInputTextBox"
+                                             Style="{StaticResource BorderlessTextBoxStyle}"
+                                             Text="{Binding SideChatInput, UpdateSourceTrigger=PropertyChanged}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             FontSize="13"
+                                             PreviewKeyDown="SideChatInputTextBox_PreviewKeyDown" />
+                                    <TextBlock Margin="4,2,6,2"
+                                               FontSize="12"
+                                               Foreground="#FF94A3B8"
+                                               IsHitTestVisible="False"
+                                               Text="输入不懂的地方（Enter 发送 · Shift+Enter 换行）…">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding Text.IsEmpty, ElementName=SideChatInputTextBox}" Value="True" />
+                                                            <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=SideChatInputTextBox}" Value="False" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <DockPanel Grid.Row="1" Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right"
+                                            Height="28"
+                                            MinWidth="66"
+                                            FontSize="12"
+                                            Content="追问"
+                                            Command="{Binding SendSideChatCommand}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSideChatBusy}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button DockPanel.Dock="Right"
+                                            Height="28"
+                                            MinWidth="66"
+                                            FontSize="12"
+                                            Style="{StaticResource DangerSoftButtonStyle}"
+                                            Content="■ 停止"
+                                            Command="{Binding CancelSideChatCommand}"
+                                            Visibility="{Binding IsSideChatBusy, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock FontSize="10.5"
+                                               Foreground="#FF94A3B8"
+                                               VerticalAlignment="Center"
+                                               Text="只读答疑 · 不修改三维模型" />
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 划词悬浮快捷胶囊（引用 Ctrl+L | 侧边对话 Ctrl+E） ==================== -->
+        <Popup x:Name="SelectionActionPopup"
+               Placement="Relative"
+               StaysOpen="True"
+               AllowsTransparency="True"
+               PopupAnimation="Fade">
+            <Border Margin="6"
+                    Padding="4,3"
+                    Background="#FF181C24"
+                    BorderBrush="#FF334155"
+                    BorderThickness="1"
+                    CornerRadius="16">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.32" Color="#FF000000" />
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            Click="FloatingQuoteButton_Click"
+                            ToolTip="将选中片段引用到主输入框追问（快捷键 Ctrl+L）">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="QuotePillBg" Padding="10,4.5" CornerRadius="12" Background="Transparent">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="引用" FontSize="12" FontWeight="SemiBold" Foreground="#FFF8FAFC" />
+                                        <TextBlock Margin="5,0,0,0" Text="Ctrl+L" FontSize="11.5" Foreground="#FF94A3B8" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="QuotePillBg" Property="Background" Value="#FF2A3241" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Border Width="1" Height="14" Margin="2,0" Background="#FF334155" VerticalAlignment="Center" />
+                    <Button Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            Click="FloatingSideChatButton_Click"
+                            ToolTip="在右侧打开独立侧边对话专门解释这段内容（快捷键 Ctrl+E）">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="SidePillBg" Padding="10,4.5" CornerRadius="12" Background="Transparent">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="侧边对话" FontSize="12" FontWeight="SemiBold" Foreground="#FFF8FAFC" />
+                                        <TextBlock Margin="5,0,0,0" Text="Ctrl+E" FontSize="11.5" Foreground="#FF94A3B8" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="SidePillBg" Property="Background" Value="#FF2A3241" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
     </Grid>
 </Window>

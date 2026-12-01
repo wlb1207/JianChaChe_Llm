@@ -140,10 +140,10 @@ public sealed partial class MainViewModel
 
     public IReadOnlyList<string> QuickPrompts { get; } =
     [
-        "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差",
-        "把额定载重从 1.6 吨提到 2.4 吨怎么改最划算？",
-        "帮我用本地 ANSYS 实算纯钢整车轻量化方案",
-        "打开当前模型"
+        "把额定载重从 1.6 吨升级到 2.4 吨，结构需要怎么加强最稳妥？",
+        "想降低 7.35 m 悬臂挠度和 6 级风摆幅，截面和材料怎么优化最划算？",
+        "中腐蚀环境下如何稳妥减重且不牺牲悬臂刚度？",
+        "用本地 ANSYS 对当前方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算"
     ];
 
     public RelayCommand ToggleSidebarCommand { get; private set; } = null!;
@@ -197,6 +197,66 @@ public sealed partial class MainViewModel
     public RelayCommand OpenAdvancedZoneMaterialPanelCommand { get; private set; } = null!;
     public RelayCommand ApplyCustomZoneMaterialsCommand { get; private set; } = null!;
     public AsyncRelayCommand SearchCustomMaterialWithAiCommand { get; private set; } = null!;
+    public AsyncRelayCommand SyncSolidWorksMaterialsCommand { get; private set; } = null!;
+
+    public bool IsSolidWorksMaterialSynced
+    {
+        get
+        {
+            var proj = ActiveProject;
+            if (proj?.LastSolidWorksMaterialSync is not { } sync || sync.UpdatedPartCount <= 0)
+            {
+                return false;
+            }
+            return sync.MatchesState(proj.FiveDomainState);
+        }
+    }
+
+    public string SolidWorksMaterialSyncStatusText
+    {
+        get
+        {
+            var proj = ActiveProject;
+            if (proj is null) return "未选择项目";
+            var sync = proj.LastSolidWorksMaterialSync;
+            if (sync is null || sync.UpdatedPartCount <= 0)
+            {
+                return "三维模型尚未写入当前材质（点击下方一键回写）";
+            }
+            if (!sync.MatchesState(proj.FiveDomainState))
+            {
+                return $"三维材质落后（模型仍为 {sync.TrussMaterialCode}/{sync.PlateMaterialCode}），建议重新回写";
+            }
+            return $"已同源写入 {sync.UpdatedPartCount} 件 · 实测总重 {sync.AssemblyMassKg:0.0} kg";
+        }
+    }
+
+    public string SolidWorksMaterialSyncTooltip
+    {
+        get
+        {
+            var sync = ActiveProject?.LastSolidWorksMaterialSync;
+            if (sync is null || sync.UpdatedPartCount <= 0)
+            {
+                return "点击后将自动生成本机国标材料库 (.sldmat)，批量写入总装全部活动零件并从 SolidWorks 回读实测总重与质心坐标（绝不修改初始母版模型）。";
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"最近同步时间：{sync.SyncedAt:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine($"同步范围：{sync.UpdatedPartCount}/{sync.TotalUniqueParts} 种独立零件 / {sync.TotalActiveInstances} 个装配实例");
+            sb.AppendLine($"SolidWorks 总装实测质量：{sync.AssemblyMassKg:0.0} kg（体积 {sync.AssemblyVolumeM3:0.0000} m³）");
+            sb.AppendLine($"三维质心坐标：{sync.CenterOfMassText}");
+            if (sync.ZoneBreakdown.Count > 0)
+            {
+                sb.AppendLine("分部位质量：");
+                foreach (var z in sync.ZoneBreakdown)
+                {
+                    sb.AppendLine($"  • {z.ZoneDisplayName}（{z.MaterialCode}）：{z.TotalMassKg:0.0} kg（{z.UniquePartCount} 种 / {z.InstanceCount} 件）");
+                }
+            }
+            return sb.ToString().TrimEnd();
+        }
+    }
 
     public bool IsAdvancedZoneMaterialExpanded
     {
@@ -263,6 +323,10 @@ public sealed partial class MainViewModel
         {
             if (SetProperty(ref _isMaterialConfigPanelExpanded, value) && value)
             {
+                if (IsSideChatPanelExpanded)
+                {
+                    IsSideChatPanelExpanded = false;
+                }
                 SyncMaterialDraftFromActiveProject();
             }
         }
@@ -498,7 +562,7 @@ public sealed partial class MainViewModel
         : "未选择项目";
 
     public string CurrentProjectGoalText => ActiveProject?.DesignGoalSummary ??
-        "以 70×70×5 mm 为母型基准，优先开展轻量化减重设计。";
+        "以 70×70×5 mm 为母型基准，面向减重优化、提刚抗风、提载升级与复杂服役环境开展多目标智能设计。";
 
     public string CurrentVersionTag => ActiveProject?.VersionTag ?? "V0";
 
@@ -808,7 +872,7 @@ public sealed partial class MainViewModel
                 _projectStore.RenameProject(active.Id, EditingProjectName);
             }
             active.DesignGoalSummary = string.IsNullOrWhiteSpace(EditingProjectGoal)
-                ? "以 70×70×5 mm 为母型基准，在满足 Q355B 强度、7.35 m 大悬臂刚度及防干涉约束下优先开展轻量化减重设计。"
+                ? "以 70×70×5 mm 为母型基准，面向减重优化、提刚抗风、提载升级与复杂服役环境，开展分部位选材、三维联动改模与四维有限元校核。"
                 : EditingProjectGoal.Trim();
             _projectStore.SaveProject(active);
             IsEditingProjectMeta = false;
@@ -915,6 +979,7 @@ public sealed partial class MainViewModel
             if (target is null || string.IsNullOrWhiteSpace(presetId)) return;
             var preset = VehicleMaterialCatalogService.GetPreset(presetId);
             if (preset is null) return;
+            var stayedOnWelcome = ShowWelcomeDashboard;
             var parsed = new ParsedMaterialSwitchCommand(
                 IsQueryOnly: false,
                 PresetId: preset.Id,
@@ -927,6 +992,11 @@ public sealed partial class MainViewModel
             {
                 SyncMaterialDraftFromActiveProject();
                 IsMaterialConfigPanelExpanded = false;
+                if (stayedOnWelcome)
+                {
+                    StatusMessage = $"已更新整车用材方案：{preset.Name}（首页三维模型、指标与红线已同步更新）";
+                    return;
+                }
             }
             AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
             PersistActiveConversationSnapshot();
@@ -983,6 +1053,7 @@ public sealed partial class MainViewModel
         {
             var target = ActiveProject;
             if (target is null) return;
+            var stayedOnWelcome = ShowWelcomeDashboard;
             var parsed = new ParsedMaterialSwitchCommand(
                 IsQueryOnly: false,
                 PresetId: null,
@@ -995,6 +1066,11 @@ public sealed partial class MainViewModel
             {
                 SyncMaterialDraftFromActiveProject();
                 IsMaterialConfigPanelExpanded = false;
+                if (stayedOnWelcome)
+                {
+                    StatusMessage = $"已应用分部位自定义材料：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(target.FiveDomainState)}（首页三维模型、指标与红线已同步更新）";
+                    return;
+                }
             }
             AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
             PersistActiveConversationSnapshot();
@@ -1037,6 +1113,7 @@ public sealed partial class MainViewModel
             await OpenCurrentProjectModelFromUiAsync();
         }, _ => CanSwitchProjectOrConversation);
         SyncLiveDimensionsCommand = new AsyncRelayCommand(SyncLiveDimensionsFromUiAsync, () => CanSwitchProjectOrConversation);
+        SyncSolidWorksMaterialsCommand = new AsyncRelayCommand(SyncSolidWorksMaterialsFromUiAsync, () => CanSwitchProjectOrConversation);
         ToggleVersionPanelCommand = new RelayCommand(() => IsVersionPanelExpanded = !IsVersionPanelExpanded);
         RollbackToVersionCommand = new AsyncRelayCommand<DesignVersionCheckpoint>(QueueVersionRollbackConfirmationAsync, _ => CanSwitchProjectOrConversation);
 
@@ -1149,6 +1226,33 @@ public sealed partial class MainViewModel
         }
 
         var active = ActiveProject ?? _projectStore.CreateProject();
+
+        // Prevent creating duplicate empty "新对话" tabs when the active conversation is already completely untouched
+        if (string.Equals(active.Id, ActiveProject?.Id, StringComparison.OrdinalIgnoreCase) &&
+            ShowWelcomeDashboard &&
+            ChatMessages.All(m => !m.IsUser) &&
+            LogEntries.Count == 0 &&
+            (_activeConversation is null || _activeConversation.Messages.All(m => m.IsSystemWelcomeAnchor)))
+        {
+            RefreshWelcomeDashboard();
+            FocusUserInputRequested?.Invoke();
+            StatusMessage = "当前已处于空白新对话，可直接输入设计问题开始。";
+            return;
+        }
+
+        // Or reuse an existing untouched empty "新对话" in this project instead of piling up duplicates
+        var existingEmpty = active.Conversations.FirstOrDefault(c =>
+            c.MessageCount == 0 &&
+            string.Equals(c.Title, "新对话", StringComparison.Ordinal) &&
+            !string.Equals(c.Id, _activeConversation?.Id, StringComparison.OrdinalIgnoreCase));
+        if (existingEmpty is not null)
+        {
+            await ActivateProjectAndConversationCoreAsync(active, existingEmpty.Id, persistCurrentFirst: false);
+            FocusUserInputRequested?.Invoke();
+            StatusMessage = $"已切回项目“{active.Name}”现有的空白新对话，可直接提问。";
+            return;
+        }
+
         var conv = _projectStore.CreateConversation(active.Id);
         await ActivateProjectAndConversationCoreAsync(active, conv.Id, persistCurrentFirst: false);
         StatusMessage = $"已在项目“{active.Name}”下开启新跟进对话（共享 {active.VersionTag} 结构快照）。";
@@ -1359,6 +1463,68 @@ public sealed partial class MainViewModel
                                 $"- {CurrentUpperChordHud}\n- {CurrentLowerChordHud}\n" +
                                 "如需实测核对，可直接发消息“打开当前模型”。");
             PersistActiveConversationSnapshot();
+        }
+    }
+
+    private async Task SyncSolidWorksMaterialsFromUiAsync()
+    {
+        if (IsCadExclusiveOperationRunning)
+        {
+            return;
+        }
+
+        await EnsureActiveProjectForIncomingMessageAsync();
+        if (ActiveProject is not { } target)
+        {
+            return;
+        }
+
+        // If the right-side material panel has unapplied draft edits, validate & apply them first so 3D writeback always uses what user selected
+        if (IsMaterialConfigPanelExpanded)
+        {
+            var cur = target.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var draftChanged =
+                !string.Equals(SelectedTrussMaterialCode, cur.TrussMaterialCode, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(SelectedPortalMaterialCode, cur.PortalMaterialCode, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(SelectedGuardrailMaterialCode, cur.GuardrailMaterialCode, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(SelectedPlateMaterialCode, cur.EffectivePlateMaterialCode, StringComparison.OrdinalIgnoreCase);
+
+            if (draftChanged)
+            {
+                if (MaterialDraftHasError)
+                {
+                    StatusMessage = "当前右侧选材草稿存在规范冲突，请先修正红色提示后再同步到 SolidWorks。";
+                    return;
+                }
+
+                var parsed = new ParsedMaterialSwitchCommand(
+                    IsQueryOnly: false,
+                    PresetId: null,
+                    TrussMaterialCode: SelectedTrussMaterialCode,
+                    PortalMaterialCode: SelectedPortalMaterialCode,
+                    GuardrailMaterialCode: SelectedGuardrailMaterialCode,
+                    PlateMaterialCode: SelectedPlateMaterialCode,
+                    SummaryDescription: $"主桁架 {SelectedTrussMaterialCode} · 门架 {SelectedPortalMaterialCode} · 护栏 {SelectedGuardrailMaterialCode} · 走道板 {SelectedPlateMaterialCode}");
+                if (!ApplyMaterialSwitchToProject(target, parsed, out var errReply, out var errActions))
+                {
+                    AddAssistantMessage(errReply, suggestedActions: errActions.Count > 0 ? errActions : null);
+                    PersistActiveConversationSnapshot();
+                    return;
+                }
+                SyncMaterialDraftFromActiveProject();
+            }
+
+            IsMaterialConfigPanelExpanded = false;
+        }
+
+        const string prompt = "同步材料到 SolidWorks 三维模型";
+        if (SendQuickPromptCommand.CanExecute(prompt))
+        {
+            await SendQuickPromptCommand.ExecuteAsync(prompt);
+        }
+        else
+        {
+            await ExecuteSolidWorksMaterialSyncCoreAsync(prompt, task: null);
         }
     }
 
@@ -1659,6 +1825,9 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsAllSteelPresetActive));
         OnPropertyChanged(nameof(IsSteelTrussAlDeckPresetActive));
         OnPropertyChanged(nameof(IsAlTrussSteelPortalPresetActive));
+        OnPropertyChanged(nameof(IsSolidWorksMaterialSynced));
+        OnPropertyChanged(nameof(SolidWorksMaterialSyncStatusText));
+        OnPropertyChanged(nameof(SolidWorksMaterialSyncTooltip));
         if (!IsMaterialConfigPanelExpanded)
         {
             SyncMaterialDraftFromActiveProject();

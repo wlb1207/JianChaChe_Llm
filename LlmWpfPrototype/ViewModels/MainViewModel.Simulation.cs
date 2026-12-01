@@ -1059,6 +1059,13 @@ public sealed partial class MainViewModel
             return true;
         }
 
+        // 1.5 SolidWorks 3D Material Writeback & Assembly Mass/CoM Sync
+        if (SolidWorksMaterialZoneClassifier.IsSolidWorksMaterialSyncCommand(input))
+        {
+            await ExecuteSolidWorksMaterialSyncCoreAsync(input, task);
+            return true;
+        }
+
         // 2. Per-domain material catalog query or built-in/custom switch command
         if (VehicleMaterialCatalogService.TryParseMaterialCommand(input, out var matCmd) && matCmd is not null)
         {
@@ -1266,6 +1273,7 @@ public sealed partial class MainViewModel
         replyMarkdown = sb.ToString();
         actions =
         [
+            new ChatSuggestedAction("🧊 回写 SolidWorks 三维材质与总重", "同步材料到 SolidWorks 三维模型", "Cad"),
             new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
             new ChatSuggestedAction("切回全钢重载标准版（Q355B）", "切换为全钢标准版预设", "Explore"),
             new ChatSuggestedAction("切换全铝桁架 + 钢门架超轻版", "切换为全铝桁架+钢门架超轻版预设", "Explore")
@@ -1306,6 +1314,153 @@ public sealed partial class MainViewModel
                 new ChatSuggestedAction("🔬 立即补跑四维全套实算（打通定型闸门）", "用本地 ANSYS 对当前模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
                 new ChatSuggestedAction("🧪 查看当前分部位材料配置", "查看分部位材料库与一键预设", "Explore")
             ];
+        }
+    }
+
+    private async Task ExecuteSolidWorksMaterialSyncCoreAsync(
+        string originalInput,
+        ActiveConversationTask? task)
+    {
+        if (ActiveProject is not { } active)
+        {
+            return;
+        }
+
+        var state = active.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var val = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+            state.TrussMaterialCode,
+            state.PortalMaterialCode,
+            state.GuardrailMaterialCode,
+            state.EffectivePlateMaterialCode);
+        if (!val.IsValid)
+        {
+            var blockedMsg = "### 🛡️ SolidWorks 三维材质回写已被工程护栏拦截\n\n" +
+                             string.Join("\n", val.Errors.Select(e => $"- ❌ {e}")) +
+                             "\n\n请先修正材料组合冲突后再同步至三维模型。";
+            if (task is not null)
+                AddAssistantMessageForTask(task, blockedMsg, suggestedActions: BuildMaterialPresetSuggestedActions());
+            else
+                AddAssistantMessage(blockedMsg, suggestedActions: BuildMaterialPresetSuggestedActions());
+            StatusMessage = "材料组合未通过规范护栏，未回写 SolidWorks。";
+            PersistActiveConversationSnapshot(originalInput);
+            return;
+        }
+
+        var ct = task?.Cancellation.Token ?? CancellationToken.None;
+        _isGeneratingModel = true;
+        NotifyTaskIsolationStateChanged();
+        try
+        {
+            void ReportProgress(string msg)
+            {
+                if (task is not null)
+                {
+                    AppendLogForTask(task, msg);
+                    if (msg.StartsWith("[Progress]", StringComparison.Ordinal))
+                    {
+                        UpdateTaskProgress(task, msg["[Progress]".Length..].Trim());
+                    }
+                }
+                else
+                {
+                    AppendLog(msg);
+                    if (msg.StartsWith("[Progress]", StringComparison.Ordinal))
+                    {
+                        StatusMessage = msg["[Progress]".Length..].Trim();
+                    }
+                }
+            }
+
+            ReportProgress("[Progress] 正在确认本项目独立 SolidWorks 工作副本目录...");
+            await _workspaceManager.EnsureWorkspaceInitializedAsync(ReportProgress);
+            if (!active.IsWorkspaceMaterialized)
+            {
+                active.IsWorkspaceMaterialized = true;
+                _projectStore.SaveProject(active);
+            }
+
+            var workingAsm = _workspaceManager.GetWorkingAssemblyPath();
+            ReportProgress("[Progress] 正在生成本机国标材料库 (.sldmat) 并回写 SolidWorks 装配体各部位零件材质...");
+            var syncResult = await _solidWorksService.SyncAssemblyMaterialsAsync(
+                workingAsm,
+                state,
+                ReportProgress,
+                ct);
+
+            if (syncResult.Succeeded)
+            {
+                _workspaceManager.MarkWorkingModelOpened(
+                    workingAsm,
+                    _solidWorksService.GetActiveDocumentPath(),
+                    ReportProgress);
+                active.LastSolidWorksMaterialSync = syncResult.ToPersistedRecord();
+                active.UpdatedAt = DateTime.Now;
+                _projectStore.SaveProject(active);
+            }
+
+            var receipt = syncResult.BuildMarkdownReceipt(active);
+            var actions = new List<ChatSuggestedAction>();
+            if (syncResult.Succeeded)
+            {
+                var latestSim = active.FiveDomainSimulations?.LastOrDefault(s => s.Succeeded);
+                var simMatched = latestSim is not null &&
+                                 Services.Project.DesignReleaseGateService.CompareParameters(state, latestSim.Parameters).Count == 0;
+                if (simMatched)
+                {
+                    actions.Add(new ChatSuggestedAction("🔒 确认定型并发布正式交付包", "确认定型并发布正式交付包", "Explore"));
+                }
+                actions.Add(new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"));
+                actions.Add(new ChatSuggestedAction("🧪 切换其他材料方案", "查看分部位材料库与一键预设", "Explore"));
+            }
+            else
+            {
+                actions.Add(new ChatSuggestedAction("🔄 重试 SolidWorks 三维材质回写", "同步材料到 SolidWorks 三维模型", "Cad"));
+                actions.Add(new ChatSuggestedAction("打开本项目三维模型", "打开当前模型", "Cad"));
+            }
+
+            if (task is not null)
+            {
+                AddAssistantMessageForTask(task, receipt, suggestedActions: actions);
+            }
+            else
+            {
+                AddAssistantMessage(receipt, suggestedActions: actions);
+            }
+
+            _memoryStore.RecordActionTurn(
+                originalInput,
+                receipt,
+                "sync_solidworks_materials",
+                syncResult.Succeeded
+                    ? $"SolidWorks 材质回写成功：{syncResult.UpdatedPartCount}/{syncResult.TotalUniqueParts}件，实测总重 {syncResult.AssemblyMassKg:0.0} kg"
+                    : $"SolidWorks 材质回写失败：{syncResult.FailureReason}",
+                syncResult.Succeeded,
+                ConversationTurnKind.CadAction);
+
+            if (task is null || IsTaskActiveOnUi(task))
+            {
+                StatusMessage = syncResult.Succeeded
+                    ? $"已完成 SolidWorks 三维材质回写（{syncResult.UpdatedPartCount} 件，实测总重 {syncResult.AssemblyMassKg:0.0} kg）。"
+                    : $"SolidWorks 三维材质回写未完成：{syncResult.FailureReason}";
+                RefreshProjectHudProperties();
+                RebuildProjectSidebarItems();
+                PersistActiveConversationSnapshot(originalInput);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            const string cancelMsg = "已取消 SolidWorks 三维零件材质回写操作。";
+            if (task is not null)
+                AddAssistantMessageForTask(task, cancelMsg, roleDisplay: "系统");
+            else
+                AddAssistantMessage(cancelMsg);
+            StatusMessage = cancelMsg;
+            PersistActiveConversationSnapshot(originalInput);
+        }
+        finally
+        {
+            _isGeneratingModel = false;
+            NotifyTaskIsolationStateChanged();
         }
     }
 }

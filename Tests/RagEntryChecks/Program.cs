@@ -17,6 +17,77 @@ Console.OutputEncoding = Encoding.UTF8;
 Require(Path.TrimEndingDirectorySeparator(AppPaths.BaseDirectory) == Path.TrimEndingDirectorySeparator(AppPaths.ProjectRoot),
     "Use a separate test output outside the application source tree.");
 
+if (args.Contains("--live-sw-material-sync", StringComparer.Ordinal))
+{
+    var liveOpts = WorkspacePathResolver.ResolveWorkspaceOptions(new SolidWorksWorkspaceOptions
+    {
+        InitialModelFolder = @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型",
+        WorkingModelFolder = Path.Combine(@"E:\SolidWorks_CAD_Workspace\tmp", $"sw_mat_live_{DateTime.Now:yyyyMMdd_HHmmss}"),
+        AssemblyFileName = @"总装配\总装配体.SLDASM"
+    });
+    Require(Directory.Exists(liveOpts.InitialModelFolder), "InitialModelFolder not found: " + liveOpts.InitialModelFolder);
+
+    Console.WriteLine($"[LIVE-SW] Preparing isolated E-drive test copy: {liveOpts.WorkingModelFolder}");
+    var liveCad = new SolidWorksService(liveOpts);
+    var liveWs = new ModelWorkspaceManager(liveOpts, liveCad);
+    await liveWs.EnsureWorkspaceInitializedAsync(msg => Console.WriteLine(msg));
+    var liveAsm = liveWs.GetWorkingAssemblyPath();
+    Require(File.Exists(liveAsm), "Copied working assembly not found: " + liveAsm);
+
+    try
+    {
+        // Preset A: All-Steel Q355B
+        var allSteel = FiveDomainStateRecord.CreateBaseline();
+        Console.WriteLine("\n=== LIVE-SW PASS 1: 全钢重载标准版 (Q355B) ===");
+        var resSteel = await liveCad.SyncAssemblyMaterialsAsync(liveAsm, allSteel, msg => Console.WriteLine(msg));
+        Console.WriteLine(resSteel.BuildMarkdownReceipt(null));
+        Require(resSteel.Succeeded && resSteel.FailedPartCount == 0 && resSteel.UpdatedPartCount >= 100 && resSteel.AssemblyMassKg > 4000,
+            $"Live SW Q355B sync failed: ok={resSteel.Succeeded}, upd={resSteel.UpdatedPartCount}, fail={resSteel.FailedPartCount}, mass={resSteel.AssemblyMassKg}, err={resSteel.FailureReason}");
+
+        // Preset B: Aluminum 6061-T6 Truss + Q355B Steel Portal + 3003 Aluminum Plate
+        var alHybrid = FiveDomainStateRecord.CreateBaseline();
+        alHybrid.TrussMaterialCode = "6061-T6";
+        alHybrid.PortalMaterialCode = "Q355B";
+        alHybrid.GuardrailMaterialCode = "6061-T6";
+        alHybrid.PlateMaterialCode = "3003";
+        alHybrid.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
+        Console.WriteLine("\n=== LIVE-SW PASS 2: 全铝桁架 + 钢门架超轻版 (6061-T6 / Q355B / 3003) ===");
+        var resAl = await liveCad.SyncAssemblyMaterialsAsync(liveAsm, alHybrid, msg => Console.WriteLine(msg));
+        Console.WriteLine(resAl.BuildMarkdownReceipt(null));
+        Require(resAl.Succeeded && resAl.FailedPartCount == 0 && resAl.UpdatedPartCount == resSteel.UpdatedPartCount,
+            $"Live SW 6061-T6 sync failed: ok={resAl.Succeeded}, upd={resAl.UpdatedPartCount}, fail={resAl.FailedPartCount}, err={resAl.FailureReason}");
+        Require(resAl.AssemblyMassKg < resSteel.AssemblyMassKg * 0.65,
+            $"Expected significant aluminum mass drop! Steel={resSteel.AssemblyMassKg:0.0} kg, Al={resAl.AssemblyMassKg:0.0} kg");
+
+        var portalSteel = resSteel.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZonePortal);
+        var portalAl = resAl.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZonePortal);
+        Require(Math.Abs(portalSteel.TotalMassKg - portalAl.TotalMassKg) < 1.0 && portalAl.MaterialCode == "Q355B",
+            $"Portal must remain Q355B steel with identical mass! Steel={portalSteel.TotalMassKg:0.00}, Al={portalAl.TotalMassKg:0.00}");
+
+        var trussSteel = resSteel.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneTruss);
+        var trussAl = resAl.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneTruss);
+        var actualRatio = trussAl.TotalMassKg / trussSteel.TotalMassKg;
+        var expectedRatio = 2700.0 / 7850.0;
+        Require(Math.Abs(actualRatio - expectedRatio) < 0.015,
+            $"Truss 6061-T6/Q355B mass ratio mismatch! Actual={actualRatio:0.0000}, Expected={expectedRatio:0.0000}");
+
+        var plateSteel = resSteel.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneWalkwayPlate);
+        var plateAl = resAl.ZoneBreakdown.First(z => z.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneWalkwayPlate);
+        var plateRatio = plateAl.TotalMassKg / plateSteel.TotalMassKg;
+        var expectedPlateRatio = 2730.0 / 7850.0;
+        Require(Math.Abs(plateRatio - expectedPlateRatio) < 0.015,
+            $"Walkway plate 3003/Q355B mass ratio mismatch! Actual={plateRatio:0.0000}, Expected={expectedPlateRatio:0.0000}");
+
+        Console.WriteLine($"\nPASS LIVE SOLIDWORKS 2018 MATERIAL SYNC: Steel={resSteel.AssemblyMassKg:0.0} kg -> AlHybrid={resAl.AssemblyMassKg:0.0} kg (Delta={resAl.AssemblyMassKg - resSteel.AssemblyMassKg:0.0} kg / {(resAl.AssemblyMassKg - resSteel.AssemblyMassKg) / resSteel.AssemblyMassKg * 100.0:0.0}%), TrussRatio={actualRatio:0.0000} (Theory {expectedRatio:0.0000}), PlateRatio={plateRatio:0.0000} (Theory {expectedPlateRatio:0.0000}), PortalLocked={portalAl.TotalMassKg:0.0} kg");
+    }
+    finally
+    {
+        try { await liveCad.CloseDocumentsUnderFolderAsync(liveOpts.WorkingModelFolder, msg => Console.WriteLine(msg)); } catch { }
+        try { Directory.Delete(liveOpts.WorkingModelFolder, recursive: true); } catch { }
+    }
+    return;
+}
+
 var workspaceRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks", Guid.NewGuid().ToString("N"));
 var settings = AppConfigLoader.LoadSettings();
 var configuredLlmOptions = JsonSerializer.Deserialize<LlmOptions>(JsonSerializer.Serialize(settings.Llm))!;
@@ -489,20 +560,20 @@ Require(vm2.ActiveProject?.Id == "proj-default" &&
     string.Equals(workspace2.WorkingModelFolder, workspaceOptions.WorkingModelFolder, StringComparison.OrdinalIgnoreCase),
     "Switching back to proj-default after restart did not restore conversations or default workspace folder.");
 
-// Verify unique project numbering after deleting earlier projects (regression for duplicate "轻量化方案 2")
+// Verify unique project numbering after deleting earlier projects (regression for duplicate "检查车设计方案 2")
 await vm2.DeleteProjectCommand.ExecuteAsync(restoredDefaultVm);
-Require(vm2.FilteredProjects.Count == 1 && vm2.FilteredProjects[0].RawName == "轻量化方案 1",
-    "Expected single remaining project named 轻量化方案 1, got: " + string.Join(", ", vm2.FilteredProjects.Select(p => p.RawName)));
+Require(vm2.FilteredProjects.Count == 1 && vm2.FilteredProjects[0].RawName == "检查车设计方案 1",
+    "Expected single remaining project named 检查车设计方案 1, got: " + string.Join(", ", vm2.FilteredProjects.Select(p => p.RawName)));
 await vm2.CreateProjectCommand.ExecuteAsync();
-Require(vm2.FilteredProjects.Count == 2 && vm2.ActiveProject?.Name == "轻量化方案 2",
-    "Expected second project named 轻量化方案 2, got: " + string.Join(", ", vm2.FilteredProjects.Select(p => p.RawName)));
-var scheme1Vm = vm2.FilteredProjects.Single(p => p.RawName == "轻量化方案 1");
+Require(vm2.FilteredProjects.Count == 2 && vm2.ActiveProject?.Name == "检查车设计方案 2",
+    "Expected second project named 检查车设计方案 2, got: " + string.Join(", ", vm2.FilteredProjects.Select(p => p.RawName)));
+var scheme1Vm = vm2.FilteredProjects.Single(p => p.RawName == "检查车设计方案 1");
 await vm2.DeleteProjectCommand.ExecuteAsync(scheme1Vm);
-// Now only "轻量化方案 2" remains (Count == 1); creating another MUST produce "轻量化方案 3", NOT a duplicate "轻量化方案 2"!
+// Now only "检查车设计方案 2" remains (Count == 1); creating another MUST produce "检查车设计方案 3", NOT a duplicate "检查车设计方案 2"!
 await vm2.CreateProjectCommand.ExecuteAsync();
 Require(vm2.FilteredProjects.Count == 2 &&
     vm2.FilteredProjects.Select(p => p.RawName).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 2 &&
-    vm2.ActiveProject?.Name == "轻量化方案 3",
+    vm2.ActiveProject?.Name == "检查车设计方案 3",
     "Creating a project after deleting an older one caused duplicate numbering: " + string.Join(", ", vm2.FilteredProjects.Select(p => p.RawName)));
 
 // Verify deleting ALL projects including the very last one enters Option 1A clean empty state (0 messages, HasActiveProject == false)
@@ -522,9 +593,9 @@ var vm3 = new MainViewModel(llm, dictionary, new ApdlReplacementService(), servi
 Require(vm3.FilteredProjects.Count == 0 && vm3.ActiveProject is null && !vm3.HasActiveProject && vm3.ChatMessages.Count == 0,
     "Cold restart unexpectedly resurrected a deleted project or fake chat bubble.");
 
-// Creating a new project from Option 1A empty state cleanly creates "轻量化方案 1" with welcome message (no hardcoded 60~90)
+// Creating a new project from Option 1A empty state cleanly creates "检查车设计方案 1" with welcome message (no hardcoded 60~90)
 await vm3.CreateProjectCommand.ExecuteAsync();
-Require(vm3.FilteredProjects.Count == 1 && vm3.ActiveProject?.Name == "轻量化方案 1" && vm3.HasActiveProject &&
+Require(vm3.FilteredProjects.Count == 1 && vm3.ActiveProject?.Name == "检查车设计方案 1" && vm3.HasActiveProject &&
     vm3.ChatMessages.Count == 1 && !vm3.ChatMessages[0].Text.Contains("60~90", StringComparison.Ordinal),
     "Creating project from Option 1A empty state failed: " + vm3.ActiveProject?.Name);
 
@@ -581,7 +652,7 @@ Require(!string.IsNullOrWhiteSpace(exportedTxtPath) && File.Exists(exportedTxtPa
     "Log export did not create the chosen .txt file.");
 var exportedFileText = File.ReadAllText(exportedTxtPath!, Encoding.UTF8);
 Require(exportedFileText.Contains("单对话运行日志", StringComparison.Ordinal) &&
-    exportedFileText.Contains("轻量化方案 1", StringComparison.Ordinal) &&
+    exportedFileText.Contains("检查车设计方案 1", StringComparison.Ordinal) &&
     exportedFileText.Contains("[LLM Test]", StringComparison.Ordinal) &&
     string.Equals(copiedByExport, exportedFileText, StringComparison.Ordinal) &&
     vm3.StatusMessage.Contains("并已同步复制到剪贴板", StringComparison.Ordinal),
@@ -1237,8 +1308,8 @@ Require(!vm3.ShowWelcomeDashboard && vm3.ShowChatMessageStream &&
     vm3.CompactChatContextTooltip.Contains("本规范已挂载", StringComparison.Ordinal) &&
     (llm.LastOptions?.RuntimeContextSummary?.Contains("表34", StringComparison.Ordinal) ?? false) &&
     (llm.LastOptions?.RuntimeContextSummary?.Contains("JT/T 1430-2022", StringComparison.Ordinal) ?? false) &&
-    dashV0.ScenarioCards[1].Tag == "SolidWorks 建模" &&
-    dashV0.ScenarioCards[3].Tag == "ANSYS APDL 仿真",
+    dashV0.ScenarioCards[1].Tag == "SolidWorks 建模与材质" &&
+    dashV0.ScenarioCards[3].Tag == "ANSYS 四维仿真",
     "Scenario Card 1 did not switch cleanly to chat stream, Plan 1A compact bar, or 4-domain card layout.");
 
 vm3.ToggleChatBriefingCommand.Execute(null);
@@ -1274,7 +1345,7 @@ Require(!vm1.ShowWelcomeDashboard && vm1.ShowChatMessageStream &&
     vm1.CompactChatContextText.Contains("上 60×60×5 mm / 下 70×70×5 mm", StringComparison.Ordinal) &&
     llm.LastOptions?.ReplyOnlyMode == true &&
     string.Equals(llm.LastOptions?.IntentLabel, "Greeting", StringComparison.Ordinal) &&
-    dynamicGreeting.Contains("欢迎使用**桥梁检查车智能设计助手**", StringComparison.Ordinal) &&
+    dynamicGreeting.Contains("欢迎使用**桥梁检查车智能设计平台**", StringComparison.Ordinal) &&
     dynamicGreeting.Contains("工程规范与附图查证", StringComparison.Ordinal) &&
     dynamicGreeting.Contains("SolidWorks 参数化改模", StringComparison.Ordinal) &&
     dynamicGreeting.Contains("ANSYS APDL 仿真协同", StringComparison.Ordinal) &&
@@ -1757,11 +1828,18 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             freshDash.LowerChord.Line1.Contains("GB/T 3811-2008 表28", StringComparison.Ordinal) &&
             freshDash.LowerChord.Line2.Contains("GB 50017-2017 13.1.2", StringComparison.Ordinal),
             "Welcome member cards still contain ambiguous bare table/clause numbers without standard codes.");
-        Require(freshDash.RedlineItems.All(item =>
-            item.Contains("JT/T 1430-2022", StringComparison.Ordinal) ||
-            item.Contains("GB/T 3811-2008", StringComparison.Ordinal) ||
-            item.Contains("GB 50017-2017", StringComparison.Ordinal)),
-            "Every redline chip must carry its explicit standard code: " + string.Join(" | ", freshDash.RedlineItems));
+        Require(freshDash.RedlineBadges is { Count: 4 } &&
+            freshDash.RedlineBadges.All(b =>
+                (b.Text.Contains("JT/T 1430", StringComparison.Ordinal) ||
+                 b.Text.Contains("GB/T 3811", StringComparison.Ordinal) ||
+                 b.Text.Contains("GB 50017", StringComparison.Ordinal) ||
+                 b.Text.Contains("GB 50429", StringComparison.Ordinal)) &&
+                !b.Text.Contains("表3", StringComparison.Ordinal) &&
+                !b.Text.Contains("表22", StringComparison.Ordinal) &&
+                !b.Text.Contains("表34", StringComparison.Ordinal) &&
+                !b.Text.Contains("40εk", StringComparison.Ordinal) &&
+                !string.IsNullOrWhiteSpace(b.Tooltip)),
+            "Every redline badge must carry a concise standard code without bare table jargon, with full clause tooltip: " + string.Join(" | ", freshDash.RedlineItems));
     }
     finally
     {
@@ -2616,7 +2694,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
     var uiVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
         new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: modDStore);
-    Require(uiVm.QuickPrompts.Any(p => p.Contains("轻量化", StringComparison.Ordinal)) &&
+    Require(uiVm.QuickPrompts.Any(p => p.Contains("减重", StringComparison.Ordinal)) &&
+            uiVm.QuickPrompts.Any(p => p.Contains("载重", StringComparison.Ordinal)) &&
             uiVm.QuickPrompts.Any(p => p.Contains("ANSYS", StringComparison.Ordinal)) &&
             uiVm.QuickPrompts.All(p => !p.Contains("5 域", StringComparison.Ordinal)) &&
             uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("整车", StringComparison.Ordinal) &&
@@ -2814,9 +2893,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         BindingFlags.Instance | BindingFlags.NonPublic)!;
     var fallbackGreetingText = (string)buildGreetMethod.Invoke(greetVm, null)!;
     var bannedJargon = new[] { "22 件", "227 实例", "300-DPI", "19 张", "6 本国标", "4 工况模板", "5 域", "哈希校验", "约 10~20 秒", "方案 B" };
-    Require(fallbackGreetingText.Contains("整车智能方案推演", StringComparison.Ordinal) &&
+    Require(fallbackGreetingText.Contains("多目标整车方案设计", StringComparison.Ordinal) &&
             fallbackGreetingText.Contains("上部固定/活动门架", StringComparison.Ordinal) &&
-            fallbackGreetingText.Contains("工程识图与设计计算书", StringComparison.Ordinal) &&
+            fallbackGreetingText.Contains("工程识图与定型交付", StringComparison.Ordinal) &&
             bannedJargon.All(b => !fallbackGreetingText.Contains(b, StringComparison.Ordinal)),
         "Fallback greeting text failed de-jargonization or full-vehicle showcase check: " + fallbackGreetingText);
 
@@ -3886,7 +3965,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     // 2B. Verify WelcomeDashboard & compact header badge dynamically synchronize to 6061-T6 (zero stale Q355B / 18.4 mm conflict!)
     Require(s8Vm.ActiveProjectMaterialShortBadge == "选材：6061铝架+钢门架" &&
             s8Vm.WelcomeDashboard.VehicleSubtitle.Contains("6061-T6架 / Q355B门 / 3003板", StringComparison.Ordinal) &&
-            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("29.4 mm", StringComparison.Ordinal) && r.Contains("L'/250", StringComparison.Ordinal)) &&
+            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("29.4 mm", StringComparison.Ordinal) && r.Contains("JT/T 1430", StringComparison.Ordinal)) &&
+            s8Vm.WelcomeDashboard.RedlineBadges is not null &&
+            s8Vm.WelcomeDashboard.RedlineBadges.Any(b => b.Text.Contains("29.4 mm", StringComparison.Ordinal) && b.Tooltip.Contains("L'/250", StringComparison.Ordinal)) &&
             s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("6061-T6", StringComparison.Ordinal) && r.Contains("81.1 MPa", StringComparison.Ordinal)) &&
             !s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("231.1 MPa", StringComparison.Ordinal)),
         $"WelcomeDashboard still showed stale Q355B after switching to 6061-T6: badge={s8Vm.ActiveProjectMaterialShortBadge}; sub={s8Vm.WelcomeDashboard.VehicleSubtitle}; redlines={string.Join(" | ", s8Vm.WelcomeDashboard.RedlineItems)}");
@@ -4124,6 +4205,395 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 8 Phase-1 Material-Presets, AI-Lookup & Release-Gate: 16 built-in materials + 3 presets, dynamic WelcomeDashboard (zero Q355B hardcoding), multi-part NLP + UI drawer, AI custom material lookup/verify/persist (S355J2 + 7075-T6 non-weldable block), 6061-T6 APDL & L'/250=29.40mm, exploration-silence & 4-gate freeze/release");
 }
 
+// Stage 9: Task 1 — SolidWorks 3D Material Library Builder, 131-Part Zone Classifier, Chat Sync, Release Gate 5 & Word Report Integration
+{
+    var s9Temp = Path.Combine(Path.GetTempPath(), "RagEntryChecks_Stage9", Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(s9Temp);
+    try
+    {
+        // 9.1 SolidWorks custom .sldmat UTF-16 XML generation covering all 16 built-in grades + custom AI grade
+        var s9CustomMatFile = Path.Combine(s9Temp, "custom-materials.json");
+        VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = s9CustomMatFile;
+        VehicleMaterialCatalogService.ResetCache();
+        VehicleMaterialCatalogService.SaveCustomMaterial(new EngineeringMaterialSpec
+        {
+            Code = "S355J2",
+            DisplayName = "S355J2 欧标低温结构钢",
+            Family = "Steel",
+            StandardRef = "EN 10025-2",
+            ElasticModulusMpa = 210000,
+            PoissonRatio = 0.28,
+            DensityKgPerM3 = 7850,
+            YieldStrengthMpa = 355,
+            TensileStrengthMpa = 470,
+            WeldedHazStrengthMpa = 355,
+            AllowableComboAMpa = 239.9,
+            AllowableComboBMpa = 264.9,
+            AllowableComboCMpa = 291.0,
+            IsWeldable = true,
+            IsCustomAiRetrieved = true,
+            AllowedZones = ["Truss", "Portal", "Guardrail", "Flange"]
+        });
+
+        var sldmatPath = SolidWorksMaterialLibraryBuilder.EnsureDatabaseFile(s9Temp);
+        Require(File.Exists(sldmatPath), "Sanliu_GB_Materials.sldmat was not generated.");
+        var sldmatXml = File.ReadAllText(sldmatPath, Encoding.Unicode);
+        var xdoc = System.Xml.Linq.XDocument.Parse(sldmatXml);
+        var matElements = xdoc.Descendants("material").ToList();
+        Require(matElements.Count >= 17, $"Expected >=17 materials (16 built-in + S355J2) in .sldmat, got {matElements.Count}");
+        var q355Elem = matElements.First(e => (string?)e.Attribute("name") == "Q355B");
+        Require((string?)q355Elem.Descendants("EX").First().Attribute("value") == "206000000000" &&
+                (string?)q355Elem.Descendants("DENS").First().Attribute("value") == "7850" &&
+                (string?)q355Elem.Descendants("xhatch").First().Attribute("name") == "ANSI32 (钢)",
+            "Q355B .sldmat SI physical properties or xhatch invalid.");
+        var al6061Elem = matElements.First(e => (string?)e.Attribute("name") == "6061-T6");
+        Require((string?)al6061Elem.Descendants("EX").First().Attribute("value") == "69000000000" &&
+                (string?)al6061Elem.Descendants("DENS").First().Attribute("value") == "2700" &&
+                (string?)al6061Elem.Descendants("xhatch").First().Attribute("name") == "ANSI38 (铝)",
+            "6061-T6 .sldmat SI physical properties or aluminum xhatch invalid.");
+        Require(matElements.Any(e => (string?)e.Attribute("name") == "S355J2"),
+            "Custom AI material S355J2 missing from generated .sldmat database.");
+
+        // 9.2 Deterministic 4-Zone + Fixed Hardware Part Classifier
+        var alHybridState = FiveDomainStateRecord.CreateBaseline();
+        alHybridState.TrussMaterialCode = "6061-T6";
+        alHybridState.PortalMaterialCode = "Q355B";
+        alHybridState.GuardrailMaterialCode = "6061-T6";
+        alHybridState.PlateMaterialCode = "3003";
+        alHybridState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
+
+        var cPortal = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\门架图\固定门架\5-型钢H150×150×10×7-1740.SLDPRT", @"C:\work", alHybridState);
+        Require(cPortal.ZoneKey == SolidWorksMaterialZoneClassifier.ZonePortal && cPortal.MaterialSpec.Code == "Q355B", "Portal classification failed.");
+        var cGuard = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架1\24-斜.SLDPRT", @"C:\work", alHybridState);
+        Require(cGuard.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneGuardrail && cGuard.MaterialSpec.Code == "6061-T6", "Inclined guardrail classification failed.");
+        var cPlate = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\翻盖门\2-花纹铝板.SLDPRT", @"C:\work", alHybridState);
+        Require(cPlate.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneWalkwayPlate && cPlate.MaterialSpec.Code == "3003", "Walkway checkered plate classification failed.");
+        var cLadderBar = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\踏板上-1200.SLDPRT", @"C:\work", alHybridState);
+        Require(cLadderBar.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneTruss && cLadderBar.MaterialSpec.Code == "6061-T6", "Ladder 50x50 bar must stay in Truss, not WalkwayPlate.");
+        var cHinge = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\4-不锈钢荷叶.SLDPRT", @"C:\work", alHybridState);
+        Require(cHinge.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneHardware && cHinge.MaterialSpec.Code == "304" && cHinge.IsFixedHardware, "Stainless hinge must stay fixed 304.");
+        var cEyeBolt = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\1-吊环螺栓.SLDPRT", @"C:\work", alHybridState);
+        Require(cEyeBolt.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneHardware && cEyeBolt.MaterialSpec.Code == "Q355B" && cEyeBolt.IsFixedHardware, "Lifting eye bolt must stay fixed Q355B steel.");
+
+        // Audit all 131 real parts in 初始模型 (read-only filename scan) if present on disk
+        const string canonicalInitialDir = @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型";
+        if (Directory.Exists(canonicalInitialDir))
+        {
+            var realParts = Directory.GetFiles(canonicalInitialDir, "*.SLDPRT", SearchOption.AllDirectories)
+                .Where(p => !p.Contains(@"\初始模型\初始模型\", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            Require(realParts.Count == 131, $"Expected 131 canonical SLDPRT files in initial model, got {realParts.Count}");
+            var grouped = realParts.Select(p => SolidWorksMaterialZoneClassifier.ClassifyPart(p, canonicalInitialDir, alHybridState))
+                .GroupBy(c => c.ZoneKey)
+                .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+            Require(grouped["Portal"] == 33 && grouped["Guardrail"] == 6 && grouped["WalkwayPlate"] == 14 && grouped["Hardware"] == 2 && grouped["Truss"] == 76,
+                $"Unexpected 131-part zone distribution: {string.Join(", ", grouped.Select(k => $"{k.Key}={k.Value}"))}");
+        }
+
+        // 9.3 Natural-language command detection
+        Require(SolidWorksMaterialZoneClassifier.IsSolidWorksMaterialSyncCommand("同步材料到 SolidWorks 三维模型"), "Expected positive SW sync command.");
+        Require(SolidWorksMaterialZoneClassifier.IsSolidWorksMaterialSyncCommand("回写三维材质并重算总重"), "Expected positive 3D sync command.");
+        Require(!SolidWorksMaterialZoneClassifier.IsSolidWorksMaterialSyncCommand("不要同步材料到 SolidWorks"), "Negated sync command must not match.");
+        Require(!SolidWorksMaterialZoneClassifier.IsSolidWorksMaterialSyncCommand("如何同步 SolidWorks 材质？"), "Question must not match.");
+
+        // 9.4 End-to-end ViewModel chat -> FakeCad.SyncAssemblyMaterialsAsync -> Gate 5 -> release_manifest.json -> Word Chapter 3.1
+        var s9Cad = DispatchProxy.Create<ISolidWorksService, FakeCad>();
+        var s9FakeCad = (FakeCad)(object)s9Cad;
+        var s9WsOpts = new SolidWorksWorkspaceOptions
+        {
+            ModelRootPath = s9Temp,
+            InitialModelFolder = Path.Combine(s9Temp, "initial"),
+            WorkingModelFolder = Path.Combine(s9Temp, "working"),
+            AssemblyFileName = "test.SLDASM"
+        };
+        Directory.CreateDirectory(s9WsOpts.InitialModelFolder);
+        File.WriteAllText(Path.Combine(s9WsOpts.InitialModelFolder, "test.SLDASM"), "fixture");
+        var s9Ws = new ModelWorkspaceManager(s9WsOpts, s9Cad);
+        var s9Llm = new FakeLlm();
+        var s9Vm = new MainViewModel(s9Llm, dictionary, new ApdlReplacementService(), s9Cad, dispatcher, s9Ws,
+            settings.Llm, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add);
+        s9Vm.ReleaseOutputDirectoryOverride = Path.Combine(s9Temp, "releases");
+
+        var s9Proj = s9Vm.ActiveProject!;
+        var switchReply = await SendAsync(s9Vm, "切换为全铝桁架+钢门架超轻版预设");
+        Require(switchReply.SuggestedActions.Any(a => a.Prompt.Contains("SolidWorks", StringComparison.OrdinalIgnoreCase)),
+            "Material switch reply should include one-click SolidWorks material sync chip.");
+        Require(!s9Vm.IsSolidWorksMaterialSynced, "Project should report unsynced before SW writeback.");
+
+        var syncReply = await SendAsync(s9Vm, "同步材料到 SolidWorks 三维模型");
+        Require(s9FakeCad.MaterialSyncCalls == 1 &&
+                s9Vm.IsSolidWorksMaterialSynced &&
+                s9Proj.LastSolidWorksMaterialSync is { UpdatedPartCount: 113, AssemblyMassKg: > 2500 } &&
+                syncReply.Text.Contains("SolidWorks 三维零件材质回写", StringComparison.Ordinal) &&
+                syncReply.Text.Contains("6061-T6", StringComparison.Ordinal) &&
+                syncReply.Text.Contains("分部位三维材质与实测质量汇总", StringComparison.Ordinal),
+            "Chat-driven SolidWorks material sync failed: " + syncReply.Text);
+
+        // Attach matching passing simulation & verify Gate 5 + release_manifest.json + Word Ch 3.1
+        s9Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+        {
+            CaseLabel = "S9_AL",
+            SchemeLabel = "6061-T6全铝架+钢门架",
+            Succeeded = true,
+            CompliancePassed = true,
+            FatiguePassedK3 = true,
+            FatigueMinSafetyFactorK3 = 2.4,
+            FatigueMinSafetyFactorK4 = 2.1,
+            ModalFrequenciesHz = [1.21, 1.85, 2.74],
+            MassTotalKg = 2037.7,
+            MassVehicleKg = 2536.4,
+            Lc1StressMpa = 43.4,
+            Lc1DeflectionMm = 16.58,
+            Lc2StressMpa = 71.8,
+            Lc2DeflectionMm = 26.8,
+            Lc5LiveDeflectionMm = 6.99,
+            Parameters = s9Proj.FiveDomainState.Clone()
+        });
+        var s9Readiness = DesignReleaseGateService.EvaluateReadiness(s9Proj);
+        var gate5 = s9Readiness.Checks.FirstOrDefault(c => c.GateName.Contains("闸门 5", StringComparison.Ordinal));
+        Require(s9Readiness.CanRelease && gate5 is { Passed: true, IsHardBlock: false },
+            "Release Gate 5 should pass once SolidWorks materials are synced.");
+
+        var s9Rel = DesignReleaseGateService.ExecuteFreezeAndRelease(s9Proj, [], Path.Combine(s9Temp, "releases"));
+        Require(s9Rel.Succeeded && !string.IsNullOrWhiteSpace(s9Rel.ManifestPath) && !string.IsNullOrWhiteSpace(s9Rel.WordReportPath),
+            "Stage 9 release package export failed: " + s9Rel.Message);
+        var manifestText = File.ReadAllText(s9Rel.ManifestPath!, Encoding.UTF8);
+        Require(manifestText.Contains("\"solidWorksMassSummary\"", StringComparison.Ordinal) &&
+                manifestText.Contains("\"synced\": true", StringComparison.Ordinal) &&
+                manifestText.Contains("3120.5", StringComparison.Ordinal),
+            "release_manifest.json missing solidWorksMassSummary payload.");
+
+        using var docxZip = System.IO.Compression.ZipFile.OpenRead(s9Rel.WordReportPath!);
+        using var docReader = new StreamReader(docxZip.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+        var docXml = docReader.ReadToEnd();
+        Require(docXml.Contains("SolidWorks 三维实体总装同源复核", StringComparison.Ordinal) &&
+                docXml.Contains("3120.5 kg", StringComparison.Ordinal),
+            "Word Chapter 3.1 missing SolidWorks 3D verified mass & CoM summary.");
+    }
+    finally
+    {
+        VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = null;
+        VehicleMaterialCatalogService.ResetCache();
+        try { Directory.Delete(s9Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 9 Task-1 SolidWorks 3D Material Writeback & Mass Parity: .sldmat UTF-16 XML (16+custom), 131-part 4-zone+hardware classifier, chat/UI sync, Release Gate 5, release_manifest solidWorksMassSummary & Word Ch3.1");
+}
+
+// Stage 10: Plan C Welcome Dashboard (4-zone interactive schematic + 4 KPIs + concise redline tooltips) & Context-Aware ChatGPT Visuals
+{
+    var s10Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage10_{Guid.NewGuid():N}");
+    Directory.CreateDirectory(s10Temp);
+    try
+    {
+        var s10Store = new DesignProjectStoreService(Path.Combine(s10Temp, "projects"), workspaceOptions);
+        var s10Llm = new FakeLlm
+        {
+            CustomDesignReply = """{"intent":"design_consult","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[],"reply":"如果将上弦杆加宽到 80×80×5 mm，横向补偿红管会自动由 1280 mm 缩短至 1270 mm，以保证水平通道净宽满足规范要求，零几何干涉。"}"""
+        };
+        var s10Vm = new MainViewModel(s10Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            settings.Llm, chord, members, scans, recommendation, parser, simulation, projectStore: s10Store);
+
+        // 1. Verify Plan C KPIs + 4 zones baseline + Steel 3D hero visual
+        var dashBase = s10Vm.WelcomeDashboard;
+        Require(!dashBase.IsAluminumHeroVisual &&
+                dashBase.VehicleKpis is { Count: 4 } &&
+                dashBase.VehicleKpis.Any(k => k.Label == "总体尺度" && k.Value.Contains("18.90 m", StringComparison.Ordinal)) &&
+                dashBase.VehicleKpis.Any(k => k.Label == "额定载重" && k.Value.Contains("1600 kg", StringComparison.Ordinal) && k.SubText.Contains("800", StringComparison.Ordinal)) &&
+                dashBase.VehicleKpis.Any(k => k.Label == "当前用材" && k.Value.Contains("Q355B", StringComparison.Ordinal)) &&
+                dashBase.VehicleKpis.Any(k => k.Label == "结构主体重" && k.Value.Contains("6535", StringComparison.Ordinal) && k.SubText.Contains("不含机电", StringComparison.Ordinal)),
+            "Plan C baseline VehicleKpis mismatch: " + string.Join(" | ", dashBase.VehicleKpis?.Select(k => $"{k.Label}={k.Value}({k.SubText})") ?? []));
+
+        Require(dashBase.TrussZone is { MaterialCode: "Q355B" } &&
+                dashBase.PortalZone is { MaterialCode: "Q355B" } &&
+                dashBase.GuardrailZone is { MaterialCode: "Q355B" } &&
+                dashBase.PlateZone is { MaterialCode: "Q355B" },
+            "Plan C 4-zone baseline materials mismatch.");
+
+        // 2. Verify live zone, KPI & 3D Aluminum hero image synchronization after switching to aluminum truss preset
+        s10Vm.SelectWelcomeMaterialPresetCommand.Execute("AL_TRUSS_STEEL_PORTAL");
+        var dashAl = s10Vm.WelcomeDashboard;
+        Require(dashAl.IsAluminumHeroVisual &&
+                dashAl.TrussZone is { MaterialCode: "6061-T6" } &&
+                dashAl.PortalZone is { MaterialCode: "Q355B" } &&
+                dashAl.GuardrailZone is { MaterialCode: "6061-T6" } &&
+                dashAl.PlateZone is { MaterialCode: "3003" } &&
+                dashAl.VehicleKpis is { Count: 4 } &&
+                dashAl.VehicleKpis.Any(k => k.Label == "结构主体重" && k.Value.Contains("2739", StringComparison.Ordinal)),
+            "Plan C zones/mass KPI/3D hero visual did not live-sync after switching to AL_TRUSS_STEEL_PORTAL.");
+
+        // 2B. Verify right-side drawer ApplyMaterialPresetCommand & ApplyCustomZoneMaterialsCommand stay on 3D Welcome Dashboard
+        Require(s10Vm.ShowWelcomeDashboard, "Expected s10Vm to still be on WelcomeDashboard before drawer switch.");
+        s10Vm.ApplyMaterialPresetCommand.Execute("STEEL_TRUSS_AL_DECK");
+        Require(s10Vm.ShowWelcomeDashboard &&
+                !s10Vm.WelcomeDashboard.IsAluminumHeroVisual &&
+                s10Vm.WelcomeDashboard.PlateZone is { MaterialCode: "5052-H32" },
+            "Right-drawer ApplyMaterialPresetCommand unexpectedly left WelcomeDashboard or failed to update PlateZone.");
+        s10Vm.SelectedTrussMaterialCode = "6061-T6";
+        s10Vm.SelectedGuardrailMaterialCode = "6061-T6";
+        s10Vm.SelectedPortalMaterialCode = "Q355B";
+        s10Vm.SelectedPlateMaterialCode = "3003";
+        s10Vm.ApplyCustomZoneMaterialsCommand.Execute(null);
+        Require(s10Vm.ShowWelcomeDashboard &&
+                s10Vm.WelcomeDashboard.IsAluminumHeroVisual &&
+                s10Vm.WelcomeDashboard.TrussZone is { MaterialCode: "6061-T6" },
+            "Right-drawer ApplyCustomZoneMaterialsCommand unexpectedly left WelcomeDashboard.");
+
+        // 3. Verify ContextualDiagramAdvisorService positive & negative precision
+        var linkageFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
+            "把上弦杆加宽到 80×80×5 会影响水平通道净宽和红管吗？",
+            "上弦杆加宽后，横向补偿红管由 1280 mm 联动缩短至 1270 mm，保障水平通道净宽合格且零干涉。");
+        Require(linkageFigs.Count is >= 1 and <= 2 &&
+                linkageFigs.Any(f => f.RelativeAssetPath.Equals("JC_GD_NG/assets/fig_jc_gd_ng_chord_linkage.png", StringComparison.OrdinalIgnoreCase)),
+            "ContextualDiagramAdvisorService failed to match chord linkage diagram.");
+
+        var deflFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
+            "帮我看看 7.35 m 悬臂静挠度和 1.5倍静载试验要求",
+            "按照 JT/T 1430 规定，钢结构悬臂静挠度按 L'/400 控制（≤18.4 mm），并需通过 1.25× 动载及 1.5× 静载试验验证。");
+        Require(deflFigs.Count is >= 1 and <= 2 &&
+                deflFigs.Any(f => f.RelativeAssetPath.Equals("JT_T_1430_2022/assets/fig_jc_gd_ng_deflection_and_test.png", StringComparison.OrdinalIgnoreCase)),
+            "ContextualDiagramAdvisorService failed to match cantilever deflection diagram.");
+
+        var coldFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
+            "东北 -40℃ 严寒环境该选 Q355D 还是 Q355E？",
+            "在 -40℃ 低温环境下应优先选用 Q355E，以保证低温冲击韧性、冲击功和焊接碳当量满足抗冷脆要求。");
+        Require(coldFigs.Count is >= 1 and <= 2 &&
+                coldFigs.Any(f => f.RelativeAssetPath.Equals("GB_T_1591_2018/assets/fig_q355_impact_and_cev.png", StringComparison.OrdinalIgnoreCase)),
+            "ContextualDiagramAdvisorService failed to match Q355 low-temperature impact diagram.");
+
+        var weldFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
+            "桁架方管相贯节点的冠点鞍点焊缝分区怎么控制？",
+            "依据 GB 50661 第 5.3.6 条，矩形钢管相贯节点需区分冠点与鞍点焊缝分区并按要求控制焊脚尺寸。");
+        Require(weldFigs.Count is >= 1 and <= 2 &&
+                weldFigs.Any(f => f.RelativeAssetPath.StartsWith("GB_50661_2011/", StringComparison.OrdinalIgnoreCase)),
+            "ContextualDiagramAdvisorService failed to match GB 50661 weld joint diagram.");
+
+        var greetingFigs = ContextualDiagramAdvisorService.SelectRelevantFigures("你好", "您好，请问有什么可以帮您？");
+        var errorFigs = ContextualDiagramAdvisorService.SelectRelevantFigures("上弦杆加宽和红管怎么联动", "智能理解服务调用失败，请检查网络配置。");
+        var matSwitchReceiptFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
+            string.Empty,
+            "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- 自动切换挠度红线：纯活载悬臂 ≤ 18.38 mm（JT/T 1430 表 3 钢桁架 L'/400）");
+        Require(greetingFigs.Count == 0 && errorFigs.Count == 0 && matSwitchReceiptFigs.Count == 0,
+            "ContextualDiagramAdvisorService leaked figures on greeting, failure, or material-switch receipt.");
+
+        // 4. End-to-end ChatGPT reply attaches contextual figure & persists cleanly without duplicating RAG view
+        var aiReply = await SendAsync(s10Vm, "上弦杆改宽到 80×80×5 会影响横向红管和通道净宽吗？");
+        Require(!aiReply.IsLocalKnowledgeReply &&
+                aiReply.ShowRegularContextualFigures &&
+                aiReply.DirectReplyFigures.Any(f => f.RelativeAssetPath.Equals("JC_GD_NG/assets/fig_jc_gd_ng_chord_linkage.png", StringComparison.OrdinalIgnoreCase)),
+            "ChatGPT reply did not automatically attach relevant contextual diagram.");
+
+        var persistedRoundTrip = PersistedChatMessage.FromRuntimeChatMessage(aiReply).ToRuntimeChatMessage();
+        Require(persistedRoundTrip.ShowRegularContextualFigures &&
+                persistedRoundTrip.ContextualFigures.Count == aiReply.ContextualFigures.Count,
+            "PersistedChatMessage did not round-trip ContextualFigures.");
+
+        var ragMsg = new ChatMessage
+        {
+            IsUser = false,
+            RoleDisplay = "AI",
+            Text = "依据规范 [E1]。",
+            IsLocalKnowledgeReply = true,
+            ContextualFigures = linkageFigs
+        };
+        Require(!ragMsg.ShowRegularContextualFigures,
+            "RAG reply must suppress ShowRegularContextualFigures to prevent duplicate rendering with RagReplyView.");
+    }
+    finally
+    {
+        try { Directory.Delete(s10Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 10 Plan-C Welcome Dashboard & Context-Aware ChatGPT Visuals: 4-zone live schematic, 4 KPIs, concise standard redlines + full tooltips, strict contextual figure advisor & persistence round-trip");
+}
+
+// Stage 11: Quote-to-Main (Ctrl+L), Independent Side-Chat Clarification Drawer (Ctrl+E), and Duplicate-Empty-Conversation Guard
+{
+    var s11Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage11_{Guid.NewGuid():N}");
+    Directory.CreateDirectory(s11Temp);
+    try
+    {
+        var s11Store = new DesignProjectStoreService(Path.Combine(s11Temp, "projects"), workspaceOptions);
+        var capturedSideSystemPrompt = string.Empty;
+        var capturedSideUserPrompt = string.Empty;
+        var s11Llm = new FakeLlm
+        {
+            KnowledgeAnswer = "根据 GB 50017 规定，截面宽厚比用于控制受压板件防止局部屈曲 [E1]。",
+            CustomDesignReply = """{"intent":"design_consult","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[],"reply":"宽厚比 b0/t 反映箱形管薄板受压时发生局部屈曲的风险，本车 70×70×5 mm 的净宽厚比为 12，远低于 32.5 限值，非常安全。"}""",
+            AgentPromptHandler = (sys, usr, _, _) =>
+            {
+                capturedSideSystemPrompt = sys;
+                capturedSideUserPrompt = usr;
+                return Task.FromResult("通俗来说，**宽厚比**就是方管壁面宽度除以壁厚：数值越大代表管壁越薄越容易起皱压瘪；当前 70×70×5 mm 属于非常厚实的 S1 级截面。");
+            }
+        };
+        var s11Vm = new MainViewModel(s11Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            settings.Llm, chord, members, scans, recommendation, parser, simulation, projectStore: s11Store);
+
+        // 1. Duplicate empty conversation guard: clicking "+ 新建跟进对话" on an empty conversation must NOT pile up duplicate "新对话"
+        Require(s11Vm.ActiveProject!.Conversations.Count == 1, "Expected 1 initial conversation.");
+        await s11Vm.CreateNewConversationCommand.ExecuteAsync();
+        await s11Vm.CreateNewConversationCommand.ExecuteAsync();
+        Require(s11Vm.ActiveProject.Conversations.Count == 1 &&
+                s11Vm.StatusMessage.Contains("空白新对话", StringComparison.Ordinal),
+            $"Duplicate empty conversations were created: count={s11Vm.ActiveProject.Conversations.Count}");
+
+        // 2. Quote-to-Main (Ctrl+L): quotes selected snippet, enables Send with empty input, composes > **引用内容** and clears chip
+        s11Vm.QuoteTextToMainInputCommand.Execute("截面宽厚比 ≤ 32.5（GB 50017）");
+        Require(s11Vm.HasPendingQuote &&
+                s11Vm.PendingQuotePreview.Contains("截面宽厚比", StringComparison.Ordinal) &&
+                s11Vm.PrimaryActionCommand.CanExecute(null),
+            "QuoteTextToMainInputCommand did not populate pending quote or enable send.");
+
+        var quotedReply = await SendAsync(s11Vm, "这个宽厚比通俗来说是什么意思？");
+        var sentUserMsg = s11Vm.ChatMessages.Last(m => m.IsUser);
+        Require(!s11Vm.HasPendingQuote &&
+                sentUserMsg.Text.Contains("> **引用内容**", StringComparison.Ordinal) &&
+                sentUserMsg.Text.Contains("截面宽厚比 ≤ 32.5", StringComparison.Ordinal) &&
+                sentUserMsg.Text.Contains("通俗来说是什么意思", StringComparison.Ordinal) &&
+                quotedReply.Text.Contains("局部屈曲", StringComparison.Ordinal),
+            "Main chat quote composition failed: " + sentUserMsg.Text);
+
+        // After sending a message, creating a new follow-up conversation works once, and repeated clicks do not duplicate it
+        await s11Vm.CreateNewConversationCommand.ExecuteAsync();
+        Require(s11Vm.ActiveProject.Conversations.Count == 2, "Expected 2 conversations after sending in conv 1.");
+        await s11Vm.CreateNewConversationCommand.ExecuteAsync();
+        Require(s11Vm.ActiveProject.Conversations.Count == 2, "Repeated click on empty conv 2 created a 3rd duplicate empty conversation.");
+
+        // 3. Drawer mutual exclusion & Independent Side-Chat Clarification Drawer (Ctrl+E)
+        s11Vm.IsMaterialConfigPanelExpanded = true;
+        s11Vm.OpenSideChatWithQuoteCommand.Execute("6061-T6 焊态 HAZ 许用 ≤ 81.1 MPa");
+        Require(s11Vm.IsSideChatPanelExpanded &&
+                !s11Vm.IsMaterialConfigPanelExpanded &&
+                s11Vm.HasSideChatQuotedContext &&
+                s11Vm.SideChatQuotedPreview.Contains("6061-T6", StringComparison.Ordinal),
+            "OpenSideChatWithQuoteCommand failed to open Side-Chat or auto-close Material drawer.");
+
+        var mainChatCountBeforeSide = s11Vm.ChatMessages.Count;
+        var cadMutBeforeSide = cad.MutatingCalls;
+        await s11Vm.SendSideChatQuickPromptCommand.ExecuteAsync("请用大白话通俗解释这段内容。");
+        Require(s11Vm.SideChatMessages.Count == 2 &&
+                s11Vm.SideChatMessages[1].Text.Contains("通俗来说", StringComparison.Ordinal) &&
+                capturedSideSystemPrompt.Contains("6061-T6 焊态 HAZ 许用", StringComparison.Ordinal) &&
+                capturedSideUserPrompt.Contains("大白话", StringComparison.Ordinal) &&
+                s11Vm.ChatMessages.Count == mainChatCountBeforeSide &&
+                cad.MutatingCalls == cadMutBeforeSide,
+            "Side-Chat clarification failed or polluted main chat / CAD state.");
+
+        // Bringing a Side-Chat answer back to main input via QuoteSideChatReplyToMainCommand
+        s11Vm.QuoteSideChatReplyToMainCommand.Execute(s11Vm.SideChatMessages[1]);
+        Require(s11Vm.HasPendingQuote && s11Vm.PendingQuotedText.Contains("宽厚比", StringComparison.Ordinal),
+            "QuoteSideChatReplyToMainCommand did not quote side-chat reply back to main composer.");
+
+        // Opening Material drawer auto-closes Side-Chat
+        s11Vm.IsMaterialConfigPanelExpanded = true;
+        Require(!s11Vm.IsSideChatPanelExpanded, "Opening Material drawer did not auto-close Side-Chat drawer.");
+    }
+    finally
+    {
+        try { Directory.Delete(s11Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 11 Quote (Ctrl+L), Independent Side-Chat Drawer (Ctrl+E) & Empty-Conversation Dedupe: zero duplicate empty tabs, quote block composition, drawer mutual exclusion & isolated read-only streaming Q&A");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
@@ -4189,6 +4659,7 @@ public class FakeCad : DispatchProxy
 {
     public int MutatingCalls { get; private set; }
     public int DimensionReadCalls { get; private set; }
+    public int MaterialSyncCalls { get; private set; }
     public List<string> Opened { get; } = [];
     public List<IReadOnlyList<SolidWorksDimensionUpdateRequest>> Updates { get; } = [];
     public SolidWorksSessionDiagnostics? CustomDiagnostics { get; set; }
@@ -4268,6 +4739,43 @@ public class FakeCad : DispatchProxy
                 }
                 Updates.Add(((IReadOnlyList<SolidWorksDimensionUpdateRequest>)args![0]!).ToArray());
                 return Task.FromResult(true);
+            case nameof(ISolidWorksService.SyncAssemblyMaterialsAsync):
+                MutatingCalls++;
+                MaterialSyncCalls++;
+                var asmPath = (string)args![0]!;
+                var matState = (FiveDomainStateRecord)args[1]!;
+                Opened.Add(asmPath);
+                return Task.FromResult(new SolidWorksMaterialSyncResult
+                {
+                    Succeeded = true,
+                    AssemblyPath = asmPath,
+                    MaterialDatabasePath = Path.Combine(Path.GetDirectoryName(asmPath) ?? string.Empty, "Sanliu_GB_Materials.sldmat"),
+                    MaterialSignature = SolidWorksMaterialZoneClassifier.ComputeMaterialSignature(matState),
+                    TrussMaterialCode = matState.TrussMaterialCode,
+                    PortalMaterialCode = matState.PortalMaterialCode,
+                    GuardrailMaterialCode = matState.GuardrailMaterialCode,
+                    PlateMaterialCode = matState.EffectivePlateMaterialCode,
+                    TotalUniqueParts = 113,
+                    UpdatedPartCount = 113,
+                    FailedPartCount = 0,
+                    TotalActiveInstances = 714,
+                    AssemblyMassKg = 3120.5,
+                    AssemblyVolumeM3 = 0.8324,
+                    AssemblySurfaceAreaM2 = 198.4,
+                    CenterOfMassXMm = 12.4,
+                    CenterOfMassYMm = -410.2,
+                    CenterOfMassZMm = 5.1,
+                    TheoreticalPartSumMassKg = 3120.4,
+                    ElapsedMs = 420,
+                    ZoneBreakdown =
+                    [
+                        new SolidWorksZoneMassSummary { ZoneKey = "Truss", ZoneDisplayName = "主承重桁架与端塔", MaterialCode = matState.TrussMaterialCode, DensityKgPerM3 = VehicleMaterialCatalogService.GetMaterial(matState.TrussMaterialCode).DensityKgPerM3, UniquePartCount = 66, InstanceCount = 520, TotalMassKg = 1480.2 },
+                        new SolidWorksZoneMassSummary { ZoneKey = "Portal", ZoneDisplayName = "顶部轨道门架", MaterialCode = matState.PortalMaterialCode, DensityKgPerM3 = VehicleMaterialCatalogService.GetMaterial(matState.PortalMaterialCode).DensityKgPerM3, UniquePartCount = 30, InstanceCount = 128, TotalMassKg = 1095.6 },
+                        new SolidWorksZoneMassSummary { ZoneKey = "WalkwayPlate", ZoneDisplayName = "走道踩踏花纹板", MaterialCode = matState.EffectivePlateMaterialCode, DensityKgPerM3 = VehicleMaterialCatalogService.GetMaterial(matState.EffectivePlateMaterialCode).DensityKgPerM3, UniquePartCount = 11, InstanceCount = 50, TotalMassKg = 468.3 },
+                        new SolidWorksZoneMassSummary { ZoneKey = "Guardrail", ZoneDisplayName = "安全防护栏杆", MaterialCode = matState.GuardrailMaterialCode, DensityKgPerM3 = VehicleMaterialCatalogService.GetMaterial(matState.GuardrailMaterialCode).DensityKgPerM3, UniquePartCount = 4, InstanceCount = 12, TotalMassKg = 68.4 },
+                        new SolidWorksZoneMassSummary { ZoneKey = "Hardware", ZoneDisplayName = "标准五金与不锈钢件", MaterialCode = "304", DensityKgPerM3 = 7930, UniquePartCount = 2, InstanceCount = 4, TotalMassKg = 8.0 }
+                    ]
+                });
             default:
                 throw new InvalidOperationException("Unexpected CAD call: " + method.Name);
         }

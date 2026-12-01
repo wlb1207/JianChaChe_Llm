@@ -345,6 +345,7 @@ public sealed partial class MainViewModel
             var t = plan.TargetParameters;
             string versionTag = "V1";
             CadCaeSyncAuditRecord? cadCaeSync = null;
+            SolidWorksMaterialSyncResult? swMaterialSync = null;
             if (ActiveProject is { } activeProj)
             {
                 activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(t, $"已确认整车多域改模({plan.SchemeLabel})");
@@ -358,6 +359,37 @@ public sealed partial class MainViewModel
                     lowerUpd,
                     stopwatch.ElapsedMilliseconds);
                 versionTag = cp.VersionTag;
+
+                // Automatically keep SolidWorks 3D part materials & total mass in sync right after geometry edit
+                var needMatSync = activeProj.LastSolidWorksMaterialSync is null ||
+                                  !activeProj.LastSolidWorksMaterialSync.MatchesState(activeProj.FiveDomainState) ||
+                                  plan.RequiresAluminumMaterialChangeNote;
+                if (needMatSync && _solidWorksService is SolidWorksService)
+                {
+                    var workingAsm = _workspaceManager.GetWorkingAssemblyPath();
+                    if (!string.IsNullOrWhiteSpace(workingAsm) && File.Exists(workingAsm))
+                    {
+                        UpdateTaskProgress(task, "几何尺寸写入成功，正在同步回写 SolidWorks 三维零件材质并刷新装配体总重与质心...");
+                        swMaterialSync = await _solidWorksService.SyncAssemblyMaterialsAsync(
+                            workingAsm,
+                            activeProj.FiveDomainState,
+                            msg =>
+                            {
+                                AppendLogForTask(task, msg);
+                                if (msg.StartsWith("[Progress]", StringComparison.Ordinal))
+                                {
+                                    UpdateTaskProgress(task, msg["[Progress]".Length..].Trim());
+                                }
+                            },
+                            task.Cancellation.Token);
+                        if (swMaterialSync.Succeeded)
+                        {
+                            activeProj.LastSolidWorksMaterialSync = swMaterialSync.ToPersistedRecord();
+                            _projectStore.SaveProject(activeProj);
+                        }
+                    }
+                }
+
                 cadCaeSync = TrySyncProjectToApdlAfterCadCommit(activeProj, task);
             }
 
@@ -384,9 +416,13 @@ public sealed partial class MainViewModel
                 var cornerSize = Math.Min(70m, plan.PortalStiffenerWidthMm.Value);
                 sb.AppendLine($"  - **跨零件联动 2（上部门架加劲肋）**：24 件腹板加劲肋已同步修切至 **{plan.PortalStiffenerWidthMm.Value:0.##}×{plan.PortalStiffenerHeightMm.Value:0.##} mm**，8 件角部筋板限幅 **{cornerSize:0.##}×{cornerSize:0.##} mm**。");
             }
-            if (plan.RequiresAluminumMaterialChangeNote)
+            if (swMaterialSync is { Succeeded: true })
             {
-                sb.AppendLine("  - ⚠️ **铝板换材工艺单**：几何厚度已更新为 5.0 mm，请在 BOM / 材料库中同步切换为 5052 铝合金并加装钢铝绝缘防电偶垫片。");
+                sb.AppendLine($"  - **🧊 SolidWorks 三维材质与总重同步**：已同步写入 **{swMaterialSync.UpdatedPartCount}/{swMaterialSync.TotalUniqueParts} 种零件**（{swMaterialSync.TotalActiveInstances} 实例）材质及 BOM 属性，装配体实测总重 **{swMaterialSync.AssemblyMassKg:0.0} kg**，质心 `({swMaterialSync.CenterOfMassXMm:0.0}, {swMaterialSync.CenterOfMassYMm:0.0}, {swMaterialSync.CenterOfMassZMm:0.0}) mm`。");
+            }
+            else if (plan.RequiresAluminumMaterialChangeNote)
+            {
+                sb.AppendLine("  - ⚠️ **铝板换材工艺单**：几何厚度已更新为 5.0 mm，请点击「同步材料到 SolidWorks 三维模型」写入铝合金材质库并加装钢铝绝缘防电偶垫片。");
             }
             if (cadCaeSync is not null)
             {

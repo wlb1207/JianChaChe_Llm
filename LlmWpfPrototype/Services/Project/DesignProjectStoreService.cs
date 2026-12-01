@@ -126,6 +126,7 @@ public sealed class DesignProjectStoreService
             FiveDomainState = source.FiveDomainState?.Clone() ?? FiveDomainStateRecord.CreateBaseline(),
             FiveDomainSimulations = source.FiveDomainSimulations?.Select(s => s.Clone()).ToList() ?? [],
             LastCadCaeSync = source.LastCadCaeSync?.Clone(),
+            LastSolidWorksMaterialSync = source.LastSolidWorksMaterialSync?.Clone(),
             LastRecommendedScenarioTag = source.LastRecommendedScenarioTag,
             VersionHistory = source.VersionHistory.Select(v => v.Clone()).ToList()
         };
@@ -392,7 +393,7 @@ public sealed class DesignProjectStoreService
 
     private string GenerateUniqueDefaultProjectName()
     {
-        const string prefix = "轻量化方案 ";
+        const string prefix = "检查车设计方案 ";
         var existingNames = new HashSet<string>(
             _projects.Select(p => p.Name.Trim()),
             StringComparer.OrdinalIgnoreCase);

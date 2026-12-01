@@ -59,6 +59,7 @@
     <None Update="Assets\FiveDomain\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Resource Include="Assets\Hero\*.png" />
     <None Update="APDL\original_bridge_car.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

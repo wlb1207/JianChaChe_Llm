@@ -427,6 +427,31 @@ public static class DesignReportWordExporter
             $"• 整车含上部固定/活动 H150 门架与护栏总自重：G_整 = m_整 · g = {massVehKg:0.0} × 9.80665 / 1000 = {deadVehKn:0.00} kN。",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
+        if (!isBlankTemplate && project.LastSolidWorksMaterialSync is { } swSync && swSync.MatchesState(fiveState) && swSync.AssemblyMassKg > 10.0)
+        {
+            body.Add(CreateParagraph(
+                $"• SolidWorks 三维实体总装同源复核（{swSync.SyncedAt:yyyy-MM-dd HH:mm} 已同步 {swSync.UpdatedPartCount}/{swSync.TotalUniqueParts} 种零件、{swSync.TotalActiveInstances} 个装配实例）：" +
+                $"实体总装质量 m_3D = {swSync.AssemblyMassKg:0.0} kg（含全部连接法兰、加劲筋板、爬梯及翻盖门实体细节），实体总体积 {swSync.AssemblyVolumeM3:0.0000} m³，" +
+                $"总装三维质心坐标（相对总装原点）= ({swSync.CenterOfMassXMm:0.0}, {swSync.CenterOfMassYMm:0.0}, {swSync.CenterOfMassZMm:0.0}) mm。",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 60));
+
+            if (swSync.ZoneBreakdown.Count > 0)
+            {
+                var swRows = swSync.ZoneBreakdown.Select(z => new[]
+                {
+                    z.ZoneDisplayName,
+                    z.MaterialCode,
+                    $"{z.DensityKgPerM3:0}",
+                    $"{z.UniquePartCount} 种 / {z.InstanceCount} 件",
+                    $"{z.TotalMassKg:0.0}"
+                }).ToArray();
+                body.Add(CreateTable(
+                    ["三维结构部位", "同步材质牌号", "密度 (kg/m³)", "零件种数 / 实例数", "SolidWorks 实测质量 (kg)"],
+                    swRows,
+                    [26, 16, 16, 22, 20]));
+            }
+        }
+
         body.Add(CreateHeading2("3.2 可变工作活载荷与荷载试验工况计算"));
         body.Add(CreateParagraph(
             $"• 额定工作活载荷：P_Q = {ratedLiveKg:0} × 9.80665 / 1000 = {liveTotalKn:0.00} kN，按作业分布分配为跨中水平段 50%（P_中 = {liveMidKn:0.00} kN，{ratedLiveKg * 0.5:0} kg）、左/右悬臂作业端各 25%（单侧 P_端 = {liveEndKn:0.00} kN，{ratedLiveKg * 0.25:0} kg）；\n" +

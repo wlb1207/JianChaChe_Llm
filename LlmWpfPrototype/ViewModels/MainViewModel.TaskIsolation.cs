@@ -352,7 +352,9 @@ public sealed partial class MainViewModel
         string? localCitationStatus = null,
         string roleDisplay = "AI",
         IReadOnlyList<ChatSuggestedAction>? suggestedActions = null,
-        IReadOnlyList<ChatImageAttachment>? attachedImages = null)
+        IReadOnlyList<ChatImageAttachment>? attachedImages = null,
+        string? sourceUserInput = null,
+        IReadOnlyList<LocalKnowledgeFigureItem>? contextualFigures = null)
     {
         if (string.IsNullOrWhiteSpace(text) || task is { SuppressCancelNotice: true })
         {
@@ -375,6 +377,18 @@ public sealed partial class MainViewModel
             ? attachedImages.Select(a => a.Clone()).ToList()
             : new List<ChatImageAttachment>();
 
+        IReadOnlyList<LocalKnowledgeFigureItem> resolvedContextualFigures = contextualFigures ?? [];
+        if (resolvedContextualFigures.Count == 0 &&
+            !isLocalKnowledge &&
+            string.Equals(roleDisplay, "AI", StringComparison.Ordinal) &&
+            resolvedImages.Count == 0)
+        {
+            var effectiveUserInput = !string.IsNullOrWhiteSpace(sourceUserInput)
+                ? sourceUserInput
+                : _lastSubmittedInput;
+            resolvedContextualFigures = ContextualDiagramAdvisorService.SelectRelevantFigures(effectiveUserInput, text);
+        }
+
         if (IsTaskActiveOnUi(task))
         {
             ChatMessages.Add(new ChatMessage
@@ -386,7 +400,8 @@ public sealed partial class MainViewModel
                 LocalSources = localSources ?? [],
                 LocalCitationStatus = localCitationStatus ?? string.Empty,
                 AttachedImages = resolvedImages,
-                SuggestedActions = resolvedActions
+                SuggestedActions = resolvedActions,
+                ContextualFigures = resolvedContextualFigures
             });
             return;
         }
@@ -402,6 +417,7 @@ public sealed partial class MainViewModel
                 LocalCitationStatus = localCitationStatus ?? string.Empty,
                 AttachedImages = resolvedImages.Select(PersistedChatImageAttachment.FromRuntimeAttachment).ToList(),
                 SuggestedActions = resolvedActions.Select(a => new PersistedChatSuggestedAction { Label = a.Label, Prompt = a.Prompt, Kind = a.Kind }).ToList(),
+                ContextualFigures = resolvedContextualFigures.Select(PersistedContextualFigure.FromRuntimeFigure).ToList(),
                 Timestamp = DateTime.Now
             };
             _projectStore.AppendBackgroundConversationResult(

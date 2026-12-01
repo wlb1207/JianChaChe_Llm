@@ -12,6 +12,7 @@ public sealed class ChatMessage : INotifyPropertyChanged
     private bool _isFailureOrCancelled;
     private IReadOnlyList<ChatSuggestedAction> _suggestedActions = [];
     private IReadOnlyList<ChatImageAttachment> _attachedImages = [];
+    private IReadOnlyList<LocalKnowledgeFigureItem> _contextualFigures = [];
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -116,16 +117,30 @@ public sealed class ChatMessage : INotifyPropertyChanged
 
     public string TimeDisplay => Timestamp.ToString("HH:mm");
 
+    public IReadOnlyList<LocalKnowledgeFigureItem> ContextualFigures
+    {
+        get => _contextualFigures;
+        set
+        {
+            _contextualFigures = value ?? [];
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(DirectReplyFigures));
+            OnPropertyChanged(nameof(HasDirectReplyFigures));
+            OnPropertyChanged(nameof(ShowRegularContextualFigures));
+            OnPropertyChanged(nameof(DirectReplyFiguresHeader));
+        }
+    }
+
     /// <summary>
-    /// High-resolution vector engineering figures extracted from this turn's retrieved local sources,
-    /// deduplicated against any figures already embedded inline inside <see cref="Text"/> so users
-    /// always see the relevant diagrams directly in the reply bubble without expanding collapsed panels.
+    /// High-resolution vector engineering figures extracted from this turn's retrieved local sources
+    /// and/or context-aware diagram advisor for ChatGPT replies, deduplicated against any figures
+    /// already embedded inline inside <see cref="Text"/>.
     /// </summary>
     public IReadOnlyList<LocalKnowledgeFigureItem> DirectReplyFigures
     {
         get
         {
-            if (LocalSources.Count == 0)
+            if (LocalSources.Count == 0 && ContextualFigures.Count == 0)
             {
                 return [];
             }
@@ -136,6 +151,14 @@ public sealed class ChatMessage : INotifyPropertyChanged
 
             var results = new List<LocalKnowledgeFigureItem>();
             var seen = new HashSet<string>(inlinePaths, StringComparer.OrdinalIgnoreCase);
+            foreach (var fig in ContextualFigures)
+            {
+                if (!string.IsNullOrWhiteSpace(fig.RelativeAssetPath) && seen.Add(fig.RelativeAssetPath))
+                {
+                    results.Add(fig);
+                }
+            }
+
             foreach (var source in LocalSources)
             {
                 foreach (var fig in source.Figures)
@@ -153,7 +176,16 @@ public sealed class ChatMessage : INotifyPropertyChanged
 
     public bool HasDirectReplyFigures => DirectReplyFigures.Count > 0;
 
+    /// <summary>
+    /// True only for normal (non-RAG, non-user, non-error) AI replies that carry auto-matched engineering figures,
+    /// preventing duplicate rendering with <see cref="Presentation.RagReplyView"/>.
+    /// </summary>
+    public bool ShowRegularContextualFigures =>
+        !IsUser && !IsLocalKnowledgeReply && !IsSystemWelcomeAnchor && !IsFailureReply && DirectReplyFigures.Count > 0;
+
     public string DirectReplyFiguresHeader => DirectReplyFigures.Count > 0
-        ? $"本轮关联高清规范附图（共 {DirectReplyFigures.Count} 张 · 点击图片可放大缩放）"
+        ? (IsLocalKnowledgeReply
+            ? $"本轮关联高清规范附图（共 {DirectReplyFigures.Count} 张 · 点击图片可放大缩放）"
+            : $"本轮配图辅助说明（共 {DirectReplyFigures.Count} 张 · 点击图片可放大缩放）")
         : string.Empty;
 }

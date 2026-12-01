@@ -17,6 +17,27 @@ public sealed record WelcomeMemberBrief(
     string Line2,
     string StatusBadgeTooltip = "");
 
+public sealed record WelcomeRedlineBadge(
+    string Text,
+    string Tooltip);
+
+public sealed record WelcomeVehicleKpiItem(
+    string Label,
+    string Value,
+    string SubText,
+    string Tooltip,
+    string AccentHex);
+
+public sealed record WelcomeVehicleZoneBrief(
+    string ZoneKey,
+    string ShortTitle,
+    string MaterialCode,
+    string SpecSummary,
+    string Tooltip,
+    string AccentHex,
+    string SoftBgHex,
+    string BorderHex);
+
 public sealed record WelcomeScenarioCardItem(
     string Tag,
     string TagBackgroundHex,
@@ -47,7 +68,14 @@ public sealed record WelcomeDashboardSnapshot(
     string KbStatusTooltip = "",
     string SolidWorksStatusTooltip = "",
     string ApdlStatusTooltip = "",
-    string KnowledgeFigureGalleryButtonText = "规范图库");
+    string KnowledgeFigureGalleryButtonText = "规范图库",
+    IReadOnlyList<WelcomeRedlineBadge>? RedlineBadges = null,
+    IReadOnlyList<WelcomeVehicleKpiItem>? VehicleKpis = null,
+    WelcomeVehicleZoneBrief? TrussZone = null,
+    WelcomeVehicleZoneBrief? PortalZone = null,
+    WelcomeVehicleZoneBrief? GuardrailZone = null,
+    WelcomeVehicleZoneBrief? PlateZone = null,
+    bool IsAluminumHeroVisual = false);
 
 public sealed partial class MainViewModel
 {
@@ -202,9 +230,10 @@ public sealed partial class MainViewModel
         var fiveState = active?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
         var activeTrussMat = VehicleMaterialCatalogService.GetMaterial(fiveState.TrussMaterialCode, v.MaterialGrade);
         var activePortalMat = VehicleMaterialCatalogService.GetMaterial(fiveState.PortalMaterialCode, v.MaterialGrade);
+        var activeGuardMat = VehicleMaterialCatalogService.GetMaterial(fiveState.GuardrailMaterialCode, activeTrussMat.Code);
         var activePlateMat = VehicleMaterialCatalogService.GetMaterial(fiveState.EffectivePlateMaterialCode, v.MaterialGrade);
         var activeMatVal = VehicleMaterialCatalogService.ValidateAndResolveLimits(
-            activeTrussMat.Code, activePortalMat.Code, fiveState.GuardrailMaterialCode, activePlateMat.Code);
+            activeTrussMat.Code, activePortalMat.Code, activeGuardMat.Code, activePlateMat.Code);
 
         var upperEval = DesignBoundaryEvaluationService.EvaluateMemberSection(
             upper.WidthMm, upper.HeightMm, upper.ThicknessMm, DesignBoundaryMemberRole.UpperChord, upper, profile, activeTrussMat);
@@ -270,26 +299,195 @@ public sealed partial class MainViewModel
         var epsKRaw = (decimal)Math.Sqrt((double)(g50017.EpsilonKReferenceFyMpa / Math.Max(1m, (decimal)activeTrussMat.YieldStrengthMpa)));
         var axialRatioLimit = Math.Round(g50017.AxialCompressionLocalStabilityFactor * epsKRaw, 1, MidpointRounding.AwayFromZero);
 
-        var stressChipText = isAlTruss
-            ? $"{activeTrussMat.Code} 焊态 HAZ 许用 ≈ {allowableComboA:0.#} MPa（GB 50429 组合A）"
-            : $"{activeTrussMat.Code} 许用应力 ≈ {allowableComboA:0.#} MPa（{g3811.StandardCode} 表22 组合A）";
-        var wallChipText = isAlTruss
-            ? $"铝型材最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（焊接结构下限）"
-            : $"闭口最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（{g3811.StandardCode} 表34 中等腐蚀）";
-
-        var redlines = new[]
+        var redlineBadges = new WelcomeRedlineBadge[]
         {
-            $"悬臂挠度 ≤ {cantileverLimit:0.#} mm（{jtt.StandardCode} 表3 L'/{cantDivisor:0}）",
-            stressChipText,
-            wallChipText,
-            $"局部稳定 b₀/t ≤ {axialRatioLimit:0.#}（{g50017.StandardCode} 7.3.1 40εk）"
+            new(
+                Text: $"悬臂静挠度 ≤ {cantileverLimit:0.#} mm（JT/T 1430）",
+                Tooltip: $"依据《桥梁检测车》{jtt.StandardCode} 表 3：两侧悬臂长 L' = {v.CantileverLengthMm:0} mm，{(isAlTruss ? "铝合金主结构按 L'/250" : "钢结构按 L'/400")} 控制满载静挠度限值 ≤ {cantileverLimit:0.#} mm。"),
+            new(
+                Text: isAlTruss
+                    ? $"{activeTrussMat.Code} 焊态许用 ≤ {allowableComboA:0.#} MPa（GB 50429）"
+                    : $"{activeTrussMat.Code} 许用应力 ≤ {allowableComboA:0.#} MPa（GB/T 3811）",
+                Tooltip: isAlTruss
+                    ? $"依据《铝合金结构设计规范》GB 50429—2007：主桁架选用 {activeTrussMat.Code}，考虑焊接热影响区（HAZ）折减后，基本工作组合（组合 A）保守许用应力 ≤ {allowableComboA:0.#} MPa。"
+                    : $"依据《起重机设计规范》{g3811.StandardCode} 表 22（组合 A）：主桁架选用 {activeTrussMat.Code}（屈服强度 {activeTrussMat.YieldStrengthMpa:0.#} MPa），保守许用应力 ≤ {allowableComboA:0.#} MPa。"),
+            new(
+                Text: isAlTruss
+                    ? $"铝型材最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（GB 50429）"
+                    : $"闭口管最小壁厚 ≥ {activeTrussMat.MinWallModerateMm:0.#} mm（GB/T 3811）",
+                Tooltip: isAlTruss
+                    ? $"依据铝合金焊接结构构造要求（GB 50429）：主要受力闭口铝型材最小壁厚不得小于 {activeTrussMat.MinWallModerateMm:0.#} mm，以防焊穿与局部压屈。"
+                    : $"依据《起重机设计规范》{g3811.StandardCode} 表 34：中等腐蚀服役条件下，闭口方矩管主要受力构件最小壁厚不得小于 {activeTrussMat.MinWallModerateMm:0.#} mm。"),
+            new(
+                Text: $"截面宽厚比 ≤ {axialRatioLimit:0.#}（GB 50017）",
+                Tooltip: $"依据《钢结构设计标准》{g50017.StandardCode} 第 7.3.1 条：受压箱形/方矩管板件局部稳定限值 b₀/t ≤ 40εk = {axialRatioLimit:0.#}（当前主桁架屈服强度 fy = {activeTrussMat.YieldStrengthMpa:0.#} MPa）。")
         };
+
+        var redlines = redlineBadges.Select(b => b.Text).ToArray();
+
+        var isUniformMaterial =
+            string.Equals(activeTrussMat.Code, activePortalMat.Code, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(activeTrussMat.Code, activeGuardMat.Code, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(activeTrussMat.Code, activePlateMat.Code, StringComparison.OrdinalIgnoreCase);
 
         var subtitleMaterialTag =
             string.Equals(activeTrussMat.Code, activePortalMat.Code, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(activeTrussMat.Code, activePlateMat.Code, StringComparison.OrdinalIgnoreCase)
                 ? activeTrussMat.Code
                 : $"{activeTrussMat.Code}架 / {activePortalMat.Code}门 / {activePlateMat.Code}板";
+
+        var kpiMaterialValue = isUniformMaterial
+            ? (string.Equals(activeTrussMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ? "全钢 Q355B" : $"全车 {activeTrussMat.Code}")
+            : $"{activeTrussMat.Code} + {activePortalMat.Code}";
+        var kpiMaterialSub = isUniformMaterial
+            ? (activeTrussMat.IsAluminum ? "全铝轻量化方案" : "四部位统一牌号")
+            : $"架{activeTrussMat.Code} · 门{activePortalMat.Code} · 板{activePlateMat.Code}";
+
+        // 结构主体重 KPI：优先展示与当前用材匹配的 SolidWorks 3D 实体实测结构重，其次 ANSYS 实算，最后按 SW 实测四部位密度折算估算（明确不含驱动电机与锂电池）
+        string kpiMassValue;
+        string kpiMassSub;
+        string kpiMassTooltip;
+        var swSync = active?.LastSolidWorksMaterialSync;
+        var latestSim = active?.FiveDomainSimulations.LastOrDefault();
+        if (swSync is not null && swSync.AssemblyMassKg > 0 && swSync.MatchesState(fiveState))
+        {
+            kpiMassValue = $"{swSync.AssemblyMassKg:0.0} kg";
+            kpiMassSub = "SW 实体实测 · 不含机电";
+            var zoneLines = swSync.ZoneBreakdown.Count > 0
+                ? "\n" + string.Join("\n", swSync.ZoneBreakdown.Select(z => $"• {z.ZoneDisplayName}（{z.MaterialCode}）：{z.TotalMassKg:0.0} kg（{z.InstanceCount} 实例）"))
+                : string.Empty;
+            kpiMassTooltip =
+                $"SolidWorks 三维总装实测结构主体重：{swSync.AssemblyMassKg:0.0} kg，质心 {swSync.CenterOfMassText}（已同步 {swSync.UpdatedPartCount}/{swSync.TotalUniqueParts} 件 / {swSync.TotalActiveInstances} 实例）。{zoneLines}\n" +
+                $"口径说明：该质量为三维金属结构主体净重，不含 4 套电动驱动机构、手摇锁紧与锂电池电气系统（原图 JC4.2.0 铝桁架方案含机电整机标称自重 4500 kg）。";
+        }
+        else if (latestSim is not null && (latestSim.MassVehicleKg > 0 || latestSim.MassTotalKg > 0) &&
+                 string.Equals(latestSim.Parameters.TrussMaterialCode, fiveState.TrussMaterialCode, StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(latestSim.Parameters.PortalMaterialCode, fiveState.PortalMaterialCode, StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(latestSim.Parameters.EffectivePlateMaterialCode, fiveState.EffectivePlateMaterialCode, StringComparison.OrdinalIgnoreCase))
+        {
+            var simMass = latestSim.MassVehicleKg > 0 ? latestSim.MassVehicleKg : latestSim.MassTotalKg;
+            kpiMassValue = $"{simMass:0.0} kg";
+            kpiMassSub = latestSim.MassVehicleKg > 0 ? "ANSYS 骨架实算 · 不含机电" : "ANSYS 主结构实算";
+            kpiMassTooltip =
+                $"最近一次 ANSYS 同材质有限元实算结构重：{simMass:0.0} kg（悬挂主结构 {latestSim.MassTotalKg:0.0} kg，较母型变化 {latestSim.DeltaMassKg:+0.0;-0.0;0.0} kg）。\n" +
+                $"口径说明：不含驱动电机、锂电池及电气系统；在「分部位调材」面板同步 SolidWorks 材质后将自动更新为实体总装实测值。";
+        }
+        else
+        {
+            // 以母型全钢 Q355B SolidWorks 2018 实测四部位质量基准（总装结构主体 6534.6 kg = 桁架 4353.8 + 门架 739.6 + 护栏 321.0 + 走道板 1117.0 + 五金 3.2）按密度折算估算
+            var estTruss = 4353.8 * activeTrussMat.DensityRatioVsSteel;
+            var estPortal = 739.6 * activePortalMat.DensityRatioVsSteel;
+            var estGuard = 321.0 * activeGuardMat.DensityRatioVsSteel;
+            var estPlate = 1117.0 * activePlateMat.DensityRatioVsSteel;
+            var estTotal = estTruss + estPortal + estGuard + estPlate + 3.2;
+            kpiMassValue = $"约 {estTotal:0} kg";
+            kpiMassSub = "三维结构 · 不含机电";
+            kpiMassTooltip =
+                $"基于本机 SolidWorks 2018 三维总装实测基准（113 件 / 714 实例，全钢 Q355B 实测 6534.6 kg；铝架+钢门架实测 2739.6 kg）按当前四部位密度折算：约 {estTotal:0.0} kg：\n" +
+                $"• 主承重桁架与端塔（{activeTrussMat.Code}）：约 {estTruss:0.0} kg\n" +
+                $"• 顶部轨道门架（{activePortalMat.Code}）：约 {estPortal:0.0} kg\n" +
+                $"• 安全防护栏杆（{activeGuardMat.Code}）：约 {estGuard:0.0} kg\n" +
+                $"• 走道踩踏花纹板（{activePlateMat.Code}）：约 {estPlate:0.0} kg\n" +
+                $"口径说明：此数值为金属结构主体净重（不含驱动机构、锁紧与锂电池电气系统；原图 JC4.2.0 铝车含机电整机标称自重 4500 kg）。点击「分部位调材 → 同步材质并重算总重」可实测最新三维总重。";
+        }
+
+        var midLoadKg = Math.Round(fiveState.RatedLiveLoadKg * 0.5, 0, MidpointRounding.AwayFromZero);
+        var endLoadKg = Math.Round(fiveState.RatedLiveLoadKg * 0.25, 0, MidpointRounding.AwayFromZero);
+
+        var vehicleKpis = new WelcomeVehicleKpiItem[]
+        {
+            new(
+                Label: "总体尺度",
+                Value: $"{v.TotalSpanMm / 1000m:0.00} m",
+                SubText: $"两侧 {v.CantileverLengthMm / 1000m:0.00} m 悬臂",
+                Tooltip: $"依据总图 JC4.2.0：U 型 32° 斜桁架总跨 {v.TotalSpanMm / 1000m:0.00} m、总高 {v.TotalHeightMm / 1000m:0.00} m，门架轨距 {v.GantryRailCenterSpacingMm / 1000m:0.00} m，两侧对称悬臂各 {v.CantileverLengthMm / 1000m:0.00} m；作业通道净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；当前主桁架上弦 {upper.SpecText} mm / 下弦 {lower.SpecText} mm。",
+                AccentHex: "#FF0284C7"),
+            new(
+                Label: "额定载重",
+                Value: $"{fiveState.RatedLiveLoadKg:0} kg",
+                SubText: $"中 {midLoadKg:0} + 两端各 {endLoadKg:0} kg",
+                Tooltip: $"依据原厂总图 JC4.2.0 技术参数表：最大工作活载 ≤ {fiveState.RatedLiveLoadKg:0} kg（分散布置：中部水平段 ≤ {midLoadKg:0} kg，左右悬臂端各 ≤ {endLoadKg:0} kg；高于 JT/T 1430 最低 15 kN 要求）。\n复核覆盖 1.0× 满载、6 级抗风、1.25× 动载（{fiveState.RatedLiveLoadKg * 1.25:0} kg）及 1.5× 静载（{fiveState.RatedLiveLoadKg * 1.5:0} kg）。",
+                AccentHex: "#FF059669"),
+            new(
+                Label: "当前用材",
+                Value: kpiMaterialValue,
+                SubText: kpiMaterialSub,
+                Tooltip:
+                    $"四部位实时材料配置：\n" +
+                    $"• 主承重桁架与端塔：{activeTrussMat.Code}（{activeTrussMat.StandardRef}）\n" +
+                    $"• 顶部轨道门架：{activePortalMat.Code}（{activePortalMat.StandardRef}）\n" +
+                    $"• 安全防护栏杆：{activeGuardMat.Code}（{activeGuardMat.StandardRef}）\n" +
+                    $"• 走道踩踏花纹板：{activePlateMat.Code}（{activePlateMat.StandardRef}）\n" +
+                    $"可在下方一键切换推荐方案，或点击左侧三维示意图进入精细选材。",
+                AccentHex: "#FF6366F1"),
+            new(
+                Label: "结构主体重",
+                Value: kpiMassValue,
+                SubText: kpiMassSub,
+                Tooltip: kpiMassTooltip,
+                AccentHex: "#FFD97706")
+        };
+
+        var trussZone = new WelcomeVehicleZoneBrief(
+            ZoneKey: "Truss",
+            ShortTitle: "主桁架与端塔",
+            MaterialCode: activeTrussMat.Code,
+            SpecSummary: $"上 {upper.SpecText} · 下 {lower.SpecText}",
+            Tooltip:
+                $"【① 主承重桁架与端塔】\n" +
+                $"• 当前材料：{activeTrussMat.Code}（{activeTrussMat.DisplayName}，{activeTrussMat.StandardRef}）\n" +
+                $"• 主弦截面：上弦杆 {upper.SpecText} mm（{upperBrief.StatusBadgeText}） · 下弦杆 {lower.SpecText} mm（{lowerBrief.StatusBadgeText}）\n" +
+                $"• 配套构件：端柱壁厚 {fiveState.Col70T:0.#} mm · 腹杆壁厚 {fiveState.WebT:0.#} mm · 端塔/爬梯壁厚 {fiveState.TowerT:0.#} mm\n" +
+                $"• 通道联动：横向补偿红管 {upperEval.Mechanics.LinkedUpperRedTubeLengthMm:0.#} mm · 净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm\n" +
+                $"点击可打开右侧「分部位用材配置」面板调整材质或同步 SolidWorks 总重。",
+            AccentHex: "#FF0284C7",
+            SoftBgHex: "#FFF0F9FF",
+            BorderHex: "#FF7DD3FC");
+
+        var portalZone = new WelcomeVehicleZoneBrief(
+            ZoneKey: "Portal",
+            ShortTitle: "顶部轨道门架",
+            MaterialCode: activePortalMat.Code,
+            SpecSummary: $"H150 翼缘 {fiveState.PortalTf:0.#} / 腹板 {fiveState.PortalTw:0.#} mm",
+            Tooltip:
+                $"【② 顶部轨道门架（走行机构）】\n" +
+                $"• 当前材料：{activePortalMat.Code}（{activePortalMat.DisplayName}，{activePortalMat.StandardRef}）\n" +
+                $"• 门架主梁：H150 型钢（翼缘 {fiveState.PortalTf:0.#} mm / 腹板 {fiveState.PortalTw:0.#} mm），对接法兰厚 {fiveState.FlangeT:0.#} mm\n" +
+                $"• 受力特征：悬挂于桥底固定轨道，直接承受整车轮轨接触集中载荷与防脱轨力矩，建议保持钢材体系。\n" +
+                $"点击可打开右侧「分部位用材配置」面板调整材质。",
+            AccentHex: "#FFB45309",
+            SoftBgHex: "#FFFFFBEB",
+            BorderHex: "#FFFCD34D");
+
+        var guardrailZone = new WelcomeVehicleZoneBrief(
+            ZoneKey: "Guardrail",
+            ShortTitle: "安全防护栏杆",
+            MaterialCode: activeGuardMat.Code,
+            SpecSummary: $"护栏壁厚 {fiveState.GuardrailT:0.#} mm",
+            Tooltip:
+                $"【③ 安全防护栏杆】\n" +
+                $"• 当前材料：{activeGuardMat.Code}（{activeGuardMat.DisplayName}，{activeGuardMat.StandardRef}）\n" +
+                $"• 管壁参数：护栏管壁厚 {fiveState.GuardrailT:0.#} mm（按 GB/T 3811 防护栏杆水平静载校核）\n" +
+                $"• 受力特征：辅助安全围护构件，非主承重件，适合在减重或耐蚀方案中协同优化。\n" +
+                $"点击可打开右侧「分部位用材配置」面板调整材质。",
+            AccentHex: "#FF047857",
+            SoftBgHex: "#FFECFDF5",
+            BorderHex: "#FF6EE7B7");
+
+        var plateZone = new WelcomeVehicleZoneBrief(
+            ZoneKey: "Plate",
+            ShortTitle: "走道花纹板",
+            MaterialCode: activePlateMat.Code,
+            SpecSummary: $"中跨 {fiveState.PlateMidT:0.#} / 斜段 {fiveState.PlateIncT:0.#} mm",
+            Tooltip:
+                $"【④ 走道踩踏花纹板】\n" +
+                $"• 当前材料：{activePlateMat.Code}（{activePlateMat.DisplayName}，{activePlateMat.StandardRef}）\n" +
+                $"• 板厚参数：中跨走道板 {fiveState.PlateMidT:0.#} mm · 斜段走道板 {fiveState.PlateIncT:0.#} mm\n" +
+                $"• 受力特征：作业人员及设备承重面，更换铝合金花纹板可在不影响主桁架焊接体系下直接显著减重。\n" +
+                $"点击可打开右侧「分部位用材配置」面板调整材质。",
+            AccentHex: "#FF4F46E5",
+            SoftBgHex: "#FFEEF2FF",
+            BorderHex: "#FFA5B4FC");
 
         var hasFollowUpNote = active is not null && (active.CurrentVersionNumber > 0 || active.Conversations.Count > 1);
         var followUpNote = string.Empty;
@@ -331,7 +529,14 @@ public sealed partial class MainViewModel
             KbStatusTooltip: kbSummary,
             SolidWorksStatusTooltip: swStatusTooltip,
             ApdlStatusTooltip: apdlStatusTooltip,
-            KnowledgeFigureGalleryButtonText: galleryBtnText);
+            KnowledgeFigureGalleryButtonText: galleryBtnText,
+            RedlineBadges: redlineBadges,
+            VehicleKpis: vehicleKpis,
+            TrussZone: trussZone,
+            PortalZone: portalZone,
+            GuardrailZone: guardrailZone,
+            PlateZone: plateZone,
+            IsAluminumHeroVisual: isAlTruss);
     }
 
     private static bool IsAnsysApdlProcessRunning()
@@ -410,46 +615,46 @@ public sealed partial class MainViewModel
     {
         var isIterated = active is not null && active.CurrentVersionNumber > 0;
 
-        // 左上：设计方案评估（整车多目标智能优化，用户无需记零件名或毫米数）
-        var consultTitle = isIterated ? "延续当前版本开展整车智能优化" : "整车多目标协同轻量化智能设计";
+        // 左上：设计方案评估（整车多目标结构设计，覆盖提载/提刚/减重/严寒耐蚀，用户无需记零件名或毫米数）
+        var consultTitle = isIterated ? "延续当前版本开展整车多目标优化" : "整车多目标结构方案设计";
         var consultDesc = isIterated
-            ? $"结合当前 {active!.VersionTag} 实时截面（上 {upper.SpecText} / 下 {lower.SpecText}），输出整车梯度对比方案与边界分析"
-            : "直接说工程目标（减重/提刚抗风/载重升级/强腐蚀），自动输出基于有限元实算校准的整车零干涉优化方案";
+            ? $"结合当前 {active!.VersionTag} 实时截面（上 {upper.SpecText} / 下 {lower.SpecText}），输出提载/提刚/减重梯度方案与边界分析"
+            : "直接提工程目标（提载升级 / 提刚抗风 / 轻量化减重 / 严寒沿海耐蚀），自动匹配规范红线与整车零干涉优化方案";
         var consultPrompt = isIterated
-            ? $"结合我当前模型 {active!.VersionTag}（上弦杆 {upper.SpecText} mm、下弦杆 {lower.SpecText} mm），下一步整车轻量化减重优先怎么优化更稳妥？有哪些结构边界与反事实排除建议？"
-            : "我想给这台检查车做轻量化减重，但中腐蚀环境下不能影响安全，悬臂刚度也尽量别变差，该怎么改最划算？";
+            ? $"结合我当前模型 {active!.VersionTag}（上弦杆 {upper.SpecText} mm、下弦杆 {lower.SpecText} mm），下一步兼顾刚度、强度与重量的整车优化怎么改更稳妥？有哪些结构边界与反事实排除建议？"
+            : "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？";
 
-        // 右上：SolidWorks 建模（覆盖整车 8 大结构域 71 件 / 435 实例零干涉联动改模）
-        var cadTitle = isModelOpened ? "执行整车联动改模或查看可编辑构件" : "打开当前 SolidWorks 工作模型";
+        // 右上：SolidWorks 三维协同（整车 8 大结构域联动改模 + 全车材质与总重/质心回写）
+        var cadTitle = isModelOpened ? "执行三维联动改模与材质总重同步" : "打开当前 SolidWorks 工作模型";
         var cadDesc = isModelOpened
-            ? "三维工作副本已就绪，支持一键确认联动修改主桁架、上部门架、走道板、护栏与法兰等整车主要结构"
-            : "自动准备隔离工作副本并在 SolidWorks 中打开总装配体，支持整车多部位零干涉事务改模与自动回滚";
+            ? "三维工作副本已就绪，支持一键联动修改主桁架、门架、走道板、护栏与法兰尺寸，并回写全车国标材质与实测总重"
+            : "自动准备隔离工作副本并在 SolidWorks 中打开总装配体，支持整车多部位零干涉改模、国标材质回写与总重质心实测";
         var cadPrompt = isModelOpened ? "查询可编辑参数" : "打开当前模型";
         var cadActionCue = isModelOpened ? "点击查看可编辑构件 →" : "点击执行：打开当前模型 →";
 
-        // 右下：ANSYS APDL 仿真（本机 ANSYS 18.0 多工况实算复核）
+        // 右下：ANSYS APDL 四维全工况实算（紧跟当前所选材料与尺寸，不硬编码纯钢或轻量化）
         var simCanLaunch = isApdlConfigured && !isApdlRunning;
-        var simTitle = simCanLaunch ? "本机 ANSYS 18.0 多工况实算复核" : "梳理本车仿真工况与验收红线";
+        var simTitle = simCanLaunch ? "本机 ANSYS 四维全工况实算核验" : "梳理本车仿真工况与验收红线";
         var simDesc = simCanLaunch
-            ? "直接调起本机 ANSYS 完成满载、偏载抗风及动静载多工况有限元实算，自动回传应力、挠度与门架校核回执"
-            : "汇总额定工作、6 级抗风、1.25 倍动载与 1.5 倍静载边界条件及 APDL 校核要点";
+            ? "基于当前选定材料与尺寸，自动完成满载、6级抗风、动静载、12阶预应力模态与疲劳校核，回传云图与合规结论"
+            : "汇总额定工作、6 级抗风、1.25 倍动载、1.5 倍静载、模态与疲劳边界条件及 APDL 校核要点";
         var simPrompt = simCanLaunch
-            ? "帮我用本地 ANSYS 实算纯钢整车轻量化方案"
+            ? "用本地 ANSYS 对当前方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算"
             : "结合我当前模型与已挂载规范，帮我梳理 ANSYS APDL 有限元校核需要设置的工况、载荷边界和验收判据";
-        var simActionCue = simCanLaunch ? "点击启动本机 ANSYS 实算 →" : "点击整理仿真工况 →";
+        var simActionCue = simCanLaunch ? "点击启动当前方案四维实算 →" : "点击整理仿真工况 →";
 
         return
         [
             new WelcomeScenarioCardItem(
-                Tag: "设计方案评估",
+                Tag: "多目标结构设计",
                 TagBackgroundHex: "#FFE0F2FE",
                 TagForegroundHex: "#FF0369A1",
                 Title: consultTitle,
                 Description: consultDesc,
                 Prompt: consultPrompt,
-                ActionCue: "点击发起方案评估 →"),
+                ActionCue: "点击发起方案设计 →"),
             new WelcomeScenarioCardItem(
-                Tag: "SolidWorks 建模",
+                Tag: "SolidWorks 建模与材质",
                 TagBackgroundHex: "#FFECFDF5",
                 TagForegroundHex: "#FF047857",
                 Title: cadTitle,
@@ -462,10 +667,10 @@ public sealed partial class MainViewModel
                 TagForegroundHex: "#FF4338CA",
                 Title: "跨规范查证公式与核心限值",
                 Description: "检索桥梁检查车、起重机、钢结构与焊接相关国家/行业标准的核心条文、计算公式与构造参考图",
-                Prompt: "对比 JT/T 1430-2022 与 GB/T 3811-2008 对桥梁检查车悬臂静挠度、桁架弦杆长细比及 Q355B 许用应力的规定",
+                Prompt: "对比 JT/T 1430-2022 与 GB/T 3811-2008 对桥梁检查车悬臂静挠度、桁架弦杆长细比及许用应力的规定",
                 ActionCue: "点击检索多规范原文 →"),
             new WelcomeScenarioCardItem(
-                Tag: "ANSYS APDL 仿真",
+                Tag: "ANSYS 四维仿真",
                 TagBackgroundHex: "#FFFFFBEB",
                 TagForegroundHex: "#FFB45309",
                 Title: simTitle,

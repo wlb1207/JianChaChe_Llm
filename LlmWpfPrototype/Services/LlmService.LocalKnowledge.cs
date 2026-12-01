@@ -38,7 +38,7 @@ public sealed class LocalKnowledgeCallException : InvalidOperationException
 public sealed partial class LlmService : IDisposable
 {
     private const string LocalKnowledgeSystemPrompt =
-        "你是桥梁检查车智能设计助手。这条通道只回答工程问题，不调用工具，不输出业务命令。"
+        "你是桥梁检查车智能设计平台。这条通道只回答工程问题，不调用工具，不输出业务命令。"
         + "用用户熟悉的语言直接回答设计问题，先说现有依据能支持的判断，再解释关键术语、条件和下一步。"
         + "用户无需知道规范名称。只有在资料确实支持且适用时才用 GB/T 3811-2008、JT/T 1430-2022、GB 50017-2017、GB/T 6728-2025、GB/T 1591-2018、GB 50661-2011 等本轮资料说明依据和约束；"
         + "在所支持的判断后使用 [E1] 这种格式引用，并可准确标明本轮证据中明确写出的条款号、表号或附录号；不得编造未出现在证据中的页码或内部资料字段。"

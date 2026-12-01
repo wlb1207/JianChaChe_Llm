@@ -255,6 +255,7 @@ public sealed partial class MainViewModel : ObservableObject
         TestLlmConnectionCommand = _testLlmConnectionCommand;
         InitializeImageInputCommands();
         InitializeMessageActionCommands();
+        InitializeQuoteAndSideChatCommands();
 
         LoadMappingItems();
         RefreshScanState();
@@ -561,7 +562,7 @@ public sealed partial class MainViewModel : ObservableObject
             return false;
         }
 
-        if (HasPendingImages)
+        if (HasPendingImages || HasPendingQuote)
         {
             return true;
         }
@@ -655,7 +656,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 if (HasAnyPendingCadPlan)
                 {
-                    if (!string.IsNullOrWhiteSpace(UserInput) || HasPendingImages)
+                    if (!string.IsNullOrWhiteSpace(UserInput) || HasPendingImages || HasPendingQuote)
                     {
                         await SendUserMessageAsync();
                         return;
@@ -713,9 +714,22 @@ public sealed partial class MainViewModel : ObservableObject
         var rawTypedInput = (UserInput ?? string.Empty).Trim();
         var attachedImages = PendingImageAttachments.ToList();
         var hasImages = attachedImages.Count > 0;
-        var input = overrideUserDisplayText is not null
-            ? overrideUserDisplayText.Trim()
-            : rawTypedInput;
+        string input;
+        string? quoteTitleSeed = null;
+        if (overrideUserDisplayText is not null)
+        {
+            input = overrideUserDisplayText.Trim();
+        }
+        else if (TryConsumePendingQuoteIntoInput(rawTypedInput, out var quotedComposed, out var titleFromQuote))
+        {
+            input = quotedComposed;
+            quoteTitleSeed = titleFromQuote;
+        }
+        else
+        {
+            input = rawTypedInput;
+        }
+
         if (!hasImages && string.IsNullOrWhiteSpace(input))
         {
             return;
@@ -728,9 +742,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         AddUserMessage(input, attachedImages);
-        var autoTitleSeed = !string.IsNullOrWhiteSpace(input)
-            ? input
-            : (hasImages ? $"[图片识别] {attachedImages[0].FileName}" : string.Empty);
+        var autoTitleSeed = !string.IsNullOrWhiteSpace(quoteTitleSeed)
+            ? quoteTitleSeed
+            : (!string.IsNullOrWhiteSpace(input)
+                ? input
+                : (hasImages ? $"[图片识别] {attachedImages[0].FileName}" : string.Empty));
         PersistActiveConversationSnapshot(autoTitleSeed);
         if (!hasImages && IsSimulationChatCommand(input))
         {
@@ -1556,7 +1572,7 @@ public sealed partial class MainViewModel : ObservableObject
                 ? BuildStarterSuggestedActions(IsModelOpenForLocalReply())
                 : null;
             AppendLogForTask(task, $"[AI Reply] {finalReplyOnlyText}");
-            AddAssistantMessageForTask(task, finalReplyOnlyText, suggestedActions: starterActions);
+            AddAssistantMessageForTask(task, finalReplyOnlyText, suggestedActions: starterActions, sourceUserInput: userInput);
             RecordConversationTurnForTask(task, userInput, finalReplyOnlyText);
             return;
         }
@@ -1579,7 +1595,7 @@ public sealed partial class MainViewModel : ObservableObject
             var questionReply = BuildBlockedActionSafetyReply(parseResult);
             AppendLogForTask(task, "[IntentGuard] AssistantReplyRewrittenBecauseActionBlocked=True");
             AppendLogForTask(task, $"[AI Reply] {questionReply}");
-            AddAssistantMessageForTask(task, questionReply);
+            AddAssistantMessageForTask(task, questionReply, sourceUserInput: userInput);
             RecordConversationTurnForTask(task, userInput, questionReply);
             return;
         }
@@ -1587,7 +1603,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (TryBuildDeterministicValidationReply(parseResult, out var validationReply))
         {
             AppendLogForTask(task, $"[AI Reply] {validationReply}");
-            AddAssistantMessageForTask(task, validationReply);
+            AddAssistantMessageForTask(task, validationReply, sourceUserInput: userInput);
             RecordConversationTurnForTask(task, userInput, validationReply);
             return;
         }
@@ -1647,7 +1663,7 @@ public sealed partial class MainViewModel : ObservableObject
                 succeeded: false,
                 fallbackReply: "当前信息还不够完整，请补充缺少的构件或参数。");
             AppendLogForTask(task, $"[AI Reply] {confirmationReply}");
-            AddAssistantMessageForTask(task, confirmationReply);
+            AddAssistantMessageForTask(task, confirmationReply, sourceUserInput: userInput);
             RecordConversationTurnForTask(task, userInput, confirmationReply);
             return;
         }
@@ -1671,14 +1687,14 @@ public sealed partial class MainViewModel : ObservableObject
             if (!string.IsNullOrWhiteSpace(safeReply))
             {
                 AppendLogForTask(task, $"[AI Reply] {safeReply}");
-                AddAssistantMessageForTask(task, safeReply);
+                AddAssistantMessageForTask(task, safeReply, sourceUserInput: userInput);
                 RecordConversationTurnForTask(task, userInput, safeReply);
             }
             else
             {
                 const string fallbackReply = "我没有解析到可执行动作，请换一种说法或提供更明确的参数。";
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
-                AddAssistantMessageForTask(task, fallbackReply);
+                AddAssistantMessageForTask(task, fallbackReply, sourceUserInput: userInput);
                 RecordConversationTurnForTask(task, userInput, fallbackReply);
             }
 
@@ -1700,7 +1716,7 @@ public sealed partial class MainViewModel : ObservableObject
                 succeeded: false,
                 fallbackReply: "当前还没有形成完整的修改请求，请补充明确的构件和尺寸参数。");
             AppendLogForTask(task, $"[AI Reply] {blockedReply}");
-            AddAssistantMessageForTask(task, blockedReply);
+            AddAssistantMessageForTask(task, blockedReply, sourceUserInput: userInput);
             RecordConversationTurnForTask(task, userInput, blockedReply);
             return;
         }
@@ -2139,7 +2155,7 @@ public sealed partial class MainViewModel : ObservableObject
         };
 
         AppendLog($"[PendingModification] Created TargetMember={targetMember} MissingSlot=size");
-        reply = $"要把{targetMemberDisplayName}截面改成多少？可以直接输入类似 60x60、70x70x4 或 65x65x4 的轻量化尺寸。";
+        reply = $"要把{targetMemberDisplayName}截面改成多少？可以直接输入类似 60x60、70x70x4 或 80x80x5 的目标截面尺寸。";
         return true;
     }
 
@@ -2732,7 +2748,7 @@ public sealed partial class MainViewModel : ObservableObject
         var conversationTitle = SanitizeLogText(_activeConversation?.Title ?? "当前对话");
         var header = new StringBuilder();
         header.AppendLine("============================================================");
-        header.AppendLine("桥梁检查车智能设计助手 - 单对话运行日志");
+        header.AppendLine("桥梁检查车智能设计平台 - 单对话运行日志");
         header.AppendLine($"所属项目：{projectName}（{versionBadge}）");
         header.AppendLine($"所属对话：{conversationTitle}");
         header.AppendLine($"导出时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
@@ -4715,12 +4731,15 @@ public sealed partial class MainViewModel : ObservableObject
             _pendingTurnSuggestedActions = [];
         }
 
+        var contextualFigures = Services.Rag.ContextualDiagramAdvisorService.SelectRelevantFigures(_lastSubmittedInput, message);
+
         ChatMessages.Add(new ChatMessage
         {
             IsUser = false,
             RoleDisplay = "AI",
             Text = message,
-            SuggestedActions = resolvedActions
+            SuggestedActions = resolvedActions,
+            ContextualFigures = contextualFigures
         });
     }
 
@@ -5001,13 +5020,13 @@ public sealed partial class MainViewModel : ObservableObject
         {
             UserIntentKind.Greeting => BuildDynamicGreetingReply(),
             UserIntentKind.CapabilityQuestion => """
-我是**桥梁检查车智能设计助手**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文，可以协助您完成以下工作：
+我是**桥梁检查车智能设计平台**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文，可以协助您完成以下工作：
 
-- **整车智能方案推演**：直接说出减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海防腐蚀或走道板换材等需求，自动进行受力诊断、生成 **3 套梯度方案横向对比**，并拦截超限与干涉风险；
-- **SolidWorks 参数化改模**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰等整车主要结构，自动完成跨零件联动防干涉补偿与失败全量回滚；
-- **ANSYS APDL 仿真协同**：直接调用本机 ANSYS 执行满载、偏载抗风及动静载多工况有限元实算复核，自动回传应力、挠度、风摆、上部门架受力与合规结论，也可随时启动本地 APDL 界面；
+- **多目标整车方案设计**：直接说出提载升级（如 1.6→2.4 吨）、提刚抗风、轻量化减重、严寒/沿海防腐蚀或分部位选材等需求，自动进行受力诊断、生成 **3 套梯度方案横向对比**，并拦截超限与干涉风险；
+- **SolidWorks 参数化改模与材质同源**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰尺寸，并支持一键回写全车国标材质库、BOM 属性及总重质心实测；
+- **ANSYS APDL 仿真协同**：直接调用本机 ANSYS 执行满载、偏载抗风、动静载、12 阶预应力模态与双国标疲劳全套实算，自动回传云图、受力与合规结论，也可随时启动本地 APDL 界面；
 - **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构与焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
-- **工程识图与设计计算书**：支持直接上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生与一键导出图文 Word 设计计算书。
+- **工程识图与定型交付**：支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 重定型闸门校验与一键生成企业送审级 Word 计算说明书。
 
 您可以直接点击下方的快捷入口开始体验，或直接告诉我您想解决的工程问题；也可以点击上方「展开设计简报」查看当前模型规格与设计边界。
 """.Trim(),

@@ -173,6 +173,25 @@ public sealed class PersistedChatSuggestedAction
     public string Kind { get; set; } = "Sim";
 }
 
+public sealed class PersistedContextualFigure
+{
+    public string Title { get; set; } = string.Empty;
+    public string RelativeAssetPath { get; set; } = string.Empty;
+    public string StandardLabel { get; set; } = string.Empty;
+    public string EvidenceId { get; set; } = "CTX";
+
+    public LlmWpfPrototype.Services.Rag.LocalKnowledgeFigureItem ToRuntimeFigure() =>
+        new(Title, RelativeAssetPath, StandardLabel, string.IsNullOrWhiteSpace(EvidenceId) ? "CTX" : EvidenceId);
+
+    public static PersistedContextualFigure FromRuntimeFigure(LlmWpfPrototype.Services.Rag.LocalKnowledgeFigureItem fig) => new()
+    {
+        Title = fig.Title,
+        RelativeAssetPath = fig.RelativeAssetPath,
+        StandardLabel = fig.StandardLabel,
+        EvidenceId = fig.EvidenceId
+    };
+}
+
 public sealed class PersistedChatMessage
 {
     public bool IsUser { get; set; }
@@ -194,6 +213,8 @@ public sealed class PersistedChatMessage
     public List<PersistedChatImageAttachment> AttachedImages { get; set; } = [];
 
     public List<PersistedChatSuggestedAction> SuggestedActions { get; set; } = [];
+
+    public List<PersistedContextualFigure> ContextualFigures { get; set; } = [];
 
     public DateTime Timestamp { get; set; } = DateTime.Now;
 
@@ -217,6 +238,11 @@ public sealed class PersistedChatMessage
                 .Select(a => new ChatSuggestedAction(a.Label, a.Prompt, string.IsNullOrWhiteSpace(a.Kind) ? "Sim" : a.Kind))
                 .ToList()
             : [],
+        ContextualFigures = ContextualFigures is { Count: > 0 }
+            ? ContextualFigures.Where(f => !string.IsNullOrWhiteSpace(f.RelativeAssetPath))
+                .Select(f => f.ToRuntimeFigure())
+                .ToList()
+            : [],
         Timestamp = Timestamp
     };
 
@@ -237,6 +263,9 @@ public sealed class PersistedChatMessage
             : [],
         SuggestedActions = message.SuggestedActions is { Count: > 0 }
             ? message.SuggestedActions.Select(a => new PersistedChatSuggestedAction { Label = a.Label, Prompt = a.Prompt, Kind = a.Kind }).ToList()
+            : [],
+        ContextualFigures = message.ContextualFigures is { Count: > 0 }
+            ? message.ContextualFigures.Select(PersistedContextualFigure.FromRuntimeFigure).ToList()
             : [],
         Timestamp = message.Timestamp
     };
@@ -800,7 +829,7 @@ public sealed class DesignProjectRecord
 
     public bool IsWorkspaceMaterialized { get; set; }
 
-    public string DesignGoalSummary { get; set; } = "以 70×70×5 mm 为母型基准，在满足 Q355B 强度、7.35 m 大悬臂刚度及防干涉约束下优先开展轻量化减重设计。";
+    public string DesignGoalSummary { get; set; } = "以 70×70×5 mm 为母型基准，面向减重优化、提刚抗风、提载升级与复杂服役环境，开展分部位选材、三维联动改模与四维有限元校核。";
 
     public int CurrentVersionNumber { get; set; }
 
@@ -817,6 +846,8 @@ public sealed class DesignProjectRecord
     public List<LlmOptimizationTrajectoryRecord> LlmOptimizationTrajectories { get; set; } = [];
 
     public CadCaeSyncAuditRecord? LastCadCaeSync { get; set; }
+
+    public SolidWorksMaterialSyncRecord? LastSolidWorksMaterialSync { get; set; }
 
     public string? LastRecommendedScenarioTag { get; set; }
 

@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private bool _isChatNearBottom = true;
     private bool _isScrollRequestPending;
     private GridLength _savedSidebarWidth = new(288);
+    private string _floatingSelectedText = string.Empty;
 
     public MainWindow()
     {
@@ -78,20 +79,74 @@ public partial class MainWindow : Window
         {
             _viewModel.PropertyChanged += ViewModel_PropertyChanged;
             _viewModel.FocusUserInputRequested += OnFocusUserInputRequested;
+            _viewModel.FocusSideChatInputRequested += OnFocusSideChatInputRequested;
+            _viewModel.SideChatScrollToBottomRequested += OnSideChatScrollToBottomRequested;
         }
 
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
         SizeChanged += MainWindow_SizeChanged;
         PreviewKeyDown += MainWindow_PreviewKeyDown;
+        Deactivated += (_, _) => HideSelectionActionPopup();
+        LocationChanged += (_, _) => HideSelectionActionPopup();
+        PreviewMouseDown += Window_PreviewMouseDownForSelection;
+        AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(Window_MouseLeftButtonUpForSelection), handledEventsToo: true);
     }
 
     private void MainWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _viewModel?.CanCancelActiveTask == true && _viewModel.CancelChatCommand.CanExecute(null))
+        var hasCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+        if (hasCtrl && e.Key == Key.L && _viewModel is not null)
         {
+            var selected = TryGetCurrentChatSelectionText();
+            if (!string.IsNullOrWhiteSpace(selected))
+            {
+                e.Handled = true;
+                HideSelectionActionPopup();
+                _viewModel.QuoteTextToMainInputCommand.Execute(selected);
+                return;
+            }
+        }
+
+        if (hasCtrl && e.Key == Key.E && _viewModel is not null)
+        {
+            var selected = TryGetCurrentChatSelectionText();
             e.Handled = true;
-            _viewModel.CancelChatCommand.Execute(null);
+            HideSelectionActionPopup();
+            if (!string.IsNullOrWhiteSpace(selected))
+            {
+                _viewModel.OpenSideChatWithQuoteCommand.Execute(selected);
+            }
+            else
+            {
+                _viewModel.ToggleSideChatPanelCommand.Execute(null);
+            }
+            return;
+        }
+
+        if (e.Key == Key.Escape)
+        {
+            if (SelectionActionPopup.IsOpen)
+            {
+                e.Handled = true;
+                HideSelectionActionPopup();
+                return;
+            }
+
+            if (_viewModel?.IsSideChatBusy == true &&
+                SideChatInputTextBox.IsKeyboardFocusWithin &&
+                _viewModel.CancelSideChatCommand.CanExecute(null))
+            {
+                e.Handled = true;
+                _viewModel.CancelSideChatCommand.Execute(null);
+                return;
+            }
+
+            if (_viewModel?.CanCancelActiveTask == true && _viewModel.CancelChatCommand.CanExecute(null))
+            {
+                e.Handled = true;
+                _viewModel.CancelChatCommand.Execute(null);
+            }
         }
     }
 
@@ -102,6 +157,29 @@ public partial class MainWindow : Window
             UserInputTextBox.Focus();
             UserInputTextBox.CaretIndex = UserInputTextBox.Text?.Length ?? 0;
         }, DispatcherPriority.Input);
+    }
+
+    private void OnFocusSideChatInputRequested()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (SideChatInputTextBox.IsVisible)
+            {
+                SideChatInputTextBox.Focus();
+                SideChatInputTextBox.CaretIndex = SideChatInputTextBox.Text?.Length ?? 0;
+            }
+        }, DispatcherPriority.Input);
+    }
+
+    private void OnSideChatScrollToBottomRequested()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (SideChatScrollViewer.IsLoaded && SideChatScrollViewer.IsVisible)
+            {
+                SideChatScrollViewer.ScrollToEnd();
+            }
+        }, DispatcherPriority.Background);
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -448,6 +526,11 @@ public partial class MainWindow : Window
 
     private void ChatScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
+        if (Math.Abs(e.VerticalChange) > 0.5)
+        {
+            HideSelectionActionPopup();
+        }
+
         _isChatNearBottom = ChatScrollViewer.ScrollableHeight <= 0 ||
                             ChatScrollViewer.VerticalOffset >= ChatScrollViewer.ScrollableHeight - 24;
     }
@@ -736,5 +819,207 @@ public partial class MainWindow : Window
         {
             _ = _viewModel.ProbeLlmConnectionAsync(isStartupProbe: false);
         }
+    }
+
+    private void ContextualFigureCardButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { Tag: Services.Rag.LocalKnowledgeFigureItem fig })
+        {
+            Presentation.RagFormattedText.OpenLocalKnowledgeFigurePreview(fig.Title, fig.RelativeAssetPath);
+        }
+    }
+
+    private void SideChatInputTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+        {
+            return;
+        }
+
+        if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (_viewModel?.SendSideChatCommand.CanExecute(null) == true)
+        {
+            _viewModel.SendSideChatCommand.Execute(null);
+        }
+    }
+
+    private void FloatingQuoteButton_Click(object sender, RoutedEventArgs e)
+    {
+        var text = _floatingSelectedText;
+        HideSelectionActionPopup();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            _viewModel?.QuoteTextToMainInputCommand.Execute(text);
+        }
+    }
+
+    private void FloatingSideChatButton_Click(object sender, RoutedEventArgs e)
+    {
+        var text = _floatingSelectedText;
+        HideSelectionActionPopup();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            _viewModel?.OpenSideChatWithQuoteCommand.Execute(text);
+        }
+    }
+
+    private void HideSelectionActionPopup()
+    {
+        if (SelectionActionPopup.IsOpen)
+        {
+            SelectionActionPopup.IsOpen = false;
+        }
+
+        _floatingSelectedText = string.Empty;
+    }
+
+    private void Window_PreviewMouseDownForSelection(object sender, MouseButtonEventArgs e)
+    {
+        if (!SelectionActionPopup.IsOpen)
+        {
+            return;
+        }
+
+        // If user clicks inside the floating popup itself, let its button click handler fire
+        if (SelectionActionPopup.Child is DependencyObject popupRoot &&
+            e.OriginalSource is DependencyObject src &&
+            IsDescendantOf(src, popupRoot))
+        {
+            return;
+        }
+
+        HideSelectionActionPopup();
+    }
+
+    private void Window_MouseLeftButtonUpForSelection(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source)
+        {
+            return;
+        }
+
+        if (SelectionActionPopup.Child is DependencyObject popupRoot && IsDescendantOf(source, popupRoot))
+        {
+            return;
+        }
+
+        // Ignore selections inside editable input boxes or the side-chat itself
+        var rtb = FindVisualOrLogicalAncestor<Presentation.RagFormattedText>(source);
+        var readOnlyTb = rtb is null ? FindVisualOrLogicalAncestor<System.Windows.Controls.TextBox>(source) : null;
+        if (rtb is null && (readOnlyTb is null || !readOnlyTb.IsReadOnly))
+        {
+            return;
+        }
+
+        if (SideChatScrollViewer is not null && IsDescendantOf(source, SideChatScrollViewer))
+        {
+            return;
+        }
+
+        var releasePos = e.GetPosition(this);
+        Dispatcher.BeginInvoke(() =>
+        {
+            var selected = ExtractSelectionFromControl(rtb, readOnlyTb);
+            if (string.IsNullOrWhiteSpace(selected) || selected.Length < 2)
+            {
+                HideSelectionActionPopup();
+                return;
+            }
+
+            _floatingSelectedText = selected;
+            SelectionActionPopup.PlacementTarget = this;
+            var targetX = Math.Clamp(releasePos.X - 115, 16, Math.Max(16, ActualWidth - 265));
+            var targetY = Math.Clamp(releasePos.Y - 48, 14, Math.Max(14, ActualHeight - 60));
+            SelectionActionPopup.HorizontalOffset = targetX;
+            SelectionActionPopup.VerticalOffset = targetY;
+            SelectionActionPopup.IsOpen = true;
+        }, DispatcherPriority.Input);
+    }
+
+    private string TryGetCurrentChatSelectionText()
+    {
+        if (Keyboard.FocusedElement is DependencyObject focused)
+        {
+            var rtb = FindVisualOrLogicalAncestor<Presentation.RagFormattedText>(focused);
+            if (rtb is not null)
+            {
+                var txt = ExtractSelectionFromControl(rtb, null);
+                if (!string.IsNullOrWhiteSpace(txt))
+                {
+                    return txt;
+                }
+            }
+
+            if (focused is System.Windows.Controls.TextBox { IsReadOnly: true } tb &&
+                !string.IsNullOrWhiteSpace(tb.SelectedText))
+            {
+                return tb.SelectedText.Trim();
+            }
+        }
+
+        return _floatingSelectedText;
+    }
+
+    private static string ExtractSelectionFromControl(
+        Presentation.RagFormattedText? rtb,
+        System.Windows.Controls.TextBox? readOnlyTb)
+    {
+        try
+        {
+            if (rtb is not null)
+            {
+                return (rtb.Selection?.Text ?? string.Empty).Trim();
+            }
+
+            if (readOnlyTb is { IsReadOnly: true })
+            {
+                return (readOnlyTb.SelectedText ?? string.Empty).Trim();
+            }
+        }
+        catch
+        {
+        }
+
+        return string.Empty;
+    }
+
+    private static T? FindVisualOrLogicalAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current is not null)
+        {
+            if (current is T match)
+            {
+                return match;
+            }
+
+            current = current is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+
+        return null;
+    }
+
+    private static bool IsDescendantOf(DependencyObject? child, DependencyObject ancestor)
+    {
+        var cur = child;
+        while (cur is not null)
+        {
+            if (ReferenceEquals(cur, ancestor))
+            {
+                return true;
+            }
+
+            cur = cur is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(cur) ?? LogicalTreeHelper.GetParent(cur)
+                : LogicalTreeHelper.GetParent(cur);
+        }
+
+        return false;
     }
 }

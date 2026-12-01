@@ -134,4 +134,16 @@ public interface ISolidWorksService
         string assemblyPath,
         Action<string>? logWriter = null,
         CancellationToken cancellationToken = default);
+
+    Task<SolidWorksMaterialSyncResult> SyncAssemblyMaterialsAsync(
+        string assemblyPath,
+        FiveDomainStateRecord materialState,
+        Action<string>? logWriter = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(new SolidWorksMaterialSyncResult
+        {
+            Succeeded = false,
+            AssemblyPath = assemblyPath,
+            FailureReason = "当前 SolidWorks 服务实现不支持三维材质回写。"
+        });
 }
