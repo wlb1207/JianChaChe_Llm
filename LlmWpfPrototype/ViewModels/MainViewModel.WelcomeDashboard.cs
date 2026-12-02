@@ -652,7 +652,7 @@ public sealed partial class MainViewModel
                 Title: consultTitle,
                 Description: consultDesc,
                 Prompt: consultPrompt,
-                ActionCue: "点击发起方案设计 →"),
+                ActionCue: "点击由大模型实时推演方案 →"),
             new WelcomeScenarioCardItem(
                 Tag: "SolidWorks 建模与材质",
                 TagBackgroundHex: "#FFECFDF5",

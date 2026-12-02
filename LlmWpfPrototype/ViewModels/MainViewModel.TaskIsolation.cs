@@ -354,7 +354,9 @@ public sealed partial class MainViewModel
         IReadOnlyList<ChatSuggestedAction>? suggestedActions = null,
         IReadOnlyList<ChatImageAttachment>? attachedImages = null,
         string? sourceUserInput = null,
-        IReadOnlyList<LocalKnowledgeFigureItem>? contextualFigures = null)
+        IReadOnlyList<LocalKnowledgeFigureItem>? contextualFigures = null,
+        string? sourceBadgeText = null,
+        string? sourceKind = null)
     {
         if (string.IsNullOrWhiteSpace(text) || task is { SuppressCancelNotice: true })
         {
@@ -389,12 +391,17 @@ public sealed partial class MainViewModel
             resolvedContextualFigures = ContextualDiagramAdvisorService.SelectRelevantFigures(effectiveUserInput, text);
         }
 
+        var resolvedBadgeText = sourceBadgeText ?? string.Empty;
+        var resolvedSourceKind = sourceKind ?? string.Empty;
+
         if (IsTaskActiveOnUi(task))
         {
             ChatMessages.Add(new ChatMessage
             {
                 IsUser = false,
                 RoleDisplay = roleDisplay,
+                SourceBadgeText = resolvedBadgeText,
+                SourceKind = resolvedSourceKind,
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalSources = localSources ?? [],
@@ -412,6 +419,8 @@ public sealed partial class MainViewModel
             {
                 IsUser = false,
                 RoleDisplay = roleDisplay,
+                SourceBadgeText = resolvedBadgeText,
+                SourceKind = resolvedSourceKind,
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalCitationStatus = localCitationStatus ?? string.Empty,

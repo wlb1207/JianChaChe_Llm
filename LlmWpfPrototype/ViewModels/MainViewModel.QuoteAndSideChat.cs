@@ -15,7 +15,37 @@ public sealed partial class MainViewModel
     private string _sideChatInput = string.Empty;
     private bool _isSideChatBusy;
     private string _sideChatStatusText = string.Empty;
+    private bool _isExpertReviewMode;
     private CancellationTokenSource? _sideChatCts;
+
+    public RelayCommand SetConciseDecisionModeCommand { get; private set; } = null!;
+    public RelayCommand SetExpertReviewModeCommand { get; private set; } = null!;
+    public RelayCommand ToggleExpertReviewModeCommand { get; private set; } = null!;
+
+    /// <summary>
+    /// Dual-audience view switch:
+    /// false = 👁️ 简明决策模式 (collapses deep FEA coordinate/modal detail blocks behind 1-click expanders for beginners/managers);
+    /// true  = 📐 专家审图模式 (auto-expands all multi-domain stress, modal, and fatigue coordinate tables for structural engineers).
+    /// </summary>
+    public bool IsExpertReviewMode
+    {
+        get => _isExpertReviewMode;
+        set
+        {
+            if (SetProperty(ref _isExpertReviewMode, value))
+            {
+                OnPropertyChanged(nameof(IsConciseDecisionMode));
+                OnPropertyChanged(nameof(CurrentViewModeSummaryText));
+                StatusMessage = value
+                    ? "已切换至「📐 专家审图模式」：所有分域峰值应力、高阶模态与疲劳控制点坐标明细已自动展开。"
+                    : "已切换至「👁️ 简明决策模式」：优先突出白话结论与安全余量，底层硬核数据已收纳至折叠栏（可随时点击展开）。";
+            }
+        }
+    }
+
+    public bool IsConciseDecisionMode => !_isExpertReviewMode;
+
+    public string CurrentViewModeSummaryText => _isExpertReviewMode ? "专家审图" : "简明决策";
 
     public event Action? FocusSideChatInputRequested;
     public event Action? SideChatScrollToBottomRequested;
@@ -65,6 +95,14 @@ public sealed partial class MainViewModel
                 if (IsMaterialConfigPanelExpanded)
                 {
                     IsMaterialConfigPanelExpanded = false;
+                }
+                if (IsReleasePanelExpanded)
+                {
+                    IsReleasePanelExpanded = false;
+                }
+                if (IsParameterWorkbenchExpanded)
+                {
+                    IsParameterWorkbenchExpanded = false;
                 }
 
                 FocusSideChatInputRequested?.Invoke();
@@ -133,6 +171,21 @@ public sealed partial class MainViewModel
         {
             OnPropertyChanged(nameof(HasSideChatMessages));
             OnPropertyChanged(nameof(ShowSideChatEmptyState));
+        };
+
+        SetConciseDecisionModeCommand = new RelayCommand(() => IsExpertReviewMode = false);
+        SetExpertReviewModeCommand = new RelayCommand(() => IsExpertReviewMode = true);
+        ToggleExpertReviewModeCommand = new RelayCommand(() => IsExpertReviewMode = !IsExpertReviewMode);
+
+        Presentation.RagFormattedText.RequestSideChatTermExplanation = (termTitle, askPrompt) =>
+        {
+            ExecuteOnUiThread(() =>
+            {
+                SideChatQuotedContext = termTitle;
+                SideChatInput = askPrompt;
+                IsSideChatPanelExpanded = true;
+                StatusMessage = $"已选中专业术语「{termTitle}」，点击侧边栏发送按钮即可获取通俗+规范双解。";
+            });
         };
 
         QuoteTextToMainInputCommand = new RelayCommand<string>(selectedText =>

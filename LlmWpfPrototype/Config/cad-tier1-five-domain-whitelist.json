@@ -1,5 +1,5 @@
 {
-  "version": "stage1e-8domain-72parts-verified-2026-11-29",
+  "version": "stage1f-8domain-74parts-healed-v5-2026-12-02",
   "master_model_status": "UNTOUCHED_READ_ONLY",
   "git_safety": {
     "frozen_v2_branch": "feature-intent-guard-v2",
@@ -17,19 +17,22 @@
     "baseline_interference_vol_cm3": 14580.345
   },
   "coverage_summary": {
-    "existing_v2_editable_plus_linked_parts": 11,
-    "existing_v2_editable_plus_linked_instances": 39,
-    "existing_v2_editable_plus_linked_kg": 1041.35,
-    "existing_v2_pct": 15.93,
-    "tier1_zero_interference_expansion_parts": 60,
-    "tier1_zero_interference_expansion_instances": 396,
-    "tier1_zero_interference_expansion_kg": 4753.05,
-    "tier1_total_with_existing_parts": 71,
-    "tier1_total_with_existing_instances": 435,
-    "tier1_total_with_existing_kg": 5794.4,
-    "tier1_total_pct": 88.66,
+    "existing_v2_editable_plus_linked_parts": 12,
+    "existing_v2_editable_plus_linked_instances": 43,
+    "existing_v2_editable_plus_linked_kg": 1106.25,
+    "existing_v2_pct": 16.93,
+    "tier1_zero_interference_expansion_parts": 62,
+    "tier1_zero_interference_expansion_instances": 408,
+    "tier1_zero_interference_expansion_kg": 4890.75,
+    "tier1_total_with_existing_parts": 74,
+    "tier1_total_with_existing_instances": 451,
+    "tier1_total_with_existing_kg": 5997.0,
+    "tier1_total_pct": 91.76,
+    "working_copy_self_healed_parts": 3,
+    "working_copy_self_healed_instances": 16,
+    "working_copy_self_healed_kg": 202.6,
     "grand_simultaneous_rebuild_verified": {
-      "parts_modified_together": 67,
+      "parts_modified_together": 70,
       "dErr": 0,
       "dWarn": 0,
       "dMassKg": -942.1,
@@ -38,21 +41,6 @@
       "dInfVolCm3": -2212.211
     },
     "excluded_nonstandard_parts": [
-      {
-        "rel_path": "桁架1\\3-方管70×70×5-1603.SLDPRT",
-        "mass_kg": 64.9,
-        "reason": "实体拉伸+二次切除无显式壁厚驱动尺寸，安全排除"
-      },
-      {
-        "rel_path": "桁架1\\7-方管50×50×5×1748.SLDPRT",
-        "mass_kg": 86.7,
-        "reason": "Sweep 扫描建模无薄壁驱动尺寸，安全排除"
-      },
-      {
-        "rel_path": "桁架1\\5-方管50×50×5-1603.SLDPRT",
-        "mass_kg": 51.0,
-        "reason": "Sweep 扫描建模无薄壁驱动尺寸，安全排除"
-      },
       {
         "rel_path": "桁架3\\上下爬梯\\翻盖门\\2-花纹铝板.SLDPRT",
         "mass_kg": 23.9,
@@ -78,12 +66,15 @@
   "domains": [
     {
       "domain_id": "G1_G2_EXISTING",
-      "name": "主桁架上/下弦杆（含横向红管自动长度联动）",
+      "name": "主桁架上/下弦杆（含横向红管自动长度联动 + 工作副本自愈 3-方管70）",
       "tier": "EXISTING_VERIFIED",
-      "part_count": 11,
-      "instance_count": 39,
-      "mass_kg": 1041.35,
-      "recommended_cad_mode": "OuterSectionWithRedTubeLinkage"
+      "part_count": 12,
+      "instance_count": 43,
+      "mass_kg": 1106.25,
+      "recommended_cad_mode": "OuterSectionWithRedTubeLinkage",
+      "parts": [
+        { "rel_path": "桁架1\\3-方管70×70×5-1603.SLDPRT", "qty": 4, "mass_kg": 64.9, "modeling": "HealedInnerCavity70", "dims": { "inner_width": "D1@草图3", "inner_height": "D2@草图3" } }
+      ]
     },
     {
       "domain_id": "G1G2_END_COLUMNS",
@@ -100,11 +91,11 @@
     },
     {
       "domain_id": "G3_MAIN_TRUSS_WEBS",
-      "name": "主桁架 50 系规整腹杆/斜撑/横撑（全量 24 件闭合）",
+      "name": "主桁架 50 系规整腹杆/斜撑/横撑（含 2 件工作副本自愈管，全量 26 件闭合）",
       "tier": "TIER1_ZERO_INTERFERENCE",
-      "part_count": 24,
-      "instance_count": 151,
-      "mass_kg": 1493.59,
+      "part_count": 26,
+      "instance_count": 163,
+      "mass_kg": 1631.29,
       "recommended_cad_mode": "WallThicknessOnly",
       "parts": [
         { "rel_path": "桁架2\\12-方管50×50×5-6187.SLDPRT", "qty": 6, "mass_kg": 261.6, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
@@ -112,9 +103,11 @@
         { "rel_path": "桁架2\\13-方管50×50×5-1200.SLDPRT", "qty": 24, "mass_kg": 201.7, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架1\\6-方管50×50×5-1603.SLDPRT", "qty": 10, "mass_kg": 108.1, "dims": { "width": "D1@草图2", "height": "D2@草图2", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架2\\6-方管50×50×5-1530.SLDPRT", "qty": 10, "mass_kg": 108.1, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\7-方管50×50×5×1748.SLDPRT", "qty": 8, "mass_kg": 86.7, "modeling": "HealedInnerCavity50", "dims": { "inner_width": "D3@草图1", "inner_height": "D4@草图1" } },
         { "rel_path": "桁架1\\20-方管50×50×5×1280.SLDPRT", "qty": 9, "mass_kg": 81.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架1\\15-方管50×50×5×1200.SLDPRT", "qty": 9, "mass_kg": 76.3, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架1\\13-方管50×50×5×5267.SLDPRT", "qty": 2, "mass_kg": 74.4, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
+        { "rel_path": "桁架1\\5-方管50×50×5-1603.SLDPRT", "qty": 4, "mass_kg": 51.0, "modeling": "HealedInnerCavity50", "dims": { "inner_width": "D3@草图1", "inner_height": "D4@草图1" } },
         { "rel_path": "桁架2\\4-方管50×50×5-1755.SLDPRT", "qty": 4, "mass_kg": 49.2, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架1\\21-方管50×50×5×1535.SLDPRT", "qty": 4, "mass_kg": 42.5, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },
         { "rel_path": "桁架2\\3-方管50×50×5-1429.SLDPRT", "qty": 4, "mass_kg": 39.9, "dims": { "width": "D1@草图1", "height": "D2@草图1", "thickness": "D5@拉伸-薄壁1" } },

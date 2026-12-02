@@ -59,27 +59,33 @@ public sealed record DualStandardFatigueReport(
     {
         var sb = new StringBuilder();
         var dataSourceNote = EvaluatedFromFullMeshCsv
-            ? $"全模型 {EvaluatedElementCount} 个主结构单元逐一对齐提取（LC6 空载纯自重 ⇄ LC1 组合A 额定满载）"
-            : "各结构域关键单元循环应力对齐提取（LC6 空载纯自重 ⇄ LC1 组合A 额定满载）";
+            ? $"全模型 {EvaluatedElementCount} 个主结构单元（含 G3 固定斜腹杆与端塔底管）8 角点带符号循环对齐提取（LC6 空载纯自重 ⇄ LC1 组合A 额定满载）"
+            : "各结构域关键单元带符号循环应力对齐提取（LC6 空载纯自重 ⇄ LC1 组合A 额定满载）";
 
         var titleStandard = IsAluminumTruss
             ? $"铝合金焊接疲劳应力幅法参考（{TrussMaterialCode} · GB 50429 / EC9，工作级别 `{WorkClass}`）"
             : $"GB/T 3811—2008 `{WorkClass}` 级应力比法 + GB 50017—2017 应力幅法（{TrussMaterialCode}）";
+        var ctrlLocSuffix = ControllingDomain.ControllingElementId is int ctrlEid
+            ? $"，控制单元 `#{ctrlEid}`{(string.IsNullOrWhiteSpace(ControllingDomain.ControllingLocationMm) ? string.Empty : $" @ {ControllingDomain.ControllingLocationMm}")}"
+            : string.Empty;
         sb.AppendLine($"#### 🔁 结构疲劳强度与循环寿命校核（{titleStandard}）");
         sb.AppendLine();
         sb.AppendLine($"- **循环工况与数据来源**：{dataSourceNote}；疲劳综合判定：**{VerdictSummary}**");
-        sb.AppendLine($"- **全车疲劳控制部位**：**{ControllingDomain.DomainName}**（σmin={ControllingDomain.SigmaMinMpa:0.0} / σmax={ControllingDomain.SigmaMaxMpa:0.0} MPa，循环应力幅 Δσ=**{ControllingDomain.DeltaSigmaMpa:0.0} MPa**，应力比 r={ControllingDomain.StressRatioR:0.00}；特质打磨焊缝 K3 安全系数 **nf={MinSafetyFactorK3:0.00}**，普通角焊缝 K4 安全系数 **nf={MinSafetyFactorK4:0.00}**）。");
+        sb.AppendLine($"- **全车疲劳控制部位**：**{ControllingDomain.DomainName}**{ctrlLocSuffix}（σmin={ControllingDomain.SigmaMinMpa:0.0} / σmax={ControllingDomain.SigmaMaxMpa:0.0} MPa，循环应力幅 Δσ=**{ControllingDomain.DeltaSigmaMpa:0.0} MPa**，应力比 r={ControllingDomain.StressRatioR:0.00}；特质打磨焊缝 K3 安全系数 **nf={MinSafetyFactorK3:0.00}**，普通角焊缝 K4 安全系数 **nf={MinSafetyFactorK4:0.00}**）。");
         sb.AppendLine();
         var stdColK3 = IsAluminumTruss ? "铝焊打磨级 (参考)" : "GB/T 3811 K3（打磨焊缝）";
         var stdColK4 = IsAluminumTruss ? "铝焊普通角焊 (参考)" : "GB/T 3811 K4（普通焊缝）";
         var lifeCol = IsAluminumTruss ? "EC9 铝焊理论寿命" : "GB 50017 K4 理论寿命";
-        sb.AppendLine($"| 结构域 | 循环应力 σmin / σmax (MPa) | 应力幅 Δσ / 应力比 r | {stdColK3} | {stdColK4} | {lifeCol} |");
-        sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: |");
+        sb.AppendLine($"| 结构域 | 控制单元与空间坐标 | 循环应力 σmin / σmax (MPa) | 应力幅 Δσ / 应力比 r | {stdColK3} | {stdColK4} | {lifeCol} |");
+        sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |");
         foreach (var d in Domains)
         {
             var k3Flag = d.PassedK3 ? "✅" : "⚠️";
             var k4Flag = d.PassedK4 ? "✅" : "⚠️";
-            sb.AppendLine($"| **{d.DomainName}** | {d.SigmaMinMpa:0.0} / {d.SigmaMaxMpa:0.0} | **{d.DeltaSigmaMpa:0.0}** / {d.StressRatioR:0.00} | {k3Flag} nf={d.SafetyFactorK3:0.00} (许用 {d.AllowableK3Mpa:0.0}) | {k4Flag} nf={d.SafetyFactorK4:0.00} (许用 {d.AllowableK4Mpa:0.0}) | {d.FormatLifeText(d.EstimatedCyclesK4)} |");
+            var elemCell = d.ControllingElementId is int eid
+                ? $"`#{eid}` {(string.IsNullOrWhiteSpace(d.ControllingLocationMm) ? string.Empty : d.ControllingLocationMm)}".Trim()
+                : (string.Equals(d.DomainId, "G5", StringComparison.OrdinalIgnoreCase) ? "支反力耦合校核" : "—");
+            sb.AppendLine($"| **{d.DomainName}** | {elemCell} | {d.SigmaMinMpa:0.0} / {d.SigmaMaxMpa:0.0} | **{d.DeltaSigmaMpa:0.0}** / {d.StressRatioR:0.00} | {k3Flag} nf={d.SafetyFactorK3:0.00} (许用 {d.AllowableK3Mpa:0.0}) | {k4Flag} nf={d.SafetyFactorK4:0.00} (许用 {d.AllowableK4Mpa:0.0}) | {d.FormatLifeText(d.EstimatedCyclesK4)} |");
         }
         sb.AppendLine();
         var boundaryNote = IsAluminumTruss
@@ -125,6 +131,31 @@ public static class FatigueAndModalEvaluationService
 
         var norm = workClass.Trim().ToUpperInvariant();
         return Table33Q355.ContainsKey(norm) ? norm : "E4";
+    }
+
+    public static int WorkClassToIndex(string? workClass)
+    {
+        var norm = NormalizeWorkClass(workClass);
+        return norm.Length == 2 && norm[0] == 'E' && norm[1] is >= '1' and <= '8'
+            ? norm[1] - '0'
+            : 4;
+    }
+
+    public static double ResolveSteelFatigueSigmaBMpa(EngineeringMaterialSpec mat)
+    {
+        ArgumentNullException.ThrowIfNull(mat);
+        if (mat.Code.StartsWith("Q355", StringComparison.OrdinalIgnoreCase) ||
+            mat.Code.StartsWith("Q345", StringComparison.OrdinalIgnoreCase))
+        {
+            return Q355SigmaBMpa;
+        }
+
+        if (mat.Code.StartsWith("Q235", StringComparison.OrdinalIgnoreCase))
+        {
+            return 370.0;
+        }
+
+        return mat.TensileStrengthMpa > 0.0 ? mat.TensileStrengthMpa : Q355SigmaBMpa;
     }
 
     public static (double W0, double K2, double K3, double K4) GetTable33BaseLimits(string workClass)
@@ -208,12 +239,13 @@ public static class FatigueAndModalEvaluationService
         var trussMat = VehicleMaterialCatalogService.GetMaterial(trussMaterialCode, "Q355B");
         var portalMat = VehicleMaterialCatalogService.GetMaterial(portalMaterialCode, "Q355B");
         var trussIsAl = trussMat.IsAluminum;
-        var trussSigmaB = string.Equals(trussMat.Code, "Q235B", StringComparison.OrdinalIgnoreCase) ? 370.0 : Q355SigmaBMpa;
-        var portalSigmaB = string.Equals(portalMat.Code, "Q235B", StringComparison.OrdinalIgnoreCase) ? 370.0 : Q355SigmaBMpa;
+        var trussSigmaB = ResolveSteelFatigueSigmaBMpa(trussMat);
+        var portalSigmaB = ResolveSteelFatigueSigmaBMpa(portalMat);
 
         var domainItems = new List<DomainFatigueEvaluationItem>();
         var evaluatedFromCsv = false;
         var evaluatedElemCount = 0;
+        var csvMaxDeltaSigma = 0.0;
 
         var csvPath = !string.IsNullOrWhiteSpace(caseDirectory)
             ? Path.Combine(caseDirectory, "fatigue_elem_stress.csv")
@@ -221,7 +253,7 @@ public static class FatigueAndModalEvaluationService
 
         if (!string.IsNullOrWhiteSpace(csvPath) && File.Exists(csvPath))
         {
-            var csvBestByDom = ParseFullMeshFatigueCsv(csvPath, baseK3, baseK4, trussIsAl, trussSigmaB, normalizedClass, out evaluatedElemCount);
+            var csvBestByDom = ParseFullMeshFatigueCsv(csvPath, baseK3, baseK4, trussIsAl, trussSigmaB, normalizedClass, out evaluatedElemCount, out csvMaxDeltaSigma);
             if (csvBestByDom.Count > 0)
             {
                 evaluatedFromCsv = true;
@@ -257,7 +289,9 @@ public static class FatigueAndModalEvaluationService
                 }
 
                 var smin = Get($"{prefix}_smin");
-                var r = smax > 0.1 ? Math.Clamp(smin / smax, -1.0, 0.999) : 0.0;
+                var r = metricsMap.TryGetValue($"{prefix}_r", out var rExplicit)
+                    ? Math.Clamp(rExplicit, -1.0, 0.999)
+                    : (smax > 0.1 ? Math.Clamp(smin / smax, -1.0, 0.999) : 0.0);
                 domainItems.Add(BuildDomainItem(id, name, smin, smax, ds, r, baseK3, baseK4, trussIsAl, trussSigmaB, normalizedClass));
             }
         }
@@ -281,7 +315,7 @@ public static class FatigueAndModalEvaluationService
         var controlling = domainItems.OrderBy(d => d.SafetyFactorK4).First();
         var minK3 = domainItems.Min(d => d.SafetyFactorK3);
         var minK4 = domainItems.Min(d => d.SafetyFactorK4);
-        var maxDs = domainItems.Max(d => d.DeltaSigmaMpa);
+        var maxDs = Math.Max(csvMaxDeltaSigma, domainItems.Max(d => d.DeltaSigmaMpa));
         var passedK3 = minK3 >= 1.0;
         var passedK4 = minK4 >= 1.0;
 
@@ -345,9 +379,11 @@ public static class FatigueAndModalEvaluationService
         bool isAluminum,
         double sigmaB,
         string workClass,
-        out int elementCount)
+        out int elementCount,
+        out double maxDeltaSigma)
     {
         elementCount = 0;
+        maxDeltaSigma = 0.0;
         var best = new Dictionary<int, DomainFatigueEvaluationItem>();
         var domMeta = new Dictionary<int, (string Id, string Name)>
         {
@@ -382,6 +418,11 @@ public static class FatigueAndModalEvaluationService
                 }
 
                 elementCount++;
+                if (ds > maxDeltaSigma)
+                {
+                    maxDeltaSigma = ds;
+                }
+
                 var domId = (int)Math.Round(domD);
                 if (!domMeta.TryGetValue(domId, out var meta) || smax1 <= 0.5)
                 {
@@ -409,6 +450,7 @@ public static class FatigueAndModalEvaluationService
         {
             best.Clear();
             elementCount = 0;
+            maxDeltaSigma = 0.0;
         }
 
         return best;

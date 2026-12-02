@@ -161,8 +161,10 @@ public static class DesignReportWordExporter
         // PAGE 1: FORMAL ENTERPRISE COVER PAGE & APPROVAL SIGN-OFF BLOCK
         // =====================================================================
         var coverOwnerText = isBlankTemplate
-            ? "【请填写：业主或桥梁管养单位全称】"
-            : (string.IsNullOrWhiteSpace(project.ReleaseCompanyName) ? "【送审前请补充业主单位名称】" : project.ReleaseCompanyName);
+            ? "【请填写：业主或桥梁管养单位全称（甲方）】"
+            : (!string.IsNullOrWhiteSpace(project.ReleaseOwnerName)
+                ? project.ReleaseOwnerName
+                : "【送审前请补充业主或桥梁管养单位全称】");
         var coverBridgeText = isBlankTemplate
             ? "【请填写：桥梁名称、桥跨形式及梁底轨道布置概况】"
             : (string.IsNullOrWhiteSpace(project.ReleaseBridgeProjectName) ? "【送审前请补充依托桥梁名称与梁底坡度】" : project.ReleaseBridgeProjectName);
@@ -173,10 +175,10 @@ public static class DesignReportWordExporter
             ? "内部技术文件 · 模板 V1.0"
             : (project.IsFrozen ? $"正式定型受控版 · {versionOrReleaseTag}" : $"受控计算书 · {project.VersionTag}");
         var coverOrgFooter = isBlankTemplate
-            ? "编制单位：【请填写：企业全称 / 桥梁装备研究院（加盖技术专用章）】"
+            ? "编制 / 制造单位：【请填写：装备制造企业全称 / 桥梁装备研究院（加盖技术专用章）】"
             : (!string.IsNullOrWhiteSpace(project.ReleaseCompanyName)
-                ? $"编制单位：{project.ReleaseCompanyName}（正式送审时请核对单位公章）"
-                : "编制单位：三六重工桥梁装备研发中心（正式送审时请核对单位公章）");
+                ? $"编制 / 制造单位：{project.ReleaseCompanyName}（正式送审时请核对单位公章）"
+                : "编制 / 制造单位：三六重工桥梁装备研发中心（正式送审时请核对单位公章）");
 
         body.Add(CreateTable(
             ["文件编号", docCode, "设计阶段", isBlankTemplate ? "【施工图设计 / 送审计算书】" : "结构设计计算与送审校核"],
@@ -630,6 +632,34 @@ public static class DesignReportWordExporter
                 ]],
                 colWidthsDxa: [2050, 800, 1600, 1250, 1250, 1250, 1000]));
 
+            if (fatigueRun.FatigueDomains is { Count: > 0 })
+            {
+                var elemNote = fatigueRun.FatigueEvaluatedElementCount > 0
+                    ? $"各结构域 8 角点带符号循环应力与控制单元明细（共扫描 {fatigueRun.FatigueEvaluatedElementCount} 个主结构单元，含 G3 固定斜腹杆与端塔底管）："
+                    : "各结构域带符号循环应力与疲劳安全系数明细：";
+                body.Add(CreateParagraph(elemNote, fontSizeHalfPt: 17, colorHex: "334155", spaceBefore: 60, spaceAfter: 40));
+                var domRows = fatigueRun.FatigueDomains.Select(d =>
+                {
+                    var locText = d.ControllingElementId is int eid
+                        ? $"#{eid} {d.ControllingLocationMm}".Trim()
+                        : (string.Equals(d.DomainId, "G5", StringComparison.OrdinalIgnoreCase) ? "支反力耦合" : "—");
+                    return new[]
+                    {
+                        SanitizeXmlText(d.DomainName),
+                        SanitizeXmlText(locText),
+                        $"{d.SigmaMinMpa:0.0} / {d.SigmaMaxMpa:0.0}",
+                        $"{d.DeltaSigmaMpa:0.0} / r={d.StressRatioR:0.00}",
+                        $"nf={d.SafetyFactorK3:0.00} ({d.AllowableK3Mpa:0.0})",
+                        $"nf={d.SafetyFactorK4:0.00} ({d.AllowableK4Mpa:0.0})",
+                        SanitizeXmlText(string.IsNullOrWhiteSpace(d.LifeTextK4) ? "—" : d.LifeTextK4)
+                    };
+                }).ToList();
+                body.Add(CreateTable(
+                    ["结构域", "控制单元与坐标", "σmin / σmax (MPa)", "应力幅 Δσ / r", "K3 焊缝安全系数", "K4 焊缝安全系数", "理论循环寿命"],
+                    domRows,
+                    colWidthsDxa: [1550, 1450, 1300, 1300, 1250, 1250, 1100]));
+            }
+
             if (!string.IsNullOrWhiteSpace(fatigueRun.FatigueVerdict))
             {
                 body.Add(CreateParagraph($"疲劳综合结论：{SanitizeXmlText(fatigueRun.FatigueVerdict)}",
@@ -640,7 +670,7 @@ public static class DesignReportWordExporter
         {
             body.Add(CreateParagraph(
                 isBlankTemplate
-                    ? "【模板说明：运行“四维全套实算”后，本节将自动写入全模型 3,234 个主钢结构单元 LC6 空载 ⇄ LC1 满载循环对齐提取的 GB/T 3811（K3/K4）与 GB 50017 寿命明细表；下表当前预填母型 E4 级参考基线】"
+                    ? "【模板说明：运行“四维全套实算”后，本节将自动写入全模型主结构单元（含 G3 固定斜腹杆）8 角点带符号循环对齐提取的 GB/T 3811（K3/K4）与 GB 50017 寿命明细表；下表当前预填母型 E4 级参考基线】"
                     : "当前项目尚未执行本轮自定义疲劳实算；下表给出母型基准（E4 级，LC6 空载 ⇄ LC1 满载）参考控制值，执行四维全套实算后将自动更新为当前方案实算数据。",
                 fontSizeHalfPt: 18, colorHex: "475569", spaceAfter: 60));
             body.Add(CreateTable(
@@ -725,18 +755,37 @@ public static class DesignReportWordExporter
               "• 动载疲劳与工艺要求：受拉主弦杆与高应力斜腹杆节点焊缝须执行 100% 外观检查及 UT/MT 无损探伤，并按 GB/T 3811 附录 O 推荐做 K3（S.Q）级圆滑打磨过渡以消除焊趾咬边。";
         body.Add(CreateParagraph(weldBodyText, fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
-        body.Add(CreateHeading2("6.2 桁架分段对接法兰与摩擦型高强度螺栓连接校核（GB/T 3811 式 38~41）"));
-        body.Add(CreateParagraph(
-            $"依据 JT/T 1430—2022 第 5.3.3.2 节与 GB/T 3811—2008 第 5.4.2.2 节：桁架分段对接法兰（当前板厚 t = {fiveState.FlangeT:0.#} mm）紧固件须采用 10.9S 级摩擦型高强度螺栓（性能等级 > 8.8 级，锌铬涂层防腐），摩擦面经喷砂涂无机富锌漆处理，抗滑移系数 μ = 0.40（表 26）。单颗螺栓设计承载力与施工拧紧力矩（式 38、表 27、式 41）如下：",
-            fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 60));
-        body.Add(CreateTable(
-            ["高强螺栓规格", "性能等级", "单颗预拉力 P_g (kN)", "单面抗剪 [P]_A (kN)", "单面抗剪 [P]_B (kN)", "参考终拧力矩 M = K·d·P_g (N·m)"],
-            [
-                ["M16", "10.9S", "99", "26.8", "29.6", "174 ~ 238（K = 0.11~0.15）"],
-                ["M20", "10.9S", "155", "41.9", "46.3", "341 ~ 465（K = 0.11~0.15）"],
-                ["M24", "10.9S", "223", "60.3", "66.6", "589 ~ 803（K = 0.11~0.15）"]
-            ],
-            colWidthsDxa: [1200, 950, 1550, 1550, 1550, 2400]));
+        body.Add(CreateHeading2((isAluminumTruss || trussMat.IsStainlessSteel)
+            ? "6.2 桁架分段对接法兰与奥氏体不锈钢/高强紧固件连接校核（GB/T 3098.6 & GB/T 3811）"
+            : "6.2 桁架分段对接法兰与摩擦型高强度螺栓连接校核（GB/T 3811 式 38~41）"));
+        if (isAluminumTruss || trussMat.IsStainlessSteel)
+        {
+            body.Add(CreateParagraph(
+                $"依据 JT/T 1430—2022 第 5.3.1 / 5.3.3.2 节与 GB/T 3098.6：本方案主桁架为 {trussMat.Code} {(isAluminumTruss ? "铝合金" : "不锈钢")}结构（对接法兰板厚 t = {fiveState.FlangeT:0.#} mm），为彻底杜绝碳钢紧固件引发的异材电偶腐蚀与锈水污染，主受力对接法兰优先采用 A4-80（316 系高强耐蚀级，σ_b ≥ 800 MPa、σ_0.2 ≥ 600 MPa）不锈钢螺栓组配绝缘隔离垫圈（对照钢制门架支座 10.9S 达克罗高强螺栓体系）：",
+                fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["紧固件规格", "材质性能等级", "适配结构部位", "受拉/预紧参考值 (kN)", "单栓设计抗剪能力 (kN)", "防松与防腐装配要求"],
+                [
+                    ["M16", "A4-80 不锈钢", $"{trussMat.Code} 桁架对接法兰", "62", "25.1", "涂抹防咬死剂 + 双螺母/施必牢防松 + 绝缘垫圈"],
+                    ["M20", "A4-80 不锈钢", $"{trussMat.Code} 主弦法兰主栓", "98", "39.2", "涂抹防咬死剂 + 扭矩扳手对称分次终拧"],
+                    ["M20 / M24", "10.9S（锌铬涂层）", $"上部 {portalMat.Code} 钢门架连接", "155 / 223", "41.9 / 60.3", "钢制门架同材质喷砂抗滑移面 μ = 0.40"]
+                ],
+                colWidthsDxa: [1200, 1300, 1750, 1500, 1500, 1950]));
+        }
+        else
+        {
+            body.Add(CreateParagraph(
+                $"依据 JT/T 1430—2022 第 5.3.3.2 节与 GB/T 3811—2008 第 5.4.2.2 节：桁架分段对接法兰（当前板厚 t = {fiveState.FlangeT:0.#} mm）紧固件须采用 10.9S 级摩擦型高强度螺栓（性能等级 > 8.8 级，锌铬涂层防腐），摩擦面经喷砂涂无机富锌漆处理，抗滑移系数 μ = 0.40（表 26）。单颗螺栓设计承载力与施工拧紧力矩（式 38、表 27、式 41）如下：",
+                fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["高强螺栓规格", "性能等级", "单颗预拉力 P_g (kN)", "单面抗剪 [P]_A (kN)", "单面抗剪 [P]_B (kN)", "参考终拧力矩 M = K·d·P_g (N·m)"],
+                [
+                    ["M16", "10.9S", "99", "26.8", "29.6", "174 ~ 238（K = 0.11~0.15）"],
+                    ["M20", "10.9S", "155", "41.9", "46.3", "341 ~ 465（K = 0.11~0.15）"],
+                    ["M24", "10.9S", "223", "60.3", "66.6", "589 ~ 803（K = 0.11~0.15）"]
+                ],
+                colWidthsDxa: [1200, 950, 1550, 1550, 1550, 2400]));
+        }
         body.Add(CreateParagraph(
             "注：单处法兰具体螺栓颗数、边距/间距（GB/T 3811 表 36）及受拉撬力效应须与施工图节点大样核对；严禁在承受动载的主要受力接头采用 C 级普通螺栓或承压型高强度螺栓。",
             fontSizeHalfPt: 17, colorHex: "475569", spaceAfter: 80));
@@ -776,9 +825,37 @@ public static class DesignReportWordExporter
             }).ToList();
 
             body.Add(CreateTable(
-                ["候选方案（本机 ANSYS 18.0 基准标定）", "总重/Δ(kg)", "LC1 应力/挠度", "LC2 应力/挠度", "风摆(mm)", "1.5×静载(MPa)", "合规判定"],
+                ["候选方案（本机 ANSYS 18.0 基准标定）", "下挂总重/增减(kg)", "常规满载 LC1 应力/下垂", "偏载+6级风 LC2 应力/下垂", "风摆(mm)", "1.5×静载(MPa)", "合规判定"],
                 paretoRows,
                 colWidthsDxa: [2800, 1300, 1220, 1220, 760, 900, 1000]));
+        }
+
+        if (!isBlankTemplate && project.FiveDomainSimulations is { Count: > 0 })
+        {
+            body.Add(CreateHeading2("7.2 本项目历次 ANSYS 实算方案演进对比记录"));
+            body.Add(CreateParagraph(
+                "下表自动归集本项目在探索与定型阶段真实执行的各轮本机 ANSYS 18.0 实算记录，直观呈现重量、刚度、模态与焊缝疲劳安全裕度的演进过程：",
+                fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 60));
+            var simRows = project.FiveDomainSimulations.Select((s, idx) =>
+            {
+                var diffKg = s.MassTotalKg - fiveCal.Baseline.MassTotalKg;
+                var wtTag = diffKg < -0.5 ? $"减重 {Math.Abs(diffKg):0.0}" : diffKg > 0.5 ? $"增重 {diffKg:0.0}" : "基准持平";
+                var modalFat = $"{(s.ModalFrequenciesHz is { Length: > 0 } ? $"f1={s.ModalFrequenciesHz[0]:0.00}Hz" : "—")} / {(s.FatigueMinSafetyFactorK4 > 0 ? $"K4={s.FatigueMinSafetyFactorK4:0.00}" : "—")}";
+                return new[]
+                {
+                    $"#{idx + 1} {SanitizeXmlText(string.IsNullOrWhiteSpace(s.SchemeLabel) ? s.CaseLabel : s.SchemeLabel)}",
+                    SanitizeXmlText(VehicleMaterialCatalogService.FormatMaterialProfileCompact(s.Parameters)),
+                    $"{s.MassTotalKg:0.0} ({wtTag})",
+                    $"{s.Lc1StressMpa:0.0} MPa / {s.Lc1DeflectionMm:0.00} mm",
+                    $"{s.Lc2StressMpa:0.0} MPa / {s.Lc2DeflectionMm:0.00} mm",
+                    modalFat,
+                    s.CompliancePassed ? "✅ 达标" : "⚠️ 需调整"
+                };
+            }).ToList();
+            body.Add(CreateTable(
+                ["实算轮次与方案", "分部位材料配置", "下挂车体重 (kg)", "常规满载（LC1）", "偏载+6级风（LC2）", "一阶基频 / 疲劳 K4", "综合结论"],
+                simRows,
+                colWidthsDxa: [1750, 1650, 1250, 1300, 1350, 1100, 800]));
         }
 
         // =====================================================================
@@ -858,18 +935,22 @@ public static class DesignReportWordExporter
                     var roundRows = traj.Rounds.Select(r =>
                     {
                         var guardText = r.GuardrailPassedInitially
-                            ? "首次通过物理与零干涉护栏"
+                            ? "一次通过规范红线与防干涉预审"
                             : r.SelfCorrectedByLlm
-                                ? $"拦截→大模型自修正：{SanitizeXmlText(string.Join("；", r.GuardrailFeedbackNotes))}"
-                                : $"拦截未通过：{SanitizeXmlText(string.Join("；", r.GuardrailFeedbackNotes))}";
-                        var dmSign = r.DeltaMassKg >= 0 ? "+" : string.Empty;
+                                ? $"预审拦截→自动纠偏通过：{SanitizeXmlText(string.Join("；", r.GuardrailFeedbackNotes))}"
+                                : $"红线拦截未通过：{SanitizeXmlText(string.Join("；", r.GuardrailFeedbackNotes))}";
+                        var deltaLabel = r.DeltaMassKg < -0.5
+                            ? $"减重 {Math.Abs(r.DeltaMassKg):0.0} kg"
+                            : r.DeltaMassKg > 0.5
+                                ? $"增重 {r.DeltaMassKg:0.0} kg"
+                                : "持平";
                         var massLc1 = r.AnsysSucceeded
-                            ? $"{r.MassTotalKg:0.0} kg ({dmSign}{r.DeltaMassKg:0.0})\nLC1:{r.Lc1StressMpa:0.0}MPa/{r.Lc1DeflectionMm:0.00}mm"
+                            ? $"{r.MassTotalKg:0.0} kg ({deltaLabel})\n满载(LC1):{r.Lc1StressMpa:0.0}MPa/下垂{r.Lc1DeflectionMm:0.00}mm"
                             : "未求解";
                         var lc2Cell = r.AnsysSucceeded
-                            ? $"LC2:{r.Lc2StressMpa:0.0}MPa\n挠度{r.Lc2DeflectionMm:0.00}/摆{r.Lc2WindSwayMm:0.00}mm"
+                            ? $"偏载风(LC2):{r.Lc2StressMpa:0.0}MPa\n下垂{r.Lc2DeflectionMm:0.00}/风摆{r.Lc2WindSwayMm:0.00}mm"
                             : "—";
-                        var reflCell = $"{(r.LlmConverged ? "[收敛] " : string.Empty)}{SanitizeXmlText(r.LlmReflection)}";
+                        var reflCell = $"{(r.LlmConverged ? "[已收敛] " : string.Empty)}{SanitizeXmlText(r.LlmReflection)}";
                         return new[]
                         {
                             $"第 {r.RoundNumber} 轮",
@@ -884,7 +965,7 @@ public static class DesignReportWordExporter
                     if (roundRows.Count > 0)
                     {
                         body.Add(CreateTable(
-                            ["轮次", "大模型推理与自主拟定参数", "物理/零干涉护栏审查", "总重与 LC1 实算", "LC2 偏载+风载", "大模型实算反思与判定"],
+                            ["寻优轮次", "AI 工程推理与拟定参数", "规范红线与防干涉预审", "车体重与常规满载(LC1)", "偏载+6级大风(LC2)", "有限元实算反思与判定"],
                             roundRows,
                             colWidthsDxa: [760, 2400, 1500, 1320, 1320, 1900]));
                     }
@@ -922,7 +1003,11 @@ public static class DesignReportWordExporter
                     foreach (var msg in record.Messages.Where(m => !m.IsSystemWelcomeAnchor))
                     {
                         var rolePrefix = $"[{msg.Timestamp:HH:mm:ss}] {msg.RoleDisplay}：";
-                        var cleanText = SanitizeXmlText(msg.Text);
+                        var strippedFence = System.Text.RegularExpressions.Regex.Replace(
+                            msg.Text ?? string.Empty,
+                            @"(?m)^:::expert[^\r\n]*\r?\n|^:::\s*\r?\n?",
+                            string.Empty);
+                        var cleanText = SanitizeXmlText(strippedFence);
                         body.Add(CreateLabeledParagraph(rolePrefix, cleanText, msg.IsUser ? "0369A1" : "0F172A"));
                     }
                 }

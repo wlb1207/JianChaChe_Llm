@@ -621,14 +621,45 @@ public static class VehicleMaterialCatalogService
             }
         }
 
-        // 3. Material catalog / preset / "how to change material" query (only when no unknown grade token is present)
+        // 3. Material catalog / preset / "how to change material" query (strictly avoid hijacking multi-objective structural optimization questions!)
+        var isStructuralOptimizationOrAnalysisQuery =
+            text.Contains("优化方案", StringComparison.Ordinal) ||
+            text.Contains("提载", StringComparison.Ordinal) ||
+            text.Contains("提刚", StringComparison.Ordinal) ||
+            text.Contains("抗风", StringComparison.Ordinal) ||
+            text.Contains("减重", StringComparison.Ordinal) ||
+            text.Contains("轻量化", StringComparison.Ordinal) ||
+            text.Contains("结构方案", StringComparison.Ordinal) ||
+            text.Contains("三个角度", StringComparison.Ordinal) ||
+            text.Contains("寻优", StringComparison.Ordinal) ||
+            text.Contains("迭代", StringComparison.Ordinal) ||
+            text.Contains("怎么优化", StringComparison.Ordinal) ||
+            text.Contains("如何优化", StringComparison.Ordinal);
+
         var mentionsMaterialCatalog =
-            (text.Contains("材料", StringComparison.Ordinal) || text.Contains("材质", StringComparison.Ordinal)) &&
-            (text.Contains("查看", StringComparison.Ordinal) || text.Contains("有哪些", StringComparison.Ordinal) ||
-             text.Contains("配置", StringComparison.Ordinal) || text.Contains("预设", StringComparison.Ordinal) ||
-             text.Contains("可选", StringComparison.Ordinal) || text.Contains("材料库", StringComparison.Ordinal) ||
-             text.Contains("切换", StringComparison.Ordinal) || text.Contains("更改", StringComparison.Ordinal) ||
-             text.Contains("更换", StringComparison.Ordinal) || text.Contains("选材", StringComparison.Ordinal));
+            !isStructuralOptimizationOrAnalysisQuery &&
+            (text.Contains("材料库", StringComparison.Ordinal) ||
+             text.Contains("材质库", StringComparison.Ordinal) ||
+             text.Contains("可选材料", StringComparison.Ordinal) ||
+             text.Contains("可选材质", StringComparison.Ordinal) ||
+             text.Contains("材料预设", StringComparison.Ordinal) ||
+             text.Contains("选材预设", StringComparison.Ordinal) ||
+             text.Contains("分部位材料", StringComparison.Ordinal) ||
+             text.Contains("当前材料配置", StringComparison.Ordinal) ||
+             text.Contains("有哪些材料", StringComparison.Ordinal) ||
+             text.Contains("有哪些材质", StringComparison.Ordinal) ||
+             text.Contains("支持哪些材料", StringComparison.Ordinal) ||
+             text.Contains("支持什么材料", StringComparison.Ordinal) ||
+             text.Contains("能换什么材料", StringComparison.Ordinal) ||
+             text.Contains("可以换哪些材料", StringComparison.Ordinal) ||
+             text.Contains("查看材料", StringComparison.Ordinal) ||
+             text.Contains("查看材质", StringComparison.Ordinal) ||
+             text.Contains("怎么换材料", StringComparison.Ordinal) ||
+             text.Contains("如何换材料", StringComparison.Ordinal) ||
+             text.Contains("怎么选材", StringComparison.Ordinal) ||
+             text.Contains("切换材料", StringComparison.Ordinal) ||
+             text.Contains("更换材料", StringComparison.Ordinal) ||
+             text.Contains("更改材料", StringComparison.Ordinal));
         if (mentionsMaterialCatalog &&
             string.IsNullOrWhiteSpace(DetectMaterialCode(text)) &&
             !ExplicitGradeTokenRegex.IsMatch(text))

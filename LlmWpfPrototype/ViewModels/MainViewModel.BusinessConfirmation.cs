@@ -306,7 +306,8 @@ public sealed partial class MainViewModel
                         _workspaceManager.WorkingModelFolder,
                         _solidWorksService,
                         msg => AppendLogForTask(task, msg),
-                        task.Cancellation.Token);
+                        task.Cancellation.Token,
+                        _workspaceManager.InitialModelFolder);
                     var ok = reqs.Count > 0 && await _solidWorksService.UpdateDimensionsAsync(
                         reqs,
                         msg => AppendLogForTask(task, msg),
@@ -321,7 +322,8 @@ public sealed partial class MainViewModel
                     _workspaceManager.WorkingModelFolder,
                     _solidWorksService,
                     msg => AppendLogForTask(task, msg),
-                    task.Cancellation.Token);
+                    task.Cancellation.Token,
+                    _workspaceManager.InitialModelFolder);
                 updated = requests.Count > 0 && await _solidWorksService.UpdateDimensionsAsync(
                     requests,
                     msg => AppendLogForTask(task, msg),
@@ -348,7 +350,12 @@ public sealed partial class MainViewModel
             SolidWorksMaterialSyncResult? swMaterialSync = null;
             if (ActiveProject is { } activeProj)
             {
-                activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(t, $"已确认整车多域改模({plan.SchemeLabel})");
+                var prevState = activeProj.FiveDomainState;
+                activeProj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(
+                    t,
+                    $"已确认整车多域改模({plan.SchemeLabel})",
+                    prevState?.CorrosionLevel,
+                    prevState?.FatigueWorkClass);
                 var upperUpd = plan.ModifyG1Upper ? ((decimal?)t.UpperB, (decimal?)t.UpperH, (decimal?)t.UpperT) : ((decimal?, decimal?, decimal?)?)null;
                 var lowerUpd = plan.ModifyG2Lower ? ((decimal?)t.LowerB, (decimal?)t.LowerH, (decimal?)t.LowerT) : ((decimal?, decimal?, decimal?)?)null;
                 var cp = _projectStore.RecordConfirmedModification(
@@ -439,7 +446,7 @@ public sealed partial class MainViewModel
                 new ChatSuggestedAction("〰️ 实算刚同步模型（含前6阶模态）", "用本地 ANSYS 对刚同步模型做模态分析并实算", "Sim"),
                 new ChatSuggestedAction("📄 导出当前版本 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore")
             ];
-            AddAssistantMessageForTask(task, receipt, suggestedActions: cadNextActions);
+            AddAssistantMessageForTask(task, receipt, suggestedActions: cadNextActions, sourceBadgeText: "⚙️ 本机 SolidWorks 引擎", sourceKind: "LocalEngine");
             _memoryStore.RecordActionTurn(
                 input,
                 receipt,

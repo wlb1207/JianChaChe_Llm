@@ -8,6 +8,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Rag;
 using Binding = System.Windows.Data.Binding;
 using Brush = System.Windows.Media.Brush;
@@ -34,6 +35,15 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
     public static readonly DependencyProperty HideSourceReferencesProperty = DependencyProperty.Register(
         nameof(HideSourceReferences), typeof(bool), typeof(RagFormattedText),
         new FrameworkPropertyMetadata(false, RefreshDocument));
+
+    public static readonly DependencyProperty IsExpertReviewModeProperty = DependencyProperty.Register(
+        nameof(IsExpertReviewMode), typeof(bool), typeof(RagFormattedText),
+        new FrameworkPropertyMetadata(false, RefreshDocument));
+
+    /// <summary>
+    /// Invoked when the user clicks an underlined glossary term so the right-side Side-Chat drawer can open with a prefilled explanation prompt.
+    /// </summary>
+    public static Action<string, string>? RequestSideChatTermExplanation { get; set; }
 
     private static readonly Regex DisplayBlock = new(
         @"^[ \t]*(?<formula>\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$)[ \t]*$", RegexOptions.Multiline);
@@ -98,6 +108,12 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
         set => SetValue(HideSourceReferencesProperty, value);
     }
 
+    public bool IsExpertReviewMode
+    {
+        get => (bool)GetValue(IsExpertReviewModeProperty);
+        set => SetValue(IsExpertReviewModeProperty, value);
+    }
+
     public RagFormattedText()
     {
         IsReadOnly = true;
@@ -134,7 +150,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
     private static void RefreshDocument(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var view = (RagFormattedText)sender;
-        view.Document = BuildDocument(view.Markup ?? "", view.Citations, view.HideSourceReferences);
+        view.Document = BuildDocument(view.Markup ?? "", view.Citations, view.HideSourceReferences, view.IsExpertReviewMode);
     }
 
     internal static string CitationLabel(string id) =>
@@ -142,7 +158,11 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             ? "依据 " + id[1..]
             : "依据 " + id;
 
-    public static FlowDocument BuildDocument(string text, IReadOnlyList<LocalChatEvidence>? citations, bool hideSourceReferences)
+    public static FlowDocument BuildDocument(
+        string text,
+        IReadOnlyList<LocalChatEvidence>? citations,
+        bool hideSourceReferences,
+        bool isExpertReviewMode = false)
     {
         var document = new FlowDocument { PagePadding = new Thickness(0), LineHeight = 22 };
         var sources = (citations ?? []).ToDictionary(source => source.Id, StringComparer.OrdinalIgnoreCase);
@@ -154,7 +174,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
         var start = 0;
         foreach (Match match in DisplayBlock.Matches(normalized))
         {
-            AddTextBlocks(document, normalized[start..match.Index], sources);
+            AddTextBlocks(document, normalized[start..match.Index], sources, isExpertReviewMode);
             var token = match.Groups["formula"].Value;
             var formulaParagraph = new Paragraph
             {
@@ -166,7 +186,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             document.Blocks.Add(formulaParagraph);
             start = match.Index + match.Length;
         }
-        AddTextBlocks(document, normalized[start..], sources);
+        AddTextBlocks(document, normalized[start..], sources, isExpertReviewMode);
         return document;
     }
 
@@ -184,7 +204,7 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
     }
 
     private static void AddTextBlocks(FlowDocument document, string text,
-        IReadOnlyDictionary<string, LocalChatEvidence> sources)
+        IReadOnlyDictionary<string, LocalChatEvidence> sources, bool isExpertReviewMode = false)
     {
         var lines = text.Split('\n');
         var afterBlank = false;
@@ -193,6 +213,31 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
+            if (!inCodeBlock && line.TrimStart().StartsWith(":::expert", StringComparison.OrdinalIgnoreCase))
+            {
+                var headerRaw = line.TrimStart()[":::expert".Length..].Trim();
+                var headerTitle = string.IsNullOrWhiteSpace(headerRaw)
+                    ? "展开查看专业审图数据明细（工况矩阵 / 分域应力 / 控制单元坐标）"
+                    : headerRaw;
+                var innerLines = new List<string>();
+                var closeIdx = i + 1;
+                while (closeIdx < lines.Length && !string.Equals(lines[closeIdx].Trim(), ":::", StringComparison.Ordinal))
+                {
+                    innerLines.Add(lines[closeIdx]);
+                    closeIdx++;
+                }
+
+                var innerText = string.Join("\n", innerLines).Trim();
+                if (!string.IsNullOrWhiteSpace(innerText))
+                {
+                    document.Blocks.Add(BuildExpertDetailExpanderBlock(headerTitle, innerText, sources, isExpertReviewMode));
+                }
+
+                afterBlank = false;
+                i = closeIdx < lines.Length ? closeIdx : lines.Length - 1;
+                continue;
+            }
+
             if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
             {
                 inCodeBlock = !inCodeBlock;
@@ -440,30 +485,38 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
     }
 
     private static void AddInlines(InlineCollection target, string text,
-        IReadOnlyDictionary<string, LocalChatEvidence> sources, bool allowBold = true)
+        IReadOnlyDictionary<string, LocalChatEvidence> sources, bool allowBold = true, HashSet<string>? seenGlossaryKeys = null)
     {
+        seenGlossaryKeys ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var position = 0;
         foreach (Match match in InlineToken.Matches(text))
         {
-            if (position < match.Index) target.Add(new Run(text[position..match.Index]));
+            if (position < match.Index) AddPlainTextWithGlossary(target, text[position..match.Index], seenGlossaryKeys);
             if (match.Groups["formula"].Success)
             {
                 AddFormulaInlines(target, match.Value);
             }
             else if (match.Groups["code"].Success)
             {
-                target.Add(new Run(" " + match.Value[1..^1] + " ")
+                var rawCode = match.Value[1..^1].Trim();
+                var codeGlossary = EngineeringGlossaryAndScenarioService.TryLookup(rawCode);
+                var codeRun = new Run(" " + match.Value[1..^1] + " ")
                 {
                     FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
                     Background = InlineCodeBackground,
                     Foreground = InlineCodeForeground
-                });
+                };
+                if (codeGlossary is not null)
+                {
+                    AttachGlossaryInteraction(codeRun, codeGlossary, addDottedUnderline: false);
+                }
+                target.Add(codeRun);
             }
             else if (match.Groups["strong"].Success && allowBold)
             {
                 var bold = new Bold();
                 var content = match.Groups["stars"].Success ? match.Groups["stars"] : match.Groups["underscores"];
-                AddInlines(bold.Inlines, content.Value, sources, allowBold: false);
+                AddInlines(bold.Inlines, content.Value, sources, allowBold: false, seenGlossaryKeys: seenGlossaryKeys);
                 target.Add(bold);
             }
             else if (match.Groups["link"].Success)
@@ -494,11 +547,213 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             }
             else
             {
-                target.Add(new Run(match.Value));
+                AddPlainTextWithGlossary(target, match.Value, seenGlossaryKeys);
             }
             position = match.Index + match.Length;
         }
-        if (position < text.Length) target.Add(new Run(text[position..]));
+        if (position < text.Length) AddPlainTextWithGlossary(target, text[position..], seenGlossaryKeys);
+    }
+
+    private static readonly TextDecorationCollection GlossaryUnderlineDecorations = CreateGlossaryUnderline();
+
+    private static TextDecorationCollection CreateGlossaryUnderline()
+    {
+        var pen = new System.Windows.Media.Pen(BrushFromRgb(2, 132, 199), 1.15)
+        {
+            DashStyle = DashStyles.Dot
+        };
+        pen.Freeze();
+        var dec = new TextDecoration
+        {
+            Location = TextDecorationLocation.Underline,
+            Pen = pen,
+            PenThicknessUnit = TextDecorationUnit.Pixel
+        };
+        dec.Freeze();
+        var col = new TextDecorationCollection { dec };
+        col.Freeze();
+        return col;
+    }
+
+    private static void AddPlainTextWithGlossary(InlineCollection target, string segment, HashSet<string> seenGlossaryKeys)
+    {
+        if (string.IsNullOrEmpty(segment))
+        {
+            return;
+        }
+
+        var pos = 0;
+        foreach (Match m in EngineeringGlossaryAndScenarioService.TokenMatcher.Matches(segment))
+        {
+            var entry = EngineeringGlossaryAndScenarioService.TryLookup(m.Value);
+            if (entry is null || !seenGlossaryKeys.Add(entry.Key))
+            {
+                continue;
+            }
+
+            if (pos < m.Index)
+            {
+                target.Add(new Run(segment[pos..m.Index]));
+            }
+
+            var termRun = new Run(m.Value)
+            {
+                Foreground = BrushFromRgb(3, 105, 161)
+            };
+            AttachGlossaryInteraction(termRun, entry, addDottedUnderline: true);
+            target.Add(termRun);
+            pos = m.Index + m.Length;
+        }
+
+        if (pos < segment.Length)
+        {
+            target.Add(new Run(segment[pos..]));
+        }
+    }
+
+    private static void AttachGlossaryInteraction(Run run, GlossaryTermEntry entry, bool addDottedUnderline)
+    {
+        if (addDottedUnderline)
+        {
+            run.TextDecorations = GlossaryUnderlineDecorations;
+        }
+
+        run.Cursor = Cursors.Hand;
+        ToolTipService.SetInitialShowDelay(run, 180);
+        ToolTipService.SetShowDuration(run, 18000);
+
+        var tipPanel = new StackPanel { MaxWidth = 360 };
+        tipPanel.Children.Add(new TextBlock
+        {
+            Text = "📖 " + entry.DisplayTitle,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 12.5,
+            Foreground = BrushFromRgb(15, 41, 74),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 5)
+        });
+        tipPanel.Children.Add(new TextBlock
+        {
+            Text = entry.PlainSummary,
+            FontSize = 12,
+            LineHeight = 18,
+            Foreground = BrushFromRgb(30, 41, 59),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 6)
+        });
+        tipPanel.Children.Add(new Border
+        {
+            Background = BrushFromRgb(240, 249, 255),
+            BorderBrush = BrushFromRgb(186, 230, 253),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(7, 4, 7, 4),
+            Margin = new Thickness(0, 0, 0, 5),
+            Child = new TextBlock
+            {
+                Text = "📐 专业依据：" + entry.StandardReference,
+                FontSize = 11,
+                Foreground = BrushFromRgb(3, 105, 161),
+                TextWrapping = TextWrapping.Wrap
+            }
+        });
+        tipPanel.Children.Add(new TextBlock
+        {
+            Text = "💡 左键点击此术语 ➔ 在右侧「侧边对话」展开深度白话讲解",
+            FontSize = 10.5,
+            Foreground = BrushFromRgb(100, 116, 139),
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        run.ToolTip = new System.Windows.Controls.ToolTip
+        {
+            Background = Brushes.White,
+            BorderBrush = BrushFromRgb(148, 163, 184),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(10, 8, 10, 8),
+            Content = tipPanel
+        };
+
+        run.MouseLeftButtonDown += (_, e) =>
+        {
+            if (RequestSideChatTermExplanation is not null)
+            {
+                e.Handled = true;
+                RequestSideChatTermExplanation(entry.DisplayTitle, entry.AskSideChatPrompt);
+            }
+        };
+    }
+
+    private static Block BuildExpertDetailExpanderBlock(
+        string headerTitle,
+        string innerMarkdown,
+        IReadOnlyDictionary<string, LocalChatEvidence> sources,
+        bool isExpertReviewMode)
+    {
+        var innerViewer = new RagFormattedText
+        {
+            Margin = new Thickness(0, 6, 0, 2),
+            FontSize = 13.2
+        };
+        innerViewer.Document = BuildDocument(
+            innerMarkdown,
+            sources.Values.ToList(),
+            hideSourceReferences: false,
+            isExpertReviewMode: true);
+
+        var headerDock = new DockPanel { LastChildFill = true };
+        var modeBadge = new Border
+        {
+            Background = BrushFromRgb(224, 242, 254),
+            BorderBrush = BrushFromRgb(186, 230, 253),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 1.5, 6, 1.5),
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock
+            {
+                Text = "专业审图明细",
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = BrushFromRgb(3, 105, 161)
+            }
+        };
+        DockPanel.SetDock(modeBadge, Dock.Right);
+        headerDock.Children.Add(modeBadge);
+        headerDock.Children.Add(new TextBlock
+        {
+            Text = "📐 " + headerTitle,
+            FontSize = 12.5,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = BrushFromRgb(15, 41, 74),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        var expander = new Expander
+        {
+            IsExpanded = isExpertReviewMode,
+            Header = headerDock,
+            Content = innerViewer,
+            Cursor = Cursors.Hand
+        };
+
+        var containerBorder = new Border
+        {
+            Background = BrushFromRgb(248, 250, 252),
+            BorderBrush = BrushFromRgb(203, 213, 225),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(10, 6, 10, 6),
+            Margin = new Thickness(0, 4, 0, 6),
+            Child = expander
+        };
+
+        return new BlockUIContainer(containerBorder)
+        {
+            Margin = new Thickness(0, 4, 0, 6)
+        };
     }
 
     private static void AddFormulaInlines(InlineCollection target, string token)

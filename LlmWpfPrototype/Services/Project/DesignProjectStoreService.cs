@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Cad;
 using LlmWpfPrototype.Services.Design;
 
 namespace LlmWpfPrototype.Services.Project;
@@ -54,8 +55,20 @@ public sealed class DesignProjectStoreService
     public IReadOnlyList<DesignProjectRecord> Projects => _projects;
 
     public DesignProjectRecord? ActiveProject =>
-        _projects.FirstOrDefault(p => string.Equals(p.Id, _activeProjectId, StringComparison.OrdinalIgnoreCase))
-        ?? _projects.FirstOrDefault();
+        string.IsNullOrWhiteSpace(_activeProjectId)
+            ? null
+            : _projects.FirstOrDefault(p => string.Equals(p.Id, _activeProjectId, StringComparison.OrdinalIgnoreCase));
+
+    public void ClearActiveProject()
+    {
+        if (string.IsNullOrEmpty(_activeProjectId))
+        {
+            return;
+        }
+
+        _activeProjectId = string.Empty;
+        SaveIndex();
+    }
 
     public DesignProjectRecord CreateProject(string? customName = null)
     {
@@ -334,6 +347,17 @@ public sealed class DesignProjectStoreService
         project.IsArchived = !project.IsArchived;
         project.UpdatedAt = DateTime.Now;
         SaveProject(project);
+
+        if (project.IsArchived && string.Equals(_activeProjectId, projectId, StringComparison.OrdinalIgnoreCase))
+        {
+            _activeProjectId = _projects.FirstOrDefault(p => !p.IsArchived)?.Id ?? string.Empty;
+            SaveIndex();
+        }
+        else if (!project.IsArchived && string.IsNullOrWhiteSpace(_activeProjectId))
+        {
+            _activeProjectId = project.Id;
+            SaveIndex();
+        }
     }
 
     public bool DeleteConversation(string projectId, string conversationId)
@@ -384,7 +408,7 @@ public sealed class DesignProjectStoreService
 
         if (string.Equals(_activeProjectId, projectId, StringComparison.OrdinalIgnoreCase))
         {
-            _activeProjectId = _projects.FirstOrDefault()?.Id ?? string.Empty;
+            _activeProjectId = _projects.FirstOrDefault(p => !p.IsArchived)?.Id ?? string.Empty;
         }
 
         SaveIndex();
@@ -644,6 +668,75 @@ public sealed class DesignProjectStoreService
         return result;
     }
 
+    public async Task<DesignReleaseExecutionResult> ExecuteProjectFreezeAndReleaseAsync(
+        string projectId,
+        string reportsRootDirectory,
+        bool? export2DDrawingsOverride = null,
+        string? companyNameOverride = null,
+        string? bridgeProjectNameOverride = null,
+        string? docPrefixOverride = null,
+        string? drawingDocPrefixOverride = null,
+        string? releaseNotes = null,
+        AutoCad2DExportOptions? cad2DOptionsOverride = null,
+        Cad2DExportRunnerDelegate? cad2DRunnerOverride = null,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default)
+    {
+        var project = GetProjectById(projectId) ?? ActiveProject
+            ?? throw new InvalidOperationException("当前没有可定型发布的设计项目。");
+        var conversations = project.Conversations
+            .Select(summary => (summary, TryLoadConversation(project.Id, summary.Id)))
+            .ToList();
+        var result = await DesignReleaseGateService.ExecuteFreezeAndReleaseAsync(
+            project,
+            conversations,
+            reportsRootDirectory,
+            export2DDrawingsOverride,
+            companyNameOverride,
+            bridgeProjectNameOverride,
+            docPrefixOverride,
+            drawingDocPrefixOverride,
+            releaseNotes,
+            cad2DOptionsOverride,
+            cad2DRunnerOverride,
+            onProgress,
+            ct);
+        if (result.Succeeded)
+        {
+            SaveProject(project);
+        }
+        return result;
+    }
+
+    public async Task<DesignRelease2DSupplementResult> SupplementProjectRelease2DDrawingsAsync(
+        string projectId,
+        string reportsRootDirectory,
+        string? targetReleaseTag = null,
+        string? companyNameOverride = null,
+        string? bridgeProjectNameOverride = null,
+        string? drawingDocPrefixOverride = null,
+        AutoCad2DExportOptions? cad2DOptionsOverride = null,
+        Cad2DExportRunnerDelegate? cad2DRunnerOverride = null,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default)
+    {
+        var project = GetProjectById(projectId) ?? ActiveProject
+            ?? throw new InvalidOperationException("当前没有可补打图纸的设计项目。");
+        var result = await DesignReleaseGateService.Supplement2DDrawingsForReleaseAsync(
+            project,
+            reportsRootDirectory,
+            targetReleaseTag,
+            companyNameOverride,
+            bridgeProjectNameOverride,
+            drawingDocPrefixOverride,
+            cad2DOptionsOverride,
+            cad2DRunnerOverride,
+            onProgress,
+            ct);
+        SaveProject(project);
+        return result;
+    }
+
     private void LoadOrInitialize()
     {
         var indexPath = GetIndexFilePath();
@@ -708,10 +801,18 @@ public sealed class DesignProjectStoreService
         {
             _activeProjectId = string.Empty;
         }
-        else if (!_projects.Any(p => string.Equals(p.Id, _activeProjectId, StringComparison.OrdinalIgnoreCase)))
+        else
         {
-            _activeProjectId = _projects[0].Id;
-            SaveIndex();
+            var matchedActive = _projects.FirstOrDefault(p => string.Equals(p.Id, _activeProjectId, StringComparison.OrdinalIgnoreCase));
+            if (matchedActive is null || matchedActive.IsArchived)
+            {
+                var nextNonArchived = _projects.FirstOrDefault(p => !p.IsArchived)?.Id ?? string.Empty;
+                if (!string.Equals(_activeProjectId, nextNonArchived, StringComparison.OrdinalIgnoreCase))
+                {
+                    _activeProjectId = nextNonArchived;
+                    SaveIndex();
+                }
+            }
         }
     }
 

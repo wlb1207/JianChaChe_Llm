@@ -949,7 +949,7 @@ public sealed partial class MainViewModel : ObservableObject
                         _projectStore.SaveProject(activeProjGuard);
                     }
                     AppendLogForTask(task, "[FiveDomainCAD] BlockedByGuardrail=True; Dispatched=False");
-                    AddAssistantMessageForTask(task, fiveDomainCadPlan.GuardrailBlockMessage);
+                    AddAssistantMessageForTask(task, fiveDomainCadPlan.GuardrailBlockMessage, sourceBadgeText: "⚙️ 本机工程护栏", sourceKind: "LocalEngine");
                     RecordConversationTurnForTask(task, input, fiveDomainCadPlan.GuardrailBlockMessage);
                     return;
                 }
@@ -1139,10 +1139,13 @@ public sealed partial class MainViewModel : ObservableObject
 
                         if (streamingBubble is null)
                         {
+                            var (streamBadge, streamKind) = ResolveLlmReplySourceBadge();
                             streamingBubble = new ChatMessage
                             {
                                 IsUser = false,
                                 RoleDisplay = "智能设计助手",
+                                SourceBadgeText = streamBadge,
+                                SourceKind = streamKind,
                                 Text = textToDisplay
                             };
                             ChatMessages.Add(streamingBubble);
@@ -1305,7 +1308,7 @@ public sealed partial class MainViewModel : ObservableObject
                     ? replyOnlyIntent.FallbackReply
                     : BuildQuestionOnlySafetyReply(input);
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
-                AddAssistantMessageForTask(task, fallbackReply);
+                AddAssistantMessageForTask(task, fallbackReply, sourceBadgeText: "⚙️ 本地安全兜底", sourceKind: "LocalEngine");
                 RecordConversationTurnForTask(task, input, fallbackReply);
                 if (IsTaskActiveOnUi(task))
                 {
@@ -1348,6 +1351,10 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (replyOnlyIntent is not null)
             {
+                var isTimeout = ex is TimeoutException ||
+                                ex.InnerException is TimeoutException ||
+                                (ex is TaskCanceledException && !task.Cancellation.IsCancellationRequested) ||
+                                ex.Message.Contains("超时", StringComparison.OrdinalIgnoreCase);
                 SetLlmRuntimeStatus("异常", $"ChatGPT 连接异常：{ex.Message}，点击立即重试");
                 if (IsTaskActiveOnUi(task) && _pendingBusinessPlan is null)
                 {
@@ -1357,18 +1364,48 @@ public sealed partial class MainViewModel : ObservableObject
                 }
                 if (IsTaskActiveOnUi(task))
                 {
-                    StatusMessage = "LLM 调用失败，已使用本地安全说明。";
+                    StatusMessage = isTimeout
+                        ? "云端大模型响应超时，请点击重试或稍后再试。"
+                        : "LLM 调用失败，已使用本地安全说明。";
                 }
                 AppendLogForTask(task, $"[AI] LLM 处理失败：{ex.Message}", ex, "MainViewModel");
                 AppendLogForTask(task, "[IntentGuard] FallbackLocalReply=True");
-                AppendLogForTask(task, "[IntentGuard] FallbackReason=LLMFailed");
+                AppendLogForTask(task, isTimeout ? "[IntentGuard] FallbackReason=LLMTimeout" : "[IntentGuard] FallbackReason=LLMFailed");
                 AppendLogForTask(task, "[IntentGuard] LlmLocalReplyFallback=True");
                 AppendLogForTask(task, "[IntentGuard] LocalReplyMode=Template");
-                var fallbackReply = !string.IsNullOrWhiteSpace(replyOnlyIntent.FallbackReply)
-                    ? replyOnlyIntent.FallbackReply
-                    : BuildQuestionOnlySafetyReply(input);
+                string fallbackReply;
+                IReadOnlyList<ChatSuggestedAction>? fallbackActions = null;
+                if (isTimeout)
+                {
+                    fallbackReply =
+                        $"⚠️ **云端大模型本次响应超时（等待超过 {_options.TimeoutSeconds} s 未返回正文）**\n\n" +
+                        "- 上游大模型网关当前响应较慢，您的提问与项目参数均已完整保留，未修改任何模型。\n" +
+                        "- 请点击下方 **「🔄 立即重试」** 重新发送，或直接选择下方本机 ANSYS 实算 / 自主寻优入口。";
+                    var retryList = new List<ChatSuggestedAction>
+                    {
+                        new("🔄 立即重试刚才的提问", input, "Explore")
+                    };
+                    if (_pendingTurnSuggestedActions.Count > 0)
+                    {
+                        retryList.AddRange(_pendingTurnSuggestedActions.Take(3));
+                        _pendingTurnSuggestedActions = [];
+                    }
+                    fallbackActions = retryList;
+                }
+                else
+                {
+                    fallbackReply = !string.IsNullOrWhiteSpace(replyOnlyIntent.FallbackReply)
+                        ? replyOnlyIntent.FallbackReply
+                        : BuildQuestionOnlySafetyReply(input);
+                }
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
-                AddAssistantMessageForTask(task, fallbackReply);
+                AddAssistantMessageForTask(
+                    task,
+                    fallbackReply,
+                    suggestedActions: fallbackActions,
+                    sourceUserInput: input,
+                    sourceBadgeText: isTimeout ? "⚙️ 云端超时兜底" : "⚙️ 本地安全兜底",
+                    sourceKind: "LocalEngine");
                 RecordConversationTurnForTask(task, input, fallbackReply);
                 if (IsTaskActiveOnUi(task))
                 {
@@ -1512,14 +1549,30 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    private (string BadgeText, string SourceKind) ResolveLlmReplySourceBadge(bool isVisionTurn = false)
+    {
+        if (isVisionTurn)
+        {
+            return _llmService.IsLiveLlmAvailable
+                ? ("🧠 云端大模型工程识图", "Llm")
+                : ("⚙️ 离线模拟识图", "LocalEngine");
+        }
+
+        return _llmService.IsLiveLlmAvailable
+            ? ("🧠 云端大模型推理", "Llm")
+            : ("⚙️ 离线模拟回复", "LocalEngine");
+    }
+
     private async Task HandleParsedResultAsync(
         LlmParseResult parseResult,
         string rawResponse,
         string userInput,
         ReplyOnlyIntentContext? replyOnlyIntent = null,
         bool isConfirmedCadPlan = false,
-        ActiveConversationTask? task = null)
+        ActiveConversationTask? task = null,
+        bool isVisionTurn = false)
     {
+        var (llmBadgeText, llmSourceKind) = ResolveLlmReplySourceBadge(isVisionTurn);
         if (replyOnlyIntent is not null)
         {
             AppendLogForTask(task, "[IntentGuard] ReplyOnlyMode=True");
@@ -1572,8 +1625,14 @@ public sealed partial class MainViewModel : ObservableObject
                 ? BuildStarterSuggestedActions(IsModelOpenForLocalReply())
                 : null;
             AppendLogForTask(task, $"[AI Reply] {finalReplyOnlyText}");
-            AddAssistantMessageForTask(task, finalReplyOnlyText, suggestedActions: starterActions, sourceUserInput: userInput);
+            AddAssistantMessageForTask(task, finalReplyOnlyText, suggestedActions: starterActions, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
             RecordConversationTurnForTask(task, userInput, finalReplyOnlyText);
+            if (IsTaskActiveOnUi(task))
+            {
+                StatusMessage = replyOnlyIntent.Intent is UserIntentKind.Greeting or UserIntentKind.CapabilityQuestion
+                    ? "已就绪，请输入您的设计需求。"
+                    : "已完成大模型工程分析。";
+            }
             return;
         }
 
@@ -1595,7 +1654,7 @@ public sealed partial class MainViewModel : ObservableObject
             var questionReply = BuildBlockedActionSafetyReply(parseResult);
             AppendLogForTask(task, "[IntentGuard] AssistantReplyRewrittenBecauseActionBlocked=True");
             AppendLogForTask(task, $"[AI Reply] {questionReply}");
-            AddAssistantMessageForTask(task, questionReply, sourceUserInput: userInput);
+            AddAssistantMessageForTask(task, questionReply, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
             RecordConversationTurnForTask(task, userInput, questionReply);
             return;
         }
@@ -1603,7 +1662,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (TryBuildDeterministicValidationReply(parseResult, out var validationReply))
         {
             AppendLogForTask(task, $"[AI Reply] {validationReply}");
-            AddAssistantMessageForTask(task, validationReply, sourceUserInput: userInput);
+            AddAssistantMessageForTask(task, validationReply, sourceUserInput: userInput, sourceBadgeText: "⚙️ 本机工程护栏", sourceKind: "LocalEngine");
             RecordConversationTurnForTask(task, userInput, validationReply);
             return;
         }
@@ -1637,7 +1696,7 @@ public sealed partial class MainViewModel : ObservableObject
                     _projectStore.SaveProject(activeProjGuard);
                 }
                 AppendLogForTask(task, "[FiveDomainCAD] BridgedFromLlmBlockedByGuardrail=True; Dispatched=False");
-                AddAssistantMessageForTask(task, earlyBridgedPlan.GuardrailBlockMessage);
+                AddAssistantMessageForTask(task, earlyBridgedPlan.GuardrailBlockMessage, sourceBadgeText: "⚙️ 本机工程护栏", sourceKind: "LocalEngine");
                 RecordConversationTurnForTask(task, userInput, earlyBridgedPlan.GuardrailBlockMessage);
                 return;
             }
@@ -1663,7 +1722,7 @@ public sealed partial class MainViewModel : ObservableObject
                 succeeded: false,
                 fallbackReply: "当前信息还不够完整，请补充缺少的构件或参数。");
             AppendLogForTask(task, $"[AI Reply] {confirmationReply}");
-            AddAssistantMessageForTask(task, confirmationReply, sourceUserInput: userInput);
+            AddAssistantMessageForTask(task, confirmationReply, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
             RecordConversationTurnForTask(task, userInput, confirmationReply);
             return;
         }
@@ -1687,14 +1746,14 @@ public sealed partial class MainViewModel : ObservableObject
             if (!string.IsNullOrWhiteSpace(safeReply))
             {
                 AppendLogForTask(task, $"[AI Reply] {safeReply}");
-                AddAssistantMessageForTask(task, safeReply, sourceUserInput: userInput);
+                AddAssistantMessageForTask(task, safeReply, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
                 RecordConversationTurnForTask(task, userInput, safeReply);
             }
             else
             {
                 const string fallbackReply = "我没有解析到可执行动作，请换一种说法或提供更明确的参数。";
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
-                AddAssistantMessageForTask(task, fallbackReply, sourceUserInput: userInput);
+                AddAssistantMessageForTask(task, fallbackReply, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
                 RecordConversationTurnForTask(task, userInput, fallbackReply);
             }
 
@@ -1716,7 +1775,7 @@ public sealed partial class MainViewModel : ObservableObject
                 succeeded: false,
                 fallbackReply: "当前还没有形成完整的修改请求，请补充明确的构件和尺寸参数。");
             AppendLogForTask(task, $"[AI Reply] {blockedReply}");
-            AddAssistantMessageForTask(task, blockedReply, sourceUserInput: userInput);
+            AddAssistantMessageForTask(task, blockedReply, sourceUserInput: userInput, sourceBadgeText: llmBadgeText, sourceKind: llmSourceKind);
             RecordConversationTurnForTask(task, userInput, blockedReply);
             return;
         }
@@ -4718,7 +4777,11 @@ public sealed partial class MainViewModel : ObservableObject
         });
     }
 
-    private void AddAssistantMessage(string message, IReadOnlyList<ChatSuggestedAction>? suggestedActions = null)
+    private void AddAssistantMessage(
+        string message,
+        IReadOnlyList<ChatSuggestedAction>? suggestedActions = null,
+        string? sourceBadgeText = null,
+        string? sourceKind = null)
     {
         IReadOnlyList<ChatSuggestedAction> resolvedActions = suggestedActions ?? [];
         if (resolvedActions.Count == 0 &&
@@ -4737,6 +4800,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsUser = false,
             RoleDisplay = "AI",
+            SourceBadgeText = sourceBadgeText ?? string.Empty,
+            SourceKind = sourceKind ?? string.Empty,
             Text = message,
             SuggestedActions = resolvedActions,
             ContextualFigures = contextualFigures

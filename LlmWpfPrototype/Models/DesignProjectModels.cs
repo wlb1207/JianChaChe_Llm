@@ -198,6 +198,10 @@ public sealed class PersistedChatMessage
 
     public string RoleDisplay { get; set; } = string.Empty;
 
+    public string SourceBadgeText { get; set; } = string.Empty;
+
+    public string SourceKind { get; set; } = string.Empty;
+
     public string Text { get; set; } = string.Empty;
 
     public bool IsLocalKnowledgeReply { get; set; }
@@ -222,6 +226,8 @@ public sealed class PersistedChatMessage
     {
         IsUser = IsUser,
         RoleDisplay = RoleDisplay,
+        SourceBadgeText = SourceBadgeText ?? string.Empty,
+        SourceKind = SourceKind ?? string.Empty,
         Text = Text,
         IsLocalKnowledgeReply = IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = IsSystemWelcomeAnchor || IsLegacySystemWelcomeText(IsUser, IsLocalKnowledgeReply, Text),
@@ -250,6 +256,8 @@ public sealed class PersistedChatMessage
     {
         IsUser = message.IsUser,
         RoleDisplay = message.RoleDisplay,
+        SourceBadgeText = message.SourceBadgeText,
+        SourceKind = message.SourceKind,
         Text = message.Text,
         IsLocalKnowledgeReply = message.IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = message.IsSystemWelcomeAnchor,
@@ -388,8 +396,12 @@ public sealed class FiveDomainStateRecord
     public double RatedLiveLoadKg { get; set; } = 1600.0;
     public decimal PortalTf { get; set; } = 7.0m;
     public decimal PortalTw { get; set; } = 10.0m;
+    public decimal GuardrailB { get; set; } = 30.0m;
     public decimal GuardrailT { get; set; } = 3.0m;
     public decimal FlangeT { get; set; } = 20.0m;
+    public string CorrosionLevel { get; set; } = "Moderate";
+    public string FatigueWorkClass { get; set; } = "E4";
+    public double WindPressurePa { get; set; } = 125.0;
     public string TrussMaterialCode { get; set; } = "Q355B";
     public string PortalMaterialCode { get; set; } = "Q355B";
     public string GuardrailMaterialCode { get; set; } = "Q355B";
@@ -397,6 +409,21 @@ public sealed class FiveDomainStateRecord
     public string MaterialPresetId { get; set; } = "ALL_STEEL_Q355B";
     public string Source { get; set; } = "母型基准";
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+    [JsonIgnore]
+    public CorrosionEnvironmentLevel CorrosionLevelEnum => CorrosionLevel?.Trim() switch
+    {
+        var s when string.Equals(s, "Mild", StringComparison.OrdinalIgnoreCase) => CorrosionEnvironmentLevel.Mild,
+        var s when string.Equals(s, "Severe", StringComparison.OrdinalIgnoreCase) => CorrosionEnvironmentLevel.Severe,
+        _ => CorrosionEnvironmentLevel.Moderate
+    };
+
+    [JsonIgnore]
+    public string WindLevelLabel => WindPressurePa >= 240.0
+        ? $"8级强阵风（{WindPressurePa:0} Pa）"
+        : WindPressurePa >= 160.0
+            ? $"7级强风（{WindPressurePa:0} Pa）"
+            : $"6级常规风（{WindPressurePa:0} Pa）";
 
     [JsonIgnore]
     public bool IsAluminumDeck => PlateMatRatio < 0.6 ||
@@ -416,14 +443,16 @@ public sealed class FiveDomainStateRecord
 
     [JsonIgnore]
     public string PlateSpecText => IsAluminumDeck
-        ? $"{EffectivePlateMaterialCode}铝 {PlateMidT:0.#} mm"
+        ? (PlateMidT == PlateIncT
+            ? $"{EffectivePlateMaterialCode}铝 {PlateMidT:0.#} mm"
+            : $"中跨铝 {PlateMidT:0.#} / 斜段铝 {PlateIncT:0.#} mm")
         : PlateMidT == PlateIncT
             ? $"{EffectivePlateMaterialCode}钢 {PlateMidT:0.#} mm"
             : $"中跨钢 {PlateMidT:0.#} / 斜段钢 {PlateIncT:0.#} mm";
 
     [JsonIgnore]
     public string CompactSummary =>
-        $"上弦 {UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}、下弦 {LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}、端柱 t{Col70T:0.#}、腹杆 t{WebT:0.#}、端塔/爬梯 t{TowerT:0.#}、门架 H150(翼缘{PortalTf:0.#}/腹板{PortalTw:0.#})、走道板 {PlateSpecText}、护栏 t{GuardrailT:0.#}、法兰 t{FlangeT:0.#}" +
+        $"上弦 {UpperB:0.#}×{UpperH:0.#}×{UpperT:0.#}、下弦 {LowerB:0.#}×{LowerH:0.#}×{LowerT:0.#}、端柱 t{Col70T:0.#}、腹杆 t{WebT:0.#}、端塔/爬梯 t{TowerT:0.#}、门架 H150(翼缘{PortalTf:0.#}/腹板{PortalTw:0.#})、走道板 {PlateSpecText}、护栏 {GuardrailB:0.#}×{GuardrailB:0.#}×{GuardrailT:0.#}、法兰 t{FlangeT:0.#}" +
         (IsAluminumTruss || !string.Equals(TrussMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase) || !string.Equals(PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase)
             ? $"（主桁架{TrussMaterialCode}/门架{PortalMaterialCode}/护栏{GuardrailMaterialCode}）"
             : string.Empty);
@@ -435,9 +464,15 @@ public sealed class FiveDomainStateRecord
         PlateMidT, PlateIncT,
         PlateMatRatio, RatedLiveLoadKg,
         PortalTf, PortalTw, GuardrailT, FlangeT,
-        TrussMaterialCode, PortalMaterialCode, GuardrailMaterialCode, EffectivePlateMaterialCode);
+        TrussMaterialCode, PortalMaterialCode, GuardrailMaterialCode, EffectivePlateMaterialCode,
+        GuardrailB > 0m ? GuardrailB : 30.0m,
+        WindPressurePa > 0.0 ? WindPressurePa : 125.0);
 
-    public static FiveDomainStateRecord FromParameterTarget(FiveDomainParameterTarget target, string source)
+    public static FiveDomainStateRecord FromParameterTarget(
+        FiveDomainParameterTarget target,
+        string source,
+        string? corrosionLevel = null,
+        string? fatigueWorkClass = null)
     {
         var plateCode = !string.IsNullOrWhiteSpace(target.PlateMaterialCode)
             ? target.PlateMaterialCode
@@ -462,8 +497,12 @@ public sealed class FiveDomainStateRecord
             RatedLiveLoadKg = target.RatedLiveLoadKg,
             PortalTf = target.PortalTf,
             PortalTw = target.PortalTw,
+            GuardrailB = target.GuardrailB > 0m ? target.GuardrailB : 30.0m,
             GuardrailT = target.GuardrailT,
             FlangeT = target.FlangeT,
+            CorrosionLevel = string.IsNullOrWhiteSpace(corrosionLevel) ? "Moderate" : corrosionLevel,
+            FatigueWorkClass = string.IsNullOrWhiteSpace(fatigueWorkClass) ? "E4" : fatigueWorkClass,
+            WindPressurePa = target.WindPressurePa > 0.0 ? target.WindPressurePa : 125.0,
             TrussMaterialCode = trussCode,
             PortalMaterialCode = portalCode,
             GuardrailMaterialCode = guardCode,
@@ -491,8 +530,12 @@ public sealed class FiveDomainStateRecord
         RatedLiveLoadKg = RatedLiveLoadKg,
         PortalTf = PortalTf,
         PortalTw = PortalTw,
+        GuardrailB = GuardrailB > 0m ? GuardrailB : 30.0m,
         GuardrailT = GuardrailT,
         FlangeT = FlangeT,
+        CorrosionLevel = string.IsNullOrWhiteSpace(CorrosionLevel) ? "Moderate" : CorrosionLevel,
+        FatigueWorkClass = string.IsNullOrWhiteSpace(FatigueWorkClass) ? "E4" : FatigueWorkClass,
+        WindPressurePa = WindPressurePa > 0.0 ? WindPressurePa : 125.0,
         TrussMaterialCode = TrussMaterialCode,
         PortalMaterialCode = PortalMaterialCode,
         GuardrailMaterialCode = GuardrailMaterialCode,
@@ -503,6 +546,40 @@ public sealed class FiveDomainStateRecord
     };
 
     public static FiveDomainStateRecord CreateBaseline() => new();
+}
+
+public sealed class PersistedFatigueDomainRow
+{
+    public string DomainId { get; set; } = string.Empty;
+    public string DomainName { get; set; } = string.Empty;
+    public int? ControllingElementId { get; set; }
+    public string ControllingLocationMm { get; set; } = string.Empty;
+    public double SigmaMinMpa { get; set; }
+    public double SigmaMaxMpa { get; set; }
+    public double DeltaSigmaMpa { get; set; }
+    public double StressRatioR { get; set; }
+    public double AllowableK3Mpa { get; set; }
+    public double SafetyFactorK3 { get; set; }
+    public double AllowableK4Mpa { get; set; }
+    public double SafetyFactorK4 { get; set; }
+    public string LifeTextK4 { get; set; } = string.Empty;
+
+    public PersistedFatigueDomainRow Clone() => new()
+    {
+        DomainId = DomainId,
+        DomainName = DomainName,
+        ControllingElementId = ControllingElementId,
+        ControllingLocationMm = ControllingLocationMm,
+        SigmaMinMpa = SigmaMinMpa,
+        SigmaMaxMpa = SigmaMaxMpa,
+        DeltaSigmaMpa = DeltaSigmaMpa,
+        StressRatioR = StressRatioR,
+        AllowableK3Mpa = AllowableK3Mpa,
+        SafetyFactorK3 = SafetyFactorK3,
+        AllowableK4Mpa = AllowableK4Mpa,
+        SafetyFactorK4 = SafetyFactorK4,
+        LifeTextK4 = LifeTextK4
+    };
 }
 
 public sealed class FiveDomainSimulationRecord
@@ -564,12 +641,14 @@ public sealed class FiveDomainSimulationRecord
     public string ModalEffMassSummary { get; set; } = string.Empty;
     public string ModalResonanceSummary { get; set; } = string.Empty;
     public string FatigueWorkClass { get; set; } = "E4";
+    public int FatigueEvaluatedElementCount { get; set; }
     public double FatigueMinSafetyFactorK3 { get; set; }
     public double FatigueMinSafetyFactorK4 { get; set; }
     public double FatigueMaxDeltaSigmaMpa { get; set; }
     public string FatigueControllingDomain { get; set; } = string.Empty;
     public bool FatiguePassedK3 { get; set; }
     public string FatigueVerdict { get; set; } = string.Empty;
+    public List<PersistedFatigueDomainRow> FatigueDomains { get; set; } = [];
     public string AutoDiagnosisSummary { get; set; } = string.Empty;
 
     public FiveDomainSimulationRecord Clone() => new()
@@ -631,12 +710,14 @@ public sealed class FiveDomainSimulationRecord
         ModalEffMassSummary = ModalEffMassSummary,
         ModalResonanceSummary = ModalResonanceSummary,
         FatigueWorkClass = FatigueWorkClass,
+        FatigueEvaluatedElementCount = FatigueEvaluatedElementCount,
         FatigueMinSafetyFactorK3 = FatigueMinSafetyFactorK3,
         FatigueMinSafetyFactorK4 = FatigueMinSafetyFactorK4,
         FatigueMaxDeltaSigmaMpa = FatigueMaxDeltaSigmaMpa,
         FatigueControllingDomain = FatigueControllingDomain,
         FatiguePassedK3 = FatiguePassedK3,
         FatigueVerdict = FatigueVerdict,
+        FatigueDomains = FatigueDomains.Select(d => d.Clone()).ToList(),
         AutoDiagnosisSummary = AutoDiagnosisSummary
     };
 }
@@ -756,9 +837,11 @@ public sealed class DesignReleaseRecord
     public string ReleaseTag { get; set; } = "R1";
     public string VersionTag { get; set; } = "V0";
     public DateTime ReleasedAt { get; set; } = DateTime.Now;
+    public string OwnerName { get; set; } = string.Empty;
     public string CompanyName { get; set; } = string.Empty;
     public string BridgeProjectName { get; set; } = string.Empty;
     public string DocNumber { get; set; } = string.Empty;
+    public string DrawingDocPrefix { get; set; } = "JC4.2";
     public string ReleaseFolderName { get; set; } = string.Empty;
     public string WordReportFileName { get; set; } = string.Empty;
     public string ApdlScriptFileName { get; set; } = string.Empty;
@@ -768,14 +851,49 @@ public sealed class DesignReleaseRecord
     public bool AllFourDimensionsVerified { get; set; }
     public string ReleaseNotes { get; set; } = string.Empty;
 
+    // Task 4: 2D Production Drawings (AutoCAD 2024 DWG + 14-Sheet Vector PDF Binder) lifecycle tracking
+    public string Cad2DStatus { get; set; } = "NotRequested"; // Exported | SkippedByUser | DegradedNoAutoCad | ExportFailed | NotRequested
+    public string Cad2DStatusNote { get; set; } = string.Empty;
+    public string Cad2DSubfolder { get; set; } = "2D生产图纸";
+    public string Cad2DBinderPdfRelativePath { get; set; } = string.Empty;
+    public string Cad2DTrussDwgRelativePath { get; set; } = string.Empty;
+    public string Cad2DPortalDwgRelativePath { get; set; } = string.Empty;
+    public int Cad2DSheetPdfCount { get; set; }
+    public int Cad2DVehicleSelfWeightKg { get; set; }
+    public DateTime? Cad2DExportedAt { get; set; }
+
+    [JsonIgnore]
+    public bool IsCad2DExported =>
+        string.Equals(Cad2DStatus, "Exported", StringComparison.OrdinalIgnoreCase) &&
+        Cad2DSheetPdfCount > 0 &&
+        !string.IsNullOrWhiteSpace(Cad2DBinderPdfRelativePath);
+
+    [JsonIgnore]
+    public string MilestoneHeaderText => $"{VersionTag}-{ReleaseTag} · {ReleasedAt:MM-dd HH:mm}";
+
+    [JsonIgnore]
+    public string Cad2DBadgeText => Cad2DStatus switch
+    {
+        "Exported" when Cad2DSheetPdfCount > 0 => $"2D图纸已出 ({Cad2DSheetPdfCount}张)",
+        "SkippedByUser" => "未勾选 2D (可补打)",
+        "DegradedNoAutoCad" => "无CAD降级 (可补打)",
+        "ExportFailed" => "2D待重试 (可补打)",
+        _ => "待补打 2D 图纸"
+    };
+
+    [JsonIgnore]
+    public string Supplement2DButtonText => IsCad2DExported ? "↻ 重出2D图" : "🖨️ 补打2D图纸";
+
     public DesignReleaseRecord Clone() => new()
     {
         ReleaseTag = ReleaseTag,
         VersionTag = VersionTag,
         ReleasedAt = ReleasedAt,
+        OwnerName = OwnerName,
         CompanyName = CompanyName,
         BridgeProjectName = BridgeProjectName,
         DocNumber = DocNumber,
+        DrawingDocPrefix = DrawingDocPrefix,
         ReleaseFolderName = ReleaseFolderName,
         WordReportFileName = WordReportFileName,
         ApdlScriptFileName = ApdlScriptFileName,
@@ -783,7 +901,16 @@ public sealed class DesignReleaseRecord
         ParameterSummary = ParameterSummary,
         MassTotalKg = MassTotalKg,
         AllFourDimensionsVerified = AllFourDimensionsVerified,
-        ReleaseNotes = ReleaseNotes
+        ReleaseNotes = ReleaseNotes,
+        Cad2DStatus = Cad2DStatus,
+        Cad2DStatusNote = Cad2DStatusNote,
+        Cad2DSubfolder = Cad2DSubfolder,
+        Cad2DBinderPdfRelativePath = Cad2DBinderPdfRelativePath,
+        Cad2DTrussDwgRelativePath = Cad2DTrussDwgRelativePath,
+        Cad2DPortalDwgRelativePath = Cad2DPortalDwgRelativePath,
+        Cad2DSheetPdfCount = Cad2DSheetPdfCount,
+        Cad2DVehicleSelfWeightKg = Cad2DVehicleSelfWeightKg,
+        Cad2DExportedAt = Cad2DExportedAt
     };
 }
 
@@ -799,11 +926,17 @@ public sealed class DesignProjectRecord
 
     public DateTime? FrozenAt { get; set; }
 
+    public string ReleaseOwnerName { get; set; } = string.Empty;
+
     public string ReleaseCompanyName { get; set; } = string.Empty;
 
     public string ReleaseBridgeProjectName { get; set; } = string.Empty;
 
     public string ReleaseDocPrefix { get; set; } = "JC-GD-NG";
+
+    public string ReleaseDrawingDocPrefix { get; set; } = "JC4.2";
+
+    public bool AutoExport2DDrawingsOnRelease { get; set; } = true;
 
     public List<DesignReleaseRecord> ReleaseHistory { get; set; } = [];
 

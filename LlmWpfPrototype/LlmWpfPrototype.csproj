@@ -47,6 +47,9 @@
     <None Update="Config\material-catalog.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Config\dwg-2d-sheet-mapping.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Templates\jc_gd_ng_5domain_verified.inp">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

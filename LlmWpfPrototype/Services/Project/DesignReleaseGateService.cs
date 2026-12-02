@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Cad;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
 
@@ -49,7 +50,25 @@ public sealed record DesignReleaseExecutionResult(
     string? ReleaseDirectory = null,
     string? WordReportPath = null,
     string? ApdlScriptPath = null,
-    string? ManifestPath = null);
+    string? ManifestPath = null,
+    AutoCad2DExportResult? Cad2DResult = null);
+
+public sealed record DesignRelease2DSupplementResult(
+    bool Succeeded,
+    bool IsEnvironmentDegraded,
+    string Message,
+    DesignReleaseRecord? ReleaseRecord = null,
+    string? ReleaseDirectory = null,
+    string? BinderPdfPath = null,
+    AutoCad2DExportResult? Cad2DResult = null);
+
+public delegate Task<AutoCad2DExportResult> Cad2DExportRunnerDelegate(
+    DesignReleaseRecord release,
+    FiveDomainStateRecord state,
+    string outputDirectory,
+    AutoCad2DExportOptions options,
+    Action<string>? onProgress,
+    CancellationToken ct);
 
 /// <summary>
 /// Phase 1: Exploration-Silence -> Freeze/Release Gate Service.
@@ -92,6 +111,71 @@ public static class DesignReleaseGateService
                text.Contains("定型生成计算书", StringComparison.Ordinal) ||
                (text.Contains("定型", StringComparison.Ordinal) &&
                 (text.Contains("计算书", StringComparison.Ordinal) || text.Contains("说明书", StringComparison.Ordinal) || text.Contains("发布", StringComparison.Ordinal)));
+    }
+
+    public static bool TryResolveExplicit2DToggleInCommand(string? userInput, out bool explicitExport2D)
+    {
+        explicitExport2D = true;
+        if (string.IsNullOrWhiteSpace(userInput))
+        {
+            return false;
+        }
+
+        var text = userInput.Trim();
+        if (text.Contains("不出2D", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("跳过2D", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("暂不出2D", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("不出CAD", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("不含2D", StringComparison.OrdinalIgnoreCase))
+        {
+            explicitExport2D = false;
+            return true;
+        }
+
+        if (text.Contains("同出2D", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("并出2D", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("含2D生产图", StringComparison.OrdinalIgnoreCase))
+        {
+            explicitExport2D = true;
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool IsSupplement2DDrawingsCommand(string? userInput, out string? targetReleaseTag)
+    {
+        targetReleaseTag = null;
+        if (string.IsNullOrWhiteSpace(userInput))
+        {
+            return false;
+        }
+
+        var text = userInput.Trim();
+        if (text.Contains('?') || text.Contains('？') ||
+            text.Contains("怎么", StringComparison.Ordinal) ||
+            text.Contains("如何", StringComparison.Ordinal) ||
+            text.Contains("为什么", StringComparison.Ordinal) ||
+            text.Contains("不要", StringComparison.Ordinal) ||
+            text.Contains("取消", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var matchTag = System.Text.RegularExpressions.Regex.Match(text, @"\b(R\d+)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (matchTag.Success)
+        {
+            targetReleaseTag = matchTag.Groups[1].Value.ToUpperInvariant();
+        }
+
+        return text.Contains("补打2D", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("补打 2D", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("补出2D", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("重出2D", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("重新生成2D", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("补打CAD", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("补打生产图", StringComparison.Ordinal) ||
+               text.Contains("独立补打 14 张 2D 生产图", StringComparison.Ordinal);
     }
 
     public static DesignReleaseReadinessResult EvaluateReadiness(DesignProjectRecord project)
@@ -255,16 +339,147 @@ public static class DesignReleaseGateService
         }
 
         var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : project.ReleaseDocPrefix;
+        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : project.ReleaseDrawingDocPrefix.Trim();
         var docNumber = $"{docPrefix}-JS-{now:yyyyMM}-{project.VersionTag}-{releaseTag}";
-        var state = project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var state = (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
         var record = new DesignReleaseRecord
         {
             ReleaseTag = releaseTag,
             VersionTag = project.VersionTag,
             ReleasedAt = now,
+            OwnerName = project.ReleaseOwnerName,
             CompanyName = project.ReleaseCompanyName,
             BridgeProjectName = project.ReleaseBridgeProjectName,
             DocNumber = docNumber,
+            DrawingDocPrefix = drawingDocPrefix,
+            ReleaseFolderName = folderName,
+            WordReportFileName = Path.GetFileName(docxPath),
+            ApdlScriptFileName = Path.GetFileName(apdlPath),
+            MaterialProfileSummary = VehicleMaterialCatalogService.FormatMaterialProfileCompact(state),
+            ParameterSummary = state.CompactSummary,
+            MassTotalKg = sim.MassTotalKg,
+            AllFourDimensionsVerified = hasModal && sim.FatigueMinSafetyFactorK3 > 0 && sim.CompliancePassed && sim.FatiguePassedK3,
+            ReleaseNotes = releaseNotes ?? (readiness.HasWarnings ? "带非阻塞提醒定型发布" : "四维校核全项达标定型发布"),
+            Cad2DStatus = "NotRequested",
+            Cad2DStatusNote = "同步定型接口：已生成数字化交付清单供 2D 出图引擎读取或后续一键补打"
+        };
+
+        // 3. Write machine-readable release_manifest.json (Task 3 AutoCAD 2D DWG/PDF & downstream DXF/BOM consume this!)
+        var manifestPath = Path.Combine(releaseDir, "release_manifest.json");
+        WriteReleaseManifestFile(manifestPath, project, record, state, sim, drawingDocPrefix);
+
+        // 4. Append milestone to ReleaseHistory
+        project.ReleaseHistory ??= [];
+        project.ReleaseHistory.Add(record);
+        project.UpdatedAt = now;
+
+        var msg = BuildReleaseReceiptMarkdown(project, record, state, sim, folderName, cad2DResult: null);
+
+        return new DesignReleaseExecutionResult(
+            Succeeded: true,
+            Message: msg,
+            Readiness: readiness,
+            ReleaseRecord: record,
+            ReleaseDirectory: releaseDir,
+            WordReportPath: docxPath,
+            ApdlScriptPath: apdlPath,
+            ManifestPath: manifestPath);
+    }
+
+    /// <summary>
+    /// Task 4: Asynchronous Freeze &amp; Release Pipeline with default-enabled 2D Production Drawings
+    /// (AutoCAD 2024 DWG + 14-sheet A3 vector PDF binder), user opt-out toggle, and zero-error graceful degradation
+    /// when AutoCAD / master templates are absent.
+    /// </summary>
+    public static async Task<DesignReleaseExecutionResult> ExecuteFreezeAndReleaseAsync(
+        DesignProjectRecord project,
+        IReadOnlyList<(DesignConversationSummary Summary, DesignConversationRecord? Record)> conversations,
+        string reportsRootDirectory,
+        bool? export2DDrawingsOverride = null,
+        string? companyNameOverride = null,
+        string? bridgeProjectNameOverride = null,
+        string? docPrefixOverride = null,
+        string? drawingDocPrefixOverride = null,
+        string? releaseNotes = null,
+        AutoCad2DExportOptions? cad2DOptionsOverride = null,
+        Cad2DExportRunnerDelegate? cad2DRunnerOverride = null,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default)
+    {
+        var readiness = EvaluateReadiness(project);
+        if (!readiness.CanRelease)
+        {
+            return new DesignReleaseExecutionResult(
+                Succeeded: false,
+                Message: readiness.ToMarkdownSummary(project),
+                Readiness: readiness);
+        }
+
+        if (!string.IsNullOrWhiteSpace(companyNameOverride))
+            project.ReleaseCompanyName = companyNameOverride.Trim();
+        if (!string.IsNullOrWhiteSpace(bridgeProjectNameOverride))
+            project.ReleaseBridgeProjectName = bridgeProjectNameOverride.Trim();
+        if (!string.IsNullOrWhiteSpace(docPrefixOverride))
+            project.ReleaseDocPrefix = docPrefixOverride.Trim();
+        if (!string.IsNullOrWhiteSpace(drawingDocPrefixOverride))
+            project.ReleaseDrawingDocPrefix = drawingDocPrefixOverride.Trim();
+
+        var shouldExport2D = export2DDrawingsOverride ?? project.AutoExport2DDrawingsOnRelease;
+        var releaseSeq = (project.ReleaseHistory?.Count ?? 0) + 1;
+        var releaseTag = $"R{releaseSeq}";
+        var now = DateTime.Now;
+        var safeProj = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+        var folderName = $"Release_{safeProj}_{project.VersionTag}_{releaseTag}_{now:yyyyMMdd_HHmm}";
+        var releaseDir = Path.Combine(reportsRootDirectory, folderName);
+        Directory.CreateDirectory(releaseDir);
+
+        var prevStage = project.DesignStage;
+        var prevFrozenTag = project.FrozenVersionTag;
+        var prevFrozenAt = project.FrozenAt;
+        project.DesignStage = "Frozen";
+        project.FrozenVersionTag = $"{project.VersionTag}-{releaseTag}";
+        project.FrozenAt = now;
+
+        string docxPath = string.Empty;
+        string apdlPath = string.Empty;
+        var sim = readiness.MatchedSimulation!;
+        var hasModal = sim.ModalFrequenciesHz is { Length: > 0 };
+        try
+        {
+            onProgress?.Invoke($"[Progress] 正在生成正式定型受控版《结构设计计算说明书》(.docx) 与同源 APDL 命令流（{project.FrozenVersionTag}）...");
+            await Task.Run(() =>
+            {
+                ct.ThrowIfCancellationRequested();
+                docxPath = DesignReportWordExporter.Export(project, conversations, releaseDir);
+                (apdlPath, _) = CadCaeApdlSyncService.ExportStandaloneRunnableApdl(
+                    project,
+                    releaseDir,
+                    includeModal: hasModal,
+                    renderContours: true);
+            }, ct);
+        }
+        catch
+        {
+            project.DesignStage = prevStage;
+            project.FrozenVersionTag = prevFrozenTag;
+            project.FrozenAt = prevFrozenAt;
+            throw;
+        }
+
+        var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : project.ReleaseDocPrefix;
+        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : project.ReleaseDrawingDocPrefix.Trim();
+        var docNumber = $"{docPrefix}-JS-{now:yyyyMM}-{project.VersionTag}-{releaseTag}";
+        var state = (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
+        var record = new DesignReleaseRecord
+        {
+            ReleaseTag = releaseTag,
+            VersionTag = project.VersionTag,
+            ReleasedAt = now,
+            OwnerName = project.ReleaseOwnerName,
+            CompanyName = project.ReleaseCompanyName,
+            BridgeProjectName = project.ReleaseBridgeProjectName,
+            DocNumber = docNumber,
+            DrawingDocPrefix = drawingDocPrefix,
             ReleaseFolderName = folderName,
             WordReportFileName = Path.GetFileName(docxPath),
             ApdlScriptFileName = Path.GetFileName(apdlPath),
@@ -275,13 +490,360 @@ public static class DesignReleaseGateService
             ReleaseNotes = releaseNotes ?? (readiness.HasWarnings ? "带非阻塞提醒定型发布" : "四维校核全项达标定型发布")
         };
 
-        // 3. Write machine-readable release_manifest.json (Phase 2 AutoCAD 2D DWG/PDF & Phase 3 DXF/BOM consume this!)
         var manifestPath = Path.Combine(releaseDir, "release_manifest.json");
+        WriteReleaseManifestFile(manifestPath, project, record, state, sim, drawingDocPrefix);
+
+        AutoCad2DExportResult? cad2DResult = null;
+        if (!shouldExport2D)
+        {
+            record.Cad2DStatus = "SkippedByUser";
+            record.Cad2DStatusNote = "定型时未勾选同出 2D 生产图纸（可随时在定型交付面板一键独立补打）";
+            WriteReleaseManifestFile(manifestPath, project, record, state, sim, drawingDocPrefix);
+        }
+        else
+        {
+            cad2DResult = await RunAndRecordCad2DForReleaseAsync(
+                record,
+                state,
+                releaseDir,
+                drawingDocPrefix,
+                cad2DOptionsOverride,
+                cad2DRunnerOverride,
+                onProgress,
+                ct);
+            WriteReleaseManifestFile(manifestPath, project, record, state, sim, drawingDocPrefix, cad2DResult);
+        }
+
+        project.ReleaseHistory ??= [];
+        project.ReleaseHistory.Add(record);
+        project.UpdatedAt = DateTime.Now;
+
+        var message = BuildReleaseReceiptMarkdown(project, record, state, sim, folderName, cad2DResult);
+        return new DesignReleaseExecutionResult(
+            Succeeded: true,
+            Message: message,
+            Readiness: readiness,
+            ReleaseRecord: record,
+            ReleaseDirectory: releaseDir,
+            WordReportPath: docxPath,
+            ApdlScriptPath: apdlPath,
+            ManifestPath: manifestPath,
+            Cad2DResult: cad2DResult);
+    }
+
+    /// <summary>
+    /// Task 4: Standalone 2D Production Drawings supplement / re-export for an already-frozen release package.
+    /// Reads the frozen vehicleState snapshot directly from that release's release_manifest.json so subsequent
+    /// draft edits in the active project never contaminate a historical frozen milestone.
+    /// </summary>
+    public static async Task<DesignRelease2DSupplementResult> Supplement2DDrawingsForReleaseAsync(
+        DesignProjectRecord project,
+        string reportsRootDirectory,
+        string? targetReleaseTag = null,
+        string? companyNameOverride = null,
+        string? bridgeProjectNameOverride = null,
+        string? drawingDocPrefixOverride = null,
+        AutoCad2DExportOptions? cad2DOptionsOverride = null,
+        Cad2DExportRunnerDelegate? cad2DRunnerOverride = null,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+
+        var history = project.ReleaseHistory ?? [];
+        if (history.Count == 0)
+        {
+            return new DesignRelease2DSupplementResult(
+                Succeeded: false,
+                IsEnvironmentDegraded: false,
+                Message: $"### ℹ️ 尚未找到可补打的已定型交付包\n\n项目《{project.Name}》当前尚未执行正式定型发布。请先通过四维实算并点击「确认定型并发布正式交付包」。");
+        }
+
+        var record = !string.IsNullOrWhiteSpace(targetReleaseTag)
+            ? history.LastOrDefault(r => string.Equals(r.ReleaseTag, targetReleaseTag.Trim(), StringComparison.OrdinalIgnoreCase))
+            : history[^1];
+
+        if (record is null)
+        {
+            return new DesignRelease2DSupplementResult(
+                Succeeded: false,
+                IsEnvironmentDegraded: false,
+                Message: $"### ⚠️ 未找到定型里程碑 `{targetReleaseTag}`\n\n当前项目共有 {history.Count} 个定型记录（最新为 `{history[^1].ReleaseTag}`）。");
+        }
+
+        var releaseDir = Path.Combine(reportsRootDirectory, record.ReleaseFolderName);
+        Directory.CreateDirectory(releaseDir);
+        var manifestPath = Path.Combine(releaseDir, "release_manifest.json");
+
+        FiveDomainStateRecord frozenState;
+        AutoCad2DExportOptions? manifestOpts = null;
+        JsonElement? existingSimJson = null;
+        JsonElement? existingSwJson = null;
+
+        if (File.Exists(manifestPath))
+        {
+            var rawJson = await File.ReadAllTextAsync(manifestPath, Encoding.UTF8, ct);
+            using (var doc = JsonDocument.Parse(rawJson))
+            {
+                if (doc.RootElement.TryGetProperty("simulationSummary", out var simEl))
+                    existingSimJson = simEl.Clone();
+                if (doc.RootElement.TryGetProperty("solidWorksMassSummary", out var swEl))
+                    existingSwJson = swEl.Clone();
+            }
+            var loadedManifest = AutoCad2DDrawingExportService.LoadReleaseManifest(manifestPath);
+            frozenState = loadedManifest.VehicleState ?? (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
+            manifestOpts = loadedManifest.Drawing2DOptions;
+        }
+        else
+        {
+            frozenState = (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
+        }
+
+        if (!string.IsNullOrWhiteSpace(companyNameOverride))
+            record.CompanyName = companyNameOverride.Trim();
+        else if (string.IsNullOrWhiteSpace(record.CompanyName) && !string.IsNullOrWhiteSpace(project.ReleaseCompanyName))
+            record.CompanyName = project.ReleaseCompanyName.Trim();
+
+        if (!string.IsNullOrWhiteSpace(bridgeProjectNameOverride))
+            record.BridgeProjectName = bridgeProjectNameOverride.Trim();
+        else if (string.IsNullOrWhiteSpace(record.BridgeProjectName) && !string.IsNullOrWhiteSpace(project.ReleaseBridgeProjectName))
+            record.BridgeProjectName = project.ReleaseBridgeProjectName.Trim();
+
+        var effectivePrefix = !string.IsNullOrWhiteSpace(drawingDocPrefixOverride)
+            ? drawingDocPrefixOverride.Trim()
+            : !string.IsNullOrWhiteSpace(record.DrawingDocPrefix)
+                ? record.DrawingDocPrefix.Trim()
+                : !string.IsNullOrWhiteSpace(manifestOpts?.DrawingDocPrefix)
+                    ? manifestOpts!.DrawingDocPrefix.Trim()
+                    : !string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix)
+                        ? project.ReleaseDrawingDocPrefix.Trim()
+                        : "JC4.2";
+        record.DrawingDocPrefix = effectivePrefix;
+
+        var mergedOpts = cad2DOptionsOverride?.Clone() ?? manifestOpts?.Clone() ?? new AutoCad2DExportOptions();
+        mergedOpts.DrawingDocPrefix = effectivePrefix;
+
+        var cad2DResult = await RunAndRecordCad2DForReleaseAsync(
+            record,
+            frozenState,
+            releaseDir,
+            effectivePrefix,
+            mergedOpts,
+            cad2DRunnerOverride,
+            onProgress,
+            ct);
+
+        UpdateExistingManifestWithCad2D(manifestPath, record, frozenState, effectivePrefix, existingSimJson, existingSwJson, cad2DResult);
+        project.UpdatedAt = DateTime.Now;
+
+        var binderAbsPath = !string.IsNullOrWhiteSpace(record.Cad2DBinderPdfRelativePath)
+            ? Path.Combine(releaseDir, record.Cad2DBinderPdfRelativePath.Replace('/', Path.DirectorySeparatorChar))
+            : cad2DResult.MergedBinderPdfPath;
+
+        var sb = new StringBuilder();
+        if (cad2DResult.Succeeded)
+        {
+            sb.AppendLine($"### 🖨️ 已完成定型包 2D 生产图纸补打 · **{project.Name}**（`{record.VersionTag}-{record.ReleaseTag}`）");
+            sb.AppendLine();
+            sb.AppendLine($"- **目标交付包**：`reports/{record.ReleaseFolderName}`");
+            sb.AppendLine($"- **同源锁定规格**：`{record.ParameterSummary}` · {record.MaterialProfileSummary}");
+            sb.AppendLine($"- **生产图图号前缀**：`{record.DrawingDocPrefix}`（整车 2D 物理重算自重 **{record.Cad2DVehicleSelfWeightKg} kg**）");
+            sb.AppendLine($"- **已生成生产图成果**：");
+            sb.AppendLine($"  1. **全套 {record.Cad2DSheetPdfCount} 页 A3 矢量带书签合订本**：`{record.Cad2DBinderPdfRelativePath}`");
+            sb.AppendLine($"  2. **克隆同步生产 DWG（2 份）**：`{record.Cad2DTrussDwgRelativePath}`、`{record.Cad2DPortalDwgRelativePath}`");
+            sb.AppendLine($"  3. **2D 审计与质量报表**：`{record.Cad2DSubfolder}/drawing_2d_audit_report.md`（原母版 SHA-256 100% 未修改）");
+        }
+        else if (cad2DResult.IsDegradedSkip)
+        {
+            sb.AppendLine($"### ℹ️ 当前环境暂未安装或未连接 AutoCAD 无头引擎（`{record.VersionTag}-{record.ReleaseTag}`）");
+            sb.AppendLine();
+            sb.AppendLine($"- **环境检测结果**：{record.Cad2DStatusNote}");
+            sb.AppendLine($"- **已自动降级完成的工作**：已根据 `{record.VersionTag}-{record.ReleaseTag}` 定型快照预生成纯 AutoLISP 批处理脚本（`.lsp` / `.scr`）与 14 张图物理明细质量表（整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**），保存在 `reports/{record.ReleaseFolderName}/{record.Cad2DSubfolder}`。");
+            sb.Append("- **后续操作**：本提示不代表方案异常；在配备 AutoCAD 2024 及只读母版图纸的工作站打开本项目后，再次点击「补打 2D 图纸」即可一键出齐 14 张矢量 PDF 与合订本。");
+        }
+        else
+        {
+            sb.AppendLine($"### ⚠️ 2D 生产图补打未完成 · `{record.VersionTag}-{record.ReleaseTag}`");
+            sb.AppendLine();
+            sb.AppendLine($"- **原因说明**：{cad2DResult.Message}");
+            sb.Append($"- **原有交付包不受影响**：`{record.WordReportFileName}` 与 `{record.ApdlScriptFileName}` 保持完好，排查后可随时点击重试。");
+        }
+
+        return new DesignRelease2DSupplementResult(
+            Succeeded: cad2DResult.Succeeded,
+            IsEnvironmentDegraded: cad2DResult.IsDegradedSkip,
+            Message: sb.ToString().TrimEnd(),
+            ReleaseRecord: record,
+            ReleaseDirectory: releaseDir,
+            BinderPdfPath: cad2DResult.Succeeded ? binderAbsPath : null,
+            Cad2DResult: cad2DResult);
+    }
+
+    private static async Task<AutoCad2DExportResult> RunAndRecordCad2DForReleaseAsync(
+        DesignReleaseRecord record,
+        FiveDomainStateRecord state,
+        string releaseDir,
+        string drawingDocPrefix,
+        AutoCad2DExportOptions? optionsOverride,
+        Cad2DExportRunnerDelegate? runnerOverride,
+        Action<string>? onProgress,
+        CancellationToken ct)
+    {
+        var opts = (optionsOverride ?? new AutoCad2DExportOptions()).Clone();
+        opts.DrawingDocPrefix = string.IsNullOrWhiteSpace(drawingDocPrefix) ? "JC4.2" : drawingDocPrefix.Trim();
+        var subFolder = string.IsNullOrWhiteSpace(record.Cad2DSubfolder) ? "2D生产图纸" : record.Cad2DSubfolder;
+        record.Cad2DSubfolder = subFolder;
+        var cad2DOutDir = Path.Combine(releaseDir, subFolder);
+
+        AutoCad2DExportResult cad2DResult;
+        try
+        {
+            if (runnerOverride is not null)
+            {
+                cad2DResult = await runnerOverride(record, state, cad2DOutDir, opts, onProgress, ct);
+            }
+            else
+            {
+                var env = AutoCad2DDrawingExportService.ProbeEnvironment(opts);
+                if (!env.IsReady)
+                {
+                    onProgress?.Invoke($"[Progress] 未检测到本机 AutoCAD 实机环境（{env.SummaryMessage}），正在自动降级预生成离线脚本与质量审计表...");
+                    cad2DResult = await Task.Run(
+                        () => AutoCad2DDrawingExportService.EmitOfflineDegradedBundle(record, state, cad2DOutDir, opts, env.SummaryMessage),
+                        ct);
+                }
+                else
+                {
+                    opts.AcCoreConsolePath = env.AcCoreConsolePath;
+                    opts.SourceDwgDirectory = env.SourceDwgDirectory;
+                    cad2DResult = await AutoCad2DDrawingExportService.ExportFromStateAsync(
+                        record,
+                        state,
+                        cad2DOutDir,
+                        opts,
+                        ct,
+                        onProgress);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            record.Cad2DStatus = "ExportFailed";
+            record.Cad2DStatusNote = "用户在后台出图阶段中止了 2D 图纸生成（可随时一键补打）";
+            return new AutoCad2DExportResult
+            {
+                Succeeded = false,
+                Message = record.Cad2DStatusNote,
+                OutputDirectory = cad2DOutDir,
+                Errors = [record.Cad2DStatusNote]
+            };
+        }
+        catch (Exception ex)
+        {
+            record.Cad2DStatus = "ExportFailed";
+            record.Cad2DStatusNote = $"2D 出图阶段捕获异常并已隔离保护主交付包：{ex.Message}";
+            return new AutoCad2DExportResult
+            {
+                Succeeded = false,
+                Message = record.Cad2DStatusNote,
+                OutputDirectory = cad2DOutDir,
+                Errors = [ex.Message]
+            };
+        }
+
+        record.Cad2DVehicleSelfWeightKg = cad2DResult.Plan?.VehicleSelfWeightRoundedKg ?? record.Cad2DVehicleSelfWeightKg;
+
+        if (cad2DResult.Succeeded)
+        {
+            record.Cad2DStatus = "Exported";
+            record.Cad2DSheetPdfCount = cad2DResult.GeneratedSheetPdfPaths.Count;
+            record.Cad2DExportedAt = DateTime.Now;
+            var primaryPdf = !string.IsNullOrWhiteSpace(cad2DResult.MergedBinderPdfPath)
+                ? cad2DResult.MergedBinderPdfPath!
+                : (cad2DResult.GeneratedSheetPdfPaths.FirstOrDefault() ?? string.Empty);
+            record.Cad2DBinderPdfRelativePath = ToUnixRelativePath(releaseDir, primaryPdf);
+            record.Cad2DTrussDwgRelativePath = ToUnixRelativePath(releaseDir, cad2DResult.ClonedTrussDwgPath);
+            record.Cad2DPortalDwgRelativePath = ToUnixRelativePath(releaseDir, cad2DResult.ClonedPortalDwgPath);
+            record.Cad2DStatusNote = cad2DResult.Message;
+        }
+        else if (cad2DResult.IsDegradedSkip)
+        {
+            record.Cad2DStatus = "DegradedNoAutoCad";
+            record.Cad2DSheetPdfCount = 0;
+            record.Cad2DBinderPdfRelativePath = string.Empty;
+            record.Cad2DStatusNote = cad2DResult.Message;
+        }
+        else
+        {
+            record.Cad2DStatus = "ExportFailed";
+            record.Cad2DSheetPdfCount = 0;
+            record.Cad2DBinderPdfRelativePath = string.Empty;
+            record.Cad2DStatusNote = cad2DResult.Message;
+        }
+
+        return cad2DResult;
+    }
+
+    private static string ToUnixRelativePath(string baseDir, string? fullPath)
+    {
+        if (string.IsNullOrWhiteSpace(fullPath))
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            return Path.GetRelativePath(baseDir, fullPath).Replace('\\', '/');
+        }
+        catch
+        {
+            return Path.GetFileName(fullPath);
+        }
+    }
+
+    private static object BuildDeliverablesPayload(DesignReleaseRecord record, AutoCad2DExportResult? cad2DResult) =>
+        new
+        {
+            wordCalculationBook = record.WordReportFileName,
+            runnableApdlScript = record.ApdlScriptFileName,
+            cad2DStatus = record.Cad2DStatus,
+            cad2DStatusNote = record.Cad2DStatusNote,
+            cad2DSubfolder = record.Cad2DSubfolder,
+            cad2DSheetPdfCount = record.Cad2DSheetPdfCount,
+            cad2DBinderPdf = record.Cad2DBinderPdfRelativePath,
+            cad2DTrussDwg = record.Cad2DTrussDwgRelativePath,
+            cad2DPortalDwg = record.Cad2DPortalDwgRelativePath,
+            cad2DVehicleSelfWeightKg = record.Cad2DVehicleSelfWeightKg,
+            cad2DAuditReport = cad2DResult is not null && !string.IsNullOrWhiteSpace(cad2DResult.AuditReportJsonPath)
+                ? ToUnixRelativePath(
+                    Path.GetDirectoryName(cad2DResult.OutputDirectory.TrimEnd(Path.DirectorySeparatorChar)) ?? string.Empty,
+                    cad2DResult.AuditReportJsonPath)
+                : string.Empty
+        };
+
+    private static void WriteReleaseManifestFile(
+        string manifestPath,
+        DesignProjectRecord project,
+        DesignReleaseRecord record,
+        FiveDomainStateRecord state,
+        FiveDomainSimulationRecord sim,
+        string drawingDocPrefix,
+        AutoCad2DExportResult? cad2DResult = null)
+    {
         var manifestPayload = new
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             release = record,
             vehicleState = state,
+            drawing2DOptions = new
+            {
+                drawingDocPrefix = string.IsNullOrWhiteSpace(drawingDocPrefix) ? "JC4.2" : drawingDocPrefix.Trim(),
+                fixLegacyTyposAndCodes = true,
+                recalculateBomMassFromPhysics = true,
+                syncParametricDimensionOverrides = true,
+                estimatedElectroMechanicalMassKg = 1590.0,
+                exportAll14Sheets = true
+            },
             simulationSummary = new
             {
                 sim.SchemeLabel,
@@ -301,12 +863,7 @@ public static class DesignReleaseGateService
                 sim.FatigueMinSafetyFactorK4,
                 sim.FatigueControllingDomain
             },
-            deliverables = new
-            {
-                wordCalculationBook = Path.GetFileName(docxPath),
-                runnableApdlScript = Path.GetFileName(apdlPath),
-                cad2DStatus = "Phase 2 预留接口：将自动读取本清单驱动母版 DWG 导出 10 张生产图与 PDF"
-            },
+            deliverables = BuildDeliverablesPayload(record, cad2DResult),
             solidWorksMassSummary = project.LastSolidWorksMaterialSync is { } swMass && swMass.MatchesState(state)
                 ? new
                 {
@@ -329,34 +886,77 @@ public static class DesignReleaseGateService
                 }
         };
         File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifestPayload, JsonOptions), Encoding.UTF8);
+    }
 
-        // 4. Append milestone to ReleaseHistory
-        project.ReleaseHistory ??= [];
-        project.ReleaseHistory.Add(record);
-        project.UpdatedAt = now;
+    private static void UpdateExistingManifestWithCad2D(
+        string manifestPath,
+        DesignReleaseRecord record,
+        FiveDomainStateRecord state,
+        string drawingDocPrefix,
+        JsonElement? existingSimJson,
+        JsonElement? existingSwJson,
+        AutoCad2DExportResult cad2DResult)
+    {
+        var manifestPayload = new
+        {
+            schemaVersion = 2,
+            release = record,
+            vehicleState = state,
+            drawing2DOptions = new
+            {
+                drawingDocPrefix = string.IsNullOrWhiteSpace(drawingDocPrefix) ? "JC4.2" : drawingDocPrefix.Trim(),
+                fixLegacyTyposAndCodes = true,
+                recalculateBomMassFromPhysics = true,
+                syncParametricDimensionOverrides = true,
+                estimatedElectroMechanicalMassKg = 1590.0,
+                exportAll14Sheets = true
+            },
+            simulationSummary = existingSimJson,
+            deliverables = BuildDeliverablesPayload(record, cad2DResult),
+            solidWorksMassSummary = existingSwJson
+        };
+        File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifestPayload, JsonOptions), Encoding.UTF8);
+    }
 
+    private static string BuildReleaseReceiptMarkdown(
+        DesignProjectRecord project,
+        DesignReleaseRecord record,
+        FiveDomainStateRecord state,
+        FiveDomainSimulationRecord sim,
+        string folderName,
+        AutoCad2DExportResult? cad2DResult)
+    {
         var sb = new StringBuilder();
         sb.AppendLine($"### 🔒 方案已正式定型发布 · **{project.Name}**（`{project.FrozenVersionTag}`）");
         sb.AppendLine();
-        sb.AppendLine($"- **发布文件编号**：`{docNumber}`");
+        sb.AppendLine($"- **发布文件编号**：`{record.DocNumber}`");
         sb.AppendLine($"- **定型材料配置**：{record.MaterialProfileSummary}");
         sb.AppendLine($"- **定型整车规格**：`{state.CompactSummary}`（实算悬挂总重 **{sim.MassTotalKg:0.0} kg**）");
         sb.AppendLine($"- **已生成交付包目录**：`reports/{folderName}`");
         sb.AppendLine($"  1. **企业送审版《结构设计计算说明书》**：`{record.WordReportFileName}`");
         sb.AppendLine($"  2. **同源可执行 APDL 命令流**：`{record.ApdlScriptFileName}`");
-        sb.AppendLine($"  3. **数字化交付清单（供后续 2D 图纸/下料引擎直读）**：`release_manifest.json`");
+        sb.AppendLine($"  3. **数字化交付清单（同源快照）**：`release_manifest.json`");
+
+        if (record.IsCad2DExported)
+        {
+            sb.AppendLine($"  4. **全套 {record.Cad2DSheetPdfCount} 张 2D 生产图纸与矢量合订本（`{record.DrawingDocPrefix}`）**：`{record.Cad2DBinderPdfRelativePath}` + 2 份生产 DWG（2D 物理重算整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**，母版 SHA-256 零修改）");
+        }
+        else if (string.Equals(record.Cad2DStatus, "SkippedByUser", StringComparison.OrdinalIgnoreCase))
+        {
+            sb.AppendLine("  4. **2D 生产图纸**：本次定型已按勾选设置跳过同出（后续可随时在右侧「定型发布与 2D 交付台」或点击下方按钮一键独立补打）");
+        }
+        else if (string.Equals(record.Cad2DStatus, "DegradedNoAutoCad", StringComparison.OrdinalIgnoreCase))
+        {
+            sb.AppendLine($"  4. **2D 生产图纸（无 AutoCAD 环境自动降级）**：未阻塞定型发布，已预生成纯 AutoLISP 脚本与物理明细重表至 `{record.Cad2DSubfolder}/`（整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**；环境就绪后可一键补打）");
+        }
+        else if (cad2DResult is not null && !cad2DResult.Succeeded)
+        {
+            sb.AppendLine($"  4. **2D 生产图纸（待重试补打）**：主交付包已安全生成；2D 出图提示：{record.Cad2DStatusNote}");
+        }
+
         sb.AppendLine();
         sb.Append("本项目当前已锁定为 **已定型发布** 状态；后续若继续调整尺寸或切换材料，系统会自动回到「探索优化中」草稿态，已发布的定型里程碑包永久留档不被覆盖。");
-
-        return new DesignReleaseExecutionResult(
-            Succeeded: true,
-            Message: sb.ToString(),
-            Readiness: readiness,
-            ReleaseRecord: record,
-            ReleaseDirectory: releaseDir,
-            WordReportPath: docxPath,
-            ApdlScriptPath: apdlPath,
-            ManifestPath: manifestPath);
+        return sb.ToString();
     }
 
     public static List<string> CompareParameters(FiveDomainStateRecord current, FiveDomainStateRecord simulated)

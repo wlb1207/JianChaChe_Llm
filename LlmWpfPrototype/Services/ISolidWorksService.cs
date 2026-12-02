@@ -146,4 +146,24 @@ public interface ISolidWorksService
             AssemblyPath = assemblyPath,
             FailureReason = "当前 SolidWorks 服务实现不支持三维材质回写。"
         });
+
+    Task<SolidWorksWorkingCopyHealResult> EnsureWorkingCopyParametricHealedAsync(
+        string workingModelFolder,
+        string protectedInitialModelFolder,
+        Action<string>? logWriter = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(new SolidWorksWorkingCopyHealResult(
+            Succeeded: true,
+            AlreadyHealed: true,
+            HealedPartsCount: 0,
+            HealedPartFiles: [],
+            SummaryMessage: "当前 SolidWorks 服务实现无需执行草图参数化自愈。"));
 }
+
+public sealed record SolidWorksWorkingCopyHealResult(
+    bool Succeeded,
+    bool AlreadyHealed,
+    int HealedPartsCount,
+    IReadOnlyList<string> HealedPartFiles,
+    string SummaryMessage,
+    string ErrorMessage = "");

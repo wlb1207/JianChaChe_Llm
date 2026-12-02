@@ -25,7 +25,7 @@ public enum CorrosionEnvironmentLevel
 
 /// <summary>
 /// Concrete numeric parameter target for both Module B (ANSYS 18.0 ApdlBatchRunner)
-/// and Module C (SolidWorks Full-Vehicle 8-Domain / 71-Part Zero-Interference transactional actuator).
+/// and Module C (SolidWorks Full-Vehicle 8-Domain / 74-Part Parametric Transactional Actuator).
 /// </summary>
 public sealed record FiveDomainParameterTarget(
     decimal UpperB,
@@ -48,7 +48,9 @@ public sealed record FiveDomainParameterTarget(
     string TrussMaterialCode = "Q355B",
     string PortalMaterialCode = "Q355B",
     string GuardrailMaterialCode = "Q355B",
-    string PlateMaterialCode = "")
+    string PlateMaterialCode = "",
+    decimal GuardrailB = 30.0m,
+    double WindPressurePa = 125.0)
 {
     public string EffectivePlateMaterialCode =>
         !string.IsNullOrWhiteSpace(PlateMaterialCode)
@@ -59,7 +61,8 @@ public sealed record FiveDomainParameterTarget(
         bool includeModal = false,
         bool renderContours = false,
         bool modalPrestressed = true,
-        bool includeFatigue = true)
+        bool includeFatigue = true,
+        string fatigueWorkClass = "E4")
     {
         var trussMat = VehicleMaterialCatalogService.GetMaterial(TrussMaterialCode, "Q355B");
         var portalMat = VehicleMaterialCatalogService.GetMaterial(PortalMaterialCode, "Q355B");
@@ -70,6 +73,8 @@ public sealed record FiveDomainParameterTarget(
         var effectivePlateRatio = !string.IsNullOrWhiteSpace(PlateMaterialCode)
             ? plateMat.DensityRatioVsSteel
             : PlateMatRatio;
+        var effectiveGuardB = Math.Clamp((double)GuardrailB, 30.0, 40.0);
+        var effectiveWindPa = Math.Clamp(WindPressurePa <= 0.0 ? 125.0 : WindPressurePa, 80.0, 400.0);
 
         return new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
@@ -87,8 +92,10 @@ public sealed record FiveDomainParameterTarget(
             ["PLATE_MAT_RATIO"] = effectivePlateRatio,
             ["LIVE_MID_N"] = Math.Round(RatedLiveLoadKg * 0.5 * 9.80665, 2),
             ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2),
+            ["WIND_Q_PA"] = effectiveWindPa,
             ["PORTAL_TF"] = (double)PortalTf,
             ["PORTAL_TW"] = (double)PortalTw,
+            ["GUARD_B"] = effectiveGuardB,
             ["GUARD_T"] = (double)GuardrailT,
             ["FLANGE_T"] = (double)FlangeT,
             ["TRUSS_E"] = trussMat.ElasticModulusMpa,
@@ -101,7 +108,10 @@ public sealed record FiveDomainParameterTarget(
             ["DO_MODAL"] = includeModal ? 1.0 : 0.0,
             ["MODAL_PRESTRESS"] = modalPrestressed ? 1.0 : 0.0,
             ["DO_FATIGUE"] = includeFatigue ? 1.0 : 0.0,
-            ["DO_PNG"] = renderContours ? 1.0 : 0.0
+            ["DO_PNG"] = renderContours ? 1.0 : 0.0,
+            ["FAT_WORK_CLASS"] = Simulation.FatigueAndModalEvaluationService.WorkClassToIndex(fatigueWorkClass),
+            ["FAT_SIGMA_B"] = Simulation.FatigueAndModalEvaluationService.ResolveSteelFatigueSigmaBMpa(trussMat),
+            ["PORTAL_SIGMA_B"] = Simulation.FatigueAndModalEvaluationService.ResolveSteelFatigueSigmaBMpa(portalMat)
         };
     }
 }

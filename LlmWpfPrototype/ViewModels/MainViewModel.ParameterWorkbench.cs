@@ -1,0 +1,1346 @@
+using System.Globalization;
+using System.IO;
+using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services;
+using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Simulation;
+
+namespace LlmWpfPrototype.ViewModels;
+
+public sealed partial class MainViewModel
+{
+    private bool _isParameterWorkbenchExpanded;
+    private bool _suppressParameterWorkbenchCalc;
+
+    private bool _isUpperRectangularMode;
+    private decimal _draftUpperOuterMm = 70m;
+    private decimal _draftUpperHeightMm = 70m;
+    private decimal _draftUpperWallMm = 5.0m;
+
+    private bool _isLowerRectangularMode;
+    private decimal _draftLowerOuterMm = 70m;
+    private decimal _draftLowerHeightMm = 70m;
+    private decimal _draftLowerWallMm = 5.0m;
+
+    private decimal _draftCol70WallMm = 5.0m;
+    private decimal _draftWebWallMm = 5.0m;
+    private decimal _draftTowerWallMm = 5.0m;
+    private decimal _draftPortalTfMm = 7.0m;
+    private decimal _draftPortalTwMm = 10.0m;
+
+    private bool _isPlateSplitMode;
+    private decimal _draftPlateThickMm = 4.0m;
+    private decimal _draftPlateMidThickMm = 4.0m;
+    private decimal _draftPlateIncThickMm = 4.0m;
+
+    private decimal _draftGuardrailOuterMm = 30.0m;
+    private decimal _draftGuardrailWallMm = 3.0m;
+    private decimal _draftFlangeThickMm = 20.0m;
+    private double _draftRatedLiveLoadKg = 1600.0;
+
+    private string _draftCorrosionLevel = "Moderate";
+    private string _draftFatigueWorkClass = "E4";
+    private double _draftWindPressurePa = 125.0;
+
+    public RelayCommand ToggleParameterWorkbenchCommand { get; private set; } = null!;
+    public RelayCommand OpenParameterWorkbenchCommand { get; private set; } = null!;
+    public RelayCommand ResetParameterDraftToBaselineCommand { get; private set; } = null!;
+    public RelayCommand SyncParameterDraftFromProjectCommand { get; private set; } = null!;
+    public RelayCommand<string> ApplyDimensionPresetCommand { get; private set; } = null!;
+    public RelayCommand<string> AdjustParameterStepCommand { get; private set; } = null!;
+    public RelayCommand<string> SetUpperSectionModeCommand { get; private set; } = null!;
+    public RelayCommand<string> SetLowerSectionModeCommand { get; private set; } = null!;
+    public RelayCommand<string> SetPlateSplitModeCommand { get; private set; } = null!;
+    public RelayCommand<string> SetCorrosionLevelCommand { get; private set; } = null!;
+    public RelayCommand<string> SetFatigueWorkClassCommand { get; private set; } = null!;
+    public RelayCommand<string> SetWindPressureCommand { get; private set; } = null!;
+    public AsyncRelayCommand RunAnsysWithDraftParametersCommand { get; private set; } = null!;
+    public AsyncRelayCommand ProposeSolidWorksWithDraftParametersCommand { get; private set; } = null!;
+
+    public bool IsParameterWorkbenchExpanded
+    {
+        get => _isParameterWorkbenchExpanded;
+        set
+        {
+            if (SetProperty(ref _isParameterWorkbenchExpanded, value) && value)
+            {
+                if (IsMaterialConfigPanelExpanded) IsMaterialConfigPanelExpanded = false;
+                if (IsReleasePanelExpanded) IsReleasePanelExpanded = false;
+                if (IsSideChatPanelExpanded) IsSideChatPanelExpanded = false;
+                SyncParameterDraftFromActiveProject();
+            }
+        }
+    }
+
+    // ==================== G1 / G2 Square <-> Rectangular Mode Properties ====================
+
+    public bool IsUpperRectangularMode
+    {
+        get => _isUpperRectangularMode;
+        set
+        {
+            if (SetProperty(ref _isUpperRectangularMode, value))
+            {
+                if (!value && _draftUpperHeightMm != _draftUpperOuterMm)
+                {
+                    _draftUpperHeightMm = _draftUpperOuterMm;
+                    OnPropertyChanged(nameof(DraftUpperHeightMm));
+                }
+                OnPropertyChanged(nameof(IsUpperSquareMode));
+                OnPropertyChanged(nameof(UpperOuterWidthLabel));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsUpperSquareMode => !_isUpperRectangularMode;
+
+    public string UpperOuterWidthLabel => _isUpperRectangularMode ? "横向宽 B（70~100）" : "方管边长 B（60~100）";
+
+    public decimal DraftUpperOuterMm
+    {
+        get => _draftUpperOuterMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 50m, 110m);
+            if (SetProperty(ref _draftUpperOuterMm, clamped))
+            {
+                if (!_isUpperRectangularMode && _draftUpperHeightMm != clamped)
+                {
+                    _draftUpperHeightMm = clamped;
+                    OnPropertyChanged(nameof(DraftUpperHeightMm));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public decimal DraftUpperHeightMm
+    {
+        get => _draftUpperHeightMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 50m, 110m);
+            if (SetProperty(ref _draftUpperHeightMm, clamped))
+            {
+                if (clamped != _draftUpperOuterMm && !_isUpperRectangularMode)
+                {
+                    _isUpperRectangularMode = true;
+                    OnPropertyChanged(nameof(IsUpperRectangularMode));
+                    OnPropertyChanged(nameof(IsUpperSquareMode));
+                    OnPropertyChanged(nameof(UpperOuterWidthLabel));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    private decimal EffectiveUpperHeightMm => _isUpperRectangularMode ? _draftUpperHeightMm : _draftUpperOuterMm;
+
+    public decimal DraftUpperWallMm
+    {
+        get => _draftUpperWallMm;
+        set { if (SetProperty(ref _draftUpperWallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public bool IsLowerRectangularMode
+    {
+        get => _isLowerRectangularMode;
+        set
+        {
+            if (SetProperty(ref _isLowerRectangularMode, value))
+            {
+                if (!value && _draftLowerHeightMm != _draftLowerOuterMm)
+                {
+                    _draftLowerHeightMm = _draftLowerOuterMm;
+                    OnPropertyChanged(nameof(DraftLowerHeightMm));
+                }
+                OnPropertyChanged(nameof(IsLowerSquareMode));
+                OnPropertyChanged(nameof(LowerOuterWidthLabel));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsLowerSquareMode => !_isLowerRectangularMode;
+
+    public string LowerOuterWidthLabel => _isLowerRectangularMode ? "横向宽 B（70~100）" : "方管边长 B（60~100）";
+
+    public decimal DraftLowerOuterMm
+    {
+        get => _draftLowerOuterMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 50m, 110m);
+            if (SetProperty(ref _draftLowerOuterMm, clamped))
+            {
+                if (!_isLowerRectangularMode && _draftLowerHeightMm != clamped)
+                {
+                    _draftLowerHeightMm = clamped;
+                    OnPropertyChanged(nameof(DraftLowerHeightMm));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public decimal DraftLowerHeightMm
+    {
+        get => _draftLowerHeightMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 50m, 110m);
+            if (SetProperty(ref _draftLowerHeightMm, clamped))
+            {
+                if (clamped != _draftLowerOuterMm && !_isLowerRectangularMode)
+                {
+                    _isLowerRectangularMode = true;
+                    OnPropertyChanged(nameof(IsLowerRectangularMode));
+                    OnPropertyChanged(nameof(IsLowerSquareMode));
+                    OnPropertyChanged(nameof(LowerOuterWidthLabel));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    private decimal EffectiveLowerHeightMm => _isLowerRectangularMode ? _draftLowerHeightMm : _draftLowerOuterMm;
+
+    public decimal DraftLowerWallMm
+    {
+        get => _draftLowerWallMm;
+        set { if (SetProperty(ref _draftLowerWallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    // ==================== G2C / G3 / G4 / G5 Properties ====================
+
+    public decimal DraftCol70WallMm
+    {
+        get => _draftCol70WallMm;
+        set { if (SetProperty(ref _draftCol70WallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftWebWallMm
+    {
+        get => _draftWebWallMm;
+        set { if (SetProperty(ref _draftWebWallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftTowerWallMm
+    {
+        get => _draftTowerWallMm;
+        set { if (SetProperty(ref _draftTowerWallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftPortalTfMm
+    {
+        get => _draftPortalTfMm;
+        set { if (SetProperty(ref _draftPortalTfMm, Math.Clamp(Math.Round(value, 1), 4.5m, 10.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftPortalTwMm
+    {
+        get => _draftPortalTwMm;
+        set { if (SetProperty(ref _draftPortalTwMm, Math.Clamp(Math.Round(value, 1), 5.5m, 12.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    // ==================== G6 Unified <-> Split Walkway Plate Properties ====================
+
+    public bool IsPlateSplitMode
+    {
+        get => _isPlateSplitMode;
+        set
+        {
+            if (SetProperty(ref _isPlateSplitMode, value))
+            {
+                if (!value)
+                {
+                    _draftPlateThickMm = _draftPlateMidThickMm;
+                    _draftPlateIncThickMm = _draftPlateMidThickMm;
+                    OnPropertyChanged(nameof(DraftPlateThickMm));
+                    OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                }
+                OnPropertyChanged(nameof(IsPlateUnifiedMode));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsPlateUnifiedMode => !_isPlateSplitMode;
+
+    public decimal DraftPlateThickMm
+    {
+        get => _draftPlateThickMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 2.5m, 10.0m);
+            if (SetProperty(ref _draftPlateThickMm, clamped))
+            {
+                if (!_isPlateSplitMode)
+                {
+                    _draftPlateMidThickMm = clamped;
+                    _draftPlateIncThickMm = clamped;
+                    OnPropertyChanged(nameof(DraftPlateMidThickMm));
+                    OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public decimal DraftPlateMidThickMm
+    {
+        get => _draftPlateMidThickMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 2.5m, 10.0m);
+            if (SetProperty(ref _draftPlateMidThickMm, clamped))
+            {
+                _draftPlateThickMm = clamped;
+                OnPropertyChanged(nameof(DraftPlateThickMm));
+                if (!_isPlateSplitMode)
+                {
+                    _draftPlateIncThickMm = clamped;
+                    OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public decimal DraftPlateIncThickMm
+    {
+        get => _draftPlateIncThickMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 2.5m, 10.0m);
+            if (SetProperty(ref _draftPlateIncThickMm, clamped))
+            {
+                if (clamped != _draftPlateMidThickMm && !_isPlateSplitMode)
+                {
+                    _isPlateSplitMode = true;
+                    OnPropertyChanged(nameof(IsPlateSplitMode));
+                    OnPropertyChanged(nameof(IsPlateUnifiedMode));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    // ==================== G7 Guardrail Outer + Wall & G8 Flange & LiveLoad ====================
+
+    public decimal DraftGuardrailOuterMm
+    {
+        get => _draftGuardrailOuterMm;
+        set { if (SetProperty(ref _draftGuardrailOuterMm, Math.Clamp(Math.Round(value, 1), 25.0m, 45.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftGuardrailWallMm
+    {
+        get => _draftGuardrailWallMm;
+        set { if (SetProperty(ref _draftGuardrailWallMm, Math.Clamp(Math.Round(value, 1), 2.0m, 6.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public decimal DraftFlangeThickMm
+    {
+        get => _draftFlangeThickMm;
+        set { if (SetProperty(ref _draftFlangeThickMm, Math.Clamp(Math.Round(value, 1), 12.0m, 28.0m))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    public double DraftRatedLiveLoadKg
+    {
+        get => _draftRatedLiveLoadKg;
+        set { if (SetProperty(ref _draftRatedLiveLoadKg, Math.Clamp(Math.Round(value, 0), 600.0, 5000.0))) NotifyParameterWorkbenchChanged(); }
+    }
+
+    // ==================== Section ⑤ Service Condition Boundaries (Corrosion / Fatigue / Wind) ====================
+
+    public string DraftCorrosionLevel
+    {
+        get => _draftCorrosionLevel;
+        set
+        {
+            var norm = NormalizeCorrosionKey(value);
+            if (SetProperty(ref _draftCorrosionLevel, norm))
+            {
+                OnPropertyChanged(nameof(IsCorrosionMild));
+                OnPropertyChanged(nameof(IsCorrosionModerate));
+                OnPropertyChanged(nameof(IsCorrosionSevere));
+                OnPropertyChanged(nameof(CorrosionBoundaryHint));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsCorrosionMild => string.Equals(_draftCorrosionLevel, "Mild", StringComparison.OrdinalIgnoreCase);
+    public bool IsCorrosionModerate => string.Equals(_draftCorrosionLevel, "Moderate", StringComparison.OrdinalIgnoreCase);
+    public bool IsCorrosionSevere => string.Equals(_draftCorrosionLevel, "Severe", StringComparison.OrdinalIgnoreCase);
+
+    public string DraftFatigueWorkClass
+    {
+        get => _draftFatigueWorkClass;
+        set
+        {
+            var norm = FatigueAndModalEvaluationService.NormalizeWorkClass(value);
+            if (SetProperty(ref _draftFatigueWorkClass, norm))
+            {
+                OnPropertyChanged(nameof(IsFatigueE1));
+                OnPropertyChanged(nameof(IsFatigueE2));
+                OnPropertyChanged(nameof(IsFatigueE3));
+                OnPropertyChanged(nameof(IsFatigueE4));
+                OnPropertyChanged(nameof(IsFatigueE5));
+                OnPropertyChanged(nameof(IsFatigueE6));
+                OnPropertyChanged(nameof(IsFatigueE7));
+                OnPropertyChanged(nameof(IsFatigueE8));
+                OnPropertyChanged(nameof(FatigueBoundaryHint));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsFatigueE1 => string.Equals(_draftFatigueWorkClass, "E1", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE2 => string.Equals(_draftFatigueWorkClass, "E2", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE3 => string.Equals(_draftFatigueWorkClass, "E3", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE4 => string.Equals(_draftFatigueWorkClass, "E4", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE5 => string.Equals(_draftFatigueWorkClass, "E5", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE6 => string.Equals(_draftFatigueWorkClass, "E6", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE7 => string.Equals(_draftFatigueWorkClass, "E7", StringComparison.OrdinalIgnoreCase);
+    public bool IsFatigueE8 => string.Equals(_draftFatigueWorkClass, "E8", StringComparison.OrdinalIgnoreCase);
+
+    public double DraftWindPressurePa
+    {
+        get => _draftWindPressurePa;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 0), 80.0, 400.0);
+            if (SetProperty(ref _draftWindPressurePa, clamped))
+            {
+                OnPropertyChanged(nameof(IsWindLevel6));
+                OnPropertyChanged(nameof(IsWindLevel7));
+                OnPropertyChanged(nameof(IsWindLevel8));
+                OnPropertyChanged(nameof(WindBoundaryHint));
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool IsWindLevel6 => _draftWindPressurePa < 160.0;
+    public bool IsWindLevel7 => _draftWindPressurePa >= 160.0 && _draftWindPressurePa < 235.0;
+    public bool IsWindLevel8 => _draftWindPressurePa >= 235.0;
+
+    public string CorrosionBoundaryHint
+    {
+        get
+        {
+            var req = RequiredMinClosedTubeWallMm;
+            return _draftCorrosionLevel switch
+            {
+                "Mild" => $"室内干燥/内陆轻腐蚀 · GB/T 3811 闭口管壁厚红线 ≥ {req:0.#} mm",
+                "Severe" => $"沿海跨海/高湿重腐蚀 · GB/T 3811 表34 闭口管壁厚强制 ≥ {req:0.#} mm",
+                _ => $"室外桥梁常态中腐蚀 · GB/T 3811 表34 闭口管壁厚红线 ≥ {req:0.#} mm"
+            };
+        }
+    }
+
+    public string FatigueBoundaryHint => _draftFatigueWorkClass switch
+    {
+        "E1" => "E1（极轻偶尔巡检）· Q355B 表33 [σ₋₁]：K3=193.9 / K4=116.0 MPa",
+        "E2" => "E2（低频季节养护）· Q355B 表33 [σ₋₁]：K3=157.4 / K4=94.4 MPa",
+        "E3" => "E3（中低频常规维保）· Q355B 表33 [σ₋₁]：K3=127.7 / K4=76.6 MPa",
+        "E4" => "E4（桥梁检查车标准基准）· Q355B 表33 [σ₋₁]：K3=103.7 / K4=62.2 MPa",
+        "E5" => "E5（中高频干线桥检）· Q355B 表33 [σ₋₁]：K3=84.2 / K4=50.5 MPa",
+        "E6" => "E6（高频重载跨江桥检）· Q355B 表33 [σ₋₁]：K3=68.3 / K4=41.0 MPa",
+        "E7" => "E7（连续倒班高强作业）· Q355B 表33 [σ₋₁]：K3=55.4 / K4=33.3 MPa",
+        "E8" => "E8（极高疲劳严苛工况）· Q355B 表33 [σ₋₁]：K3=45.0 / K4=27.0 MPa",
+        _ => "E4（桥梁检查车标准基准）· Q355B 表33 [σ₋₁]：K3=103.7 / K4=62.2 MPa"
+    };
+
+    public string WindBoundaryHint => _draftWindPressurePa switch
+    {
+        >= 235.0 => $"8 级大风（{_draftWindPressurePa:0} Pa）· 峡谷/跨海大桥极限作业抗风校核",
+        >= 160.0 => $"7 级强风（{_draftWindPressurePa:0} Pa）· 高风速区提档侧摆复核（LC2）",
+        _ => $"6 级工作风（{_draftWindPressurePa:0} Pa）· JT/T 1430 标准工作风压基准"
+    };
+
+    private decimal RequiredMinClosedTubeWallMm
+    {
+        get
+        {
+            var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var trussMat = VehicleMaterialCatalogService.GetMaterial(cur.TrussMaterialCode, "Q355B");
+            return _draftCorrosionLevel switch
+            {
+                "Mild" => Math.Max(3.5m, trussMat.MinWallMildMm),
+                "Severe" => Math.Max(4.0m, trussMat.MinWallSevereMm),
+                _ => trussMat.MinWallModerateMm
+            };
+        }
+    }
+
+    // ==================== Per-Domain CAD Linkage Transparency Badges & Tooltips ====================
+
+    private static FiveDomainCadWhitelistDomain? GetWhitelistDomain(string domainId) =>
+        FiveDomainCadWhitelistLoader.Load().Domains
+            .FirstOrDefault(d => string.Equals(d.DomainId, domainId, StringComparison.OrdinalIgnoreCase));
+
+    private static string FormatDomainBadge(string domainId, int fallbackParts, int fallbackInst)
+    {
+        var d = GetWhitelistDomain(domainId);
+        return $"联动 {d?.PartCount ?? fallbackParts} 件 / {d?.InstanceCount ?? fallbackInst} 处";
+    }
+
+    private static string BuildDomainPartTooltip(string domainId, string headerNote)
+    {
+        var d = GetWhitelistDomain(domainId);
+        if (d is null || d.Parts.Count == 0) return headerNote;
+        var names = d.Parts.Take(8).Select(p => $"• {Path.GetFileNameWithoutExtension(p.RelPath)}（×{p.Qty}）");
+        var suffix = d.Parts.Count > 8 ? $"\n… 等共 {d.PartCount} 件 / {d.InstanceCount} 处实例（{d.MassKg:0.#} kg）" : $"\n共 {d.PartCount} 件 / {d.InstanceCount} 处实例（{d.MassKg:0.#} kg）";
+        return $"{headerNote}\n{string.Join("\n", names)}{suffix}";
+    }
+
+    public string WorkbenchCoverageSummaryBadge
+    {
+        get
+        {
+            var wl = FiveDomainCadWhitelistLoader.Load();
+            var totalParts = wl.Domains.Sum(d => d.PartCount);
+            var totalInst = wl.Domains.Sum(d => d.InstanceCount);
+            var totalKg = wl.Domains.Sum(d => d.MassKg);
+            var pct = totalKg > 0 ? totalKg / 6535.42 * 100.0 : 91.8;
+            return totalParts > 0
+                ? $"实控 {totalParts} 件 / {totalInst} 实例 · {pct:0.0}% 结构重 · 含 3 件自愈管"
+                : "实控 74 件 / 451 实例 · 91.8% 结构重 · 含 3 件自愈管";
+        }
+    }
+
+    public string G1LinkageBadge => "联动 5 件 / 12 处";
+    public string G1LinkageTooltip => "上弦主梁 4 件（4/5/2-379/2-1202）+ 2 件联动红管（10/20-1280 防穿模补偿）+ 1 件工作副本无损自愈直方管（3-方管70×70×5-1603 ×4 处，并入壁厚联动）";
+
+    public string G2LinkageBadge => "联动 4 件 / 8 处";
+    public string G2LinkageTooltip => "下弦主梁 3 件（34/33/10-方管70）+ 1 件下桁架联动管（1-方管70×70×5-1159），共 8 处总装实例";
+
+    public string G2CLinkageBadge => FormatDomainBadge("G1G2_END_COLUMNS", 2, 12);
+    public string G2CLinkageTooltip => BuildDomainPartTooltip("G1G2_END_COLUMNS", "70 系端框过渡立柱（外廓 70×70 锁定，仅调内壁厚零干涉）：");
+
+    public string G3LinkageBadge => FormatDomainBadge("G3_MAIN_TRUSS_WEBS", 26, 163);
+    public string G3LinkageTooltip => BuildDomainPartTooltip("G3_MAIN_TRUSS_WEBS", "主桁架 50 系腹杆/斜撑（含 2 件工作副本无损自愈直方管 7-1748 / 5-1603，100% 全量闭合）：");
+
+    public string G4LinkageBadge => FormatDomainBadge("G4_END_TOWER", 11, 108);
+    public string G4LinkageTooltip => BuildDomainPartTooltip("G4_END_TOWER", "悬臂端部塔架与上下爬梯 50 系方管骨架（100% 闭合零干涉）：");
+
+    public string G5LinkageBadge => FormatDomainBadge("G5_PORTAL_HBEAM", 5, 44);
+    public string G5LinkageTooltip => BuildDomainPartTooltip("G5_PORTAL_HBEAM", "顶部固定/活动门架 H150 型钢 + 24 件腹板加劲肋 + 8 件角部筋板自动修切联动：");
+
+    public string G6LinkageBadge => FormatDomainBadge("G6_WALKWAY_PLATES", 11, 45);
+    public string G6LinkageTooltip => BuildDomainPartTooltip("G6_WALKWAY_PLATES", "走道防滑花纹板与踢脚板（含 3 件折弯板双壁厚联动，支持主跨/斜坡独立分调）：");
+
+    public string G7LinkageBadge => FormatDomainBadge("G7_SAFETY_GUARDRAILS", 4, 12);
+    public string G7LinkageTooltip => BuildDomainPartTooltip("G7_SAFETY_GUARDRAILS", "全车安全护栏方管（支持 30~40 mm 外廓与 2.5~4.5 mm 壁厚，斜段自动贴面防穿模）：");
+
+    public string G8LinkageBadge => FormatDomainBadge("G8_SPLICE_FLANGES", 3, 24);
+    public string G8LinkageTooltip => BuildDomainPartTooltip("G8_SPLICE_FLANGES", "桁架分段高强螺栓对接法兰板（自动排除背部贴合筋板的 29 号法兰板）：");
+
+    // ==================== One-Click Preset Active Indicators ====================
+
+    private decimal DefaultDeckBaselineMm
+    {
+        get
+        {
+            var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+            return plateMat.IsAluminum ? 5.0m : 4.0m;
+        }
+    }
+
+    private decimal LightweightDeckTargetMm
+    {
+        get
+        {
+            var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+            return plateMat.IsAluminum ? 5.0m : 3.5m;
+        }
+    }
+
+    public bool IsDimBaselinePresetActive =>
+        _draftUpperOuterMm == 70m && EffectiveUpperHeightMm == 70m && _draftUpperWallMm == 5.0m &&
+        _draftLowerOuterMm == 70m && EffectiveLowerHeightMm == 70m && _draftLowerWallMm == 5.0m &&
+        _draftCol70WallMm == 5.0m && _draftWebWallMm == 5.0m && _draftTowerWallMm == 5.0m &&
+        _draftPortalTfMm == 7.0m && _draftPortalTwMm == 10.0m &&
+        _draftPlateMidThickMm == DefaultDeckBaselineMm && _draftPlateIncThickMm == DefaultDeckBaselineMm &&
+        _draftGuardrailOuterMm == 30.0m && _draftGuardrailWallMm == 3.0m && _draftFlangeThickMm == 20.0m &&
+        Math.Abs(_draftRatedLiveLoadKg - 1600.0) < 1.0;
+
+    public bool IsDimLightweightPresetActive =>
+        _draftUpperOuterMm == 70m && EffectiveUpperHeightMm == 70m && _draftUpperWallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) &&
+        _draftLowerOuterMm == 70m && EffectiveLowerHeightMm == 70m && _draftLowerWallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) &&
+        _draftCol70WallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) && _draftWebWallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) &&
+        _draftTowerWallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) &&
+        _draftPortalTfMm == 6.0m && _draftPortalTwMm == 8.0m &&
+        _draftPlateMidThickMm == LightweightDeckTargetMm && _draftPlateIncThickMm == LightweightDeckTargetMm &&
+        _draftGuardrailOuterMm == 30.0m && _draftGuardrailWallMm == 2.5m && _draftFlangeThickMm == 16.0m;
+
+    public bool IsDimStiffWindPresetActive =>
+        _draftUpperOuterMm == 80m && EffectiveUpperHeightMm == 80m && _draftUpperWallMm == Math.Max(RequiredMinClosedTubeWallMm, 5.0m) &&
+        _draftLowerOuterMm == 80m && EffectiveLowerHeightMm == 80m && _draftLowerWallMm == Math.Max(RequiredMinClosedTubeWallMm, 5.0m) &&
+        _draftCol70WallMm == Math.Max(RequiredMinClosedTubeWallMm, 5.0m) && _draftWebWallMm == Math.Max(RequiredMinClosedTubeWallMm, 5.5m) &&
+        _draftTowerWallMm == Math.Max(RequiredMinClosedTubeWallMm, 4.0m) &&
+        _draftPortalTfMm == 7.5m && _draftPortalTwMm == 10.0m;
+
+    // ==================== Per-Field Modified Highlight Flags ====================
+
+    public bool IsUpperOuterModified => _draftUpperOuterMm != 70m;
+    public bool IsUpperHeightModified => EffectiveUpperHeightMm != 70m;
+    public bool IsUpperWallModified => _draftUpperWallMm != 5.0m;
+    public bool IsUpperAnyModified => IsUpperOuterModified || IsUpperHeightModified || IsUpperWallModified;
+
+    public bool IsLowerOuterModified => _draftLowerOuterMm != 70m;
+    public bool IsLowerHeightModified => EffectiveLowerHeightMm != 70m;
+    public bool IsLowerWallModified => _draftLowerWallMm != 5.0m;
+    public bool IsLowerAnyModified => IsLowerOuterModified || IsLowerHeightModified || IsLowerWallModified;
+
+    public bool IsCol70Modified => _draftCol70WallMm != 5.0m;
+    public bool IsWebModified => _draftWebWallMm != 5.0m;
+    public bool IsTowerModified => _draftTowerWallMm != 5.0m;
+
+    public bool IsPortalTfModified => _draftPortalTfMm != 7.0m;
+    public bool IsPortalTwModified => _draftPortalTwMm != 10.0m;
+    public bool IsPortalAnyModified => IsPortalTfModified || IsPortalTwModified;
+
+    public bool IsPlateMidModified => _draftPlateMidThickMm != DefaultDeckBaselineMm;
+    public bool IsPlateIncModified => _draftPlateIncThickMm != DefaultDeckBaselineMm;
+    public bool IsPlateModified => IsPlateMidModified || IsPlateIncModified;
+
+    public bool IsGuardOuterModified => _draftGuardrailOuterMm != 30.0m;
+    public bool IsGuardWallModified => _draftGuardrailWallMm != 3.0m;
+    public bool IsGuardModified => IsGuardOuterModified || IsGuardWallModified;
+
+    public bool IsFlangeModified => _draftFlangeThickMm != 20.0m;
+    public bool IsLiveLoadModified => Math.Abs(_draftRatedLiveLoadKg - 1600.0) >= 1.0;
+
+    public bool IsServiceBoundaryModified =>
+        !IsCorrosionModerate || !IsFatigueE4 || !IsWindLevel6;
+
+    public string ActiveParameterShortBadge
+    {
+        get
+        {
+            var s = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var changedCount = CountChangedDomainsVsBaseline(s);
+            var sec = s.UpperB == s.UpperH
+                ? $"{s.UpperB:0}×{s.UpperT:0.#}"
+                : $"{s.UpperB:0}×{s.UpperH:0}×{s.UpperT:0.#}";
+            return changedCount == 0
+                ? $"规格 {sec} (母型)"
+                : $"规格 {sec} (改{changedCount}处)";
+        }
+    }
+
+    public bool IsWorkbenchDraftValid => ValidateWorkbenchDraft(out _);
+
+    public string WorkbenchRedlineStatusText
+    {
+        get
+        {
+            if (ValidateWorkbenchDraft(out var issues))
+            {
+                var redLen = 1280m + (70m - _draftUpperOuterMm);
+                var guardSuffix = _draftGuardrailOuterMm > 30m
+                    ? $"；护栏斜段自动贴面避让（B={_draftGuardrailOuterMm:0.#} mm）"
+                    : string.Empty;
+                return $"全部符合国标防锈（≥{RequiredMinClosedTubeWallMm:0.#} mm）、走道踩踏与零穿模红线（联动横管 {redLen:0.#} mm{guardSuffix}）";
+            }
+            return string.Join("；", issues);
+        }
+    }
+
+    public string WorkbenchPlainSummaryHeadline
+    {
+        get
+        {
+            var draftTarget = BuildDraftParameterTarget();
+            var estMassKg = EstimateHangingMassKg(draftTarget);
+            var deltaKg = estMassKg - 5587.6;
+            var changedFields = CountChangedDraftFieldsVsBaseline();
+            var prefix = changedFields == 0 ? "当前为原车基准规格 · " : $"已微调 {changedFields} 项参数 · ";
+            if (deltaKg < -1.0)
+            {
+                return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（较母型减重约 {Math.Abs(deltaKg):0} kg）";
+            }
+            if (deltaKg > 1.0)
+            {
+                return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（较母型增重约 {deltaKg:0} kg）";
+            }
+            return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（与母型 5588 kg 持平）";
+        }
+    }
+
+    // ==================== Concise (Beginner) vs Expert (Engineer) Readouts ====================
+
+    public string UpperChordConciseHint
+    {
+        get
+        {
+            var h = EffectiveUpperHeightMm;
+            var m = SectionMechanicsCalculator.CalculateRectangularTube(_draftUpperOuterMm, h, _draftUpperWallMm);
+            var redLen = 1280m + (70m - _draftUpperOuterMm);
+            if (!IsUpperAnyModified)
+            {
+                return $"母型标准 70×70×5 mm · 联动横管 {redLen:0} mm";
+            }
+            var shapeNote = _draftUpperOuterMm == h ? "抗弯刚度" : "竖向强轴刚度";
+            return string.Create(CultureInfo.InvariantCulture,
+                $"较母型：{shapeNote} {RectangularTubeMechanicsResult.FormatSignedPercent(m.IxDeltaPercentVsBase)} · 单米重 {RectangularTubeMechanicsResult.FormatSignedPercent(m.MassDeltaPercentVsBase)}（联动横管 {redLen:0} mm）");
+        }
+    }
+
+    public string UpperChordMechanicsText
+    {
+        get
+        {
+            var h = EffectiveUpperHeightMm;
+            var m = SectionMechanicsCalculator.CalculateRectangularTube(_draftUpperOuterMm, h, _draftUpperWallMm);
+            var ixCm4 = (double)m.IxMm4 / 10000.0;
+            var wxCm3 = (double)m.WxMm3 / 1000.0;
+            if (_draftUpperOuterMm == h)
+            {
+                return string.Create(CultureInfo.InvariantCulture,
+                    $"截面 □{_draftUpperOuterMm:0}×{h:0}×{_draftUpperWallMm:0.#} · A = {m.AreaMm2:0} mm² · Ix = {ixCm4:F1} cm⁴ · Wx = {wxCm3:F1} cm³");
+            }
+            var iyCm4 = (double)m.IyMm4 / 10000.0;
+            var wyCm3 = (double)m.WyMm3 / 1000.0;
+            return string.Create(CultureInfo.InvariantCulture,
+                $"矩形管 ▭{_draftUpperOuterMm:0}×{h:0}×{_draftUpperWallMm:0.#} · A={m.AreaMm2:0} mm² · 竖向 Ix={ixCm4:F1} cm⁴ (Wx={wxCm3:F1}) · 横向 Iy={iyCm4:F1} cm⁴ (Wy={wyCm3:F1})");
+        }
+    }
+
+    public string LowerChordConciseHint
+    {
+        get
+        {
+            var h = EffectiveLowerHeightMm;
+            var m = SectionMechanicsCalculator.CalculateRectangularTube(_draftLowerOuterMm, h, _draftLowerWallMm);
+            if (!IsLowerAnyModified)
+            {
+                return "母型标准 70×70×5 mm · 与底部走道横梁平齐联动";
+            }
+            var shapeNote = _draftLowerOuterMm == h ? "抗弯刚度" : "竖向强轴刚度";
+            return string.Create(CultureInfo.InvariantCulture,
+                $"较母型：{shapeNote} {RectangularTubeMechanicsResult.FormatSignedPercent(m.IxDeltaPercentVsBase)} · 单米重 {RectangularTubeMechanicsResult.FormatSignedPercent(m.MassDeltaPercentVsBase)}");
+        }
+    }
+
+    public string LowerChordMechanicsText
+    {
+        get
+        {
+            var h = EffectiveLowerHeightMm;
+            var m = SectionMechanicsCalculator.CalculateRectangularTube(_draftLowerOuterMm, h, _draftLowerWallMm);
+            var ixCm4 = (double)m.IxMm4 / 10000.0;
+            var wxCm3 = (double)m.WxMm3 / 1000.0;
+            if (_draftLowerOuterMm == h)
+            {
+                return string.Create(CultureInfo.InvariantCulture,
+                    $"截面 □{_draftLowerOuterMm:0}×{h:0}×{_draftLowerWallMm:0.#} · A = {m.AreaMm2:0} mm² · Ix = {ixCm4:F1} cm⁴ · Wx = {wxCm3:F1} cm³");
+            }
+            var iyCm4 = (double)m.IyMm4 / 10000.0;
+            var wyCm3 = (double)m.WyMm3 / 1000.0;
+            return string.Create(CultureInfo.InvariantCulture,
+                $"矩形管 ▭{_draftLowerOuterMm:0}×{h:0}×{_draftLowerWallMm:0.#} · A={m.AreaMm2:0} mm² · 竖向 Ix={ixCm4:F1} cm⁴ (Wx={wxCm3:F1}) · 横向 Iy={iyCm4:F1} cm⁴ (Wy={wyCm3:F1})");
+        }
+    }
+
+    public string WebAndTowerMechanicsText
+    {
+        get
+        {
+            var colM = SectionMechanicsCalculator.CalculateRectangularTube(70m, 70m, _draftCol70WallMm);
+            var webM = SectionMechanicsCalculator.CalculateRectangularTube(50m, 50m, _draftWebWallMm);
+            var towM = SectionMechanicsCalculator.CalculateRectangularTube(50m, 50m, _draftTowerWallMm);
+            var webIxCm4 = (double)webM.IxMm4 / 10000.0;
+            return string.Create(CultureInfo.InvariantCulture,
+                $"立柱 □70×{_draftCol70WallMm:0.#} (A={colM.AreaMm2:0} mm²) · 斜腹杆 □50×{_draftWebWallMm:0.#} (A={webM.AreaMm2:0} mm², Ix={webIxCm4:F1} cm⁴，含 2 件自愈管) · 端塔 □50×{_draftTowerWallMm:0.#} (A={towM.AreaMm2:0} mm²)");
+        }
+    }
+
+    public string PortalMechanicsText
+    {
+        get
+        {
+            var hw = 150.0 - 2.0 * (double)_draftPortalTfMm;
+            var aH150 = 2.0 * 150.0 * (double)_draftPortalTfMm + hw * (double)_draftPortalTwMm;
+            var ixH150Cm4 = (150.0 * Math.Pow(150.0, 3) - (150.0 - (double)_draftPortalTwMm) * Math.Pow(hw, 3)) / 12.0 / 10000.0;
+            var wxH150Cm3 = ixH150Cm4 * 10.0 / 75.0;
+            return string.Create(CultureInfo.InvariantCulture,
+                $"H150×150×{_draftPortalTwMm:0.#}×{_draftPortalTfMm:0.#} · A = {aH150:F0} mm² · Ix = {ixH150Cm4:F1} cm⁴ · Wx = {wxH150Cm3:F1} cm³");
+        }
+    }
+
+    public string GuardrailMechanicsText
+    {
+        get
+        {
+            var m = SectionMechanicsCalculator.CalculateRectangularTube(_draftGuardrailOuterMm, _draftGuardrailOuterMm, _draftGuardrailWallMm);
+            var ixCm4 = (double)m.IxMm4 / 10000.0;
+            var flushNote = _draftGuardrailOuterMm > 30m
+                ? $" · 斜段 8/9 号管贴面锁 30 mm、竖向扩至 {_draftGuardrailOuterMm:0.#} mm 防穿模"
+                : " · 母型 30×30 外廓零干涉";
+            return string.Create(CultureInfo.InvariantCulture,
+                $"护栏 □{_draftGuardrailOuterMm:0.#}×{_draftGuardrailOuterMm:0.#}×{_draftGuardrailWallMm:0.#} · A={m.AreaMm2:0} mm² · Ix={ixCm4:F1} cm⁴{flushNote}");
+        }
+    }
+
+    public string GuardrailConciseHint => _draftGuardrailOuterMm > 30m
+        ? $"外廓已扩至 {_draftGuardrailOuterMm:0.#} mm · 桁架1主跨全扩 + 桁架2斜段横向锁 30 mm 避让立柱"
+        : "母型 □30×30×3 mm · 支持 30~40 mm 外廓防穿模调节";
+
+    public string WalkwayMinThicknessHint
+    {
+        get
+        {
+            var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+            return plateMat.IsAluminum
+                ? $"{plateMat.Code} 铝板 · 防塌下限 ≥ 5.0 mm"
+                : $"{plateMat.Code} 钢板 · 踩踏下限 ≥ 3.5 mm";
+        }
+    }
+
+    private void InitializeParameterWorkbenchCommands()
+    {
+        ToggleParameterWorkbenchCommand = new RelayCommand(() =>
+        {
+            if (ActiveProject is null) return;
+            IsParameterWorkbenchExpanded = !IsParameterWorkbenchExpanded;
+        });
+
+        OpenParameterWorkbenchCommand = new RelayCommand(() =>
+        {
+            if (ActiveProject is null) return;
+            IsParameterWorkbenchExpanded = true;
+        });
+
+        ResetParameterDraftToBaselineCommand = new RelayCommand(() =>
+        {
+            ApplyDimensionPresetCore("BASELINE_70x5");
+        });
+
+        SyncParameterDraftFromProjectCommand = new RelayCommand(() =>
+        {
+            SyncParameterDraftFromActiveProject();
+            StatusMessage = "已从当前活动方案同步最新部位尺寸。";
+        });
+
+        ApplyDimensionPresetCommand = new RelayCommand<string>(presetKey =>
+        {
+            if (string.IsNullOrWhiteSpace(presetKey)) return;
+            ApplyDimensionPresetCore(presetKey);
+        });
+
+        SetUpperSectionModeCommand = new RelayCommand<string>(mode =>
+        {
+            IsUpperRectangularMode = string.Equals(mode, "Rect", StringComparison.OrdinalIgnoreCase);
+        });
+
+        SetLowerSectionModeCommand = new RelayCommand<string>(mode =>
+        {
+            IsLowerRectangularMode = string.Equals(mode, "Rect", StringComparison.OrdinalIgnoreCase);
+        });
+
+        SetPlateSplitModeCommand = new RelayCommand<string>(mode =>
+        {
+            IsPlateSplitMode = string.Equals(mode, "Split", StringComparison.OrdinalIgnoreCase);
+        });
+
+        SetCorrosionLevelCommand = new RelayCommand<string>(level =>
+        {
+            if (!string.IsNullOrWhiteSpace(level)) DraftCorrosionLevel = level;
+        });
+
+        SetFatigueWorkClassCommand = new RelayCommand<string>(wc =>
+        {
+            if (!string.IsNullOrWhiteSpace(wc)) DraftFatigueWorkClass = wc;
+        });
+
+        SetWindPressureCommand = new RelayCommand<string>(paText =>
+        {
+            if (double.TryParse(paText, NumberStyles.Float, CultureInfo.InvariantCulture, out var pa))
+            {
+                DraftWindPressurePa = pa;
+            }
+        });
+
+        AdjustParameterStepCommand = new RelayCommand<string>(token =>
+        {
+            if (string.IsNullOrWhiteSpace(token)) return;
+            var parts = token.Split(':');
+            if (parts.Length != 2 || !decimal.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var step))
+            {
+                return;
+            }
+
+            switch (parts[0])
+            {
+                case "UpperOuter": DraftUpperOuterMm += step; break;
+                case "UpperHeight": DraftUpperHeightMm += step; break;
+                case "UpperWall": DraftUpperWallMm += step; break;
+                case "LowerOuter": DraftLowerOuterMm += step; break;
+                case "LowerHeight": DraftLowerHeightMm += step; break;
+                case "LowerWall": DraftLowerWallMm += step; break;
+                case "Col70Wall": DraftCol70WallMm += step; break;
+                case "WebWall": DraftWebWallMm += step; break;
+                case "TowerWall": DraftTowerWallMm += step; break;
+                case "PortalTf": DraftPortalTfMm += step; break;
+                case "PortalTw": DraftPortalTwMm += step; break;
+                case "PlateT": DraftPlateThickMm += step; break;
+                case "PlateMidT": DraftPlateMidThickMm += step; break;
+                case "PlateIncT": DraftPlateIncThickMm += step; break;
+                case "GuardB": DraftGuardrailOuterMm += step; break;
+                case "GuardT": DraftGuardrailWallMm += step; break;
+                case "FlangeT": DraftFlangeThickMm += step; break;
+                case "LiveLoad": DraftRatedLiveLoadKg += (double)step; break;
+            }
+        });
+
+        RunAnsysWithDraftParametersCommand = new AsyncRelayCommand(async () =>
+        {
+            if (!ValidateWorkbenchDraft(out var issues))
+            {
+                StatusMessage = "规格存在越界项，请先修正：" + string.Join("；", issues);
+                return;
+            }
+
+            ApplyDraftToActiveProjectState(saveImmediately: true);
+            IsParameterWorkbenchExpanded = false;
+            var prompt = BuildNaturalVerificationPromptFromDraft();
+            UserInput = prompt;
+            if (PrimaryActionCommand.CanExecute(null))
+            {
+                await PrimaryActionCommand.ExecuteAsync();
+            }
+        }, () => HasActiveProject && !IsAssistantBusy && IsWorkbenchDraftValid);
+
+        ProposeSolidWorksWithDraftParametersCommand = new AsyncRelayCommand(async () =>
+        {
+            if (!ValidateWorkbenchDraft(out var issues))
+            {
+                StatusMessage = "规格存在越界项，请先修正：" + string.Join("；", issues);
+                return;
+            }
+
+            IsParameterWorkbenchExpanded = false;
+            var prompt = BuildNaturalCadSyncPromptFromDraft();
+            UserInput = prompt;
+            if (PrimaryActionCommand.CanExecute(null))
+            {
+                await PrimaryActionCommand.ExecuteAsync();
+            }
+        }, () => HasActiveProject && !IsAssistantBusy && IsWorkbenchDraftValid);
+    }
+
+    private void ApplyDimensionPresetCore(string presetKey)
+    {
+        var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var minWall = RequiredMinClosedTubeWallMm;
+        var s = FiveDomainStateRecord.CreateBaseline();
+        s.TrussMaterialCode = cur.TrussMaterialCode;
+        s.PortalMaterialCode = cur.PortalMaterialCode;
+        s.GuardrailMaterialCode = cur.GuardrailMaterialCode;
+        s.PlateMaterialCode = cur.EffectivePlateMaterialCode;
+        s.CorrosionLevel = _draftCorrosionLevel;
+        s.FatigueWorkClass = _draftFatigueWorkClass;
+        s.WindPressurePa = _draftWindPressurePa;
+        s.RatedLiveLoadKg = _draftRatedLiveLoadKg > 100 ? _draftRatedLiveLoadKg : 1600.0;
+
+        string statusLabel;
+        switch (presetKey.Trim().ToUpperInvariant())
+        {
+            case "LIGHTWEIGHT_T4":
+                var lwWall = Math.Max(minWall, 4.0m);
+                s.UpperB = 70m; s.UpperH = 70m; s.UpperT = lwWall;
+                s.LowerB = 70m; s.LowerH = 70m; s.LowerT = lwWall;
+                s.Col70T = lwWall;
+                s.WebT = lwWall;
+                s.TowerT = lwWall;
+                s.PortalTf = 6.0m; s.PortalTw = 8.0m;
+                s.PlateMidT = LightweightDeckTargetMm;
+                s.PlateIncT = LightweightDeckTargetMm;
+                s.GuardrailB = 30.0m;
+                s.GuardrailT = 2.5m;
+                s.FlangeT = 16.0m;
+                statusLabel = $"已带入「零穿模轻量化减重版」规格：外廓不变、壁厚协同减薄至 {lwWall:0.#} mm，可直接点下方按钮送 ANSYS 实算。";
+                break;
+
+            case "STIFF_WIND_80":
+                var stiffWall = Math.Max(minWall, 5.0m);
+                s.UpperB = 80m; s.UpperH = 80m; s.UpperT = stiffWall;
+                s.LowerB = 80m; s.LowerH = 80m; s.LowerT = stiffWall;
+                s.Col70T = stiffWall;
+                s.WebT = Math.Max(minWall, 5.5m);
+                s.TowerT = Math.Max(minWall, 4.0m);
+                s.PortalTf = 7.5m; s.PortalTw = 10.0m;
+                s.PlateMidT = DefaultDeckBaselineMm;
+                s.PlateIncT = DefaultDeckBaselineMm;
+                s.GuardrailB = 30.0m;
+                s.GuardrailT = 3.0m;
+                s.FlangeT = 20.0m;
+                statusLabel = "已带入「大刚度抗风提载强化版」规格：上/下弦扩至 80×80（联动横管 1270 mm）+ 斜腹杆强化。";
+                break;
+
+            default:
+                s.CorrosionLevel = "Moderate";
+                s.FatigueWorkClass = "E4";
+                s.WindPressurePa = 125.0;
+                s.PlateMidT = DefaultDeckBaselineMm;
+                s.PlateIncT = DefaultDeckBaselineMm;
+                s.GuardrailB = 30.0m;
+                s.RatedLiveLoadKg = 1600.0;
+                statusLabel = "已恢复「原车标准基准版」规格（70×70×5 mm · 6级风 · E4 · 活载 1600 kg）。";
+                break;
+        }
+
+        LoadDraftFromState(s);
+        StatusMessage = statusLabel;
+    }
+
+    public void SyncParameterDraftFromActiveProject()
+    {
+        var state = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        LoadDraftFromState(state);
+    }
+
+    private void LoadDraftFromState(FiveDomainStateRecord state)
+    {
+        _suppressParameterWorkbenchCalc = true;
+        try
+        {
+            _draftUpperOuterMm = state.UpperB;
+            _draftUpperHeightMm = state.UpperH > 0m ? state.UpperH : state.UpperB;
+            _isUpperRectangularMode = _draftUpperHeightMm != _draftUpperOuterMm;
+            _draftUpperWallMm = state.UpperT;
+
+            _draftLowerOuterMm = state.LowerB;
+            _draftLowerHeightMm = state.LowerH > 0m ? state.LowerH : state.LowerB;
+            _isLowerRectangularMode = _draftLowerHeightMm != _draftLowerOuterMm;
+            _draftLowerWallMm = state.LowerT;
+
+            _draftCol70WallMm = state.Col70T;
+            _draftWebWallMm = state.WebT;
+            _draftTowerWallMm = state.TowerT;
+            _draftPortalTfMm = state.PortalTf;
+            _draftPortalTwMm = state.PortalTw;
+
+            _draftPlateMidThickMm = state.PlateMidT;
+            _draftPlateIncThickMm = state.PlateIncT;
+            _draftPlateThickMm = state.PlateMidT;
+            _isPlateSplitMode = state.PlateMidT != state.PlateIncT;
+
+            _draftGuardrailOuterMm = state.GuardrailB > 0m ? state.GuardrailB : 30.0m;
+            _draftGuardrailWallMm = state.GuardrailT;
+            _draftFlangeThickMm = state.FlangeT;
+            _draftRatedLiveLoadKg = state.RatedLiveLoadKg > 100 ? state.RatedLiveLoadKg : 1600.0;
+
+            _draftCorrosionLevel = NormalizeCorrosionKey(state.CorrosionLevel);
+            _draftFatigueWorkClass = FatigueAndModalEvaluationService.NormalizeWorkClass(state.FatigueWorkClass);
+            _draftWindPressurePa = state.WindPressurePa > 0.0 ? state.WindPressurePa : 125.0;
+        }
+        finally
+        {
+            _suppressParameterWorkbenchCalc = false;
+        }
+
+        OnPropertyChanged(nameof(IsUpperRectangularMode));
+        OnPropertyChanged(nameof(IsUpperSquareMode));
+        OnPropertyChanged(nameof(UpperOuterWidthLabel));
+        OnPropertyChanged(nameof(DraftUpperOuterMm));
+        OnPropertyChanged(nameof(DraftUpperHeightMm));
+        OnPropertyChanged(nameof(DraftUpperWallMm));
+        OnPropertyChanged(nameof(IsLowerRectangularMode));
+        OnPropertyChanged(nameof(IsLowerSquareMode));
+        OnPropertyChanged(nameof(LowerOuterWidthLabel));
+        OnPropertyChanged(nameof(DraftLowerOuterMm));
+        OnPropertyChanged(nameof(DraftLowerHeightMm));
+        OnPropertyChanged(nameof(DraftLowerWallMm));
+        OnPropertyChanged(nameof(DraftCol70WallMm));
+        OnPropertyChanged(nameof(DraftWebWallMm));
+        OnPropertyChanged(nameof(DraftTowerWallMm));
+        OnPropertyChanged(nameof(DraftPortalTfMm));
+        OnPropertyChanged(nameof(DraftPortalTwMm));
+        OnPropertyChanged(nameof(IsPlateSplitMode));
+        OnPropertyChanged(nameof(IsPlateUnifiedMode));
+        OnPropertyChanged(nameof(DraftPlateThickMm));
+        OnPropertyChanged(nameof(DraftPlateMidThickMm));
+        OnPropertyChanged(nameof(DraftPlateIncThickMm));
+        OnPropertyChanged(nameof(DraftGuardrailOuterMm));
+        OnPropertyChanged(nameof(DraftGuardrailWallMm));
+        OnPropertyChanged(nameof(DraftFlangeThickMm));
+        OnPropertyChanged(nameof(DraftRatedLiveLoadKg));
+        OnPropertyChanged(nameof(DraftCorrosionLevel));
+        OnPropertyChanged(nameof(IsCorrosionMild));
+        OnPropertyChanged(nameof(IsCorrosionModerate));
+        OnPropertyChanged(nameof(IsCorrosionSevere));
+        OnPropertyChanged(nameof(CorrosionBoundaryHint));
+        OnPropertyChanged(nameof(DraftFatigueWorkClass));
+        OnPropertyChanged(nameof(IsFatigueE1));
+        OnPropertyChanged(nameof(IsFatigueE2));
+        OnPropertyChanged(nameof(IsFatigueE3));
+        OnPropertyChanged(nameof(IsFatigueE4));
+        OnPropertyChanged(nameof(IsFatigueE5));
+        OnPropertyChanged(nameof(IsFatigueE6));
+        OnPropertyChanged(nameof(IsFatigueE7));
+        OnPropertyChanged(nameof(IsFatigueE8));
+        OnPropertyChanged(nameof(FatigueBoundaryHint));
+        OnPropertyChanged(nameof(DraftWindPressurePa));
+        OnPropertyChanged(nameof(IsWindLevel6));
+        OnPropertyChanged(nameof(IsWindLevel7));
+        OnPropertyChanged(nameof(IsWindLevel8));
+        OnPropertyChanged(nameof(WindBoundaryHint));
+        NotifyParameterWorkbenchChanged();
+    }
+
+    private void NotifyParameterWorkbenchChanged()
+    {
+        if (_suppressParameterWorkbenchCalc) return;
+        OnPropertyChanged(nameof(IsDimBaselinePresetActive));
+        OnPropertyChanged(nameof(IsDimLightweightPresetActive));
+        OnPropertyChanged(nameof(IsDimStiffWindPresetActive));
+        OnPropertyChanged(nameof(IsUpperOuterModified));
+        OnPropertyChanged(nameof(IsUpperHeightModified));
+        OnPropertyChanged(nameof(IsUpperWallModified));
+        OnPropertyChanged(nameof(IsUpperAnyModified));
+        OnPropertyChanged(nameof(IsLowerOuterModified));
+        OnPropertyChanged(nameof(IsLowerHeightModified));
+        OnPropertyChanged(nameof(IsLowerWallModified));
+        OnPropertyChanged(nameof(IsLowerAnyModified));
+        OnPropertyChanged(nameof(IsCol70Modified));
+        OnPropertyChanged(nameof(IsWebModified));
+        OnPropertyChanged(nameof(IsTowerModified));
+        OnPropertyChanged(nameof(IsPortalTfModified));
+        OnPropertyChanged(nameof(IsPortalTwModified));
+        OnPropertyChanged(nameof(IsPortalAnyModified));
+        OnPropertyChanged(nameof(IsPlateMidModified));
+        OnPropertyChanged(nameof(IsPlateIncModified));
+        OnPropertyChanged(nameof(IsPlateModified));
+        OnPropertyChanged(nameof(IsGuardOuterModified));
+        OnPropertyChanged(nameof(IsGuardWallModified));
+        OnPropertyChanged(nameof(IsGuardModified));
+        OnPropertyChanged(nameof(IsFlangeModified));
+        OnPropertyChanged(nameof(IsLiveLoadModified));
+        OnPropertyChanged(nameof(IsServiceBoundaryModified));
+        OnPropertyChanged(nameof(IsWorkbenchDraftValid));
+        OnPropertyChanged(nameof(WorkbenchRedlineStatusText));
+        OnPropertyChanged(nameof(WorkbenchPlainSummaryHeadline));
+        OnPropertyChanged(nameof(UpperChordConciseHint));
+        OnPropertyChanged(nameof(UpperChordMechanicsText));
+        OnPropertyChanged(nameof(LowerChordConciseHint));
+        OnPropertyChanged(nameof(LowerChordMechanicsText));
+        OnPropertyChanged(nameof(WebAndTowerMechanicsText));
+        OnPropertyChanged(nameof(PortalMechanicsText));
+        OnPropertyChanged(nameof(GuardrailConciseHint));
+        OnPropertyChanged(nameof(GuardrailMechanicsText));
+        OnPropertyChanged(nameof(WalkwayMinThicknessHint));
+        OnPropertyChanged(nameof(CorrosionBoundaryHint));
+        OnPropertyChanged(nameof(ActiveParameterShortBadge));
+        RunAnsysWithDraftParametersCommand?.RaiseCanExecuteChanged();
+        ProposeSolidWorksWithDraftParametersCommand?.RaiseCanExecuteChanged();
+    }
+
+    public FiveDomainParameterTarget BuildDraftParameterTarget()
+    {
+        var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+        var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
+        var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
+        return new FiveDomainParameterTarget(
+            UpperB: _draftUpperOuterMm,
+            UpperH: EffectiveUpperHeightMm,
+            UpperT: _draftUpperWallMm,
+            LowerB: _draftLowerOuterMm,
+            LowerH: EffectiveLowerHeightMm,
+            LowerT: _draftLowerWallMm,
+            Col70T: _draftCol70WallMm,
+            WebT: _draftWebWallMm,
+            TowerT: _draftTowerWallMm,
+            PlateMidT: midT,
+            PlateIncT: incT,
+            PlateMatRatio: plateMat.DensityRatioVsSteel,
+            RatedLiveLoadKg: _draftRatedLiveLoadKg,
+            PortalTf: _draftPortalTfMm,
+            PortalTw: _draftPortalTwMm,
+            GuardrailT: _draftGuardrailWallMm,
+            FlangeT: _draftFlangeThickMm,
+            TrussMaterialCode: cur.TrussMaterialCode,
+            PortalMaterialCode: cur.PortalMaterialCode,
+            GuardrailMaterialCode: cur.GuardrailMaterialCode,
+            PlateMaterialCode: cur.EffectivePlateMaterialCode,
+            GuardrailB: _draftGuardrailOuterMm,
+            WindPressurePa: _draftWindPressurePa);
+    }
+
+    public void ApplyDraftToActiveProjectState(bool saveImmediately = true)
+    {
+        if (ActiveProject is not { } proj) return;
+        var target = BuildDraftParameterTarget();
+        proj.FiveDomainState = FiveDomainStateRecord.FromParameterTarget(
+            target,
+            "部位规格微调台",
+            _draftCorrosionLevel,
+            _draftFatigueWorkClass);
+        proj.UpperChord.WidthMm = target.UpperB;
+        proj.UpperChord.HeightMm = target.UpperH;
+        proj.UpperChord.ThicknessMm = target.UpperT;
+        proj.LowerChord.WidthMm = target.LowerB;
+        proj.LowerChord.HeightMm = target.LowerH;
+        proj.LowerChord.ThicknessMm = target.LowerT;
+        proj.UpdatedAt = DateTime.Now;
+        if (saveImmediately)
+        {
+            _projectStore.SaveProject(proj);
+        }
+        RefreshProjectHudProperties();
+    }
+
+    private bool ValidateWorkbenchDraft(out List<string> issues)
+    {
+        issues = [];
+        var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var trussMat = VehicleMaterialCatalogService.GetMaterial(cur.TrussMaterialCode, "Q355B");
+        var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+        var minWall = RequiredMinClosedTubeWallMm;
+
+        var upperH = EffectiveUpperHeightMm;
+        var lowerH = EffectiveLowerHeightMm;
+        if (_draftUpperOuterMm is < 60m or > 100m) issues.Add("上弦主梁外宽 B 须在 60~100 mm 范围内");
+        if (upperH is < 60m or > 100m) issues.Add("上弦主梁外高 H 须在 60~100 mm 范围内");
+        if (_draftLowerOuterMm is < 60m or > 100m) issues.Add("下弦主梁外宽 B 须在 60~100 mm 范围内");
+        if (lowerH is < 60m or > 100m) issues.Add("下弦主梁外高 H 须在 60~100 mm 范围内");
+        if (_draftUpperWallMm < minWall || _draftUpperWallMm > 8.0m) issues.Add($"上弦壁厚须在 {minWall:0.#}~8.0 mm 之间（{trussMat.Code} / {FormatCorrosionShort(_draftCorrosionLevel)}）");
+        if (_draftLowerWallMm < minWall || _draftLowerWallMm > 8.0m) issues.Add($"下弦壁厚须在 {minWall:0.#}~8.0 mm 之间");
+        if (_draftCol70WallMm < minWall || _draftCol70WallMm > 8.0m) issues.Add($"立柱壁厚须在 {minWall:0.#}~8.0 mm 之间");
+        if (_draftWebWallMm < minWall || _draftWebWallMm > 8.0m) issues.Add($"斜腹杆壁厚须在 {minWall:0.#}~8.0 mm 之间");
+        if (_draftTowerWallMm < minWall || _draftTowerWallMm > 8.0m) issues.Add($"端塔壁厚须在 {minWall:0.#}~8.0 mm 之间");
+        if (_draftPortalTfMm is < 5.5m or > 8.5m) issues.Add("门架翼缘厚 tf 须在 5.5~8.5 mm 之间");
+        if (_draftPortalTwMm is < 7.0m or > 10.0m) issues.Add("门架腹板厚 tw 须在 7.0~10.0 mm 之间（>10 mm 会与槽钢穿模）");
+
+        var minPlate = plateMat.IsAluminum ? Math.Max(5.0m, plateMat.MinWalkwayPlateMm) : plateMat.MinWalkwayPlateMm;
+        var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
+        var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
+        if (midT < minPlate || midT > 8.0m) issues.Add($"{plateMat.Code} 中部主平台板厚须在 {minPlate:0.#}~8.0 mm 之间（3.5 kN 踩踏红线）");
+        if (incT < minPlate || incT > 8.0m) issues.Add($"{plateMat.Code} 斜坡踏步板厚须在 {minPlate:0.#}~8.0 mm 之间（3.5 kN 踩踏红线）");
+
+        if (_draftGuardrailOuterMm is < 30.0m or > 40.0m) issues.Add("安全护栏外廓边长须在 30~40 mm 贴面防穿模范围内");
+        if (_draftGuardrailWallMm is < 2.5m or > 4.5m) issues.Add("安全护栏壁厚须在 2.5~4.5 mm 之间");
+        if (_draftFlangeThickMm is < 16.0m or > 24.0m) issues.Add("对接法兰板厚须在 16~24 mm 之间");
+        if (_draftRatedLiveLoadKg is < 800.0 or > 4000.0) issues.Add("额定作业活载须在 800~4000 kg 之间");
+
+        return issues.Count == 0;
+    }
+
+    private int CountChangedDraftFieldsVsBaseline()
+    {
+        var n = 0;
+        if (IsUpperOuterModified) n++;
+        if (IsUpperHeightModified && _isUpperRectangularMode) n++;
+        if (IsUpperWallModified) n++;
+        if (IsLowerOuterModified) n++;
+        if (IsLowerHeightModified && _isLowerRectangularMode) n++;
+        if (IsLowerWallModified) n++;
+        if (IsCol70Modified) n++;
+        if (IsWebModified) n++;
+        if (IsTowerModified) n++;
+        if (IsPortalTfModified) n++;
+        if (IsPortalTwModified) n++;
+        if (IsPlateMidModified) n++;
+        if (_isPlateSplitMode && IsPlateIncModified) n++;
+        if (IsGuardOuterModified) n++;
+        if (IsGuardWallModified) n++;
+        if (IsFlangeModified) n++;
+        if (IsLiveLoadModified) n++;
+        if (IsServiceBoundaryModified) n++;
+        return n;
+    }
+
+    private static double EstimateHangingMassKg(FiveDomainParameterTarget t)
+    {
+        var trussMat = VehicleMaterialCatalogService.GetMaterial(t.TrussMaterialCode, "Q355B");
+        var guardMat = VehicleMaterialCatalogService.GetMaterial(string.IsNullOrWhiteSpace(t.GuardrailMaterialCode) ? t.TrussMaterialCode : t.GuardrailMaterialCode, "Q355B");
+        var plateMat = VehicleMaterialCatalogService.GetMaterial(t.EffectivePlateMaterialCode, "Q355B");
+
+        static double AreaRhs(decimal b, decimal h, decimal tw) => (double)(2m * tw * (b + h - 2m * tw));
+        var scaleG1 = AreaRhs(t.UpperB, t.UpperH, t.UpperT) / AreaRhs(70m, 70m, 5m);
+        var scaleG2 = AreaRhs(t.LowerB, t.LowerH, t.LowerT) / AreaRhs(70m, 70m, 5m);
+        var scaleCol = AreaRhs(70m, 70m, t.Col70T) / AreaRhs(70m, 70m, 5m);
+        var scaleWeb = AreaRhs(50m, 50m, t.WebT) / AreaRhs(50m, 50m, 5m);
+        var scaleTow = AreaRhs(50m, 50m, t.TowerT) / AreaRhs(50m, 50m, 5m);
+        var guardB = t.GuardrailB > 0m ? t.GuardrailB : 30m;
+        var scaleGrd = AreaRhs(guardB, guardB, t.GuardrailT) / AreaRhs(30m, 30m, 3m);
+
+        var trussRatio = trussMat.DensityRatioVsSteel;
+        var guardRatio = guardMat.DensityRatioVsSteel;
+        var plateRatio = plateMat.DensityRatioVsSteel;
+
+        var mPrimary = (577.10 * scaleG1 + 543.53 * scaleG2 + 182.82 * scaleCol + 1277.57 * scaleWeb + 805.42 * scaleTow + 878.92) * trussRatio;
+        var mGuard = 208.34 * scaleGrd * guardRatio;
+        var mPlate = (316.60 * ((double)t.PlateMidT / 4.0) + 771.30 * ((double)t.PlateIncT / 4.0)) * plateRatio + 26.03;
+        return mPrimary + mGuard + mPlate;
+    }
+
+    private static int CountChangedDomainsVsBaseline(FiveDomainStateRecord s)
+    {
+        var n = 0;
+        if (s.UpperB != 70m || s.UpperH != 70m || s.UpperT != 5m) n++;
+        if (s.LowerB != 70m || s.LowerH != 70m || s.LowerT != 5m) n++;
+        if (s.Col70T != 5m) n++;
+        if (s.WebT != 5m) n++;
+        if (s.TowerT != 5m) n++;
+        if (s.PortalTf != 7m || s.PortalTw != 10m) n++;
+        if (s.PlateMidT != 4m || s.PlateIncT != 4m) n++;
+        if (s.GuardrailB != 30m || s.GuardrailT != 3m || s.FlangeT != 20m) n++;
+        return n;
+    }
+
+    private static string NormalizeCorrosionKey(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "Moderate";
+        if (raw.Contains("Mild", StringComparison.OrdinalIgnoreCase) || raw.Contains("轻", StringComparison.Ordinal)) return "Mild";
+        if (raw.Contains("Severe", StringComparison.OrdinalIgnoreCase) || raw.Contains("重", StringComparison.Ordinal) || raw.Contains("沿海", StringComparison.Ordinal)) return "Severe";
+        return "Moderate";
+    }
+
+    private static string FormatCorrosionShort(string key) => key switch
+    {
+        "Mild" => "轻腐蚀",
+        "Severe" => "重腐蚀",
+        _ => "中腐蚀"
+    };
+
+    private string BuildPlatePromptFragment()
+    {
+        var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
+        var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
+        return midT == incT
+            ? $"走道板 {midT:0.#}mm"
+            : $"中跨走道板 {midT:0.#}mm，斜坡走道板 {incT:0.#}mm";
+    }
+
+    private string BuildGuardrailPromptFragment() =>
+        _draftGuardrailOuterMm == 30.0m
+            ? $"护栏壁厚 {_draftGuardrailWallMm:0.#}mm"
+            : $"护栏 {_draftGuardrailOuterMm:0.#}x{_draftGuardrailOuterMm:0.#}x{_draftGuardrailWallMm:0.#}mm";
+
+    private string BuildNaturalVerificationPromptFromDraft()
+    {
+        var upperH = EffectiveUpperHeightMm;
+        var lowerH = EffectiveLowerHeightMm;
+        var corrLabel = FormatCorrosionShort(_draftCorrosionLevel);
+        var windGrade = _draftWindPressurePa >= 235.0 ? "8级风" : (_draftWindPressurePa >= 160.0 ? "7级风" : "6级风");
+        return $"用本地 ANSYS 实算复核自定义整车参数：上弦 {_draftUpperOuterMm:0}x{upperH:0}x{_draftUpperWallMm:0.#}，下弦 {_draftLowerOuterMm:0}x{lowerH:0}x{_draftLowerWallMm:0.#}，端柱壁厚 {_draftCol70WallMm:0.#}mm，腹杆壁厚 {_draftWebWallMm:0.#}mm，端塔壁厚 {_draftTowerWallMm:0.#}mm，{BuildPlatePromptFragment()}，门架翼缘 {_draftPortalTfMm:0.#}mm，门架腹板 {_draftPortalTwMm:0.#}mm，{BuildGuardrailPromptFragment()}，法兰 {_draftFlangeThickMm:0.#}mm，额定载重 {_draftRatedLiveLoadKg:0}kg，腐蚀环境 {corrLabel}，疲劳级别 {_draftFatigueWorkClass}，工作风压 {_draftWindPressurePa:0}Pa（{windGrade}，含四维全套模态与疲劳）";
+    }
+
+    private string BuildNaturalCadSyncPromptFromDraft()
+    {
+        var upperH = EffectiveUpperHeightMm;
+        var lowerH = EffectiveLowerHeightMm;
+        return $"把上弦改成 {_draftUpperOuterMm:0}x{upperH:0}x{_draftUpperWallMm:0.#}，下弦改成 {_draftLowerOuterMm:0}x{lowerH:0}x{_draftLowerWallMm:0.#}，端柱壁厚 {_draftCol70WallMm:0.#}mm，腹杆壁厚 {_draftWebWallMm:0.#}mm，端塔壁厚 {_draftTowerWallMm:0.#}mm，{BuildPlatePromptFragment()}，门架翼缘 {_draftPortalTfMm:0.#}mm，门架腹板 {_draftPortalTwMm:0.#}mm，{BuildGuardrailPromptFragment()}，法兰 {_draftFlangeThickMm:0.#}mm，同步修改 SolidWorks 模型";
+    }
+}

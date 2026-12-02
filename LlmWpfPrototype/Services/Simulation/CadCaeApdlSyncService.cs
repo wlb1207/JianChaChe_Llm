@@ -16,7 +16,7 @@ namespace LlmWpfPrototype.Services.Simulation;
 /// inside an isolated off-C: sync workspace and enforces three-fold cross-model verification:
 ///   (1) Version tag parity (<c>V{n}</c>),
 ///   (2) Numeric readback parity (<c>|x_SW - x_APDL| &lt;= 1e-3 mm</c>) across all controlled parameters,
-///   (3) Section local-axis order (<c>SECDATA,B,H,t,t,t,t</c>), inclined orientation keypoints
+///   (3) Section local-axis order (<c>SECDATA,H,B,t,t,t,t</c> aligning W1 with vertical strong-axis H), inclined orientation keypoints
 ///       (<c>K,10003/10004</c>), and BC3 support integrity (zero fake cantilever-tip constraints).
 /// Never overwrites APDL files when a SolidWorks transaction fails or rolls back.
 /// </summary>
@@ -75,7 +75,7 @@ public static class CadCaeApdlSyncService
         // Sync chords -> FiveDomainState so single-chord edits and 8-domain edits share one source of truth
         var syncedState = BuildUnifiedState(project);
         var target = syncedState.ToParameterTarget();
-        var bindings = target.ToApdlNumericBindings(includeModal: false, renderContours: true);
+        var bindings = target.ToApdlNumericBindings(includeModal: false, renderContours: true, fatigueWorkClass: syncedState.FatigueWorkClass);
         var versionTag = project.VersionTag;
 
         var templateBytes = File.ReadAllBytes(templatePath);
@@ -138,7 +138,7 @@ public static class CadCaeApdlSyncService
 
         var syncedState = BuildUnifiedState(project);
         var target = syncedState.ToParameterTarget();
-        var bindings = target.ToApdlNumericBindings(includeModal: includeModal, renderContours: renderContours);
+        var bindings = target.ToApdlNumericBindings(includeModal: includeModal, renderContours: renderContours, fatigueWorkClass: syncedState.FatigueWorkClass);
         var versionTag = project.VersionTag;
 
         var templateBytes = File.ReadAllBytes(templatePath);
@@ -220,9 +220,9 @@ public static class CadCaeApdlSyncService
             }
         }
 
-        // 3. Local-Axis Order (SECDATA B,H,t), Inclined Orientation Keypoints (K,10003/10004), & Support Integrity (BC_MODE=3, no fake Y=5014.86 support)
-        var hasUpperHrecOrder = materializedApdlText.Contains("SECDATA,UPPER_B,UPPER_H,UPPER_T,UPPER_T,UPPER_T,UPPER_T", StringComparison.OrdinalIgnoreCase);
-        var hasLowerHrecOrder = materializedApdlText.Contains("SECDATA,LOWER_B,LOWER_H,LOWER_T,LOWER_T,LOWER_T,LOWER_T", StringComparison.OrdinalIgnoreCase);
+        // 3. Local-Axis Order (SECDATA H,B,t -> W1=Vertical Strong Axis H, W2=Lateral B), Inclined Orientation Keypoints (K,10003/10004), & Support Integrity (BC_MODE=3, no fake Y=5014.86 support)
+        var hasUpperHrecOrder = materializedApdlText.Contains("SECDATA,UPPER_H,UPPER_B,UPPER_T,UPPER_T,UPPER_T,UPPER_T", StringComparison.OrdinalIgnoreCase);
+        var hasLowerHrecOrder = materializedApdlText.Contains("SECDATA,LOWER_H,LOWER_B,LOWER_T,LOWER_T,LOWER_T,LOWER_T", StringComparison.OrdinalIgnoreCase);
         var hasInclinedOrientKp =
             (materializedApdlText.Contains("K,10003,", StringComparison.OrdinalIgnoreCase) || materializedApdlText.Contains("k,10003,", StringComparison.OrdinalIgnoreCase)) &&
             (materializedApdlText.Contains("K,10004,", StringComparison.OrdinalIgnoreCase) || materializedApdlText.Contains("k,10004,", StringComparison.OrdinalIgnoreCase));

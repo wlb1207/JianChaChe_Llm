@@ -641,7 +641,9 @@ public sealed partial class MainViewModel
             task,
             loopResult.ReceiptMarkdown,
             suggestedActions: loopActions.Count > 0 ? loopActions : null,
-            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null);
+            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null,
+            sourceBadgeText: "🤖 大模型多轮自主寻优 · ReAct",
+            sourceKind: "LlmAgent");
         _memoryStore.RecordActionTurn(
             input,
             loopResult.ReceiptMarkdown,
@@ -670,19 +672,26 @@ public sealed partial class MainViewModel
         }
 
         string? llmSynthesisHeader = null;
-        var explicitlyTargetsCurrentOrModal =
+        var explicitlyTargetsCurrentModel =
             input.Contains("当前模型", StringComparison.Ordinal) ||
             input.Contains("当前材料", StringComparison.Ordinal) ||
+            input.Contains("当前方案", StringComparison.Ordinal) ||
             input.Contains("刚同步", StringComparison.Ordinal) ||
             input.Contains("当前项目", StringComparison.Ordinal) ||
             input.Contains("当前5域", StringComparison.OrdinalIgnoreCase) ||
-            input.Contains("模态", StringComparison.Ordinal) ||
-            input.Contains("疲劳", StringComparison.Ordinal) ||
-            input.Contains("四维", StringComparison.Ordinal) ||
-            input.Contains("全套", StringComparison.Ordinal);
+            input.Contains("母型", StringComparison.Ordinal) ||
+            input.Contains("基准车", StringComparison.Ordinal);
 
-        if (string.Equals(request.ResolutionSource, "active_project_state", StringComparison.Ordinal) &&
-            !explicitlyTargetsCurrentOrModal &&
+        // Allow LLM to synthesize custom 8-domain parameters whenever the user states a custom engineering goal
+        // (even if they also ask for 4D / modal / fatigue, or mention target loads/wind grades without explicit mm section dims!),
+        // unless they explicitly targeted the already-configured current model or an explicit scheme code/option number.
+        var canLlmSynthesizeTarget =
+            string.Equals(request.ResolutionSource, "active_project_state", StringComparison.Ordinal) ||
+            string.Equals(request.ResolutionSource, "inline_goal_boundary", StringComparison.Ordinal) ||
+            request.ResolutionSource.StartsWith("descriptive_preset_", StringComparison.Ordinal);
+
+        if (canLlmSynthesizeTarget &&
+            !explicitlyTargetsCurrentModel &&
             _llmService.IsLiveLlmAvailable)
         {
             UpdateTaskProgress(task, "🧠 正在由大模型根据您的定制工程目标自主拟定整车 8 域参数...");
@@ -695,12 +704,15 @@ public sealed partial class MainViewModel
             if (synth.Succeeded && synth.TargetParameters is not null)
             {
                 SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
+                var mergedTarget = request.TargetParameters.WindPressurePa > 130.0 && synth.TargetParameters.WindPressurePa <= 130.0
+                    ? synth.TargetParameters with { WindPressurePa = request.TargetParameters.WindPressurePa }
+                    : synth.TargetParameters;
                 request = request with
                 {
                     CaseLabel = "verify_llm_custom",
                     SchemeLabel = synth.SchemeLabel,
                     ScenarioTag = "LLM_CUSTOM_SYNTHESIZED",
-                    TargetParameters = synth.TargetParameters,
+                    TargetParameters = mergedTarget,
                     ResolutionSource = "llm_agent_synthesized"
                 };
                 var sbHeader = new StringBuilder();
@@ -768,7 +780,8 @@ public sealed partial class MainViewModel
                     report,
                     userGoal: input,
                     contourAttachments: contourAttachments,
-                    cancellationToken: task.Cancellation.Token);
+                    cancellationToken: task.Cancellation.Token,
+                    onProgress: msg => UpdateTaskProgress(task, msg));
                 if (reflection.Succeeded && reflection.Diagnosis is not null)
                 {
                     report = report with { AutoDiagnosis = reflection.Diagnosis };
@@ -868,11 +881,25 @@ public sealed partial class MainViewModel
             simActionsList.Add(new ChatSuggestedAction("📄 导出当前方案完整 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore"));
         }
 
+        var hasLlmSynthesis = !string.IsNullOrWhiteSpace(llmSynthesisHeader);
+        var hasLlmReflection = report.AutoDiagnosis?.DiagnosisSource is { } diagSrc &&
+                               (diagSrc.Contains("大模型", StringComparison.Ordinal) ||
+                                diagSrc.Contains("LLM", StringComparison.OrdinalIgnoreCase));
+        var (simBadgeText, simSourceKind) = (hasLlmSynthesis, hasLlmReflection) switch
+        {
+            (true, true) => ("🤖 大模型拟参 + 云图反思 + ANSYS 实算", "LlmAgent"),
+            (true, false) => ("🤖 大模型拟参 + ANSYS 实算", "LlmAgent"),
+            (false, true) => ("🤖 大模型看图反思 + ANSYS 实算", "LlmAgent"),
+            _ => ("⚙️ 本机 ANSYS 求解引擎", "LocalEngine")
+        };
+
         AddAssistantMessageForTask(
             task,
             receiptMarkdown,
             suggestedActions: simActionsList.Count > 0 ? simActionsList : null,
-            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null);
+            attachedImages: contourAttachments.Count > 0 ? contourAttachments : null,
+            sourceBadgeText: simBadgeText,
+            sourceKind: simSourceKind);
         _memoryStore.RecordActionTurn(
             input,
             receiptMarkdown,
@@ -1040,22 +1067,74 @@ public sealed partial class MainViewModel
             }
         }
 
-        // 1. Explicit Freeze & Release Gate command
+        // 1. Explicit Freeze & Release Gate command (Task 4 async + 2D drawings toggle + graceful degradation)
         if (Services.Project.DesignReleaseGateService.IsReleaseCommand(input, out _))
         {
-            ExecuteFreezeAndReleaseForProject(ActiveProject, out var releaseReply, out var releaseActions);
+            bool? explicitExport2D = Services.Project.DesignReleaseGateService.TryResolveExplicit2DToggleInCommand(input, out var exp2D)
+                ? exp2D
+                : null;
+            var (releaseReply, releaseActions, relResult) = await ExecuteFreezeAndReleaseCoreAsync(ActiveProject, explicitExport2D, task);
             AddAssistantMessageForTask(task, releaseReply, suggestedActions: releaseActions.Count > 0 ? releaseActions : null);
             _memoryStore.RecordActionTurn(
                 input,
                 releaseReply,
                 "freeze_and_release",
-                ActiveProject.IsFrozen ? $"定型发布成功：{ActiveProject.FrozenVersionTag}" : "定型发布闸门拦截，待补跑同源实算",
-                ActiveProject.IsFrozen,
+                relResult.Succeeded
+                    ? $"定型发布成功：{ActiveProject.FrozenVersionTag}（2D状态：{relResult.ReleaseRecord?.Cad2DStatus}）"
+                    : "定型发布闸门拦截，待补跑同源实算",
+                relResult.Succeeded,
                 ConversationTurnKind.SimulationAction);
             if (IsTaskActiveOnUi(task))
             {
                 PersistActiveConversationSnapshot(input);
             }
+            return true;
+        }
+
+        // 1.2 Standalone 2D Production Drawings supplement / re-export for an existing released milestone
+        if (Services.Project.DesignReleaseGateService.IsSupplement2DDrawingsCommand(input, out var targetReleaseTag))
+        {
+            var (suppReply, suppActions, suppResult) = await ExecuteSupplement2DDrawingsCoreAsync(ActiveProject, targetReleaseTag, task);
+            AddAssistantMessageForTask(task, suppReply, suggestedActions: suppActions.Count > 0 ? suppActions : null);
+            _memoryStore.RecordActionTurn(
+                input,
+                suppReply,
+                "supplement_2d_drawings",
+                suppResult.Succeeded
+                    ? $"补打 2D 生产图成功：{suppResult.ReleaseRecord?.VersionTag}-{suppResult.ReleaseRecord?.ReleaseTag}"
+                    : (suppResult.IsEnvironmentDegraded ? "无 AutoCAD 环境自动降级预生成脚本" : "2D 生产图补打未完成"),
+                suppResult.Succeeded || suppResult.IsEnvironmentDegraded,
+                ConversationTurnKind.CadAction);
+            if (IsTaskActiveOnUi(task))
+            {
+                PersistActiveConversationSnapshot(input);
+            }
+            return true;
+        }
+
+        // 1.3 Quick-open latest 2D binder PDF or release folder from suggested action pills
+        var trimmedQuick = input.Trim();
+        if (string.Equals(trimmedQuick, "打开最新2D生产图合订本PDF", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenRelease2DBinderCommand.Execute(null);
+            var latestItem = ActiveReleaseHistory.FirstOrDefault();
+            var openMsg = latestItem?.CanOpen2DBinder == true
+                ? $"已为您调用系统阅读器打开 `{latestItem.MilestoneHeaderText}` 的全套 **{latestItem.Record.Cad2DSheetPdfCount} 页 A3 矢量生产图合订本**：`{Path.GetFileName(latestItem.BinderPdfFullPath)}`。"
+                : "当前最新定型包尚未生成 2D 矢量合订本 PDF，请先点击下方「独立补打 14 张 2D 生产图」。";
+            AddAssistantMessageForTask(task, openMsg, suggestedActions: BuildPostReleaseSuggestedActions(latestItem?.Record));
+            if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot(input);
+            return true;
+        }
+
+        if (string.Equals(trimmedQuick, "打开最新正式交付包目录", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenReleaseFolderCommand.Execute(null);
+            var latestItem = ActiveReleaseHistory.FirstOrDefault();
+            var openDirMsg = latestItem is not null
+                ? $"已在资源管理器打开正式交付包目录：`reports/{latestItem.Record.ReleaseFolderName}`。"
+                : "当前项目尚无已发布的正式交付包目录。";
+            AddAssistantMessageForTask(task, openDirMsg, suggestedActions: BuildPostReleaseSuggestedActions(latestItem?.Record));
+            if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot(input);
             return true;
         }
 
@@ -1074,7 +1153,7 @@ public sealed partial class MainViewModel
                 var state = ActiveProject.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
                 var overview = VehicleMaterialCatalogService.BuildMaterialCatalogOverviewMarkdown(state);
                 var actions = BuildMaterialPresetSuggestedActions();
-                AddAssistantMessageForTask(task, overview, suggestedActions: actions);
+                AddAssistantMessageForTask(task, overview, suggestedActions: actions, sourceBadgeText: "⚙️ 本机材料库", sourceKind: "LocalEngine");
                 _memoryStore.RecordActionTurn(
                     input,
                     overview,
@@ -1090,7 +1169,12 @@ public sealed partial class MainViewModel
             }
 
             var applied = ApplyMaterialSwitchToProject(ActiveProject, matCmd, out var switchReply, out var switchActions);
-            AddAssistantMessageForTask(task, switchReply, suggestedActions: switchActions.Count > 0 ? switchActions : null);
+            AddAssistantMessageForTask(
+                task,
+                switchReply,
+                suggestedActions: switchActions.Count > 0 ? switchActions : null,
+                sourceBadgeText: applied ? "⚙️ 本机工程引擎" : "⚙️ 本机工程护栏",
+                sourceKind: "LocalEngine");
             _memoryStore.RecordActionTurn(
                 input,
                 switchReply,
@@ -1153,9 +1237,11 @@ public sealed partial class MainViewModel
             actions.AddRange(BuildMaterialPresetSuggestedActions());
         }
 
+        var lookupBadge = _llmService.IsLiveLlmAvailable ? "🧠 大模型检索 + 国标公式核验" : "⚙️ 本机工程引擎";
+        var lookupKind = _llmService.IsLiveLlmAvailable ? "Llm" : "LocalEngine";
         if (task is not null)
         {
-            AddAssistantMessageForTask(task, draft.ConfirmationMarkdown, suggestedActions: actions);
+            AddAssistantMessageForTask(task, draft.ConfirmationMarkdown, suggestedActions: actions, sourceBadgeText: lookupBadge, sourceKind: lookupKind);
             if (IsTaskActiveOnUi(task))
             {
                 StatusMessage = draft.Succeeded ? $"已完成新材料 {draft.Material?.Code} 检索与复核，等待工程师确认入库。" : $"未完成新材料 {requestedGrade} 检索。";
@@ -1164,7 +1250,7 @@ public sealed partial class MainViewModel
         }
         else
         {
-            AddAssistantMessage(draft.ConfirmationMarkdown, suggestedActions: actions);
+            AddAssistantMessage(draft.ConfirmationMarkdown, suggestedActions: actions, sourceBadgeText: lookupBadge, sourceKind: lookupKind);
             StatusMessage = draft.Succeeded ? $"已完成新材料 {draft.Material?.Code} 检索与复核，请在对话中确认入库。" : $"未完成新材料 {requestedGrade} 检索。";
             PersistActiveConversationSnapshot();
         }
@@ -1273,48 +1359,14 @@ public sealed partial class MainViewModel
         replyMarkdown = sb.ToString();
         actions =
         [
-            new ChatSuggestedAction("🧊 回写 SolidWorks 三维材质与总重", "同步材料到 SolidWorks 三维模型", "Cad"),
+            new ChatSuggestedAction("🧠 让大模型分析当前材料的最优结构方案", "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？", "Explore"),
+            new ChatSuggestedAction("🤖 大模型自主多轮寻优（ReAct + ANSYS）", "启动大模型自主多轮寻优：结合当前选定材料与结构，在满足全部国标红线前提下自动迭代并调用本机 ANSYS 实算与云图反思，找出综合最优轻量化方案", "Sim"),
             new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
-            new ChatSuggestedAction("切回全钢重载标准版（Q355B）", "切换为全钢标准版预设", "Explore"),
-            new ChatSuggestedAction("切换全铝桁架 + 钢门架超轻版", "切换为全铝桁架+钢门架超轻版预设", "Explore")
+            new ChatSuggestedAction("🧊 回写 SolidWorks 三维材质与总重", "同步材料到 SolidWorks 三维模型", "Cad")
         ];
         StatusMessage = $"已更新分部位材料：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}";
         AppendLog($"[Material] {project.Name} -> {VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
         return true;
-    }
-
-    private void ExecuteFreezeAndReleaseForProject(
-        DesignProjectRecord project,
-        out string replyMarkdown,
-        out IReadOnlyList<ChatSuggestedAction> actions)
-    {
-        var reportsDir = string.IsNullOrWhiteSpace(ReleaseOutputDirectoryOverride)
-            ? AppPaths.ReportsDirectory
-            : ReleaseOutputDirectoryOverride;
-        var result = _projectStore.ExecuteProjectFreezeAndRelease(project.Id, reportsDir);
-        replyMarkdown = result.Message;
-
-        if (result.Succeeded)
-        {
-            RefreshProjectHudProperties();
-            RebuildProjectSidebarItems();
-            StatusMessage = $"项目《{project.Name}》已定型发布（{project.FrozenVersionTag}），交付包已生成至 reports 目录。";
-            AppendLog($"[Release] Frozen {project.Name} ({project.FrozenVersionTag}) -> {result.ReleaseDirectory}");
-            actions =
-            [
-                new ChatSuggestedAction("🧪 查看或切换分部位材料预设", "查看分部位材料库与一键预设", "Explore")
-            ];
-        }
-        else
-        {
-            StatusMessage = "定型发布被一致性闸门拦截：请先补跑与当前模型同源的 ANSYS 四维实算。";
-            AppendLog($"[Release] Blocked for {project.Name}: mismatches={string.Join(",", result.Readiness.ParameterMismatches)}");
-            actions =
-            [
-                new ChatSuggestedAction("🔬 立即补跑四维全套实算（打通定型闸门）", "用本地 ANSYS 对当前模型做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"),
-                new ChatSuggestedAction("🧪 查看当前分部位材料配置", "查看分部位材料库与一键预设", "Explore")
-            ];
-        }
     }
 
     private async Task ExecuteSolidWorksMaterialSyncCoreAsync(
@@ -1420,11 +1472,11 @@ public sealed partial class MainViewModel
 
             if (task is not null)
             {
-                AddAssistantMessageForTask(task, receipt, suggestedActions: actions);
+                AddAssistantMessageForTask(task, receipt, suggestedActions: actions, sourceBadgeText: "⚙️ 本机 SolidWorks 引擎", sourceKind: "LocalEngine");
             }
             else
             {
-                AddAssistantMessage(receipt, suggestedActions: actions);
+                AddAssistantMessage(receipt, suggestedActions: actions, sourceBadgeText: "⚙️ 本机 SolidWorks 引擎", sourceKind: "LocalEngine");
             }
 
             _memoryStore.RecordActionTurn(

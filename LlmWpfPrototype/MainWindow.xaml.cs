@@ -93,6 +93,13 @@ public partial class MainWindow : Window
         AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(Window_MouseLeftButtonUpForSelection), handledEventsToo: true);
     }
 
+    public MainWindow(MainViewModel customViewModel)
+    {
+        InitializeComponent();
+        DataContext = customViewModel;
+        _viewModel = customViewModel;
+    }
+
     private void MainWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         var hasCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;

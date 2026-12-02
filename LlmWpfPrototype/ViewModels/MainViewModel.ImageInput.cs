@@ -366,7 +366,7 @@ public sealed partial class MainViewModel
             }
 
             AppendLogForTask(task, $"[Vision] MultimodalTurnSucceeded Images={imagePayloads.Count}");
-            await HandleParsedResultAsync(parseResult, json, historyUserText, replyOnlyIntent, task: task);
+            await HandleParsedResultAsync(parseResult, json, historyUserText, replyOnlyIntent, task: task, isVisionTurn: true);
         }
         catch (OperationCanceledException)
         {

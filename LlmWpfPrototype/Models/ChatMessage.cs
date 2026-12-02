@@ -9,6 +9,8 @@ public sealed record ChatSuggestedAction(string Label, string Prompt, string Kin
 public sealed class ChatMessage : INotifyPropertyChanged
 {
     private string _text = string.Empty;
+    private string _sourceBadgeText = string.Empty;
+    private string _sourceKind = string.Empty;
     private bool _isFailureOrCancelled;
     private IReadOnlyList<ChatSuggestedAction> _suggestedActions = [];
     private IReadOnlyList<ChatImageAttachment> _attachedImages = [];
@@ -22,6 +24,41 @@ public sealed class ChatMessage : INotifyPropertyChanged
     public bool IsUser { get; set; }
 
     public string RoleDisplay { get; set; } = string.Empty;
+
+    public string SourceBadgeText
+    {
+        get => _sourceBadgeText;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (string.Equals(_sourceBadgeText, next, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _sourceBadgeText = next;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasSourceBadge));
+        }
+    }
+
+    public string SourceKind
+    {
+        get => _sourceKind;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (string.Equals(_sourceKind, next, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _sourceKind = next;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool HasSourceBadge => !IsUser && !IsSystemWelcomeAnchor && !string.IsNullOrWhiteSpace(SourceBadgeText);
 
     public string Text
     {

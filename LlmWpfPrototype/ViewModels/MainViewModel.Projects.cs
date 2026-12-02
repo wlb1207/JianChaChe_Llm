@@ -180,7 +180,9 @@ public sealed partial class MainViewModel
 
     public RelayCommand<DesignProjectItemViewModel> TogglePinProjectCommand { get; private set; } = null!;
 
-    public RelayCommand<DesignProjectItemViewModel> ToggleArchiveProjectCommand { get; private set; } = null!;
+    public AsyncRelayCommand<DesignProjectItemViewModel> ToggleArchiveProjectCommand { get; private set; } = null!;
+
+    public RelayCommand ShowArchivedProjectsCommand { get; private set; } = null!;
 
     public AsyncRelayCommand<DesignProjectItemViewModel> DeleteProjectCommand { get; private set; } = null!;
 
@@ -188,7 +190,7 @@ public sealed partial class MainViewModel
 
     public RelayCommand<DesignProjectItemViewModel> ExportProjectReportCommand { get; private set; } = null!;
     public RelayCommand<DesignProjectItemViewModel> ExportProjectWordReportCommand { get; private set; } = null!;
-    public RelayCommand<DesignProjectItemViewModel> FreezeAndReleaseProjectCommand { get; private set; } = null!;
+    public AsyncRelayCommand<DesignProjectItemViewModel> FreezeAndReleaseProjectCommand { get; private set; } = null!;
     public RelayCommand<string> ApplyMaterialPresetCommand { get; private set; } = null!;
     public RelayCommand<string> SelectWelcomeMaterialPresetCommand { get; private set; } = null!;
     public RelayCommand ToggleMaterialConfigPanelCommand { get; private set; } = null!;
@@ -326,6 +328,14 @@ public sealed partial class MainViewModel
                 if (IsSideChatPanelExpanded)
                 {
                     IsSideChatPanelExpanded = false;
+                }
+                if (IsReleasePanelExpanded)
+                {
+                    IsReleasePanelExpanded = false;
+                }
+                if (IsParameterWorkbenchExpanded)
+                {
+                    IsParameterWorkbenchExpanded = false;
                 }
                 SyncMaterialDraftFromActiveProject();
             }
@@ -465,6 +475,20 @@ public sealed partial class MainViewModel
 
     public bool HasActiveProject => ActiveProject is not null;
 
+    public bool HasNoActiveProject => !HasActiveProject;
+
+    public int ArchivedProjectCount => _projectStore?.Projects.Count(p => p.IsArchived) ?? 0;
+
+    public bool HasArchivedProjectsOnly => !HasActiveProject && ArchivedProjectCount > 0;
+
+    public string EmptyWorkspaceHeadline => HasArchivedProjectsOnly
+        ? "当前无进行中的设计项目"
+        : "开始一个新的结构设计项目";
+
+    public string EmptyWorkspaceSubtitle => HasArchivedProjectsOnly
+        ? $"您有 {ArchivedProjectCount} 个已归档的设计项目，可点击下方按钮查看已归档项目，或新建一个设计项目继续开展设计。"
+        : "当前暂无活动项目。新建项目后即可开展多轮持续对话、参数化改型、截面力学评估与仿真协同。";
+
     public string ActiveProjectDisplayName => ActiveProject?.Name ?? string.Empty;
 
     public string ActiveProjectStageBadge => ActiveProject?.StageBadgeText ?? string.Empty;
@@ -485,7 +509,9 @@ public sealed partial class MainViewModel
 
     public string EmptyProjectsHintText => HasZeroProjects
         ? "暂无设计项目\n点击右上角或右侧按钮新建"
-        : "没有匹配的设计项目";
+        : (IsFilterActive && string.IsNullOrWhiteSpace(_projectSearchKeyword) && ArchivedProjectCount > 0)
+            ? $"当前无进行中项目\n（另有 {ArchivedProjectCount} 个已归档项目，点顶部筛选查看）"
+            : "没有匹配的设计项目";
 
     public bool IsProjectSidebarVisible
     {
@@ -830,7 +856,30 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(IsFilterAll));
             OnPropertyChanged(nameof(IsFilterActive));
             OnPropertyChanged(nameof(IsFilterArchived));
+
+            // If user switches back to "Active" view while an archived project is currently open, never leave a ghost archived workspace on screen
+            if (IsFilterActive && ActiveProject is { IsArchived: true } && CanSwitchProjectOrConversation)
+            {
+                var nextActive = _projectStore.Projects.FirstOrDefault(p => !p.IsArchived);
+                if (nextActive is not null)
+                {
+                    _ = ActivateProjectAndConversationCoreAsync(nextActive, nextActive.ActiveConversationId, persistCurrentFirst: true);
+                    return;
+                }
+
+                _projectStore.ClearActiveProject();
+                _ = ActivateEmptyWorkspaceAsync();
+                return;
+            }
+
             RebuildProjectSidebarItems();
+        });
+
+        ShowArchivedProjectsCommand = new RelayCommand(() =>
+        {
+            IsProjectSidebarVisible = true;
+            IsProjectFilterExpanded = true;
+            SetProjectFilterModeCommand.Execute("Archived");
         });
 
         CreateProjectCommand = new AsyncRelayCommand(CreateAndSwitchProjectAsync, () => CanSwitchProjectOrConversation);
@@ -891,13 +940,43 @@ public sealed partial class MainViewModel
             RebuildProjectSidebarItems();
         });
 
-        ToggleArchiveProjectCommand = new RelayCommand<DesignProjectItemViewModel>(item =>
+        ToggleArchiveProjectCommand = new AsyncRelayCommand<DesignProjectItemViewModel>(async item =>
         {
             var target = item?.Record ?? ActiveProject;
             if (target is null) return;
+            var wasActive = string.Equals(target.Id, ActiveProject?.Id, StringComparison.OrdinalIgnoreCase);
+            var hadNoActive = ActiveProject is null;
+            if (wasActive && !target.IsArchived)
+            {
+                PersistActiveConversationSnapshot();
+            }
+
             _projectStore.ToggleArchiveProject(target.Id);
-            RebuildProjectSidebarItems();
-        });
+
+            if (target.IsArchived && wasActive)
+            {
+                if (_projectStore.ActiveProject is { } nextActive)
+                {
+                    await ActivateProjectAndConversationCoreAsync(nextActive, nextActive.ActiveConversationId, persistCurrentFirst: false);
+                }
+                else
+                {
+                    await ActivateEmptyWorkspaceAsync();
+                }
+                StatusMessage = $"已归档项目：{target.Name}";
+            }
+            else if (!target.IsArchived && hadNoActive)
+            {
+                await ActivateProjectAndConversationCoreAsync(target, target.ActiveConversationId, persistCurrentFirst: false);
+                StatusMessage = $"已恢复进行中项目：{target.Name}";
+            }
+            else
+            {
+                RefreshProjectHudProperties();
+                RebuildProjectSidebarItems();
+                StatusMessage = target.IsArchived ? $"已归档项目：{target.Name}" : $"已取消归档：{target.Name}";
+            }
+        }, _ => CanSwitchProjectOrConversation);
 
         DeleteProjectCommand = new AsyncRelayCommand<DesignProjectItemViewModel>(async item =>
         {
@@ -964,14 +1043,8 @@ public sealed partial class MainViewModel
             PersistActiveConversationSnapshot();
         });
 
-        FreezeAndReleaseProjectCommand = new RelayCommand<DesignProjectItemViewModel>(item =>
-        {
-            var target = item?.Record ?? ActiveProject;
-            if (target is null) return;
-            ExecuteFreezeAndReleaseForProject(target, out var reply, out var actions);
-            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
-            PersistActiveConversationSnapshot();
-        });
+        InitializeReleaseDeliveryCommands();
+        InitializeParameterWorkbenchCommands();
 
         ApplyMaterialPresetCommand = new RelayCommand<string>(presetId =>
         {
@@ -998,7 +1071,7 @@ public sealed partial class MainViewModel
                     return;
                 }
             }
-            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
+            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null, sourceBadgeText: "⚙️ 本机工程引擎", sourceKind: "LocalEngine");
             PersistActiveConversationSnapshot();
         });
 
@@ -1072,7 +1145,7 @@ public sealed partial class MainViewModel
                     return;
                 }
             }
-            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null);
+            AddAssistantMessage(reply, suggestedActions: actions.Count > 0 ? actions : null, sourceBadgeText: "⚙️ 本机工程引擎", sourceKind: "LocalEngine");
             PersistActiveConversationSnapshot();
         });
 
@@ -1139,6 +1212,10 @@ public sealed partial class MainViewModel
         _activeConversation = null;
         IsEditingProjectMeta = false;
         IsVersionPanelExpanded = false;
+        IsReleasePanelExpanded = false;
+        IsParameterWorkbenchExpanded = false;
+        IsMaterialConfigPanelExpanded = false;
+        IsSideChatPanelExpanded = false;
         _lastModifiedParameterSummary = string.Empty;
 
         await _workspaceManager.SwitchProjectWorkspaceAsync(
@@ -1799,6 +1876,29 @@ public sealed partial class MainViewModel
         var upperM = upper.Mechanics;
         sb.AppendLine(
             $"- 当前关联几何状态：上弦横向联动红管长度 = {upperM.LinkedUpperRedTubeLengthMm:0.##} mm；中部水平通道有效通行净宽 = {upperM.EffectiveHorizontalWalkwayWidthMm:0.##} mm（名义 1270 mm）。");
+
+        var fiveState = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var trussMat = VehicleMaterialCatalogService.GetMaterial(fiveState.TrussMaterialCode, "Q355B");
+        var portalMat = VehicleMaterialCatalogService.GetMaterial(fiveState.PortalMaterialCode, "Q355B");
+        var guardMat = VehicleMaterialCatalogService.GetMaterial(fiveState.GuardrailMaterialCode, trussMat.Code);
+        var plateMat = VehicleMaterialCatalogService.GetMaterial(
+            fiveState.EffectivePlateMaterialCode,
+            fiveState.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+        var matVal = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+            trussMat.Code, portalMat.Code, guardMat.Code, plateMat.Code);
+
+        sb.AppendLine($"- 当前分部位实时选材（回答方案优化或分析当前材料时必须以本项为最高事实依据）：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(fiveState)}");
+        sb.AppendLine($"  * 主桁架/法兰：{trussMat.Code}（{trussMat.DisplayName}，E={trussMat.ElasticModulusMpa:0} MPa，ρ={trussMat.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 {trussMat.AllowableComboAMpa:0.0}/{trussMat.AllowableComboBMpa:0.0}/{trussMat.AllowableComboCMpa:0.0} MPa）");
+        sb.AppendLine($"  * 顶部轨道门架：{portalMat.Code}；安全防护栏杆：{guardMat.Code}；走道花纹板：{plateMat.Code}（3.5 kN 局部踩踏最小板厚 ≥ {plateMat.MinWalkwayPlateMm:0.#} mm）");
+        sb.AppendLine($"  * 当前材质对应挠度红线（JT/T 1430 表 3）：悬臂纯活载 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（{(trussMat.IsAluminum ? "铝桁架 L'/250" : "钢桁架 L'/400")}），悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.0} mm，跨中 ≤ {matVal.MidspanLiveDeflectionLimitMm:0.00} mm。");
+        sb.AppendLine($"- 当前整车 8 域完整参数与 V5 工况边界：{fiveState.CompactSummary}；额定活载 {fiveState.RatedLiveLoadKg:0} kg；工作风压 {fiveState.WindPressurePa:0} Pa（{fiveState.WindLevelLabel}）；护栏外廓 {fiveState.GuardrailB:0.#}×{fiveState.GuardrailB:0.#}×{fiveState.GuardrailT:0.#} mm；疲劳级别 {fiveState.FatigueWorkClass}；腐蚀环境 {fiveState.CorrosionLevel}。");
+        if (!string.Equals(trussMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(plateMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(portalMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(guardMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase))
+        {
+            sb.AppendLine($"- 【异材一致性硬约束】当前项目已切换为非全钢基线配置（主桁架 {trussMat.Code} / 门架 {portalMat.Code} / 护栏 {guardMat.Code} / 走道板 {plateMat.Code}）；下文若出现原厂全钢 Q355B 或 5052 铝板实算参考表，仅作历史钢车对照，严禁直接套用为当前配置的实算结论，也不得将当前选定的走道板牌号 {plateMat.Code} 误称为其他牌号。");
+        }
         return sb.ToString().TrimEnd();
     }
 
@@ -1816,6 +1916,11 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(ActiveProject));
         OnPropertyChanged(nameof(HasActiveProject));
+        OnPropertyChanged(nameof(HasNoActiveProject));
+        OnPropertyChanged(nameof(ArchivedProjectCount));
+        OnPropertyChanged(nameof(HasArchivedProjectsOnly));
+        OnPropertyChanged(nameof(EmptyWorkspaceHeadline));
+        OnPropertyChanged(nameof(EmptyWorkspaceSubtitle));
         OnPropertyChanged(nameof(ActiveProjectDisplayName));
         OnPropertyChanged(nameof(ActiveProjectStageBadge));
         OnPropertyChanged(nameof(ActiveProjectIsFrozen));
@@ -1843,6 +1948,12 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CurrentLowerTrussHud));
         OnPropertyChanged(nameof(CurrentProjectWorkspaceSummary));
         OnPropertyChanged(nameof(CurrentLogScopeSummary));
+        RefreshReleaseDeliveryHud();
+        if (!IsParameterWorkbenchExpanded)
+        {
+            SyncParameterDraftFromActiveProject();
+        }
+        OnPropertyChanged(nameof(ActiveParameterShortBadge));
         RefreshWelcomeDashboard();
     }
 
@@ -1904,7 +2015,12 @@ public sealed partial class MainViewModel
         }
 
         OnPropertyChanged(nameof(HasActiveProject));
+        OnPropertyChanged(nameof(HasNoActiveProject));
         OnPropertyChanged(nameof(HasZeroProjects));
+        OnPropertyChanged(nameof(ArchivedProjectCount));
+        OnPropertyChanged(nameof(HasArchivedProjectsOnly));
+        OnPropertyChanged(nameof(EmptyWorkspaceHeadline));
+        OnPropertyChanged(nameof(EmptyWorkspaceSubtitle));
         OnPropertyChanged(nameof(ShowEmptyProjectsState));
         OnPropertyChanged(nameof(EmptyProjectsHintText));
     }

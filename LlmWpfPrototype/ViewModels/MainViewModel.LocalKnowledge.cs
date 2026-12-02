@@ -101,7 +101,9 @@ public sealed partial class MainViewModel
                 result.Answer,
                 isLocalKnowledge: true,
                 localSources: result.Sources,
-                localCitationStatus: result.CitationStatus);
+                localCitationStatus: result.CitationStatus,
+                sourceBadgeText: _llmService.IsLiveLlmAvailable ? "🧠 大模型 + 多规范证据" : "⚙️ 本地规范知识库",
+                sourceKind: _llmService.IsLiveLlmAvailable ? "Llm" : "LocalEngine");
             RecordConversationTurnForTask(
                 task,
                 question,

@@ -28,7 +28,8 @@ public static class CadReferenceBoundary
     public static bool IsWorkspaceMetadataFileName(string? fileName) =>
         !string.IsNullOrWhiteSpace(fileName) &&
         (string.Equals(fileName, RebindCacheFileName, StringComparison.OrdinalIgnoreCase) ||
-         string.Equals(fileName, ForkOriginFileName, StringComparison.OrdinalIgnoreCase));
+         string.Equals(fileName, ForkOriginFileName, StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(fileName, SolidWorksService.WorkingCopyParametricHealMarkerFileName, StringComparison.OrdinalIgnoreCase));
 
     public static void WriteForkOrigin(string workingFolder, string sourceWorkspaceFolder)
     {

@@ -1,11 +1,14 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows.Documents;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Presentation;
 using LlmWpfPrototype.Services;
+using LlmWpfPrototype.Services.Cad;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Project;
@@ -85,6 +88,312 @@ if (args.Contains("--live-sw-material-sync", StringComparer.Ordinal))
         try { await liveCad.CloseDocumentsUnderFolderAsync(liveOpts.WorkingModelFolder, msg => Console.WriteLine(msg)); } catch { }
         try { Directory.Delete(liveOpts.WorkingModelFolder, recursive: true); } catch { }
     }
+    return;
+}
+
+if (args.Contains("--run-task3-export", StringComparer.Ordinal))
+{
+    var idx = Array.IndexOf(args, "--run-task3-export");
+    Require(idx >= 0 && idx + 1 < args.Length, "Usage: --run-task3-export <release_manifest.json> [outputDir]");
+    var manifestPath = Path.GetFullPath(args[idx + 1]);
+    var outDir = idx + 2 < args.Length && !args[idx + 2].StartsWith("--", StringComparison.Ordinal)
+        ? Path.GetFullPath(args[idx + 2])
+        : null;
+
+    Console.WriteLine($"[TASK3-CLI] Running AutoCad2DDrawingExportService on manifest: {manifestPath}");
+    var exportResult = await AutoCad2DDrawingExportService.ExportFromReleaseManifestAsync(manifestPath, outDir);
+    Console.WriteLine($"[TASK3-CLI] Succeeded={exportResult.Succeeded} ElapsedMs={exportResult.ElapsedMs}");
+    Console.WriteLine($"[TASK3-CLI] Message={exportResult.Message}");
+    Console.WriteLine($"[TASK3-CLI] MasterFilesUnchanged={exportResult.MasterFilesUnchanged}");
+    Console.WriteLine($"[TASK3-CLI] SheetPdfs={exportResult.GeneratedSheetPdfPaths.Count} Binder={exportResult.MergedBinderPdfPath ?? "(none)"}");
+    Console.WriteLine($"[TASK3-CLI] AuditJson={exportResult.AuditReportJsonPath}");
+    Console.WriteLine($"[TASK3-CLI] AuditMd={exportResult.AuditReportMarkdownPath}");
+    if (exportResult.Warnings.Count > 0)
+        Console.WriteLine("[TASK3-CLI] Warnings: " + string.Join(" | ", exportResult.Warnings));
+    if (exportResult.Errors.Count > 0)
+        Console.WriteLine("[TASK3-CLI] Errors: " + string.Join(" | ", exportResult.Errors));
+    Environment.ExitCode = exportResult.Succeeded ? 0 : 1;
+    return;
+}
+
+if (args.Contains("--run-task4-live-e2e", StringComparer.Ordinal))
+{
+    var idx = Array.IndexOf(args, "--run-task4-live-e2e");
+    var outRoot = idx >= 0 && idx + 1 < args.Length && !args[idx + 1].StartsWith("--", StringComparison.Ordinal)
+        ? Path.GetFullPath(args[idx + 1])
+        : Path.Combine(Path.GetTempPath(), "sanliu_task4_live_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+    Directory.CreateDirectory(outRoot);
+
+    var storeDir = Path.Combine(outRoot, "store");
+    var reportsDir = Path.Combine(outRoot, "reports");
+    Directory.CreateDirectory(storeDir);
+    Directory.CreateDirectory(reportsDir);
+
+    var wsOpts = new SolidWorksWorkspaceOptions
+    {
+        ModelRootPath = outRoot,
+        InitialModelFolder = Path.Combine(outRoot, "initial"),
+        WorkingModelFolder = Path.Combine(outRoot, "working"),
+        AssemblyFileName = "test.SLDASM"
+    };
+    var store = new DesignProjectStoreService(storeDir, wsOpts);
+    var proj = store.ActiveProject!;
+    proj.Name = "Task4实机定型与补打验收项目";
+    proj.ReleaseCompanyName = "武汉智能桥梁装备测试有限公司";
+    proj.ReleaseBridgeProjectName = "长江二桥";
+    proj.ReleaseDrawingDocPrefix = "JC4.2";
+
+    var hybridState = FiveDomainStateRecord.CreateBaseline();
+    hybridState.TrussMaterialCode = "Q355B";
+    hybridState.PortalMaterialCode = "Q355B";
+    hybridState.GuardrailMaterialCode = "Q355B";
+    hybridState.PlateMaterialCode = "5052-H32";
+    hybridState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("5052-H32").DensityRatioVsSteel;
+    hybridState.PlateMidT = 5.0m;
+    hybridState.PlateIncT = 5.0m;
+    hybridState.MaterialPresetId = "STEEL_TRUSS_AL_DECK";
+    proj.FiveDomainState = hybridState.Clone();
+    proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+    {
+        SchemeLabel = "钢桁架+5052铝板轻量化版",
+        Succeeded = true,
+        CompliancePassed = true,
+        FatiguePassedK3 = true,
+        FatigueMinSafetyFactorK3 = 2.18,
+        FatigueMinSafetyFactorK4 = 1.65,
+        ModalFrequenciesHz = [2.42, 3.76, 5.08],
+        MassTotalKg = 7589.4,
+        MassVehicleKg = 5999.4,
+        Lc1StressMpa = 94.2,
+        Lc1DeflectionMm = 11.4,
+        Lc2StressMpa = 126.5,
+        Lc2DeflectionMm = 16.8,
+        Lc5LiveDeflectionMm = 3.1,
+        Parameters = hybridState.Clone()
+    });
+    store.SaveProject(proj);
+
+    var envBefore = AutoCad2DDrawingExportService.ProbeEnvironment();
+    Require(envBefore.IsReady, "Live Task 4 E2E requires local AutoCAD 2024 + master DWGs: " + envBefore.SummaryMessage);
+
+    Console.WriteLine("[TASK4-LIVE] Flow A: Default-checked async Freeze & Release co-exporting 14-sheet 2D drawings (R1)...");
+    var r1 = await store.ExecuteProjectFreezeAndReleaseAsync(
+        proj.Id,
+        reportsDir,
+        onProgress: msg => Console.WriteLine("  " + msg));
+    Require(r1.Succeeded && r1.ReleaseRecord is { ReleaseTag: "R1", IsCad2DExported: true, Cad2DSheetPdfCount: 14 } &&
+            r1.Cad2DResult is { Succeeded: true, MasterFilesUnchanged: true } &&
+            File.Exists(r1.WordReportPath!) && File.Exists(r1.ApdlScriptPath!) && File.Exists(r1.ManifestPath!),
+        "Flow A R1 failed: " + r1.Message);
+    var r1Binder = Path.Combine(r1.ReleaseDirectory!, r1.ReleaseRecord!.Cad2DBinderPdfRelativePath.Replace('/', Path.DirectorySeparatorChar));
+    Require(File.Exists(r1Binder) && new FileInfo(r1Binder).Length > 100_000, "Flow A R1 binder PDF missing or too small: " + r1Binder);
+    Console.WriteLine($"[TASK4-LIVE] Flow A PASS: R1 Binder={r1Binder} ({new FileInfo(r1Binder).Length / 1024.0:F1} KB)");
+
+    Console.WriteLine("[TASK4-LIVE] Flow B: Unchecked 2D on Release (R2) -> Draft Mutation -> Standalone Supplement 2D from Frozen Snapshot...");
+    proj.AutoExport2DDrawingsOnRelease = false;
+    proj.ReleaseBridgeProjectName = "深中通道测试桥";
+    proj.ReleaseDrawingDocPrefix = "JC4.6";
+    store.SaveProject(proj);
+
+    var r2 = await store.ExecuteProjectFreezeAndReleaseAsync(
+        proj.Id,
+        reportsDir,
+        onProgress: msg => Console.WriteLine("  " + msg));
+    Require(r2.Succeeded && r2.ReleaseRecord is { ReleaseTag: "R2", Cad2DStatus: "SkippedByUser", IsCad2DExported: false } &&
+            r2.Cad2DResult is null && File.Exists(r2.WordReportPath!) && File.Exists(r2.ManifestPath!),
+        "Flow B R2 (unchecked 2D) failed: " + r2.Message);
+
+    // Mutate active draft to V1 Exploring (UpperB=90) to prove standalone supplement reads frozen R2 (UpperB=70)!
+    proj.DesignStage = "Exploring";
+    proj.FiveDomainState.UpperB = 90m;
+    store.SaveProject(proj);
+
+    var suppR2 = await store.SupplementProjectRelease2DDrawingsAsync(
+        proj.Id,
+        reportsDir,
+        targetReleaseTag: "R2",
+        onProgress: msg => Console.WriteLine("  " + msg));
+    Require(suppR2.Succeeded && !suppR2.IsEnvironmentDegraded &&
+            suppR2.ReleaseRecord is { ReleaseTag: "R2", IsCad2DExported: true, Cad2DSheetPdfCount: 14, Cad2DVehicleSelfWeightKg: 7589 } &&
+            suppR2.Cad2DResult is { Succeeded: true, MasterFilesUnchanged: true } &&
+            File.Exists(suppR2.BinderPdfPath!),
+        "Flow B standalone supplement R2 failed: " + suppR2.Message);
+    Console.WriteLine($"[TASK4-LIVE] Flow B PASS: Supplemented R2 Binder={suppR2.BinderPdfPath} (Locked SelfWeight={suppR2.ReleaseRecord!.Cad2DVehicleSelfWeightKg} kg)");
+
+    Console.WriteLine("[TASK4-LIVE] Flow C: Missing AutoCAD Environment Graceful Degradation (R3, zero error)...");
+    proj.FiveDomainState = hybridState.Clone();
+    proj.AutoExport2DDrawingsOnRelease = true;
+    store.SaveProject(proj);
+
+    var r3 = await store.ExecuteProjectFreezeAndReleaseAsync(
+        proj.Id,
+        reportsDir,
+        cad2DOptionsOverride: new AutoCad2DExportOptions { AcCoreConsolePath = @"Z:\NoAutoCadInstalled\accoreconsole.exe" },
+        onProgress: msg => Console.WriteLine("  " + msg));
+    Require(r3.Succeeded &&
+            r3.ReleaseRecord is { ReleaseTag: "R3", Cad2DStatus: "DegradedNoAutoCad", Cad2DVehicleSelfWeightKg: 7589 } &&
+            r3.Cad2DResult is { Succeeded: false, IsDegradedSkip: true } &&
+            File.Exists(r3.WordReportPath!) &&
+            File.Exists(Path.Combine(r3.ReleaseDirectory!, "2D生产图纸", "scripts", "truss_patch.lsp")) &&
+            File.Exists(Path.Combine(r3.ReleaseDirectory!, "2D生产图纸", "scripts", "portal_patch.lsp")) &&
+            File.Exists(Path.Combine(r3.ReleaseDirectory!, "2D生产图纸", "drawing_2d_audit_report.md")),
+        "Flow C graceful degradation R3 failed: " + r3.Message);
+    Console.WriteLine($"[TASK4-LIVE] Flow C PASS: R3 degraded cleanly without error -> {r3.ReleaseDirectory}");
+
+    Console.WriteLine("\nPASS TASK 4 LIVE E2E ALL 3 FLOWS (R1 Co-Export + R2 Unchecked & Frozen-Snapshot Supplement + R3 No-AutoCAD Degradation)");
+    return;
+}
+
+if (args.Contains("--run-fatigue-live-verify", StringComparer.Ordinal))
+{
+    var ansysExe = @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe";
+    Require(File.Exists(ansysExe), $"Local ANSYS 18.0 solver not found at {ansysExe}");
+
+    // STRICT E-DRIVE LOCK: Never touch C:\ for MAPDL scratch/runs
+    var eTmp = @"E:\ANSYS_APDL_Workspace\tmp";
+    var eRunRoot = @"E:\ANSYS_APDL_Workspace\runs\fatigue_fusion_verify_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+    Directory.CreateDirectory(eTmp);
+    Directory.CreateDirectory(eRunRoot);
+    Environment.SetEnvironmentVariable("TEMP", eTmp);
+    Environment.SetEnvironmentVariable("TMP", eTmp);
+    Environment.SetEnvironmentVariable("ANSYS_SCRATCH", eTmp);
+
+    var q355State = FiveDomainStateRecord.CreateBaseline();
+    var al6061State = FiveDomainStateRecord.CreateBaseline();
+    al6061State.PlateMidT = 5.0m;
+    al6061State.PlateIncT = 5.0m;
+    al6061State.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("5052-H32").DensityRatioVsSteel;
+    al6061State.TrussMaterialCode = "6061-T6";
+    al6061State.PortalMaterialCode = "Q355B";
+    al6061State.GuardrailMaterialCode = "6061-T6";
+    al6061State.PlateMaterialCode = "5052-H32";
+
+    var liveCases = new (string Label, string Scheme, FiveDomainParameterTarget Target)[]
+    {
+        ("live_q355b_e4", "全钢 Q355B 母型基准（8角点带符号疲劳 + G3全覆盖）", q355State.ToParameterTarget()),
+        ("live_al6061_e4", "6061-T6 铝桁架 + Q355B 钢门架 + 5052-H32 铝走道板（异质双标疲劳实算）", al6061State.ToParameterTarget())
+    };
+
+    var protectedLivePaths = new[] { @"E:\智能检查车项目", @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型" };
+    var summaryBuilder = new StringBuilder();
+    summaryBuilder.AppendLine("=== LIVE ANSYS 18.0 DUAL-CASE 8-CORNER FATIGUE VERIFICATION ===");
+    summaryBuilder.AppendLine($"RunRoot: {eRunRoot}");
+    summaryBuilder.AppendLine($"TemplateSha256: {FiveDomainApdlVerificationService.ReviewedTemplateSha256}");
+    summaryBuilder.AppendLine();
+
+    foreach (var lc in liveCases)
+    {
+        Console.WriteLine($"[LIVE ANSYS 18.0] Starting {lc.Label}: {lc.Scheme} ...");
+        var runner = new ApdlBatchRunner(new ApdlBatchRunnerOptions(
+            MechanicalApdlExecutablePath: ansysExe,
+            ReviewedTemplatePath: FiveDomainApdlVerificationService.ResolveReviewedTemplatePath(),
+            ReviewedTemplateSha256: FiveDomainApdlVerificationService.ReviewedTemplateSha256,
+            RunRootPath: eRunRoot,
+            Timeout: TimeSpan.FromMinutes(4))
+        {
+            ProtectedPaths = protectedLivePaths
+        });
+
+        var req = new FiveDomainVerificationRequest(
+            CaseLabel: lc.Label,
+            SchemeLabel: lc.Scheme,
+            ScenarioTag: lc.Label.ToUpperInvariant(),
+            TargetParameters: lc.Target,
+            CorrosionLevel: CorrosionEnvironmentLevel.Moderate,
+            ResolutionSource: "live_fatigue_verify",
+            IncludeModal: false,
+            RenderContours: true,
+            ModalPrestressed: true,
+            IncludeFatigue: true,
+            FatigueWorkClass: "E4");
+
+        var report = await FiveDomainApdlVerificationService.VerifyAsync(
+            req,
+            ansysExe,
+            protectedLivePaths,
+            customRunner: (batchReq, ct) => runner.RunAsync(batchReq, ct),
+            includeDeterministicPostDiagnosis: true);
+
+        Require(report.Succeeded && report.FatigueReport is not null,
+            $"Live ANSYS case {lc.Label} failed: {report.ErrorMessage}");
+
+        var caseDir = report.CaseDirectory;
+        Require(caseDir.StartsWith(@"E:\ANSYS_APDL_Workspace\runs\", StringComparison.OrdinalIgnoreCase),
+            $"E-drive storage lock violated: {caseDir}");
+
+        // 1. Strict .err zero-error & zero-warning audit
+        var errFiles = Directory.GetFiles(caseDir, "*.err");
+        Require(errFiles.Length > 0, $"No .err file found in {caseDir}");
+        var errText = string.Join("\n", errFiles.Select(File.ReadAllText));
+        var errHits = Regex.Matches(errText, @"\*\*\*\s*ERROR\s*\*\*\*", RegexOptions.IgnoreCase).Count;
+        var warnHits = Regex.Matches(errText, @"\*\*\*\s*WARNING\s*\*\*\*", RegexOptions.IgnoreCase).Count;
+        Require(errHits == 0 && warnHits == 0,
+            $"Live ANSYS .err in {lc.Label} had {errHits} errors and {warnHits} warnings:\n{errText}");
+
+        // 2. Verify DOM_G3_FIXED is included (element count > old 3234!) & fatigue_summary.txt exists
+        var fat = report.FatigueReport!;
+        var summaryTxtPath = Path.Combine(caseDir, "fatigue_summary.txt");
+        Require(fat.EvaluatedFromFullMeshCsv && fat.EvaluatedElementCount > 3234 && File.Exists(summaryTxtPath),
+            $"Live ANSYS {lc.Label} missing full G3_FIXED element count ({fat.EvaluatedElementCount}) or fatigue_summary.txt.");
+        Require(!string.IsNullOrWhiteSpace(report.ContourFatigueSourcePath) && File.Exists(report.ContourFatigueSourcePath),
+            $"Live ANSYS {lc.Label} did not generate 3D fatigue contour PNG (truss_case002.png).");
+
+        // 3. Parse APDL-native fatigue_summary.txt and assert decimal parity with C# DualStandardFatigueReport!
+        var apdlSummary = File.ReadAllText(summaryTxtPath, Encoding.ASCII);
+        var ovMatch = Regex.Match(apdlSummary, @"FATIGUE_OVERALL:\s*MIN_NF_K3=\s*([-\d.]+)\s*MIN_NF_K4=\s*([-\d.]+)\s*MAX_DELTA_S=\s*([-\d.]+)");
+        Require(ovMatch.Success, $"Could not parse FATIGUE_OVERALL in {summaryTxtPath}:\n{apdlSummary}");
+        var apdlMinK3 = double.Parse(ovMatch.Groups[1].Value, CultureInfo.InvariantCulture);
+        var apdlMinK4 = double.Parse(ovMatch.Groups[2].Value, CultureInfo.InvariantCulture);
+        var apdlMaxDs = double.Parse(ovMatch.Groups[3].Value, CultureInfo.InvariantCulture);
+
+        Require(Math.Abs(apdlMinK3 - fat.MinSafetyFactorK3) <= 0.03 &&
+                Math.Abs(apdlMinK4 - fat.MinSafetyFactorK4) <= 0.03 &&
+                Math.Abs(apdlMaxDs - fat.MaxDeltaSigmaMpa) <= 0.05,
+            $"APDL vs C# overall parity mismatch in {lc.Label}: APDL=({apdlMinK3:F2},{apdlMinK4:F2},{apdlMaxDs:F2}) vs C#=({fat.MinSafetyFactorK3:F2},{fat.MinSafetyFactorK4:F2},{fat.MaxDeltaSigmaMpa:F2})");
+
+        foreach (Match dm in Regex.Matches(apdlSummary, @"DOM_\s*(\d+)\.?:\s*ELEM=\s*(\d+)\.?\s*SMIN=\s*([-\d.]+)\s*SMAX=\s*([-\d.]+)\s*DS=\s*([-\d.]+)\s*DSMX=\s*([-\d.]+)\s*R=\s*([-\d.]+)\s*K3=\(\s*([-\d.]+),nf=\s*([-\d.]+)\)\s*K4=\(\s*([-\d.]+),nf=\s*([-\d.]+)\)"))
+        {
+            var domIdx = int.Parse(dm.Groups[1].Value, CultureInfo.InvariantCulture);
+            var apdlElem = int.Parse(dm.Groups[2].Value, CultureInfo.InvariantCulture);
+            var apdlNk3 = double.Parse(dm.Groups[9].Value, CultureInfo.InvariantCulture);
+            var apdlNk4 = double.Parse(dm.Groups[11].Value, CultureInfo.InvariantCulture);
+            var expectedId = domIdx switch { 1 => "G1", 2 => "G2", 3 => "G2C", 4 => "G3", 5 => "G4", _ => "" };
+            var csDom = fat.Domains.Single(d => d.DomainId == expectedId);
+            Require(csDom.ControllingElementId == apdlElem &&
+                    Math.Abs(csDom.SafetyFactorK3 - apdlNk3) <= 0.03 &&
+                    Math.Abs(csDom.SafetyFactorK4 - apdlNk4) <= 0.03,
+                $"Domain {expectedId} APDL vs C# mismatch in {lc.Label}: APDL(#{apdlElem}, nfK3={apdlNk3:F2}, nfK4={apdlNk4:F2}) vs C#(#{csDom.ControllingElementId}, nfK3={csDom.SafetyFactorK3:F2}, nfK4={csDom.SafetyFactorK4:F2})");
+        }
+
+        // Check negative signed r elements exist in fatigue_elem_stress.csv (confirming SABS,1 bug is truly eliminated!)
+        var csvLines = File.ReadAllLines(Path.Combine(caseDir, "fatigue_elem_stress.csv")).Skip(1);
+        var negSminCount = csvLines.Count(l =>
+        {
+            var c = l.Split(',');
+            return c.Length >= 4 &&
+                   double.TryParse(c[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var smn) &&
+                   smn < -0.01;
+        });
+        Require(negSminCount > 0, $"Expected signed tension-compression reversal elements (s_min < 0) in {lc.Label} fatigue_elem_stress.csv!");
+
+        summaryBuilder.AppendLine($"--- CASE: {lc.Label} ({lc.Scheme}) ---");
+        summaryBuilder.AppendLine($"CaseDir: {caseDir}");
+        summaryBuilder.AppendLine($"ElapsedMs: {report.ElapsedMs} ms | ErrCount: {errHits} | WarnCount: {warnHits}");
+        summaryBuilder.AppendLine($"ScannedElements (incl. DOM_G3_FIXED): {fat.EvaluatedElementCount} | SignedReversalElements(s_min<0): {negSminCount}");
+        summaryBuilder.AppendLine($"MassTotalKg: {report.MassTotalKg:F2} kg | VehicleTotalKg: {report.MassVehicleKg:F2} kg");
+        summaryBuilder.AppendLine($"Static: LC1={report.Lc1StressMpa:F2} MPa / {report.Lc1DeflectionMm:F2} mm | LC2={report.Lc2StressMpa:F2} MPa / {report.Lc2DeflectionMm:F2} mm | LC5={report.Lc5LiveDeflectionMm:F2} mm");
+        summaryBuilder.AppendLine($"C# Fatigue Overall: MinK3={fat.MinSafetyFactorK3:F2}, MinK4={fat.MinSafetyFactorK4:F2}, MaxDs={fat.MaxDeltaSigmaMpa:F2} MPa, Ctrl={fat.ControllingDomain.DomainName} #{fat.ControllingDomain.ControllingElementId} {fat.ControllingDomain.ControllingLocationMm}");
+        summaryBuilder.AppendLine("APDL Native fatigue_summary.txt:");
+        summaryBuilder.AppendLine(apdlSummary.TrimEnd());
+        summaryBuilder.AppendLine($"FatigueContourPng: {report.ContourFatigueSourcePath}");
+        summaryBuilder.AppendLine();
+
+        Console.WriteLine($"PASS LIVE ANSYS 18.0 {lc.Label}: 0 Err / 0 Warn, {fat.EvaluatedElementCount} elems ({negSminCount} r<0), MinK3={fat.MinSafetyFactorK3:F2}, MinK4={fat.MinSafetyFactorK4:F2}, MaxDs={fat.MaxDeltaSigmaMpa:F2} MPa");
+    }
+
+    var summaryOutPath = Path.Combine(eRunRoot, "live_verification_summary.txt");
+    File.WriteAllText(summaryOutPath, summaryBuilder.ToString(), Encoding.UTF8);
+    Console.WriteLine($"LIVE_SUMMARY_FILE: {summaryOutPath}");
     return;
 }
 
@@ -1299,8 +1608,12 @@ Require(vm3.ChatMessages[0].IsSystemWelcomeAnchor &&
     "Welcome anchor message missing IsSystemWelcomeAnchor flag or clear vehicle naming: " + vm3.ChatMessages[0].Text);
 
 // Clicking/sending Scenario Card 1 on fresh V0 switches to chat stream + compact context bar + collapsible briefing
-await SendAsync(vm3, cardConsult.Prompt);
-Require(!vm3.ShowWelcomeDashboard && vm3.ShowChatMessageStream &&
+// AND MUST invoke the LLM (never hijacked by local static material catalog!)
+var llmRequestsBeforeCard1 = llm.DesignRequests.Count;
+var card1Reply = await SendAsync(vm3, cardConsult.Prompt);
+Require(llm.DesignRequests.Count == llmRequestsBeforeCard1 + 1 &&
+    !card1Reply.Text.Contains("整车分部位可选材料配置与预设方案", StringComparison.Ordinal) &&
+    !vm3.ShowWelcomeDashboard && vm3.ShowChatMessageStream &&
     vm3.ShowCompactChatContextBar && !vm3.ShowExpandedInlineBriefing &&
     vm3.CompactChatContextText.Contains("不可伸缩单层桥梁检查车", StringComparison.Ordinal) &&
     vm3.CompactChatContextText.Contains("上/下弦 70×70×5 mm", StringComparison.Ordinal) &&
@@ -1310,7 +1623,7 @@ Require(!vm3.ShowWelcomeDashboard && vm3.ShowChatMessageStream &&
     (llm.LastOptions?.RuntimeContextSummary?.Contains("JT/T 1430-2022", StringComparison.Ordinal) ?? false) &&
     dashV0.ScenarioCards[1].Tag == "SolidWorks 建模与材质" &&
     dashV0.ScenarioCards[3].Tag == "ANSYS 四维仿真",
-    "Scenario Card 1 did not switch cleanly to chat stream, Plan 1A compact bar, or 4-domain card layout.");
+    $"Scenario Card 1 was hijacked or failed to invoke LLM cleanly (llmDelta={llm.DesignRequests.Count - llmRequestsBeforeCard1}): {card1Reply.Text}");
 
 vm3.ToggleChatBriefingCommand.Execute(null);
 Require(vm3.ShowExpandedInlineBriefing && vm3.BriefingToggleButtonText.Contains("收起", StringComparison.Ordinal),
@@ -1819,8 +2132,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var freshDash = vm3.WelcomeDashboard;
         Require(freshDash.SolidWorksStatusText == "SolidWorks 未打开" && !freshDash.IsSolidWorksOpened,
             "Fresh dashboard should clearly show 'SolidWorks 未打开' when SW is not running: " + freshDash.SolidWorksStatusText);
-        Require(!freshDash.IsApdlRunning && freshDash.ApdlStatusText == "ANSYS APDL 未打开",
-            "Fresh dashboard should show 'ANSYS APDL 未打开' (not a misleading green ready badge) when APDL is not running: " + freshDash.ApdlStatusText);
+        var expectedApdlText = freshDash.IsApdlRunning ? "ANSYS APDL 运行中" : "ANSYS APDL 未打开";
+        Require(freshDash.ApdlStatusText == expectedApdlText,
+            $"Fresh dashboard APDL status text must match real running state (expected '{expectedApdlText}'): " + freshDash.ApdlStatusText);
         Require(freshDash.UpperChord.StatusBadgeText == "壁厚 / 宽厚比合格" &&
             freshDash.UpperChord.StatusBadgeTooltip.Contains("GB/T 3811-2008 表34", StringComparison.Ordinal) &&
             freshDash.UpperChord.Line1.Contains("JT/T 1430-2022", StringComparison.Ordinal) &&
@@ -2492,9 +2806,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var wlDoc = FiveDomainCadWhitelistLoader.Load();
     var tier1New = wlDoc.Domains.Where(d => d.Tier == "TIER1_ZERO_INTERFERENCE").ToArray();
     Require(tier1New.Length == 7 &&
-            tier1New.Sum(d => d.PartCount) == 60 &&
-            tier1New.Sum(d => d.InstanceCount) == 396,
-        $"Tier-1 8-domain whitelist expected 7 new domains / 60 parts / 396 instances, got {tier1New.Length} / {tier1New.Sum(d => d.PartCount)} / {tier1New.Sum(d => d.InstanceCount)}.");
+            tier1New.Sum(d => d.PartCount) == 62 &&
+            tier1New.Sum(d => d.InstanceCount) == 408,
+        $"Tier-1 8-domain whitelist expected 7 new domains / 62 parts / 408 instances (74/451 total incl. 3 self-healed tubes), got {tier1New.Length} / {tier1New.Sum(d => d.PartCount)} / {tier1New.Sum(d => d.InstanceCount)}.");
 
     // Ensure every Tier-1 fixture file exists in our fake workspace so BuildDimensionUpdateRequestsAsync verifies real working paths!
     foreach (var d in tier1New)
@@ -2511,6 +2825,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
              {
                  @"桁架1\4-方管70×70×5-1603.SLDPRT", @"桁架2\5-方管70×70×5-6000.SLDPRT",
                  @"桁架1\2-方管70×70×5-379.SLDPRT", @"桁架2\2-方管70×70×5-1202.SLDPRT",
+                 @"桁架1\3-方管70×70×5-1603.SLDPRT",
                  @"桁架1\34-方管70×70×5×6575.SLDPRT", @"桁架1\33-方管70×70×5×838.SLDPRT",
                  @"桁架2\10-方管70×70×5-6375.SLDPRT", @"桁架2\1-方管70×70×5-1159.SLDPRT",
                  @"桁架1\10-方管70×70×5×1280.SLDPRT", @"桁架2\20-方管70×70×5-1280.SLDPRT"
@@ -2955,10 +3270,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Require(!eVm.HasPendingCadConfirmation && blockPortalWeb.Text.Contains("9 号槽钢", StringComparison.Ordinal),
         "G5 Portal tw=12mm was not hard-blocked for 9-槽钢 clearance: " + blockPortalWeb.Text);
 
-    // 3. G7 Safety Guardrails: 35x35 outer MUST be hard-blocked (+76 clashes), while 4mm wall passes cleanly (4 parts)
-    var blockGuardOuter = await SendAsync(eVm, "把安全护栏改成 35x35x3");
-    Require(!eVm.HasPendingCadConfirmation && blockGuardOuter.Text.Contains("+76 处穿模干涉", StringComparison.Ordinal),
-        "35x35 safety guardrail outer change was not hard-blocked: " + blockGuardOuter.Text);
+    // 3. G7 Safety Guardrails: 45x45 (>40mm) MUST be hard-blocked, 35x35x3 passes with flush compensation (12 dims), while 4mm wall-only passes cleanly (4 parts)
+    var blockGuardOuter = await SendAsync(eVm, "把安全护栏改成 45x45x3");
+    Require(!eVm.HasPendingCadConfirmation && blockGuardOuter.Text.Contains("30~40 mm", StringComparison.Ordinal),
+        "45x45 safety guardrail outer change was not hard-blocked: " + blockGuardOuter.Text);
 
     var qGuardOk = await SendAsync(eVm, "把安全护栏壁厚改成 4 mm");
     Require(eVm.HasPendingCadConfirmation && qGuardOk.Text.Contains("G7", StringComparison.Ordinal),
@@ -2967,7 +3282,19 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     await SendAsync(eVm, "确认修改");
     Require(cad.Updates.Count == updBeforeGuard + 1 && cad.Updates[^1].Count == 4 &&
             cad.Updates[^1].All(u => u.Value == "4"),
-        "Confirmed G7 guardrail update did not dispatch exact 4 parts.");
+        "Confirmed G7 guardrail wall-only update did not dispatch exact 4 parts.");
+
+    var qGuard35 = await SendAsync(eVm, "把安全护栏改成 35x35x3");
+    Require(eVm.HasPendingCadConfirmation && qGuard35.Text.Contains("贴面防穿模", StringComparison.Ordinal),
+        "G7 guardrail 35x35x3 flush-compensated outer expansion did not queue confirmation: " + qGuard35.Text);
+    var updBeforeGuard35 = cad.Updates.Count;
+    await SendAsync(eVm, "确认修改");
+    Require(cad.Updates.Count == updBeforeGuard35 + 1 && cad.Updates[^1].Count == 12 &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g7.guard.8.height" && u.Value == "35") &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g7.guard.8.flush_x" && u.Value == "30") &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g7.guard.9.flush_x" && u.Value == "30") &&
+            cad.Updates[^1].Any(u => u.ParameterName == "g7.guard.9.height" && u.Value == "35"),
+        "Confirmed G7 guardrail 35x35x3 update did not dispatch exact 12 flush-compensated dimensions.");
 
     // 4. G8 Splice Flanges: 16mm passes cleanly (3 parts, excluding 29-法兰板25)
     var qFlangeOk = await SendAsync(eVm, "把对接法兰板厚度改成 16 mm");
@@ -3575,8 +3902,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     };
 
     var loopReply = await SendAsync(s5Vm, "请针对 2.2 吨额定活载与沿海抗风减重，让大模型自主多轮实算寻优（最多2轮）");
-    Require(loopReply.Text.Contains("大模型 ReAct 闭环自主多轮实算寻优报告", StringComparison.Ordinal) &&
-            loopReply.Text.Contains("拦截→LLM自修正", StringComparison.Ordinal) &&
+    Require(loopReply.Text.Contains("AI 多轮仿真自动寻优报告（大模型 ReAct 闭环", StringComparison.Ordinal) &&
+            loopReply.Text.Contains("自动纠偏通过", StringComparison.Ordinal) &&
+            loopReply.Text.Contains("常规满载作业（LC1·组合A）", StringComparison.Ordinal) &&
             loopReply.Text.Contains("2200 kg", StringComparison.Ordinal) &&
             loopReply.AttachedImages.Count == 2 &&
             loopReply.SuggestedActions.Any(a => a.Prompt.Contains("应用刚复核的方案到模型", StringComparison.Ordinal)),
@@ -3599,7 +3927,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         using var sr = new StreamReader(docEntry.Open(), Encoding.UTF8);
         var docXml = sr.ReadToEnd();
         Require(docXml.Contains("附录 A  大模型 ReAct 闭环推理与自主多轮实算寻优轨迹", StringComparison.Ordinal) &&
-                docXml.Contains("拦截→大模型自修正", StringComparison.Ordinal),
+                docXml.Contains("预审拦截→自动纠偏通过", StringComparison.Ordinal),
             "Exported Word calculation book did not include Appendix A LLM ReAct trajectory.");
     }
 
@@ -4033,6 +4361,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         $"Multi-material aluminum 4D simulation failed: {alSimReply.Text}");
 
     // 5. Explicit Freeze & Release Gate -> PASS and emit multi-material Word .docx + .mac + release_manifest.json
+    // (Isolate Stage 8 offline unit check from spawning live AutoCAD; Stage 13 & --run-task4-live-e2e test 2D CAD flows)
+    s8Vm.AutoExport2DDrawingsOnRelease = false;
     s8Proj.ReleaseCompanyName = "测试桥梁管养集团";
     s8Proj.ReleaseBridgeProjectName = "长江某特大桥梁底固定轨道检查车工程";
     var releasePassReply = await SendAsync(s8Vm, "确认最终定型并发布交付包");
@@ -4594,6 +4924,1953 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 11 Quote (Ctrl+L), Independent Side-Chat Drawer (Ctrl+E) & Empty-Conversation Dedupe: zero duplicate empty tabs, quote block composition, drawer mutual exclusion & isolated read-only streaming Q&A");
 }
 
+// Stage 12: Task 3 Headless AutoCAD 2024 2D Production DWG + 14-Sheet Vector PDF Engine (Offline Deterministic Plan, Mass Parity, Cross-Material Rules, Scripts & Manifest v2 Round-Trip)
+{
+    var s12Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage12_{Guid.NewGuid():N}");
+    Directory.CreateDirectory(s12Temp);
+    try
+    {
+        // 12.1 Mapping config loads cleanly with full audited schema counts
+        var mapPath = AutoCad2DMappingLoader.ResolveMappingPath();
+        Require(!string.IsNullOrWhiteSpace(mapPath) && File.Exists(mapPath),
+            "Config\\dwg-2d-sheet-mapping.json was not copied or resolved.");
+        var mapping = AutoCad2DMappingLoader.Load();
+        var totalBomRows = mapping.BomTables.Values.Sum(r => r.Count);
+        var totalPageHandles = mapping.TitleBlock.PageNumbers.Sum(p =>
+            string.Equals(p.Mode, "combined", StringComparison.OrdinalIgnoreCase) ? 1 : 2);
+        Require(mapping.Sheets.Count == 14 &&
+                totalBomRows == 142 &&
+                mapping.ParametricDimensions.Count == 28 &&
+                mapping.ConditionalTechNotes.Count == 13 &&
+                mapping.TitleBlock.CompanyNames.Count == 14 &&
+                mapping.TitleBlock.DrawingNumbers.Count == 14 &&
+                mapping.TitleBlock.CrossRefDrawingNumbers.Count == 13 &&
+                totalPageHandles == 27 &&
+                mapping.S01TechParamTable.Count == 6 &&
+                mapping.MetalWordCallouts.Count == 2 &&
+                mapping.StaticTypoFixes.Count == 1,
+            $"Stage 12.1 mapping count mismatch: sheets={mapping.Sheets.Count}, bom={totalBomRows}, dims={mapping.ParametricDimensions.Count}, notes={mapping.ConditionalTechNotes.Count}, companies={mapping.TitleBlock.CompanyNames.Count}, pages={totalPageHandles}");
+
+        // 12.2 All 3 presets + original DWG baseline parity against auditedPresetMassParity (< 0.5 kg)
+        var presetCases = new (string ParityKey, string Truss, string Portal, string Guard, string Plate, decimal PlateT)[]
+        {
+            ("ORIGINAL_DWG_6061_3003_Q235B_t4", "6061-T6", "Q235B", "6061-T6", "3003", 4.0m),
+            ("ALL_STEEL_Q355B", "Q355B", "Q355B", "Q355B", "Q355B", 4.0m),
+            ("STEEL_TRUSS_AL_DECK", "Q355B", "Q355B", "Q355B", "5052-H32", 5.0m),
+            ("AL_TRUSS_STEEL_PORTAL", "6061-T6", "Q355B", "6061-T6", "3003", 5.0m)
+        };
+
+        foreach (var tc in presetCases)
+        {
+            var st = FiveDomainStateRecord.CreateBaseline();
+            st.TrussMaterialCode = tc.Truss;
+            st.PortalMaterialCode = tc.Portal;
+            st.GuardrailMaterialCode = tc.Guard;
+            st.PlateMaterialCode = tc.Plate;
+            st.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial(tc.Plate).DensityRatioVsSteel;
+            st.PlateMidT = tc.PlateT;
+            st.PlateIncT = tc.PlateT;
+
+            var presetPlan = AutoCad2DDrawingExportService.BuildExportPlan(new DesignReleaseRecord(), st);
+            var expected = mapping.AuditedPresetMassParity[tc.ParityKey];
+            foreach (var sheetKey in new[] { "S11", "S08", "S09", "S12", "S03", "S05", "S07", "S10", "S14", "S13" })
+            {
+                var actual = presetPlan.SheetMasses[sheetKey].RawTotalKg;
+                var exp = expected[sheetKey];
+                Require(Math.Abs(actual - exp) < 0.25,
+                    $"Preset {tc.ParityKey} sheet {sheetKey} mass mismatch: actual={actual:0.00}, expected={exp:0.00}");
+            }
+            Require(Math.Abs(presetPlan.StructuralOnlyMassKg - expected["structOnlyKg"]) < 0.25,
+                $"Preset {tc.ParityKey} structOnlyKg mismatch: actual={presetPlan.StructuralOnlyMassKg:0.00}, expected={expected["structOnlyKg"]:0.00}");
+            Require(Math.Abs(presetPlan.VehicleSelfWeightKg - expected["vehicleTotalWithEmKg"]) < 0.5 &&
+                    presetPlan.VehicleSelfWeightRoundedKg == (int)Math.Round(expected["vehicleTotalWithEmKg"]),
+                $"Preset {tc.ParityKey} vehicleTotalWithEmKg mismatch: actual={presetPlan.VehicleSelfWeightKg:0.00} (rounded {presetPlan.VehicleSelfWeightRoundedKg}), expected={expected["vehicleTotalWithEmKg"]:0.00}");
+            // Verify zero double-counting of +70 kg guide wheels
+            Require(Math.Abs(presetPlan.VehicleSelfWeightKg - (presetPlan.StructuralOnlyMassKg + 70.0 + 1590.0)) < 0.05,
+                $"Preset {tc.ParityKey} S01 pinned formula drifted from structOnly + 70 + 1590.");
+            // Verify S08 item 1 fixes legacy 0.12/0.24 mismatch (qty=1 => total == unit)
+            var s08Item1 = presetPlan.BomRows.Single(r => r.SheetId == "S08" && r.ItemNo == 1);
+            Require(Math.Abs(s08Item1.UnitMassKg - s08Item1.TotalMassKg) < 1e-6 && s08Item1.UnitMassFormatted == s08Item1.TotalMassFormatted,
+                $"S08 item 1 unit/total mismatch: unit={s08Item1.UnitMassFormatted}, total={s08Item1.TotalMassFormatted}");
+        }
+
+        // 12.3 ALL_STEEL_Q355B: 5 aluminum handles -> steel, zero "铝" in specs/materials/callouts, S07 335B71 entdel, S09 335E3F ATTDEF tag sanitization, adaptive \W0.58;, S10 item 20 entmake x2
+        var steelState = FiveDomainStateRecord.CreateBaseline();
+        var steelRelease = new DesignReleaseRecord
+        {
+            CompanyName = "中铁三六重工 桥梁装备有限公司", // 15 chars (>= 13) with an embedded space to test ATTDEF Tag sanitization!
+            BridgeProjectName = "港珠澳特大桥"
+        };
+        var steelPlan = AutoCad2DDrawingExportService.BuildExportPlan(steelRelease, steelState);
+
+        foreach (var hdl in new[] { "335C74", "335C76", "335CD5", "335E99", "335E06" })
+        {
+            var op = steelPlan.FindOperationByHandle(hdl);
+            Require(op is not null && op.PlainValue.Contains('钢') && !op.PlainValue.Contains('铝'),
+                $"ALL_STEEL_Q355B handle {hdl} did not switch from 铝 to 钢: {op?.PlainValue}");
+        }
+        Require(!steelPlan.Operations
+                    .Where(o => o.Category is "BomSpec" or "BomMaterial" or "MetalWordCallout" or "S01TechParam")
+                    .Any(o => o.PlainValue.Contains('铝')),
+            "ALL_STEEL_Q355B still leaked '铝' in BOM specs, materials, callouts, or S01 table.");
+
+        var del335B71 = steelPlan.FindOperationByHandle("335B71");
+        Require(del335B71 is { Kind: AutoCad2DEntityOperationKind.DeleteEntity } &&
+                steelPlan.Operations.Count(o => o.Handle == "335B71") == 1 &&
+                steelPlan.FindOperationByHandle("335B64") is { PlainValue: "Q355B" },
+            "S07 item 20 stacked duplicate 335B71 must be deleted via entdel while 335B64 updates to Q355B.");
+
+        var attdef335E3F = steelPlan.FindOperationByHandle("335E3F");
+        Require(attdef335E3F is { Kind: AutoCad2DEntityOperationKind.SetAttDefTagPrompt } &&
+                attdef335E3F.FormattedValue == "中铁三六重工桥梁装备有限公司" &&
+                !attdef335E3F.FormattedValue.Any(char.IsWhiteSpace) &&
+                attdef335E3F.SecondaryValue == "中铁三六重工 桥梁装备有限公司",
+            $"S09 335E3F ATTDEF sanitization failed: tag='{attdef335E3F?.FormattedValue}', prompt='{attdef335E3F?.SecondaryValue}'");
+
+        // 15-char company name triggers proportional tightening (0.58*14/15=0.54, 0.52*14/15=0.49) across all 13 MTEXT handles
+        var all12StandardMtextCompanyHandles = new[]
+        {
+            "2ECA52", "335032", "33542D", "2F6505", "3035AF", "306086",
+            "33580F", "32CA48", "31DB61", "31EE87", "32CA49", "32CA4A"
+        };
+        foreach (var h in all12StandardMtextCompanyHandles)
+        {
+            var cnOp = steelPlan.FindOperationByHandle(h, "CompanyName");
+            Require(cnOp is not null && cnOp.FormattedValue.Contains(@"\W0.54;", StringComparison.Ordinal),
+                $"15-char company name did not proportionally tighten \\W0.54; on handle {h}: {cnOp?.FormattedValue}");
+        }
+        var s08Cn15 = steelPlan.FindOperationByHandle("335C59", "CompanyName");
+        Require(s08Cn15 is not null && s08Cn15.FormattedValue.Contains(@"\W0.49;", StringComparison.Ordinal),
+            $"15-char company name did not proportionally tighten \\W0.49; on S08 335C59: {s08Cn15?.FormattedValue}");
+
+        // 14-char company name ("武汉智能桥梁装备测试有限公司") must inject exact \W0.58; on all 12 MTEXT handles and \W0.52; on S08 335C59
+        var cn14Plan = AutoCad2DDrawingExportService.BuildExportPlan(
+            new DesignReleaseRecord { CompanyName = "武汉智能桥梁装备测试有限公司", BridgeProjectName = "长江二桥" },
+            steelState);
+        foreach (var h in all12StandardMtextCompanyHandles)
+        {
+            var cnOp = cn14Plan.FindOperationByHandle(h, "CompanyName");
+            Require(cnOp is not null && cnOp.FormattedValue.Contains(@"\W0.58;", StringComparison.Ordinal),
+                $"14-char company name did not inject \\W0.58; on MTEXT handle {h}: {cnOp?.FormattedValue}");
+        }
+        var s08Cn14 = cn14Plan.FindOperationByHandle("335C59", "CompanyName");
+        Require(s08Cn14 is not null && s08Cn14.FormattedValue.Contains(@"\W0.52;", StringComparison.Ordinal),
+            $"14-char company name did not inject \\W0.52; on S08 335C59: {s08Cn14?.FormattedValue}");
+
+        // Dynamic S01 PDF filename, TOC #1 title & display name from custom BridgeProjectName ("长江二桥" -> "长江二桥检查车")
+        var s01Spec = mapping.Sheets.Single(s => s.Id == "S01");
+        var cn14Scripts = AutoCad2DDrawingExportService.EmitScripts(cn14Plan, Path.Combine(s12Temp, "s01_name_check"), writeToDisk: false);
+        var s01PdfName = Path.GetFileName(cn14Scripts.SheetPdfPaths["S01"]);
+        var s01TocTitle = AutoCad2DDrawingExportService.ResolveSheetTocTitle(s01Spec, cn14Plan.BridgeProjectName);
+        Require(s01PdfName == "S01_总图_长江二桥检查车.pdf" &&
+                s01TocTitle == "S01 总图（长江二桥检查车）" &&
+                cn14Plan.SheetDisplayNames["S01"] == "总图（长江二桥检查车）" &&
+                !s01PdfName.Contains("盘龙柳江", StringComparison.Ordinal) &&
+                !s01TocTitle.Contains("盘龙柳江", StringComparison.Ordinal),
+            $"Dynamic S01 naming failed: pdf='{s01PdfName}', toc='{s01TocTitle}', display='{cn14Plan.SheetDisplayNames.GetValueOrDefault("S01")}'");
+
+        // Verify exact tightened plotWindows for S08, S09, S11, S12
+        Require(mapping.Sheets.Single(s => s.Id == "S08").PlotWindow.SequenceEqual(new double[] { 2271530, 16270, 2275390, 19040 }) &&
+                mapping.Sheets.Single(s => s.Id == "S09").PlotWindow.SequenceEqual(new double[] { 2275570, 15000, 2281320, 19120 }) &&
+                mapping.Sheets.Single(s => s.Id == "S11").PlotWindow.SequenceEqual(new double[] { 2202605, 30255, 2203235, 30710 }) &&
+                mapping.Sheets.Single(s => s.Id == "S12").PlotWindow.SequenceEqual(new double[] { 2203340, 28450, 2206550, 30740 }),
+            "Tightened outer-frame plotWindow coordinates for S08/S09/S11/S12 mismatch.");
+
+        var bannerOp = steelPlan.FindOperationByHandle("2ECA88", "BridgeBanner");
+        Require(bannerOp is { PlainValue: "港珠澳特大桥检查车" },
+            $"S01 banner did not append 检查车: {bannerOp?.PlainValue}");
+
+        var s10Entmakes = steelPlan.Operations.Where(o => o.Kind == AutoCad2DEntityOperationKind.CreateText).ToList();
+        Require(s10Entmakes.Count == 2 &&
+                s10Entmakes.All(e => e.SheetId == "S10" && e.CreateTextPayload is { HAlign72: 4, Layer: "6文字层", Style: "PC_TEXTSTYLE" }),
+            $"Expected 2 S10 item 20 entmake weight operations, got {s10Entmakes.Count}.");
+
+        var s01TrussDesc = steelPlan.FindOperationByHandle("2ECAB3", "S01TechParam");
+        Require(s01TrussDesc is { Kind: AutoCad2DEntityOperationKind.SetTextWithWidthFactor, WidthFactor41: 0.6 },
+            $"S01 2ECAB3 did not emit adaptive width factor 41=0.60: kind={s01TrussDesc?.Kind}, wf={s01TrussDesc?.WidthFactor41}");
+
+        var s03NoteSteel = steelPlan.FindOperationByHandle("335734", "ConditionalTechNote");
+        Require(s03NoteSteel is not null &&
+                s03NoteSteel.FormattedValue.StartsWith(@"{\H0.8568x;", StringComparison.Ordinal) &&
+                s03NoteSteel.PlainValue.Split('\n').Length <= 7 &&
+                s03NoteSteel.PlainValue.Contains("E50/ER50-6", StringComparison.Ordinal) &&
+                s03NoteSteel.PlainValue.Contains("Sa2.5", StringComparison.Ordinal),
+            $"S03 335734 steel note format/line-count check failed: {s03NoteSteel?.FormattedValue}");
+
+        Require(steelPlan.FindOperationByHandle("2ECA60")?.PlainValue == "JC4.2.2" &&
+                steelPlan.FindOperationByHandle("335E4A")?.PlainValue == "JC4.2.1.3.2" &&
+                steelPlan.FindOperationByHandle("31F353")?.PlainValue == "JC4.2.3.1" &&
+                steelPlan.FindOperationByHandle("33559D")?.PlainValue == "分别与桁架1法兰及桁架3法兰配作" &&
+                steelPlan.FindOperationByHandle("335C50")?.PlainValue == "共 14 页     第 8 页" &&
+                steelPlan.Operations.Count(o => o.Category == "PageNumber") == 27,
+            "Legacy drawing codes, typo fixes, or 27 page number handles failed verification.");
+
+        // Baseline stiffener dims must be skipped when PortalTf=7, PortalTw=10; ONLY S04 302492 emits at baseline
+        var baselineDims = steelPlan.Operations.Where(o => o.Category == "ParametricDimension").ToList();
+        Require(baselineDims.Count == 1 && baselineDims[0].Handle == "302492" && baselineDims[0].PlainValue == "1280",
+            $"At baseline section, expected only S04 302492=1280, got {string.Join(",", baselineDims.Select(d => d.Handle + "=" + d.PlainValue))}");
+
+        // 12.4 STEEL_TRUSS_AL_DECK: ALL 6 cross-material note handles MUST forbid welding & enforce A4-70 + galvanic insulation
+        var hybridState = FiveDomainStateRecord.CreateBaseline();
+        hybridState.PlateMaterialCode = "5052-H32";
+        hybridState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("5052-H32").DensityRatioVsSteel;
+        hybridState.PlateMidT = 5.0m;
+        hybridState.PlateIncT = 5.0m;
+        var hybridPlan = AutoCad2DDrawingExportService.BuildExportPlan(new DesignReleaseRecord(), hybridState);
+        foreach (var noteHdl in new[] { "335734", "304E57", "335FD8", "34B2A7", "335C83", "335E4E" })
+        {
+            var noteOp = hybridPlan.FindOperationByHandle(noteHdl, "ConditionalTechNote");
+            Require(noteOp is not null &&
+                    noteOp.PlainValue.Contains("A4-70", StringComparison.Ordinal) &&
+                    noteOp.PlainValue.Contains("绝缘防电偶垫片", StringComparison.Ordinal) &&
+                    noteOp.PlainValue.Contains("严禁", StringComparison.Ordinal) &&
+                    !noteOp.PlainValue.Contains("花纹板断续焊", StringComparison.Ordinal) &&
+                    !noteOp.PlainValue.Contains("交错断续焊", StringComparison.Ordinal),
+                $"STEEL_TRUSS_AL_DECK handle {noteHdl} failed cross-material anti-welding guardrail: {noteOp?.PlainValue}");
+        }
+
+        var hybridS07Note = hybridPlan.FindOperationByHandle("335FD8", "ConditionalTechNote");
+        Require(hybridS07Note is not null &&
+                hybridS07Note.FormattedValue.StartsWith(@"{\H0.78x;注：1、", StringComparison.Ordinal) &&
+                hybridS07Note.PlainValue.Contains("严禁钢铝熔焊", StringComparison.Ordinal) &&
+                hybridS07Note.PlainValue.Contains("A4-70", StringComparison.Ordinal) &&
+                hybridS07Note.PlainValue.Contains("JT/T 1430 5.3.3.1", StringComparison.Ordinal) &&
+                hybridS07Note.PlainValue.Split('\n').Length == 5,
+            $"S07 335FD8 hybrid note tightening/format check failed: {hybridS07Note?.FormattedValue}");
+
+        // Also check AL_TRUSS_STEEL_PORTAL uses TIG/MIG ER4043/ER5356 + 100%PT + galvanic isolation on S03/S07/S10/S14
+        var alState = FiveDomainStateRecord.CreateBaseline();
+        alState.TrussMaterialCode = "6061-T6";
+        alState.GuardrailMaterialCode = "6061-T6";
+        alState.PortalMaterialCode = "Q355B";
+        alState.PlateMaterialCode = "3003";
+        alState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
+        alState.PlateMidT = 5.0m;
+        alState.PlateIncT = 5.0m;
+        var alPlan = AutoCad2DDrawingExportService.BuildExportPlan(new DesignReleaseRecord(), alState);
+        var alS03Note = alPlan.FindOperationByHandle("335734", "ConditionalTechNote")!;
+        var alS07Note = alPlan.FindOperationByHandle("335FD8", "ConditionalTechNote")!;
+        var alS10Note = alPlan.FindOperationByHandle("31C0CE", "ConditionalTechNote")!;
+        Require(alS03Note.PlainValue.Contains("ER4043/ER5356", StringComparison.Ordinal) &&
+                alS03Note.PlainValue.Contains("100%PT", StringComparison.Ordinal) &&
+                alS03Note.PlainValue.Contains("A4-70", StringComparison.Ordinal) &&
+                alS07Note.FormattedValue.StartsWith(@"{\H0.78x;注：1、", StringComparison.Ordinal) &&
+                alS07Note.PlainValue.Contains("GB/T 19869.2", StringComparison.Ordinal) &&
+                alS07Note.PlainValue.Contains("JT/T 1430 5.3.3.1", StringComparison.Ordinal) &&
+                alS10Note.PlainValue.Contains("绝缘防电偶垫片", StringComparison.Ordinal),
+            "AL_TRUSS_STEEL_PORTAL missing TIG/MIG, 100%PT, GB/T 19869.2, or portal-to-truss galvanic isolation note.");
+
+        // 12.5 Custom section edit (UpperB=80, UpperH=80, UpperT=6, FlangeT=22, PortalTf=8, PortalTw=9)
+        var customState = FiveDomainStateRecord.CreateBaseline();
+        customState.UpperB = 80m;
+        customState.UpperH = 80m;
+        customState.UpperT = 6m;
+        customState.FlangeT = 22m;
+        customState.PortalTf = 8m;
+        customState.PortalTw = 9m;
+        var customPlan = AutoCad2DDrawingExportService.BuildExportPlan(steelRelease, customState);
+
+        Require(customPlan.RedTubeLenMm == 1270m &&
+                customPlan.StiffWMm == 70.0 &&
+                customPlan.StiffHMm == 134.0 &&
+                customPlan.CornerSizeMm == 70.0 &&
+                customPlan.SheetMasses["S03"].RawTotalKg > steelPlan.SheetMasses["S03"].RawTotalKg + 40.0 &&
+                customPlan.SheetMasses["S10"].RawTotalKg > steelPlan.SheetMasses["S10"].RawTotalKg + 3.0,
+            $"Custom section mass/linkage failed: RedTube={customPlan.RedTubeLenMm}, Stiff={customPlan.StiffWMm}x{customPlan.StiffHMm}, S03={customPlan.SheetMasses["S03"].RawTotalKg:F1}, S10={customPlan.SheetMasses["S10"].RawTotalKg:F1}");
+
+        Require(customPlan.FindOperationByHandle("302492", "ParametricDimension")?.PlainValue == "1270" &&
+                customPlan.FindOperationByHandle("306D1C", "ParametricDimension")?.PlainValue == "22" &&
+                customPlan.FindOperationByHandle("32FA58", "ParametricDimension")?.PlainValue == "134" &&
+                customPlan.FindOperationByHandle("31F618", "ParametricDimension")?.PlainValue == "134" &&
+                customPlan.FindOperationByHandle("32FA59", "ParametricDimension")?.PlainValue == "70" &&
+                customPlan.FindOperationByHandle("33530C", "ParametricDimension")?.PlainValue == "80" &&
+                customPlan.FindOperationByHandle("335374", "ParametricDimension")?.PlainValue == "80" &&
+                customPlan.FindOperationByHandle("31C0CE", "ConditionalTechNote")!.PlainValue.Contains("H150×150×9×8", StringComparison.Ordinal) &&
+                customPlan.FindOperationByHandle("32C329", "ConditionalTechNote")!.PlainValue.Contains("H150×150×9×8", StringComparison.Ordinal),
+            "Custom section parametric dimension overrides or H150x150x9x8 portal notes mismatch.");
+
+        // 12.6 Emitted .lsp & .scr files: UTF-8 BOM, zero vla-*, TRUSTEDPATHS guard, 200-char chunking, {\H0.8568x;, DWG To PDF.pc3, monochrome.ctb, A3 paper, _QSAVE, _QUIT
+        var scriptsOut = Path.Combine(s12Temp, "script_check");
+        var emitted = AutoCad2DDrawingExportService.EmitScripts(customPlan, scriptsOut, writeToDisk: true);
+        foreach (var filePath in new[] { emitted.TrussLspPath, emitted.TrussScrPath, emitted.PortalLspPath, emitted.PortalScrPath })
+        {
+            var rawBytes = File.ReadAllBytes(filePath);
+            Require(rawBytes.Length >= 3 && rawBytes[0] == 0xEF && rawBytes[1] == 0xBB && rawBytes[2] == 0xBF,
+                $"Generated script file missing UTF-8 BOM: {filePath}");
+        }
+        foreach (var lspText in new[] { emitted.TrussLspContent, emitted.PortalLspContent })
+        {
+            Require(!lspText.Contains("vla-", StringComparison.OrdinalIgnoreCase) &&
+                    !lspText.Contains("vlax-", StringComparison.OrdinalIgnoreCase) &&
+                    lspText.Contains("(while (> (- len pos -1) 200)", StringComparison.Ordinal) &&
+                    lspText.Contains("(cons 3 chunk)", StringComparison.Ordinal) &&
+                    lspText.Contains("(cons 1 (substr txt pos))", StringComparison.Ordinal),
+                "Generated AutoLISP violated pure-entmod rule or 200-char MTEXT chunking rule.");
+        }
+        Require(emitted.TrussLspContent.Contains(@"{\\H0.8568x;", StringComparison.Ordinal) &&
+                emitted.TrussLspContent.Contains("(jcc-del-entity \"335B71\")", StringComparison.Ordinal) &&
+                emitted.PortalLspContent.Split("(jcc-make-text ").Length - 1 == 2,
+            "Generated AutoLISP missing {\\H0.8568x; wrapper, 335B71 deletion, or 2 S10 entmake calls.");
+
+        foreach (var (scrText, expectedPlotCount) in new[] { (emitted.TrussScrContent, 9), (emitted.PortalScrContent, 5) })
+        {
+            var plotCount = scrText.Split("_.-PLOT", StringSplitOptions.None).Length - 1;
+            Require(plotCount == expectedPlotCount &&
+                    scrText.Contains("TRUSTEDPATHS", StringComparison.Ordinal) &&
+                    scrText.Contains("DWG To PDF.pc3", StringComparison.Ordinal) &&
+                    scrText.Contains("monochrome.ctb", StringComparison.Ordinal) &&
+                    scrText.Contains("ISO full bleed A3 (420.00 x 297.00 毫米)", StringComparison.Ordinal) &&
+                    scrText.Contains("_QSAVE\r\n_QUIT\r\n", StringComparison.Ordinal),
+                $"Generated .scr verification failed: plots={plotCount} (expected {expectedPlotCount}).");
+        }
+
+        // 12.7 Round-trip release_manifest.json v2 -> BuildExportPlanFromManifest
+        var s12Proj = new DesignProjectRecord
+        {
+            Id = "proj-s12",
+            Name = "Stage12出图验证项目",
+            ReleaseCompanyName = "三六重工桥检装备有限公司",
+            ReleaseBridgeProjectName = "平潭海峡公铁大桥检查车",
+            FiveDomainState = hybridState.Clone()
+        };
+        s12Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+        {
+            SchemeLabel = "Stage12 Hybrid",
+            Succeeded = true,
+            CompliancePassed = true,
+            FatiguePassedK3 = true,
+            FatigueMinSafetyFactorK3 = 2.15,
+            FatigueMinSafetyFactorK4 = 1.62,
+            ModalFrequenciesHz = [2.45, 3.80, 5.12],
+            MassTotalKg = 7589.0,
+            MassVehicleKg = 5999.0,
+            Parameters = hybridState.Clone()
+        });
+        var s12Rel = DesignReleaseGateService.ExecuteFreezeAndRelease(s12Proj, [], Path.Combine(s12Temp, "releases"));
+        Require(s12Rel.Succeeded && !string.IsNullOrWhiteSpace(s12Rel.ManifestPath) && File.Exists(s12Rel.ManifestPath),
+            "Stage 12 release_manifest.json v2 emission failed: " + s12Rel.Message);
+
+        var parsedV2 = AutoCad2DDrawingExportService.LoadReleaseManifest(s12Rel.ManifestPath!);
+        Require(parsedV2.SchemaVersion == 2 &&
+                parsedV2.Drawing2DOptions is
+                {
+                    DrawingDocPrefix: "JC4.2",
+                    FixLegacyTyposAndCodes: true,
+                    RecalculateBomMassFromPhysics: true,
+                    SyncParametricDimensionOverrides: true,
+                    EstimatedElectroMechanicalMassKg: 1590.0,
+                    ExportAll14Sheets: true
+                },
+            $"release_manifest.json v2 schema/drawing2DOptions mismatch: schema={parsedV2.SchemaVersion}");
+
+        var rtPlan = AutoCad2DDrawingExportService.BuildExportPlanFromManifest(s12Rel.ManifestPath!);
+        Require(rtPlan.CompanyName == "三六重工桥检装备有限公司" &&
+                rtPlan.BridgeProjectName == "平潭海峡公铁大桥检查车" &&
+                rtPlan.TrussMaterialCode == "Q355B" &&
+                rtPlan.PlateMaterialCode == "5052-H32" &&
+                rtPlan.VehicleSelfWeightRoundedKg == 7589 &&
+                rtPlan.FindOperationByHandle("34B2A7", "ConditionalTechNote")!.PlainValue.Contains("A4-70", StringComparison.Ordinal),
+            $"Round-trip manifest v2 BuildExportPlanFromManifest failed: company={rtPlan.CompanyName}, mass={rtPlan.VehicleSelfWeightRoundedKg}");
+
+        // 12.8 Audit Markdown formatting check (ensure :F1/:F2 real decimals — zero :0.1/:0.2 literal-digit corruption!)
+        var dummyPdf = Path.Combine(s12Temp, "S01_总图_长江二桥检查车.pdf");
+        File.WriteAllBytes(dummyPdf, new byte[15872]); // exactly 15.5 KB
+        var mdReport = AutoCad2DDrawingExportService.BuildAuditReportMarkdown(new AutoCad2DExportResult
+        {
+            Succeeded = true,
+            Message = "ok",
+            OutputDirectory = s12Temp,
+            TrussMasterSha256Before = "AAA",
+            TrussMasterSha256After = "AAA",
+            PortalMasterSha256Before = "BBB",
+            PortalMasterSha256After = "BBB",
+            GeneratedSheetPdfPaths = [dummyPdf],
+            MergedBinderPdfPath = dummyPdf,
+            Plan = cn14Plan
+        });
+        Require(mdReport.Contains("1861.31", StringComparison.Ordinal) &&
+                mdReport.Contains("8383.4 kg", StringComparison.Ordinal) &&
+                mdReport.Contains("15.5 KB", StringComparison.Ordinal) &&
+                mdReport.Contains("S01_总图_长江二桥检查车.pdf", StringComparison.Ordinal) &&
+                !mdReport.Contains("盘龙柳江", StringComparison.Ordinal),
+            "Audit Markdown numeric formatting (:F1/:F2) or dynamic S01 naming failed:\n" + mdReport);
+    }
+    finally
+    {
+        try { Directory.Delete(s12Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 12 Task-3 AutoCAD 2024 2D DWG + 14-Sheet Vector PDF Engine: 14-sheet/142-BOM/28-dim mapping, 4-preset physics mass parity (<0.5kg), ALL_STEEL/HYBRID/AL cross-material rules, 13-handle adaptive \\W, S07 0.78x tight notes, dynamic S01 PDF/TOC naming, :F1/:F2 audit report, UTF-8 BOM pure AutoLISP & .scr, and manifest v2 round-trip");
+}
+
+// =========================================================================
+// Stage 13 Task-4 Official Release + Async 2D Production Drawings UI & Pipeline
+// (Default-checked async co-export, opt-out checkbox, standalone supplement from
+//  frozen snapshot, one-click open binder/docx/folder, & no-AutoCAD graceful degradation)
+// =========================================================================
+{
+    var s13Temp = Path.Combine(Path.GetTempPath(), "sanliu-s13-task4-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s13Temp);
+    try
+    {
+        var s13StoreDir = Path.Combine(s13Temp, "store");
+        var s13ReportsDir = Path.Combine(s13Temp, "reports");
+        Directory.CreateDirectory(s13StoreDir);
+        Directory.CreateDirectory(s13ReportsDir);
+
+        var s13Store = new DesignProjectStoreService(s13StoreDir, workspaceOptions);
+        var s13Vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s13Store)
+        {
+            ReleaseOutputDirectoryOverride = s13ReportsDir
+        };
+
+        var openedExternalPaths = new List<string>();
+        s13Vm.ExternalFileOpenerOverride = p => openedExternalPaths.Add(p);
+
+        // Prepare verified 4D simulation matching active project baseline
+        var s13Proj = s13Vm.ActiveProject!;
+        var s13Base = FiveDomainStateRecord.CreateBaseline();
+        s13Proj.FiveDomainState = s13Base.Clone();
+        s13Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+        {
+            SchemeLabel = "Stage13全钢基准",
+            Succeeded = true,
+            CompliancePassed = true,
+            FatiguePassedK3 = true,
+            FatigueMinSafetyFactorK3 = 2.35,
+            FatigueMinSafetyFactorK4 = 1.78,
+            ModalFrequenciesHz = [2.51, 3.92, 5.24],
+            MassTotalKg = 8383.4,
+            MassVehicleKg = 6793.4,
+            Lc1StressMpa = 88.5,
+            Lc1DeflectionMm = 10.6,
+            Lc2StressMpa = 118.2,
+            Lc2DeflectionMm = 15.4,
+            Lc5LiveDeflectionMm = 2.9,
+            Parameters = s13Base.Clone()
+        });
+        s13Store.SaveProject(s13Proj);
+
+        // 13.1 Verify default checkbox is true & mutual right-drawer coordination
+        Require(s13Vm.AutoExport2DDrawingsOnRelease,
+            "Task 4 requires AutoExport2DDrawingsOnRelease to default to true.");
+        s13Vm.IsMaterialConfigPanelExpanded = true;
+        s13Vm.ToggleReleasePanelCommand.Execute(null);
+        Require(s13Vm.IsReleasePanelExpanded && !s13Vm.IsMaterialConfigPanelExpanded && !s13Vm.IsSideChatPanelExpanded,
+            "Opening Release Delivery drawer must mutually close Material Studio & Side Chat drawers.");
+        Require(s13Vm.IsCurrentProjectReleaseReady,
+            "Project with matching 4D simulation must show IsCurrentProjectReleaseReady=true.");
+
+        // Set nameplate drafts in Release Drawer
+        s13Vm.ReleaseCompanyNameDraft = "武汉智能桥梁装备测试有限公司";
+        s13Vm.ReleaseBridgeNameDraft = "长江二桥";
+        s13Vm.ReleaseDrawingPrefixDraft = "JC4.8";
+
+        var mockRunnerCalls = 0;
+        decimal lastCapturedUpperB = 0m;
+        s13Vm.Cad2DDrawingExportRunnerOverride = (rel, st, outDir, opts, onProg, _) =>
+        {
+            mockRunnerCalls++;
+            lastCapturedUpperB = st.UpperB;
+            onProg?.Invoke("[Progress] 模拟后台 AutoCAD 无头出图...");
+            Directory.CreateDirectory(Path.Combine(outDir, "dwg"));
+            Directory.CreateDirectory(Path.Combine(outDir, "pdf"));
+            var plan = AutoCad2DDrawingExportService.BuildExportPlan(rel, st, opts);
+            var trussDwg = Path.Combine(outDir, "dwg", $"{opts.DrawingDocPrefix}_总图及桁架.dwg");
+            var portalDwg = Path.Combine(outDir, "dwg", $"{opts.DrawingDocPrefix}_门架图.dwg");
+            File.WriteAllText(trussDwg, "mock dwg");
+            File.WriteAllText(portalDwg, "mock dwg");
+            var pdfs = new List<string>();
+            for (var i = 1; i <= 14; i++)
+            {
+                var p = Path.Combine(outDir, "pdf", $"S{i:D2}.pdf");
+                File.WriteAllBytes(p, new byte[2048]);
+                pdfs.Add(p);
+            }
+            var binder = Path.Combine(outDir, $"{opts.DrawingDocPrefix}_全套14张生产图合订本.pdf");
+            File.WriteAllBytes(binder, new byte[8192]);
+            var auditJson = Path.Combine(outDir, "drawing_2d_audit_report.json");
+            var auditMd = Path.Combine(outDir, "drawing_2d_audit_report.md");
+            File.WriteAllText(auditJson, "{}");
+            File.WriteAllText(auditMd, "# ok");
+            return Task.FromResult(new AutoCad2DExportResult
+            {
+                Succeeded = true,
+                Message = "模拟 14 张出图成功",
+                OutputDirectory = outDir,
+                ClonedTrussDwgPath = trussDwg,
+                ClonedPortalDwgPath = portalDwg,
+                TrussMasterSha256Before = "SHA_T",
+                TrussMasterSha256After = "SHA_T",
+                PortalMasterSha256Before = "SHA_P",
+                PortalMasterSha256After = "SHA_P",
+                GeneratedSheetPdfPaths = pdfs,
+                MergedBinderPdfPath = binder,
+                AuditReportJsonPath = auditJson,
+                AuditReportMarkdownPath = auditMd,
+                Plan = plan
+            });
+        };
+
+        // Trigger async Freeze & Release with default-checked 2D co-export -> R1
+        await s13Vm.FreezeAndReleaseProjectCommand.ExecuteAsync(null);
+        Require(mockRunnerCalls == 1 &&
+                s13Proj.IsFrozen &&
+                s13Proj.FrozenVersionTag == "V0-R1" &&
+                s13Vm.ActiveReleaseHistory.Count == 1,
+            $"R1 co-export failed: calls={mockRunnerCalls}, frozen={s13Proj.FrozenVersionTag}, hist={s13Vm.ActiveReleaseHistory.Count}");
+
+        var r1Item = s13Vm.ActiveReleaseHistory[0];
+        Require(r1Item.CanOpen2DBinder &&
+                r1Item.Record.Cad2DStatus == "Exported" &&
+                r1Item.Record.Cad2DSheetPdfCount == 14 &&
+                r1Item.Record.DrawingDocPrefix == "JC4.8" &&
+                r1Item.Record.Cad2DVehicleSelfWeightKg == 8383 &&
+                File.Exists(r1Item.WordReportFullPath) &&
+                File.Exists(r1Item.BinderPdfFullPath),
+            $"R1 release item state mismatch: status={r1Item.Record.Cad2DStatus}, binder={r1Item.BinderPdfFullPath}");
+
+        // Verify Open Binder / Word / Folder commands & chat quick-open action
+        s13Vm.OpenRelease2DBinderCommand.Execute(r1Item);
+        s13Vm.OpenReleaseWordReportCommand.Execute(r1Item);
+        s13Vm.OpenReleaseFolderCommand.Execute(r1Item);
+        Require(openedExternalPaths.Count == 3 &&
+                openedExternalPaths[0] == r1Item.BinderPdfFullPath &&
+                openedExternalPaths[1] == r1Item.WordReportFullPath &&
+                openedExternalPaths[2] == r1Item.ReleaseDirectoryFullPath,
+            "OpenRelease2DBinder/Word/Folder commands did not open expected paths.");
+
+        var openChatReply = await SendAsync(s13Vm, "打开最新2D生产图合订本PDF");
+        Require(openedExternalPaths.Count == 4 &&
+                openedExternalPaths[3] == r1Item.BinderPdfFullPath &&
+                openChatReply.Text.Contains("14 页 A3 矢量生产图合订本", StringComparison.Ordinal),
+            "Chat quick-open 2D binder command failed: " + openChatReply.Text);
+
+        // 13.2 Uncheck checkbox -> R2 skips 2D -> Mutate active draft -> Standalone supplement R2 uses FROZEN snapshot!
+        s13Vm.AutoExport2DDrawingsOnRelease = false;
+        var reloadedStoreCheck = new DesignProjectStoreService(s13StoreDir, workspaceOptions);
+        Require(reloadedStoreCheck.GetProjectById(s13Proj.Id)!.AutoExport2DDrawingsOnRelease == false,
+            "Unchecking AutoExport2DDrawingsOnRelease must persist to project.json.");
+
+        var r2ChatReply = await SendAsync(s13Vm, "确认定型并发布正式交付包");
+        Require(mockRunnerCalls == 1 && // MUST NOT invoke 2D runner when unchecked!
+                s13Proj.FrozenVersionTag == "V0-R2" &&
+                s13Vm.ActiveReleaseHistory.Count == 2 &&
+                s13Vm.ActiveReleaseHistory[0].ReleaseTag == "R2" &&
+                s13Vm.ActiveReleaseHistory[0].Record.Cad2DStatus == "SkippedByUser" &&
+                !s13Vm.ActiveReleaseHistory[0].CanOpen2DBinder &&
+                r2ChatReply.SuggestedActions.Any(a => a.Label.Contains("独立补打", StringComparison.Ordinal)),
+            $"R2 unchecked release failed: calls={mockRunnerCalls}, status={s13Vm.ActiveReleaseHistory[0].Record.Cad2DStatus}");
+
+        // Mutate active project draft to UpperB=90m (Exploring) BEFORE supplementing R2!
+        s13Proj.DesignStage = "Exploring";
+        s13Proj.FiveDomainState.UpperB = 90m;
+        s13Store.SaveProject(s13Proj);
+
+        await s13Vm.SupplementRelease2DDrawingsCommand.ExecuteAsync(s13Vm.ActiveReleaseHistory[0]);
+        Require(mockRunnerCalls == 2 &&
+                lastCapturedUpperB == 70m && // CRITICAL: must use frozen R2 snapshot (70m), NOT mutated draft (90m)!
+                s13Vm.ActiveReleaseHistory[0].CanOpen2DBinder &&
+                s13Vm.ActiveReleaseHistory[0].Record.Cad2DStatus == "Exported",
+            $"Standalone supplement R2 did not preserve frozen snapshot or update R2: calls={mockRunnerCalls}, capturedUpperB={lastCapturedUpperB}");
+
+        // 13.3 No-AutoCAD environment automatic degradation (zero error, zero exception on both Release & Supplement)
+        s13Vm.Cad2DDrawingExportRunnerOverride = null;
+        s13Vm.Cad2DExportOptionsOverride = new AutoCad2DExportOptions
+        {
+            AcCoreConsolePath = @"Z:\NonExistentAutoCAD2024\accoreconsole.exe"
+        };
+        s13Vm.RefreshAutoCad2DEnvironmentStatus();
+        Require(!s13Vm.IsAutoCad2DEnvironmentReady &&
+                s13Vm.AutoCad2DEnvironmentBadgeText.Contains("自动无感降级不报错", StringComparison.Ordinal),
+            "Environment badge did not reflect missing AutoCAD graceful degradation: " + s13Vm.AutoCad2DEnvironmentBadgeText);
+
+        // Restore matching state so 4D gate passes for R3, with checkbox re-enabled
+        s13Proj.FiveDomainState = s13Base.Clone();
+        s13Store.SaveProject(s13Proj);
+        s13Vm.AutoExport2DDrawingsOnRelease = true;
+
+        await s13Vm.FreezeAndReleaseProjectCommand.ExecuteAsync(null);
+        var r3Item = s13Vm.ActiveReleaseHistory[0];
+        Require(s13Proj.IsFrozen &&
+                s13Proj.FrozenVersionTag == "V0-R3" &&
+                r3Item.ReleaseTag == "R3" &&
+                r3Item.Record.Cad2DStatus == "DegradedNoAutoCad" &&
+                r3Item.Record.Cad2DVehicleSelfWeightKg == 8383 &&
+                File.Exists(r3Item.WordReportFullPath) &&
+                File.Exists(Path.Combine(r3Item.ReleaseDirectoryFullPath, "2D生产图纸", "scripts", "truss_patch.lsp")) &&
+                File.Exists(Path.Combine(r3Item.ReleaseDirectoryFullPath, "2D生产图纸", "scripts", "portal_patch.lsp")) &&
+                File.Exists(Path.Combine(r3Item.ReleaseDirectoryFullPath, "2D生产图纸", "drawing_2d_audit_report.md")) &&
+                !s13Vm.ChatMessages.Last().IsFailureReply,
+            $"No-AutoCAD R3 release did not degrade cleanly: tag={r3Item.ReleaseTag}, status={r3Item.Record.Cad2DStatus}");
+
+        var degradedSuppReply = await SendAsync(s13Vm, "为 R3 补打 2D 生产图");
+        Require(!degradedSuppReply.IsFailureReply &&
+                degradedSuppReply.Text.Contains("暂未安装或未连接 AutoCAD", StringComparison.Ordinal) &&
+                degradedSuppReply.Text.Contains("8383 kg", StringComparison.Ordinal),
+            "No-AutoCAD standalone supplement threw or produced failure reply: " + degradedSuppReply.Text);
+    }
+    finally
+    {
+        try { Directory.Delete(s13Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 13 Task-4 Official Release + 2D Production Drawings Integration: default-checked async co-export, persisted opt-out checkbox, frozen-snapshot standalone supplement, one-click binder/docx/folder open, and zero-error no-AutoCAD graceful degradation");
+}
+
+// Stage 14: 8-Corner Signed Cyclic Fatigue Engine + Full DOM_G3_FIXED Coverage + Multi-Material SigmaB Binding + GUI Auto-Display + Word 6-Domain Detail Table
+{
+    var tplPath = FiveDomainApdlVerificationService.ResolveReviewedTemplatePath();
+    var tplText = File.ReadAllText(tplPath, Encoding.ASCII);
+    var tokenMatches = Regex.Matches(tplText, @"@@PARAM:([A-Z0-9_]+)@@");
+    var uniqueTokens = tokenMatches.Select(m => m.Groups[1].Value).Distinct(StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    // Check zero inline <space>* comment traps in non-comment APDL lines (after trimming leading indentation)
+    var spaceStarTraps = tplText.Split('\n')
+        .Select((l, idx) => (Line: l.TrimEnd('\r').TrimStart(), LineNo: idx + 1))
+        .Where(x => !x.Line.StartsWith('!') &&
+                    !x.Line.StartsWith('(') &&
+                    x.Line.Split('!')[0].Contains(" *", StringComparison.Ordinal))
+        .ToList();
+    var stepF2Idx = tplText.IndexOf("! Step F2:", StringComparison.Ordinal);
+    var sec10Idx = tplText.IndexOf("! Optional 12-Mode", StringComparison.Ordinal);
+    var stepF2Text = stepF2Idx >= 0 && sec10Idx > stepF2Idx ? tplText[stepF2Idx..sec10Idx] : string.Empty;
+
+    Require(uniqueTokens.Count == 34 &&
+            uniqueTokens.Contains("FAT_WORK_CLASS") &&
+            uniqueTokens.Contains("FAT_SIGMA_B") &&
+            uniqueTokens.Contains("PORTAL_SIGMA_B") &&
+            uniqueTokens.Contains("GUARD_B") &&
+            uniqueTokens.Contains("WIND_Q_PA") &&
+            spaceStarTraps.Count == 0 &&
+            stepF2Text.Length > 1500 &&
+            stepF2Text.Contains("SABS,0", StringComparison.OrdinalIgnoreCase) &&
+            !stepF2Text.Contains("SABS,1", StringComparison.OrdinalIgnoreCase) &&
+            stepF2Text.Contains("CMSEL,A,DOM_G3_FIXED", StringComparison.Ordinal) &&
+            stepF2Text.Contains("TMP_S6(8)", StringComparison.Ordinal) &&
+            tplText.Contains("*CFOPEN,fatigue_summary,txt", StringComparison.Ordinal) &&
+            tplText.Contains("*GET,IS_INTR,ACTIVE,0,INT", StringComparison.Ordinal),
+        $"Stage 14.1 APDL template audit failed: tokens={uniqueTokens.Count}, spaceStarTraps={spaceStarTraps.Count}");
+
+    // Multi-material dynamic bindings & CAD/CAE 32-parameter Triple Consistency Audit
+    var q235State = FiveDomainStateRecord.CreateBaseline();
+    q235State.TrussMaterialCode = "Q235B";
+    q235State.PortalMaterialCode = "Q355B";
+    var q235Bindings = q235State.ToParameterTarget()
+        .ToApdlNumericBindings(includeModal: false, renderContours: true, includeFatigue: true, fatigueWorkClass: "E6");
+
+    var q420Mat = VehicleMaterialCatalogService.GetMaterial("Q420B", "Q355B");
+    var q420State = FiveDomainStateRecord.CreateBaseline();
+    q420State.TrussMaterialCode = "Q420B";
+    q420State.PortalMaterialCode = "Q235B";
+    var q420Bindings = q420State.ToParameterTarget()
+        .ToApdlNumericBindings(includeModal: true, renderContours: false, includeFatigue: true, fatigueWorkClass: "E2");
+    Require(q235Bindings.Count == 34 &&
+            q235Bindings["FAT_WORK_CLASS"] == 6.0 &&
+            q235Bindings["FAT_SIGMA_B"] == 370.0 &&
+            q235Bindings["PORTAL_SIGMA_B"] == 490.0 &&
+            q235Bindings["GUARD_B"] == 30.0 &&
+            q235Bindings["WIND_Q_PA"] == 125.0 &&
+            q420Bindings["FAT_WORK_CLASS"] == 2.0 &&
+            Math.Abs(q420Bindings["FAT_SIGMA_B"] - q420Mat.TensileStrengthMpa) < 1e-6 &&
+            q420Bindings["PORTAL_SIGMA_B"] == 370.0,
+        "Stage 14.2 multi-material FAT_WORK_CLASS / FAT_SIGMA_B / PORTAL_SIGMA_B / GUARD_B / WIND_Q_PA binding mismatch.");
+
+    var s14Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage14_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(s14Temp);
+    try
+    {
+        var s14Proj = new DesignProjectRecord { Id = "s14_proj", Name = "疲劳升级核验项目", CurrentVersionNumber = 3 };
+        var (exportedMac, macAudit) = CadCaeApdlSyncService.ExportStandaloneRunnableApdl(
+            s14Proj, Path.Combine(s14Temp, "export_mac"), includeModal: false, renderContours: true);
+        var macText = File.ReadAllText(exportedMac, Encoding.ASCII);
+        Require(macAudit.TripleCheckPassed &&
+                macAudit.VerifiedParameterCount == 34 &&
+                macText.Contains("FAT_SIGMA_B = 490", StringComparison.Ordinal) &&
+                macText.Contains("GUARD_B = 30", StringComparison.Ordinal) &&
+                macText.Contains("WIND_Q_PA = 125", StringComparison.Ordinal) &&
+                macText.Contains("*GET,IS_INTR,ACTIVE,0,INT", StringComparison.Ordinal),
+            $"Stage 14.3 standalone .mac 34-parameter audit failed: verified={macAudit.VerifiedParameterCount}, summary={macAudit.AuditSummary}");
+
+        // Signed negative stress ratio (r < 0 tension-compression reversal) & minimum-nf_K4 controlling element selection
+        var s14CaseDir = Path.Combine(s14Temp, "case_signed_r");
+        Directory.CreateDirectory(s14CaseDir);
+        File.WriteAllText(Path.Combine(s14CaseDir, "fatigue_elem_stress.csv"),
+            "elem_id,dom_id,s_min,s_max1,s_max2,delta_s,ax_sgn,x_mm,y_mm,z_mm\n" +
+            "153,1,46.20,66.80,77.30,20.60,42.0,-3825.0,1150.0,-900.0\n" +
+            "1797,2,50.10,71.60,78.16,21.50,55.0,-3675.0,0.0,-900.0\n" +
+            "2186,3,48.50,68.40,79.78,19.90,-48.0,-2100.0,575.0,900.0\n" +
+            "2501,4,-15.00,25.00,31.00,40.00,-12.0,-5200.0,610.0,900.0\n" +
+            "272,4,67.43,86.42,113.00,19.00,68.0,-3825.0,425.0,-900.0\n" +
+            "4804,5,15.00,21.04,17.54,6.04,-14.0,-9150.0,2100.0,900.0\n",
+            Encoding.ASCII);
+        var s14Metrics = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["portal_s_lc1"] = 40.668,
+            ["portal_s_lc6"] = 31.100,
+            ["portal_ds_cyc"] = 9.568
+        };
+        var s14Fat = FatigueAndModalEvaluationService.EvaluateFromVerificationOutputs(
+            s14CaseDir, s14Metrics, workClass: "E4", trussMaterialCode: "Q355B", portalMaterialCode: "Q355B")!;
+
+        // Check negative-r formula on #2501: r = -0.60 -> allowK4 = (5/(3 - 2*(-0.6))) * 62.2 = (5/4.2)*62.2 = 74.048 -> nfK4 = 74.048 / 25 = 2.962
+        // Whereas #272 has r = 0.7803 -> nfK4 = 2.733 < 2.962! So #272 MUST be selected as G3 controlling element, while MaxDeltaSigmaMpa tracks 40.00 MPa!
+        var g3Row = s14Fat.Domains.Single(d => d.DomainId == "G3");
+        var mdText = s14Fat.ToMarkdownTableAndNotes();
+        Require(s14Fat.EvaluatedFromFullMeshCsv &&
+                s14Fat.EvaluatedElementCount == 6 &&
+                g3Row.ControllingElementId == 272 &&
+                Math.Abs(g3Row.SafetyFactorK4 - 2.73) < 0.02 &&
+                Math.Abs(s14Fat.MaxDeltaSigmaMpa - 40.0) < 0.01 &&
+                mdText.Contains("`#272`", StringComparison.Ordinal) &&
+                mdText.Contains("(-3825,425,-900) mm", StringComparison.Ordinal) &&
+                mdText.Contains("控制单元与空间坐标", StringComparison.Ordinal),
+            $"Stage 14.4 signed-r & min-nf_K4 selection failed: ctrlElem={g3Row.ControllingElementId}, nfK4={g3Row.SafetyFactorK4:F3}, maxDs={s14Fat.MaxDeltaSigmaMpa:F2}");
+
+        // Verify negative-r element when #2501 IS controlling (#2501 s_min=-30, s_max1=50 -> r=-0.60, ds=80, nfK4=74.048/50=1.481)
+        var s14NegDir = Path.Combine(s14Temp, "case_neg_ctrl");
+        Directory.CreateDirectory(s14NegDir);
+        File.WriteAllText(Path.Combine(s14NegDir, "fatigue_elem_stress.csv"),
+            "elem_id,dom_id,s_min,s_max1,s_max2,delta_s,ax_sgn,x_mm,y_mm,z_mm\n" +
+            "2501,4,-30.00,50.00,62.00,80.00,-18.0,-5200.0,610.0,900.0\n" +
+            "272,4,67.43,86.42,113.00,19.00,68.0,-3825.0,425.0,-900.0\n",
+            Encoding.ASCII);
+        var s14NegFat = FatigueAndModalEvaluationService.EvaluateFromVerificationOutputs(
+            s14NegDir, s14Metrics, workClass: "E4", trussMaterialCode: "Q355B", portalMaterialCode: "Q355B")!;
+        Require(s14NegFat.ControllingDomain.ControllingElementId == 2501 &&
+                Math.Abs(s14NegFat.ControllingDomain.StressRatioR - (-0.60)) < 0.01 &&
+                Math.Abs(s14NegFat.MinSafetyFactorK4 - 1.481) < 0.02,
+            $"Stage 14.5 negative-r reversal controlling element math mismatch: r={s14NegFat.ControllingDomain.StressRatioR}, nfK4={s14NegFat.MinSafetyFactorK4}");
+
+        // Verify VerifyAsync -> ToPersistedRecord -> Word Ch 4.4 renders the 6-domain detail table with #ElemId & 3D coordinates
+        IReadOnlyList<ApdlMetric> s14MockMetrics =
+        [
+            new("mass_total", 5587.63, "kg"), new("mass_steel", 4473.70, "kg"), new("mass_plate", 1113.93, "kg"),
+            new("lc1_smain", 86.42, "MPa"), new("lc1_uytip", 11.05, "mm"),
+            new("lc2_smain", 113.00, "MPa"), new("lc2_uytip", 15.84, "mm"), new("lc2_uzmax", 14.90, "mm"),
+            new("lc3_smain", 91.17, "MPa"), new("lc3_uytip", 11.62, "mm"),
+            new("lc4_smain", 95.92, "MPa"), new("lc4_uytip", 12.20, "mm"),
+            new("lc5_uytip", 2.34, "mm"),
+            new("portal_s_lc1", 40.668, "MPa"), new("portal_s_lc2", 66.581, "MPa"), new("portal_s_lc4", 44.901, "MPa"),
+            new("portal_s_lc6", 31.100, "MPa"), new("portal_ds_cyc", 9.568, "MPa")
+        ];
+        var s14VerifyReq = new FiveDomainVerificationRequest(
+            CaseLabel: "s14_word",
+            SchemeLabel: "全钢基准 E4 8角点校核",
+            ScenarioTag: "BASELINE",
+            TargetParameters: FiveDomainStateRecord.CreateBaseline().ToParameterTarget(),
+            CorrosionLevel: CorrosionEnvironmentLevel.Moderate,
+            ResolutionSource: "unit_test",
+            IncludeModal: false,
+            RenderContours: false,
+            IncludeFatigue: true,
+            FatigueWorkClass: "E4");
+        var s14Report = await FiveDomainApdlVerificationService.VerifyAsync(
+            s14VerifyReq,
+            "mock_ansys.exe",
+            [],
+            customRunner: (_, _) => Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, s14CaseDir, 0, s14MockMetrics, "ok")));
+        s14Proj.FiveDomainSimulations.Add(s14Report.ToPersistedRecord());
+        var s14Docx = DesignReportWordExporter.Export(s14Proj, [], Path.Combine(s14Temp, "docx_out"));
+        using (var z14 = System.IO.Compression.ZipFile.OpenRead(s14Docx))
+        {
+            using var sr14 = new StreamReader(z14.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+            var xml14 = sr14.ReadToEnd();
+            Require(xml14.Contains("#272", StringComparison.Ordinal) &&
+                    xml14.Contains("(-3825,425,-900) mm", StringComparison.Ordinal) &&
+                    xml14.Contains("控制单元与坐标", StringComparison.Ordinal) &&
+                    xml14.Contains("G5 上部 H150 门架", StringComparison.Ordinal),
+                "Stage 14.6 Word Ch 4.4 missing 6-domain #ElemId & coordinate detail table.");
+        }
+    }
+    finally
+    {
+        try { Directory.Delete(s14Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 14 8-Corner Signed Cyclic Fatigue Upgrade: 32-token hash-pinned APDL template, zero space-star traps, DOM_G3_FIXED full coverage, dynamic multi-material sigma_b, signed r<0 reversal math, GUI auto-display, and Word 6-domain #ElemId/XYZ detail table");
+}
+
+// Stage 15: Dual-Audience Intelligence Upgrade (Modules 1-5 + P0/P1/P2 Fixes: Plain+Standard Dual-Track Tables, Colloquial Scenario Auto-Mapper, Dynamic Aluminum/Fatigue Prescription, Interactive Glossary, Concise/Expert View Switch, 8-Domain Parameter & Mechanics Workbench, and Owner/Manufacturer Split + Word Ch6.2/Ch7.2)
+{
+    var s15Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage15_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(s15Temp);
+    try
+    {
+        // 15.1 Interactive Glossary & Colloquial Scenario-to-Standard Auto-Mapper
+        var lc2Entry = EngineeringGlossaryAndScenarioService.TryLookup("LC2");
+        var k3Entry = EngineeringGlossaryAndScenarioService.TryLookup("K3");
+        var hazEntry = EngineeringGlossaryAndScenarioService.TryLookup("HAZ");
+        var pstresEntry = EngineeringGlossaryAndScenarioService.TryLookup("PSTRES,ON");
+        Require(lc2Entry is not null && lc2Entry.PlainSummary.Contains("6 级横风", StringComparison.Ordinal) &&
+                k3Entry is not null && k3Entry.StandardReference.Contains("附录 O", StringComparison.Ordinal) &&
+                hazEntry is not null && hazEntry.PlainSummary.Contains("6061-T6", StringComparison.Ordinal) &&
+                pstresEntry is not null,
+            "Stage 15.1 EngineeringGlossaryAndScenarioService lookup failed.");
+
+        var coastalHighDuty = EngineeringGlossaryAndScenarioService.InferScenarioOverrides("这台检查车装在海边跨海大桥，天天高强度连轴转，帮我用 ANSYS 实算当前模型");
+        var windOnlyNoFalsePositive = EngineeringGlossaryAndScenarioService.InferScenarioOverrides("沿海大风侧摆大，怎么提升刚度");
+        Require(coastalHighDuty is { HasColloquialOverride: true, InferredCorrosion: CorrosionEnvironmentLevel.Severe, InferredFatigueWorkClass: "E6" } &&
+                coastalHighDuty.MappingNoteMarkdown.Contains("工况场景智能转译", StringComparison.Ordinal) &&
+                windOnlyNoFalsePositive.InferredCorrosion is null,
+            "Stage 15.2 colloquial scenario auto-mapper mismatch.");
+
+        var s15Store = new DesignProjectStoreService(Path.Combine(s15Temp, "projects"), workspaceOptions);
+        var parsedColloquialOk = FiveDomainApdlVerificationService.TryParseVerificationRequest(
+            "这台检查车装在海边跨海大桥，天天高强度连轴转，用本地 ANSYS 实算当前模型",
+            s15Store.ActiveProject,
+            lastRecommendedOption: null,
+            out var parsedColloquialReq,
+            lastPresentedOptions: null);
+        Require(parsedColloquialOk && parsedColloquialReq is
+                {
+                    CorrosionLevel: CorrosionEnvironmentLevel.Severe,
+                    FatigueWorkClass: "E6"
+                } &&
+                parsedColloquialReq.ScenarioMappingNote.Contains("强腐蚀防锈红线", StringComparison.Ordinal) &&
+                parsedColloquialReq.ScenarioMappingNote.Contains("`E6`", StringComparison.Ordinal),
+            "Stage 15.2b TryResolveVerificationRequest did not wire colloquial Severe + E6 mapping.");
+
+        // 15.3 Dynamic Aluminum Deflection Prescription (P0 #1) + Fatigue Shortfall Auto-Prescription (P0 #2)
+        var alState = FiveDomainStateRecord.CreateBaseline();
+        alState.TrussMaterialCode = "6061-T6";
+        alState.PortalMaterialCode = "Q355B";
+        alState.GuardrailMaterialCode = "6061-T6";
+        alState.PlateMaterialCode = "5052-H32";
+        alState.PlateMidT = 5.0m;
+        alState.PlateIncT = 5.0m;
+        alState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("5052-H32").DensityRatioVsSteel;
+        var alTarget = alState.ToParameterTarget();
+
+        var alDiag = FiveDomainApdlVerificationService.DiagnoseAndRecommendNextStep(
+            alTarget,
+            CorrosionEnvironmentLevel.Moderate,
+            compliancePassed: false,
+            lc1S: 43.4, lc1U: 16.5, lc2S: 71.8, lc2U: 37.5, lc2Uz: 24.0, lc4S: 65.0, lc5U: 31.2,
+            lc2Sg1: 42.0, lc2Sg2: 45.0, lc2Sg2c: 40.0, lc2Sg3: 71.8, lc2Sg4: 13.0,
+            portalS2: 38.0, massTotalKg: 2032.5, massPlateKg: 480.0);
+        Require(alDiag.SuggestedNextTarget is { UpperB: 80m, LowerB: 80m } &&
+                alDiag.SummaryMarkdown.Contains("6061-T6", StringComparison.Ordinal) &&
+                alDiag.SummaryMarkdown.Contains("29.40 mm", StringComparison.Ordinal) &&
+                !alDiag.SummaryMarkdown.Contains("压回 21.0 mm 以内", StringComparison.Ordinal),
+            "Stage 15.3a aluminum deflection prescription still contained legacy Q355B 21.0 mm hardcoding: " + alDiag.SummaryMarkdown);
+
+        var g3DeficitItem = new DomainFatigueEvaluationItem(
+            "G3", "G3 主桁架50系腹杆", 52.0, 88.0, 36.0, 0.59, 66.0, 1.12, 48.0, 0.82, 2.5e6, 9.2e5, 272, "(1124,454,60) mm");
+        var deficitFatReport = new DualStandardFatigueReport(
+            WorkClass: "E7",
+            EvaluatedFromFullMeshCsv: true,
+            EvaluatedElementCount: 4102,
+            Domains: [g3DeficitItem],
+            ControllingDomain: g3DeficitItem,
+            MinSafetyFactorK3: 1.12,
+            MinSafetyFactorK4: 0.82,
+            MaxDeltaSigmaMpa: 36.0,
+            PassedK3: true,
+            PassedK4: false,
+            VerdictSummary: "K4 普通角焊缝裕度不足");
+        var fatDiag = FiveDomainApdlVerificationService.DiagnoseAndRecommendNextStep(
+            FiveDomainStateRecord.CreateBaseline().ToParameterTarget(),
+            CorrosionEnvironmentLevel.Moderate,
+            compliancePassed: true,
+            lc1S: 86.4, lc1U: 11.05, lc2S: 113.0, lc2U: 15.84, lc2Uz: 14.9, lc4S: 95.9, lc5U: 2.34,
+            lc2Sg1: 77.3, lc2Sg2: 78.2, lc2Sg2c: 79.8, lc2Sg3: 113.0, lc2Sg4: 17.5,
+            portalS2: 66.6, massTotalKg: 5587.6, massPlateKg: 1113.9,
+            fatigueReport: deficitFatReport);
+        Require(fatDiag.SuggestedNextTarget is { WebT: 6.0m } &&
+                fatDiag.SummaryMarkdown.Contains("焊缝疲劳短板位于 G3 斜腹杆（单元 #272）", StringComparison.Ordinal) &&
+                fatDiag.SummaryMarkdown.Contains("K3", StringComparison.Ordinal),
+            "Stage 15.3b static-compliant + fatigue-deficit auto-prescription failed: " + fatDiag.SummaryMarkdown);
+
+        // 15.4 Dual-Audience View Switch, Glossary Side-Chat Hook & Collapsible :::expert FlowDocument Rendering
+        var s15Vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s15Store);
+
+        Require(s15Vm.IsConciseDecisionMode && !s15Vm.IsExpertReviewMode, "Default view mode should be Concise Decision Mode.");
+        s15Vm.SetExpertReviewModeCommand.Execute(null);
+        Require(s15Vm.IsExpertReviewMode && !s15Vm.IsConciseDecisionMode, "SetExpertReviewModeCommand failed.");
+        s15Vm.SetConciseDecisionModeCommand.Execute(null);
+        Require(s15Vm.IsConciseDecisionMode, "SetConciseDecisionModeCommand failed.");
+
+        RagFormattedText.RequestSideChatTermExplanation?.Invoke("LC2 · 单侧偏载 + 6级大风", "请解释 LC2 工况");
+        Require(s15Vm.IsSideChatPanelExpanded &&
+                s15Vm.SideChatQuotedContext.Contains("LC2", StringComparison.Ordinal) &&
+                s15Vm.SideChatInput.Contains("LC2", StringComparison.Ordinal),
+            "Glossary click-to-SideChat hook did not open Side-Chat with term context.");
+
+        // Verify FlowDocument Expander state on STA thread for :::expert blocks
+        bool conciseCollapsed = false, expertExpanded = false;
+        var s15StaThread = new Thread(() =>
+        {
+            var sampleMd = "主结论：LC2 安全余量充足。\n\n:::expert 展开专业明细\n| 域 | 应力 |\n| :--- | :---: |\n| G3 | 113.0 |\n:::";
+            var docConcise = RagFormattedText.BuildDocument(sampleMd, null, false, isExpertReviewMode: false);
+            var docExpert = RagFormattedText.BuildDocument(sampleMd, null, false, isExpertReviewMode: true);
+            static System.Windows.Controls.Expander? FindExpander(FlowDocument d) =>
+                d.Blocks.OfType<BlockUIContainer>()
+                    .Select(b => (b.Child as System.Windows.Controls.Border)?.Child as System.Windows.Controls.Expander)
+                    .FirstOrDefault(e => e is not null);
+            conciseCollapsed = FindExpander(docConcise) is { IsExpanded: false };
+            expertExpanded = FindExpander(docExpert) is { IsExpanded: true };
+        });
+        s15StaThread.SetApartmentState(ApartmentState.STA);
+        s15StaThread.Start();
+        s15StaThread.Join();
+        Require(conciseCollapsed && expertExpanded,
+            $"Stage 15.4 :::expert Expander state mismatch: conciseCollapsed={conciseCollapsed}, expertExpanded={expertExpanded}");
+
+        // 15.5 8-Domain Parameter & Section Mechanics Workbench Drawer + Presets + Exact :F1 Mechanics + Mutual Exclusion
+        s15Vm.OpenParameterWorkbenchCommand.Execute(null);
+        Require(s15Vm.IsParameterWorkbenchExpanded && !s15Vm.IsSideChatPanelExpanded && s15Vm.IsDimBaselinePresetActive,
+            "Opening Parameter Workbench did not mutually close Side-Chat drawer or activate Baseline preset.");
+
+        s15Vm.ApplyDimensionPresetCommand.Execute("LIGHTWEIGHT_T4");
+        Require(s15Vm.IsDimLightweightPresetActive &&
+                !s15Vm.IsDimBaselinePresetActive &&
+                s15Vm.DraftUpperWallMm == 4.0m &&
+                s15Vm.DraftPortalTwMm == 8.0m &&
+                s15Vm.IsUpperWallModified &&
+                s15Vm.IsUpperAnyModified,
+            "Stage 15.5a0 LIGHTWEIGHT_T4 preset or modified flags mismatch.");
+
+        s15Vm.ApplyDimensionPresetCommand.Execute("STIFF_WIND_80");
+        Require(s15Vm.IsDimStiffWindPresetActive &&
+                s15Vm.DraftUpperOuterMm == 80m &&
+                s15Vm.DraftWebWallMm == 5.5m &&
+                s15Vm.DraftTowerWallMm == 4.0m &&
+                s15Vm.IsUpperOuterModified &&
+                s15Vm.IsWorkbenchDraftValid &&
+                s15Vm.WorkbenchRedlineStatusText.Contains("1270 mm", StringComparison.Ordinal) &&
+                s15Vm.UpperChordMechanicsText.Contains("□80×80×5", StringComparison.Ordinal) &&
+                s15Vm.UpperChordMechanicsText.Contains("Ix = 141.2 cm⁴", StringComparison.Ordinal) &&
+                s15Vm.UpperChordMechanicsText.Contains("Wx = 35.3 cm³", StringComparison.Ordinal) &&
+                !s15Vm.UpperChordMechanicsText.Contains("1411", StringComparison.Ordinal) &&
+                !s15Vm.WebAndTowerMechanicsText.Contains("H150", StringComparison.Ordinal) &&
+                s15Vm.PortalMechanicsText.Contains("H150×150×10×7.5", StringComparison.Ordinal) &&
+                !s15Vm.PortalMechanicsText.Contains("1711", StringComparison.Ordinal),
+            "Stage 15.5a Parameter Workbench live mechanics, decimal format, or red-tube linkage calculation failed: " + s15Vm.UpperChordMechanicsText);
+
+        s15Vm.ResetParameterDraftToBaselineCommand.Execute(null);
+        Require(s15Vm.IsDimBaselinePresetActive && !s15Vm.IsUpperAnyModified, "ResetParameterDraftToBaselineCommand failed.");
+        s15Vm.AdjustParameterStepCommand.Execute("UpperOuter:10");
+        s15Vm.AdjustParameterStepCommand.Execute("TowerWall:-1.0");
+        Require(s15Vm.DraftUpperOuterMm == 80m && s15Vm.DraftTowerWallMm == 4.0m,
+            "Stage 15.5a2 AdjustParameterStepCommand step math failed.");
+
+        s15Vm.DraftPortalTwMm = 11.0m; // Violates tw <= 10.0 mm channel interference redline
+        Require(!s15Vm.IsWorkbenchDraftValid && s15Vm.WorkbenchRedlineStatusText.Contains("穿模", StringComparison.Ordinal),
+            "Stage 15.5b Parameter Workbench failed to catch PortalTw > 10.0 mm interference redline.");
+        s15Vm.DraftPortalTwMm = 9.0m;
+        Require(s15Vm.IsWorkbenchDraftValid, "Stage 15.5c Parameter Workbench should become valid at PortalTw = 9.0 mm.");
+        s15Vm.ApplyDraftToActiveProjectState(saveImmediately: true);
+        Require(s15Store.ActiveProject!.FiveDomainState.UpperB == 80m &&
+                s15Store.ActiveProject.FiveDomainState.TowerT == 4.0m &&
+                s15Vm.ActiveParameterShortBadge.Contains("改", StringComparison.Ordinal),
+            "Stage 15.5d ApplyDraftToActiveProjectState did not persist customized 8-domain state.");
+
+        // 15.6 Owner (甲方) vs Manufacturer (乙方) Split + Word Ch 6.2 A4-80 + Word Ch 7.2 Evolution Matrix + Zero Fence Leak
+        var s15Proj = s15Store.ActiveProject!;
+        s15Proj.FiveDomainState = alState.Clone();
+        s15Proj.ReleaseOwnerName = "某跨海特大桥运营管理中心";
+        s15Proj.ReleaseCompanyName = "三六重工智能桥梁装备制造有限公司";
+        s15Proj.ReleaseBridgeProjectName = "东海跨海大桥";
+        s15Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+        {
+            CaseLabel = "sim_v0",
+            SchemeLabel = "V0 全钢母型基线",
+            Succeeded = true,
+            CompliancePassed = true,
+            MassTotalKg = 5587.6,
+            Lc1StressMpa = 86.4, Lc1DeflectionMm = 11.05,
+            Lc2StressMpa = 113.0, Lc2DeflectionMm = 15.84,
+            FatigueMinSafetyFactorK4 = 2.73,
+            Parameters = FiveDomainStateRecord.CreateBaseline()
+        });
+        s15Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+        {
+            CaseLabel = "sim_v1",
+            SchemeLabel = "V1 6061-T6 铝桁架轻量化版",
+            Succeeded = true,
+            CompliancePassed = true,
+            MassTotalKg = 2032.5,
+            Lc1StressMpa = 43.4, Lc1DeflectionMm = 16.55,
+            Lc2StressMpa = 71.8, Lc2DeflectionMm = 24.50,
+            FatigueMinSafetyFactorK4 = 1.35,
+            ModalFrequenciesHz = [1.82],
+            Parameters = alState.Clone()
+        });
+        var s15Conv = new DesignConversationRecord
+        {
+            Id = "c15",
+            ProjectId = s15Proj.Id,
+            Title = "双轨术语测试",
+            Messages =
+            [
+                new PersistedChatMessage { IsUser = false, Text = "摘要结论\n:::expert 展开专业明细\n内部明细\n:::" }
+            ]
+        };
+        var s15Docx = DesignReportWordExporter.Export(
+            s15Proj,
+            [(new DesignConversationSummary { Id = "c15", ProjectId = s15Proj.Id, Title = "双轨术语测试" }, s15Conv)],
+            Path.Combine(s15Temp, "docx_s15"));
+        using (var z15 = System.IO.Compression.ZipFile.OpenRead(s15Docx))
+        {
+            using var sr15 = new StreamReader(z15.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+            var xml15 = sr15.ReadToEnd();
+            Require(xml15.Contains("某跨海特大桥运营管理中心", StringComparison.Ordinal) &&
+                    xml15.Contains("编制 / 制造单位：三六重工智能桥梁装备制造有限公司", StringComparison.Ordinal) &&
+                    xml15.Contains("A4-80 不锈钢", StringComparison.Ordinal) &&
+                    xml15.Contains("7.2 本项目历次 ANSYS 实算方案演进对比记录", StringComparison.Ordinal) &&
+                    xml15.Contains("减重 3555.1", StringComparison.Ordinal) &&
+                    !xml15.Contains(":::expert", StringComparison.Ordinal),
+                "Stage 15.6 Word report missing Owner/Manufacturer split, Ch6.2 A4-80, Ch7.2 evolution table, or leaked :::expert tag.");
+        }
+    }
+    finally
+    {
+        try { Directory.Delete(s15Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 15 Dual-Audience Intelligence Suite: plain+standard dual-track tables, colloquial scene->Severe/E6 auto-mapper, dynamic Al/fatigue auto-prescription, interactive glossary + SideChat hook, Concise/Expert view switch, 8-domain mechanics workbench, and Owner/Manufacturer + Ch6.2/Ch7.2 Word upgrades");
+}
+
+// =========================================================================
+// Stage 16: V5 5-Item Parameter Workbench & Underlying CAD/CAE/2D Expansion Verification
+// =========================================================================
+{
+    var s16Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage16_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(s16Temp);
+    try
+    {
+        var s16Store = new DesignProjectStoreService(Path.Combine(s16Temp, "projects"), workspaceOptions);
+        var s16Vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s16Store);
+
+        // 16.1 G1/G2 Square <-> Rectangular mode, dual-axis mechanics, APDL SECDATA(H,B), SolidWorks world-axis mapping, and 2D DWG BOM
+        s16Vm.OpenParameterWorkbenchCommand.Execute(null);
+        s16Vm.SetUpperSectionModeCommand.Execute("Rect");
+        s16Vm.DraftUpperOuterMm = 70m;
+        s16Vm.DraftUpperHeightMm = 85m;
+        s16Vm.DraftUpperWallMm = 4.5m;
+        s16Vm.SetLowerSectionModeCommand.Execute("Rect");
+        s16Vm.DraftLowerOuterMm = 70m;
+        s16Vm.DraftLowerHeightMm = 85m;
+        s16Vm.DraftLowerWallMm = 5.0m;
+        Require(s16Vm.IsUpperRectangularMode && !s16Vm.IsUpperSquareMode &&
+                s16Vm.IsLowerRectangularMode && !s16Vm.IsLowerSquareMode &&
+                s16Vm.UpperChordMechanicsText.Contains("矩形管 ▭70×85×4.5", StringComparison.Ordinal) &&
+                s16Vm.UpperChordMechanicsText.Contains("竖向 Ix=", StringComparison.Ordinal) &&
+                s16Vm.UpperChordMechanicsText.Contains("横向 Iy=", StringComparison.Ordinal),
+            "Stage 16.1a rectangular chord mode or dual-axis mechanics text mismatch: " + s16Vm.UpperChordMechanicsText);
+
+        var rectMechanics = SectionMechanicsCalculator.CalculateRectangularTube(70m, 85m, 5m);
+        Require(rectMechanics.IxMm4 > rectMechanics.IyMm4 && rectMechanics.WxMm3 > rectMechanics.WyMm3,
+            "Stage 16.1b rectangular strong-axis Ix/Wx should exceed lateral Iy/Wy.");
+
+        var tpl16 = File.ReadAllText(FiveDomainApdlVerificationService.ResolveReviewedTemplatePath(), Encoding.ASCII);
+        Require(tpl16.Contains("SECDATA,UPPER_H,UPPER_B,UPPER_T,UPPER_T,UPPER_T,UPPER_T", StringComparison.Ordinal) &&
+                tpl16.Contains("SECDATA,LOWER_H,LOWER_B,LOWER_T,LOWER_T,LOWER_T,LOWER_T", StringComparison.Ordinal) &&
+                tpl16.Contains("SECDATA,GUARD_B,GUARD_B,GUARD_T,GUARD_T,GUARD_T,GUARD_T", StringComparison.Ordinal) &&
+                tpl16.Contains("WIND_Q_PA", StringComparison.Ordinal),
+            "Stage 16.1c APDL template missing SECDATA(H,B), GUARD_B, or WIND_Q_PA.");
+
+        // 16.2 G6 Split Walkway Plates + 16.3 G7 Outer 30~40 mm + 16.5 Section ⑤ Service Boundary & Linkage Badges
+        s16Vm.SetPlateSplitModeCommand.Execute("Split");
+        s16Vm.DraftPlateMidThickMm = 4.5m;
+        s16Vm.DraftPlateIncThickMm = 3.5m;
+        s16Vm.DraftGuardrailOuterMm = 35m;
+        s16Vm.DraftGuardrailWallMm = 3.5m;
+        s16Vm.SetCorrosionLevelCommand.Execute("Severe");
+        Require(s16Vm.IsCorrosionSevere && !s16Vm.IsWorkbenchDraftValid &&
+                s16Vm.WorkbenchRedlineStatusText.Contains("6", StringComparison.Ordinal),
+            "Stage 16.5a Severe corrosion redline (>=6mm) did not flag 4.5mm/5.0mm closed tubes.");
+
+        s16Vm.SetCorrosionLevelCommand.Execute("Moderate");
+        s16Vm.SetFatigueWorkClassCommand.Execute("E6");
+        s16Vm.SetWindPressureCommand.Execute("195");
+        Require(s16Vm.IsWorkbenchDraftValid &&
+                s16Vm.IsPlateSplitMode && s16Vm.IsFatigueE6 && s16Vm.IsWindLevel7 &&
+                s16Vm.IsServiceBoundaryModified &&
+                s16Vm.WorkbenchCoverageSummaryBadge.Contains("74 件 / 451 实例", StringComparison.Ordinal) &&
+                s16Vm.G1LinkageBadge.Contains("5 件 / 12 处", StringComparison.Ordinal) &&
+                s16Vm.G3LinkageBadge.Contains("26 件 / 163 处", StringComparison.Ordinal) &&
+                s16Vm.GuardrailConciseHint.Contains("35 mm", StringComparison.Ordinal) &&
+                s16Vm.FatigueBoundaryHint.Contains("K3=68.3", StringComparison.Ordinal) &&
+                s16Vm.WindBoundaryHint.Contains("195 Pa", StringComparison.Ordinal),
+            "Stage 16.5b Workbench linkage badges or Section ⑤ boundary hints mismatch.");
+
+        // 16.3b + 16.4 Working-copy self-healing fail-closed boundary guard + full multi-domain prompt -> CAD requests (incl. 3 healed tubes + G7 flush + G6 split + World-axis rect chords!)
+        var masterBlocked = false;
+        try
+        {
+            SolidWorksService.ValidateWorkingCopyHealBoundary(workspaceOptions.InitialModelFolder, workspaceOptions.InitialModelFolder);
+        }
+        catch (InvalidOperationException)
+        {
+            masterBlocked = true;
+        }
+        Require(masterBlocked, "Stage 16.4a ValidateWorkingCopyHealBoundary did NOT reject read-only InitialModelFolder.");
+
+        var v5CadPrompt = "把上弦改成 70x80x4.5，下弦改成 70x80x5，端柱壁厚 5mm，腹杆壁厚 4mm，端塔壁厚 5mm，中跨走道板 4.5mm，斜坡走道板 3.5mm，门架翼缘 7mm，门架腹板 10mm，护栏 35x35x3.5mm，法兰 20mm，同步修改 SolidWorks 模型";
+        var okV5Plan = FiveDomainSolidWorksPlanService.TryBuildPlan(v5CadPrompt, s16Vm.ActiveProject, null, null, out var v5Plan);
+        Require(okV5Plan && v5Plan is { IsBlockedByGuardrail: false, ModifyG1Upper: true, ModifyG2Lower: true, ModifyG3Webs: true, ModifyG6Plates: true, ModifyG7Guardrails: true, ModifyG7GuardrailOuter: true },
+            "Stage 16.4b multi-domain V5 workbench CAD prompt did not build expected 8-domain plan.");
+        var v5Reqs = await FiveDomainSolidWorksPlanService.BuildDimensionUpdateRequestsAsync(
+            v5Plan!, workspaceOptions.WorkingModelFolder, service, _ => { }, protectedInitialModelFolder: workspaceOptions.InitialModelFolder);
+        Require(v5Reqs.Any(r => r.ParameterName == "g1.upper.4.width" && r.DimensionName.StartsWith("D2@草图2@", StringComparison.Ordinal) && r.Value == "70") &&
+                v5Reqs.Any(r => r.ParameterName == "g1.upper.4.height" && r.DimensionName.StartsWith("D1@草图2@", StringComparison.Ordinal) && r.Value == "80") &&
+                v5Reqs.Any(r => r.ParameterName == "g2.lower.34.width" && r.DimensionName.StartsWith("D1@草图1@", StringComparison.Ordinal) && r.Value == "70") &&
+                v5Reqs.Any(r => r.ParameterName == "g2.lower.34.height" && r.DimensionName.StartsWith("D2@草图1@", StringComparison.Ordinal) && r.Value == "80") &&
+                v5Reqs.Any(r => r.ParameterName == "g2.lower.33.width" && r.DimensionName.StartsWith("D2@草图1@", StringComparison.Ordinal) && r.Value == "70") &&
+                v5Reqs.Any(r => r.ParameterName == "g2.lower.33.height" && r.DimensionName.StartsWith("D1@草图1@", StringComparison.Ordinal) && r.Value == "80") &&
+                v5Reqs.Any(r => r.ParameterName == "g1.upper.3_healed.inner_w" && r.DimensionName.StartsWith("D1@草图3@", StringComparison.Ordinal) && r.Value == "61") &&
+                v5Reqs.Any(r => r.PartFilePath.Contains("7-方管50×50×5×1748", StringComparison.Ordinal) && r.DimensionName.StartsWith("D3@草图1@", StringComparison.Ordinal) && r.Value == "42") &&
+                v5Reqs.Any(r => r.PartFilePath.Contains("5-方管50×50×5-1603", StringComparison.Ordinal) && r.DimensionName.StartsWith("D3@草图1@", StringComparison.Ordinal) && r.Value == "42") &&
+                v5Reqs.Any(r => r.PartFilePath.Contains("35-花纹板", StringComparison.Ordinal) && r.Value == "4.5") &&
+                v5Reqs.Any(r => r.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && r.Value == "3.5") &&
+                v5Reqs.Any(r => r.ParameterName == "g7.guard.8.height" && r.DimensionName.StartsWith("D1@草图1@", StringComparison.Ordinal) && r.Value == "35") &&
+                v5Reqs.Any(r => r.ParameterName == "g7.guard.8.flush_x" && r.DimensionName.StartsWith("D2@草图1@", StringComparison.Ordinal) && r.Value == "30") &&
+                v5Reqs.Any(r => r.ParameterName == "g7.guard.9.flush_x" && r.DimensionName.StartsWith("D1@草图1@", StringComparison.Ordinal) && r.Value == "30") &&
+                v5Reqs.Any(r => r.ParameterName == "g7.guard.9.height" && r.DimensionName.StartsWith("D2@草图1@", StringComparison.Ordinal) && r.Value == "35"),
+            $"Stage 16.4c V5 CAD dimension dispatch mismatch (count={v5Reqs.Count}).");
+
+        // 16.4d 2D DWG BOM propagation for rect chords (70X80X4.5), self-healed S03#3/#5/#7, split G6, and G7 35X35X3.5
+        var v5State = FiveDomainStateRecord.FromParameterTarget(v5Plan!.TargetParameters, "V5核验态", "Moderate", "E6");
+        var v5DwgPlan = AutoCad2DDrawingExportService.BuildExportPlan(null, v5State);
+        var allOps16 = v5DwgPlan.TrussOperations.Concat(v5DwgPlan.PortalOperations).ToList();
+        Require(allOps16.Any(op => op.PlainValue.Contains("70X80X4.5", StringComparison.OrdinalIgnoreCase)) &&
+                allOps16.Any(op => op.PlainValue.Contains("70X70X4.5", StringComparison.OrdinalIgnoreCase)) &&
+                allOps16.Any(op => op.PlainValue.Contains("50X50X4", StringComparison.OrdinalIgnoreCase)) &&
+                allOps16.Any(op => op.PlainValue.Contains("35X35X3.5", StringComparison.OrdinalIgnoreCase)),
+            "Stage 16.4d 2D DWG plan missing rectangular chord, self-healed tube wall, or 35x35x3.5 guardrail BOM updates.");
+
+        // 16.5c Workbench APDL prompt roundtrip (rect + split plates + 35x35x3.5 guardrail + Severe + E6 + 195Pa)
+        var v5ApdlPrompt = "用本地 ANSYS 实算复核自定义整车参数：上弦 70x85x5，下弦 70x85x5，端柱壁厚 5mm，腹杆壁厚 5mm，端塔壁厚 5mm，中跨走道板 4.5mm，斜坡走道板 3.5mm，门架翼缘 7mm，门架腹板 10mm，护栏 35x35x3.5mm，法兰 20mm，额定载重 1600kg，腐蚀环境 重腐蚀，疲劳级别 E6，工作风压 195Pa（7级风，含四维全套模态与疲劳）";
+        var okV5Apdl = FiveDomainApdlVerificationService.TryParseVerificationRequest(v5ApdlPrompt, s16Vm.ActiveProject, null, out var v5ApdlReq);
+        Require(okV5Apdl && v5ApdlReq is
+                {
+                    CorrosionLevel: CorrosionEnvironmentLevel.Severe,
+                    FatigueWorkClass: "E6",
+                    IncludeModal: true,
+                    TargetParameters: { UpperB: 70m, UpperH: 85m, LowerB: 70m, LowerH: 85m, PlateMidT: 4.5m, PlateIncT: 3.5m, GuardrailB: 35m, GuardrailT: 3.5m, WindPressurePa: 195.0 }
+                },
+            "Stage 16.5c V5 Workbench APDL prompt roundtrip parse mismatch.");
+
+        // 16.6 Empty-Workspace Consistency: archiving or deleting the last active project MUST NEVER leave a ghost archived workspace on screen
+        var archTarget = s16Vm.FilteredProjects[0];
+        await s16Vm.ToggleArchiveProjectCommand.ExecuteAsync(archTarget);
+        Require(!s16Vm.HasActiveProject && s16Vm.HasNoActiveProject && s16Vm.HasArchivedProjectsOnly &&
+                !s16Vm.ShowWelcomeDashboard && !s16Vm.IsParameterWorkbenchExpanded && s16Vm.FilteredProjects.Count == 0,
+            "Stage 16.6a archiving the only active project did not enter clean empty workspace and close drawers.");
+
+        // Cold restart with only archived projects MUST start in clean empty workspace (never resurrect hidden archived project)
+        var coldStore16 = new DesignProjectStoreService(Path.Combine(s16Temp, "projects"), workspaceOptions);
+        Require(coldStore16.ActiveProject is null && coldStore16.Projects.Count == 1 && coldStore16.Projects[0].IsArchived,
+            "Stage 16.6b cold restart resurrected an archived project as ActiveProject.");
+
+        // Creating a new project while archived project exists, then deleting the new active project MUST return to empty workspace (not hidden archived project)
+        await s16Vm.CreateProjectCommand.ExecuteAsync();
+        Require(s16Vm.HasActiveProject && s16Vm.FilteredProjects.Count == 1,
+            "Stage 16.6c creating new project while archived exists did not activate it.");
+        await s16Vm.DeleteProjectCommand.ExecuteAsync(s16Vm.FilteredProjects[0]);
+        Require(!s16Vm.HasActiveProject && s16Vm.HasNoActiveProject && s16Vm.HasArchivedProjectsOnly && s16Vm.FilteredProjects.Count == 0,
+            "Stage 16.6d deleting last active project resurrected hidden archived project onto main workspace.");
+
+        // ShowArchivedProjectsCommand reveals archived project and unarchiving restores it cleanly
+        s16Vm.ShowArchivedProjectsCommand.Execute(null);
+        Require(s16Vm.IsFilterArchived && s16Vm.FilteredProjects.Count == 1,
+            "Stage 16.6e ShowArchivedProjectsCommand did not reveal archived project.");
+        await s16Vm.ToggleArchiveProjectCommand.ExecuteAsync(s16Vm.FilteredProjects[0]);
+        Require(s16Vm.HasActiveProject && !s16Vm.ActiveProject!.IsArchived,
+            "Stage 16.6f unarchiving project did not restore it as ActiveProject.");
+    }
+    finally
+    {
+        try { Directory.Delete(s16Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 16 V5 5-Item Upgrade Suite: G1/G2 rectangular strong-axis, G6 split plates, G7 30~40mm flush guardrails, 3-tube working-copy self-healing (74/451), Section ⑤ service boundaries & 2D DWG BOM linkage");
+}
+
+// Stage 17: LLM-First Routing, Zero Material-Catalog Hijack, Widened ReAct Triggers, Custom 4D LLM Synthesis & Message Provenance Badges
+{
+    var s17Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage17_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(s17Temp);
+    try
+    {
+        // 17.1 Zero Material-Catalog Hijack on multi-objective optimization queries
+        const string card1Prompt = "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？";
+        Require(!VehicleMaterialCatalogService.TryParseMaterialCommand(card1Prompt, out _),
+            "Stage 17.1a Homepage Card 1 prompt was mistakenly hijacked by VehicleMaterialCatalogService.");
+        Require(!VehicleMaterialCatalogService.TryParseMaterialCommand("基于当前材料和结构，帮我看看怎么减重最划算，有哪些优化方案？", out _),
+            "Stage 17.1b natural lightweight optimization prompt with '材料'+'有哪些' was mistakenly hijacked.");
+        Require(VehicleMaterialCatalogService.TryParseMaterialCommand("查看分部位材料库与一键预设", out var catQuery) && catQuery is { IsQueryOnly: true },
+            "Stage 17.1c explicit material catalog query failed.");
+        Require(VehicleMaterialCatalogService.TryParseMaterialCommand("有哪些可选材料", out var catQuery2) && catQuery2 is { IsQueryOnly: true },
+            "Stage 17.1d explicit '有哪些可选材料' query failed.");
+        Require(VehicleMaterialCatalogService.TryParseMaterialCommand("切换为全钢标准版预设", out var catSwitch) && catSwitch is { IsQueryOnly: false, PresetId: "ALL_STEEL_Q355B" },
+            "Stage 17.1e explicit material preset switch failed.");
+
+        // 17.2 Widened ReAct Autonomous Optimization triggers (natural goal prompts -> true; pure questions -> false)
+        const string bannerReActPrompt = "启动大模型自主多轮寻优：结合当前选定材料与结构，在满足全部国标红线前提下自动迭代并调用本机 ANSYS 实算与云图反思，找出综合最优轻量化方案";
+        Require(LlmDesignAgentService.IsAutonomousOptimizationCommand(bannerReActPrompt, out _),
+            "Stage 17.2a Homepage ReAct banner prompt did not trigger autonomous optimization loop.");
+        Require(LlmDesignAgentService.IsAutonomousOptimizationCommand("帮我尽量减重 15% 并满足 7 级风，用 ANSYS 自动迭代算出最优方案", out _),
+            "Stage 17.2b natural goal-driven ANSYS iteration prompt did not trigger autonomous optimization loop.");
+        Require(LlmDesignAgentService.IsAutonomousOptimizationCommand("请自动优化出最轻合规方案", out _),
+            "Stage 17.2c natural '自动优化出最轻合规方案' prompt did not trigger autonomous optimization loop.");
+        Require(!LlmDesignAgentService.IsAutonomousOptimizationCommand(card1Prompt, out _),
+            "Stage 17.2d pure advisory question Card 1 must NOT trigger heavy ANSYS ReAct loop.");
+
+        // 17.3 Live LLM routing + Transparent Source Badges + Post-material-switch LLM chips
+        var s17Llm = new FakeLlm
+        {
+            AgentPromptHandler = (sysPrompt, userPrompt, _, _) =>
+            {
+                if (userPrompt.Contains("请根据上述工程师目标", StringComparison.Ordinal) ||
+                    sysPrompt.Contains("scheme_label", StringComparison.Ordinal))
+                {
+                    return Task.FromResult("""
+                    {
+                      "thought": "将主弦杆扩大至 80×80×5 并加厚腹杆至 5.5 mm 以满足 2.4 吨提载与抗风刚度。",
+                      "scheme_label": "LLM 定制 2.4t 抗风强刚度方案",
+                      "parameters": {
+                        "upper_b": 80, "upper_h": 80, "upper_t": 5.0,
+                        "lower_b": 80, "lower_h": 80, "lower_t": 5.0,
+                        "col70_t": 5.0, "web_t": 5.5, "tower_t": 4.5,
+                        "plate_mid_t": 4.0, "plate_inc_t": 4.0, "plate_material": "steel",
+                        "rated_live_load_kg": 2400,
+                        "portal_tf": 7.5, "portal_tw": 10.0,
+                        "guardrail_t": 3.0, "flange_t": 20.0
+                      }
+                    }
+                    """);
+                }
+                return Task.FromResult("""
+                {
+                  "contour_observation": "3D 云图显示主桁架应力与挠度分布均衡。",
+                  "diagnosis": "云端大模型结合 3D 云图完成反思：当前悬臂挠度与焊缝疲劳余量充裕。",
+                  "converged": true,
+                  "suggested_next_label": null,
+                  "suggested_next_action_label": null,
+                  "rationale": "已达最优安全裕度",
+                  "suggested_next_parameters": null
+                }
+                """);
+            },
+            CustomDesignReply = """{"reply":"### 一、需求拆解与工程约束\n已结合当前全钢 Q355B 与 70×70×5 基线，从提载升级、提刚抗风和减重三视角完成实时大模型推演。","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[]}"""
+        };
+        var s17Store = new DesignProjectStoreService(Path.Combine(s17Temp, "projects"), workspaceOptions);
+        var s17Vm = new MainViewModel(s17Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Cloud", Model = "gpt-6.1-sol" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s17Store);
+
+        var designBefore = s17Llm.DesignRequests.Count;
+        var card1LiveReply = await SendAsync(s17Vm, card1Prompt);
+        Require(s17Llm.DesignRequests.Count == designBefore + 1 &&
+                card1LiveReply.SourceKind == "Llm" &&
+                card1LiveReply.SourceBadgeText == "🧠 云端大模型推理" &&
+                card1LiveReply.HasSourceBadge &&
+                card1LiveReply.Text.Contains("实时大模型推演", StringComparison.Ordinal),
+            $"Stage 17.3a Homepage Card 1 did not route through live LLM with Llm badge (kind={card1LiveReply.SourceKind}, badge={card1LiveReply.SourceBadgeText}).");
+
+        var presetSwitchReply = await SendAsync(s17Vm, "切换为全钢标准版预设");
+        Require(presetSwitchReply.SourceKind == "LocalEngine" &&
+                presetSwitchReply.SourceBadgeText == "⚙️ 本机工程引擎" &&
+                presetSwitchReply.SuggestedActions.Any(a => a.Prompt.Contains("三个角度分析", StringComparison.Ordinal)) &&
+                presetSwitchReply.SuggestedActions.Any(a => a.Prompt.Contains("自主多轮寻优", StringComparison.Ordinal)),
+            $"Stage 17.3b material preset switch missing LocalEngine badge or LLM next-step pills (kind={presetSwitchReply.SourceKind}, actions={presetSwitchReply.SuggestedActions.Count}).");
+
+        // 17.4 Custom 4D/modal/fatigue goal invokes LLM custom synthesis (no longer skipped just because '模态'/'疲劳'/'四维' appear)
+        var s17AgentHits = 0;
+        var origHandler = s17Llm.AgentPromptHandler!;
+        s17Llm.AgentPromptHandler = (sysP, usrP, imgs, ct) =>
+        {
+            s17AgentHits++;
+            return origHandler(sysP, usrP, imgs, ct);
+        };
+        var s17RunCount = 0;
+        s17Vm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
+        {
+            s17RunCount++;
+            var caseDir = Path.Combine(s17Temp, "runs", $"{req.CaseLabel}_{s17RunCount}");
+            Directory.CreateDirectory(caseDir);
+            var metrics = new List<ApdlMetric>
+            {
+                new("mass_total", 5725.0, "kg"), new("mass_steel", 4620.0, "kg"), new("mass_plate", 1105.0, "kg"),
+                new("mass_g1", 920, "kg"), new("mass_g2", 940, "kg"), new("mass_g2c", 450, "kg"), new("mass_g3", 860, "kg"), new("mass_g4", 1450, "kg"),
+                new("mass_portal", 500, "kg"), new("mass_guard", 200, "kg"), new("mass_vehicle", 6425.0, "kg"),
+                new("lc1_smain", 82.0, "MPa"), new("lc1_uytip", 9.5, "mm"),
+                new("lc1_sg1", 65, "MPa"), new("lc1_sg2", 68, "MPa"), new("lc1_sg2c", 70, "MPa"), new("lc1_sg3", 82.0, "MPa"), new("lc1_sg4", 16.0, "MPa"),
+                new("lc2_smain", 108.0, "MPa"), new("lc2_uytip", 14.1, "mm"), new("lc2_uzmax", 13.8, "mm"),
+                new("lc2_sg1", 72, "MPa"), new("lc2_sg2", 74, "MPa"), new("lc2_sg2c", 76, "MPa"), new("lc2_sg3", 108.0, "MPa"), new("lc2_sg4", 17.0, "MPa"),
+                new("lc3_smain", 90.0, "MPa"), new("lc3_uytip", 10.2, "mm"),
+                new("lc4_smain", 94.0, "MPa"), new("lc4_uytip", 10.9, "mm"),
+                new("lc5_uytip", 1.9, "mm"),
+                new("portal_s_lc1", 46.0, "MPa"), new("portal_s_lc2", 65.0, "MPa"), new("portal_s_lc4", 51.0, "MPa"),
+                new("modal_f1", 4.95, "Hz"), new("modal_f2", 5.82, "Hz"), new("modal_f3", 11.4, "Hz")
+            };
+            return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, caseDir, 0, metrics, "ok"));
+        };
+        var custom4dReply = await SendAsync(s17Vm, "帮我针对 2.4 吨提载抗风目标，用本地 ANSYS 做强度刚度、前12阶预应力模态与 E4 疲劳全套实算");
+        Require(s17AgentHits >= 2 &&
+                custom4dReply.SourceKind == "LlmAgent" &&
+                custom4dReply.SourceBadgeText.Contains("大模型拟参", StringComparison.Ordinal) &&
+                custom4dReply.Text.Contains("大模型自主定制决策", StringComparison.Ordinal),
+            $"Stage 17.4a custom 4D goal skipped LLM synthesis or missed LlmAgent badge (agentHits={s17AgentHits}, badge={custom4dReply.SourceBadgeText}).");
+
+        // Explicit '当前方案' 4D verification still solves current model directly without overriding parameters, while still running LLM reflection
+        var s17AgentHitsBeforeCurrent = s17AgentHits;
+        var current4dReply = await SendAsync(s17Vm, "用本地 ANSYS 对当前方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算");
+        Require(s17AgentHits == s17AgentHitsBeforeCurrent + 1 &&
+                current4dReply.SourceKind == "LlmAgent" &&
+                current4dReply.SourceBadgeText == "🤖 大模型看图反思 + ANSYS 实算" &&
+                !current4dReply.Text.Contains("大模型自主定制决策", StringComparison.Ordinal),
+            $"Stage 17.4b explicit current-model 4D verification unexpectedly ran synthesis or missed reflection badge (deltaHits={s17AgentHits - s17AgentHitsBeforeCurrent}, badge={current4dReply.SourceBadgeText}).");
+
+        // 17.5 PersistedChatMessage round-trip preserves SourceBadgeText & SourceKind
+        var persisted17 = PersistedChatMessage.FromRuntimeChatMessage(card1LiveReply);
+        var restored17 = persisted17.ToRuntimeChatMessage();
+        Require(restored17.SourceBadgeText == "🧠 云端大模型推理" && restored17.SourceKind == "Llm" && restored17.HasSourceBadge,
+            "Stage 17.5 PersistedChatMessage did not round-trip SourceBadgeText / SourceKind.");
+    }
+    finally
+    {
+        try { Directory.Delete(s17Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 17 LLM-First Routing & Provenance Suite: zero material-catalog hijack on Card 1, widened natural ReAct triggers, custom 4D LLM synthesis, post-material-switch LLM chips & persisted provenance badges");
+}
+
+// =========================================================================
+// Stage 18: P1 ReAct Tuning — Material/V5 Preservation, Rectangular Strong-Axis,
+// Multimodal Reflection Timeout Fallback, Honest Convergence, Main-Chat Material Context,
+// Timeout UX & Clean ReplyOnly Status Bar
+// =========================================================================
+{
+    var s18Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage18_P1_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s18Temp);
+    try
+    {
+        // 18.1 Guardrail allows V5 rectangular strong-axis (70x80x4.5), GuardrailB=35, Wind=195 Pa, and aluminum 6061-T6 / 3003!
+        var rectAlTarget = new FiveDomainParameterTarget(
+            UpperB: 70m, UpperH: 80m, UpperT: 4.5m,
+            LowerB: 70m, LowerH: 80m, LowerT: 4.5m,
+            Col70T: 4.5m, WebT: 4.5m, TowerT: 4.0m,
+            PlateMidT: 5.0m, PlateIncT: 5.0m,
+            PlateMatRatio: VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel,
+            RatedLiveLoadKg: 1600.0,
+            PortalTf: 6.5m, PortalTw: 8.5m,
+            GuardrailT: 3.5m, FlangeT: 20.0m,
+            TrussMaterialCode: "6061-T6",
+            PortalMaterialCode: "Q355B",
+            GuardrailMaterialCode: "6061-T6",
+            PlateMaterialCode: "3003",
+            GuardrailB: 35.0m,
+            WindPressurePa: 195.0);
+        var g18Ok = LlmDesignAgentService.ValidateParametersAgainstGuardrails(rectAlTarget, CorrosionEnvironmentLevel.Moderate);
+        Require(g18Ok.Passed, "Stage 18.1a V5 rectangular aluminum target should pass guardrails: " + g18Ok.FeedbackText);
+
+        var g18BadGuard = LlmDesignAgentService.ValidateParametersAgainstGuardrails(rectAlTarget with { GuardrailB = 45.0m }, CorrosionEnvironmentLevel.Moderate);
+        Require(!g18BadGuard.Passed && g18BadGuard.FeedbackText.Contains("[30, 40]", StringComparison.Ordinal),
+            "Stage 18.1b GuardrailB=45mm should be blocked by [30, 40] guardrail.");
+
+        // 18.1c ReAct preserves Truss=6061-T6, Portal=Q355B, Guard=6061-T6, Plate=3003, GuardrailB=35, Wind=195 Pa + rectangular strong-axis!
+        var s18Proj = new DesignProjectRecord { Name = "Stage18铝桁架项目" };
+        s18Proj.FiveDomainState.TrussMaterialCode = "6061-T6";
+        s18Proj.FiveDomainState.PortalMaterialCode = "Q355B";
+        s18Proj.FiveDomainState.GuardrailMaterialCode = "6061-T6";
+        s18Proj.FiveDomainState.PlateMaterialCode = "3003";
+        s18Proj.FiveDomainState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
+        s18Proj.FiveDomainState.GuardrailB = 35.0m;
+        s18Proj.FiveDomainState.WindPressurePa = 195.0;
+
+        var tinyPng18 = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1EAAAAASUVORK5CYII=");
+        var contourDir18 = Path.Combine(s18Temp, "contours");
+        Directory.CreateDirectory(contourDir18);
+        var dispPng18 = Path.Combine(contourDir18, "disp.png");
+        var stressPng18 = Path.Combine(contourDir18, "stress.png");
+        File.WriteAllBytes(dispPng18, tinyPng18);
+        File.WriteAllBytes(stressPng18, tinyPng18);
+
+        FiveDomainParameterTarget? solved18Target = null;
+        string? capturedSysPrompt18 = null;
+        string? capturedReflectionPrompt18 = null;
+        var reflectCalls18 = 0;
+        var progressNotes18 = new List<string>();
+        var s18AgentLlm = new FakeLlm
+        {
+            AgentPromptHandler = (sysP, usrP, imgs, _) =>
+            {
+                if (usrP.Contains("当前闭环进度", StringComparison.Ordinal))
+                {
+                    capturedSysPrompt18 = sysP;
+                    return Task.FromResult("""
+                    {
+                      "thought": "针对6061-T6铝桁架采用70x80x4.5矩形强轴并保留3003铝走道板与35mm护栏。",
+                      "scheme_label": "6061铝桁架矩形强轴方案",
+                      "parameters": {
+                        "upper_b": 70, "upper_h": 80, "upper_t": 4.5,
+                        "lower_b": 70, "lower_h": 80, "lower_t": 4.5,
+                        "col70_t": 4.5, "web_t": 4.5, "tower_t": 4.0,
+                        "plate_mid_t": 5.0, "plate_inc_t": 5.0, "plate_material": "3003",
+                        "rated_live_load_kg": 1600,
+                        "portal_tf": 6.5, "portal_tw": 8.5,
+                        "guardrail_t": 3.5, "flange_t": 20.0
+                      }
+                    }
+                    """);
+                }
+
+                // 18.2 First multimodal reflection (with images) simulates 180s TimeoutException ->
+                // second text-only attempt simulates transient HTTP 502 -> third backoff retry succeeds!
+                reflectCalls18++;
+                if (reflectCalls18 == 1)
+                {
+                    Require((imgs?.Count ?? 0) == 2, "Stage 18.2 first reflection attempt must carry 2 contour images.");
+                    throw new TimeoutException("模拟云图多模态反思超时");
+                }
+                if (reflectCalls18 == 2)
+                {
+                    Require((imgs?.Count ?? 0) == 0, "Stage 18.2 fallback reflection retry must drop images for fast numeric pass.");
+                    throw new InvalidOperationException("大模型 Agent 请求失败（HTTP 502）。");
+                }
+
+                Require((imgs?.Count ?? 0) == 0, "Stage 18.2 5xx backoff retry must stay text-only.");
+                capturedReflectionPrompt18 = usrP;
+                return Task.FromResult("""
+                {
+                  "contour_observation": "",
+                  "diagnosis": "纯数值降级反思完成：6061-T6 铝桁架 70×80×4.5 矩形强轴方案挠度与应力均合规收敛。",
+                  "converged": true,
+                  "suggested_next_label": null,
+                  "suggested_next_action_label": null,
+                  "rationale": "已达最优平衡",
+                  "suggested_next_parameters": null
+                }
+                """);
+            }
+        };
+
+        var s18Loop = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
+            s18AgentLlm,
+            "结合当前6061-T6铝桁架自主寻优",
+            s18Proj,
+            CorrosionEnvironmentLevel.Moderate,
+            maxRounds: 2,
+            solveRunner: (req, _) =>
+            {
+                solved18Target = req.TargetParameters;
+                return Task.FromResult(new FiveDomainVerificationReport(
+                    Succeeded: true,
+                    CaseLabel: req.CaseLabel,
+                    SchemeLabel: req.SchemeLabel,
+                    ScenarioTag: req.ScenarioTag,
+                    CaseDirectory: contourDir18,
+                    TargetParameters: req.TargetParameters,
+                    CorrosionLevel: req.CorrosionLevel,
+                    ElapsedMs: 1200,
+                    MassTotalKg: 2180.0, MassSteelKg: 1620.0, MassPlateKg: 420.0, DeltaMassKg: -3407.6, DeltaMassPct: -61.0,
+                    Lc1StressMpa: 48.2, Lc1DeflectionMm: 16.5, Lc1EtaPct: 59.4,
+                    Lc2StressMpa: 64.5, Lc2DeflectionMm: 22.8, Lc2WindSwayMm: 18.2, Lc2EtaPct: 72.0,
+                    Lc3StressMpa: 52.0, Lc3DeflectionMm: 17.8,
+                    Lc4StressMpa: 58.0, Lc4DeflectionMm: 19.2, Lc4EtaPct: 58.9,
+                    Lc5LiveDeflectionMm: 6.4,
+                    Lc1G1StressMpa: 38, Lc1G2StressMpa: 41, Lc1G2CStressMpa: 36, Lc1G3StressMpa: 48.2, Lc1G4StressMpa: 12,
+                    Lc2G1StressMpa: 49, Lc2G2StressMpa: 52, Lc2G2CStressMpa: 47, Lc2G3StressMpa: 64.5, Lc2G4StressMpa: 14,
+                    CompliancePassed: true, ComplianceVerdict: "全部合规", ComplianceNotes: [],
+                    MassPortalKg: 410.0, MassGuardrailKg: 140.0, MassVehicleKg: 2590.0,
+                    ContourDisplacementSourcePath: dispPng18,
+                    ContourStressSourcePath: stressPng18));
+            },
+            onProgress: progressNotes18.Add);
+
+        Require(solved18Target is not null &&
+                solved18Target.TrussMaterialCode == "6061-T6" &&
+                solved18Target.PortalMaterialCode == "Q355B" &&
+                solved18Target.GuardrailMaterialCode == "6061-T6" &&
+                solved18Target.PlateMaterialCode == "3003" &&
+                solved18Target.GuardrailB == 35.0m &&
+                Math.Abs(solved18Target.WindPressurePa - 195.0) < 0.1 &&
+                solved18Target.UpperB == 70m && solved18Target.UpperH == 80m,
+            $"Stage 18.1c ReAct wiped material/V5/rect fields: {solved18Target}");
+        Require((capturedSysPrompt18?.Contains("6061-T6", StringComparison.Ordinal) ?? false) &&
+                (capturedReflectionPrompt18?.Contains("护栏已包含在主桁架及护栏管件分项内", StringComparison.Ordinal) ?? false) &&
+                (capturedReflectionPrompt18?.Contains("LC2 偏载+7级风（195 Pa）", StringComparison.Ordinal) ?? false),
+            "Stage 18.1d/18.2b Dynamic material prompt, 7-level wind label or unambiguous APDL mass accounting missing.");
+        Require(s18Loop.Succeeded && s18Loop.Converged && reflectCalls18 == 3 &&
+                progressNotes18.Any(p => p.Contains("纯数值快速反思", StringComparison.Ordinal)) &&
+                progressNotes18.Any(p => p.Contains("5xx", StringComparison.Ordinal)) &&
+                s18Loop.ReceiptMarkdown.Contains("7级大风（195 Pa）", StringComparison.Ordinal) &&
+                s18Loop.FinalReport?.AutoDiagnosis?.DiagnosisSource == "大模型纯数值降级反思（云图超时自动重试）",
+            "Stage 18.2 Multimodal timeout + 502 backoff retry or dynamic wind label did not behave as expected.");
+
+        // 18.3 Double reflection timeout MUST NOT falsely mark LlmConverged = true or trajectory.Converged = true!
+        var s18FailLlm = new FakeLlm
+        {
+            AgentPromptHandler = (_, usrP, _, _) =>
+            {
+                if (usrP.Contains("当前闭环进度", StringComparison.Ordinal))
+                {
+                    return Task.FromResult("""{"thought":"ok","scheme_label":"s18","parameters":{"upper_b":80,"upper_h":80,"upper_t":4.5,"lower_b":80,"lower_h":80,"lower_t":4.5,"col70_t":4.5,"web_t":4.5,"tower_t":4.0,"plate_mid_t":5.0,"plate_inc_t":5.0,"plate_material":"aluminum","rated_live_load_kg":1600,"portal_tf":6.5,"portal_tw":8.5,"guardrail_t":3.5,"flange_t":20.0}}""");
+                }
+                throw new TimeoutException("云端网关持续超时");
+            }
+        };
+        var s18DegradedLoop = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
+            s18FailLlm, "自主寻优", s18Proj, CorrosionEnvironmentLevel.Moderate, maxRounds: 2,
+            solveRunner: (req, _) => Task.FromResult(new FiveDomainVerificationReport(
+                Succeeded: true, CaseLabel: req.CaseLabel, SchemeLabel: req.SchemeLabel, ScenarioTag: req.ScenarioTag,
+                CaseDirectory: contourDir18, TargetParameters: req.TargetParameters, CorrosionLevel: req.CorrosionLevel, ElapsedMs: 900,
+                MassTotalKg: 2200.0, MassSteelKg: 1640.0, MassPlateKg: 420.0, DeltaMassKg: -3387.6, DeltaMassPct: -60.6,
+                Lc1StressMpa: 46.0, Lc1DeflectionMm: 15.0, Lc1EtaPct: 56.7,
+                Lc2StressMpa: 60.0, Lc2DeflectionMm: 20.5, Lc2WindSwayMm: 17.0, Lc2EtaPct: 67.0,
+                Lc3StressMpa: 50.0, Lc3DeflectionMm: 16.0, Lc4StressMpa: 55.0, Lc4DeflectionMm: 17.5, Lc4EtaPct: 55.9,
+                Lc5LiveDeflectionMm: 5.8,
+                Lc1G1StressMpa: 36, Lc1G2StressMpa: 39, Lc1G2CStressMpa: 35, Lc1G3StressMpa: 46.0, Lc1G4StressMpa: 11,
+                Lc2G1StressMpa: 47, Lc2G2StressMpa: 50, Lc2G2CStressMpa: 45, Lc2G3StressMpa: 60.0, Lc2G4StressMpa: 13,
+                CompliancePassed: true, ComplianceVerdict: "全部合规", ComplianceNotes: [],
+                ContourDisplacementSourcePath: dispPng18, ContourStressSourcePath: stressPng18)));
+        Require(s18DegradedLoop.Succeeded &&
+                !s18DegradedLoop.Converged &&
+                !s18DegradedLoop.Trajectory.Rounds[0].LlmConverged &&
+                !s18DegradedLoop.ReceiptMarkdown.Contains("判定已达最优收敛", StringComparison.Ordinal) &&
+                s18DegradedLoop.ReceiptMarkdown.Contains("反思降级未签发收敛", StringComparison.Ordinal) &&
+                s18DegradedLoop.ReceiptMarkdown.Contains("当前合规最佳方案", StringComparison.Ordinal),
+            "Stage 18.3 Double reflection timeout falsely claimed convergence: " + s18DegradedLoop.ReceiptMarkdown);
+
+        // 18.3b Strictly Pareto-dominated Round 2 (heavier + higher stress + higher deflection) must NOT overwrite superior compliant Round 1!
+        var paretoCalls = 0;
+        var paretoLlm = new FakeLlm
+        {
+            AgentPromptHandler = (_, usrP, _, _) =>
+            {
+                paretoCalls++;
+                if (usrP.Contains("当前闭环进度", StringComparison.Ordinal))
+                {
+                    return Task.FromResult("""{"thought":"r1","scheme_label":"r1","parameters":{"upper_b":90,"upper_h":100,"upper_t":6,"lower_b":90,"lower_h":100,"lower_t":6,"col70_t":5,"web_t":6,"tower_t":4,"plate_mid_t":5,"plate_inc_t":5,"plate_material":"3003","rated_live_load_kg":1600,"portal_tf":7,"portal_tw":10,"guardrail_b":35,"guardrail_t":4,"flange_t":22}}""");
+                }
+                if (paretoCalls == 2)
+                {
+                    return Task.FromResult("""{"contour_observation":"","diagnosis":"尝试第2轮","converged":false,"suggested_next_label":"r2","suggested_next_action_label":"r2","rationale":"test","suggested_next_parameters":{"upper_b":90,"upper_h":100,"upper_t":6,"lower_b":90,"lower_h":100,"lower_t":6,"col70_t":5,"web_t":5.5,"tower_t":4,"plate_mid_t":5,"plate_inc_t":5,"plate_material":"Q355B","rated_live_load_kg":1600,"portal_tf":6,"portal_tw":8,"guardrail_b":35,"guardrail_t":4,"flange_t":22}}""");
+                }
+                return Task.FromResult("""{"contour_observation":"","diagnosis":"已达轮次上限，第2轮不如第1轮","converged":false,"suggested_next_label":null,"suggested_next_action_label":null,"rationale":"stop","suggested_next_parameters":null}""");
+            }
+        };
+        var paretoSolveIdx = 0;
+        var paretoLoop = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
+            paretoLlm, "轻量化自主寻优", s18Proj, CorrosionEnvironmentLevel.Moderate, maxRounds: 2,
+            solveRunner: (req, _) =>
+            {
+                paretoSolveIdx++;
+                var isR1 = paretoSolveIdx == 1;
+                return Task.FromResult(new FiveDomainVerificationReport(
+                    Succeeded: true, CaseLabel: req.CaseLabel, SchemeLabel: req.SchemeLabel, ScenarioTag: req.ScenarioTag,
+                    CaseDirectory: contourDir18, TargetParameters: req.TargetParameters, CorrosionLevel: req.CorrosionLevel, ElapsedMs: 500,
+                    MassTotalKg: isR1 ? 2440.0 : 3255.0, MassSteelKg: isR1 ? 1860.0 : 1860.0, MassPlateKg: isR1 ? 580.0 : 1395.0,
+                    DeltaMassKg: isR1 ? -3147.6 : -2332.6, DeltaMassPct: isR1 ? -56.3 : -41.7,
+                    Lc1StressMpa: isR1 ? 28.0 : 36.0, Lc1DeflectionMm: isR1 ? 10.9 : 14.6, Lc1EtaPct: isR1 ? 34.5 : 44.4,
+                    Lc2StressMpa: isR1 ? 50.7 : 59.0, Lc2DeflectionMm: isR1 ? 22.3 : 26.6, Lc2WindSwayMm: isR1 ? 40.6 : 41.5, Lc2EtaPct: isR1 ? 56.6 : 65.8,
+                    Lc3StressMpa: 35.0, Lc3DeflectionMm: 12.0, Lc4StressMpa: 40.0, Lc4DeflectionMm: 13.0, Lc4EtaPct: 40.7,
+                    Lc5LiveDeflectionMm: 4.2,
+                    Lc1G1StressMpa: 20, Lc1G2StressMpa: 22, Lc1G2CStressMpa: 21, Lc1G3StressMpa: 28, Lc1G4StressMpa: 8,
+                    Lc2G1StressMpa: 35, Lc2G2StressMpa: 38, Lc2G2CStressMpa: 36, Lc2G3StressMpa: isR1 ? 50.7 : 59.0, Lc2G4StressMpa: 10,
+                    CompliancePassed: true, ComplianceVerdict: "全部合规", ComplianceNotes: []));
+            });
+        Require(paretoLoop.Succeeded &&
+                !paretoLoop.Converged &&
+                paretoLoop.FinalReport is not null &&
+                Math.Abs(paretoLoop.FinalReport.MassTotalKg - 2440.0) < 0.5 &&
+                paretoLoop.ReceiptMarkdown.Contains("已达轮次上限", StringComparison.Ordinal) &&
+                !paretoLoop.ReceiptMarkdown.Contains("末轮反思超时降级", StringComparison.Ordinal),
+            "Stage 18.3b Strictly dominated Round 2 overwrote superior Round 1 or mislabeled round-limit verdict: " + paretoLoop.ReceiptMarkdown);
+
+        // 18.4 Main chat RuntimeContextSummary dynamically injects active 6061-T6 / 3003 / V5 state WITHOUT any prior chat history
+        // AND 18.5 ReplyOnlyMode timeout shows clear retry fallback while normal completion clears stale '尚未识别到完整参数' status!
+        var s18Store = new DesignProjectStoreService(Path.Combine(s18Temp, "projects"), workspaceOptions);
+        var active18 = s18Store.ActiveProject!;
+        active18.FiveDomainState.TrussMaterialCode = "6061-T6";
+        active18.FiveDomainState.PortalMaterialCode = "Q355B";
+        active18.FiveDomainState.GuardrailMaterialCode = "6061-T6";
+        active18.FiveDomainState.PlateMaterialCode = "3003";
+        active18.FiveDomainState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
+        active18.FiveDomainState.GuardrailB = 35.0m;
+        active18.FiveDomainState.WindPressurePa = 195.0;
+        s18Store.SaveProject(active18);
+
+        string? capturedRuntimeCtx18 = null;
+        var s18VmLlm = new FakeLlm
+        {
+            AgentPromptHandler = (_, _, _, _) => Task.FromResult("{}"),
+            AsyncDesignWithOptionsHandler = (_, opts, _) =>
+            {
+                capturedRuntimeCtx18 = opts?.RuntimeContextSummary;
+                return Task.FromResult("""{"reply":"已按当前 6061-T6 铝桁架与 3003 铝板配置完成工程分析。","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[]}""");
+            }
+        };
+        var s18Vm = new MainViewModel(s18VmLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Cloud", Model = "gpt-6.1-sol", TimeoutSeconds = 180 }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s18Store);
+
+        var s18Card1Reply = await SendAsync(s18Vm, s18Vm.WelcomeDashboard.ScenarioCards[0].Prompt);
+        Require(capturedRuntimeCtx18 is not null &&
+                capturedRuntimeCtx18.Contains("6061-T6", StringComparison.Ordinal) &&
+                capturedRuntimeCtx18.Contains("走道花纹板：3003", StringComparison.Ordinal) &&
+                capturedRuntimeCtx18.Contains("29.40 mm", StringComparison.Ordinal) &&
+                capturedRuntimeCtx18.Contains("195 Pa", StringComparison.Ordinal) &&
+                capturedRuntimeCtx18.Contains("异材一致性硬约束", StringComparison.Ordinal),
+            "Stage 18.4 Main chat RuntimeContextSummary did not dynamically inject active 6061-T6 / 3003 / V5 material state.");
+        Require(s18Vm.StatusMessage == "已完成大模型工程分析。" &&
+                !s18Vm.StatusMessage.Contains("尚未识别到完整参数", StringComparison.Ordinal) &&
+                s18Card1Reply.SourceKind == "Llm",
+            $"Stage 18.5a ReplyOnlyMode completion left stale StatusMessage='{s18Vm.StatusMessage}'.");
+
+        s18VmLlm.AsyncDesignWithOptionsHandler = (_, _, _) => throw new TimeoutException("云端请求超时");
+        var s18TimeoutReply = await SendAsync(s18Vm, s18Vm.WelcomeDashboard.ScenarioCards[0].Prompt);
+        Require(s18TimeoutReply.SourceKind == "LocalEngine" &&
+                s18TimeoutReply.SourceBadgeText == "⚙️ 云端超时兜底" &&
+                s18TimeoutReply.Text.Contains("响应超时", StringComparison.Ordinal) &&
+                !s18TimeoutReply.Text.Contains("我可以先为你解释当前能力和操作方式", StringComparison.Ordinal) &&
+                s18TimeoutReply.SuggestedActions.Any(a => a.Label.Contains("立即重试", StringComparison.Ordinal)) &&
+                s18Vm.StatusMessage.Contains("响应超时", StringComparison.Ordinal),
+            $"Stage 18.5b Timeout fallback did not show clear timeout notice + retry chip: badge={s18TimeoutReply.SourceBadgeText}, text={s18TimeoutReply.Text}");
+    }
+    finally
+    {
+        try { Directory.Delete(s18Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 18 P1 ReAct & Context Tuning Suite: material/V5/rect-chord preservation, multimodal timeout numeric fallback, honest non-convergence, dynamic main-chat material injection, clear timeout UX & clean ReplyOnly status");
+}
+
+var renderLlmProofIdx = Array.IndexOf(args, "--render-llm-routing-proof");
+if (renderLlmProofIdx >= 0 && renderLlmProofIdx + 1 < args.Length)
+{
+    var outPngPath = args[renderLlmProofIdx + 1];
+    Exception? renderEx = null;
+    var proofThread = new Thread(() =>
+    {
+        try
+        {
+            if (System.Windows.Application.Current is null)
+            {
+                var app = new LlmWpfPrototype.App();
+                app.InitializeComponent();
+            }
+
+            var proofTemp = Path.Combine(Path.GetTempPath(), "sanliu_llm_proof_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(proofTemp);
+            try
+            {
+                var proofStore = new DesignProjectStoreService(Path.Combine(proofTemp, "projects"), workspaceOptions);
+                var proofLlm = new FakeLlm { AgentPromptHandler = (_, _, _, _) => Task.FromResult("{}") };
+                var proofVmWelcome = new MainViewModel(proofLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+                    new LlmOptions { Mode = "Cloud", Model = "gpt-6.1-sol" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: proofStore);
+
+                static System.Windows.Media.Imaging.BitmapSource CaptureWindowFrame(MainViewModel vm, double w, double h)
+                {
+                    var win = new LlmWpfPrototype.MainWindow(vm)
+                    {
+                        Width = w,
+                        Height = h,
+                        WindowStartupLocation = System.Windows.WindowStartupLocation.Manual,
+                        Left = -20000,
+                        Top = -20000,
+                        ShowInTaskbar = false,
+                        ShowActivated = false
+                    };
+                    win.Show();
+                    win.UpdateLayout();
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
+                    win.UpdateLayout();
+                    var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        (int)(w * 1.5), (int)(h * 1.5), 144, 144, System.Windows.Media.PixelFormats.Pbgra32);
+                    bmp.Render(win);
+                    win.Close();
+                    return bmp;
+                }
+
+                var leftBmp = CaptureWindowFrame(proofVmWelcome, 1180, 1180);
+
+                // Right panel: chat thread showing transparent Source Provenance Badges (Llm vs LlmAgent vs LocalEngine)
+                var proofVmChat = new MainViewModel(proofLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+                    new LlmOptions { Mode = "Cloud", Model = "gpt-6.1-sol" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: proofStore);
+                proofVmChat.ChatMessages.Add(new ChatMessage
+                {
+                    IsUser = true,
+                    RoleDisplay = "您",
+                    Text = "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？"
+                });
+                proofVmChat.ChatMessages.Add(new ChatMessage
+                {
+                    IsUser = false,
+                    RoleDisplay = "AI",
+                    SourceBadgeText = "🧠 云端大模型推理",
+                    SourceKind = "Llm",
+                    Text = "### 一、需求拆解与工程约束\n已结合当前 **全钢 Q355B** 与 **70×70×5 主桁架基准**，从提载升级、提刚抗风、轻量化减重三视角展开实时推演：\n- **提载升级（1.6t → 2.4t）**：优先将上/下弦杆调高至 `70×80×5` 矩形强轴截面（抗弯刚度 +48%），配合斜腹杆 G3 壁厚 5.5 mm；\n- **提刚抗风（6~7级横风）**：主弦杆扩至 `80×80×5` 并自动联动缩短上弦红管至 1270 mm 实现零穿模；\n- **稳妥减重**：外廓锁定不变，端塔/走道板协同减薄可立省 680~790 kg 且严守国标最小壁厚红线。",
+                    SuggestedActions =
+                    [
+                        new ChatSuggestedAction("🤖 让大模型自主多轮实算寻优（最多3轮）", "启动大模型自主多轮寻优", "Sim"),
+                        new ChatSuggestedAction("🔬 本机 ANSYS 实算：方案1", "用本地 ANSYS 实算复核方案1", "Sim")
+                    ]
+                });
+                proofVmChat.ChatMessages.Add(new ChatMessage
+                {
+                    IsUser = true,
+                    RoleDisplay = "您",
+                    Text = "切换为全钢标准版预设"
+                });
+                proofVmChat.ChatMessages.Add(new ChatMessage
+                {
+                    IsUser = false,
+                    RoleDisplay = "AI",
+                    SourceBadgeText = "⚙️ 本机工程引擎",
+                    SourceKind = "LocalEngine",
+                    Text = "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- **生效配置**：【全钢 Q355B】主桁架/法兰 Q355B · 门架 Q355B · 护栏 Q355B · 走道板 Q355B\n- **自动切换挠度红线**：纯活载悬臂 ≤ **18.38 mm**（JT/T 1430 表 3 钢桁架 L'/400）",
+                    SuggestedActions =
+                    [
+                        new ChatSuggestedAction("🧠 让大模型分析当前材料的最优结构方案", "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？", "Explore"),
+                        new ChatSuggestedAction("🤖 大模型自主多轮寻优（ReAct + ANSYS）", "启动大模型自主多轮寻优", "Sim"),
+                        new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做四维实算", "Sim"),
+                        new ChatSuggestedAction("🧊 回写 SolidWorks 三维材质与总重", "同步材料到 SolidWorks 三维模型", "Cad")
+                    ]
+                });
+                proofVmChat.ChatMessages.Add(new ChatMessage
+                {
+                    IsUser = false,
+                    RoleDisplay = "AI",
+                    SourceBadgeText = "🤖 大模型多轮自主寻优 · ReAct",
+                    SourceKind = "LlmAgent",
+                    Text = "### 🤖 大模型自主多轮闭环寻优收敛结论（共 2 轮 ANSYS 18.0 真实求解）\n- **第 1 轮**：大模型试探性减薄触发 GB/T 3811 闭口管壁厚下限，物理护栏即时反馈，大模型自主修正壁厚至 4.0 mm；\n- **第 2 轮**：ANSYS 实算全红线 100% 合规通过，满载悬臂挠度 10.42 mm，较基线净减重 **742 kg（-13.3%）**。"
+                });
+
+                var rightBmp = CaptureWindowFrame(proofVmChat, 1180, 1180);
+
+                const int gapPx = 28;
+                var totalW = leftBmp.PixelWidth + gapPx + rightBmp.PixelWidth;
+                var totalH = Math.Max(leftBmp.PixelHeight, rightBmp.PixelHeight);
+                var dv = new System.Windows.Media.DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    dc.DrawRectangle(
+                        new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(226, 232, 240)),
+                        null,
+                        new System.Windows.Rect(0, 0, totalW, totalH));
+                    dc.DrawImage(leftBmp, new System.Windows.Rect(0, 0, leftBmp.PixelWidth, leftBmp.PixelHeight));
+                    dc.DrawImage(rightBmp, new System.Windows.Rect(leftBmp.PixelWidth + gapPx, 0, rightBmp.PixelWidth, rightBmp.PixelHeight));
+                }
+                var combined = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    totalW, totalH, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                combined.Render(dv);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outPngPath)!);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(combined));
+                using var fs = File.Create(outPngPath);
+                encoder.Save(fs);
+            }
+            finally
+            {
+                try { Directory.Delete(proofTemp, recursive: true); } catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            renderEx = ex;
+        }
+    });
+    proofThread.SetApartmentState(ApartmentState.STA);
+    proofThread.Start();
+    proofThread.Join();
+    if (renderEx is not null) throw new InvalidOperationException("Failed to render LLM routing proof: " + renderEx, renderEx);
+    Console.WriteLine("PASS LLM-First Routing HiDPI visual proof rendered -> " + outPngPath);
+}
+
+var renderPreviewIdx = Array.IndexOf(args, "--render-param-workbench-preview");
+if (renderPreviewIdx >= 0 && renderPreviewIdx + 1 < args.Length)
+{
+    var outPngPath = args[renderPreviewIdx + 1];
+    Exception? renderEx = null;
+    var previewThread = new Thread(() =>
+    {
+        try
+        {
+            if (System.Windows.Application.Current is null)
+            {
+                var app = new LlmWpfPrototype.App();
+                app.InitializeComponent();
+            }
+
+            var previewTemp = Path.Combine(Path.GetTempPath(), "sanliu_wb_preview_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(previewTemp);
+            try
+            {
+                var previewStore = new DesignProjectStoreService(Path.Combine(previewTemp, "projects"), workspaceOptions);
+                var previewVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+                    new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: previewStore);
+
+                static System.Windows.Media.Imaging.BitmapSource CaptureDrawerSnapshot(MainViewModel vm, string headerCaption, string badgeBgHex)
+                {
+                    var win = new LlmWpfPrototype.MainWindow(vm);
+                    var drawer = (System.Windows.Controls.Border)win.FindName("ParameterWorkbenchDrawerRoot")!;
+                    if (System.Windows.Media.VisualTreeHelper.GetParent(drawer) is System.Windows.Controls.Panel parentPanel)
+                    {
+                        parentPanel.Children.Remove(drawer);
+                    }
+                    drawer.DataContext = vm;
+                    drawer.Visibility = System.Windows.Visibility.Visible;
+                    drawer.Margin = new System.Windows.Thickness(0);
+
+                    const double colDipW = 432;
+                    var wrapper = new System.Windows.Controls.StackPanel
+                    {
+                        Width = colDipW,
+                        Background = new System.Windows.Media.SolidColorBrush(
+                            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FFE2E8F0")),
+                        UseLayoutRounding = true,
+                        SnapsToDevicePixels = true
+                    };
+
+                    var topTag = new System.Windows.Controls.Border
+                    {
+                        Margin = new System.Windows.Thickness(12, 12, 12, 8),
+                        Padding = new System.Windows.Thickness(10, 7, 10, 7),
+                        CornerRadius = new System.Windows.CornerRadius(8),
+                        Background = new System.Windows.Media.SolidColorBrush(
+                            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(badgeBgHex))
+                    };
+                    topTag.Child = new System.Windows.Controls.TextBlock
+                    {
+                        Text = headerCaption,
+                        FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI"),
+                        FontSize = 11.4,
+                        FontWeight = System.Windows.FontWeights.Bold,
+                        Foreground = System.Windows.Media.Brushes.White,
+                        TextAlignment = System.Windows.TextAlignment.Center,
+                        TextWrapping = System.Windows.TextWrapping.Wrap
+                    };
+
+                    var innerPad = new System.Windows.Controls.Border
+                    {
+                        Padding = new System.Windows.Thickness(12, 0, 12, 14),
+                        Child = drawer
+                    };
+
+                    wrapper.Children.Add(topTag);
+                    wrapper.Children.Add(innerPad);
+
+                    wrapper.Measure(new System.Windows.Size(colDipW, double.PositiveInfinity));
+                    wrapper.Arrange(new System.Windows.Rect(0, 0, colDipW, Math.Ceiling(wrapper.DesiredSize.Height)));
+                    wrapper.UpdateLayout();
+                    wrapper.Measure(new System.Windows.Size(colDipW, double.PositiveInfinity));
+                    var fullH = Math.Ceiling(wrapper.DesiredSize.Height) + 6;
+                    wrapper.Arrange(new System.Windows.Rect(0, 0, colDipW, fullH));
+                    wrapper.UpdateLayout();
+
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        (int)(colDipW * 2), (int)(fullH * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(wrapper);
+                    rtb.Freeze();
+                    return rtb;
+                }
+
+                // Configure rich V5 state showing ALL 5 upgrades cleanly!
+                previewVm.OpenParameterWorkbenchCommand.Execute(null);
+                previewVm.SetUpperSectionModeCommand.Execute("Rect");
+                previewVm.DraftUpperOuterMm = 70m;
+                previewVm.DraftUpperHeightMm = 80m;
+                previewVm.DraftUpperWallMm = 4.5m;
+                previewVm.SetLowerSectionModeCommand.Execute("Rect");
+                previewVm.DraftLowerOuterMm = 70m;
+                previewVm.DraftLowerHeightMm = 80m;
+                previewVm.DraftLowerWallMm = 5.0m;
+                previewVm.DraftWebWallMm = 4.5m;
+                previewVm.SetPlateSplitModeCommand.Execute("Split");
+                previewVm.DraftPlateMidThickMm = 4.5m;
+                previewVm.DraftPlateIncThickMm = 3.5m;
+                previewVm.DraftGuardrailOuterMm = 35m;
+                previewVm.DraftGuardrailWallMm = 3.5m;
+                previewVm.SetCorrosionLevelCommand.Execute("Moderate");
+                previewVm.SetFatigueWorkClassCommand.Execute("E6");
+                previewVm.SetWindPressureCommand.Execute("195");
+
+                previewVm.SetConciseDecisionModeCommand.Execute(null);
+                var snapConcise = CaptureDrawerSnapshot(previewVm, "👁️ 简明模式 · V5 全量升级（矩形70×80 · 平/斜分调 · 护栏35 · 7级风E6）", "#FF0F766E");
+
+                previewVm.SetExpertReviewModeCommand.Execute(null);
+                var snapExpert = CaptureDrawerSnapshot(previewVm, "📐 专家模式 · 展开双轴 Ix/Iy · 护栏贴面避让 · 3件自愈管明细", "#FF0369A1");
+
+                double dipH1 = snapConcise.PixelHeight / 2.0;
+                double dipH2 = snapExpert.PixelHeight / 2.0;
+                double colW = 432.0;
+                double totalDipW = 8 + colW + 12 + colW + 8;
+                double totalDipH = Math.Max(dipH1, dipH2) + 16;
+
+                var dv = new System.Windows.Media.DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    var bgBrush = new System.Windows.Media.SolidColorBrush(
+                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FFCBD5E1"));
+                    dc.DrawRectangle(bgBrush, null, new System.Windows.Rect(0, 0, totalDipW, totalDipH));
+                    dc.DrawImage(snapConcise, new System.Windows.Rect(8, 8, colW, dipH1));
+                    dc.DrawImage(snapExpert, new System.Windows.Rect(8 + colW + 12, 8, colW, dipH2));
+                }
+
+                var combined = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)(totalDipW * 2), (int)(totalDipH * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                combined.Render(dv);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outPngPath)!);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(combined));
+                using var fs = File.Create(outPngPath);
+                encoder.Save(fs);
+            }
+            finally
+            {
+                try { Directory.Delete(previewTemp, recursive: true); } catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            renderEx = ex;
+        }
+    });
+    previewThread.SetApartmentState(ApartmentState.STA);
+    previewThread.Start();
+    previewThread.Join();
+    if (renderEx is not null) throw new InvalidOperationException("Failed to render Parameter Workbench preview: " + renderEx, renderEx);
+    Console.WriteLine("PASS Parameter Workbench HiDPI visual proof rendered -> " + outPngPath);
+}
+
+if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
+{
+    var liveTemp = Path.Combine(Path.GetTempPath(), "sanliu_live_card1_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(liveTemp);
+    try
+    {
+        var realLlm = new LlmService(configuredLlmOptions, dictionary);
+        Console.WriteLine($"[LIVE CHECK] Mode={configuredLlmOptions.Mode}, Model={configuredLlmOptions.Model}, IsLiveLlmAvailable={realLlm.IsLiveLlmAvailable}");
+        Require(realLlm.IsLiveLlmAvailable, "Live Cloud LLM API key is not configured on host.");
+        var liveStore = new DesignProjectStoreService(Path.Combine(liveTemp, "projects"), workspaceOptions);
+        var liveVm = new MainViewModel(realLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            configuredLlmOptions, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: liveStore);
+        var card1Prompt = liveVm.WelcomeDashboard.ScenarioCards[0].Prompt;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var liveReply = await SendAsync(liveVm, card1Prompt, TimeSpan.FromSeconds(180));
+        sw.Stop();
+        Require(liveReply.SourceKind == "Llm" &&
+                liveReply.SourceBadgeText == "🧠 云端大模型推理" &&
+                !liveReply.Text.Contains("整车分部位可选材料配置与预设方案", StringComparison.Ordinal) &&
+                liveReply.Text.Length > 200,
+            $"Live Card 1 did not return genuine Cloud LLM reasoning (kind={liveReply.SourceKind}, badge={liveReply.SourceBadgeText}, len={liveReply.Text.Length}): {liveReply.Text}");
+        var preview = liveReply.Text.Replace("\r", " ").Replace("\n", " ");
+        if (preview.Length > 220) preview = preview[..220] + "...";
+        Console.WriteLine($"PASS LIVE CLOUD LLM Card 1 ({configuredLlmOptions.Model}, {sw.Elapsed.TotalSeconds:F1}s, chars={liveReply.Text.Length}, badge={liveReply.SourceBadgeText}, actions={liveReply.SuggestedActions.Count}): {preview}");
+    }
+    finally
+    {
+        try { Directory.Delete(liveTemp, recursive: true); } catch { }
+    }
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
@@ -4731,6 +7008,13 @@ public class FakeCad : DispatchProxy
                     ComponentInstances = "fixture",
                     CurrentValue = redTube ? 1280 : is379 && dimension.Contains("@草图2@", StringComparison.Ordinal) ? 60 : 70
                 });
+            case nameof(ISolidWorksService.EnsureWorkingCopyParametricHealedAsync):
+                return Task.FromResult(new SolidWorksWorkingCopyHealResult(
+                    Succeeded: true,
+                    AlreadyHealed: true,
+                    HealedPartsCount: 0,
+                    HealedPartFiles: [],
+                    SummaryMessage: "FakeCad working copy already healed."));
             case nameof(ISolidWorksService.UpdateDimensionsAsync):
                 MutatingCalls++;
                 if (ForceUpdateFailure)

@@ -11,7 +11,8 @@
     </UserControl.Resources>
     <StackPanel TextElement.FontSize="14" TextElement.Foreground="#FF0F172A">
         <ui:RagFormattedText Markup="{Binding Text}" Citations="{Binding LocalSources}"
-                               HideSourceReferences="False" />
+                               HideSourceReferences="False"
+                               IsExpertReviewMode="{Binding DataContext.IsExpertReviewMode, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue=False}" />
 
         <!-- 本轮命中的高清矢量规范附图直接平铺展示区（无需展开折叠条即可看到并点击放大） -->
         <Border Margin="0,10,0,0"

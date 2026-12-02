@@ -1,22 +1,18 @@
 ! ==============================================================================
-! JC-GD-NG   54 ANSYS 18.0 APDL
-! Unit System: mm - N - MPa - tonne - s (Consistent SI-mm)
-!   Length: mm | Force: N | Stress: MPa (N/mm^2) | Density: tonne/mm^3 | g: mm/s^2
-!   1 tonne = 1000 kg | Q355B: E = 2.06E5 MPa, nu = 0.28, rho = 7.85E-9 tonne/mm^3
-! Source Geometry: 100% faithful to original 1022-KP / 1419-line CAD truss skeleton
-! Parameterized Domains (1-to-1 aligned with SolidWorks Stage 1 Zero-Interference Whitelist):
-!   [G1] SEC 11 (DOM_G1_UPPER)  :  (UPPER_B, UPPER_H, UPPER_T)
-!   [G2] SEC 12 (DOM_G2_LOWER)  :  (LOWER_B, LOWER_H, LOWER_T)
-!   [G2C]SEC 18 (DOM_G2_COL70)  : 70 (COL70_B=70, COL70_H=70, COL70_T)
-!   [G3] SEC 13 (DOM_G3_WEB50)  : 50// (WEB_B=50, WEB_H=50, WEB_T)
-!   [G4] SEC 14 (DOM_G4_TOWER50): 50/3 (TOWER_B=50, TOWER_H=50, TOWER_T)
-!   [G6] MASS21 (DOM_G6_PLATE)  :  (T_PLATE, baseline 4.0mm = 1163.6 kg)
-!   [AUX]SEC 15 (30x30x3), SEC 16 (230x230), SEC 17 (210x190)
-! 4 Standard Load Cases (GB/T 3811-2008 + JT/T 1430-2022):
-!   LC1: A  ( +  + 1600kg: 800kg + 400kg + 400kg)
-!   LC2: B +6 ( +  + 800kg + 400kg + Z6)
-!   LC3: 1.25 ( +  + 1.25*1600kg = 2000kg)
-!   LC4: 1.50 ( +  + 1.50*1600kg = 2400kg)
+! CAD_CAE_SYNC_VERSION: V0
+! PROJECT_ID: JC_GD_NG_INTELLIGENT_DESIGN
+! STANDALONE_EXPORT: Ready for direct /INPUT in ANSYS Mechanical APDL 18.0+ GUI or -b batch mode.
+! ==============================================================================
+! JC-GD-NG Bridge Inspection Vehicle - 8-Domain Static, 12-Mode Modal & Dual-Standard Fatigue APDL Template
+! Unit System (STRICT LOCK): mm - N - MPa - tonne - s (Consistent SI-mm)
+!   Length: mm | Force: N | Stress: MPa (N/mm^2) | Density: tonne/mm^3 | Accel: mm/s^2
+!   1 tonne = 1000 kg | Q355B Baseline: E = 2.06E5 MPa, nu = 0.28, rho = 7.85E-9 tonne/mm^3
+! Source Geometry: 100% faithful 1022-KP / 1419-line 3D spatial truss skeleton
+!   - BC_MODE = 3: Symmetric 4-pin main supports at Y=0 (Left pins + Right rollers, ALL 4 ROTZ free)
+!   - GRAV_Y = +9806.65 mm/s^2: Positive reference acceleration -> true -Y downward gravity
+!   - Exact 8-Corner Signed Cyclic Fatigue Engine (LC6 Empty <-> LC1 Rated Full, G1..G5 + DOM_G3_FIXED)
+!     * Steel: GB/T 3811-2008 Sec 5.8 (Tables 31 & 33 E1..E8) + GB 50017-2017 Ch 16 (Z7/K3 & Z10/K4)
+!     * Aluminum (TRUSS_E < 1.0E5): GB 50429 / Eurocode 9 welded hollow-section stress-range method (m=3.4)
 ! ==============================================================================
 
 FINISH
@@ -26,25 +22,25 @@ FINISH
 
 ! --- [1] DESIGN PARAMETERS (override via /INPUT,params_override.mac if present) ---
 ! Domain G1: Upper Chord (mm)
-UPPER_B = 70
-UPPER_H = 70
-UPPER_T = 5
+UPPER_B = 70.0
+UPPER_H = 70.0
+UPPER_T = 5.0
 ! Domain G2: Lower Chord (mm)
-LOWER_B = 70
-LOWER_H = 70
-LOWER_T = 5
+LOWER_B = 70.0
+LOWER_H = 70.0
+LOWER_T = 5.0
 ! Domain G2C: 70-series Vertical End Columns (mm, outer 70x70 locked per Stage 1 SW audit)
 COL70_B = 70.0
 COL70_H = 70.0
-COL70_T = 5
+COL70_T = 5.0
 ! Domain G3_CTRL: Main Truss Controllable 50 Webs (mm, outer 50x50 locked; ~1160kg aligned 1:1 with SW Tier-1 1138kg)
 WEB_B = 50.0
 WEB_H = 50.0
-WEB_T = 5
+WEB_T = 5.0
 ! Domain G4: End Tower 50 Skeleton (3, mm, outer 50x50 locked; ~805kg aligned with SW Tier-1 759kg)
 TOWER_B = 50.0
 TOWER_H = 50.0
-TOWER_T = 5
+TOWER_T = 5.0
 ! Domain G6: Walkway Checker Plates (mm; corrected 2- to true Al density 2700 kg/m^3 -> 26.03 kg)
 !   T_PLATE_MID: Mid horizontal steel plate 35- (316.60 kg @4mm; local 3.5kN bending requires >=3.5mm)
 !   T_PLATE_INC: Inclined L-bent stair treads & side strips 17/16/15- (771.30 kg @4mm)
@@ -99,13 +95,23 @@ MODAL_PRESTRESS = 1
 ! Run cyclic fatigue stress extraction? (1=solve empty dead-load LC6 & extract exact per-element LC6<->LC1 stresses)
 DO_FATIGUE = 1
 ! Render headless 3D PNG contours? (0=fast numeric solve; 1=save white-bg USUM + SCOMB + Fatigue + Modal PNGs)
-DO_PNG = 0
+DO_PNG = 1
+! Dual-Standard Fatigue Parameters (GB/T 3811 E1..E8 -> 1..8, dynamic material tensile strength sigma_b)
+FAT_WORK_CLASS = 4
+FAT_SIGMA_B = 490.0
+PORTAL_SIGMA_B = 490.0
+FAT_DS2E6_K3 = 80.0
+FAT_DS2E6_K4 = 56.0
+FAT_M_SLOPE = 3.0
 
 ! Optional external parameter override file (if present in workdir)
 /INQUIRE,HAS_OVR,EXIST,params_override,mac
 *IF,HAS_OVR,EQ,1,THEN
     /INPUT,params_override,mac
 *ENDIF
+E_STEEL = TRUSS_E
+NU_STEEL = TRUSS_NU
+RHO_STEEL = TRUSS_RHO
 
 ! --- [2] ELEMENT TYPES, MATERIAL & PARAMETRIC SECTIONS ---
 ET,1,BEAM188
@@ -3658,21 +3664,76 @@ SAVE,truss_case,db
     ALLSEL,ALL
 *ENDIF
 
-! --- [9B] CYCLIC FATIGUE STRESS EXTRACTION (LC6 Empty Dead-Load <-> LC1 Full-Load Combo A) ---
-! Follows GB/T 3811-2008 Sec 5.8 (Stress-Ratio) & GB 50017-2017 Ch 16 (Stress-Range).
-! Does NOT use deprecated legacy APDL FTCALC/FP/FS commands.
+! --- [9B] EXACT 8-CORNER SIGNED CYCLIC FATIGUE & DUAL-STANDARD EVALUATION ---
+! Cyclic Loop: LC6 (Empty Dead Load, STEP 6) <---> LC1 (Rated Full Load Combo A, STEP 1)
+! Full Primary-Structure Coverage: G1, G2, G2C, G3 (DOM_G3_WEB50 + DOM_G3_FIXED), G4
+! Strictly avoids deprecated APDL FTCALC/FP/FS commands and avoids SABS sign loss.
+
 *DIM,FAT_DOM_SMIN,ARRAY,5
 *DIM,FAT_DOM_SMAX,ARRAY,5
 *DIM,FAT_DOM_DS,ARRAY,5
 *DIM,FAT_DOM_R,ARRAY,5
 *DIM,FAT_DOM_DSMX,ARRAY,5
+*DIM,FAT_DOM_ALW3,ARRAY,5
+*DIM,FAT_DOM_NFK3,ARRAY,5
+*DIM,FAT_DOM_ALW4,ARRAY,5
+*DIM,FAT_DOM_NFK4,ARRAY,5
+*DIM,FAT_DOM_LIF3,ARRAY,5
+*DIM,FAT_DOM_LIF4,ARRAY,5
+*DIM,FAT_DOM_EID,ARRAY,5
+*DIM,FAT_DOM_X,ARRAY,5
+*DIM,FAT_DOM_Y,ARRAY,5
+*DIM,FAT_DOM_Z,ARRAY,5
 *DO,IDZ,1,5
     FAT_DOM_SMIN(IDZ) = 0.0
     FAT_DOM_SMAX(IDZ) = 0.0
     FAT_DOM_DS(IDZ)   = 0.0
     FAT_DOM_R(IDZ)    = 0.0
     FAT_DOM_DSMX(IDZ) = 0.0
+    FAT_DOM_ALW3(IDZ) = 0.0
+    FAT_DOM_NFK3(IDZ) = 999.0
+    FAT_DOM_ALW4(IDZ) = 0.0
+    FAT_DOM_NFK4(IDZ) = 999.0
+    FAT_DOM_LIF3(IDZ) = 99999.0
+    FAT_DOM_LIF4(IDZ) = 99999.0
+    FAT_DOM_EID(IDZ)  = 0.0
+    FAT_DOM_X(IDZ)    = 0.0
+    FAT_DOM_Y(IDZ)    = 0.0
+    FAT_DOM_Z(IDZ)    = 0.0
 *ENDDO
+
+! Verbatim GB/T 3811-2008 Table 33 base [sigma_-1] (MPa) across E1..E8 & Aluminum EC9 factors
+*DIM,T33_W0,ARRAY,8
+*DIM,T33_K2,ARRAY,8
+*DIM,T33_K3,ARRAY,8
+*DIM,T33_K4,ARRAY,8
+*DIM,AL_CFAC,ARRAY,8
+T33_W0(1) = 298.0, 261.7, 229.8, 201.8, 177.2, 155.6, 136.6, 120.0
+T33_K2(1) = 271.4, 220.3, 178.8, 145.1, 117.8,  95.6,  77.6,  63.0
+T33_K3(1) = 193.9, 157.4, 127.7, 103.7,  84.2,  68.3,  55.4,  45.0
+T33_K4(1) = 116.0,  94.4,  76.6,  62.2,  50.5,  41.0,  33.3,  27.0
+AL_CFAC(1) = 1.55,  1.35,  1.15,  1.00,  0.85,  0.72,  0.60,  0.50
+
+CLS_IDX = NINT(FAT_WORK_CLASS)
+*IF,CLS_IDX,LT,1,THEN
+    CLS_IDX = 4
+*ENDIF
+*IF,CLS_IDX,GT,8,THEN
+    CLS_IDX = 8
+*ENDIF
+FAT_S1_W0 = T33_W0(CLS_IDX)
+FAT_S1_K2 = T33_K2(CLS_IDX)
+FAT_S1_K3 = T33_K3(CLS_IDX)
+FAT_S1_K4 = T33_K4(CLS_IDX)
+AL_FAC_CUR = AL_CFAC(CLS_IDX)
+
+MAT_IS_AL = 0
+*IF,TRUSS_E,LT,100000.0,THEN
+    MAT_IS_AL = 1
+*ENDIF
+S_CAP_TRUSS = 0.75*FAT_SIGMA_B
+AL_ALLOW_K3 = (45.0/1.25)*AL_FAC_CUR
+AL_ALLOW_K4 = (32.0/1.25)*AL_FAC_CUR
 
 *IF,DO_FATIGUE,EQ,1,THEN
     /POST1
@@ -3684,8 +3745,10 @@ SAVE,truss_case,db
     *DIM,ARR_DS,ARRAY,MAX_EID
     *DIM,ARR_SGN,ARRAY,MAX_EID
     *DIM,ARR_DOM,ARRAY,MAX_EID
+    *DIM,TMP_S6,ARRAY,8
+    *DIM,TMP_S1,ARRAY,8
 
-    ! Tag primary structural domain ID per element using named components only (zero hardcoded IDs)
+    ! Tag primary structural domain ID (1..5) per element via named components (includes DOM_G3_FIXED in G3)
     *DO,IDTAG,1,5
         *IF,IDTAG,EQ,1,THEN
             CMSEL,S,DOM_G1_UPPER
@@ -3695,6 +3758,7 @@ SAVE,truss_case,db
             CMSEL,S,DOM_G2_COL70
         *ELSEIF,IDTAG,EQ,4,THEN
             CMSEL,S,DOM_G3_WEB50
+            CMSEL,A,DOM_G3_FIXED
         *ELSE
             CMSEL,S,DOM_G4_TOWER50
         *ENDIF
@@ -3707,11 +3771,12 @@ SAVE,truss_case,db
     *ENDDO
     ALLSEL,ALL
 
-    ! Select primary structural steel elements once to count & store their exact IDs (zero *VGET gaps/warnings!)
+    ! Collect exact primary element IDs once (avoids *VGET warnings across LCLEAR deleted gaps)
     CMSEL,S,DOM_G1_UPPER
     CMSEL,A,DOM_G2_LOWER
     CMSEL,A,DOM_G2_COL70
     CMSEL,A,DOM_G3_WEB50
+    CMSEL,A,DOM_G3_FIXED
     CMSEL,A,DOM_G4_TOWER50
     *GET,N_FAT_EL,ELEM,0,COUNT
     *DIM,FAT_EIDS,ARRAY,N_FAT_EL
@@ -3721,29 +3786,7 @@ SAVE,truss_case,db
         FAT_EIDS(KS) = EC_S
     *ENDDO
 
-    ! LC6 (Empty dead load): per-element sigma_min
-    SET,6
-    ESEL,S,TYPE,,1
-    ETABLE,ERASE
-    ETABLE,SD_I,SMISC,31
-    ETABLE,SBY_I,SMISC,32
-    ETABLE,SBZ_I,SMISC,34
-    ETABLE,SD_J,SMISC,36
-    ETABLE,SBY_J,SMISC,37
-    ETABLE,SBZ_J,SMISC,39
-    SABS,1
-    SADD,SB_I,SBY_I,SBZ_I,1.0,1.0
-    SADD,SC_I,SD_I,SB_I,1.0,1.0
-    SADD,SB_J,SBY_J,SBZ_J,1.0,1.0
-    SADD,SC_J,SD_J,SB_J,1.0,1.0
-    SMAX,S_MIN_E,SC_I,SC_J
-    SABS,0
-    *DO,KS,1,N_FAT_EL
-        EC_S = FAT_EIDS(KS)
-        *GET,ARR_SMIN(EC_S),ELEM,EC_S,ETAB,S_MIN_E
-    *ENDDO
-
-    ! LC2 (Eccentric + Grade-6 Wind): per-element worst working sigma_max2
+    ! Step F1: Extract LC2 (Eccentric + Grade-6 Wind) envelope stress s_max2
     SET,2
     ESEL,S,TYPE,,1
     ETABLE,ERASE
@@ -3765,94 +3808,233 @@ SAVE,truss_case,db
         *GET,ARR_SMX2(EC_S),ELEM,EC_S,ETAB,S_MX2_E
     *ENDDO
 
-    ! LC1 (Combo A Rated Full Load): per-element sigma_max & axial sign
+    ! Step F2: Extract SIGNED axial & biaxial bending stresses for LC6 (Empty) and LC1 (Full)
+    ETABLE,ERASE
+    SABS,0
+    SET,6
+    ESEL,S,TYPE,,1
+    ETABLE,D6I,SMISC,31
+    ETABLE,Y6I,SMISC,32
+    ETABLE,Z6I,SMISC,34
+    ETABLE,D6J,SMISC,36
+    ETABLE,Y6J,SMISC,37
+    ETABLE,Z6J,SMISC,39
+
     SET,1
     ESEL,S,TYPE,,1
-    ETABLE,ERASE
-    ETABLE,SD_I,SMISC,31
-    ETABLE,SBY_I,SMISC,32
-    ETABLE,SBZ_I,SMISC,34
-    ETABLE,SD_J,SMISC,36
-    ETABLE,SBY_J,SMISC,37
-    ETABLE,SBZ_J,SMISC,39
-    SABS,1
-    SADD,SB_I,SBY_I,SBZ_I,1.0,1.0
-    SADD,SC_I,SD_I,SB_I,1.0,1.0
-    SADD,SB_J,SBY_J,SBZ_J,1.0,1.0
-    SADD,SC_J,SD_J,SB_J,1.0,1.0
-    SMAX,S_MAX_E,SC_I,SC_J
-    SABS,0
+    ETABLE,D1I,SMISC,31
+    ETABLE,Y1I,SMISC,32
+    ETABLE,Z1I,SMISC,34
+    ETABLE,D1J,SMISC,36
+    ETABLE,Y1J,SMISC,37
+    ETABLE,Z1J,SMISC,39
+
+    ! Step F3: Exact 8-corner signed stress cycle & full-mesh GB/T 3811 + GB 50017 scan
     *DO,KS,1,N_FAT_EL
         EC_S = FAT_EIDS(KS)
-        *GET,ARR_SMAX(EC_S),ELEM,EC_S,ETAB,S_MAX_E
-        *GET,ARR_SGN(EC_S),ELEM,EC_S,ETAB,SD_I
-    *ENDDO
+        IDM  = NINT(ARR_DOM(EC_S))
+        *GET,D6_V,ELEM,EC_S,ETAB,D6I
+        *GET,Y6_V,ELEM,EC_S,ETAB,Y6I
+        *GET,Z6_V,ELEM,EC_S,ETAB,Z6I
+        *GET,D6J_V,ELEM,EC_S,ETAB,D6J
+        *GET,Y6J_V,ELEM,EC_S,ETAB,Y6J
+        *GET,Z6J_V,ELEM,EC_S,ETAB,Z6J
 
-    ! LC5 (Pure Rated Live Load): exact cyclic nominal stress range Delta_sigma = LC1 - LC6
-    SET,5
-    ESEL,S,TYPE,,1
-    ETABLE,ERASE
-    ETABLE,SD_I,SMISC,31
-    ETABLE,SBY_I,SMISC,32
-    ETABLE,SBZ_I,SMISC,34
-    ETABLE,SD_J,SMISC,36
-    ETABLE,SBY_J,SMISC,37
-    ETABLE,SBZ_J,SMISC,39
-    SABS,1
-    SADD,SB_I,SBY_I,SBZ_I,1.0,1.0
-    SADD,SC_I,SD_I,SB_I,1.0,1.0
-    SADD,SB_J,SBY_J,SBZ_J,1.0,1.0
-    SADD,SC_J,SD_J,SB_J,1.0,1.0
-    SMAX,DS_CYC,SC_I,SC_J
-    SABS,0
-    *DO,KS,1,N_FAT_EL
-        EC_S = FAT_EIDS(KS)
-        *GET,ARR_DS(EC_S),ELEM,EC_S,ETAB,DS_CYC
-    *ENDDO
+        *GET,D1_V,ELEM,EC_S,ETAB,D1I
+        *GET,Y1_V,ELEM,EC_S,ETAB,Y1I
+        *GET,Z1_V,ELEM,EC_S,ETAB,Z1I
+        *GET,D1J_V,ELEM,EC_S,ETAB,D1J
+        *GET,Y1J_V,ELEM,EC_S,ETAB,Y1J
+        *GET,Z1J_V,ELEM,EC_S,ETAB,Z1J
 
-    ! Per-domain controlling cyclic stress extraction (same element for sigma_min, sigma_max, delta_s)
-    *DO,IDOM,1,5
-        *IF,IDOM,EQ,1,THEN
-            CMSEL,S,DOM_G1_UPPER
-        *ELSEIF,IDOM,EQ,2,THEN
-            CMSEL,S,DOM_G2_LOWER
-        *ELSEIF,IDOM,EQ,3,THEN
-            CMSEL,S,DOM_G2_COL70
-        *ELSEIF,IDOM,EQ,4,THEN
-            CMSEL,S,DOM_G3_WEB50
-        *ELSE
-            CMSEL,S,DOM_G4_TOWER50
+        TMP_S6(1) = D6_V + Y6_V + Z6_V
+        TMP_S6(2) = D6_V + Y6_V - Z6_V
+        TMP_S6(3) = D6_V - Y6_V + Z6_V
+        TMP_S6(4) = D6_V - Y6_V - Z6_V
+        TMP_S6(5) = D6J_V + Y6J_V + Z6J_V
+        TMP_S6(6) = D6J_V + Y6J_V - Z6J_V
+        TMP_S6(7) = D6J_V - Y6J_V + Z6J_V
+        TMP_S6(8) = D6J_V - Y6J_V - Z6J_V
+
+        TMP_S1(1) = D1_V + Y1_V + Z1_V
+        TMP_S1(2) = D1_V + Y1_V - Z1_V
+        TMP_S1(3) = D1_V - Y1_V + Z1_V
+        TMP_S1(4) = D1_V - Y1_V - Z1_V
+        TMP_S1(5) = D1J_V + Y1J_V + Z1J_V
+        TMP_S1(6) = D1J_V + Y1J_V - Z1J_V
+        TMP_S1(7) = D1J_V - Y1J_V + Z1J_V
+        TMP_S1(8) = D1J_V - Y1J_V - Z1J_V
+
+        BEST_NF4  = 1.0E6
+        BEST_NF3  = 1.0E6
+        BEST_ALW4 = S_CAP_TRUSS
+        BEST_ALW3 = S_CAP_TRUSS
+        BEST_SMN  = 0.0
+        BEST_SMX  = 0.0
+        BEST_DS   = 0.0
+        BEST_R    = 0.0
+
+        *DO,IC,1,8
+            S6_C = TMP_S6(IC)
+            S1_C = TMP_S1(IC)
+            DS_C = ABS(S1_C - S6_C)
+            A6_C = ABS(S6_C)
+            A1_C = ABS(S1_C)
+            *IF,A1_C,GE,A6_C,THEN
+                SPK_C = S1_C
+                SVL_C = S6_C
+                SMX_C = A1_C
+            *ELSE
+                SPK_C = S6_C
+                SVL_C = S1_C
+                SMX_C = A6_C
+            *ENDIF
+
+            *IF,SMX_C,GT,0.1,THEN
+                RR_C = SVL_C/SPK_C
+                *IF,RR_C,GT,0.999,THEN
+                    RR_C = 0.999
+                *ENDIF
+                *IF,RR_C,LT,-1.0,THEN
+                    RR_C = -1.0
+                *ENDIF
+                SMN_C = RR_C*SMX_C
+            *ELSE
+                RR_C  = 0.0
+                SMN_C = 0.0
+            *ENDIF
+
+            *IF,MAT_IS_AL,EQ,1,THEN
+                ALW3_C = AL_ALLOW_K3
+                ALW4_C = AL_ALLOW_K4
+                DEN_DS = DS_C
+                *IF,DEN_DS,LT,0.1,THEN
+                    DEN_DS = 0.1
+                *ENDIF
+                NF3_C = ALW3_C/DEN_DS
+                NF4_C = ALW4_C/DEN_DS
+            *ELSE
+                *IF,SMX_C,LE,0.5,THEN
+                    ALW3_C = S_CAP_TRUSS
+                    ALW4_C = S_CAP_TRUSS
+                    NF3_C  = 999.0
+                    NF4_C  = 999.0
+                *ELSE
+                    *IF,RR_C,LE,0.0,THEN
+                        ALW3_C = (5.0/(3.0 - 2.0*RR_C))*FAT_S1_K3
+                        ALW4_C = (5.0/(3.0 - 2.0*RR_C))*FAT_S1_K4
+                    *ELSE
+                        DEN3_C = 1.0 - (1.0 - FAT_S1_K3/(0.45*FAT_SIGMA_B))*RR_C
+                        *IF,DEN3_C,LT,0.05,THEN
+                            DEN3_C = 0.05
+                        *ENDIF
+                        ALW3_C = 1.67*FAT_S1_K3/DEN3_C
+                        DEN4_C = 1.0 - (1.0 - FAT_S1_K4/(0.45*FAT_SIGMA_B))*RR_C
+                        *IF,DEN4_C,LT,0.05,THEN
+                            DEN4_C = 0.05
+                        *ENDIF
+                        ALW4_C = 1.67*FAT_S1_K4/DEN4_C
+                    *ENDIF
+                    *IF,ALW3_C,GT,S_CAP_TRUSS,THEN
+                        ALW3_C = S_CAP_TRUSS
+                    *ENDIF
+                    *IF,ALW4_C,GT,S_CAP_TRUSS,THEN
+                        ALW4_C = S_CAP_TRUSS
+                    *ENDIF
+                    NF3_C = ALW3_C/SMX_C
+                    NF4_C = ALW4_C/SMX_C
+                *ENDIF
+            *ENDIF
+
+            TAKE_C = 0
+            *IF,NF4_C,LT,BEST_NF4 - 1.0E-5,THEN
+                TAKE_C = 1
+            *ELSEIF,ABS(NF4_C - BEST_NF4),LE,1.0E-5,THEN
+                *IF,DS_C,GT,BEST_DS,THEN
+                    TAKE_C = 1
+                *ENDIF
+            *ENDIF
+
+            *IF,TAKE_C,EQ,1,THEN
+                BEST_NF4  = NF4_C
+                BEST_NF3  = NF3_C
+                BEST_ALW4 = ALW4_C
+                BEST_ALW3 = ALW3_C
+                BEST_SMN  = SMN_C
+                BEST_SMX  = SMX_C
+                BEST_DS   = DS_C
+                BEST_R    = RR_C
+            *ENDIF
+        *ENDDO
+
+        ARR_SMIN(EC_S) = BEST_SMN
+        ARR_SMAX(EC_S) = BEST_SMX
+        ARR_DS(EC_S)   = BEST_DS
+        ARR_SGN(EC_S)  = D1_V
+
+        ! Update domain-wide maximum cyclic stress range & true minimum safety factor element
+        *IF,BEST_DS,GT,FAT_DOM_DSMX(IDM),THEN
+            FAT_DOM_DSMX(IDM) = BEST_DS
         *ENDIF
-        ESORT,ETAB,DS_CYC,0,1
-        *GET,DS_MAX_D,SORT,0,MAX
-        *GET,EL_CTRL,SORT,0,IMAX
-        SMN_C = ARR_SMIN(EL_CTRL)
-        SMX_C = ARR_SMAX(EL_CTRL)
-        *IF,SMX_C,LT,0.1,THEN
-            R_C = 0.0
-        *ELSE
-            R_C = SMN_C / SMX_C
-            *IF,R_C,GT,0.999,THEN
-                R_C = 0.999
+        UPD_DOM = 0
+        *IF,BEST_SMX,GT,0.5,THEN
+            *IF,BEST_NF4,LT,FAT_DOM_NFK4(IDM) - 1.0E-4,THEN
+                UPD_DOM = 1
+            *ELSEIF,ABS(BEST_NF4 - FAT_DOM_NFK4(IDM)),LE,1.0E-4,THEN
+                *IF,BEST_DS,GT,FAT_DOM_DS(IDM),THEN
+                    UPD_DOM = 1
+                *ENDIF
             *ENDIF
         *ENDIF
-        FAT_DOM_SMIN(IDOM) = SMN_C
-        FAT_DOM_SMAX(IDOM) = SMX_C
-        FAT_DOM_DS(IDOM)   = DS_MAX_D
-        FAT_DOM_R(IDOM)    = R_C
-        FAT_DOM_DSMX(IDOM) = DS_MAX_D
+        *IF,UPD_DOM,EQ,1,THEN
+            FAT_DOM_SMIN(IDM) = BEST_SMN
+            FAT_DOM_SMAX(IDM) = BEST_SMX
+            FAT_DOM_DS(IDM)   = BEST_DS
+            FAT_DOM_R(IDM)    = BEST_R
+            FAT_DOM_ALW3(IDM) = BEST_ALW3
+            FAT_DOM_NFK3(IDM) = BEST_NF3
+            FAT_DOM_ALW4(IDM) = BEST_ALW4
+            FAT_DOM_NFK4(IDM) = BEST_NF4
+            FAT_DOM_EID(IDM)  = EC_S
+            NI_D = NELEM(EC_S,1)
+            NJ_D = NELEM(EC_S,2)
+            FAT_DOM_X(IDM) = 0.5*(NX(NI_D)+NX(NJ_D))
+            FAT_DOM_Y(IDM) = 0.5*(NY(NI_D)+NY(NJ_D))
+            FAT_DOM_Z(IDM) = 0.5*(NZ(NI_D)+NZ(NJ_D))
+            *IF,BEST_DS,LE,1.0,THEN
+                FAT_DOM_LIF3(IDM) = 100000.0
+                FAT_DOM_LIF4(IDM) = 100000.0
+            *ELSE
+                *IF,MAT_IS_AL,EQ,1,THEN
+                    L3_W = 200.0*((45.0/BEST_DS)**3.4)
+                    L4_W = 200.0*((32.0/BEST_DS)**3.4)
+                *ELSE
+                    L3_W = 200.0*((FAT_DS2E6_K3/BEST_DS)**FAT_M_SLOPE)
+                    L4_W = 200.0*((FAT_DS2E6_K4/BEST_DS)**FAT_M_SLOPE)
+                *ENDIF
+                *IF,L3_W,GT,100000.0,THEN
+                    L3_W = 100000.0
+                *ENDIF
+                *IF,L4_W,GT,100000.0,THEN
+                    L4_W = 100000.0
+                *ENDIF
+                FAT_DOM_LIF3(IDM) = L3_W
+                FAT_DOM_LIF4(IDM) = L4_W
+            *ENDIF
+        *ENDIF
     *ENDDO
 
-    ! Export full primary-steel element cyclic stress spectrum CSV for deterministic C#/Python post-processing
+    ! Step F4: Export full primary-structure cyclic stress spectrum CSV (includes DOM_G3_FIXED)
     CMSEL,S,DOM_G1_UPPER
     CMSEL,A,DOM_G2_LOWER
     CMSEL,A,DOM_G2_COL70
     CMSEL,A,DOM_G3_WEB50
+    CMSEL,A,DOM_G3_FIXED
     CMSEL,A,DOM_G4_TOWER50
     *GET,N_FAT_EL,ELEM,0,COUNT
     *CFOPEN,fatigue_elem_stress,csv
     *VWRITE,'elem_id','dom_id','s_min','s_max1','s_max2','delta_s','ax_sgn','x_mm','y_mm','z_mm'
-    (A7,',',A6,',',A5,',',A6,',',A6,',',A7,',',A6,',',A4,',',A4,',',A4)
+(A7,',',A6,',',A5,',',A6,',',A6,',',A7,',',A6,',',A4,',',A4,',',A4)
     EC_F = 0
     *DO,KF,1,N_FAT_EL
         EC_F = ELNEXT(EC_F)
@@ -3868,12 +4050,13 @@ SAVE,truss_case,db
         FY_C = 0.5*(NY(NI_F)+NY(NJ_F))
         FZ_C = 0.5*(NZ(NI_F)+NZ(NJ_F))
         *VWRITE,EC_F,V_DM,V_MN,V_M1,V_M2,V_DS,V_SG,FX_C,FY_C,FZ_C
-        (F8.0,',',F3.0,',',F9.3,',',F9.3,',',F9.3,',',F9.3,',',F9.2,',',F9.1,',',F9.1,',',F9.1)
+(F8.0,',',F3.0,',',F9.3,',',F9.3,',',F9.3,',',F9.3,',',F9.2,',',F9.1,',',F9.1,',',F9.1)
     *ENDDO
     *CFCLOS
 
-    ! Render 3D Fatigue Cyclic Stress Range Contour PNG (truss_case002.png)
+    ! Step F5: Render 3D Fatigue Cyclic Stress Range Contour PNG on STEP 5 (LC5 = LC1 - LC6)
     *IF,DO_PNG,EQ,1,THEN
+        SET,5
         /GRAPHICS,POWER
         /ESHAPE,2.2
         /TYPE,1,3
@@ -4286,3 +4469,113 @@ FAT_G4_R   = FAT_DOM_R(5)
 ('max_total_displacement_mm,',F10.3,',mm')
 *CFCLOS
 FINISH
+
+! --- [12] WRITE DEDICATED DUAL-STANDARD FATIGUE VERIFICATION REPORT (fatigue_summary.txt) ---
+PORTAL_R_CYC = 0.0
+*IF,PORTAL_S_LC1,GT,0.1,THEN
+    PORTAL_R_CYC = PORTAL_S_LC6/PORTAL_S_LC1
+    *IF,PORTAL_R_CYC,GT,0.999,THEN
+        PORTAL_R_CYC = 0.999
+    *ENDIF
+*ENDIF
+S_CAP_PORT = 0.75*PORTAL_SIGMA_B
+DEN_P3 = 1.0 - (1.0 - FAT_S1_K3/(0.45*PORTAL_SIGMA_B))*PORTAL_R_CYC
+*IF,DEN_P3,LT,0.05,THEN
+    DEN_P3 = 0.05
+*ENDIF
+PORT_ALW_K3 = 1.67*FAT_S1_K3/DEN_P3
+*IF,PORT_ALW_K3,GT,S_CAP_PORT,THEN
+    PORT_ALW_K3 = S_CAP_PORT
+*ENDIF
+DEN_P4 = 1.0 - (1.0 - FAT_S1_K4/(0.45*PORTAL_SIGMA_B))*PORTAL_R_CYC
+*IF,DEN_P4,LT,0.05,THEN
+    DEN_P4 = 0.05
+*ENDIF
+PORT_ALW_K4 = 1.67*FAT_S1_K4/DEN_P4
+*IF,PORT_ALW_K4,GT,S_CAP_PORT,THEN
+    PORT_ALW_K4 = S_CAP_PORT
+*ENDIF
+PORT_NF_K3 = PORT_ALW_K3/PORTAL_S_LC1
+PORT_NF_K4 = PORT_ALW_K4/PORTAL_S_LC1
+*IF,PORTAL_DS_CYC,LE,1.0,THEN
+    PORT_LIF4_W = 100000.0
+*ELSE
+    PORT_LIF4_W = 200.0*((FAT_DS2E6_K4/PORTAL_DS_CYC)**FAT_M_SLOPE)
+    *IF,PORT_LIF4_W,GT,100000.0,THEN
+        PORT_LIF4_W = 100000.0
+    *ENDIF
+*ENDIF
+
+MIN_NF_K3 = PORT_NF_K3
+MIN_NF_K4 = PORT_NF_K4
+MAX_DS_ALL = PORTAL_DS_CYC
+CTRL_DOM_ID = 5.5
+*DO,IDM,1,5
+    *IF,FAT_DOM_NFK3(IDM),LT,MIN_NF_K3,THEN
+        MIN_NF_K3 = FAT_DOM_NFK3(IDM)
+    *ENDIF
+    *IF,FAT_DOM_NFK4(IDM),LT,MIN_NF_K4,THEN
+        MIN_NF_K4 = FAT_DOM_NFK4(IDM)
+        CTRL_DOM_ID = IDM
+    *ENDIF
+    *IF,FAT_DOM_DSMX(IDM),GT,MAX_DS_ALL,THEN
+        MAX_DS_ALL = FAT_DOM_DSMX(IDM)
+    *ENDIF
+*ENDDO
+
+*CFOPEN,fatigue_summary,txt
+*VWRITE,CLS_IDX,MAT_IS_AL,N_FAT_EL,FAT_SIGMA_B,FAT_S1_K3,FAT_S1_K4
+('FATIGUE_CONFIG: WORK_CLASS=E',F2.0,' IS_AL=',F2.0,' ELEMS=',F6.0,' SIGMA_B=',F6.1,' S1_K3=',F6.1,' S1_K4=',F6.1)
+*VWRITE,MIN_NF_K3,MIN_NF_K4,MAX_DS_ALL,CTRL_DOM_ID
+('FATIGUE_OVERALL: MIN_NF_K3=',F7.2,' MIN_NF_K4=',F7.2,' MAX_DELTA_S=',F7.2,' CTRL_DOM=',F4.1)
+*DO,IDM,1,5
+    V_EID  = FAT_DOM_EID(IDM)
+    V_SMN  = FAT_DOM_SMIN(IDM)
+    V_SMX  = FAT_DOM_SMAX(IDM)
+    V_DS   = FAT_DOM_DS(IDM)
+    V_DSMX = FAT_DOM_DSMX(IDM)
+    V_RR   = FAT_DOM_R(IDM)
+    V_AK3  = FAT_DOM_ALW3(IDM)
+    V_NK3  = FAT_DOM_NFK3(IDM)
+    V_AK4  = FAT_DOM_ALW4(IDM)
+    V_NK4  = FAT_DOM_NFK4(IDM)
+    V_LF4  = FAT_DOM_LIF4(IDM)
+    V_XC   = FAT_DOM_X(IDM)
+    V_YC   = FAT_DOM_Y(IDM)
+    V_ZC   = FAT_DOM_Z(IDM)
+    *VWRITE,IDM,V_EID,V_SMN,V_SMX,V_DS,V_DSMX,V_RR,V_AK3,V_NK3,V_AK4,V_NK4,V_LF4,V_XC,V_YC,V_ZC
+('DOM_',F2.0,': ELEM=',F6.0,' SMIN=',F7.2,' SMAX=',F7.2,' DS=',F6.2,' DSMX=',F6.2,' R=',F6.3,' K3=(',F6.1,',nf=',F6.2,') K4=(',F6.1,',nf=',F6.2,') LIFE_1E4=',F8.1,' XYZ=(',F7.1,',',F6.1,',',F6.1,')')
+*ENDDO
+*VWRITE,PORTAL_S_LC6,PORTAL_S_LC1,PORTAL_DS_CYC,PORTAL_R_CYC,PORT_ALW_K3,PORT_NF_K3,PORT_ALW_K4,PORT_NF_K4,PORT_LIF4_W
+('DOM_G5_PORTAL: SMIN=',F7.2,' SMAX=',F7.2,' DS=',F6.2,' R=',F6.3,' K3=(',F6.1,',nf=',F6.2,') K4=(',F6.1,',nf=',F6.2,') LIFE_1E4=',F8.1)
+*CFCLOS
+
+! --- [13] INTERACTIVE ANSYS GUI AUTO-CONTOUR DISPLAY (Skipped automatically in -b batch mode) ---
+*GET,IS_INTR,ACTIVE,0,INT
+*IF,IS_INTR,EQ,2,THEN
+    /POST1
+    /SHOW,TERM
+    /RGB,INDEX,100,100,100,0
+    /RGB,INDEX,0,0,0,15
+    /ESHAPE,1
+    /DSCALE,1,OFF
+    /VIEW,1,1.0,0.55,1.25
+    /VUP,1,Y
+    /AUTO,1
+    CMSEL,S,DOM_G1_UPPER
+    CMSEL,A,DOM_G2_LOWER
+    CMSEL,A,DOM_G2_COL70
+    CMSEL,A,DOM_G3_WEB50
+    CMSEL,A,DOM_G3_FIXED
+    CMSEL,A,DOM_G4_TOWER50
+    NSLE,S
+    *IF,DO_FATIGUE,EQ,1,THEN
+        SET,5
+        /TITLE,JC-GD-NG 3D Fatigue Cyclic Stress Range Delta-Sigma (MPa, LC6<->LC1)
+    *ELSE
+        SET,2
+        /TITLE,JC-GD-NG LC2 3D Equivalent Stress (MPa)
+    *ENDIF
+    PLNSOL,S,EQV,0
+    ALLSEL,ALL
+*ENDIF

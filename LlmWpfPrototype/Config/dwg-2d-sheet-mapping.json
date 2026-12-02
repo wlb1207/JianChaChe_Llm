@@ -1,0 +1,7198 @@
+{
+  "schemaVersion": "2.1-stage1-audited",
+  "description": "不伸缩单层桥梁检查车全套14张2D生产图纸精确DXF句柄与8域/4分区参数映射规范（经Stage 1独立审计与AutoCAD 2024实测修订定稿）",
+  "masterTemplates": {
+    "trussMasterFileName": "总图及桁架.dwg",
+    "portalMasterFileName": "门架图(1月14改）.dwg",
+    "defaultSourceDirectory": "E:\\智能检查车项目\\检查车基本类型及其典型产品CAD图纸2026.3.25\\不伸缩单层检查车",
+    "acCoreConsoleDefaultPath": "E:\\CAD2024\\Autodesk\\AutoCAD 2024\\accoreconsole.exe",
+    "sheetCountTotal": 14,
+    "defaultElectroMechanicalMassKg": 1590.0,
+    "movablePortalGuideWheelMassKg": 70.0
+  },
+  "sheets": [
+    {
+      "id": "S01",
+      "pageIndex": 1,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.0",
+      "name": "总图（盘龙柳江特大桥检查车）",
+      "plotWindow": [
+        2193200,
+        74300,
+        2224300,
+        96400
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S02",
+      "pageIndex": 2,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.1 (1/2)",
+      "name": "桁架1（1/2）",
+      "plotWindow": [
+        2228200,
+        20250,
+        2249100,
+        35100
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S03",
+      "pageIndex": 3,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.1 (2/2)",
+      "name": "桁架1（2/2）",
+      "plotWindow": [
+        2250050,
+        20400,
+        2270850,
+        35250
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S04",
+      "pageIndex": 4,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.2 (1/3)",
+      "name": "桁架2（1/3）",
+      "plotWindow": [
+        2225750,
+        78150,
+        2251750,
+        96600
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S05",
+      "pageIndex": 5,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.2 (2/3)",
+      "name": "桁架2（2/3）",
+      "plotWindow": [
+        2254700,
+        78100,
+        2280650,
+        96550
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S06",
+      "pageIndex": 6,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.2 (3/3)",
+      "name": "桁架2（3/3）",
+      "plotWindow": [
+        2282050,
+        77950,
+        2308050,
+        96400
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S07",
+      "pageIndex": 7,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.3",
+      "name": "桁架3（端塔/爬梯段）",
+      "plotWindow": [
+        2271100,
+        20450,
+        2284550,
+        30050
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S08",
+      "pageIndex": 8,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "JC4.2.1.3.1",
+      "name": "翻盖门（上下爬梯）",
+      "plotWindow": [
+        2271530,
+        16270,
+        2275390,
+        19040
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S09",
+      "pageIndex": 9,
+      "dwgKey": "truss",
+      "file": "总图及桁架.dwg",
+      "docNoOriginal": "THHJCWXPT.1-01-18",
+      "name": "出入口踏板（上下爬梯）",
+      "plotWindow": [
+        2275570,
+        15000,
+        2281320,
+        19120
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S10",
+      "pageIndex": 10,
+      "dwgKey": "portal",
+      "file": "门架图(1月14改）.dwg",
+      "docNoOriginal": "JC4.2.2",
+      "name": "固定门架",
+      "plotWindow": [
+        2193250,
+        24150,
+        2202580,
+        30820
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S11",
+      "pageIndex": 11,
+      "dwgKey": "portal",
+      "file": "门架图(1月14改）.dwg",
+      "docNoOriginal": "JC4.2.2.1",
+      "name": "吊板",
+      "plotWindow": [
+        2202605,
+        30255,
+        2203235,
+        30710
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S12",
+      "pageIndex": 12,
+      "dwgKey": "portal",
+      "file": "门架图(1月14改）.dwg",
+      "docNoOriginal": "JC4.2.2.2",
+      "name": "支撑连接杆",
+      "plotWindow": [
+        2203340,
+        28450,
+        2206550,
+        30740
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S13",
+      "pageIndex": 13,
+      "dwgKey": "portal",
+      "file": "门架图(1月14改）.dwg",
+      "docNoOriginal": "JC4.2.3 (页A)",
+      "name": "活动门架（左图）",
+      "plotWindow": [
+        2206850,
+        24250,
+        2216200,
+        30930
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    },
+    {
+      "id": "S14",
+      "pageIndex": 14,
+      "dwgKey": "portal",
+      "file": "门架图(1月14改）.dwg",
+      "docNoOriginal": "JC4.2.3 (页B)",
+      "name": "活动门架（右图）",
+      "plotWindow": [
+        2216650,
+        24320,
+        2226020,
+        30980
+      ],
+      "paperSize": "ISO full bleed A3 (420.00 x 297.00 毫米)",
+      "plotStyle": "monochrome.ctb"
+    }
+  ],
+  "titleBlock": {
+    "companyNames": [
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA52",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S02",
+        "dwgKey": "truss",
+        "handle": "335032",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S03",
+        "dwgKey": "truss",
+        "handle": "33542D",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S04",
+        "dwgKey": "truss",
+        "handle": "2F6505",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S05",
+        "dwgKey": "truss",
+        "handle": "3035AF",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S06",
+        "dwgKey": "truss",
+        "handle": "306086",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S07",
+        "dwgKey": "truss",
+        "handle": "33580F",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S08",
+        "dwgKey": "truss",
+        "handle": "335C59",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\W0.7;\\C256;{value}}",
+        "longNameWidthFactor": 0.52,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S09",
+        "dwgKey": "truss",
+        "handle": "335E3F",
+        "entityType": "ATTDEF",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "attdef_tag_prompt",
+        "stripSpacesForTag": true
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "handle": "32CA48",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S11",
+        "dwgKey": "portal",
+        "handle": "31DB61",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S12",
+        "dwgKey": "portal",
+        "handle": "31EE87",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;\\W0.7;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "32CA49",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "handle": "32CA4A",
+        "entityType": "MTEXT",
+        "original": "武桥工业装备有限责任公司",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "longNameWidthFactor": 0.58,
+        "longNameCharThreshold": 13
+      }
+    ],
+    "bridgeProjectBanners": [
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA88",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+        "original": "盘龙柳江特大桥检查车"
+      }
+    ],
+    "drawingNumbers": [
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA51",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.0",
+        "suffix": ".0",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S02",
+        "dwgKey": "truss",
+        "handle": "335030",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;\\W0.7;{value}}",
+        "original": "JC4.2.1.1",
+        "suffix": ".1.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S03",
+        "dwgKey": "truss",
+        "handle": "335475",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;\\W0.7;{value}}",
+        "original": "JC4.2.1.1",
+        "suffix": ".1.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S04",
+        "dwgKey": "truss",
+        "handle": "2F6503",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.1.2",
+        "suffix": ".1.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S05",
+        "dwgKey": "truss",
+        "handle": "30D06B",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.1.2",
+        "suffix": ".1.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S06",
+        "dwgKey": "truss",
+        "handle": "30D06F",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.1.2",
+        "suffix": ".1.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S07",
+        "dwgKey": "truss",
+        "handle": "335849",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;\\W0.7;{value}}",
+        "original": "JC4.2.1.3",
+        "suffix": ".1.3",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S08",
+        "dwgKey": "truss",
+        "handle": "335C55",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;\\W0.7;\\C256;{value}}",
+        "original": "JC4.2.1.3.1",
+        "suffix": ".1.3.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S09",
+        "dwgKey": "truss",
+        "handle": "335E4A",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "THHJCWXPT.1-01-18",
+        "suffix": ".1.3.2",
+        "isLegacyFix": true
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "handle": "31A05E",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.2",
+        "suffix": ".2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S11",
+        "dwgKey": "portal",
+        "handle": "31DB68",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.2.1",
+        "suffix": ".2.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S12",
+        "dwgKey": "portal",
+        "handle": "31EE8E",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.2.2",
+        "suffix": ".2.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "3213BE",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.3",
+        "suffix": ".3",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "handle": "31F353",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{\\fFangSong_GB2312|b0|i0|c134|p48;{value}}",
+        "original": "JC4.2.3",
+        "suffix": ".3.1",
+        "isLegacyFix": true
+      }
+    ],
+    "crossRefDrawingNumbers": [
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA5F",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".1",
+        "original": "JC4.2.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA60",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".2",
+        "original": "JC42.2",
+        "isLegacyFix": true
+      },
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA67",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".3",
+        "original": "JC4.2.3",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA7A",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".4",
+        "original": "JC4.2.4",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA7B",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".5",
+        "original": "JC4.2.5",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "handle": "2ECA7C",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".6",
+        "original": "JC4.2.6",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "handle": "31DB6D",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".2.1",
+        "original": "JC4.2.2.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "handle": "31ECFC",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".2.2",
+        "original": "JC4.2.2.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "3213C2",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".3.1",
+        "original": "JC4.2.3.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "32C089",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".3.2",
+        "original": "JC4.2.3.2",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "32C08A",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".3.3",
+        "original": "JC4.2.3.3",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "handle": "31F6E2",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".2.1",
+        "original": "JC4.2.2.1",
+        "isLegacyFix": false
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "handle": "31F6F7",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "suffix": ".2.2",
+        "original": "JC4.2.2.2",
+        "isLegacyFix": false
+      }
+    ],
+    "pageNumbers": [
+      {
+        "sheet": "S01",
+        "dwgKey": "truss",
+        "pageIndex": 1,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "2ECA1A",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "2ECA25",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S02",
+        "dwgKey": "truss",
+        "pageIndex": 2,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "335020",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "33502B",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S03",
+        "dwgKey": "truss",
+        "pageIndex": 3,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "3353F7",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "335402",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S04",
+        "dwgKey": "truss",
+        "pageIndex": 4,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "2F64F2",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "2F64FD",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S05",
+        "dwgKey": "truss",
+        "pageIndex": 5,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "30357A",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "303585",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S06",
+        "dwgKey": "truss",
+        "pageIndex": 6,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "306072",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "30607D",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S07",
+        "dwgKey": "truss",
+        "pageIndex": 7,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "3357D9",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "3357E4",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S08",
+        "dwgKey": "truss",
+        "pageIndex": 8,
+        "totalPages": 14,
+        "mode": "combined",
+        "totalHandle": "335C50",
+        "totalEntityType": "MTEXT",
+        "totalFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S09",
+        "dwgKey": "truss",
+        "pageIndex": 9,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "335E39",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "335E44",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "pageIndex": 10,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "319D1C",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "319D27",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S11",
+        "dwgKey": "portal",
+        "pageIndex": 11,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "31DB52",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "31DB5D",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S12",
+        "dwgKey": "portal",
+        "pageIndex": 12,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "31EE78",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "31EE83",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "pageIndex": 13,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "321337",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "321342",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "pageIndex": 14,
+        "totalPages": 14,
+        "mode": "split",
+        "totalHandle": "31F2CC",
+        "totalEntityType": "TEXT",
+        "totalFormatWrapper": "{value}",
+        "currentHandle": "31F2D7",
+        "currentEntityType": "TEXT",
+        "currentFormatWrapper": "{value}"
+      }
+    ],
+    "sheetTotalWeights": [
+      {
+        "sheet": "S03",
+        "dwgKey": "truss",
+        "handle": "33546E",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "636",
+        "rule": "SUM(S03_BOM_total)"
+      },
+      {
+        "sheet": "S05",
+        "dwgKey": "truss",
+        "handle": "3035FB",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "499.6",
+        "rule": "SUM(S05_BOM_total)"
+      },
+      {
+        "sheet": "S07",
+        "dwgKey": "truss",
+        "handle": "335846",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "198",
+        "rule": "SUM(S07_BOM_total)"
+      },
+      {
+        "sheet": "S08",
+        "dwgKey": "truss",
+        "handle": "335CE3",
+        "entityType": "MTEXT",
+        "updateMode": "mtext",
+        "formatWrapper": "{value}",
+        "original": "6.9",
+        "rule": "SUM(S08_BOM_total)"
+      },
+      {
+        "sheet": "S09",
+        "dwgKey": "truss",
+        "handle": "335E4D",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "15.4",
+        "rule": "SUM(S09_BOM_total)"
+      },
+      {
+        "sheet": "S10",
+        "dwgKey": "portal",
+        "handle": "319D9B",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "390",
+        "rule": "SUM(S10_BOM_total)"
+      },
+      {
+        "sheet": "S11",
+        "dwgKey": "portal",
+        "handle": "31DB67",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "4",
+        "rule": "4.0 * rho(PortalMat)/7850"
+      },
+      {
+        "sheet": "S12",
+        "dwgKey": "portal",
+        "handle": "31EE8D",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "29.2",
+        "rule": "SUM(S12_BOM_total)"
+      },
+      {
+        "sheet": "S13",
+        "dwgKey": "portal",
+        "handle": "3213AC",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "490",
+        "rule": "S14_total + 30(底导向轮) + 40(侧导向轮)"
+      },
+      {
+        "sheet": "S14",
+        "dwgKey": "portal",
+        "handle": "31F341",
+        "entityType": "TEXT",
+        "updateMode": "text",
+        "formatWrapper": "{value}",
+        "original": "420",
+        "rule": "SUM(S14_BOM_total)"
+      }
+    ]
+  },
+  "s01TechParamTable": [
+    {
+      "field": "vehicleSelfWeight",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECD8E",
+      "entityType": "TEXT",
+      "kind": "vehicle_self_weight",
+      "original": "4500kg"
+    },
+    {
+      "field": "ratedLiveLoad",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECAA2",
+      "entityType": "TEXT",
+      "kind": "rated_live_load",
+      "original": "≤1600kg"
+    },
+    {
+      "field": "midLiveLoad",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECAA1",
+      "entityType": "TEXT",
+      "kind": "mid_live_load",
+      "original": "≤800kg"
+    },
+    {
+      "field": "endLiveLoad",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECABE",
+      "entityType": "TEXT",
+      "kind": "end_live_load",
+      "original": "≤400kg"
+    },
+    {
+      "field": "portalMaterials",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECAB1",
+      "entityType": "TEXT",
+      "kind": "portal_material_desc",
+      "original": "龙门及及驱动系统结构 Q355B、Q235B、45等"
+    },
+    {
+      "field": "trussMaterials",
+      "sheet": "S01",
+      "dwgKey": "truss",
+      "handle": "2ECAB3",
+      "entityType": "TEXT",
+      "kind": "truss_material_desc",
+      "original": "桁架系统 杆件、板：6061-T6，花纹板：3003",
+      "longTextWidthFactor41": 0.6,
+      "longTextCharThreshold": 24
+    }
+  ],
+  "singlePartTitleFields": {
+    "S11": {
+      "dwgKey": "portal",
+      "materialHandle": "31DB62",
+      "materialEntityType": "MTEXT",
+      "materialFormatWrapper": "{\\fSimSun|b0|i0|c134|p2;{value}}",
+      "zone": "Portal",
+      "unitWeightRefSheet": "S11"
+    }
+  },
+  "subAssemblyBomTables": {
+    "S13": [
+      {
+        "itemNo": 1,
+        "dwgKey": "portal",
+        "unitHandle": "3213A2",
+        "totalHandle": "3213A3",
+        "refSheet": "S14",
+        "qty": 1
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "portal",
+        "unitHandle": "3213A0",
+        "totalHandle": "3213A1",
+        "staticUnitKg": 7.5,
+        "qty": 4
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "portal",
+        "unitHandle": "32139E",
+        "totalHandle": "32139F",
+        "staticUnitKg": 10.0,
+        "qty": 4
+      }
+    ]
+  },
+  "bomTables": {
+    "S03": [
+      {
+        "itemNo": 1,
+        "dwgKey": "truss",
+        "domain": "G2C_COL70",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "方管70X70X5-1530",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管70X70X{Col70T}-1530",
+        "specCell": {
+          "handle": "335443",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335444",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335462",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335463",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1530
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "truss",
+        "domain": "G1_UPPER",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管70X70X5-379",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{UpperB}X{UpperH}X{UpperT}-379",
+        "specCell": {
+          "handle": "335658",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335477",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335460",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335461",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          379
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "truss",
+        "domain": "G1_UPPER_WALL",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管70X70X5-1603",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管70X70X{UpperT}-1603",
+        "specCell": {
+          "handle": "335659",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335478",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33545E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33545F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1603
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "truss",
+        "domain": "G1_UPPER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-5652",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{UpperB}X{UpperH}X{UpperT}-5652",
+        "specCell": {
+          "handle": "33565A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335479",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335464",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335465",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          5652
+        ]
+      },
+      {
+        "itemNo": 5,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-1576",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1576",
+        "specCell": {
+          "handle": "3354C7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354CB",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354C9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354CA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1576
+        ]
+      },
+      {
+        "itemNo": 6,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "10",
+        "qtyNumeric": 10.0,
+        "originalSpec": "方管50X50X5-1530",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1530",
+        "specCell": {
+          "handle": "33565B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33550F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33550D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33550E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1530
+        ]
+      },
+      {
+        "itemNo": 7,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "方管50X50X5-1748",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1748",
+        "specCell": {
+          "handle": "33565C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354CF",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354CD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354CE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1748
+        ]
+      },
+      {
+        "itemNo": 8,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "10X55X550",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33565D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354D3",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354D1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354D2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          55,
+          550,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 9,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "10X223X318",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33565E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354D7",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354D5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354D6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          223,
+          318,
+          0.99
+        ]
+      },
+      {
+        "itemNo": 10,
+        "dwgKey": "truss",
+        "domain": "G1_RED_TUBE",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-1280",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管70X70X5-{RedTubeLen}",
+        "specCell": {
+          "handle": "33565F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335512",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335511",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335513",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1280
+        ]
+      },
+      {
+        "itemNo": 11,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-1125",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1125",
+        "specCell": {
+          "handle": "33546F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335467",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335514",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1125
+        ]
+      },
+      {
+        "itemNo": 12,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-1180",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1180",
+        "specCell": {
+          "handle": "335661",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547A",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335466",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335515",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1180
+        ]
+      },
+      {
+        "itemNo": 13,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-5267",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-5267",
+        "specCell": {
+          "handle": "335660",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33546C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33546D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          5267
+        ]
+      },
+      {
+        "itemNo": 14,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "方管50X50X5-165",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-165",
+        "specCell": {
+          "handle": "3354D8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354DC",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354DA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354DB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          165
+        ]
+      },
+      {
+        "itemNo": 15,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "9",
+        "qtyNumeric": 9.0,
+        "originalSpec": "方管50X50X5-1200",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1200",
+        "specCell": {
+          "handle": "335662",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33546A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33546B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1200
+        ]
+      },
+      {
+        "itemNo": 16,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-1280",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1280",
+        "specCell": {
+          "handle": "335663",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354DF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354E0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1280
+        ]
+      },
+      {
+        "itemNo": 17,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "连接板20X120X180",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "3354DD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354E1",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354E4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354E5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          120,
+          180,
+          0.96
+        ]
+      },
+      {
+        "itemNo": 18,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "筋板10X170X100",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "3354E2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354E6",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354EB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354EC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          170,
+          100,
+          0.88
+        ]
+      },
+      {
+        "itemNo": 19,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-1335",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1335",
+        "specCell": {
+          "handle": "335664",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354E9",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354ED",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354EE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1335
+        ]
+      },
+      {
+        "itemNo": 20,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "9",
+        "qtyNumeric": 9.0,
+        "originalSpec": "方管50X50X5-1280",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1280",
+        "specCell": {
+          "handle": "335665",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354EA",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354F1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354F2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1280
+        ]
+      },
+      {
+        "itemNo": 21,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-1535",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1535",
+        "specCell": {
+          "handle": "335666",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354F0",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354F5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354F6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1535
+        ]
+      },
+      {
+        "itemNo": 22,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-738",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-738",
+        "specCell": {
+          "handle": "335667",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354F4",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335468",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335469",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          738
+        ]
+      },
+      {
+        "itemNo": 23,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-1260",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1260",
+        "specCell": {
+          "handle": "335668",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33547F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335472",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335473",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1260
+        ]
+      },
+      {
+        "itemNo": 24,
+        "dwgKey": "truss",
+        "domain": "G7_GUARD",
+        "zone": "Guardrail",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管30X30X3-5270+2*364+2*440",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{GuardrailB}X{GuardrailB}X{GuardrailT}-5270+2*364+2*440",
+        "specCell": {
+          "handle": "335669",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335480",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335735",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335736",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          30,
+          30,
+          3,
+          6878
+        ]
+      },
+      {
+        "itemNo": 25,
+        "dwgKey": "truss",
+        "domain": "G7_GUARD",
+        "zone": "Guardrail",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管30X30X3-5270+2*600+2*431",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{GuardrailB}X{GuardrailB}X{GuardrailT}-5270+2*600+2*431",
+        "specCell": {
+          "handle": "335519",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354FA",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354F8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354F9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          30,
+          30,
+          3,
+          7332
+        ]
+      },
+      {
+        "itemNo": 26,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "花纹板-4X100X7824",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X100X7824",
+        "specCell": {
+          "handle": "335470",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3354FE",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354FC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3354FD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          7824,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 27,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "10X184X335",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33566A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335501",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3354FF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335500",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          184,
+          335,
+          0.96
+        ]
+      },
+      {
+        "itemNo": 28,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方管50X50X5-1336",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1336",
+        "specCell": {
+          "handle": "3356FE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335506",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335504",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335505",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1336
+        ]
+      },
+      {
+        "itemNo": 29,
+        "dwgKey": "truss",
+        "domain": "G8_FLANGE_EXCL",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "法兰板25X230X230",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335485",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335516",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335489",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33548A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          25,
+          230,
+          230,
+          0.98
+        ]
+      },
+      {
+        "itemNo": 30,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "16",
+        "qtyNumeric": 16.0,
+        "originalSpec": "筋板10X75X170",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335502",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33548B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33551A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33551B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          75,
+          170,
+          0.87
+        ]
+      },
+      {
+        "itemNo": 31,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "筋板-10X120X110",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335486",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33548E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33548C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33548D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          120,
+          110,
+          0.84
+        ]
+      },
+      {
+        "itemNo": 32,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "筋板-10X75X120",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335507",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33550B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335509",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33550A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          75,
+          120,
+          0.95
+        ]
+      },
+      {
+        "itemNo": 33,
+        "dwgKey": "truss",
+        "domain": "G2_LOWER",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管70X70X5-838",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{LowerB}X{LowerH}X{LowerT}-838",
+        "specCell": {
+          "handle": "33571A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33572B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33572E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33572F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          838
+        ]
+      },
+      {
+        "itemNo": 34,
+        "dwgKey": "truss",
+        "domain": "G2_LOWER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-6575",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{LowerB}X{LowerH}X{LowerT}-6575",
+        "specCell": {
+          "handle": "335725",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33572C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335730",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335731",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          6575
+        ]
+      },
+      {
+        "itemNo": 35,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_MID",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板-4X7940X1270",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateMidT}X7940X1270",
+        "specCell": {
+          "handle": "335729",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33572D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335732",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335733",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          1270,
+          7940,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 36,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-690",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-690",
+        "specCell": {
+          "handle": "3452D4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3452D2",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3452D0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3452D1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          690
+        ]
+      }
+    ],
+    "S05": [
+      {
+        "itemNo": 1,
+        "dwgKey": "truss",
+        "domain": "G2_LOWER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-1159",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{LowerB}X{LowerH}X{LowerT}-1159",
+        "specCell": {
+          "handle": "3035C5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3035C6",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035EB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035EC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1159
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "truss",
+        "domain": "G1_UPPER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-1202",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{UpperB}X{UpperH}X{UpperT}-1202",
+        "specCell": {
+          "handle": "3035D7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303605",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035E9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035EA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1202
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-1429",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1429",
+        "specCell": {
+          "handle": "3035D9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303606",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035E7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035E8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1429
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-1755",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1755",
+        "specCell": {
+          "handle": "30A16D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303607",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035E5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035E6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1755
+        ]
+      },
+      {
+        "itemNo": 5,
+        "dwgKey": "truss",
+        "domain": "G1_UPPER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-6000",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{UpperB}X{UpperH}X{UpperT}-6000",
+        "specCell": {
+          "handle": "3035DC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303608",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035ED",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035EE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          6000
+        ]
+      },
+      {
+        "itemNo": 6,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "方管50X50X5-1530",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1530",
+        "specCell": {
+          "handle": "3036C5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036C9",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036C7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036C8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1530
+        ]
+      },
+      {
+        "itemNo": 7,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "方管50X50X5-1834",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1834",
+        "specCell": {
+          "handle": "30A18F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30D7D4",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "30D7D2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "30D7D3",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1834
+        ]
+      },
+      {
+        "itemNo": 8,
+        "dwgKey": "truss",
+        "domain": "G7_GUARD",
+        "zone": "Guardrail",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管30X30X3-6650",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{GuardrailB}X{GuardrailB}X{GuardrailT}-6650",
+        "specCell": {
+          "handle": "3036CA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036CE",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036CC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036CD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          30,
+          30,
+          3,
+          6650
+        ]
+      },
+      {
+        "itemNo": 9,
+        "dwgKey": "truss",
+        "domain": "G7_GUARD",
+        "zone": "Guardrail",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管30X30X3-6705",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{GuardrailB}X{GuardrailB}X{GuardrailT}-6705",
+        "specCell": {
+          "handle": "30A191",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036D2",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036D0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036D1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          30,
+          30,
+          3,
+          6705
+        ]
+      },
+      {
+        "itemNo": 10,
+        "dwgKey": "truss",
+        "domain": "G2_LOWER",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管70X70X5-6375",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管{LowerB}X{LowerH}X{LowerT}-6375",
+        "specCell": {
+          "handle": "30391D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360A",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035F1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035F2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          6375
+        ]
+      },
+      {
+        "itemNo": 11,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板-4X470X1200",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X470X1200",
+        "specCell": {
+          "handle": "30391E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303609",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035EF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035F0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          470,
+          1200,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 12,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "方管50X50X5-6187",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-6187",
+        "specCell": {
+          "handle": "30391F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035F9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035FA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          6187
+        ]
+      },
+      {
+        "itemNo": 13,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "12",
+        "qtyNumeric": 12.0,
+        "originalSpec": "方管50X50X5-1200",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1200",
+        "specCell": {
+          "handle": "30A2F5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036D6",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036D4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036D5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1200
+        ]
+      },
+      {
+        "itemNo": 14,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "11",
+        "qtyNumeric": 11.0,
+        "originalSpec": "方管50X50X5-1280",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1280",
+        "specCell": {
+          "handle": "30A2F7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035F7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035F8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1280
+        ]
+      },
+      {
+        "itemNo": 15,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "花纹板-4X100X6251",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X100X6251",
+        "specCell": {
+          "handle": "303612",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035FD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035FE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          6251,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 16,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "花纹板-4X170X6158",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X170X6158",
+        "specCell": {
+          "handle": "30A2F9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035F5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035F6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          170,
+          6158,
+          0.99
+        ]
+      },
+      {
+        "itemNo": 17,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "11",
+        "qtyNumeric": 11.0,
+        "originalSpec": "花纹板-4X683X1200",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X683X1200",
+        "specCell": {
+          "handle": "30A2FA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036DA",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036D8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036D9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          683,
+          1200,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 18,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板-4X400X1200",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X400X1200",
+        "specCell": {
+          "handle": "30A2FB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036DE",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036DC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036DD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          400,
+          1200,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 19,
+        "dwgKey": "truss",
+        "domain": "G8_FLANGE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "法兰板-20X190X210",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "法兰板-{FlangeT}X190X210",
+        "specCell": {
+          "handle": "303923",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036E2",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036E4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036E5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          190,
+          210,
+          0.98
+        ]
+      },
+      {
+        "itemNo": 20,
+        "dwgKey": "truss",
+        "domain": "G1_RED_TUBE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管70X70X5-1280",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管70X70X5-{RedTubeLen}",
+        "specCell": {
+          "handle": "30A71B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036E3",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036E6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036E7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          70,
+          70,
+          5,
+          1280
+        ]
+      },
+      {
+        "itemNo": 21,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "5",
+        "qtyNumeric": 5.0,
+        "originalSpec": "方管50X50X5-120",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-120",
+        "specCell": {
+          "handle": "30A71C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036E9",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036EA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036EB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          120
+        ]
+      },
+      {
+        "itemNo": 22,
+        "dwgKey": "truss",
+        "domain": "G8_FLANGE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "法兰板-20X230X230",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "法兰板-{FlangeT}X230X230",
+        "specCell": {
+          "handle": "30A8BE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036EE",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036EF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036F0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          230,
+          230,
+          0.98
+        ]
+      },
+      {
+        "itemNo": 23,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "筋板-10X65X65",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30A8BF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30360F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3035F3",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3035F4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          65,
+          65,
+          0.55
+        ]
+      },
+      {
+        "itemNo": 24,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方管50X50X5-1159",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-1159",
+        "specCell": {
+          "handle": "30A8C2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303610",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "303600",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "303601",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1159
+        ]
+      },
+      {
+        "itemNo": 25,
+        "dwgKey": "truss",
+        "domain": "G3_WEB",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-615",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{WebT}-615",
+        "specCell": {
+          "handle": "30AA25",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036F4",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036F2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036F3",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          615
+        ]
+      },
+      {
+        "itemNo": 26,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板-4X100X1280",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X100X1280",
+        "specCell": {
+          "handle": "30AA26",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036F9",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036F6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036F7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          1280,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 27,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "筋板-10X75X75",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30A8C1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3036FD",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036FB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "3036FC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          75,
+          75,
+          0.55
+        ]
+      },
+      {
+        "itemNo": 28,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "加强板-10X98X200",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30AA28",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303701",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "3036FF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "303700",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          98,
+          200,
+          0.85
+        ]
+      },
+      {
+        "itemNo": 29,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "筋板-10X75X170",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30AA29",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "303706",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "303703",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "303704",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          75,
+          170,
+          0.78
+        ]
+      },
+      {
+        "itemNo": 30,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "筋板-10X110X120",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30AA2A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30361C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "30361A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "30361B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          110,
+          120,
+          0.9
+        ]
+      },
+      {
+        "itemNo": 31,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "筋板-10X75X120",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "30B649",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "30361F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "30361D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "30361E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          75,
+          120,
+          0.95
+        ]
+      }
+    ],
+    "S07": [
+      {
+        "itemNo": 1,
+        "dwgKey": "truss",
+        "domain": "G8_FLANGE",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "20X190X210",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "{FlangeT}X190X210",
+        "specCell": {
+          "handle": "33586E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335825",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33583F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335840",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          190,
+          210,
+          0.98
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-3370",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-3370",
+        "specCell": {
+          "handle": "335BAC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33584B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33583D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33583E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          3370
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "8(8)",
+        "qtyNumeric": 16.0,
+        "originalSpec": "10X165X65(75)",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33586F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33584C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33583B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33583C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          165,
+          70,
+          0.85
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "20",
+        "qtyNumeric": 20.0,
+        "originalSpec": "方管50X50X5-900",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-900",
+        "specCell": {
+          "handle": "335BAE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33584D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335841",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335842",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          900
+        ]
+      },
+      {
+        "itemNo": 5,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "15",
+        "qtyNumeric": 15.0,
+        "originalSpec": "方管50X50X5-1300",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-1300",
+        "specCell": {
+          "handle": "335851",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335855",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335853",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335854",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1300
+        ]
+      },
+      {
+        "itemNo": 6,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板4*100*1300",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板{PlateIncT}*100*1300",
+        "specCell": {
+          "handle": "335BAF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335867",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335865",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335866",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          1300,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 7,
+        "dwgKey": "truss",
+        "domain": "SUBASM_S09",
+        "zone": "SubAssembly",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "出口踏板",
+        "originalMaterial": "部件",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33586D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335859",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335857",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335858",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S09"
+        ]
+      },
+      {
+        "itemNo": 8,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_EXCL",
+        "zone": "WalkwayPlate",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "花纹板4*100*900",
+        "originalMaterial": "3003",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335BB0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33585D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33585B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33585C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          900,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 9,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "链条 Φ5 L=1950",
+        "originalMaterial": "镀锌",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335BB1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33585F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 10,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "6",
+        "qtyNumeric": 6.0,
+        "originalSpec": "固定耳板 10×40×60",
+        "originalMaterial": "6061-T6",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335870",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33586A",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335869",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33586B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          40,
+          60,
+          0.92
+        ]
+      },
+      {
+        "itemNo": 11,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "GB/T 5782 M12×65",
+        "originalMaterial": "8.8级",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335847",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33584F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 12,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "方管50X50X5-300",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-300",
+        "specCell": {
+          "handle": "335872",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33584E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335843",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33586C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          300
+        ]
+      },
+      {
+        "itemNo": 13,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方管50X50X5-1354",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-1354",
+        "specCell": {
+          "handle": "335871",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335850",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335844",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335845",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          1354
+        ]
+      },
+      {
+        "itemNo": 14,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板4*100*350",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板{PlateIncT}*100*350",
+        "specCell": {
+          "handle": "335BFE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335863",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335861",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335862",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          100,
+          350,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 15,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "5",
+        "qtyNumeric": 5.0,
+        "originalSpec": "不锈钢合页6孔",
+        "originalMaterial": "不锈钢",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335B40",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B42",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 16,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_INC",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板-4X910*1265",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹板-{PlateIncT}X910*1265",
+        "specCell": {
+          "handle": "335B46",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B4A",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335B48",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335B49",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          910,
+          1265,
+          0.72
+        ]
+      },
+      {
+        "itemNo": 17,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "3",
+        "qtyNumeric": 3.0,
+        "originalSpec": "方管50X50X5-900",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-900",
+        "specCell": {
+          "handle": "335B4E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B52",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335B50",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335B51",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          900
+        ]
+      },
+      {
+        "itemNo": 18,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "铜挂锁u型",
+        "originalMaterial": "外购",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335B56",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B58",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 19,
+        "dwgKey": "truss",
+        "domain": "SUBASM_S08",
+        "zone": "SubAssembly",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "翻盖门",
+        "originalMaterial": "部件",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335B5C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B60",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335B5E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335B5F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S08"
+        ]
+      },
+      {
+        "itemNo": 20,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方管50X50X5-600",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方管50X50X{TowerT}-600",
+        "specCell": {
+          "handle": "335B6D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335B64",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          },
+          {
+            "handle": "335B71",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [
+          "335B71"
+        ],
+        "unitWeightCell": {
+          "handle": "335B6F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335B70",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          600
+        ]
+      }
+    ],
+    "S08": [
+      {
+        "itemNo": 1,
+        "dwgKey": "truss",
+        "domain": "TRUSS_PLATE",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "耳板 T=10",
+        "originalMaterial": "6061",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335C75",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335C84",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335CE1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335CE2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "fixed_scale",
+          0.12,
+          2700.0
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_EXCL",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹铝板 T=4",
+        "originalMaterial": "3003",
+        "specTemplate": "花纹{PlateMetal}板 T=4",
+        "specCell": {
+          "handle": "335C74",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335C73",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335CDD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335CDE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          615,
+          620,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "truss",
+        "domain": "G7_GUARD",
+        "zone": "Guardrail",
+        "qtyStr": "2.4m",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方形铝管 30×3",
+        "originalMaterial": "6061",
+        "specTemplate": "方形{GuardMetal}管 {GuardrailB}×{GuardrailT}",
+        "specCell": {
+          "handle": "335C76",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335C85",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335CDF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335CE0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          30,
+          30,
+          3,
+          2400
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "把手 (不锈钢)",
+        "originalMaterial": "——",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335C7A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "335C86",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      }
+    ],
+    "S09": [
+      {
+        "itemNo": 1,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "M12*22",
+        "originalMaterial": "镀锌 8级",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335E05",
+          "entityType": "MTEXT",
+          "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+        },
+        "materialCells": [
+          {
+            "handle": "335DEE",
+            "entityType": "MTEXT",
+            "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335EB7",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335EB8",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "truss",
+        "domain": "G6_PLATE_MID",
+        "zone": "WalkwayPlate",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "花纹板 1230×980×4",
+        "originalMaterial": "5052",
+        "specTemplate": "花纹板 1230×980×{PlateMidT}",
+        "specCell": {
+          "handle": "335E0A",
+          "entityType": "MTEXT",
+          "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+        },
+        "materialCells": [
+          {
+            "handle": "335E18",
+            "entityType": "MTEXT",
+            "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335E15",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335E16",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate_checker",
+          4,
+          1230,
+          980,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "truss",
+        "domain": "G4_TOWER",
+        "zone": "Truss",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方形铝管50×5 L=6400",
+        "originalMaterial": "6061-T6",
+        "specTemplate": "方形{TrussMetal}管50×{TowerT} L=6400",
+        "specCell": {
+          "handle": "335E99",
+          "entityType": "MTEXT",
+          "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+        },
+        "materialCells": [
+          {
+            "handle": "335E19",
+            "entityType": "MTEXT",
+            "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335E4B",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335E4C",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          50,
+          50,
+          5,
+          6400
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "truss",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "75×75×8 (6孔)",
+        "originalMaterial": "304不锈钢",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "335E08",
+          "entityType": "MTEXT",
+          "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+        },
+        "materialCells": [
+          {
+            "handle": "335E1A",
+            "entityType": "MTEXT",
+            "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "335E17",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "335E98",
+          "entityType": "MTEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      }
+    ],
+    "S10": [
+      {
+        "itemNo": 1,
+        "dwgKey": "portal",
+        "domain": "SUBASM_S11",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "吊板",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "319D67",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "319D68",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D8B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D8C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S11"
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "portal",
+        "domain": "G5_STIFF_LINK",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "板-8X70X70",
+        "originalMaterial": "Q235B",
+        "specTemplate": "板-8X{CornerSize}X{CornerSize}",
+        "specCell": {
+          "handle": "319D79",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1D6",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D89",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D8A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          70,
+          70,
+          0.9
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "板-20X200X240",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "319D7B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1D7",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D87",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D88",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          200,
+          240,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "板-8X100X200",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31DC1C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1D8",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D85",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D86",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          100,
+          200,
+          0.95
+        ]
+      },
+      {
+        "itemNo": 5,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-1740",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-1740",
+        "specCell": {
+          "handle": "31DC1E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1D9",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D8D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D8E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          1740
+        ]
+      },
+      {
+        "itemNo": 6,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "板-8X350X245",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "319E00",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DA",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319E02",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319E03",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          350,
+          245,
+          0.85
+        ]
+      },
+      {
+        "itemNo": 7,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-2050",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-2050",
+        "specCell": {
+          "handle": "31DCB6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DB",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "31A060",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "31A061",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          2050
+        ]
+      },
+      {
+        "itemNo": 8,
+        "dwgKey": "portal",
+        "domain": "G5_STIFF_LINK",
+        "zone": "Portal",
+        "qtyStr": "12",
+        "qtyNumeric": 12.0,
+        "originalSpec": "板-8X70X130",
+        "originalMaterial": "Q235B",
+        "specTemplate": "板-8X{StiffW}X{StiffH}",
+        "specCell": {
+          "handle": "31DCE0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DC",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319E07",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319E08",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          70,
+          130,
+          0.92
+        ]
+      },
+      {
+        "itemNo": 9,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "槽钢12-640",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31A006",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DD",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319E0B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319E0C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "channel12",
+          640
+        ]
+      },
+      {
+        "itemNo": 10,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-640",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-640",
+        "specCell": {
+          "handle": "31ECFB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DE",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D91",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D92",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          640
+        ]
+      },
+      {
+        "itemNo": 11,
+        "dwgKey": "portal",
+        "domain": "SUBASM_S12",
+        "zone": "Portal",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "支撑连接杆",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "319E47",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1DF",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D8F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D90",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S12"
+        ]
+      },
+      {
+        "itemNo": 12,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "连接板10X110X200",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "319E48",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1E0",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319D99",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319D9A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          110,
+          200,
+          0.8
+        ]
+      },
+      {
+        "itemNo": 13,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "加强板Φ90X10",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31ED9B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F1E1",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "319E0E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "319E0F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "disk",
+          90,
+          52,
+          10
+        ]
+      },
+      {
+        "itemNo": 14,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "螺栓M12X45",
+        "originalMaterial": "4.8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B5C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B5B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 15,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "螺母M12",
+        "originalMaterial": "4",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B60",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B61",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 16,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "垫圈12",
+        "originalMaterial": "65Mn",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B62",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B63",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 17,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "螺栓M20X90",
+        "originalMaterial": "8.8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B72",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B76",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 18,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "16",
+        "qtyNumeric": 16.0,
+        "originalSpec": "螺母M20",
+        "originalMaterial": "8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B74",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B77",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 19,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "平圈Φ20",
+        "originalMaterial": "HV200",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "334B75",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "334B78",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 20,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "16*150*650",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31ED78",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31ED73",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "plate",
+          16,
+          150,
+          650,
+          0.97
+        ],
+        "entmakeWeightSpec": {
+          "layer": "6文字层",
+          "style": "PC_TEXTSTYLE",
+          "height": 69.825,
+          "widthFactor": 0.667,
+          "hAlign72": 4,
+          "vAlign73": 0,
+          "unitPoint": [
+            2198482.3,
+            24561.8
+          ],
+          "totalPoint": [
+            2198706.2,
+            24561.8
+          ]
+        }
+      },
+      {
+        "itemNo": 21,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "20",
+        "qtyNumeric": 20.0,
+        "originalSpec": "螺栓M16X70",
+        "originalMaterial": "8.8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F0AF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F27E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 22,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "40",
+        "qtyNumeric": 40.0,
+        "originalSpec": "螺母M16",
+        "originalMaterial": "8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F27C",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F27F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 23,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "20",
+        "qtyNumeric": 20.0,
+        "originalSpec": "平圈Φ16",
+        "originalMaterial": "HV200",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F27D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F280",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      }
+    ],
+    "S12": [
+      {
+        "itemNo": 1,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "方管100X5-1628",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31EF6B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31EF6C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "31EF72",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "31EF73",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "sq_tube",
+          100,
+          100,
+          5,
+          1628
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "板-10X50X200",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31EF6E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31EF75",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "31EF70",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "31EF71",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          50,
+          200,
+          0.9
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "板-6X90X90",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31EF8B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31EF8F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "31EF8D",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "31EF8E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          6,
+          90,
+          90,
+          1.0
+        ]
+      }
+    ],
+    "S14": [
+      {
+        "itemNo": 1,
+        "dwgKey": "portal",
+        "domain": "SUBASM_S11",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "吊板",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F317",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F318",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1E8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1E9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S11"
+        ]
+      },
+      {
+        "itemNo": 2,
+        "dwgKey": "portal",
+        "domain": "G5_STIFF_LINK",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "板-8X70X70",
+        "originalMaterial": "Q235B",
+        "specTemplate": "板-8X{CornerSize}X{CornerSize}",
+        "specCell": {
+          "handle": "31F328",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F737",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1E6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1E7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          70,
+          70,
+          0.9
+        ]
+      },
+      {
+        "itemNo": 3,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "板-20X200X240",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F32A",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F738",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1E4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1E5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          20,
+          200,
+          240,
+          1.0
+        ]
+      },
+      {
+        "itemNo": 4,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "板-8X100X200",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F6E4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F739",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1E2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1E3",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          100,
+          200,
+          0.95
+        ]
+      },
+      {
+        "itemNo": 5,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-1760",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-1760",
+        "specCell": {
+          "handle": "31F6E6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73A",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1EA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1EB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          1760
+        ]
+      },
+      {
+        "itemNo": 6,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "板-8X350X245",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F342",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73B",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1F2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1F3",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          350,
+          245,
+          0.85
+        ]
+      },
+      {
+        "itemNo": 7,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-2050",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-2050",
+        "specCell": {
+          "handle": "31F6E8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73C",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1F8",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1F9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          2050
+        ]
+      },
+      {
+        "itemNo": 8,
+        "dwgKey": "portal",
+        "domain": "G5_STIFF_LINK",
+        "zone": "Portal",
+        "qtyStr": "12",
+        "qtyNumeric": 12.0,
+        "originalSpec": "板-8X70X130",
+        "originalMaterial": "Q235B",
+        "specTemplate": "板-8X{StiffW}X{StiffH}",
+        "specCell": {
+          "handle": "31F6ED",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73D",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1F4",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1F5",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          8,
+          70,
+          130,
+          0.92
+        ]
+      },
+      {
+        "itemNo": 9,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "槽钢12-640",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F351",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73E",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1F6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1F7",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "channel12",
+          640
+        ]
+      },
+      {
+        "itemNo": 10,
+        "dwgKey": "portal",
+        "domain": "G5_PORTAL_HBEAM",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "型钢H150X150X10X7-640",
+        "originalMaterial": "Q235B",
+        "specTemplate": "型钢H150X150X{PortalTw}X{PortalTf}-640",
+        "specCell": {
+          "handle": "31F6F6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F73F",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1EE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1EF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "hbeam_sw",
+          150.0,
+          150.0,
+          10.0,
+          7.0,
+          640
+        ]
+      },
+      {
+        "itemNo": 11,
+        "dwgKey": "portal",
+        "domain": "SUBASM_S12",
+        "zone": "Portal",
+        "qtyStr": "1",
+        "qtyNumeric": 1.0,
+        "originalSpec": "支撑连接杆",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F34E",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F740",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1EC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1ED",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "subasm",
+          "S12"
+        ]
+      },
+      {
+        "itemNo": 12,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "连接板10X110X200",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F34F",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F741",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1F0",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1F1",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          10,
+          110,
+          200,
+          0.8
+        ]
+      },
+      {
+        "itemNo": 13,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "加强板Φ90X10",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F71B",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F742",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1FC",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1FD",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "disk",
+          90,
+          52,
+          10
+        ]
+      },
+      {
+        "itemNo": 14,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "8",
+        "qtyNumeric": 8.0,
+        "originalSpec": "支撑板-16X155X181",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "3291D2",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "3291D4",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "32C1FE",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "32C1FF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          16,
+          155,
+          181,
+          0.99
+        ]
+      },
+      {
+        "itemNo": 15,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "螺栓M12X45",
+        "originalMaterial": "4.8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F717",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F716",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 16,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "螺母M12",
+        "originalMaterial": "4",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F736",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F743",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 17,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "4",
+        "qtyNumeric": 4.0,
+        "originalSpec": "垫圈12",
+        "originalMaterial": "65Mn",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "31F744",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "31F745",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 18,
+        "dwgKey": "portal",
+        "domain": "PORTAL_PLATE",
+        "zone": "Portal",
+        "qtyStr": "2",
+        "qtyNumeric": 2.0,
+        "originalSpec": "16*150*650",
+        "originalMaterial": "Q235B",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33A6B6",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33A6B8",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": {
+          "handle": "33A6B9",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "totalWeightCell": {
+          "handle": "33A6BA",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "geometryRule": [
+          "plate",
+          16,
+          150,
+          650,
+          0.97
+        ]
+      },
+      {
+        "itemNo": 19,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "20",
+        "qtyNumeric": 20.0,
+        "originalSpec": "螺栓M16X70",
+        "originalMaterial": "8.8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33A6FB",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33A6FA",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 20,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "40",
+        "qtyNumeric": 40.0,
+        "originalSpec": "螺母M16",
+        "originalMaterial": "8",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33A6FF",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33A700",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      },
+      {
+        "itemNo": 21,
+        "dwgKey": "portal",
+        "domain": "HARDWARE",
+        "zone": "Hardware",
+        "qtyStr": "20",
+        "qtyNumeric": 20.0,
+        "originalSpec": "垫圈16",
+        "originalMaterial": "65Mn",
+        "specTemplate": null,
+        "specCell": {
+          "handle": "33A701",
+          "entityType": "TEXT",
+          "formatWrapper": "{value}"
+        },
+        "materialCells": [
+          {
+            "handle": "33A702",
+            "entityType": "TEXT",
+            "formatWrapper": "{value}"
+          }
+        ],
+        "deleteDuplicateMaterialHandles": [],
+        "unitWeightCell": null,
+        "totalWeightCell": null,
+        "geometryRule": [
+          "fixed_hw",
+          0.0
+        ]
+      }
+    ]
+  },
+  "metalWordCallouts": [
+    {
+      "sheet": "S08",
+      "dwgKey": "truss",
+      "handle": "335CD5",
+      "entityType": "MTEXT",
+      "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}",
+      "template": "花纹{PlateMetal}板 T=4",
+      "zone": "WalkwayPlate",
+      "original": "花纹铝板 T=4"
+    },
+    {
+      "sheet": "S09",
+      "dwgKey": "truss",
+      "handle": "335E06",
+      "entityType": "MTEXT",
+      "formatWrapper": "{\\fHYSWLongFangSong|b0|i0|c134|p2;{value}}",
+      "template": "花纹{PlateMetal}板",
+      "zone": "WalkwayPlate",
+      "original": "花纹铝板"
+    }
+  ],
+  "conditionalTechNotes": [
+    {
+      "sheet": "S03",
+      "dwgKey": "truss",
+      "handle": "335734",
+      "entityType": "MTEXT",
+      "kind": "truss_main_notes",
+      "hasCode3InOriginal": true,
+      "formatWrapper": "{\\H0.8568x;{value}}",
+      "originalClean": "注：\n 1、本图尺寸均以mm计。\n 2、未标注焊缝均为5mm。\n 3、桁架四根主弦杆的对接焊缝为熔透焊,50°单面坡口，管内采用50X50X5管，材质与主桁架一 \n 致，上下主弦杆焊缝错开500mm，焊缝检验合格后在其两侧面磨平焊缝，贴板-10X50X200mm板加强。\n 4、花纹踏板及花纹脚踢板采用断续间断焊，30*3方管上下接触两处焊接，其余部件满焊，按焊接要求执行。\n4、焊件不得有砂眼、气孔、夹渣、裂纹等缺陷。 \n 5、所有外露管端都需在端头采用板进行封堵。\n 6、共计1件。"
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "304E57",
+      "entityType": "MTEXT",
+      "kind": "truss_main_notes_sym",
+      "hasCode3InOriginal": true,
+      "formatWrapper": "{\\H0.8568x;{value}}",
+      "originalClean": "注：\n 1、本图尺寸均以mm计,为注加工公差 。\n 2、未标注焊缝均为5mm。\n 3、桁架四根主弦杆的对接焊缝为熔透焊,50°单面坡口，管内采用50X50X5管，材质与主桁架一 \n 致，上下主弦杆焊缝错开500mm，焊缝检验合格后在其两侧面磨平焊缝，贴板-10X50X200mm板加强。\n 4、花纹踏板及花纹脚踢板采用断续间断焊，其余部件满焊，按焊接要求执行。\n 4、焊件不得有砂眼、气孔、夹渣、裂纹等缺陷。 \n 5、所有外露管端都需在端头采用板进行封堵。\n 6、共计2件，另一件对称制作。"
+    },
+    {
+      "sheet": "S07",
+      "dwgKey": "truss",
+      "handle": "335FD8",
+      "entityType": "MTEXT",
+      "kind": "truss3_general_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{\\H0.78x;{value}}",
+      "originalClean": "注：\n 1、本图尺寸均以mm计。\n 2、未标注焊缝均为5mm。\n 3、花纹踏板及花纹脚踢板采用断续间断焊，30*3方管上下接触两处焊接，其余部件满焊，按焊接要求执行。\n 4、焊件不得有砂眼、气孔、夹渣、裂纹等缺陷。 \n 5、所有外露管端都需在端头采用板进行封堵。\n 6、共计1+1件。"
+    },
+    {
+      "sheet": "S07",
+      "dwgKey": "truss",
+      "handle": "34B2A7",
+      "entityType": "MTEXT",
+      "kind": "truss3_plate_weld_note",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "4.花纹板底部支撑管采用间断焊接，焊接前需与管材贴实，焊接50mm，间距300mm."
+    },
+    {
+      "sheet": "S07",
+      "dwgKey": "truss",
+      "handle": "34B2A3",
+      "entityType": "MTEXT",
+      "kind": "truss3_typo_note1",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "1.件4，5，12，17和件10两端两面开50º单面开坡口焊接，其中两面焊接高度2mm，另两面焊接高度5mm，。"
+    },
+    {
+      "sheet": "S07",
+      "dwgKey": "truss",
+      "handle": "34B2C5",
+      "entityType": "MTEXT",
+      "kind": "truss3_typo_note2",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "2.件13焊接处方管需50º一端两面开50º单面开坡口焊接，焊接高度2mm，另两面焊接高度5mm。"
+    },
+    {
+      "sheet": "S08",
+      "dwgKey": "truss",
+      "handle": "335C83",
+      "entityType": "MTEXT",
+      "kind": "flap_door_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "1.本图尺寸均已毫米计；\n2.图中未示意的焊缝均为5mm角焊缝，所有锐角部位均需倒钝，以防止伤人。"
+    },
+    {
+      "sheet": "S09",
+      "dwgKey": "truss",
+      "handle": "335E4E",
+      "entityType": "MTEXT",
+      "kind": "access_tread_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "技术要求\n1.除花纹板采用交错断续焊外，其余未注焊缝均为连续角焊缝，焊高4mm；\n2.焊接牢固可靠，焊缝均匀，成型良好(露在外面的方管口均需封堵)；\n3.不锈钢合页与踏板之间采用螺钉及双螺母连接。"
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "31C0CE",
+      "entityType": "MTEXT",
+      "kind": "portal_weld_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "注释：\n 1、本图尺寸均以mm计。\n 2、型钢H150×150×10×7的H钢对接位置按图纸要求开坡口，焊缝要求熔透。\n 3、未注焊缝均为连续角焊缝，焊缝应美观、平整，不得有虚焊、漏焊、裂纹等缺陷。\n 4、支撑连接杆部件两端连接板与件12配作孔。"
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "33DE3B",
+      "entityType": "MTEXT",
+      "kind": "portal_coating_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "说明\n 1、材料喷砂处理，门架需热浸镀锌100um。在制作时，所有筋板、槽钢与H型钢焊接处以及H型钢与\n H型钢对接端头处，必须除开焊缝，留有R15mm以上通孔，避免无法满足热热浸镀锌厂家要求。\n 2、涂装：所有热浸镀锌位置除油除锌盐及其他污染物，砂纸或动力工具打磨拉毛。需先涂装环氧合金漆，\n再涂装连接漆TH128,漆膜厚度40um，再涂装氟碳面漆40um.油漆颜色为浅灰色RAL7035。"
+    },
+    {
+      "sheet": "S13",
+      "dwgKey": "portal",
+      "handle": "32C047",
+      "entityType": "MTEXT",
+      "kind": "movable_portal_asm_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "技术要求：\n 1、本图尺寸均以mm计；\n 2、底面导向轮组配装时要以桁架为基准配装，以减小装配误差。\n 4组底面导向轮轮安装时要打水平，确保4组轮子的顶面在一个平面上。"
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "32C329",
+      "entityType": "MTEXT",
+      "kind": "portal_weld_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "注释：\n 1、本图尺寸均以mm计。\n 2、型钢H150×150×10×7的H钢对接位置按图纸要求开坡口，焊缝要求熔透。\n 3、未注焊缝均为连续角焊缝，焊缝应美观、平整，不得有虚焊、漏焊、裂纹等缺陷。\n 4、支撑连接杆部件两端连接板与件12配作孔。"
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "32FECC",
+      "entityType": "MTEXT",
+      "kind": "portal_coating_notes",
+      "hasCode3InOriginal": false,
+      "formatWrapper": "{value}",
+      "originalClean": "说明\n 1、材料喷砂处理，门架需热浸镀锌100um。在制作时，所有筋板、槽钢与H型钢焊接处以及H型钢与\n H型钢对接端头处，必须除开焊缝，留有R15mm以上通孔，避免无法满足热热浸镀锌厂家要求。\n 2、涂装：所有热浸镀锌位置除油除锌盐及其他污染物，砂纸或动力工具打磨拉毛。需先涂装环氧合金漆，\n再涂装连接漆TH128,漆膜厚度40um，再涂装氟碳面漆40um.油漆颜色为浅灰色RAL7035。"
+    }
+  ],
+  "staticTypoFixes": [
+    {
+      "sheet": "S03",
+      "dwgKey": "truss",
+      "handle": "33559D",
+      "entityType": "MTEXT",
+      "formatWrapper": "{value}",
+      "original": "分别与桁架1法兰及桁架3法兰配作配作",
+      "fixed": "分别与桁架1法兰及桁架3法兰配作"
+    }
+  ],
+  "parametricDimensions": [
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "33530C",
+      "paramKey": "UpperH",
+      "role": "大样B 上弦70外高",
+      "originalRaw1": "{70}{}{}{\\X{}}",
+      "measuredValue": 400.0000000005821,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "33532C",
+      "paramKey": "UpperH",
+      "role": "大样A 上弦70外高",
+      "originalRaw1": "",
+      "measuredValue": 69.99999999979627,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "335374",
+      "paramKey": "UpperB",
+      "role": "大样E A-A上弦水平外宽(审计修正:原误标LowerH)",
+      "originalRaw1": "",
+      "measuredValue": 69.99999999988358,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "335342",
+      "paramKey": "LowerH",
+      "role": "大样C 右下角件33下弦70(审计修正:原误标UpperH)",
+      "originalRaw1": "",
+      "measuredValue": 69.9999908155296,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "33535F",
+      "paramKey": "LowerH",
+      "role": "大样D 下弦70外高",
+      "originalRaw1": "",
+      "measuredValue": 69.99999999976717,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S02",
+      "dwgKey": "truss",
+      "handle": "33536B",
+      "paramKey": "LowerH",
+      "role": "大样D 下弦70外高",
+      "originalRaw1": "",
+      "measuredValue": 69.99999081564602,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S04",
+      "dwgKey": "truss",
+      "handle": "30240E",
+      "paramKey": "LowerRedTubeLen",
+      "role": "D-D 下弦横向连管净距(1280+(70-LowerB))",
+      "originalRaw1": "1280",
+      "measuredValue": 1279.999764797743,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S04",
+      "dwgKey": "truss",
+      "handle": "302492",
+      "paramKey": "RedTubeLen",
+      "role": "A向 上弦横向连管净距(同步修复原图128->1280+(70-UpperB))",
+      "originalRaw1": "128",
+      "measuredValue": 1280.0,
+      "alwaysWriteEvenAtBaseline": true
+    },
+    {
+      "sheet": "S04",
+      "dwgKey": "truss",
+      "handle": "309A15",
+      "paramKey": "PlateIncT",
+      "role": "件11 折弯花纹板厚",
+      "originalRaw1": "4",
+      "measuredValue": 4.578178107083658,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S04",
+      "dwgKey": "truss",
+      "handle": "309905",
+      "paramKey": "PlateIncT",
+      "role": "件17 折弯花纹板厚",
+      "originalRaw1": "4",
+      "measuredValue": 4.57817810709821,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S04",
+      "dwgKey": "truss",
+      "handle": "309A3C",
+      "paramKey": "PlateIncT",
+      "role": "件18 折弯花纹板厚",
+      "originalRaw1": "4",
+      "measuredValue": 3.987961274106055,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "304DEC",
+      "paramKey": "LowerH",
+      "role": "大样A 竖管件1(70×70×5-1159下弦联动,审计修正)",
+      "originalRaw1": "70",
+      "measuredValue": 280.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "304E27",
+      "paramKey": "UpperH",
+      "role": "大样A 上弦件2/5外高",
+      "originalRaw1": "70",
+      "measuredValue": 279.9999999998981,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "305139",
+      "paramKey": "UpperH",
+      "role": "大样B 上弦件5外高",
+      "originalRaw1": "70",
+      "measuredValue": 279.6734210918657,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "305810",
+      "paramKey": "UpperH",
+      "role": "大样D 上弦件5外高(审计修正:原误标LowerH)",
+      "originalRaw1": "70",
+      "measuredValue": 279.9999632916879,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "305588",
+      "paramKey": "LowerH",
+      "role": "大样C 下弦件10外高",
+      "originalRaw1": "70",
+      "measuredValue": 279.9999632916879,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "3055C3",
+      "paramKey": "LowerH",
+      "role": "大样C 下弦件10外高",
+      "originalRaw1": "70",
+      "measuredValue": 279.9999999958091,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "305975",
+      "paramKey": "LowerH",
+      "role": "大样F 下弦件10外高(审计修正:原误标UpperH)",
+      "originalRaw1": "70",
+      "measuredValue": 279.9999632916879,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "306D1C",
+      "paramKey": "FlangeT",
+      "role": "件22 对接法兰板厚(I-I剖面)",
+      "originalRaw1": "20",
+      "measuredValue": 64.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S05",
+      "dwgKey": "truss",
+      "handle": "3057C4",
+      "paramKey": "PlateIncT",
+      "role": "大样C 走道花纹板厚",
+      "originalRaw1": "4",
+      "measuredValue": 18.31271242834919,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "32FA58",
+      "paramKey": "StiffH",
+      "role": "固定门架件8 加劲肋高(随PortalTf联动)",
+      "originalRaw1": "<>",
+      "measuredValue": 130.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "32FA59",
+      "paramKey": "StiffW",
+      "role": "固定门架件8 加劲肋宽(随PortalTw联动)",
+      "originalRaw1": "<>",
+      "measuredValue": 70.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "31BAB1",
+      "paramKey": "CornerSize",
+      "role": "固定门架件2 角部筋板宽(联动)",
+      "originalRaw1": "",
+      "measuredValue": 69.99999999943539,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S10",
+      "dwgKey": "portal",
+      "handle": "31BAB2",
+      "paramKey": "CornerSize",
+      "role": "固定门架件2 角部筋板高(联动)",
+      "originalRaw1": "",
+      "measuredValue": 70.03898892868311,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "31F618",
+      "paramKey": "StiffH",
+      "role": "活动门架件8 加劲肋高(随PortalTf联动)",
+      "originalRaw1": "<>",
+      "measuredValue": 130.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "31F619",
+      "paramKey": "StiffW",
+      "role": "活动门架件8 加劲肋宽(随PortalTw联动)",
+      "originalRaw1": "<>",
+      "measuredValue": 70.0,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "31F5DC",
+      "paramKey": "CornerSize",
+      "role": "活动门架件2 角部筋板宽(联动)",
+      "originalRaw1": "",
+      "measuredValue": 69.99999999943539,
+      "alwaysWriteEvenAtBaseline": false
+    },
+    {
+      "sheet": "S14",
+      "dwgKey": "portal",
+      "handle": "31F5DD",
+      "paramKey": "CornerSize",
+      "role": "活动门架件2 角部筋板高(联动)",
+      "originalRaw1": "",
+      "measuredValue": 70.03898892868311,
+      "alwaysWriteEvenAtBaseline": false
+    }
+  ],
+  "auditedPresetMassParity": {
+    "ORIGINAL_DWG_6061_3003_Q235B_t4": {
+      "S11": 4.0,
+      "S08": 6.4,
+      "S09": 28.7,
+      "S12": 26.5,
+      "S03": 641.6,
+      "S05": 509.2,
+      "S07": 199.1,
+      "S10": 364.2,
+      "S14": 390.9,
+      "S13": 460.9,
+      "structOnlyKg": 2813.2,
+      "vehicleTotalWithEmKg": 4473.0
+    },
+    "ALL_STEEL_Q355B": {
+      "S11": 4.0,
+      "S08": 18.4,
+      "S09": 83.1,
+      "S12": 26.5,
+      "S03": 1861.3,
+      "S05": 1475.7,
+      "S07": 577.8,
+      "S10": 364.2,
+      "S14": 390.9,
+      "S13": 460.9,
+      "structOnlyKg": 6723.4,
+      "vehicleTotalWithEmKg": 8383.0
+    },
+    "STEEL_TRUSS_AL_DECK": {
+      "S11": 4.0,
+      "S08": 10.6,
+      "S09": 61.5,
+      "S12": 26.5,
+      "S03": 1652.8,
+      "S05": 1233.9,
+      "S07": 526.9,
+      "S10": 364.2,
+      "S14": 390.9,
+      "S13": 460.9,
+      "structOnlyKg": 5929.4,
+      "vehicleTotalWithEmKg": 7589.0
+    },
+    "AL_TRUSS_STEEL_PORTAL": {
+      "S11": 4.0,
+      "S08": 6.4,
+      "S09": 32.0,
+      "S12": 26.5,
+      "S03": 673.4,
+      "S05": 546.1,
+      "S07": 205.1,
+      "S10": 364.2,
+      "S14": 390.9,
+      "S13": 460.9,
+      "structOnlyKg": 2930.8,
+      "vehicleTotalWithEmKg": 4591.0
+    }
+  }
+}

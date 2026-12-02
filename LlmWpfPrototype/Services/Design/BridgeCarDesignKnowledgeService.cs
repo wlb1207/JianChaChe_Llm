@@ -86,11 +86,16 @@ public static class BridgeCarDesignKnowledgeService
 
         var currentUpper = activeProject?.UpperChord ?? MemberSectionSpecRecord.CreateBaseline("upper_chord", "上弦杆");
         var currentLower = activeProject?.LowerChord ?? MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆");
+        var fiveState = activeProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+        var activeTrussMat = VehicleMaterialCatalogService.GetMaterial(fiveState.TrussMaterialCode, profile.Vehicle.MaterialGrade);
+        var activePlateMat = VehicleMaterialCatalogService.GetMaterial(
+            fiveState.EffectivePlateMaterialCode,
+            fiveState.PlateMatRatio < 0.6 ? "5052-H32" : profile.Vehicle.MaterialGrade);
 
         sb.AppendLine();
-        sb.AppendLine("【当前模型实时截面对应的多规范边界核对（基于你当前项目的真实模型尺寸，不要脱离当前模型作答）】");
-        AppendCompactCurrentMemberCheck(sb, currentUpper, DesignBoundaryMemberRole.UpperChord, profile);
-        AppendCompactCurrentMemberCheck(sb, currentLower, DesignBoundaryMemberRole.LowerChord, profile);
+        sb.AppendLine($"【当前模型实时截面与材质对应的多规范边界核对（当前主桁架材质：{activeTrussMat.Code} · 走道板：{activePlateMat.Code}，不要脱离当前模型与选材作答）】");
+        AppendCompactCurrentMemberCheck(sb, currentUpper, DesignBoundaryMemberRole.UpperChord, profile, activeTrussMat);
+        AppendCompactCurrentMemberCheck(sb, currentLower, DesignBoundaryMemberRole.LowerChord, profile, activeTrussMat);
 
         sb.AppendLine();
         sb.AppendLine("【桥梁检查车截面改型设计思路与仿真驱动原则（回答设计咨询或评价用户尺寸时请主动结合本车模型与上述规范条款说明）】");
@@ -124,7 +129,7 @@ public static class BridgeCarDesignKnowledgeService
                 }
 
                 var eval = DesignBoundaryEvaluationService.EvaluateMemberSection(
-                    w, h, t, inferredRole, defaultMemberForInput, profile);
+                    w, h, t, inferredRole, defaultMemberForInput, profile, activeTrussMat);
                 var wallNote = wallProvided ? string.Empty : $"（未显式指定壁厚，按当前模型{defaultMemberForInput.MemberName}实时壁厚 {t:0.##} mm 核对）";
                 AppendCandidateEvaluationLines(sb, eval, wallNote);
             }
@@ -172,7 +177,7 @@ public static class BridgeCarDesignKnowledgeService
                         }
 
                         var eval = DesignBoundaryEvaluationService.EvaluateMemberSection(
-                            member.WidthMm, member.HeightMm, wallMm, role, member, profile);
+                            member.WidthMm, member.HeightMm, wallMm, role, member, profile, activeTrussMat);
                         AppendCandidateEvaluationLines(sb, eval, $"（基于当前模型外廓 {member.WidthMm:0.##}×{member.HeightMm:0.##} mm 仅调整壁厚）");
                     }
                 }
@@ -196,10 +201,11 @@ public static class BridgeCarDesignKnowledgeService
         StringBuilder sb,
         MemberSectionSpecRecord member,
         DesignBoundaryMemberRole role,
-        DesignBoundaryProfile profile)
+        DesignBoundaryProfile profile,
+        EngineeringMaterialSpec? activeMaterial = null)
     {
         var eval = DesignBoundaryEvaluationService.EvaluateMemberSection(
-            member.WidthMm, member.HeightMm, member.ThicknessMm, role, member, profile);
+            member.WidthMm, member.HeightMm, member.ThicknessMm, role, member, profile, activeMaterial);
         if (!eval.Mechanics.IsGeometryValid)
         {
             sb.AppendLine($"- 当前{eval.MemberDisplayName}（{member.SpecText} mm）：{eval.ModelLinkageSummary}");
