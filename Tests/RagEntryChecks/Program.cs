@@ -5535,12 +5535,18 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var sec10Idx = tplText.IndexOf("! Optional 12-Mode", StringComparison.Ordinal);
     var stepF2Text = stepF2Idx >= 0 && sec10Idx > stepF2Idx ? tplText[stepF2Idx..sec10Idx] : string.Empty;
 
-    Require(uniqueTokens.Count == 34 &&
+    Require(uniqueTokens.Count == 40 &&
             uniqueTokens.Contains("FAT_WORK_CLASS") &&
             uniqueTokens.Contains("FAT_SIGMA_B") &&
             uniqueTokens.Contains("PORTAL_SIGMA_B") &&
             uniqueTokens.Contains("GUARD_B") &&
             uniqueTokens.Contains("WIND_Q_PA") &&
+            uniqueTokens.Contains("T_PLATE_KICK") &&
+            uniqueTokens.Contains("DK_EX_OVR") &&
+            uniqueTokens.Contains("DK_NU_OVR") &&
+            uniqueTokens.Contains("DK_ALLOW_OVR") &&
+            uniqueTokens.Contains("F_STAND_N") &&
+            uniqueTokens.Contains("DO_SHELL_PNG") &&
             spaceStarTraps.Count == 0 &&
             stepF2Text.Length > 1500 &&
             stepF2Text.Contains("SABS,0", StringComparison.OrdinalIgnoreCase) &&
@@ -5551,7 +5557,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             tplText.Contains("*GET,IS_INTR,ACTIVE,0,INT", StringComparison.Ordinal),
         $"Stage 14.1 APDL template audit failed: tokens={uniqueTokens.Count}, spaceStarTraps={spaceStarTraps.Count}");
 
-    // Multi-material dynamic bindings & CAD/CAE 32-parameter Triple Consistency Audit
+    // Multi-material dynamic bindings & CAD/CAE 40-parameter Triple Consistency Audit
     var q235State = FiveDomainStateRecord.CreateBaseline();
     q235State.TrussMaterialCode = "Q235B";
     q235State.PortalMaterialCode = "Q355B";
@@ -5564,7 +5570,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     q420State.PortalMaterialCode = "Q235B";
     var q420Bindings = q420State.ToParameterTarget()
         .ToApdlNumericBindings(includeModal: true, renderContours: false, includeFatigue: true, fatigueWorkClass: "E2");
-    Require(q235Bindings.Count == 34 &&
+    Require(q235Bindings.Count == 40 &&
             q235Bindings["FAT_WORK_CLASS"] == 6.0 &&
             q235Bindings["FAT_SIGMA_B"] == 370.0 &&
             q235Bindings["PORTAL_SIGMA_B"] == 490.0 &&
@@ -5584,12 +5590,13 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             s14Proj, Path.Combine(s14Temp, "export_mac"), includeModal: false, renderContours: true);
         var macText = File.ReadAllText(exportedMac, Encoding.ASCII);
         Require(macAudit.TripleCheckPassed &&
-                macAudit.VerifiedParameterCount == 34 &&
+                macAudit.VerifiedParameterCount == 40 &&
                 macText.Contains("FAT_SIGMA_B = 490", StringComparison.Ordinal) &&
                 macText.Contains("GUARD_B = 30", StringComparison.Ordinal) &&
                 macText.Contains("WIND_Q_PA = 125", StringComparison.Ordinal) &&
+                macText.Contains("T_PLATE_KICK = 4", StringComparison.Ordinal) &&
                 macText.Contains("*GET,IS_INTR,ACTIVE,0,INT", StringComparison.Ordinal),
-            $"Stage 14.3 standalone .mac 34-parameter audit failed: verified={macAudit.VerifiedParameterCount}, summary={macAudit.AuditSummary}");
+            $"Stage 14.3 standalone .mac 40-parameter audit failed: verified={macAudit.VerifiedParameterCount}, summary={macAudit.AuditSummary}");
 
         // Signed negative stress ratio (r < 0 tension-compression reversal) & minimum-nf_K4 controlling element selection
         var s14CaseDir = Path.Combine(s14Temp, "case_signed_r");
@@ -6067,9 +6074,12 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             "Stage 16.6b cold restart resurrected an archived project as ActiveProject.");
 
         // Creating a new project while archived project exists, then deleting the new active project MUST return to empty workspace (not hidden archived project)
+        // Also verify hidden archived "检查车设计方案 1" never forces a brand-new active project to skip straight to "检查车设计方案 2"!
+        s16Store.RenameProject(archTarget.Id, "检查车设计方案 1");
         await s16Vm.CreateProjectCommand.ExecuteAsync();
-        Require(s16Vm.HasActiveProject && s16Vm.FilteredProjects.Count == 1,
-            "Stage 16.6c creating new project while archived exists did not activate it.");
+        Require(s16Vm.HasActiveProject && s16Vm.FilteredProjects.Count == 1 &&
+                s16Vm.ActiveProject?.Name == "检查车设计方案 1",
+            $"Stage 16.6c creating new project while archived '检查车设计方案 1' exists must start from '检查车设计方案 1', got: '{s16Vm.ActiveProject?.Name}'.");
         await s16Vm.DeleteProjectCommand.ExecuteAsync(s16Vm.FilteredProjects[0]);
         Require(!s16Vm.HasActiveProject && s16Vm.HasNoActiveProject && s16Vm.HasArchivedProjectsOnly && s16Vm.FilteredProjects.Count == 0,
             "Stage 16.6d deleting last active project resurrected hidden archived project onto main workspace.");
@@ -6540,6 +6550,240 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 18 P1 ReAct & Context Tuning Suite: material/V5/rect-chord preservation, multimodal timeout numeric fallback, honest non-convergence, dynamic main-chat material injection, clear timeout UX & clean ReplyOnly status");
 }
 
+// Stage 19: Unified Beam+29-Plate SHELL181 APDL Template, 3-Zone Walkway Parameterization, Whole-Vehicle Safety Audit, Surrogate Pareto, Hybrid Routing, Release Gate 3 LC7 & Multi-Scheme UI
+{
+    // 19.1 Unified 40-token SHELL181 template SHA-256 + 0 non-ASCII + heavy scratch cleanup
+    var tpl19Path = FiveDomainApdlVerificationService.ResolveReviewedTemplatePath();
+    var tpl19Bytes = File.ReadAllBytes(tpl19Path);
+    Require(tpl19Bytes.All(b => b < 128), "Stage 19.1a APDL template contains non-ASCII byte(s).");
+    var tpl19Sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(tpl19Bytes));
+    Require(string.Equals(tpl19Sha, FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase),
+        $"Stage 19.1b APDL template SHA-256 mismatch: disk={tpl19Sha}, pinned={FiveDomainApdlVerificationService.ReviewedTemplateSha256}");
+
+    var scratchCleanupDir = Path.Combine(Path.GetTempPath(), "sanliu-s19-cleanup-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(scratchCleanupDir);
+    try
+    {
+        File.WriteAllText(Path.Combine(scratchCleanupDir, "truss_case.full"), "dummy");
+        File.WriteAllText(Path.Combine(scratchCleanupDir, "truss_case.emat"), "dummy");
+        File.WriteAllText(Path.Combine(scratchCleanupDir, "truss_case.db"), "keep");
+        File.WriteAllText(Path.Combine(scratchCleanupDir, "metrics.csv"), "keep");
+        var cleaned = ApdlBatchRunner.CleanupHeavyScratchSolverFiles(scratchCleanupDir);
+        Require(cleaned == 2 &&
+                !File.Exists(Path.Combine(scratchCleanupDir, "truss_case.full")) &&
+                File.Exists(Path.Combine(scratchCleanupDir, "truss_case.db")) &&
+                File.Exists(Path.Combine(scratchCleanupDir, "metrics.csv")),
+            $"Stage 19.1c CleanupHeavyScratchSolverFiles mismatch (cleaned={cleaned}).");
+    }
+    finally
+    {
+        try { Directory.Delete(scratchCleanupDir, recursive: true); } catch { }
+    }
+
+    // 19.2 WalkwayPlateMechanicsService per-grade dynamic standing minimums & kickplate savings
+    Require(WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("Q355B") == 3.5m &&
+            WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("Q235B") == 4.5m &&
+            WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("304") == 4.5m &&
+            WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("5052-H32") == 5.0m &&
+            WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("316L") == 5.0m &&
+            WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm("3003") == 6.0m,
+        "Stage 19.2a WalkwayPlateMechanicsService per-grade minimum safe thicknesses mismatch.");
+    var al3003At5 = WalkwayPlateMechanicsService.Evaluate("3003", 0.3478, 5.0m, 5.0m, 3.0m, 3500.0);
+    var al3003At6 = WalkwayPlateMechanicsService.Evaluate("3003", 0.3478, 6.0m, 6.0m, 3.0m, 3500.0);
+    Require(!al3003At5.StrengthPassed && al3003At6.StrengthPassed && al3003At6.KickplateMassSavedVs4MmKg > 20.0,
+        $"Stage 19.2b 3003 standing evaluation mismatch: 5mm={al3003At5.GoverningStressMpa}, 6mm={al3003At6.GoverningStressMpa}");
+
+    // 19.3 3-zone walkway parameterization across SW 3D, AutoCAD 2D, and JSON backward compatibility
+    var legacyJson = """{"UpperB":70,"UpperH":70,"UpperT":5,"LowerB":70,"LowerH":70,"LowerT":5,"PlateMidT":4.0,"PlateIncT":3.5}""";
+    var legacyState = System.Text.Json.JsonSerializer.Deserialize<FiveDomainStateRecord>(legacyJson)!;
+    Require(legacyState.PlateKickT == 0m && legacyState.EffectivePlateKickT == 3.5m,
+        "Stage 19.3a Backward-compatible PlateKickT fallback failed.");
+
+    var s19CadPrompt = "把中跨走道板改成 4.0 mm，斜坡走道板改成 3.5 mm，防坠踢脚板改成 2.5 mm，同步修改 SolidWorks 模型";
+    var okKickPlan = FiveDomainSolidWorksPlanService.TryBuildPlan(s19CadPrompt, null, null, null, out var kickPlan);
+    Require(okKickPlan && kickPlan is { IsBlockedByGuardrail: false, ModifyG6Plates: true } &&
+            kickPlan.TargetParameters.PlateMidT == 4.0m &&
+            kickPlan.TargetParameters.PlateIncT == 3.5m &&
+            kickPlan.TargetParameters.EffectivePlateKickT == 2.5m,
+        "Stage 19.3b 3-zone walkway SW plan parse mismatch.");
+    var kickReqs = await FiveDomainSolidWorksPlanService.BuildDimensionUpdateRequestsAsync(
+        kickPlan!, workspaceOptions.WorkingModelFolder, service, _ => { }, protectedInitialModelFolder: workspaceOptions.InitialModelFolder);
+    Require(kickReqs.Any(r => r.PartFilePath.Contains("35-花纹板", StringComparison.Ordinal) && r.Value == "4") &&
+            kickReqs.Any(r => r.PartFilePath.Contains("17-花纹板", StringComparison.Ordinal) && r.Value == "3.5") &&
+            kickReqs.Any(r => r.PartFilePath.Contains("16-花纹板-4×170×6158", StringComparison.Ordinal) && r.Value == "2.5") &&
+            kickReqs.Any(r => r.PartFilePath.Contains("15-花纹板-4×100×6251", StringComparison.Ordinal) && r.Value == "2.5") &&
+            kickReqs.Any(r => r.PartFilePath.Contains("16-花纹板4×910×1265", StringComparison.Ordinal) && r.Value == "3.5"),
+        "Stage 19.3c 3-zone SW dimension dispatch failed to separate kickplates from load-bearing decks.");
+
+    var kickState = FiveDomainStateRecord.FromParameterTarget(kickPlan!.TargetParameters, "三分区走道");
+    var dwg19Plan = AutoCad2DDrawingExportService.BuildExportPlan(null, kickState);
+    Require(dwg19Plan.TrussOperations.Any(op => op.PlainValue.Contains("2.5X170X6158", StringComparison.OrdinalIgnoreCase)) &&
+            dwg19Plan.TrussOperations.Any(op => op.PlainValue.Contains("2.5X100X7824", StringComparison.OrdinalIgnoreCase)),
+        "Stage 19.3d 2D DWG BOM did not propagate G6_PLATE_KICK = 2.5 mm.");
+
+    // 19.4 WholeVehicleSafetyAuditService (baseline pass vs ultra-light Al 2.4t + 8-level wind overturning block)
+    var baseTarget19 = FiveDomainStateRecord.CreateBaseline().ToParameterTarget();
+    var baseSafety19 = WholeVehicleSafetyAuditService.Evaluate(baseTarget19, 5587.65, 6086.4, 78.0, 113.0);
+    Require(baseSafety19.OverallHardPassed && baseSafety19.KOverturningCase2 > 2.5 && baseSafety19.LightRailReactionKn > 20.0 &&
+            !baseSafety19.CompactSummary.Contains("=12", StringComparison.Ordinal),
+        "Stage 19.4a Q355B baseline failed WholeVehicleSafetyAudit: " + baseSafety19.CompactSummary);
+
+    var lightAlOverloadTarget = baseTarget19 with
+    {
+        TrussMaterialCode = "6061-T6",
+        PlateMaterialCode = "5052-H32",
+        PlateMatRatio = 0.34395,
+        RatedLiveLoadKg = 2400.0,
+        WindPressurePa = 280.0
+    };
+    var alOverturnSafety = WholeVehicleSafetyAuditService.Evaluate(lightAlOverloadTarget, 1980.0, 2480.0, 62.0, 78.0);
+    Require(!alOverturnSafety.OverallHardPassed && !alOverturnSafety.OverturningPassed && alOverturnSafety.KOverturningCase2 < 1.0,
+        $"Stage 19.4b Ultra-light Al car under 2.4t + 8-level wind was not caught by overturning audit (K2={alOverturnSafety.KOverturningCase2}).");
+
+    // 19.5 Cost Estimate + Surrogate Custom Pareto + Guardrail outer > 40mm alert
+    var baseCost19 = VehicleMaterialCatalogService.EstimateVehicleCost(baseTarget19, 4473.7, 198.9, 1113.9, 498.8, 5587.65);
+    var alDeckTarget19 = baseTarget19 with { PlateMaterialCode = "5052-H32", PlateMatRatio = 0.34395, PlateMidT = 5.0m, PlateIncT = 5.0m, PlateKickT = 3.0m };
+    var alDeckCost19 = VehicleMaterialCatalogService.EstimateVehicleCost(alDeckTarget19, 4473.7, 198.9, 455.0, 498.8, 4928.7);
+    Require(baseCost19.TotalEstimatedCostRmb > 25000.0 && alDeckCost19.GalvanicHardwareRmb > 0.0 && alDeckCost19.MarginalCostPerKgSavedRmb != 0.0,
+        "Stage 19.5a Vehicle cost estimator returned invalid values.");
+
+    var alProject19 = new DesignProjectRecord { Name = "铝车定制测试" };
+    alProject19.FiveDomainState.TrussMaterialCode = "6061-T6";
+    alProject19.FiveDomainState.GuardrailMaterialCode = "6061-T6";
+    alProject19.FiveDomainState.PlateMaterialCode = "5052-H32";
+    alProject19.FiveDomainState.PlateMatRatio = 0.34395;
+    alProject19.FiveDomainState.WindPressurePa = 195.0;
+    var customPlan19 = IntelligentDesignPlannerService.GeneratePlan("7级风环境下帮我优化铝合金检查车轻量化方案", alProject19);
+    Require(customPlan19.RecommendedOptions.Count >= 2 &&
+            customPlan19.RecommendedOptions.All(o => o.ScenarioTag.StartsWith("SURROGATE_CUSTOM_", StringComparison.Ordinal) &&
+                                                     o.TargetParameters.TrussMaterialCode == "6061-T6" &&
+                                                     o.TargetParameters.WindPressurePa >= 190.0),
+        "Stage 19.5b Surrogate planner did not generate custom Pareto options for non-Q355B + 7-level wind project.");
+
+    var guard35Plan = IntelligentDesignPlannerService.GeneratePlan("把安全护栏改成 35x35x3 同时优化轻量化方案");
+    var guard45Plan = IntelligentDesignPlannerService.GeneratePlan("把安全护栏改成 45x45x3 同时优化轻量化方案");
+    Require(!guard35Plan.GuardrailAlerts.Any(a => a.Code.Contains("GUARDRAIL_OUTER", StringComparison.Ordinal)) &&
+            guard45Plan.GuardrailAlerts.Any(a => a.Code == "GUARDRAIL_OUTER_RANGE_BLOCK"),
+        "Stage 19.5c Guardrail outer alert should allow 30~40mm flush compensation and block >40mm.");
+
+    // 19.6 ChatTurnRouter Hybrid RAG + Design Routing
+    Require(!ChatTurnRouter.ShouldRouteToKnowledgeChat(
+                "请严格按 JT/T 1430 和 GB/T 3811 帮我设计一套 2.2 吨提载减重方案",
+                "请严格按JT/T1430和GB/T3811帮我设计一套2.2吨提载减重方案",
+                false, false, false, false, false, false, [], null) &&
+            ChatTurnRouter.ShouldRouteToKnowledgeChat(
+                "对比 JT/T 1430 与 GB/T 3811 关于闭口方管腐蚀最小壁厚的规定",
+                "对比JT/T1430与GB/T3811关于闭口方管腐蚀最小壁厚的规定",
+                false, false, false, false, false, false, [], null),
+        "Stage 19.6 ChatTurnRouter hybrid RAG+Design routing failed.");
+
+    // 19.7 DesignReleaseGateService Gate 3 hard-blocks failed LC7 & failed overturning
+    var gateProj19 = new DesignProjectRecord
+    {
+        Name = "Gate3壳板与倾覆拦截测试"
+    };
+    var baseState19 = FiveDomainStateRecord.CreateBaseline();
+    gateProj19.FiveDomainState = baseState19.Clone();
+    gateProj19.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
+    {
+        Succeeded = true,
+        CompliancePassed = true,
+        ComplianceVerdict = "通过",
+        Parameters = baseState19.Clone(),
+        MassTotalKg = 5587.65,
+        Lc1StressMpa = 83.1,
+        Lc2StressMpa = 107.6,
+        Lc2DeflectionMm = 16.92,
+        ShellElementCount = 7021,
+        ShellAllowableMpa = 77.7,
+        ShellLc7P35StressMpa = 104.2,
+        ShellLc7P17StressMpa = 106.1,
+        ShellLc7Passed = false,
+        WholeVehicleSafetyPassed = true,
+        OverturningKCase2 = 2.77,
+        LightRailReactionKn = 26.8
+    });
+    var gateFailLc7 = DesignReleaseGateService.EvaluateReadiness(gateProj19);
+    var g3Fail = gateFailLc7.Checks.First(g => g.GateName.Contains("闸门 3", StringComparison.Ordinal));
+    Require(!g3Fail.Passed && g3Fail.Detail.Contains("LC7", StringComparison.Ordinal),
+        "Stage 19.7a Gate 3 did NOT block failed SHELL181 LC7 standing check.");
+
+    gateProj19.FiveDomainSimulations[0].ShellLc7Passed = true;
+    gateProj19.FiveDomainSimulations[0].ShellLc7P35StressMpa = 157.9;
+    gateProj19.FiveDomainSimulations[0].ShellLc7P17StressMpa = 162.6;
+    gateProj19.FiveDomainSimulations[0].ShellAllowableMpa = 239.9;
+    gateProj19.FiveDomainSimulations[0].ShellLc7P35WrelMm = 8.24;
+    gateProj19.FiveDomainSimulations[0].ShellLc7P17WrelMm = 6.18;
+    gateProj19.FiveDomainSimulations[0].WholeVehicleSafetyPassed = false;
+    var gateFailOv = DesignReleaseGateService.EvaluateReadiness(gateProj19);
+    Require(!gateFailOv.Checks.First(g => g.GateName.Contains("闸门 3", StringComparison.Ordinal)).Passed,
+        "Stage 19.7b Gate 3 did NOT block failed WholeVehicleSafetyPassed.");
+
+    gateProj19.FiveDomainSimulations[0].WholeVehicleSafetyPassed = true;
+    var gatePassAll = DesignReleaseGateService.EvaluateReadiness(gateProj19);
+    Require(gatePassAll.Checks.First(g => g.GateName.Contains("闸门 3", StringComparison.Ordinal)).Passed,
+        "Stage 19.7c Gate 3 failed when both LC7 and WholeVehicleSafety passed.");
+
+    // 19.8 Word Report Ch 6.3 real SHELL181 LC7 table + Ch 8.1 Row 9 buckling & cost
+    var s19WordDir = Path.Combine(Path.GetTempPath(), "sanliu-s19-word-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s19WordDir);
+    try
+    {
+        var s19WordPath = DesignReportWordExporter.Export(gateProj19, [], s19WordDir);
+        using var zip19 = System.IO.Compression.ZipFile.OpenRead(s19WordPath);
+        using var docReader19 = new StreamReader(zip19.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+        var xml19 = docReader19.ReadToEnd();
+        Require(xml19.Contains("SHELL181", StringComparison.Ordinal) &&
+                xml19.Contains("157.9 MPa", StringComparison.Ordinal) &&
+                xml19.Contains("162.6 MPa", StringComparison.Ordinal) &&
+                xml19.Contains("8.24 mm", StringComparison.Ordinal) &&
+                xml19.Contains("压杆整体屈曲与整车造价估算", StringComparison.Ordinal),
+            "Stage 19.8 Word calculation book missing real SHELL181 LC7 table or buckling/cost summary.");
+    }
+    finally
+    {
+        try { Directory.Delete(s19WordDir, recursive: true); } catch { }
+    }
+
+    // 19.9 Parameter Workbench 3-Zone Walkway UI, Auto-Optimize & Multi-Scheme Pareto Comparison
+    var s19Temp = Path.Combine(Path.GetTempPath(), "sanliu-s19-ui-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s19Temp);
+    try
+    {
+        var s19Store = new DesignProjectStoreService(s19Temp, workspaceOptions);
+        var s19Vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s19Store);
+        s19Vm.ActiveProject!.FiveDomainState.PlateMaterialCode = "3003";
+        s19Vm.ActiveProject.FiveDomainState.PlateMatRatio = 0.3478;
+        s19Vm.ActiveProject.FiveDomainState.PlateMidT = 5.0m;
+        s19Vm.ActiveProject.FiveDomainState.PlateIncT = 5.0m;
+        s19Vm.ActiveProject.FiveDomainState.PlateKickT = 4.0m;
+        s19Vm.SyncParameterDraftFromActiveProject();
+        Require(s19Vm.WalkwayStandingHasWarning && s19Vm.WalkwayStandingStatusText.Contains("超限", StringComparison.Ordinal),
+            "Stage 19.9a Workbench did not warn on 3003 @ 5.0mm standing stress.");
+
+        s19Vm.AutoOptimizeWalkwayThicknessCommand.Execute(null);
+        Require(!s19Vm.WalkwayStandingHasWarning &&
+                s19Vm.DraftPlateMidThickMm == 6.0m &&
+                s19Vm.DraftPlateIncThickMm == 6.0m &&
+                s19Vm.DraftPlateKickThickMm == 3.0m &&
+                s19Vm.SchemeComparisonRows.Count >= 2,
+            $"Stage 19.9b AutoOptimizeWalkwayThickness or SchemeComparisonRows mismatch: mid={s19Vm.DraftPlateMidThickMm}, kick={s19Vm.DraftPlateKickThickMm}, rows={s19Vm.SchemeComparisonRows.Count}");
+
+        var firstRow = s19Vm.SchemeComparisonRows[0];
+        s19Vm.LoadSchemeComparisonRowCommand.Execute(firstRow);
+        Require(s19Vm.DraftUpperOuterMm == firstRow.Target.UpperB &&
+                s19Vm.DraftPlateKickThickMm == firstRow.Target.EffectivePlateKickT,
+            "Stage 19.9c LoadSchemeComparisonRowCommand did not load target parameters into draft.");
+    }
+    finally
+    {
+        try { Directory.Delete(s19Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 19 Beam+29-Plate SHELL181 Template (40 tokens), 3-Zone Walkway Mechanics/CAD/2D, Whole-Vehicle Safety Audit, Cost/Surrogate Pareto, Hybrid Routing, Gate 3 LC7 & Multi-Scheme Workbench");
+}
+
 var renderLlmProofIdx = Array.IndexOf(args, "--render-llm-routing-proof");
 if (renderLlmProofIdx >= 0 && renderLlmProofIdx + 1 < args.Length)
 {
@@ -6889,6 +7133,49 @@ if (args.Contains("--live-apdl", StringComparer.Ordinal))
             "Live GPT chat did not select only the launcher intent for: " + liveInput);
         Console.WriteLine("PASS LIVE GPT-6.1 chat intent: " + liveInput + "; configured launcher delegate recorded; no CAD or solver started");
     }
+}
+
+if (args.Contains("--live-shell-e2e", StringComparer.Ordinal))
+{
+    var liveTarget = FiveDomainStateRecord.CreateBaseline().ToParameterTarget() with
+    {
+        PlateMidT = 3.5m,
+        PlateIncT = 3.5m,
+        PlateKickT = 2.5m
+    };
+    var liveReq = new FiveDomainVerificationRequest(
+        CaseLabel: "live_shell_e2e_3zone",
+        SchemeLabel: "3分区走道梁壳耦合真机验算（中3.5/斜3.5/踢脚2.5）",
+        ScenarioTag: "LIVE_SHELL_E2E",
+        TargetParameters: liveTarget,
+        CorrosionLevel: CorrosionEnvironmentLevel.Moderate,
+        ResolutionSource: "live_shell_e2e",
+        IncludeModal: false,
+        RenderContours: true,
+        IncludeFatigue: true,
+        FatigueWorkClass: "E4",
+        IncludeShellContours: true);
+    var liveReport = await FiveDomainApdlVerificationService.VerifyAsync(
+        liveReq,
+        @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ansys\bin\winx64\ansys180.exe",
+        [workspaceOptions.InitialModelFolder]);
+    Require(liveReport.Succeeded &&
+            liveReport.CompliancePassed &&
+            liveReport.ShellElementCount >= 7000 &&
+            liveReport.ShellLc7Passed &&
+            liveReport.ShellLc7P35StressMpa > 180.0 && liveReport.ShellLc7P35StressMpa < 239.9 &&
+            liveReport.ShellLc7P17StressMpa > 180.0 && liveReport.ShellLc7P17StressMpa < 239.9 &&
+            liveReport.SafetyAudit is { OverallHardPassed: true } &&
+            liveReport.EstimatedVehicleCostRmb > 25000.0 &&
+            File.Exists(liveReport.ContourDisplacementSourcePath) &&
+            File.Exists(liveReport.ContourStressSourcePath) &&
+            File.Exists(liveReport.ContourFatigueSourcePath) &&
+            File.Exists(liveReport.ContourShellArchSourcePath) &&
+            File.Exists(liveReport.ContourWalkwayLc7SourcePath) &&
+            !File.Exists(Path.Combine(liveReport.CaseDirectory, "truss_case.full")) &&
+            !File.Exists(Path.Combine(liveReport.CaseDirectory, "truss_case.emat")),
+        $"LIVE SHELL E2E failed: ok={liveReport.Succeeded}, comp={liveReport.CompliancePassed}, err={liveReport.ErrorMessage}, verdict={liveReport.ComplianceVerdict}, shellElems={liveReport.ShellElementCount}, p35={liveReport.ShellLc7P35StressMpa}, p17={liveReport.ShellLc7P17StressMpa}");
+    Console.WriteLine($"PASS LIVE ANSYS 18.0 C#->APDL->SHELL181 E2E ({liveReport.ElapsedMs / 1000.0:F1}s): mass={liveReport.MassTotalKg:0.0}kg, shellElems={liveReport.ShellElementCount}, P35={liveReport.ShellLc7P35StressMpa:0.0}MPa(w={liveReport.ShellLc7P35WrelMm:0.00}mm), P17={liveReport.ShellLc7P17StressMpa:0.0}MPa(w={liveReport.ShellLc7P17WrelMm:0.00}mm), K2={liveReport.SafetyAudit!.KOverturningCase2:0.00}, cost=¥{liveReport.EstimatedVehicleCostRmb / 10000.0:0.00}万, 5 PNGs verified, scratch .full/.emat cleaned!");
 }
 
 void WriteFixture(string relative)

@@ -195,6 +195,8 @@ public static class AutoCad2DDrawingExportService
             ["GuardrailT"] = FormatDim(state.GuardrailT),
             ["PlateMidT"] = FormatDim(state.PlateMidT),
             ["PlateIncT"] = FormatDim(state.PlateIncT),
+            ["PlateKickT"] = FormatDim(state.EffectivePlateKickT),
+            ["PlateEndT"] = state.IsAluminumDeck ? FormatDim(state.PlateMidT) : "4",
             ["FlangeT"] = FormatDim(state.FlangeT),
             ["PortalTw"] = FormatDim(state.PortalTw),
             ["PortalTf"] = FormatDim(state.PortalTf),
@@ -1444,6 +1446,12 @@ public static class AutoCad2DDrawingExportService
                         break;
                     case "G6_PLATE_INC":
                         t = (double)state.PlateIncT;
+                        break;
+                    case "G6_PLATE_KICK":
+                        t = (double)state.EffectivePlateKickT;
+                        break;
+                    case "G6_PLATE_END":
+                        t = state.IsAluminumDeck ? (double)state.PlateMidT : 4.0;
                         break;
                     case "G8_FLANGE":
                         t = (double)state.FlangeT;

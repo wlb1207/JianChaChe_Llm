@@ -392,6 +392,8 @@ public sealed class FiveDomainStateRecord
     public decimal TowerT { get; set; } = 5m;
     public decimal PlateMidT { get; set; } = 4.0m;
     public decimal PlateIncT { get; set; } = 4.0m;
+    public decimal PlateKickT { get; set; } = 0.0m;
+    public double StandingLoadN { get; set; } = 3500.0;
     public double PlateMatRatio { get; set; } = 1.0;
     public double RatedLiveLoadKg { get; set; } = 1600.0;
     public decimal PortalTf { get; set; } = 7.0m;
@@ -442,13 +444,23 @@ public sealed class FiveDomainStateRecord
             : (PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
 
     [JsonIgnore]
-    public string PlateSpecText => IsAluminumDeck
-        ? (PlateMidT == PlateIncT
-            ? $"{EffectivePlateMaterialCode}铝 {PlateMidT:0.#} mm"
-            : $"中跨铝 {PlateMidT:0.#} / 斜段铝 {PlateIncT:0.#} mm")
-        : PlateMidT == PlateIncT
-            ? $"{EffectivePlateMaterialCode}钢 {PlateMidT:0.#} mm"
-            : $"中跨钢 {PlateMidT:0.#} / 斜段钢 {PlateIncT:0.#} mm";
+    public decimal EffectivePlateKickT => PlateKickT > 0.1m ? PlateKickT : PlateIncT;
+
+    [JsonIgnore]
+    public string PlateSpecText
+    {
+        get
+        {
+            var kickSuffix = EffectivePlateKickT != PlateIncT ? $"/踢脚 {EffectivePlateKickT:0.#}" : string.Empty;
+            return IsAluminumDeck
+                ? (PlateMidT == PlateIncT
+                    ? $"{EffectivePlateMaterialCode}铝 {PlateMidT:0.#}{kickSuffix} mm"
+                    : $"中跨铝 {PlateMidT:0.#}/斜段铝 {PlateIncT:0.#}{kickSuffix} mm")
+                : PlateMidT == PlateIncT
+                    ? $"{EffectivePlateMaterialCode}钢 {PlateMidT:0.#}{kickSuffix} mm"
+                    : $"中跨钢 {PlateMidT:0.#}/斜段钢 {PlateIncT:0.#}{kickSuffix} mm";
+        }
+    }
 
     [JsonIgnore]
     public string CompactSummary =>
@@ -466,7 +478,9 @@ public sealed class FiveDomainStateRecord
         PortalTf, PortalTw, GuardrailT, FlangeT,
         TrussMaterialCode, PortalMaterialCode, GuardrailMaterialCode, EffectivePlateMaterialCode,
         GuardrailB > 0m ? GuardrailB : 30.0m,
-        WindPressurePa > 0.0 ? WindPressurePa : 125.0);
+        WindPressurePa > 0.0 ? WindPressurePa : 125.0,
+        EffectivePlateKickT,
+        StandingLoadN > 100.0 ? StandingLoadN : 3500.0);
 
     public static FiveDomainStateRecord FromParameterTarget(
         FiveDomainParameterTarget target,
@@ -493,6 +507,8 @@ public sealed class FiveDomainStateRecord
             TowerT = target.TowerT,
             PlateMidT = target.PlateMidT,
             PlateIncT = target.PlateIncT,
+            PlateKickT = target.EffectivePlateKickT,
+            StandingLoadN = target.StandingLoadN > 100.0 ? target.StandingLoadN : 3500.0,
             PlateMatRatio = target.PlateMatRatio,
             RatedLiveLoadKg = target.RatedLiveLoadKg,
             PortalTf = target.PortalTf,
@@ -526,6 +542,8 @@ public sealed class FiveDomainStateRecord
         TowerT = TowerT,
         PlateMidT = PlateMidT,
         PlateIncT = PlateIncT,
+        PlateKickT = PlateKickT,
+        StandingLoadN = StandingLoadN > 100.0 ? StandingLoadN : 3500.0,
         PlateMatRatio = PlateMatRatio,
         RatedLiveLoadKg = RatedLiveLoadKg,
         PortalTf = PortalTf,
@@ -636,6 +654,27 @@ public sealed class FiveDomainSimulationRecord
     public string ContourModalRelativePath { get; set; } = string.Empty;
     public string ContourModal2RelativePath { get; set; } = string.Empty;
     public string ContourModal3RelativePath { get; set; } = string.Empty;
+    public string ContourShellArchRelativePath { get; set; } = string.Empty;
+    public string ContourWalkwayLc7RelativePath { get; set; } = string.Empty;
+    public int ShellElementCount { get; set; }
+    public double ShellMassKg { get; set; }
+    public double ShellAllowableMpa { get; set; }
+    public double ShellLc1P35StressMpa { get; set; }
+    public double ShellLc7P35StressMpa { get; set; }
+    public double ShellLc7P35WrelMm { get; set; }
+    public double ShellLc7P17StressMpa { get; set; }
+    public double ShellLc7P17WrelMm { get; set; }
+    public double ShellLc7P11StressMpa { get; set; }
+    public double ShellLc7P18StressMpa { get; set; }
+    public double ShellLc7P16StressMpa { get; set; }
+    public bool ShellLc7Passed { get; set; } = true;
+    public double OverturningKCase1 { get; set; }
+    public double OverturningKCase2 { get; set; }
+    public double LightRailReactionKn { get; set; }
+    public double LowerChordBucklingEtaPct { get; set; }
+    public double WebBucklingEtaPct { get; set; }
+    public bool WholeVehicleSafetyPassed { get; set; } = true;
+    public double EstimatedVehicleCostRmb { get; set; }
     public double[] ModalFrequenciesHz { get; set; } = [];
     public bool ModalPrestressed { get; set; }
     public string ModalEffMassSummary { get; set; } = string.Empty;
@@ -705,6 +744,27 @@ public sealed class FiveDomainSimulationRecord
         ContourModalRelativePath = ContourModalRelativePath,
         ContourModal2RelativePath = ContourModal2RelativePath,
         ContourModal3RelativePath = ContourModal3RelativePath,
+        ContourShellArchRelativePath = ContourShellArchRelativePath,
+        ContourWalkwayLc7RelativePath = ContourWalkwayLc7RelativePath,
+        ShellElementCount = ShellElementCount,
+        ShellMassKg = ShellMassKg,
+        ShellAllowableMpa = ShellAllowableMpa,
+        ShellLc1P35StressMpa = ShellLc1P35StressMpa,
+        ShellLc7P35StressMpa = ShellLc7P35StressMpa,
+        ShellLc7P35WrelMm = ShellLc7P35WrelMm,
+        ShellLc7P17StressMpa = ShellLc7P17StressMpa,
+        ShellLc7P17WrelMm = ShellLc7P17WrelMm,
+        ShellLc7P11StressMpa = ShellLc7P11StressMpa,
+        ShellLc7P18StressMpa = ShellLc7P18StressMpa,
+        ShellLc7P16StressMpa = ShellLc7P16StressMpa,
+        ShellLc7Passed = ShellLc7Passed,
+        OverturningKCase1 = OverturningKCase1,
+        OverturningKCase2 = OverturningKCase2,
+        LightRailReactionKn = LightRailReactionKn,
+        LowerChordBucklingEtaPct = LowerChordBucklingEtaPct,
+        WebBucklingEtaPct = WebBucklingEtaPct,
+        WholeVehicleSafetyPassed = WholeVehicleSafetyPassed,
+        EstimatedVehicleCostRmb = EstimatedVehicleCostRmb,
         ModalFrequenciesHz = ModalFrequenciesHz is { Length: > 0 } ? [.. ModalFrequenciesHz] : [],
         ModalPrestressed = ModalPrestressed,
         ModalEffMassSummary = ModalEffMassSummary,

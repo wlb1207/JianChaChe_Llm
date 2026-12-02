@@ -601,11 +601,11 @@ public sealed partial class MainViewModel
 
         var finalReport = loopResult.FinalReport;
         List<ChatImageAttachment> contourAttachments = [];
-        string? dispRel = null, stressRel = null, modalRel = null, fatigueRel = null, modal2Rel = null, modal3Rel = null;
+        string? dispRel = null, stressRel = null, modalRel = null, fatigueRel = null, modal2Rel = null, modal3Rel = null, shellArchRel = null, walkwayLc7Rel = null;
         if (finalReport is { Succeeded: true })
         {
             _lastVerifiedFiveDomainReport = finalReport;
-            (contourAttachments, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel) = ArchiveVerificationContours(finalReport);
+            (contourAttachments, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel, shellArchRel, walkwayLc7Rel) = ArchiveVerificationContours(finalReport);
         }
 
         if (ActiveProject is { } activeProj)
@@ -613,7 +613,7 @@ public sealed partial class MainViewModel
             activeProj.LlmOptimizationTrajectories.Add(loopResult.Trajectory);
             if (finalReport is { Succeeded: true })
             {
-                activeProj.FiveDomainSimulations.Add(finalReport.ToPersistedRecord(dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel));
+                activeProj.FiveDomainSimulations.Add(finalReport.ToPersistedRecord(dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel, shellArchRel, walkwayLc7Rel));
                 activeProj.Metrics.VerifiedApdlRuns += loopResult.Trajectory.Rounds.Count(r => r.AnsysSucceeded);
             }
             activeProj.UpdatedAt = DateTime.Now;
@@ -768,7 +768,7 @@ public sealed partial class MainViewModel
             cancellationToken: task.Cancellation.Token,
             includeDeterministicPostDiagnosis: useDeterministicMockDiagnosis);
 
-        var (contourAttachments, dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath) = ArchiveVerificationContours(report);
+        var (contourAttachments, dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath, shellArchRelPath, walkwayLc7RelPath) = ArchiveVerificationContours(report);
 
         if (report.Succeeded)
         {
@@ -823,7 +823,7 @@ public sealed partial class MainViewModel
             _lastVerifiedFiveDomainReport = report;
             if (ActiveProject is { } activeProj)
             {
-                var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath);
+                var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath, shellArchRelPath, walkwayLc7RelPath);
                 activeProj.FiveDomainSimulations.Add(record);
                 activeProj.Metrics.VerifiedApdlRuns++;
                 if (!string.IsNullOrWhiteSpace(report.ScenarioTag) && report.ScenarioTag.StartsWith("S0", StringComparison.OrdinalIgnoreCase))
@@ -919,7 +919,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private (List<ChatImageAttachment> Attachments, string? DispRel, string? StressRel, string? ModalRel, string? FatigueRel, string? Modal2Rel, string? Modal3Rel) ArchiveVerificationContours(
+    private (List<ChatImageAttachment> Attachments, string? DispRel, string? StressRel, string? ModalRel, string? FatigueRel, string? Modal2Rel, string? Modal3Rel, string? ShellArchRel, string? WalkwayLc7Rel) ArchiveVerificationContours(
         FiveDomainVerificationReport report)
     {
         var list = new List<ChatImageAttachment>();
@@ -929,10 +929,12 @@ public sealed partial class MainViewModel
         string? fatigueRel = null;
         string? modal2Rel = null;
         string? modal3Rel = null;
+        string? shellArchRel = null;
+        string? walkwayLc7Rel = null;
 
         if (!report.Succeeded)
         {
-            return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel);
+            return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel, shellArchRel, walkwayLc7Rel);
         }
 
         var scope = string.IsNullOrWhiteSpace(ActiveProject?.Id) ? "ansys_contours" : $"{ActiveProject.Id}_contours";
@@ -989,7 +991,23 @@ public sealed partial class MainViewModel
             if (modal3Att is not null) { list.Add(modal3Att); modal3Rel = modal3Att.RelativePath; }
         }
 
-        return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel);
+        if (!string.IsNullOrWhiteSpace(report.ContourShellArchSourcePath))
+        {
+            var archAtt = TryArchiveOne(report.ContourShellArchSourcePath, "全车梁-壳一体29块走道板3D架构图.png");
+            if (archAtt is not null) { list.Add(archAtt); shellArchRel = archAtt.RelativePath; }
+        }
+
+        if (!string.IsNullOrWhiteSpace(report.ContourWalkwayLc7SourcePath))
+        {
+            var lc7MaxS = Math.Max(report.ShellLc7P35StressMpa, report.ShellLc7P17StressMpa);
+            var lc7Title = lc7MaxS > 0.1
+                ? $"LC7_走道板3.5kN踩踏3D应力云图（{lc7MaxS:0.1}MPa）.png"
+                : "LC7_走道板3.5kN踩踏3D应力云图.png";
+            var lc7Att = TryArchiveOne(report.ContourWalkwayLc7SourcePath, lc7Title);
+            if (lc7Att is not null) { list.Add(lc7Att); walkwayLc7Rel = lc7Att.RelativePath; }
+        }
+
+        return (list, dispRel, stressRel, modalRel, fatigueRel, modal2Rel, modal3Rel, shellArchRel, walkwayLc7Rel);
     }
 
     // =========================================================================

@@ -3245,13 +3245,13 @@ public sealed partial class MainViewModel : ObservableObject
         builder.AppendLine();
         builder.AppendLine("| 图中编号与部位 | 在车上起什么作用 | 支持怎么改（安全范围） | 直接可以这样说 |");
         builder.AppendLine("| :--- | :--- | :--- | :--- |");
-        builder.AppendLine("| **① 主桁架上、下弦杆** | 整车最核心的承力主梁 | 改方管粗细（`60~100 mm`）和壁厚（`4~8 mm`），横向红管自动跟着防撞 | `把上弦杆改成 80×80×5` |");
+        builder.AppendLine("| **① 主桁架上、下弦杆** | 整车最核心的承力主梁 | 方管/强轴矩形管（`60~100 mm`）和壁厚（`4~8 mm`），横向红管自动跟着防撞 | `把上弦杆改成 70×80×5` |");
         builder.AppendLine("| **② 主桁架腹杆（斜撑/横撑）** | 连接上下弦的斜杆与横杆 | 外观不变，调管壁厚薄（`4~8 mm`） | `把腹杆壁厚改成 4 mm` |");
         builder.AppendLine("| **③ 端部过渡立柱** | 主桁架两端的竖向连接柱 | 外观不变，调管壁厚薄（`4~8 mm`） | `把端柱壁厚改成 4 mm` |");
         builder.AppendLine("| **④ 悬臂端塔架与爬梯** | 悬臂最远端的塔架与爬梯骨架 | 外观不变，调管壁厚薄（`4~8 mm`，**减重最划算**） | `把端部塔架壁厚改成 4 mm` |");
         builder.AppendLine("| **⑤ 上部桥面门架（H150）** | 架在桥面上撑起整车的门架 | 保持轨距不变，调翼缘（`5.5~8.5 mm`）和腹板（`7~10 mm`），内部加劲肋自动跟着修切 | `把门架翼缘改成 6 mm 腹板改成 8 mm` |");
-        builder.AppendLine("| **⑥ 全车走道防滑花纹板** | 工人站立行走的防滑踏板 | 调钢板厚度（`3.5~8 mm`）或换轻质铝板（`5~8 mm`） | `把走道板改成 3.5 mm` |");
-        builder.AppendLine("| **⑦ 全车安全护栏** | 走道两侧的防护栏杆 | 外观不变，调管壁厚薄（`2.5~4.5 mm`，沿海防锈可加厚） | `把护栏壁厚改成 4 mm` |");
+        builder.AppendLine("| **⑥ 全车走道花纹板（三分区）** | 工人站立踩踏的防滑板与侧踢脚板 | 支持中跨/斜坡分调（钢≥`3.5`·铝≥`5.0 mm`）+ 5件防坠踢脚板独立减薄（`2~6 mm`） | `把防坠踢脚板改成 2.5 mm` |");
+        builder.AppendLine("| **⑦ 全车安全护栏** | 走道两侧的防护栏杆 | 支持外廓 `30~40 mm`（斜段贴面锁 30 防撞）+ 壁厚 `2.5~4.5 mm` | `把护栏改成 35×35×3.5` |");
         builder.AppendLine("| **⑧ 桁架对接法兰板** | 各段桁架之间的螺栓连接板 | 调钢板厚度（`16~24 mm`） | `把法兰板厚度改成 16 mm` |");
         builder.AppendLine();
         builder.AppendLine("> 💡 **不懂尺寸怎么搭配也没关系**：直接说出您的想法（比如“我想减重但悬臂不能变软”或“载重提到 2.2 吨”），大模型会自动替您搭配这 8 个部位的尺寸并调用本机 ANSYS 算好再请您确认。");
@@ -3299,7 +3299,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var att = ChatImageAttachmentService.SaveFromFile(sourcePath, scopeFolder: "guide_figures");
-            att.FileName = "整车8大可改部位标注示意图（点击放大）.png";
+            att.FileName = "整车8大可改部位3D实体图解（点击放大）.png";
             return [att];
         }
         catch

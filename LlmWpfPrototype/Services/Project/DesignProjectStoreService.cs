@@ -418,12 +418,15 @@ public sealed class DesignProjectStoreService
     private string GenerateUniqueDefaultProjectName()
     {
         const string prefix = "检查车设计方案 ";
-        var existingNames = new HashSet<string>(
-            _projects.Select(p => p.Name.Trim()),
+        // Only number against active (non-archived) projects so hidden archived items
+        // never force a brand-new active workspace to jump straight to "检查车设计方案 2".
+        var activeProjects = _projects.Where(p => !p.IsArchived).ToList();
+        var existingActiveNames = new HashSet<string>(
+            activeProjects.Select(p => p.Name.Trim()),
             StringComparer.OrdinalIgnoreCase);
 
         var maxNumber = 0;
-        foreach (var project in _projects)
+        foreach (var project in activeProjects)
         {
             var trimmed = project.Name.Trim();
             if (trimmed.StartsWith(prefix, StringComparison.Ordinal) &&
@@ -435,7 +438,7 @@ public sealed class DesignProjectStoreService
         }
 
         var nextNumber = maxNumber + 1;
-        while (existingNames.Contains($"{prefix}{nextNumber}"))
+        while (existingActiveNames.Contains($"{prefix}{nextNumber}"))
         {
             nextNumber++;
         }

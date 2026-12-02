@@ -7,6 +7,20 @@ using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
 
+public sealed record SchemeComparisonRowItem(
+    string Title,
+    string SourceBadge,
+    string MaterialShort,
+    string MassText,
+    string DeltaMassText,
+    string CostText,
+    string Lc2Text,
+    string Lc7WalkwayText,
+    string SafetyText,
+    string VerdictText,
+    bool IsCompliant,
+    FiveDomainParameterTarget Target);
+
 public sealed partial class MainViewModel
 {
     private bool _isParameterWorkbenchExpanded;
@@ -32,6 +46,7 @@ public sealed partial class MainViewModel
     private decimal _draftPlateThickMm = 4.0m;
     private decimal _draftPlateMidThickMm = 4.0m;
     private decimal _draftPlateIncThickMm = 4.0m;
+    private decimal _draftPlateKickThickMm = 4.0m;
 
     private decimal _draftGuardrailOuterMm = 30.0m;
     private decimal _draftGuardrailWallMm = 3.0m;
@@ -54,6 +69,8 @@ public sealed partial class MainViewModel
     public RelayCommand<string> SetCorrosionLevelCommand { get; private set; } = null!;
     public RelayCommand<string> SetFatigueWorkClassCommand { get; private set; } = null!;
     public RelayCommand<string> SetWindPressureCommand { get; private set; } = null!;
+    public RelayCommand AutoOptimizeWalkwayThicknessCommand { get; private set; } = null!;
+    public RelayCommand<SchemeComparisonRowItem> LoadSchemeComparisonRowCommand { get; private set; } = null!;
     public AsyncRelayCommand RunAnsysWithDraftParametersCommand { get; private set; } = null!;
     public AsyncRelayCommand ProposeSolidWorksWithDraftParametersCommand { get; private set; } = null!;
 
@@ -257,8 +274,10 @@ public sealed partial class MainViewModel
                 {
                     _draftPlateThickMm = _draftPlateMidThickMm;
                     _draftPlateIncThickMm = _draftPlateMidThickMm;
+                    _draftPlateKickThickMm = _draftPlateMidThickMm;
                     OnPropertyChanged(nameof(DraftPlateThickMm));
                     OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                    OnPropertyChanged(nameof(DraftPlateKickThickMm));
                 }
                 OnPropertyChanged(nameof(IsPlateUnifiedMode));
                 NotifyParameterWorkbenchChanged();
@@ -280,8 +299,10 @@ public sealed partial class MainViewModel
                 {
                     _draftPlateMidThickMm = clamped;
                     _draftPlateIncThickMm = clamped;
+                    _draftPlateKickThickMm = clamped;
                     OnPropertyChanged(nameof(DraftPlateMidThickMm));
                     OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                    OnPropertyChanged(nameof(DraftPlateKickThickMm));
                 }
                 NotifyParameterWorkbenchChanged();
             }
@@ -301,7 +322,9 @@ public sealed partial class MainViewModel
                 if (!_isPlateSplitMode)
                 {
                     _draftPlateIncThickMm = clamped;
+                    _draftPlateKickThickMm = clamped;
                     OnPropertyChanged(nameof(DraftPlateIncThickMm));
+                    OnPropertyChanged(nameof(DraftPlateKickThickMm));
                 }
                 NotifyParameterWorkbenchChanged();
             }
@@ -317,6 +340,25 @@ public sealed partial class MainViewModel
             if (SetProperty(ref _draftPlateIncThickMm, clamped))
             {
                 if (clamped != _draftPlateMidThickMm && !_isPlateSplitMode)
+                {
+                    _isPlateSplitMode = true;
+                    OnPropertyChanged(nameof(IsPlateSplitMode));
+                    OnPropertyChanged(nameof(IsPlateUnifiedMode));
+                }
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public decimal DraftPlateKickThickMm
+    {
+        get => _draftPlateKickThickMm;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value, 1), 2.0m, 6.0m);
+            if (SetProperty(ref _draftPlateKickThickMm, clamped))
+            {
+                if (clamped != _draftPlateIncThickMm && !_isPlateSplitMode)
                 {
                     _isPlateSplitMode = true;
                     OnPropertyChanged(nameof(IsPlateSplitMode));
@@ -609,7 +651,8 @@ public sealed partial class MainViewModel
 
     public bool IsPlateMidModified => _draftPlateMidThickMm != DefaultDeckBaselineMm;
     public bool IsPlateIncModified => _draftPlateIncThickMm != DefaultDeckBaselineMm;
-    public bool IsPlateModified => IsPlateMidModified || IsPlateIncModified;
+    public bool IsPlateKickModified => _draftPlateKickThickMm != DefaultDeckBaselineMm;
+    public bool IsPlateModified => IsPlateMidModified || IsPlateIncModified || IsPlateKickModified;
 
     public bool IsGuardOuterModified => _draftGuardrailOuterMm != 30.0m;
     public bool IsGuardWallModified => _draftGuardrailWallMm != 3.0m;
@@ -800,11 +843,144 @@ public sealed partial class MainViewModel
         {
             var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
             var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
-            return plateMat.IsAluminum
-                ? $"{plateMat.Code} 铝板 · 防塌下限 ≥ 5.0 mm"
-                : $"{plateMat.Code} 钢板 · 踩踏下限 ≥ 3.5 mm";
+            var safeMin = WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm(plateMat.Code, 3500.0);
+            return $"{plateMat.Code} · 3.5kN踩踏安全下限 ≥ {safeMin:0.#} mm（防坠踢脚板可减至 2.0~4.0 mm）";
         }
     }
+
+    public bool WalkwayStandingHasWarning =>
+        !WalkwayPlateMechanicsService.Evaluate(BuildDraftParameterTarget()).StrengthPassed;
+
+    public string WalkwayStandingStatusText
+    {
+        get
+        {
+            var eval = WalkwayPlateMechanicsService.Evaluate(BuildDraftParameterTarget());
+            return eval.StrengthPassed
+                ? $"LC7 3.5kN 踩踏：✅ 安全（峰值 {eval.GoverningStressMpa:0.0} / {eval.AllowableStressMpa:0.0} MPa · 相对挠度 {eval.GoverningRelDeflMm:0.0} mm）"
+                : $"LC7 3.5kN 踩踏：⚠️ 超限（峰值 {eval.GoverningStressMpa:0.0} > {eval.AllowableStressMpa:0.0} MPa · {eval.PlateMaterialCode} 建议 ≥{eval.RecommendedMinSafeThicknessMm:0.#} mm）";
+        }
+    }
+
+    public string WalkwayStandingDetailText
+    {
+        get
+        {
+            var eval = WalkwayPlateMechanicsService.Evaluate(BuildDraftParameterTarget());
+            var kickNote = eval.KickplateMassSavedVs4MmKg > 0.5
+                ? $" · 踢脚板再省 {eval.KickplateMassSavedVs4MmKg:0.0} kg"
+                : string.Empty;
+            var comfortNote = !eval.ComfortDeflPassed ? " · 脚感偏软(>10mm)" : string.Empty;
+            return $"中跨35# {eval.Part35StressMpa:0.0} MPa(w={eval.Part35RelDeflMm:0.0}mm) · 斜坡17# {eval.Part17StressMpa:0.0} MPa(w={eval.Part17RelDeflMm:0.0}mm){kickNote}{comfortNote}";
+        }
+    }
+
+    public string WorkbenchCostAndSafetyText
+    {
+        get
+        {
+            var target = BuildDraftParameterTarget();
+            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
+            var pred = FiveDomainSurrogateModelService.Predict(target, corr, ActiveProject?.FiveDomainSimulations);
+            var costWan = pred.CostEstimate.TotalEstimatedCostRmb / 10000.0;
+            var maxBuck = Math.Max(pred.SafetyAudit.LowerChordBucklingEtaPct, pred.SafetyAudit.WebBucklingEtaPct);
+            return $"预估造价 ¥{costWan:0.00}万 · 抗倾覆 K2={pred.SafetyAudit.KOverturningCase2:0.00} · 压杆屈曲 {maxBuck:0.0}% · f1≈{pred.ModalF1Hz:0.00}Hz";
+        }
+    }
+
+    public IReadOnlyList<SchemeComparisonRowItem> SchemeComparisonRows
+    {
+        get
+        {
+            var rows = new List<SchemeComparisonRowItem>();
+            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
+
+            if (ActiveProject?.FiveDomainSimulations is { Count: > 0 } sims)
+            {
+                foreach (var s in sims.TakeLast(4).Reverse())
+                {
+                    var t = s.Parameters.ToParameterTarget();
+                    var wEval = WalkwayPlateMechanicsService.Evaluate(t);
+                    var lc7Text = s.ShellElementCount > 0
+                        ? $"{Math.Max(s.ShellLc7P35StressMpa, s.ShellLc7P17StressMpa):0.0} MPa {(s.ShellLc7Passed ? "✅" : "⚠️")}"
+                        : $"{wEval.GoverningStressMpa:0.0} MPa* {(wEval.StrengthPassed ? "✅" : "⚠️")}";
+                    var costWan = s.EstimatedVehicleCostRmb > 100.0
+                        ? s.EstimatedVehicleCostRmb / 10000.0
+                        : FiveDomainSurrogateModelService.Predict(t, corr).CostEstimate.TotalEstimatedCostRmb / 10000.0;
+                    var k2 = s.OverturningKCase2 > 0.05
+                        ? s.OverturningKCase2
+                        : WholeVehicleSafetyAuditService.Evaluate(t, s.MassTotalKg, s.MassVehicleKg > 1 ? s.MassVehicleKg : s.MassTotalKg + 498.7, s.Lc2StressMpa * 0.72, s.Lc2StressMpa).KOverturningCase2;
+                    var dmSign = s.DeltaMassKg >= 0 ? "+" : string.Empty;
+                    rows.Add(new SchemeComparisonRowItem(
+                        Title: string.IsNullOrWhiteSpace(s.SchemeLabel) ? s.CaseLabel : s.SchemeLabel,
+                        SourceBadge: "ANSYS 实算",
+                        MaterialShort: $"{t.TrussMaterialCode}/{t.EffectivePlateMaterialCode}",
+                        MassText: $"{s.MassTotalKg:0} kg",
+                        DeltaMassText: $"{dmSign}{s.DeltaMassKg:0} kg",
+                        CostText: $"¥{costWan:0.00}万",
+                        Lc2Text: $"{s.Lc2StressMpa:0} MPa / {s.Lc2DeflectionMm:0.0} mm",
+                        Lc7WalkwayText: lc7Text,
+                        SafetyText: $"K2={k2:0.00}",
+                        VerdictText: s.CompliancePassed ? "✅ 达标" : "⚠️ 超限",
+                        IsCompliant: s.CompliancePassed,
+                        Target: t));
+                }
+            }
+
+            // Always supplement with live surrogate Pareto frontier candidates so user can compare & one-click load immediately
+            var draftDemand = new ParsedEngineeringDemand(
+                IsDemandDrivenDesignIntent: true,
+                PrimaryPerspective: DesignDemandPerspective.Lightweighting,
+                ActivePerspectives: [DesignDemandPerspective.Lightweighting],
+                CorrosionLevel: corr,
+                CorrosionExplicitlySpecified: true,
+                TargetRatedLiveLoadKg: _draftRatedLiveLoadKg,
+                PreferNoWeightIncrease: false,
+                PreferNoStiffnessLoss: false,
+                PreferZeroInterferenceOnly: true,
+                MentionsPortalHBeam: false,
+                ProbesThinSteelWalkwayPlate: false,
+                ProbedPlateThicknessMm: null,
+                ProbesThinClosedTubeWall: false,
+                ProbedTubeWallMm: null,
+                ProbesWebOrTowerOuterChange: false);
+            var paretoOpts = FiveDomainSurrogateModelService.GenerateCustomParetoOptions(draftDemand, ActiveProject);
+            foreach (var opt in paretoOpts.Take(3))
+            {
+                var p = FiveDomainSurrogateModelService.Predict(opt.TargetParameters, corr, ActiveProject?.FiveDomainSimulations);
+                var dmSign = p.DeltaMassKg >= 0 ? "+" : string.Empty;
+                var shortTitle = opt.ScenarioTag switch
+                {
+                    "SURROGATE_CUSTOM_LIGHT" => "代理前沿 · 轻量化优选",
+                    "SURROGATE_CUSTOM_BALANCED" => "代理前沿 · 综合均衡 ★",
+                    "SURROGATE_CUSTOM_STIFF" => "代理前沿 · 高刚度储备",
+                    _ => opt.Title
+                };
+                rows.Add(new SchemeComparisonRowItem(
+                    Title: shortTitle,
+                    SourceBadge: "代理前沿",
+                    MaterialShort: $"{opt.TargetParameters.TrussMaterialCode}/{opt.TargetParameters.EffectivePlateMaterialCode}",
+                    MassText: $"{p.MassTotalKg:0} kg",
+                    DeltaMassText: $"{dmSign}{p.DeltaMassKg:0} kg",
+                    CostText: $"¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万",
+                    Lc2Text: $"{p.Lc2StressMpa:0} MPa / {p.Lc2DeflectionMm:0.0} mm",
+                    Lc7WalkwayText: $"{p.WalkwayEvaluation.GoverningStressMpa:0.0} MPa {(p.WalkwayEvaluation.StrengthPassed ? "✅" : "⚠️")}",
+                    SafetyText: $"K2={p.SafetyAudit.KOverturningCase2:0.00}",
+                    VerdictText: p.AllCompliant ? "✅ 预检合规" : "⚠️ 待调优",
+                    IsCompliant: p.AllCompliant,
+                    Target: opt.TargetParameters));
+            }
+
+            return rows;
+        }
+    }
+
+    private static CorrosionEnvironmentLevel NormalizeCorrosionEnum(string key) => key switch
+    {
+        "Mild" => CorrosionEnvironmentLevel.Mild,
+        "Severe" => CorrosionEnvironmentLevel.Severe,
+        _ => CorrosionEnvironmentLevel.Moderate
+    };
 
     private void InitializeParameterWorkbenchCommands()
     {
@@ -870,6 +1046,48 @@ public sealed partial class MainViewModel
             }
         });
 
+        AutoOptimizeWalkwayThicknessCommand = new RelayCommand(() =>
+        {
+            var cur = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
+            var safeMin = WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm(plateMat.Code, 3500.0);
+            var kickOpt = plateMat.IsAluminum ? 3.0m : 2.5m;
+            _suppressParameterWorkbenchCalc = true;
+            try
+            {
+                _isPlateSplitMode = true;
+                _draftPlateThickMm = safeMin;
+                _draftPlateMidThickMm = safeMin;
+                _draftPlateIncThickMm = safeMin;
+                _draftPlateKickThickMm = kickOpt;
+            }
+            finally
+            {
+                _suppressParameterWorkbenchCalc = false;
+            }
+            OnPropertyChanged(nameof(IsPlateSplitMode));
+            OnPropertyChanged(nameof(IsPlateUnifiedMode));
+            OnPropertyChanged(nameof(DraftPlateThickMm));
+            OnPropertyChanged(nameof(DraftPlateMidThickMm));
+            OnPropertyChanged(nameof(DraftPlateIncThickMm));
+            OnPropertyChanged(nameof(DraftPlateKickThickMm));
+            NotifyParameterWorkbenchChanged();
+            var eval = WalkwayPlateMechanicsService.Evaluate(BuildDraftParameterTarget());
+            StatusMessage = $"已为 {plateMat.Code} 自动匹配最薄安全走道板厚：踩踏区 {safeMin:0.#} mm + 防坠踢脚板 {kickOpt:0.#} mm（3.5kN峰值 {eval.GoverningStressMpa:0.0}/{eval.AllowableStressMpa:0.0} MPa，踢脚板省重 {eval.KickplateMassSavedVs4MmKg:0.0} kg）。";
+        });
+
+        LoadSchemeComparisonRowCommand = new RelayCommand<SchemeComparisonRowItem>(row =>
+        {
+            if (row is null) return;
+            var loaded = FiveDomainStateRecord.FromParameterTarget(
+                row.Target,
+                row.Title,
+                _draftCorrosionLevel,
+                _draftFatigueWorkClass);
+            LoadDraftFromState(loaded);
+            StatusMessage = $"已载入对比方案「{row.Title}」全部 8 域参数（含走道三分区厚度），可直接点底部按钮送 ANSYS 实算或预演改模。";
+        });
+
         AdjustParameterStepCommand = new RelayCommand<string>(token =>
         {
             if (string.IsNullOrWhiteSpace(token)) return;
@@ -895,6 +1113,7 @@ public sealed partial class MainViewModel
                 case "PlateT": DraftPlateThickMm += step; break;
                 case "PlateMidT": DraftPlateMidThickMm += step; break;
                 case "PlateIncT": DraftPlateIncThickMm += step; break;
+                case "PlateKickT": DraftPlateKickThickMm += step; break;
                 case "GuardB": DraftGuardrailOuterMm += step; break;
                 case "GuardT": DraftGuardrailWallMm += step; break;
                 case "FlangeT": DraftFlangeThickMm += step; break;
@@ -965,6 +1184,7 @@ public sealed partial class MainViewModel
                 s.PortalTf = 6.0m; s.PortalTw = 8.0m;
                 s.PlateMidT = LightweightDeckTargetMm;
                 s.PlateIncT = LightweightDeckTargetMm;
+                s.PlateKickT = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B").IsAluminum ? 3.0m : 2.5m;
                 s.GuardrailB = 30.0m;
                 s.GuardrailT = 2.5m;
                 s.FlangeT = 16.0m;
@@ -993,6 +1213,7 @@ public sealed partial class MainViewModel
                 s.WindPressurePa = 125.0;
                 s.PlateMidT = DefaultDeckBaselineMm;
                 s.PlateIncT = DefaultDeckBaselineMm;
+                s.PlateKickT = DefaultDeckBaselineMm;
                 s.GuardrailB = 30.0m;
                 s.RatedLiveLoadKg = 1600.0;
                 statusLabel = "已恢复「原车标准基准版」规格（70×70×5 mm · 6级风 · E4 · 活载 1600 kg）。";
@@ -1032,8 +1253,9 @@ public sealed partial class MainViewModel
 
             _draftPlateMidThickMm = state.PlateMidT;
             _draftPlateIncThickMm = state.PlateIncT;
+            _draftPlateKickThickMm = state.EffectivePlateKickT;
             _draftPlateThickMm = state.PlateMidT;
-            _isPlateSplitMode = state.PlateMidT != state.PlateIncT;
+            _isPlateSplitMode = state.PlateMidT != state.PlateIncT || state.EffectivePlateKickT != state.PlateIncT;
 
             _draftGuardrailOuterMm = state.GuardrailB > 0m ? state.GuardrailB : 30.0m;
             _draftGuardrailWallMm = state.GuardrailT;
@@ -1071,6 +1293,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(DraftPlateThickMm));
         OnPropertyChanged(nameof(DraftPlateMidThickMm));
         OnPropertyChanged(nameof(DraftPlateIncThickMm));
+        OnPropertyChanged(nameof(DraftPlateKickThickMm));
         OnPropertyChanged(nameof(DraftGuardrailOuterMm));
         OnPropertyChanged(nameof(DraftGuardrailWallMm));
         OnPropertyChanged(nameof(DraftFlangeThickMm));
@@ -1120,7 +1343,13 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsPortalAnyModified));
         OnPropertyChanged(nameof(IsPlateMidModified));
         OnPropertyChanged(nameof(IsPlateIncModified));
+        OnPropertyChanged(nameof(IsPlateKickModified));
         OnPropertyChanged(nameof(IsPlateModified));
+        OnPropertyChanged(nameof(WalkwayStandingHasWarning));
+        OnPropertyChanged(nameof(WalkwayStandingStatusText));
+        OnPropertyChanged(nameof(WalkwayStandingDetailText));
+        OnPropertyChanged(nameof(WorkbenchCostAndSafetyText));
+        OnPropertyChanged(nameof(SchemeComparisonRows));
         OnPropertyChanged(nameof(IsGuardOuterModified));
         OnPropertyChanged(nameof(IsGuardWallModified));
         OnPropertyChanged(nameof(IsGuardModified));
@@ -1151,6 +1380,7 @@ public sealed partial class MainViewModel
         var plateMat = VehicleMaterialCatalogService.GetMaterial(cur.EffectivePlateMaterialCode, "Q355B");
         var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
         var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
+        var kickT = _isPlateSplitMode ? _draftPlateKickThickMm : _draftPlateThickMm;
         return new FiveDomainParameterTarget(
             UpperB: _draftUpperOuterMm,
             UpperH: EffectiveUpperHeightMm,
@@ -1174,7 +1404,8 @@ public sealed partial class MainViewModel
             GuardrailMaterialCode: cur.GuardrailMaterialCode,
             PlateMaterialCode: cur.EffectivePlateMaterialCode,
             GuardrailB: _draftGuardrailOuterMm,
-            WindPressurePa: _draftWindPressurePa);
+            WindPressurePa: _draftWindPressurePa,
+            PlateKickT: kickT);
     }
 
     public void ApplyDraftToActiveProjectState(bool saveImmediately = true)
@@ -1225,8 +1456,10 @@ public sealed partial class MainViewModel
         var minPlate = plateMat.IsAluminum ? Math.Max(5.0m, plateMat.MinWalkwayPlateMm) : plateMat.MinWalkwayPlateMm;
         var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
         var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
+        var kickT = _isPlateSplitMode ? _draftPlateKickThickMm : _draftPlateThickMm;
         if (midT < minPlate || midT > 8.0m) issues.Add($"{plateMat.Code} 中部主平台板厚须在 {minPlate:0.#}~8.0 mm 之间（3.5 kN 踩踏红线）");
         if (incT < minPlate || incT > 8.0m) issues.Add($"{plateMat.Code} 斜坡踏步板厚须在 {minPlate:0.#}~8.0 mm 之间（3.5 kN 踩踏红线）");
+        if (kickT < 2.0m || kickT > 6.0m) issues.Add("防坠踢脚板厚须在 2.0~6.0 mm 零干涉工艺范围内");
 
         if (_draftGuardrailOuterMm is < 30.0m or > 40.0m) issues.Add("安全护栏外廓边长须在 30~40 mm 贴面防穿模范围内");
         if (_draftGuardrailWallMm is < 2.5m or > 4.5m) issues.Add("安全护栏壁厚须在 2.5~4.5 mm 之间");
@@ -1252,6 +1485,7 @@ public sealed partial class MainViewModel
         if (IsPortalTwModified) n++;
         if (IsPlateMidModified) n++;
         if (_isPlateSplitMode && IsPlateIncModified) n++;
+        if (_isPlateSplitMode && IsPlateKickModified) n++;
         if (IsGuardOuterModified) n++;
         if (IsGuardWallModified) n++;
         if (IsFlangeModified) n++;
@@ -1281,7 +1515,7 @@ public sealed partial class MainViewModel
 
         var mPrimary = (577.10 * scaleG1 + 543.53 * scaleG2 + 182.82 * scaleCol + 1277.57 * scaleWeb + 805.42 * scaleTow + 878.92) * trussRatio;
         var mGuard = 208.34 * scaleGrd * guardRatio;
-        var mPlate = (316.60 * ((double)t.PlateMidT / 4.0) + 771.30 * ((double)t.PlateIncT / 4.0)) * plateRatio + 26.03;
+        var mPlate = (316.60 * ((double)t.PlateMidT / 4.0) + 497.60 * ((double)t.PlateIncT / 4.0) + 273.70 * ((double)t.EffectivePlateKickT / 4.0)) * plateRatio + 26.03;
         return mPrimary + mGuard + mPlate;
     }
 
@@ -1294,7 +1528,7 @@ public sealed partial class MainViewModel
         if (s.WebT != 5m) n++;
         if (s.TowerT != 5m) n++;
         if (s.PortalTf != 7m || s.PortalTw != 10m) n++;
-        if (s.PlateMidT != 4m || s.PlateIncT != 4m) n++;
+        if (s.PlateMidT != 4m || s.PlateIncT != 4m || s.EffectivePlateKickT != 4m) n++;
         if (s.GuardrailB != 30m || s.GuardrailT != 3m || s.FlangeT != 20m) n++;
         return n;
     }
@@ -1318,9 +1552,14 @@ public sealed partial class MainViewModel
     {
         var midT = _isPlateSplitMode ? _draftPlateMidThickMm : _draftPlateThickMm;
         var incT = _isPlateSplitMode ? _draftPlateIncThickMm : _draftPlateThickMm;
-        return midT == incT
-            ? $"走道板 {midT:0.#}mm"
-            : $"中跨走道板 {midT:0.#}mm，斜坡走道板 {incT:0.#}mm";
+        var kickT = _isPlateSplitMode ? _draftPlateKickThickMm : _draftPlateThickMm;
+        if (midT == incT && incT == kickT)
+        {
+            return $"走道板 {midT:0.#}mm";
+        }
+        return kickT == incT
+            ? $"中跨走道板 {midT:0.#}mm，斜坡走道板 {incT:0.#}mm"
+            : $"中跨走道板 {midT:0.#}mm，斜坡走道板 {incT:0.#}mm，防坠踢脚板 {kickT:0.#}mm";
     }
 
     private string BuildGuardrailPromptFragment() =>

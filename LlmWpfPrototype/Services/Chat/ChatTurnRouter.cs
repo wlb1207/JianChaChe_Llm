@@ -258,6 +258,20 @@ public static class ChatTurnRouter
     /// on the unified design advisor path where the 5-domain deterministic planner & ANSYS calibration pack run —
     /// while strictly preserving formal standard/clause/diagram lookup routing to local RAG!
     /// </summary>
+    private static readonly string[] HybridDesignSynthesisVerbs =
+    [
+        "设计方案", "优化方案", "减重方案", "轻量化方案", "提载方案", "抗风方案", "定制方案",
+        "帮我设计", "给我设计", "设计一套", "出一套", "给一套", "推荐方案",
+        "怎么优化", "如何优化", "怎么配", "如何配"
+    ];
+
+    private static readonly string[] PureNormativeLookupOnlyTerms =
+    [
+        "条文", "条款", "附图", "插图", "示意图", "构造图", "节点图", "断面图", "详图",
+        "焊缝质量等级", "安全系数是多少", "许用应力是多少", "是否符合要求", "合不合规",
+        "对比", "异同", "有哪些规定", "要求是什么", "计算书", "公式", "查一下", "查询"
+    ];
+
     public static bool IsDemandDrivenIntelligentDesignRequest(string input, string normalizedInput)
     {
         if (string.IsNullOrWhiteSpace(input) || string.IsNullOrWhiteSpace(normalizedInput))
@@ -265,17 +279,26 @@ public static class ChatTurnRouter
             return false;
         }
 
-        // Formal standard citation, clause, or diagram lookup MUST still route to verified local RAG.
-        if (StandardCodeRegex.IsMatch(input) ||
-            ExplicitNormativeLookupTerms.Any(term => input.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
-            input.Contains("附图", StringComparison.Ordinal) ||
-            input.Contains("插图", StringComparison.Ordinal) ||
-            input.Contains("示意图", StringComparison.Ordinal) ||
-            input.Contains("焊缝质量等级", StringComparison.Ordinal) ||
-            input.Contains("安全系数是多少", StringComparison.Ordinal) ||
-            input.Contains("许用应力是多少", StringComparison.Ordinal))
+        // Pure standard clause / diagram / compliance-check lookups MUST always route to verified local RAG.
+        if (PureNormativeLookupOnlyTerms.Any(term => input.Contains(term, StringComparison.OrdinalIgnoreCase)))
         {
             return false;
+        }
+
+        var mentionsStandardOrExplicitNorm =
+            StandardCodeRegex.IsMatch(input) ||
+            ExplicitNormativeLookupTerms.Any(term => input.Contains(term, StringComparison.OrdinalIgnoreCase));
+
+        // Hybrid RAG + Design: when the user mentions a standard code (e.g. "按 JT/T 1430 和 GB/T 3811 设计一套 2.2 吨提载减重方案")
+        // TOGETHER with an explicit multi-domain design/optimization synthesis goal, route to the unified intelligent design planner
+        // (which injects three-standard limits + Pareto synthesis) instead of pure clause Q&A!
+        if (mentionsStandardOrExplicitNorm)
+        {
+            var hasExplicitDesignSynthesis = HybridDesignSynthesisVerbs.Any(v => input.Contains(v, StringComparison.OrdinalIgnoreCase));
+            if (!hasExplicitDesignSynthesis)
+            {
+                return false;
+            }
         }
 
         var demand = LlmWpfPrototype.Services.Design.IntelligentDesignPlannerService.ParseDemand(input);

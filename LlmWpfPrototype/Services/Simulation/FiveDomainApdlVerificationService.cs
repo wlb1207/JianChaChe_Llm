@@ -20,7 +20,8 @@ public sealed record FiveDomainVerificationRequest(
     bool ModalPrestressed = true,
     bool IncludeFatigue = true,
     string FatigueWorkClass = "E4",
-    string ScenarioMappingNote = "");
+    string ScenarioMappingNote = "",
+    bool IncludeShellContours = true);
 
 public sealed record PostSolveDiagnosisResult(
     string SummaryMarkdown,
@@ -89,7 +90,23 @@ public sealed record FiveDomainVerificationReport(
     bool ModalPrestressed = false,
     string ModalResonanceSummary = "",
     DualStandardFatigueReport? FatigueReport = null,
-    string ScenarioMappingNote = "")
+    string ScenarioMappingNote = "",
+    string ContourShellArchSourcePath = "",
+    string ContourWalkwayLc7SourcePath = "",
+    int ShellElementCount = 0,
+    double ShellMassKg = 0.0,
+    double ShellAllowableMpa = 0.0,
+    double ShellLc1P35StressMpa = 0.0,
+    double ShellLc7P35StressMpa = 0.0,
+    double ShellLc7P35WrelMm = 0.0,
+    double ShellLc7P17StressMpa = 0.0,
+    double ShellLc7P17WrelMm = 0.0,
+    double ShellLc7P11StressMpa = 0.0,
+    double ShellLc7P18StressMpa = 0.0,
+    double ShellLc7P16StressMpa = 0.0,
+    bool ShellLc7Passed = true,
+    WholeVehicleSafetyAuditResult? SafetyAudit = null,
+    double EstimatedVehicleCostRmb = 0.0)
 {
     public FiveDomainSimulationRecord ToPersistedRecord(
         string? contourDisplacementRelPath = null,
@@ -97,7 +114,9 @@ public sealed record FiveDomainVerificationReport(
         string? contourModalRelPath = null,
         string? contourFatigueRelPath = null,
         string? contourModal2RelPath = null,
-        string? contourModal3RelPath = null) => new()
+        string? contourModal3RelPath = null,
+        string? contourShellArchRelPath = null,
+        string? contourWalkwayLc7RelPath = null) => new()
     {
         CaseLabel = CaseLabel,
         SchemeLabel = SchemeLabel,
@@ -151,6 +170,27 @@ public sealed record FiveDomainVerificationReport(
         ContourModalRelativePath = contourModalRelPath ?? string.Empty,
         ContourModal2RelativePath = contourModal2RelPath ?? string.Empty,
         ContourModal3RelativePath = contourModal3RelPath ?? string.Empty,
+        ContourShellArchRelativePath = contourShellArchRelPath ?? string.Empty,
+        ContourWalkwayLc7RelativePath = contourWalkwayLc7RelPath ?? string.Empty,
+        ShellElementCount = ShellElementCount,
+        ShellMassKg = ShellMassKg,
+        ShellAllowableMpa = ShellAllowableMpa,
+        ShellLc1P35StressMpa = ShellLc1P35StressMpa,
+        ShellLc7P35StressMpa = ShellLc7P35StressMpa,
+        ShellLc7P35WrelMm = ShellLc7P35WrelMm,
+        ShellLc7P17StressMpa = ShellLc7P17StressMpa,
+        ShellLc7P17WrelMm = ShellLc7P17WrelMm,
+        ShellLc7P11StressMpa = ShellLc7P11StressMpa,
+        ShellLc7P18StressMpa = ShellLc7P18StressMpa,
+        ShellLc7P16StressMpa = ShellLc7P16StressMpa,
+        ShellLc7Passed = ShellLc7Passed,
+        OverturningKCase1 = SafetyAudit?.KOverturningCase1 ?? 0.0,
+        OverturningKCase2 = SafetyAudit?.KOverturningCase2 ?? 0.0,
+        LightRailReactionKn = SafetyAudit?.LightRailReactionKn ?? 0.0,
+        LowerChordBucklingEtaPct = SafetyAudit?.LowerChordBucklingEtaPct ?? 0.0,
+        WebBucklingEtaPct = SafetyAudit?.WebBucklingEtaPct ?? 0.0,
+        WholeVehicleSafetyPassed = SafetyAudit?.OverallHardPassed ?? true,
+        EstimatedVehicleCostRmb = EstimatedVehicleCostRmb,
         ModalFrequenciesHz = ModalFrequenciesHz is { Count: > 0 } ? [.. ModalFrequenciesHz] : [],
         ModalPrestressed = ModalPrestressed,
         ModalEffMassSummary = ModalEffMassSummary,
@@ -252,8 +292,24 @@ public sealed record FiveDomainVerificationReport(
         sb.AppendLine($"| **超载行走验收（LC3 1.25× 动载试验）** | {Lc3StressMpa:0.0} | {trussMat.AllowableComboBMpa:0.0} MPa | {Lc3DeflectionMm:0.00} | 动载响应平稳 |");
         sb.AppendLine($"| **超载静压验收（LC4 1.50× 静载试验）** | {Lc4StressMpa:0.0} | {trussMat.AllowableComboCMpa:0.0} MPa（η={Lc4EtaPct:0.0}%） | {Lc4DeflectionMm:0.00} | 无屈服失稳 |");
         sb.AppendLine($"| **纯站人新增下垂（LC5 纯额定活载）** | — | — | **{Lc5LiveDeflectionMm:0.00}** | ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（{liveLimitTag}） |");
+        if (ShellElementCount > 0 && (ShellLc7P35StressMpa > 0.1 || ShellLc7P17StressMpa > 0.1))
+        {
+            var shAllow = ShellAllowableMpa > 1.0 ? ShellAllowableMpa : VehicleMaterialCatalogService.GetMaterial(t.EffectivePlateMaterialCode, "Q355B").AllowableComboAMpa;
+            var shMaxS = Math.Max(ShellLc7P35StressMpa, ShellLc7P17StressMpa);
+            var shMaxW = Math.Max(ShellLc7P35WrelMm, ShellLc7P17WrelMm);
+            var shEta = shMaxS / Math.Max(1.0, shAllow) * 100.0;
+            sb.AppendLine($"| **走道踩踏实算（LC7 29块壳板 {t.StandingLoadN / 1000.0:0.#} kN）** | {shMaxS:0.0} (P35:{ShellLc7P35StressMpa:0.0}/P17:{ShellLc7P17StressMpa:0.0}) | {shAllow:0.0} MPa（η={shEta:0}%） | **{shMaxW:0.00}**（局部相对） | {(ShellLc7Passed ? (shMaxW > WalkwayPlateMechanicsService.ComfortDeflectionLimitMm ? "强度通过 · 脚感偏软" : "强度与脚感双优") : "⚠️ 踩踏超限")} |");
+        }
         sb.AppendLine();
         sb.AppendLine($"- **静力与规范综合合规判定**：**{ComplianceVerdict}**");
+        if (SafetyAudit is { } sa)
+        {
+            sb.AppendLine($"- **整机抗倾覆、防抬轮与压杆屈曲前置核验**：{sa.CompactSummary}。");
+        }
+        if (EstimatedVehicleCostRmb > 100.0)
+        {
+            sb.AppendLine($"- **整车材料与制造估算成本**：约 **¥{EstimatedVehicleCostRmb / 10000.0:0.00} 万元**（含型钢/走道板/门架材料、涂装防腐及异材绝缘螺栓工艺估算）。");
+        }
         if (ModalFrequenciesHz is { Count: > 0 })
         {
             var modeTag = ModalPrestressed ? "满载预应力模态（PSTRES,ON）" : "空载约束模态";
@@ -358,7 +414,7 @@ public sealed record FiveDomainVerificationReport(
 public static class FiveDomainApdlVerificationService
 {
     public const string ReviewedTemplateRelativePath = @"Templates\jc_gd_ng_5domain_verified.inp";
-    public const string ReviewedTemplateSha256 = "F8F7AFFC9311851ADEC0968BC1FC38E054751E573769451E9B18937410B518E7";
+    public const string ReviewedTemplateSha256 = "7FD061F24862F0C6A7B1352010E7CF2F804D9EF61DDF87A7DDBF536B6051E718";
 
     private const double BaselineMassKg = 5587.63;
     private const double AllowableComboAMpa = 239.9;
@@ -476,6 +532,10 @@ public static class FiveDomainApdlVerificationService
 
     private static readonly Regex PlateIncThickRegex = new(
         @"(?:两侧斜坡踏步板|斜坡踏步板|斜坡走道(?:花纹)?板|斜坡(?:花纹)?板(?:厚)?|斜段走道(?:花纹)?板|斜段(?:花纹)?板(?:厚)?|踏步板(?:厚)?)[^0-9\r\n]{0,12}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex PlateKickThickRegex = new(
+        @"(?:防坠踢脚板|侧边踢脚板|踢脚板|挡脚板)[^0-9\r\n]{0,12}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex PortalTfRegex = new(
@@ -872,7 +932,8 @@ public static class FiveDomainApdlVerificationService
             renderContours: request.RenderContours,
             modalPrestressed: request.ModalPrestressed,
             includeFatigue: request.IncludeFatigue,
-            fatigueWorkClass: request.FatigueWorkClass);
+            fatigueWorkClass: request.FatigueWorkClass,
+            renderShellContours: request.RenderContours && request.IncludeShellContours);
         var batchRequest = new ApdlBatchRequest(
             CaseLabel: request.CaseLabel,
             NumericBindings: bindings,
@@ -939,11 +1000,48 @@ public static class FiveDomainApdlVerificationService
         var lc2Sg3 = Get("lc2_sg3");
         var lc2Sg4 = Get("lc2_sg4");
 
+        // Extract optional explicit SHELL181 walkway & LC7 3.5 kN standing metrics (29-plate unified template)
+        var shellElems = (int)Math.Round(Get("shell_elems"));
+        var shellMassKg = Get("shell_mass_kg");
+        var shellAllowMpa = Get("shell_allow_mpa");
+        var shellLc1P35 = Get("shell_lc1_p35_mpa");
+        var shellLc7P35 = Get("shell_lc7_p35_mpa");
+        var shellLc7P35W = Get("shell_lc7_p35_wrel_mm");
+        var shellLc7P17 = Get("shell_lc7_p17_mpa");
+        var shellLc7P17W = Get("shell_lc7_p17_wrel_mm");
+        var shellLc7P11 = Get("shell_lc7_p11_mpa");
+        var shellLc7P18 = Get("shell_lc7_p18_mpa");
+        var shellLc7P16 = Get("shell_lc7_p16_mpa");
+        var plateMatForShell = VehicleMaterialCatalogService.GetMaterial(
+            request.TargetParameters.EffectivePlateMaterialCode,
+            request.TargetParameters.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+        var effectiveShellAllow = shellAllowMpa > 1.0 ? shellAllowMpa : plateMatForShell.AllowableComboAMpa;
+        var hasShellLc7 = shellElems > 0 && (shellLc7P35 > 0.1 || shellLc7P17 > 0.1);
+        var shellLc7Passed = !hasShellLc7 || (shellLc7P35 <= effectiveShellAllow + 0.5 && shellLc7P17 <= effectiveShellAllow + 0.5);
+
+        // Front-loaded whole-vehicle physics safety audit (anti-lift, overturning K1/K2, compression buckling phi)
+        var safetyAudit = WholeVehicleSafetyAuditService.Evaluate(
+            request.TargetParameters,
+            suspendedMassKg: massTotal,
+            vehicleMassKg: massVehicle,
+            lc2G2StressMpa: lc2Sg2,
+            lc2G3StressMpa: lc2Sg3);
+
+        var costEstimate = VehicleMaterialCatalogService.EstimateVehicleCost(
+            request.TargetParameters,
+            massSteelInclGuardKg: Get("mass_steel"),
+            massGuardrailKg: massGuard,
+            massPlateKg: Get("mass_plate"),
+            massPortalKg: massPortal,
+            massTotalSuspendedKg: massTotal);
+
         var (passed, verdict, notes) = EvaluateCompliance(
             request.TargetParameters,
             request.CorrosionLevel,
             lc1S, lc1U, lc2S, lc2U, lc4S, lc5U,
-            portalS1, portalS2, portalS4);
+            portalS1, portalS2, portalS4,
+            hasShellLc7, shellLc7P35, shellLc7P35W, shellLc7P17, shellLc7P17W, effectiveShellAllow,
+            safetyAudit);
 
         // Extract up to 12 modal natural frequencies & effective mass participation when present
         var modalFreqs = new List<double>();
@@ -966,43 +1064,79 @@ public static class FiveDomainApdlVerificationService
         var dbPath = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case.db"))
             ? Path.Combine(caseDir, "truss_case.db")
             : string.Empty;
-        var dispPng = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case000.png"))
-            ? Path.Combine(caseDir, "truss_case000.png")
-            : string.Empty;
-        var stressPng = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case001.png"))
-            ? Path.Combine(caseDir, "truss_case001.png")
-            : string.Empty;
-        var png002 = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case002.png"))
-            ? Path.Combine(caseDir, "truss_case002.png")
-            : string.Empty;
-        var png003 = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case003.png"))
-            ? Path.Combine(caseDir, "truss_case003.png")
-            : string.Empty;
-        var png004 = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case004.png"))
-            ? Path.Combine(caseDir, "truss_case004.png")
-            : string.Empty;
-        var png005 = !string.IsNullOrWhiteSpace(caseDir) && File.Exists(Path.Combine(caseDir, "truss_case005.png"))
-            ? Path.Combine(caseDir, "truss_case005.png")
-            : string.Empty;
+        string ProbePng(int index)
+        {
+            if (string.IsNullOrWhiteSpace(caseDir)) return string.Empty;
+            var p = Path.Combine(caseDir, $"truss_case{index:000}.png");
+            return File.Exists(p) ? p : string.Empty;
+        }
 
+        var dispPng = ProbePng(0);
+        var stressPng = ProbePng(1);
         var fatiguePng = string.Empty;
+        var shellArchPng = string.Empty;
+        var walkwayLc7Png = string.Empty;
         var modalPng = string.Empty;
         var modal2Png = string.Empty;
         var modal3Png = string.Empty;
-        if (!string.IsNullOrWhiteSpace(png003))
+
+        // Dynamic deterministic PNG indexing:
+        // - Unified 29-plate runs (shell_elems > 0 & IncludeShellContours): 000=Disp, 001=Stress, [Fatigue], [ShellArch, WalkwayLC7], [Mode1, Mode2, Mode3]
+        // - Legacy / fake-runner fixtures (shell_elems == 0): preserve exact 000..005 legacy mapping for 100% backward compatibility!
+        if (shellElems > 0 && request.IncludeShellContours && request.RenderContours)
         {
-            fatiguePng = png002;
-            modalPng = png003;
-            modal2Png = png004;
-            modal3Png = png005;
+            var nextIdx = 2;
+            if (request.IncludeFatigue)
+            {
+                var candidate = ProbePng(nextIdx);
+                if (!string.IsNullOrEmpty(candidate))
+                {
+                    fatiguePng = candidate;
+                    nextIdx++;
+                }
+            }
+
+            var candArch = ProbePng(nextIdx);
+            var candLc7 = ProbePng(nextIdx + 1);
+            if (!string.IsNullOrEmpty(candArch))
+            {
+                shellArchPng = candArch;
+                nextIdx++;
+                if (!string.IsNullOrEmpty(candLc7))
+                {
+                    walkwayLc7Png = candLc7;
+                    nextIdx++;
+                }
+            }
+
+            if (modalFreqs.Count > 0)
+            {
+                modalPng = ProbePng(nextIdx);
+                modal2Png = ProbePng(nextIdx + 1);
+                modal3Png = ProbePng(nextIdx + 2);
+            }
         }
-        else if (fatigueReport is not null && modalFreqs.Count == 0 && !string.IsNullOrWhiteSpace(png002))
+        else
         {
-            fatiguePng = png002;
-        }
-        else if (modalFreqs.Count > 0 && !string.IsNullOrWhiteSpace(png002))
-        {
-            modalPng = png002;
+            var png002 = ProbePng(2);
+            var png003 = ProbePng(3);
+            var png004 = ProbePng(4);
+            var png005 = ProbePng(5);
+            if (!string.IsNullOrWhiteSpace(png003))
+            {
+                fatiguePng = png002;
+                modalPng = png003;
+                modal2Png = png004;
+                modal3Png = png005;
+            }
+            else if (fatigueReport is not null && modalFreqs.Count == 0 && !string.IsNullOrWhiteSpace(png002))
+            {
+                fatiguePng = png002;
+            }
+            else if (modalFreqs.Count > 0 && !string.IsNullOrWhiteSpace(png002))
+            {
+                modalPng = png002;
+            }
         }
 
         var modalEffSummary = modalFreqs.Count > 0 && !string.IsNullOrWhiteSpace(caseDir)
@@ -1084,7 +1218,23 @@ public static class FiveDomainApdlVerificationService
             ModalPrestressed: request.ModalPrestressed,
             ModalResonanceSummary: modalResonanceSummary,
             FatigueReport: fatigueReport,
-            ScenarioMappingNote: request.ScenarioMappingNote);
+            ScenarioMappingNote: request.ScenarioMappingNote,
+            ContourShellArchSourcePath: shellArchPng,
+            ContourWalkwayLc7SourcePath: walkwayLc7Png,
+            ShellElementCount: shellElems,
+            ShellMassKg: shellMassKg,
+            ShellAllowableMpa: effectiveShellAllow,
+            ShellLc1P35StressMpa: shellLc1P35,
+            ShellLc7P35StressMpa: shellLc7P35,
+            ShellLc7P35WrelMm: shellLc7P35W,
+            ShellLc7P17StressMpa: shellLc7P17,
+            ShellLc7P17WrelMm: shellLc7P17W,
+            ShellLc7P11StressMpa: shellLc7P11,
+            ShellLc7P18StressMpa: shellLc7P18,
+            ShellLc7P16StressMpa: shellLc7P16,
+            ShellLc7Passed: shellLc7Passed,
+            SafetyAudit: safetyAudit,
+            EstimatedVehicleCostRmb: costEstimate.TotalEstimatedCostRmb);
     }
 
     /// <summary>
@@ -1679,6 +1829,7 @@ public static class FiveDomainApdlVerificationService
         var towerT = baseState.TowerT;
         var plateMidT = baseState.PlateMidT;
         var plateIncT = baseState.PlateIncT;
+        var plateKickT = baseState.EffectivePlateKickT;
         var plateMatRatio = baseState.PlateMatRatio;
         var loadKg = baseState.RatedLiveLoadKg;
         var portalTf = baseState.PortalTf;
@@ -1734,7 +1885,8 @@ public static class FiveDomainApdlVerificationService
 
         var pMidM = PlateMidThickRegex.Match(text);
         var pIncM = PlateIncThickRegex.Match(text);
-        if (pMidM.Success || pIncM.Success)
+        var pKickM = PlateKickThickRegex.Match(text);
+        if (pMidM.Success || pIncM.Success || pKickM.Success)
         {
             if (pMidM.Success && TryParseDec(pMidM.Groups["t"].Value, out var pmt) && pmt is >= 2m and <= 10m)
             {
@@ -1744,6 +1896,11 @@ public static class FiveDomainApdlVerificationService
             if (pIncM.Success && TryParseDec(pIncM.Groups["t"].Value, out var pit) && pit is >= 2m and <= 10m)
             {
                 plateIncT = pit;
+                matchedAny = true;
+            }
+            if (pKickM.Success && TryParseDec(pKickM.Groups["t"].Value, out var pkt) && pkt is >= 2m and <= 8m)
+            {
+                plateKickT = pkt;
                 matchedAny = true;
             }
             if (text.Contains("铝花纹", StringComparison.Ordinal) || text.Contains("铝板", StringComparison.Ordinal))
@@ -1853,7 +2010,7 @@ public static class FiveDomainApdlVerificationService
             plateMatRatio, loadKg,
             portalTf, portalTw, guardrailT, flangeT,
             baseState.TrussMaterialCode, baseState.PortalMaterialCode, baseState.GuardrailMaterialCode, plateMatCode,
-            guardrailB, windPa);
+            guardrailB, windPa, plateKickT, baseState.StandingLoadN);
         matchedExplicitGeometry = matchedAny;
         return matchedAny || matchedBoundaryOnly;
     }
@@ -1901,7 +2058,12 @@ public static class FiveDomainApdlVerificationService
         FiveDomainParameterTarget t,
         CorrosionEnvironmentLevel corrosion,
         double lc1S, double lc1U, double lc2S, double lc2U, double lc4S, double lc5U,
-        double portalS1 = 0.0, double portalS2 = 0.0, double portalS4 = 0.0)
+        double portalS1 = 0.0, double portalS2 = 0.0, double portalS4 = 0.0,
+        bool hasShellLc7 = false,
+        double shellLc7P35 = 0.0, double shellLc7P35W = 0.0,
+        double shellLc7P17 = 0.0, double shellLc7P17W = 0.0,
+        double shellAllowMpa = 239.9,
+        WholeVehicleSafetyAuditResult? safetyAudit = null)
     {
         var notes = new List<string>();
         var hardFail = false;
@@ -1984,7 +2146,25 @@ public static class FiveDomainApdlVerificationService
 
         var isAluminumPlate = plateMat.IsAluminum || t.PlateMatRatio < 0.6;
         var minPlateReq = isAluminumPlate ? Math.Max(5.0m, plateMat.MinWalkwayPlateMm) : plateMat.MinWalkwayPlateMm;
-        if (!isAluminumPlate && Math.Min(t.PlateMidT, t.PlateIncT) < minPlateReq)
+        var plateAnalytics = WalkwayPlateMechanicsService.Evaluate(t);
+        if (hasShellLc7)
+        {
+            var shMaxS = Math.Max(shellLc7P35, shellLc7P17);
+            var shMaxW = Math.Max(shellLc7P35W, shellLc7P17W);
+            if (shellLc7P35 <= shellAllowMpa + 0.5 && shellLc7P17 <= shellAllowMpa + 0.5)
+            {
+                var comfortNote = shMaxW > WalkwayPlateMechanicsService.ComfortDeflectionLimitMm
+                    ? $"（提醒：局部相对挠度 {shMaxW:0.00} mm > 10.0 mm 脚感偏软，建议加厚至 ≥{plateAnalytics.RecommendedComfortMidMm:0.#} mm）"
+                    : "（强度与脚感舒适度均优良）";
+                notes.Add($"走道壳板 LC7 {t.StandingLoadN / 1000.0:0.#} kN 实算通过（29 块显式 SHELL181，{plateMat.Code} 许用 {shellAllowMpa:0.0} MPa）：中跨 Part-35 = {shellLc7P35:0.0} MPa / w={shellLc7P35W:0.00} mm，斜梯 Part-17 = {shellLc7P17:0.0} MPa / w={shellLc7P17W:0.00} mm{comfortNote}。");
+            }
+            else
+            {
+                hardFail = true;
+                notes.Add($"[不通过] 走道壳板 LC7 {t.StandingLoadN / 1000.0:0.#} kN 局部踩踏应力超限（{plateMat.Code} 许用 {shellAllowMpa:0.0} MPa）：Part-35 = {shellLc7P35:0.0} MPa，Part-17 = {shellLc7P17:0.0} MPa；建议按本牌号增厚至 ≥{plateAnalytics.MinStrengthSafeMidMm:0.#} mm。");
+            }
+        }
+        else if (!isAluminumPlate && Math.Min(t.PlateMidT, t.PlateIncT) < minPlateReq)
         {
             hardFail = true;
             notes.Add($"[不通过] {plateMat.Code} 钢走道板厚度 {Math.Min(t.PlateMidT, t.PlateIncT):0.#} mm < {minPlateReq:0.#} mm，未通过 JT/T 1430 3.5 kN 局部踩踏弯曲校核。");
@@ -1996,9 +2176,33 @@ public static class FiveDomainApdlVerificationService
         }
         else
         {
+            var softWarn = !plateAnalytics.PassedStrength
+                ? $"（提示：{plateMat.Code} 许用 {plateMat.AllowableComboAMpa:0.0} MPa，按 3.5 kN 壳板实算标定预估需 ≥{plateAnalytics.MinStrengthSafeMidMm:0.#} mm，请以真实 LC7 实算为准）"
+                : string.Empty;
             notes.Add(isAluminumPlate
-                ? $"走道板局部踩踏合规：{Math.Min(t.PlateMidT, t.PlateIncT):0.#} mm {plateMat.Code} 铝花纹板（≥ {minPlateReq:0.#} mm）；{(matVal.RequiresGalvanicIsolation ? "钢/铝接触面须全覆盖防电偶绝缘垫片。" : "同铝系匹配良好。")}"
-                : $"走道板局部踩踏合规：{plateMat.Code} 钢花纹板 t ≥ {minPlateReq:0.#} mm（3.5 kN 局部应力满足 JT/T 1430）。");
+                ? $"走道板局部踩踏合规：{Math.Min(t.PlateMidT, t.PlateIncT):0.#} mm {plateMat.Code} 铝花纹板（≥ {minPlateReq:0.#} mm）；{(matVal.RequiresGalvanicIsolation ? "钢/铝接触面须全覆盖防电偶绝缘垫片。" : "同铝系匹配良好。")}{softWarn}"
+                : $"走道板局部踩踏合规：{plateMat.Code} 钢花纹板 t ≥ {minPlateReq:0.#} mm（3.5 kN 局部应力满足 JT/T 1430）。{softWarn}");
+        }
+
+        if (safetyAudit is not null)
+        {
+            if (safetyAudit.OverallHardPassed)
+            {
+                notes.Add($"整机抗倾覆、防抬轮与压杆稳定前置校核通过：{safetyAudit.CompactSummary}。");
+            }
+            else
+            {
+                hardFail = true;
+                foreach (var v in safetyAudit.HardViolations)
+                {
+                    notes.Add($"[不通过] {v}");
+                }
+            }
+
+            foreach (var adv in safetyAudit.Advisories)
+            {
+                notes.Add($"[工程提醒] {adv}");
+            }
         }
 
         // Channel clear width check for upper chord outer expansion
@@ -2014,7 +2218,7 @@ public static class FiveDomainApdlVerificationService
             notes.Add($"[不通过] 上弦过宽导致通道净宽 {clearWidth:0.#} mm < 800 mm（JT/T 1430 表 2）。");
         }
 
-        return (!hardFail, hardFail ? "未通过全部工程合规红线（见下方明细）" : "全部通过（强度 / 刚度 / 防风 / 腐蚀壁厚 / 局部板弯 / 通道净宽）", notes);
+        return (!hardFail, hardFail ? "未通过全部工程合规红线（见下方明细）" : "全部通过（强度 / 刚度 / 防风 / 腐蚀壁厚 / 壳板LC7踩踏 / 抗倾覆与压杆稳定 / 通道净宽）", notes);
     }
 
     private static FiveDomainVerificationReport CreateFailedReport(

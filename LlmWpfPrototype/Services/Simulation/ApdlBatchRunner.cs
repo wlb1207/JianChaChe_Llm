@@ -144,6 +144,8 @@ public sealed class ApdlBatchRunner
             if (missingMetrics.Length > 0)
                 throw new InvalidOperationException($"APDL 结果缺少必需指标：{string.Join("、", missingMetrics)}。");
 
+            CleanupHeavyScratchSolverFiles(caseDirectory);
+
             stage = ApdlBatchRunStage.Completed;
             return new(true, stage, caseDirectory, exitCode, metrics,
                 $"APDL 求解及结果读取完成；本次独立算例目录：{caseDirectory}");
@@ -494,6 +496,37 @@ public sealed class ApdlBatchRunner
             catch (DirectoryNotFoundException) { }
             current = Path.GetDirectoryName(current);
         }
+    }
+
+    /// <summary>
+    /// Deletes bulky solver scratch binaries (.full, .emat, .esav, .mode, .mlv) after metrics &amp; logs
+    /// have been parsed, reclaiming ~280 MB per modal run while preserving .db, .rst, PNGs, and CSVs.
+    /// </summary>
+    public static int CleanupHeavyScratchSolverFiles(string caseDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(caseDirectory) || !Directory.Exists(caseDirectory))
+        {
+            return 0;
+        }
+
+        var deleted = 0;
+        string[] scratchExtensions = [".full", ".emat", ".esav", ".mode", ".mlv", ".BCS", ".DSP"];
+        foreach (var ext in scratchExtensions)
+        {
+            var path = Path.Combine(caseDirectory, SolverJobName + ext);
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                    deleted++;
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        return deleted;
     }
 
     private static async Task<bool> StopAsync(Process process)

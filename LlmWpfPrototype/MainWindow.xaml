@@ -5519,10 +5519,10 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                            <Button Content="平/斜分调"
+                                            <Button Content="三分区调"
                                                     Command="{Binding SetPlateSplitModeCommand}"
                                                     CommandParameter="Split"
-                                                    ToolTip="中部水平主平台板（35号）与两侧斜坡踏步板（桁架2/3）独立分调">
+                                                    ToolTip="中部水平主平台板(35#) / 两侧斜坡踏步板(桁架2/3) / 5件防坠踢脚板(273.7kg) 独立三分区调厚">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource WorkbenchPillBtnBaseStyle}">
                                                         <Style.Triggers>
@@ -5577,9 +5577,9 @@
                                     </Border>
                                 </Grid>
 
-                                <!-- G6 平/斜分调模式 -->
-                                <StackPanel Margin="0,0,0,8" Visibility="{Binding IsPlateSplitMode, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
-                                    <Grid Margin="0,0,0,3">
+                                <!-- G6 三分区独立调厚模式（中跨35# / 斜坡踏步 / 5件防坠踢脚板） -->
+                                <StackPanel Margin="0,0,0,6" Visibility="{Binding IsPlateSplitMode, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                    <Grid Margin="0,0,0,6">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="10" />
@@ -5628,8 +5628,89 @@
                                             </Border>
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock Text="{Binding WalkwayMinThicknessHint}" FontSize="9.9" Foreground="#FF64748B" Margin="1,1,0,0" />
+                                    <Grid Margin="0,0,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="136" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="1,0,8,0">
+                                            <TextBlock Text="防坠踢脚板（5件 / 273.7 kg）" FontSize="9.9" Foreground="#FF0F766E" FontWeight="Medium" />
+                                            <TextBlock Text="非踩踏挡脚区 · 可独立减薄至 2.0~4.0 mm 省重" FontSize="9.4" Foreground="#FF64748B" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border" BasedOn="{StaticResource WorkbenchCapsuleBorderBaseStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPlateKickModified}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="#FFD97706" />
+                                                            <Setter Property="Background" Value="#FFFFFBEB" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Left" Style="{StaticResource WorkbenchStepMinusBtnStyle}" Command="{Binding AdjustParameterStepCommand}" CommandParameter="PlateKickT:-0.5" />
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource WorkbenchStepPlusBtnStyle}" Command="{Binding AdjustParameterStepCommand}" CommandParameter="PlateKickT:0.5" />
+                                                <TextBlock DockPanel.Dock="Right" Text="mm" FontSize="10" Foreground="#FF64748B" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBox Style="{StaticResource WorkbenchInnerTextBoxStyle}" Text="{Binding DraftPlateKickThickMm, UpdateSourceTrigger=PropertyChanged}" />
+                                            </DockPanel>
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Text="{Binding WalkwayMinThicknessHint}" FontSize="9.6" Foreground="#FF64748B" TextWrapping="Wrap" Margin="1,1,0,0" />
                                 </StackPanel>
+
+                                <!-- G6 实时 LC7 3.5 kN 踩踏反算预览条 + 一键自动配最薄安全板厚 -->
+                                <Border CornerRadius="7" BorderThickness="1" Padding="8,6" Margin="0,0,0,8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#FFF0FDF4" />
+                                            <Setter Property="BorderBrush" Value="#FFBBF7D0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding WalkwayStandingHasWarning}" Value="True">
+                                                    <Setter Property="Background" Value="#FFFEF2F2" />
+                                                    <Setter Property="BorderBrush" Value="#FFFECACA" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,3">
+                                            <Button DockPanel.Dock="Right"
+                                                    VerticalAlignment="Center"
+                                                    Cursor="Hand"
+                                                    FocusVisualStyle="{x:Null}"
+                                                    Margin="6,0,0,0"
+                                                    Command="{Binding AutoOptimizeWalkwayThicknessCommand}"
+                                                    ToolTip="按当前走道板材质与 3.5 kN 局部踩踏许用应力自动计算最薄安全板厚，并独立减薄防坠踢脚板">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="AutoPlateBtnBg" Background="#FF4F46E5" CornerRadius="5" Padding="7,3">
+                                                            <TextBlock Text="✨ 配最薄安全厚" FontSize="9.6" FontWeight="SemiBold" Foreground="White" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="AutoPlateBtnBg" Property="Background" Value="#FF4338CA" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <TextBlock Text="{Binding WalkwayStandingStatusText}" FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#FF166534" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding WalkwayStandingHasWarning}" Value="True">
+                                                                <Setter Property="Foreground" Value="#FFB91C1C" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding WalkwayStandingDetailText}" FontSize="9.5" Foreground="#FF475569" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
 
                                 <Border Height="1" Background="#FFF1F5F9" Margin="0,0,0,8" />
 
@@ -6006,6 +6087,86 @@
                                     </Button>
                                 </UniformGrid>
                                 <TextBlock Text="{Binding WindBoundaryHint}" FontSize="9.8" Foreground="#FF64748B" TextWrapping="Wrap" Margin="1,0,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 分区卡片 ⑥：整车造价/安全审计实时预检 + 多方案横向 Pareto 对比 -->
+                        <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,10" Margin="0,9,0,0">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                                    <Ellipse Width="7" Height="7" Fill="#FF0284C7" Margin="0,0,6,0" />
+                                    <TextBlock Text="⑥ 整车造价安全预检 · 多方案横向 Pareto 对比" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                </StackPanel>
+
+                                <Border Background="#FFF0F9FF" BorderBrush="#FFBAE6FD" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,0,0,7">
+                                    <TextBlock Text="{Binding WorkbenchCostAndSafetyText}" FontSize="10" FontWeight="Medium" Foreground="#FF0369A1" TextWrapping="Wrap" />
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding SchemeComparisonRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="7" Padding="8,6" Margin="0,0,0,6">
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <Button DockPanel.Dock="Right"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                Margin="6,0,0,0"
+                                                                Command="{Binding DataContext.LoadSchemeComparisonRowCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="LoadRowBtnBg" Background="White" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="5" Padding="7,2.5">
+                                                                        <TextBlock Text="载入参数" FontSize="9.5" FontWeight="SemiBold" Foreground="#FF0F5A99" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="LoadRowBtnBg" Property="Background" Value="#FFE0F2FE" />
+                                                                            <Setter TargetName="LoadRowBtnBg" Property="BorderBrush" Value="#FF0284C7" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Border Background="#FFE0E7FF" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding SourceBadge}" FontSize="8.8" FontWeight="SemiBold" Foreground="#FF3730A3" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding Title}" FontSize="10.4" FontWeight="SemiBold" Foreground="#FF0F172A" TextTrimming="CharacterEllipsis" MaxWidth="200" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <UniformGrid Columns="3" Margin="0,0,0,2">
+                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
+                                                            <Run Text="总重 " Foreground="#FF64748B" /><Run Text="{Binding MassText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
+                                                            <Run Text="造价 " Foreground="#FF64748B" /><Run Text="{Binding CostText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
+                                                            <Run Text="材质 " Foreground="#FF64748B" /><Run Text="{Binding MaterialShort, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </UniformGrid>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="1.22*" />
+                                                            <ColumnDefinition Width="1*" />
+                                                            <ColumnDefinition Width="1*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" FontSize="9.2" Foreground="#FF475569" Margin="0,0,4,0">
+                                                            <Run Text="LC2 " Foreground="#FF64748B" /><Run Text="{Binding Lc2Text, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="1" FontSize="9.2" Foreground="#FF475569" Margin="0,0,4,0">
+                                                            <Run Text="踩踏 " Foreground="#FF64748B" /><Run Text="{Binding Lc7WalkwayText, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="2" FontSize="9.2" FontWeight="Medium">
+                                                            <Run Text="{Binding SafetyText, Mode=OneWay}" Foreground="#FF475569" /><Run Text=" · " Foreground="#FF94A3B8" /><Run Text="{Binding VerdictText, Mode=OneWay}" Foreground="#FF166534" />
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
                     </StackPanel>

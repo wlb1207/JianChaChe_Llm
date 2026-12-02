@@ -50,19 +50,24 @@ public sealed record FiveDomainParameterTarget(
     string GuardrailMaterialCode = "Q355B",
     string PlateMaterialCode = "",
     decimal GuardrailB = 30.0m,
-    double WindPressurePa = 125.0)
+    double WindPressurePa = 125.0,
+    decimal PlateKickT = 0.0m,
+    double StandingLoadN = 3500.0)
 {
     public string EffectivePlateMaterialCode =>
         !string.IsNullOrWhiteSpace(PlateMaterialCode)
             ? PlateMaterialCode
             : (PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
 
+    public decimal EffectivePlateKickT => PlateKickT > 0.1m ? PlateKickT : PlateIncT;
+
     public IReadOnlyDictionary<string, double> ToApdlNumericBindings(
         bool includeModal = false,
         bool renderContours = false,
         bool modalPrestressed = true,
         bool includeFatigue = true,
-        string fatigueWorkClass = "E4")
+        string fatigueWorkClass = "E4",
+        bool? renderShellContours = null)
     {
         var trussMat = VehicleMaterialCatalogService.GetMaterial(TrussMaterialCode, "Q355B");
         var portalMat = VehicleMaterialCatalogService.GetMaterial(PortalMaterialCode, "Q355B");
@@ -75,6 +80,8 @@ public sealed record FiveDomainParameterTarget(
             : PlateMatRatio;
         var effectiveGuardB = Math.Clamp((double)GuardrailB, 30.0, 40.0);
         var effectiveWindPa = Math.Clamp(WindPressurePa <= 0.0 ? 125.0 : WindPressurePa, 80.0, 400.0);
+        var effectiveStandN = Math.Clamp(StandingLoadN <= 100.0 ? 3500.0 : StandingLoadN, 1500.0, 8000.0);
+        var emitShellPng = renderContours && (renderShellContours ?? true);
 
         return new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
@@ -89,6 +96,7 @@ public sealed record FiveDomainParameterTarget(
             ["TOWER_T"] = (double)TowerT,
             ["T_PLATE_MID"] = (double)PlateMidT,
             ["T_PLATE_INC"] = (double)PlateIncT,
+            ["T_PLATE_KICK"] = (double)EffectivePlateKickT,
             ["PLATE_MAT_RATIO"] = effectivePlateRatio,
             ["LIVE_MID_N"] = Math.Round(RatedLiveLoadKg * 0.5 * 9.80665, 2),
             ["LIVE_END_N"] = Math.Round(RatedLiveLoadKg * 0.25 * 9.80665, 2),
@@ -109,9 +117,14 @@ public sealed record FiveDomainParameterTarget(
             ["MODAL_PRESTRESS"] = modalPrestressed ? 1.0 : 0.0,
             ["DO_FATIGUE"] = includeFatigue ? 1.0 : 0.0,
             ["DO_PNG"] = renderContours ? 1.0 : 0.0,
+            ["DO_SHELL_PNG"] = emitShellPng ? 1.0 : 0.0,
             ["FAT_WORK_CLASS"] = Simulation.FatigueAndModalEvaluationService.WorkClassToIndex(fatigueWorkClass),
             ["FAT_SIGMA_B"] = Simulation.FatigueAndModalEvaluationService.ResolveSteelFatigueSigmaBMpa(trussMat),
-            ["PORTAL_SIGMA_B"] = Simulation.FatigueAndModalEvaluationService.ResolveSteelFatigueSigmaBMpa(portalMat)
+            ["PORTAL_SIGMA_B"] = Simulation.FatigueAndModalEvaluationService.ResolveSteelFatigueSigmaBMpa(portalMat),
+            ["F_STAND_N"] = effectiveStandN,
+            ["DK_EX_OVR"] = plateMat.ElasticModulusMpa,
+            ["DK_NU_OVR"] = plateMat.PoissonRatio,
+            ["DK_ALLOW_OVR"] = plateMat.AllowableComboAMpa
         };
     }
 }
@@ -342,7 +355,10 @@ public sealed record IntelligentDesignPlanResult(
         "S05_OURS_STIFF_LIGHT" => "抗风增刚·净减重",
         "S07_OURS_LOAD_2400KG_OPT" => "2.4吨提载协同",
         "S08_OURS_SEVERE_CORR_T6" => "强腐蚀6mm合规",
-        _ => "5域方案"
+        "SURROGATE_CUSTOM_LIGHT" => "定制·轻量化首选",
+        "SURROGATE_CUSTOM_BALANCED" => "定制·均衡优选",
+        "SURROGATE_CUSTOM_STIFF" => "定制·高刚度储备",
+        _ => "8域定制方案"
     };
 
     private static string FormatPerspective(DesignDemandPerspective perspective) => perspective switch
@@ -596,7 +612,7 @@ public static class IntelligentDesignPlannerService
             }
         }
 
-        // Probe outer envelope change on G7 safety guardrails (!= 30x30)
+        // Probe outer envelope change on G7 safety guardrails outside flush-compensated [30, 40] mm or non-square
         var mentionsGuardrail = input.Contains("护栏", StringComparison.Ordinal) ||
                                 input.Contains("扶手", StringComparison.Ordinal) ||
                                 input.Contains("栏杆", StringComparison.Ordinal);
@@ -606,7 +622,8 @@ public static class IntelligentDesignPlannerService
             foreach (Match om in OuterChangeRegex.Matches(input))
             {
                 if (decimal.TryParse(om.Groups["w"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ow) &&
-                    ow != 30m)
+                    decimal.TryParse(om.Groups["h"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var oh) &&
+                    (ow < 30m || ow > 40m || oh < 30m || oh > 40m || ow != oh))
                 {
                     probesGuardrailOuter = true;
                     break;
@@ -670,7 +687,13 @@ public static class IntelligentDesignPlannerService
         var smap = profile.CalibratedScenarios.ToDictionary(s => s.Tag, StringComparer.OrdinalIgnoreCase);
 
         var alerts = BuildGuardrailAlerts(demand, profile);
-        var options = BuildRecommendedOptions(demand, smap);
+        var options = ShouldUseDynamicSurrogatePareto(userInput, demand, activeProject)
+            ? FiveDomainSurrogateModelService.GenerateCustomParetoOptions(demand, activeProject).ToList()
+            : BuildRecommendedOptions(demand, smap);
+        if (options.Count == 0)
+        {
+            options = BuildRecommendedOptions(demand, smap);
+        }
         var counterfactuals = BuildCounterfactualExclusions(demand, profile);
         smap.TryGetValue("S01_TRAD_V2_CHORD_60x4", out var tradComparison);
 
@@ -745,10 +768,10 @@ public static class IntelligentDesignPlannerService
         if (demand.ProbesGuardrailOuterChange)
         {
             alerts.Add(new GuardrailAlertItem(
-                "GUARDRAIL_OUTER_LOCK",
-                "零干涉拦截",
-                "安全护栏（G7）禁止修改 30×30 外廓尺寸",
-                "SolidWorks 总装实测表明：30×30 安全护栏扩外廓至 35×35 会与主桁架立柱/腹杆产生 +76 处穿模干涉（+274.8 cm³）；系统已锁定 30×30 外廓，仅支持在 2.5~4.5 mm 范围内零干涉调节护栏管壁厚（原厂模型实测壁厚为 3.0 mm）。"));
+                "GUARDRAIL_OUTER_RANGE_BLOCK",
+                "贴面防穿模拦截",
+                "安全护栏（G7）外廓仅支持 30~40 mm 正方管贴面避让补偿，禁止超出 40 mm 或采用非方管",
+                "SolidWorks 总装 Probe-7 实测验证：斜段护栏横向贴面锁定 30 mm、竖向增高并在中跨正方扩廓至 30~40 mm 范围内可实现 0 报错、0 警告、0 新增干涉（同时壁厚可在 2.5~4.5 mm 调节）；若超过 40 mm 则会与立柱及斜腹杆发生穿模干涉。"));
         }
 
         if (demand.MentionsPortalHBeam)
@@ -921,11 +944,50 @@ public static class IntelligentDesignPlannerService
 
         // Always include CAD zero-interference exclusion for outer-locked domains & portal outer envelope
         items.Add(new CounterfactualExclusionItem(
-            "不对腹杆/端塔/安全护栏改外廓，也不盲目更换上部门架 H150 外轮廓（如 HW175/HW125）",
-            "SolidWorks 714 实例总装实测：50 腹杆扩 60×60 新增 +139 处穿模干涉（+3,605.5 cm³）；30×30 护栏扩 35×35 新增 +76 处穿模干涉（+274.8 cm³）；门架改外廓或单改壁厚不修加劲肋新增 +58~+96 处干涉",
-            "坚持“主弦杆可扩外廓（带横向红管自动联动）+ 上部门架 H150 锁外廓调翼缘/腹板壁厚（带 24 件内焊加劲肋自动联动）+ 腹杆/端塔/端柱/护栏锁外廓调壁厚 + 走道板/对接法兰调板厚”的整车 8 域分层策略，确保全车 88.66% 钢材自动改模 100% 零干涉。"));
+            "不对腹杆/端塔改外廓，安全护栏外廓不超 40 mm，也不盲目更换上部门架 H150 外轮廓（如 HW175/HW125）",
+            "SolidWorks 714 实例总装实测：50 腹杆扩 60×60 新增 +139 处穿模干涉（+3,605.5 cm³）；护栏超 40 mm 会撞穿立柱（30~40 mm 内通过斜段贴面补偿可 0 干涉）；门架改外廓或单改壁厚不修加劲肋新增 +58~+96 处干涉",
+            "坚持“主弦杆可扩方/矩形强轴外廓（带横向红管自动联动）+ 上部门架 H150 锁外廓调翼缘/腹板壁厚（带 24 件内焊加劲肋自动联动）+ 护栏 30~40 mm 贴面避让 + 腹杆/端塔/端柱锁外廓调壁厚 + 走道板三分区/对接法兰调板厚”的整车 8 域分层策略，确保全车 91.76% 结构自动改模 100% 零干涉。"));
 
         return items;
+    }
+
+    private static bool ShouldUseDynamicSurrogatePareto(
+        string? userInput,
+        ParsedEngineeringDemand demand,
+        DesignProjectRecord? activeProject)
+    {
+        if (activeProject?.FiveDomainState is { } st)
+        {
+            if (!string.Equals(st.TrussMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase))
+                return true;
+            if (st.WindPressurePa >= 160.0)
+                return true;
+            if (Math.Abs(st.RatedLiveLoadKg - 1600.0) > 60.0 && Math.Abs(st.RatedLiveLoadKg - 2400.0) > 60.0)
+                return true;
+        }
+
+        if (demand.TargetRatedLiveLoadKg > 1650.0 && Math.Abs(demand.TargetRatedLiveLoadKg - 2400.0) > 80.0)
+            return true;
+
+        var text = userInput ?? string.Empty;
+        if (text.Contains("矩形管", StringComparison.Ordinal) ||
+            text.Contains("强轴", StringComparison.Ordinal) ||
+            text.Contains("踢脚板", StringComparison.Ordinal) ||
+            text.Contains("6061", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("6082", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("3003", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("5083", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("304", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("316L", StringComparison.OrdinalIgnoreCase) ||
+            text.Contains("7级风", StringComparison.Ordinal) ||
+            text.Contains("8级风", StringComparison.Ordinal) ||
+            text.Contains("造价", StringComparison.Ordinal) ||
+            text.Contains("性价比", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private static int CountHits(string text, string[] keywords)

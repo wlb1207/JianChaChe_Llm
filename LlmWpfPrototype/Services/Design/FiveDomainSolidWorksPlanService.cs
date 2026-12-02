@@ -325,6 +325,10 @@ public static class FiveDomainSolidWorksPlanService
         @"(?:斜坡|斜段|踏步|两侧)(?:走道(?:花纹)?板|花纹板|踏步板|板厚|板)?(?:厚|厚度|改成|改为|调到|调成|设为|为|:|：|\s)*?(?<v>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    private static readonly Regex PlateKickThickRegex = new(
+        @"(?:防坠)?(?:踢脚板|护脚板|挡脚板|侧封板)(?:板厚|厚|厚度)?(?:改成|改为|调到|调成|设为|为|:|：|\s)*?(?<v>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private static readonly Regex PlateUnifiedThickRegex = new(
         @"(?:全车)?走道(?:防滑)?(?:花纹)?板(?:厚|厚度)?(?:改成|改为|调到|调成|设为|为|:|：|\s)*?(?<v>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -741,26 +745,31 @@ public static class FiveDomainSolidWorksPlanService
 
         var pMidM = PlateMidThickRegex.Match(text);
         var pIncM = PlateIncThickRegex.Match(text);
+        var pKickM = PlateKickThickRegex.Match(text);
         var pUniM = PlateUnifiedThickRegex.Match(text);
-        if (pMidM.Success || pIncM.Success || pUniM.Success)
+        if (pMidM.Success || pIncM.Success || pKickM.Success || pUniM.Success)
         {
             var isAl = text.Contains("铝", StringComparison.Ordinal);
             var midVal = pMidM.Success && decimal.TryParse(pMidM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var mv) ? mv : (decimal?)null;
             var incVal = pIncM.Success && decimal.TryParse(pIncM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var iv) ? iv : (decimal?)null;
-            var uniVal = (!midVal.HasValue && !incVal.HasValue && pUniM.Success && decimal.TryParse(pUniM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var uv)) ? uv : (decimal?)null;
+            var kickVal = pKickM.Success && decimal.TryParse(pKickM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var kv) ? kv : (decimal?)null;
+            var uniVal = (!midVal.HasValue && !incVal.HasValue && !kickVal.HasValue && pUniM.Success && decimal.TryParse(pUniM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var uv)) ? uv : (decimal?)null;
             next = next with
             {
                 PlateMidT = midVal ?? uniVal ?? next.PlateMidT,
                 PlateIncT = incVal ?? uniVal ?? next.PlateIncT,
+                PlateKickT = kickVal ?? uniVal ?? next.EffectivePlateKickT,
                 PlateMatRatio = isAl ? 0.34395 : next.PlateMatRatio
             };
             domainHits++;
             hasNonChordHit = true;
-            if (next.PlateMidT != current.PlateMidT || next.PlateIncT != current.PlateIncT)
+            if (next.PlateMidT != current.PlateMidT ||
+                next.PlateIncT != current.PlateIncT ||
+                next.EffectivePlateKickT != current.EffectivePlateKickT)
             {
-                labels.Add(next.PlateMidT == next.PlateIncT
+                labels.Add(next.PlateMidT == next.PlateIncT && next.PlateIncT == next.EffectivePlateKickT
                     ? $"走道板 {next.PlateMidT:0.#}mm"
-                    : $"走道板 中{next.PlateMidT:0.#}/斜{next.PlateIncT:0.#}mm");
+                    : $"走道板 中{next.PlateMidT:0.#}/斜{next.PlateIncT:0.#}/踢脚{next.EffectivePlateKickT:0.#}mm");
             }
         }
 
@@ -1014,6 +1023,9 @@ public static class FiveDomainSolidWorksPlanService
                             text.Contains("走道花纹板", StringComparison.Ordinal) ||
                             text.Contains("花纹板", StringComparison.Ordinal) ||
                             text.Contains("踏板", StringComparison.Ordinal) ||
+                            text.Contains("踏步板", StringComparison.Ordinal) ||
+                            text.Contains("踢脚板", StringComparison.Ordinal) ||
+                            text.Contains("挡脚板", StringComparison.Ordinal) ||
                             text.Contains("铺板", StringComparison.Ordinal);
         var mentionsGuardrail = text.Contains("护栏", StringComparison.Ordinal) ||
                                 text.Contains("扶手", StringComparison.Ordinal) ||
@@ -1088,41 +1100,53 @@ public static class FiveDomainSolidWorksPlanService
 
         if (mentionsPlate)
         {
-            var isAl = text.Contains("铝", StringComparison.Ordinal);
+            var isAl = text.Contains("铝", StringComparison.Ordinal) || (!text.Contains("钢", StringComparison.Ordinal) && current.IsAluminumDeck);
             var pMidM = PlateMidThickRegex.Match(text);
             var pIncM = PlateIncThickRegex.Match(text);
+            var pKickM = PlateKickThickRegex.Match(text);
             var midExplicit = pMidM.Success && decimal.TryParse(pMidM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var mv) ? mv : (decimal?)null;
             var incExplicit = pIncM.Success && decimal.TryParse(pIncM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var iv) ? iv : (decimal?)null;
+            var kickExplicit = pKickM.Success && decimal.TryParse(pKickM.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var kv) ? kv : (decimal?)null;
 
             decimal targetMidT;
             decimal targetIncT;
-            if (midExplicit.HasValue || incExplicit.HasValue)
+            decimal targetKickT;
+            if (midExplicit.HasValue || incExplicit.HasValue || kickExplicit.HasValue)
             {
                 targetMidT = midExplicit ?? next.PlateMidT;
                 targetIncT = incExplicit ?? next.PlateIncT;
+                targetKickT = kickExplicit ?? (incExplicit.HasValue && next.EffectivePlateKickT == next.PlateIncT ? incExplicit.Value : next.EffectivePlateKickT);
             }
             else
             {
                 if (!requestedT.HasValue) return false;
                 targetMidT = requestedT.Value;
                 targetIncT = requestedT.Value;
+                targetKickT = requestedT.Value;
             }
 
             var minPlate = Math.Min(targetMidT, targetIncT);
             var maxPlate = Math.Max(targetMidT, targetIncT);
+            var minKickAllowed = isAl ? 3.0m : 2.5m;
+            if (targetKickT < minKickAllowed || targetKickT > 6.0m)
+            {
+                plan = CreateBlockedPlan($"防坠踢脚板目标厚度 `{targetKickT:0.#} mm` 超出安全允许范围 `{minKickAllowed:0.#}~6.0 mm`，已拦截。");
+                return true;
+            }
+
             if (!isAl && minPlate < 3.5m)
             {
                 plan = CreateBlockedPlan(
                     $"已触发 **JT/T 1430 局部踩踏硬拦截**：禁止将 Q355B 钢走道花纹板减薄至 **{minPlate:0.#} mm**。\n" +
-                    "- **实测校核证据**：中跨横肋间距 `358~558 mm`，在 JT/T 1430 `3.5 kN` 局部集中荷载下，`3.0 mm` 钢板弯曲应力达 **214~311 MPa**（超 Q355B 许用 `239.9 MPa`）、局部挠度 **5.5~11.3 mm**。\n" +
-                    "- **安全替代指令**：纯钢方案请发送 `把走道花纹板厚度改成 3.5 mm`（局部应力 ≤ 229 MPa），或跨材方案发送 `把走道花纹板换成 5 mm 铝花纹板`（局部应力 77~112 MPa，减重 620 kg）。");
+                    "- **实测校核证据**：中跨横肋间距 `570 mm` 与斜坡踏步在 JT/T 1430 `3.5 kN` 局部集中荷载下，`3.0 mm` 钢板弯曲应力达 **280+ MPa**（Roark/壳单元对照 `214~311 MPa`，超 Q355B 许用 `239.9 MPa`）。\n" +
+                    "- **安全替代指令**：纯钢方案请发送 `把走道花纹板厚度改成 3.5 mm`（或 `把踢脚板减薄到 3 mm` 单独轻量化非承重踢脚板），或跨材方案发送 `把走道花纹板换成 5 mm 铝花纹板`。");
                 return true;
             }
 
             if (isAl && minPlate < 5.0m)
             {
                 plan = CreateBlockedPlan(
-                    $"5052 铝花纹走道板厚度 **{minPlate:0.#} mm** 低于安全下限 `5.0 mm`，请发送 `把走道花纹板换成 5 mm 铝花纹板`。");
+                    $"铝花纹走道板承人厚度 **{minPlate:0.#} mm** 低于安全下限 `5.0 mm`，请发送 `把走道花纹板换成 5 mm 铝花纹板`（若仅轻量化侧边踢脚板可发送 `把踢脚板减薄到 3.5 mm`）。");
                 return true;
             }
 
@@ -1136,13 +1160,16 @@ public static class FiveDomainSolidWorksPlanService
             {
                 PlateMidT = targetMidT,
                 PlateIncT = targetIncT,
-                PlateMatRatio = isAl ? 0.34395 : 1.0
+                PlateKickT = targetKickT,
+                PlateMatRatio = isAl ? (current.IsAluminumDeck ? current.PlateMatRatio : 0.34395) : 1.0,
+                PlateMaterialCode = isAl ? (current.IsAluminumDeck ? current.EffectivePlateMaterialCode : "5052-H32") : (current.IsAluminumDeck ? "Q355B" : current.EffectivePlateMaterialCode)
             };
+            var kickTag = targetKickT != targetIncT ? $" / 踢脚板 {targetKickT:0.#} mm" : string.Empty;
             var label = isAl
-                ? $"走道花纹板跨材 5052 铝板 {targetMidT:0.#} mm"
-                : targetMidT == targetIncT
+                ? $"走道花纹板跨材 {plateTarget.EffectivePlateMaterialCode} 铝板 {targetMidT:0.#}/{targetIncT:0.#}{kickTag} mm"
+                : targetMidT == targetIncT && targetKickT == targetIncT
                     ? $"走道花纹板纯钢厚度 {targetMidT:0.#} mm"
-                    : $"走道花纹板分调（中跨 {targetMidT:0.#} mm / 斜坡 {targetIncT:0.#} mm）";
+                    : $"走道花纹板分调（中跨 {targetMidT:0.#} mm / 斜坡 {targetIncT:0.#} mm{kickTag}）";
             plan = BuildSingleDomainPlanCore(label, "SINGLE_G6_PLATE", plateTarget, modG2C: false, modG3: false, modG4: false, modG6: true, whitelist);
             return true;
         }
@@ -1288,8 +1315,9 @@ public static class FiveDomainSolidWorksPlanService
         var modG4 = target.TowerT != current.TowerT || !forceIncludeChangedOnly && target.TowerT != 5m;
         var modG5 = target.PortalTf != current.PortalTf || target.PortalTw != current.PortalTw ||
                     !forceIncludeChangedOnly && (target.PortalTf != 7.0m || target.PortalTw != 10.0m);
-        var modG6 = target.PlateMidT != current.PlateMidT || target.PlateIncT != current.PlateIncT || Math.Abs(target.PlateMatRatio - current.PlateMatRatio) > 0.05 ||
-                    !forceIncludeChangedOnly && (target.PlateMidT != 4.0m || target.PlateIncT != 4.0m || target.PlateMatRatio < 0.6);
+        var modG6 = target.PlateMidT != current.PlateMidT || target.PlateIncT != current.PlateIncT || target.EffectivePlateKickT != current.EffectivePlateKickT ||
+                    Math.Abs(target.PlateMatRatio - current.PlateMatRatio) > 0.05 ||
+                    !forceIncludeChangedOnly && (target.PlateMidT != 4.0m || target.PlateIncT != 4.0m || target.EffectivePlateKickT != 4.0m || target.PlateMatRatio < 0.6);
         var modG7Outer = target.GuardrailB != current.GuardrailB || (!forceIncludeChangedOnly && target.GuardrailB != 30.0m);
         var modG7 = target.GuardrailT != current.GuardrailT || modG7Outer ||
                     (!forceIncludeChangedOnly && (target.GuardrailT != 3.0m || target.GuardrailB != 30.0m));
@@ -1374,12 +1402,13 @@ public static class FiveDomainSolidWorksPlanService
         if (modG6)
         {
             var d = FindDomain(whitelist, "G6_WALKWAY_PLATES");
+            var kickSuffix = target.EffectivePlateKickT != target.PlateIncT ? $" / 防坠踢脚板 {target.EffectivePlateKickT:0.#} mm" : string.Empty;
             var plateText = target.PlateMatRatio < 0.6
-                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
-                : target.PlateMidT == target.PlateIncT
-                    ? $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
-                    : $"中部主平台钢板 {target.PlateMidT:0.#} mm / 两侧斜坡踏步板 {target.PlateIncT:0.#} mm";
-            changes.Add(new("G6", "全车走道花纹板与端平台板", plateText, d?.PartCount ?? 11, d?.InstanceCount ?? 45, "Tier 1 零干涉 + 3.5kN局部校核通过"));
+                ? $"{target.EffectivePlateMaterialCode} 铝花纹板 {target.PlateMidT:0.#}/{target.PlateIncT:0.#} mm{kickSuffix}（含3件折弯板双壁厚联动）"
+                : target.PlateMidT == target.PlateIncT && target.EffectivePlateKickT == target.PlateIncT
+                    ? $"{target.EffectivePlateMaterialCode} 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
+                    : $"中部主平台 {target.PlateMidT:0.#} mm / 斜坡与塔顶 {target.PlateIncT:0.#} mm{kickSuffix}";
+            changes.Add(new("G6", "全车走道花纹板、端平台板与踢脚板", plateText, d?.PartCount ?? 11, d?.InstanceCount ?? 45, "Tier 1 零干涉 + LC7 3.5kN 壳板校核"));
         }
 
         if (modG7)
@@ -1787,7 +1816,7 @@ public static class FiveDomainSolidWorksPlanService
             }
         }
 
-        // --- G6: Walkway Checker Plates (11 parts / 45 inst incl. 3 bent dual-thickness plates & 16-花纹板) ---
+        // --- G6: Walkway Checker Plates (11 parts / 45 inst incl. 3 bent dual-thickness plates, Part-16 & 5 independent kickplates) ---
         if (plan.ModifyG6Plates)
         {
             var plateDomain = FindDomain(whitelist, "G6_WALKWAY_PLATES");
@@ -1799,15 +1828,20 @@ public static class FiveDomainSolidWorksPlanService
                     idx++;
                     var isMid = part.RelPath.Contains("35-花纹板", StringComparison.Ordinal);
                     var isEndAl = part.RelPath.Contains("2-花纹铝板", StringComparison.Ordinal);
+                    var isKickplate = IsWalkwayKickplatePart(part.RelPath);
                     var targetThickness = isEndAl
                         ? (t.PlateMatRatio < 0.6 ? t.PlateMidT : 4.0m)
-                        : (isMid ? t.PlateMidT : t.PlateIncT);
+                        : isMid
+                            ? t.PlateMidT
+                            : isKickplate
+                                ? t.EffectivePlateKickT
+                                : t.PlateIncT;
 
                     var dimIdx = 0;
                     foreach (var dimName in part.Dims.ThicknessDims)
                     {
                         dimIdx++;
-                        AddReq($"g6.plate.{idx}.{dimIdx}", $"走道花纹板厚度({Path.GetFileNameWithoutExtension(part.RelPath)})",
+                        AddReq($"g6.plate.{idx}.{dimIdx}", $"{(isKickplate ? "防坠踢脚板厚度" : "走道花纹板厚度")}({Path.GetFileNameWithoutExtension(part.RelPath)})",
                             part.RelPath, dimName, targetThickness);
                     }
                 }
@@ -1904,6 +1938,16 @@ public static class FiveDomainSolidWorksPlanService
         }
     }
 
+    internal static bool IsWalkwayKickplatePart(string? relPath)
+    {
+        if (string.IsNullOrWhiteSpace(relPath)) return false;
+        return relPath.Contains("16-花纹板-4×170×6158", StringComparison.Ordinal) ||
+               relPath.Contains("15-花纹板-4×100×6251", StringComparison.Ordinal) ||
+               relPath.Contains("26-花纹板4×100×7824", StringComparison.Ordinal) ||
+               relPath.Contains("6-花纹板4×100×1300", StringComparison.Ordinal) ||
+               relPath.Contains("26-花纹板-4×100×1280", StringComparison.Ordinal);
+    }
+
     private static bool TryValidateTargetGuardrails(FiveDomainParameterTarget t, out string blockMessage)
     {
         blockMessage = string.Empty;
@@ -1918,6 +1962,12 @@ public static class FiveDomainSolidWorksPlanService
         if (!isAl && Math.Min(t.PlateMidT, t.PlateIncT) < 3.5m)
         {
             blockMessage = $"已拦截：中跨/斜段 Q355B 钢走道板厚度 {Math.Min(t.PlateMidT, t.PlateIncT):0.#} mm 低于 JT/T 1430 3.5 kN 局部踩踏下限（3.5 mm）。";
+            return false;
+        }
+
+        if (t.EffectivePlateKickT < 2.0m || t.EffectivePlateKickT > 6.0m)
+        {
+            blockMessage = $"已拦截：走道防坠踢脚板厚度 {t.EffectivePlateKickT:0.#} mm 超出零干涉工艺范围（2.0~6.0 mm）。";
             return false;
         }
 

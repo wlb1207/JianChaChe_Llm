@@ -36,6 +36,33 @@ public sealed class EngineeringMaterialSpec
     public string SourceCitation { get; set; } = string.Empty;
     public List<string> AllowedZones { get; set; } = [];
     public string ProcessNote { get; set; } = string.Empty;
+    public double UnitPriceRmbPerTonne { get; set; }
+    public double FabricationMultiplier { get; set; }
+
+    [JsonIgnore]
+    public double EffectiveUnitPriceRmbPerTonne => UnitPriceRmbPerTonne > 100.0
+        ? UnitPriceRmbPerTonne
+        : (IsAluminum
+            ? (Code.Contains("5083", StringComparison.OrdinalIgnoreCase) ? 34500.0
+                : Code.Contains("6082", StringComparison.OrdinalIgnoreCase) ? 31500.0
+                : Code.Contains("6061", StringComparison.OrdinalIgnoreCase) ? 29500.0
+                : Code.Contains("5052", StringComparison.OrdinalIgnoreCase) ? 27500.0
+                : 25500.0)
+            : IsStainlessSteel
+                ? (Code.Contains("316", StringComparison.OrdinalIgnoreCase) ? 29500.0 : 18800.0)
+                : (Code.Contains("460", StringComparison.OrdinalIgnoreCase) ? 6800.0
+                    : Code.Contains("420", StringComparison.OrdinalIgnoreCase) ? 6100.0
+                    : Code.Contains("390", StringComparison.OrdinalIgnoreCase) ? 5600.0
+                    : Code.Contains("GNH", StringComparison.OrdinalIgnoreCase) ? 6200.0
+                    : Code.Contains("355D", StringComparison.OrdinalIgnoreCase) ? 5500.0
+                    : Code.Contains("355C", StringComparison.OrdinalIgnoreCase) ? 5200.0
+                    : Code.Contains("235", StringComparison.OrdinalIgnoreCase) ? 4400.0
+                    : 4850.0));
+
+    [JsonIgnore]
+    public double EffectiveFabricationMultiplier => FabricationMultiplier > 0.5
+        ? FabricationMultiplier
+        : (IsAluminum ? 1.55 : IsStainlessSteel ? 1.45 : 1.25);
 
     [JsonIgnore]
     public bool IsAluminum => string.Equals(Family, "Aluminum", StringComparison.OrdinalIgnoreCase);
@@ -69,6 +96,15 @@ public sealed class VehicleMaterialCatalogDocument
     public List<EngineeringMaterialSpec> Materials { get; set; } = [];
     public List<VehicleMaterialPreset> Presets { get; set; } = [];
 }
+
+public sealed record VehicleCostEstimateResult(
+    double RawMaterialCostRmb,
+    double FabricationAndCoatingRmb,
+    double GalvanicHardwareRmb,
+    double TotalEstimatedCostRmb,
+    double DeltaCostVsBaselineRmb,
+    double MarginalCostPerKgSavedRmb,
+    string CompactSummary);
 
 public sealed record MaterialValidationResult(
     bool IsValid,
@@ -853,6 +889,68 @@ public static class VehicleMaterialCatalogService
         "Flange" => "对接法兰",
         _ => z
     };
+
+    /// <summary>
+    /// Estimates full-vehicle structural material, fabrication/coating, and steel-aluminum galvanic isolation cost (RMB)
+    /// along with marginal lightweighting cost (RMB/kg saved vs Q355B baseline ~6086 kg / ~41,500 RMB).
+    /// </summary>
+    public static VehicleCostEstimateResult EstimateVehicleCost(
+        FiveDomainParameterTarget target,
+        double massSteelInclGuardKg,
+        double massGuardrailKg,
+        double massPlateKg,
+        double massPortalKg,
+        double massTotalSuspendedKg)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var trussMat = GetMaterial(target.TrussMaterialCode, "Q355B");
+        var portalMat = GetMaterial(target.PortalMaterialCode, "Q355B");
+        var guardMat = GetMaterial(string.IsNullOrWhiteSpace(target.GuardrailMaterialCode) ? trussMat.Code : target.GuardrailMaterialCode, trussMat.Code);
+        var plateMat = GetMaterial(target.EffectivePlateMaterialCode, target.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
+        var matVal = ValidateAndResolveLimits(trussMat.Code, portalMat.Code, guardMat.Code, plateMat.Code);
+
+        var trussOnlyKg = Math.Max(0.0, massSteelInclGuardKg - massGuardrailKg);
+        var effGuardKg = Math.Max(0.0, massGuardrailKg);
+        var effPlateKg = Math.Max(0.0, massPlateKg);
+        var effPortalKg = massPortalKg > 1.0 ? massPortalKg : 498.8;
+
+        var rawTruss = trussOnlyKg / 1000.0 * trussMat.EffectiveUnitPriceRmbPerTonne;
+        var rawGuard = effGuardKg / 1000.0 * guardMat.EffectiveUnitPriceRmbPerTonne;
+        var rawPlate = effPlateKg / 1000.0 * plateMat.EffectiveUnitPriceRmbPerTonne;
+        var rawPortal = effPortalKg / 1000.0 * portalMat.EffectiveUnitPriceRmbPerTonne;
+        var rawTotal = rawTruss + rawGuard + rawPlate + rawPortal;
+
+        // Fabrication + welding/NDT + Sa2.5 heavy-duty coating (steel) or TIG/PT (aluminum)
+        var fabCost =
+            rawTruss * (trussMat.EffectiveFabricationMultiplier - 1.0) +
+            rawGuard * (guardMat.EffectiveFabricationMultiplier - 1.0) +
+            rawPlate * (plateMat.EffectiveFabricationMultiplier - 1.0) +
+            rawPortal * (portalMat.EffectiveFabricationMultiplier - 1.0) +
+            (trussMat.IsAluminum ? 5500.0 : 4200.0); // fixed assembly/coating overhead
+
+        var galvanicCost = matVal.RequiresGalvanicIsolation ? 3600.0 : 0.0; // A4-70 stainless bolts + insulating pads
+        var totalCost = rawTotal + fabCost + galvanicCost;
+
+        // Q355B baseline reference (~5587.65 kg suspended + 498.8 kg portal => ~41,050 RMB)
+        const double baselineCostRmb = 41050.0;
+        const double baselineSuspKg = 5587.65;
+        var deltaCost = totalCost - baselineCostRmb;
+        var savedKg = baselineSuspKg - massTotalSuspendedKg;
+        var marginalRmbPerKg = savedKg > 10.0 ? deltaCost / savedKg : 0.0;
+
+        var summary = savedKg > 10.0
+            ? $"估算总价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万，边际减重成本 {marginalRmbPerKg:0.0} 元/kg）"
+            : $"估算总价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万）";
+
+        return new VehicleCostEstimateResult(
+            RawMaterialCostRmb: Math.Round(rawTotal, 0),
+            FabricationAndCoatingRmb: Math.Round(fabCost, 0),
+            GalvanicHardwareRmb: galvanicCost,
+            TotalEstimatedCostRmb: Math.Round(totalCost, 0),
+            DeltaCostVsBaselineRmb: Math.Round(deltaCost, 0),
+            MarginalCostPerKgSavedRmb: Math.Round(marginalRmbPerKg, 1),
+            CompactSummary: summary);
+    }
 
     private static VehicleMaterialCatalogDocument CreateFallbackCatalog() => new()
     {

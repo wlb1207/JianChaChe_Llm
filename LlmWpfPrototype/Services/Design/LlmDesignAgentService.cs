@@ -279,6 +279,11 @@ public static class LlmDesignAgentService
             }
         }
 
+        if (target.EffectivePlateKickT < 2.0m || target.EffectivePlateKickT > 6.0m)
+        {
+            violations.Add($"G6 防坠踢脚板厚度 {target.EffectivePlateKickT:0.#} mm 超出零干涉工艺范围 [2.0, 6.0] mm。");
+        }
+
         if (target.PortalTw > 10.0m)
         {
             violations.Add($"G5 上部 H150 门架腹板厚度 tw={target.PortalTw:0.#} mm > 10.0 mm：实测会挤压横连 9 号槽钢引发 6 处刚性穿模干涉。");
@@ -618,7 +623,10 @@ public static class LlmDesignAgentService
 
             if (acceptedTarget is null)
             {
-                var proposePrompt = BuildAutonomousRoundPrompt(userGoal, currentState, corrosion, round, clampedMaxRounds, historyNotes);
+                var warmStartBlock = round == 1
+                    ? FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion)
+                    : string.Empty;
+                var proposePrompt = BuildAutonomousRoundPrompt(userGoal, currentState, corrosion, round, clampedMaxRounds, historyNotes, warmStartBlock);
                 var prevImages = lastReport is not null ? LoadContourImagesForLlm(lastReport, null) : [];
 
                 for (var attempt = 0; attempt <= MaxInnerSelfCorrectionRetries; attempt++)
@@ -685,7 +693,8 @@ public static class LlmDesignAgentService
                 CorrosionLevel: corrosion,
                 ResolutionSource: $"llm_react_round_{round}",
                 IncludeModal: round == clampedMaxRounds,
-                RenderContours: true);
+                RenderContours: true,
+                IncludeShellContours: true);
 
             var report = await solveRunner(verifyReq, cancellationToken);
             lastReport = report;
@@ -819,13 +828,13 @@ public static class LlmDesignAgentService
             $"    \"upper_b\": {current.UpperB:0.#}, \"upper_h\": {current.UpperH:0.#}, \"upper_t\": {current.UpperT:0.#},\n" +
             $"    \"lower_b\": {current.LowerB:0.#}, \"lower_h\": {current.LowerH:0.#}, \"lower_t\": {current.LowerT:0.#},\n" +
             $"    \"col70_t\": {current.Col70T:0.#}, \"web_t\": {current.WebT:0.#}, \"tower_t\": {current.TowerT:0.#},\n" +
-            $"    \"plate_mid_t\": {current.PlateMidT:0.#}, \"plate_inc_t\": {current.PlateIncT:0.#}, \"plate_material\": \"{defaultPlateKind}\",\n" +
+            $"    \"plate_mid_t\": {current.PlateMidT:0.#}, \"plate_inc_t\": {current.PlateIncT:0.#}, \"plate_kick_t\": {current.EffectivePlateKickT:0.#}, \"plate_material\": \"{defaultPlateKind}\",\n" +
             $"    \"rated_live_load_kg\": {current.RatedLiveLoadKg:0},\n" +
             $"    \"portal_tf\": {current.PortalTf:0.#}, \"portal_tw\": {current.PortalTw:0.#},\n" +
             $"    \"guardrail_b\": {current.GuardrailB:0.#}, \"guardrail_t\": {current.GuardrailT:0.#}, \"flange_t\": {current.FlangeT:0.#}\n" +
             "  }\n" +
             "}\n" +
-            $"其中 plate_material 仅允许 \"steel\"（钢走道板，厚 3.5~8.0 mm）或 \"aluminum\"（铝合金走道板，继承当前铝牌号 {plateMat.Code} 或 5052-H32，厚 5.0~8.0 mm）。所有尺寸单位均为 mm，活载单位 kg。";
+            $"其中 plate_material 仅允许 \"steel\"（钢走道板，踩踏承力区厚 3.5~8.0 mm）或 \"aluminum\"（铝合金走道板，继承当前铝牌号 {plateMat.Code} 或 5052-H32，厚 5.0~8.0 mm）；plate_kick_t 为非踩踏防坠踢脚板厚度（5件/273.7 kg，允许独立减薄至 2.0~6.0 mm 释放无损减重）。所有尺寸单位均为 mm，活载单位 kg。";
     }
 
     private static string BuildReflectionSystemPrompt(CorrosionEnvironmentLevel corrosion, bool hasImages, FiveDomainStateRecord state)
@@ -839,16 +848,16 @@ public static class LlmDesignAgentService
             (hasImages ? "和图像中可见的变形/应力热点分布" : string.Empty) +
             "完成深度工程反思，判断当前方案是否已收敛到理想平衡点；若存在超限红线或明显减重/增刚潜力，请由你自主拟定下一轮整车 8 域自定义参数。" +
             $"当前腐蚀环境约束：{FormatCorrosionLabel(corrosion)}。" +
-            "硬约束提醒：上/下弦方管或矩形强轴管 B,H∈[60,100]；闭口管壁厚中腐蚀≥4.0/强腐蚀≥6.0(铝≥5.0)/上限8.0；钢走道板≥3.5、铝走道板≥5.0；门架 H150 tf∈[5.5,8.5], tw∈[7.0,10.0]；护栏外廓∈[30,40]、壁厚∈[2.5,4.5]；法兰∈[16,24]。" +
+            "硬约束提醒：上/下弦方管或矩形强轴管 B,H∈[60,100]；闭口管壁厚中腐蚀≥4.0/强腐蚀≥6.0(铝≥5.0)/上限8.0；钢走道板≥3.5、铝走道板≥5.0（3003铝板满足LC7 3.5kN踩踏建议≥6.0、Q235B/304≥4.5）、防坠踢脚板 plate_kick_t∈[2.0,6.0]；门架 H150 tf∈[5.5,8.5], tw∈[7.0,10.0]；护栏外廓∈[30,40]、壁厚∈[2.5,4.5]；法兰∈[16,24]。" +
             "请严格输出一个合法 JSON 对象：\n" +
             "{\n" +
-            "  \"contour_observation\": \"结合3D位移/应力云图热点分布的简要工程观察（无图时可留空字符串）\",\n" +
-            "  \"diagnosis\": \"基于真实 ANSYS 指标的工程受力诊断（瓶颈域、冗余域、挠度/应力安全裕度）\",\n" +
+            "  \"contour_observation\": \"结合3D位移/应力/走道板LC7云图热点分布的简要工程观察（无图时可留空字符串）\",\n" +
+            "  \"diagnosis\": \"基于真实 ANSYS 指标（含LC7踩踏壳单元真解、抗倾覆/屈曲安全审计与造价）的工程受力诊断（瓶颈域、冗余域、挠度/应力安全裕度）\",\n" +
             "  \"converged\": true或false,\n" +
             "  \"suggested_next_label\": \"若未收敛，给下一轮自定义方案命名；已收敛填 null\",\n" +
             "  \"suggested_next_action_label\": \"若未收敛，给按钮起简短名称如 '🤖 一键实算大模型推荐的下一轮参数'；已收敛填 null\",\n" +
             "  \"rationale\": \"若给出下一轮参数，简述调整机理\",\n" +
-            "  \"suggested_next_parameters\": null 或完整8域参数对象（字段同 upper_b/upper_h/upper_t/lower_b/lower_h/lower_t/col70_t/web_t/tower_t/plate_mid_t/plate_inc_t/plate_material/rated_live_load_kg/portal_tf/portal_tw/guardrail_b/guardrail_t/flange_t）\n" +
+            "  \"suggested_next_parameters\": null 或完整8域参数对象（字段同 upper_b/upper_h/upper_t/lower_b/lower_h/lower_t/col70_t/web_t/tower_t/plate_mid_t/plate_inc_t/plate_kick_t/plate_material/rated_live_load_kg/portal_tf/portal_tw/guardrail_b/guardrail_t/flange_t）\n" +
             "}";
     }
 
@@ -873,7 +882,7 @@ public static class LlmDesignAgentService
         sb.AppendLine("  4. G3 主桁架50系腹杆 (web_t)：外廓锁定 50×50（扩外廓穿模），壁厚 T∈[下限, 8.0] mm（LC2 峰值应力常见部位）。");
         sb.AppendLine("  5. G4 悬臂端部塔架与爬梯 (tower_t)：外廓锁定 50×50，壁厚 T∈[下限, 8.0] mm（受力极低 η<10%，悬臂端减重能同步改善悬臂挠度！）。");
         sb.AppendLine("  6. G5 上部固定/活动门架 H150 (portal_tf, portal_tw)：外廓锁定 150×150，翼缘 tf∈[5.5, 8.5] mm、腹板 tw∈[7.0, 10.0] mm（自动联动修切 24 件内焊加劲肋，严禁 tw>10）。");
-        sb.AppendLine($"  7. G6 走道花纹板 (plate_mid_t, plate_inc_t, plate_material)：支持水平段与斜段分调；钢板(\"steel\") 3.5~8.0 mm（<3.5 mm 不满足 3.5 kN 踩踏），或铝合金板(\"aluminum\"，当前牌号 {plateMat.Code}) 5.0~8.0 mm。");
+        sb.AppendLine($"  7. G6 走道花纹板三分区 (plate_mid_t, plate_inc_t, plate_kick_t, plate_material)：支持中跨平铺板、斜段踏步板、5件防坠踢脚板(273.7 kg)独立分调；踩踏区钢板(\"steel\") 3.5~8.0 mm（Q235B/304 建议≥4.5），铝合金板(\"aluminum\"，当前牌号 {plateMat.Code}) 5.0~8.0 mm（3003 铝板 LC7 建议≥6.0）；踢脚板不受 3.5 kN 踩踏可安全减薄至 2.0~4.0 mm。");
         sb.AppendLine("  8. G7 安全护栏 (guardrail_b, guardrail_t)：外廓边长 30~40 mm（自动端距防穿模补偿），壁厚 2.5~4.5 mm（原厂 30×30×3.0 mm）。");
         sb.AppendLine("  9. G8 分段对接法兰板 (flange_t)：板厚 16.0~24.0 mm（基线 20 mm）。");
         sb.AppendLine($"  10. 工况边界：额定活载 (rated_live_load_kg) 800~4000 kg（当前 {current.RatedLiveLoadKg:0} kg）；当前工作风压 {current.WindPressurePa:0} Pa。");
@@ -888,10 +897,16 @@ public static class LlmDesignAgentService
         CorrosionEnvironmentLevel corrosion,
         int round,
         int maxRounds,
-        IReadOnlyList<string> historyNotes)
+        IReadOnlyList<string> historyNotes,
+        string? warmStartBlock = null)
     {
         var sb = new StringBuilder();
         sb.AppendLine(BuildEightDomainSpaceContext(currentState, corrosion));
+        if (!string.IsNullOrWhiteSpace(warmStartBlock))
+        {
+            sb.AppendLine();
+            sb.AppendLine(warmStartBlock);
+        }
         sb.AppendLine();
         sb.AppendLine($"【用户多目标设计任务】：{userGoal}");
         sb.AppendLine($"【当前闭环进度】：第 {round} / {maxRounds} 轮真实 ANSYS 18.0 求解前参数决策。");
@@ -954,6 +969,19 @@ public static class LlmDesignAgentService
         {
             sb.AppendLine($"【双国标疲劳校核（GB/T 3811 {fat.WorkClass} 级 + GB 50017，LC6空载⇄LC1满载）】：控制部位={fat.ControllingDomain.DomainName}（Δσ={fat.ControllingDomain.DeltaSigmaMpa:0.0} MPa，r={fat.ControllingDomain.StressRatioR:0.00}），K3打磨焊缝最小安全系数 nf={fat.MinSafetyFactorK3:0.00}，K4普通角焊缝最小安全系数 nf={fat.MinSafetyFactorK4:0.00}；结论：{fat.VerdictSummary}。");
         }
+        if (report.ShellElementCount > 0)
+        {
+            var plateMatObs = VehicleMaterialCatalogService.GetMaterial(state.EffectivePlateMaterialCode, "Q355B");
+            sb.AppendLine($"【LC7 走道板 29 块显式 SHELL181 3.5 kN 局部踩踏真解（{report.ShellElementCount} 壳单元，{report.ShellMassKg:0.0} kg，材质 {plateMatObs.Code} 许用 {report.ShellAllowableMpa:0.0} MPa）】：中跨35#板 {report.ShellLc7P35StressMpa:0.0} MPa（相对局部挠度 w_rel={report.ShellLc7P35WrelMm:0.00} mm），斜段17#踏步 {report.ShellLc7P17StressMpa:0.0} MPa（w_rel={report.ShellLc7P17WrelMm:0.00} mm），11#顶平台 {report.ShellLc7P11StressMpa:0.0} / 18#过渡板 {report.ShellLc7P18StressMpa:0.0} / 16#塔顶板 {report.ShellLc7P16StressMpa:0.0} MPa；判定：{(report.ShellLc7Passed ? "通过" : "不通过（须增厚对应承力板区）")}。");
+        }
+        if (report.SafetyAudit is { } saf)
+        {
+            sb.AppendLine($"【整车安全审计（倾覆/抗掀起/抗滑移/压杆整体屈曲 φ）】：抗倾覆 K1={saf.KOverturningCase1:0.00} / K2={saf.KOverturningCase2:0.00}（>1.0），轻载侧最小轮压 R_min={saf.LightRailReactionKn:0.0} kN（>0.5 kN），抗风防滑={(saf.AntiSlipPassed ? "满足" : "需复核")}，下弦 G2 屈曲利用率={saf.LowerChordBucklingEtaPct:0.0}%（φ={saf.LowerChordPhi:0.000}），腹杆 G3 屈曲利用率={saf.WebBucklingEtaPct:0.0}%（φ={saf.WebPhi:0.000}）；判定：{saf.CompactSummary}。");
+        }
+        if (report.EstimatedVehicleCostRmb > 100.0)
+        {
+            sb.AppendLine($"【估算整车结构造价】：含加工涂装综合造价约 ¥{report.EstimatedVehicleCostRmb / 10000.0:0.00}万。");
+        }
         sb.AppendLine($"【规范合规初检】：{(report.CompliancePassed ? "全部通过" : "存在超限告警")}（{report.ComplianceVerdict}）");
         foreach (var note in report.ComplianceNotes)
         {
@@ -983,6 +1011,10 @@ public static class LlmDesignAgentService
         {
             candidatePaths.Add((report.ContourStressSourcePath, "LC2_3D_VonMisesStress.png"));
         }
+        if (!string.IsNullOrWhiteSpace(report.ContourWalkwayLc7SourcePath) && File.Exists(report.ContourWalkwayLc7SourcePath))
+        {
+            candidatePaths.Add((report.ContourWalkwayLc7SourcePath, "LC7_WalkwayPlate_3500N_Stress.png"));
+        }
         if (!string.IsNullOrWhiteSpace(report.ContourFatigueSourcePath) && File.Exists(report.ContourFatigueSourcePath))
         {
             candidatePaths.Add((report.ContourFatigueSourcePath, "Fatigue_3D_DeltaSigma.png"));
@@ -994,7 +1026,7 @@ public static class LlmDesignAgentService
 
         if (candidatePaths.Count == 0 && contourAttachments is { Count: > 0 })
         {
-            foreach (var att in contourAttachments.Take(3))
+            foreach (var att in contourAttachments.Take(4))
             {
                 var fullPath = ChatImageAttachmentService.TryResolveSafeAttachmentPath(att.RelativePath);
                 if (!string.IsNullOrWhiteSpace(fullPath) && File.Exists(fullPath))
@@ -1004,7 +1036,7 @@ public static class LlmDesignAgentService
             }
         }
 
-        foreach (var (path, name) in candidatePaths.Take(3))
+        foreach (var (path, name) in candidatePaths.Take(4))
         {
             try
             {
@@ -1093,10 +1125,20 @@ public static class LlmDesignAgentService
         _ => "LC2 偏载+6级风"
     };
 
-    private static bool IsStrictlyDominatedBy(FiveDomainVerificationReport candidate, FiveDomainVerificationReport incumbent) =>
-        candidate.MassTotalKg > incumbent.MassTotalKg + 1.0 &&
-        candidate.Lc2StressMpa >= incumbent.Lc2StressMpa &&
-        candidate.Lc2DeflectionMm >= incumbent.Lc2DeflectionMm;
+    private static bool IsStrictlyDominatedBy(FiveDomainVerificationReport candidate, FiveDomainVerificationReport incumbent)
+    {
+        if (!candidate.ShellLc7Passed && incumbent.ShellLc7Passed) return true;
+        if (candidate.ShellLc7Passed && !incumbent.ShellLc7Passed) return false;
+        if (candidate.SafetyAudit is { OverallHardPassed: false } && incumbent.SafetyAudit is { OverallHardPassed: true }) return true;
+        if (candidate.SafetyAudit is { OverallHardPassed: true } && incumbent.SafetyAudit is { OverallHardPassed: false }) return false;
+
+        var costWorseOrEqual = candidate.EstimatedVehicleCostRmb <= 100.0 || incumbent.EstimatedVehicleCostRmb <= 100.0 ||
+                               candidate.EstimatedVehicleCostRmb >= incumbent.EstimatedVehicleCostRmb - 500.0;
+        return candidate.MassTotalKg > incumbent.MassTotalKg + 1.0 &&
+               candidate.Lc2StressMpa >= incumbent.Lc2StressMpa &&
+               candidate.Lc2DeflectionMm >= incumbent.Lc2DeflectionMm &&
+               costWorseOrEqual;
+    }
 
     private static string FormatWindGradeShort(double windPressurePa) => windPressurePa switch
     {
@@ -1235,6 +1277,7 @@ public static class LlmDesignAgentService
         var towerT = ReadDecimal(el, "tower_t", "towerT") ?? fallback.TowerT;
         var plateMidT = ReadDecimal(el, "plate_mid_t", "plateMidT") ?? fallback.PlateMidT;
         var plateIncT = ReadDecimal(el, "plate_inc_t", "plateIncT") ?? plateMidT;
+        var plateKickT = ReadDecimal(el, "plate_kick_t", "plateKickT") ?? fallback.EffectivePlateKickT;
 
         var matRatio = fallback.PlateMatRatio;
         var plateMaterialCode = fallback.PlateMaterialCode;
@@ -1335,7 +1378,9 @@ public static class LlmDesignAgentService
             GuardrailMaterialCode: fallback.GuardrailMaterialCode,
             PlateMaterialCode: plateMaterialCode,
             GuardrailB: RoundHalf(guardB),
-            WindPressurePa: windPressurePa);
+            WindPressurePa: windPressurePa,
+            PlateKickT: RoundHalf(plateKickT),
+            StandingLoadN: fallback.StandingLoadN);
     }
 
     private static decimal RoundHalf(decimal v) => Math.Round(v * 2m, MidpointRounding.AwayFromZero) / 2m;

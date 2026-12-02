@@ -730,10 +730,32 @@ public static class DesignReportWordExporter
             colWidthsDxa: [2800, 1500, 2600, 1300, 1000]));
 
         body.Add(CreateHeading2("5.3 轨道抗风防滑安全性校核（GB/T 3811—2008 第 8.2.1 节式 142~143）"));
+        var suspMassKgWord = deadSuspKn * 1000.0 / 9.80665;
+        var vehMassKgWord = deadVehKn * 1000.0 / 9.80665;
+        var portalMassKgWord = Math.Max(100.0, vehMassKgWord - suspMassKgWord);
+        var plateMassKgWord = latestSim?.MassPlateKg > 1.0 ? latestSim.MassPlateKg : fiveCal.Baseline.MassPlateKg;
+        var guardMassKgWord = latestSim?.MassGuardrailKg > 1.0 ? latestSim.MassGuardrailKg : 198.9;
+        var steelInclGuardKgWord = Math.Max(guardMassKgWord + 100.0, suspMassKgWord - plateMassKgWord);
+        var targetWord = fiveState.ToParameterTarget();
+        var safetyAuditWord = WholeVehicleSafetyAuditService.Evaluate(
+            targetWord,
+            suspendedMassKg: suspMassKgWord,
+            vehicleMassKg: vehMassKgWord,
+            lc2G2StressMpa: lc2Stress * 0.72,
+            lc2G3StressMpa: lc2Stress);
+        var costEstimateWord = VehicleMaterialCatalogService.EstimateVehicleCost(
+            targetWord,
+            massSteelInclGuardKg: steelInclGuardKgWord,
+            massGuardrailKg: guardMassKgWord,
+            massPlateKg: plateMassKgWord,
+            massPortalKg: portalMassKgWord,
+            massTotalSuspendedKg: suspMassKgWord);
+
         body.Add(CreateParagraph(
             $"依据 GB/T 3811—2008 式(142)与表 55（滚动轴承运行摩擦阻力系数 ω = 0.006，车轮与轨道静摩擦系数 f = 0.14，夹轨钳静摩擦系数 f = 0.25）：\n" +
             $"• 正常工作状态水平轨道抗风防滑所需最小制动力：P_Z1 ≥ 1.1 P_WⅡ - P_f = 1.1 × {windTotalKn:0.00} - 0.006 × ({deadVehKn:0.00} + {liveTotalKn:0.00}) = {pBrakeReqKn:0.00} kN；\n" +
             $"• 按 50% 驱动制动车轮估算轨道黏着力上限：P_黏 = f × 0.5 G_整 = 0.14 × {0.5 * deadVehKn:0.00} = {pAdhesionCapKn:0.00} kN > {pBrakeReqKn:0.00} kN（工作态防滑裕度充足；若依托桥梁存在纵坡 α，须按式 142 叠加坡道分力 P_α = (G_整 + P_Q)sinα 复核制动器选型）；\n" +
+            $"• 压杆整体屈曲稳定性补充审计（GB 50017 / GB 50429）：受压主下弦 G2 稳定系数 φ = {safetyAuditWord.LowerChordPhi:0.000}（屈曲利用率 {safetyAuditWord.LowerChordBucklingEtaPct:0.0}%）、受压斜腹杆 G3 稳定系数 φ = {safetyAuditWord.WebPhi:0.000}（屈曲利用率 {safetyAuditWord.WebBucklingEtaPct:0.0}%），判定：{(safetyAuditWord.BucklingPassed ? "✅ 满足整体受压稳定要求" : "⚠️ 需复核屈曲裕度")}；\n" +
             "• 非工作暴风停机状态（式 143）：设备停机回位后必须锁紧机械夹轨器或防风锚定销，满足 P_Z2 ≥ 1.1 P_WⅢ + P_αG - P_f，手工夹轨操作力不大于 200 N。",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
@@ -790,14 +812,55 @@ public static class DesignReportWordExporter
             "注：单处法兰具体螺栓颗数、边距/间距（GB/T 3811 表 36）及受拉撬力效应须与施工图节点大样核对；严禁在承受动载的主要受力接头采用 C 级普通螺栓或承压型高强度螺栓。",
             fontSizeHalfPt: 17, colorHex: "475569", spaceAfter: 80));
 
-        body.Add(CreateHeading2("6.3 走道花纹板 3.5 kN 局部踩踏承载校核（JT/T 1430—2022）"));
-        var walkwayCheckText = isAluminumPlate
-            ? $"当前采用 {plateMat.Code} 铝合金花纹走道板（厚度 {fiveState.PlateMidT:0.#} mm ≥ 5.0 mm 工程下限），3.5 kN 单人局部集中踩踏弯曲应力 77~112 MPa ≤ 120 MPa，满足局部刚度与强度要求；" +
-              (matVal.RequiresGalvanicIsolation
-                  ? "制造装配时必须在钢/铝异材贴合面全覆盖绝缘防电偶腐蚀垫片并采用 A4-70 不锈钢紧固件。"
-                  : "同属铝合金体系装配时采用不锈钢拉铆钉或防松螺栓与防滑压条可靠固定。")
-            : $"当前采用 {plateMat.Code} 钢花纹走道板（厚度 {fiveState.PlateMidT:0.#} mm ≥ 3.5 mm 工程下限），在 3.5 kN（100×100 mm）单人局部踩踏集中荷载下最大局部板弯应力 ≤ 229 MPa < {Math.Min(plateMat.ConservativeComboAMpa, 231.1):0.0} MPa（合格），禁止将钢花纹板减薄至 3.5 mm 以下。";
-        body.Add(CreateParagraph(walkwayCheckText, fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
+        body.Add(CreateHeading2("6.3 走道花纹板 3.5 kN 局部踩踏承载校核（JT/T 1430—2022 · 29 块显式 SHELL181 梁-壳耦合）"));
+        var walkwayAnalytic = WalkwayPlateMechanicsService.Evaluate(fiveState.ToParameterTarget());
+        var hasShellFea = !isBlankTemplate && latestSim is { ShellElementCount: > 0 };
+        var shellAllowWord = hasShellFea && latestSim!.ShellAllowableMpa > 1.0 ? latestSim.ShellAllowableMpa : walkwayAnalytic.AllowableStressMpa;
+        var shellPassWord = hasShellFea ? latestSim!.ShellLc7Passed : walkwayAnalytic.StrengthPassed;
+        var shellPeakWord = hasShellFea
+            ? Math.Max(latestSim!.ShellLc7P35StressMpa, latestSim.ShellLc7P17StressMpa)
+            : walkwayAnalytic.GoverningStressMpa;
+        var shellPeakWrelWord = hasShellFea
+            ? Math.Max(latestSim!.ShellLc7P35WrelMm, latestSim.ShellLc7P17WrelMm)
+            : walkwayAnalytic.GoverningRelDeflMm;
+
+        if (hasShellFea)
+        {
+            var s = latestSim!;
+            body.Add(CreateParagraph(
+                $"本方案已在 ANSYS 18.0 中通过全车 29 块走道花纹板显式 SHELL181 梁-壳耦合网格（共 {s.ShellElementCount} 个壳单元、走道板质量 {s.ShellMassKg:0.0} kg，走道材质 {plateMat.Code}，组合 A 许用应力 {shellAllowWord:0.0} MPa）完成 LC7 3.5 kN（300×300 mm 单人脚印）局部踩踏真解，并扣除主桁架整体挠度提取支撑相对局部挠度 w_rel：",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["走道板分区（SHELL181）", "当前板厚", "LC7 峰值应力", "支撑相对局部挠度 w_rel", "许用应力 [σ]", "校核判定"],
+                [
+                    ["35# 中跨水平主平台板", $"{fiveState.PlateMidT:0.#} mm", $"{s.ShellLc7P35StressMpa:0.0} MPa", $"{s.ShellLc7P35WrelMm:0.00} mm", $"{shellAllowWord:0.0} MPa", s.ShellLc7P35StressMpa <= shellAllowWord ? "✅ 合格" : "⚠️ 超限"],
+                    ["17# 两侧斜坡折弯踏步", $"{fiveState.PlateIncT:0.#} mm", $"{s.ShellLc7P17StressMpa:0.0} MPa", $"{s.ShellLc7P17WrelMm:0.00} mm", $"{shellAllowWord:0.0} MPa", s.ShellLc7P17StressMpa <= shellAllowWord ? "✅ 合格" : "⚠️ 超限"],
+                    ["11# 顶层折弯平台板", $"{fiveState.PlateIncT:0.#} mm", $"{s.ShellLc7P11StressMpa:0.0} MPa", "—", $"{shellAllowWord:0.0} MPa", s.ShellLc7P11StressMpa <= shellAllowWord ? "✅ 合格" : "⚠️ 超限"],
+                    ["18# 中部折弯过渡板", $"{fiveState.PlateIncT:0.#} mm", $"{s.ShellLc7P18StressMpa:0.0} MPa", "—", $"{shellAllowWord:0.0} MPa", s.ShellLc7P18StressMpa <= shellAllowWord ? "✅ 合格" : "⚠️ 超限"],
+                    ["16# 端部塔顶检修平台", $"{fiveState.PlateIncT:0.#} mm", $"{s.ShellLc7P16StressMpa:0.0} MPa", "—", $"{shellAllowWord:0.0} MPa", s.ShellLc7P16StressMpa <= shellAllowWord ? "✅ 合格" : "⚠️ 超限"],
+                    ["5 件非踩踏防坠踢脚板", $"{fiveState.EffectivePlateKickT:0.#} mm", "非踩踏挡脚区", "省重 " + $"{walkwayAnalytic.KickplateMassSavedVs4MmKg:0.0} kg", "工艺范围 2~6 mm", "✅ 合规"]
+                ],
+                colWidthsDxa: [2150, 1050, 1450, 1750, 1300, 1500]));
+        }
+        else
+        {
+            body.Add(CreateParagraph(
+                $"当前采用 {plateMat.Code} 花纹走道板三分区配置（中跨35# {fiveState.PlateMidT:0.#} mm / 斜坡踏步 {fiveState.PlateIncT:0.#} mm / 5件防坠踢脚板 {fiveState.EffectivePlateKickT:0.#} mm）；依据 ANSYS 18.0 SHELL181 标定弯曲解析预估（许用 {walkwayAnalytic.AllowableStressMpa:0.0} MPa，建议最薄安全板厚 {walkwayAnalytic.RecommendedMinSafeThicknessMm:0.#} mm）：",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["走道板分区（解析预估）", "当前板厚", "预估 3.5 kN 应力", "预估局部相对挠度", "许用应力 [σ]", "判定"],
+                [
+                    ["35# 中跨水平主平台板", $"{fiveState.PlateMidT:0.#} mm", $"{walkwayAnalytic.Part35StressMpa:0.0} MPa", $"{walkwayAnalytic.Part35RelDeflMm:0.00} mm", $"{walkwayAnalytic.AllowableStressMpa:0.0} MPa", walkwayAnalytic.Part35StressMpa <= walkwayAnalytic.AllowableStressMpa ? "✅ 合格" : "⚠️ 超限"],
+                    ["17# 两侧斜坡折弯踏步", $"{fiveState.PlateIncT:0.#} mm", $"{walkwayAnalytic.Part17StressMpa:0.0} MPa", $"{walkwayAnalytic.Part17RelDeflMm:0.00} mm", $"{walkwayAnalytic.AllowableStressMpa:0.0} MPa", walkwayAnalytic.Part17StressMpa <= walkwayAnalytic.AllowableStressMpa ? "✅ 合格" : "⚠️ 超限"],
+                    ["5 件非踩踏防坠踢脚板", $"{fiveState.EffectivePlateKickT:0.#} mm", "非踩踏区", $"省重 {walkwayAnalytic.KickplateMassSavedVs4MmKg:0.0} kg", "2.0~6.0 mm", "✅ 合规"]
+                ],
+                colWidthsDxa: [2150, 1050, 1450, 1750, 1300, 1500]));
+        }
+        body.Add(CreateParagraph(
+            matVal.RequiresGalvanicIsolation
+                ? "异材隔离工艺要求：走道花纹板与主桁架属钢/铝异材接触，制造装配时必须在贴合面全覆盖绝缘防电偶腐蚀垫片并采用 A4-70 不锈钢紧固件。"
+                : "工艺与安装要求：走道板采用满焊/防松沉头螺栓可靠锚固于桁架横肋，端平台 2-花纹铝板保持同步材质防滑验收。",
+            fontSizeHalfPt: 17, colorHex: "475569", spaceBefore: 40, spaceAfter: 80));
 
         // =====================================================================
         // CHAPTER 7: MULTI-SCHEME SYNERGY & PARETO COMPARISON
@@ -878,7 +941,8 @@ public static class DesignReportWordExporter
                 ["5", "双国标结构疲劳（K3 / K4）", fatigueRun is not null ? $"{fatigueRun.FatigueWorkClass}级 K3 nf={fatigueRun.FatigueMinSafetyFactorK3:0.00} / K4 nf={fatigueRun.FatigueMinSafetyFactorK4:0.00}" : "参考 E4 级 K3 nf=3.42 / K4 nf=2.73", isAluminumTruss ? "nf ≥ 1.0（GB 50429 / EC9 铝焊）" : "nf ≥ 1.0（GB/T 3811 表31/33）", fatigueRun is null || fatigueRun.FatiguePassedK3 ? "✅ 合格" : "⚠️ 复核"],
                 ["6", "轨道抗风防滑（水平轨工作态）", $"需制动力 {pBrakeReqKn:0.00} kN ≤ 黏着 {pAdhesionCapKn:0.00} kN", "GB/T 3811 式 142~143（暴风态锁夹轨器）", pAdhesionCapKn >= pBrakeReqKn ? "✅ 合格" : "⚠️ 复核"],
                 ["7", "防腐壁厚与宽厚比构造", $"弦杆 t={fiveState.UpperT:0.#} mm，b₀/t={upperEval.NetFlatWidthThicknessRatio:0.#}", $"中腐蚀 t ≥ {trussMat.MinWallModerateMm:0.0} mm；b₀/t ≤ 32.5 (GB 50017)", !upperEval.HasBoundaryWarning && !lowerEval.HasBoundaryWarning ? "✅ 合格" : "⚠️ 复核"],
-                ["8", "走道板局部踩踏与通行净宽", $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；走道板 {plateMat.Code} {fiveState.PlateMidT:0.#} mm", "净宽 ≥ 800 mm；钢 ≥ 3.5 / 铝 ≥ 5.0 mm", "✅ 合格"]
+                ["8", "走道板 3.5kN 踩踏与通行净宽", $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；LC7 峰值 {shellPeakWord:0.0} MPa / w_rel={shellPeakWrelWord:0.00} mm ({plateMat.Code} 中{fiveState.PlateMidT:0.#}/斜{fiveState.PlateIncT:0.#}/踢脚{fiveState.EffectivePlateKickT:0.#}mm)", $"净宽 ≥ 800 mm；SHELL181 ≤ {shellAllowWord:0.0} MPa", shellPassWord ? "✅ 合格" : "⚠️ 复核"],
+                ["9", "压杆整体屈曲与整车造价估算", $"下弦/腹杆屈曲 {safetyAuditWord.LowerChordBucklingEtaPct:0.0}%/{safetyAuditWord.WebBucklingEtaPct:0.0}%；预估造价约 ¥{costEstimateWord.TotalEstimatedCostRmb / 10000.0:0.00}万", "GB 50017 / GB 50429 屈曲利用率 ≤ 100%", safetyAuditWord.BucklingPassed ? "✅ 合格" : "⚠️ 复核"]
             ],
             colWidthsDxa: [600, 1950, 2350, 3350, 950]));
 
@@ -1121,6 +1185,10 @@ public static class DesignReportWordExporter
                     $"本机 ANSYS 18.0 实算 LC2 3D 主钢结构等效应力云图（{latestWithContours.SchemeLabel}，最大应力 {latestWithContours.Lc2StressMpa:0.0} MPa）"),
                 (latestWithContours.ContourFatigueRelativePath,
                     $"本机 ANSYS 18.0 实算 3D 疲劳循环应力幅云图（{latestWithContours.SchemeLabel}，LC6空载⇄LC1满载，最大循环应力幅 Δσ={latestWithContours.FatigueMaxDeltaSigmaMpa:0.0} MPa）"),
+                (latestWithContours.ContourShellArchRelativePath,
+                    $"本机 ANSYS 18.0 实算全车 29 块走道花纹板 SHELL181 梁-壳耦合网格拓扑图（{latestWithContours.SchemeLabel}，{latestWithContours.ShellElementCount} 壳单元）"),
+                (latestWithContours.ContourWalkwayLc7RelativePath,
+                    $"本机 ANSYS 18.0 实算 LC7 走道板 3.5 kN 局部踩踏等效应力云图（{latestWithContours.SchemeLabel}，中跨35# {latestWithContours.ShellLc7P35StressMpa:0.0} MPa / 斜坡17# {latestWithContours.ShellLc7P17StressMpa:0.0} MPa）"),
                 (latestWithContours.ContourModalRelativePath,
                     $"本机 ANSYS 18.0 实算第 1 阶模态 3D 振型云图（{latestWithContours.SchemeLabel}，基频 {(latestWithContours.ModalFrequenciesHz is { Length: > 0 } ? latestWithContours.ModalFrequenciesHz[0] : 0):0.000} Hz）"),
                 (latestWithContours.ContourModal2RelativePath,

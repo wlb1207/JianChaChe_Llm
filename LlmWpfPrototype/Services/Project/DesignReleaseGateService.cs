@@ -224,17 +224,29 @@ public static class DesignReleaseGateService
                     : $"检测到改模或换材后尚未重跑 ANSYS（不一致项：{string.Join("、", mismatches)}），禁止将旧仿真结果写入新版送审计算书。"));
         }
 
-        // Gate 3: 4D Compliance Audit (Static + Modal + Fatigue)
+        // Gate 3: 4D Compliance Audit (Static + LC7 Walkway Shell + Whole-Vehicle Overturning/Buckling + Modal + Fatigue)
         if (latestSim is not null)
         {
-            var staticOk = latestSim.CompliancePassed;
+            var shellOk = latestSim.ShellElementCount <= 0 || latestSim.ShellLc7Passed;
+            var safetyOk = latestSim.WholeVehicleSafetyPassed;
+            var staticOk = latestSim.CompliancePassed && shellOk && safetyOk;
+            var extraDetail = new List<string>();
+            if (latestSim.ShellElementCount > 0)
+            {
+                extraDetail.Add($"LC7 走道板 P35={latestSim.ShellLc7P35StressMpa:0.0}/P17={latestSim.ShellLc7P17StressMpa:0.0} MPa（{(shellOk ? "合格" : "超限")}）");
+            }
+            if (latestSim.OverturningKCase2 > 0.01)
+            {
+                extraDetail.Add($"抗倾覆 K₂={latestSim.OverturningKCase2:0.00}/轻载轨 R_min={latestSim.LightRailReactionKn:0.0} kN");
+            }
+            var extraText = extraDetail.Count > 0 ? "；" + string.Join("；", extraDetail) : string.Empty;
             checks.Add(new ReleaseGateCheckItem(
-                GateName: "闸门 3 · 静力强度、刚度与规范红线校核",
+                GateName: "闸门 3 · 静力强度、刚度、走道踩踏与抗倾覆稳定校核",
                 Passed: staticOk,
                 IsHardBlock: true,
                 Detail: staticOk
-                    ? $"通过（LC1 {latestSim.Lc1StressMpa:0.0} MPa / {latestSim.Lc1DeflectionMm:0.00} mm，LC2 {latestSim.Lc2StressMpa:0.0} MPa / {latestSim.Lc2DeflectionMm:0.00} mm，LC5 {latestSim.Lc5LiveDeflectionMm:0.00} mm）。"
-                    : $"未通过：{latestSim.ComplianceVerdict}，请先修正超限项。"));
+                    ? $"通过（LC1 {latestSim.Lc1StressMpa:0.0} MPa / {latestSim.Lc1DeflectionMm:0.00} mm，LC2 {latestSim.Lc2StressMpa:0.0} MPa / {latestSim.Lc2DeflectionMm:0.00} mm，LC5 {latestSim.Lc5LiveDeflectionMm:0.00} mm{extraText}）。"
+                    : $"未通过：{latestSim.ComplianceVerdict}{extraText}，请先修正超限项。"));
 
             var hasModal = latestSim.ModalFrequenciesHz is { Length: > 0 };
             var hasFatigue = latestSim.FatigueMinSafetyFactorK3 > 0;
@@ -971,11 +983,12 @@ public static class DesignReleaseGateService
         if (Diff(current.Col70T, simulated.Col70T)) diffs.Add($"端柱壁厚({current.Col70T:0.#}≠{simulated.Col70T:0.#})");
         if (Diff(current.WebT, simulated.WebT)) diffs.Add($"腹杆壁厚({current.WebT:0.#}≠{simulated.WebT:0.#})");
         if (Diff(current.TowerT, simulated.TowerT)) diffs.Add($"端塔壁厚({current.TowerT:0.#}≠{simulated.TowerT:0.#})");
-        if (Diff(current.PlateMidT, simulated.PlateMidT) || Diff(current.PlateIncT, simulated.PlateIncT))
-            diffs.Add($"走道板厚({current.PlateMidT:0.#}≠{simulated.PlateMidT:0.#})");
+        if (Diff(current.PlateMidT, simulated.PlateMidT) || Diff(current.PlateIncT, simulated.PlateIncT) || Diff(current.EffectivePlateKickT, simulated.EffectivePlateKickT))
+            diffs.Add($"走道板厚({current.PlateMidT:0.#}/{current.PlateIncT:0.#}/{current.EffectivePlateKickT:0.#}≠{simulated.PlateMidT:0.#}/{simulated.PlateIncT:0.#}/{simulated.EffectivePlateKickT:0.#})");
         if (Diff(current.PortalTf, simulated.PortalTf) || Diff(current.PortalTw, simulated.PortalTw))
             diffs.Add($"门架H150({current.PortalTf:0.#}/{current.PortalTw:0.#}≠{simulated.PortalTf:0.#}/{simulated.PortalTw:0.#})");
-        if (Diff(current.GuardrailT, simulated.GuardrailT)) diffs.Add($"护栏壁厚({current.GuardrailT:0.#}≠{simulated.GuardrailT:0.#})");
+        if (Diff(current.GuardrailB > 0m ? current.GuardrailB : 30m, simulated.GuardrailB > 0m ? simulated.GuardrailB : 30m) || Diff(current.GuardrailT, simulated.GuardrailT))
+            diffs.Add($"护栏({current.GuardrailB:0.#}×{current.GuardrailT:0.#}≠{simulated.GuardrailB:0.#}×{simulated.GuardrailT:0.#})");
         if (Diff(current.FlangeT, simulated.FlangeT)) diffs.Add($"法兰板厚({current.FlangeT:0.#}≠{simulated.FlangeT:0.#})");
         if (Math.Abs(current.RatedLiveLoadKg - simulated.RatedLiveLoadKg) > 1.0)
             diffs.Add($"额定活载({current.RatedLiveLoadKg:0}≠{simulated.RatedLiveLoadKg:0} kg)");

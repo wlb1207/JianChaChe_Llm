@@ -1,5 +1,9 @@
 ! ==============================================================================
-! JC-GD-NG Bridge Inspection Vehicle - 8-Domain Static, 12-Mode Modal & Dual-Standard Fatigue APDL Template
+! JC-GD-NG Bridge Inspection Vehicle - Full-Vehicle Parametric BEAM188 + 29-Plate SHELL181 APDL (v2 Audited)
+! Includes ALL 8 Structural Beam Domains + 29 In-Place Walking Plates:
+!   1x Part-35 Mid Walkway + 22x Part-17 L-Folded Stairs + 2x Part-11 Top Landings
+!   + 2x Part-18 Bottom Transition Steps + 2x Part-16 Notched Top-Tower Platforms (with 630x620mm hatch cutouts)
+! Pure Parametric (ZERO hardcoded shell node IDs) + 8-Corner Dual-Standard Fatigue + LC7 3.5kN Standing Check
 ! Unit System (STRICT LOCK): mm - N - MPa - tonne - s (Consistent SI-mm)
 !   Length: mm | Force: N | Stress: MPa (N/mm^2) | Density: tonne/mm^3 | Accel: mm/s^2
 !   1 tonne = 1000 kg | Q355B Baseline: E = 2.06E5 MPa, nu = 0.28, rho = 7.85E-9 tonne/mm^3
@@ -44,8 +48,12 @@ TOWER_T = @@PARAM:TOWER_T@@
 !   PLATE_MAT_RATIO: 1.0 = Q355B steel (7850) for mid+incline; 0.34395 = Al 5052/6061 (2700) upgrade
 T_PLATE_MID = @@PARAM:T_PLATE_MID@@
 T_PLATE_INC = @@PARAM:T_PLATE_INC@@
-T_PLATE_END = 4.0
+T_PLATE_KICK = @@PARAM:T_PLATE_KICK@@
 PLATE_MAT_RATIO = @@PARAM:PLATE_MAT_RATIO@@
+T_PLATE_END = 4.0
+*IF,PLATE_MAT_RATIO,LT,0.50,THEN
+    T_PLATE_END = T_PLATE_MID
+*ENDIF
 ! Domain G5: Upper Fixed/Movable Portal H150 (outer 150x150 locked, baseline tf=7.0, tw=10.0)
 PORTAL_TF = @@PARAM:PORTAL_TF@@
 PORTAL_TW = @@PARAM:PORTAL_TW@@
@@ -93,6 +101,7 @@ MODAL_PRESTRESS = @@PARAM:MODAL_PRESTRESS@@
 DO_FATIGUE = @@PARAM:DO_FATIGUE@@
 ! Render headless 3D PNG contours? (0=fast numeric solve; 1=save white-bg USUM + SCOMB + Fatigue + Modal PNGs)
 DO_PNG = @@PARAM:DO_PNG@@
+DO_SHELL_PNG = @@PARAM:DO_SHELL_PNG@@
 ! Dual-Standard Fatigue Parameters (GB/T 3811 E1..E8 -> 1..8, dynamic material tensile strength sigma_b)
 FAT_WORK_CLASS = @@PARAM:FAT_WORK_CLASS@@
 FAT_SIGMA_B = @@PARAM:FAT_SIGMA_B@@
@@ -100,6 +109,12 @@ PORTAL_SIGMA_B = @@PARAM:PORTAL_SIGMA_B@@
 FAT_DS2E6_K3 = 80.0
 FAT_DS2E6_K4 = 56.0
 FAT_M_SLOPE = 3.0
+! Explicit SHELL181 Walkway Mesh Size & JT/T 1430 Local Standing Load (LC7)
+DECK_ESIZE = 75.0
+F_STAND_N  = @@PARAM:F_STAND_N@@
+DK_EX_OVR  = @@PARAM:DK_EX_OVR@@
+DK_NU_OVR  = @@PARAM:DK_NU_OVR@@
+DK_ALLOW_OVR = @@PARAM:DK_ALLOW_OVR@@
 
 ! Optional external parameter override file (if present in workdir)
 /INQUIRE,HAS_OVR,EXIST,params_override,mac
@@ -122,6 +137,45 @@ MP,DENS,1,TRUSS_RHO
 MP,EX,2,GUARD_E
 MP,PRXY,2,GUARD_NU
 MP,DENS,2,GUARD_RHO
+
+! Explicit SHELL181 for all 29 in-place standing/walking plates (auto steel/Al switch fixes 0.34395 vs 0.34777 bug)
+ET,3,SHELL181
+KEYOPT,3,3,2          ! Full integration with incompatible modes (high bending accuracy)
+DK_IS_AL = 0
+*IF,PLATE_MAT_RATIO,LT,0.50,THEN
+    DK_IS_AL = 1
+    DK_EX    = 70000.0
+    DK_NU    = 0.33
+    DK_ALLOW = 120.0
+*ELSE
+    DK_EX    = 206000.0
+    DK_NU    = 0.28
+    DK_ALLOW = 239.9
+*ENDIF
+*IF,DK_EX_OVR,GT,1.0,THEN
+    DK_EX = DK_EX_OVR
+*ENDIF
+*IF,DK_NU_OVR,GT,0.01,THEN
+    DK_NU = DK_NU_OVR
+*ENDIF
+*IF,DK_ALLOW_OVR,GT,1.0,THEN
+    DK_ALLOW = DK_ALLOW_OVR
+*ENDIF
+DK_RHO = 7.85E-9*PLATE_MAT_RATIO
+MP,EX,3,DK_EX
+MP,PRXY,3,DK_NU
+MP,DENS,3,DK_RHO
+
+SECTYPE,31,SHELL,,DK_MID35
+SECDATA,T_PLATE_MID,3,0,5
+SECTYPE,32,SHELL,,DK_STEP17
+SECDATA,T_PLATE_INC,3,0,5
+SECTYPE,33,SHELL,,DK_LAND11
+SECDATA,T_PLATE_INC,3,0,5
+SECTYPE,34,SHELL,,DK_TOP16
+SECDATA,T_PLATE_INC,3,0,5
+SECTYPE,35,SHELL,,DK_TRAN18
+SECDATA,T_PLATE_INC,3,0,5
 
 ! Initial baseline sections (1..5) matching original LATT calls before domain reassignment
 SECTYPE,1,BEAM,HREC
@@ -3082,37 +3136,34 @@ CM,SECWEB_LINES,ELEM
 
 ALLSEL,ALL
 
-! --- [5] DOMAIN G6: CALIBRATED WALKWAY CHECKER PLATES (MASS21) ---
-! Calibrated directly to SolidWorks Stage 1 Verified Whitelist + Aluminum End-Plate Density Correction:
-!   Mid horizontal plate (35-4x7490x1270, steel): 316.60 kg @ 4mm * PLATE_MAT_RATIO
-!   Left + Right inclined stairs/ramps (17/16/15-, steel): 385.65 kg each (771.30 kg total) @ 4mm * PLATE_MAT_RATIO
-!   Left + Right end platforms (2-1230x980x4, Al 2700 kg/m^3): 13.015 kg each (26.03 kg total) @ 4mm
+! --- [5] DOMAIN G6: PURE-PARAMETRIC IN-PLACE SHELL181 WALKWAY PLATES (29 PLATES) + RESIDUAL MASS21 ---
+! 100% aligned with SolidWorks Master Assembly (v2 Audited); ZERO hardcoded shell node/element IDs:
+!   [5.1] Part 35 Mid Horizontal Main Walkway (1 pc, 7940x1270 mm, Y=481.0, on all 15 crossbeams + 2 long. beams)
+!   [5.2] Part 17 Inclined L-Folded Stair Treads (22 pcs = 11L+11R, exact uniform CAD pitch, Step 9 offset fixed!)
+!   [5.3] Part 11 Stair Top Transition Landings (2 pcs, 460.6x1200 mm, Y=3789.8, directly above Step 11)
+!   [5.4] Part 18 Bottom Stair Transition Plates (2 pcs, 406x1200 mm bent profile bridging Part 35 to Step 1)
+!   [5.5] Part 16 Notched Top-Tower Platforms (2 pcs, 910x1265 mm with exact 630x620 mm climbing hatch cutouts!)
+! Remaining small side kickplates (16-4x170x6158, 8-, 6-) & hinged Al entry flap (2-) stay as exact residual MASS21.
+
+! Save pure BEAM188 frame node sets BEFORE creating any SHELL181 geometry
+ESEL,S,TYPE,,1
+NSLE,S
+CM,ND_BEAM_ALL,NODE
+
+! Original calibrated G6 target plate masses (tonne)
 M_PLATE_MID_T = 0.31660*(T_PLATE_MID/4.0)*PLATE_MAT_RATIO
 M_PLATE_INC_T = 0.38565*(T_PLATE_INC/4.0)*PLATE_MAT_RATIO
 M_PLATE_END_T = 0.013015*(T_PLATE_END/4.0)
 
-! Select clean deck node sets (strictly from BEAM188 nodes, excluding supports)
-! 5.1 Mid horizontal deck (Y ~ 454 mm, X in [-530, 7087], Z in [40, 1310])
-ESEL,S,TYPE,,1
-NSLE,S
+! Preserve original frame node components for residual MASS21 & end live loads
+CMSEL,S,ND_BEAM_ALL
 NSEL,R,LOC,X,-530.0,7087.0
 NSEL,R,LOC,Y,420.0,490.0
 NSEL,R,LOC,Z,40.0,1310.0
 CM,ND_DECK_MID,NODE
 *GET,N_DECK_MID,NODE,0,COUNT
 
-! 5.2 Left inclined walkway deck (Z=50 & Z=1300 stair stringers, X in [-6035, -750], Y in [700, 4050])
-ESEL,S,TYPE,,1
-NSLE,S
-NSEL,R,LOC,X,-6035.0,-750.0
-NSEL,R,LOC,Y,700.0,4050.0
-NSEL,R,LOC,Z,45.0,55.0
-NSEL,A,LOC,X,-6035.0,-750.0
-NSEL,R,LOC,Y,700.0,4050.0
-NSEL,R,LOC,Z,1295.0,1305.0
-! Rebuild cleanly with two boxes to avoid over-selection
-ESEL,S,TYPE,,1
-NSLE,S
+CMSEL,S,ND_BEAM_ALL
 NSEL,R,LOC,X,-6035.0,-750.0
 NSEL,R,LOC,Y,700.0,4050.0
 NSEL,U,LOC,Z,56.0,1294.0
@@ -3121,9 +3172,7 @@ NSEL,U,LOC,Z,1306.0,1400.0
 CM,ND_DECK_LINC,NODE
 *GET,N_DECK_LINC,NODE,0,COUNT
 
-! 5.3 Right inclined walkway deck (symmetric: X in [7305, 12590], Y in [700, 4050], Z=50 or 1300)
-ESEL,S,TYPE,,1
-NSLE,S
+CMSEL,S,ND_BEAM_ALL
 NSEL,R,LOC,X,7305.0,12590.0
 NSEL,R,LOC,Y,700.0,4050.0
 NSEL,U,LOC,Z,56.0,1294.0
@@ -3132,36 +3181,655 @@ NSEL,U,LOC,Z,1306.0,1400.0
 CM,ND_DECK_RINC,NODE
 *GET,N_DECK_RINC,NODE,0,COUNT
 
-! 5.4 Left end working platform (1230x980 deck frame at Y = 4979.9 mm, X in [-6155, -4970])
-ESEL,S,TYPE,,1
-NSLE,S
+CMSEL,S,ND_BEAM_ALL
 NSEL,R,LOC,X,-6155.0,-4970.0
 NSEL,R,LOC,Y,4965.0,4995.0
 CM,ND_PLAT_LEFT,NODE
 *GET,N_PLAT_LEFT,NODE,0,COUNT
 
-! 5.5 Right end working platform (symmetric: X in [11525, 12710], Y = 4979.9 mm)
-ESEL,S,TYPE,,1
-NSLE,S
+CMSEL,S,ND_BEAM_ALL
 NSEL,R,LOC,X,11525.0,12710.0
 NSEL,R,LOC,Y,4965.0,4995.0
 CM,ND_PLAT_RIGHT,NODE
 *GET,N_PLAT_RIGHT,NODE,0,COUNT
 
-! Attach MASS21 elements to the 5 plate zones (REAL 21..25)
-TYPE,2
-*IF,N_DECK_MID,GT,0,THEN
-    R,21,M_PLATE_MID_T/N_DECK_MID
-    REAL,21
-    CMSEL,S,ND_DECK_MID
+! Mid-deck beam support node pool (Y=454 mm crossbeams + longitudinal beams)
+CMSEL,S,ND_BEAM_ALL
+NSEL,R,LOC,Y,448.0,460.0
+NSEL,R,LOC,X,-520.0,7080.0
+NSEL,R,LOC,Z,55.0,1295.0
+CM,ND_BM_MID,NODE
+
+! Top-tower perimeter beam node pools (Y=7044.9 mm)
+CMSEL,S,ND_BEAM_ALL
+NSEL,R,LOC,Y,7038.0,7052.0
+NSEL,R,LOC,X,-6070.0,-5090.0
+CM,ND_BM_TOPL,NODE
+
+CMSEL,S,ND_BEAM_ALL
+NSEL,R,LOC,Y,7038.0,7052.0
+NSEL,R,LOC,X,11645.0,12625.0
+CM,ND_BM_TOPR,NODE
+
+ALLSEL,ALL
+X_SYM = 3277.50
+MSHAPE,0,2D
+MSHKEY,1
+ESIZE,DECK_ESIZE
+
+! ------------------------------------------------------------------------------
+! [5.1] PART 35 MID HORIZONTAL WALKWAY PLATE (7940 x 1270 mm, Y=481.0, Z=[40,1310])
+! Subdivided along all 15 exact crossbeams + 200x200 standing patch in worst 570mm bay [607.5,1177.5]
+! ------------------------------------------------------------------------------
+*DIM,MID_XB,ARRAY,15
+MID_XB(1)  = -506.08,   51.49,  607.50, 1177.50, 1702.49
+MID_XB(6)  = 2227.50, 2752.49, 3277.50, 3802.49, 4327.50
+MID_XB(11) = 4852.49, 5377.50, 5947.50, 6503.35, 7060.92
+
+*DIM,P35X,ARRAY,19
+P35X(1)  = -692.50, -506.08, 51.49, 607.50, 792.50, 992.50, 1177.50, 1702.49, 2227.50, 2752.49
+P35X(11) = 3277.50, 3802.49, 4327.50, 4852.49, 5377.50, 5947.50, 6503.35, 7060.92, 7247.50
+*DIM,P35Z,ARRAY,6
+P35Z(1)  = 40.0, 60.0, 575.0, 775.0, 1290.0, 1310.0
+
+*DO,IX,1,19
+    *DO,IZ,1,6
+        KID = 20000 + IX*10 + IZ
+        K,KID,P35X(IX),481.0,P35Z(IZ)
+    *ENDDO
+*ENDDO
+ASEL,NONE
+*DO,IX,1,18
+    *DO,IZ,1,5
+        K1 = 20000 + IX*10 + IZ
+        K2 = 20000 + IX*10 + (IZ+1)
+        K3 = 20000 + (IX+1)*10 + (IZ+1)
+        K4 = 20000 + (IX+1)*10 + IZ
+        A,K1,K2,K3,K4
+    *ENDDO
+*ENDDO
+CM,AR_DK_P35,AREA
+AATT,3,,3,0,31
+AMESH,ALL
+ESLA,S
+CM,EL_DK_P35,ELEM
+NSLE,S
+CM,ND_DK_P35,NODE
+
+! Select exact 200x200 mm standing patch in worst 570 mm bay (X=[792.5,992.5], Z=[575,775])
+CMSEL,S,AR_DK_P35
+ASEL,R,LOC,X,792.0,993.0
+ASEL,R,LOC,Z,574.5,775.5
+ESLA,S
+CM,EL_DK35_PATCH,ELEM
+
+! Dynamic UY bearing CERIGs for Part 35 (all 15 crossbeams + 2 longitudinal beams, deduplicated union)
+NSEL,NONE
+*DO,IB,1,15
+    CMSEL,S,ND_DK_P35
+    NSEL,R,LOC,X,MID_XB(IB)-1.0,MID_XB(IB)+1.0
+    NSEL,R,LOC,Z,59.0,1291.0
+    *IF,IB,EQ,1,THEN
+        CM,ND_P35_SUP,NODE
+    *ELSE
+        CMSEL,A,ND_P35_SUP
+        CM,ND_P35_SUP,NODE
+    *ENDIF
+*ENDDO
+CMSEL,S,ND_DK_P35
+NSEL,R,LOC,Z,59.0,61.0
+NSEL,R,LOC,X,-507.0,7062.0
+CMSEL,A,ND_P35_SUP
+CM,ND_P35_SUP,NODE
+CMSEL,S,ND_DK_P35
+NSEL,R,LOC,Z,1289.0,1291.0
+NSEL,R,LOC,X,-507.0,7062.0
+CMSEL,A,ND_P35_SUP
+CM,ND_P35_SUP,NODE
+
+CMSEL,S,ND_P35_SUP
+*GET,N_SUP35,NODE,0,COUNT
+*DIM,ARR_S35,ARRAY,N_SUP35
+*GET,NCUR,NODE,0,NUM,MIN
+*DO,IS,1,N_SUP35
+    ARR_S35(IS) = NCUR
+    NCUR = NDNEXT(NCUR)
+*ENDDO
+*DO,IS,1,N_SUP35
+    NSH = ARR_S35(IS)
+    XS = NX(NSH)
+    ZS = NZ(NSH)
+    CMSEL,S,ND_BM_MID
+    NBM = NODE(XS,454.0,ZS)
+    ALLSEL,ALL
+    CERIG,NBM,NSH,UY
+*ENDDO
+! Minimal 2-point in-plane locating at mid-span symmetry axis X=3277.5 (zero truss chord stiffening)
+CMSEL,S,ND_DK_P35
+NLOC1 = NODE(3277.5,481.0,60.0)
+NLOC2 = NODE(3277.5,481.0,1290.0)
+CMSEL,S,ND_BM_MID
+NBM1  = NODE(3277.5,454.0,60.0)
+NBM2  = NODE(3277.5,454.0,1290.0)
+ALLSEL,ALL
+CERIG,NBM1,NLOC1,UX
+CERIG,NBM1,NLOC1,UZ
+CERIG,NBM2,NLOC2,UX
+
+! ------------------------------------------------------------------------------
+! [5.2] PART 17 INCLINED L-FOLDED STAIR TREADS (22 pcs: 11L+11R, 423x256x1200 mm)
+! Exact SolidWorks uniform step coordinates (fixes 10.0mm Row-9 skeleton offset cleanly!)
+! ------------------------------------------------------------------------------
+*DIM,SBX,ARRAY,12
+*DIM,SBY,ARRAY,12
+SBX(1)  =  -870.98, -1303.61, -1736.25, -2168.88, -2601.52, -3034.15
+SBX(7)  = -3466.78, -3899.42, -4322.05, -4764.69, -5197.32, -5630.83
+SBY(1)  =   802.13,  1071.33,  1340.52,  1609.71,  1878.91,  2148.10
+SBY(7)  =  2417.30,  2686.49,  2955.69,  3224.88,  3494.08,  3763.66
+
+*DIM,ST_Z,ARRAY,4
+ST_Z(1) = 75.0, 575.0, 775.0, 1275.0
+*DIM,ST_X,ARRAY,4
+
+ESEL,NONE
+CM,EL_DK_P17,ELEM
+CM,EL_DK17_PATCH,ELEM
+
+*DO,ISIDE,1,2
+    *DO,IST,1,11
+        XB_LO = SBX(IST)
+        YB_LO = SBY(IST)
+        XB_HI = SBX(IST+1)
+        YB_HI = SBY(IST+1)
+        ! Exact CAD free-edge X (uniform 432.634 mm pitch; avoids 10mm skeleton typo at Row 9)
+        XF_L  = -853.15 - (IST-1)*432.634
+        *IF,IST,EQ,11,THEN
+            XF_L = -5180.37
+        *ENDIF
+        XFD_L = XF_L - 423.0
+        YT    = YB_LO + 27.0
+        YTOP  = YT + 256.0
+        *IF,ISIDE,EQ,1,THEN
+            X_FREE = XF_L
+            X_FOLD = XFD_L
+            XM_LO  = XB_LO
+            XM_HI  = XB_HI
+            X_LO   = X_FOLD
+            X_HI   = X_FREE
+        *ELSE
+            X_FREE = 2.0*X_SYM - XF_L
+            X_FOLD = 2.0*X_SYM - XFD_L
+            XM_LO  = 2.0*X_SYM - XB_LO
+            XM_HI  = 2.0*X_SYM - XB_HI
+            X_LO   = X_FREE
+            X_HI   = X_FOLD
+        *ENDIF
+        XC_ST = 0.5*(X_LO+X_HI)
+        ST_X(1) = X_LO, XC_ST-100.0, XC_ST+100.0, X_HI
+
+        KBASE = 30000 + (ISIDE-1)*5000 + IST*100
+        *DO,IX,1,4
+            *DO,IZ,1,4
+                K,KBASE+IX*10+IZ,ST_X(IX),YT,ST_Z(IZ)
+            *ENDDO
+        *ENDDO
+        *DO,IZ,1,4
+            K,KBASE+50+IZ,X_FOLD,YTOP,ST_Z(IZ)
+        *ENDDO
+
+        ASEL,NONE
+        ! Horizontal tread: always (+Z cross +X -> +Y upward normal)
+        *DO,IX,1,3
+            *DO,IZ,1,3
+                K1 = KBASE + IX*10 + IZ
+                K2 = KBASE + IX*10 + (IZ+1)
+                K3 = KBASE + (IX+1)*10 + (IZ+1)
+                K4 = KBASE + (IX+1)*10 + IZ
+                A,K1,K2,K3,K4
+            *ENDDO
+        *ENDDO
+        *IF,ISIDE,EQ,1,THEN
+            IX_F = 1
+        *ELSE
+            IX_F = 4
+        *ENDIF
+        *DO,IZ,1,3
+            K1 = KBASE + IX_F*10 + IZ
+            K2 = KBASE + IX_F*10 + (IZ+1)
+            K3 = KBASE + 50 + (IZ+1)
+            K4 = KBASE + 50 + IZ
+            A,K1,K2,K3,K4
+        *ENDDO
+        CM,AR_ST_CUR,AREA
+        AATT,3,,3,0,32
+        AMESH,ALL
+        ESLA,S
+        CM,EL_ST_CUR,ELEM
+        NSLE,S
+        CM,ND_ST_CUR,NODE
+
+        CMSEL,S,EL_DK_P17
+        CMSEL,A,EL_ST_CUR
+        CM,EL_DK_P17,ELEM
+
+        *IF,ISIDE,EQ,1,THEN
+            *IF,IST,EQ,6,THEN
+                CMSEL,S,AR_ST_CUR
+                ASEL,R,LOC,Y,YT-1.0,YT+1.0
+                ASEL,R,LOC,X,XC_ST-101.0,XC_ST+101.0
+                ASEL,R,LOC,Z,574.0,776.0
+                ESLA,S
+                CM,EL_DK17_PATCH,ELEM
+            *ENDIF
+        *ENDIF
+
+        CMSEL,S,ND_BEAM_ALL
+        NSEL,R,LOC,X,XM_LO-15.0,XM_LO+15.0
+        NSEL,R,LOC,Y,YB_LO-15.0,YB_LO+15.0
+        CM,ND_BM_SLO,NODE
+
+        CMSEL,S,ND_BEAM_ALL
+        NSEL,R,LOC,X,XM_HI-15.0,XM_HI+15.0
+        NSEL,R,LOC,Y,YB_HI-15.0,YB_HI+15.0
+        CM,ND_BM_SHI,NODE
+
+        ! Bind front tread edge -> lower stair beam (UY bearing)
+        CMSEL,S,ND_ST_CUR
+        NSEL,R,LOC,X,X_FREE-1.0,X_FREE+1.0
+        NSEL,R,LOC,Y,YT-1.0,YT+1.0
+        *GET,N_SF,NODE,0,COUNT
+        *DEL,ARR_SF,,NOPR
+        *DIM,ARR_SF,ARRAY,N_SF
+        *GET,NCUR,NODE,0,NUM,MIN
+        *DO,IS,1,N_SF
+            ARR_SF(IS) = NCUR
+            NCUR = NDNEXT(NCUR)
+        *ENDDO
+        *DO,IS,1,N_SF
+            NSH = ARR_SF(IS)
+            ZS = NZ(NSH)
+            CMSEL,S,ND_BM_SLO
+            NBM = NODE(XM_LO,YB_LO,ZS)
+            ALLSEL,ALL
+            CERIG,NBM,NSH,UY
+        *ENDDO
+
+        ! Bind riser upper edge -> upper stair beam (UY bearing)
+        CMSEL,S,ND_ST_CUR
+        NSEL,R,LOC,Y,YTOP-1.0,YTOP+1.0
+        *GET,N_ST,NODE,0,COUNT
+        *DEL,ARR_ST,,NOPR
+        *DIM,ARR_ST,ARRAY,N_ST
+        *GET,NCUR,NODE,0,NUM,MIN
+        *DO,IS,1,N_ST
+            ARR_ST(IS) = NCUR
+            NCUR = NDNEXT(NCUR)
+        *ENDDO
+        *DO,IS,1,N_ST
+            NSH = ARR_ST(IS)
+            ZS = NZ(NSH)
+            CMSEL,S,ND_BM_SHI
+            NBM = NODE(XM_HI,YB_HI,ZS)
+            ALLSEL,ALL
+            CERIG,NBM,NSH,UY
+        *ENDDO
+
+        ! Minimal 2-corner in-plane locating on lower beam edge
+        CMSEL,S,ND_ST_CUR
+        NLOC1 = NODE(X_FREE,YT,75.0)
+        NLOC2 = NODE(X_FREE,YT,1275.0)
+        CMSEL,S,ND_BM_SLO
+        NBM1  = NODE(XM_LO,YB_LO,75.0)
+        NBM2  = NODE(XM_LO,YB_LO,1275.0)
+        ALLSEL,ALL
+        CERIG,NBM1,NLOC1,UX
+        CERIG,NBM1,NLOC1,UZ
+        CERIG,NBM2,NLOC2,UX
+    *ENDDO
+*ENDDO
+
+! ------------------------------------------------------------------------------
+! [5.3] PART 11 STAIR TOP TRANSITION LANDING PLATES (2 pcs: 460.6x1200 mm, Y=3789.8)
+! Supported on exact transverse beams K241-K242 (-6070.7,3777.0) & K395-K396 (-5630.8,3763.7)
+! ------------------------------------------------------------------------------
+ESEL,NONE
+CM,EL_DK_P11,ELEM
+*DO,ISIDE,1,2
+    *IF,ISIDE,EQ,1,THEN
+        X11_LO = -6074.5
+        X11_HI = -5613.9
+        XBM_A  = -6070.66
+        YBM_A  = 3777.04
+        XBM_B  = -5630.83
+        YBM_B  = 3763.66
+    *ELSE
+        X11_LO = 12168.9
+        X11_HI = 12629.5
+        XBM_A  = 12185.83
+        YBM_A  = 3763.66
+        XBM_B  = 12625.66
+        YBM_B  = 3777.04
+    *ENDIF
+    KBASE = 40000 + ISIDE*100
+    K,KBASE+1,X11_LO,3789.8,75.0
+    K,KBASE+2,X11_LO,3789.8,1275.0
+    K,KBASE+3,X11_HI,3789.8,1275.0
+    K,KBASE+4,X11_HI,3789.8,75.0
+    ASEL,NONE
+    A,KBASE+1,KBASE+2,KBASE+3,KBASE+4
+    AATT,3,,3,0,33
+    AMESH,ALL
+    ESLA,S
+    CM,EL_11_CUR,ELEM
+    NSLE,S
+    CM,ND_11_CUR,NODE
+    CMSEL,S,EL_DK_P11
+    CMSEL,A,EL_11_CUR
+    CM,EL_DK_P11,ELEM
+
+    CMSEL,S,ND_BEAM_ALL
+    NSEL,R,LOC,X,XBM_A-15.0,XBM_A+15.0
+    NSEL,R,LOC,Y,YBM_A-15.0,YBM_A+15.0
+    CM,ND_BM_11A,NODE
+    CMSEL,S,ND_BEAM_ALL
+    NSEL,R,LOC,X,XBM_B-15.0,XBM_B+15.0
+    NSEL,R,LOC,Y,YBM_B-15.0,YBM_B+15.0
+    CM,ND_BM_11B,NODE
+
+    CMSEL,S,ND_11_CUR
+    NSEL,R,LOC,X,X11_LO-1.0,X11_LO+1.0
+    *GET,N_11A,NODE,0,COUNT
+    *DEL,ARR_11,,NOPR
+    *DIM,ARR_11,ARRAY,N_11A
     *GET,NCUR,NODE,0,NUM,MIN
-    *DO,I_M,1,N_DECK_MID
-        E,NCUR
+    *DO,IS,1,N_11A
+        ARR_11(IS) = NCUR
         NCUR = NDNEXT(NCUR)
     *ENDDO
+    *DO,IS,1,N_11A
+        NSH = ARR_11(IS)
+        ZS = NZ(NSH)
+        CMSEL,S,ND_BM_11A
+        NBM = NODE(XBM_A,YBM_A,ZS)
+        ALLSEL,ALL
+        CERIG,NBM,NSH,UY
+    *ENDDO
+
+    CMSEL,S,ND_11_CUR
+    NSEL,R,LOC,X,X11_HI-1.0,X11_HI+1.0
+    *GET,N_11B,NODE,0,COUNT
+    *DEL,ARR_11,,NOPR
+    *DIM,ARR_11,ARRAY,N_11B
+    *GET,NCUR,NODE,0,NUM,MIN
+    *DO,IS,1,N_11B
+        ARR_11(IS) = NCUR
+        NCUR = NDNEXT(NCUR)
+    *ENDDO
+    *DO,IS,1,N_11B
+        NSH = ARR_11(IS)
+        ZS = NZ(NSH)
+        CMSEL,S,ND_BM_11B
+        NBM = NODE(XBM_B,YBM_B,ZS)
+        ALLSEL,ALL
+        CERIG,NBM,NSH,UY
+    *ENDDO
+
+    CMSEL,S,ND_11_CUR
+    NLOC1 = NODE(X11_LO,3789.8,75.0)
+    NLOC2 = NODE(X11_LO,3789.8,1275.0)
+    CMSEL,S,ND_BM_11A
+    NBM1  = NODE(XBM_A,YBM_A,75.0)
+    NBM2  = NODE(XBM_A,YBM_A,1275.0)
+    ALLSEL,ALL
+    CERIG,NBM1,NLOC1,UX
+    CERIG,NBM1,NLOC1,UZ
+    CERIG,NBM2,NLOC2,UX
+*ENDDO
+
+! ------------------------------------------------------------------------------
+! [5.4] PART 18 BOTTOM STAIR TRANSITION PLATES (2 pcs: 406x1200 mm bent profile, 30.6 kg)
+! Closes the 330mm gap between Part-35 mid walkway (Y=481) and Step-1 (Y=829) on both sides!
+! Supported on exact transverse beams K181-K182 (-871.2,542.1) & Step-1 K351-K352 (-871.0,802.1)
+! ------------------------------------------------------------------------------
+ESEL,NONE
+CM,EL_DK_P18,ELEM
+*DO,ISIDE,1,2
+    *IF,ISIDE,EQ,1,THEN
+        X18_IN  = -716.1
+        X18_OUT = -846.0
+        XBM_18A = -871.20
+        YBM_18A = 542.07
+        XBM_18B = -870.98
+        YBM_18B = 802.13
+    *ELSE
+        X18_IN  = 7271.1
+        X18_OUT = 7401.0
+        XBM_18A = 7426.20
+        YBM_18A = 542.07
+        XBM_18B = 7425.98
+        YBM_18B = 802.13
+    *ENDIF
+    KBASE = 45000 + ISIDE*100
+    ! Bent profile: inner lip (X18_IN, 487.6) -> bend (X18_OUT, 560.0) -> top (X18_OUT, 817.3)
+    K,KBASE+1,X18_IN,487.6,75.0
+    K,KBASE+2,X18_IN,487.6,1275.0
+    K,KBASE+3,X18_OUT,560.0,1275.0
+    K,KBASE+4,X18_OUT,560.0,75.0
+    K,KBASE+5,X18_OUT,817.3,1275.0
+    K,KBASE+6,X18_OUT,817.3,75.0
+    ASEL,NONE
+    A,KBASE+1,KBASE+2,KBASE+3,KBASE+4
+    A,KBASE+4,KBASE+3,KBASE+5,KBASE+6
+    AATT,3,,3,0,35
+    AMESH,ALL
+    ESLA,S
+    CM,EL_18_CUR,ELEM
+    NSLE,S
+    CM,ND_18_CUR,NODE
+    CMSEL,S,EL_DK_P18
+    CMSEL,A,EL_18_CUR
+    CM,EL_DK_P18,ELEM
+
+    CMSEL,S,ND_BEAM_ALL
+    NSEL,R,LOC,X,XBM_18A-15.0,XBM_18A+15.0
+    NSEL,R,LOC,Y,YBM_18A-15.0,YBM_18A+15.0
+    CM,ND_BM_18A,NODE
+    CMSEL,S,ND_BEAM_ALL
+    NSEL,R,LOC,X,XBM_18B-15.0,XBM_18B+15.0
+    NSEL,R,LOC,Y,YBM_18B-15.0,YBM_18B+15.0
+    CM,ND_BM_18B,NODE
+
+    ! Bind bend line (Y=560.0) -> lower beam K181-K182 (Y=542.1)
+    CMSEL,S,ND_18_CUR
+    NSEL,R,LOC,Y,559.0,561.0
+    *GET,N_18A,NODE,0,COUNT
+    *DEL,ARR_18,,NOPR
+    *DIM,ARR_18,ARRAY,N_18A
+    *GET,NCUR,NODE,0,NUM,MIN
+    *DO,IS,1,N_18A
+        ARR_18(IS) = NCUR
+        NCUR = NDNEXT(NCUR)
+    *ENDDO
+    *DO,IS,1,N_18A
+        NSH = ARR_18(IS)
+        ZS = NZ(NSH)
+        CMSEL,S,ND_BM_18A
+        NBM = NODE(XBM_18A,YBM_18A,ZS)
+        ALLSEL,ALL
+        CERIG,NBM,NSH,UY
+    *ENDDO
+
+    ! Bind top edge (Y=817.3) -> Step-1 beam K351-K352 (Y=802.1) in UX (stops vertical wall ROTZ tipping!)
+    CMSEL,S,ND_18_CUR
+    NSEL,R,LOC,Y,816.3,818.3
+    *GET,N_18B,NODE,0,COUNT
+    *DEL,ARR_18,,NOPR
+    *DIM,ARR_18,ARRAY,N_18B
+    *GET,NCUR,NODE,0,NUM,MIN
+    *DO,IS,1,N_18B
+        ARR_18(IS) = NCUR
+        NCUR = NDNEXT(NCUR)
+    *ENDDO
+    *DO,IS,1,N_18B
+        NSH = ARR_18(IS)
+        ZS = NZ(NSH)
+        CMSEL,S,ND_BM_18B
+        NBM = NODE(XBM_18B,YBM_18B,ZS)
+        ALLSEL,ALL
+        CERIG,NBM,NSH,UX
+    *ENDDO
+
+    ! Minimal 2-corner locating on bend line
+    CMSEL,S,ND_18_CUR
+    NLOC1 = NODE(X18_OUT,560.0,75.0)
+    NLOC2 = NODE(X18_OUT,560.0,1275.0)
+    CMSEL,S,ND_BM_18A
+    NBM1  = NODE(XBM_18A,YBM_18A,75.0)
+    NBM2  = NODE(XBM_18A,YBM_18A,1275.0)
+    ALLSEL,ALL
+    CERIG,NBM1,NLOC1,UX
+    CERIG,NBM1,NLOC1,UZ
+    CERIG,NBM2,NLOC2,UX
+*ENDDO
+
+! ------------------------------------------------------------------------------
+! [5.5] PART 16 NOTCHED TOP-TOWER PLATFORMS (2 pcs, 910x1265 mm WITH 630x620 mm HATCH CUTOUT!)
+! Exact L-shaped standing deck leaving climbing ladder flip-door opening open (47.7 kg vs SW 46.0 kg!)
+! ------------------------------------------------------------------------------
+ESEL,NONE
+CM,EL_DK_P16,ELEM
+*DO,ISIDE,1,2
+    *IF,ISIDE,EQ,1,THEN
+        ! Left tower: outer X=[-6041.1,-5131.1], Z=[75,1340]; hatch cutout X=[-6041.1,-5411.1], Z=[710.5,1340]
+        X16_A = -6041.1
+        X16_M = -5411.1
+        X16_B = -5131.1
+        Z16_A = 75.0
+        Z16_M = 710.5
+        Z16_B = 1340.0
+    *ELSE
+        ! Right tower: outer X=[11686.1,12596.1], Z=[60,1325]; hatch cutout X=[11966.1,12596.1], Z=[710,1325]
+        X16_A = 11686.1
+        X16_M = 11966.1
+        X16_B = 12596.1
+        Z16_A = 60.0
+        Z16_M = 710.0
+        Z16_B = 1325.0
+    *ENDIF
+    KBASE = 50000 + ISIDE*100
+    ! 3x3 keypoint grid on Y=7071.8 (omit the 1 cutout corner rectangle -> exact L-shape!)
+    K,KBASE+11,X16_A,7071.8,Z16_A
+    K,KBASE+12,X16_A,7071.8,Z16_M
+    K,KBASE+13,X16_A,7071.8,Z16_B
+    K,KBASE+21,X16_M,7071.8,Z16_A
+    K,KBASE+22,X16_M,7071.8,Z16_M
+    K,KBASE+23,X16_M,7071.8,Z16_B
+    K,KBASE+31,X16_B,7071.8,Z16_A
+    K,KBASE+32,X16_B,7071.8,Z16_M
+    K,KBASE+33,X16_B,7071.8,Z16_B
+
+    ASEL,NONE
+    ! Always (+Z cross +X -> +Y upward normal)
+    A,KBASE+11,KBASE+12,KBASE+22,KBASE+21
+    A,KBASE+21,KBASE+22,KBASE+32,KBASE+31
+    *IF,ISIDE,EQ,1,THEN
+        ! Left: keep inner strip X=[X16_M, X16_B], Z=[Z16_M, Z16_B]; omit X=[X16_A, X16_M] hatch!
+        A,KBASE+22,KBASE+23,KBASE+33,KBASE+32
+    *ELSE
+        ! Right: keep inner strip X=[X16_A, X16_M], Z=[Z16_M, Z16_B]; omit X=[X16_M, X16_B] hatch!
+        A,KBASE+12,KBASE+13,KBASE+23,KBASE+22
+    *ENDIF
+    AATT,3,,3,0,34
+    AMESH,ALL
+    ESLA,S
+    CM,EL_16_CUR,ELEM
+    NSLE,S
+    CM,ND_16_CUR,NODE
+    CMSEL,S,EL_DK_P16
+    CMSEL,A,EL_16_CUR
+    CM,EL_DK_P16,ELEM
+
+    ! Union ONLY the true outer perimeter edges sitting on the 4 tower beams (keep 2 inner hatch edges FREE!)
+    CMSEL,S,ND_16_CUR
+    NSEL,R,LOC,X,X16_A-1.0,X16_A+1.0
+    CM,ND_16_SUP,NODE
+    CMSEL,S,ND_16_CUR
+    NSEL,R,LOC,X,X16_B-1.0,X16_B+1.0
+    CMSEL,A,ND_16_SUP
+    CM,ND_16_SUP,NODE
+    CMSEL,S,ND_16_CUR
+    NSEL,R,LOC,Z,Z16_A-1.0,Z16_A+1.0
+    CMSEL,A,ND_16_SUP
+    CM,ND_16_SUP,NODE
+    CMSEL,S,ND_16_CUR
+    NSEL,R,LOC,Z,Z16_B-1.0,Z16_B+1.0
+    CMSEL,A,ND_16_SUP
+    CM,ND_16_SUP,NODE
+
+    CMSEL,S,ND_16_SUP
+    *GET,N_16S,NODE,0,COUNT
+    *DEL,ARR_16,,NOPR
+    *DIM,ARR_16,ARRAY,N_16S
+    *GET,NCUR,NODE,0,NUM,MIN
+    *DO,IS,1,N_16S
+        ARR_16(IS) = NCUR
+        NCUR = NDNEXT(NCUR)
+    *ENDDO
+    *DO,IS,1,N_16S
+        NSH = ARR_16(IS)
+        XS = NX(NSH)
+        ZS = NZ(NSH)
+        *IF,ISIDE,EQ,1,THEN
+            CMSEL,S,ND_BM_TOPL
+        *ELSE
+            CMSEL,S,ND_BM_TOPR
+        *ENDIF
+        NBM = NODE(XS,7044.9,ZS)
+        ALLSEL,ALL
+        CERIG,NBM,NSH,UY
+    *ENDDO
+
+    ! Minimal 2-corner locating on solid front strip
+    CMSEL,S,ND_16_CUR
+    NLOC1 = NODE(X16_A,7071.8,Z16_A)
+    NLOC2 = NODE(X16_B,7071.8,Z16_A)
+    *IF,ISIDE,EQ,1,THEN
+        CMSEL,S,ND_BM_TOPL
+    *ELSE
+        CMSEL,S,ND_BM_TOPR
+    *ENDIF
+    NBM1 = NODE(X16_A,7044.9,Z16_A)
+    NBM2 = NODE(X16_B,7044.9,Z16_A)
+    ALLSEL,ALL
+    CERIG,NBM1,NLOC1,UX
+    CERIG,NBM1,NLOC1,UZ
+    CERIG,NBM2,NLOC2,UZ
+*ENDDO
+
+! Combine all 29 explicit SHELL181 walking plates into one master component
+CMSEL,S,EL_DK_P35
+CMSEL,A,EL_DK_P17
+CMSEL,A,EL_DK_P11
+CMSEL,A,EL_DK_P18
+CMSEL,A,EL_DK_P16
+CM,DK_SHELL_ALL,ELEM
+
+! ------------------------------------------------------------------------------
+! [5.6] EXACT RESIDUAL MASS21 CONSERVATION (Deduct exact 29-plate SHELL181 mass -> 0% mass drift)
+!   Part 35 shell (316.63 kg @4mm) replaces REAL 21 (316.60 kg) 100%.
+!   Per inclined+tower side: 11x17 (281.43) + 11 (17.36) + 18 (15.30) + notched 16 (23.84) = 337.93 kg/side.
+!   Residual kickplates (16-4x170x6158, 8-, 6-) = 385.65 - 337.93 = 47.72 kg/side on REAL 22/23.
+!   Hinged Part 2 Al entry flap (13.015 kg/side) retained on REAL 24/25.
+! ------------------------------------------------------------------------------
+! Independent non-load-bearing side kickplates (exact 47.72 kg/side at 4mm baseline -> zero mass drift!)
+M_RES_INC_T = 0.04772*(T_PLATE_KICK/4.0)*PLATE_MAT_RATIO
+*IF,M_RES_INC_T,LT,0.0001,THEN
+    M_RES_INC_T = 0.0001
 *ENDIF
+
+TYPE,2
 *IF,N_DECK_LINC,GT,0,THEN
-    R,22,M_PLATE_INC_T/N_DECK_LINC
+    R,22,M_RES_INC_T/N_DECK_LINC
     REAL,22
     CMSEL,S,ND_DECK_LINC
     *GET,NCUR,NODE,0,NUM,MIN
@@ -3171,7 +3839,7 @@ TYPE,2
     *ENDDO
 *ENDIF
 *IF,N_DECK_RINC,GT,0,THEN
-    R,23,M_PLATE_INC_T/N_DECK_RINC
+    R,23,M_RES_INC_T/N_DECK_RINC
     REAL,23
     CMSEL,S,ND_DECK_RINC
     *GET,NCUR,NODE,0,NUM,MIN
@@ -3200,10 +3868,6 @@ TYPE,2
         NCUR = NDNEXT(NCUR)
     *ENDDO
 *ENDIF
-
-ALLSEL,ALL
-ESEL,S,TYPE,,2
-CM,DOM_G6_PLATE,ELEM
 ALLSEL,ALL
 
 ! --- [6] MESH COUNTS (MASS INVENTORY COMPUTED IN /POST1 AFTER SOLVE) ---
@@ -3288,19 +3952,21 @@ N_WIND_NODES = N_WIND_FRONT+N_WIND_REAR
 ALLSEL,ALL
 FINISH
 
-! --- [8] MULTI-LOADSTEP STATIC SOLUTION (LC1, LC2, LC3, LC4 + LC5 LIVE-ONLY) ---
-! Note: LC5 = Live-Load Only (no gravity) to check JT/T 1430 pure live-load cantilever deflection (L'/400 = 18.375 mm)!
+! --- [8] MULTI-LOADSTEP STATIC SOLUTION (LC1..LC6 GLOBAL + LC7 JT/T 1430 3.5kN STANDING CHECK) ---
 /SOLU
 ANTYPE,STATIC
 OUTRES,ALL,ALL
 FZ_WIND_TOT = WIND_Q_PA*WIND_CX*WIND_ANET
+P_MID_UNIF  = LIVE_MID_N/(7940.0*1270.0)
+P_STAND_MPA = F_STAND_N/(200.0*200.0)
 
-! === LOAD STEP 1 (LC1): Combo A Rated Full Load (Gravity + 800kg Mid + 400kg Left + 400kg Right) ===
+! === LOAD STEP 1 (LC1): Combo A Rated Full Load (Gravity + 800kg uniform on 35-SHELL + 400kg L + 400kg R) ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,GRAV_Y,0.0
-CMSEL,S,ND_DECK_MID
-F,ALL,FY,-LIVE_MID_N/N_DECK_MID
+CMSEL,S,EL_DK_P35
+SFE,ALL,2,PRES,,P_MID_UNIF
 CMSEL,S,ND_PLAT_LEFT
 F,ALL,FY,-LIVE_END_N/N_PLAT_LEFT
 CMSEL,S,ND_PLAT_RIGHT
@@ -3309,13 +3975,13 @@ ALLSEL,ALL
 TIME,1.0
 SOLVE
 
-! === LOAD STEP 2 (LC2): Combo B Unbalanced Cantilever + Level-6 Working Wind ===
-! (Gravity + 800kg Mid + 400kg Left End Only + +Z Working Wind)
+! === LOAD STEP 2 (LC2): Combo B Unbalanced Cantilever + Working Wind ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,GRAV_Y,0.0
-CMSEL,S,ND_DECK_MID
-F,ALL,FY,-LIVE_MID_N/N_DECK_MID
+CMSEL,S,EL_DK_P35
+SFE,ALL,2,PRES,,P_MID_UNIF
 CMSEL,S,ND_PLAT_LEFT
 F,ALL,FY,-LIVE_END_N/N_PLAT_LEFT
 CMSEL,S,ND_WIND_FRONT
@@ -3326,12 +3992,13 @@ ALLSEL,ALL
 TIME,2.0
 SOLVE
 
-! === LOAD STEP 3 (LC3): 1.25x Dynamic Test Load (Gravity + 1.25*1600kg = 2000kg) ===
+! === LOAD STEP 3 (LC3): 1.25x Dynamic Test Load ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,GRAV_Y,0.0
-CMSEL,S,ND_DECK_MID
-F,ALL,FY,-1.25*LIVE_MID_N/N_DECK_MID
+CMSEL,S,EL_DK_P35
+SFE,ALL,2,PRES,,1.25*P_MID_UNIF
 CMSEL,S,ND_PLAT_LEFT
 F,ALL,FY,-1.25*LIVE_END_N/N_PLAT_LEFT
 CMSEL,S,ND_PLAT_RIGHT
@@ -3340,12 +4007,13 @@ ALLSEL,ALL
 TIME,3.0
 SOLVE
 
-! === LOAD STEP 4 (LC4): 1.50x Static Test Load (Gravity + 1.50*1600kg = 2400kg) ===
+! === LOAD STEP 4 (LC4): 1.50x Static Test Load ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,GRAV_Y,0.0
-CMSEL,S,ND_DECK_MID
-F,ALL,FY,-1.50*LIVE_MID_N/N_DECK_MID
+CMSEL,S,EL_DK_P35
+SFE,ALL,2,PRES,,1.50*P_MID_UNIF
 CMSEL,S,ND_PLAT_LEFT
 F,ALL,FY,-1.50*LIVE_END_N/N_PLAT_LEFT
 CMSEL,S,ND_PLAT_RIGHT
@@ -3354,12 +4022,13 @@ ALLSEL,ALL
 TIME,4.0
 SOLVE
 
-! === LOAD STEP 5 (LC5): Pure Rated Live Load Only (Gravity=0, for JT/T 1430 live-load deflection L'/400) ===
+! === LOAD STEP 5 (LC5): Pure Rated Live Load Only (Gravity=0, for JT/T 1430 L'/400 & Fatigue Delta) ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,0.0,0.0
-CMSEL,S,ND_DECK_MID
-F,ALL,FY,-LIVE_MID_N/N_DECK_MID
+CMSEL,S,EL_DK_P35
+SFE,ALL,2,PRES,,P_MID_UNIF
 CMSEL,S,ND_PLAT_LEFT
 F,ALL,FY,-LIVE_END_N/N_PLAT_LEFT
 CMSEL,S,ND_PLAT_RIGHT
@@ -3371,15 +4040,35 @@ SOLVE
 ! === LOAD STEP 6 (LC6): Empty Dead-Load Only (Gravity Only, for exact cyclic fatigue sigma_min) ===
 ALLSEL,ALL
 FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
 ACEL,0.0,GRAV_Y,0.0
 ALLSEL,ALL
 TIME,6.0
+SOLVE
+
+! === LOAD STEP 7 (LC7): JT/T 1430 Local 3.5 kN Standing Load (200x200mm on 35-Mid worst bay + 17-Step 6) + Gravity ===
+ALLSEL,ALL
+FDELE,ALL,ALL
+SFEDELE,ALL,ALL,PRES
+ACEL,0.0,GRAV_Y,0.0
+CMSEL,S,EL_DK35_PATCH
+CMSEL,A,EL_DK17_PATCH
+SFE,ALL,2,PRES,,P_STAND_MPA
+ALLSEL,ALL
+TIME,7.0
 SOLVE
 
 FINISH
 
 ! --- [9] POST-PROCESSING: EXTRACT METRICS FOR ALL 5 LOAD STEPS & ALL 5 DOMAINS ---
 /POST1
+*GET,IS_INTR,ACTIVE,0,INT
+RUN_PNG_BATCH = 0
+*IF,DO_PNG,EQ,1,THEN
+    *IF,IS_INTR,EQ,0,THEN
+        RUN_PNG_BATCH = 1
+    *ENDIF
+*ENDIF
 SET,1
 ALLSEL,ALL
 *GET,M_TOT_T,ELEM,0,MTOT,X
@@ -3591,10 +4280,10 @@ ALLSEL,ALL
 
 ! Save database cleanly after static LC1..LC5 post-processing for one-click ANSYS GUI viewing
 ALLSEL,ALL
-SAVE,truss_case,db
+! (Single jobname DB saved cleanly on exit; no duplicate truss_case.db)
 
 ! Optional Headless 3D PNG Contour Rendering (LC2 worst working case: Unbalanced + Grade-6 Wind)
-*IF,DO_PNG,EQ,1,THEN
+*IF,RUN_PNG_BATCH,EQ,1,THEN
     /POST1
     SET,2
     ALLSEL,ALL
@@ -3645,7 +4334,9 @@ SAVE,truss_case,db
 
     /TITLE,JC-GD-NG LC2 3D Total Displacement USUM (mm)
     ESEL,S,TYPE,,1
+    ESEL,A,TYPE,,3
     NSLE,S
+    /TITLE,JC-GD-NG Full Vehicle (BEAM188 + 29 SHELL181 Plates) - LC2 3D Displacement (mm)
     PLNSOL,U,SUM,0
 
     /TITLE,JC-GD-NG LC2 3D Primary Steel Von Mises Stress SEQV (MPa)
@@ -4053,7 +4744,7 @@ AL_ALLOW_K4 = (32.0/1.25)*AL_FAC_CUR
     *CFCLOS
 
     ! Step F5: Render 3D Fatigue Cyclic Stress Range Contour PNG on STEP 5 (LC5 = LC1 - LC6)
-    *IF,DO_PNG,EQ,1,THEN
+    *IF,RUN_PNG_BATCH,EQ,1,THEN
         SET,5
         /GRAPHICS,POWER
         /ESHAPE,2.2
@@ -4097,6 +4788,224 @@ AL_ALLOW_K4 = (32.0/1.25)*AL_FAC_CUR
     *ENDIF
 *ENDIF
 
+! --- [9C] EXPLICIT SHELL181 WALKWAY & STAIR PLATE VERIFICATION (LC1 Global & LC7 3.5kN Standing) ---
+/POST1
+ALLSEL,ALL
+SET,1
+ESEL,S,TYPE,,3
+*GET,N_SHELL_TOT,ELEM,0,COUNT
+ETABLE,ERASE
+ETABLE,EV_SH,VOLU
+CMSEL,S,EL_DK_P35
+SSUM
+*GET,V_SH,SSUM,0,ITEM,EV_SH
+M_SH_P35 = V_SH*DK_RHO*1000.0
+CMSEL,S,EL_DK_P17
+SSUM
+*GET,V_SH,SSUM,0,ITEM,EV_SH
+M_SH_P17 = V_SH*DK_RHO*1000.0
+CMSEL,S,EL_DK_P11
+SSUM
+*GET,V_SH,SSUM,0,ITEM,EV_SH
+M_SH_P11 = V_SH*DK_RHO*1000.0
+CMSEL,S,EL_DK_P18
+SSUM
+*GET,V_SH,SSUM,0,ITEM,EV_SH
+M_SH_P18 = V_SH*DK_RHO*1000.0
+CMSEL,S,EL_DK_P16
+SSUM
+*GET,V_SH,SSUM,0,ITEM,EV_SH
+M_SH_P16 = V_SH*DK_RHO*1000.0
+M_SH_TOT = M_SH_P35 + M_SH_P17 + M_SH_P11 + M_SH_P18 + M_SH_P16
+
+! LC1 (Rated 800kg uniform on 35-Mid + gravity) TOP/BOT envelope Von Mises stress
+CMSEL,S,EL_DK_P35
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S1_35T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S1_35B,SORT,0,MAX
+SH_LC1_P35 = S1_35T
+*IF,S1_35B,GT,SH_LC1_P35,THEN
+    SH_LC1_P35 = S1_35B
+*ENDIF
+
+! Immediate support-beam reference nodes (removes global truss bending so WREL is 100% pure local plate sag!)
+CMSEL,S,ND_DK_P35
+N_S35A = NODE(607.5,481.0,675.0)
+N_S35B = NODE(1177.5,481.0,675.0)
+CMSEL,S,ND_BEAM_ALL
+N_S17A = NODE(-3034.15,2148.10,675.0)
+N_S17B = NODE(-3466.78,2417.30,675.0)
+ALLSEL,ALL
+
+! LC6 baseline local plate sag relative to immediate supporting beams
+SET,6
+CMSEL,S,EL_DK35_PATCH
+NSLE,S
+NSORT,U,Y,0,0
+*GET,UY_P35_LC6,SORT,0,MIN
+SAG35_6 = 0.5*(UY(N_S35A)+UY(N_S35B)) - UY_P35_LC6
+
+CMSEL,S,EL_DK17_PATCH
+NSLE,S
+NSORT,U,Y,0,0
+*GET,UY_P17_LC6,SORT,0,MIN
+SAG17_6 = 0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC6
+
+! LC7 (JT/T 1430 3.5kN standing load on P35 worst 570mm bay + P17 L-folded Step 6)
+SET,7
+ALLSEL,ALL
+CMSEL,S,ND_SUPPORTS
+FSUM
+*GET,RFY_LC7_RAW,FSUM,0,ITEM,FY
+RFY_LC7_UP = -RFY_LC7_RAW
+
+CMSEL,S,EL_DK35_PATCH
+NSLE,S
+NSORT,U,Y,0,0
+*GET,UY_P35_LC7,SORT,0,MIN
+WREL_P35 = (0.5*(UY(N_S35A)+UY(N_S35B)) - UY_P35_LC7) - SAG35_6
+
+CMSEL,S,EL_DK17_PATCH
+NSLE,S
+NSORT,U,Y,0,0
+*GET,UY_P17_LC7,SORT,0,MIN
+WREL_P17 = (0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC7) - SAG17_6
+
+CMSEL,S,EL_DK_P35
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S7_35T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S7_35B,SORT,0,MAX
+SH_LC7_P35 = S7_35T
+*IF,S7_35B,GT,SH_LC7_P35,THEN
+    SH_LC7_P35 = S7_35B
+*ENDIF
+
+CMSEL,S,EL_DK_P17
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S7_17T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S7_17B,SORT,0,MAX
+SH_LC7_P17 = S7_17T
+*IF,S7_17B,GT,SH_LC7_P17,THEN
+    SH_LC7_P17 = S7_17B
+*ENDIF
+
+CMSEL,S,EL_DK_P11
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S7_11T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S7_11B,SORT,0,MAX
+SH_LC7_P11 = S7_11T
+*IF,S7_11B,GT,SH_LC7_P11,THEN
+    SH_LC7_P11 = S7_11B
+*ENDIF
+
+CMSEL,S,EL_DK_P18
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S7_18T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S7_18B,SORT,0,MAX
+SH_LC7_P18 = S7_18T
+*IF,S7_18B,GT,SH_LC7_P18,THEN
+    SH_LC7_P18 = S7_18B
+*ENDIF
+
+CMSEL,S,EL_DK_P16
+NSLE,S
+SHELL,TOP
+NSORT,S,EQV,0,1
+*GET,S7_16T,SORT,0,MAX
+SHELL,BOT
+NSORT,S,EQV,0,1
+*GET,S7_16B,SORT,0,MAX
+SH_LC7_P16 = S7_16T
+*IF,S7_16B,GT,SH_LC7_P16,THEN
+    SH_LC7_P16 = S7_16B
+*ENDIF
+
+*CFOPEN,walkway_shell_summary,txt
+*VWRITE,N_SHELL_TOT,M_SH_TOT,M_SH_P35,M_SH_P17,M_SH_P11,M_SH_P18,M_SH_P16,DK_IS_AL,DK_EX,DK_ALLOW
+SHELL_MASS: ELEMS=%6I TOTAL=%6.2Fkg (P35=%6.2F P17=%6.2F P11=%5.2F P18=%5.2F P16=%5.2F) IS_AL=%1I EX=%8.1F ALLOW=%5.1F
+*VWRITE,SH_LC1_P35,SH_LC7_P35,WREL_P35,SH_LC7_P17,WREL_P17,SH_LC7_P11,SH_LC7_P18,SH_LC7_P16,RFY_LC7_UP
+SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%5.2Fmm) P11=%4.1F P18=%4.1F P16=%4.1F | RFY=+%8.1FN
+*CFCLOS
+
+! Render 2 dedicated shell/LC7 PNGs (batch ONLY, gated by DO_SHELL_PNG=1) BEFORE Modal overwrites .rst
+*IF,RUN_PNG_BATCH,EQ,1,THEN
+    *IF,DO_SHELL_PNG,EQ,1,THEN
+        /GRAPHICS,POWER
+        /ESHAPE,1
+        /TYPE,1,3
+        /SHADE,1,1
+        /GLINE,1,-1
+        /DEVICE,VECTOR,OFF
+        /RGB,INDEX,100,100,100,0
+        /RGB,INDEX,80,80,80,13
+        /RGB,INDEX,60,60,60,14
+        /RGB,INDEX,0,0,0,15
+        /SHOW,PNG,,0
+        PNGR,COMP,1,-1
+        PNGR,ORIENT,HORIZ
+        PNGR,COLOR,2
+        PNGR,TMOD,1
+        /GFILE,1200
+        /PLOPTS,INFO,1
+        /PLOPTS,LEG1,1
+        /PLOPTS,LEG2,0
+        /PLOPTS,LEG3,1
+        /PLOPTS,FRAME,0
+        /PLOPTS,DATE,0
+        /TRIAD,LBOT
+
+        ! Shell Plot 1: Full 3D Vehicle Architecture (BEAM188 + 29 SHELL181 plates by Element Type)
+        /PNUM,TYPE,1
+        /NUM,1
+        /VIEW,1,1.0,0.48,1.25
+        /VUP,1,Y
+        /DSCALE,1,OFF
+        ESEL,S,TYPE,,1
+        ESEL,A,TYPE,,3
+        NSLE,S
+        /AUTO,1
+        /TITLE,JC-GD-NG Full 3D Vehicle (BEAM188 Frame + 29 In-Place SHELL181 Plates)
+        EPLOT
+        /PNUM,TYPE,0
+        /NUM,0
+
+        ! Shell Plot 2: LC7 JT/T 1430 3.5 kN Standing Load Von Mises Stress on Part-35 + Part-17 Plates
+        SET,7
+        SHELL,BOT
+        /DSCALE,1,AUTO
+        /VIEW,1,0.65,0.80,1.15
+        CMSEL,S,EL_DK_P35
+        CMSEL,A,EL_DK_P17
+        NSLE,S
+        /AUTO,1
+        /TITLE,LC7 JT/T 1430 3.5kN Standing Load - SHELL181 Walkway Von Mises Stress (MPa)
+        PLNSOL,S,EQV,0
+
+        /SHOW,CLOSE
+        ALLSEL,ALL
+    *ENDIF
+*ENDIF
+
 ! Optional 12-Mode Constrained / Prestressed Modal Analysis (Block Lanczos + Top-3 Mode Shape PNGs)
 F_MODE1 = 0.0
 F_MODE2 = 0.0
@@ -4119,9 +5028,10 @@ F_MODE12 = 0.0
         PSTRES,ON
         ALLSEL,ALL
         FDELE,ALL,ALL
+        SFEDELE,ALL,ALL,PRES
         ACEL,0.0,GRAV_Y,0.0
-        CMSEL,S,ND_DECK_MID
-        F,ALL,FY,-LIVE_MID_N/N_DECK_MID
+        CMSEL,S,EL_DK_P35
+        SFE,ALL,2,PRES,,P_MID_UNIF
         CMSEL,S,ND_PLAT_LEFT
         F,ALL,FY,-LIVE_END_N/N_PLAT_LEFT
         CMSEL,S,ND_PLAT_RIGHT
@@ -4141,6 +5051,7 @@ F_MODE12 = 0.0
         /SOLU
         ALLSEL,ALL
         FDELE,ALL,ALL
+        SFEDELE,ALL,ALL,PRES
         ACEL,0.0,0.0,0.0
         ANTYPE,MODAL
         PSTRES,OFF
@@ -4163,7 +5074,7 @@ F_MODE12 = 0.0
     *GET,F_MODE10,MODE,10,FREQ
     *GET,F_MODE11,MODE,11,FREQ
     *GET,F_MODE12,MODE,12,FREQ
-    *IF,DO_PNG,EQ,1,THEN
+    *IF,RUN_PNG_BATCH,EQ,1,THEN
         /GRAPHICS,POWER
         /ESHAPE,2.2
         /TYPE,1,3
@@ -4465,6 +5376,28 @@ FAT_G4_R   = FAT_DOM_R(5)
 ('max_von_mises_mpa,',F10.3,',MPa')
 *VWRITE,M_LC2_UY
 ('max_total_displacement_mm,',F10.3,',mm')
+*VWRITE,N_SHELL_TOT
+('shell_elems,',F10.0,',count')
+*VWRITE,M_SH_TOT
+('shell_mass_kg,',F10.2,',kg')
+*VWRITE,DK_ALLOW
+('shell_allow_mpa,',F10.2,',MPa')
+*VWRITE,SH_LC1_P35
+('shell_lc1_p35_mpa,',F10.3,',MPa')
+*VWRITE,SH_LC7_P35
+('shell_lc7_p35_mpa,',F10.3,',MPa')
+*VWRITE,WREL_P35
+('shell_lc7_p35_wrel_mm,',F10.3,',mm')
+*VWRITE,SH_LC7_P17
+('shell_lc7_p17_mpa,',F10.3,',MPa')
+*VWRITE,WREL_P17
+('shell_lc7_p17_wrel_mm,',F10.3,',mm')
+*VWRITE,SH_LC7_P11
+('shell_lc7_p11_mpa,',F10.3,',MPa')
+*VWRITE,SH_LC7_P18
+('shell_lc7_p18_mpa,',F10.3,',MPa')
+*VWRITE,SH_LC7_P16
+('shell_lc7_p16_mpa,',F10.3,',MPa')
 *CFCLOS
 FINISH
 
@@ -4548,32 +5481,36 @@ CTRL_DOM_ID = 5.5
 ('DOM_G5_PORTAL: SMIN=',F7.2,' SMAX=',F7.2,' DS=',F6.2,' R=',F6.3,' K3=(',F6.1,',nf=',F6.2,') K4=(',F6.1,',nf=',F6.2,') LIFE_1E4=',F8.1)
 *CFCLOS
 
-! --- [13] INTERACTIVE ANSYS GUI AUTO-CONTOUR DISPLAY (Skipped automatically in -b batch mode) ---
+! --- [13] INTERACTIVE ANSYS GUI AUTO-DISPLAY (Never disrupted by /SHOW,PNG; handles DO_MODAL=0 & 1!) ---
 *GET,IS_INTR,ACTIVE,0,INT
-*IF,IS_INTR,EQ,2,THEN
+*IF,IS_INTR,NE,0,THEN
     /POST1
-    /SHOW,TERM
     /RGB,INDEX,100,100,100,0
+    /RGB,INDEX,80,80,80,13
+    /RGB,INDEX,60,60,60,14
     /RGB,INDEX,0,0,0,15
     /ESHAPE,1
-    /DSCALE,1,OFF
-    /VIEW,1,1.0,0.55,1.25
+    /TYPE,1,3
+    /SHADE,1,1
+    /DSCALE,1,AUTO
+    /VIEW,1,1.0,0.48,1.25
     /VUP,1,Y
     /AUTO,1
-    CMSEL,S,DOM_G1_UPPER
-    CMSEL,A,DOM_G2_LOWER
-    CMSEL,A,DOM_G2_COL70
-    CMSEL,A,DOM_G3_WEB50
-    CMSEL,A,DOM_G3_FIXED
-    CMSEL,A,DOM_G4_TOWER50
+    ALLSEL,ALL
+    ESEL,S,TYPE,,1
+    ESEL,A,TYPE,,3
     NSLE,S
-    *IF,DO_FATIGUE,EQ,1,THEN
-        SET,5
-        /TITLE,JC-GD-NG 3D Fatigue Cyclic Stress Range Delta-Sigma (MPa, LC6<->LC1)
+    *IF,DO_MODAL,EQ,1,THEN
+        SET,1,1
+        /TITLE,JC-GD-NG Full Vehicle (BEAM188 + 29 SHELL181 Plates) - Mode 1 Natural Frequency
     *ELSE
-        SET,2
-        /TITLE,JC-GD-NG LC2 3D Equivalent Stress (MPa)
+        SET,1
+        /TITLE,JC-GD-NG Full Vehicle (BEAM188 + 29 SHELL181 Plates) - LC1 3D Displacement (mm)
     *ENDIF
-    PLNSOL,S,EQV,0
+    PLNSOL,U,SUM,0
     ALLSEL,ALL
 *ENDIF
+
+! Restore interactive command echo in ANSYS GUI before finishing
+/GOPR
+FINISH
