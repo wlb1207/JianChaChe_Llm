@@ -717,8 +717,8 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="KeyBtnBorder"
                                             Padding="9,5"
-                                            Background="#FFFFF7ED"
-                                            BorderBrush="#FFFDBA74"
+                                            Background="#FFFFFBEB"
+                                            BorderBrush="#FFFDE68A"
                                             BorderThickness="1"
                                             CornerRadius="13">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -727,14 +727,14 @@
                                                        Text="配置 Key"
                                                        FontSize="12"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#FFC2410C"
+                                                       Foreground="#FFB45309"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="KeyBtnBorder" Property="Background" Value="#FFFFEDD5" />
-                                            <Setter TargetName="KeyBtnBorder" Property="BorderBrush" Value="#FFFB923C" />
+                                            <Setter TargetName="KeyBtnBorder" Property="Background" Value="#FFFEF3C7" />
+                                            <Setter TargetName="KeyBtnBorder" Property="BorderBrush" Value="#FFFCD34D" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -962,7 +962,7 @@
                                         </Button>
                                     </StackPanel>
                                 </Border>
-                                <Button Margin="0,0,8,0"
+                                <Button Margin="0,0,6,0"
                                         Cursor="Hand"
                                         FocusVisualStyle="{x:Null}"
                                         VerticalAlignment="Center"
@@ -971,61 +971,62 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="SideChatPillBorder"
-                                                    Padding="10,4.5"
+                                                    Padding="8.5,4"
                                                     CornerRadius="12"
-                                                    Background="#FFF0F9FF"
-                                                    BorderBrush="#FFBAE6FD"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFCBD5E1"
                                                     BorderThickness="1">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Ellipse x:Name="SideChatDot"
                                                              Width="6"
                                                              Height="6"
                                                              Margin="0,0,5,0"
-                                                             Fill="#FF0284C7"
+                                                             Fill="#FF64748B"
                                                              VerticalAlignment="Center" />
                                                     <TextBlock x:Name="SideChatLabel"
-                                                               FontSize="11.5"
+                                                               FontSize="11.2"
                                                                FontWeight="SemiBold"
-                                                               Foreground="#FF0369A1"
+                                                               Foreground="#FF1E293B"
                                                                Text="侧边追问" />
                                                     <TextBlock x:Name="SideChatKey"
                                                                Margin="4,0,0,0"
-                                                               FontSize="10.5"
+                                                               FontSize="10.2"
                                                                Foreground="#FF64748B"
                                                                Text="Ctrl+E" />
                                                 </StackPanel>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FFE0F2FE" />
-                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF38BDF8" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FFF1F5F9" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF94A3B8" />
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsSideChatPanelExpanded}" Value="True">
-                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FF1E293B" />
-                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF1E293B" />
-                                                    <Setter TargetName="SideChatDot" Property="Fill" Value="#FF38BDF8" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="SideChatPillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="SideChatDot" Property="Fill" Value="#FF93C5FD" />
                                                     <Setter TargetName="SideChatLabel" Property="Foreground" Value="#FFFFFFFF" />
-                                                    <Setter TargetName="SideChatKey" Property="Foreground" Value="#FF94A3B8" />
+                                                    <Setter TargetName="SideChatKey" Property="Foreground" Value="#FFBFDBFE" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Button.Template>
                                 </Button>
-                                <Button Height="29"
-                                        Padding="12,0"
-                                        FontSize="12"
+                                <Button Height="28"
+                                        Padding="10,0"
+                                        FontSize="11.5"
                                         Content="+ 新建跟进对话"
                                         ToolTip="在当前设计方案下按主题新开独立对话（共享当前三维模型与用材，方便区分选材/改模/仿真；当前已是空白对话时将自动复用）"
                                         Command="{Binding CreateNewConversationCommand}" />
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                 <TextBlock FontSize="14.5"
                                            FontWeight="SemiBold"
                                            Foreground="#FF334155"
                                            VerticalAlignment="Center"
+                                           Margin="0,2,4,2"
                                            Text="设计对话" />
                                 <!-- Phase 1 + Task 4: Interactive Design Stage & 2D Release Delivery Drawer Toggle Pill -->
-                                <Button Margin="10,0,0,0"
+                                <Button Margin="5,2,0,2"
                                         Cursor="Hand"
                                         FocusVisualStyle="{x:Null}"
                                         VerticalAlignment="Center"
@@ -1034,40 +1035,49 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="StagePillBorder"
-                                                    Padding="9,3"
+                                                    Padding="8.5,3"
                                                     CornerRadius="11"
-                                                    Background="#FFF0F9FF"
-                                                    BorderBrush="#FFBAE6FD"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFCBD5E1"
                                                     BorderThickness="1">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="StageDot"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF64748B"
+                                                             VerticalAlignment="Center" />
                                                     <TextBlock x:Name="StagePillText"
                                                                FontSize="11"
                                                                FontWeight="SemiBold"
-                                                               Foreground="#FF0369A1"
+                                                               Foreground="#FF1E293B"
                                                                Text="{Binding ActiveProjectStageBadge}" />
                                                     <TextBlock x:Name="StagePillChevron"
                                                                Text=" ▸"
-                                                               FontSize="11"
+                                                               FontSize="10.8"
                                                                FontWeight="Bold"
-                                                               Foreground="#FF0284C7"
+                                                               Foreground="#FF64748B"
                                                                VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding ActiveProjectIsFrozen}" Value="True">
-                                                    <Setter TargetName="StagePillBorder" Property="Background" Value="#FFECFDF5" />
-                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF6EE7B7" />
-                                                    <Setter TargetName="StagePillText" Property="Foreground" Value="#FF047857" />
-                                                    <Setter TargetName="StagePillChevron" Property="Foreground" Value="#FF059669" />
+                                                    <Setter TargetName="StagePillBorder" Property="Background" Value="#FFF0FDF4" />
+                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF86EFAC" />
+                                                    <Setter TargetName="StageDot" Property="Fill" Value="#FF15803D" />
+                                                    <Setter TargetName="StagePillText" Property="Foreground" Value="#FF166534" />
+                                                    <Setter TargetName="StagePillChevron" Property="Foreground" Value="#FF15803D" />
                                                 </DataTrigger>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF38BDF8" />
+                                                    <Setter TargetName="StagePillBorder" Property="Background" Value="#FFF1F5F9" />
+                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF94A3B8" />
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsReleasePanelExpanded}" Value="True">
-                                                    <Setter TargetName="StagePillBorder" Property="Background" Value="#FF1E293B" />
-                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF1E293B" />
+                                                    <Setter TargetName="StagePillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="StagePillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="StageDot" Property="Fill" Value="#FF93C5FD" />
                                                     <Setter TargetName="StagePillText" Property="Foreground" Value="#FFFFFFFF" />
-                                                    <Setter TargetName="StagePillChevron" Property="Foreground" Value="#FF6EE7B7" />
+                                                    <Setter TargetName="StagePillChevron" Property="Foreground" Value="#FFBFDBFE" />
                                                     <Setter TargetName="StagePillChevron" Property="Text" Value=" ◂" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
@@ -1075,7 +1085,7 @@
                                     </Button.Template>
                                 </Button>
                                 <!-- Phase 1: Right-Side Branch Material Studio Toggle Button -->
-                                <Button Margin="8,0,0,0"
+                                <Button Margin="5,2,0,2"
                                         Cursor="Hand"
                                         FocusVisualStyle="{x:Null}"
                                         VerticalAlignment="Center"
@@ -1084,42 +1094,42 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="MatPillBorder"
-                                                    Padding="10,3.5"
-                                                    CornerRadius="12"
-                                                    Background="#FFEEF2FF"
-                                                    BorderBrush="#FFC7D2FE"
+                                                    Padding="8.5,3"
+                                                    CornerRadius="11"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFCBD5E1"
                                                     BorderThickness="1">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Ellipse x:Name="MatDot"
-                                                             Width="6.5"
-                                                             Height="6.5"
-                                                             Margin="0,0,6,0"
-                                                             Fill="#FF4F46E5"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF64748B"
                                                              VerticalAlignment="Center" />
                                                     <TextBlock x:Name="MatLabel"
-                                                               FontSize="11.5"
+                                                               FontSize="11"
                                                                FontWeight="SemiBold"
-                                                               Foreground="#FF312E81"
+                                                               Foreground="#FF1E293B"
                                                                Text="{Binding ActiveProjectMaterialShortBadge}" />
                                                     <TextBlock x:Name="MatChevron"
                                                                Text=" ▸"
-                                                               FontSize="11"
-                                                               Foreground="#FF4F46E5"
+                                                               FontSize="10.8"
+                                                               Foreground="#FF64748B"
                                                                FontWeight="Bold"
                                                                VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FFE0E7FF" />
-                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF818CF8" />
+                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FFF1F5F9" />
+                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF94A3B8" />
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsMaterialConfigPanelExpanded}" Value="True">
-                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FF1E293B" />
-                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF1E293B" />
-                                                    <Setter TargetName="MatDot" Property="Fill" Value="#FF818CF8" />
+                                                    <Setter TargetName="MatPillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="MatPillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="MatDot" Property="Fill" Value="#FF93C5FD" />
                                                     <Setter TargetName="MatLabel" Property="Foreground" Value="#FFFFFFFF" />
-                                                    <Setter TargetName="MatChevron" Property="Foreground" Value="#FFC7D2FE" />
+                                                    <Setter TargetName="MatChevron" Property="Foreground" Value="#FFBFDBFE" />
                                                     <Setter TargetName="MatChevron" Property="Text" Value=" ◂" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
@@ -1127,7 +1137,7 @@
                                     </Button.Template>
                                 </Button>
                                 <!-- 模块 5：右侧「整车 8 大部位规格对照与截面力学实时微调」抽屉开关 -->
-                                <Button Margin="8,0,0,0"
+                                <Button Margin="5,2,0,2"
                                         Cursor="Hand"
                                         FocusVisualStyle="{x:Null}"
                                         VerticalAlignment="Center"
@@ -1136,49 +1146,101 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="ParamPillBorder"
-                                                    Padding="10,3.5"
-                                                    CornerRadius="12"
-                                                    Background="#FFFFF7ED"
-                                                    BorderBrush="#FFFED7AA"
+                                                    Padding="8.5,3"
+                                                    CornerRadius="11"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFCBD5E1"
                                                     BorderThickness="1">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Ellipse x:Name="ParamDot"
-                                                             Width="6.5"
-                                                             Height="6.5"
-                                                             Margin="0,0,6,0"
-                                                             Fill="#FFEA580C"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF64748B"
                                                              VerticalAlignment="Center" />
                                                     <TextBlock x:Name="ParamLabel"
-                                                               FontSize="11.5"
+                                                               FontSize="11"
                                                                FontWeight="SemiBold"
-                                                               Foreground="#FF9A3412"
+                                                               Foreground="#FF1E293B"
                                                                Text="{Binding ActiveParameterShortBadge}" />
                                                     <TextBlock x:Name="ParamChevron"
                                                                Text=" ▸"
-                                                               FontSize="11"
-                                                               Foreground="#FFEA580C"
+                                                               FontSize="10.8"
+                                                               Foreground="#FF64748B"
                                                                FontWeight="Bold"
                                                                VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="ParamPillBorder" Property="Background" Value="#FFFEF3C7" />
-                                                    <Setter TargetName="ParamPillBorder" Property="BorderBrush" Value="#FFFBBF24" />
+                                                    <Setter TargetName="ParamPillBorder" Property="Background" Value="#FFF1F5F9" />
+                                                    <Setter TargetName="ParamPillBorder" Property="BorderBrush" Value="#FF94A3B8" />
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsParameterWorkbenchExpanded}" Value="True">
-                                                    <Setter TargetName="ParamPillBorder" Property="Background" Value="#FF1E293B" />
-                                                    <Setter TargetName="ParamPillBorder" Property="BorderBrush" Value="#FF1E293B" />
-                                                    <Setter TargetName="ParamDot" Property="Fill" Value="#FFFB923C" />
+                                                    <Setter TargetName="ParamPillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="ParamPillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="ParamDot" Property="Fill" Value="#FF93C5FD" />
                                                     <Setter TargetName="ParamLabel" Property="Foreground" Value="#FFFFFFFF" />
-                                                    <Setter TargetName="ParamChevron" Property="Foreground" Value="#FFFED7AA" />
+                                                    <Setter TargetName="ParamChevron" Property="Foreground" Value="#FFBFDBFE" />
                                                     <Setter TargetName="ParamChevron" Property="Text" Value=" ◂" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Button.Template>
                                 </Button>
-                                <TextBlock Margin="10,0,0,0"
+                                <!-- 模块 6：右侧「工程知识与 FEA 经验数据库中心」抽屉开关 -->
+                                <Button Margin="5,2,0,2"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ToggleDatabaseCenterCommand}"
+                                        ToolTip="点击打开/关闭右侧「工程知识与 FEA 经验数据库中心」（SQLite WAL 十表样本库 / CBR 案例检索 / 代理模型误差追踪 / 工程台账导出）">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="DbPillBorder"
+                                                    Padding="8.5,3"
+                                                    CornerRadius="11"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFCBD5E1"
+                                                    BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="DbDot"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF64748B"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="DbLabel"
+                                                               FontSize="11"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#FF1E293B"
+                                                               Text="{Binding DatabaseSummaryBadge}" />
+                                                    <TextBlock x:Name="DbChevron"
+                                                               Text=" ▸"
+                                                               FontSize="10.8"
+                                                               Foreground="#FF64748B"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="DbPillBorder" Property="Background" Value="#FFF1F5F9" />
+                                                    <Setter TargetName="DbPillBorder" Property="BorderBrush" Value="#FF94A3B8" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsDatabaseCenterPanelExpanded}" Value="True">
+                                                    <Setter TargetName="DbPillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="DbPillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="DbDot" Property="Fill" Value="#FF93C5FD" />
+                                                    <Setter TargetName="DbLabel" Property="Foreground" Value="#FFFFFFFF" />
+                                                    <Setter TargetName="DbChevron" Property="Foreground" Value="#FFBFDBFE" />
+                                                    <Setter TargetName="DbChevron" Property="Text" Value=" ◂" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <TextBlock Margin="8,2,0,2"
                                            FontSize="12"
                                            Foreground="#FF94A3B8"
                                            VerticalAlignment="Center"
@@ -1194,7 +1256,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                            </StackPanel>
+                            </WrapPanel>
                         </DockPanel>
                     </Border>
 
@@ -1705,17 +1767,17 @@
                                                         <Border x:Name="CustLinkBorder"
                                                                 Padding="9,3"
                                                                 CornerRadius="7"
-                                                                Background="#FFEEF2FF"
-                                                                BorderBrush="#FFC7D2FE"
+                                                                Background="#FFEFF6FF"
+                                                                BorderBrush="#FFBFDBFE"
                                                                 BorderThickness="1">
                                                             <TextBlock Text="按部位单独自定义 / AI 查新牌号 ▸"
                                                                        FontSize="11"
                                                                        FontWeight="SemiBold"
-                                                                       Foreground="#FF3730A3" />
+                                                                       Foreground="#FF0F4C81" />
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="CustLinkBorder" Property="Background" Value="#FFE0E7FF" />
+                                                                <Setter TargetName="CustLinkBorder" Property="Background" Value="#FFDBEAFE" />
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -1825,9 +1887,9 @@
                                                         <Border x:Name="WCard" Padding="11,8" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="9">
                                                             <StackPanel>
                                                                 <DockPanel>
-                                                                    <TextBlock x:Name="WCheck" DockPanel.Dock="Right" Text="✓ 已选" FontSize="10.5" FontWeight="Bold" Foreground="#FF4338CA" Visibility="Collapsed" />
+                                                                    <TextBlock x:Name="WCheck" DockPanel.Dock="Right" Text="✓ 已选" FontSize="10.5" FontWeight="Bold" Foreground="#FF0F4C81" Visibility="Collapsed" />
                                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                        <Ellipse Width="7.5" Height="7.5" Fill="#FF4F46E5" Margin="0,0,6,0" />
+                                                                        <Ellipse Width="7.5" Height="7.5" Fill="#FF0F4C81" Margin="0,0,6,0" />
                                                                         <TextBlock Text="全铝桁架 + 钢门架超轻版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
                                                                     </StackPanel>
                                                                 </DockPanel>
@@ -1836,13 +1898,13 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsAlTrussSteelPortalPresetActive}" Value="True">
-                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF0F4C81" />
                                                                 <Setter TargetName="WCard" Property="BorderThickness" Value="1.6" />
-                                                                <Setter TargetName="WCard" Property="Background" Value="#FFEEF2FF" />
+                                                                <Setter TargetName="WCard" Property="Background" Value="#FFEFF6FF" />
                                                                 <Setter TargetName="WCheck" Property="Visibility" Value="Visible" />
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                                                <Setter TargetName="WCard" Property="BorderBrush" Value="#FF0F4C81" />
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -1867,8 +1929,8 @@
                                 <!-- 大模型 ReAct 多轮自主寻优直达横幅（置于场景卡片上方，开屏可见，不影响 4 张 ScenarioCards 结构） -->
                                 <Button Margin="0,0,8,8"
                                         Padding="13,9"
-                                        Background="#FFF5F3FF"
-                                        BorderBrush="#FFC4B5FD"
+                                        Background="#FFF0F7FF"
+                                        BorderBrush="#FFBFDBFE"
                                         Style="{StaticResource ScenarioTaskCardButtonStyle}"
                                         Command="{Binding SendQuickPromptCommand}"
                                         CommandParameter="启动大模型自主多轮寻优：结合当前选定材料与结构，在满足全部国标红线前提下自动迭代并调用本机 ANSYS 实算与云图反思，找出综合最优轻量化方案">
@@ -1877,7 +1939,7 @@
                                                 Margin="12,0,0,0"
                                                 Padding="11,5"
                                                 CornerRadius="8"
-                                                Background="#FF6D28D9"
+                                                Background="#FF0F4C81"
                                                 VerticalAlignment="Center">
                                             <TextBlock FontSize="11.5"
                                                        FontWeight="SemiBold"
@@ -1889,22 +1951,22 @@
                                                 <Border Margin="0,0,8,2"
                                                         Padding="7,2"
                                                         CornerRadius="6"
-                                                        Background="#FFEDE9FE">
+                                                        Background="#FFE0F2FE">
                                                     <TextBlock FontSize="10.5"
                                                                FontWeight="SemiBold"
-                                                               Foreground="#FF5B21B6"
+                                                               Foreground="#FF0F4C81"
                                                                Text="🤖 LLM Agent · ReAct 自主闭环" />
                                                 </Border>
                                                 <TextBlock Margin="0,0,0,2"
                                                            FontSize="13"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#FF1E1B4B"
+                                                           Foreground="#FF0F172A"
                                                            VerticalAlignment="Center"
                                                            Text="大模型自主多轮寻优（自动拟参 → 护栏自修正 → ANSYS 实算 → 云图迭代）" />
                                             </WrapPanel>
                                             <TextBlock Margin="0,3,0,0"
                                                        FontSize="11.5"
-                                                       Foreground="#FF5B21B6"
+                                                       Foreground="#FF334155"
                                                        TextWrapping="Wrap"
                                                        Text="由云端大模型自主拟定整车 8 域参数并闭环驱动本机 ANSYS 18.0 实算与 3D 云图反思（最多 3 轮），自动收敛至合规最优方案。" />
                                         </StackPanel>
@@ -2331,8 +2393,8 @@
                                                                             <Setter Property="BorderBrush" Value="#FF7DD3FC" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding SourceKind}" Value="LlmAgent">
-                                                                            <Setter Property="Background" Value="#FFEDE9FE" />
-                                                                            <Setter Property="BorderBrush" Value="#FFC4B5FD" />
+                                                                            <Setter Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter Property="BorderBrush" Value="#FF93C5FD" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding SourceKind}" Value="LocalEngine">
                                                                             <Setter Property="Background" Value="#FFF1F5F9" />
@@ -2353,7 +2415,7 @@
                                                                                 <Setter Property="Foreground" Value="#FF0369A1" />
                                                                             </DataTrigger>
                                                                             <DataTrigger Binding="{Binding SourceKind}" Value="LlmAgent">
-                                                                                <Setter Property="Foreground" Value="#FF5B21B6" />
+                                                                                <Setter Property="Foreground" Value="#FF0F4C81" />
                                                                             </DataTrigger>
                                                                             <DataTrigger Binding="{Binding SourceKind}" Value="LocalEngine">
                                                                                 <Setter Property="Foreground" Value="#FF475569" />
@@ -3284,7 +3346,7 @@
                         </Button>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF818CF8" Margin="0,0,8,0" />
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF38BDF8" Margin="0,0,8,0" />
                                 <TextBlock Text="分部位材料配置"
                                            FontSize="14"
                                            FontWeight="SemiBold"
@@ -3388,9 +3450,9 @@
                                     <Border x:Name="SidePresetCard" Padding="11,9" Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10">
                                         <StackPanel>
                                             <DockPanel>
-                                                <TextBlock x:Name="SideMark" DockPanel.Dock="Right" Text="✓ 当前" FontSize="10.5" FontWeight="Bold" Foreground="#FF4338CA" Visibility="Collapsed" />
+                                                <TextBlock x:Name="SideMark" DockPanel.Dock="Right" Text="✓ 当前" FontSize="10.5" FontWeight="Bold" Foreground="#FF0F4C81" Visibility="Collapsed" />
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Ellipse Width="8" Height="8" Fill="#FF4F46E5" Margin="0,0,7,0" />
+                                                    <Ellipse Width="8" Height="8" Fill="#FF0F4C81" Margin="0,0,7,0" />
                                                     <TextBlock Text="全铝桁架 + 钢门架超轻版" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
                                                 </StackPanel>
                                             </DockPanel>
@@ -3399,13 +3461,13 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsAlTrussSteelPortalPresetActive}" Value="True">
-                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF0F4C81" />
                                             <Setter TargetName="SidePresetCard" Property="BorderThickness" Value="1.5" />
-                                            <Setter TargetName="SidePresetCard" Property="Background" Value="#FFEEF2FF" />
+                                            <Setter TargetName="SidePresetCard" Property="Background" Value="#FFEFF6FF" />
                                             <Setter TargetName="SideMark" Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF4F46E5" />
+                                            <Setter TargetName="SidePresetCard" Property="BorderBrush" Value="#FF0F4C81" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -3672,18 +3734,18 @@
                                         Command="{Binding SearchCustomMaterialWithAiCommand}">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
-                                            <Border x:Name="SideAiBtn" CornerRadius="8" Background="#FFEEF2FF" BorderBrush="#FFC7D2FE" BorderThickness="1">
+                                            <Border x:Name="SideAiBtn" CornerRadius="8" Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1">
                                                 <TextBlock Text="AI 检索并复核入库"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#FF3730A3"
+                                                           Foreground="#FF0F4C81"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center" />
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="SideAiBtn" Property="Background" Value="#FFE0E7FF" />
-                                                    <Setter TargetName="SideAiBtn" Property="BorderBrush" Value="#FF818CF8" />
+                                                    <Setter TargetName="SideAiBtn" Property="Background" Value="#FFDBEAFE" />
+                                                    <Setter TargetName="SideAiBtn" Property="BorderBrush" Value="#FF60A5FA" />
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -4743,7 +4805,7 @@
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="4" Height="14" CornerRadius="2" Background="#FFFB923C" Margin="0,0,8,0" />
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF38BDF8" Margin="0,0,8,0" />
                                 <TextBlock Text="整车尺寸规格与刚度配置" FontSize="14" FontWeight="SemiBold" Foreground="White" />
                             </StackPanel>
                             <TextBlock Margin="12,3,0,0"
@@ -4803,6 +4865,64 @@
                                 </DockPanel>
                                 <TextBlock Margin="25,4,0,0" FontSize="10.6" Foreground="#FF334155" TextWrapping="Wrap" LineHeight="15.5"
                                            Text="{Binding WorkbenchRedlineStatusText}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- DFM 可制造性约束：GB/T 6728-2025 国标现货规格锁档开关 + 一键圆整 -->
+                        <Border CornerRadius="9" Padding="10,7" BorderThickness="1" Margin="0,0,0,11"
+                                ToolTip="{Binding ManufacturabilityDetailTooltip}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#FFF8FAFC" />
+                                    <Setter Property="BorderBrush" Value="#FFCBD5E1" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasNonStandardStockWarning}" Value="True">
+                                            <Setter Property="Background" Value="#FFFFFBEB" />
+                                            <Setter Property="BorderBrush" Value="#FFFDE68A" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Height="22" Margin="6,0,0,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                            Visibility="{Binding HasNonStandardStockWarning, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                            Command="{Binding SnapDraftToGbT6728Command}"
+                                            ToolTip="将全部非标方矩管与板厚一键圆整至最近的 GB/T 6728-2025 现货规格">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="SnapBg" Padding="8,0" CornerRadius="5" Background="#FF0F4C81">
+                                                    <TextBlock Text="📐 一键圆整国标" FontSize="9.6" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="SnapBg" Property="Background" Value="#FF0B3B66" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                    <CheckBox Content="锁定 GB/T 6728 国标现货规格"
+                                              FontSize="10.8"
+                                              FontWeight="SemiBold"
+                                              Foreground="#FF0F172A"
+                                              VerticalAlignment="Center"
+                                              IsChecked="{Binding IsStandardCatalogLocked}"
+                                              ToolTip="开启时 +/- 仅在国标现货方矩管与标准板厚之间跳档，防止设计出市场买不到的非标管；取消勾选可做理论非标探索" />
+                                </DockPanel>
+                                <TextBlock Margin="20,3,0,0" FontSize="9.8" TextWrapping="Wrap"
+                                           Text="{Binding ManufacturabilityStatusText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#FF475569" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasNonStandardStockWarning}" Value="True">
+                                                    <Setter Property="Foreground" Value="#FFB45309" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </Border>
 
@@ -5495,7 +5615,7 @@
                         <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,10" Margin="0,0,0,9">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
-                                    <Ellipse Width="7" Height="7" Fill="#FF4F46E5" Margin="0,0,6,0" />
+                                    <Ellipse Width="7" Height="7" Fill="#FF0F4C81" Margin="0,0,6,0" />
                                     <TextBlock Text="④ 走道花纹板 · 护栏 · 法兰 · 额定活载" FontSize="11.8" FontWeight="SemiBold" Foreground="#FF0F172A" />
                                 </StackPanel>
 
@@ -5511,7 +5631,7 @@
                                                     <Style TargetType="Button" BasedOn="{StaticResource WorkbenchPillBtnBaseStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsPlateUnifiedMode}" Value="True">
-                                                                <Setter Property="Background" Value="#FF4F46E5" />
+                                                                <Setter Property="Background" Value="#FF0F4C81" />
                                                                 <Setter Property="Foreground" Value="White" />
                                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                                             </DataTrigger>
@@ -5527,7 +5647,7 @@
                                                     <Style TargetType="Button" BasedOn="{StaticResource WorkbenchPillBtnBaseStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsPlateSplitMode}" Value="True">
-                                                                <Setter Property="Background" Value="#FF4F46E5" />
+                                                                <Setter Property="Background" Value="#FF0F4C81" />
                                                                 <Setter Property="Foreground" Value="White" />
                                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                                             </DataTrigger>
@@ -5586,7 +5706,7 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="中部水平主平台板（35号）" FontSize="9.9" Foreground="#FF4338CA" FontWeight="Medium" Margin="1,0,0,3" />
+                                            <TextBlock Text="中部水平主平台板（35号）" FontSize="9.9" Foreground="#FF0F4C81" FontWeight="Medium" Margin="1,0,0,3" />
                                             <Border>
                                                 <Border.Style>
                                                     <Style TargetType="Border" BasedOn="{StaticResource WorkbenchCapsuleBorderBaseStyle}">
@@ -5607,7 +5727,7 @@
                                             </Border>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="两侧斜坡踏步板（桁架2/3）" FontSize="9.9" Foreground="#FF4338CA" FontWeight="Medium" Margin="1,0,0,3" />
+                                            <TextBlock Text="两侧斜坡踏步板（桁架2/3）" FontSize="9.9" Foreground="#FF0F4C81" FontWeight="Medium" Margin="1,0,0,3" />
                                             <Border>
                                                 <Border.Style>
                                                     <Style TargetType="Border" BasedOn="{StaticResource WorkbenchCapsuleBorderBaseStyle}">
@@ -5634,7 +5754,7 @@
                                             <ColumnDefinition Width="136" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="1,0,8,0">
-                                            <TextBlock Text="防坠踢脚板（5件 / 273.7 kg）" FontSize="9.9" Foreground="#FF0F766E" FontWeight="Medium" />
+                                            <TextBlock Text="防坠踢脚板（5件 / 273.7 kg）" FontSize="9.9" Foreground="#FF334155" FontWeight="Medium" />
                                             <TextBlock Text="非踩踏挡脚区 · 可独立减薄至 2.0~4.0 mm 省重" FontSize="9.4" Foreground="#FF64748B" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <Border Grid.Column="1">
@@ -5684,12 +5804,12 @@
                                                     ToolTip="按当前走道板材质与 3.5 kN 局部踩踏许用应力自动计算最薄安全板厚，并独立减薄防坠踢脚板">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="AutoPlateBtnBg" Background="#FF4F46E5" CornerRadius="5" Padding="7,3">
+                                                        <Border x:Name="AutoPlateBtnBg" Background="#FF0F4C81" CornerRadius="5" Padding="7,3">
                                                             <TextBlock Text="✨ 配最薄安全厚" FontSize="9.6" FontWeight="SemiBold" Foreground="White" />
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="AutoPlateBtnBg" Property="Background" Value="#FF4338CA" />
+                                                                <Setter TargetName="AutoPlateBtnBg" Property="Background" Value="#FF0B3B66" />
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -6090,22 +6210,24 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 分区卡片 ⑥：整车造价/安全审计实时预检 + 多方案横向 Pareto 对比 -->
+                        <!-- 分区卡片 ⑥：结构估价/安全初筛 + 多方案横向 Pareto 对比 -->
                         <Border Background="White" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="11,10" Margin="0,9,0,0">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                                    <Ellipse Width="7" Height="7" Fill="#FF0284C7" Margin="0,0,6,0" />
-                                    <TextBlock Text="⑥ 整车造价安全预检 · 多方案横向 Pareto 对比" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" />
+                                    <Ellipse Width="7" Height="7" Fill="#FF0F4C81" Margin="0,0,6,0" />
+                                    <TextBlock Text="⑥ 结构估价与安全初筛 · 多方案横向 Pareto 对比" FontSize="11.4" FontWeight="SemiBold" Foreground="#FF0F172A" />
                                 </StackPanel>
 
-                                <Border Background="#FFF0F9FF" BorderBrush="#FFBAE6FD" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,0,0,7">
-                                    <TextBlock Text="{Binding WorkbenchCostAndSafetyText}" FontSize="10" FontWeight="Medium" Foreground="#FF0369A1" TextWrapping="Wrap" />
+                                <Border Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,0,0,7"
+                                        ToolTip="{Binding WorkbenchCostAndSafetyTooltip}">
+                                    <TextBlock Text="{Binding WorkbenchCostAndSafetyText}" FontSize="9.8" FontWeight="Medium" Foreground="#FF0F4C81" TextWrapping="Wrap" />
                                 </Border>
 
                                 <ItemsControl ItemsSource="{Binding SchemeComparisonRows}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="7" Padding="8,6" Margin="0,0,0,6">
+                                            <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="7" Padding="8,6" Margin="0,0,0,6"
+                                                    ToolTip="{Binding CardTooltip}">
                                                 <StackPanel>
                                                     <DockPanel Margin="0,0,0,4">
                                                         <Button DockPanel.Dock="Right"
@@ -6117,49 +6239,49 @@
                                                             <Button.Template>
                                                                 <ControlTemplate TargetType="Button">
                                                                     <Border x:Name="LoadRowBtnBg" Background="White" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="5" Padding="7,2.5">
-                                                                        <TextBlock Text="载入参数" FontSize="9.5" FontWeight="SemiBold" Foreground="#FF0F5A99" />
+                                                                        <TextBlock Text="载入参数" FontSize="9.5" FontWeight="SemiBold" Foreground="#FF0F4C81" />
                                                                     </Border>
                                                                     <ControlTemplate.Triggers>
                                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                                            <Setter TargetName="LoadRowBtnBg" Property="Background" Value="#FFE0F2FE" />
-                                                                            <Setter TargetName="LoadRowBtnBg" Property="BorderBrush" Value="#FF0284C7" />
+                                                                            <Setter TargetName="LoadRowBtnBg" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="LoadRowBtnBg" Property="BorderBrush" Value="#FF0F4C81" />
                                                                         </Trigger>
                                                                     </ControlTemplate.Triggers>
                                                                 </ControlTemplate>
                                                             </Button.Template>
                                                         </Button>
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <Border Background="#FFE0E7FF" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding SourceBadge}" FontSize="8.8" FontWeight="SemiBold" Foreground="#FF3730A3" />
+                                                            <Border Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding SourceBadge}" FontSize="8.8" FontWeight="SemiBold" Foreground="#FF0F4C81" />
                                                             </Border>
                                                             <TextBlock Text="{Binding Title}" FontSize="10.4" FontWeight="SemiBold" Foreground="#FF0F172A" TextTrimming="CharacterEllipsis" MaxWidth="200" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </DockPanel>
                                                     <UniformGrid Columns="3" Margin="0,0,0,2">
-                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
-                                                            <Run Text="总重 " Foreground="#FF64748B" /><Run Text="{Binding MassText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        <TextBlock FontSize="9.3" Foreground="#FF334155" ToolTip="下部悬吊桁架+走道板+护栏质量（不含上部约 499 kg H150 轨道门架与机电机构）">
+                                                            <Run Text="悬吊重 " Foreground="#FF64748B" /><Run Text="{Binding MassText, Mode=OneWay}" FontWeight="SemiBold" />
                                                         </TextBlock>
-                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
-                                                            <Run Text="造价 " Foreground="#FF64748B" /><Run Text="{Binding CostText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        <TextBlock FontSize="9.3" Foreground="#FF334155" ToolTip="主体金属结构材料+下料焊接涂装估算成本（不含行走机电与安装）">
+                                                            <Run Text="结构价 " Foreground="#FF64748B" /><Run Text="{Binding CostText, Mode=OneWay}" FontWeight="SemiBold" />
                                                         </TextBlock>
-                                                        <TextBlock FontSize="9.4" Foreground="#FF334155">
+                                                        <TextBlock FontSize="9.3" Foreground="#FF334155">
                                                             <Run Text="材质 " Foreground="#FF64748B" /><Run Text="{Binding MaterialShort, Mode=OneWay}" />
                                                         </TextBlock>
                                                     </UniformGrid>
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="1.22*" />
-                                                            <ColumnDefinition Width="1*" />
-                                                            <ColumnDefinition Width="1*" />
+                                                            <ColumnDefinition Width="1.15*" />
+                                                            <ColumnDefinition Width="1.06*" />
+                                                            <ColumnDefinition Width="1.12*" />
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" FontSize="9.2" Foreground="#FF475569" Margin="0,0,4,0">
+                                                        <TextBlock Grid.Column="0" FontSize="9.0" Foreground="#FF475569" Margin="0,0,3,0" TextTrimming="CharacterEllipsis">
                                                             <Run Text="LC2 " Foreground="#FF64748B" /><Run Text="{Binding Lc2Text, Mode=OneWay}" />
                                                         </TextBlock>
-                                                        <TextBlock Grid.Column="1" FontSize="9.2" Foreground="#FF475569" Margin="0,0,4,0">
+                                                        <TextBlock Grid.Column="1" FontSize="9.0" Foreground="#FF475569" Margin="0,0,3,0" TextTrimming="CharacterEllipsis">
                                                             <Run Text="踩踏 " Foreground="#FF64748B" /><Run Text="{Binding Lc7WalkwayText, Mode=OneWay}" />
                                                         </TextBlock>
-                                                        <TextBlock Grid.Column="2" FontSize="9.2" FontWeight="Medium">
-                                                            <Run Text="{Binding SafetyText, Mode=OneWay}" Foreground="#FF475569" /><Run Text=" · " Foreground="#FF94A3B8" /><Run Text="{Binding VerdictText, Mode=OneWay}" Foreground="#FF166534" />
+                                                        <TextBlock Grid.Column="2" FontSize="9.0" FontWeight="Medium" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding SafetyText, Mode=OneWay}" Foreground="#FF475569" /><Run Text=" · " Foreground="#FF94A3B8" /><Run Text="{Binding VerdictText, Mode=OneWay}" Foreground="{Binding VerdictFgHex, Mode=OneWay}" />
                                                         </TextBlock>
                                                     </Grid>
                                                 </StackPanel>
@@ -6225,6 +6347,511 @@
                             </Button.Template>
                         </Button>
                     </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 模块 6：右侧附属分支窗口 · 工程知识与 FEA 经验数据库中心 ==================== -->
+        <Border x:Name="DatabaseCenterDrawerRoot"
+                Grid.Column="3"
+                Width="424"
+                Margin="10,0,0,0"
+                Background="#FFF2F5FA"
+                BorderBrush="#FFCBD5E1"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True"
+                Visibility="{Binding IsDatabaseCenterPanelExpanded, Converter={StaticResource BoolToVis}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#FF0F172A" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Header（统一深钢灰顶栏风格） -->
+                <Border Grid.Row="0"
+                        Background="#FF1E293B"
+                        Padding="14,11,12,11">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF38BDF8" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="工程知识与 FEA 经验数据库中心"
+                                           FontSize="13.8"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FFFFFFFF" />
+                            </StackPanel>
+                            <TextBlock Text="SQLite WAL 嵌入式十表引擎 · 缓存/IDW标定/CBR案例/ReAct记忆"
+                                       FontSize="10.1"
+                                       Foreground="#FF94A3B8"
+                                       Margin="12,3,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Width="26" Height="26" Margin="0,0,5,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    ToolTip="刷新数据库统计与列表"
+                                    Command="{Binding RefreshDatabaseCenterCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="RefBg" CornerRadius="6" Background="#FF334155">
+                                            <TextBlock Text="↻" FontSize="12.5" FontWeight="Bold" Foreground="#FFE2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="RefBg" Property="Background" Value="#FF475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Width="26" Height="26" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    ToolTip="关闭数据库中心"
+                                    Command="{Binding ToggleDatabaseCenterCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="ClsBg" CornerRadius="6" Background="#FF334155">
+                                            <TextBlock Text="✕" FontSize="11.5" FontWeight="Bold" Foreground="#FFE2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ClsBg" Property="Background" Value="#FF475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- KPI Strip + Seed Meta -->
+                <StackPanel Grid.Row="1" Margin="12,10,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="9" Padding="9,7">
+                            <StackPanel>
+                                <TextBlock Text="FEA 实算样本" FontSize="9.8" Foreground="#FF64748B" />
+                                <TextBlock Text="{Binding DbKpiTotalSamplesText}" FontSize="17" FontWeight="Bold" Foreground="#FF0F172A" Margin="0,1,0,0" />
+                                <TextBlock Text="{Binding DbKpiSamplesSubText}" FontSize="9.2" Foreground="#FF15803D" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="9" Padding="9,7">
+                            <StackPanel>
+                                <TextBlock Text="指纹缓存命中" FontSize="9.8" Foreground="#FF64748B" />
+                                <TextBlock Text="{Binding DbKpiCacheHitText}" FontSize="17" FontWeight="Bold" Foreground="#FF0F4C81" Margin="0,1,0,0" />
+                                <TextBlock Text="{Binding DbKpiCasesSubText}" FontSize="9.2" Foreground="#FF475569" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="4" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="9" Padding="9,7">
+                            <StackPanel>
+                                <TextBlock Text="代理模型误差" FontSize="9.8" Foreground="#FF64748B" />
+                                <TextBlock Text="{Binding DbKpiMapeText}" FontSize="12.5" FontWeight="Bold" Foreground="#FF0F4C81" Margin="0,4,0,2" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding DbKpiMapeSubText}" FontSize="9.0" Foreground="#FF64748B" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Margin="0,7,0,0" Padding="9,5" CornerRadius="7" Background="#FFF1F5F9" BorderBrush="#FFCBD5E1" BorderThickness="1">
+                        <TextBlock Text="{Binding DbKpiSeedMetaText}" FontSize="9.6" Foreground="#FF334155" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Segmented Sub-Tabs -->
+                <Border Grid.Row="2" Margin="12,8,12,6" Padding="3" CornerRadius="9" Background="#FFE2E8F0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Height="28" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                Command="{Binding SelectDatabaseSubTabCommand}" CommandParameter="Samples">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="TabBg" CornerRadius="7" Background="Transparent">
+                                        <TextBlock x:Name="TabTxt" Text="📊 实算样本库" FontSize="11" FontWeight="SemiBold" Foreground="#FF475569" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsDbTabSamples}" Value="True">
+                                            <Setter TargetName="TabBg" Property="Background" Value="#FFFFFFFF" />
+                                            <Setter TargetName="TabTxt" Property="Foreground" Value="#FF0F4C81" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Grid.Column="1" Height="28" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                Command="{Binding SelectDatabaseSubTabCommand}" CommandParameter="Cases">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="TabBg" CornerRadius="7" Background="Transparent">
+                                        <TextBlock x:Name="TabTxt" Text="🏆 CBR 案例库" FontSize="11" FontWeight="SemiBold" Foreground="#FF475569" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsDbTabCases}" Value="True">
+                                            <Setter TargetName="TabBg" Property="Background" Value="#FFFFFFFF" />
+                                            <Setter TargetName="TabTxt" Property="Foreground" Value="#FF0F4C81" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Grid.Column="2" Height="28" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                Command="{Binding SelectDatabaseSubTabCommand}" CommandParameter="Materials">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="TabBg" CornerRadius="7" Background="Transparent">
+                                        <TextBlock x:Name="TabTxt" Text="💰 材质单价库" FontSize="11" FontWeight="SemiBold" Foreground="#FF475569" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsDbTabMaterials}" Value="True">
+                                            <Setter TargetName="TabBg" Property="Background" Value="#FFFFFFFF" />
+                                            <Setter TargetName="TabTxt" Property="Foreground" Value="#FF0F4C81" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Sub-Tab Body -->
+                <Grid Grid.Row="3" Margin="12,0,12,6">
+                    <!-- Tab 1: FEA Samples -->
+                    <Grid Visibility="{Binding IsDbTabSamples, Converter={StaticResource BoolToVis}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Filter Row -->
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0" Height="27" FontSize="11"
+                                      ItemsSource="{Binding DbMaterialFilterOptions}"
+                                      SelectedItem="{Binding DbSelectedMaterialFilter}" />
+                            <TextBox Grid.Column="2" Height="27" FontSize="11" Padding="7,4"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="按方案名、牌号或结论关键词检索"
+                                     Text="{Binding DbSearchKeyword, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox Grid.Column="4" VerticalAlignment="Center" Content="仅合规" FontSize="11"
+                                      Foreground="#FF334155"
+                                      IsChecked="{Binding DbCompliantOnlyFilter}" />
+                        </Grid>
+
+                        <TextBlock Grid.Row="1" Text="{Binding DbSamplesCountHeader}" FontSize="10" Foreground="#FF64748B" Margin="2,0,0,5" />
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding DatabaseSampleRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,2,7">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding SchemeLabel}" FontSize="11.3" FontWeight="SemiBold" Foreground="#FF0F172A" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" ToolTip="{Binding SchemeLabel}" />
+                                                    <Border Grid.Column="1" Padding="6,1.5" CornerRadius="6" Background="{Binding ComplianceBadgeBg}">
+                                                        <TextBlock Text="{Binding ComplianceBadge}" FontSize="9.8" FontWeight="SemiBold" Foreground="{Binding ComplianceBadgeFg}" />
+                                                    </Border>
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <Border Padding="5,1" CornerRadius="5" Background="{Binding SourceBadgeBg}" Margin="0,0,5,0">
+                                                        <TextBlock Text="{Binding SourceBadge}" FontSize="9.3" FontWeight="SemiBold" Foreground="{Binding SourceBadgeFg}" />
+                                                    </Border>
+                                                    <Border Padding="5,1" CornerRadius="5" Background="#FFF1F5F9">
+                                                        <TextBlock Text="{Binding MaterialBadge}" FontSize="9.3" Foreground="#FF334155" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SpecLine}" FontSize="10.0" Foreground="#FF475569" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                                <TextBlock Text="{Binding MetricsLine}" FontSize="10.2" FontWeight="SemiBold" Foreground="#FF1E293B" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                <Grid Margin="0,5,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding CostAndSafetyLine}" FontSize="9.6" Foreground="#FF64748B" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button Height="24" Padding="0" Margin="0,0,5,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                                                ToolTip="从数据库永久移除此条历史实算样本"
+                                                                Command="{Binding DataContext.DeleteDatabaseSampleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="DelBg" Padding="7,0" CornerRadius="6" Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1">
+                                                                        <TextBlock x:Name="DelTxt" Text="删除" FontSize="9.8" FontWeight="Medium" Foreground="#FF64748B" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="DelBg" Property="Background" Value="#FFFEF2F2" />
+                                                                            <Setter TargetName="DelBg" Property="BorderBrush" Value="#FFFECACA" />
+                                                                            <Setter TargetName="DelTxt" Property="Foreground" Value="#FFB91C1C" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                        <Button Height="24" Padding="0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                                                Command="{Binding DataContext.LoadDatabaseSampleToWorkbenchCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="LdBg" Padding="9,0" CornerRadius="6" Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1">
+                                                                        <TextBlock Text="载入到规格台" FontSize="10.2" FontWeight="SemiBold" Foreground="#FF0F4C81" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="LdBg" Property="Background" Value="#FFDBEAFE" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Tab 2: CBR Design Cases -->
+                    <ScrollViewer Visibility="{Binding IsDbTabCases, Converter={StaticResource BoolToVis}}"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding DatabaseCaseRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,2,7">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" TextWrapping="Wrap" Margin="0,0,6,0" />
+                                                <Border Grid.Column="1" Padding="6,1.5" CornerRadius="6" VerticalAlignment="Top" Background="{Binding ReleaseBadgeBg}">
+                                                    <TextBlock Text="{Binding ReleaseBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding ReleaseBadgeFg}" />
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding SceneTags}" FontSize="9.8" Foreground="#FF0F4C81" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding MetricsPreview}" FontSize="10.1" FontWeight="SemiBold" Foreground="#FF1E293B" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Notes}" FontSize="9.8" Foreground="#FF64748B" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            <Button HorizontalAlignment="Right" Height="24" Margin="0,5,0,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                                    Visibility="{Binding CanLoadToWorkbench, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.LoadDatabaseCaseToWorkbenchCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="CaseLdBg" Padding="9,0" CornerRadius="6" Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1">
+                                                            <TextBlock Text="一键复用到规格台" FontSize="10.2" FontWeight="SemiBold" Foreground="#FF0F4C81" VerticalAlignment="Center" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="CaseLdBg" Property="Background" Value="#FFDBEAFE" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Tab 3: Material Unit Prices -->
+                    <Grid Visibility="{Binding IsDbTabMaterials, Converter={StaticResource BoolToVis}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- 采购报价导入条 -->
+                        <Border Grid.Row="0" Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="8" Padding="9,6" Margin="0,0,2,7">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="基准参考单价 · 支持导入当期采购报价"
+                                           FontSize="9.8"
+                                           Foreground="#FF475569"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,6,0" />
+                                <Button Grid.Column="1" Height="24" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                        ToolTip="导入包含 牌号,单价(元/吨),制造系数 列的 CSV 采购报价表，一键覆盖造价核算基准"
+                                        Command="{Binding ImportMaterialQuoteCsvCommand}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="ImpBg" Padding="8,0" CornerRadius="6" Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1">
+                                                <TextBlock Text="📂 导入采购报价 (CSV)" FontSize="9.8" FontWeight="SemiBold" Foreground="#FF0F4C81" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ImpBg" Property="Background" Value="#FFDBEAFE" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding DatabaseMaterialRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,2,7">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="11.2" FontWeight="SemiBold" Foreground="#FF0F172A" TextTrimming="CharacterEllipsis" />
+                                                    <Border Grid.Column="1" Padding="6,1" CornerRadius="5" Background="{Binding FamilyBadgeBg}">
+                                                        <TextBlock Text="{Binding FamilyBadge}" FontSize="9.4" FontWeight="SemiBold" Foreground="{Binding FamilyBadgeFg}" />
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{Binding MechanicalLine}" FontSize="9.7" Foreground="#FF64748B" Margin="0,3,0,1.5" />
+                                                <TextBlock Text="{Binding PriceMetaText}" FontSize="9.3" Foreground="#FF0F4C81" Margin="0,0,0,5" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="68" />
+                                                        <ColumnDefinition Width="7" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="48" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="元/吨:" FontSize="9.8" Foreground="#FF475569" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                    <TextBox Grid.Column="1" Height="24" FontSize="10.4" Padding="5,2" VerticalContentAlignment="Center"
+                                                             Text="{Binding UnitPriceText, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <TextBlock Grid.Column="3" Text="制造系数:" FontSize="9.8" Foreground="#FF475569" VerticalAlignment="Center" Margin="0,0,4,0"
+                                                               ToolTip="综合下料、组对、焊接、喷涂与损耗的成品制造成本乘数" />
+                                                    <TextBox Grid.Column="4" Height="24" FontSize="10.4" Padding="5,2" VerticalContentAlignment="Center"
+                                                             Text="{Binding FabMultText, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <Button Grid.Column="6" Height="24" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                                            Command="{Binding DataContext.SaveMaterialPriceToDbCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="SvBg" Padding="9,0" CornerRadius="6" Background="#FF0F4C81">
+                                                                    <TextBlock Text="保存单价" FontSize="10" FontWeight="SemiBold" Foreground="#FFFFFFFF" VerticalAlignment="Center" />
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="SvBg" Property="Background" Value="#FF0B3B66" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <!-- Sticky Footer: Status + Sync Local Runs + Export Engineering Ledger CSV -->
+                <Border Grid.Row="4"
+                        Background="#FFFFFFFF"
+                        BorderBrush="#FFE2E8F0"
+                        BorderThickness="0,1,0,0"
+                        Padding="12,8,12,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding DatabaseCenterStatusText}"
+                                   FontSize="10.0"
+                                   Foreground="#FF475569"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,7" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Height="34" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    ToolTip="扫描本机 ANSYS 历史实算目录并增量同步入库（自动过滤临时测试目录）"
+                                    Command="{Binding BackfillLocalAnsysRunsCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="BfBg" CornerRadius="8" Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1">
+                                            <TextBlock Text="🔄 同步本机算例" FontSize="11.4" FontWeight="SemiBold" Foreground="#FF0F172A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="BfBg" Property="Background" Value="#FFF1F5F9" />
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="BfBg" Property="Opacity" Value="0.45" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Grid.Column="2" Height="34" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    ToolTip="将全库 FEA 样本、CBR 案例及误差标定明细导出为标准 UTF-8 CSV 工程台账"
+                                    Command="{Binding ExportDatabaseCsvCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="CsvBg" CornerRadius="8" Background="#FF0F4C81">
+                                            <TextBlock Text="📥 导出数据台账 (CSV)" FontSize="11.4" FontWeight="SemiBold" Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="CsvBg" Property="Background" Value="#FF0B3B66" />
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="CsvBg" Property="Opacity" Value="0.45" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>

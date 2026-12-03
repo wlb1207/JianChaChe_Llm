@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 
 namespace LlmWpfPrototype.Services.Simulation;
@@ -922,9 +923,53 @@ public static class FiveDomainApdlVerificationService
         IReadOnlyList<string> protectedPaths,
         Func<ApdlBatchRequest, CancellationToken, Task<ApdlBatchRunResult>>? customRunner = null,
         CancellationToken cancellationToken = default,
-        bool includeDeterministicPostDiagnosis = true)
+        bool includeDeterministicPostDiagnosis = true,
+        EngineeringDatabaseService? experienceDb = null,
+        bool allowFingerprintCache = false,
+        string databaseSourceKind = "ansys_live",
+        string projectId = "")
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        var activeDb = experienceDb ?? (customRunner is null ? TryResolveDefaultDb() : null);
+
+        // Loop 1 (Fast Path): Optional deterministic SHA-256 parameter-fingerprint cache hit
+        if (allowFingerprintCache && activeDb is not null)
+        {
+            var cached = activeDb.TryFindCachedSample(
+                request.TargetParameters,
+                request.CorrosionLevel,
+                ReviewedTemplateSha256,
+                requireModal: request.IncludeModal,
+                requireShellLc7: request.IncludeShellContours,
+                recordHitIfFound: true);
+            if (cached is not null &&
+                (!request.RenderContours || File.Exists(cached.ContourDispPath) || File.Exists(cached.ContourStressPath)))
+            {
+                return BuildReportFromCachedSample(request, cached);
+            }
+        }
+
+        // Capture pre-solve surrogate prediction for continuous accuracy / MAPE audit
+        FiveDomainSurrogatePrediction? preSolveSurrogate = null;
+        var trainingCountBefore = 0;
+        if (activeDb is not null)
+        {
+            try
+            {
+                trainingCountBefore = activeDb.GetSummary().TotalSamples;
+                preSolveSurrogate = FiveDomainSurrogateModelService.Predict(
+                    request.TargetParameters,
+                    request.CorrosionLevel,
+                    historicalRecords: null,
+                    experienceDb: activeDb,
+                    useExperienceDb: true);
+            }
+            catch
+            {
+                preSolveSurrogate = null;
+            }
+        }
 
         var stopwatch = Stopwatch.StartNew();
         var bindings = request.TargetParameters.ToApdlNumericBindings(
@@ -1158,7 +1203,7 @@ public static class FiveDomainApdlVerificationService
             : null;
 
         var trussMatSpec = VehicleMaterialCatalogService.GetMaterial(request.TargetParameters.TrussMaterialCode, "Q355B");
-        return new FiveDomainVerificationReport(
+        var report = new FiveDomainVerificationReport(
             Succeeded: true,
             CaseLabel: request.CaseLabel,
             SchemeLabel: request.SchemeLabel,
@@ -1235,6 +1280,125 @@ public static class FiveDomainApdlVerificationService
             ShellLc7Passed: shellLc7Passed,
             SafetyAudit: safetyAudit,
             EstimatedVehicleCostRmb: costEstimate.TotalEstimatedCostRmb);
+
+        // Loop 1 + 2: Automatically ingest real solve into SQLite experience bank + surrogate MAPE log
+        if (activeDb is not null)
+        {
+            try
+            {
+                activeDb.RecordVerificationReport(
+                    report,
+                    sourceKind: databaseSourceKind,
+                    projectId: projectId,
+                    preSolveSurrogatePrediction: preSolveSurrogate,
+                    trainingSampleCountBefore: trainingCountBefore);
+            }
+            catch
+            {
+                // Non-fatal: never fail an engineering FEA report because of auxiliary experience logging
+            }
+        }
+
+        return report;
+    }
+
+    private static EngineeringDatabaseService? TryResolveDefaultDb()
+    {
+        try
+        {
+            return EngineeringDatabaseService.Default;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static FiveDomainVerificationReport BuildReportFromCachedSample(
+        FiveDomainVerificationRequest request,
+        FeaSampleRecord s)
+    {
+        var safety = WholeVehicleSafetyAuditService.Evaluate(
+            request.TargetParameters,
+            s.MassTotalKg,
+            s.MassVehicleKg > 100 ? s.MassVehicleKg : s.MassTotalKg + s.MassPortalKg,
+            s.Lc2G2StressMpa > 1 ? s.Lc2G2StressMpa : s.Lc2StressMpa * 0.72,
+            s.Lc2G3StressMpa > 1 ? s.Lc2G3StressMpa : s.Lc2StressMpa);
+
+        var modals = new List<double>();
+        if (s.ModalF1Hz > 0.01) modals.Add(s.ModalF1Hz);
+        if (s.ModalF2Hz > 0.01) modals.Add(s.ModalF2Hz);
+        if (s.ModalF3Hz > 0.01) modals.Add(s.ModalF3Hz);
+
+        var cacheNote = $"⚡ **命中 SQLite 参数指纹缓存**（直接复用历史 ANSYS 18.0 实算样本 `#{s.Id}` · `{s.CaseLabel}`，省去约 45 s 重复求解）。" +
+                        (string.IsNullOrWhiteSpace(request.ScenarioMappingNote) ? string.Empty : " " + request.ScenarioMappingNote);
+
+        return new FiveDomainVerificationReport(
+            Succeeded: true,
+            CaseLabel: string.IsNullOrWhiteSpace(s.CaseLabel) ? request.CaseLabel : s.CaseLabel,
+            SchemeLabel: request.SchemeLabel,
+            ScenarioTag: request.ScenarioTag,
+            TargetParameters: request.TargetParameters,
+            CorrosionLevel: request.CorrosionLevel,
+            ElapsedMs: 1,
+            MassTotalKg: s.MassTotalKg,
+            DeltaMassKg: s.DeltaMassKg,
+            DeltaMassPct: s.DeltaMassPct,
+            MassSteelKg: s.MassSteelKg,
+            MassPlateKg: s.MassPlateKg,
+            Lc1StressMpa: s.Lc1StressMpa,
+            Lc1EtaPct: s.Lc1EtaPct,
+            Lc1DeflectionMm: s.Lc1DeflectionMm,
+            Lc2StressMpa: s.Lc2StressMpa,
+            Lc2EtaPct: s.Lc2EtaPct,
+            Lc2DeflectionMm: s.Lc2DeflectionMm,
+            Lc2WindSwayMm: s.Lc2WindSwayMm,
+            Lc3StressMpa: s.Lc3StressMpa,
+            Lc3DeflectionMm: s.Lc3DeflectionMm,
+            Lc4StressMpa: s.Lc4StressMpa,
+            Lc4EtaPct: s.Lc4EtaPct,
+            Lc4DeflectionMm: s.Lc4DeflectionMm,
+            Lc5LiveDeflectionMm: s.Lc5LiveDeflectionMm,
+            Lc1G1StressMpa: s.Lc1G1StressMpa,
+            Lc1G2StressMpa: s.Lc1G2StressMpa,
+            Lc1G2CStressMpa: s.Lc1G2CStressMpa,
+            Lc1G3StressMpa: s.Lc1G3StressMpa,
+            Lc1G4StressMpa: s.Lc1G4StressMpa,
+            Lc2G1StressMpa: s.Lc2G1StressMpa,
+            Lc2G2StressMpa: s.Lc2G2StressMpa,
+            Lc2G2CStressMpa: s.Lc2G2CStressMpa,
+            Lc2G3StressMpa: s.Lc2G3StressMpa,
+            Lc2G4StressMpa: s.Lc2G4StressMpa,
+            CompliancePassed: s.CompliancePassed,
+            ComplianceVerdict: s.ComplianceVerdict,
+            ComplianceNotes: ["参数指纹 100% 匹配本地 SQLite 经验库已验证样本（含相同模板哈希与荷载/材料边界）。"],
+            ErrorMessage: string.Empty,
+            MassPortalKg: s.MassPortalKg,
+            MassGuardrailKg: s.MassGuardrailKg,
+            MassVehicleKg: s.MassVehicleKg,
+            PortalStressLc1Mpa: s.PortalStressLc1Mpa,
+            PortalStressLc2Mpa: s.PortalStressLc2Mpa,
+            PortalStressLc4Mpa: s.PortalStressLc4Mpa,
+            CaseDirectory: s.CaseDirectory,
+            ContourDisplacementSourcePath: s.ContourDispPath,
+            ContourStressSourcePath: s.ContourStressPath,
+            ModalFrequenciesHz: modals,
+            ScenarioMappingNote: cacheNote,
+            ContourWalkwayLc7SourcePath: s.ContourWalkwayLc7Path,
+            ShellElementCount: s.ShellElementCount,
+            ShellMassKg: s.ShellMassKg,
+            ShellAllowableMpa: s.ShellAllowableMpa,
+            ShellLc1P35StressMpa: s.ShellLc1P35StressMpa,
+            ShellLc7P35StressMpa: s.ShellLc7P35StressMpa,
+            ShellLc7P35WrelMm: s.ShellLc7P35WrelMm,
+            ShellLc7P17StressMpa: s.ShellLc7P17StressMpa,
+            ShellLc7P17WrelMm: s.ShellLc7P17WrelMm,
+            ShellLc7P11StressMpa: s.ShellLc7P11StressMpa,
+            ShellLc7P18StressMpa: s.ShellLc7P18StressMpa,
+            ShellLc7P16StressMpa: s.ShellLc7P16StressMpa,
+            ShellLc7Passed: s.ShellLc7Passed,
+            SafetyAudit: safety,
+            EstimatedVehicleCostRmb: s.EstimatedVehicleCostRmb);
     }
 
     /// <summary>

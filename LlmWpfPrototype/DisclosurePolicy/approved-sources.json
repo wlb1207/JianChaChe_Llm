@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "approval": "User-confirmed multi-standard engineering knowledge base (GB/T 3811-2008, JT/T 1430-2022, GB 50017-2017, GB/T 6728-2025, GB/T 1591-2018, GB 50661-2011)",
+  "approval": "User-confirmed multi-standard engineering knowledge base (GB/T 3811-2008, JT/T 1430-2022, GB 50017-2017, GB 50429-2007, GB/T 6728-2025, GB/T 1591-2018, GB 50661-2011)",
   "endpoint": "https://api.kgnas.top/v1/chat/completions",
   "documents": [
     {
@@ -184,6 +184,34 @@
       "chunkId": "gb_50017_2017-rule-0010",
       "clause": "16.1, 16.2, 16.3, 16.4, 18.2, 表16.2.1-1, 表16.2.4",
       "standard": "GB 50017-2017"
+    },
+    {
+      "file": "GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md",
+      "sha256": "3342C14DB46F852173823AC43AFE2DD59299E331D091DE554F658DB65B2A15C7",
+      "chunkId": "gb_50429_2007-rule-0001",
+      "clause": "3.1, 4.1, 4.2, 表4.1.1, 表4.2.1, 表4.2.2, 表4.2.3",
+      "standard": "GB 50429-2007"
+    },
+    {
+      "file": "GB_50429_2007/verified/02_axial_compression_buckling_and_slenderness.md",
+      "sha256": "FD7CD8095B86338CE67EED5CE300D9353CCCBA79FDC7829A751E674A69C28867",
+      "chunkId": "gb_50429_2007-rule-0002",
+      "clause": "5.1.2, 5.2.1, 5.2.2, 5.3.1, 表5.1.2, 表5.2.1, 附录C",
+      "standard": "GB 50429-2007"
+    },
+    {
+      "file": "GB_50429_2007/verified/03_bending_deflection_and_walkway_plates.md",
+      "sha256": "A76B4654C7C65E28B0CF03BA803C74F2903C978A461EF667065EDED0595D8987",
+      "chunkId": "gb_50429_2007-rule-0003",
+      "clause": "3.3.1, 6.1.1, 6.2.1, 表3.3.1（协同 JT/T 1430-2022 表3）",
+      "standard": "GB 50429-2007"
+    },
+    {
+      "file": "GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md",
+      "sha256": "66CA07B53084C5E06F1461B5B0994846377B3F09BB9118087F10174EE564D4AA",
+      "chunkId": "gb_50429_2007-rule-0004",
+      "clause": "9.1, 9.2, 9.3, 10.1, 10.2, 10.3",
+      "standard": "GB 50429-2007"
     },
     {
       "file": "GB_50661_2011/verified/01_weld_quality_grades_and_designations.md",

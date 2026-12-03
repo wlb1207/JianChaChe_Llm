@@ -10,6 +10,7 @@ using LlmWpfPrototype.Presentation;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Cad;
 using LlmWpfPrototype.Services.Chat;
+using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Project;
 using LlmWpfPrototype.Services.Rag;
@@ -19,6 +20,30 @@ using LlmWpfPrototype.ViewModels;
 Console.OutputEncoding = Encoding.UTF8;
 Require(Path.TrimEndingDirectorySeparator(AppPaths.BaseDirectory) == Path.TrimEndingDirectorySeparator(AppPaths.ProjectRoot),
     "Use a separate test output outside the application source tree.");
+
+var lhsDoeIdx = Array.IndexOf(args, "--run-lhs-doe");
+if (lhsDoeIdx >= 0)
+{
+    var sampleCount = (lhsDoeIdx + 1 < args.Length && int.TryParse(args[lhsDoeIdx + 1], out var parsedCnt)) ? parsedCnt : 12;
+    var seed = (lhsDoeIdx + 2 < args.Length && int.TryParse(args[lhsDoeIdx + 2], out var parsedSeed)) ? parsedSeed : 20261203;
+    var detectedAnsys = AnsysInstallationDetector.DetectBestInstallation();
+    Require(detectedAnsys is not null && !string.IsNullOrWhiteSpace(detectedAnsys.SolverPath),
+        "ANSYS 18.0 executable not detected for --run-lhs-doe.");
+
+    var db = EngineeringDatabaseService.Default;
+    Console.WriteLine($"[LHS-DOE] Starting unattended batch sampling: count={sampleCount}, seed={seed}, db={db.DatabasePath}");
+    var protectedRoots = new[] { @"E:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型" };
+    var lhsRes = await LhsDoeBatchSamplerService.RunBatchAsync(
+        db,
+        sampleCount,
+        detectedAnsys!.SolverPath,
+        protectedRoots,
+        seed: seed,
+        onProgress: msg => Console.WriteLine(msg));
+    Console.WriteLine(
+        $"PASS LHS-DOE BATCH: req={lhsRes.RequestedCount}, ok={lhsRes.SucceededCount}, skipped={lhsRes.CacheSkippedCount}, fail={lhsRes.FailedCount}, elapsed={lhsRes.TotalElapsedMs / 1000.0:0.0}s, MAPE(mass={lhsRes.MeanMassErrPct:0.00}%, stress={lhsRes.MeanLc2StressErrPct:0.00}%, defl={lhsRes.MeanLc2DeflErrPct:0.00}%)");
+    return;
+}
 
 if (args.Contains("--live-sw-material-sync", StringComparer.Ordinal))
 {
@@ -1584,7 +1609,7 @@ Require(dashV0.ModelCodeBadge.Contains("不可伸缩单层桥梁检查车", Stri
     dashV0.LowerChord.SpecText == "70×70×5 mm" &&
     !dashV0.UpperChord.HasWarning &&
     dashV0.RedlineItems.Any(r => r.Contains("18.4 mm", StringComparison.Ordinal)) &&
-    dashV0.KbStatusText == "6 本规范已挂载（43 项）" &&
+    dashV0.KbStatusText == "7 本规范已挂载（47 项）" &&
     dashV0.ScenarioCards.Count == 4 &&
     vm3.PreviewVehicleLinkageDiagramCommand.CanExecute(null) &&
     vm3.PreviewVehicleDeflectionDiagramCommand.CanExecute(null),
@@ -6784,6 +6809,428 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Console.WriteLine("PASS Stage 19 Beam+29-Plate SHELL181 Template (40 tokens), 3-Zone Walkway Mechanics/CAD/2D, Whole-Vehicle Safety Audit, Cost/Surrogate Pareto, Hybrid Routing, Gate 3 LC7 & Multi-Scheme Workbench");
 }
 
+// =========================================================================
+// Stage 20: Tier A Embedded SQLite Engineering Knowledge & FEA Experience DB,
+//           GB 50429-2007 Aluminum KB Pack, 4 Intelligent Loops, LHS DOE & UI
+// =========================================================================
+{
+    // 20.1 GB 50429-2007 Aluminum Standard KB Pack (7 packs / 47 rules) + DisclosureGuard E2E
+    var kbLoader20 = new KnowledgeBaseLoader();
+    Require(kbLoader20.TryLoadAllKnowledgeDocuments(out var allDocs20, out var packs20, out _, out var kbErr20),
+        "Stage 20.1 KnowledgeBaseLoader failed: " + kbErr20);
+    Require(packs20.Count == 7 && packs20.Sum(p => p.RuleCount) == 47 &&
+            packs20.Any(p => p.PackId == "GB_50429_2007" && p.RuleCount == 4),
+        $"Stage 20.1 expected 7 packs / 47 rules including GB_50429_2007 (4 rules), got {packs20.Count} packs / {packs20.Sum(p => p.RuleCount)} rules.");
+
+    var alKbReply = await SendAsync(vm3, "按 GB 50429-2007，6061-T6 铝合金焊接热影响区 HAZ 折减系数是多少？");
+    Require(alKbReply.LocalSources.Any(s =>
+            s.Source.SourceDocument == "GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md" &&
+            s.Source.Standard == "GB 50429-2007"),
+        "Stage 20.1b GB 50429-2007 HAZ query failed RAG retrieval or DisclosureGuard: " + alKbReply.Text);
+
+    // 20.2 Isolated SQLite 10-table creation, foundational auto-seeding, calibration & local run backfill
+    var s20Temp = Path.Combine(Path.GetTempPath(), "sanliu-s20-db-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s20Temp);
+    var prevAmbient = EngineeringDatabaseService.AmbientOverrideForTests;
+    try
+    {
+        var dbPath20 = Path.Combine(s20Temp, "engineering_experience_test.db");
+        var db20 = new EngineeringDatabaseService(dbPath20, autoSeedOnInit: true);
+        EngineeringDatabaseService.AmbientOverrideForTests = db20;
+
+        var seedSum = db20.GetSummary();
+        Require(seedSum.MaterialCount >= 16 && seedSum.StandardSectionCount >= 100 && seedSum.CadPartCount >= 60,
+            $"Stage 20.2a foundational seed counts too low: mat={seedSum.MaterialCount}, sec={seedSum.StandardSectionCount}, cad={seedSum.CadPartCount}");
+
+        // Prepare one synthetic local ANSYS run dir to validate metrics.csv + model.dat + fatigue backfill
+        var synRunDir = Path.Combine(s20Temp, "runs", "syn_q355_80x90x5");
+        Directory.CreateDirectory(synRunDir);
+        File.WriteAllText(Path.Combine(synRunDir, "model.dat"),
+            "UPPER_B = 80\nUPPER_H = 90\nUPPER_T = 5\nLOWER_B = 80\nLOWER_H = 90\nLOWER_T = 5\n" +
+            "COL70_T = 5\nWEB_T = 5\nTOWER_T = 4.5\nT_PLATE_MID = 3.5\nT_PLATE_INC = 3.5\nT_PLATE_KICK = 2.5\n" +
+            "PLATE_MAT_RATIO = 1.0\nLIVE_MID_N = 10787.32\nLIVE_END_N = 5393.66\nWIND_Q_PA = 195\n" +
+            "TRUSS_E = 206000\nTRUSS_RHO = 7.85E-9\nDK_EX_OVR = 206000\nDK_ALLOW_OVR = 239.9\nF_STAND_N = 3500\n",
+            Encoding.UTF8);
+        File.WriteAllText(Path.Combine(synRunDir, "metrics.csv"),
+            "metric,value,unit\nmass_total,5485.0,kg\nmass_steel,4520.0,kg\nmass_plate,965.0,kg\n" +
+            "mass_portal,498.7,kg\nmass_guard,208.3,kg\nmass_vehicle,5983.7,kg\n" +
+            "lc1_smain,86.2,MPa\nlc1_uytip,9.85,mm\nlc2_smain,118.4,MPa\nlc2_uytip,14.72,mm\nlc2_uzmax,18.10,mm\n" +
+            "lc3_smain,91.0,MPa\nlc3_uytip,10.35,mm\nlc4_smain,96.5,MPa\nlc4_uytip,10.90,mm\nlc5_uytip,2.45,mm\n" +
+            "lc2_sg2,79.5,MPa\nlc2_sg3,118.4,MPa\nshell_elems,7021,count\nshell_mass_kg,868.4,kg\nshell_allow_mpa,239.9,MPa\n" +
+            "shell_lc7_p35_mpa,205.5,MPa\nshell_lc7_p35_wrel_mm,12.30,mm\nshell_lc7_p17_mpa,211.9,MPa\nshell_lc7_p17_wrel_mm,9.24,mm\n",
+            Encoding.UTF8);
+
+        var bf1 = EngineeringDatabaseBackfillService.BackfillCalibrationAndLocalRuns(
+            db20, localAnsysRunsRoot: Path.Combine(s20Temp, "runs"), includeLocalRuns: true);
+        Require(bf1.CalibrationAdded >= 20 && bf1.LocalRunsAdded == 1 && bf1.TotalSamplesAfter >= 21,
+            $"Stage 20.2b backfill counts unexpected: cal={bf1.CalibrationAdded}, local={bf1.LocalRunsAdded}, total={bf1.TotalSamplesAfter}");
+
+        var bf2 = EngineeringDatabaseBackfillService.BackfillCalibrationAndLocalRuns(
+            db20, localAnsysRunsRoot: Path.Combine(s20Temp, "runs"), includeLocalRuns: true);
+        Require(bf2.CalibrationAdded == 0 && bf2.LocalRunsAdded == 0 && bf2.SkippedExisting >= 21,
+            $"Stage 20.2c backfill deduplication failed: cal={bf2.CalibrationAdded}, local={bf2.LocalRunsAdded}, skip={bf2.SkippedExisting}");
+
+        // 20.3 Loop 1: Parameter-Fingerprint Cache hit/miss + auto-ingest & surrogate MAPE logging
+        var cacheTarget20 = new FiveDomainParameterTarget(
+            80m, 90m, 5m, 80m, 90m, 5m, 5m, 5m, 4.5m, 3.5m, 3.5m,
+            PlateMatRatio: 1.0, RatedLiveLoadKg: 2200.0, PlateMaterialCode: "Q355B", WindPressurePa: 195.0, PlateKickT: 2.5m);
+        var fpA = EngineeringDatabaseService.ComputeParameterFingerprint(cacheTarget20, CorrosionEnvironmentLevel.Moderate);
+        var fpB = EngineeringDatabaseService.ComputeParameterFingerprint(cacheTarget20 with { WebT = 5.5m }, CorrosionEnvironmentLevel.Moderate);
+        Require(fpA.Length == 64 && fpA != fpB, "Stage 20.3a fingerprint determinism/sensitivity failed.");
+
+        var fakeSolverCalls20 = 0;
+        Task<ApdlBatchRunResult> FakeSolver20(ApdlBatchRequest req, CancellationToken ct)
+        {
+            fakeSolverCalls20++;
+            return Task.FromResult(new ApdlBatchRunResult(
+                Succeeded: true,
+                Stage: ApdlBatchRunStage.Completed,
+                CaseDirectory: s20Temp,
+                ExitCode: 0,
+                Metrics:
+                [
+                    new("mass_total", 5490.0, "kg"), new("mass_steel", 4525.0, "kg"), new("mass_plate", 965.0, "kg"),
+                    new("mass_g1", 650.0, "kg"), new("mass_g2", 620.0, "kg"), new("mass_g2c", 182.8, "kg"),
+                    new("mass_g3", 1277.6, "kg"), new("mass_g4", 730.0, "kg"),
+                    new("lc1_smain", 85.0, "MPa"), new("lc1_uytip", 9.8, "mm"),
+                    new("lc1_sg1", 64.0, "MPa"), new("lc1_sg2", 68.0, "MPa"), new("lc1_sg2c", 66.0, "MPa"), new("lc1_sg3", 85.0, "MPa"), new("lc1_sg4", 19.0, "MPa"),
+                    new("lc2_smain", 116.5, "MPa"), new("lc2_uytip", 14.5, "mm"), new("lc2_uzmax", 17.8, "mm"),
+                    new("lc2_sg1", 74.0, "MPa"), new("lc2_sg2", 78.0, "MPa"), new("lc2_sg2c", 77.0, "MPa"), new("lc2_sg3", 116.5, "MPa"), new("lc2_sg4", 16.5, "MPa"),
+                    new("lc3_smain", 89.5, "MPa"), new("lc3_uytip", 10.3, "mm"),
+                    new("lc4_smain", 94.0, "MPa"), new("lc4_uytip", 10.8, "mm"),
+                    new("lc5_uytip", 2.40, "mm"),
+                    new("mass_portal", 498.7, "kg"), new("mass_guard", 208.3, "kg"), new("mass_vehicle", 5988.7, "kg"),
+                    new("portal_s_lc1", 41.0, "MPa"), new("portal_s_lc2", 67.0, "MPa"), new("portal_s_lc4", 46.0, "MPa"),
+                    new("shell_elems", 7021.0, "count"), new("shell_mass_kg", 868.4, "kg"), new("shell_allow_mpa", 239.9, "MPa"),
+                    new("shell_lc7_p35_mpa", 205.5, "MPa"), new("shell_lc7_p35_wrel_mm", 12.3, "mm"),
+                    new("shell_lc7_p17_mpa", 211.9, "MPa"), new("shell_lc7_p17_wrel_mm", 9.2, "mm")
+                ],
+                Message: "OK"));
+        }
+
+        // First call hits backfilled cache (0 solver invocations!)
+        var cacheHitReq = new FiveDomainVerificationRequest(
+            "cache_hit_test", "缓存命中测试", "CACHE_TEST", cacheTarget20, CorrosionEnvironmentLevel.Moderate, "test",
+            IncludeModal: false, RenderContours: false, IncludeFatigue: false, IncludeShellContours: true);
+        var hitRep = await FiveDomainApdlVerificationService.VerifyAsync(
+            cacheHitReq, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true);
+        Require(hitRep.Succeeded && fakeSolverCalls20 == 0 && hitRep.ElapsedMs <= 5 &&
+                hitRep.ScenarioMappingNote.Contains("命中 SQLite 参数指纹缓存", StringComparison.Ordinal) &&
+                db20.GetSummary().CacheHitCount == 1,
+            $"Stage 20.3b fingerprint cache did not hit cleanly: calls={fakeSolverCalls20}, note={hitRep.ScenarioMappingNote}, hits={db20.GetSummary().CacheHitCount}");
+
+        // Second call with tweaked WebT=5.5mm misses cache -> invokes solver once -> auto-ingests sample + surrogate log!
+        var missReq = cacheHitReq with { CaseLabel = "cache_miss_test", TargetParameters = cacheTarget20 with { WebT = 5.5m } };
+        var logsBefore20 = db20.GetSummary().CalibrationLogCount;
+        var missRep = await FiveDomainApdlVerificationService.VerifyAsync(
+            missReq, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true);
+        Require(missRep.Succeeded && fakeSolverCalls20 == 1 && db20.GetSummary().CalibrationLogCount == logsBefore20 + 1,
+            $"Stage 20.3c cache miss / auto-ingest failed: calls={fakeSolverCalls20}, logsBefore={logsBefore20}, logsAfter={db20.GetSummary().CalibrationLogCount}");
+
+        // 20.4 Loop 2: IDW multi-sample surrogate residual calibration measurably reduces local bias
+        var alTarget20 = new FiveDomainParameterTarget(
+            80m, 100m, 5m, 80m, 100m, 5m, 5m, 5m, 5m, 5.5m, 5.5m,
+            PlateMatRatio: 0.34395, RatedLiveLoadKg: 1800.0, TrussMaterialCode: "6061-T6", PortalMaterialCode: "Q355B",
+            GuardrailMaterialCode: "6061-T6", PlateMaterialCode: "5052-H32", WindPressurePa: 195.0, PlateKickT: 3.0m);
+        var rawPredAl = FiveDomainSurrogateModelService.Predict(alTarget20, CorrosionEnvironmentLevel.Moderate, experienceDb: db20, useExperienceDb: false);
+        var trueBiasFactor = 1.24;
+        var syntheticTrueStress = rawPredAl.Lc2StressMpa * trueBiasFactor;
+        var syntheticTrueDefl = rawPredAl.Lc2DeflectionMm * trueBiasFactor;
+        db20.UpsertFeaSample(new FeaSampleRecord
+        {
+            SourceKind = "ansys_live",
+            CaseLabel = "idw_al_anchor",
+            SchemeLabel = "6061-T6 实算标定锚点",
+            UpperB = 80m, UpperH = 100m, UpperT = 5m, LowerB = 80m, LowerH = 100m, LowerT = 5m,
+            Col70T = 5m, WebT = 5m, TowerT = 5m, PlateMidT = 5.5m, PlateIncT = 5.5m, PlateKickT = 3.0m,
+            TrussMaterialCode = "6061-T6", PortalMaterialCode = "Q355B", GuardrailMaterialCode = "6061-T6", PlateMaterialCode = "5052-H32",
+            PlateMatRatio = 0.34395, RatedLiveLoadKg = 1800.0, WindPressurePa = 195.0,
+            MassTotalKg = rawPredAl.MassTotalKg, Lc2StressMpa = syntheticTrueStress, Lc2DeflectionMm = syntheticTrueDefl,
+            CompliancePassed = true, ComplianceVerdict = "合规"
+        });
+        var idwPredAl = FiveDomainSurrogateModelService.Predict(alTarget20, CorrosionEnvironmentLevel.Moderate, experienceDb: db20, useExperienceDb: true);
+        var errRaw = Math.Abs(rawPredAl.Lc2StressMpa - syntheticTrueStress) / syntheticTrueStress;
+        var errIdw = Math.Abs(idwPredAl.Lc2StressMpa - syntheticTrueStress) / syntheticTrueStress;
+        Require(errIdw < errRaw * 0.25,
+            $"Stage 20.4 IDW surrogate calibration did not reduce local error sufficiently: rawErr={errRaw:P2}, idwErr={errIdw:P2}");
+
+        // 20.5 Loop 3: CBR weighted similarity retrieval ranks closest heavy-load compliant case #1
+        var heavyDemand = IntelligentDesignPlannerService.ParseDemand("把额定活载升级到 2400 kg 且尽量控制自重和挠度");
+        var cbrHits = db20.RetrieveSimilarCases(heavyDemand, null, topK: 3, compliantOnly: true);
+        Require(cbrHits.Count >= 2 && cbrHits[0].SimilarityPct > 75.0 && cbrHits[0].Sample.RatedLiveLoadKg >= 2200.0,
+            $"Stage 20.5 CBR retrieval top match mismatch: top={cbrHits.FirstOrDefault()?.Sample.SchemeLabel}, sim={cbrHits.FirstOrDefault()?.SimilarityPct}, load={cbrHits.FirstOrDefault()?.Sample.RatedLiveLoadKg}");
+
+        // 20.6 Loop 4: ReAct cross-project positive & negative experience memory injection + trajectory persistence
+        db20.UpsertFeaSample(new FeaSampleRecord
+        {
+            SourceKind = "ansys_live",
+            CaseLabel = "fail_3003_5mm",
+            SchemeLabel = "3003铝板5mm踩踏超限失败算例",
+            UpperB = 70m, UpperH = 70m, UpperT = 4m, LowerB = 70m, LowerH = 70m, LowerT = 4m,
+            Col70T = 4m, WebT = 4m, TowerT = 4m, PlateMidT = 5.0m, PlateIncT = 5.0m, PlateKickT = 3.0m,
+            TrussMaterialCode = "Q355B", PortalMaterialCode = "Q355B", GuardrailMaterialCode = "Q355B", PlateMaterialCode = "3003-H24",
+            PlateMatRatio = 0.3478, RatedLiveLoadKg = 1600.0, WindPressurePa = 125.0,
+            MassTotalKg = 4350.0, Lc2StressMpa = 115.0, Lc2DeflectionMm = 16.2,
+            ShellLc7P35StressMpa = 104.2, ShellAllowableMpa = 92.0, ShellLc7Passed = false,
+            CompliancePassed = false, ComplianceVerdict = "LC7走道踩踏超限(3003@5.0mm > 92MPa)"
+        });
+        var memRes = db20.BuildReActExperienceMemory("2.2吨提载减重优化", FiveDomainStateRecord.CreateBaseline(), CorrosionEnvironmentLevel.Moderate);
+        Require(memRes.PositiveBenchmarks.Count >= 1 && memRes.NegativeLessons.Count >= 1 &&
+                memRes.PromptBlock.Contains("相似成功标杆案例", StringComparison.Ordinal) &&
+                memRes.PromptBlock.Contains("历史失败与护栏教训", StringComparison.Ordinal),
+            "Stage 20.6a ReAct cross-project experience memory missing positive benchmarks or negative lessons.");
+
+        var capturedRound1Prompt = string.Empty;
+        var reactLlm20 = new FakeLlm
+        {
+            AgentPromptHandler = (sys, usr, imgs, ct) =>
+            {
+                if (sys.Contains("ReAct 决策大脑", StringComparison.Ordinal))
+                {
+                    capturedRound1Prompt = usr;
+                    return Task.FromResult("""{"thought":"结合经验库与力学规律提出方案","scheme_label":"经验驱动2.2t方案","parameters":{"upper_b":80,"upper_h":90,"upper_t":5,"lower_b":80,"lower_h":90,"lower_t":5,"col70_t":5,"web_t":5,"tower_t":4.5,"plate_mid_t":3.5,"plate_inc_t":3.5,"plate_kick_t":2.5,"plate_material":"steel","rated_live_load_kg":2200,"portal_tf":7,"portal_tw":9,"guardrail_b":30,"guardrail_t":3,"flange_t":20}}""");
+                }
+                return Task.FromResult("""{"contour_observation":"","diagnosis":"各项指标均衡合规","converged":true,"suggested_next_label":null,"suggested_next_action_label":null,"rationale":null,"suggested_next_parameters":null}""");
+            }
+        };
+        var reactRes20 = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
+            reactLlm20,
+            "额定活载提升至 2.2 吨并控制自重",
+            activeProject: null,
+            corrosion: CorrosionEnvironmentLevel.Moderate,
+            maxRounds: 1,
+            solveRunner: (req, ct) => FiveDomainApdlVerificationService.VerifyAsync(
+                req, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true),
+            experienceDb: db20);
+        Require(reactRes20.Succeeded && reactRes20.Converged &&
+                capturedRound1Prompt.Contains("本地 SQLite 工程经验数据库", StringComparison.Ordinal) &&
+                db20.GetSummary().TrajectoryCount == 1 && db20.GetSummary().RoundCount == 1,
+            $"Stage 20.6b ReAct memory injection or trajectory logging failed: ok={reactRes20.Succeeded}, traj={db20.GetSummary().TrajectoryCount}, rounds={db20.GetSummary().RoundCount}");
+
+        // 20.7 Research CSV Pack Export (6 UTF-8 BOM CSV files)
+        var csvDir20 = Path.Combine(s20Temp, "thesis_csv");
+        var csvRes20 = db20.ExportResearchCsvPack(csvDir20);
+        Require(csvRes20.ExportedFiles.Count == 6 && csvRes20.TotalRowsExported >= 25 &&
+                csvRes20.ExportedFiles.All(f => File.Exists(f) && new FileInfo(f).Length > 20),
+            $"Stage 20.7 CSV export incomplete: files={csvRes20.ExportedFiles.Count}, rows={csvRes20.TotalRowsExported}");
+
+        // 20.8 LHS DOE Sampler + MainViewModel.DatabaseCenter Drawer UI & Price Update
+        var lhsSpecs20 = LhsDoeBatchSamplerService.GenerateLatinHypercubeTargets(12, seed: 20261203);
+        var lhsMatCount = lhsSpecs20.Select(s => s.Target.TrussMaterialCode + "/" + s.Target.EffectivePlateMaterialCode).Distinct().Count();
+        Require(lhsSpecs20.Count == 12 && lhsMatCount >= 4 &&
+                lhsSpecs20.All(s => LlmDesignAgentService.ValidateParametersAgainstGuardrails(s.Target, s.Corrosion).Passed),
+            $"Stage 20.8a LHS DOE sampler diversity or guardrail validity failed: count={lhsSpecs20.Count}, matCombos={lhsMatCount}");
+
+        var s20Store = new DesignProjectStoreService(Path.Combine(s20Temp, "proj"), workspaceOptions);
+        var s20Vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+            new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s20Store);
+        s20Vm.SetEngineeringDatabaseForTests(db20);
+        s20Vm.IsParameterWorkbenchExpanded = true;
+        s20Vm.ToggleDatabaseCenterCommand.Execute(null);
+        Require(s20Vm.IsDatabaseCenterPanelExpanded && !s20Vm.IsParameterWorkbenchExpanded &&
+                s20Vm.DatabaseSampleRows.Count >= 20 && s20Vm.DatabaseCaseRows.Count >= 8 && s20Vm.DatabaseMaterialRows.Count >= 16,
+            $"Stage 20.8b DatabaseCenter mutual exclusion or binding failed: exp={s20Vm.IsDatabaseCenterPanelExpanded}, samples={s20Vm.DatabaseSampleRows.Count}, cases={s20Vm.DatabaseCaseRows.Count}, mats={s20Vm.DatabaseMaterialRows.Count}");
+
+        s20Vm.DbCompliantOnlyFilter = true;
+        Require(s20Vm.DatabaseSampleRows.All(r => r.Record.CompliancePassed), "Stage 20.8c CompliantOnly filter failed.");
+
+        var sampleToLoad = s20Vm.DatabaseSampleRows.First(r => r.Record.TrussMaterialCode == "6061-T6");
+        s20Vm.LoadDatabaseSampleToWorkbenchCommand.Execute(sampleToLoad);
+        Require(s20Vm.IsParameterWorkbenchExpanded && !s20Vm.IsDatabaseCenterPanelExpanded &&
+                s20Vm.ActiveProject!.FiveDomainState.TrussMaterialCode == "6061-T6" &&
+                s20Vm.DraftUpperHeightMm == sampleToLoad.Record.UpperH,
+            "Stage 20.8d LoadDatabaseSampleToWorkbenchCommand did not transfer parameters & open Workbench.");
+
+        var q355Row = s20Vm.DatabaseMaterialRows.First(m => m.Code == "Q355B");
+        var origPrice = q355Row.UnitPriceText;
+        q355Row.UnitPriceText = "5300";
+        s20Vm.SaveMaterialPriceToDbCommand.Execute(q355Row);
+        Require(Math.Abs(VehicleMaterialCatalogService.GetMaterial("Q355B").EffectiveUnitPriceRmbPerTonne - 5300.0) < 0.5,
+            "Stage 20.8e SaveMaterialPriceToDbCommand did not update in-memory catalog price.");
+        // Restore original price so other stages/tests keep clean baseline
+        q355Row.UnitPriceText = origPrice;
+        s20Vm.SaveMaterialPriceToDbCommand.Execute(q355Row);
+        VehicleMaterialCatalogService.ResetCache();
+
+        // 20.9 GB/T 6728-2025 Discrete Stock DFM Guardrail, Workbench Lock/Snap, Quote CSV Import, Chinese Titles & Sample Delete
+        Require(GbT6728SectionCatalogService.IsStandardCatalogSpec(30m, 30m, 3.0m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(35m, 35m, 3.5m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(50m, 50m, 5.0m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(50m, 50m, 6.0m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(70m, 70m, 6.0m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(80m, 60m, 6.0m) &&
+                GbT6728SectionCatalogService.IsStandardCatalogSpec(100m, 80m, 6.0m) &&
+                !GbT6728SectionCatalogService.IsStandardCatalogSpec(65m, 65m, 4.5m) &&
+                !GbT6728SectionCatalogService.IsStandardCatalogSpec(90m, 100m, 6.0m) &&
+                !GbT6728SectionCatalogService.IsStandardCatalogSpec(50m, 50m, 7.0m),
+            "Stage 20.9a GB/T 6728-2025 stock section catalog classification failed.");
+
+        var nonStdTarget20 = new FiveDomainParameterTarget(
+            90m, 100m, 6.0m, 90m, 100m, 6.0m, 5.0m, 7.0m, 4.5m, 4.3m, 4.3m,
+            RatedLiveLoadKg: 1600.0, PortalTf: 7.0m, PortalTw: 9.0m, PlateKickT: 2.5m);
+        var dfmAudit20 = GbT6728SectionCatalogService.EvaluateTargetManufacturability(nonStdTarget20, CorrosionEnvironmentLevel.Moderate);
+        var dfmResnapped20 = GbT6728SectionCatalogService.EvaluateTargetManufacturability(dfmAudit20.SnappedStandardTarget, CorrosionEnvironmentLevel.Moderate);
+        var dfmGuard20 = LlmDesignAgentService.ValidateParametersAgainstGuardrails(nonStdTarget20, CorrosionEnvironmentLevel.Moderate, enforceStandardCatalog: true);
+        Require(!dfmAudit20.AllStandardStock && dfmAudit20.NonStandardItems.Count >= 3 &&
+                dfmResnapped20.AllStandardStock &&
+                !dfmGuard20.Passed && dfmGuard20.Violations.Any(v => v.Contains("GB/T 6728", StringComparison.Ordinal)),
+            "Stage 20.9b DFM manufacturability audit, snapping, or ReAct guardrail enforcement failed.");
+
+        Require(lhsSpecs20.All(s => GbT6728SectionCatalogService.EvaluateTargetManufacturability(s.Target, s.Corrosion).AllStandardStock),
+            "Stage 20.9b2 LHS DOE sampler generated non-standard GB/T 6728 specs.");
+        var paretoDemand20 = IntelligentDesignPlannerService.ParseDemand("保持 1.6 吨活载稳妥轻量化", activeProject: null);
+        var paretoCheck20 = FiveDomainSurrogateModelService.GenerateCustomParetoOptions(paretoDemand20, activeProject: null);
+        Require(paretoCheck20.Count > 0 &&
+                paretoCheck20.All(p => GbT6728SectionCatalogService.EvaluateTargetManufacturability(p.TargetParameters, CorrosionEnvironmentLevel.Moderate).AllStandardStock),
+            "Stage 20.9b3 Surrogate Pareto generator produced non-standard GB/T 6728 specs.");
+
+        Require(s20Vm.IsStandardCatalogLocked, "Stage 20.9c1 IsStandardCatalogLocked should default to true.");
+        s20Vm.ResetParameterDraftToBaselineCommand.Execute(null);
+        s20Vm.DraftUpperOuterMm = 73m;
+        s20Vm.DraftUpperWallMm = 4.7m;
+        Require(s20Vm.HasNonStandardStockWarning && s20Vm.ManufacturabilityStatusText.Contains("非标", StringComparison.Ordinal),
+            "Stage 20.9c2 Parameter Workbench did not flag manually entered non-standard spec 73x4.7.");
+        s20Vm.SnapDraftToGbT6728Command.Execute(null);
+        Require(!s20Vm.HasNonStandardStockWarning &&
+                GbT6728SectionCatalogService.EvaluateTargetManufacturability(s20Vm.BuildDraftParameterTarget(), CorrosionEnvironmentLevel.Moderate).AllStandardStock,
+            "Stage 20.9c3 SnapDraftToGbT6728Command did not snap draft cleanly to stock specs.");
+
+        s20Vm.ResetParameterDraftToBaselineCommand.Execute(null);
+        s20Vm.AdjustParameterStepCommand.Execute("UpperOuter:5");
+        var step1 = s20Vm.DraftUpperOuterMm;
+        s20Vm.AdjustParameterStepCommand.Execute("UpperOuter:5");
+        var step2 = s20Vm.DraftUpperOuterMm;
+        s20Vm.AdjustParameterStepCommand.Execute("UpperOuter:5");
+        var step3 = s20Vm.DraftUpperOuterMm;
+        Require(step1 == 75m && step2 == 80m && step3 == 90m,
+            $"Stage 20.9c4 Stock-locked +/- stepping failed: got {step1}, {step2}, {step3} (expected 75, 80, 90).");
+
+        Require(EngineeringDatabaseBackfillService.IsDevScratchRunFolder("verify_final_live") &&
+                EngineeringDatabaseBackfillService.IsDevScratchRunFolder("smoke_run_01") &&
+                !EngineeringDatabaseBackfillService.IsDevScratchRunFolder("llm_react_r2"),
+            "Stage 20.9d1 Dev scratch folder filter failed.");
+        var prettySample20 = new FeaSampleRecord
+        {
+            SchemeLabel = "本机历史实算 · live_shell_e2e_3zone",
+            CaseLabel = "live_shell_e2e_3zone",
+            TrussMaterialCode = "Q355B",
+            PlateMaterialCode = "Q355B",
+            UpperB = 70m,
+            UpperH = 70m,
+            UpperT = 5.0m,
+            LowerB = 70m,
+            LowerH = 70m,
+            LowerT = 5.0m,
+            RatedLiveLoadKg = 1600.0,
+            WindPressurePa = 125.0,
+            ShellElementCount = 7021
+        };
+        var prettyTitle20 = EngineeringDatabaseBackfillService.FormatDisplaySampleTitle(prettySample20);
+        Require(prettyTitle20.Contains("Q355B", StringComparison.Ordinal) &&
+                prettyTitle20.Contains("70×70×5", StringComparison.Ordinal) &&
+                !prettyTitle20.Contains("live_shell_e2e", StringComparison.Ordinal),
+            "Stage 20.9d2 Chinese engineering title formatting failed: " + prettyTitle20);
+
+        var quoteCsvPath20 = Path.Combine(s20Temp, "quote_2026.csv");
+        File.WriteAllText(quoteCsvPath20, "牌号,单价(元/吨),制造系数\nQ355B,5120,2.38\n6061-T6,25800,3.15\n", System.Text.Encoding.UTF8);
+        s20Vm.SelectMaterialQuoteCsvPathHandler = () => quoteCsvPath20;
+        await s20Vm.ExecuteImportMaterialQuoteCsvAsync();
+        var q355AfterQuote = s20Vm.DatabaseMaterialRows.First(m => m.Code == "Q355B");
+        Require(Math.Abs(VehicleMaterialCatalogService.GetMaterial("Q355B").EffectiveUnitPriceRmbPerTonne - 5120.0) < 0.5 &&
+                q355AfterQuote.PriceMetaText.Contains("采购报价导入", StringComparison.Ordinal),
+            "Stage 20.9e1 ImportMaterialQuoteCsvCommand failed: meta=" + q355AfterQuote.PriceMetaText);
+        q355AfterQuote.UnitPriceText = origPrice;
+        s20Vm.SaveMaterialPriceToDbCommand.Execute(q355AfterQuote);
+        VehicleMaterialCatalogService.ResetCache();
+
+        var delTarget20 = new FiveDomainParameterTarget(
+            80m, 80m, 6.0m, 80m, 80m, 6.0m, 5.0m, 5.0m, 5.0m, 4.0m, 4.0m,
+            RatedLiveLoadKg: 1800.0, PortalTf: 7.0m, PortalTw: 9.0m, PlateKickT: 2.5m);
+        var delSampleId = db20.UpsertFeaSample(new FeaSampleRecord
+        {
+            ParamFingerprint = EngineeringDatabaseService.ComputeParameterFingerprint(delTarget20, CorrosionEnvironmentLevel.Moderate),
+            SourceKind = "ansys_live",
+            CaseLabel = "manual_delete_test",
+            SchemeLabel = "待删除测试样本",
+            UpperB = delTarget20.UpperB,
+            UpperH = delTarget20.UpperH,
+            UpperT = delTarget20.UpperT,
+            LowerB = delTarget20.LowerB,
+            LowerH = delTarget20.LowerH,
+            LowerT = delTarget20.LowerT,
+            Col70T = delTarget20.Col70T,
+            WebT = delTarget20.WebT,
+            TowerT = delTarget20.TowerT,
+            PlateMidT = delTarget20.PlateMidT,
+            PlateIncT = delTarget20.PlateIncT,
+            PlateKickT = delTarget20.EffectivePlateKickT,
+            GuardrailB = delTarget20.GuardrailB,
+            GuardrailT = delTarget20.GuardrailT,
+            PortalTf = delTarget20.PortalTf,
+            PortalTw = delTarget20.PortalTw,
+            FlangeT = delTarget20.FlangeT,
+            RatedLiveLoadKg = delTarget20.RatedLiveLoadKg,
+            WindPressurePa = delTarget20.WindPressurePa,
+            CorrosionLevel = CorrosionEnvironmentLevel.Moderate,
+            TrussMaterialCode = "Q355B",
+            PortalMaterialCode = "Q355B",
+            GuardrailMaterialCode = "Q355B",
+            PlateMaterialCode = "Q355B",
+            MassTotalKg = 5900,
+            MassVehicleKg = 6398,
+            Lc1StressMpa = 80,
+            Lc1DeflectionMm = 9.5,
+            Lc2StressMpa = 120,
+            Lc2DeflectionMm = 14.0,
+            Lc2WindSwayMm = 15.0,
+            Lc4StressMpa = 95,
+            Lc5LiveDeflectionMm = 2.1,
+            CompliancePassed = true,
+            OverturningK2 = 2.3
+        });
+        s20Vm.DbCompliantOnlyFilter = false;
+        s20Vm.DbSelectedMaterialFilter = "全部";
+        s20Vm.DbSearchKeyword = string.Empty;
+        s20Vm.RefreshDatabaseCenterCommand.Execute(null);
+        var countBeforeDel = s20Vm.DatabaseSampleRows.Count;
+        var rowToDel = s20Vm.DatabaseSampleRows.First(r => r.Record.Id == delSampleId);
+        s20Vm.DeleteDatabaseSampleCommand.Execute(rowToDel);
+        Require(s20Vm.DatabaseSampleRows.Count == countBeforeDel - 1 &&
+                s20Vm.DatabaseSampleRows.All(r => r.Record.Id != delSampleId),
+            "Stage 20.9e2 DeleteDatabaseSampleCommand failed to delete sample from SQLite and UI.");
+
+        // 20.9f Thesis-Defense Rigor Checks: Dynamic Baseline Cost, Surrogate Confidence Margin, Walkway 3-Tier & Card 6 Copy
+        var baseTarget20f = FiveDomainStateRecord.CreateBaseline().ToParameterTarget();
+        var baseCost20f = VehicleMaterialCatalogService.EstimateVehicleCost(baseTarget20f, 4473.7, 198.9, 1113.9, 498.8, 5587.65);
+        Require(Math.Abs(baseCost20f.DeltaCostVsBaselineRmb) < 50.0 && baseCost20f.CompactSummary.Contains("结构估价", StringComparison.Ordinal),
+            $"Stage 20.9f1 Baseline structural cost delta must be ~0 RMB (fixed stale 41050 bug), got delta={baseCost20f.DeltaCostVsBaselineRmb}");
+
+        var paretoPreds20f = paretoCheck20
+            .Select(o => (Opt: o, Pred: FiveDomainSurrogateModelService.Predict(o.TargetParameters, CorrosionEnvironmentLevel.Moderate)))
+            .ToList();
+        Require(paretoPreds20f.All(x => x.Pred.PassesSurrogateConfidenceMargin && x.Pred.Lc2DeflectionMm <= 19.2),
+            "Stage 20.9f2 Pareto candidates must leave >=9% surrogate deflection confidence margin (no 21.0mm razor-edge green pass).");
+        var nonLight20f = paretoPreds20f.Where(x => x.Opt.ScenarioTag != "SURROGATE_CUSTOM_LIGHT").ToList();
+        Require(nonLight20f.Count > 0 && nonLight20f.All(x => x.Pred.WalkwayEvaluation.ComfortDeflPassed && x.Pred.WalkwayEvaluation.GoverningStressMpa <= 170.0),
+            "Stage 20.9f3 Balanced and high-stiffness Pareto schemes must upgrade both mid and inclined walkway plates for comfort (<=170 MPa, w<=10mm).");
+
+        s20Vm.ResetParameterDraftToBaselineCommand.Execute(null);
+        Require(s20Vm.WorkbenchCostAndSafetyText.Contains("当前草稿初筛：结构估价", StringComparison.Ordinal) &&
+                s20Vm.WorkbenchCostAndSafetyTooltip.Contains("不含驱动机电", StringComparison.Ordinal) &&
+                s20Vm.SchemeComparisonRows.Count >= 3 &&
+                s20Vm.SchemeComparisonRows.All(r => !r.VerdictText.Contains("预检合规", StringComparison.Ordinal)),
+            "Stage 20.9f4 Card 6 terminology, tooltip, or confidence-tiered verdict mismatch: " + s20Vm.WorkbenchCostAndSafetyText);
+    }
+    finally
+    {
+        EngineeringDatabaseService.AmbientOverrideForTests = prevAmbient;
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(s20Temp, recursive: true); } catch { }
+    }
+
+    Console.WriteLine("PASS Stage 20 Tier-A SQLite 10-Table Experience DB, GB 50429-2007 (7 Packs/47 Rules), Fingerprint Cache, IDW Surrogate Calibration, CBR Retrieval, ReAct Memory, CSV Export, LHS DOE & Database Center UI");
+}
+
 var renderLlmProofIdx = Array.IndexOf(args, "--render-llm-routing-proof");
 if (renderLlmProofIdx >= 0 && renderLlmProofIdx + 1 < args.Length)
 {
@@ -7015,19 +7462,19 @@ if (renderPreviewIdx >= 0 && renderPreviewIdx + 1 < args.Length)
                     return rtb;
                 }
 
-                // Configure rich V5 state showing ALL 5 upgrades cleanly!
+                // Panel 1: Concise mode with 100% GB/T 6728 standard stock specs (80x60x5)
                 previewVm.OpenParameterWorkbenchCommand.Execute(null);
                 previewVm.SetUpperSectionModeCommand.Execute("Rect");
-                previewVm.DraftUpperOuterMm = 70m;
-                previewVm.DraftUpperHeightMm = 80m;
-                previewVm.DraftUpperWallMm = 4.5m;
+                previewVm.DraftUpperOuterMm = 80m;
+                previewVm.DraftUpperHeightMm = 60m;
+                previewVm.DraftUpperWallMm = 5.0m;
                 previewVm.SetLowerSectionModeCommand.Execute("Rect");
-                previewVm.DraftLowerOuterMm = 70m;
-                previewVm.DraftLowerHeightMm = 80m;
+                previewVm.DraftLowerOuterMm = 80m;
+                previewVm.DraftLowerHeightMm = 60m;
                 previewVm.DraftLowerWallMm = 5.0m;
-                previewVm.DraftWebWallMm = 4.5m;
+                previewVm.DraftWebWallMm = 5.0m;
                 previewVm.SetPlateSplitModeCommand.Execute("Split");
-                previewVm.DraftPlateMidThickMm = 4.5m;
+                previewVm.DraftPlateMidThickMm = 4.0m;
                 previewVm.DraftPlateIncThickMm = 3.5m;
                 previewVm.DraftGuardrailOuterMm = 35m;
                 previewVm.DraftGuardrailWallMm = 3.5m;
@@ -7036,10 +7483,14 @@ if (renderPreviewIdx >= 0 && renderPreviewIdx + 1 < args.Length)
                 previewVm.SetWindPressureCommand.Execute("195");
 
                 previewVm.SetConciseDecisionModeCommand.Execute(null);
-                var snapConcise = CaptureDrawerSnapshot(previewVm, "👁️ 简明模式 · V5 全量升级（矩形70×80 · 平/斜分调 · 护栏35 · 7级风E6）", "#FF0F766E");
+                var snapConcise = CaptureDrawerSnapshot(previewVm, "👁️ 简明模式 · 国标现货锁定（矩形80×60×5 · 三分区调厚 · 7级风E6）", "#FF0F4C81");
 
+                // Panel 2: Expert mode demonstrating non-standard DFM warning + one-click GB/T 6728 snap button
+                previewVm.DraftUpperOuterMm = 70m;
+                previewVm.DraftUpperHeightMm = 80m;
+                previewVm.DraftUpperWallMm = 4.5m;
                 previewVm.SetExpertReviewModeCommand.Execute(null);
-                var snapExpert = CaptureDrawerSnapshot(previewVm, "📐 专家模式 · 展开双轴 Ix/Iy · 护栏贴面避让 · 3件自愈管明细", "#FF0369A1");
+                var snapExpert = CaptureDrawerSnapshot(previewVm, "📐 专家模式 · 非标预警 + 一键圆整国标 · 双轴 Ix/Iy 校核", "#FF1E293B");
 
                 double dipH1 = snapConcise.PixelHeight / 2.0;
                 double dipH2 = snapExpert.PixelHeight / 2.0;
@@ -7082,6 +7533,142 @@ if (renderPreviewIdx >= 0 && renderPreviewIdx + 1 < args.Length)
     previewThread.Join();
     if (renderEx is not null) throw new InvalidOperationException("Failed to render Parameter Workbench preview: " + renderEx, renderEx);
     Console.WriteLine("PASS Parameter Workbench HiDPI visual proof rendered -> " + outPngPath);
+}
+
+var renderDbPreviewIdx = Array.IndexOf(args, "--render-database-center-preview");
+if (renderDbPreviewIdx >= 0 && renderDbPreviewIdx + 1 < args.Length)
+{
+    var outPngPath = args[renderDbPreviewIdx + 1];
+    Exception? renderEx = null;
+    var dbThread = new Thread(() =>
+    {
+        try
+        {
+            if (System.Windows.Application.Current is null)
+            {
+                var app = new LlmWpfPrototype.App();
+                app.InitializeComponent();
+            }
+
+            var previewTemp = Path.Combine(Path.GetTempPath(), "sanliu_db_preview_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(previewTemp);
+            var prevAmbient = EngineeringDatabaseService.AmbientOverrideForTests;
+            try
+            {
+                var dbPrev = new EngineeringDatabaseService(Path.Combine(previewTemp, "preview.db"), autoSeedOnInit: true);
+                EngineeringDatabaseService.AmbientOverrideForTests = dbPrev;
+                EngineeringDatabaseBackfillService.BackfillCalibrationAndLocalRuns(dbPrev, includeLocalRuns: true);
+
+                var previewStore = new DesignProjectStoreService(Path.Combine(previewTemp, "projects"), workspaceOptions);
+                var previewVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+                    new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: previewStore);
+                previewVm.SetEngineeringDatabaseForTests(dbPrev);
+                previewVm.IsDatabaseCenterPanelExpanded = true;
+
+                static System.Windows.Media.Imaging.BitmapSource CaptureDbDrawer(MainViewModel vm, string subTab, string caption, string badgeBg)
+                {
+                    vm.DatabaseCenterSubTab = subTab;
+                    var win = new LlmWpfPrototype.MainWindow(vm);
+                    var drawer = (System.Windows.Controls.Border)win.FindName("DatabaseCenterDrawerRoot")!;
+                    if (System.Windows.Media.VisualTreeHelper.GetParent(drawer) is System.Windows.Controls.Panel parentPanel)
+                    {
+                        parentPanel.Children.Remove(drawer);
+                    }
+                    drawer.DataContext = vm;
+                    drawer.Visibility = System.Windows.Visibility.Visible;
+                    drawer.Margin = new System.Windows.Thickness(0);
+                    drawer.Height = 860;
+
+                    const double colW = 448;
+                    var wrapper = new System.Windows.Controls.StackPanel
+                    {
+                        Width = colW,
+                        Background = new System.Windows.Media.SolidColorBrush(
+                            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FFE2E8F0")),
+                        UseLayoutRounding = true,
+                        SnapsToDevicePixels = true
+                    };
+                    var topTag = new System.Windows.Controls.Border
+                    {
+                        Margin = new System.Windows.Thickness(12, 12, 12, 8),
+                        Padding = new System.Windows.Thickness(10, 7, 10, 7),
+                        CornerRadius = new System.Windows.CornerRadius(8),
+                        Background = new System.Windows.Media.SolidColorBrush(
+                            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(badgeBg))
+                    };
+                    topTag.Child = new System.Windows.Controls.TextBlock
+                    {
+                        Text = caption,
+                        FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI"),
+                        FontSize = 11.4,
+                        FontWeight = System.Windows.FontWeights.Bold,
+                        Foreground = System.Windows.Media.Brushes.White,
+                        TextAlignment = System.Windows.TextAlignment.Center
+                    };
+                    var pad = new System.Windows.Controls.Border { Padding = new System.Windows.Thickness(12, 0, 12, 14), Child = drawer };
+                    wrapper.Children.Add(topTag);
+                    wrapper.Children.Add(pad);
+
+                    wrapper.Measure(new System.Windows.Size(colW, double.PositiveInfinity));
+                    var h = Math.Ceiling(wrapper.DesiredSize.Height) + 6;
+                    wrapper.Arrange(new System.Windows.Rect(0, 0, colW, h));
+                    wrapper.UpdateLayout();
+
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        (int)(colW * 2), (int)(h * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(wrapper);
+                    rtb.Freeze();
+                    return rtb;
+                }
+
+                var snap1 = CaptureDbDrawer(previewVm, "Samples", "📊 实算样本库（中文工况标题 + 筛选 + 删除/载入）", "#FF0F4C81");
+                var snap2 = CaptureDbDrawer(previewVm, "Cases", "🏆 CBR 历史案例库（经典标定 + 官方定型复用）", "#FF1E293B");
+                var snap3 = CaptureDbDrawer(previewVm, "Materials", "💰 材质单价库（参考基准价 + 导入采购报价 CSV）", "#FF334155");
+
+                double colDipW = 448.0;
+                double hMax = Math.Max(snap1.PixelHeight, Math.Max(snap2.PixelHeight, snap3.PixelHeight)) / 2.0;
+                double totalW = 8 + colDipW * 3 + 24 + 8;
+                double totalH = hMax + 16;
+
+                var dv = new System.Windows.Media.DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    dc.DrawRectangle(
+                        new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(203, 213, 225)),
+                        null,
+                        new System.Windows.Rect(0, 0, totalW, totalH));
+                    dc.DrawImage(snap1, new System.Windows.Rect(8, 8, colDipW, snap1.PixelHeight / 2.0));
+                    dc.DrawImage(snap2, new System.Windows.Rect(8 + colDipW + 12, 8, colDipW, snap2.PixelHeight / 2.0));
+                    dc.DrawImage(snap3, new System.Windows.Rect(8 + (colDipW + 12) * 2, 8, colDipW, snap3.PixelHeight / 2.0));
+                }
+
+                var combined = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)(totalW * 2), (int)(totalH * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                combined.Render(dv);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outPngPath)!);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(combined));
+                using var fs = File.Create(outPngPath);
+                encoder.Save(fs);
+            }
+            finally
+            {
+                EngineeringDatabaseService.AmbientOverrideForTests = prevAmbient;
+                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                try { Directory.Delete(previewTemp, recursive: true); } catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            renderEx = ex;
+        }
+    });
+    dbThread.SetApartmentState(ApartmentState.STA);
+    dbThread.Start();
+    dbThread.Join();
+    if (renderEx is not null) throw new InvalidOperationException("Failed to render Database Center preview: " + renderEx, renderEx);
+    Console.WriteLine("PASS Database Center HiDPI visual proof rendered -> " + outPngPath);
 }
 
 if (args.Contains("--live-card1-llm", StringComparer.Ordinal))

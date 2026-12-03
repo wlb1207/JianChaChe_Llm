@@ -19,7 +19,9 @@ public sealed record SchemeComparisonRowItem(
     string SafetyText,
     string VerdictText,
     bool IsCompliant,
-    FiveDomainParameterTarget Target);
+    FiveDomainParameterTarget Target,
+    string VerdictFgHex = "#FF15803D",
+    string CardTooltip = "");
 
 public sealed partial class MainViewModel
 {
@@ -56,6 +58,7 @@ public sealed partial class MainViewModel
     private string _draftCorrosionLevel = "Moderate";
     private string _draftFatigueWorkClass = "E4";
     private double _draftWindPressurePa = 125.0;
+    private bool _isStandardCatalogLocked = true;
 
     public RelayCommand ToggleParameterWorkbenchCommand { get; private set; } = null!;
     public RelayCommand OpenParameterWorkbenchCommand { get; private set; } = null!;
@@ -70,6 +73,7 @@ public sealed partial class MainViewModel
     public RelayCommand<string> SetFatigueWorkClassCommand { get; private set; } = null!;
     public RelayCommand<string> SetWindPressureCommand { get; private set; } = null!;
     public RelayCommand AutoOptimizeWalkwayThicknessCommand { get; private set; } = null!;
+    public RelayCommand SnapDraftToGbT6728Command { get; private set; } = null!;
     public RelayCommand<SchemeComparisonRowItem> LoadSchemeComparisonRowCommand { get; private set; } = null!;
     public AsyncRelayCommand RunAnsysWithDraftParametersCommand { get; private set; } = null!;
     public AsyncRelayCommand ProposeSolidWorksWithDraftParametersCommand { get; private set; } = null!;
@@ -84,6 +88,7 @@ public sealed partial class MainViewModel
                 if (IsMaterialConfigPanelExpanded) IsMaterialConfigPanelExpanded = false;
                 if (IsReleasePanelExpanded) IsReleasePanelExpanded = false;
                 if (IsSideChatPanelExpanded) IsSideChatPanelExpanded = false;
+                if (IsDatabaseCenterPanelExpanded) IsDatabaseCenterPanelExpanded = false;
                 SyncParameterDraftFromActiveProject();
             }
         }
@@ -884,7 +889,24 @@ public sealed partial class MainViewModel
             var pred = FiveDomainSurrogateModelService.Predict(target, corr, ActiveProject?.FiveDomainSimulations);
             var costWan = pred.CostEstimate.TotalEstimatedCostRmb / 10000.0;
             var maxBuck = Math.Max(pred.SafetyAudit.LowerChordBucklingEtaPct, pred.SafetyAudit.WebBucklingEtaPct);
-            return $"预估造价 ¥{costWan:0.00}万 · 抗倾覆 K2={pred.SafetyAudit.KOverturningCase2:0.00} · 压杆屈曲 {maxBuck:0.0}% · f1≈{pred.ModalF1Hz:0.00}Hz";
+            return $"当前草稿初筛：结构估价 ¥{costWan:0.00}万 · K2={pred.SafetyAudit.KOverturningCase2:0.00} · 屈曲~{maxBuck:0.0}% · f1≈{pred.ModalF1Hz:0.00}Hz";
+        }
+    }
+
+    public string WorkbenchCostAndSafetyTooltip
+    {
+        get
+        {
+            var target = BuildDraftParameterTarget();
+            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
+            var pred = FiveDomainSurrogateModelService.Predict(target, corr, ActiveProject?.FiveDomainSimulations);
+            return $"【当前工作台草稿快速解析初筛（终审以本机 ANSYS 18.0 四维实算为准）】\n" +
+                   $"• 结构估价（¥{pred.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万）：仅含主体金属结构材料 + 下料焊接涂装估算（不含驱动机电/PLC/安装运输），母型基准随材质单价库实时联动；\n" +
+                   $"• 质量口径：悬吊桁架+走道板+护栏 {pred.MassTotalKg:0} kg，计入上部 H150 轨道门架后主体结构重 {pred.MassVehicleKg:0} kg；\n" +
+                   $"• 抗倾覆 K2（{pred.SafetyAudit.KOverturningCase2:0.00}）：按 GB/T 3811 表 54 工况Ⅱ（4.20 m 轨距、单端 25% 额定活载 @ 7.35 m 悬臂端 + {target.WindPressurePa:0} Pa 工作风压，计入门架自重）；\n" +
+                   $"• 压杆屈曲（下弦 {pred.SafetyAudit.LowerChordBucklingEtaPct:0.0}% / 腹杆 {pred.SafetyAudit.WebBucklingEtaPct:0.0}%）：按 GB 50017 c 类 / GB 50429 曲线的轴压名义初筛；\n" +
+                   $"• 一阶频率（f1≈{pred.ModalF1Hz:0.00} Hz）：按竖向/侧向弱轴耦合刚度 Rayleigh 缩放初估；\n" +
+                   $"• 代理置信裕度：{pred.SurrogateMarginNote}。";
         }
     }
 
@@ -895,6 +917,13 @@ public sealed partial class MainViewModel
             var rows = new List<SchemeComparisonRowItem>();
             var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
 
+            static string FormatWalkwayCompact(WalkwayPlateEvaluationResult w)
+            {
+                if (!w.StrengthPassed) return $"{w.GoverningStressMpa:0}MPa ⚠️";
+                if (!w.ComfortDeflPassed) return $"{w.GoverningStressMpa:0}MPa(偏软)";
+                return $"{w.GoverningStressMpa:0}MPa ✓";
+            }
+
             if (ActiveProject?.FiveDomainSimulations is { Count: > 0 } sims)
             {
                 foreach (var s in sims.TakeLast(4).Reverse())
@@ -902,14 +931,15 @@ public sealed partial class MainViewModel
                     var t = s.Parameters.ToParameterTarget();
                     var wEval = WalkwayPlateMechanicsService.Evaluate(t);
                     var lc7Text = s.ShellElementCount > 0
-                        ? $"{Math.Max(s.ShellLc7P35StressMpa, s.ShellLc7P17StressMpa):0.0} MPa {(s.ShellLc7Passed ? "✅" : "⚠️")}"
-                        : $"{wEval.GoverningStressMpa:0.0} MPa* {(wEval.StrengthPassed ? "✅" : "⚠️")}";
+                        ? $"{Math.Max(s.ShellLc7P35StressMpa, s.ShellLc7P17StressMpa):0}MPa {(s.ShellLc7Passed ? "✓" : "⚠️")}"
+                        : FormatWalkwayCompact(wEval);
                     var costWan = s.EstimatedVehicleCostRmb > 100.0
                         ? s.EstimatedVehicleCostRmb / 10000.0
                         : FiveDomainSurrogateModelService.Predict(t, corr).CostEstimate.TotalEstimatedCostRmb / 10000.0;
+                    var vehMassKg = s.MassVehicleKg > 1 ? s.MassVehicleKg : s.MassTotalKg + 498.7;
                     var k2 = s.OverturningKCase2 > 0.05
                         ? s.OverturningKCase2
-                        : WholeVehicleSafetyAuditService.Evaluate(t, s.MassTotalKg, s.MassVehicleKg > 1 ? s.MassVehicleKg : s.MassTotalKg + 498.7, s.Lc2StressMpa * 0.72, s.Lc2StressMpa).KOverturningCase2;
+                        : WholeVehicleSafetyAuditService.Evaluate(t, s.MassTotalKg, vehMassKg, s.Lc2StressMpa * 0.72, s.Lc2StressMpa).KOverturningCase2;
                     var dmSign = s.DeltaMassKg >= 0 ? "+" : string.Empty;
                     rows.Add(new SchemeComparisonRowItem(
                         Title: string.IsNullOrWhiteSpace(s.SchemeLabel) ? s.CaseLabel : s.SchemeLabel,
@@ -921,9 +951,11 @@ public sealed partial class MainViewModel
                         Lc2Text: $"{s.Lc2StressMpa:0} MPa / {s.Lc2DeflectionMm:0.0} mm",
                         Lc7WalkwayText: lc7Text,
                         SafetyText: $"K2={k2:0.00}",
-                        VerdictText: s.CompliancePassed ? "✅ 达标" : "⚠️ 超限",
+                        VerdictText: s.CompliancePassed ? "✅ 实算达标" : "⚠️ 实算超限",
                         IsCompliant: s.CompliancePassed,
-                        Target: t));
+                        Target: t,
+                        VerdictFgHex: s.CompliancePassed ? "#FF15803D" : "#FFB91C1C",
+                        CardTooltip: $"本机 ANSYS 18.0 实算方案 · 上弦 {t.UpperB:0.#}×{t.UpperH:0.#}×{t.UpperT:0.#} · 腹杆 {t.WebT:0.#} · 走道 中{t.PlateMidT:0.#}/斜{t.PlateIncT:0.#}/踢脚{t.EffectivePlateKickT:0.#}mm\n悬吊重 {s.MassTotalKg:0} kg（含 H150 门架约 {vehMassKg:0} kg）· 结构估价 ¥{costWan:0.00}万（仅主体金属结构）"));
                 }
             }
 
@@ -956,19 +988,30 @@ public sealed partial class MainViewModel
                     "SURROGATE_CUSTOM_STIFF" => "代理前沿 · 高刚度储备",
                     _ => opt.Title
                 };
+                var (verdictText, verdictFg) = p.PassesSurrogateConfidenceMargin
+                    ? ("✅ 初筛稳妥", "#FF15803D")
+                    : (p.AllCompliant ? ("⚠️ 临界待实算", "#FFB45309") : ("❌ 超限待调", "#FFB91C1C"));
+                var t = opt.TargetParameters;
+                var tip = $"代理模型初筛候选（终审需送 ANSYS 实算）\n" +
+                          $"• 规格：上/下弦 {t.UpperB:0.#}×{t.UpperH:0.#}×{t.UpperT:0.#} · 腹杆 {t.WebT:0.#} · 端塔 {t.TowerT:0.#} · 走道 中{t.PlateMidT:0.#}/斜{t.PlateIncT:0.#}/踢脚{t.EffectivePlateKickT:0.#}mm\n" +
+                          $"• 质量：悬吊重 {p.MassTotalKg:0} kg（含 H150 门架主体重 {p.MassVehicleKg:0} kg），结构估价 ¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万\n" +
+                          $"• 走道 3.5kN 踩踏：峰值 {p.WalkwayEvaluation.GoverningStressMpa:0.0}/{p.WalkwayEvaluation.AllowableStressMpa:0.0} MPa，相对挠度 {p.WalkwayEvaluation.GoverningRelDeflMm:0.0} mm（舒适限值 10 mm）\n" +
+                          $"• 置信裕度状态：{p.SurrogateMarginNote}";
                 rows.Add(new SchemeComparisonRowItem(
                     Title: shortTitle,
                     SourceBadge: "代理前沿",
-                    MaterialShort: $"{opt.TargetParameters.TrussMaterialCode}/{opt.TargetParameters.EffectivePlateMaterialCode}",
+                    MaterialShort: $"{t.TrussMaterialCode}/{t.EffectivePlateMaterialCode}",
                     MassText: $"{p.MassTotalKg:0} kg",
                     DeltaMassText: $"{dmSign}{p.DeltaMassKg:0} kg",
                     CostText: $"¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万",
                     Lc2Text: $"{p.Lc2StressMpa:0} MPa / {p.Lc2DeflectionMm:0.0} mm",
-                    Lc7WalkwayText: $"{p.WalkwayEvaluation.GoverningStressMpa:0.0} MPa {(p.WalkwayEvaluation.StrengthPassed ? "✅" : "⚠️")}",
+                    Lc7WalkwayText: FormatWalkwayCompact(p.WalkwayEvaluation),
                     SafetyText: $"K2={p.SafetyAudit.KOverturningCase2:0.00}",
-                    VerdictText: p.AllCompliant ? "✅ 预检合规" : "⚠️ 待调优",
+                    VerdictText: verdictText,
                     IsCompliant: p.AllCompliant,
-                    Target: opt.TargetParameters));
+                    Target: t,
+                    VerdictFgHex: verdictFg,
+                    CardTooltip: tip));
             }
 
             return rows;
@@ -1088,6 +1131,26 @@ public sealed partial class MainViewModel
             StatusMessage = $"已载入对比方案「{row.Title}」全部 8 域参数（含走道三分区厚度），可直接点底部按钮送 ANSYS 实算或预演改模。";
         });
 
+        SnapDraftToGbT6728Command = new RelayCommand(() =>
+        {
+            var target = BuildDraftParameterTarget();
+            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
+            var audit = GbT6728SectionCatalogService.EvaluateTargetManufacturability(target, corr);
+            if (audit.AllStandardStock)
+            {
+                StatusMessage = "当前全部 8 域规格均已符合 GB/T 6728-2025 现货型钢与标准板厚。";
+                return;
+            }
+
+            var snappedState = FiveDomainStateRecord.FromParameterTarget(
+                audit.SnappedStandardTarget,
+                "GB/T 6728 国标现货圆整",
+                _draftCorrosionLevel,
+                _draftFatigueWorkClass);
+            LoadDraftFromState(snappedState);
+            StatusMessage = $"已将 {audit.NonStandardItems.Count} 项非标尺寸一键圆整至最近的 GB/T 6728-2025 现货型钢与标准板厚。";
+        });
+
         AdjustParameterStepCommand = new RelayCommand<string>(token =>
         {
             if (string.IsNullOrWhiteSpace(token)) return;
@@ -1095,6 +1158,159 @@ public sealed partial class MainViewModel
             if (parts.Length != 2 || !decimal.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var step))
             {
                 return;
+            }
+
+            var dir = step >= 0m ? 1 : -1;
+            var plateMat = VehicleMaterialCatalogService.GetMaterial(ActiveProject?.FiveDomainState?.EffectivePlateMaterialCode, "Q355B");
+            var minTubeWall = RequiredMinClosedTubeWallMm;
+
+            if (_isStandardCatalogLocked)
+            {
+                switch (parts[0])
+                {
+                    case "UpperOuter":
+                    {
+                        var directB = _draftUpperOuterMm + step;
+                        decimal nb, nh;
+                        if (Math.Abs(step) >= 10m && !_isUpperRectangularMode &&
+                            GbT6728SectionCatalogService.GetStockWallsForEnvelope(directB, directB, minTubeWall, 8.0m).Length > 0)
+                        {
+                            nb = directB;
+                            nh = directB;
+                        }
+                        else
+                        {
+                            (nb, nh) = GbT6728SectionCatalogService.StepStockChordEnvelope(_draftUpperOuterMm, EffectiveUpperHeightMm, dir, _isUpperRectangularMode);
+                        }
+                        DraftUpperOuterMm = nb;
+                        if (_isUpperRectangularMode) DraftUpperHeightMm = nh;
+                        DraftUpperWallMm = GbT6728SectionCatalogService.SnapToDiscreteList(_draftUpperWallMm, GbT6728SectionCatalogService.GetStockWallsForEnvelope(nb, nh, minTubeWall, 8.0m), minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "UpperHeight":
+                    {
+                        var (nb, nh) = GbT6728SectionCatalogService.StepStockChordEnvelope(_draftUpperOuterMm, EffectiveUpperHeightMm, dir, rectangularMode: true);
+                        DraftUpperOuterMm = nb;
+                        DraftUpperHeightMm = nh;
+                        DraftUpperWallMm = GbT6728SectionCatalogService.SnapToDiscreteList(_draftUpperWallMm, GbT6728SectionCatalogService.GetStockWallsForEnvelope(nb, nh, minTubeWall, 8.0m), minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "UpperWall":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(_draftUpperOuterMm, EffectiveUpperHeightMm, minTubeWall, 8.0m);
+                        var directW = _draftUpperWallMm + step;
+                        DraftUpperWallMm = (Math.Abs(step) >= 1.0m && GbT6728SectionCatalogService.IsInDiscreteList(directW, walls))
+                            ? directW
+                            : GbT6728SectionCatalogService.StepDiscreteValue(_draftUpperWallMm, dir, walls, minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "LowerOuter":
+                    {
+                        var directB = _draftLowerOuterMm + step;
+                        decimal nb, nh;
+                        if (Math.Abs(step) >= 10m && !_isLowerRectangularMode &&
+                            GbT6728SectionCatalogService.GetStockWallsForEnvelope(directB, directB, minTubeWall, 8.0m).Length > 0)
+                        {
+                            nb = directB;
+                            nh = directB;
+                        }
+                        else
+                        {
+                            (nb, nh) = GbT6728SectionCatalogService.StepStockChordEnvelope(_draftLowerOuterMm, EffectiveLowerHeightMm, dir, _isLowerRectangularMode);
+                        }
+                        DraftLowerOuterMm = nb;
+                        if (_isLowerRectangularMode) DraftLowerHeightMm = nh;
+                        DraftLowerWallMm = GbT6728SectionCatalogService.SnapToDiscreteList(_draftLowerWallMm, GbT6728SectionCatalogService.GetStockWallsForEnvelope(nb, nh, minTubeWall, 8.0m), minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "LowerHeight":
+                    {
+                        var (nb, nh) = GbT6728SectionCatalogService.StepStockChordEnvelope(_draftLowerOuterMm, EffectiveLowerHeightMm, dir, rectangularMode: true);
+                        DraftLowerOuterMm = nb;
+                        DraftLowerHeightMm = nh;
+                        DraftLowerWallMm = GbT6728SectionCatalogService.SnapToDiscreteList(_draftLowerWallMm, GbT6728SectionCatalogService.GetStockWallsForEnvelope(nb, nh, minTubeWall, 8.0m), minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "LowerWall":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(_draftLowerOuterMm, EffectiveLowerHeightMm, minTubeWall, 8.0m);
+                        var directW = _draftLowerWallMm + step;
+                        DraftLowerWallMm = (Math.Abs(step) >= 1.0m && GbT6728SectionCatalogService.IsInDiscreteList(directW, walls))
+                            ? directW
+                            : GbT6728SectionCatalogService.StepDiscreteValue(_draftLowerWallMm, dir, walls, minTubeWall, 8.0m);
+                        return;
+                    }
+                    case "Col70Wall":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(70m, 70m, minTubeWall, 6.0m);
+                        var directW = _draftCol70WallMm + step;
+                        DraftCol70WallMm = (Math.Abs(step) >= 1.0m && GbT6728SectionCatalogService.IsInDiscreteList(directW, walls))
+                            ? directW
+                            : GbT6728SectionCatalogService.StepDiscreteValue(_draftCol70WallMm, dir, walls, minTubeWall, 6.0m);
+                        return;
+                    }
+                    case "WebWall":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(50m, 50m, minTubeWall, 6.0m);
+                        var directW = _draftWebWallMm + step;
+                        DraftWebWallMm = (Math.Abs(step) >= 1.0m && GbT6728SectionCatalogService.IsInDiscreteList(directW, walls))
+                            ? directW
+                            : GbT6728SectionCatalogService.StepDiscreteValue(_draftWebWallMm, dir, walls, minTubeWall, 6.0m);
+                        return;
+                    }
+                    case "TowerWall":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(50m, 50m, minTubeWall, 6.0m);
+                        var directW = _draftTowerWallMm + step;
+                        DraftTowerWallMm = (Math.Abs(step) >= 1.0m && GbT6728SectionCatalogService.IsInDiscreteList(directW, walls))
+                            ? directW
+                            : GbT6728SectionCatalogService.StepDiscreteValue(_draftTowerWallMm, dir, walls, minTubeWall, 6.0m);
+                        return;
+                    }
+                    case "PlateT":
+                    {
+                        var series = plateMat.IsAluminum ? GbT6728SectionCatalogService.StandardAluminumPlateThicknesses : GbT6728SectionCatalogService.StandardSteelPlateThicknesses;
+                        var minP = WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm(plateMat.Code, 3500.0);
+                        DraftPlateThickMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftPlateThickMm, dir, series, minP, 8.0m);
+                        return;
+                    }
+                    case "PlateMidT":
+                    {
+                        var series = plateMat.IsAluminum ? GbT6728SectionCatalogService.StandardAluminumPlateThicknesses : GbT6728SectionCatalogService.StandardSteelPlateThicknesses;
+                        var minP = WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm(plateMat.Code, 3500.0);
+                        DraftPlateMidThickMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftPlateMidThickMm, dir, series, minP, 8.0m);
+                        return;
+                    }
+                    case "PlateIncT":
+                    {
+                        var series = plateMat.IsAluminum ? GbT6728SectionCatalogService.StandardAluminumPlateThicknesses : GbT6728SectionCatalogService.StandardSteelPlateThicknesses;
+                        var minP = WalkwayPlateMechanicsService.RecommendThinnestSafeThicknessMm(plateMat.Code, 3500.0);
+                        DraftPlateIncThickMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftPlateIncThickMm, dir, series, minP, 8.0m);
+                        return;
+                    }
+                    case "PlateKickT":
+                    {
+                        DraftPlateKickThickMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftPlateKickThickMm, dir, GbT6728SectionCatalogService.StandardKickplateThicknesses, 2.0m, 6.0m);
+                        return;
+                    }
+                    case "GuardB":
+                    {
+                        var nb = GbT6728SectionCatalogService.StepDiscreteValue(_draftGuardrailOuterMm, dir, GbT6728SectionCatalogService.StandardGuardrailOuters, 30m, 40m);
+                        DraftGuardrailOuterMm = nb;
+                        return;
+                    }
+                    case "GuardT":
+                    {
+                        var walls = GbT6728SectionCatalogService.GetStockWallsForEnvelope(_draftGuardrailOuterMm, _draftGuardrailOuterMm, 2.5m, 4.5m);
+                        DraftGuardrailWallMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftGuardrailWallMm, dir, walls, 2.5m, 4.5m);
+                        return;
+                    }
+                    case "FlangeT":
+                    {
+                        DraftFlangeThickMm = GbT6728SectionCatalogService.StepDiscreteValue(_draftFlangeThickMm, dir, GbT6728SectionCatalogService.StandardFlangeThicknesses, 16.0m, 24.0m);
+                        return;
+                    }
+                }
             }
 
             switch (parts[0])
@@ -1349,6 +1565,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(WalkwayStandingStatusText));
         OnPropertyChanged(nameof(WalkwayStandingDetailText));
         OnPropertyChanged(nameof(WorkbenchCostAndSafetyText));
+        OnPropertyChanged(nameof(WorkbenchCostAndSafetyTooltip));
         OnPropertyChanged(nameof(SchemeComparisonRows));
         OnPropertyChanged(nameof(IsGuardOuterModified));
         OnPropertyChanged(nameof(IsGuardWallModified));
@@ -1370,8 +1587,64 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(WalkwayMinThicknessHint));
         OnPropertyChanged(nameof(CorrosionBoundaryHint));
         OnPropertyChanged(nameof(ActiveParameterShortBadge));
+        OnPropertyChanged(nameof(HasNonStandardStockWarning));
+        OnPropertyChanged(nameof(ManufacturabilityStatusText));
+        OnPropertyChanged(nameof(ManufacturabilityDetailTooltip));
         RunAnsysWithDraftParametersCommand?.RaiseCanExecuteChanged();
         ProposeSolidWorksWithDraftParametersCommand?.RaiseCanExecuteChanged();
+    }
+
+    public bool IsStandardCatalogLocked
+    {
+        get => _isStandardCatalogLocked;
+        set
+        {
+            if (SetProperty(ref _isStandardCatalogLocked, value))
+            {
+                NotifyParameterWorkbenchChanged();
+            }
+        }
+    }
+
+    public bool HasNonStandardStockWarning
+    {
+        get
+        {
+            var audit = GbT6728SectionCatalogService.EvaluateTargetManufacturability(
+                BuildDraftParameterTarget(),
+                NormalizeCorrosionEnum(_draftCorrosionLevel));
+            return !audit.AllStandardStock;
+        }
+    }
+
+    public string ManufacturabilityStatusText
+    {
+        get
+        {
+            var audit = GbT6728SectionCatalogService.EvaluateTargetManufacturability(
+                BuildDraftParameterTarget(),
+                NormalizeCorrosionEnum(_draftCorrosionLevel));
+            if (audit.AllStandardStock)
+            {
+                return _isStandardCatalogLocked
+                    ? "已锁定 GB/T 6728 现货型钢与标准板厚（可直接采购焊接）"
+                    : "当前全部规格符合 GB/T 6728 现货（自由探索模式）";
+            }
+            return $"含 {audit.NonStandardItems.Count} 项非标规格（市场无现成方矩管/标准板，建议一键圆整）";
+        }
+    }
+
+    public string ManufacturabilityDetailTooltip
+    {
+        get
+        {
+            var audit = GbT6728SectionCatalogService.EvaluateTargetManufacturability(
+                BuildDraftParameterTarget(),
+                NormalizeCorrosionEnum(_draftCorrosionLevel));
+            return audit.AllStandardStock
+                ? "所有方矩管、花纹板及对接法兰均命中 GB/T 6728-2025 与标准中厚板现货目录；上部 H150 门架调厚时按标准钢板组焊 H 型钢工艺执行。"
+                : string.Join("\n", audit.NonStandardItems);
+        }
     }
 
     public FiveDomainParameterTarget BuildDraftParameterTarget()

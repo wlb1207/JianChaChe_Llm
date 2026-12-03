@@ -595,7 +595,8 @@ public sealed partial class MainViewModel
                 cancellationToken: ct,
                 includeDeterministicPostDiagnosis: false),
             onProgress: msg => UpdateTaskProgress(task, msg),
-            cancellationToken: task.Cancellation.Token);
+            cancellationToken: task.Cancellation.Token,
+            enforceStandardCatalog: IsStandardCatalogLocked && FiveDomainApdlBatchRunnerOverride is null);
 
         SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
 

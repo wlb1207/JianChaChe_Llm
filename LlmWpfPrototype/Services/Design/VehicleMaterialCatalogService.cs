@@ -166,6 +166,20 @@ public static class VehicleMaterialCatalogService
 
     public static void ResetCache() => _cached = null;
 
+    public static void ApplyPriceOverrideInMemory(string code, double unitPriceRmbPerTonne, double? fabricationMultiplier = null)
+    {
+        if (string.IsNullOrWhiteSpace(code) || unitPriceRmbPerTonne <= 0) return;
+        var catalog = Load();
+        var hit = catalog.Materials.FirstOrDefault(m =>
+            string.Equals(m.Code, code.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (hit is null) return;
+        hit.UnitPriceRmbPerTonne = Math.Round(unitPriceRmbPerTonne, 2);
+        if (fabricationMultiplier.HasValue && fabricationMultiplier.Value > 0.5)
+        {
+            hit.FabricationMultiplier = Math.Round(fabricationMultiplier.Value, 3);
+        }
+    }
+
     public static void SaveCustomMaterial(EngineeringMaterialSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -183,6 +197,16 @@ public static class VehicleMaterialCatalogService
         File.WriteAllText(temp, JsonSerializer.Serialize(existing, JsonOptions), new UTF8Encoding(false));
         File.Move(temp, path, overwrite: true);
         ResetCache();
+        try
+        {
+            var db = Database.EngineeringDatabaseService.AmbientOverrideForTests;
+            if (db is null && File.Exists(Database.EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+            {
+                db = Database.EngineeringDatabaseService.Default;
+            }
+            db?.UpsertMaterial(spec, "ai_lookup");
+        }
+        catch { }
     }
 
     private static List<EngineeringMaterialSpec> LoadCustomMaterialsList(string path)
@@ -931,16 +955,21 @@ public static class VehicleMaterialCatalogService
         var galvanicCost = matVal.RequiresGalvanicIsolation ? 3600.0 : 0.0; // A4-70 stainless bolts + insulating pads
         var totalCost = rawTotal + fabCost + galvanicCost;
 
-        // Q355B baseline reference (~5587.65 kg suspended + 498.8 kg portal => ~41,050 RMB)
-        const double baselineCostRmb = 41050.0;
+        // Dynamic Q355B baseline structural cost (5587.65 kg suspended + 498.8 kg H150 portal),
+        // always synchronized with the active catalog/DB Q355B unit price and fabrication multiplier
+        // so baseline delta is 0 and marginal lightweighting cost (RMB/kg) remains strictly self-consistent.
         const double baselineSuspKg = 5587.65;
+        const double baselinePortalKg = 498.8;
+        var q355Baseline = GetMaterial("Q355B");
+        var baselineRaw = (baselineSuspKg + baselinePortalKg) / 1000.0 * q355Baseline.EffectiveUnitPriceRmbPerTonne;
+        var baselineCostRmb = baselineRaw * q355Baseline.EffectiveFabricationMultiplier + 4200.0;
         var deltaCost = totalCost - baselineCostRmb;
         var savedKg = baselineSuspKg - massTotalSuspendedKg;
         var marginalRmbPerKg = savedKg > 10.0 ? deltaCost / savedKg : 0.0;
 
         var summary = savedKg > 10.0
-            ? $"估算总价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万，边际减重成本 {marginalRmbPerKg:0.0} 元/kg）"
-            : $"估算总价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万）";
+            ? $"结构估价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万，边际减重成本 {marginalRmbPerKg:0.0} 元/kg；仅含金属结构材料与制造涂装）"
+            : $"结构估价 ¥{totalCost / 10000.0:0.00} 万（较母型 {(deltaCost >= 0 ? "+" : "")}¥{deltaCost / 10000.0:0.00} 万；仅含金属结构材料与制造涂装）";
 
         return new VehicleCostEstimateResult(
             RawMaterialCostRmb: Math.Round(rawTotal, 0),

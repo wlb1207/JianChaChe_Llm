@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Database;
 
 namespace LlmWpfPrototype.Services.Design;
 
@@ -188,7 +189,8 @@ public sealed record IntelligentDesignPlanResult(
     CalibratedScenarioItem? TraditionalV2Comparison,
     IReadOnlyList<CounterfactualExclusionItem> CounterfactualExclusions,
     IReadOnlyList<GuardrailAlertItem> GuardrailAlerts,
-    FiveDomainCalibrationProfile Calibration)
+    FiveDomainCalibrationProfile Calibration,
+    IReadOnlyList<CbrCaseMatch>? SimilarHistoricalCases = null)
 {
     /// <summary>
     /// Formats a deterministic, privacy-safe (zero drive paths), disclosure-safe (zero [E#] tags)
@@ -273,6 +275,20 @@ public sealed record IntelligentDesignPlanResult(
         sb.AppendLine("  * 上部固定/活动门架 H150（498.8 kg，含 3 种共用 H150 型钢 + 24 件内焊腹板加劲肋 + 8 件角部筋板）：锁定 150×150 外廓（保桥面轮轨距），翼缘/腹板壁厚在 tf∈[5.5, 8.5] mm、tw∈[7.0, 10.0] mm 内自动联动修切加劲肋（宽=(150-tw)/2-0.5、高=150-2*tf-0.5）实现 0 报错 0 新增干涉（减薄至 tf=6/tw=8 额外再省 76.8 kg，重型提载/强腐蚀可升至 tf=8/tw=10 强化门架抗弯）；");
         sb.AppendLine("  * 全车安全护栏 30×30 方管（4 件/12 实例/198.9 kg，实测原厂模型壁厚均为 3.0 mm，即使文件名标注 5 mm）：外廓锁定 30×30（改 35×35 会撞穿立柱引发 +76 处干涉），壁厚可在 2.5~4.5 mm 零干涉调节（沿海强腐蚀建议从 3 mm 补强至 4 mm，+56.5 kg）；");
         sb.AppendLine("  * 桁架分段对接法兰板（3 件/24 实例/150.3 kg，基线 20 mm）：可在 16~24 mm 零干涉调节（减至 16 mm 省 31.1 kg，2.4 吨提载可加厚至 22 mm）；29 号法兰板因背部定位凸台贴紧筋板已安全隔离排除。");
+        if (SimilarHistoricalCases is { Count: > 0 })
+        {
+            var strongHits = SimilarHistoricalCases.Where(m => m.SimilarityPct >= 55.0).Take(2).ToArray();
+            if (strongHits.Length > 0)
+            {
+                sb.AppendLine("- 【本地工程经验库 · 相似历史实算案例参考（CBR 特征向量检索）】：");
+                foreach (var hit in strongHits)
+                {
+                    var s = hit.Sample;
+                    sb.AppendLine($"  * [相似度 {hit.SimilarityPct:0.0}% · {hit.MatchRationale}] {s.SchemeLabel}：{s.CompactSpecLine} | 实算总重 {s.MassTotalKg:0.0} kg，LC2 {s.Lc2StressMpa:0.0} MPa / {s.Lc2DeflectionMm:0.00} mm。");
+                }
+            }
+        }
+
         sb.AppendLine("- 【模型边界透明声明】：上述基准曲线来自悬挂桁架本体 4 铰支点以下 ANSYS 18.0 BC3 实算，同时本机 ANSYS 模板已支持实时耦合上部 H150 门架支反力校核与 30×30 护栏三维壁厚求解（不含 3D 焊趾局部应力集中 SCF≈1.5~2.0）。所有候选方案均尚未修改三维模型。");
 
         return sb.ToString().TrimEnd();
@@ -697,6 +713,24 @@ public static class IntelligentDesignPlannerService
         var counterfactuals = BuildCounterfactualExclusions(demand, profile);
         smap.TryGetValue("S01_TRAD_V2_CHORD_60x4", out var tradComparison);
 
+        IReadOnlyList<CbrCaseMatch>? similarCases = null;
+        try
+        {
+            var db = EngineeringDatabaseService.AmbientOverrideForTests;
+            if (db is null && System.IO.File.Exists(EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+            {
+                db = EngineeringDatabaseService.Default;
+            }
+            if (db is not null)
+            {
+                similarCases = db.RetrieveSimilarCases(demand, activeProject?.FiveDomainState, topK: 3, compliantOnly: true);
+            }
+        }
+        catch
+        {
+            similarCases = null;
+        }
+
         return new IntelligentDesignPlanResult(
             Demand: demand,
             DomainHealthProfile: profile.Domains,
@@ -704,7 +738,8 @@ public static class IntelligentDesignPlannerService
             TraditionalV2Comparison: tradComparison,
             CounterfactualExclusions: counterfactuals,
             GuardrailAlerts: alerts,
-            Calibration: profile);
+            Calibration: profile,
+            SimilarHistoricalCases: similarCases);
     }
 
     public static string? TryBuildPromptGuidanceBlock(string? userInput, DesignProjectRecord? activeProject = null)

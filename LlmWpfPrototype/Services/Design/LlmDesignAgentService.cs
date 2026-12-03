@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services.Chat;
+using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.Services.Design;
@@ -186,7 +187,8 @@ public static class LlmDesignAgentService
     /// </summary>
     public static GuardrailValidationResult ValidateParametersAgainstGuardrails(
         FiveDomainParameterTarget target,
-        CorrosionEnvironmentLevel corrosion)
+        CorrosionEnvironmentLevel corrosion,
+        bool enforceStandardCatalog = false)
     {
         var violations = new List<string>();
         var trussMat = VehicleMaterialCatalogService.GetMaterial(target.TrussMaterialCode, "Q355B");
@@ -319,6 +321,18 @@ public static class LlmDesignAgentService
         if (target.WindPressurePa < 80.0 || target.WindPressurePa > 350.0)
         {
             violations.Add($"工作风压 {target.WindPressurePa:0} Pa 超出本车抗风校核允许范围 [80, 350] Pa。");
+        }
+
+        if (enforceStandardCatalog)
+        {
+            var dfm = GbT6728SectionCatalogService.EvaluateTargetManufacturability(target, corrosion);
+            if (!dfm.AllStandardStock)
+            {
+                foreach (var item in dfm.NonStandardItems)
+                {
+                    violations.Add($"【可制造性/国标现货约束】{item}");
+                }
+            }
         }
 
         if (violations.Count == 0)
@@ -575,11 +589,14 @@ public static class LlmDesignAgentService
         int maxRounds,
         Func<FiveDomainVerificationRequest, CancellationToken, Task<FiveDomainVerificationReport>> solveRunner,
         Action<string>? onProgress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        EngineeringDatabaseService? experienceDb = null,
+        bool enforceStandardCatalog = false)
     {
         ArgumentNullException.ThrowIfNull(llmService);
         ArgumentNullException.ThrowIfNull(solveRunner);
 
+        var loopStopwatch = System.Diagnostics.Stopwatch.StartNew();
         var clampedMaxRounds = Math.Clamp(maxRounds, 1, 3);
         var currentState = activeProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
         var currentTarget = currentState.ToParameterTarget();
@@ -590,6 +607,36 @@ public static class LlmDesignAgentService
             CorrosionLevel = FormatCorrosionLabel(corrosion),
             MaxRounds = clampedMaxRounds
         };
+
+        // Loop 4: Cross-project positive & negative experience memory from SQLite DB
+        var activeDb = experienceDb ?? EngineeringDatabaseService.AmbientOverrideForTests;
+        if (activeDb is null)
+        {
+            try
+            {
+                if (File.Exists(EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+                {
+                    activeDb = EngineeringDatabaseService.Default;
+                }
+            }
+            catch
+            {
+                activeDb = null;
+            }
+        }
+
+        ReActExperienceMemoryResult? expMemory = null;
+        if (activeDb is not null)
+        {
+            try
+            {
+                expMemory = activeDb.BuildReActExperienceMemory(userGoal, currentState, corrosion);
+            }
+            catch
+            {
+                expMemory = null;
+            }
+        }
 
         FiveDomainVerificationReport? lastReport = null;
         FiveDomainVerificationReport? bestCompliantReport = null;
@@ -611,7 +658,7 @@ public static class LlmDesignAgentService
 
             if (round > 1 && carryNextTargetFromReflection is not null)
             {
-                var preCheck = ValidateParametersAgainstGuardrails(carryNextTargetFromReflection, corrosion);
+                var preCheck = ValidateParametersAgainstGuardrails(carryNextTargetFromReflection, corrosion, enforceStandardCatalog);
                 if (preCheck.Passed)
                 {
                     acceptedTarget = carryNextTargetFromReflection;
@@ -624,7 +671,9 @@ public static class LlmDesignAgentService
             if (acceptedTarget is null)
             {
                 var warmStartBlock = round == 1
-                    ? FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion)
+                    ? CombineWarmStartAndExperienceMemory(
+                        FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion),
+                        expMemory?.PromptBlock)
                     : string.Empty;
                 var proposePrompt = BuildAutonomousRoundPrompt(userGoal, currentState, corrosion, round, clampedMaxRounds, historyNotes, warmStartBlock);
                 var prevImages = lastReport is not null ? LoadContourImagesForLlm(lastReport, null) : [];
@@ -655,7 +704,7 @@ public static class LlmDesignAgentService
                         schemeLabel = parsedLabel;
                     }
 
-                    var check = ValidateParametersAgainstGuardrails(proposedTarget, corrosion);
+                    var check = ValidateParametersAgainstGuardrails(proposedTarget, corrosion, enforceStandardCatalog);
                     if (check.Passed)
                     {
                         acceptedTarget = proposedTarget;
@@ -800,6 +849,45 @@ public static class LlmDesignAgentService
             trajectory.FinalVerdict = "本轮大模型闭环寻优未能完成有效 ANSYS 求解。";
         }
 
+        loopStopwatch.Stop();
+        if (activeDb is not null)
+        {
+            try
+            {
+                long? finalSampleId = null;
+                if (chosenFinal is { Succeeded: true })
+                {
+                    var fp = EngineeringDatabaseService.ComputeParameterFingerprint(
+                        chosenFinal.TargetParameters,
+                        chosenFinal.CorrosionLevel,
+                        FiveDomainApdlVerificationService.ReviewedTemplateSha256);
+                    var hit = activeDb.TryFindCachedSample(chosenFinal.TargetParameters, chosenFinal.CorrosionLevel);
+                    if (hit is not null)
+                    {
+                        finalSampleId = hit.Id;
+                    }
+                    else
+                    {
+                        finalSampleId = activeDb.RecordVerificationReport(
+                            chosenFinal,
+                            sourceKind: "ansys_live",
+                            projectId: activeProject?.Id ?? string.Empty);
+                    }
+                }
+
+                activeDb.RecordOptimizationTrajectory(
+                    projectId: activeProject?.Id ?? string.Empty,
+                    trajectory: trajectory,
+                    usedExperienceMemory: !string.IsNullOrWhiteSpace(expMemory?.PromptBlock),
+                    finalSampleId: finalSampleId,
+                    totalElapsedMs: loopStopwatch.ElapsedMilliseconds);
+            }
+            catch
+            {
+                // Non-fatal: never interrupt ReAct completion due to auxiliary experience DB logging
+            }
+        }
+
         var receiptMarkdown = FormatAutonomousLoopMarkdown(trajectory, chosenFinal);
         return new LlmAutonomousOptimizationResult(
             Succeeded: chosenFinal is { Succeeded: true },
@@ -808,6 +896,17 @@ public static class LlmDesignAgentService
             ReceiptMarkdown: receiptMarkdown,
             FinalReport: chosenFinal,
             Trajectory: trajectory);
+    }
+
+    private static string CombineWarmStartAndExperienceMemory(string? surrogateWarmStart, string? experienceBlock)
+    {
+        var hasSurrogate = !string.IsNullOrWhiteSpace(surrogateWarmStart);
+        var hasExp = !string.IsNullOrWhiteSpace(experienceBlock);
+        if (hasSurrogate && hasExp)
+        {
+            return surrogateWarmStart + "\n\n" + experienceBlock;
+        }
+        return hasExp ? experienceBlock! : (surrogateWarmStart ?? string.Empty);
     }
 
     private static string BuildParameterSynthesisSystemPrompt(CorrosionEnvironmentLevel corrosion, FiveDomainStateRecord current)
@@ -876,11 +975,11 @@ public static class LlmDesignAgentService
                           : string.Empty));
         sb.AppendLine($"- 当前材质许用限值（{trussMat.Code}）：LC1 ≤ {trussMat.AllowableComboAMpa:0.0} MPa、LC2 ≤ {trussMat.AllowableComboBMpa:0.0} MPa、LC4(1.5×静载) ≤ {trussMat.AllowableComboCMpa:0.0} MPa；悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.0} mm，纯活载挠度 LC5 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（JT/T 1430 {(trussMat.IsAluminum ? "L'/250" : "L'/400")}）。");
         sb.AppendLine("- 8 域零干涉参数范围（SolidWorks 714 实例总装实测白名单，可在合法区间内自由组合）：");
-        sb.AppendLine("  1. G1 主桁架上弦杆 (upper_b, upper_h, upper_t)：正方管或矩形强轴管 B,H∈[60, 100] mm（ANSYS 按 SECDATA,H,B 强轴计算，扩/缩外宽自动触发横向红管防穿模补偿），壁厚 T∈[下限, 8.0] mm；提升外高 H 降挠度效率比最高。");
-        sb.AppendLine("  2. G2 主桁架下弦杆 (lower_b, lower_h, lower_t)：正方管或矩形强轴管 B,H∈[60, 100] mm，壁厚 T∈[下限, 8.0] mm。");
-        sb.AppendLine("  3. G2C 70系端柱 (col70_t)：外廓锁定 70×70，仅调壁厚 T∈[下限, 8.0] mm。");
-        sb.AppendLine("  4. G3 主桁架50系腹杆 (web_t)：外廓锁定 50×50（扩外廓穿模），壁厚 T∈[下限, 8.0] mm（LC2 峰值应力常见部位）。");
-        sb.AppendLine("  5. G4 悬臂端部塔架与爬梯 (tower_t)：外廓锁定 50×50，壁厚 T∈[下限, 8.0] mm（受力极低 η<10%，悬臂端减重能同步改善悬臂挠度！）。");
+        sb.AppendLine("  1. G1 主桁架上弦杆 (upper_b, upper_h, upper_t)：仅推荐 GB/T 6728-2025 现货方矩管（方管 60/70/75/80/90/100，强轴矩管 60×80 / 60×100 / 80×100，严禁拟定 90×100 等市场无现货断面；常规壁厚 4.0/4.5/5.0/6.0/8.0 mm）；提升外高 H 降挠度效率比最高。");
+        sb.AppendLine("  2. G2 主桁架下弦杆 (lower_b, lower_h, lower_t)：同 GB/T 6728-2025 现货方矩管（60~100 mm，常规壁厚 4.0/4.5/5.0/6.0/8.0 mm）。");
+        sb.AppendLine("  3. G2C 70系端柱 (col70_t)：外廓锁定 70×70，现货壁厚 4.0/4.5/5.0/6.0 mm。");
+        sb.AppendLine("  4. G3 主桁架50系腹杆 (web_t)：外廓锁定 50×50（扩外廓穿模），现货壁厚 4.0/4.5/5.0/6.0 mm（无 7mm 现货管；LC2 峰值应力常见部位）。");
+        sb.AppendLine("  5. G4 悬臂端部塔架与爬梯 (tower_t)：外廓锁定 50×50，现货壁厚 4.0/4.5/5.0/6.0 mm（受力极低 η<10%，悬臂端减重能同步改善悬臂挠度！）。");
         sb.AppendLine("  6. G5 上部固定/活动门架 H150 (portal_tf, portal_tw)：外廓锁定 150×150，翼缘 tf∈[5.5, 8.5] mm、腹板 tw∈[7.0, 10.0] mm（自动联动修切 24 件内焊加劲肋，严禁 tw>10）。");
         sb.AppendLine($"  7. G6 走道花纹板三分区 (plate_mid_t, plate_inc_t, plate_kick_t, plate_material)：支持中跨平铺板、斜段踏步板、5件防坠踢脚板(273.7 kg)独立分调；踩踏区钢板(\"steel\") 3.5~8.0 mm（Q235B/304 建议≥4.5），铝合金板(\"aluminum\"，当前牌号 {plateMat.Code}) 5.0~8.0 mm（3003 铝板 LC7 建议≥6.0）；踢脚板不受 3.5 kN 踩踏可安全减薄至 2.0~4.0 mm。");
         sb.AppendLine("  8. G7 安全护栏 (guardrail_b, guardrail_t)：外廓边长 30~40 mm（自动端距防穿模补偿），壁厚 2.5~4.5 mm（原厂 30×30×3.0 mm）。");

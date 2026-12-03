@@ -334,6 +334,20 @@ public sealed partial class MainViewModel
 
             if (!updated)
             {
+                try
+                {
+                    Services.Database.EngineeringDatabaseService.Default.RecordCadSyncAudit(new Services.Database.CadSyncAuditRecord
+                    {
+                        ProjectId = ActiveProject?.Id ?? string.Empty,
+                        SchemeLabel = plan.SchemeLabel,
+                        AffectedParts = requests.Select(r => r.PartFilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
+                        AffectedDims = requests.Count,
+                        Succeeded = false,
+                        RolledBack = true,
+                        ElapsedMs = stopwatch.ElapsedMilliseconds
+                    });
+                }
+                catch { }
                 DesignStatus = StatusFailed;
                 const string failReply = "整车联动改模未完成（事务已自动回滚以保护当前工作模型，未保存错误状态）。请先确认工作总装配在 SolidWorks 中正常打开，或查看高级调试日志。";
                 StatusMessage = "整车联动改模未完成，已自动回滚。";
@@ -399,6 +413,34 @@ public sealed partial class MainViewModel
 
                 cadCaeSync = TrySyncProjectToApdlAfterCadCommit(activeProj, task);
             }
+
+            try
+            {
+                var swMass = swMaterialSync is { Succeeded: true, AssemblyMassKg: > 100 }
+                    ? swMaterialSync.AssemblyMassKg
+                    : (ActiveProject?.LastSolidWorksMaterialSync?.AssemblyMassKg ?? 0.0);
+                var lastSim = ActiveProject?.FiveDomainSimulations.LastOrDefault(s => s.Succeeded);
+                var apdlMass = lastSim?.MassVehicleKg > 100
+                    ? lastSim.MassVehicleKg
+                    : (lastSim?.MassTotalKg ?? 0.0);
+                var deltaPct = (swMass > 100 && apdlMass > 100) ? Math.Round((swMass - apdlMass) / apdlMass * 100.0, 2) : 0.0;
+                Services.Database.EngineeringDatabaseService.Default.RecordCadSyncAudit(new Services.Database.CadSyncAuditRecord
+                {
+                    ProjectId = ActiveProject?.Id ?? string.Empty,
+                    SchemeLabel = plan.SchemeLabel,
+                    AffectedParts = uniqueParts,
+                    AffectedDims = requests.Count,
+                    Succeeded = true,
+                    RolledBack = false,
+                    SwMassKg = swMass,
+                    ApdlMassKg = apdlMass,
+                    MassDeltaPct = deltaPct,
+                    RebuildErrors = 0,
+                    RebuildWarnings = 0,
+                    ElapsedMs = stopwatch.ElapsedMilliseconds
+                });
+            }
+            catch { }
 
             _lastModifiedParameterSummary = summary;
             _hasUnsavedModelChanges = false;

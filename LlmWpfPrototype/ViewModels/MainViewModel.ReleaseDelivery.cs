@@ -128,6 +128,10 @@ public sealed partial class MainViewModel
                 {
                     IsParameterWorkbenchExpanded = false;
                 }
+                if (IsDatabaseCenterPanelExpanded)
+                {
+                    IsDatabaseCenterPanelExpanded = false;
+                }
 
                 RefreshAutoCad2DEnvironmentStatus();
                 SyncReleaseDraftFromActiveProject();
@@ -624,6 +628,40 @@ public sealed partial class MainViewModel
             IReadOnlyList<ChatSuggestedAction> actions;
             if (result.Succeeded)
             {
+                try
+                {
+                    var relRec = result.ReleaseRecord;
+                    var db = Services.Database.EngineeringDatabaseService.Default;
+                    var state = project.FiveDomainState;
+                    var corr = (state?.CorrosionLevel ?? string.Empty).Contains("强", StringComparison.Ordinal)
+                        ? Services.Design.CorrosionEnvironmentLevel.Severe
+                        : Services.Design.CorrosionEnvironmentLevel.Moderate;
+                    long? linkedSampleId = null;
+                    if (state is not null)
+                    {
+                        var matched = db.TryFindCachedSample(state.ToParameterTarget(), corr);
+                        linkedSampleId = matched?.Id;
+                    }
+
+                    db.UpsertDesignCase(new Services.Database.DesignCaseRecord
+                    {
+                        CaseCode = $"REL_{project.Id}_{relRec?.ReleaseTag ?? project.FrozenVersionTag}",
+                        Title = $"{project.Name}（{relRec?.ReleaseTag ?? project.FrozenVersionTag} 官方定型版）",
+                        SceneTags = state is not null
+                            ? $"{state.TrussMaterialCode},{state.EffectivePlateMaterialCode},{state.RatedLiveLoadKg:0}kg,{state.WindPressurePa:0}Pa,定型发布"
+                            : "定型发布",
+                        ProjectId = project.Id,
+                        ReleaseTag = relRec?.ReleaseTag ?? project.FrozenVersionTag ?? string.Empty,
+                        FeaSampleId = linkedSampleId,
+                        IsOfficialRelease = true,
+                        GatesPassedCount = 5,
+                        WordReportPath = relRec?.WordReportFileName ?? string.Empty,
+                        DwgBinderPath = relRec?.Cad2DBinderPdfRelativePath ?? string.Empty,
+                        Notes = $"五道定型闸门全通；2D图纸状态={relRec?.Cad2DStatus ?? "N/A"}。"
+                    });
+                }
+                catch { }
+
                 ExecuteOnUiThread(() =>
                 {
                     RefreshProjectHudProperties();

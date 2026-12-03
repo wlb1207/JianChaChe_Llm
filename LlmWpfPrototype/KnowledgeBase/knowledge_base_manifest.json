@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAtUtc": "2026-11-27T05:18:06Z",
-  "packCount": 6,
-  "totalRuleCount": 43,
+  "generatedAtUtc": "2026-12-02T16:32:06Z",
+  "packCount": 7,
+  "totalRuleCount": 47,
   "packs": [
     {
       "packId": "GB_T_3811_2008",
@@ -236,6 +236,50 @@
           "topic": "疲劳容许应力幅、低温防脆断与闭口截面防腐蚀设计",
           "clause": "16.1, 16.2, 16.3, 16.4, 18.2, 表16.2.1-1, 表16.2.4",
           "sha256": "72CBD24E8C7FEE96C04DC3D399827B76C08714E7240426394B64E407BB8C3F44"
+        }
+      ],
+      "looseMarkdownFiles": []
+    },
+    {
+      "packId": "GB_50429_2007",
+      "standard": "GB 50429-2007",
+      "name": "铝合金结构设计规范（桥梁检查车铝桁架与铝板核心版）",
+      "description": "GB 50429-2007 铝合金结构设计规范核心知识规则索引，覆盖 6061-T6/6082-T6/5083/5052/3003 物理力学参数与焊接热影响区(HAZ)折减、受压构件整体屈曲柱子曲线 φ 与长细比限值、低弹模刚度主导与铝花纹板 3.5 kN 踩踏选型、TIG/MIG 焊接工艺与铝-钢防电偶腐蚀隔离构造。",
+      "rulesFile": "GB_50429_2007/gb_50429_key_rules.json",
+      "ruleCount": 4,
+      "looseMarkdownCount": 0,
+      "rules": [
+        {
+          "id": "GB50429-01",
+          "chunkId": "gb_50429_2007-rule-0001",
+          "sourceDocument": "GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md",
+          "topic": "铝合金牌号选用、力学设计值与焊接热影响区（HAZ）折减系数",
+          "clause": "3.1, 4.1, 4.2, 表4.1.1, 表4.2.1, 表4.2.2, 表4.2.3",
+          "sha256": "3342C14DB46F852173823AC43AFE2DD59299E331D091DE554F658DB65B2A15C7"
+        },
+        {
+          "id": "GB50429-02",
+          "chunkId": "gb_50429_2007-rule-0002",
+          "sourceDocument": "GB_50429_2007/verified/02_axial_compression_buckling_and_slenderness.md",
+          "topic": "铝合金轴心受压构件整体屈曲稳定系数 φ、容许长细比与宽厚比局部稳定",
+          "clause": "5.1.2, 5.2.1, 5.2.2, 5.3.1, 表5.1.2, 表5.2.1, 附录C",
+          "sha256": "FD7CD8095B86338CE67EED5CE300D9353CCCBA79FDC7829A751E674A69C28867"
+        },
+        {
+          "id": "GB50429-03",
+          "chunkId": "gb_50429_2007-rule-0003",
+          "sourceDocument": "GB_50429_2007/verified/03_bending_deflection_and_walkway_plates.md",
+          "topic": "铝合金低弹模刚度主导特征、悬臂挠度限值与铝花纹板 3.5 kN 踩踏承载边界",
+          "clause": "3.3.1, 6.1.1, 6.2.1, 表3.3.1（协同 JT/T 1430-2022 表3）",
+          "sha256": "A76B4654C7C65E28B0CF03BA803C74F2903C978A461EF667065EDED0595D8987"
+        },
+        {
+          "id": "GB50429-04",
+          "chunkId": "gb_50429_2007-rule-0004",
+          "sourceDocument": "GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md",
+          "topic": "铝合金 TIG/MIG 焊接工艺、焊接节点疲劳与铝-钢异种金属防电偶腐蚀构造",
+          "clause": "9.1, 9.2, 9.3, 10.1, 10.2, 10.3",
+          "sha256": "66CA07B53084C5E06F1461B5B0994846377B3F09BB9118087F10174EE564D4AA"
         }
       ],
       "looseMarkdownFiles": []

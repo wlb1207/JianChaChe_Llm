@@ -104,6 +104,10 @@ public sealed partial class MainViewModel
                 {
                     IsParameterWorkbenchExpanded = false;
                 }
+                if (IsDatabaseCenterPanelExpanded)
+                {
+                    IsDatabaseCenterPanelExpanded = false;
+                }
 
                 FocusSideChatInputRequested?.Invoke();
             }

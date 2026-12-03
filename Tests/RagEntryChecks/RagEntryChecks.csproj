@@ -8,8 +8,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <Target Name="RequireApplicationOutput" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(AppOutput)' == '' or !Exists('$(AppOutput)\LlmWpfPrototype.dll')"
-           Text="Set AppOutput to the absolute application build directory." />
+    <Error Condition="'$(AppOutput)' == '' or !Exists('$(AppOutput)\LlmWpfPrototype.dll')" Text="Set AppOutput to the absolute application build directory." />
   </Target>
   <ItemGroup>
     <Reference Include="LlmWpfPrototype" HintPath="$(AppOutput)\LlmWpfPrototype.dll" />
@@ -20,5 +19,8 @@
     <Content Include="$(AppOutput)\Templates\*" CopyToOutputDirectory="Always" Link="Templates\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\APDL\*" CopyToOutputDirectory="Always" Link="APDL\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Assets\FiveDomain\*.png" CopyToOutputDirectory="Always" Link="Assets\FiveDomain\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
   </ItemGroup>
 </Project>

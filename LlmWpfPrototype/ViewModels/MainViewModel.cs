@@ -270,6 +270,7 @@ public sealed partial class MainViewModel : ObservableObject
         AppendGlobalDiagnosticLogOnly("[VersionMarker] DeterministicLowerTrussGuard runtime v1 loaded");
         AppendGlobalDiagnosticLogOnly("[VersionMarker] UnifiedChatOrchestrator runtime v2 loaded");
         InitializeProjectManagement(projectStore);
+        InitializeDatabaseCenterCommands();
     }
 
     public Func<string, string, string?>? SelectLogExportPathHandler { get; set; }
