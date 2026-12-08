@@ -1,0 +1,3 @@
+﻿task_id,arm_id,pigp_gate_enabled,converged,r1_ansys_pass,final_compliant,first_compliant_solve,wasted_failed_ansys,real_ansys_solves,guard_interceptions,pigp_interceptions,final_veh_mass_kg,delta_mass_pct,final_lc2_stress_mpa,final_lc2_defl_mm,final_modal_f1_hz,final_chords,ansys_elapsed_ms,total_elapsed_ms
+T5_OOD_AL6082_HEAVY_1900,A2_NoPiGpGate,0,0,0,0,0,2,2,0,0,2611.83,-57.09,61.49,27.88,1.492,"U:80x100x5/L:80x100x5",113536,216214
+T5_OOD_AL6082_HEAVY_1900,A3_WithPiGpGate,1,0,1,1,1,0,2,0,1,2858.96,-53.03,56.28,25.34,1.674,"U:100x100x6/L:100x100x6",108579,246914

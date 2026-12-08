@@ -596,7 +596,8 @@ public sealed partial class MainViewModel
                 includeDeterministicPostDiagnosis: false),
             onProgress: msg => UpdateTaskProgress(task, msg),
             cancellationToken: task.Cancellation.Token,
-            enforceStandardCatalog: IsStandardCatalogLocked && FiveDomainApdlBatchRunnerOverride is null);
+            enforceStandardCatalog: IsStandardCatalogLocked && FiveDomainApdlBatchRunnerOverride is null,
+            enableSurrogatePreFlightGate: FiveDomainApdlBatchRunnerOverride is null);
 
         SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
 
@@ -994,16 +995,33 @@ public sealed partial class MainViewModel
 
         if (!string.IsNullOrWhiteSpace(report.ContourShellArchSourcePath))
         {
-            var archAtt = TryArchiveOne(report.ContourShellArchSourcePath, "全车梁-壳一体29块走道板3D架构图.png");
+            var archAtt = TryArchiveOne(report.ContourShellArchSourcePath, "全车梁-壳一体29块走道板3D网格图.png");
             if (archAtt is not null) { list.Add(archAtt); shellArchRel = archAtt.RelativePath; }
+        }
+
+        if (!string.IsNullOrWhiteSpace(report.ContourShellMidZoomSourcePath))
+        {
+            var midZoomAtt = TryArchiveOne(report.ContourShellMidZoomSourcePath, "中跨走道板与斜梯踏步3D网格放大图.png");
+            if (midZoomAtt is not null) { list.Add(midZoomAtt); }
+        }
+
+        if (!string.IsNullOrWhiteSpace(report.ContourShellHatchZoomSourcePath))
+        {
+            var hatchZoomAtt = TryArchiveOne(report.ContourShellHatchZoomSourcePath, "端塔顶P16检修口平台3D网格放大图.png");
+            if (hatchZoomAtt is not null) { list.Add(hatchZoomAtt); }
         }
 
         if (!string.IsNullOrWhiteSpace(report.ContourWalkwayLc7SourcePath))
         {
-            var lc7MaxS = Math.Max(report.ShellLc7P35StressMpa, report.ShellLc7P17StressMpa);
-            var lc7Title = lc7MaxS > 0.1
-                ? $"LC7_走道板3.5kN踩踏3D应力云图（{lc7MaxS:0.1}MPa）.png"
-                : "LC7_走道板3.5kN踩踏3D应力云图.png";
+            var lc7Audit = FiveDomainApdlVerificationService.EvaluateShellLc7(
+                report.ShellElementCount,
+                report.ShellLc7P35StressMpa, report.ShellLc7P17StressMpa, report.ShellLc7P11StressMpa,
+                report.ShellLc7P18StressMpa, report.ShellLc7P16StressMpa,
+                report.ShellAllowableMpa, report.ShellLc7P35WrelMm, report.ShellLc7P17WrelMm);
+            var standKn = (report.TargetParameters.StandingLoadN > 100.0 ? report.TargetParameters.StandingLoadN : 3500.0) / 1000.0;
+            var lc7Title = lc7Audit.MaxStressMpa > 0.1
+                ? $"LC7_走道板{standKn:0.#}kN踩踏3D应力云图（{lc7Audit.MaxStressMpa:0.0}MPa）.png"
+                : $"LC7_走道板{standKn:0.#}kN踩踏3D应力云图.png";
             var lc7Att = TryArchiveOne(report.ContourWalkwayLc7SourcePath, lc7Title);
             if (lc7Att is not null) { list.Add(lc7Att); walkwayLc7Rel = lc7Att.RelativePath; }
         }
@@ -1351,6 +1369,7 @@ public sealed partial class MainViewModel
         project.UpdatedAt = DateTime.Now;
         _projectStore.SaveProject(project);
         RefreshProjectHudProperties();
+        NotifyParameterWorkbenchChanged();
         RebuildProjectSidebarItems();
 
         var deflRule = trussSpec.IsAluminum ? "JT/T 1430 表 3 铝合金桁架 L'/250" : "JT/T 1430 表 3 钢桁架 L'/400";

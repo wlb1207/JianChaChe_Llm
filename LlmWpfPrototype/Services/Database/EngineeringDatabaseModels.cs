@@ -6,6 +6,8 @@ namespace LlmWpfPrototype.Services.Database;
 public sealed class EngineeringDbSummary
 {
     public int TotalSamples { get; set; }
+    public int Pure4DSamples { get; set; }
+    public int LegacyBeamSamples { get; set; }
     public int CompliantSamples { get; set; }
     public int NonCompliantSamples { get; set; }
     public int CalibrationSamples { get; set; }
@@ -263,6 +265,7 @@ public sealed class FeaSampleQueryFilter
     public string MaterialFilter { get; set; } = "全部";
     public string SourceKindFilter { get; set; } = "全部";
     public bool CompliantOnly { get; set; }
+    public bool Pure4DOnly { get; set; }
     public double? MinLiveLoadKg { get; set; }
     public double? MaxLiveLoadKg { get; set; }
     public double? MinWindPa { get; set; }

@@ -605,6 +605,8 @@ public sealed class FiveDomainSimulationRecord
     public string CaseLabel { get; set; } = string.Empty;
     public string SchemeLabel { get; set; } = string.Empty;
     public string ScenarioTag { get; set; } = string.Empty;
+    public string ParamFingerprint { get; set; } = string.Empty;
+    public string TemplateSha256 { get; set; } = string.Empty;
     public DateTime ExecutedAt { get; set; } = DateTime.Now;
     public long ElapsedMs { get; set; }
     public bool Succeeded { get; set; }
@@ -676,6 +678,8 @@ public sealed class FiveDomainSimulationRecord
     public bool WholeVehicleSafetyPassed { get; set; } = true;
     public double EstimatedVehicleCostRmb { get; set; }
     public double[] ModalFrequenciesHz { get; set; } = [];
+    public bool ModalDataComplete { get; set; }
+    public bool ModalResonancePassed { get; set; }
     public bool ModalPrestressed { get; set; }
     public string ModalEffMassSummary { get; set; } = string.Empty;
     public string ModalResonanceSummary { get; set; } = string.Empty;
@@ -695,6 +699,8 @@ public sealed class FiveDomainSimulationRecord
         CaseLabel = CaseLabel,
         SchemeLabel = SchemeLabel,
         ScenarioTag = ScenarioTag,
+        ParamFingerprint = ParamFingerprint,
+        TemplateSha256 = TemplateSha256,
         ExecutedAt = ExecutedAt,
         ElapsedMs = ElapsedMs,
         Succeeded = Succeeded,
@@ -766,6 +772,8 @@ public sealed class FiveDomainSimulationRecord
         WholeVehicleSafetyPassed = WholeVehicleSafetyPassed,
         EstimatedVehicleCostRmb = EstimatedVehicleCostRmb,
         ModalFrequenciesHz = ModalFrequenciesHz is { Length: > 0 } ? [.. ModalFrequenciesHz] : [],
+        ModalDataComplete = ModalDataComplete,
+        ModalResonancePassed = ModalResonancePassed,
         ModalPrestressed = ModalPrestressed,
         ModalEffMassSummary = ModalEffMassSummary,
         ModalResonanceSummary = ModalResonanceSummary,

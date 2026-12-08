@@ -4947,7 +4947,7 @@ SHELL_MASS: ELEMS=%6I TOTAL=%6.2Fkg (P35=%6.2F P17=%6.2F P11=%5.2F P18=%5.2F P16
 SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%5.2Fmm) P11=%4.1F P18=%4.1F P16=%4.1F | RFY=+%8.1FN
 *CFCLOS
 
-! Render 2 dedicated shell/LC7 PNGs (batch ONLY, gated by DO_SHELL_PNG=1) BEFORE Modal overwrites .rst
+! Render dedicated full-vehicle uniform-color mesh (3 views) + LC7 stress PNGs (batch ONLY, gated by DO_SHELL_PNG=1) BEFORE Modal overwrites .rst
 *IF,RUN_PNG_BATCH,EQ,1,THEN
     *IF,DO_SHELL_PNG,EQ,1,THEN
         /GRAPHICS,POWER
@@ -4965,7 +4965,7 @@ SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%
         PNGR,ORIENT,HORIZ
         PNGR,COLOR,2
         PNGR,TMOD,1
-        /GFILE,1200
+        /GFILE,1400
         /PLOPTS,INFO,1
         /PLOPTS,LEG1,1
         /PLOPTS,LEG2,0
@@ -4974,9 +4974,10 @@ SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%
         /PLOPTS,DATE,0
         /TRIAD,LBOT
 
-        ! Shell Plot 1: Full 3D Vehicle Architecture (BEAM188 + 29 SHELL181 plates by Element Type)
-        /PNUM,TYPE,1
-        /NUM,1
+        ! Plot A: Full 3D Vehicle Mesh (Uniform Color: BEAM188 Frame + 29 SHELL181 Plates)
+        /PNUM,TYPE,0
+        /NUM,0
+        /GLINE,1,0
         /VIEW,1,1.0,0.48,1.25
         /VUP,1,Y
         /DSCALE,1,OFF
@@ -4984,12 +4985,35 @@ SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%
         ESEL,A,TYPE,,3
         NSLE,S
         /AUTO,1
-        /TITLE,JC-GD-NG Full 3D Vehicle (BEAM188 Frame + 29 In-Place SHELL181 Plates)
+        /TITLE,JC-GD-NG Full 3D Vehicle (BEAM188 Frame + 29 SHELL181 Plates)
         EPLOT
-        /PNUM,TYPE,0
-        /NUM,0
 
-        ! Shell Plot 2: LC7 JT/T 1430 3.5 kN Standing Load Von Mises Stress on Part-35 + Part-17 Plates
+        ! Plot B: Close-Up of Part-35 + Part-18 Transition + 11 Left Part-17 Treads + Part-11 Top Landing
+        /VIEW,1,0.55,0.65,1.20
+        ESEL,S,TYPE,,1
+        ESEL,A,TYPE,,3
+        NSLE,S
+        NSEL,R,LOC,X,-6200.0,3600.0
+        NSEL,R,LOC,Y,-200.0,4200.0
+        ESLN,S,1
+        /AUTO,1
+        /TITLE,Close-Up: Part-35 + Part-18 + 11 Part-17 Treads + Part-11
+        EPLOT
+
+        ! Plot C: Close-Up of Left Top-Tower Part-16 Notched Platform with Open Climbing Hatch
+        /VIEW,1,0.85,1.15,1.00
+        ESEL,S,TYPE,,1
+        ESEL,A,TYPE,,3
+        NSLE,S
+        NSEL,R,LOC,X,-6300.0,-4900.0
+        NSEL,R,LOC,Y,6200.0,8500.0
+        ESLN,S,1
+        /AUTO,1
+        /TITLE,Close-Up: Left Top-Tower Part-16 Platform (630x630mm Hatch)
+        EPLOT
+
+        ! Plot D: LC7 JT/T 1430 3.5 kN Standing Load Von Mises Stress on Part-35 + Part-17 Plates
+        /GLINE,1,-1
         SET,7
         SHELL,BOT
         /DSCALE,1,AUTO
@@ -4998,7 +5022,7 @@ SHELL_LC7: LC1_P35=%5.1FMPa | P35=(%5.1FMPa,w_rel=%5.2Fmm) P17=(%5.1FMPa,w_rel=%
         CMSEL,A,EL_DK_P17
         NSLE,S
         /AUTO,1
-        /TITLE,LC7 JT/T 1430 3.5kN Standing Load - SHELL181 Walkway Von Mises Stress (MPa)
+        /TITLE,LC7 JT/T 1430 3.5kN Standing Load - SHELL181 Von Mises Stress (MPa)
         PLNSOL,S,EQV,0
 
         /SHOW,CLOSE
@@ -5104,6 +5128,7 @@ F_MODE12 = 0.0
         /PLOPTS,DATE,0
         /TRIAD,LBOT
         ESEL,S,TYPE,,1
+        ESEL,A,TYPE,,3
         NSLE,S
         SET,1,1
         /TITLE,JC-GD-NG Mode-1 3D Natural Vibration Shape

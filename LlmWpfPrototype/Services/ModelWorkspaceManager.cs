@@ -446,7 +446,8 @@ public sealed class ModelWorkspaceManager
         {
             var relativePath = Path.GetRelativePath(sourceFolder, file.FullName);
             if (ShouldSkipWorkspaceCopyRelativePath(relativePath) ||
-                CadReferenceBoundary.IsWorkspaceMetadataFileName(file.Name))
+                CadReferenceBoundary.IsWorkspaceMetadataFileName(file.Name) ||
+                CadReferenceBoundary.IsSolidWorksLockFileName(file.Name))
             {
                 continue;
             }

@@ -702,24 +702,105 @@ public sealed partial class MainViewModel
         }
     }
 
+    private string? _cachedWorkbenchPredKey;
+    private FiveDomainSurrogatePrediction? _cachedWorkbenchPredValue;
+    public int WorkbenchSurrogatePredictCallCount { get; private set; }
+
+    private FiveDomainSurrogatePrediction GetCachedWorkbenchSurrogatePrediction()
+    {
+        var draftTarget = BuildDraftParameterTarget();
+        var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
+        var dbRev = "none";
+        try
+        {
+            var db = Services.Database.EngineeringDatabaseService.AmbientOverrideForTests;
+            if (db is null && File.Exists(Services.Database.EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+            {
+                db = Services.Database.EngineeringDatabaseService.Default;
+            }
+            if (db is not null)
+            {
+                dbRev = db.GetFeaSamplesRevisionToken();
+            }
+        }
+        catch
+        {
+            dbRev = "err";
+        }
+
+        var simCount = ActiveProject?.FiveDomainSimulations?.Count ?? 0;
+        var fp = Services.Database.EngineeringDatabaseService.ComputeParameterFingerprint(draftTarget, corr);
+        var key = $"{fp}|{(int)corr}|{ActiveProject?.Id ?? ""}|{simCount}|{dbRev}";
+        if (_cachedWorkbenchPredValue is not null && string.Equals(_cachedWorkbenchPredKey, key, StringComparison.Ordinal))
+        {
+            return _cachedWorkbenchPredValue;
+        }
+
+        WorkbenchSurrogatePredictCallCount++;
+        var pred = FiveDomainSurrogateModelService.Predict(draftTarget, corr, ActiveProject?.FiveDomainSimulations);
+        _cachedWorkbenchPredKey = key;
+        _cachedWorkbenchPredValue = pred;
+        return pred;
+    }
+
     public string WorkbenchPlainSummaryHeadline
     {
         get
         {
-            var draftTarget = BuildDraftParameterTarget();
-            var estMassKg = EstimateHangingMassKg(draftTarget);
-            var deltaKg = estMassKg - 5587.6;
+            var pred = GetCachedWorkbenchSurrogatePrediction();
+            var estMassKg = pred.MassTotalKg > 100.0 ? pred.MassTotalKg : EstimateHangingMassKg(pred.Target);
+            var deltaKg = estMassKg - 5587.65;
             var changedFields = CountChangedDraftFieldsVsBaseline();
             var prefix = changedFields == 0 ? "当前为原车基准规格 · " : $"已微调 {changedFields} 项参数 · ";
+            var engineTag = pred.HasStatisticalUq ? "PI-GP" : "物理先验";
             if (deltaKg < -1.0)
             {
-                return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（较母型减重约 {Math.Abs(deltaKg):0} kg）";
+                return $"{prefix}{engineTag} 预估下挂重 ≈ {estMassKg:0} kg（较母型减重约 {Math.Abs(deltaKg):0} kg）";
             }
             if (deltaKg > 1.0)
             {
-                return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（较母型增重约 {deltaKg:0} kg）";
+                return $"{prefix}{engineTag} 预估下挂重 ≈ {estMassKg:0} kg（较母型增重约 {deltaKg:0} kg）";
             }
-            return $"{prefix}预估下挂重 ≈ {estMassKg:0} kg（与母型 5588 kg 持平）";
+            return $"{prefix}{engineTag} 预估下挂重 ≈ {estMassKg:0} kg（与母型 5588 kg 持平）";
+        }
+    }
+
+    public string WorkbenchPiGpUqReadout
+    {
+        get
+        {
+            var pred = GetCachedWorkbenchSurrogatePrediction();
+            if (pred.HasStatisticalUq)
+            {
+                var stressCi95 = 1.96 * pred.Lc2StressStdMpa;
+                var deflCi95 = 1.96 * pred.Lc2DeflStdMm;
+                return $"{pred.SurrogateBackend}：LC2 应力 {pred.Lc2StressMpa:0.0}±{stressCi95:0.0} MPa（UCB95={pred.Lc2StressUcb95Mpa:0.0}） · 挠度 {pred.Lc2DeflectionMm:0.00}±{deflCi95:0.00} mm（UCB95={pred.Lc2DeflUcb95Mm:0.00}） · f₁≈{pred.ModalF1Hz:0.00} Hz · 联合达标概率 {pred.ChanceConstrainedPassProbPct:0.0}%（独立近似）";
+            }
+
+            return $"{pred.SurrogateBackend}：LC2 预估应力 {pred.Lc2StressMpa:0.0} MPa · 挠度 {pred.Lc2DeflectionMm:0.00} mm · f₁≈{pred.ModalF1Hz:0.00} Hz（{(pred.AllCompliant ? "物理预估通过，概率未计算" : "物理预估超限，概率未计算")}；积累 ≥4 组四维真值后启用 PI-GP 置信带）";
+        }
+    }
+
+    public string WorkbenchPiGpUqTooltip
+    {
+        get
+        {
+            var pred = GetCachedWorkbenchSurrogatePrediction();
+            if (pred.HasStatisticalUq)
+            {
+                return $"代理引擎：{pred.SurrogateBackend}\n" +
+                       $"悬吊质量：{pred.MassTotalKg:0.0} ± {1.96 * pred.MassStdKg:0.0} kg\n" +
+                       $"LC2 应力均值 / 95% UCB：{pred.Lc2StressMpa:0.0} / {pred.Lc2StressUcb95Mpa:0.0} MPa（σ={pred.Lc2StressStdMpa:0.00}）\n" +
+                       $"LC2 挠度均值 / 95% UCB：{pred.Lc2DeflectionMm:0.00} / {pred.Lc2DeflUcb95Mm:0.00} mm（σ={pred.Lc2DeflStdMm:0.00}）\n" +
+                       $"预应力一阶基频 f₁：{pred.ModalF1Hz:0.000} ± {1.96 * pred.ModalF1StdHz:0.000} Hz\n" +
+                       $"机会约束初筛判定：{pred.SurrogateMarginNote}（联合达标概率 {pred.ChanceConstrainedPassProbPct:0.0}%，按四项边际概率独立近似乘积）";
+            }
+
+            return $"代理引擎：{pred.SurrogateBackend}（未启用 PI-GP 统计底座）\n" +
+                   $"悬吊质量预估：{pred.MassTotalKg:0.0} kg\n" +
+                   $"LC2 确定性预估：应力 {pred.Lc2StressMpa:0.0} MPa / 挠度 {pred.Lc2DeflectionMm:0.00} mm\n" +
+                   $"预应力一阶基频 f₁ 初估：{pred.ModalF1Hz:0.000} Hz\n" +
+                   $"初筛判定：{(pred.AllCompliant ? "物理预估通过，概率未计算" : "物理预估存在超限，概率未计算")}（{pred.SurrogateMarginNote}）";
         }
     }
 
@@ -884,9 +965,7 @@ public sealed partial class MainViewModel
     {
         get
         {
-            var target = BuildDraftParameterTarget();
-            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
-            var pred = FiveDomainSurrogateModelService.Predict(target, corr, ActiveProject?.FiveDomainSimulations);
+            var pred = GetCachedWorkbenchSurrogatePrediction();
             var costWan = pred.CostEstimate.TotalEstimatedCostRmb / 10000.0;
             var maxBuck = Math.Max(pred.SafetyAudit.LowerChordBucklingEtaPct, pred.SafetyAudit.WebBucklingEtaPct);
             return $"当前草稿初筛：结构估价 ¥{costWan:0.00}万 · K2={pred.SafetyAudit.KOverturningCase2:0.00} · 屈曲~{maxBuck:0.0}% · f1≈{pred.ModalF1Hz:0.00}Hz";
@@ -897,16 +976,19 @@ public sealed partial class MainViewModel
     {
         get
         {
-            var target = BuildDraftParameterTarget();
-            var corr = NormalizeCorrosionEnum(_draftCorrosionLevel);
-            var pred = FiveDomainSurrogateModelService.Predict(target, corr, ActiveProject?.FiveDomainSimulations);
-            return $"【当前工作台草稿快速解析初筛（终审以本机 ANSYS 18.0 四维实算为准）】\n" +
+            var pred = GetCachedWorkbenchSurrogatePrediction();
+            var target = pred.Target;
+            var isPiGp = pred.HasStatisticalUq;
+            var uqLine = isPiGp
+                ? $"• 机会约束置信状态：{pred.SurrogateMarginNote}（联合达标概率 {pred.ChanceConstrainedPassProbPct:0.0}%，基于四项边际概率独立近似）。"
+                : $"• 确定性初筛状态：{(pred.AllCompliant ? "物理预估通过，概率未计算" : "物理预估存在超限，概率未计算")}（{pred.SurrogateMarginNote}）。";
+            return $"【当前工作台草稿 {pred.SurrogateBackend} 实时初筛（终审以本机 ANSYS 18.0 四维实算为准）】\n" +
                    $"• 结构估价（¥{pred.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万）：仅含主体金属结构材料 + 下料焊接涂装估算（不含驱动机电/PLC/安装运输），母型基准随材质单价库实时联动；\n" +
-                   $"• 质量口径：悬吊桁架+走道板+护栏 {pred.MassTotalKg:0} kg，计入上部 H150 轨道门架后主体结构重 {pred.MassVehicleKg:0} kg；\n" +
+                   $"• 质量口径：悬吊桁架+走道板+护栏 {pred.MassTotalKg:0} kg" + (isPiGp ? $"（±{1.96 * pred.MassStdKg:0} kg）" : string.Empty) + $"，计入上部 H150 轨道门架后主体结构重 {pred.MassVehicleKg:0} kg；\n" +
                    $"• 抗倾覆 K2（{pred.SafetyAudit.KOverturningCase2:0.00}）：按 GB/T 3811 表 54 工况Ⅱ（4.20 m 轨距、单端 25% 额定活载 @ 7.35 m 悬臂端 + {target.WindPressurePa:0} Pa 工作风压，计入门架自重）；\n" +
-                   $"• 压杆屈曲（下弦 {pred.SafetyAudit.LowerChordBucklingEtaPct:0.0}% / 腹杆 {pred.SafetyAudit.WebBucklingEtaPct:0.0}%）：按 GB 50017 c 类 / GB 50429 曲线的轴压名义初筛；\n" +
-                   $"• 一阶频率（f1≈{pred.ModalF1Hz:0.00} Hz）：按竖向/侧向弱轴耦合刚度 Rayleigh 缩放初估；\n" +
-                   $"• 代理置信裕度：{pred.SurrogateMarginNote}。";
+                   $"• 压杆屈曲（下弦 {pred.SafetyAudit.LowerChordBucklingEtaPct:0.0}% / 腹杆 {pred.SafetyAudit.WebBucklingEtaPct:0.0}%）：按 {pred.SafetyAudit.BucklingStandardRef} 与 H=1.60 m 平衡轴力包络校核；\n" +
+                   $"• 一阶频率（f1≈{pred.ModalF1Hz:0.00} Hz" + (isPiGp ? $" ± {1.96 * pred.ModalF1StdHz:0.00} Hz" : string.Empty) + $"）：{(isPiGp ? "基于 PI-GP 预应力模态残差后验预测" : "基于空间桁架移轴刚度物理先验初估")}；\n" +
+                   uqLine;
         }
     }
 
@@ -930,8 +1012,11 @@ public sealed partial class MainViewModel
                 {
                     var t = s.Parameters.ToParameterTarget();
                     var wEval = WalkwayPlateMechanicsService.Evaluate(t);
-                    var lc7Text = s.ShellElementCount > 0
-                        ? $"{Math.Max(s.ShellLc7P35StressMpa, s.ShellLc7P17StressMpa):0}MPa {(s.ShellLc7Passed ? "✓" : "⚠️")}"
+                    var lc7AuditRow = FiveDomainApdlVerificationService.EvaluateShellLc7(s, wEval.AllowableStressMpa);
+                    var lc7Text = lc7AuditRow.HasShellModel
+                        ? (!lc7AuditRow.DataComplete
+                            ? $"{lc7AuditRow.MaxStressMpa:0}MPa(缺区)"
+                            : $"{lc7AuditRow.MaxStressMpa:0}MPa {(s.ShellLc7Passed && lc7AuditRow.Passed ? "✓" : "⚠️")}")
                         : FormatWalkwayCompact(wEval);
                     var costWan = s.EstimatedVehicleCostRmb > 100.0
                         ? s.EstimatedVehicleCostRmb / 10000.0
@@ -992,14 +1077,19 @@ public sealed partial class MainViewModel
                     ? ("✅ 初筛稳妥", "#FF15803D")
                     : (p.AllCompliant ? ("⚠️ 临界待实算", "#FFB45309") : ("❌ 超限待调", "#FFB91C1C"));
                 var t = opt.TargetParameters;
-                var tip = $"代理模型初筛候选（终审需送 ANSYS 实算）\n" +
+                var isPiGpRow = p.HasStatisticalUq;
+                var uqRowText = isPiGpRow
+                    ? $"• LC2 预测与 95% UCB：应力 {p.Lc2StressMpa:0.0} MPa（UCB95={p.Lc2StressUcb95Mpa:0.0}）/ 挠度 {p.Lc2DeflectionMm:0.00} mm（UCB95={p.Lc2DeflUcb95Mm:0.00}），联合达标概率 {p.ChanceConstrainedPassProbPct:0.0}%（独立近似）\n"
+                    : $"• LC2 物理先验预估：应力 {p.Lc2StressMpa:0.0} MPa / 挠度 {p.Lc2DeflectionMm:0.00} mm（概率未计算）\n";
+                var tip = $"{p.SurrogateBackend} 代理前沿候选（终审需送 ANSYS 实算）\n" +
                           $"• 规格：上/下弦 {t.UpperB:0.#}×{t.UpperH:0.#}×{t.UpperT:0.#} · 腹杆 {t.WebT:0.#} · 端塔 {t.TowerT:0.#} · 走道 中{t.PlateMidT:0.#}/斜{t.PlateIncT:0.#}/踢脚{t.EffectivePlateKickT:0.#}mm\n" +
                           $"• 质量：悬吊重 {p.MassTotalKg:0} kg（含 H150 门架主体重 {p.MassVehicleKg:0} kg），结构估价 ¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万\n" +
-                          $"• 走道 3.5kN 踩踏：峰值 {p.WalkwayEvaluation.GoverningStressMpa:0.0}/{p.WalkwayEvaluation.AllowableStressMpa:0.0} MPa，相对挠度 {p.WalkwayEvaluation.GoverningRelDeflMm:0.0} mm（舒适限值 10 mm）\n" +
+                          uqRowText +
+                          $"• 走道 {t.StandingLoadN / 1000.0:0.#} kN 踩踏：峰值 {p.WalkwayEvaluation.GoverningStressMpa:0.0}/{p.WalkwayEvaluation.AllowableStressMpa:0.0} MPa，相对挠度 {p.WalkwayEvaluation.GoverningRelDeflMm:0.0} mm（舒适限值 10 mm）\n" +
                           $"• 置信裕度状态：{p.SurrogateMarginNote}";
                 rows.Add(new SchemeComparisonRowItem(
                     Title: shortTitle,
-                    SourceBadge: "代理前沿",
+                    SourceBadge: isPiGpRow ? "PI-GP 前沿" : "代理前沿",
                     MaterialShort: $"{t.TrussMaterialCode}/{t.EffectivePlateMaterialCode}",
                     MassText: $"{p.MassTotalKg:0} kg",
                     DeltaMassText: $"{dmSign}{p.DeltaMassKg:0} kg",
@@ -1576,6 +1666,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsWorkbenchDraftValid));
         OnPropertyChanged(nameof(WorkbenchRedlineStatusText));
         OnPropertyChanged(nameof(WorkbenchPlainSummaryHeadline));
+        OnPropertyChanged(nameof(WorkbenchPiGpUqReadout));
+        OnPropertyChanged(nameof(WorkbenchPiGpUqTooltip));
         OnPropertyChanged(nameof(UpperChordConciseHint));
         OnPropertyChanged(nameof(UpperChordMechanicsText));
         OnPropertyChanged(nameof(LowerChordConciseHint));
@@ -1788,7 +1880,8 @@ public sealed partial class MainViewModel
 
         var mPrimary = (577.10 * scaleG1 + 543.53 * scaleG2 + 182.82 * scaleCol + 1277.57 * scaleWeb + 805.42 * scaleTow + 878.92) * trussRatio;
         var mGuard = 208.34 * scaleGrd * guardRatio;
-        var mPlate = (316.60 * ((double)t.PlateMidT / 4.0) + 497.60 * ((double)t.PlateIncT / 4.0) + 273.70 * ((double)t.EffectivePlateKickT / 4.0)) * plateRatio + 26.03;
+        var plateEndT = plateRatio < 0.50 ? (double)t.PlateMidT : 4.0;
+        var mPlate = (316.63 * ((double)t.PlateMidT / 4.0) + 675.86 * ((double)t.PlateIncT / 4.0) + 95.44 * ((double)t.EffectivePlateKickT / 4.0)) * plateRatio + 26.03 * (plateEndT / 4.0);
         return mPrimary + mGuard + mPlate;
     }
 

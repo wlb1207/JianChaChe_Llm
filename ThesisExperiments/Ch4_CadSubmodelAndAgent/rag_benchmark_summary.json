@@ -1,0 +1,68 @@
+﻿{
+  "corpus_chunks": 47,
+  "n_queries": 56,
+  "v1_raw_tf": {
+    "r1": 53,
+    "r3": 56,
+    "r5": 56,
+    "mrr5": 0.9732,
+    "ndcg5": 0.888,
+    "avg_lat_ms": 36.075
+  },
+  "v2_okapi_bm25": {
+    "r1": 55,
+    "r3": 56,
+    "r5": 56,
+    "mrr5": 0.9911,
+    "ndcg5": 0.9298,
+    "avg_lat_ms": 62.522
+  },
+  "ood_queries": [
+    {
+      "query_id": "OOD01",
+      "query_text": "帮我写一首赞美长江大桥的七言绝句",
+      "routed_to_rag": false,
+      "top_bm25_score": 1.18,
+      "top_rule": "GB50661-01"
+    },
+    {
+      "query_id": "OOD02",
+      "query_text": "明天北京的天气预报和空气质量指数是多少",
+      "routed_to_rag": false,
+      "top_bm25_score": 2.92,
+      "top_rule": "GB1591-01"
+    },
+    {
+      "query_id": "OOD03",
+      "query_text": "Python pandas DataFrame 如何按两列分组去重聚合",
+      "routed_to_rag": false,
+      "top_bm25_score": 1.9,
+      "top_rule": "GB1591-02"
+    },
+    {
+      "query_id": "OOD04",
+      "query_text": "SolidWorks 2018 许可证网络服务器激活报错如何排查",
+      "routed_to_rag": false,
+      "top_bm25_score": 14.58,
+      "top_rule": "GB1591-01"
+    },
+    {
+      "query_id": "OOD05",
+      "query_text": "混凝土预应力箱梁波纹管压浆水胶比配比要求",
+      "routed_to_rag": true,
+      "top_bm25_score": 2.47,
+      "top_rule": "GB3811-04"
+    }
+  ],
+  "router": {
+    "total": 20,
+    "tp": 10,
+    "tn": 10,
+    "fp": 0,
+    "fn": 0,
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  }
+}

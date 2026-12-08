@@ -403,6 +403,11 @@ public sealed record IntelligentDesignPlanResult(
 /// to know internal CAD part names or exact millimeters — into ANSYS-calibrated 5-domain Pareto
 /// design options, deterministic multi-code guardrails, and quantitative counterfactual exclusions.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "整车智能方案推演",
+    "方案设计",
+    "针对轻量化减重、提刚抗风、载重升级（如 1.6→2.4 吨）、沿海防腐蚀或分部位换材等需求，自动开展受力诊断，生成 3 套梯度整车方案横向对比，并拦截超限与干涉风险。",
+    Order = 10)]
 public static class IntelligentDesignPlannerService
 {
     private static readonly Regex LiveLoadTonRegex = new(

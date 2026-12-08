@@ -225,7 +225,8 @@ public sealed record FiveDomainCadPlan(
 
         if (RequiresAluminumMaterialChangeNote)
         {
-            sb.AppendLine("  - ⚠️ **跨材工艺单提醒**：本方案走道花纹板将按 **5.0 mm 5052 铝花纹板** 同步几何厚度；SolidWorks 几何更新完成后，请同步将走道板材料属性切换为 5052 铝合金并在钢/铝贴合面增加绝缘防电偶腐蚀垫片。");
+            var alPlateSpec = VehicleMaterialCatalogService.GetMaterial(TargetParameters.EffectivePlateMaterialCode, "5052-H32");
+            sb.AppendLine($"  - ⚠️ **跨材工艺单提醒**：本方案走道花纹板将按 **{TargetParameters.PlateMidT:0.#} mm {alPlateSpec.Code} 铝花纹板** 同步几何厚度；SolidWorks 几何更新完成后，请同步将走道板材料属性切换为 {alPlateSpec.Code} 铝合金并在钢/铝贴合面增加绝缘防电偶腐蚀垫片。");
         }
 
         foreach (var adv in Advisories)
@@ -253,6 +254,11 @@ public sealed record FiveDomainCadExecutionReceipt(
 /// SolidWorksDimensionUpdateRequest lists while enforcing all Stage 1 interference & Stage 2.5 local-bending
 /// / corrosion hard guardrails.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "SolidWorks 参数化改模",
+    "三维 CAD 联动",
+    "在隔离工作副本中，经用户确认后安全联动修改主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰尺寸，支持跨零件防干涉补偿、全车国标材质库回写与失败全量回滚。",
+    Order = 20)]
 public static class FiveDomainSolidWorksPlanService
 {
     private static readonly string[] NegativePhrases =
@@ -1522,11 +1528,14 @@ public static class FiveDomainSolidWorksPlanService
         if (modG6)
         {
             var d = FindDomain(whitelist, "G6_WALKWAY_PLATES");
+            var plateSpec = VehicleMaterialCatalogService.GetMaterial(
+                target.EffectivePlateMaterialCode,
+                target.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
             var desc = target.PlateMatRatio < 0.6
-                ? $"5052 铝花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
+                ? $"{plateSpec.Code} 铝花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
                 : target.PlateMidT == target.PlateIncT
-                    ? $"Q355B 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
-                    : $"中部主平台钢板 {target.PlateMidT:0.#} mm / 两侧斜坡踏步板 {target.PlateIncT:0.#} mm";
+                    ? $"{plateSpec.Code} 钢花纹板 {target.PlateMidT:0.#} mm（含3件折弯板双壁厚联动）"
+                    : $"中部主平台 {plateSpec.Code} 钢板 {target.PlateMidT:0.#} mm / 两侧斜坡踏步板 {target.PlateIncT:0.#} mm";
             changes.Add(new("G6", "全车走道花纹板与端平台板", desc, d?.PartCount ?? 11, d?.InstanceCount ?? 45, "Tier 1 零干涉 + 3.5kN局部校核通过"));
         }
 

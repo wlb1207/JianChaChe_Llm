@@ -31,22 +31,28 @@ public sealed record FiveDomainSurrogatePrediction(
     bool AllCompliant,
     string NonComplianceSummary,
     bool PassesSurrogateConfidenceMargin = true,
-    string SurrogateMarginNote = "裕度充足");
+    string SurrogateMarginNote = "裕度充足",
+    double Lc2StressStdMpa = 0.0,
+    double Lc2DeflStdMm = 0.0,
+    double MassStdKg = 0.0,
+    double ModalF1StdHz = 0.0,
+    double Lc2StressUcb95Mpa = 0.0,
+    double Lc2DeflUcb95Mm = 0.0,
+    double ChanceConstrainedPassProbPct = double.NaN,
+    string SurrogateBackend = "Physics-Steiner",
+    bool HasStatisticalUq = false);
 
 /// <summary>
-/// Physics-grounded 8-domain analytical + calibrated surrogate model for JC-GD-NG bridge inspection vehicles.
-/// Enables real-time multi-objective Pareto exploration across arbitrary materials (Steel / Aluminum / Stainless),
-/// live loads (800..4000 kg), wind grades (6..8), V5 strong-axis rectangular sections (60..100 mm),
-/// 3-zone walkway plates (mid / inclined / kickplate), and GB/T 6728 standard hollow section snapping.
+/// Physics-grounded 8-domain Steiner spatial-truss + Physics-Informed Gaussian Process (PI-GP) residual surrogate
+/// for JC-GD-NG bridge inspection vehicles.
+/// Enables real-time multi-objective Pareto exploration with analytical 95% chance-constrained confidence bounds
+/// across arbitrary materials (Steel / Aluminum / Stainless), live loads (800..4000 kg), wind grades (6..8),
+/// V5 strong-axis rectangular sections (60..100 mm), 3-zone walkway plates, and GB/T 6728 standard snapping.
 /// </summary>
 public static class FiveDomainSurrogateModelService
 {
-    private const double BaselineMassKg = 5587.63;
-    private const double BaselineArea70x5Cm2 = 12.23; // GB/T 6728 70x70x5 rounded area
-    private const double BaselineArea50x5Cm2 = 8.23;  // GB/T 6728 50x50x5 rounded area
-    private const double BaselineArea30x3Cm2 = 3.04;  // 30x30x3 approx rounded area
+    private const double BaselineMassKg = 5587.65;
     private const double BaselineIx70x5Cm4 = 87.363;
-    private const double BaselineWx70x5Cm3 = 24.961;  // 87.363 / 3.5
 
     // GB/T 6728-2025 standard hollow sections within the zero-interference [60, 100] mm chord envelope (B <= H for strong axis)
     private static readonly (decimal B, decimal H)[] StandardChordEnvelopes =
@@ -83,90 +89,39 @@ public static class FiveDomainSurrogateModelService
         var matVal = VehicleMaterialCatalogService.ValidateAndResolveLimits(
             trussMat.Code, portalMat.Code, guardMat.Code, plateMat.Code);
 
-        // 1. Exact rounded hollow section properties (GB/T 6728 Appendix A / Table 1-2)
-        var secUp = GbT6728SectionCatalogService.Evaluate(target.UpperB, target.UpperH, target.UpperT);
-        var secLo = GbT6728SectionCatalogService.Evaluate(target.LowerB, target.LowerH, target.LowerT);
-        var secCol = GbT6728SectionCatalogService.Evaluate(70m, 70m, target.Col70T);
-        var secWeb = GbT6728SectionCatalogService.Evaluate(50m, 50m, target.WebT);
-        var secTow = GbT6728SectionCatalogService.Evaluate(50m, 50m, target.TowerT);
-        var secGuard = GbT6728SectionCatalogService.Evaluate(target.GuardrailB, target.GuardrailB, target.GuardrailT);
-
-        var areaUp = Math.Max(3.0, (double)secUp.RoundedAreaCm2);
-        var areaLo = Math.Max(3.0, (double)secLo.RoundedAreaCm2);
-        var areaCol = Math.Max(3.0, (double)secCol.RoundedAreaCm2);
-        var areaWeb = Math.Max(2.5, (double)secWeb.RoundedAreaCm2);
-        var areaTow = Math.Max(2.5, (double)secTow.RoundedAreaCm2);
-        var areaGuard = Math.Max(1.5, (double)secGuard.RoundedAreaCm2);
-
-        // 2. Mass breakdown anchored to calibrated baseline (5587.63 kg suspended)
-        var mG1 = 577.10 * (areaUp / BaselineArea70x5Cm2) * trussMat.DensityRatioVsSteel;
-        var mG2 = 543.53 * (areaLo / BaselineArea70x5Cm2) * trussMat.DensityRatioVsSteel;
-        var mG2C = 182.82 * (areaCol / BaselineArea70x5Cm2) * trussMat.DensityRatioVsSteel;
-        var mG3 = 1277.57 * (areaWeb / BaselineArea50x5Cm2) * trussMat.DensityRatioVsSteel;
-        var mG4 = 805.42 * (areaTow / BaselineArea50x5Cm2) * trussMat.DensityRatioVsSteel;
-        var mGuard = 198.88 * (areaGuard / BaselineArea30x3Cm2) * guardMat.DensityRatioVsSteel;
-        var mMiscSteel = 888.38 * trussMat.DensityRatioVsSteel;
-        var massTrussAndGuard = mG1 + mG2 + mG2C + mG3 + mG4 + mGuard + mMiscSteel;
-
-        var plateMidT = (double)target.PlateMidT;
-        var plateIncT = (double)target.PlateIncT;
-        var plateKickT = (double)target.EffectivePlateKickT;
-        var plateEndT = plateRatio < 0.50 ? plateMidT : 4.0;
-        var mPlateMid = 316.60 * (plateMidT / 4.0) * plateRatio;
-        var mPlateInc = 500.20 * (plateIncT / 4.0) * plateRatio;
-        var mPlateKick = 273.70 * (plateKickT / 4.0) * plateRatio;
-        var mPlateEnd = 23.43 * (plateEndT / 4.0);
-        var massPlate = mPlateMid + mPlateInc + mPlateKick + mPlateEnd;
-
-        var massTotal = massTrussAndGuard + massPlate;
+        // 1-3. Exact first-principles Steiner spatial-truss mechanics prior (single source of truth shared with PI-GP)
+        var prior = PhysicsInformedGaussianProcessService.ComputeSteinerPhysicsPrior(target);
+        var massTrussAndGuard = prior.MassTrussAndGuardKg;
+        var massPlate = prior.MassPlateKg;
+        var massPortal = prior.MassPortalKg;
+        var mGuard = prior.MassGuardrailKg;
+        var flangeDelta = prior.FlangeDeltaKg;
+        var massTotal = prior.MassTotalKg;
         var deltaMass = massTotal - BaselineMassKg;
         var deltaMassPct = deltaMass / BaselineMassKg * 100.0;
+        var massVehicle = prior.MassVehicleKg;
 
-        // Portal H150 & Flanges
-        var h150BaseArea = 2.0 * 150.0 * 7.0 + (150.0 - 14.0) * 10.0;
-        var h150CurrArea = 2.0 * 150.0 * (double)target.PortalTf + (150.0 - 2.0 * (double)target.PortalTf) * (double)target.PortalTw;
-        var massPortal = 498.77 * (h150CurrArea / h150BaseArea) * portalMat.DensityRatioVsSteel;
-        var flangeDelta = 150.28 * (((double)target.FlangeT - 20.0) / 20.0) * trussMat.DensityRatioVsSteel;
-        var massVehicle = massTotal + massPortal + flangeDelta;
+        var lc1Stress = prior.Lc1StressMpa;
+        var lc2Stress = prior.Lc2StressMpa;
+        var lc4Stress = prior.Lc4StressMpa;
+        var lc1Defl = prior.Lc1DeflectionMm;
+        var lc2Defl = prior.Lc2DeflectionMm;
+        var lc2Sway = prior.Lc2WindSwayMm;
+        var lc5Defl = prior.Lc5LiveDeflectionMm;
+        var modalF1 = prior.ModalF1Hz;
 
-        // 3. Stiffness & Stress scaling (Euler-Bernoulli strong-axis Ix / weak-axis Iy + truss modulus E)
-        var ixUp = Math.Max(15.0, (double)secUp.RoundedIxCm4);
-        var ixLo = Math.Max(15.0, (double)secLo.RoundedIxCm4);
-        var iyUp = Math.Max(15.0, (double)secUp.RoundedIyCm4);
-        var iyLo = Math.Max(15.0, (double)secLo.RoundedIyCm4);
+        var secUp = GbT6728SectionCatalogService.Evaluate(target.UpperB, target.UpperH, target.UpperT);
+        var secLo = GbT6728SectionCatalogService.Evaluate(target.LowerB, target.LowerH, target.LowerT);
+        var rIx = 0.5 * (Math.Max(15.0, (double)secUp.RoundedIxCm4) / BaselineIx70x5Cm4 +
+                         Math.Max(15.0, (double)secLo.RoundedIxCm4) / BaselineIx70x5Cm4);
 
-        var rIx = 0.5 * (ixUp / BaselineIx70x5Cm4 + ixLo / BaselineIx70x5Cm4);
-        var rIy = 0.5 * (iyUp / BaselineIx70x5Cm4 + iyLo / BaselineIx70x5Cm4);
-        var wxUp = ixUp / Math.Max(2.0, (double)target.UpperH / 20.0);
-        var wxLo = ixLo / Math.Max(2.0, (double)target.LowerH / 20.0);
-        var rWx = 0.5 * (wxUp / BaselineWx70x5Cm3 + wxLo / BaselineWx70x5Cm3);
-
-        var rE = trussMat.ElasticModulusMpa / 206000.0;
-        var rWeb = Math.Max(0.45, (double)target.WebT / 5.0);
-        var kVert = rE * Math.Pow(rIx, 0.56) * Math.Pow(0.65 + 0.35 * rWeb, 0.28);
-        var kLat = rE * Math.Pow(rIy, 0.48) * Math.Pow(0.60 + 0.40 * rWeb, 0.32);
-
-        // Cantilever moment dead-weight weighting: tip tower (G4) & deck (G6) dominate tip leverage
-        var mDeadFactor =
-            0.35 * ((massTrussAndGuard - mG4) / 3668.28) +
-            0.40 * (mG4 / 805.42) +
-            0.25 * (massPlate / 1113.93);
-        var rLive = Math.Max(0.25, target.RatedLiveLoadKg / 1600.0);
-        var rWind = Math.Max(0.50, (target.WindPressurePa <= 0 ? 125.0 : target.WindPressurePa) / 125.0);
-
-        var lc5Defl = 2.34 * rLive / kVert;
-        var lc1Defl = (9.11 * mDeadFactor + 2.34 * rLive) / kVert;
-        var lc2Sway = 15.96 * rWind / kLat;
-        var lc2Defl = (9.11 * mDeadFactor + 3.51 * rLive) / kVert + 4.30 * rWind / Math.Sqrt(kVert * kLat);
-
-        var sEff = Math.Pow(rWx, 0.36) * Math.Pow(rWeb, 0.64);
-        var lc1Stress = (59.5 * mDeadFactor + 23.6 * rLive) / sEff;
-        var lc2Stress = (62.8 * mDeadFactor + 26.8 * rLive + 18.0 * rWind) / sEff;
-        var lc4Stress = (59.5 * mDeadFactor + 36.42 * rLive) / sEff;
-
-        // Loop 2: Multi-sample IDW (Inverse Distance Weighting) local residual calibration from SQLite FEA experience DB,
-        // falling back to single-anchor historical calibration from project records when SQLite has no close neighbors.
-        var calibratedByIdw = false;
+        // Loop 2 (Upgraded — Thesis Section 3.5):
+        // Primary backend: Physics-Informed Gray-Box Composite Universal Kriging GP (PI-GP) over SQLite FEA DB,
+        // yielding analytical posterior mean + uncertainty sigma + 95% chance-constrained UCB/LCB.
+        // Fallback when DB has < 4 samples: IDW local residual calibration -> single-anchor historical calibration.
+        PiGpPredictionResult? gpResult = null;
+        var calibratedByDb = false;
+        var surrogateBackend = "Physics-Steiner";
         if (useExperienceDb)
         {
             var db = experienceDb ?? EngineeringDatabaseService.AmbientOverrideForTests;
@@ -187,86 +142,112 @@ public static class FiveDomainSurrogateModelService
 
             if (db is not null)
             {
-                try
+                gpResult = PhysicsInformedGaussianProcessService.TryPredict(target, db, prior);
+                if (gpResult is not null)
                 {
-                    var candidates = db.QuerySamplesForIdwCalibration(trussMat.Code, maxCandidates: 50);
-                    if (candidates.Count > 0)
+                    massTotal = gpResult.Mass.PosteriorMean;
+                    deltaMass = massTotal - BaselineMassKg;
+                    deltaMassPct = deltaMass / BaselineMassKg * 100.0;
+                    massVehicle = massTotal + massPortal + flangeDelta;
+
+                    var sRatio = Math.Clamp(gpResult.Lc2Stress.PosteriorMean / Math.Max(1.0, prior.Lc2StressMpa), 0.50, 2.00);
+                    var dRatio = Math.Clamp(gpResult.Lc2Deflection.PosteriorMean / Math.Max(0.5, prior.Lc2DeflectionMm), 0.50, 2.00);
+                    lc2Stress = gpResult.Lc2Stress.PosteriorMean;
+                    lc1Stress = prior.Lc1StressMpa * sRatio;
+                    lc4Stress = prior.Lc4StressMpa * sRatio;
+                    lc2Defl = gpResult.Lc2Deflection.PosteriorMean;
+                    lc1Defl = prior.Lc1DeflectionMm * dRatio;
+                    lc5Defl = gpResult.Lc5LiveDeflection.PosteriorMean;
+                    modalF1 = gpResult.ModalF1.PosteriorMean;
+
+                    calibratedByDb = true;
+                    surrogateBackend = gpResult.IsPure4DGoldenPool
+                        ? $"PI-GP (N={gpResult.TrainingSampleCount}, Pure4D)"
+                        : $"PI-GP (N={gpResult.TrainingSampleCount})";
+                }
+                else
+                {
+                    try
                     {
-                        var scored = new List<(FeaSampleRecord Sample, double DistSq)>(candidates.Count);
-                        var qWind = target.WindPressurePa <= 0 ? 125.0 : target.WindPressurePa;
-                        foreach (var c in candidates)
+                        var candidates = db.QuerySamplesForIdwCalibration(trussMat.Code, maxCandidates: 50);
+                        if (candidates.Count > 0)
                         {
-                            var cUp = GbT6728SectionCatalogService.Evaluate(c.UpperB, c.UpperH, c.UpperT);
-                            var cLo = GbT6728SectionCatalogService.Evaluate(c.LowerB, c.LowerH, c.LowerT);
-                            var cRIx = 0.5 * (Math.Max(15.0, (double)cUp.RoundedIxCm4) / BaselineIx70x5Cm4 +
-                                              Math.Max(15.0, (double)cLo.RoundedIxCm4) / BaselineIx70x5Cm4);
-                            var dIx = Math.Log(Math.Max(0.2, cRIx) / Math.Max(0.2, rIx));
-                            var dWeb = ((double)c.WebT - (double)target.WebT) / 2.0;
-                            var dLoad = (c.RatedLiveLoadKg - target.RatedLiveLoadKg) / 1000.0;
-                            var dWind = ((c.WindPressurePa <= 0 ? 125.0 : c.WindPressurePa) - qWind) / 120.0;
-                            var dMat = string.Equals(c.TrussMaterialCode, trussMat.Code, StringComparison.OrdinalIgnoreCase) ? 0.0 : 0.7;
-
-                            var distSq = 2.5 * dIx * dIx + 1.8 * dWeb * dWeb + 1.4 * dLoad * dLoad + 1.4 * dWind * dWind + 1.5 * dMat * dMat;
-                            if (distSq <= 4.0)
+                            var scored = new List<(FeaSampleRecord Sample, double DistSq)>(candidates.Count);
+                            var qWind = target.WindPressurePa <= 0 ? 125.0 : target.WindPressurePa;
+                            foreach (var c in candidates)
                             {
-                                scored.Add((c, distSq));
-                            }
-                        }
+                                var cUp = GbT6728SectionCatalogService.Evaluate(c.UpperB, c.UpperH, c.UpperT);
+                                var cLo = GbT6728SectionCatalogService.Evaluate(c.LowerB, c.LowerH, c.LowerT);
+                                var cRIx = 0.5 * (Math.Max(15.0, (double)cUp.RoundedIxCm4) / BaselineIx70x5Cm4 +
+                                                  Math.Max(15.0, (double)cLo.RoundedIxCm4) / BaselineIx70x5Cm4);
+                                var dIx = Math.Log(Math.Max(0.2, cRIx) / Math.Max(0.2, rIx));
+                                var dWeb = ((double)c.WebT - (double)target.WebT) / 2.0;
+                                var dLoad = (c.RatedLiveLoadKg - target.RatedLiveLoadKg) / 1000.0;
+                                var dWind = ((c.WindPressurePa <= 0 ? 125.0 : c.WindPressurePa) - qWind) / 120.0;
+                                var dMat = string.Equals(c.TrussMaterialCode, trussMat.Code, StringComparison.OrdinalIgnoreCase) ? 0.0 : 0.7;
 
-                        if (scored.Count > 0)
-                        {
-                            var topNeighbors = scored.OrderBy(x => x.DistSq).Take(5).ToArray();
-                            double sumW = 0.0, sumSBias = 0.0, sumDBias = 0.0, sumMBias = 0.0;
-                            foreach (var (s, distSq) in topNeighbors)
-                            {
-                                var basePred = PredictUncalibratedCore(s.ToParameterTarget());
-                                if (basePred.Lc2Stress <= 5.0 || basePred.Lc2Defl <= 1.0 || basePred.MassTotal <= 500.0)
+                                var distSq = 2.5 * dIx * dIx + 1.8 * dWeb * dWeb + 1.4 * dLoad * dLoad + 1.4 * dWind * dWind + 1.5 * dMat * dMat;
+                                if (distSq <= 4.0)
                                 {
-                                    continue;
+                                    scored.Add((c, distSq));
+                                }
+                            }
+
+                            if (scored.Count > 0)
+                            {
+                                var topNeighbors = scored.OrderBy(x => x.DistSq).Take(5).ToArray();
+                                double sumW = 0.0, sumSBias = 0.0, sumDBias = 0.0, sumMBias = 0.0;
+                                foreach (var (s, distSq) in topNeighbors)
+                                {
+                                    var basePred = PredictUncalibratedCore(s.ToParameterTarget());
+                                    if (basePred.Lc2Stress <= 5.0 || basePred.Lc2Defl <= 1.0 || basePred.MassTotal <= 500.0)
+                                    {
+                                        continue;
+                                    }
+
+                                    var w = 1.0 / (distSq + 0.04);
+                                    var sRatio = Math.Clamp(s.Lc2StressMpa / basePred.Lc2Stress, 0.72, 1.38);
+                                    var dRatio = Math.Clamp(s.Lc2DeflectionMm / basePred.Lc2Defl, 0.72, 1.38);
+                                    var mRatio = Math.Clamp(s.MassTotalKg / basePred.MassTotal, 0.85, 1.15);
+
+                                    sumW += w;
+                                    sumSBias += w * sRatio;
+                                    sumDBias += w * dRatio;
+                                    sumMBias += w * mRatio;
                                 }
 
-                                var w = 1.0 / (distSq + 0.04);
-                                var sRatio = Math.Clamp(s.Lc2StressMpa / basePred.Lc2Stress, 0.72, 1.38);
-                                var dRatio = Math.Clamp(s.Lc2DeflectionMm / basePred.Lc2Defl, 0.72, 1.38);
-                                var mRatio = Math.Clamp(s.MassTotalKg / basePred.MassTotal, 0.85, 1.15);
+                                if (sumW > 1e-6)
+                                {
+                                    var confidence = sumW / (sumW + 0.35);
+                                    var sBias = 1.0 + confidence * (sumSBias / sumW - 1.0);
+                                    var dBias = 1.0 + confidence * (sumDBias / sumW - 1.0);
+                                    var mBias = 1.0 + confidence * (sumMBias / sumW - 1.0);
 
-                                sumW += w;
-                                sumSBias += w * sRatio;
-                                sumDBias += w * dRatio;
-                                sumMBias += w * mRatio;
-                            }
-
-                            if (sumW > 1e-6)
-                            {
-                                // Distance-attenuated Bayesian shrinkage toward 1.0 when neighbors are far
-                                var confidence = sumW / (sumW + 0.35);
-                                var sBias = 1.0 + confidence * (sumSBias / sumW - 1.0);
-                                var dBias = 1.0 + confidence * (sumDBias / sumW - 1.0);
-                                var mBias = 1.0 + confidence * (sumMBias / sumW - 1.0);
-
-                                lc1Stress *= sBias;
-                                lc2Stress *= sBias;
-                                lc4Stress *= sBias;
-                                lc1Defl *= dBias;
-                                lc2Defl *= dBias;
-                                lc5Defl *= dBias;
-                                massTotal *= mBias;
-                                deltaMass = massTotal - BaselineMassKg;
-                                deltaMassPct = deltaMass / BaselineMassKg * 100.0;
-                                massVehicle = massTotal + massPortal + flangeDelta;
-                                calibratedByIdw = true;
+                                    lc1Stress *= sBias;
+                                    lc2Stress *= sBias;
+                                    lc4Stress *= sBias;
+                                    lc1Defl *= dBias;
+                                    lc2Defl *= dBias;
+                                    lc5Defl *= dBias;
+                                    massTotal *= mBias;
+                                    deltaMass = massTotal - BaselineMassKg;
+                                    deltaMassPct = deltaMass / BaselineMassKg * 100.0;
+                                    massVehicle = massTotal + massPortal + flangeDelta;
+                                    calibratedByDb = true;
+                                    surrogateBackend = "Physics+IDW";
+                                }
                             }
                         }
                     }
-                }
-                catch
-                {
-                    calibratedByIdw = false;
+                    catch
+                    {
+                        calibratedByDb = false;
+                    }
                 }
             }
         }
 
-        if (!calibratedByIdw && historicalRecords is { Count: > 0 })
+        if (!calibratedByDb && historicalRecords is { Count: > 0 })
         {
             var anchor = historicalRecords
                 .Where(r => r.Succeeded && r.MassTotalKg > 500 &&
@@ -285,16 +266,10 @@ public static class FiveDomainSurrogateModelService
                     lc1Defl *= dBias;
                     lc2Defl *= dBias;
                     lc5Defl *= dBias;
+                    surrogateBackend = "Physics+Anchor";
                 }
             }
         }
-
-        var totalEffMass = Math.Max(900.0, massTotal + target.RatedLiveLoadKg);
-        // Governing fundamental cantilever mode f1 is bounded by the softer of vertical bending (kVert)
-        // and lateral sway/torsion (kLat), anchored to the verified baseline prestressed modal f1 = 2.037 Hz
-        // where kVert = kLat = 1.000. This avoids over-predicting f1 for narrow-tall rectangular tubes.
-        var kFundamental = Math.Min(kVert, kLat);
-        var modalF1 = 2.037 * Math.Sqrt(kFundamental / (totalEffMass / (BaselineMassKg + 1600.0)));
 
         var lc1Eta = lc1Stress / Math.Max(1.0, trussMat.AllowableComboAMpa) * 100.0;
         var lc2Eta = lc2Stress / Math.Max(1.0, trussMat.AllowableComboBMpa) * 100.0;
@@ -328,12 +303,33 @@ public static class FiveDomainSurrogateModelService
         if (!safetyAudit.OverallHardPassed) fails.Add("倾覆/屈曲不通过");
         if (modalF1 < 1.0) fails.Add($"一阶频率偏低({modalF1:0.00}Hz)");
 
-        // Surrogate uncertainty confidence band (matching observed ~5.4% stress MAPE & ~8.5% deflection MAPE):
-        // A scheme sitting within [94%, 100%] of stress limit or [91%, 100%] of deflection limit is flagged
-        // as "marginal / requires ANSYS verification" rather than claiming full surrogate compliance.
+        // Chance-Constrained Confidence Verification (Thesis Section 3.5):
+        // When PI-GP is active, checks BOTH analytical 95% one-sided UCB/LCB chance constraints
+        // (P(y <= y_allow) >= 95%) AND minimum engineering fabrication/CAD buffer (<=94% stress, <=91% deflection).
         const double StressConfidenceFactor = 0.94;
         const double DeflectionConfidenceFactor = 0.91;
         var marginWarnings = new List<string>();
+        var hasStatisticalUq = gpResult is not null;
+        var lc2StressStd = gpResult?.Lc2Stress.PosteriorStd ?? 0.0;
+        var lc2DeflStd = gpResult?.Lc2Deflection.PosteriorStd ?? 0.0;
+        var massStd = gpResult?.Mass.PosteriorStd ?? 0.0;
+        var modalF1Std = gpResult?.ModalF1.PosteriorStd ?? 0.0;
+        var lc2StressUcb95 = gpResult?.Lc2Stress.Ucb95 ?? 0.0;
+        var lc2DeflUcb95 = gpResult?.Lc2Deflection.Ucb95 ?? 0.0;
+        var passProbPct = gpResult is not null ? Math.Round(gpResult.JointFeasibilityProb * 100.0, 1) : double.NaN;
+
+        if (gpResult is not null)
+        {
+            if (gpResult.Lc2Stress.Ucb95 > trussMat.AllowableComboBMpa)
+                marginWarnings.Add($"PI-GP 95%应力上界超限({gpResult.Lc2Stress.Ucb95:0.0}>{trussMat.AllowableComboBMpa:0.0}MPa)");
+            if (gpResult.Lc2Deflection.Ucb95 > matVal.CantileverTotalDeflectionLimitMm)
+                marginWarnings.Add($"PI-GP 95%挠度上界超限({gpResult.Lc2Deflection.Ucb95:0.00}>{matVal.CantileverTotalDeflectionLimitMm:0.0}mm)");
+            if (gpResult.Lc5LiveDeflection.Ucb95 > matVal.CantileverLiveDeflectionLimitMm)
+                marginWarnings.Add($"PI-GP 95%活载挠度上界超限({gpResult.Lc5LiveDeflection.Ucb95:0.00}>{matVal.CantileverLiveDeflectionLimitMm:0.00}mm)");
+            if (gpResult.ModalF1.Lcb95 < 1.0)
+                marginWarnings.Add($"PI-GP 95%基频下界偏低({gpResult.ModalF1.Lcb95:0.00}Hz)");
+        }
+
         if (lc1Stress > trussMat.AllowableComboAMpa * StressConfidenceFactor) marginWarnings.Add("LC1应力临近限值");
         if (lc2Stress > trussMat.AllowableComboBMpa * StressConfidenceFactor) marginWarnings.Add("LC2应力临近限值");
         if (lc4Stress > trussMat.AllowableComboCMpa * StressConfidenceFactor) marginWarnings.Add("LC4应力临近限值");
@@ -344,7 +340,11 @@ public static class FiveDomainSurrogateModelService
         var passesConfidenceMargin = fails.Count == 0 && marginWarnings.Count == 0;
         var marginNote = fails.Count > 0
             ? "存在硬指标超限"
-            : (marginWarnings.Count == 0 ? "留足代理误差置信裕度（应力≥6%、挠度≥9%）" : string.Join("；", marginWarnings));
+            : (marginWarnings.Count == 0
+                ? (hasStatisticalUq
+                    ? $"PI-GP 95% 机会约束通过（四项边际概率独立近似乘积 P={passProbPct:0.0}%，LC2≤{lc2DeflUcb95:0.00}mm，σ=±{lc2DeflStd:0.00}mm）"
+                    : "物理预估通过，概率未计算（未启用 PI-GP 统计底座，已按 6%/9% 确定性裕度初筛）")
+                : string.Join("；", marginWarnings));
 
         return new FiveDomainSurrogatePrediction(
             Target: target,
@@ -373,7 +373,16 @@ public static class FiveDomainSurrogateModelService
             AllCompliant: fails.Count == 0,
             NonComplianceSummary: fails.Count == 0 ? "全部合规" : string.Join("；", fails),
             PassesSurrogateConfidenceMargin: passesConfidenceMargin,
-            SurrogateMarginNote: marginNote);
+            SurrogateMarginNote: marginNote,
+            Lc2StressStdMpa: Math.Round(lc2StressStd, 2),
+            Lc2DeflStdMm: Math.Round(lc2DeflStd, 3),
+            MassStdKg: Math.Round(massStd, 1),
+            ModalF1StdHz: Math.Round(modalF1Std, 4),
+            Lc2StressUcb95Mpa: hasStatisticalUq ? Math.Round(lc2StressUcb95, 1) : 0.0,
+            Lc2DeflUcb95Mm: hasStatisticalUq ? Math.Round(lc2DeflUcb95, 2) : 0.0,
+            ChanceConstrainedPassProbPct: passProbPct,
+            SurrogateBackend: surrogateBackend,
+            HasStatisticalUq: hasStatisticalUq);
     }
 
     private static (double MassTotal, double Lc2Stress, double Lc2Defl) PredictUncalibratedCore(FiveDomainParameterTarget t)
@@ -407,7 +416,8 @@ public static class FiveDomainSurrogateModelService
     /// </summary>
     public static IReadOnlyList<FiveDomainDesignOption> GenerateCustomParetoOptions(
         ParsedEngineeringDemand demand,
-        DesignProjectRecord? activeProject = null)
+        DesignProjectRecord? activeProject = null,
+        EngineeringDatabaseService? experienceDb = null)
     {
         var state = activeProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
         var trussCode = state.TrussMaterialCode;
@@ -515,7 +525,7 @@ public static class FiveDomainSurrogateModelService
                             StandingLoadN: 3500.0);
 
                         var candidate = GbT6728SectionCatalogService.EvaluateTargetManufacturability(rawCandidate, demand.CorrosionLevel).SnappedStandardTarget;
-                        allPredictions.Add(Predict(candidate, demand.CorrosionLevel, history));
+                        allPredictions.Add(Predict(candidate, demand.CorrosionLevel, history, experienceDb));
                     }
                 }
             }
@@ -607,8 +617,11 @@ public static class FiveDomainSurrogateModelService
                 $"上弦 {t.UpperB:0.#}×{t.UpperH:0.#}×{t.UpperT:0.#} / 下弦 {t.LowerB:0.#}×{t.LowerH:0.#}×{t.LowerT:0.#}（{trussMat.Code} {rectTag}）· " +
                 $"腹杆 {t.WebT:0.#} / 端塔 {t.TowerT:0.#} · 走道({plateMat.Code}) 中{t.PlateMidT:0.#}/斜{t.PlateIncT:0.#}/踢脚{t.EffectivePlateKickT:0.#}mm · " +
                 $"门架 tf={t.PortalTf:0.#}/tw={t.PortalTw:0.#} · 护栏 {t.GuardrailB:0.#}×{t.GuardrailT:0.#} · 法兰 {t.FlangeT:0.#}mm";
+            var uqNote = p.SurrogateBackend.Contains("PI-GP", StringComparison.OrdinalIgnoreCase)
+                ? $"{p.SurrogateBackend} 95% UCB 应力 {p.Lc2StressUcb95Mpa:0.0} MPa / 挠度 {p.Lc2DeflUcb95Mm:0.00} mm（±95% CI: ±{1.96 * p.Lc2StressStdMpa:0.0} MPa / ±{1.96 * p.Lc2DeflStdMm:0.00} mm，机会约束达标概率 {p.ChanceConstrainedPassProbPct:0.0}%，{p.SurrogateMarginNote}）"
+                : $"{p.SurrogateBackend} 代理初筛（{p.SurrogateMarginNote}）";
             var rationale =
-                $"代理模型初筛（{p.SurrogateMarginNote}，终审待本机 ANSYS 实算确认）：结构估价约 ¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万（仅金属结构材料与制造涂装），" +
+                $"{uqNote}，终审待本机 ANSYS 实算确认：结构估价约 ¥{p.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万（仅金属结构材料与制造涂装），" +
                 $"LC7 3.5kN 踩踏峰值 {p.WalkwayEvaluation.GoverningStressMpa:0.0}/{p.WalkwayEvaluation.AllowableStressMpa:0.0} MPa（{p.WalkwayEvaluation.StrengthVerdict}{(p.WalkwayEvaluation.ComfortDeflPassed ? "·脚感舒适" : "·脚感偏软")}），" +
                 $"抗倾覆 K2={p.SafetyAudit.KOverturningCase2:0.00}、名义压杆屈曲 {Math.Max(p.SafetyAudit.LowerChordBucklingEtaPct, p.SafetyAudit.WebBucklingEtaPct):0.0}%，" +
                 $"初估一阶频率 f1≈{p.ModalF1Hz:0.00} Hz。";
@@ -647,20 +660,21 @@ public static class FiveDomainSurrogateModelService
     public static string BuildSurrogateWarmStartBlock(
         string userGoal,
         DesignProjectRecord? activeProject,
-        CorrosionEnvironmentLevel corrosion)
+        CorrosionEnvironmentLevel corrosion,
+        EngineeringDatabaseService? experienceDb = null)
     {
         var demand = IntelligentDesignPlannerService.ParseDemand(userGoal, activeProject) with
         {
             CorrosionLevel = corrosion
         };
-        var options = GenerateCustomParetoOptions(demand, activeProject);
+        var options = GenerateCustomParetoOptions(demand, activeProject, experienceDb);
         if (options.Count == 0)
         {
             return string.Empty;
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("【物理代理模型热启动参考前沿（毫秒级预筛，含 GB/T 6728 国标截面、LC7 3.5 kN 踩踏与整车抗倾覆/屈曲预检，供第 1 轮高起点决策参考）】");
+        sb.AppendLine("【PI-GP 物理引导灰箱代理热启动参考前沿（含 95% 机会约束置信上界 UCB、GB/T 6728 国标截面、LC7 3.5 kN 踩踏与抗倾覆/屈曲预检，供第 1 轮高起点决策参考）】");
         for (var i = 0; i < options.Count; i++)
         {
             var o = options[i];

@@ -350,27 +350,65 @@ public static class FatigueAndModalEvaluationService
             IsAluminumTruss: trussIsAl);
     }
 
+    public const double MinSafeFundamentalFrequencyHz = 0.80;
+    public const double WindGustUpperBandHz = 0.35;
+
+    public sealed record ModalResonanceAuditResult(
+        bool HasModalData,
+        bool ResonancePassed,
+        double FundamentalFrequencyHz,
+        double PeriodSeconds,
+        double WindBandRatio,
+        double MinSafeFrequencyHz,
+        string VerdictLabel,
+        string Summary);
+
     /// <summary>
-    /// Builds an engineering resonance avoidance &amp; effective-mass completeness verdict for modal frequencies.
+    /// Single source of truth separating modal data completeness (HasModalData)
+    /// from low-frequency gust-wind resonance avoidance (ResonancePassed: f1 &gt;= 0.80 Hz).
     /// </summary>
-    public static string BuildModalResonanceSummary(IReadOnlyList<double> frequenciesHz, bool isPrestressed)
+    public static ModalResonanceAuditResult EvaluateModalResonance(IReadOnlyList<double>? frequenciesHz, bool isPrestressed)
     {
-        if (frequenciesHz is null || frequenciesHz.Count == 0)
+        if (frequenciesHz is null || frequenciesHz.Count == 0 || frequenciesHz[0] <= 1e-4)
         {
-            return string.Empty;
+            return new ModalResonanceAuditResult(
+                HasModalData: false,
+                ResonancePassed: false,
+                FundamentalFrequencyHz: 0.0,
+                PeriodSeconds: 0.0,
+                WindBandRatio: 0.0,
+                MinSafeFrequencyHz: MinSafeFundamentalFrequencyHz,
+                VerdictLabel: "待补算",
+                Summary: string.Empty);
         }
 
         var f1 = frequenciesHz[0];
         var t1 = 1.0 / Math.Max(0.001, f1);
+        var ratio = f1 / WindGustUpperBandHz;
+        var passed = f1 >= MinSafeFundamentalFrequencyHz;
         var modeType = isPrestressed ? "满载预应力约束模态（PSTRES,ON）" : "空载约束模态";
-        var gustStatus = f1 >= 0.80
-            ? $"一阶基频 {f1:0.000} Hz（周期 {t1:0.00} s）明显高于 6 级自然脉动风主能量区（0.05~0.35 Hz），无低频风振共振风险"
-            : $"一阶基频 {f1:0.000} Hz 偏低，接近低频脉动风激励区，建议适当提升主弦杆外廓刚度";
+        var gustStatus = passed
+            ? $"一阶基频 {f1:0.000} Hz（周期 {t1:0.00} s，频率比 f1/0.35={ratio:0.00}）明显高于 6 级自然脉动风主能量区（0.05~0.35 Hz），无低频风振共振风险"
+            : $"一阶基频 {f1:0.000} Hz 偏低（< {MinSafeFundamentalFrequencyHz:0.00} Hz，频率比 f1/0.35={ratio:0.00}），接近低频脉动风激励区（0.05~0.35 Hz），存在低频风振共振风险，建议适当提升主弦杆外廓刚度";
         var bridgeNote = f1 is >= 2.0 and <= 5.0
             ? "；提示：需在实桥作业时核对目标桥梁主梁基频，确保与桥面行车激励频带保持 ≥20% 避频裕度"
             : "；且低于常见中小跨径桥面车致高频主振带（2.5~6.0 Hz），与桥面激励错开良好";
-        return $"{modeType}：{gustStatus}{bridgeNote}。";
+        return new ModalResonanceAuditResult(
+            HasModalData: true,
+            ResonancePassed: passed,
+            FundamentalFrequencyHz: f1,
+            PeriodSeconds: t1,
+            WindBandRatio: ratio,
+            MinSafeFrequencyHz: MinSafeFundamentalFrequencyHz,
+            VerdictLabel: passed ? "合格" : "复核",
+            Summary: $"{modeType}：{gustStatus}{bridgeNote}。");
     }
+
+    /// <summary>
+    /// Builds an engineering resonance avoidance &amp; effective-mass completeness verdict for modal frequencies.
+    /// </summary>
+    public static string BuildModalResonanceSummary(IReadOnlyList<double> frequenciesHz, bool isPrestressed) =>
+        EvaluateModalResonance(frequenciesHz, isPrestressed).Summary;
 
     private static Dictionary<int, DomainFatigueEvaluationItem> ParseFullMeshFatigueCsv(
         string csvPath,

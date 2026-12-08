@@ -1,0 +1,2612 @@
+{
+  "GeneratedAt": "2026-12-06T11:08:52.0214756+08:00",
+  "MasterModelVerifiedUntouched": true,
+  "MasterFileCount": 289,
+  "MasterAsmSha256": "AD2C28F66AEA04E8A350B38F3EBBEE3F0196B1DE2DB2B1277FC7E35FA4F45C43",
+  "C0": {
+    "SwAssemblyMassKg": 6526.86,
+    "InterferenceCount": 183,
+    "TotalInterferenceVolCm3": 14579.6894
+  },
+  "C1": {
+    "SwAssemblyMassKg": 6312.943,
+    "InterferenceCount": 183,
+    "TotalInterferenceVolCm3": 14573.5197,
+    "DeltaVolCm3": -6.1697,
+    "AddedPairCount": 0,
+    "RemovedPairCount": 0,
+    "ChangedPairCount": 24,
+    "AddedPairs": [],
+    "RemovedPairs": [],
+    "ChangedPairs": [
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-1",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-2",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-6",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-8",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-7",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-4",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-3",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-5",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 3.6,
+        "DeltaVolCm3": -0.47577
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-2 || 桁架1-2分之1-1/33-方管70×70×5×838-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 2.49429,
+        "VolNewCm3": 2.02613,
+        "DeltaVolCm3": -0.46816
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-14 || 桁架1-2分之1-1/33-方管70×70×5×838-5",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 2.49429,
+        "VolNewCm3": 2.02613,
+        "DeltaVolCm3": -0.46816
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-13 || 桁架1-2分之1-1/33-方管70×70×5×838-7",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 2.49429,
+        "VolNewCm3": 2.02613,
+        "DeltaVolCm3": -0.46816
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-12 || 桁架1-2分之1-1/33-方管70×70×5×838-6",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 2.49429,
+        "VolNewCm3": 2.02613,
+        "DeltaVolCm3": -0.46816
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-5 || 桁架1-2分之1-1/2-方管70×70×5-379-3",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-1 || 桁架1-2分之1-1/2-方管70×70×5-379-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-9 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-8 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-7 || 桁架1-2分之1-1/2-方管70×70×5-379-5",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-10 || 桁架1-2分之1-1/2-方管70×70×5-379-7",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-2 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-6 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": -0.05256
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-1 || 桁架2(3-3)-1/5-方管70×70×5-6000-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.07603,
+        "DeltaVolCm3": -0.01761
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-2 || 桁架2(3-3)-3/5-方管70×70×5-6000-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.07603,
+        "DeltaVolCm3": -0.01761
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-1 || 桁架2(3-3)-3/5-方管70×70×5-6000-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.07603,
+        "DeltaVolCm3": -0.01761
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-2 || 桁架2(3-3)-1/5-方管70×70×5-6000-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.07603,
+        "DeltaVolCm3": -0.01761
+      }
+    ]
+  },
+  "C4": {
+    "SwAssemblyMassKg": 6659.224,
+    "InterferenceCount": 231,
+    "TotalInterferenceVolCm3": 17215.3756,
+    "DeltaVolCm3": 2635.6862,
+    "AddedPairCount": 76,
+    "RemovedPairCount": 36,
+    "ChangedPairCount": 103,
+    "AddedByCategory": [
+      {
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "Count": 18,
+        "TotalVolCm3": 355.6695
+      },
+      {
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "Count": 42,
+        "TotalVolCm3": 111.8877
+      },
+      {
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "Count": 12,
+        "TotalVolCm3": 49.172
+      },
+      {
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "Count": 4,
+        "TotalVolCm3": 0.7524
+      }
+    ],
+    "ChangedByCategory": [
+      {
+        "Category": "OEM_DUPLICATE_TUBE",
+        "Count": 2,
+        "DeltaVolCm3": 1925.4747
+      },
+      {
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "Count": 24,
+        "DeltaVolCm3": 139.2293
+      },
+      {
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "Count": 62,
+        "DeltaVolCm3": 92.4927
+      },
+      {
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "Count": 5,
+        "DeltaVolCm3": 13.578
+      },
+      {
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "Count": 8,
+        "DeltaVolCm3": -6.0634
+      },
+      {
+        "Category": "FASTENER_OR_HARDWARE",
+        "Count": 2,
+        "DeltaVolCm3": 0.0307
+      }
+    ],
+    "RemovedByCategory": [
+      {
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "Count": 30,
+        "TotalVolCm3": 36.5603
+      },
+      {
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "Count": 4,
+        "TotalVolCm3": 9.9772
+      },
+      {
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "Count": 2,
+        "TotalVolCm3": 0.0001
+      }
+    ],
+    "AddedPairs": [
+      {
+        "Index": 26,
+        "PairKey": "桁架2(3-3)-1/18-花纹板-4×400×1200-1 || 桁架2(3-3)-1/21-方管50×50×5-120-4",
+        "CompA": "桁架2(3-3)-1/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-1/21-方管50×50×5-120-4",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\21-方管50×50×5-120.SLDPRT",
+        "VolumeCm3": 30,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 27,
+        "PairKey": "桁架2(3-3)-3/18-花纹板-4×400×1200-1 || 桁架2(3-3)-3/21-方管50×50×5-120-4",
+        "CompA": "桁架2(3-3)-3/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-3/21-方管50×50×5-120-4",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\21-方管50×50×5-120.SLDPRT",
+        "VolumeCm3": 30,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 28,
+        "PairKey": "桁架2(3-3)-1/18-花纹板-4×400×1200-1 || 桁架2(3-3)-1/21-方管50×50×5-120-5",
+        "CompA": "桁架2(3-3)-1/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-1/21-方管50×50×5-120-5",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\21-方管50×50×5-120.SLDPRT",
+        "VolumeCm3": 30,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 29,
+        "PairKey": "桁架2(3-3)-3/18-花纹板-4×400×1200-1 || 桁架2(3-3)-3/21-方管50×50×5-120-5",
+        "CompA": "桁架2(3-3)-3/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-3/21-方管50×50×5-120-5",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\21-方管50×50×5-120.SLDPRT",
+        "VolumeCm3": 30,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 30,
+        "PairKey": "桁架1-2分之1-1/26-花纹板4×100×7824-2 || 桁架1-2分之1-1/3-方管70×70×5-1603-1",
+        "CompA": "桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 29.12044,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 31,
+        "PairKey": "桁架1-2分之1-1/26-花纹板4×100×7824-1 || 桁架1-2分之1-1/3-方管70×70×5-1603-6",
+        "CompA": "桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-6",
+        "PartARel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 29.12044,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 32,
+        "PairKey": "桁架1-2分之1-1/26-花纹板4×100×7824-2 || 桁架1-2分之1-1/3-方管70×70×5-1603-4",
+        "CompA": "桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-4",
+        "PartARel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 29.12044,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 33,
+        "PairKey": "桁架1-2分之1-1/26-花纹板4×100×7824-1 || 桁架1-2分之1-1/3-方管70×70×5-1603-5",
+        "CompA": "桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-5",
+        "PartARel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 29.12044,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 34,
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-2 || 桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "CompA": "桁架1-2分之1-1/1-方管70×70×5-1530-2",
+        "CompB": "桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "VolumeCm3": 28,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 35,
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-9 || 桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "CompA": "桁架1-2分之1-1/1-方管70×70×5-1530-9",
+        "CompB": "桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "VolumeCm3": 28,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 36,
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-6 || 桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "CompA": "桁架1-2分之1-1/1-方管70×70×5-1530-6",
+        "CompB": "桁架1-2分之1-1/26-花纹板4×100×7824-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "VolumeCm3": 28,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 37,
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-8 || 桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "CompA": "桁架1-2分之1-1/1-方管70×70×5-1530-8",
+        "CompB": "桁架1-2分之1-1/26-花纹板4×100×7824-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\26-花纹板4×100×7824.SLDPRT",
+        "VolumeCm3": 28,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 41,
+        "PairKey": "桁架2(3-3)-1/24-方管50×50×5-1159-1 || 桁架2(3-3)-1/25-方管50×50×5-615-2",
+        "CompA": "桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-1/25-方管50×50×5-615-2",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\25-方管50×50×5-615.SLDPRT",
+        "VolumeCm3": 8.71317,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 42,
+        "PairKey": "桁架2(3-3)-3/24-方管50×50×5-1159-1 || 桁架2(3-3)-3/25-方管50×50×5-615-2",
+        "CompA": "桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-3/25-方管50×50×5-615-2",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\25-方管50×50×5-615.SLDPRT",
+        "VolumeCm3": 8.71317,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 43,
+        "PairKey": "桁架2(3-3)-3/24-方管50×50×5-1159-1 || 桁架2(3-3)-3/25-方管50×50×5-615-1",
+        "CompA": "桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-3/25-方管50×50×5-615-1",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\25-方管50×50×5-615.SLDPRT",
+        "VolumeCm3": 8.71317,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 44,
+        "PairKey": "桁架2(3-3)-1/24-方管50×50×5-1159-1 || 桁架2(3-3)-1/25-方管50×50×5-615-1",
+        "CompA": "桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-1/25-方管50×50×5-615-1",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\25-方管50×50×5-615.SLDPRT",
+        "VolumeCm3": 8.71317,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 45,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/29-筋板10×75×170-4",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/29-筋板10×75×170-4",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\29-筋板10×75×170.SLDPRT",
+        "VolumeCm3": 7.76413,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 46,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/29-筋板10×75×170-4",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/29-筋板10×75×170-4",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\29-筋板10×75×170.SLDPRT",
+        "VolumeCm3": 7.76413,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 47,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/29-筋板10×75×170-6",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/29-筋板10×75×170-6",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\29-筋板10×75×170.SLDPRT",
+        "VolumeCm3": 7.76413,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 48,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/29-筋板10×75×170-6",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/29-筋板10×75×170-6",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\29-筋板10×75×170.SLDPRT",
+        "VolumeCm3": 7.76413,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 49,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/4-方管50×50×5-1755-2",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/4-方管50×50×5-1755-2",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "VolumeCm3": 7.47796,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 50,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/4-方管50×50×5-1755-1",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/4-方管50×50×5-1755-1",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "VolumeCm3": 7.47796,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 51,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/4-方管50×50×5-1755-1",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/4-方管50×50×5-1755-1",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "VolumeCm3": 7.47796,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 52,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/4-方管50×50×5-1755-2",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/4-方管50×50×5-1755-2",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "VolumeCm3": 7.47796,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 53,
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-1 || 桁架2(3-3)-1/3-方管50×50×5-1429-1",
+        "CompA": "桁架2(3-3)-1/2-方管70×70×5-1202-1",
+        "CompB": "桁架2(3-3)-1/3-方管50×50×5-1429-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "VolumeCm3": 5.53973,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 54,
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-2 || 桁架2(3-3)-1/3-方管50×50×5-1429-2",
+        "CompA": "桁架2(3-3)-1/2-方管70×70×5-1202-2",
+        "CompB": "桁架2(3-3)-1/3-方管50×50×5-1429-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "VolumeCm3": 5.53973,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 55,
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-1 || 桁架2(3-3)-3/3-方管50×50×5-1429-1",
+        "CompA": "桁架2(3-3)-3/2-方管70×70×5-1202-1",
+        "CompB": "桁架2(3-3)-3/3-方管50×50×5-1429-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "VolumeCm3": 5.53973,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 56,
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-2 || 桁架2(3-3)-3/3-方管50×50×5-1429-2",
+        "CompA": "桁架2(3-3)-3/2-方管70×70×5-1202-2",
+        "CompB": "桁架2(3-3)-3/3-方管50×50×5-1429-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "VolumeCm3": 5.53973,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 87,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-5 || 桁架1-2分之1-1/32-筋板10×75×120-6",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-5",
+        "CompB": "桁架1-2分之1-1/32-筋板10×75×120-6",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "VolumeCm3": 4.52665,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 88,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-7 || 桁架1-2分之1-1/32-筋板10×75×120-8",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-7",
+        "CompB": "桁架1-2分之1-1/32-筋板10×75×120-8",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "VolumeCm3": 4.52665,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 89,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-1 || 桁架1-2分之1-1/32-筋板10×75×120-5",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-1",
+        "CompB": "桁架1-2分之1-1/32-筋板10×75×120-5",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "VolumeCm3": 4.52665,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 90,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-3 || 桁架1-2分之1-1/32-筋板10×75×120-7",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-3",
+        "CompB": "桁架1-2分之1-1/32-筋板10×75×120-7",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "VolumeCm3": 4.52665,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 102,
+        "PairKey": "桁架1-2分之1-1/33-方管70×70×5×838-5 || 桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "CompA": "桁架1-2分之1-1/33-方管70×70×5×838-5",
+        "CompB": "桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "PartARel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "VolumeCm3": 2.68623,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 103,
+        "PairKey": "桁架1-2分之1-1/33-方管70×70×5×838-7 || 桁架1-2分之1-1/34-方管70×70×5×6575-2",
+        "CompA": "桁架1-2分之1-1/33-方管70×70×5×838-7",
+        "CompB": "桁架1-2分之1-1/34-方管70×70×5×6575-2",
+        "PartARel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "VolumeCm3": 2.68623,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 104,
+        "PairKey": "桁架1-2分之1-1/33-方管70×70×5×838-6 || 桁架1-2分之1-1/34-方管70×70×5×6575-2",
+        "CompA": "桁架1-2分之1-1/33-方管70×70×5×838-6",
+        "CompB": "桁架1-2分之1-1/34-方管70×70×5×6575-2",
+        "PartARel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "VolumeCm3": 2.68623,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 105,
+        "PairKey": "桁架1-2分之1-1/33-方管70×70×5×838-1 || 桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "CompA": "桁架1-2分之1-1/33-方管70×70×5×838-1",
+        "CompB": "桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "PartARel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "VolumeCm3": 2.68623,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 126,
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-2 || 桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-1/1-方管70×70×5-1159-2",
+        "CompB": "桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 1.78891,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 127,
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-1 || 桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-1/1-方管70×70×5-1159-1",
+        "CompB": "桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 1.78891,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 128,
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-2 || 桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-3/1-方管70×70×5-1159-2",
+        "CompB": "桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 1.78891,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 129,
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-1 || 桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-3/1-方管70×70×5-1159-1",
+        "CompB": "桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 1.78891,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 137,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-3 || 桁架1-2分之1-1/3-方管70×70×5-1603-4",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-3",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-4",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 1.10262,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 138,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-1 || 桁架1-2分之1-1/3-方管70×70×5-1603-1",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-1",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 1.10262,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 139,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-7 || 桁架1-2分之1-1/3-方管70×70×5-1603-6",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-7",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-6",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 1.10262,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 140,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-5 || 桁架1-2分之1-1/3-方管70×70×5-1603-5",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-5",
+        "CompB": "桁架1-2分之1-1/3-方管70×70×5-1603-5",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 1.10262,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 145,
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-1 || 桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-1/1-方管70×70×5-1159-1",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 0.73538,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 146,
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-1 || 桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-3/1-方管70×70×5-1159-1",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 0.73538,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 147,
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-2 || 桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-1/1-方管70×70×5-1159-2",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 0.73538,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 148,
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-2 || 桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-3/1-方管70×70×5-1159-2",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 0.73538,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 153,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-7 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-7",
+        "CompB": "桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 0.6881,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 154,
+        "PairKey": "桁架1-2分之1-1/2-方管70×70×5-379-3 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "CompA": "桁架1-2分之1-1/2-方管70×70×5-379-3",
+        "CompB": "桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 0.6881,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 155,
+        "PairKey": "桁架3-1/3-10×165×65-9 || 桁架3-1/5-方管50×50×5-1300-1",
+        "CompA": "桁架3-1/3-10×165×65-9",
+        "CompB": "桁架3-1/5-方管50×50×5-1300-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\5-方管50×50×5-1300.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 156,
+        "PairKey": "桁架3-1/3-10×165×65-5 || 桁架3-1/4-方管50×50×5-900-1",
+        "CompA": "桁架3-1/3-10×165×65-5",
+        "CompB": "桁架3-1/4-方管50×50×5-900-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 157,
+        "PairKey": "桁架3右-1/3-10×165×65-9 || 桁架3右-1/5-方管50×50×5-1300-1",
+        "CompA": "桁架3右-1/3-10×165×65-9",
+        "CompB": "桁架3右-1/5-方管50×50×5-1300-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\5-方管50×50×5-1300.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 158,
+        "PairKey": "桁架3右-1/3-10×165×65-5 || 桁架3右-1/4-方管50×50×5-900-1",
+        "CompA": "桁架3右-1/3-10×165×65-5",
+        "CompB": "桁架3右-1/4-方管50×50×5-900-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 159,
+        "PairKey": "桁架3-1/3-10×165×65-13 || 桁架3-1/5-方管50×50×5-1300-1",
+        "CompA": "桁架3-1/3-10×165×65-13",
+        "CompB": "桁架3-1/5-方管50×50×5-1300-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\5-方管50×50×5-1300.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 160,
+        "PairKey": "桁架3-1/3-10×165×65-3 || 桁架3-1/4-方管50×50×5-900-1",
+        "CompA": "桁架3-1/3-10×165×65-3",
+        "CompB": "桁架3-1/4-方管50×50×5-900-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 161,
+        "PairKey": "桁架3右-1/3-10×165×65-13 || 桁架3右-1/5-方管50×50×5-1300-1",
+        "CompA": "桁架3右-1/3-10×165×65-13",
+        "CompB": "桁架3右-1/5-方管50×50×5-1300-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\5-方管50×50×5-1300.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 162,
+        "PairKey": "桁架3-1/3-10×165×65-10 || 桁架3-1/4-方管50×50×5-900-15",
+        "CompA": "桁架3-1/3-10×165×65-10",
+        "CompB": "桁架3-1/4-方管50×50×5-900-15",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 163,
+        "PairKey": "桁架3右-1/3-10×165×65-3 || 桁架3右-1/4-方管50×50×5-900-1",
+        "CompA": "桁架3右-1/3-10×165×65-3",
+        "CompB": "桁架3右-1/4-方管50×50×5-900-1",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 164,
+        "PairKey": "桁架3右-1/3-10×165×65-10 || 桁架3右-1/4-方管50×50×5-900-15",
+        "CompA": "桁架3右-1/3-10×165×65-10",
+        "CompB": "桁架3右-1/4-方管50×50×5-900-15",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 165,
+        "PairKey": "桁架3右-1/3-10×165×65-17 || 桁架3右-1/4-方管50×50×5-900-15",
+        "CompA": "桁架3右-1/3-10×165×65-17",
+        "CompB": "桁架3右-1/4-方管50×50×5-900-15",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 166,
+        "PairKey": "桁架3-1/3-10×165×65-17 || 桁架3-1/4-方管50×50×5-900-15",
+        "CompA": "桁架3-1/3-10×165×65-17",
+        "CompB": "桁架3-1/4-方管50×50×5-900-15",
+        "PartARel": "桁架3\\3-10×165×65.SLDPRT",
+        "PartBRel": "桁架3\\4-方管50×50×5-900.SLDPRT",
+        "VolumeCm3": 0.40667,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 173,
+        "PairKey": "桁架1-2分之1-1/25-斜-7 || 桁架1-2分之1-1/25-方管30×30×3-5270+2×600＋2×431-4",
+        "CompA": "桁架1-2分之1-1/25-斜-7",
+        "CompB": "桁架1-2分之1-1/25-方管30×30×3-5270+2×600＋2×431-4",
+        "PartARel": "桁架1\\25-斜.SLDPRT",
+        "PartBRel": "桁架1\\25-方管30×30×3-5270+2×600＋2×431.SLDPRT",
+        "VolumeCm3": 0.29818,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 174,
+        "PairKey": "桁架1-2分之1-1/25-斜-2 || 桁架1-2分之1-1/25-方管30×30×3-5270+2×600＋2×431-1",
+        "CompA": "桁架1-2分之1-1/25-斜-2",
+        "CompB": "桁架1-2分之1-1/25-方管30×30×3-5270+2×600＋2×431-1",
+        "PartARel": "桁架1\\25-斜.SLDPRT",
+        "PartBRel": "桁架1\\25-方管30×30×3-5270+2×600＋2×431.SLDPRT",
+        "VolumeCm3": 0.29818,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 197,
+        "PairKey": "桁架2(3-3)-3/18-花纹板-4×400×1200-1 || 桁架2(3-3)-3/22-法兰板20×230×230-4",
+        "CompA": "桁架2(3-3)-3/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-3/22-法兰板20×230×230-4",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "VolumeCm3": 0.18811,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 198,
+        "PairKey": "桁架2(3-3)-3/18-花纹板-4×400×1200-1 || 桁架2(3-3)-3/22-法兰板20×230×230-5",
+        "CompA": "桁架2(3-3)-3/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-3/22-法兰板20×230×230-5",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "VolumeCm3": 0.18811,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 199,
+        "PairKey": "桁架2(3-3)-1/18-花纹板-4×400×1200-1 || 桁架2(3-3)-1/22-法兰板20×230×230-5",
+        "CompA": "桁架2(3-3)-1/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-1/22-法兰板20×230×230-5",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "VolumeCm3": 0.18811,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 200,
+        "PairKey": "桁架2(3-3)-1/18-花纹板-4×400×1200-1 || 桁架2(3-3)-1/22-法兰板20×230×230-4",
+        "CompA": "桁架2(3-3)-1/18-花纹板-4×400×1200-1",
+        "CompB": "桁架2(3-3)-1/22-法兰板20×230×230-4",
+        "PartARel": "桁架2\\18-花纹板-4×400×1200.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "VolumeCm3": 0.18811,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 214,
+        "PairKey": "桁架2(3-3)-1/11-花纹板-4×470×1200-1 || 桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "CompA": "桁架2(3-3)-1/11-花纹板-4×470×1200-1",
+        "CompB": "桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "PartARel": "桁架2\\11-花纹板-4×470×1200.SLDPRT",
+        "PartBRel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "VolumeCm3": 0.01606,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 216,
+        "PairKey": "桁架2(3-3)-3/11-花纹板-4×470×1200-1 || 桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "CompA": "桁架2(3-3)-3/11-花纹板-4×470×1200-1",
+        "CompB": "桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "PartARel": "桁架2\\11-花纹板-4×470×1200.SLDPRT",
+        "PartBRel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "VolumeCm3": 0.01606,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 218,
+        "PairKey": "桁架1-2分之1-1/3-方管70×70×5-1603-6 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "CompA": "桁架1-2分之1-1/3-方管70×70×5-1603-6",
+        "CompB": "桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 0.00738,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 220,
+        "PairKey": "桁架1-2分之1-1/3-方管70×70×5-1603-4 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "CompA": "桁架1-2分之1-1/3-方管70×70×5-1603-4",
+        "CompB": "桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\3-方管70×70×5-1603.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "VolumeCm3": 0.00738,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 222,
+        "PairKey": "活动门架图总装配-1/7-型钢H150×150×10×7-2050-2 || 活动门架图总装配-1/9-槽钢-1",
+        "CompA": "活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "CompB": "活动门架图总装配-1/9-槽钢-1",
+        "PartARel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\9-槽钢.sldprt",
+        "VolumeCm3": 0.00222,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 223,
+        "PairKey": "固定门架图总装配-1/7-型钢H150×150×10×7-2050-2 || 固定门架图总装配-1/9-槽钢-1",
+        "CompA": "固定门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "CompB": "固定门架图总装配-1/9-槽钢-1",
+        "PartARel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\9-槽钢.sldprt",
+        "VolumeCm3": 0.00222,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 226,
+        "PairKey": "活动门架图总装配-1/7-型钢H150×150×10×7-2050-1 || 活动门架图总装配-1/9-槽钢-1",
+        "CompA": "活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "CompB": "活动门架图总装配-1/9-槽钢-1",
+        "PartARel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\9-槽钢.sldprt",
+        "VolumeCm3": 0.00222,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      },
+      {
+        "Index": 228,
+        "PairKey": "固定门架图总装配-1/7-型钢H150×150×10×7-2050-1 || 固定门架图总装配-1/9-槽钢-1",
+        "CompA": "固定门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "CompB": "固定门架图总装配-1/9-槽钢-1",
+        "PartARel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\9-槽钢.sldprt",
+        "VolumeCm3": 0.00222,
+        "IsFastener": false,
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE"
+      }
+    ],
+    "RemovedPairs": [
+      {
+        "Index": 53,
+        "PairKey": "桁架2(3-3)-3/4-方管50×50×5-1755-2 || 桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-3/4-方管50×50×5-1755-2",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.85527,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 54,
+        "PairKey": "桁架2(3-3)-1/4-方管50×50×5-1755-2 || 桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-1/4-方管50×50×5-1755-2",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.85527,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 55,
+        "PairKey": "桁架2(3-3)-1/4-方管50×50×5-1755-1 || 桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-1/4-方管50×50×5-1755-1",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.85527,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 56,
+        "PairKey": "桁架2(3-3)-3/4-方管50×50×5-1755-1 || 桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-3/4-方管50×50×5-1755-1",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\4-方管50×50×5-1755.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.85527,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 57,
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-14 || 桁架1-2分之1-1/33-方管70×70×5×838-5",
+        "CompA": "桁架1-2分之1-1/29-法兰板25×230×230-14",
+        "CompB": "桁架1-2分之1-1/33-方管70×70×5×838-5",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "VolumeCm3": 2.49429,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 58,
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-2 || 桁架1-2分之1-1/33-方管70×70×5×838-1",
+        "CompA": "桁架1-2分之1-1/29-法兰板25×230×230-2",
+        "CompB": "桁架1-2分之1-1/33-方管70×70×5×838-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "VolumeCm3": 2.49429,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 59,
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-13 || 桁架1-2分之1-1/33-方管70×70×5×838-7",
+        "CompA": "桁架1-2分之1-1/29-法兰板25×230×230-13",
+        "CompB": "桁架1-2分之1-1/33-方管70×70×5×838-7",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "VolumeCm3": 2.49429,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 60,
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-12 || 桁架1-2分之1-1/33-方管70×70×5×838-6",
+        "CompA": "桁架1-2分之1-1/29-法兰板25×230×230-12",
+        "CompB": "桁架1-2分之1-1/33-方管70×70×5×838-6",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\33-方管70×70×5×838.SLDPRT",
+        "VolumeCm3": 2.49429,
+        "IsFastener": false,
+        "Category": "FLANGE_JOINT_INTERFACE"
+      },
+      {
+        "Index": 61,
+        "PairKey": "桁架2(3-3)-3/3-方管50×50×5-1429-1 || 桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-3/3-方管50×50×5-1429-1",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.41924,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 62,
+        "PairKey": "桁架2(3-3)-1/3-方管50×50×5-1429-2 || 桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-1/3-方管50×50×5-1429-2",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.41924,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 63,
+        "PairKey": "桁架2(3-3)-1/3-方管50×50×5-1429-1 || 桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "CompA": "桁架2(3-3)-1/3-方管50×50×5-1429-1",
+        "CompB": "桁架2(3-3)-1/9-方管30×30×5-6705-1",
+        "PartARel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.41924,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 64,
+        "PairKey": "桁架2(3-3)-3/3-方管50×50×5-1429-2 || 桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "CompA": "桁架2(3-3)-3/3-方管50×50×5-1429-2",
+        "CompB": "桁架2(3-3)-3/9-方管30×30×5-6705-2",
+        "PartARel": "桁架2\\3-方管50×50×5-1429.SLDPRT",
+        "PartBRel": "桁架2\\9-方管30×30×5-6705.SLDPRT",
+        "VolumeCm3": 2.41924,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 68,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-8",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-8",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 69,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-6",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-6",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 70,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-7",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-7",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 71,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-3",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-3",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 72,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-5",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-5",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 73,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-6",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-6",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 74,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-3",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-3",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 75,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-4",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-4",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 76,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-2",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-2",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 77,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-7",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-7",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 78,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-5",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-5",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 79,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-1",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-1",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 80,
+        "PairKey": "桁架2(3-3)-3/10-方管70×70×5-6375-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-2",
+        "CompA": "桁架2(3-3)-3/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-3/7-方管50×50×5-1834-2",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 81,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-4",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-4",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 82,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-8",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-2",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-8",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 83,
+        "PairKey": "桁架2(3-3)-1/10-方管70×70×5-6375-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-1",
+        "CompA": "桁架2(3-3)-1/10-方管70×70×5-6375-1",
+        "CompB": "桁架2(3-3)-1/7-方管50×50×5-1834-1",
+        "PartARel": "桁架2\\10-方管70×70×5-6375.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "VolumeCm3": 0.96324,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 174,
+        "PairKey": "桁架2(3-3)-1/20-下-方管70×70×5-1280-1 || 桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "CompA": "桁架2(3-3)-1/20-下-方管70×70×5-1280-1",
+        "CompB": "桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "PartARel": "桁架2\\20-下-方管70×70×5-1280.SLDPRT",
+        "PartBRel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "VolumeCm3": 0.01487,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 175,
+        "PairKey": "桁架2(3-3)-3/20-下-方管70×70×5-1280-1 || 桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "CompA": "桁架2(3-3)-3/20-下-方管70×70×5-1280-1",
+        "CompB": "桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "PartARel": "桁架2\\20-下-方管70×70×5-1280.SLDPRT",
+        "PartBRel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "VolumeCm3": 0.01487,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 176,
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-2 || 桁架2(3-3)-3/8-方管30×30×5-6650-2",
+        "CompA": "桁架2(3-3)-3/2-方管70×70×5-1202-2",
+        "CompB": "桁架2(3-3)-3/8-方管30×30×5-6650-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\8-方管30×30×5-6650.SLDPRT",
+        "VolumeCm3": 0.00517,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 177,
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-2 || 桁架2(3-3)-1/8-方管30×30×5-6650-2",
+        "CompA": "桁架2(3-3)-1/2-方管70×70×5-1202-2",
+        "CompB": "桁架2(3-3)-1/8-方管30×30×5-6650-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\8-方管30×30×5-6650.SLDPRT",
+        "VolumeCm3": 0.00517,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 178,
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-1 || 桁架2(3-3)-3/8-方管30×30×5-6650-1",
+        "CompA": "桁架2(3-3)-3/2-方管70×70×5-1202-1",
+        "CompB": "桁架2(3-3)-3/8-方管30×30×5-6650-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\8-方管30×30×5-6650.SLDPRT",
+        "VolumeCm3": 0.00517,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 179,
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-1 || 桁架2(3-3)-1/8-方管30×30×5-6650-1",
+        "CompA": "桁架2(3-3)-1/2-方管70×70×5-1202-1",
+        "CompB": "桁架2(3-3)-1/8-方管30×30×5-6650-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\8-方管30×30×5-6650.SLDPRT",
+        "VolumeCm3": 0.00517,
+        "IsFastener": false,
+        "Category": "TUBE_TO_TUBE_WELD_JOINT"
+      },
+      {
+        "Index": 182,
+        "PairKey": "桁架2(3-3)-1/24-方管50×50×5-1159-1 || 桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-1/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-1/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 5E-05,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      },
+      {
+        "Index": 183,
+        "PairKey": "桁架2(3-3)-3/24-方管50×50×5-1159-1 || 桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "CompA": "桁架2(3-3)-3/24-方管50×50×5-1159-1",
+        "CompB": "桁架2(3-3)-3/26-花纹板-4×100×1280-1",
+        "PartARel": "桁架2\\24-方管50×50×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\26-花纹板-4×100×1280.SLDPRT",
+        "VolumeCm3": 5E-05,
+        "IsFastener": false,
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT"
+      }
+    ],
+    "ChangedPairs": [
+      {
+        "PairKey": "桁架2(3-3)-3/12-方管50×50×5-6187-1 || 桁架2(3-3)-3/12-方管50×50×5-6187-3",
+        "PartARel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "OEM_DUPLICATE_TUBE",
+        "IsFastener": false,
+        "VolBaseCm3": 5554.25388,
+        "VolNewCm3": 6516.99122,
+        "DeltaVolCm3": 962.73734
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/12-方管50×50×5-6187-1 || 桁架2(3-3)-1/12-方管50×50×5-6187-3",
+        "PartARel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "OEM_DUPLICATE_TUBE",
+        "IsFastener": false,
+        "VolBaseCm3": 5554.25388,
+        "VolNewCm3": 6516.99122,
+        "DeltaVolCm3": 962.73734
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-2 || 桁架1-2分之1-1/10-方管70×70×5×1280-3",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 1664,
+        "VolNewCm3": 1651,
+        "DeltaVolCm3": -13
+      },
+      {
+        "PairKey": "固定门架图总装配-1/10-型钢H150×150×10×7-640-2 || 固定门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "固定门架图总装配-1/10-型钢H150×150×10×7-640-2 || 固定门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "活动门架图总装配-1/10-型钢H150×150×10×7-640-2 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "活动门架图总装配-1/10-型钢H150×150×10×7-640-2 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "固定门架图总装配-1/10-型钢H150×150×10×7-640-1 || 固定门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "活动门架图总装配-1/10-型钢H150×150×10×7-640-1 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "固定门架图总装配-1/10-型钢H150×150×10×7-640-1 || 固定门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "活动门架图总装配-1/10-型钢H150×150×10×7-640-1 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\固定门架\\10-型钢H150×150×10×7-640.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 144.09697,
+        "VolNewCm3": 164.64301,
+        "DeltaVolCm3": 20.54604
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/31-筋板10×120×110-12 || 桁架1-2分之1-1/31-筋板10×120×110-4",
+        "PartARel": "桁架1\\31-筋板10×120×110.SLDPRT",
+        "PartBRel": "桁架1\\31-筋板10×120×110.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 110.82981,
+        "VolNewCm3": 53.74157,
+        "DeltaVolCm3": -57.08824
+      },
+      {
+        "PairKey": "桁架3-1/20-方管50×50×5-600-1 || 桁架3-1/翻盖门装配体-2/下梁-3",
+        "PartARel": "桁架3\\20-方管50×50×5-600.SLDPRT",
+        "PartBRel": "桁架3\\上下爬梯\\翻盖门\\下梁.SLDPRT",
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "IsFastener": false,
+        "VolBaseCm3": 53.592,
+        "VolNewCm3": 56.976,
+        "DeltaVolCm3": 3.384
+      },
+      {
+        "PairKey": "桁架3-1/16-花纹板4×910×1265-1 || 桁架3-1/6-花纹板4×100×1300-1",
+        "PartARel": "桁架3\\16-花纹板4×910×1265.SLDPRT",
+        "PartBRel": "桁架3\\6-花纹板4×100×1300.SLDPRT",
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "IsFastener": false,
+        "VolBaseCm3": 9.84,
+        "VolNewCm3": 14.76,
+        "DeltaVolCm3": 4.92
+      },
+      {
+        "PairKey": "桁架3右-1/16-花纹板4×910×1265-2 || 桁架3右-1/6-花纹板4×100×1300-1",
+        "PartARel": "桁架3\\16-花纹板4×910×1265.SLDPRT",
+        "PartBRel": "桁架3\\6-花纹板4×100×1300.SLDPRT",
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "IsFastener": false,
+        "VolBaseCm3": 9.84,
+        "VolNewCm3": 14.76,
+        "DeltaVolCm3": 4.92
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-7",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-6",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-8",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-3",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-4",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-2",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-2 || 桁架2(3-3)-1/7-方管50×50×5-1834-5",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-4",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-6",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-3",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-1",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/5-方管70×70×5-6000-1 || 桁架2(3-3)-1/7-方管50×50×5-1834-1",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-1 || 桁架2(3-3)-3/7-方管50×50×5-1834-2",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-5",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-7",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/5-方管70×70×5-6000-2 || 桁架2(3-3)-3/7-方管50×50×5-1834-8",
+        "PartARel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "PartBRel": "桁架2\\7-方管50×50×5-1834.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15429,
+        "VolNewCm3": 5.41443,
+        "DeltaVolCm3": 5.26014
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-7",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-5",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-8",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/7-方管50×50×5×1748-6",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-1",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-4",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-2",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/7-方管50×50×5×1748-3",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\7-方管50×50×5×1748.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 4.07577,
+        "VolNewCm3": 4.78224,
+        "DeltaVolCm3": 0.70647
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-12 || 桁架1-2分之1-1/35-花纹板4×7490×1270-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\35-花纹板4×7490×1270.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 5.65447,
+        "VolNewCm3": 3.53491,
+        "DeltaVolCm3": -2.11956
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-2 || 桁架1-2分之1-1/35-花纹板4×7490×1270-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\35-花纹板4×7490×1270.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 5.65447,
+        "VolNewCm3": 3.53491,
+        "DeltaVolCm3": -2.11956
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-14 || 桁架1-2分之1-1/35-花纹板4×7490×1270-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\35-花纹板4×7490×1270.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 5.65447,
+        "VolNewCm3": 3.53491,
+        "DeltaVolCm3": -2.11956
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-13 || 桁架1-2分之1-1/35-花纹板4×7490×1270-1",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架1\\35-花纹板4×7490×1270.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 5.65447,
+        "VolNewCm3": 3.53491,
+        "DeltaVolCm3": -2.11956
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-5 || 桁架1-2分之1-1/31-筋板10×120×110-12",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\31-筋板10×120×110.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.11644,
+        "VolNewCm3": 3.04393,
+        "DeltaVolCm3": 2.92749
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-5 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-4 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-2 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-1 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-1",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-8 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-9 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-7 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "活动门架图总装配-1/14-支撑板16×155×181-6 || 活动门架图总装配-1/7-型钢H150×150×10×7-2050-2",
+        "PartARel": "门架图\\活动门架\\14-支撑板16×155×181.SLDPRT",
+        "PartBRel": "门架图\\固定门架\\7-型钢H150×150×10×7-2050.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.4395,
+        "VolNewCm3": 2.6795,
+        "DeltaVolCm3": 2.24
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-5 || 桁架1-2分之1-1/2-方管70×70×5-379-3",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 2.04586,
+        "DeltaVolCm3": 1.76584
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-1 || 桁架1-2分之1-1/2-方管70×70×5-379-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 2.04586,
+        "DeltaVolCm3": 1.76584
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-7 || 桁架1-2分之1-1/2-方管70×70×5-379-5",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 2.04586,
+        "DeltaVolCm3": 1.76584
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-10 || 桁架1-2分之1-1/2-方管70×70×5-379-7",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\2-方管70×70×5-379.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 2.04586,
+        "DeltaVolCm3": 1.76584
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-2 || 桁架1-2分之1-1/32-筋板10×75×120-8",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-1 || 桁架1-2分之1-1/32-筋板10×75×120-6",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-2 || 桁架1-2分之1-1/32-筋板10×75×120-7",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-1 || 桁架1-2分之1-1/32-筋板10×75×120-5",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-3 || 桁架1-2分之1-1/32-筋板10×75×120-7",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/10-方管70×70×5×1280-3 || 桁架1-2分之1-1/32-筋板10×75×120-8",
+        "PartARel": "桁架1\\10-方管70×70×5×1280.SLDPRT",
+        "PartBRel": "桁架1\\32-筋板10×75×120.SLDPRT",
+        "Category": "PORTAL_OR_STIFFENER_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.07354,
+        "VolNewCm3": 1.92383,
+        "DeltaVolCm3": 1.85029
+      },
+      {
+        "PairKey": "桁架3-1/20-方管50×50×5-600-1 || 桁架3-1/翻盖门装配体-2/左梁-2",
+        "PartARel": "桁架3\\20-方管50×50×5-600.SLDPRT",
+        "PartBRel": "桁架3\\上下爬梯\\翻盖门\\左梁.SLDPRT",
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "IsFastener": false,
+        "VolBaseCm3": 1.746,
+        "VolNewCm3": 1.923,
+        "DeltaVolCm3": 0.177
+      },
+      {
+        "PairKey": "桁架3-1/20-方管50×50×5-600-1 || 桁架3-1/翻盖门装配体-2/左梁-4",
+        "PartARel": "桁架3\\20-方管50×50×5-600.SLDPRT",
+        "PartBRel": "桁架3\\上下爬梯\\翻盖门\\左梁.SLDPRT",
+        "Category": "WALKWAY_PLATE_OR_STAIR_CONTACT",
+        "IsFastener": false,
+        "VolBaseCm3": 1.746,
+        "VolNewCm3": 1.923,
+        "DeltaVolCm3": 0.177
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-1 || 桁架2(3-3)-1/12-方管50×50×5-6187-3",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-1 || 桁架2(3-3)-1/12-方管50×50×5-6187-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/1-方管70×70×5-1159-2 || 桁架2(3-3)-1/12-方管50×50×5-6187-2",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-1 || 桁架2(3-3)-3/12-方管50×50×5-6187-3",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-1 || 桁架2(3-3)-3/12-方管50×50×5-6187-1",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/1-方管70×70×5-1159-2 || 桁架2(3-3)-3/12-方管50×50×5-6187-2",
+        "PartARel": "桁架2\\1-方管70×70×5-1159.SLDPRT",
+        "PartBRel": "桁架2\\12-方管50×50×5-6187.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.02001,
+        "VolNewCm3": 1.19399,
+        "DeltaVolCm3": 1.17398
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/5-方管50×50×5-1603-4",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\5-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.91476,
+        "VolNewCm3": 1.07331,
+        "DeltaVolCm3": 0.15855
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/5-方管50×50×5-1603-5",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\5-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.91476,
+        "VolNewCm3": 1.07331,
+        "DeltaVolCm3": 0.15855
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/5-方管50×50×5-1603-3",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\5-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.91476,
+        "VolNewCm3": 1.07331,
+        "DeltaVolCm3": 0.15855
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/5-方管50×50×5-1603-1",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\5-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.91476,
+        "VolNewCm3": 1.07331,
+        "DeltaVolCm3": 0.15855
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-14 || 桁架2(3-3)-3/22-法兰板20×230×230-5",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.08676,
+        "VolNewCm3": 0.69047,
+        "DeltaVolCm3": 0.60371
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-12 || 桁架2(3-3)-1/22-法兰板20×230×230-5",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.08676,
+        "VolNewCm3": 0.69047,
+        "DeltaVolCm3": 0.60371
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-2 || 桁架2(3-3)-1/22-法兰板20×230×230-4",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.08675,
+        "VolNewCm3": 0.69047,
+        "DeltaVolCm3": 0.60372
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/29-法兰板25×230×230-13 || 桁架2(3-3)-3/22-法兰板20×230×230-4",
+        "PartARel": "桁架1\\29-法兰板25×230×230.SLDPRT",
+        "PartBRel": "桁架2\\22-法兰板20×230×230.SLDPRT",
+        "Category": "FLANGE_JOINT_INTERFACE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.08675,
+        "VolNewCm3": 0.69047,
+        "DeltaVolCm3": 0.60372
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/19-方管50×50×5×1335-1 || 桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "PartARel": "桁架1\\19-方管50×50×5×1335.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.31497,
+        "VolNewCm3": 0.36956,
+        "DeltaVolCm3": 0.05459
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/19-方管50×50×5×1335-2 || 桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "PartARel": "桁架1\\19-方管50×50×5×1335.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.31497,
+        "VolNewCm3": 0.36956,
+        "DeltaVolCm3": 0.05459
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-9 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.33085,
+        "DeltaVolCm3": 0.05083
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-8 || 桁架1-2分之1-1/4-方管70×70×5-1603-2",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.33085,
+        "DeltaVolCm3": 0.05083
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-2 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.33085,
+        "DeltaVolCm3": 0.05083
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/1-方管70×70×5-1530-6 || 桁架1-2分之1-1/4-方管70×70×5-1603-1",
+        "PartARel": "桁架1\\1-方管70×70×5-1530.SLDPRT",
+        "PartBRel": "桁架1\\4-方管70×70×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.28002,
+        "VolNewCm3": 0.33085,
+        "DeltaVolCm3": 0.05083
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/6-方管50×50×5-1603-6",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/6-方管50×50×5-1603-9",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/6-方管50×50×5-1603-8",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/6-方管50×50×5-1603-7",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-2 || 桁架1-2分之1-1/6-方管50×50×5-1603-10",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/6-方管50×50×5-1603-3",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/6-方管50×50×5-1603-4",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/6-方管50×50×5-1603-5",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/6-方管50×50×5-1603-2",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/34-方管70×70×5×6575-1 || 桁架1-2分之1-1/6-方管50×50×5-1603-1",
+        "PartARel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "PartBRel": "桁架1\\6-方管50×50×5-1603.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.19386,
+        "VolNewCm3": 0.22746,
+        "DeltaVolCm3": 0.0336
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/27-10×184×335-6 || 桁架1-2分之1-1/36-方管50×50×5×690-1",
+        "PartARel": "桁架1\\27-10×184×335.SLDPRT",
+        "PartBRel": "桁架1\\36-方管50×50×5×690.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15652,
+        "VolNewCm3": 0.18365,
+        "DeltaVolCm3": 0.02713
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/27-10×184×335-8 || 桁架1-2分之1-1/36-方管50×50×5×690-2",
+        "PartARel": "桁架1\\27-10×184×335.SLDPRT",
+        "PartBRel": "桁架1\\36-方管50×50×5×690.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.15652,
+        "VolNewCm3": 0.18365,
+        "DeltaVolCm3": 0.02713
+      },
+      {
+        "PairKey": "桁架1-2分之1-1/28-方管50×50×5×1336-1 || 桁架1-2分之1-1/34-方管70×70×5×6575-1",
+        "PartARel": "桁架1\\28-方管50×50×5×1336.SLDPRT",
+        "PartBRel": "桁架1\\34-方管70×70×5×6575.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.13976,
+        "VolNewCm3": 0.16399,
+        "DeltaVolCm3": 0.02423
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-1 || 桁架2(3-3)-1/5-方管70×70×5-6000-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.14621,
+        "DeltaVolCm3": 0.05257
+      },
+      {
+        "PairKey": "桁架2(3-3)-1/2-方管70×70×5-1202-2 || 桁架2(3-3)-1/5-方管70×70×5-6000-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.14621,
+        "DeltaVolCm3": 0.05257
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-1 || 桁架2(3-3)-3/5-方管70×70×5-6000-1",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.14621,
+        "DeltaVolCm3": 0.05257
+      },
+      {
+        "PairKey": "桁架2(3-3)-3/2-方管70×70×5-1202-2 || 桁架2(3-3)-3/5-方管70×70×5-6000-2",
+        "PartARel": "桁架2\\2-方管70×70×5-1202.SLDPRT",
+        "PartBRel": "桁架2\\5-方管70×70×5-6000.SLDPRT",
+        "Category": "TUBE_TO_TUBE_WELD_JOINT",
+        "IsFastener": false,
+        "VolBaseCm3": 0.09364,
+        "VolNewCm3": 0.14621,
+        "DeltaVolCm3": 0.05257
+      },
+      {
+        "PairKey": "桁架3-1/上下爬梯装配体-出入口踏板-1/1-吊环螺栓-1 || 桁架3-1/上下爬梯装配体-出入口踏板-1/踏板上-1050-1",
+        "PartARel": "桁架3\\上下爬梯\\1-吊环螺栓.SLDPRT",
+        "PartBRel": "桁架3\\上下爬梯\\踏板上-1050.SLDPRT",
+        "Category": "FASTENER_OR_HARDWARE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.0862,
+        "VolNewCm3": 0.10157,
+        "DeltaVolCm3": 0.01537
+      },
+      {
+        "PairKey": "桁架3右-1/上下爬梯装配体-出入口踏板-1/1-吊环螺栓-1 || 桁架3右-1/上下爬梯装配体-出入口踏板-1/踏板上-1050-1",
+        "PartARel": "桁架3\\上下爬梯\\1-吊环螺栓.SLDPRT",
+        "PartBRel": "桁架3\\上下爬梯\\踏板上-1050.SLDPRT",
+        "Category": "FASTENER_OR_HARDWARE",
+        "IsFastener": false,
+        "VolBaseCm3": 0.0862,
+        "VolNewCm3": 0.10157,
+        "DeltaVolCm3": 0.01537
+      }
+    ]
+  }
+}

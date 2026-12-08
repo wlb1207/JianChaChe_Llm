@@ -31,7 +31,8 @@ public sealed record AssistantRuntimeContextSnapshot(
     string? EngineeringKnowledgeGuidanceBlock = null,
     string? LocalKnowledgeBaseCatalogSummary = null,
     string? SolidWorksStatusDetail = null,
-    bool IsFiveDomainApdlVerificationReady = false)
+    bool IsFiveDomainApdlVerificationReady = false,
+    string? DynamicCapabilityManifestBlock = null)
 {
     public string ToPromptBlock()
     {
@@ -55,7 +56,7 @@ public sealed record AssistantRuntimeContextSnapshot(
         }
 
         var launcherState = IsApdlLauncherAvailable
-            ? "已配置且本机可用（可直接响应“打开 APDL / 打开仿真软件”启动本地启动器界面；仅启动界面，不自动运行求解）"
+            ? "已配置且本机可用（可响应“打开 APDL / 打开仿真软件”启动本地界面）"
             : IsApdlLauncherConfigured
                 ? "配置了路径但本机未找到 launcher.exe"
                 : "未配置";
@@ -83,9 +84,11 @@ public sealed record AssistantRuntimeContextSnapshot(
 
         var kbSummary = !IsLocalKnowledgeBaseAvailable
             ? "未检测到"
-            : string.IsNullOrWhiteSpace(LocalKnowledgeBaseCatalogSummary)
-                ? "已接入（规范校核类问题会自动检索并附依据引用）"
-                : $"已接入可扩展多标准知识库：{LocalKnowledgeBaseCatalogSummary}（规范校核类问题会自动检索并附依据引用）";
+            : !string.IsNullOrWhiteSpace(DynamicCapabilityManifestBlock)
+                ? "已接入可扩展多标准知识库（标准清单见下方实时能力自省块，规范类问题自动检索并附条文引用）"
+                : string.IsNullOrWhiteSpace(LocalKnowledgeBaseCatalogSummary)
+                    ? "已接入（规范校核类问题会自动检索并附依据引用）"
+                    : $"已接入可扩展多标准知识库：{LocalKnowledgeBaseCatalogSummary}（规范校核类问题会自动检索并附依据引用）";
         sb.AppendLine($"- 本地工程规范知识库：{kbSummary}");
 
         if (!string.IsNullOrWhiteSpace(LastModifiedParameterSummary))
@@ -134,6 +137,12 @@ public sealed record AssistantRuntimeContextSnapshot(
         {
             sb.AppendLine();
             sb.AppendLine(EngineeringKnowledgeGuidanceBlock.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(DynamicCapabilityManifestBlock))
+        {
+            sb.AppendLine();
+            sb.AppendLine(DynamicCapabilityManifestBlock.Trim());
         }
 
         return sb.ToString().TrimEnd();

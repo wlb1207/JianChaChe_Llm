@@ -134,6 +134,11 @@ public sealed record ParsedUnknownMaterialLookup(
 /// 3 one-click full-vehicle presets, JT/T 1430 Table 3 deflection limit auto-switching (L'/400 vs L'/250),
 /// weld-compatibility guardrails, and natural-language material switching / AI lookup parser.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "多材质分部位选材与 AI 牌号查证",
+    "材料体系",
+    "覆盖碳钢、高强钢、铝合金及不锈钢分部位组合与一键预设，支持自定义新材质 AI 力学查证与不可焊牌号安全拦截，并联动更新规范红线与成本估算。",
+    Order = 70)]
 public static class VehicleMaterialCatalogService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -275,18 +280,81 @@ public static class VehicleMaterialCatalogService
         return _cached;
     }
 
-    public static EngineeringMaterialSpec GetMaterial(string? code, string fallbackCode = "Q355B")
-    {
-        var catalog = Load();
-        if (!string.IsNullOrWhiteSpace(code))
+    private static readonly IReadOnlyDictionary<string, string> MaterialCodeAliases =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            var hit = catalog.Materials.FirstOrDefault(m =>
-                string.Equals(m.Code, code.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (hit is not null) return hit;
+            ["5083-H111"] = "5083-H116",
+            ["5083"] = "5083-H116",
+            ["3003-H24"] = "3003",
+            ["3003-H14"] = "3003",
+            ["5052"] = "5052-H32",
+            ["6061"] = "6061-T6",
+            ["6082"] = "6082-T6"
+        };
+
+    /// <summary>
+    /// Normalizes common engineering temper aliases (e.g., 5083-H111 -> 5083-H116, 3003-H24 -> 3003)
+    /// to canonical catalog codes while preserving exact codes as-is.
+    /// </summary>
+    public static string NormalizeMaterialCodeAlias(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return string.Empty;
         }
 
+        var trimmed = code.Trim();
+        return MaterialCodeAliases.TryGetValue(trimmed, out var canonical) ? canonical : trimmed;
+    }
+
+    /// <summary>
+    /// Strict catalog lookup (exact code or registered temper alias).
+    /// Returns false without silent Q355B fallback when the grade is unregistered.
+    /// </summary>
+    public static bool TryGetMaterial(string? code, out EngineeringMaterialSpec? spec)
+    {
+        spec = null;
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return false;
+        }
+
+        var catalog = Load();
+        var trimmed = code.Trim();
+        var hit = catalog.Materials.FirstOrDefault(m =>
+            string.Equals(m.Code, trimmed, StringComparison.OrdinalIgnoreCase));
+        if (hit is not null)
+        {
+            spec = hit;
+            return true;
+        }
+
+        var canonical = NormalizeMaterialCodeAlias(trimmed);
+        if (!string.Equals(canonical, trimmed, StringComparison.OrdinalIgnoreCase))
+        {
+            hit = catalog.Materials.FirstOrDefault(m =>
+                string.Equals(m.Code, canonical, StringComparison.OrdinalIgnoreCase));
+            if (hit is not null)
+            {
+                spec = hit;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static EngineeringMaterialSpec GetMaterial(string? code, string fallbackCode = "Q355B")
+    {
+        if (TryGetMaterial(code, out var hit) && hit is not null)
+        {
+            return hit;
+        }
+
+        var catalog = Load();
+        var fallbackCanonical = NormalizeMaterialCodeAlias(fallbackCode);
         return catalog.Materials.FirstOrDefault(m =>
-                   string.Equals(m.Code, fallbackCode, StringComparison.OrdinalIgnoreCase))
+                   string.Equals(m.Code, fallbackCanonical, StringComparison.OrdinalIgnoreCase))
                ?? catalog.Materials[0];
     }
 
@@ -312,13 +380,30 @@ public static class VehicleMaterialCatalogService
         string? guardrailCode,
         string? plateCode)
     {
+        var errors = new List<string>();
+        var advisories = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(trussCode) && !TryGetMaterial(trussCode, out _))
+        {
+            errors.Add($"主桁架材料牌号「{trussCode.Trim()}」未在工程材料库中注册（拒绝静默回退 Q355B，请选用已入库牌号或先执行 AI 查材入库）。");
+        }
+        if (!string.IsNullOrWhiteSpace(portalCode) && !TryGetMaterial(portalCode, out _))
+        {
+            errors.Add($"上部门架材料牌号「{portalCode.Trim()}」未在工程材料库中注册（拒绝静默回退 Q355B）。");
+        }
+        if (!string.IsNullOrWhiteSpace(guardrailCode) && !TryGetMaterial(guardrailCode, out _))
+        {
+            errors.Add($"安全护栏材料牌号「{guardrailCode.Trim()}」未在工程材料库中注册（拒绝静默回退）。");
+        }
+        if (!string.IsNullOrWhiteSpace(plateCode) && !TryGetMaterial(plateCode, out _))
+        {
+            errors.Add($"走道花纹板材料牌号「{plateCode.Trim()}」未在工程材料库中注册（拒绝静默回退 Q355B）。");
+        }
+
         var truss = GetMaterial(trussCode, "Q355B");
         var portal = GetMaterial(portalCode, "Q355B");
         var guard = GetMaterial(guardrailCode, truss.Code);
         var plate = GetMaterial(plateCode, "Q355B");
-
-        var errors = new List<string>();
-        var advisories = new List<string>();
 
         if (!truss.IsWeldable)
         {

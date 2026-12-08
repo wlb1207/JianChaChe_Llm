@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services.Cad;
+using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
 
@@ -213,28 +214,40 @@ public static class DesignReleaseGateService
         }
         else
         {
-            mismatches = CompareParameters(state, latestSim.Parameters);
+            var resolvedTpl = ResolveEffectiveTemplateSha256(latestSim.TemplateSha256, latestSim.CaseDirectory, out var verifiedFromCaseFile);
+            mismatches = CompareParameters(
+                state,
+                latestSim.Parameters,
+                latestSim.TemplateSha256,
+                latestSim.CaseDirectory,
+                latestSim.FatigueWorkClass);
             var parityOk = mismatches.Count == 0;
+            var tplVerifyTag = verifiedFromCaseFile && !string.IsNullOrWhiteSpace(resolvedTpl)
+                ? "（已通过原算例输入文件核验模板版本）"
+                : string.Empty;
             checks.Add(new ReleaseGateCheckItem(
                 GateName: "闸门 2 · 三维模型与本机 ANSYS 实算同源一致性",
                 Passed: parityOk,
                 IsHardBlock: true,
                 Detail: parityOk
-                    ? $"当前模型参数与材料（{project.VersionTag}）和最近一次 ANSYS 实算（{latestSim.ExecutedAt:MM-dd HH:mm}，{latestSim.SchemeLabel}）100% 同源一致。"
-                    : $"检测到改模或换材后尚未重跑 ANSYS（不一致项：{string.Join("、", mismatches)}），禁止将旧仿真结果写入新版送审计算书。"));
+                    ? $"当前模型参数、载荷工况、疲劳级别与材料（{project.VersionTag}）和最近一次 ANSYS 实算（{latestSim.ExecutedAt:MM-dd HH:mm}，{latestSim.SchemeLabel}）100% 同源一致{tplVerifyTag}。"
+                    : $"检测到改模、换材、变更载荷/腐蚀/疲劳工况或模板来源待核验（不一致项：{string.Join("、", mismatches)}），禁止将旧仿真结果写入新版送审计算书。"));
         }
 
-        // Gate 3: 4D Compliance Audit (Static + LC7 Walkway Shell + Whole-Vehicle Overturning/Buckling + Modal + Fatigue)
+        // Gate 3: 4D Compliance Audit (Static + 5-Zone LC7 Walkway Shell + Whole-Vehicle Overturning/Buckling + Modal + Fatigue)
         if (latestSim is not null)
         {
-            var shellOk = latestSim.ShellElementCount <= 0 || latestSim.ShellLc7Passed;
+            var plateFallbackAllow = VehicleMaterialCatalogService.GetMaterial(
+                state.EffectivePlateMaterialCode,
+                state.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B").AllowableComboAMpa;
+            var lc7Audit = FiveDomainApdlVerificationService.EvaluateShellLc7(latestSim, plateFallbackAllow, requireShellModel: true);
+            var shellOk = latestSim.ShellLc7Passed && lc7Audit.DataComplete && lc7Audit.Passed;
             var safetyOk = latestSim.WholeVehicleSafetyPassed;
             var staticOk = latestSim.CompliancePassed && shellOk && safetyOk;
-            var extraDetail = new List<string>();
-            if (latestSim.ShellElementCount > 0)
+            var extraDetail = new List<string>
             {
-                extraDetail.Add($"LC7 走道板 P35={latestSim.ShellLc7P35StressMpa:0.0}/P17={latestSim.ShellLc7P17StressMpa:0.0} MPa（{(shellOk ? "合格" : "超限")}）");
-            }
+                $"LC7 五区壳板：{lc7Audit.VerdictSummary}"
+            };
             if (latestSim.OverturningKCase2 > 0.01)
             {
                 extraDetail.Add($"抗倾覆 K₂={latestSim.OverturningKCase2:0.00}/轻载轨 R_min={latestSim.LightRailReactionKn:0.0} kN");
@@ -246,20 +259,43 @@ public static class DesignReleaseGateService
                 IsHardBlock: true,
                 Detail: staticOk
                     ? $"通过（LC1 {latestSim.Lc1StressMpa:0.0} MPa / {latestSim.Lc1DeflectionMm:0.00} mm，LC2 {latestSim.Lc2StressMpa:0.0} MPa / {latestSim.Lc2DeflectionMm:0.00} mm，LC5 {latestSim.Lc5LiveDeflectionMm:0.00} mm{extraText}）。"
-                    : $"未通过：{latestSim.ComplianceVerdict}{extraText}，请先修正超限项。"));
+                    : $"未通过：{latestSim.ComplianceVerdict}{extraText}，请先修正超限或补齐缺失数据。"));
 
-            var hasModal = latestSim.ModalFrequenciesHz is { Length: > 0 };
+            var modalAudit = FatigueAndModalEvaluationService.EvaluateModalResonance(latestSim.ModalFrequenciesHz, latestSim.ModalPrestressed);
+            var hasModal = modalAudit.HasModalData;
+            var modalResonanceOk = !hasModal || modalAudit.ResonancePassed;
             var hasFatigue = latestSim.FatigueMinSafetyFactorK3 > 0;
-            var fatigueOk = !hasFatigue || latestSim.FatiguePassedK3;
+            var reqFatClass = FatigueAndModalEvaluationService.NormalizeWorkClass(state.FatigueWorkClass);
+            var simFatClass = FatigueAndModalEvaluationService.NormalizeWorkClass(latestSim.FatigueWorkClass);
+            var fatigueClassMatch = !hasFatigue || string.Equals(reqFatClass, simFatClass, StringComparison.OrdinalIgnoreCase);
+            var fatigueOk = !hasFatigue || (latestSim.FatiguePassedK3 && fatigueClassMatch);
+            var gate4HardBlock = (hasModal && !modalAudit.ResonancePassed) || (hasFatigue && !fatigueOk);
+            string gate4Detail;
+            if (hasModal && !modalAudit.ResonancePassed)
+            {
+                gate4Detail = $"模态避频校核未通过：一阶基频 f1={modalAudit.FundamentalFrequencyHz:0.000} Hz < {modalAudit.MinSafeFrequencyHz:0.00} Hz（接近脉动风主频带 0.05~0.35 Hz，存在低频风振共振风险），禁止直接定型。";
+            }
+            else if (hasFatigue && !fatigueClassMatch)
+            {
+                gate4Detail = $"疲劳工作级别不一致：当前方案要求 {reqFatClass} 级，但实算疲劳结果为 {simFatClass} 级，须按 {reqFatClass} 级重新执行疲劳后处理后方可定型。";
+            }
+            else if (!fatigueOk)
+            {
+                gate4Detail = $"疲劳 K3 安全系数不足（{simFatClass} 级 nf={latestSim.FatigueMinSafetyFactorK3:0.00} < 1.0），禁止直接定型。";
+            }
+            else if (hasModal && hasFatigue)
+            {
+                gate4Detail = $"四维全项齐全且通过（前 {latestSim.ModalFrequenciesHz.Length} 阶模态基频 f1={modalAudit.FundamentalFrequencyHz:0.000} Hz ≥ {modalAudit.MinSafeFrequencyHz:0.00} Hz 避频合格；{simFatClass} 级疲劳 K3 nf={latestSim.FatigueMinSafetyFactorK3:0.00} / K4 nf={latestSim.FatigueMinSafetyFactorK4:0.00}）。";
+            }
+            else
+            {
+                gate4Detail = "当前仅完成静力/疲劳或缺少 12 阶预应力模态数据；建议补跑一次「四维全套实算」让计算书 4.3/4.4 章节及 6 张云图全满配（当前仍可放行发布）。";
+            }
             checks.Add(new ReleaseGateCheckItem(
                 GateName: "闸门 4 · 模态动力学与双国标疲劳完备性",
-                Passed: hasModal && hasFatigue && fatigueOk,
-                IsHardBlock: hasFatigue && !fatigueOk,
-                Detail: !fatigueOk
-                    ? $"疲劳 K3 安全系数不足（nf={latestSim.FatigueMinSafetyFactorK3:0.00} < 1.0），禁止直接定型。"
-                    : (hasModal && hasFatigue)
-                        ? $"四维全项齐全（前 {latestSim.ModalFrequenciesHz.Length} 阶模态基频 f1={latestSim.ModalFrequenciesHz[0]:0.000} Hz；{latestSim.FatigueWorkClass} 级疲劳 K3 nf={latestSim.FatigueMinSafetyFactorK3:0.00} / K4 nf={latestSim.FatigueMinSafetyFactorK4:0.00}）。"
-                        : "当前仅完成静力/疲劳或缺少 12 阶预应力模态数据；建议补跑一次「四维全套实算」让计算书 4.3/4.4 章节及 6 张云图全满配（当前仍可放行发布）。"));
+                Passed: hasModal && modalAudit.ResonancePassed && hasFatigue && fatigueOk,
+                IsHardBlock: gate4HardBlock,
+                Detail: gate4Detail));
         }
 
         // Gate 5 (Advisory / Non-blocking): SolidWorks 3D Material & Mass Parity Status
@@ -332,8 +368,8 @@ public static class DesignReleaseGateService
         var hasModal = sim.ModalFrequenciesHz is { Length: > 0 };
         try
         {
-            // 1. Export Formal Multi-Material Enterprise Calculation Book (.docx)
-            docxPath = DesignReportWordExporter.Export(project, conversations, releaseDir);
+            // 1. Export Formal Multi-Material Enterprise Calculation Book (.docx) explicitly bound to readiness.MatchedSimulation
+            docxPath = DesignReportWordExporter.Export(project, conversations, releaseDir, boundSimulation: sim);
 
             // 2. Export Matching Versioned Standalone Runnable APDL Script (.mac)
             (apdlPath, _) = CadCaeApdlSyncService.ExportStandaloneRunnableApdl(
@@ -462,7 +498,7 @@ public static class DesignReleaseGateService
             await Task.Run(() =>
             {
                 ct.ThrowIfCancellationRequested();
-                docxPath = DesignReportWordExporter.Export(project, conversations, releaseDir);
+                docxPath = DesignReportWordExporter.Export(project, conversations, releaseDir, boundSimulation: sim);
                 (apdlPath, _) = CadCaeApdlSyncService.ExportStandaloneRunnableApdl(
                     project,
                     releaseDir,
@@ -971,7 +1007,33 @@ public static class DesignReleaseGateService
         return sb.ToString();
     }
 
-    public static List<string> CompareParameters(FiveDomainStateRecord current, FiveDomainStateRecord simulated)
+    public static string ResolveEffectiveTemplateSha256(
+        string? recordedTemplateSha256,
+        string? caseDirectory,
+        out bool verifiedFromCaseInput)
+    {
+        verifiedFromCaseInput = false;
+        if (!string.IsNullOrWhiteSpace(recordedTemplateSha256))
+        {
+            return recordedTemplateSha256.Trim();
+        }
+
+        if (FiveDomainApdlVerificationService.TryVerifyCaseDirectoryMatchesReviewedTemplate(caseDirectory, out var recovered) &&
+            !string.IsNullOrWhiteSpace(recovered))
+        {
+            verifiedFromCaseInput = true;
+            return recovered.Trim();
+        }
+
+        return string.Empty;
+    }
+
+    public static List<string> CompareParameters(
+        FiveDomainStateRecord current,
+        FiveDomainStateRecord simulated,
+        string? simulatedTemplateSha256 = null,
+        string? simulatedCaseDirectory = null,
+        string? simulatedFatigueWorkClass = null)
     {
         var diffs = new List<string>();
         static bool Diff(decimal a, decimal b) => Math.Abs(a - b) > 0.01m;
@@ -992,15 +1054,73 @@ public static class DesignReleaseGateService
         if (Diff(current.FlangeT, simulated.FlangeT)) diffs.Add($"法兰板厚({current.FlangeT:0.#}≠{simulated.FlangeT:0.#})");
         if (Math.Abs(current.RatedLiveLoadKg - simulated.RatedLiveLoadKg) > 1.0)
             diffs.Add($"额定活载({current.RatedLiveLoadKg:0}≠{simulated.RatedLiveLoadKg:0} kg)");
-        if (!string.Equals(current.TrussMaterialCode, simulated.TrussMaterialCode, StringComparison.OrdinalIgnoreCase))
+
+        // Working wind pressure (Pa), local standing footpad load (N), corrosion environment, fatigue work class,
+        // and APDL template version aligned with canonical engineering provenance rules!
+        var curWind = current.WindPressurePa <= 0.0 ? 125.0 : current.WindPressurePa;
+        var simWind = simulated.WindPressurePa <= 0.0 ? 125.0 : simulated.WindPressurePa;
+        if (Math.Abs(curWind - simWind) > 0.5)
+            diffs.Add($"工作风压({curWind:0}≠{simWind:0} Pa)");
+
+        var curStand = current.StandingLoadN <= 100.0 ? 3500.0 : current.StandingLoadN;
+        var simStand = simulated.StandingLoadN <= 100.0 ? 3500.0 : simulated.StandingLoadN;
+        if (Math.Abs(curStand - simStand) > 10.0)
+            diffs.Add($"局部踩踏荷载({curStand / 1000.0:0.#}≠{simStand / 1000.0:0.#} kN)");
+
+        var curCorr = current.CorrosionLevelEnum;
+        var simCorr = simulated.CorrosionLevelEnum;
+        if (curCorr != simCorr)
+            diffs.Add($"腐蚀等级({curCorr}≠{simCorr})");
+
+        var curFat = FatigueAndModalEvaluationService.NormalizeWorkClass(current.FatigueWorkClass);
+        var simFat = FatigueAndModalEvaluationService.NormalizeWorkClass(
+            !string.IsNullOrWhiteSpace(simulatedFatigueWorkClass) ? simulatedFatigueWorkClass : simulated.FatigueWorkClass);
+        if (!string.Equals(curFat, simFat, StringComparison.OrdinalIgnoreCase))
+            diffs.Add($"疲劳工作级别({curFat}≠{simFat})");
+
+        if (!string.Equals(
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(current.TrussMaterialCode),
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(simulated.TrussMaterialCode),
+                StringComparison.OrdinalIgnoreCase))
             diffs.Add($"主桁架材料({current.TrussMaterialCode}≠{simulated.TrussMaterialCode})");
-        if (!string.Equals(current.PortalMaterialCode, simulated.PortalMaterialCode, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(current.PortalMaterialCode),
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(simulated.PortalMaterialCode),
+                StringComparison.OrdinalIgnoreCase))
             diffs.Add($"门架材料({current.PortalMaterialCode}≠{simulated.PortalMaterialCode})");
-        if (!string.Equals(current.GuardrailMaterialCode, simulated.GuardrailMaterialCode, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(current.GuardrailMaterialCode),
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(simulated.GuardrailMaterialCode),
+                StringComparison.OrdinalIgnoreCase))
             diffs.Add($"护栏材料({current.GuardrailMaterialCode}≠{simulated.GuardrailMaterialCode})");
-        if (!string.Equals(current.EffectivePlateMaterialCode, simulated.EffectivePlateMaterialCode, StringComparison.OrdinalIgnoreCase) ||
+        if (!string.Equals(
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(current.EffectivePlateMaterialCode),
+                VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(simulated.EffectivePlateMaterialCode),
+                StringComparison.OrdinalIgnoreCase) ||
             Math.Abs(current.PlateMatRatio - simulated.PlateMatRatio) > 0.05)
             diffs.Add($"走道板材料({current.EffectivePlateMaterialCode}≠{simulated.EffectivePlateMaterialCode})");
+
+        var currentTpl = FiveDomainApdlVerificationService.ReviewedTemplateSha256;
+        var simTpl = ResolveEffectiveTemplateSha256(simulatedTemplateSha256, simulatedCaseDirectory, out _);
+        if (string.IsNullOrWhiteSpace(simTpl))
+        {
+            diffs.Add("APDL模板版本(历史记录缺少模板哈希，来源待核验)");
+        }
+        else if (!string.Equals(simTpl, currentTpl, StringComparison.OrdinalIgnoreCase))
+        {
+            diffs.Add($"APDL模板版本({simTpl[..Math.Min(8, simTpl.Length)]}≠{currentTpl[..Math.Min(8, currentTpl.Length)]})");
+        }
+
+        // Fail-closed fingerprint cross-check so no canonical condition drift can ever slip through
+        if (diffs.Count == 0)
+        {
+            var fpCur = EngineeringDatabaseService.ComputeParameterFingerprint(current.ToParameterTarget(), curCorr, currentTpl);
+            var fpSim = EngineeringDatabaseService.ComputeParameterFingerprint(simulated.ToParameterTarget(), simCorr, simTpl);
+            if (!string.Equals(fpCur, fpSim, StringComparison.OrdinalIgnoreCase))
+            {
+                diffs.Add($"参数指纹不一致({fpCur[..8]}≠{fpSim[..8]})");
+            }
+        }
 
         return diffs;
     }

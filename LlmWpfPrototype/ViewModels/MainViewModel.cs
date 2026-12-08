@@ -1085,7 +1085,8 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             var mainHistory = _memoryStore.GetMainChatHistory();
-            var runtimeContextSummary = BuildRuntimeContextSnapshot(input).ToPromptBlock();
+            var isGuideTurn = classifiedIntent is UserIntentKind.Greeting or UserIntentKind.CapabilityQuestion or UserIntentKind.NextStepQuery;
+            var runtimeContextSummary = BuildRuntimeContextSnapshot(input, isConversationalGuideTurn: isGuideTurn).ToPromptBlock();
             AppendLogForTask(task, $"[ConversationHistory] BeforeRequest HistoryCount={mainHistory.Count}");
             AppendLogForTask(task, $"[ConversationHistory] RequestMessages.Count={mainHistory.Count + 2}");
             var canStreamPlainReply = replyOnlyIntent is not null && !apdlLaunchCandidate;

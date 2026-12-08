@@ -12,7 +12,9 @@ namespace LlmWpfPrototype.ViewModels;
 
 public sealed partial class MainViewModel
 {
-    private AssistantRuntimeContextSnapshot BuildRuntimeContextSnapshot(string? currentUserInput = null)
+    private AssistantRuntimeContextSnapshot BuildRuntimeContextSnapshot(
+        string? currentUserInput = null,
+        bool isConversationalGuideTurn = false)
     {
         var swDiag = _solidWorksService.GetSessionDiagnostics();
         var isModelOpened = swDiag.IsWorkingModelReady;
@@ -71,10 +73,23 @@ public sealed partial class MainViewModel
         }
 
         var projectContextBlock = BuildProjectLongTermMemoryPromptBlock();
-        var liveDimensionsBlock = BuildLiveStructureDimensionsPromptBlock();
-        var engineeringKnowledgeBlock = BridgeCarDesignKnowledgeService.BuildContextualEngineeringGuidance(
-            currentUserInput,
-            activeProj);
+        string? liveDimensionsBlock;
+        string? engineeringKnowledgeBlock;
+        if (isConversationalGuideTurn)
+        {
+            // Keep pure Greeting / CapabilityQuestion / NextStepQuery turns lean & focused:
+            // avoid flooding ~7k chars of Pareto tables or unsolicited chord dimensions into simple onboarding prompts.
+            var state = activeProj?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
+            liveDimensionsBlock = $"【当前默认整车状态概览】主桁架材质 {state.TrussMaterialCode}，走道板 {state.EffectivePlateMaterialCode}，额定活载 {state.RatedLiveLoadKg:0} kg（详细截面尺寸见顶部设计简报或规格工作台）。";
+            engineeringKnowledgeBlock = null;
+        }
+        else
+        {
+            liveDimensionsBlock = BuildLiveStructureDimensionsPromptBlock();
+            engineeringKnowledgeBlock = BridgeCarDesignKnowledgeService.BuildContextualEngineeringGuidance(
+                currentUserInput,
+                activeProj);
+        }
         if (activeProj?.FiveDomainSimulations is { Count: > 0 } sims)
         {
             var latestSim = sims[^1];
@@ -109,7 +124,10 @@ public sealed partial class MainViewModel
             EngineeringKnowledgeGuidanceBlock: engineeringKnowledgeBlock,
             LocalKnowledgeBaseCatalogSummary: isLocalKnowledgeAvailable ? kbCatalogSummary : null,
             SolidWorksStatusDetail: solidWorksStatusDetail,
-            IsFiveDomainApdlVerificationReady: isApdlSolverAvailable && File.Exists(FiveDomainApdlVerificationService.ResolveReviewedTemplatePath()));
+            IsFiveDomainApdlVerificationReady: isApdlSolverAvailable && File.Exists(FiveDomainApdlVerificationService.ResolveReviewedTemplatePath()),
+            DynamicCapabilityManifestBlock: Services.Chat.SystemCapabilityIntrospectionService.BuildLiveCapabilityPromptBlock(
+                ActiveEngineeringDatabase,
+                isLocalKnowledgeAvailable ? kbCatalogSummary : null));
     }
 
     private string BuildWelcomeMessage()
@@ -161,13 +179,13 @@ public sealed partial class MainViewModel
         return $"""
 您好！欢迎使用**桥梁检查车智能设计平台**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文。我可以协助您完成以下工作：
 
-- **多目标整车方案设计**：直接说出提载升级（如 1.6→2.4 吨）、提刚抗风、轻量化减重、严寒/沿海防腐蚀或分部位选材等需求，自动进行受力诊断、生成 **3 套梯度方案横向对比**，并拦截超限与干涉风险；
+- **多目标整车方案设计与 PI-GP 快速预演**：直接说出提载升级（如 1.6→2.4 吨）、提刚抗风、轻量化减重、严寒/沿海防腐蚀或钢铝分部位选材等需求，结合本地经验库与 PI-GP 代理模型评估 95% 机会约束通过率、生成 **3 套梯度方案横向对比**，也可发起 **大模型 ReAct 自主多轮闭环寻优**；
 - **SolidWorks 参数化改模与材质同源**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰尺寸，并支持一键回写全车国标材质库、BOM 属性及总重质心实测；
-- **ANSYS APDL 仿真协同**：直接调用本机 ANSYS 执行满载、偏载抗风、动静载、12 阶预应力模态与双国标疲劳全套实算，自动回传云图、受力与合规结论，也可随时启动本地 APDL 界面；
-- **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构与焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
-- **工程识图与定型交付**：支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 重定型闸门校验与一键生成企业送审级 Word 计算说明书。{runtimeNoteLine}
+- **ANSYS APDL 仿真协同与经验沉淀**：直接调用本机 ANSYS 执行满载、偏载抗风、动静载、显式走道壳板踩踏、12 阶预应力模态与双国标疲劳全套实算，结果自动沉淀至工程经验数据库并支持同参数 0 秒缓存复用，也可随时启动本地 APDL 界面；
+- **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构、铝合金及焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
+- **工程识图与定型交付**：支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 重定型闸门校验、一键生成企业送审级 Word 计算说明书与配套 AutoCAD 2D DWG/PDF 工程图合订本。{runtimeNoteLine}
 
-您可以直接点击下方的快捷入口开始体验，或直接告诉我您想解决的工程问题；也可以点击上方「展开设计简报」查看当前模型规格与设计边界。
+您可以直接告诉我您想解决的工程问题，或点击上方「展开设计简报」与右侧工作区抽屉开始体验。
 """.Trim();
     }
 

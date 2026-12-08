@@ -406,7 +406,8 @@ public sealed partial class SolidWorksService
                 WorkspaceSafetyPolicy.RejectLinks(request.PartFilePath);
                 if ((File.GetAttributes(request.PartFilePath) & FileAttributes.ReadOnly) != 0)
                     throw new InvalidOperationException($"工作零件是只读文件：{Path.GetFileName(request.PartFilePath)}。");
-                if (!string.Equals(request.Configuration, component.Configuration, StringComparison.Ordinal))
+                if (!string.IsNullOrWhiteSpace(request.Configuration) &&
+                    !string.Equals(request.Configuration, component.Configuration, StringComparison.Ordinal))
                     throw new InvalidOperationException($"尺寸目标配置与总装配引用不一致：{Path.GetFileName(request.PartFilePath)} / {request.Configuration}。");
                 if (!TryParseNumericValue(request.Value, out var numeric))
                     throw new InvalidOperationException($"尺寸目标值无效：{request.Value}。");

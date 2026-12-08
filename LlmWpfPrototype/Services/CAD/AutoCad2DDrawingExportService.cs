@@ -94,6 +94,11 @@ public static class AutoCad2DMappingLoader
 /// UTF-8 with BOM for .lsp/.scr, temporary TRUSTEDPATHS guard, 200-char MTEXT code 3/1 chunking,
 /// bottom-up physics BOM mass engine, cross-material anti-welding tech notes, and SHA-256 master immutability check.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "AutoCAD 2D 工程图纸自动出图",
+    "二维出图交付",
+    "依据当前三维尺寸与分部位材质自动联动更新 BOM、标注与说明，调用本机 AutoCAD 自动批量生成配套 2D DWG 生产图纸与矢量 PDF 合订本。",
+    Order = 90)]
 public static class AutoCad2DDrawingExportService
 {
     private static readonly UTF8Encoding Utf8WithBom = new(encoderShouldEmitUTF8Identifier: true);

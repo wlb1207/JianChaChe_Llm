@@ -21,9 +21,9 @@ public sealed class FiveDomainCalibrationProfile
 
 public sealed class ModalFrequenciesProfile
 {
-    public double F1 { get; set; } = 1.280;
-    public double F2 { get; set; } = 1.376;
-    public double F3 { get; set; } = 2.234;
+    public double F1 { get; set; } = 1.271;
+    public double F2 { get; set; } = 1.381;
+    public double F3 { get; set; } = 2.238;
 }
 
 public sealed class MassCalibrationProfile
@@ -31,8 +31,8 @@ public sealed class MassCalibrationProfile
     public double SwTotalQ355bRawKg { get; set; } = 6534.57;
     public double SwSuspendedTargetKg { get; set; } = 5744.90;
     public double ApdlTrussSteelKg { get; set; } = 4473.70;
-    public double ApdlWalkwayPlatesKg { get; set; } = 1113.93;
-    public double ApdlTotalSuspendedKg { get; set; } = 5587.63;
+    public double ApdlWalkwayPlatesKg { get; set; } = 1113.95;
+    public double ApdlTotalSuspendedKg { get; set; } = 5587.65;
     public double CalibrationDeltaPct { get; set; } = -2.74;
     public double Tier1ZeroInterferenceCoveragePct { get; set; } = 65.49;
     public double Tier1PlusTier2CoveragePct { get; set; } = 72.90;
@@ -40,19 +40,19 @@ public sealed class MassCalibrationProfile
 
 public sealed class BaselinePerformanceProfile
 {
-    public double MassTotalKg { get; set; } = 5587.63;
+    public double MassTotalKg { get; set; } = 5587.65;
     public double MassSteelKg { get; set; } = 4473.70;
-    public double MassPlateKg { get; set; } = 1113.93;
-    public double Lc1StressMpa { get; set; } = 86.42;
-    public double Lc1EtaPct { get; set; } = 36.03;
-    public double Lc1DeflectionMm { get; set; } = 11.051;
-    public double Lc2StressMpa { get; set; } = 113.00;
-    public double Lc2EtaPct { get; set; } = 42.65;
-    public double Lc2DeflectionMm { get; set; } = 15.842;
-    public double Lc2WindSwayMm { get; set; } = 14.897;
-    public double Lc4StaticStressMpa { get; set; } = 95.92;
-    public double Lc4EtaPct { get; set; } = 32.96;
-    public double Lc5LiveDeflectionMm { get; set; } = 2.336;
+    public double MassPlateKg { get; set; } = 1113.95;
+    public double Lc1StressMpa { get; set; } = 85.37;
+    public double Lc1EtaPct { get; set; } = 35.59;
+    public double Lc1DeflectionMm { get; set; } = 10.421;
+    public double Lc2StressMpa { get; set; } = 111.46;
+    public double Lc2EtaPct { get; set; } = 42.08;
+    public double Lc2DeflectionMm { get; set; } = 15.199;
+    public double Lc2WindSwayMm { get; set; } = 14.435;
+    public double Lc4StaticStressMpa { get; set; } = 94.68;
+    public double Lc4EtaPct { get; set; } = 32.54;
+    public double Lc5LiveDeflectionMm { get; set; } = 2.343;
     public double CantileverDeflectionLimitGbt3811Mm { get; set; } = 21.0;
     public double CantileverLiveDeflectionLimitJtt1430Mm { get; set; } = 18.375;
     public double AllowableComboAMpa { get; set; } = 239.9;

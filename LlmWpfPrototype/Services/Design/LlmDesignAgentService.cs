@@ -48,9 +48,14 @@ public sealed record LlmAutonomousOptimizationResult(
 /// - Deterministic C# modules serve strictly as Physics Grounding Tools (local ANSYS 18.0 solver,
 ///   SolidWorks 8-domain transactional actuator) and Hard Safety / Zero-Interference Guardrails.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "大模型 ReAct 自主闭环寻优",
+    "智能体寻优",
+    "结合多模态三维云图反思、历史经验检索与 PI-GP 超域不确定性门控，在物理红线护栏下自主多轮迭代调整结构尺寸与材质并调用实算收敛。",
+    Order = 40)]
 public static class LlmDesignAgentService
 {
-    private const double BaselineMassKg = 5587.63;
+    private const double BaselineMassKg = 5587.65;
     private const int MaxInnerSelfCorrectionRetries = 2;
 
     private static readonly string[] NegativePrefixes =
@@ -191,9 +196,20 @@ public static class LlmDesignAgentService
         bool enforceStandardCatalog = false)
     {
         var violations = new List<string>();
+        var effectivePlateCode = target.EffectivePlateMaterialCode;
+        var matCheck = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+            target.TrussMaterialCode,
+            target.PortalMaterialCode,
+            string.IsNullOrWhiteSpace(target.GuardrailMaterialCode) ? target.TrussMaterialCode : target.GuardrailMaterialCode,
+            effectivePlateCode);
+        if (!matCheck.IsValid)
+        {
+            violations.AddRange(matCheck.Errors);
+        }
+
         var trussMat = VehicleMaterialCatalogService.GetMaterial(target.TrussMaterialCode, "Q355B");
         var plateMat = VehicleMaterialCatalogService.GetMaterial(
-            target.EffectivePlateMaterialCode,
+            effectivePlateCode,
             target.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
 
         if (target.UpperB < 60m || target.UpperB > 100m || target.UpperH < 60m || target.UpperH > 100m)
@@ -591,7 +607,8 @@ public static class LlmDesignAgentService
         Action<string>? onProgress = null,
         CancellationToken cancellationToken = default,
         EngineeringDatabaseService? experienceDb = null,
-        bool enforceStandardCatalog = false)
+        bool enforceStandardCatalog = false,
+        bool enableSurrogatePreFlightGate = false)
     {
         ArgumentNullException.ThrowIfNull(llmService);
         ArgumentNullException.ThrowIfNull(solveRunner);
@@ -672,7 +689,7 @@ public static class LlmDesignAgentService
             {
                 var warmStartBlock = round == 1
                     ? CombineWarmStartAndExperienceMemory(
-                        FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion),
+                        FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion, activeDb),
                         expMemory?.PromptBlock)
                     : string.Empty;
                 var proposePrompt = BuildAutonomousRoundPrompt(userGoal, currentState, corrosion, round, clampedMaxRounds, historyNotes, warmStartBlock);
@@ -707,6 +724,26 @@ public static class LlmDesignAgentService
                     var check = ValidateParametersAgainstGuardrails(proposedTarget, corrosion, enforceStandardCatalog);
                     if (check.Passed)
                     {
+                        // Optional PI-GP 95% chance-constrained pre-flight gate (before spending ~60s on real ANSYS):
+                        // only intercepts once on attempt == 0 when PI-GP is >95% certain proposal violates redlines.
+                        if (enableSurrogatePreFlightGate && attempt == 0 && activeDb is not null)
+                        {
+                            var preGate = FiveDomainSurrogateModelService.Predict(
+                                proposedTarget, corrosion, historicalRecords: null, experienceDb: activeDb, useExperienceDb: true);
+                            if (preGate.SurrogateBackend.Contains("PI-GP", StringComparison.OrdinalIgnoreCase) &&
+                                !preGate.AllCompliant &&
+                                preGate.ChanceConstrainedPassProbPct < 5.0)
+                            {
+                                roundRecord.GuardrailPassedInitially = false;
+                                var uqWarn = $"PI-GP 95% 机会约束预筛高危预警（达标概率 {preGate.ChanceConstrainedPassProbPct:0.0}% < 5%）：LC2 预估 {preGate.Lc2StressMpa:0.0} MPa（UCB95={preGate.Lc2StressUcb95Mpa:0.0}）/ 挠度 {preGate.Lc2DeflectionMm:0.00} mm（UCB95={preGate.Lc2DeflUcb95Mm:0.00}），{preGate.NonComplianceSummary}";
+                                roundRecord.GuardrailFeedbackNotes.Add(uqWarn);
+                                roundRecord.SelfCorrectedByLlm = true;
+                                onProgress?.Invoke($"🛡️ 第 {round}/{clampedMaxRounds} 轮：PI-GP 机会约束预筛拦截高危超限初稿（P_safe={preGate.ChanceConstrainedPassProbPct:0.0}%），引导大模型先纠偏再送 ANSYS...");
+                                proposePrompt += $"\n\n【第 {attempt + 1} 次提议触发 PI-GP 95% 机会约束预筛拦截（避免无效耗时的 ANSYS 求解）】：\n- {uqWarn}\n请立即调大主桁架截面或调整板厚后再输出修正后的 8 域 JSON 参数。";
+                                continue;
+                            }
+                        }
+
                         acceptedTarget = proposedTarget;
                         break;
                     }
@@ -733,7 +770,25 @@ public static class LlmDesignAgentService
             roundRecord.Thought = thought;
             roundRecord.ProposedParameters = FiveDomainStateRecord.FromParameterTarget(acceptedTarget, $"LLM第{round}轮拟定");
 
-            onProgress?.Invoke($"🔬 第 {round}/{clampedMaxRounds} 轮：已通过物理护栏，正在调用本机 ANSYS 18.0 实算并渲染 3D 云图...");
+            FiveDomainSurrogatePrediction? roundPreUq = null;
+            try
+            {
+                roundPreUq = FiveDomainSurrogateModelService.Predict(
+                    acceptedTarget, corrosion, historicalRecords: null, experienceDb: activeDb, useExperienceDb: activeDb is not null);
+            }
+            catch
+            {
+                roundPreUq = null;
+            }
+
+            if (roundPreUq is not null && roundPreUq.SurrogateBackend.Contains("PI-GP", StringComparison.OrdinalIgnoreCase))
+            {
+                onProgress?.Invoke($"🔬 第 {round}/{clampedMaxRounds} 轮：已通过护栏，PI-GP 预筛 LC2≈{roundPreUq.Lc2StressMpa:0.0} MPa（UCB95={roundPreUq.Lc2StressUcb95Mpa:0.0}）/ {roundPreUq.Lc2DeflectionMm:0.00} mm（UCB95={roundPreUq.Lc2DeflUcb95Mm:0.00}，达标概率 {roundPreUq.ChanceConstrainedPassProbPct:0.0}%），正在调用本机 ANSYS 18.0 实算...");
+            }
+            else
+            {
+                onProgress?.Invoke($"🔬 第 {round}/{clampedMaxRounds} 轮：已通过物理护栏，正在调用本机 ANSYS 18.0 实算并渲染 3D 云图...");
+            }
             var verifyReq = new FiveDomainVerificationRequest(
                 CaseLabel: $"llm_react_r{round}",
                 SchemeLabel: $"{schemeLabel}（第 {round} 轮）",
@@ -741,7 +796,7 @@ public static class LlmDesignAgentService
                 TargetParameters: acceptedTarget,
                 CorrosionLevel: corrosion,
                 ResolutionSource: $"llm_react_round_{round}",
-                IncludeModal: round == clampedMaxRounds,
+                IncludeModal: true,
                 RenderContours: true,
                 IncludeShellContours: true);
 
@@ -768,7 +823,7 @@ public static class LlmDesignAgentService
             roundRecord.Lc5LiveDeflectionMm = report.Lc5LiveDeflectionMm;
             roundRecord.CompliancePassed = report.CompliancePassed;
             if (report.CompliancePassed &&
-                (bestCompliantReport is null || !IsStrictlyDominatedBy(report, bestCompliantReport)))
+                (bestCompliantReport is null || IsBetterCompliantSolution(report, bestCompliantReport, userGoal)))
             {
                 bestCompliantReport = report;
             }
@@ -792,7 +847,9 @@ public static class LlmDesignAgentService
                 roundRecord.LlmConverged = reflection.Converged && report.CompliancePassed;
 
                 if (report.CompliancePassed &&
-                    (bestCompliantReport is null || roundRecord.LlmConverged || !IsStrictlyDominatedBy(report, bestCompliantReport)))
+                    (bestCompliantReport is null ||
+                     ReferenceEquals(bestCompliantReport.TargetParameters, report.TargetParameters) ||
+                     IsBetterCompliantSolution(report, bestCompliantReport, userGoal)))
                 {
                     bestCompliantReport = report;
                 }
@@ -813,8 +870,11 @@ public static class LlmDesignAgentService
             lastRoundReflectionFailed = reflectionFailedThisRound;
 
             trajectory.Rounds.Add(roundRecord);
+            var uqNoteHist = roundPreUq is not null && roundPreUq.SurrogateBackend.Contains("PI-GP", StringComparison.OrdinalIgnoreCase)
+                ? $" | PI-GP预筛: LC2={roundPreUq.Lc2StressMpa:0.0}(UCB95={roundPreUq.Lc2StressUcb95Mpa:0.0})MPa/{roundPreUq.Lc2DeflectionMm:0.00}(UCB95={roundPreUq.Lc2DeflUcb95Mm:0.00})mm, P_safe={roundPreUq.ChanceConstrainedPassProbPct:0.0}%"
+                : string.Empty;
             historyNotes.Add(
-                $"第 {round} 轮 | 参数={roundRecord.ProposedParameters.CompactSummary} (活载{acceptedTarget.RatedLiveLoadKg:0}kg) | " +
+                $"第 {round} 轮 | 参数={roundRecord.ProposedParameters.CompactSummary} (活载{acceptedTarget.RatedLiveLoadKg:0}kg){uqNoteHist} | " +
                 $"实算: 总重={report.MassTotalKg:0.0}kg ({report.DeltaMassKg:+0.0;-0.0}kg), LC1={report.Lc1StressMpa:0.0}MPa/{report.Lc1DeflectionMm:0.00}mm, " +
                 $"LC2={report.Lc2StressMpa:0.0}MPa/{report.Lc2DeflectionMm:0.00}mm/风摆{report.Lc2WindSwayMm:0.00}mm, 合规={(report.CompliancePassed ? "通过" : "不通过")} | " +
                 $"反思={Truncate(roundRecord.LlmReflection, 160)}");
@@ -913,12 +973,11 @@ public static class LlmDesignAgentService
     {
         var materialSummary = VehicleMaterialCatalogService.FormatMaterialProfileCompact(current);
         var plateMat = VehicleMaterialCatalogService.GetMaterial(current.EffectivePlateMaterialCode, current.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
-        var defaultPlateKind = plateMat.IsAluminum ? "aluminum" : "steel";
         return
             $"你是桥梁检查车（JC-GD-NG，7.35 m 双侧大悬臂；当前已选材料配置：{materialSummary}）的智能结构设计大模型 Agent（ReAct 决策大脑）。" +
             "你的职责是根据用户自然语言工程目标、当前整车 8 域参数与实时选材配置以及历史 ANSYS 18.0 真实仿真反馈，自主推理并生成任意合法的 8 域自定义数值参数组合（不要机械照搬固定预设，要针对当前材料特性及用户的活载、刚度、风载、减重或防腐需求做工程权衡）。" +
             $"当前腐蚀环境约束：{FormatCorrosionLabel(corrosion)}。" +
-            "注意：主桁架/门架/护栏材料将自动继承项目当前选定材料卡（请严格按该材料的弹性模量与许用应力规划截面，支持正方管或矩形强轴截面 upper_b/upper_h∈[60,100]，护栏外廓 guardrail_b∈[30,40]）。" +
+            "注意：默认继承项目当前材料卡，若用户明确要求换材（如改用 6061-T6/6082-T6 铝桁架或 Q390B/5083-H116 等已入库牌号）可通过 truss_material/portal_material/guardrail_material/plate_material 同步调整；支持正方管或矩形强轴截面 upper_b/upper_h∈[60,100]，护栏外廓 guardrail_b∈[30,40]。" +
             "你必须严格仅输出一个合法 JSON 对象（可用 ```json 包裹，不要在 JSON 外输出多余散文），字段如下：\n" +
             "{\n" +
             "  \"thought\": \"简明工程推理过程（说明各域受力权衡、为什么要这样定制参数）\",\n" +
@@ -927,13 +986,14 @@ public static class LlmDesignAgentService
             $"    \"upper_b\": {current.UpperB:0.#}, \"upper_h\": {current.UpperH:0.#}, \"upper_t\": {current.UpperT:0.#},\n" +
             $"    \"lower_b\": {current.LowerB:0.#}, \"lower_h\": {current.LowerH:0.#}, \"lower_t\": {current.LowerT:0.#},\n" +
             $"    \"col70_t\": {current.Col70T:0.#}, \"web_t\": {current.WebT:0.#}, \"tower_t\": {current.TowerT:0.#},\n" +
-            $"    \"plate_mid_t\": {current.PlateMidT:0.#}, \"plate_inc_t\": {current.PlateIncT:0.#}, \"plate_kick_t\": {current.EffectivePlateKickT:0.#}, \"plate_material\": \"{defaultPlateKind}\",\n" +
-            $"    \"rated_live_load_kg\": {current.RatedLiveLoadKg:0},\n" +
+            $"    \"plate_mid_t\": {current.PlateMidT:0.#}, \"plate_inc_t\": {current.PlateIncT:0.#}, \"plate_kick_t\": {current.EffectivePlateKickT:0.#}, \"plate_material\": \"{plateMat.Code}\",\n" +
+            $"    \"truss_material\": \"{current.TrussMaterialCode}\", \"portal_material\": \"{current.PortalMaterialCode}\", \"guardrail_material\": \"{(string.IsNullOrWhiteSpace(current.GuardrailMaterialCode) ? current.TrussMaterialCode : current.GuardrailMaterialCode)}\",\n" +
+            $"    \"rated_live_load_kg\": {current.RatedLiveLoadKg:0}, \"wind_pressure_pa\": {(current.WindPressurePa > 10.0 ? current.WindPressurePa : 125.0):0},\n" +
             $"    \"portal_tf\": {current.PortalTf:0.#}, \"portal_tw\": {current.PortalTw:0.#},\n" +
             $"    \"guardrail_b\": {current.GuardrailB:0.#}, \"guardrail_t\": {current.GuardrailT:0.#}, \"flange_t\": {current.FlangeT:0.#}\n" +
             "  }\n" +
             "}\n" +
-            $"其中 plate_material 仅允许 \"steel\"（钢走道板，踩踏承力区厚 3.5~8.0 mm）或 \"aluminum\"（铝合金走道板，继承当前铝牌号 {plateMat.Code} 或 5052-H32，厚 5.0~8.0 mm）；plate_kick_t 为非踩踏防坠踢脚板厚度（5件/273.7 kg，允许独立减薄至 2.0~6.0 mm 释放无损减重）。所有尺寸单位均为 mm，活载单位 kg。";
+            $"其中 truss_material 支持已入库可焊结构材（Q355B/Q390B/Q420B/Q235B/6061-T6/6082-T6 等，未要求换材时保持当前 {current.TrussMaterialCode}）；portal_material 须为结构钢（如 Q355B/Q390B）；plate_material 支持精确牌号（Q355B/5052-H32/5083-H116/3003/304/316L）或 \"steel\" / \"aluminum\"（钢板 ≥3.5 mm、铝板 ≥5.0 mm，3003 ≥6.0 mm）；plate_kick_t 为非踩踏防坠踢脚板厚度（SolidWorks 5件实体 273.7 kg；APDL 简化质点 95.4 kg，允许独立减薄至 2.0~6.0 mm）。所有尺寸单位均为 mm，活载单位 kg，风压单位 Pa。";
     }
 
     private static string BuildReflectionSystemPrompt(CorrosionEnvironmentLevel corrosion, bool hasImages, FiveDomainStateRecord state)
@@ -956,7 +1016,7 @@ public static class LlmDesignAgentService
             "  \"suggested_next_label\": \"若未收敛，给下一轮自定义方案命名；已收敛填 null\",\n" +
             "  \"suggested_next_action_label\": \"若未收敛，给按钮起简短名称如 '🤖 一键实算大模型推荐的下一轮参数'；已收敛填 null\",\n" +
             "  \"rationale\": \"若给出下一轮参数，简述调整机理\",\n" +
-            "  \"suggested_next_parameters\": null 或完整8域参数对象（字段同 upper_b/upper_h/upper_t/lower_b/lower_h/lower_t/col70_t/web_t/tower_t/plate_mid_t/plate_inc_t/plate_kick_t/plate_material/rated_live_load_kg/portal_tf/portal_tw/guardrail_b/guardrail_t/flange_t）\n" +
+            "  \"suggested_next_parameters\": null 或完整8域参数对象（字段同 upper_b/upper_h/upper_t/lower_b/lower_h/lower_t/col70_t/web_t/tower_t/plate_mid_t/plate_inc_t/plate_kick_t/plate_material/truss_material/portal_material/guardrail_material/rated_live_load_kg/wind_pressure_pa/portal_tf/portal_tw/guardrail_b/guardrail_t/flange_t）\n" +
             "}";
     }
 
@@ -969,7 +1029,7 @@ public static class LlmDesignAgentService
         var sb = new StringBuilder();
         sb.AppendLine("【JC-GD-NG 桥梁检查车完整 8 域可调参数空间与物理约束】");
         sb.AppendLine($"- 当前分部位材料配置：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(current)}（主桁架 E={trussMat.ElasticModulusMpa:0} MPa, ρ={trussMat.DensityKgPerM3:0} kg/m³；走道板当前牌号={plateMat.Code}）");
-        sb.AppendLine("- 原厂全钢 Q355B 母型参考锚点（70×70×5，1600 kg 活载，ANSYS 18.0 BC3 实算）：悬挂总重 5587.6 kg，LC1 满载 83.1 MPa / 挠度 11.45 mm，LC2 偏载+6级风 107.6 MPa / 挠度 16.92 mm / 侧摆 15.96 mm，一阶自振频率 2.037 Hz。" +
+        sb.AppendLine("- 原厂全钢 Q355B 母型参考锚点（70×70×5，1600 kg 活载，ANSYS 18.0 BC3 + 29板 SHELL181 实算）：悬挂总重 5587.7 kg，LC1 满载 85.4 MPa / 挠度 10.42 mm，LC2 偏载+6级风 111.5 MPa / 挠度 15.20 mm / 侧摆 14.44 mm，LC5 纯活载 2.34 mm，一阶预应力自振频率 1.271 Hz。" +
                       (!string.Equals(trussMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase)
                           ? $"（注：当前项目主桁架已切换为 {trussMat.Code}，上述数据仅为原厂全钢对照锚点，请严格按下方 {trussMat.Code} 限值与本轮实算数据决策！）"
                           : string.Empty));
@@ -981,7 +1041,7 @@ public static class LlmDesignAgentService
         sb.AppendLine("  4. G3 主桁架50系腹杆 (web_t)：外廓锁定 50×50（扩外廓穿模），现货壁厚 4.0/4.5/5.0/6.0 mm（无 7mm 现货管；LC2 峰值应力常见部位）。");
         sb.AppendLine("  5. G4 悬臂端部塔架与爬梯 (tower_t)：外廓锁定 50×50，现货壁厚 4.0/4.5/5.0/6.0 mm（受力极低 η<10%，悬臂端减重能同步改善悬臂挠度！）。");
         sb.AppendLine("  6. G5 上部固定/活动门架 H150 (portal_tf, portal_tw)：外廓锁定 150×150，翼缘 tf∈[5.5, 8.5] mm、腹板 tw∈[7.0, 10.0] mm（自动联动修切 24 件内焊加劲肋，严禁 tw>10）。");
-        sb.AppendLine($"  7. G6 走道花纹板三分区 (plate_mid_t, plate_inc_t, plate_kick_t, plate_material)：支持中跨平铺板、斜段踏步板、5件防坠踢脚板(273.7 kg)独立分调；踩踏区钢板(\"steel\") 3.5~8.0 mm（Q235B/304 建议≥4.5），铝合金板(\"aluminum\"，当前牌号 {plateMat.Code}) 5.0~8.0 mm（3003 铝板 LC7 建议≥6.0）；踢脚板不受 3.5 kN 踩踏可安全减薄至 2.0~4.0 mm。");
+        sb.AppendLine($"  7. G6 走道花纹板三分区 (plate_mid_t, plate_inc_t, plate_kick_t, plate_material)：支持中跨平铺板、斜段踏步板、5件防坠踢脚板(SolidWorks实体 273.7 kg / APDL质点 95.4 kg)独立分调；踩踏区钢板(\"steel\") 3.5~8.0 mm（Q235B/304 建议≥4.5），铝合金板(\"aluminum\"，当前牌号 {plateMat.Code}) 5.0~8.0 mm（3003 铝板 LC7 建议≥6.0）；踢脚板不受 3.5 kN 踩踏可安全减薄至 2.0~4.0 mm。");
         sb.AppendLine("  8. G7 安全护栏 (guardrail_b, guardrail_t)：外廓边长 30~40 mm（自动端距防穿模补偿），壁厚 2.5~4.5 mm（原厂 30×30×3.0 mm）。");
         sb.AppendLine("  9. G8 分段对接法兰板 (flange_t)：板厚 16.0~24.0 mm（基线 20 mm）。");
         sb.AppendLine($"  10. 工况边界：额定活载 (rated_live_load_kg) 800~4000 kg（当前 {current.RatedLiveLoadKg:0} kg）；当前工作风压 {current.WindPressurePa:0} Pa。");
@@ -1224,19 +1284,99 @@ public static class LlmDesignAgentService
         _ => "LC2 偏载+6级风"
     };
 
-    private static bool IsStrictlyDominatedBy(FiveDomainVerificationReport candidate, FiveDomainVerificationReport incumbent)
+    /// <summary>
+    /// Goal-aware Pareto dominance &amp; scalarized preference comparator for selecting the best compliant
+    /// ReAct design across rounds (prevents heavier/worse non-dominated rounds from overwriting earlier winners).
+    /// </summary>
+    public static bool IsBetterCompliantSolution(
+        FiveDomainVerificationReport candidate,
+        FiveDomainVerificationReport incumbent,
+        string? userGoal = null)
     {
-        if (!candidate.ShellLc7Passed && incumbent.ShellLc7Passed) return true;
-        if (candidate.ShellLc7Passed && !incumbent.ShellLc7Passed) return false;
-        if (candidate.SafetyAudit is { OverallHardPassed: false } && incumbent.SafetyAudit is { OverallHardPassed: true }) return true;
-        if (candidate.SafetyAudit is { OverallHardPassed: true } && incumbent.SafetyAudit is { OverallHardPassed: false }) return false;
+        ArgumentNullException.ThrowIfNull(candidate);
+        ArgumentNullException.ThrowIfNull(incumbent);
 
-        var costWorseOrEqual = candidate.EstimatedVehicleCostRmb <= 100.0 || incumbent.EstimatedVehicleCostRmb <= 100.0 ||
-                               candidate.EstimatedVehicleCostRmb >= incumbent.EstimatedVehicleCostRmb - 500.0;
-        return candidate.MassTotalKg > incumbent.MassTotalKg + 1.0 &&
-               candidate.Lc2StressMpa >= incumbent.Lc2StressMpa &&
-               candidate.Lc2DeflectionMm >= incumbent.Lc2DeflectionMm &&
-               costWorseOrEqual;
+        // Tier 1: Hard 4D sub-checks (LC7 shell standing + whole-vehicle overturning/buckling)
+        if (candidate.ShellLc7Passed != incumbent.ShellLc7Passed) return candidate.ShellLc7Passed;
+        var candSafe = candidate.SafetyAudit?.OverallHardPassed ?? true;
+        var incSafe = incumbent.SafetyAudit?.OverallHardPassed ?? true;
+        if (candSafe != incSafe) return candSafe;
+
+        // Tier 2: Strict Pareto dominance check across (Mass, LC2 Stress, LC2 Deflection)
+        var candNoWorse = candidate.MassTotalKg <= incumbent.MassTotalKg + 0.5 &&
+                          candidate.Lc2StressMpa <= incumbent.Lc2StressMpa + 0.2 &&
+                          candidate.Lc2DeflectionMm <= incumbent.Lc2DeflectionMm + 0.05;
+        var candStrictlyBetter = candidate.MassTotalKg < incumbent.MassTotalKg - 0.5 ||
+                                 candidate.Lc2StressMpa < incumbent.Lc2StressMpa - 0.2 ||
+                                 candidate.Lc2DeflectionMm < incumbent.Lc2DeflectionMm - 0.05;
+        if (candNoWorse && candStrictlyBetter) return true;
+
+        var incNoWorse = incumbent.MassTotalKg <= candidate.MassTotalKg + 0.5 &&
+                         incumbent.Lc2StressMpa <= candidate.Lc2StressMpa + 0.2 &&
+                         incumbent.Lc2DeflectionMm <= candidate.Lc2DeflectionMm + 0.05;
+        var incStrictlyBetter = incumbent.MassTotalKg < candidate.MassTotalKg - 0.5 ||
+                                incumbent.Lc2StressMpa < candidate.Lc2StressMpa - 0.2 ||
+                                incumbent.Lc2DeflectionMm < candidate.Lc2DeflectionMm - 0.05;
+        if (incNoWorse && incStrictlyBetter) return false;
+
+        // Tier 3: Non-dominated trade-off resolved strictly by inferred user objective
+        var goal = userGoal ?? string.Empty;
+        var wantsLight = goal.Contains("减重", StringComparison.Ordinal) ||
+                         goal.Contains("轻量", StringComparison.Ordinal) ||
+                         goal.Contains("最轻", StringComparison.Ordinal);
+        var wantsStiff = goal.Contains("提刚", StringComparison.Ordinal) ||
+                         goal.Contains("刚度", StringComparison.Ordinal) ||
+                         goal.Contains("抗风", StringComparison.Ordinal) ||
+                         goal.Contains("挠度", StringComparison.Ordinal) ||
+                         goal.Contains("侧摆", StringComparison.Ordinal);
+        var wantsCost = goal.Contains("成本", StringComparison.Ordinal) ||
+                        goal.Contains("造价", StringComparison.Ordinal) ||
+                        goal.Contains("便宜", StringComparison.Ordinal) ||
+                        goal.Contains("性价比", StringComparison.Ordinal);
+
+        if (wantsCost && !wantsLight && candidate.EstimatedVehicleCostRmb > 100.0 && incumbent.EstimatedVehicleCostRmb > 100.0)
+        {
+            if (Math.Abs(candidate.EstimatedVehicleCostRmb - incumbent.EstimatedVehicleCostRmb) > 500.0)
+            {
+                return candidate.EstimatedVehicleCostRmb < incumbent.EstimatedVehicleCostRmb;
+            }
+        }
+
+        if (wantsStiff && !wantsLight)
+        {
+            if (Math.Abs(candidate.Lc2DeflectionMm - incumbent.Lc2DeflectionMm) > 0.15)
+            {
+                return candidate.Lc2DeflectionMm < incumbent.Lc2DeflectionMm;
+            }
+            return candidate.MassTotalKg < incumbent.MassTotalKg - 1.0;
+        }
+
+        if (wantsStiff && wantsLight)
+        {
+            // Balanced trade-off: normalized mass + material-aware regulatory deflection utilization composite score
+            var candDeflLim = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+                candidate.TargetParameters.TrussMaterialCode,
+                candidate.TargetParameters.PortalMaterialCode,
+                candidate.TargetParameters.GuardrailMaterialCode,
+                candidate.TargetParameters.EffectivePlateMaterialCode).CantileverTotalDeflectionLimitMm;
+            var incDeflLim = VehicleMaterialCatalogService.ValidateAndResolveLimits(
+                incumbent.TargetParameters.TrussMaterialCode,
+                incumbent.TargetParameters.PortalMaterialCode,
+                incumbent.TargetParameters.GuardrailMaterialCode,
+                incumbent.TargetParameters.EffectivePlateMaterialCode).CantileverTotalDeflectionLimitMm;
+            var scoreCand = candidate.MassTotalKg / BaselineMassKg + 0.65 * (candidate.Lc2DeflectionMm / Math.Max(1.0, candDeflLim));
+            var scoreInc = incumbent.MassTotalKg / BaselineMassKg + 0.65 * (incumbent.Lc2DeflectionMm / Math.Max(1.0, incDeflLim));
+            return scoreCand < scoreInc - 1e-4;
+        }
+
+        // Default / lightweighting objective: strictly prefer lighter compliant design (15 kg tie-band broken by stiffness/stress)
+        if (Math.Abs(candidate.MassTotalKg - incumbent.MassTotalKg) > 15.0)
+        {
+            return candidate.MassTotalKg < incumbent.MassTotalKg;
+        }
+
+        return (candidate.Lc2DeflectionMm + 0.05 * candidate.Lc2EtaPct) <
+               (incumbent.Lc2DeflectionMm + 0.05 * incumbent.Lc2EtaPct);
     }
 
     private static string FormatWindGradeShort(double windPressurePa) => windPressurePa switch
@@ -1388,48 +1528,31 @@ public static class LlmDesignAgentService
         if (!string.IsNullOrWhiteSpace(matText))
         {
             var trimmedMat = matText.Trim();
-            var catalogHit = VehicleMaterialCatalogService.Load().Materials.FirstOrDefault(m =>
-                string.Equals(m.Code, trimmedMat, StringComparison.OrdinalIgnoreCase) ||
-                trimmedMat.Contains(m.Code, StringComparison.OrdinalIgnoreCase));
-            if (catalogHit is not null)
+            if (VehicleMaterialCatalogService.TryGetMaterial(trimmedMat, out var exactPlate) && exactPlate is not null)
             {
-                plateMaterialCode = catalogHit.Code;
-                matRatio = catalogHit.DensityRatioVsSteel;
+                plateMaterialCode = exactPlate.Code;
+                matRatio = exactPlate.DensityRatioVsSteel;
+            }
+            else if (string.Equals(trimmedMat, "aluminum", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(trimmedMat, "aluminium", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(trimmedMat, "al", StringComparison.OrdinalIgnoreCase) ||
+                     trimmedMat.Contains("铝", StringComparison.Ordinal))
+            {
+                var alSpec = fallbackPlateSpec.IsAluminum ? fallbackPlateSpec : VehicleMaterialCatalogService.GetMaterial("5052-H32");
+                plateMaterialCode = alSpec.Code;
+                matRatio = alSpec.DensityRatioVsSteel;
+            }
+            else if (string.Equals(trimmedMat, "steel", StringComparison.OrdinalIgnoreCase) ||
+                     trimmedMat.Contains("钢", StringComparison.Ordinal))
+            {
+                var stSpec = !fallbackPlateSpec.IsAluminum ? fallbackPlateSpec : VehicleMaterialCatalogService.GetMaterial("Q355B");
+                plateMaterialCode = stSpec.Code;
+                matRatio = stSpec.DensityRatioVsSteel;
             }
             else
             {
-                var wantsAluminum = trimmedMat.Contains("al", StringComparison.OrdinalIgnoreCase) ||
-                                    trimmedMat.Contains("铝", StringComparison.Ordinal) ||
-                                    trimmedMat.Contains("3003", StringComparison.Ordinal) ||
-                                    trimmedMat.Contains("5052", StringComparison.Ordinal) ||
-                                    trimmedMat.Contains("5083", StringComparison.Ordinal) ||
-                                    trimmedMat.Contains("6061", StringComparison.Ordinal);
-                if (wantsAluminum)
-                {
-                    if (fallbackPlateSpec.IsAluminum)
-                    {
-                        plateMaterialCode = fallbackPlateSpec.Code;
-                        matRatio = fallbackPlateSpec.DensityRatioVsSteel;
-                    }
-                    else
-                    {
-                        plateMaterialCode = "5052-H32";
-                        matRatio = VehicleMaterialCatalogService.GetMaterial("5052-H32").DensityRatioVsSteel;
-                    }
-                }
-                else
-                {
-                    if (!fallbackPlateSpec.IsAluminum)
-                    {
-                        plateMaterialCode = string.IsNullOrWhiteSpace(fallback.PlateMaterialCode) ? fallbackPlateSpec.Code : fallback.PlateMaterialCode;
-                        matRatio = fallbackPlateSpec.DensityRatioVsSteel;
-                    }
-                    else
-                    {
-                        plateMaterialCode = "Q355B";
-                        matRatio = 1.0;
-                    }
-                }
+                // Preserve unrecognized material token verbatim so deterministic guardrail rejects it (no silent fallback!)
+                plateMaterialCode = trimmedMat;
             }
         }
         else if (ReadDouble(el, "plate_mat_ratio", "plateMatRatio") is double explicitRatio)
@@ -1446,13 +1569,39 @@ public static class LlmDesignAgentService
             }
         }
 
+        static string ResolveExplicitZoneMaterial(string? rawCode, string fallbackCode)
+        {
+            if (string.IsNullOrWhiteSpace(rawCode)) return fallbackCode;
+            var trimmed = rawCode.Trim();
+            return VehicleMaterialCatalogService.TryGetMaterial(trimmed, out var hit) && hit is not null
+                ? hit.Code
+                : trimmed; // Pass unregistered grade verbatim to guardrail validator!
+        }
+
+        var rawTrussMat = ReadString(el, "truss_material") ?? ReadString(el, "trussMaterial");
+        var rawPortalMat = ReadString(el, "portal_material") ?? ReadString(el, "portalMaterial");
+        var rawGuardMat = ReadString(el, "guardrail_material") ?? ReadString(el, "guardrailMaterial");
+        var trussMaterialCode = ResolveExplicitZoneMaterial(rawTrussMat, fallback.TrussMaterialCode);
+        var portalMaterialCode = ResolveExplicitZoneMaterial(rawPortalMat, fallback.PortalMaterialCode);
+        var guardrailMaterialCode = ResolveExplicitZoneMaterial(rawGuardMat, fallback.GuardrailMaterialCode);
+
+        // If LLM explicitly switched truss steel<->aluminum without specifying guardrail_material, keep guardrail weld-compatible
+        if (!string.IsNullOrWhiteSpace(rawTrussMat) && string.IsNullOrWhiteSpace(rawGuardMat) &&
+            VehicleMaterialCatalogService.TryGetMaterial(trussMaterialCode, out var newTrussSpec) && newTrussSpec is not null &&
+            VehicleMaterialCatalogService.TryGetMaterial(guardrailMaterialCode, out var oldGuardSpec) && oldGuardSpec is not null &&
+            newTrussSpec.IsAluminum != oldGuardSpec.IsAluminum)
+        {
+            guardrailMaterialCode = newTrussSpec.Code;
+        }
+
         var liveLoadKg = ReadDouble(el, "rated_live_load_kg", "ratedLiveLoadKg") ?? fallback.RatedLiveLoadKg;
         var portalTf = ReadDecimal(el, "portal_tf", "portalTf") ?? fallback.PortalTf;
         var portalTw = ReadDecimal(el, "portal_tw", "portalTw") ?? fallback.PortalTw;
         var guardB = ReadDecimal(el, "guardrail_b", "guardrailB") ?? fallback.GuardrailB;
         var guardT = ReadDecimal(el, "guardrail_t", "guardrailT") ?? fallback.GuardrailT;
         var flangeT = ReadDecimal(el, "flange_t", "flangeT") ?? fallback.FlangeT;
-        var windPressurePa = ReadDouble(el, "wind_pressure_pa", "windPressurePa") ?? fallback.WindPressurePa;
+        var windPressurePa = ReadDouble(el, "wind_pressure_pa", "windPressurePa")
+            ?? (fallback.WindPressurePa > 0.0 ? fallback.WindPressurePa : 125.0);
 
         return new FiveDomainParameterTarget(
             UpperB: RoundHalf(upperB),
@@ -1472,9 +1621,9 @@ public static class LlmDesignAgentService
             PortalTw: RoundHalf(portalTw),
             GuardrailT: RoundHalf(guardT),
             FlangeT: RoundHalf(flangeT),
-            TrussMaterialCode: fallback.TrussMaterialCode,
-            PortalMaterialCode: fallback.PortalMaterialCode,
-            GuardrailMaterialCode: fallback.GuardrailMaterialCode,
+            TrussMaterialCode: trussMaterialCode,
+            PortalMaterialCode: portalMaterialCode,
+            GuardrailMaterialCode: guardrailMaterialCode,
             PlateMaterialCode: plateMaterialCode,
             GuardrailB: RoundHalf(guardB),
             WindPressurePa: windPressurePa,
@@ -1637,7 +1786,7 @@ public static class LlmDesignAgentService
         }
         sb.AppendLine();
 
-        sb.AppendLine("#### 一、多轮自主寻优演进对比（对照原车基准 5587.6 kg）");
+        sb.AppendLine($"#### 一、多轮自主寻优演进对比（对照原车基准 {BaselineMassKg:0.0} kg）");
         sb.AppendLine();
         sb.AppendLine($"| 寻优轮次 | 规范红线与防干涉预审 | 悬挂车体重（较原车增减） | 常规满载作业（LC1·组合A） | 偏载+{windGradeShort}（LC2·组合B） | 安全余量与合规判定 | 求解耗时 |");
         sb.AppendLine("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |");

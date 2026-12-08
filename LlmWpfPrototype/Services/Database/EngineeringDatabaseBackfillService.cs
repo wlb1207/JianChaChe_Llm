@@ -16,7 +16,7 @@ namespace LlmWpfPrototype.Services.Database;
 /// </summary>
 public static class EngineeringDatabaseBackfillService
 {
-    private const double BaselineMassKg = 5587.63;
+    private const double BaselineMassKg = 5587.65;
 
     private static readonly Regex ApdlAssignRegex = new(
         @"^\s*(?<key>[A-Z0-9_]+)\s*=\s*(?<val>[-+]?\d+(?:\.\d+)?(?:[Ee][-+]?\d+)?)\b",
@@ -42,10 +42,14 @@ public static class EngineeringDatabaseBackfillService
         var calItems = BuildCalibrationSamplesAndCases(profile);
         foreach (var (sample, caseMeta) in calItems)
         {
-            var existed = db.SampleExistsByFingerprint(sample.ParamFingerprint);
+            if (db.SampleExistsByFingerprint(sample.ParamFingerprint))
+            {
+                skipped++;
+                continue;
+            }
+
             var sid = db.UpsertFeaSample(sample);
-            if (existed) skipped++;
-            else calAdded++;
+            calAdded++;
 
             if (caseMeta is not null)
             {
@@ -75,6 +79,12 @@ public static class EngineeringDatabaseBackfillService
                     metricsFiles = [];
                 }
 
+                var existingCaseDirs = new HashSet<string>(
+                    db.QuerySamples(new FeaSampleQueryFilter { Pure4DOnly = false, Limit = 5000 })
+                      .Where(s => !string.IsNullOrWhiteSpace(s.CaseDirectory))
+                      .Select(s => NormalizeDirectoryPath(s.CaseDirectory)),
+                    StringComparer.OrdinalIgnoreCase);
+
                 foreach (var metricsPath in metricsFiles)
                 {
                     try
@@ -82,8 +92,17 @@ public static class EngineeringDatabaseBackfillService
                         var dir = Path.GetDirectoryName(metricsPath);
                         if (string.IsNullOrWhiteSpace(dir)) continue;
 
+                        if (existingCaseDirs.Contains(NormalizeDirectoryPath(dir)))
+                        {
+                            skipped++;
+                            continue;
+                        }
+
                         var folderName = Path.GetFileName(dir);
-                        if (IsDevScratchRunFolder(folderName))
+                        var parentFolderName = Path.GetFileName(Path.GetDirectoryName(dir) ?? string.Empty);
+                        if (IsDevScratchRunFolder(folderName) ||
+                            (!string.Equals(Path.GetDirectoryName(dir), runsRoot, StringComparison.OrdinalIgnoreCase) &&
+                             IsDevScratchRunFolder(parentFolderName)))
                         {
                             continue;
                         }
@@ -93,47 +112,55 @@ public static class EngineeringDatabaseBackfillService
                             continue;
                         }
 
-                        var existed = db.SampleExistsByFingerprint(sample.ParamFingerprint);
-                        var sid = db.UpsertFeaSample(sample, hotspots);
-                        if (existed)
+                        if (db.SampleExistsByFingerprint(sample.ParamFingerprint))
                         {
                             skipped++;
+                            continue;
                         }
-                        else
+
+                        FiveDomainSurrogatePrediction? preInsertPred = null;
+                        var trainingCountBefore = 0;
+                        if (sample.Lc2StressMpa > 5.0 && sample.Lc2DeflectionMm > 1.0)
                         {
-                            runsAdded++;
-                            // Log baseline surrogate accuracy against this real ANSYS run for thesis MAPE tracking
-                            if (sid > 0 && sample.Lc2StressMpa > 5.0 && sample.Lc2DeflectionMm > 1.0)
+                            // Evaluate strictly out-of-sample PI-GP BEFORE inserting the new sample (zero leakage!)
+                            var sumBefore = db.GetSummary();
+                            trainingCountBefore = sumBefore.Pure4DSamples > 0 ? sumBefore.Pure4DSamples : sumBefore.TotalSamples;
+                            preInsertPred = FiveDomainSurrogateModelService.Predict(
+                                sample.ToParameterTarget(),
+                                sample.CorrosionLevel,
+                                historicalRecords: null,
+                                experienceDb: db,
+                                useExperienceDb: true);
+                        }
+
+                        var sid = db.UpsertFeaSample(sample, hotspots);
+                        runsAdded++;
+                        existingCaseDirs.Add(NormalizeDirectoryPath(dir));
+                        // Log out-of-sample PI-GP surrogate accuracy against this real ANSYS run
+                        if (sid > 0 && preInsertPred is not null)
+                        {
+                            var actualLc7 = Math.Max(sample.ShellLc7P35StressMpa, sample.ShellLc7P17StressMpa);
+                            db.RecordSurrogateCalibrationLog(new SurrogateCalibrationLogRecord
                             {
-                                var pred = FiveDomainSurrogateModelService.Predict(
-                                    sample.ToParameterTarget(),
-                                    sample.CorrosionLevel,
-                                    historicalRecords: null,
-                                    experienceDb: null,
-                                    useExperienceDb: false);
-                                var actualLc7 = Math.Max(sample.ShellLc7P35StressMpa, sample.ShellLc7P17StressMpa);
-                                db.RecordSurrogateCalibrationLog(new SurrogateCalibrationLogRecord
-                                {
-                                    SampleId = sid,
-                                    TrainingSampleCount = calAdded + runsAdded,
-                                    TrussMaterialCode = sample.TrussMaterialCode,
-                                    PredMassKg = pred.MassTotalKg,
-                                    ActualMassKg = sample.MassTotalKg,
-                                    PredLc2StressMpa = pred.Lc2StressMpa,
-                                    ActualLc2StressMpa = sample.Lc2StressMpa,
-                                    PredLc2DeflMm = pred.Lc2DeflectionMm,
-                                    ActualLc2DeflMm = sample.Lc2DeflectionMm,
-                                    PredLc7StressMpa = pred.WalkwayEvaluation.GoverningStressMpa,
-                                    ActualLc7StressMpa = actualLc7,
-                                    ErrMassPct = EngineeringDatabaseService.ComputeRelErrPct(pred.MassTotalKg, sample.MassTotalKg),
-                                    ErrLc2StressPct = EngineeringDatabaseService.ComputeRelErrPct(pred.Lc2StressMpa, sample.Lc2StressMpa),
-                                    ErrLc2DeflPct = EngineeringDatabaseService.ComputeRelErrPct(pred.Lc2DeflectionMm, sample.Lc2DeflectionMm),
-                                    ErrLc7Pct = actualLc7 > 1.0
-                                        ? EngineeringDatabaseService.ComputeRelErrPct(pred.WalkwayEvaluation.GoverningStressMpa, actualLc7)
-                                        : 0.0,
-                                    CreatedAtUtc = sample.CreatedAtUtc
-                                });
-                            }
+                                SampleId = sid,
+                                TrainingSampleCount = trainingCountBefore,
+                                TrussMaterialCode = sample.TrussMaterialCode,
+                                PredMassKg = preInsertPred.MassTotalKg,
+                                ActualMassKg = sample.MassTotalKg,
+                                PredLc2StressMpa = preInsertPred.Lc2StressMpa,
+                                ActualLc2StressMpa = sample.Lc2StressMpa,
+                                PredLc2DeflMm = preInsertPred.Lc2DeflectionMm,
+                                ActualLc2DeflMm = sample.Lc2DeflectionMm,
+                                PredLc7StressMpa = preInsertPred.WalkwayEvaluation.GoverningStressMpa,
+                                ActualLc7StressMpa = actualLc7,
+                                ErrMassPct = EngineeringDatabaseService.ComputeRelErrPct(preInsertPred.MassTotalKg, sample.MassTotalKg),
+                                ErrLc2StressPct = EngineeringDatabaseService.ComputeRelErrPct(preInsertPred.Lc2StressMpa, sample.Lc2StressMpa),
+                                ErrLc2DeflPct = EngineeringDatabaseService.ComputeRelErrPct(preInsertPred.Lc2DeflectionMm, sample.Lc2DeflectionMm),
+                                ErrLc7Pct = actualLc7 > 1.0
+                                    ? EngineeringDatabaseService.ComputeRelErrPct(preInsertPred.WalkwayEvaluation.GoverningStressMpa, actualLc7)
+                                    : 0.0,
+                                CreatedAtUtc = sample.CreatedAtUtc
+                            });
                         }
                     }
                     catch
@@ -532,21 +559,22 @@ public static class EngineeringDatabaseBackfillService
         var windPa = Math.Round(P("WIND_Q_PA", 125.0), 1);
         var standN = Math.Round(P("F_STAND_N", 3500.0), 0);
 
+        var runFolderName = Path.GetFileName(runDir);
         var trussE = P("TRUSS_E", 206000.0);
         var trussRho = P("TRUSS_RHO", 7.85e-9);
-        var trussMat = InferMaterialCode(trussE, trussRho, P("FAT_SIGMA_B", 490.0), isPlate: false, 1.0, 0.0);
+        var trussMat = InferMaterialCode(trussE, trussRho, P("FAT_SIGMA_B", 490.0), isPlate: false, 1.0, 0.0, runFolderName);
 
         var portalRho = P("PORTAL_RHO", 7.85e-9);
         var portalMat = portalRho < 4.5e-9 ? "6061-T6" : "Q355B";
 
         var guardE = P("GUARD_E", trussE);
         var guardRho = P("GUARD_RHO", trussRho);
-        var guardMat = InferMaterialCode(guardE, guardRho, 490.0, isPlate: false, 1.0, 0.0);
+        var guardMat = InferMaterialCode(guardE, guardRho, 490.0, isPlate: false, 1.0, 0.0, null);
 
         var plateRatio = P("PLATE_MAT_RATIO", 1.0);
         var dkEx = P("DK_EX_OVR", plateRatio < 0.5 ? 70000.0 : 206000.0);
         var dkAllow = P("DK_ALLOW_OVR", plateRatio < 0.5 ? 120.0 : 239.9);
-        var plateMat = InferMaterialCode(dkEx, plateRatio * 7.85e-9, 0.0, isPlate: true, plateRatio, dkAllow);
+        var plateMat = InferMaterialCode(dkEx, plateRatio * 7.85e-9, 0.0, isPlate: true, plateRatio, dkAllow, runFolderName);
 
         var target = new FiveDomainParameterTarget(
             ub, uh, ut, lb, lh, lt, c70, wt, tt, pm, pi,
@@ -817,21 +845,40 @@ public static class EngineeringDatabaseBackfillService
         return map;
     }
 
+    private static string NormalizeDirectoryPath(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path.Trim()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch
+        {
+            return path.Trim().TrimEnd('\\', '/');
+        }
+    }
+
     private static string InferMaterialCode(
         double elasticModulusMpa,
         double densityTonneMm3,
         double sigmaB,
         bool isPlate,
         double plateRatio,
-        double dkAllow)
+        double dkAllow,
+        string? runFolderNameHint = null)
     {
         if (elasticModulusMpa < 100000.0 || densityTonneMm3 < 4.5e-9 || (isPlate && plateRatio < 0.55))
         {
             if (isPlate)
             {
-                if (dkAllow > 1.0 && dkAllow <= 98.0) return "3003-H24";
-                if (dkAllow > 110.0 && dkAllow < 118.0) return "5083-H111";
+                // Catalog exact allowA: 3003=77.7, 5052-H32=108.1 (legacy default=120.0), 5083-H116=145.3 MPa
+                if (dkAllow > 1.0 && dkAllow <= 95.0) return "3003";
+                if (dkAllow >= 130.0) return "5083-H116";
                 return "5052-H32";
+            }
+            if (!string.IsNullOrWhiteSpace(runFolderNameHint) &&
+                runFolderNameHint.Contains("6061", StringComparison.OrdinalIgnoreCase))
+            {
+                return "6061-T6";
             }
             return sigmaB >= 295.0 ? "6082-T6" : "6061-T6";
         }
@@ -841,9 +888,16 @@ public static class EngineeringDatabaseBackfillService
             return dkAllow > 1.0 && dkAllow < 145.0 ? "316L" : "304";
         }
 
-        if (isPlate && dkAllow > 1.0 && dkAllow < 180.0) return "Q235B";
-        if (sigmaB >= 540.0) return "Q420B";
-        if (sigmaB >= 510.0) return "Q390B";
+        // APDL template writes FAT_SIGMA_B=490 for both Q355B and Q390B; default 490 -> Q355B unless folder hint says Q390.
+        // Catalog exact fu: Q235B=375, Q355B=470 (APDL fatigue 490), Q390B=490, Q420B=520, Q460C=550 MPa.
+        if ((isPlate && dkAllow > 1.0 && dkAllow < 180.0) || (sigmaB > 100.0 && sigmaB <= 420.0)) return "Q235B";
+        if (sigmaB >= 540.0) return "Q460C";
+        if (sigmaB >= 515.0) return "Q420B";
+        if (!string.IsNullOrWhiteSpace(runFolderNameHint) &&
+            runFolderNameHint.Contains("q390", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Q390B";
+        }
         return "Q355B";
     }
 
@@ -854,7 +908,12 @@ public static class EngineeringDatabaseBackfillService
         return lower.StartsWith("verify_final", StringComparison.Ordinal) ||
                lower.StartsWith("verify_unified", StringComparison.Ordinal) ||
                lower.StartsWith("smoke_", StringComparison.Ordinal) ||
-               lower.StartsWith("tmp_", StringComparison.Ordinal);
+               lower.StartsWith("tmp_", StringComparison.Ordinal) ||
+               lower.StartsWith("ch4_", StringComparison.Ordinal) ||
+               lower.StartsWith("ch3_", StringComparison.Ordinal) ||
+               lower.StartsWith("t5_", StringComparison.Ordinal) ||
+               lower.StartsWith("solid186_", StringComparison.Ordinal) ||
+               lower.StartsWith("mesh_", StringComparison.Ordinal);
     }
 
     public static string BuildChineseEngineeringTitle(FiveDomainParameterTarget target, bool hasShellLc7 = false, string? rawDirName = null)

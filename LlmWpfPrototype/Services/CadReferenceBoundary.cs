@@ -31,6 +31,10 @@ public static class CadReferenceBoundary
          string.Equals(fileName, ForkOriginFileName, StringComparison.OrdinalIgnoreCase) ||
          string.Equals(fileName, SolidWorksService.WorkingCopyParametricHealMarkerFileName, StringComparison.OrdinalIgnoreCase));
 
+    public static bool IsSolidWorksLockFileName(string? fileNameOrPath) =>
+        !string.IsNullOrWhiteSpace(fileNameOrPath) &&
+        Path.GetFileName(fileNameOrPath.Trim()).StartsWith("~$", StringComparison.Ordinal);
+
     public static void WriteForkOrigin(string workingFolder, string sourceWorkspaceFolder)
     {
         if (string.IsNullOrWhiteSpace(workingFolder) || string.IsNullOrWhiteSpace(sourceWorkspaceFolder))
@@ -220,6 +224,11 @@ public static class CadReferenceBoundary
         var result = new List<AssemblyFingerprint>();
         foreach (var file in Directory.EnumerateFiles(normalizedWorking, "*.sldasm", SearchOption.AllDirectories))
         {
+            if (IsSolidWorksLockFileName(file))
+            {
+                continue;
+            }
+
             var rel = Path.GetRelativePath(normalizedWorking, file);
             var segments = rel.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
             if (segments.Any(seg =>

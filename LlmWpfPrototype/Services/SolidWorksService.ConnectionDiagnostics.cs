@@ -726,7 +726,7 @@ public sealed partial class SolidWorksService
                 foreach (var file in Directory.EnumerateFiles(workingFolder, "*.sld*", SearchOption.AllDirectories))
                 {
                     var name = Path.GetFileName(file);
-                    if (!string.IsNullOrWhiteSpace(name))
+                    if (!string.IsNullOrWhiteSpace(name) && !CadReferenceBoundary.IsSolidWorksLockFileName(name))
                     {
                         names.Add(name);
                     }

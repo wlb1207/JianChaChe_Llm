@@ -1,0 +1,1 @@
+﻿id,trajectory_id,round_number,params_json,thought,guardrail_passed_initially,self_corrected,guardrail_violations,fea_sample_id,contour_observation,llm_reflection,llm_converged,ansys_elapsed_ms

@@ -43,6 +43,7 @@ public sealed record WalkwayPlateEvaluationResult(
     public bool StrengthPassed => PassedStrength;
     public bool ComfortDeflPassed => !HasComfortAdvisory && P35ComfortOk && P17ComfortOk;
     public double KickplateMassSavedVs4MmKg => Math.Max(0.0, Math.Round((4.0 - (double)PlateKickT) / 4.0 * 273.7 * (IsAluminum ? 2700.0 / 7850.0 : 1.0), 1));
+    public double KickplateApdlMassSavedVs4MmKg => Math.Max(0.0, Math.Round((4.0 - (double)PlateKickT) / 4.0 * 95.44 * (IsAluminum ? 2700.0 / 7850.0 : 1.0), 1));
     public string StrengthVerdict => PassedStrength ? "合格" : "超限";
 }
 

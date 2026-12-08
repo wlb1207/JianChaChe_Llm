@@ -19,6 +19,7 @@
     <Content Include="$(AppOutput)\Templates\*" CopyToOutputDirectory="Always" Link="Templates\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\APDL\*" CopyToOutputDirectory="Always" Link="APDL\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Assets\FiveDomain\*.png" CopyToOutputDirectory="Always" Link="Assets\FiveDomain\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Assets\CalculationBook\*.png" CopyToOutputDirectory="Always" Link="Assets\CalculationBook\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />

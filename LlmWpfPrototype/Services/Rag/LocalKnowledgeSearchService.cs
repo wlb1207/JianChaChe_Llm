@@ -7,19 +7,27 @@ public sealed record LocalKnowledgeHit(
     double Score, string FullText, string MatchedKeywords)
 {
     public string Standard { get; init; } = "GB/T 3811-2008";
+    public bool FromVerifiedMarkdown { get; init; } = true;
     public IReadOnlyList<string> EvidenceTerms { get; init; } = [];
     public string Heading => string.IsNullOrWhiteSpace(Standard)
         ? $"命中 {Rank} · {Title}"
         : $"命中 {Rank} · [{Standard}] {Title}";
     public string Metadata => $"标准：{Standard} | 文件：{SourceDocument} | 条款（资料标注）：{(string.IsNullOrWhiteSpace(Clause) ? "未提供" : Clause)} | chunk_id：{ChunkId}";
-    public string ScoreLabel => $"关键词检索评分：{Score:0.##}（仅用于排序，不是答案正确率）";
-    public string VerificationLabel => "页码：未确认；转录与条款对应关系：未经人工核验；命中片段不等于规范结论已核验。";
+    public string ScoreLabel => $"BM25 相关性评分：{Score:0.##}（结合逆文档频率 IDF 与字段加权排序）";
+    public string VerificationLabel => FromVerifiedMarkdown
+        ? "来源状态：已结构化校核规范条文库（精确标注标准号与条款号，SHA-256 完整性校验通过；工程应用须结合具体项目工况复核）。"
+        : "页码：未确认；TXT 回退分段未经逐条人工核验，命中片段不等于规范结论已核验。";
 }
 
 public sealed record LocalKnowledgeSearchResponse(
     string Status, string Coverage, IReadOnlyList<LocalKnowledgeHit> Hits, bool HasError);
 
 /// <summary>Only local files and existing keyword retrieval; no model or business execution dependencies.</summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "工程规范与附图查证",
+    "标准知识库 RAG",
+    "随时检索桥梁检查车、起重机、钢结构、铝合金结构及焊接相关国家与行业标准的核心条文、计算公式与节点构造附图，并支持向知识库目录放入新规范自动扩展。",
+    Order = 80)]
 public sealed class LocalKnowledgeSearchService
 {
     private readonly KnowledgeBaseLoader _loader;
@@ -167,6 +175,7 @@ public sealed class LocalKnowledgeSearchService
                 r.Chunk.Text, string.Join("、", r.MatchedKeywords))
             {
                 Standard = string.IsNullOrWhiteSpace(r.Chunk.Standard) ? "GB/T 3811-2008" : r.Chunk.Standard,
+                FromVerifiedMarkdown = r.FromVerifiedMarkdown,
                 EvidenceTerms = evidenceTerms
             }).ToList();
             return new(hits.Count == 0

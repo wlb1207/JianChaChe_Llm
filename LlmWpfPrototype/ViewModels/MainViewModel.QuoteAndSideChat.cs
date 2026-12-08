@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Text;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
@@ -7,16 +9,77 @@ using LlmWpfPrototype.Services.Rag;
 
 namespace LlmWpfPrototype.ViewModels;
 
+public sealed class SideChatQuotedSnippetViewModel : ObservableObject
+{
+    private string _indexBadge = "#1";
+
+    public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    public string FullText { get; init; } = string.Empty;
+    public string PreviewText { get; init; } = string.Empty;
+
+    public string IndexBadge
+    {
+        get => _indexBadge;
+        set => SetProperty(ref _indexBadge, value);
+    }
+}
+
+public sealed class SideChatThreadViewModel : ObservableObject
+{
+    private string _title = "追问 1";
+    private bool _isActive;
+    private bool _isBusy;
+    private string _statusText = string.Empty;
+    private string _inputDraft = string.Empty;
+
+    public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    public int SequenceNumber { get; init; } = 1;
+    public ObservableCollection<SideChatQuotedSnippetViewModel> PendingQuotes { get; } = [];
+    public ObservableCollection<ChatMessage> Messages { get; } = [];
+    internal CancellationTokenSource? ActiveCts { get; set; }
+
+    public string Title
+    {
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
+
+    public bool IsActive
+    {
+        get => _isActive;
+        set => SetProperty(ref _isActive, value);
+    }
+
+    public bool IsBusy
+    {
+        get => _isBusy;
+        set => SetProperty(ref _isBusy, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        set => SetProperty(ref _statusText, value ?? string.Empty);
+    }
+
+    public string InputDraft
+    {
+        get => _inputDraft;
+        set => SetProperty(ref _inputDraft, value ?? string.Empty);
+    }
+
+    public bool HasMessages => Messages.Count > 0;
+
+    public bool HasPendingQuotes => PendingQuotes.Count > 0;
+}
+
 public sealed partial class MainViewModel
 {
     private string _pendingQuotedText = string.Empty;
     private bool _isSideChatPanelExpanded;
-    private string _sideChatQuotedContext = string.Empty;
-    private string _sideChatInput = string.Empty;
-    private bool _isSideChatBusy;
-    private string _sideChatStatusText = string.Empty;
     private bool _isExpertReviewMode;
-    private CancellationTokenSource? _sideChatCts;
+    private int _sideChatThreadSeq;
+    private SideChatThreadViewModel _activeSideChatThread = null!;
 
     public RelayCommand SetConciseDecisionModeCommand { get; private set; } = null!;
     public RelayCommand SetExpertReviewModeCommand { get; private set; } = null!;
@@ -50,7 +113,35 @@ public sealed partial class MainViewModel
     public event Action? FocusSideChatInputRequested;
     public event Action? SideChatScrollToBottomRequested;
 
-    public ObservableCollection<ChatMessage> SideChatMessages { get; } = [];
+    public ObservableCollection<SideChatThreadViewModel> SideChatThreads { get; } = [];
+
+    public SideChatThreadViewModel ActiveSideChatThread
+    {
+        get => _activeSideChatThread;
+        private set
+        {
+            if (ReferenceEquals(_activeSideChatThread, value) || value is null)
+            {
+                return;
+            }
+
+            DetachActiveSideChatThreadEvents(_activeSideChatThread);
+            if (_activeSideChatThread is not null)
+            {
+                _activeSideChatThread.IsActive = false;
+            }
+
+            _activeSideChatThread = value;
+            _activeSideChatThread.IsActive = true;
+            AttachActiveSideChatThreadEvents(_activeSideChatThread);
+            NotifyAllActiveSideChatPropertiesChanged();
+            SideChatScrollToBottomRequested?.Invoke();
+        }
+    }
+
+    public ObservableCollection<ChatMessage> SideChatMessages => _activeSideChatThread.Messages;
+
+    public ObservableCollection<SideChatQuotedSnippetViewModel> SideChatQuotedItems => _activeSideChatThread.PendingQuotes;
 
     public RelayCommand<string> QuoteTextToMainInputCommand { get; private set; } = null!;
     public RelayCommand<ChatMessage> QuoteMessageToMainInputCommand { get; private set; } = null!;
@@ -60,7 +151,11 @@ public sealed partial class MainViewModel
     public RelayCommand<string> OpenSideChatWithQuoteCommand { get; private set; } = null!;
     public RelayCommand<ChatMessage> OpenSideChatWithMessageCommand { get; private set; } = null!;
     public RelayCommand ClearSideChatQuoteCommand { get; private set; } = null!;
+    public RelayCommand<SideChatQuotedSnippetViewModel> RemoveSideChatQuoteItemCommand { get; private set; } = null!;
     public RelayCommand ClearSideChatMessagesCommand { get; private set; } = null!;
+    public RelayCommand CreateNewSideChatThreadCommand { get; private set; } = null!;
+    public RelayCommand<SideChatThreadViewModel> SelectSideChatThreadCommand { get; private set; } = null!;
+    public RelayCommand<SideChatThreadViewModel> CloseSideChatThreadCommand { get; private set; } = null!;
     public AsyncRelayCommand SendSideChatCommand { get; private set; } = null!;
     public AsyncRelayCommand<string> SendSideChatQuickPromptCommand { get; private set; } = null!;
     public RelayCommand CancelSideChatCommand { get; private set; } = null!;
@@ -114,68 +209,54 @@ public sealed partial class MainViewModel
         }
     }
 
-    public string SideChatQuotedContext
-    {
-        get => _sideChatQuotedContext;
-        private set
-        {
-            var normalized = NormalizeQuotedSnippet(value);
-            if (SetProperty(ref _sideChatQuotedContext, normalized))
-            {
-                OnPropertyChanged(nameof(HasSideChatQuotedContext));
-                OnPropertyChanged(nameof(SideChatQuotedPreview));
-                SendSideChatCommand?.RaiseCanExecuteChanged();
-            }
-        }
-    }
+    public string SideChatQuotedContext =>
+        _activeSideChatThread.PendingQuotes.Count == 0
+            ? string.Empty
+            : string.Join("\n---\n", _activeSideChatThread.PendingQuotes.Select(q => q.FullText));
 
-    public bool HasSideChatQuotedContext => !string.IsNullOrWhiteSpace(_sideChatQuotedContext);
+    public bool HasSideChatQuotedContext => _activeSideChatThread.PendingQuotes.Count > 0;
 
-    public string SideChatQuotedPreview => BuildCompactQuotePreview(_sideChatQuotedContext, 180);
+    public string SideChatQuotedPreview => BuildCompactQuotePreview(SideChatQuotedContext, 180);
+
+    public string SideChatQuotedHeaderText =>
+        _activeSideChatThread.PendingQuotes.Count > 1
+            ? $"❝ 已叠加 {_activeSideChatThread.PendingQuotes.Count} 段引用片段（将合并对比解答）"
+            : "❝ 当前追问的引用片段";
 
     public string SideChatInput
     {
-        get => _sideChatInput;
+        get => _activeSideChatThread.InputDraft;
         set
         {
-            if (SetProperty(ref _sideChatInput, value ?? string.Empty))
+            var next = value ?? string.Empty;
+            if (!string.Equals(_activeSideChatThread.InputDraft, next, StringComparison.Ordinal))
             {
+                _activeSideChatThread.InputDraft = next;
+                OnPropertyChanged();
                 SendSideChatCommand?.RaiseCanExecuteChanged();
             }
         }
     }
 
-    public bool IsSideChatBusy
-    {
-        get => _isSideChatBusy;
-        private set
-        {
-            if (SetProperty(ref _isSideChatBusy, value))
-            {
-                SendSideChatCommand?.RaiseCanExecuteChanged();
-                SendSideChatQuickPromptCommand?.RaiseCanExecuteChanged();
-                CancelSideChatCommand?.RaiseCanExecuteChanged();
-            }
-        }
-    }
+    public bool IsSideChatBusy => _activeSideChatThread.IsBusy;
 
-    public string SideChatStatusText
-    {
-        get => _sideChatStatusText;
-        private set => SetProperty(ref _sideChatStatusText, value ?? string.Empty);
-    }
+    public string SideChatStatusText => _activeSideChatThread.StatusText;
 
-    public bool HasSideChatMessages => SideChatMessages.Count > 0;
+    public bool HasSideChatMessages => _activeSideChatThread.Messages.Count > 0;
 
-    public bool ShowSideChatEmptyState => SideChatMessages.Count == 0;
+    public bool ShowSideChatEmptyState => _activeSideChatThread.Messages.Count == 0;
+
+    public string SideChatThreadCountBadge => $"共 {SideChatThreads.Count} 个追问";
 
     private void InitializeQuoteAndSideChatCommands()
     {
-        SideChatMessages.CollectionChanged += (_, _) =>
+        SideChatThreads.CollectionChanged += (_, _) =>
         {
-            OnPropertyChanged(nameof(HasSideChatMessages));
-            OnPropertyChanged(nameof(ShowSideChatEmptyState));
+            OnPropertyChanged(nameof(SideChatThreadCountBadge));
         };
+
+        var initialThread = CreateSideChatThreadCore();
+        ActiveSideChatThread = initialThread;
 
         SetConciseDecisionModeCommand = new RelayCommand(() => IsExpertReviewMode = false);
         SetExpertReviewModeCommand = new RelayCommand(() => IsExpertReviewMode = true);
@@ -185,10 +266,8 @@ public sealed partial class MainViewModel
         {
             ExecuteOnUiThread(() =>
             {
-                SideChatQuotedContext = termTitle;
-                SideChatInput = askPrompt;
-                IsSideChatPanelExpanded = true;
-                StatusMessage = $"已选中专业术语「{termTitle}」，点击侧边栏发送按钮即可获取通俗+规范双解。";
+                OpenOrStackSideChatWithQuote(termTitle, prefillPrompt: askPrompt, preferNewThreadWhenDirty: true);
+                StatusMessage = $"已在侧边追问标签「{ActiveSideChatThread.Title}」中载入术语，点击追问即可获取通俗+规范双解。";
             });
         };
 
@@ -229,39 +308,92 @@ public sealed partial class MainViewModel
 
         OpenSideChatWithQuoteCommand = new RelayCommand<string>(selectedText =>
         {
-            var cleaned = NormalizeQuotedSnippet(selectedText);
-            if (!string.IsNullOrWhiteSpace(cleaned))
-            {
-                SideChatQuotedContext = cleaned;
-            }
-
-            IsSideChatPanelExpanded = true;
-            FocusSideChatInputRequested?.Invoke();
+            OpenOrStackSideChatWithQuote(selectedText, prefillPrompt: null, preferNewThreadWhenDirty: false);
         });
 
         OpenSideChatWithMessageCommand = new RelayCommand<ChatMessage>(msg =>
         {
-            if (msg is not null && !string.IsNullOrWhiteSpace(msg.Text))
-            {
-                SideChatQuotedContext = msg.Text;
-            }
-
-            IsSideChatPanelExpanded = true;
-            FocusSideChatInputRequested?.Invoke();
+            OpenOrStackSideChatWithQuote(msg?.Text, prefillPrompt: null, preferNewThreadWhenDirty: false);
         });
 
         ClearSideChatQuoteCommand = new RelayCommand(() =>
         {
-            SideChatQuotedContext = string.Empty;
+            _activeSideChatThread.PendingQuotes.Clear();
+            ReindexSideChatQuotes(_activeSideChatThread);
+        });
+
+        RemoveSideChatQuoteItemCommand = new RelayCommand<SideChatQuotedSnippetViewModel>(item =>
+        {
+            if (item is null) return;
+            _activeSideChatThread.PendingQuotes.Remove(item);
+            ReindexSideChatQuotes(_activeSideChatThread);
         });
 
         ClearSideChatMessagesCommand = new RelayCommand(() =>
         {
-            CancelSideChatInternal();
-            SideChatMessages.Clear();
-            SideChatQuotedContext = string.Empty;
-            SideChatInput = string.Empty;
-            SideChatStatusText = string.Empty;
+            CancelSideChatThread(_activeSideChatThread);
+            _activeSideChatThread.Messages.Clear();
+            _activeSideChatThread.PendingQuotes.Clear();
+            _activeSideChatThread.InputDraft = string.Empty;
+            _activeSideChatThread.StatusText = string.Empty;
+            _activeSideChatThread.Title = $"追问 {_activeSideChatThread.SequenceNumber}";
+            NotifyAllActiveSideChatPropertiesChanged();
+        });
+
+        CreateNewSideChatThreadCommand = new RelayCommand(() =>
+        {
+            // Reuse existing empty tab if current one is completely empty & untouched
+            if (_activeSideChatThread.Messages.Count == 0 &&
+                _activeSideChatThread.PendingQuotes.Count == 0 &&
+                string.IsNullOrWhiteSpace(_activeSideChatThread.InputDraft))
+            {
+                FocusSideChatInputRequested?.Invoke();
+                return;
+            }
+
+            var created = CreateSideChatThreadCore();
+            ActiveSideChatThread = created;
+            FocusSideChatInputRequested?.Invoke();
+        });
+
+        SelectSideChatThreadCommand = new RelayCommand<SideChatThreadViewModel>(thread =>
+        {
+            if (thread is null || !SideChatThreads.Contains(thread))
+            {
+                return;
+            }
+
+            ActiveSideChatThread = thread;
+            FocusSideChatInputRequested?.Invoke();
+        });
+
+        CloseSideChatThreadCommand = new RelayCommand<SideChatThreadViewModel>(thread =>
+        {
+            if (thread is null || !SideChatThreads.Contains(thread))
+            {
+                return;
+            }
+
+            CancelSideChatThread(thread);
+            if (SideChatThreads.Count <= 1)
+            {
+                thread.Messages.Clear();
+                thread.PendingQuotes.Clear();
+                thread.InputDraft = string.Empty;
+                thread.StatusText = string.Empty;
+                thread.Title = $"追问 {thread.SequenceNumber}";
+                NotifyAllActiveSideChatPropertiesChanged();
+                return;
+            }
+
+            var idx = SideChatThreads.IndexOf(thread);
+            var wasActive = ReferenceEquals(thread, _activeSideChatThread);
+            SideChatThreads.Remove(thread);
+            if (wasActive)
+            {
+                var nextIdx = Math.Clamp(idx - 1, 0, SideChatThreads.Count - 1);
+                ActiveSideChatThread = SideChatThreads[nextIdx];
+            }
         });
 
         SendSideChatCommand = new AsyncRelayCommand(
@@ -273,7 +405,7 @@ public sealed partial class MainViewModel
             _ => !IsSideChatBusy);
 
         CancelSideChatCommand = new RelayCommand(
-            CancelSideChatInternal,
+            () => CancelSideChatThread(_activeSideChatThread),
             () => IsSideChatBusy);
 
         QuoteSideChatReplyToMainCommand = new RelayCommand<ChatMessage>(msg =>
@@ -287,6 +419,162 @@ public sealed partial class MainViewModel
             StatusMessage = "已将侧边答疑结论引用回主输入框。";
             FocusUserInputRequested?.Invoke();
         });
+    }
+
+    private SideChatThreadViewModel CreateSideChatThreadCore()
+    {
+        var seq = ++_sideChatThreadSeq;
+        var thread = new SideChatThreadViewModel
+        {
+            SequenceNumber = seq,
+            Title = $"追问 {seq}"
+        };
+        SideChatThreads.Add(thread);
+        return thread;
+    }
+
+    /// <summary>
+    /// Smart stacking logic:
+    /// - If the active side-chat thread already has answered messages, is currently streaming,
+    ///   or holds an unsent draft from a different question, automatically stack a fresh tab
+    ///   so the previous side-chat thread is never overwritten.
+    /// - If the active side-chat thread is clean/empty (no messages & no conflicting draft),
+    ///   stack multiple quote snippets onto the same thread so the user can compare several excerpts together.
+    /// </summary>
+    private void OpenOrStackSideChatWithQuote(string? rawQuote, string? prefillPrompt, bool preferNewThreadWhenDirty)
+    {
+        var cleaned = NormalizeQuotedSnippet(rawQuote);
+        var current = _activeSideChatThread;
+
+        var needsNewThread = current.Messages.Count > 0 ||
+                             current.IsBusy ||
+                             (current.PendingQuotes.Count > 0 && !string.IsNullOrWhiteSpace(current.InputDraft)) ||
+                             (preferNewThreadWhenDirty && (current.PendingQuotes.Count > 0 || !string.IsNullOrWhiteSpace(current.InputDraft)));
+
+        if (needsNewThread)
+        {
+            var nextThread = CreateSideChatThreadCore();
+            ActiveSideChatThread = nextThread;
+            current = nextThread;
+        }
+
+        if (!string.IsNullOrWhiteSpace(cleaned))
+        {
+            var alreadyExists = current.PendingQuotes.Any(q =>
+                string.Equals(q.FullText, cleaned, StringComparison.Ordinal));
+            if (!alreadyExists)
+            {
+                current.PendingQuotes.Add(new SideChatQuotedSnippetViewModel
+                {
+                    FullText = cleaned,
+                    PreviewText = BuildCompactQuotePreview(cleaned, 125)
+                });
+                ReindexSideChatQuotes(current);
+            }
+
+            if (current.Title == $"追问 {current.SequenceNumber}")
+            {
+                current.Title = BuildSideChatThreadTitle(current.SequenceNumber, cleaned);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(prefillPrompt))
+        {
+            current.InputDraft = prefillPrompt.Trim();
+            OnPropertyChanged(nameof(SideChatInput));
+            SendSideChatCommand?.RaiseCanExecuteChanged();
+        }
+
+        IsSideChatPanelExpanded = true;
+        FocusSideChatInputRequested?.Invoke();
+    }
+
+    private static string BuildSideChatThreadTitle(int seq, string seedText)
+    {
+        var compact = BuildCompactQuotePreview(seedText, 12)
+            .Replace("❝", string.Empty, StringComparison.Ordinal)
+            .Replace("「", string.Empty, StringComparison.Ordinal)
+            .Replace("」", string.Empty, StringComparison.Ordinal)
+            .Trim();
+        return string.IsNullOrWhiteSpace(compact) ? $"追问 {seq}" : $"{seq}·{compact}";
+    }
+
+    private static void ReindexSideChatQuotes(SideChatThreadViewModel thread)
+    {
+        for (int i = 0; i < thread.PendingQuotes.Count; i++)
+        {
+            thread.PendingQuotes[i].IndexBadge = $"#{i + 1}";
+        }
+    }
+
+    private void AttachActiveSideChatThreadEvents(SideChatThreadViewModel? thread)
+    {
+        if (thread is null) return;
+        thread.Messages.CollectionChanged += OnActiveSideChatMessagesChanged;
+        thread.PendingQuotes.CollectionChanged += OnActiveSideChatQuotesChanged;
+        thread.PropertyChanged += OnActiveSideChatThreadPropertyChanged;
+    }
+
+    private void DetachActiveSideChatThreadEvents(SideChatThreadViewModel? thread)
+    {
+        if (thread is null) return;
+        thread.Messages.CollectionChanged -= OnActiveSideChatMessagesChanged;
+        thread.PendingQuotes.CollectionChanged -= OnActiveSideChatQuotesChanged;
+        thread.PropertyChanged -= OnActiveSideChatThreadPropertyChanged;
+    }
+
+    private void OnActiveSideChatMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(HasSideChatMessages));
+        OnPropertyChanged(nameof(ShowSideChatEmptyState));
+    }
+
+    private void OnActiveSideChatQuotesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(SideChatQuotedContext));
+        OnPropertyChanged(nameof(HasSideChatQuotedContext));
+        OnPropertyChanged(nameof(SideChatQuotedPreview));
+        OnPropertyChanged(nameof(SideChatQuotedHeaderText));
+        SendSideChatCommand?.RaiseCanExecuteChanged();
+    }
+
+    private void OnActiveSideChatThreadPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SideChatThreadViewModel.IsBusy))
+        {
+            OnPropertyChanged(nameof(IsSideChatBusy));
+            SendSideChatCommand?.RaiseCanExecuteChanged();
+            SendSideChatQuickPromptCommand?.RaiseCanExecuteChanged();
+            CancelSideChatCommand?.RaiseCanExecuteChanged();
+        }
+        else if (e.PropertyName == nameof(SideChatThreadViewModel.StatusText))
+        {
+            OnPropertyChanged(nameof(SideChatStatusText));
+        }
+        else if (e.PropertyName == nameof(SideChatThreadViewModel.InputDraft))
+        {
+            OnPropertyChanged(nameof(SideChatInput));
+            SendSideChatCommand?.RaiseCanExecuteChanged();
+        }
+    }
+
+    private void NotifyAllActiveSideChatPropertiesChanged()
+    {
+        OnPropertyChanged(nameof(ActiveSideChatThread));
+        OnPropertyChanged(nameof(SideChatMessages));
+        OnPropertyChanged(nameof(SideChatQuotedItems));
+        OnPropertyChanged(nameof(SideChatQuotedContext));
+        OnPropertyChanged(nameof(HasSideChatQuotedContext));
+        OnPropertyChanged(nameof(SideChatQuotedPreview));
+        OnPropertyChanged(nameof(SideChatQuotedHeaderText));
+        OnPropertyChanged(nameof(SideChatInput));
+        OnPropertyChanged(nameof(IsSideChatBusy));
+        OnPropertyChanged(nameof(SideChatStatusText));
+        OnPropertyChanged(nameof(HasSideChatMessages));
+        OnPropertyChanged(nameof(ShowSideChatEmptyState));
+        SendSideChatCommand?.RaiseCanExecuteChanged();
+        SendSideChatQuickPromptCommand?.RaiseCanExecuteChanged();
+        CancelSideChatCommand?.RaiseCanExecuteChanged();
     }
 
     private static void RunOnSideChatUiThread(Action action)
@@ -335,11 +623,12 @@ public sealed partial class MainViewModel
         return true;
     }
 
-    private void CancelSideChatInternal()
+    private static void CancelSideChatThread(SideChatThreadViewModel? thread)
     {
+        if (thread is null) return;
         try
         {
-            _sideChatCts?.Cancel();
+            thread.ActiveCts?.Cancel();
         }
         catch (ObjectDisposedException)
         {
@@ -348,39 +637,70 @@ public sealed partial class MainViewModel
 
     private async Task SendSideChatCoreAsync(string? overridePrompt)
     {
-        if (IsSideChatBusy)
+        var thread = _activeSideChatThread;
+        if (thread.IsBusy)
         {
             return;
         }
 
-        var rawQuestion = (overridePrompt ?? SideChatInput ?? string.Empty).Trim();
-        var activeQuote = SideChatQuotedContext;
+        var rawQuestion = (overridePrompt ?? thread.InputDraft ?? string.Empty).Trim();
+        var activeQuotes = thread.PendingQuotes
+            .Select(q => q.FullText)
+            .Where(q => !string.IsNullOrWhiteSpace(q))
+            .ToList();
+
         if (string.IsNullOrWhiteSpace(rawQuestion))
         {
-            if (string.IsNullOrWhiteSpace(activeQuote))
+            if (activeQuotes.Count == 0)
             {
                 return;
             }
 
-            rawQuestion = "请用通俗易懂的方式详细解释这段内容是什么意思，涉及的工程概念和判断依据有哪些？";
+            rawQuestion = activeQuotes.Count > 1
+                ? "请用通俗易懂的方式逐一解释我叠加引用的这几段内容，并对比它们之间的工程关联与判断依据。"
+                : "请用通俗易懂的方式详细解释这段内容是什么意思，涉及的工程概念和判断依据有哪些？";
         }
 
         if (overridePrompt is null)
         {
-            SideChatInput = string.Empty;
+            thread.InputDraft = string.Empty;
         }
 
-        var displayUserText = !string.IsNullOrWhiteSpace(activeQuote) && SideChatMessages.Count == 0
-            ? $"> 引用：{BuildCompactQuotePreview(activeQuote, 120)}\n\n{rawQuestion}"
-            : rawQuestion;
+        if (thread.Title == $"追问 {thread.SequenceNumber}")
+        {
+            thread.Title = BuildSideChatThreadTitle(
+                thread.SequenceNumber,
+                activeQuotes.Count > 0 ? activeQuotes[0] : rawQuestion);
+        }
 
-        SideChatMessages.Add(new ChatMessage
+        string displayUserText;
+        if (activeQuotes.Count == 1)
+        {
+            displayUserText = $"> 引用：{BuildCompactQuotePreview(activeQuotes[0], 120)}\n\n{rawQuestion}";
+        }
+        else if (activeQuotes.Count > 1)
+        {
+            var quoteLines = activeQuotes.Select((q, idx) => $"> 引用 #{idx + 1}：{BuildCompactQuotePreview(q, 110)}");
+            displayUserText = $"{string.Join("\n", quoteLines)}\n\n{rawQuestion}";
+        }
+        else
+        {
+            displayUserText = rawQuestion;
+        }
+
+        // Consume pending quotes into this turn so subsequent turns in the same thread stay crisp & uncluttered
+        thread.PendingQuotes.Clear();
+
+        thread.Messages.Add(new ChatMessage
         {
             IsUser = true,
             RoleDisplay = "您",
             Text = displayUserText
         });
-        SideChatScrollToBottomRequested?.Invoke();
+        if (ReferenceEquals(thread, _activeSideChatThread))
+        {
+            SideChatScrollToBottomRequested?.Invoke();
+        }
 
         var streamingReply = new ChatMessage
         {
@@ -388,19 +708,20 @@ public sealed partial class MainViewModel
             RoleDisplay = "侧边答疑助手",
             Text = string.Empty
         };
-        SideChatMessages.Add(streamingReply);
+        thread.Messages.Add(streamingReply);
 
         var cts = new CancellationTokenSource();
-        _sideChatCts?.Dispose();
-        _sideChatCts = cts;
-        IsSideChatBusy = true;
-        SideChatStatusText = "正在为您梳理通俗解释...";
+        thread.ActiveCts?.Dispose();
+        thread.ActiveCts = cts;
+        thread.IsBusy = true;
+        thread.StatusText = "正在为您梳理通俗解释...";
 
         var streamBuf = new StringBuilder();
+        var combinedQuotes = string.Join("\n---\n", activeQuotes);
         try
         {
-            var systemPrompt = BuildSideChatSystemPrompt(activeQuote);
-            var userPrompt = BuildSideChatUserPrompt(rawQuestion, activeQuote);
+            var systemPrompt = BuildSideChatSystemPrompt(activeQuotes);
+            var userPrompt = BuildSideChatUserPrompt(thread, rawQuestion, activeQuotes);
 
             var answer = await _llmService.CompleteAgentPromptAsync(
                 systemPrompt,
@@ -414,7 +735,10 @@ public sealed partial class MainViewModel
                     RunOnSideChatUiThread(() =>
                     {
                         streamingReply.Text = snapshot;
-                        SideChatScrollToBottomRequested?.Invoke();
+                        if (ReferenceEquals(thread, _activeSideChatThread))
+                        {
+                            SideChatScrollToBottomRequested?.Invoke();
+                        }
                     });
                 },
                 cancellationToken: cts.Token);
@@ -429,14 +753,17 @@ public sealed partial class MainViewModel
             }
 
             var contextualFigures = ContextualDiagramAdvisorService.SelectRelevantFigures(
-                $"{activeQuote}\n{rawQuestion}",
+                $"{combinedQuotes}\n{rawQuestion}",
                 finalReply,
                 maxFigures: 1);
 
             streamingReply.Text = finalReply;
             streamingReply.ContextualFigures = contextualFigures;
-            SideChatStatusText = string.Empty;
-            SideChatScrollToBottomRequested?.Invoke();
+            thread.StatusText = string.Empty;
+            if (ReferenceEquals(thread, _activeSideChatThread))
+            {
+                SideChatScrollToBottomRequested?.Invoke();
+            }
         }
         catch (OperationCanceledException)
         {
@@ -445,27 +772,30 @@ public sealed partial class MainViewModel
                 ? "已停止本次侧边答疑。"
                 : $"{partial}\n\n> *（已手动停止生成）*";
             streamingReply.IsFailureOrCancelled = true;
-            SideChatStatusText = "已停止";
+            thread.StatusText = "已停止";
         }
         catch (Exception ex)
         {
             streamingReply.Text = $"侧边答疑暂不可用：{ex.Message}\n\n提示：请检查右上角大模型在线状态与 API Key 配置，或将疑问引用回主对话。";
             streamingReply.IsFailureOrCancelled = true;
-            SideChatStatusText = "调用失败";
+            thread.StatusText = "调用失败";
         }
         finally
         {
-            IsSideChatBusy = false;
-            if (ReferenceEquals(_sideChatCts, cts))
+            thread.IsBusy = false;
+            if (ReferenceEquals(thread.ActiveCts, cts))
             {
-                _sideChatCts = null;
+                thread.ActiveCts = null;
             }
             cts.Dispose();
-            SideChatScrollToBottomRequested?.Invoke();
+            if (ReferenceEquals(thread, _activeSideChatThread))
+            {
+                SideChatScrollToBottomRequested?.Invoke();
+            }
         }
     }
 
-    private string BuildSideChatSystemPrompt(string pinnedQuote)
+    private string BuildSideChatSystemPrompt(IReadOnlyList<string> pinnedQuotes)
     {
         var dash = WelcomeDashboard;
         var five = ActiveProject?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
@@ -482,29 +812,41 @@ public sealed partial class MainViewModel
         sb.AppendLine($"- 额定载重：{five.RatedLiveLoadKg:0} kg（中部 50% + 左右悬臂端各 25%）");
         sb.AppendLine($"- 四部位用材：主桁架 {five.TrussMaterialCode} · 门架 {five.PortalMaterialCode} · 护栏 {five.GuardrailMaterialCode} · 走道板 {five.EffectivePlateMaterialCode}");
         sb.AppendLine($"- 主弦截面：上弦杆 {dash.UpperChord.SpecText}，下弦杆 {dash.LowerChord.SpecText}");
-        if (!string.IsNullOrWhiteSpace(pinnedQuote))
+        if (pinnedQuotes.Count == 1)
         {
             sb.AppendLine();
             sb.AppendLine("【用户当前划词引用并看不懂的片段】");
-            sb.AppendLine(pinnedQuote);
+            sb.AppendLine(pinnedQuotes[0]);
+        }
+        else if (pinnedQuotes.Count > 1)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"【用户叠加引用的 {pinnedQuotes.Count} 段片段（请结合全部片段对照解答）】");
+            for (int i = 0; i < pinnedQuotes.Count; i++)
+            {
+                sb.AppendLine($"[引用 #{i + 1}] {pinnedQuotes[i]}");
+            }
         }
 
         return sb.ToString();
     }
 
-    private string BuildSideChatUserPrompt(string currentQuestion, string pinnedQuote)
+    private static string BuildSideChatUserPrompt(
+        SideChatThreadViewModel thread,
+        string currentQuestion,
+        IReadOnlyList<string> pinnedQuotes)
     {
         var sb = new StringBuilder();
-        // Include up to 6 prior completed messages from SideChatMessages (excluding the just-added user + empty assistant bubbles)
-        var history = SideChatMessages
-            .Take(Math.Max(0, SideChatMessages.Count - 2))
+        // Include up to 6 prior completed messages from this thread (excluding the just-added user + empty assistant bubbles)
+        var history = thread.Messages
+            .Take(Math.Max(0, thread.Messages.Count - 2))
             .Where(m => !string.IsNullOrWhiteSpace(m.Text) && !m.IsFailureReply)
             .TakeLast(6)
             .ToList();
 
         if (history.Count > 0)
         {
-            sb.AppendLine("【本轮侧边追问前文】");
+            sb.AppendLine("【本侧边追问标签的前文对话】");
             foreach (var h in history)
             {
                 var role = h.IsUser ? "用户" : "助手";
@@ -514,9 +856,13 @@ public sealed partial class MainViewModel
             sb.AppendLine();
         }
 
-        if (!string.IsNullOrWhiteSpace(pinnedQuote) && history.Count == 0)
+        if (pinnedQuotes.Count == 1)
         {
             sb.AppendLine($"针对上述引用片段，用户追问：{currentQuestion}");
+        }
+        else if (pinnedQuotes.Count > 1)
+        {
+            sb.AppendLine($"针对上述叠加引用的 {pinnedQuotes.Count} 段片段，用户追问：{currentQuestion}");
         }
         else
         {

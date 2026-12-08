@@ -406,6 +406,53 @@ public static class ContextualDiagramAdvisorService
         "你好", "您好", "嗨", "hi", "hello", "在吗", "测试", "谢谢", "好的", "明白了", "知道了", "ok"
     ];
 
+    private static readonly string[] CapabilityInquiryMarkers =
+    [
+        "还可以做什么",
+        "还能做什么",
+        "你能做什么",
+        "你可以做什么",
+        "能做什么",
+        "可以做什么",
+        "有什么功能",
+        "有哪些功能",
+        "都能干什么",
+        "还能干什么",
+        "还能干嘛",
+        "能干嘛",
+        "解释当前能力",
+        "介绍你的功能",
+        "介绍一下功能",
+        "系统能力",
+        "你是谁",
+        "怎么用"
+    ];
+
+    private static bool IsCapabilityOrGreetingOnlyInput(string trimmedUser)
+    {
+        if (string.IsNullOrWhiteSpace(trimmedUser))
+        {
+            return false;
+        }
+
+        if (GreetingOnlyInputs.Any(g => string.Equals(trimmedUser, g, StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        // Stay silent on pure meta/capability inquiries (e.g., "还可以做什么？") unless the user explicitly mentions a figure/standard.
+        var asksDiagramOrStandard =
+            trimmedUser.Contains("图", StringComparison.Ordinal) ||
+            trimmedUser.Contains("示意", StringComparison.Ordinal) ||
+            trimmedUser.Contains("断面", StringComparison.Ordinal) ||
+            trimmedUser.Contains("GB", StringComparison.OrdinalIgnoreCase) ||
+            trimmedUser.Contains("JT", StringComparison.OrdinalIgnoreCase);
+
+        return !asksDiagramOrStandard &&
+               trimmedUser.Length <= 24 &&
+               CapabilityInquiryMarkers.Any(m => trimmedUser.Contains(m, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static bool IsExplicitGalleryRequest(string? userInput)
     {
         if (string.IsNullOrWhiteSpace(userInput))
@@ -440,7 +487,7 @@ public static class ContextualDiagramAdvisorService
             return [];
         }
 
-        if (GreetingOnlyInputs.Any(g => string.Equals(trimmedUser, g, StringComparison.OrdinalIgnoreCase)))
+        if (IsCapabilityOrGreetingOnlyInput(trimmedUser))
         {
             return [];
         }

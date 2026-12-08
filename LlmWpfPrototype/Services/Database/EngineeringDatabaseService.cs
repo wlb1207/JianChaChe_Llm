@@ -15,10 +15,20 @@ namespace LlmWpfPrototype.Services.Database;
 /// CBR case library, ReAct cross-project memory, and surrogate calibration audit store.
 /// Single local file (engineering_experience.db) in WAL mode — coexists 100% compatibly with JSON project storage.
 /// </summary>
+[LlmWpfPrototype.Services.Chat.SystemCapability(
+    "工程经验数据库与指纹缓存",
+    "数据沉淀与检索",
+    "本地 SQLite 工程经验库自动沉淀历史四维实算样本、疲劳热点与优化轨迹，支持同参数 0 秒指纹缓存复用、相似/反事实案例检索与代理模型库外误差持续审计。",
+    Order = 60)]
 public sealed class EngineeringDatabaseService
 {
     public const string DefaultFileName = "engineering_experience.db";
     public const string SchemaVersion = "1.0.0";
+    /// <summary>
+    /// Strict Pure-4D single-template predicate (Beam + 29 SHELL181 plates + prestressed modal f1)
+    /// used to isolate legacy beam-only calibration/backfill rows from PI-GP, CBR, ReAct memory, and default UI.
+    /// </summary>
+    public const string Pure4DSqlPredicate = "(shell_elems >= 7000 AND modal_f1_hz > 0.1)";
 
     private static readonly Lazy<EngineeringDatabaseService> DefaultInstance =
         new(() => new EngineeringDatabaseService(ResolveDefaultDatabasePath(), autoSeedOnInit: true));
@@ -35,8 +45,28 @@ public sealed class EngineeringDatabaseService
     private readonly string _dbPath;
     private readonly string _connectionString;
     private int _cacheHitCount;
+    private long _feaSamplesRevision;
+    private long _lastDbStampTicks;
+    private long _lastDbStampCheckTickMs;
 
     public string DatabasePath => _dbPath;
+
+    /// <summary>
+    /// Raised outside the internal lock whenever FEA samples, cache hits, calibration logs, or trajectories change.
+    /// </summary>
+    public event Action? DataChanged;
+
+    private void NotifyDataChanged()
+    {
+        try
+        {
+            DataChanged?.Invoke();
+        }
+        catch
+        {
+            // Never allow UI listeners to break database persistence.
+        }
+    }
 
     public EngineeringDatabaseService(string dbFilePath, bool autoSeedOnInit = true)
     {
@@ -391,10 +421,14 @@ INSERT OR IGNORE INTO schema_meta(key, value) VALUES ('cache_hit_count', '0');
         CorrosionEnvironmentLevel corrosion = CorrosionEnvironmentLevel.Moderate,
         string? templateSha256 = null)
     {
-        var trussCode = (string.IsNullOrWhiteSpace(target.TrussMaterialCode) ? "Q355B" : target.TrussMaterialCode).Trim().ToUpperInvariant();
-        var portalCode = (string.IsNullOrWhiteSpace(target.PortalMaterialCode) ? "Q355B" : target.PortalMaterialCode).Trim().ToUpperInvariant();
-        var guardCode = (string.IsNullOrWhiteSpace(target.GuardrailMaterialCode) ? trussCode : target.GuardrailMaterialCode).Trim().ToUpperInvariant();
-        var plateCode = target.EffectivePlateMaterialCode.Trim().ToUpperInvariant();
+        var trussCode = VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(
+            string.IsNullOrWhiteSpace(target.TrussMaterialCode) ? "Q355B" : target.TrussMaterialCode).ToUpperInvariant();
+        var portalCode = VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(
+            string.IsNullOrWhiteSpace(target.PortalMaterialCode) ? "Q355B" : target.PortalMaterialCode).ToUpperInvariant();
+        var guardCode = VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(
+            string.IsNullOrWhiteSpace(target.GuardrailMaterialCode) ? trussCode : target.GuardrailMaterialCode).ToUpperInvariant();
+        var plateCode = VehicleMaterialCatalogService.NormalizeMaterialCodeAlias(
+            target.EffectivePlateMaterialCode).ToUpperInvariant();
         var tpl = (string.IsNullOrWhiteSpace(templateSha256) ? FiveDomainApdlVerificationService.ReviewedTemplateSha256 : templateSha256).Trim().ToUpperInvariant();
         var windPa = target.WindPressurePa <= 0 ? 125.0 : target.WindPressurePa;
         var standN = target.StandingLoadN <= 100.0 ? 3500.0 : target.StandingLoadN;
@@ -789,14 +823,24 @@ ORDER BY CASE family WHEN 'Steel' THEN 0 WHEN 'Aluminum' THEN 1 ELSE 2 END, code
     public bool DeleteFeaSample(long sampleId)
     {
         if (sampleId <= 0) return false;
+        bool deleted;
         lock (_sync)
         {
             using var conn = OpenConnection();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "DELETE FROM fea_samples WHERE id = $id;";
             cmd.Parameters.AddWithValue("$id", sampleId);
-            return cmd.ExecuteNonQuery() > 0;
+            deleted = cmd.ExecuteNonQuery() > 0;
+            if (deleted)
+            {
+                Interlocked.Increment(ref _feaSamplesRevision);
+            }
         }
+        if (deleted)
+        {
+            NotifyDataChanged();
+        }
+        return deleted;
     }
 
     private static void BindMaterialParams(SqliteCommand cmd, EngineeringMaterialSpec m, string sourceKind)
@@ -837,6 +881,8 @@ ORDER BY CASE family WHEN 'Steel' THEN 0 WHEN 'Aluminum' THEN 1 ELSE 2 END, code
         bool recordHitIfFound = false)
     {
         var fp = ComputeParameterFingerprint(target, corrosion, templateSha256);
+        FeaSampleRecord? foundRec = null;
+        var hitRecorded = false;
         lock (_sync)
         {
             using var conn = OpenConnection();
@@ -850,6 +896,14 @@ ORDER BY CASE family WHEN 'Steel' THEN 0 WHEN 'Aluminum' THEN 1 ELSE 2 END, code
             }
 
             var rec = ReadFeaSample(reader);
+            // Isolate legacy beam-only rows from serving as cache hits for the current 4D Beam+29-Shell template when Pure-4D samples exist.
+            var isCurrent4DTemplate = string.IsNullOrWhiteSpace(templateSha256) ||
+                string.Equals(templateSha256, FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase);
+            if (isCurrent4DTemplate && (rec.ShellElementCount < 7000 || rec.ModalF1Hz <= 0.1) && HasEnoughPure4DSamples(conn, 3))
+            {
+                return null;
+            }
+
             if (requireModal && rec.ModalF1Hz <= 0.01)
             {
                 return null;
@@ -863,6 +917,7 @@ ORDER BY CASE family WHEN 'Steel' THEN 0 WHEN 'Aluminum' THEN 1 ELSE 2 END, code
             if (recordHitIfFound)
             {
                 _cacheHitCount++;
+                hitRecorded = true;
                 using var upd = conn.CreateCommand();
                 upd.CommandText = """
 INSERT INTO schema_meta(key, value) VALUES ('cache_hit_count', $cnt)
@@ -872,8 +927,14 @@ ON CONFLICT(key) DO UPDATE SET value = excluded.value;
                 upd.ExecuteNonQuery();
             }
 
-            return rec;
+            foundRec = rec;
         }
+
+        if (hitRecorded)
+        {
+            NotifyDataChanged();
+        }
+        return foundRec;
     }
 
     public bool SampleExistsByFingerprint(string fingerprint)
@@ -980,10 +1041,14 @@ ON CONFLICT(param_fingerprint) DO UPDATE SET
     shell_lc7_p35_wrel_mm = CASE WHEN excluded.shell_lc7_p35_wrel_mm > 0 THEN excluded.shell_lc7_p35_wrel_mm ELSE fea_samples.shell_lc7_p35_wrel_mm END,
     shell_lc7_p17_mpa = CASE WHEN excluded.shell_lc7_p17_mpa > 0 THEN excluded.shell_lc7_p17_mpa ELSE fea_samples.shell_lc7_p17_mpa END,
     shell_lc7_p17_wrel_mm = CASE WHEN excluded.shell_lc7_p17_wrel_mm > 0 THEN excluded.shell_lc7_p17_wrel_mm ELSE fea_samples.shell_lc7_p17_wrel_mm END,
+    shell_lc7_p11_mpa = CASE WHEN excluded.shell_lc7_p11_mpa > 0 THEN excluded.shell_lc7_p11_mpa ELSE fea_samples.shell_lc7_p11_mpa END,
+    shell_lc7_p18_mpa = CASE WHEN excluded.shell_lc7_p18_mpa > 0 THEN excluded.shell_lc7_p18_mpa ELSE fea_samples.shell_lc7_p18_mpa END,
+    shell_lc7_p16_mpa = CASE WHEN excluded.shell_lc7_p16_mpa > 0 THEN excluded.shell_lc7_p16_mpa ELSE fea_samples.shell_lc7_p16_mpa END,
     shell_lc7_passed = excluded.shell_lc7_passed,
     modal_f1_hz = CASE WHEN excluded.modal_f1_hz > 0 THEN excluded.modal_f1_hz ELSE fea_samples.modal_f1_hz END,
     modal_f2_hz = CASE WHEN excluded.modal_f2_hz > 0 THEN excluded.modal_f2_hz ELSE fea_samples.modal_f2_hz END,
     modal_f3_hz = CASE WHEN excluded.modal_f3_hz > 0 THEN excluded.modal_f3_hz ELSE fea_samples.modal_f3_hz END,
+    fatigue_class = CASE WHEN excluded.fatigue_k3 > 0 THEN excluded.fatigue_class ELSE fea_samples.fatigue_class END,
     fatigue_k3 = CASE WHEN excluded.fatigue_k3 > 0 THEN excluded.fatigue_k3 ELSE fea_samples.fatigue_k3 END,
     fatigue_k4 = CASE WHEN excluded.fatigue_k4 > 0 THEN excluded.fatigue_k4 ELSE fea_samples.fatigue_k4 END,
     fatigue_delta_s_mpa = CASE WHEN excluded.fatigue_delta_s_mpa > 0 THEN excluded.fatigue_delta_s_mpa ELSE fea_samples.fatigue_delta_s_mpa END,
@@ -1050,8 +1115,12 @@ INSERT INTO fea_fatigue_hotspots(
             }
 
             tx.Commit();
-            return sampleId;
+            Interlocked.Increment(ref _feaSamplesRevision);
+            sample.Id = sampleId;
         }
+
+        NotifyDataChanged();
+        return sample.Id;
     }
 
     /// <summary>
@@ -1107,7 +1176,8 @@ INSERT INTO fea_fatigue_hotspots(
             WindPressurePa = t.WindPressurePa <= 0 ? 125.0 : t.WindPressurePa,
             StandingLoadN = t.StandingLoadN <= 100 ? 3500.0 : t.StandingLoadN,
             CorrosionLevel = report.CorrosionLevel,
-            FatigueWorkClass = report.FatigueReport?.WorkClass ?? "E4",
+            FatigueWorkClass = FatigueAndModalEvaluationService.NormalizeWorkClass(
+                !string.IsNullOrWhiteSpace(report.FatigueReport?.WorkClass) ? report.FatigueReport.WorkClass : report.RequestedFatigueWorkClass),
             MassTotalKg = report.MassTotalKg,
             DeltaMassKg = report.DeltaMassKg,
             DeltaMassPct = report.DeltaMassPct,
@@ -1260,8 +1330,11 @@ SELECT last_insert_rowid();
             cmd.Parameters.AddWithValue("$ed", log.ErrLc2DeflPct);
             cmd.Parameters.AddWithValue("$e7", log.ErrLc7Pct);
             cmd.Parameters.AddWithValue("$ts", log.CreatedAtUtc.ToString("O"));
-            return Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            log.Id = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
+
+        NotifyDataChanged();
+        return log.Id;
     }
 
     public long UpsertDesignCase(DesignCaseRecord designCase)
@@ -1317,6 +1390,7 @@ SELECT id FROM design_cases WHERE case_code = $code;
         long totalElapsedMs = 0)
     {
         ArgumentNullException.ThrowIfNull(trajectory);
+        long trajectoryIdResult;
         lock (_sync)
         {
             using var conn = OpenConnection();
@@ -1394,8 +1468,11 @@ INSERT INTO optimization_rounds (
             }
 
             tx.Commit();
-            return trajId;
+            trajectoryIdResult = trajId;
         }
+
+        NotifyDataChanged();
+        return trajectoryIdResult;
     }
 
     public long RecordCadSyncAudit(CadSyncAuditRecord audit)
@@ -1431,8 +1508,17 @@ SELECT last_insert_rowid();
         }
     }
 
+    private static bool HasEnoughPure4DSamples(SqliteConnection conn, int minCount = 3)
+    {
+        using var c = conn.CreateCommand();
+        c.CommandText = $"SELECT COUNT(*) FROM fea_samples WHERE {Pure4DSqlPredicate};";
+        var count = Convert.ToInt32(c.ExecuteScalar(), CultureInfo.InvariantCulture);
+        return count >= minCount;
+    }
+
     /// <summary>
     /// Loop 2: Returns real ANSYS samples matching the same truss material family for IDW local residual calibration.
+    /// Automatically isolates legacy beam-only records whenever Pure-4D verified samples exist.
     /// </summary>
     public IReadOnlyList<FeaSampleRecord> QuerySamplesForIdwCalibration(string trussMaterialCode, int maxCandidates = 60)
     {
@@ -1441,10 +1527,11 @@ SELECT last_insert_rowid();
         {
             var list = new List<FeaSampleRecord>();
             using var conn = OpenConnection();
+            var pureFilter = HasEnoughPure4DSamples(conn, 3) ? $" AND {Pure4DSqlPredicate}" : string.Empty;
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = """
+            cmd.CommandText = $"""
 SELECT * FROM fea_samples
-WHERE mass_total_kg > 500 AND lc2_stress_mpa > 5 AND lc2_defl_mm > 1
+WHERE mass_total_kg > 500 AND lc2_stress_mpa > 5 AND lc2_defl_mm > 1{pureFilter}
 ORDER BY CASE WHEN UPPER(truss_mat) = UPPER($mat) THEN 0 ELSE 1 END,
          CASE source_kind WHEN 'ansys_live' THEN 0 WHEN 'lhs_doe' THEN 1 WHEN 'ansys_backfill' THEN 2 ELSE 3 END,
          created_at_utc DESC
@@ -1462,6 +1549,64 @@ LIMIT $lim;
                     list.Add(sample);
                 }
             }
+            return list;
+        }
+    }
+
+    /// <summary>
+    /// Fast zero-SQL O(1) revision token for invalidating in-memory PI-GP Cholesky caches whenever FEA samples change.
+    /// Tracks in-process mutations atomically and refreshes external file-write timestamps at most once every 2 seconds.
+    /// </summary>
+    public string GetFeaSamplesRevisionToken()
+    {
+        var rev = Interlocked.Read(ref _feaSamplesRevision);
+        var nowMs = Environment.TickCount64;
+        var lastCheck = Interlocked.Read(ref _lastDbStampCheckTickMs);
+        var stamp = Interlocked.Read(ref _lastDbStampTicks);
+        if (lastCheck == 0 || nowMs - lastCheck > 2000)
+        {
+            try
+            {
+                stamp = File.Exists(_dbPath) ? File.GetLastWriteTimeUtc(_dbPath).Ticks : 0L;
+            }
+            catch
+            {
+                stamp = 0L;
+            }
+            Interlocked.Exchange(ref _lastDbStampTicks, stamp);
+            Interlocked.Exchange(ref _lastDbStampCheckTickMs, nowMs);
+        }
+        return $"{rev}:{stamp}";
+    }
+
+    /// <summary>
+    /// Returns verified FEA samples for Physics-Informed Gaussian Process (PI-GP) residual training.
+    /// Queries up to a generous recency-first pool (id DESC) so newly inserted samples past 400 rows
+    /// are never silently dropped before template/quality/diversity selection; final selection is sorted
+    /// deterministically by id ASC inside PI-GP for reproducible Cholesky factorization.
+    /// </summary>
+    public IReadOnlyList<FeaSampleRecord> QuerySamplesForGpTraining(int maxSamples = 400)
+    {
+        lock (_sync)
+        {
+            var list = new List<FeaSampleRecord>();
+            using var conn = OpenConnection();
+            using var cmd = conn.CreateCommand();
+            var fetchCap = Math.Clamp(Math.Max(maxSamples * 10, 4000), 100, 20000);
+            cmd.CommandText = """
+SELECT * FROM fea_samples
+WHERE mass_total_kg > 500 AND lc2_stress_mpa > 5 AND lc2_defl_mm > 1
+ORDER BY id DESC
+LIMIT $lim;
+""";
+            cmd.Parameters.AddWithValue("$lim", fetchCap);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                list.Add(ReadFeaSample(r));
+            }
+            // Return in deterministic id ASC order for callers expecting chronological order
+            list.Reverse();
             return list;
         }
     }
@@ -1505,9 +1650,17 @@ LIMIT $lim;
         var reqTruss = VehicleMaterialCatalogService.GetMaterial(targetTrussMatCode, "Q355B");
         var reqPlate = VehicleMaterialCatalogService.GetMaterial(targetPlateMatCode, "Q355B");
 
+        var usePure4D = false;
+        lock (_sync)
+        {
+            using var chkConn = OpenConnection();
+            usePure4D = HasEnoughPure4DSamples(chkConn, 3);
+        }
+
         var samples = QuerySamples(new FeaSampleQueryFilter
         {
             CompliantOnly = compliantOnly,
+            Pure4DOnly = usePure4D,
             Limit = 200
         });
 
@@ -1597,14 +1750,15 @@ LIMIT $lim;
         lock (_sync)
         {
             using var conn = OpenConnection();
-            // 1. Historical non-compliant real FEA samples
+            var pureNegFilter = HasEnoughPure4DSamples(conn, 3) ? $" AND {Pure4DSqlPredicate}" : string.Empty;
+            // 1. Historical non-compliant real FEA samples (isolated to Pure-4D when available)
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = """
+                cmd.CommandText = $"""
 SELECT scheme_label, truss_mat, plate_mat, upper_b, upper_h, upper_t, plate_mid_t, live_load_kg, wind_pa,
        mass_total_kg, lc2_stress_mpa, lc2_defl_mm, shell_lc7_passed, safety_passed, compliance_verdict
 FROM fea_samples
-WHERE compliance_passed = 0
+WHERE compliance_passed = 0{pureNegFilter}
 ORDER BY CASE WHEN UPPER(truss_mat) = UPPER($mat) THEN 0 ELSE 1 END, created_at_utc DESC
 LIMIT 2;
 """;
@@ -1703,6 +1857,11 @@ LIMIT 2;
             if (filter.CompliantOnly)
             {
                 where.Add("compliance_passed = 1");
+            }
+
+            if (filter.Pure4DOnly)
+            {
+                where.Add(Pure4DSqlPredicate);
             }
 
             if (filter.MinLiveLoadKg.HasValue)
@@ -1805,6 +1964,8 @@ LIMIT $lim;
             }
 
             summary.TotalSamples = CountSql("SELECT COUNT(*) FROM fea_samples;");
+            summary.Pure4DSamples = CountSql($"SELECT COUNT(*) FROM fea_samples WHERE {Pure4DSqlPredicate};");
+            summary.LegacyBeamSamples = Math.Max(0, summary.TotalSamples - summary.Pure4DSamples);
             summary.CompliantSamples = CountSql("SELECT COUNT(*) FROM fea_samples WHERE compliance_passed = 1;");
             summary.NonCompliantSamples = summary.TotalSamples - summary.CompliantSamples;
             summary.CalibrationSamples = CountSql("SELECT COUNT(*) FROM fea_samples WHERE source_kind = 'calibration';");
@@ -1825,8 +1986,15 @@ LIMIT $lim;
             if (summary.CalibrationLogCount > 0)
             {
                 using var errCmd = conn.CreateCommand();
-                errCmd.CommandText = """
-SELECT AVG(ABS(err_mass_pct)), AVG(ABS(err_lc2_stress_pct)), AVG(ABS(err_lc2_defl_pct))
+                errCmd.CommandText = summary.Pure4DSamples > 0
+                    ? $"""
+SELECT AVG(ABS(l.err_mass_pct)), AVG(ABS(l.err_lc2_stress_pct)), AVG(ABS(l.err_lc2_defl_pct)), COUNT(*)
+FROM surrogate_calibration_logs l
+JOIN fea_samples s ON s.id = l.sample_id
+WHERE {Pure4DSqlPredicate.Replace("shell_elems", "s.shell_elems").Replace("modal_f1_hz", "s.modal_f1_hz")};
+"""
+                    : """
+SELECT AVG(ABS(err_mass_pct)), AVG(ABS(err_lc2_stress_pct)), AVG(ABS(err_lc2_defl_pct)), COUNT(*)
 FROM surrogate_calibration_logs;
 """;
                 using var er = errCmd.ExecuteReader();
@@ -1835,6 +2003,10 @@ FROM surrogate_calibration_logs;
                     summary.MeanMassErrPct = er.IsDBNull(0) ? 0.0 : Math.Round(er.GetDouble(0), 2);
                     summary.MeanLc2StressErrPct = er.IsDBNull(1) ? 0.0 : Math.Round(er.GetDouble(1), 2);
                     summary.MeanLc2DeflErrPct = er.IsDBNull(2) ? 0.0 : Math.Round(er.GetDouble(2), 2);
+                    if (summary.Pure4DSamples > 0 && !er.IsDBNull(3))
+                    {
+                        summary.CalibrationLogCount = er.GetInt32(3);
+                    }
                 }
             }
 

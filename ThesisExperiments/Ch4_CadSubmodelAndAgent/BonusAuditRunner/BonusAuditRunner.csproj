@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AppOutput>E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows</AppOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="LlmWpfPrototype" HintPath="$(AppOutput)\LlmWpfPrototype.dll" />
+    <Reference Include="SolidWorks.Interop.sldworks">
+      <HintPath>E:\反力架\反力架\三六重工v2\packages\SolidWorks.Interop.sldworks.30.5.1\lib\SolidWorks.Interop.sldworks.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swconst">
+      <HintPath>E:\反力架\反力架\三六重工v2\packages\SolidWorks.Interop.swconst.30.5.1\lib\SolidWorks.Interop.swconst.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Content Include="$(AppOutput)\Config\*.json" CopyToOutputDirectory="PreserveNewest" Link="Config\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\DisclosurePolicy\*.json" CopyToOutputDirectory="PreserveNewest" Link="DisclosurePolicy\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Templates\*" CopyToOutputDirectory="PreserveNewest" Link="Templates\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\APDL\*" CopyToOutputDirectory="PreserveNewest" Link="APDL\%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Data\*.json" CopyToOutputDirectory="PreserveNewest" Link="Data\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+</Project>

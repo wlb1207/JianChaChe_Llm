@@ -1,0 +1,19 @@
+﻿case_id,short_label,display_name,category,truss_mat,portal_mat,guardrail_mat,plate_mat,chord_spec,affected_domains,affected_parts,affected_instances,dim_updates,dim_ok,mat_ok,mat_updated_parts,mat_failed_parts,sw_asm_mass_kg,sw_struct_mass_kg,sw_truss_kg,sw_portal_kg,sw_plate_kg,sw_guard_kg,sw_hw_kg,apdl_veh_mass_kg,apdl_susp_mass_kg,apdl_lc2_stress_mpa,apdl_lc2_defl_mm,apdl_modal_f1_hz,apdl_pass,interf_count,interf_vol_cm3,oem_dup_vol_cm3,asm_feat_err,part_feat_err,part_feat_warn,screenshot_png,notes,sw_delta_kg,sw_delta_pct,apdl_delta_kg,apdl_delta_pct,delta_pct_gap_pp,mass_offset_kg,delta_interf_count,delta_interf_vol_cm3,delta_interf_vol_pct,delta_oem_dup_cm3,delta_net_mod_cm3
+C0_BASE_Q355B,"C0
+全钢基准
+70×70×5",全钢基准方案 (Q355B 70×70×5),全钢基准,Q355B,Q355B,Q355B,Q355B,U:70x70x5 / L:70x70x5,0,3,3,0,True,True,113,0,6526.86,6524.5,4201.7,739.6,1375.5,207.7,3.21,6086.34,5587.65,111.46,15.2,1.271,True,183,14579.689,11108.508,0,0,0,E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch4_CadSubmodelAndAgent\sw_screenshots\C0_BASE_Q355B_iso.png,基准母版零改动（3根直方管无损自愈 + 113/113国标Q355B材质同步）,0.0,0.0,0.0,0.0,0.0,440.52,0,0.0,0.0,0.0,0.0
+C1_STEEL_WALL_T4,"C1
+纯壁厚减薄
+70×70×4",纯壁厚减薄轻量化 (Q355B 主弦/端柱 4mm),纯壁厚优化,Q355B,Q355B,Q355B,Q355B,U:70x70x4 / L:70x70x4,3,11,32,30,True,True,113,0,6312.94,6310.5,3987.8,739.6,1375.5,207.7,3.21,5841.69,5343.0,115.2,16.71,1.23,True,183,14573.52,11108.508,0,0,0,,外廓70×70完全锁定仅内腔缩薄（含自愈管3-方管70），绝对零新增干涉,-213.92,-3.28,-244.65,-4.02,0.74,471.25,0,-6.169,-0.04,0.0,-6.169
+C2_HYBRID_AL5052,"C2
+钢铝混材
+5052铝板",钢铝混材走道方案 (Q355B骨架 + 5052-H32 5mm铝板),钢铝混材,Q355B,Q355B,Q355B,5052-H32,U:70x70x5 / L:70x70x5,1,11,45,14,True,True,113,0,5723.52,5721.1,4209.5,739.6,564.4,207.7,3.21,5464.46,4965.77,104.8,14.41,1.3,True,187,14591.386,11108.508,0,0,0,,5052-H32铝花纹板由4mm加厚至5mm实现单域大减重，仅+11.7cm³(+0.08%)微量边缘贴触,-803.34,-12.31,-621.88,-10.22,2.09,259.06,4,11.697,0.08,0.0,11.697
+C3_RECT_70x80_2400KG,"C3
+矩形强轴
+70×80×5","矩形强轴提载方案 (70×80×5 + 5083铝板, 2400kg)",矩形强轴+提载,Q355B,Q355B,Q355B,5083-H116,U:70x80x5 / L:70x80x5,7,65,404,100,True,True,113,0,5603.38,5601.1,4059.3,778.1,556.1,207.7,3.21,5410.36,4857.69,124.4,17.47,1.37,True,215,13984.156,10108.742,0,0,0,E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch4_CadSubmodelAndAgent\sw_screenshots\C3_RECT_70x80_2400KG_iso.png,7域404实例100项尺寸+门架肋联动全通过；总ΔV=-595.5 cm³（含OEM重叠腹杆减薄-999.8 cm³，剥离后真实改型净增量仅+404.2 cm³）,-923.48,-14.15,-675.98,-11.11,3.04,193.02,32,-595.533,-4.08,-999.766,404.233
+C4_COAST_80x80_5083,"C4
+重腐蚀全8域
+80×80×6",重腐蚀全8域强化 (80×80×6 + 红管/门架肋联动 + 5083),全8域联动+重腐蚀,Q355B,Q355B,Q355B,5083-H116,U:80x80x6 / L:80x80x6,8,67,416,104,True,True,113,0,6659.22,6656.92,5025.33,778.06,645.87,207.66,3.21,6406.77,5854.1,117.83,15.25,1.389,True,231,17215.376,13033.982,0,0,0,E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch4_CadSubmodelAndAgent\sw_screenshots\C4_COAST_80x80_5083_iso.png,全8域416实例104尺寸+红管长度补偿+门架肋双联动0错；总ΔV=+2635.7 cm³中73.1%(+1925.5 cm³)为OEM重叠腹杆壁厚5→6mm放大，真实净增量+710.2 cm³,132.36,2.03,320.43,5.26,3.23,252.45,48,2635.687,18.08,1925.474,710.213
+C5_AL6082_LIGHT_90x6,"C5
+全铝6082
+90×90×6",全铝极端轻量化 (6082-T6桁架 90×90×6 + 5052铝板),全铝极限轻量化,6082-T6,Q355B,6082-T6,5052-H32,U:90x90x6 / L:90x90x6,4,22,77,46,True,True,113,0,3007.31,3004.91,1629.51,739.55,564.42,71.42,3.21,2753.19,2254.49,61.03,24.65,1.473,True,286,15214.146,11108.508,0,0,0,E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch4_CadSubmodelAndAgent\sw_screenshots\C5_AL6082_LIGHT_90x6_iso.png,全铝极限减重-53.9%（vs ANSYS -54.8%）；H=90mm超出85mm建议界引发+634.5cm³端面接触，实证实装制造警示,-3519.55,-53.92,-3333.15,-54.76,0.84,254.12,103,634.457,4.35,0.0,634.457

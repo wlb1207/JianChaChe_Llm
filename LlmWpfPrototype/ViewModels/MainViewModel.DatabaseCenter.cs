@@ -5,6 +5,7 @@ using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
 
@@ -73,10 +74,13 @@ public sealed partial class MainViewModel
     private string _dbSelectedMaterialFilter = "全部";
     private string _dbSelectedSourceFilter = "全部";
     private bool _dbCompliantOnlyFilter;
+    private bool _dbPure4DOnlyFilter = true;
     private string _dbSearchKeyword = string.Empty;
     private bool _isDatabaseCenterBusy;
     private string _databaseCenterStatusText = "就绪 · 本地嵌入式 SQLite（WAL 模式，单文件零部署）";
     private EngineeringDbSummary _dbSummary = new();
+    private EngineeringDatabaseService? _subscribedEngineeringDb;
+    private int _dbAutoRefreshScheduled;
 
     public Func<string?>? SelectMaterialQuoteCsvPathHandler { get; set; }
 
@@ -85,7 +89,7 @@ public sealed partial class MainViewModel
     public ObservableCollection<DatabaseMaterialRowViewModel> DatabaseMaterialRows { get; } = [];
 
     public IReadOnlyList<string> DbMaterialFilterOptions { get; } =
-        ["全部", "Q355B", "Q390B", "Q235B", "6061-T6", "6082-T6", "5052-H32", "5083-H111", "3003-H24", "304", "316L"];
+        ["全部", "Q355B", "Q390B", "Q235B", "6061-T6", "6082-T6", "5052-H32", "5083-H116", "3003", "304", "316L"];
 
     public IReadOnlyList<string> DbSourceFilterOptions { get; } =
         ["全部", "ansys_live", "ansys_backfill", "calibration", "lhs_doe"];
@@ -107,6 +111,7 @@ public sealed partial class MainViewModel
     public void SetEngineeringDatabaseForTests(EngineeringDatabaseService db)
     {
         _engineeringDatabaseOverride = db;
+        AttachDatabaseChangeSubscription();
         RefreshDatabaseCenterData();
     }
 
@@ -180,6 +185,18 @@ public sealed partial class MainViewModel
         }
     }
 
+    public bool DbPure4DOnlyFilter
+    {
+        get => _dbPure4DOnlyFilter;
+        set
+        {
+            if (SetProperty(ref _dbPure4DOnlyFilter, value))
+            {
+                RefreshDatabaseSampleListOnly();
+            }
+        }
+    }
+
     public string DbSearchKeyword
     {
         get => _dbSearchKeyword;
@@ -212,26 +229,35 @@ public sealed partial class MainViewModel
         private set => SetProperty(ref _databaseCenterStatusText, value);
     }
 
-    public string DatabaseSummaryBadge =>
-        _dbSummary.TotalSamples > 0 ? $"工程数据库 ({_dbSummary.TotalSamples})" : "工程数据库";
+    public string DatabaseSummaryBadge => _dbSummary.Pure4DSamples > 0 && _dbSummary.LegacyBeamSamples > 0
+        ? $"工程数据库 ({_dbSummary.Pure4DSamples}四维)"
+        : (_dbSummary.TotalSamples > 0 ? $"工程数据库 ({_dbSummary.TotalSamples})" : "工程数据库");
 
-    public string DbKpiTotalSamplesText => $"{_dbSummary.TotalSamples}";
-    public string DbKpiSamplesSubText => $"合规 {_dbSummary.CompliantSamples} · 超限 {_dbSummary.NonCompliantSamples}";
+    public string DbKpiTotalSamplesText => _dbSummary.Pure4DSamples > 0
+        ? $"{_dbSummary.Pure4DSamples}"
+        : $"{_dbSummary.TotalSamples}";
+    public string DbKpiSamplesSubText => _dbSummary.Pure4DSamples > 0 && _dbSummary.LegacyBeamSamples > 0
+        ? $"纯四维 {_dbSummary.Pure4DSamples} · 旧归档 {_dbSummary.LegacyBeamSamples}"
+        : $"合规 {_dbSummary.CompliantSamples} · 超限 {_dbSummary.NonCompliantSamples}";
     public string DbKpiCacheHitText => $"{_dbSummary.CacheHitCount}";
     public string DbKpiCasesSubText => $"{_dbSummary.CaseCount} 案例 · {_dbSummary.TrajectoryCount} ReAct";
     public string DbKpiMapeText => _dbSummary.CalibrationLogCount > 0
         ? $"{_dbSummary.MeanLc2StressErrPct:0.0}% / {_dbSummary.MeanLc2DeflErrPct:0.0}%"
         : "待积累";
     public string DbKpiMapeSubText => _dbSummary.CalibrationLogCount > 0
-        ? $"应力/挠度误差 ({_dbSummary.CalibrationLogCount}次)"
+        ? $"PI-GP 库外误差 ({_dbSummary.CalibrationLogCount}次)"
         : "实算后自动审计";
     public string DbKpiSeedMetaText =>
         $"基础库：{_dbSummary.MaterialCount}材质 · {_dbSummary.StandardSectionCount}国标型钢 · {_dbSummary.CadPartCount}CAD件 · 7国标(47项) · {_dbSummary.DbFileSizeKb:0.0}KB";
 
-    public string DbSamplesCountHeader => $"当前筛选命中 {DatabaseSampleRows.Count} 条 FEA 实算样本";
+    public string DbSamplesCountHeader => _dbPure4DOnlyFilter && _dbSummary.Pure4DSamples > 0
+        ? $"当前筛选命中 {DatabaseSampleRows.Count} 条纯净四维 FEA 真值（已隔离 {_dbSummary.LegacyBeamSamples} 条早期纯梁归档）"
+        : $"当前筛选命中 {DatabaseSampleRows.Count} 条 FEA 实算样本（含历史纯梁归档）";
 
     private void InitializeDatabaseCenterCommands()
     {
+        AttachDatabaseChangeSubscription();
+
         ToggleDatabaseCenterCommand = new RelayCommand(() =>
         {
             IsDatabaseCenterPanelExpanded = !IsDatabaseCenterPanelExpanded;
@@ -440,13 +466,15 @@ public sealed partial class MainViewModel
         try
         {
             var db = ActiveEngineeringDatabase;
+            var usePure4D = _dbPure4DOnlyFilter && _dbSummary.Pure4DSamples > 0;
             var samples = db.QuerySamples(new FeaSampleQueryFilter
             {
                 MaterialFilter = _dbSelectedMaterialFilter,
                 SourceKindFilter = _dbSelectedSourceFilter,
                 CompliantOnly = _dbCompliantOnlyFilter,
+                Pure4DOnly = usePure4D,
                 SearchKeyword = _dbSearchKeyword,
-                Limit = 80
+                Limit = 120
             });
 
             DatabaseSampleRows.Clear();
@@ -467,9 +495,24 @@ public sealed partial class MainViewModel
                 var safeTag = s.OverturningK2 > 0.1
                     ? $"抗倾覆 K2={s.OverturningK2:0.00}"
                     : "静力标定";
-                var lc7Tag = s.ShellLc7P35StressMpa > 0.1
-                    ? $" · LC7 {Math.Max(s.ShellLc7P35StressMpa, s.ShellLc7P17StressMpa):0.0} MPa"
+                var lc7AuditDb = FiveDomainApdlVerificationService.EvaluateShellLc7(s);
+                var lc7Max = lc7AuditDb.MaxStressMpa;
+                var lc7Tag = lc7Max > 0.1
+                    ? $" · LC7 {lc7Max:0.0} MPa"
                     : string.Empty;
+                var failHint = string.Empty;
+                if (!s.CompliancePassed)
+                {
+                    var verdict = (s.ComplianceVerdict ?? string.Empty).Trim();
+                    if ((!s.ShellLc7Passed || (lc7AuditDb.HasShellModel && !lc7AuditDb.Passed)) && lc7Max > 0.1)
+                        failHint = $"（LC7 {lc7AuditDb.VerdictSummary}）";
+                    else if (!string.IsNullOrWhiteSpace(verdict) && verdict.Length <= 26)
+                        failHint = $"（{verdict}）";
+                    else if (s.Lc2DeflectionMm > (VehicleMaterialCatalogService.GetMaterial(s.TrussMaterialCode, "Q355B").IsAluminum ? 29.4 : 18.4))
+                        failHint = "（LC2悬臂挠度超限）";
+                    else
+                        failHint = "（触发规范红线）";
+                }
 
                 DatabaseSampleRows.Add(new DatabaseSampleRowViewModel
                 {
@@ -484,7 +527,7 @@ public sealed partial class MainViewModel
                     ComplianceBadgeFg = s.CompliancePassed ? "#FF15803D" : "#FFB91C1C",
                     SpecLine = s.CompactSpecLine,
                     MetricsLine = s.CompactMetricsLine,
-                    CostAndSafetyLine = $"估算造价 {costWan} · {safeTag}{lc7Tag}"
+                    CostAndSafetyLine = $"造价 {costWan} · {safeTag}{lc7Tag}{failHint}"
                 });
             }
 
@@ -585,6 +628,62 @@ public sealed partial class MainViewModel
         else
         {
             StatusMessage = "请先在左侧选择或新建一个项目方案，再载入数据库样本参数。";
+        }
+    }
+
+    private void AttachDatabaseChangeSubscription()
+    {
+        var current = ActiveEngineeringDatabase;
+        if (ReferenceEquals(_subscribedEngineeringDb, current))
+        {
+            return;
+        }
+
+        if (_subscribedEngineeringDb is not null)
+        {
+            _subscribedEngineeringDb.DataChanged -= OnEngineeringDatabaseDataChanged;
+        }
+
+        _subscribedEngineeringDb = current;
+        _subscribedEngineeringDb.DataChanged += OnEngineeringDatabaseDataChanged;
+    }
+
+    private void OnEngineeringDatabaseDataChanged()
+    {
+        if (Interlocked.Exchange(ref _dbAutoRefreshScheduled, 1) != 0)
+        {
+            return;
+        }
+
+        void ApplyRefresh()
+        {
+            Interlocked.Exchange(ref _dbAutoRefreshScheduled, 0);
+            try
+            {
+                if (_isDatabaseCenterPanelExpanded)
+                {
+                    RefreshDatabaseCenterData();
+                }
+                else
+                {
+                    _dbSummary = ActiveEngineeringDatabase.GetSummary();
+                    NotifyDatabaseSummaryChanged();
+                }
+            }
+            catch
+            {
+                // Keep UI responsive even if database is momentarily busy.
+            }
+        }
+
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.HasShutdownStarted && !dispatcher.HasShutdownFinished)
+        {
+            dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)ApplyRefresh);
+        }
+        else
+        {
+            ApplyRefresh();
         }
     }
 

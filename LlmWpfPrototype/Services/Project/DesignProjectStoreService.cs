@@ -147,7 +147,8 @@ public sealed class DesignProjectStoreService
         // If source already has materialized CAD files on disk, copy them so the forked branch starts from the exact modified 3D geometry!
         if (!string.IsNullOrWhiteSpace(source.WorkspaceFolder) &&
             Directory.Exists(source.WorkspaceFolder) &&
-            Directory.EnumerateFiles(source.WorkspaceFolder, "*.SLD*", SearchOption.AllDirectories).Any())
+            Directory.EnumerateFiles(source.WorkspaceFolder, "*.SLD*", SearchOption.AllDirectories)
+                .Any(file => !CadReferenceBoundary.IsSolidWorksLockFileName(file)))
         {
             try
             {
@@ -782,7 +783,8 @@ public sealed class DesignProjectStoreService
                 IsDefaultProject = true,
                 WorkspaceFolder = _defaultWorkingModelFolder,
                 IsWorkspaceMaterialized = Directory.Exists(_defaultWorkingModelFolder) &&
-                                          Directory.EnumerateFiles(_defaultWorkingModelFolder, "*.SLD*", SearchOption.AllDirectories).Any(),
+                                          Directory.EnumerateFiles(_defaultWorkingModelFolder, "*.SLD*", SearchOption.AllDirectories)
+                                              .Any(file => !CadReferenceBoundary.IsSolidWorksLockFileName(file)),
                 CurrentVersionNumber = 0,
                 UpperChord = MemberSectionSpecRecord.CreateBaseline("upper_chord", "上弦杆"),
                 LowerChord = MemberSectionSpecRecord.CreateBaseline("lower_chord", "下弦杆"),
@@ -1052,7 +1054,8 @@ public sealed class DesignProjectStoreService
             if (rel.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                 .Any(seg => string.Equals(seg, "backup", StringComparison.OrdinalIgnoreCase) ||
                             string.Equals(seg, "初始模型", StringComparison.OrdinalIgnoreCase)) ||
-                CadReferenceBoundary.IsWorkspaceMetadataFileName(file.Name))
+                CadReferenceBoundary.IsWorkspaceMetadataFileName(file.Name) ||
+                CadReferenceBoundary.IsSolidWorksLockFileName(file.Name))
             {
                 continue;
             }

@@ -1194,7 +1194,7 @@
                                         FocusVisualStyle="{x:Null}"
                                         VerticalAlignment="Center"
                                         Command="{Binding ToggleDatabaseCenterCommand}"
-                                        ToolTip="点击打开/关闭右侧「工程知识与 FEA 经验数据库中心」（SQLite WAL 十表样本库 / CBR 案例检索 / 代理模型误差追踪 / 工程台账导出）">
+                                        ToolTip="点击打开/关闭右侧「工程知识与 FEA 经验数据库中心」（主显纯净四维真值样本数；展开可查看旧版纯梁归档、CBR 案例、PI-GP 库外误差追踪与 CSV 台账导出）">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="DbPillBorder"
@@ -4202,6 +4202,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -4265,9 +4266,132 @@
                     </DockPanel>
                 </Border>
 
-                <!-- 置顶引用上下文 + 一键快捷追问胶囊 -->
+                <!-- 多侧边追问标签条（支持同时叠加多个独立追问，互不顶掉、随时切换） -->
                 <Border Grid.Row="1"
-                        Margin="10,10,10,0"
+                        Background="#FFF1F5F9"
+                        BorderBrush="#FFE2E8F0"
+                        BorderThickness="0,0,0,1"
+                        Padding="8,6">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Margin="6,0,0,0"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                ToolTip="新建并叠加一个独立的侧边追问标签"
+                                Command="{Binding CreateNewSideChatThreadCommand}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="NewSideTabBg"
+                                            Background="#FFE0F2FE"
+                                            BorderBrush="#FF7DD3FC"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="7,3.5">
+                                        <TextBlock Text="＋ 新追问"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#FF0369A1" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="NewSideTabBg" Property="Background" Value="#FFBAE6FD" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding SideChatThreads}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="SideTabPill"
+                                                Margin="0,0,5,0"
+                                                Background="White"
+                                                BorderBrush="#FFCBD5E1"
+                                                BorderThickness="1"
+                                                CornerRadius="7"
+                                                Padding="7,3,4,3"
+                                                TextElement.Foreground="#FF334155">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Cursor="Hand"
+                                                        FocusVisualStyle="{x:Null}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Padding="0"
+                                                        ToolTip="{Binding Title}"
+                                                        Command="{Binding DataContext.SelectSideChatThreadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Ellipse x:Name="BusyDot"
+                                                                         Width="6"
+                                                                         Height="6"
+                                                                         Margin="0,0,4,0"
+                                                                         Fill="#FF38BDF8"
+                                                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                                                <TextBlock x:Name="SideTabTitle"
+                                                                           Text="{Binding Title}"
+                                                                           FontSize="10.8"
+                                                                           MaxWidth="112"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                                <Button Margin="4,0,0,0"
+                                                        Width="15"
+                                                        Height="15"
+                                                        Cursor="Hand"
+                                                        FocusVisualStyle="{x:Null}"
+                                                        ToolTip="关闭此追问标签"
+                                                        Command="{Binding DataContext.CloseSideChatThreadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="CloseTabBg" CornerRadius="4" Background="Transparent">
+                                                                <TextBlock x:Name="CloseTabX"
+                                                                           Text="×"
+                                                                           FontSize="11"
+                                                                           Opacity="0.75"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="CloseTabBg" Property="Background" Value="#3394A3B8" />
+                                                                    <Setter TargetName="CloseTabX" Property="Opacity" Value="1.0" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                <Setter TargetName="SideTabPill" Property="Background" Value="#FF0F4C81" />
+                                                <Setter TargetName="SideTabPill" Property="BorderBrush" Value="#FF0F4C81" />
+                                                <Setter TargetName="SideTabPill" Property="TextElement.Foreground" Value="White" />
+                                                <Setter TargetName="SideTabPill" Property="TextElement.FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- 置顶引用上下文（支持多段引用片段叠加，逐条可删） + 一键快捷追问胶囊 -->
+                <Border Grid.Row="2"
+                        Margin="10,8,10,0"
                         Padding="10,8"
                         Background="#FFF0F9FF"
                         BorderBrush="#FFBAE6FD"
@@ -4283,21 +4407,62 @@
                                     Content="✕"
                                     FontSize="10.5"
                                     Foreground="#FF64748B"
-                                    ToolTip="移除当前置顶引用片段"
+                                    ToolTip="清空当前标签的全部待发引用片段"
                                     Command="{Binding ClearSideChatQuoteCommand}" />
                             <TextBlock FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="#FF0369A1"
                                        VerticalAlignment="Center"
-                                       Text="❝ 当前追问的引用片段" />
+                                       Text="{Binding SideChatQuotedHeaderText}" />
                         </DockPanel>
-                        <TextBlock Margin="0,4,0,7"
-                                   FontSize="11.5"
-                                   Foreground="#FF334155"
-                                   TextWrapping="Wrap"
-                                   MaxHeight="58"
-                                   TextTrimming="CharacterEllipsis"
-                                   Text="{Binding SideChatQuotedPreview}" />
+                        <ScrollViewer Margin="0,5,0,6"
+                                      MaxHeight="126"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding SideChatQuotedItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,4"
+                                                Padding="7,5"
+                                                Background="White"
+                                                BorderBrush="#FFBAE6FD"
+                                                BorderThickness="1"
+                                                CornerRadius="7"
+                                                ToolTip="{Binding FullText}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right"
+                                                        Margin="4,0,0,0"
+                                                        Width="17"
+                                                        Height="17"
+                                                        VerticalAlignment="Top"
+                                                        Style="{StaticResource SidebarIconButtonStyle}"
+                                                        Content="✕"
+                                                        FontSize="9.5"
+                                                        Foreground="#FF94A3B8"
+                                                        ToolTip="移除这一条引用片段"
+                                                        Command="{Binding DataContext.RemoveSideChatQuoteItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Border DockPanel.Dock="Left"
+                                                        Margin="0,1,6,0"
+                                                        Padding="4,1"
+                                                        VerticalAlignment="Top"
+                                                        Background="#FFE0F2FE"
+                                                        CornerRadius="4">
+                                                    <TextBlock Text="{Binding IndexBadge}"
+                                                               FontSize="9.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="#FF0369A1" />
+                                                </Border>
+                                                <TextBlock FontSize="11.2"
+                                                           Foreground="#FF334155"
+                                                           TextWrapping="Wrap"
+                                                           Text="{Binding PreviewText}" />
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                         <WrapPanel Orientation="Horizontal">
                             <Button Margin="0,0,5,4"
                                     Style="{StaticResource VisionPresetPillButtonStyle}"
@@ -4322,7 +4487,7 @@
                 </Border>
 
                 <!-- 侧边追问消息流 -->
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="3">
                     <!-- 空状态引导 -->
                     <StackPanel VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
@@ -4343,7 +4508,7 @@
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
                                    LineHeight="19"
-                                   Text="在主对话任意回复中用鼠标拖选看不懂的术语、公式或标准限值，点击浮窗「侧边对话」或按 Ctrl+E，即可在这里一对一追问，不打断主设计流程。" />
+                                   Text="在主对话中拖选任意片段按 Ctrl+E 或点「侧边追问」即可答疑：提问前可叠加多段引用合并对比；追问完后再划新问题会自动叠加新标签，不顶掉历史记录。" />
                     </StackPanel>
 
                     <ScrollViewer x:Name="SideChatScrollViewer"
@@ -4452,7 +4617,7 @@
                 </Grid>
 
                 <!-- 底部侧边追问输入栏 -->
-                <Border Grid.Row="3"
+                <Border Grid.Row="4"
                         Padding="10,9"
                         Background="White"
                         BorderBrush="#FFE2E8F0"
@@ -4865,6 +5030,9 @@
                                 </DockPanel>
                                 <TextBlock Margin="25,4,0,0" FontSize="10.6" Foreground="#FF334155" TextWrapping="Wrap" LineHeight="15.5"
                                            Text="{Binding WorkbenchRedlineStatusText}" />
+                                <TextBlock Margin="25,4,0,0" FontSize="10.2" Foreground="#FF0F4C81" FontWeight="Medium" TextWrapping="Wrap" LineHeight="15.0"
+                                           Text="{Binding WorkbenchPiGpUqReadout}"
+                                           ToolTip="{Binding WorkbenchPiGpUqTooltip}" />
                             </StackPanel>
                         </Border>
 
@@ -6391,7 +6559,7 @@
                                            FontWeight="SemiBold"
                                            Foreground="#FFFFFFFF" />
                             </StackPanel>
-                            <TextBlock Text="SQLite WAL 嵌入式十表引擎 · 缓存/IDW标定/CBR案例/ReAct记忆"
+                            <TextBlock Text="SQLite WAL 嵌入式十表引擎 · 缓存/PI-GP灰箱代理/CBR案例/ReAct记忆"
                                        FontSize="10.1"
                                        Foreground="#FF94A3B8"
                                        Margin="12,3,0,0"
@@ -6455,7 +6623,7 @@
 
                         <Border Grid.Column="2" Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="9" Padding="9,7">
                             <StackPanel>
-                                <TextBlock Text="指纹缓存命中" FontSize="9.8" Foreground="#FF64748B" />
+                                <TextBlock Text="本次缓存命中" FontSize="9.8" Foreground="#FF64748B" ToolTip="本次软件启动会话内按参数指纹命中已实算样本、免 ANSYS 秒出结果的次数" />
                                 <TextBlock Text="{Binding DbKpiCacheHitText}" FontSize="17" FontWeight="Bold" Foreground="#FF0F4C81" Margin="0,1,0,0" />
                                 <TextBlock Text="{Binding DbKpiCasesSubText}" FontSize="9.2" Foreground="#FF475569" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
@@ -6550,9 +6718,11 @@
                         <!-- Filter Row -->
                         <Grid Grid.Row="0" Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="90" />
                                 <ColumnDefinition Width="6" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="6" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
@@ -6563,9 +6733,13 @@
                                      VerticalContentAlignment="Center"
                                      ToolTip="按方案名、牌号或结论关键词检索"
                                      Text="{Binding DbSearchKeyword, UpdateSourceTrigger=PropertyChanged}" />
-                            <CheckBox Grid.Column="4" VerticalAlignment="Center" Content="仅合规" FontSize="11"
+                            <CheckBox Grid.Column="4" VerticalAlignment="Center" Content="仅合规" FontSize="10.5"
                                       Foreground="#FF334155"
                                       IsChecked="{Binding DbCompliantOnlyFilter}" />
+                            <CheckBox Grid.Column="6" VerticalAlignment="Center" Content="仅四维" FontSize="10.5"
+                                      Foreground="#FF0F4C81"
+                                      ToolTip="仅显示同模板四维真值（含 29 块 SHELL181 与预应力模态），隔离早期纯梁归档行"
+                                      IsChecked="{Binding DbPure4DOnlyFilter}" />
                         </Grid>
 
                         <TextBlock Grid.Row="1" Text="{Binding DbSamplesCountHeader}" FontSize="10" Foreground="#FF64748B" Margin="2,0,0,5" />
@@ -6601,7 +6775,7 @@
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="{Binding CostAndSafetyLine}" FontSize="9.6" Foreground="#FF64748B" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                    <TextBlock Grid.Column="0" Text="{Binding CostAndSafetyLine}" ToolTip="{Binding CostAndSafetyLine}" FontSize="9.5" Foreground="#FF64748B" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,6,0" />
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                         <Button Height="24" Padding="0" Margin="0,0,5,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
                                                                 ToolTip="从数据库永久移除此条历史实算样本"
