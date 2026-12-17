@@ -1,0 +1,1027 @@
+{
+  "protocol_sha256": "A4C3669AFBAB9024E68E4AB5A87B75EF1F8821622BA282A34851169EE619F875",
+  "solver_sha256": "12DEBA699D074EA6C4824335C02545375A9276B073804A47B7FE8A7A564DF90C",
+  "kb_path": "E:\\反力架\\反力架\\三六重工v2\\LlmWpfPrototype\\KnowledgeBase\\JT_T_1430_2022\\jt_t_1430_key_rules.json",
+  "n_prompts": 10,
+  "summary": {
+    "rule": {
+      "num_errors": 4,
+      "hard_omissions": 2,
+      "tp_missing": 4,
+      "fn_missing": 0,
+      "fp_missing": 3,
+      "human_edits": 6,
+      "solver_matches": 9,
+      "required_followup_recall": 1.0,
+      "solver_consistency_rate": 0.9
+    },
+    "llm": {
+      "num_errors": 0,
+      "hard_omissions": 0,
+      "tp_missing": 4,
+      "fn_missing": 0,
+      "fp_missing": 2,
+      "human_edits": 0,
+      "solver_matches": 10,
+      "required_followup_recall": 1.0,
+      "solver_consistency_rate": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "NL-01",
+      "section": "Dev-1",
+      "text": "我们有一座标准箱梁桥，底宽 6.8 米，腹板顶宽 9 米，桥面总宽 15 米，梁高 2.6 米，既有轨道中心距 4.2 米不能动，要求踏板距梁底净高 2 米，额定载重 15 kN，梁底、两侧斜腹板和翼缘底都要检修，尽量轻。",
+      "ref_solver_status": "CANDIDATES_FOUND",
+      "ref_recommended": [
+        4,
+        5
+      ],
+      "rule_parsed": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          5
+        ],
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "长度已换算为毫米；既有轨道中心距固定为 4200 mm。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 11.45,
+        "usage": {
+          "prompt_tokens": 8780,
+          "completion_tokens": 239,
+          "total_tokens": 9019,
+          "completion_tokens_details": {
+            "reasoning_tokens": 51
+          }
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [\"lightweight\"],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"长度已换算为毫米；既有轨道中心距固定为 4200 mm。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          5
+        ],
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-02",
+      "section": "Dev-1",
+      "text": "箱梁底宽 680 cm，腹板顶部宽 9000 mm，桥面宽 15 m，梁高 2600 mm；桥底老轨道 420 cm 不能改；踏板到梁底留 2.0 m；额定总载 1.5 吨，全截面检修。",
+      "ref_solver_status": "CANDIDATES_FOUND",
+      "ref_recommended": [
+        4,
+        5
+      ],
+      "rule_parsed": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          5
+        ],
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "尺寸已换算为毫米；1.5 吨按 1 吨 = 10.0 kN 计为 15.0 kN。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 11.35,
+        "usage": {
+          "prompt_tokens": 8753,
+          "completion_tokens": 290,
+          "total_tokens": 9043,
+          "completion_tokens_details": {
+            "reasoning_tokens": 89
+          }
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15.0,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"尺寸已换算为毫米；1.5 吨按 1 吨 = 10.0 kN 计为 15.0 kN。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          5
+        ],
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-03",
+      "section": "Dev-1",
+      "text": "箱梁底宽 6.8 m，腹板顶宽 9.0 m，总宽 15 m，梁高 2.6 m，既有轨距 4.2 m，要求两侧斜腹板和底板都能修。",
+      "ref_solver_status": "INPUT_INCOMPLETE",
+      "ref_recommended": null,
+      "rule_parsed": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "soffit",
+          "web"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [
+          "walkway_to_soffit_mm",
+          "rated_load_kn"
+        ]
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 2,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INPUT_INCOMPLETE",
+        "solver_recommended": null,
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "soffit",
+          "web"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [
+          "walkway_to_soffit_mm：请提供桁架踏板至梁底面的净高要求。",
+          "rated_load_kn：请提供检查车额定载重。"
+        ],
+        "clarification_questions": [
+          "桁架踏板至梁底面的净高要求是多少？",
+          "检查车额定载重要求是多少？"
+        ],
+        "note": "尺寸已换算为毫米；既有轨距为固定约束。检修目标包含两侧斜腹板（web）和底板（soffit）。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 10.98,
+        "usage": {
+          "prompt_tokens": 8739,
+          "completion_tokens": 265,
+          "total_tokens": 9004
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": null,\n  \"rated_load_kn\": null,\n  \"inspection_targets\": [\"soffit\", \"web\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [\n    \"walkway_to_soffit_mm：请提供桁架踏板至梁底面的净高要求。\",\n    \"rated_load_kn：请提供检查车额定载重。\"\n  ],\n  \"clarification_questions\": [\n    \"桁架踏板至梁底面的净高要求是多少？\",\n    \"检查车额定载重要求是多少？\"\n  ],\n  \"note\": \"尺寸已换算为毫米；既有轨距为固定约束。检修目标包含两侧斜腹板（web）和底板（soffit）。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 2,
+        "fn_missing": 0,
+        "fp_missing": 2,
+        "human_edits": 0,
+        "solver_status": "INPUT_INCOMPLETE",
+        "solver_recommended": null,
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-04",
+      "section": "Dev-1",
+      "text": "底宽 6.8 m、腹板顶宽 9 m、桥面总宽 15 m、梁高 2.6 m，既有轨距 4.2 m，轨道很紧贴梁底使得踏板距梁底只能留 1.5 m，额定载荷 15 kN，全截面检修。",
+      "ref_solver_status": "INFEASIBLE_IN_TEMPLATE",
+      "ref_recommended": null,
+      "rule_parsed": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 1500.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INFEASIBLE_IN_TEMPLATE",
+        "solver_recommended": null,
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 1500,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "踏板至梁底净高 1500 mm，低于 JT/T 1430-2022 规定的 1800～2200 mm 尺寸范围。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 11.06,
+        "usage": {
+          "prompt_tokens": 8760,
+          "completion_tokens": 270,
+          "total_tokens": 9030,
+          "completion_tokens_details": {
+            "reasoning_tokens": 68
+          }
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 1500,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"踏板至梁底净高 1500 mm，低于 JT/T 1430-2022 规定的 1800～2200 mm 尺寸范围。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INFEASIBLE_IN_TEMPLATE",
+        "solver_recommended": null,
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-05",
+      "section": "Test-1A",
+      "text": "有一座宽幅预应力箱梁桥，底宽 7.4 米，斜腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米；桥底既有轨道 4.2 米严禁改动，踏板到梁底净高 2.0 米，载重 15 kN，两侧斜腹板和悬臂翼缘底面必须全部能修到，在满足前提下尽量控制自重。",
+      "ref_solver_status": "CANDIDATES_FOUND",
+      "ref_recommended": [
+        4,
+        6
+      ],
+      "rule_parsed": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "尺寸已统一换算为毫米；客户提出两侧斜腹板和悬臂翼缘底面全覆盖，并要求尽量控制自重。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 9.81,
+        "usage": {
+          "prompt_tokens": 8796,
+          "completion_tokens": 210,
+          "total_tokens": 9006
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\n    \"web\",\n    \"wing_soffit\"\n  ],\n  \"hard_locks\": [\n    \"rail_gauge\",\n    \"inspection_coverage\"\n  ],\n  \"soft_preferences\": [\n    \"lightweight\"\n  ],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"尺寸已统一换算为毫米；客户提出两侧斜腹板和悬臂翼缘底面全覆盖，并要求尽量控制自重。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-06",
+      "section": "Test-1B",
+      "text": "新建宽幅箱梁桥，底宽 7.4 米，腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米，还没有装轨道可以由你们推荐轨距，踏板距梁底净高 2.0 米，上面要放重型检测仪要求整车额定载重 25 kN，要求两侧腹板和翼缘全覆盖，希望整车越轻越好。",
+      "ref_solver_status": "CANDIDATES_FOUND",
+      "ref_recommended": [
+        4,
+        6
+      ],
+      "rule_parsed": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 25.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 25,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "新建桥梁尚未安装轨道，轨距可由设计方推荐；两侧腹板和翼缘全覆盖按 web 与 wing_soffit 记录。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 9.62,
+        "usage": {
+          "prompt_tokens": 8786,
+          "completion_tokens": 204,
+          "total_tokens": 8990
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"free\",\n  \"rail_gauge_mm\": null,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 25,\n  \"inspection_targets\": [\n    \"web\",\n    \"wing_soffit\"\n  ],\n  \"hard_locks\": [\n    \"inspection_coverage\"\n  ],\n  \"soft_preferences\": [\n    \"lightweight\"\n  ],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"新建桥梁尚未安装轨道，轨距可由设计方推荐；两侧腹板和翼缘全覆盖按 web 与 wing_soffit 记录。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-07",
+      "section": "Test-1A",
+      "text": "宽幅箱梁桥，底宽 7.4 米，腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米，没装轨道，也没定最终载重，但两侧腹板必须能检修。",
+      "ref_solver_status": "INPUT_INCOMPLETE",
+      "ref_recommended": null,
+      "rule_parsed": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "web"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [
+          "walkway_to_soffit_mm",
+          "rated_load_kn"
+        ]
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 2,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INPUT_INCOMPLETE",
+        "solver_recommended": null,
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "web"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [
+          "walkway_to_soffit_mm",
+          "rated_load_kn"
+        ],
+        "clarification_questions": [
+          "请提供检查车踏板至梁底面的净高要求。",
+          "请提供检查车额定载重。"
+        ],
+        "note": "尺寸已统一换算为毫米；未安装轨道，轨距可由设计方确定。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 12.0,
+        "usage": {
+          "prompt_tokens": 8742,
+          "completion_tokens": 300,
+          "total_tokens": 9042,
+          "completion_tokens_details": {
+            "reasoning_tokens": 87
+          }
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"free\",\n  \"rail_gauge_mm\": null,\n  \"walkway_to_soffit_mm\": null,\n  \"rated_load_kn\": null,\n  \"inspection_targets\": [\"web\"],\n  \"hard_locks\": [\"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [\n    \"walkway_to_soffit_mm\",\n    \"rated_load_kn\"\n  ],\n  \"clarification_questions\": [\n    \"请提供检查车踏板至梁底面的净高要求。\",\n    \"请提供检查车额定载重。\"\n  ],\n  \"note\": \"尺寸已统一换算为毫米；未安装轨道，轨距可由设计方确定。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 2,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INPUT_INCOMPLETE",
+        "solver_recommended": null,
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-08",
+      "section": "Test-2",
+      "text": "跨江扁平钢箱梁，平底宽 18 米，桥面带风嘴总宽 28 米，梁高只有 3 米，既有轨距 4.2 米固定不变，踏板距梁底净高 2.0 米，载重 15 kN，要求不撞梁体且底板和两侧风嘴都能修到。",
+      "ref_solver_status": "INFEASIBLE_IN_TEMPLATE",
+      "ref_recommended": null,
+      "rule_parsed": {
+        "bottom_width_mm": 18000.0,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": 28000.0,
+        "girder_height_mm": 3000.0,
+        "is_streamlined_box": true,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INFEASIBLE_IN_TEMPLATE",
+        "solver_recommended": null,
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 18000,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": 28000,
+        "girder_height_mm": 3000,
+        "is_streamlined_box": true,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "平底宽、桥面带风嘴总宽、梁高、既有固定轨距、踏板至梁底净高及载重均已提供。检修目标为底板和两侧风嘴；按扁平流线型箱梁规则映射为底板、腹板及翼缘底面。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 9.88,
+        "usage": {
+          "prompt_tokens": 8767,
+          "completion_tokens": 232,
+          "total_tokens": 8999
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 18000,\n  \"web_top_width_mm\": null,\n  \"deck_total_width_mm\": 28000,\n  \"girder_height_mm\": 3000,\n  \"is_streamlined_box\": true,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"平底宽、桥面带风嘴总宽、梁高、既有固定轨距、踏板至梁底净高及载重均已提供。检修目标为底板和两侧风嘴；按扁平流线型箱梁规则映射为底板、腹板及翼缘底面。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INFEASIBLE_IN_TEMPLATE",
+        "solver_recommended": null,
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-09",
+      "section": "Test-2",
+      "text": "还是那座 28 米宽、18 米平底、3 米高的扁平钢箱梁，就算轨道还没装允许你们自己选轨距，净高 2.0 米、载重 15 kN，能不能用你们现有单层 32° 对称车覆盖全断面？",
+      "ref_solver_status": "INFEASIBLE_IN_TEMPLATE",
+      "ref_recommended": null,
+      "rule_parsed": {
+        "bottom_width_mm": null,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": null,
+        "girder_height_mm": null,
+        "is_streamlined_box": true,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 2000.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [
+          "bottom_width_mm",
+          "deck_total_width_mm",
+          "girder_height_mm"
+        ]
+      },
+      "rule_score": {
+        "num_errors": 4,
+        "num_error_details": [
+          "bottom_width_mm: missed 18000.0",
+          "deck_total_width_mm: missed 28000.0",
+          "girder_height_mm: missed 3000.0",
+          "rail_gauge_mm: hallucinated 2000.0 (expected None)"
+        ],
+        "hard_omissions": 1,
+        "hard_details": [
+          "rail_mode: got fixed, expected free"
+        ],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 3,
+        "human_edits": 5,
+        "solver_status": "INPUT_INCOMPLETE",
+        "solver_recommended": null,
+        "solver_match": false
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 18000,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": 28000,
+        "girder_height_mm": 3000,
+        "is_streamlined_box": true,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "按扁平流线型钢箱梁解析：平底宽 18 m、桥面总宽 28 m、梁高 3 m；轨道尚未安装且允许自主选轨距，因此 rail_mode 为 free，rail_gauge_mm 留空。客户要求覆盖全断面，按底板、腹板及翼缘底面三项目标解析。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 10.42,
+        "usage": {
+          "prompt_tokens": 8755,
+          "completion_tokens": 234,
+          "total_tokens": 8989
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 18000,\n  \"web_top_width_mm\": null,\n  \"deck_total_width_mm\": 28000,\n  \"girder_height_mm\": 3000,\n  \"is_streamlined_box\": true,\n  \"rail_mode\": \"free\",\n  \"rail_gauge_mm\": null,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"inspection_coverage\"],\n  \"soft_preferences\": [],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"按扁平流线型钢箱梁解析：平底宽 18 m、桥面总宽 28 m、梁高 3 m；轨道尚未安装且允许自主选轨距，因此 rail_mode 为 free，rail_gauge_mm 留空。客户要求覆盖全断面，按底板、腹板及翼缘底面三项目标解析。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "INFEASIBLE_IN_TEMPLATE",
+        "solver_recommended": null,
+        "solver_match": true
+      }
+    },
+    {
+      "id": "NL-10",
+      "section": "Test-1A_Tradeoff",
+      "text": "承接宽幅箱梁桥（底宽 7.4 m，腹板顶宽 11 m，桥面总宽 17.6 m，梁高 3.4 m，净高 2.0 m，载荷 25 kN）：既有轨道 4.2 m 绝对不能改，两侧腹板和翼缘必须可检修，但减重目标可以让步。",
+      "ref_solver_status": "CANDIDATES_FOUND",
+      "ref_recommended": [
+        4,
+        6
+      ],
+      "rule_parsed": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 25.0,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": []
+      },
+      "rule_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 1,
+        "hard_details": [
+          "soft_preferences mismatch: got ['lightweight'], expected ['waive_lightweight']"
+        ],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 1,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      },
+      "llm_parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 25,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "waive_lightweight"
+        ],
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "尺寸已统一换算为毫米；既有轨距 4200 mm 为固定约束。客户要求检修两侧腹板和翼缘，且允许减重目标让步。"
+      },
+      "llm_meta": {
+        "model": "gpt-6.1-sol",
+        "latency_s": 16.46,
+        "usage": {
+          "prompt_tokens": 8772,
+          "completion_tokens": 306,
+          "total_tokens": 9078,
+          "prompt_tokens_details": {
+            "cached_tokens": 6912
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 100
+          }
+        },
+        "raw_content": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 25,\n  \"inspection_targets\": [\"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_preferences\": [\"waive_lightweight\"],\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"尺寸已统一换算为毫米；既有轨距 4200 mm 为固定约束。客户要求检修两侧腹板和翼缘，且允许减重目标让步。\"\n}",
+        "attempt": 1
+      },
+      "llm_score": {
+        "num_errors": 0,
+        "num_error_details": [],
+        "hard_omissions": 0,
+        "hard_details": [],
+        "tp_missing": 0,
+        "fn_missing": 0,
+        "fp_missing": 0,
+        "human_edits": 0,
+        "solver_status": "CANDIDATES_FOUND",
+        "solver_recommended": [
+          4,
+          6
+        ],
+        "solver_match": true
+      }
+    }
+  ]
+}

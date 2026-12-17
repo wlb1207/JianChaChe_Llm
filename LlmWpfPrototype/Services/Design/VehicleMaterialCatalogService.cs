@@ -280,32 +280,8 @@ public static class VehicleMaterialCatalogService
         return _cached;
     }
 
-    private static readonly IReadOnlyDictionary<string, string> MaterialCodeAliases =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["5083-H111"] = "5083-H116",
-            ["5083"] = "5083-H116",
-            ["3003-H24"] = "3003",
-            ["3003-H14"] = "3003",
-            ["5052"] = "5052-H32",
-            ["6061"] = "6061-T6",
-            ["6082"] = "6082-T6"
-        };
-
-    /// <summary>
-    /// Normalizes common engineering temper aliases (e.g., 5083-H111 -> 5083-H116, 3003-H24 -> 3003)
-    /// to canonical catalog codes while preserving exact codes as-is.
-    /// </summary>
-    public static string NormalizeMaterialCodeAlias(string? code)
-    {
-        if (string.IsNullOrWhiteSpace(code))
-        {
-            return string.Empty;
-        }
-
-        var trimmed = code.Trim();
-        return MaterialCodeAliases.TryGetValue(trimmed, out var canonical) ? canonical : trimmed;
-    }
+    /// <summary>Use the supplied grade and temper for catalog lookup and cache identity.</summary>
+    public static string NormalizeMaterialCodeAlias(string? code) => code?.Trim() ?? string.Empty;
 
     /// <summary>
     /// Strict catalog lookup (exact code or registered temper alias).
@@ -948,7 +924,10 @@ public static class VehicleMaterialCatalogService
     private static string? DetectMaterialCode(string text)
     {
         var catalog = Load();
-        // 1. Exact dynamic match against ALL built-in (16) + user-saved custom materials, longest code first!
+        // Preserve an explicit alloy temper even when a shorter base grade is registered.
+        var alloy = Regex.Match(text, @"(?<![A-Za-z0-9])(?:3003|5052|5083|6061|6082)(?:-[HT]\d+)?(?![A-Za-z0-9-])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (alloy.Success) return alloy.Value.ToUpperInvariant();
         foreach (var mat in catalog.Materials.OrderByDescending(m => m.Code.Length))
         {
             if (text.Contains(mat.Code, StringComparison.OrdinalIgnoreCase))
@@ -964,11 +943,6 @@ public static class VehicleMaterialCatalogService
         if (text.Contains("Q390", StringComparison.OrdinalIgnoreCase)) return "Q390B";
         if (text.Contains("Q420", StringComparison.OrdinalIgnoreCase)) return "Q420B";
         if (text.Contains("Q460", StringComparison.OrdinalIgnoreCase)) return "Q460C";
-        if (text.Contains("6061", StringComparison.OrdinalIgnoreCase)) return "6061-T6";
-        if (text.Contains("6082", StringComparison.OrdinalIgnoreCase)) return "6082-T6";
-        if (text.Contains("5052", StringComparison.OrdinalIgnoreCase)) return "5052-H32";
-        if (text.Contains("5083", StringComparison.OrdinalIgnoreCase)) return "5083-H116";
-        if (text.Contains("3003", StringComparison.OrdinalIgnoreCase)) return "3003";
         if (text.Contains("S31603", StringComparison.OrdinalIgnoreCase)) return "316L";
         if (text.Contains("S30408", StringComparison.OrdinalIgnoreCase)) return "304";
 

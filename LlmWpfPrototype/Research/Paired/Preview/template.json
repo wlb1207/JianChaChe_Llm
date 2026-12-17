@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "n1": 4,
+  "n2": 5,
+  "arm_delta_mm": 50.0,
+  "fixed_span": {
+    "gauge_mm": 4500.0,
+    "inner_delta_mm": 150.0,
+    "bays_mm": [
+      1050.0,
+      1200.0,
+      1200.0,
+      1050.0
+    ],
+    "research_only": false,
+    "pin_x_mm": [
+      1027.5,
+      5527.5
+    ]
+  },
+  "chord_mm": [
+    80.0,
+    80.0,
+    5.0
+  ],
+  "web_mm": 5.0,
+  "col70_mm": 5.0,
+  "material": "Q355B",
+  "bridge": {
+    "name": "换桥研究 · 固定轨距 4500 · 桥面 16800",
+    "bottom_width_mm": 7400.0,
+    "web_top_width_mm": 11000.0,
+    "deck_total_width_mm": 16800.0,
+    "girder_height_mm": 3400.0,
+    "wing_root_thick_mm": 450.0,
+    "wing_tip_thick_mm": 250.0,
+    "is_streamlined_box": false,
+    "nose_tip_height_mm": null,
+    "rail_mode": "fixed",
+    "rail_gauge_mm": 4500.0,
+    "walkway_to_soffit_mm": 2000.0,
+    "rated_load_kn": 20.0,
+    "inspection_targets": [
+      "soffit",
+      "web",
+      "wing_soffit"
+    ],
+    "min_clearance_mm": 150.0,
+    "max_reach_mm": 3300.0,
+    "wind_q_pa": 125.0
+  }
+}

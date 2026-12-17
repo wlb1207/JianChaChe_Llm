@@ -28,7 +28,7 @@ public sealed class KnowledgeHistoryProvenance
 
 public static class KnowledgeDisclosureGuard
 {
-    private const string PolicyHash = "0154BD0239F42CE7DCD9E6CD0602CF1BC5BC73DA96C877385409F1D1F4D923EB";
+    private const string PolicyHash = "024FC5A10CE4BB68739E3DA3699527B345699F98DF197FDDBC605763F56A1994";
     private static string PolicyPath => Path.Combine(AppContext.BaseDirectory, "DisclosurePolicy", "approved-sources.json");
     private static string KnowledgeRoot => Path.Combine(AppContext.BaseDirectory, "KnowledgeBase");
     private sealed record EvidenceProof(string File, string FullText, string SentText, LocalChatSourceRange[] Ranges, string Clause, string ChunkId);

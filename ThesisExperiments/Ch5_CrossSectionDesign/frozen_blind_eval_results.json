@@ -1,0 +1,577 @@
+{
+  "frozen_solver_sha256": "12DEBA699D074EA6C4824335C02545375A9276B073804A47B7FE8A7A564DF90C",
+  "cases": {
+    "Dev-1_StandardBox_15m": {
+      "status": "CANDIDATES_FOUND",
+      "case_name": "Dev-1_StandardBox_15m",
+      "scope_statement": "二维断面几何初筛通过（在 32° 对称模板 N1∈[2, 3, 4, 5, 6, 7], N2∈[3, 4, 5, 6, 7] 内共找到 1 个可行组合），尚需进入三维装配干涉与 APDL 力学复核。",
+      "evaluated_total": 30,
+      "feasible_count": 1,
+      "recommended": {
+        "n1": 4,
+        "n2": 5,
+        "rail_gauge_mm": 4200.0,
+        "rail_gauge_err_mm": 0.0,
+        "true_width_mm": 18886.7,
+        "true_height_mm": 8644.8,
+        "cantilever_len_mm": 7258.6,
+        "jt1430_mid_defl_limit_mm": 5.25,
+        "jt1430_cant_defl_limit_mm": 18.15,
+        "est_mass_kg": 6535.0,
+        "min_clearance_mm": 287.2,
+        "clearance_point_bridge_mm": [
+          7500.0,
+          4380.0
+        ],
+        "worst_reach_mm": 3079.7,
+        "worst_reach_zone": "web",
+        "worst_reach_point_mm": [
+          4500.0,
+          4200.0
+        ],
+        "per_zone_reach_mm": {
+          "soffit": 2000.0,
+          "web": 3079.7,
+          "wing_soffit": 3079.7
+        },
+        "violations": []
+      },
+      "candidates": [
+        {
+          "n1": 4,
+          "n2": 5,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 18886.7,
+          "true_height_mm": 8644.8,
+          "cantilever_len_mm": 7258.6,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 18.15,
+          "est_mass_kg": 6535.0,
+          "min_clearance_mm": 287.2,
+          "clearance_point_bridge_mm": [
+            7500.0,
+            4380.0
+          ],
+          "worst_reach_mm": 3079.7,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            4500.0,
+            4200.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3079.7,
+            "wing_soffit": 3079.7
+          },
+          "violations": []
+        }
+      ],
+      "next_stage": "3D_CAD_AND_APDL_VERIFICATION"
+    },
+    "Test-1A_WideBox_17p6m_FixedRail": {
+      "status": "CANDIDATES_FOUND",
+      "case_name": "Test-1A_WideBox_17p6m_FixedRail",
+      "scope_statement": "二维断面几何初筛通过（在 32° 对称模板 N1∈[2, 3, 4, 5, 6, 7], N2∈[3, 4, 5, 6, 7] 内共找到 2 个可行组合），尚需进入三维装配干涉与 APDL 力学复核。",
+      "evaluated_total": 30,
+      "feasible_count": 2,
+      "recommended": {
+        "n1": 4,
+        "n2": 6,
+        "rail_gauge_mm": 4200.0,
+        "rail_gauge_err_mm": 0.0,
+        "true_width_mm": 20958.4,
+        "true_height_mm": 9289.3,
+        "cantilever_len_mm": 8294.5,
+        "jt1430_mid_defl_limit_mm": 5.25,
+        "jt1430_cant_defl_limit_mm": 20.74,
+        "est_mass_kg": 6976.0,
+        "min_clearance_mm": 252.2,
+        "clearance_point_bridge_mm": [
+          8800.0,
+          5150.0
+        ],
+        "worst_reach_mm": 3188.3,
+        "worst_reach_zone": "web",
+        "worst_reach_point_mm": [
+          5500.0,
+          4950.0
+        ],
+        "per_zone_reach_mm": {
+          "soffit": 2000.0,
+          "web": 3188.3,
+          "wing_soffit": 3188.3
+        },
+        "violations": []
+      },
+      "candidates": [
+        {
+          "n1": 4,
+          "n2": 6,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 20958.4,
+          "true_height_mm": 9289.3,
+          "cantilever_len_mm": 8294.5,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 20.74,
+          "est_mass_kg": 6976.0,
+          "min_clearance_mm": 252.2,
+          "clearance_point_bridge_mm": [
+            8800.0,
+            5150.0
+          ],
+          "worst_reach_mm": 3188.3,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3188.3,
+            "wing_soffit": 3188.3
+          },
+          "violations": []
+        },
+        {
+          "n1": 4,
+          "n2": 7,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 23030.1,
+          "true_height_mm": 9933.8,
+          "cantilever_len_mm": 9330.3,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 23.33,
+          "est_mass_kg": 7417.0,
+          "min_clearance_mm": 256.1,
+          "clearance_point_bridge_mm": [
+            8800.0,
+            5150.0
+          ],
+          "worst_reach_mm": 3188.2,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3188.2,
+            "wing_soffit": 3188.2
+          },
+          "violations": []
+        }
+      ],
+      "next_stage": "3D_CAD_AND_APDL_VERIFICATION"
+    },
+    "Test-1B_WideBox_17p6m_FreeRail_25kN": {
+      "status": "CANDIDATES_FOUND",
+      "case_name": "Test-1B_WideBox_17p6m_FreeRail_25kN",
+      "scope_statement": "二维断面几何初筛通过（在 32° 对称模板 N1∈[2, 3, 4, 5, 6, 7], N2∈[3, 4, 5, 6, 7] 内共找到 2 个可行组合），尚需进入三维装配干涉与 APDL 力学复核。",
+      "evaluated_total": 30,
+      "feasible_count": 2,
+      "recommended": {
+        "n1": 4,
+        "n2": 6,
+        "rail_gauge_mm": 4200.0,
+        "rail_gauge_err_mm": 0.0,
+        "true_width_mm": 20958.4,
+        "true_height_mm": 9289.3,
+        "cantilever_len_mm": 8294.5,
+        "jt1430_mid_defl_limit_mm": 5.25,
+        "jt1430_cant_defl_limit_mm": 20.74,
+        "est_mass_kg": 6976.0,
+        "min_clearance_mm": 252.2,
+        "clearance_point_bridge_mm": [
+          8800.0,
+          5150.0
+        ],
+        "worst_reach_mm": 3188.3,
+        "worst_reach_zone": "web",
+        "worst_reach_point_mm": [
+          5500.0,
+          4950.0
+        ],
+        "per_zone_reach_mm": {
+          "soffit": 2000.0,
+          "web": 3188.3,
+          "wing_soffit": 3188.3
+        },
+        "violations": []
+      },
+      "candidates": [
+        {
+          "n1": 4,
+          "n2": 6,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 20958.4,
+          "true_height_mm": 9289.3,
+          "cantilever_len_mm": 8294.5,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 20.74,
+          "est_mass_kg": 6976.0,
+          "min_clearance_mm": 252.2,
+          "clearance_point_bridge_mm": [
+            8800.0,
+            5150.0
+          ],
+          "worst_reach_mm": 3188.3,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3188.3,
+            "wing_soffit": 3188.3
+          },
+          "violations": []
+        },
+        {
+          "n1": 4,
+          "n2": 7,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 23030.1,
+          "true_height_mm": 9933.8,
+          "cantilever_len_mm": 9330.3,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 23.33,
+          "est_mass_kg": 7417.0,
+          "min_clearance_mm": 256.1,
+          "clearance_point_bridge_mm": [
+            8800.0,
+            5150.0
+          ],
+          "worst_reach_mm": 3188.2,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3188.2,
+            "wing_soffit": 3188.2
+          },
+          "violations": []
+        }
+      ],
+      "next_stage": "3D_CAD_AND_APDL_VERIFICATION"
+    },
+    "Test-2A_FlatSteelBox_28m_FixedRail": {
+      "status": "INFEASIBLE_IN_TEMPLATE",
+      "case_name": "Test-2A_FlatSteelBox_28m_FixedRail",
+      "scope_statement": "在给定断面、轨道条件、32° 对称单层构型、当前允许节数（N1∈[2, 3, 4, 5, 6, 7], N2∈[3, 4, 5, 6, 7]）及所设净空与可达判据下，未找到几何可行方案。若放宽端塔高度、改用非对称/无斜臂扁平构型或调整轨道接口，可行性可能改变。",
+      "evaluated_total": 30,
+      "feasible_count": 0,
+      "candidates": [],
+      "nearest_misses": [
+        {
+          "n1": 4,
+          "n2": 7,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 23030.1,
+          "true_height_mm": 9933.8,
+          "cantilever_len_mm": 9330.3,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 23.33,
+          "est_mass_kg": 7417.0,
+          "min_clearance_mm": -3569.7,
+          "clearance_point_bridge_mm": [
+            14000.0,
+            4400.0
+          ],
+          "worst_reach_mm": 3043.1,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            14000.0,
+            4400.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 3043.1,
+            "wing_soffit": 3043.1
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -3569.7 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=14000.0, y=4400.0) mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 3719.7
+            },
+            {
+              "code": "TOWER_EDGE_MISALIGNED",
+              "standard": "试验端塔竖向登车判据",
+              "detail": "桥面顶标高 y=5000.0 mm 超出端塔竖向覆盖区 [5360.8, 9230.8] mm",
+              "conflict_point_mm": [
+                14000.0,
+                5000.0
+              ],
+              "violation_mm": 360.8
+            }
+          ]
+        },
+        {
+          "n1": 4,
+          "n2": 6,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 20958.4,
+          "true_height_mm": 9289.3,
+          "cantilever_len_mm": 8294.5,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 20.74,
+          "est_mass_kg": 6976.0,
+          "min_clearance_mm": -4605.5,
+          "clearance_point_bridge_mm": [
+            14000.0,
+            4400.0
+          ],
+          "worst_reach_mm": 4097.6,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            14000.0,
+            4400.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 4097.6,
+            "wing_soffit": 4097.6
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -4605.5 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=14000.0, y=4400.0) mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 4755.5
+            },
+            {
+              "code": "INSPECTION_UNREACHABLE",
+              "standard": "试验人工可达判据 (<=3300 mm)",
+              "detail": "web 区域最远检修点 (s=14000.0, y=4400.0) mm 距最近作业面 4097.6 mm > 3300 mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 797.6
+            }
+          ]
+        },
+        {
+          "n1": 4,
+          "n2": 5,
+          "rail_gauge_mm": 4200.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 18886.7,
+          "true_height_mm": 8644.8,
+          "cantilever_len_mm": 7258.6,
+          "jt1430_mid_defl_limit_mm": 5.25,
+          "jt1430_cant_defl_limit_mm": 18.15,
+          "est_mass_kg": 6535.0,
+          "min_clearance_mm": -5641.4,
+          "clearance_point_bridge_mm": [
+            14000.0,
+            4400.0
+          ],
+          "worst_reach_mm": 5168.7,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            14000.0,
+            4400.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 5168.7,
+            "wing_soffit": 5168.7
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -5641.4 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=14000.0, y=4400.0) mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 5791.4
+            },
+            {
+              "code": "INSPECTION_UNREACHABLE",
+              "standard": "试验人工可达判据 (<=3300 mm)",
+              "detail": "web 区域最远检修点 (s=14000.0, y=4400.0) mm 距最近作业面 5168.7 mm > 3300 mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 1868.7
+            }
+          ]
+        }
+      ]
+    },
+    "Test-2B_FlatSteelBox_28m_FreeRail": {
+      "status": "INFEASIBLE_IN_TEMPLATE",
+      "case_name": "Test-2B_FlatSteelBox_28m_FreeRail",
+      "scope_statement": "在给定断面、轨道条件、32° 对称单层构型、当前允许节数（N1∈[2, 3, 4, 5, 6, 7], N2∈[3, 4, 5, 6, 7]）及所设净空与可达判据下，未找到几何可行方案。若放宽端塔高度、改用非对称/无斜臂扁平构型或调整轨道接口，可行性可能改变。",
+      "evaluated_total": 30,
+      "feasible_count": 0,
+      "candidates": [],
+      "nearest_misses": [
+        {
+          "n1": 7,
+          "n2": 7,
+          "rail_gauge_mm": 7350.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 26180.1,
+          "true_height_mm": 9933.8,
+          "cantilever_len_mm": 9330.3,
+          "jt1430_mid_defl_limit_mm": 9.19,
+          "jt1430_cant_defl_limit_mm": 23.33,
+          "est_mass_kg": 8008.0,
+          "min_clearance_mm": -2046.1,
+          "clearance_point_bridge_mm": [
+            11882.9,
+            3383.8
+          ],
+          "worst_reach_mm": 2000.0,
+          "worst_reach_zone": "soffit",
+          "worst_reach_point_mm": [
+            0.0,
+            2000.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 1474.7,
+            "wing_soffit": 1474.7
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -2046.1 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=11882.9, y=3383.8) mm",
+              "conflict_point_mm": [
+                11882.9,
+                3383.8
+              ],
+              "violation_mm": 2196.1
+            },
+            {
+              "code": "TOWER_EDGE_MISALIGNED",
+              "standard": "试验端塔竖向登车判据",
+              "detail": "桥面顶标高 y=5000.0 mm 超出端塔竖向覆盖区 [5360.8, 9230.8] mm",
+              "conflict_point_mm": [
+                14000.0,
+                5000.0
+              ],
+              "violation_mm": 360.8
+            }
+          ]
+        },
+        {
+          "n1": 6,
+          "n2": 7,
+          "rail_gauge_mm": 6300.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 25130.1,
+          "true_height_mm": 9933.8,
+          "cantilever_len_mm": 9330.3,
+          "jt1430_mid_defl_limit_mm": 7.88,
+          "jt1430_cant_defl_limit_mm": 23.33,
+          "est_mass_kg": 7811.0,
+          "min_clearance_mm": -2519.7,
+          "clearance_point_bridge_mm": [
+            14000.0,
+            4400.0
+          ],
+          "worst_reach_mm": 2000.0,
+          "worst_reach_zone": "soffit",
+          "worst_reach_point_mm": [
+            0.0,
+            2000.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 1996.3,
+            "wing_soffit": 1996.3
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -2519.7 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=14000.0, y=4400.0) mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 2669.7
+            },
+            {
+              "code": "TOWER_EDGE_MISALIGNED",
+              "standard": "试验端塔竖向登车判据",
+              "detail": "桥面顶标高 y=5000.0 mm 超出端塔竖向覆盖区 [5360.8, 9230.8] mm",
+              "conflict_point_mm": [
+                14000.0,
+                5000.0
+              ],
+              "violation_mm": 360.8
+            }
+          ]
+        },
+        {
+          "n1": 7,
+          "n2": 6,
+          "rail_gauge_mm": 7350.0,
+          "rail_gauge_err_mm": 0.0,
+          "true_width_mm": 24108.4,
+          "true_height_mm": 9289.3,
+          "cantilever_len_mm": 8294.5,
+          "jt1430_mid_defl_limit_mm": 9.19,
+          "jt1430_cant_defl_limit_mm": 20.74,
+          "est_mass_kg": 7567.0,
+          "min_clearance_mm": -3030.5,
+          "clearance_point_bridge_mm": [
+            14000.0,
+            4400.0
+          ],
+          "worst_reach_mm": 2538.1,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            14000.0,
+            4400.0
+          ],
+          "per_zone_reach_mm": {
+            "soffit": 2000.0,
+            "web": 2538.1,
+            "wing_soffit": 2538.1
+          },
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "standard": "试验几何防碰撞判据 (>=150 mm)",
+              "detail": "桥-车最小净距 -3030.5 mm < 150 mm（实体碰撞穿透），最险点位于桥体 (s=14000.0, y=4400.0) mm",
+              "conflict_point_mm": [
+                14000.0,
+                4400.0
+              ],
+              "violation_mm": 3180.5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -208,15 +208,18 @@ public static class CadCaeApdlSyncService
             }
 
             var diff = Math.Abs(actual - expected);
-            if (diff > maxDiff) maxDiff = diff;
-            if (diff <= MaxAllowedParameterDiffMm)
+            var relative = key.EndsWith("_RHO", StringComparison.OrdinalIgnoreCase) ||
+                           key.Equals("PLATE_MAT_RATIO", StringComparison.OrdinalIgnoreCase);
+            if (!relative && diff > maxDiff) maxDiff = diff;
+            var tolerance = relative ? Math.Abs(expected) * 1e-4 : MaxAllowedParameterDiffMm;
+            if (double.IsFinite(diff) && (!relative || expected > 0 && actual > 0) && diff <= tolerance)
             {
                 verifiedCount++;
             }
             else
             {
                 allFoundAndWithinTol = false;
-                mismatchDetails.Add($"{key}:Δ={diff:0.####}");
+                mismatchDetails.Add($"{key}:Δ={diff:G6}，容差={tolerance:G6}");
             }
         }
 
@@ -234,7 +237,7 @@ public static class CadCaeApdlSyncService
         var triplePassed = versionMatched && allFoundAndWithinTol && axisAndBcChecked;
 
         var summary = triplePassed
-            ? $"CAD/CAE 三重一致性校验通过（版本 {expectedVersionTag} 绑定一致；{verifiedCount}/{expectedBindings.Count} 项参数回读最大偏差 {maxDiff:0.0000} mm ≤ 0.001 mm；SECDATA 局部轴序/斜桁架定向点 K10003·K10004/BC3 支座与重力方向校验通过）。"
+            ? $"CAD/CAE 三重一致性校验通过（版本 {expectedVersionTag} 绑定一致；{verifiedCount}/{expectedBindings.Count} 项参数回读一致，密度与板材密度比相对容差 1e-4，其他标量绝对容差 0.001；SECDATA 局部轴序/斜桁架定向点 K10003·K10004/BC3 支座与重力方向校验通过）。"
             : $"CAD/CAE 三重一致性存在异常：版本匹配={versionMatched}，参数回读={allFoundAndWithinTol}（{string.Join("、", mismatchDetails)}），轴向与支座校验={axisAndBcChecked}。";
 
         return new CadCaeSyncAuditRecord

@@ -1,0 +1,101 @@
+﻿scenario,n_test,target,zh,model,r2,mape_pct,max_ape_pct,picp95_pct
+LOLO 4×6,66,mass,悬吊结构总质量,"旧(4,5)固定PI-GP",0.2826,4.81,5.09,0.0
+LOLO 4×6,66,mass,悬吊结构总质量,CL-Physics-Only,0.7391,2.92,3.26,
+LOLO 4×6,66,mass,悬吊结构总质量,CL-BlackBox-RF,0.3237,4.6,7.0,
+LOLO 4×6,66,mass,悬吊结构总质量,CL-BlackBox-GP,0.7301,2.94,3.1,100.0
+LOLO 4×6,66,mass,悬吊结构总质量,Cross-Layout PI-GP,0.9929,0.48,0.56,100.0
+LOLO 4×6,66,lc2_stress,LC2 主梁峰值应力,"旧(4,5)固定PI-GP",-0.0127,9.91,11.37,0.0
+LOLO 4×6,66,lc2_stress,LC2 主梁峰值应力,CL-Physics-Only,0.6718,5.45,11.06,
+LOLO 4×6,66,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-RF,0.69,4.71,9.21,
+LOLO 4×6,66,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-GP,0.9975,0.4,1.32,100.0
+LOLO 4×6,66,lc2_stress,LC2 主梁峰值应力,Cross-Layout PI-GP,0.983,1.25,2.18,100.0
+LOLO 4×6,66,lc2_defl,LC2 悬臂端竖向挠度,"旧(4,5)固定PI-GP",-4.7625,24.01,25.06,0.0
+LOLO 4×6,66,lc2_defl,LC2 悬臂端竖向挠度,CL-Physics-Only,0.8489,3.86,8.1,
+LOLO 4×6,66,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-RF,-1.3232,13.71,22.82,
+LOLO 4×6,66,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-GP,0.9748,1.58,2.68,100.0
+LOLO 4×6,66,lc2_defl,LC2 悬臂端竖向挠度,Cross-Layout PI-GP,0.9466,2.12,4.27,95.5
+LOLO 4×6,66,modal_f1,预应力一阶频率 f1,"旧(4,5)固定PI-GP",-1.1919,9.9,10.77,0.0
+LOLO 4×6,66,modal_f1,预应力一阶频率 f1,CL-Physics-Only,-4.2244,14.46,23.96,
+LOLO 4×6,66,modal_f1,预应力一阶频率 f1,CL-BlackBox-RF,0.5819,3.85,8.6,
+LOLO 4×6,66,modal_f1,预应力一阶频率 f1,CL-BlackBox-GP,0.9948,0.44,1.34,100.0
+LOLO 4×6,66,modal_f1,预应力一阶频率 f1,Cross-Layout PI-GP,0.9585,1.17,2.95,100.0
+留连续轨距 ΔL≠0,19,mass,悬吊结构总质量,"旧(4,5)固定PI-GP",0.1578,3.02,18.32,57.9
+留连续轨距 ΔL≠0,19,mass,悬吊结构总质量,CL-Physics-Only,0.7693,2.15,6.16,
+留连续轨距 ΔL≠0,19,mass,悬吊结构总质量,CL-BlackBox-RF,0.8187,1.49,6.39,
+留连续轨距 ΔL≠0,19,mass,悬吊结构总质量,CL-BlackBox-GP,0.9422,0.96,2.85,84.2
+留连续轨距 ΔL≠0,19,mass,悬吊结构总质量,Cross-Layout PI-GP,0.9531,0.86,2.58,78.9
+留连续轨距 ΔL≠0,19,lc2_stress,LC2 主梁峰值应力,"旧(4,5)固定PI-GP",0.6866,2.55,18.02,78.9
+留连续轨距 ΔL≠0,19,lc2_stress,LC2 主梁峰值应力,CL-Physics-Only,0.9793,1.1,3.19,
+留连续轨距 ΔL≠0,19,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-RF,0.5641,3.87,10.09,
+留连续轨距 ΔL≠0,19,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-GP,0.9856,0.81,3.29,100.0
+留连续轨距 ΔL≠0,19,lc2_stress,LC2 主梁峰值应力,Cross-Layout PI-GP,0.9861,0.78,3.3,89.5
+留连续轨距 ΔL≠0,19,lc2_defl,LC2 悬臂端竖向挠度,"旧(4,5)固定PI-GP",0.6174,7.11,41.38,21.1
+留连续轨距 ΔL≠0,19,lc2_defl,LC2 悬臂端竖向挠度,CL-Physics-Only,0.9041,4.26,7.04,
+留连续轨距 ΔL≠0,19,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-RF,0.8462,4.67,11.06,
+留连续轨距 ΔL≠0,19,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-GP,0.9286,3.55,6.21,100.0
+留连续轨距 ΔL≠0,19,lc2_defl,LC2 悬臂端竖向挠度,Cross-Layout PI-GP,0.935,3.44,5.44,10.5
+留连续轨距 ΔL≠0,19,modal_f1,预应力一阶频率 f1,"旧(4,5)固定PI-GP",-0.0069,3.66,20.69,68.4
+留连续轨距 ΔL≠0,19,modal_f1,预应力一阶频率 f1,CL-Physics-Only,0.3781,4.23,12.95,
+留连续轨距 ΔL≠0,19,modal_f1,预应力一阶频率 f1,CL-BlackBox-RF,0.7532,2.72,8.0,
+留连续轨距 ΔL≠0,19,modal_f1,预应力一阶频率 f1,CL-BlackBox-GP,0.9405,1.31,3.89,78.9
+留连续轨距 ΔL≠0,19,modal_f1,预应力一阶频率 f1,Cross-Layout PI-GP,0.9425,1.34,3.88,68.4
+留斜臂微调 ΔL_arm≠0,4,mass,悬吊结构总质量,"旧(4,5)固定PI-GP",-3.3786,3.17,3.36,0.0
+留斜臂微调 ΔL_arm≠0,4,mass,悬吊结构总质量,CL-Physics-Only,-6.2453,4.09,4.13,
+留斜臂微调 ΔL_arm≠0,4,mass,悬吊结构总质量,CL-BlackBox-RF,-1.3973,2.3,2.99,
+留斜臂微调 ΔL_arm≠0,4,mass,悬吊结构总质量,CL-BlackBox-GP,-3.3964,3.19,3.29,0.0
+留斜臂微调 ΔL_arm≠0,4,mass,悬吊结构总质量,Cross-Layout PI-GP,-3.3165,3.16,3.29,0.0
+留斜臂微调 ΔL_arm≠0,4,lc2_stress,LC2 主梁峰值应力,"旧(4,5)固定PI-GP",0.9383,0.85,1.71,75.0
+留斜臂微调 ΔL_arm≠0,4,lc2_stress,LC2 主梁峰值应力,CL-Physics-Only,0.8627,1.67,2.14,
+留斜臂微调 ΔL_arm≠0,4,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-RF,0.081,3.93,6.53,
+留斜臂微调 ΔL_arm≠0,4,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-GP,0.8427,1.75,2.1,50.0
+留斜臂微调 ΔL_arm≠0,4,lc2_stress,LC2 主梁峰值应力,Cross-Layout PI-GP,0.8509,1.7,2.03,50.0
+留斜臂微调 ΔL_arm≠0,4,lc2_defl,LC2 悬臂端竖向挠度,"旧(4,5)固定PI-GP",0.895,1.53,2.61,75.0
+留斜臂微调 ΔL_arm≠0,4,lc2_defl,LC2 悬臂端竖向挠度,CL-Physics-Only,0.5516,3.44,4.05,
+留斜臂微调 ΔL_arm≠0,4,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-RF,0.3584,3.89,6.18,
+留斜臂微调 ΔL_arm≠0,4,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-GP,0.6833,2.88,2.98,0.0
+留斜臂微调 ΔL_arm≠0,4,lc2_defl,LC2 悬臂端竖向挠度,Cross-Layout PI-GP,0.6719,2.94,3.1,0.0
+留斜臂微调 ΔL_arm≠0,4,modal_f1,预应力一阶频率 f1,"旧(4,5)固定PI-GP",-0.8928,5.75,6.19,0.0
+留斜臂微调 ΔL_arm≠0,4,modal_f1,预应力一阶频率 f1,CL-Physics-Only,-2.7585,7.76,9.77,
+留斜臂微调 ΔL_arm≠0,4,modal_f1,预应力一阶频率 f1,CL-BlackBox-RF,-1.721,6.71,8.1,
+留斜臂微调 ΔL_arm≠0,4,modal_f1,预应力一阶频率 f1,CL-BlackBox-GP,-0.9453,5.87,5.92,0.0
+留斜臂微调 ΔL_arm≠0,4,modal_f1,预应力一阶频率 f1,Cross-Layout PI-GP,-1.0794,6.05,6.3,0.0
+LOLO 3×4,18,mass,悬吊结构总质量,"旧(4,5)固定PI-GP",-5.6525,17.21,18.32,0.0
+LOLO 3×4,18,mass,悬吊结构总质量,CL-Physics-Only,0.4115,5.16,6.26,
+LOLO 3×4,18,mass,悬吊结构总质量,CL-BlackBox-RF,0.6305,4.0,4.72,
+LOLO 3×4,18,mass,悬吊结构总质量,CL-BlackBox-GP,0.6099,4.17,5.27,100.0
+LOLO 3×4,18,mass,悬吊结构总质量,Cross-Layout PI-GP,0.9833,0.85,1.53,100.0
+LOLO 3×4,18,lc2_stress,LC2 主梁峰值应力,"旧(4,5)固定PI-GP",-0.2694,13.62,18.02,0.0
+LOLO 3×4,18,lc2_stress,LC2 主梁峰值应力,CL-Physics-Only,0.7772,5.31,8.33,
+LOLO 3×4,18,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-RF,0.9535,2.55,5.13,
+LOLO 3×4,18,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-GP,0.9857,0.89,3.75,100.0
+LOLO 3×4,18,lc2_stress,LC2 主梁峰值应力,Cross-Layout PI-GP,0.9885,0.84,3.31,88.9
+LOLO 3×4,18,lc2_defl,LC2 悬臂端竖向挠度,"旧(4,5)固定PI-GP",-10.0252,39.32,42.4,0.0
+LOLO 3×4,18,lc2_defl,LC2 悬臂端竖向挠度,CL-Physics-Only,0.7704,5.68,8.44,
+LOLO 3×4,18,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-RF,0.7567,3.61,10.34,
+LOLO 3×4,18,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-GP,0.9915,0.89,1.59,100.0
+LOLO 3×4,18,lc2_defl,LC2 悬臂端竖向挠度,Cross-Layout PI-GP,0.9297,2.9,5.46,100.0
+LOLO 3×4,18,modal_f1,预应力一阶频率 f1,"旧(4,5)固定PI-GP",-3.8704,21.56,22.72,0.0
+LOLO 3×4,18,modal_f1,预应力一阶频率 f1,CL-Physics-Only,-0.4031,9.42,19.95,
+LOLO 3×4,18,modal_f1,预应力一阶频率 f1,CL-BlackBox-RF,0.8535,2.96,6.81,
+LOLO 3×4,18,modal_f1,预应力一阶频率 f1,CL-BlackBox-GP,0.9969,0.39,1.04,100.0
+LOLO 3×4,18,modal_f1,预应力一阶频率 f1,Cross-Layout PI-GP,0.995,0.59,1.23,100.0
+LOLO 5×6,14,mass,悬吊结构总质量,"旧(4,5)固定PI-GP",-0.8028,8.04,8.35,0.0
+LOLO 5×6,14,mass,悬吊结构总质量,CL-Physics-Only,0.8493,2.32,2.67,
+LOLO 5×6,14,mass,悬吊结构总质量,CL-BlackBox-RF,0.7403,2.97,3.75,
+LOLO 5×6,14,mass,悬吊结构总质量,CL-BlackBox-GP,0.7578,2.94,3.11,100.0
+LOLO 5×6,14,mass,悬吊结构总质量,Cross-Layout PI-GP,0.9933,0.49,0.59,100.0
+LOLO 5×6,14,lc2_stress,LC2 主梁峰值应力,"旧(4,5)固定PI-GP",0.3863,8.89,9.9,0.0
+LOLO 5×6,14,lc2_stress,LC2 主梁峰值应力,CL-Physics-Only,0.3889,8.81,13.31,
+LOLO 5×6,14,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-RF,0.9888,0.96,2.35,
+LOLO 5×6,14,lc2_stress,LC2 主梁峰值应力,CL-BlackBox-GP,0.9945,0.78,1.15,100.0
+LOLO 5×6,14,lc2_stress,LC2 主梁峰值应力,Cross-Layout PI-GP,0.989,1.16,1.61,100.0
+LOLO 5×6,14,lc2_defl,LC2 悬臂端竖向挠度,"旧(4,5)固定PI-GP",-2.4168,19.64,21.02,0.0
+LOLO 5×6,14,lc2_defl,LC2 悬臂端竖向挠度,CL-Physics-Only,0.5833,6.99,11.04,
+LOLO 5×6,14,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-RF,-0.0888,11.37,17.52,
+LOLO 5×6,14,lc2_defl,LC2 悬臂端竖向挠度,CL-BlackBox-GP,0.9442,2.58,3.25,35.7
+LOLO 5×6,14,lc2_defl,LC2 悬臂端竖向挠度,Cross-Layout PI-GP,0.9604,2.14,3.42,78.6
+LOLO 5×6,14,modal_f1,预应力一阶频率 f1,"旧(4,5)固定PI-GP",-0.8551,9.74,11.14,0.0
+LOLO 5×6,14,modal_f1,预应力一阶频率 f1,CL-Physics-Only,-3.547,14.49,21.57,
+LOLO 5×6,14,modal_f1,预应力一阶频率 f1,CL-BlackBox-RF,0.9784,0.96,2.03,
+LOLO 5×6,14,modal_f1,预应力一阶频率 f1,CL-BlackBox-GP,0.9978,0.3,0.71,100.0
+LOLO 5×6,14,modal_f1,预应力一阶频率 f1,Cross-Layout PI-GP,0.9989,0.18,0.48,100.0

@@ -165,12 +165,22 @@ public sealed partial class LlmService : ILlmService
         }
     }
 
-    public async Task<string> CompleteAgentPromptAsync(
+    public Task<string> CompleteAgentPromptAsync(
         string systemPrompt,
         string userPrompt,
         IReadOnlyList<LlmImagePayload>? images = null,
         Action<string>? onStreamingDelta = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        CompleteAgentPromptCoreAsync(systemPrompt, userPrompt, images, onStreamingDelta, cancellationToken, _httpClient, false);
+
+    private async Task<string> CompleteAgentPromptCoreAsync(
+        string systemPrompt,
+        string userPrompt,
+        IReadOnlyList<LlmImagePayload>? images,
+        Action<string>? onStreamingDelta,
+        CancellationToken cancellationToken,
+        HttpClient client,
+        bool redactErrors)
     {
         if (string.IsNullOrWhiteSpace(systemPrompt) || string.IsNullOrWhiteSpace(userPrompt))
         {
@@ -231,15 +241,22 @@ public sealed partial class LlmService : ILlmService
 
         try
         {
-            using var response = await _httpClient.SendAsync(
+            using var response = await client.SendAsync(
                 request,
                 shouldUseStreaming ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead,
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
             {
-                var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                EmitDiagnostic($"[LLM Agent] Failed HTTP={(int)response.StatusCode}; Body={Truncate(errorBody, RawErrorPreviewLimit)}");
+                if (redactErrors)
+                {
+                    EmitDiagnostic($"[LLM Agent] Failed HTTP={(int)response.StatusCode}");
+                }
+                else
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                    EmitDiagnostic($"[LLM Agent] Failed HTTP={(int)response.StatusCode}; Body={Truncate(errorBody, RawErrorPreviewLimit)}");
+                }
                 throw new InvalidOperationException($"大模型 Agent 请求失败（HTTP {(int)response.StatusCode}）。");
             }
 

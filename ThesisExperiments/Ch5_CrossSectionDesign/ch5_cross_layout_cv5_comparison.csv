@@ -1,0 +1,26 @@
+﻿target,zh,unit,model,r2,mape_pct,max_ape_pct,rmse,picp95_pct,nll
+mass,悬吊结构总质量,kg,"旧(4,5)固定PI-GP",0.8679,5.06,23.65,410.1225,36.9,139.356
+mass,悬吊结构总质量,kg,CL-Physics-Only,0.9803,2.32,6.64,158.5517,,
+mass,悬吊结构总质量,kg,CL-BlackBox-RF,0.9829,1.84,14.67,147.539,,
+mass,悬吊结构总质量,kg,CL-BlackBox-GP,0.9973,0.39,12.43,59.1654,98.2,4.595
+mass,悬吊结构总质量,kg,Cross-Layout PI-GP,0.9995,0.25,2.96,24.8966,93.5,4.511
+lc2_stress,LC2 主梁峰值应力,MPa,"旧(4,5)固定PI-GP",0.8111,6.39,28.55,9.3345,43.3,33.107
+lc2_stress,LC2 主梁峰值应力,MPa,CL-Physics-Only,0.9009,5.43,17.71,6.7622,,
+lc2_stress,LC2 主梁峰值应力,MPa,CL-BlackBox-RF,0.908,3.82,36.35,6.5151,,
+lc2_stress,LC2 主梁峰值应力,MPa,CL-BlackBox-GP,0.9971,0.66,6.85,1.1483,97.7,1.348
+lc2_stress,LC2 主梁峰值应力,MPa,Cross-Layout PI-GP,0.9978,0.62,7.49,1.0017,96.3,1.4
+lc2_defl,LC2 悬臂端竖向挠度,mm,"旧(4,5)固定PI-GP",0.6221,16.97,105.42,3.8353,34.6,304.047
+lc2_defl,LC2 悬臂端竖向挠度,mm,CL-Physics-Only,0.9859,3.42,11.04,0.7418,,
+lc2_defl,LC2 悬臂端竖向挠度,mm,CL-BlackBox-RF,0.9462,4.06,43.08,1.4466,,
+lc2_defl,LC2 悬臂端竖向挠度,mm,CL-BlackBox-GP,0.9993,0.53,4.47,0.1604,97.2,-0.571
+lc2_defl,LC2 悬臂端竖向挠度,mm,Cross-Layout PI-GP,0.9993,0.54,7.98,0.1698,95.9,-0.605
+lc5_defl,LC5 纯活载悬臂挠度,mm,"旧(4,5)固定PI-GP",0.8505,15.02,67.0,0.5595,37.3,244.969
+lc5_defl,LC5 纯活载悬臂挠度,mm,CL-Physics-Only,0.9678,7.34,26.12,0.2599,,
+lc5_defl,LC5 纯活载悬臂挠度,mm,CL-BlackBox-RF,0.9216,5.69,38.07,0.4051,,
+lc5_defl,LC5 纯活载悬臂挠度,mm,CL-BlackBox-GP,0.9998,0.4,3.62,0.0199,98.6,-2.519
+lc5_defl,LC5 纯活载悬臂挠度,mm,Cross-Layout PI-GP,0.9998,0.38,5.77,0.0185,98.2,-2.601
+modal_f1,预应力一阶频率 f1,Hz,"旧(4,5)固定PI-GP",0.2883,8.16,35.57,0.1851,41.0,52.872
+modal_f1,预应力一阶频率 f1,Hz,CL-Physics-Only,0.3757,10.12,23.96,0.1733,,
+modal_f1,预应力一阶频率 f1,Hz,CL-BlackBox-RF,0.9497,1.85,18.08,0.0492,,
+modal_f1,预应力一阶频率 f1,Hz,CL-BlackBox-GP,0.9686,0.73,26.44,0.0389,93.5,-2.905
+modal_f1,预应力一阶频率 f1,Hz,Cross-Layout PI-GP,0.9898,0.66,11.19,0.0222,94.9,-2.945

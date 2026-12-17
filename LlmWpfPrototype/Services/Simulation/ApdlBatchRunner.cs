@@ -44,7 +44,12 @@ public sealed record ApdlBatchRunResult(
     string CaseDirectory,
     int? ExitCode,
     IReadOnlyList<ApdlMetric> Metrics,
-    string Message);
+    string Message)
+{
+    // Keep post-solve USB transfer time out of research timing and model inputs.
+    internal long ArchiveElapsedMs { get; init; }
+    internal string ArchiveNote { get; init; } = "";
+}
 
 /// <summary>
 /// Runs only an explicitly reviewed, hash-pinned, self-contained APDL input deck.
@@ -144,11 +149,17 @@ public sealed class ApdlBatchRunner
             if (missingMetrics.Length > 0)
                 throw new InvalidOperationException($"APDL 结果缺少必需指标：{string.Join("、", missingMetrics)}。");
 
-            CleanupHeavyScratchSolverFiles(caseDirectory);
+            var transfer = Stopwatch.StartNew();
+            var storage = await SolverResultArchive.SubmitAsync(caseDirectory, SolverJobName, "batch");
+            transfer.Stop();
 
             stage = ApdlBatchRunStage.Completed;
             return new(true, stage, caseDirectory, exitCode, metrics,
-                $"APDL 求解及结果读取完成；本次独立算例目录：{caseDirectory}");
+                $"APDL 求解及结果读取完成。{storage} 本次算例保存在 {caseDirectory}")
+            {
+                ArchiveElapsedMs = transfer.ElapsedMilliseconds,
+                ArchiveNote = storage
+            };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -180,12 +191,13 @@ public sealed class ApdlBatchRunner
 
         if (!Path.IsPathFullyQualified(_options.RunRootPath))
             throw new InvalidOperationException("APDL 算例根目录必须是完整路径。");
-        var runRoot = Path.GetFullPath(_options.RunRootPath);
+        var runRoot = SolverResultArchive.RequireLocal(_options.RunRootPath);
         if (_options.ProtectedPaths.Count == 0)
             throw new InvalidOperationException("必须配置受保护的源码、初始模型和工作模型路径，才能证明 APDL 输出目录隔离。");
         var protectedPaths = _options.ProtectedPaths
             .Append(AppContext.BaseDirectory)
             .Append(Path.GetDirectoryName(_options.MechanicalApdlExecutablePath)!)
+            .Append(Path.GetDirectoryName(batchExecutable)!)
             .Append(Path.GetDirectoryName(_options.ReviewedTemplatePath)!)
             .Select(NormalizeProtectedPath);
         if (protectedPaths.Any(path => PathsOverlap(runRoot, path)))
@@ -245,7 +257,7 @@ public sealed class ApdlBatchRunner
                 !string.Equals(configuredName, "mapdl.exe", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException($"批量求解须使用该安装目录的 {wrapperName}。");
             RejectReparsePoints(wrapperPath);
-            return wrapperPath;
+            return ResolveLocalV180Runtime(wrapperPath, enginePath);
         }
 
         // Newer Ansys releases or slim installs where ANSYS.exe / mapdl.exe runs directly
@@ -257,6 +269,29 @@ public sealed class ApdlBatchRunner
         }
 
         return enginePath;
+    }
+
+    // On the workstation the v180 wrapper exits with STATUS_DLL_NOT_FOUND
+    // before it reads the input. Use the same installed engine alongside its
+    // existing DLL hard links, as in the paired check. Never retry a solve.
+    private static string ResolveLocalV180Runtime(string wrapper, string engine)
+    {
+        const string legacy = @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe";
+        const string runtime = @"E:\ANSYS_APDL_Workspace\tools\v180_flat_runtime_20261211\ANSYS.exe";
+        const string knownEngine = "F203249DF0A084497FE07A73A861F8078CF6E554C26F6F571DD5555F7480DBC0";
+        if (!string.Equals(wrapper, legacy, StringComparison.OrdinalIgnoreCase) || !File.Exists(runtime))
+            return wrapper;
+
+        static string Digest(string file)
+        {
+            RejectReparsePoints(file);
+            using var stream = File.OpenRead(file);
+            return Convert.ToHexString(SHA256.HashData(stream));
+        }
+        if (Digest(wrapper) != "309742F7C7B44F66D15C13BFD7AE3FF237924529F3D74CE226466D9FA44855DC" ||
+            Digest(engine) != knownEngine || Digest(runtime) != knownEngine)
+            return wrapper;
+        return runtime;
     }
 
     internal static string? ResolveVersionedBatchWrapper(string directory, string? fileVersion)
@@ -333,6 +368,7 @@ public sealed class ApdlBatchRunner
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        SolverResultArchive.UseLocalScratch(startInfo, caseDirectory);
         startInfo.ArgumentList.Add("-b");
         startInfo.ArgumentList.Add("-s");
         startInfo.ArgumentList.Add("noread");
@@ -480,7 +516,7 @@ public sealed class ApdlBatchRunner
         return normalized;
     }
 
-    private static void RejectReparsePoints(string path)
+    internal static void RejectReparsePoints(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
             throw new InvalidOperationException("路径必须是明确的绝对路径。");
@@ -499,8 +535,8 @@ public sealed class ApdlBatchRunner
     }
 
     /// <summary>
-    /// Deletes bulky solver scratch binaries (.full, .emat, .esav, .mode, .mlv) after metrics &amp; logs
-    /// have been parsed, reclaiming ~280 MB per modal run while preserving .db, .rst, PNGs, and CSVs.
+    /// Explicit cleanup for small, unlinked scratch files only. Never remove
+    /// archived links or a large binary awaiting WLB.
     /// </summary>
     public static int CleanupHeavyScratchSolverFiles(string caseDirectory)
     {
@@ -516,7 +552,9 @@ public sealed class ApdlBatchRunner
             var path = Path.Combine(caseDirectory, SolverJobName + ext);
             try
             {
-                if (File.Exists(path))
+                var file = new FileInfo(path);
+                if (file.Exists && !file.Attributes.HasFlag(FileAttributes.ReparsePoint)
+                    && file.Length < SolverResultArchive.MinimumBytes)
                 {
                     File.Delete(path);
                     deleted++;

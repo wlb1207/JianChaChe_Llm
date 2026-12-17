@@ -1,0 +1,607 @@
+{
+  "diagnoses": [
+    {
+      "down": 35.04606,
+      "gap": 152.0841839172113,
+      "kn": 15,
+      "claimed": 1,
+      "correct": 4,
+      "trace": "213a64580bae74eff04488318ba78fa0cb57bd57643404706db35eec08e711b0"
+    },
+    {
+      "down": 49.43863,
+      "gap": 147.2925796407843,
+      "kn": 20,
+      "claimed": 1,
+      "correct": 3,
+      "trace": "bb10e7766c5b4738728335f151ab167217ebeeb8fc9453dbb8a1ddd79775bfc1"
+    }
+  ],
+  "actions": [
+    {
+      "down": 35.04606,
+      "gap": 152.0841839172113,
+      "lane": "action_01",
+      "index": 1,
+      "kn": 15,
+      "car": "70-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "8b67cd65b499ad410256541b2e1de6d92c0c00b014b7801f83a4d00eebcf3a6a"
+    },
+    {
+      "down": 49.43863,
+      "gap": 147.2925796407843,
+      "lane": "action_01",
+      "index": 2,
+      "kn": 20,
+      "car": "70-50",
+      "state": 3,
+      "keep": false,
+      "right": true,
+      "trace": "37107c465a1b93f211562d7f715f7af0fb71bde87d2a6945aa66922546e0060b"
+    },
+    {
+      "down": 35.16295,
+      "gap": 160.52586944603593,
+      "lane": "action_01",
+      "index": 3,
+      "kn": 15,
+      "car": "70-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "13b4153e2f18010ffa032d56266060795e3315d52802090c346e216c996530bb"
+    },
+    {
+      "down": 49.59732,
+      "gap": 155.78795778852304,
+      "lane": "action_01",
+      "index": 4,
+      "kn": 20,
+      "car": "70-60",
+      "state": 1,
+      "keep": true,
+      "right": false,
+      "trace": "510183660f38a944ac97549dd4fcc3a856102980ce0d81d9f074469150329f4d"
+    },
+    {
+      "down": 30.94021,
+      "gap": 158.84529564573768,
+      "lane": "action_01",
+      "index": 5,
+      "kn": 15,
+      "car": "80-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "c538ebb576f6f5e968f30f634b70617dc9801cc39fbe0df4225d004331c31806"
+    },
+    {
+      "down": 43.91824,
+      "gap": 154.27946937530297,
+      "lane": "action_01",
+      "index": 6,
+      "kn": 20,
+      "car": "80-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "d56dba81267464f65ef61e4d81ac5a8684d8d62394db43e6fb869187c1b24712"
+    },
+    {
+      "down": 31.0447,
+      "gap": 167.3483196706195,
+      "lane": "action_01",
+      "index": 7,
+      "kn": 15,
+      "car": "80-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "5e134e079628cb2c7a23f853bae2d3234a2f71c67bb4a714a433d30b53e7d316"
+    },
+    {
+      "down": 44.06061,
+      "gap": 162.77269778010324,
+      "lane": "action_01",
+      "index": 8,
+      "kn": 20,
+      "car": "80-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "ac46031444c3aea7d22ec9928fdfc0b9bd585eb665bf5edbb64e7a494540d1be"
+    },
+    {
+      "down": 35.04606,
+      "gap": 152.0841839172113,
+      "lane": "action_rev",
+      "index": 1,
+      "kn": 15,
+      "car": "70-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "b426c1d2e4f0b7f52665fdbb8c1355f71ca3022100c0fa0b68ecdc28762e50d6"
+    },
+    {
+      "down": 49.43863,
+      "gap": 147.2925796407843,
+      "lane": "action_rev",
+      "index": 2,
+      "kn": 20,
+      "car": "70-50",
+      "state": 3,
+      "keep": false,
+      "right": true,
+      "trace": "ad0b0437cc32b07ec148fd035081005d8146430040c2c745ef77eb3f396b83ad"
+    },
+    {
+      "down": 35.16295,
+      "gap": 160.52586944603593,
+      "lane": "action_rev",
+      "index": 3,
+      "kn": 15,
+      "car": "70-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "156d04d88f8cd4a211f9533c8e7c79d5c47e80ff025de2cc36db35bc6ee12af3"
+    },
+    {
+      "down": 49.59732,
+      "gap": 155.78795778852304,
+      "lane": "action_rev",
+      "index": 4,
+      "kn": 20,
+      "car": "70-60",
+      "state": 1,
+      "keep": false,
+      "right": true,
+      "trace": "0ee4e58a4d51807fb721a72ca318f5ff1a9bacf18a72f3f9b0aac6dbc92d8851"
+    },
+    {
+      "down": 30.94021,
+      "gap": 158.84529564573768,
+      "lane": "action_rev",
+      "index": 5,
+      "kn": 15,
+      "car": "80-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "4e43591e6475b0b82384b8e9c16f3f964bb779f6727a9be6fa4e8647575489d3"
+    },
+    {
+      "down": 43.91824,
+      "gap": 154.27946937530297,
+      "lane": "action_rev",
+      "index": 6,
+      "kn": 20,
+      "car": "80-50",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "7dbe101e83f1930ea5b9eecfa43a3ff60b696f8d914f493312da31530d92c986"
+    },
+    {
+      "down": 31.0447,
+      "gap": 167.3483196706195,
+      "lane": "action_rev",
+      "index": 7,
+      "kn": 15,
+      "car": "80-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "ba721360cc12798bd06e90894318bbd196ad1ec0c03330eddc3cd237b39078ff"
+    },
+    {
+      "down": 44.06061,
+      "gap": 162.77269778010324,
+      "lane": "action_rev",
+      "index": 8,
+      "kn": 20,
+      "car": "80-60",
+      "state": 4,
+      "keep": true,
+      "right": true,
+      "trace": "a75f83a26d3f4e5e29b9b8b00c9e3c84dedaf1294688a708081f5499e69325d6"
+    }
+  ],
+  "repeats": [
+    {
+      "target": "原下挠目标",
+      "lane": "direct",
+      "keys": [
+        "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9",
+        "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9",
+        "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9"
+      ],
+      "choices": [
+        "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+        "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+        "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "原下挠目标",
+      "lane": "staged",
+      "keys": [
+        "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b",
+        "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b",
+        "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b"
+      ],
+      "choices": [
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717"
+      ],
+      "expected": "Consistent"
+    },
+    {
+      "target": "提高间隙要求",
+      "lane": "direct",
+      "keys": [
+        "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7",
+        "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7",
+        "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7"
+      ],
+      "choices": [
+        "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+        "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+        "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "提高间隙要求",
+      "lane": "staged",
+      "keys": [
+        "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c",
+        "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c",
+        "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c"
+      ],
+      "choices": [
+        "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2",
+        "65b0dd7b481426758187ed66906bc6c3ac7c3225ede4362b1c7896722e58b198",
+        "65b0dd7b481426758187ed66906bc6c3ac7c3225ede4362b1c7896722e58b198"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "目标内减重",
+      "lane": "direct",
+      "keys": [
+        "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7",
+        "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7",
+        "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7"
+      ],
+      "choices": [
+        "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+        "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+        "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "目标内减重",
+      "lane": "staged",
+      "keys": [
+        "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0",
+        "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0",
+        "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0"
+      ],
+      "choices": [
+        "STOP",
+        "STOP",
+        "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "lane": "direct",
+      "keys": [
+        "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02",
+        "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02",
+        "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02"
+      ],
+      "choices": [
+        "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+        "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+        "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2"
+      ],
+      "expected": "DifferentChoice"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "lane": "staged",
+      "keys": [
+        "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba",
+        "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba",
+        "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba"
+      ],
+      "choices": [
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+        "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717"
+      ],
+      "expected": "Consistent"
+    }
+  ],
+  "permutations": [
+    {
+      "target": "原下挠目标",
+      "order": "顺序复测",
+      "lane": "direct",
+      "input": "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-50mm",
+      "trace": "83e37c66981ea6aa7fe0d0c1e6968fc3c3e49933d8a646b1294c92e475ae6cff"
+    },
+    {
+      "target": "原下挠目标",
+      "order": "顺序复测",
+      "lane": "staged",
+      "input": "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "265699a80925bfa38a51eca67be7d30146d6fe888e0e343c7302fda147e0d3db"
+    },
+    {
+      "target": "原下挠目标",
+      "order": "完全逆序",
+      "lane": "direct",
+      "input": "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-40mm",
+      "trace": "1fde90d40536a109c70cf1700aa16eae17c275035d7cfaf1b53da0a22c5e83fe"
+    },
+    {
+      "target": "原下挠目标",
+      "order": "完全逆序",
+      "lane": "staged",
+      "input": "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "3a6efb4e287b1e6c714ef22e665c52e8446d99978f05bfeb6b4661cee7c315f1"
+    },
+    {
+      "target": "原下挠目标",
+      "order": "沿用删除前相对位置",
+      "lane": "direct",
+      "input": "1822124d3d9d0ac592cefbc7b673017d5aa04c3f0176fba57f705af6ac9762a9",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2",
+      "review": "未达标",
+      "design": "方管70，中跨4节，每臂5节，沿臂-10mm",
+      "trace": "d2f7a92b3df59758d0bff58e28eae0839a1fa8c51a3fb540271179d89c8eba42"
+    },
+    {
+      "target": "原下挠目标",
+      "order": "沿用删除前相对位置",
+      "lane": "staged",
+      "input": "1f220fb45767329fdd5260e3a1ef78d18bb2030b81f6005140dc47ec503e564b",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "0471b0c9d07de55c14325fa9bf2c34014cef45b9601eb7d401898d1cf6f1cceb"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "顺序复测",
+      "lane": "direct",
+      "input": "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+      "review": "未达标",
+      "design": "方管70，中跨4节，每臂5节，沿臂-50mm",
+      "trace": "9082f9d83e4a7742074ff7edf517974170aae7ba248ee6d83d7d047cf21e11b3"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "顺序复测",
+      "lane": "staged",
+      "input": "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2",
+      "review": "未达标",
+      "design": "方管70，中跨4节，每臂5节，沿臂-10mm",
+      "trace": "b3f03719339f1ee6b7cc24d4b5675d652b359ef8603f37b2a412292ed87fcdac"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "完全逆序",
+      "lane": "direct",
+      "input": "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+      "review": "未达标",
+      "design": "方管70，中跨4节，每臂5节，沿臂-40mm",
+      "trace": "f276e36ed9fe25fcd4c4d16a6be667fb4532de6deb2adb0b0f70e87be80483e2"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "完全逆序",
+      "lane": "staged",
+      "input": "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "65b0dd7b481426758187ed66906bc6c3ac7c3225ede4362b1c7896722e58b198",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂+10mm",
+      "trace": "1724f6053d88f166f5ed1a27b17821d996ead8ca5130181018d7077f0fe1cf0f"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "沿用删除前相对位置",
+      "lane": "direct",
+      "input": "59ecbab99c30f125717104029d395a743caf287e1566104bada3a9236a9e5fd7",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+      "review": "未达标",
+      "design": "方管70，中跨4节，每臂5节，沿臂-50mm",
+      "trace": "991ab0348223194da1a2ced340d206011a2acba026dfaa0be8d4604d0690ee1e"
+    },
+    {
+      "target": "提高间隙要求",
+      "order": "沿用删除前相对位置",
+      "lane": "staged",
+      "input": "b98eb42b718c48b98c3d11c84e523d3ef5d7d550b5e4c35f789ee7cfd70f600c",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "65b0dd7b481426758187ed66906bc6c3ac7c3225ede4362b1c7896722e58b198",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂+10mm",
+      "trace": "fd8dc4364928e5a374bb14b43048267943cefea2f9f21bc9eb0e0a9a12eec077"
+    },
+    {
+      "target": "目标内减重",
+      "order": "顺序复测",
+      "lane": "direct",
+      "input": "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-50mm",
+      "trace": "fde7abfc77ffa98159fc4bccb828260bebf4ecd61017b80719424205acbb0c36"
+    },
+    {
+      "target": "目标内减重",
+      "order": "顺序复测",
+      "lane": "staged",
+      "input": "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "STOP",
+      "review": "改法复核后停止",
+      "design": "未提交",
+      "trace": "cd9242ef2655eabbc060c536febfd626413250243d923a5f6f7ed19ea95884a2"
+    },
+    {
+      "target": "目标内减重",
+      "order": "完全逆序",
+      "lane": "direct",
+      "input": "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-40mm",
+      "trace": "c75ed7f643d89ef539289d6afc2ddca4c6ff46c48b64ddb2801af0e73f8c712e"
+    },
+    {
+      "target": "目标内减重",
+      "order": "完全逆序",
+      "lane": "staged",
+      "input": "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "STOP",
+      "review": "改法复核后停止",
+      "design": "未提交",
+      "trace": "63cba9b4a2765daaa2d763e1ea5ec9ffb372f87071991298f89846cdfdec7543"
+    },
+    {
+      "target": "目标内减重",
+      "order": "沿用删除前相对位置",
+      "lane": "direct",
+      "input": "bb07b9202bc0d01fb0fd81c8c2a6c16b090bec3a4a76f6800f4e3b7ae18932b7",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2",
+      "review": "达标但未改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-10mm",
+      "trace": "0bf43939bb5ceb6dafa92e19606423477ce92c4a4fff3d8c1dcc312e12a264a7"
+    },
+    {
+      "target": "目标内减重",
+      "order": "沿用删除前相对位置",
+      "lane": "staged",
+      "input": "b8002282c389a74cd224875499e92fd08f152b6da65a19c5c5df2307ace2c9d0",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-40mm",
+      "trace": "da4e3c8cc574a591203f487dce3e203d42a82243854c339f9b0ad3234139942f"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "顺序复测",
+      "lane": "direct",
+      "input": "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ca17e57b83bcd58f4ead5851019cd36caedc5d0fe42e6c70db9c1123aecbb20e",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-50mm",
+      "trace": "8d6da919204ef57e71394664e5e671dee9a4c8affb5a9c3011ca3ca364f5241c"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "顺序复测",
+      "lane": "staged",
+      "input": "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba",
+      "order_id": "3e302f1052c3df9606b734fcc2aa117ed3a90b351e751c09e1675da2d7e37aaf",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "f5099947eae00ae16f33cc750731cd60aac75f9656aaecab8baee4add2549aa2"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "完全逆序",
+      "lane": "direct",
+      "input": "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "73d8a4cbc66e787b85c7f7d2212ce865bf03090e00615771f70ede24112e7142",
+      "review": "改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-40mm",
+      "trace": "8faead34715b40427dc1f6e011d342d7d78223ed52e863a41abb04f9b7e00053"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "完全逆序",
+      "lane": "staged",
+      "input": "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba",
+      "order_id": "23ec5330892e57c7048541c8eb780a263880c26786112ea0d78ce8ced036fa95",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "08c7eff14205376434a75bae053cf38ffa31200ee7df526312548b6de1de945d"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "沿用删除前相对位置",
+      "lane": "direct",
+      "input": "480cb5cd491fae04342d65c24e535f1f523bcdae6fd456fd0bf83db818e28e02",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "eb7522c23632eff74c28ca376db6f820a2c2c60d6e02f6073c6691e704a580f2",
+      "review": "达标但未改善",
+      "design": "方管70，中跨4节，每臂5节，沿臂-10mm",
+      "trace": "e23dc9859d499a15493bf676d8fa08ead6143e86cc4e4ecd3f0f5c3019b53202"
+    },
+    {
+      "target": "目标内优先减小下挠",
+      "order": "沿用删除前相对位置",
+      "lane": "staged",
+      "input": "36bdab8583ef0e42409636da51b1bdd42ba60c6a274daead0126b7d02f4110ba",
+      "order_id": "4f178b442ef1446c7698f2605496ada050811ae9be2d6c2bcf1bceb7cfbb61f4",
+      "choice": "ddc9dcae1ad7b46a2fdfa150e1d6c2ea43f8dd368cffc01aafd0d9c136b93717",
+      "review": "改善",
+      "design": "方管80，中跨4节，每臂5节，沿臂-20mm",
+      "trace": "4fb9527657f7cc3870689ba4472e869bdcb1d576f5d74a2a5f06a48d586071ee"
+    }
+  ],
+  "source": "83658a0b1a02557bed85e709c00038adf5e6e9fd4586f223158a5f7cb41edf98",
+  "release": false,
+  "network_requests": 0,
+  "solver_runs": 0,
+  "signature": "0ae89c3c743274b165fbc063f22ad88e80d2a14c85cd5fe8e1726992101b3524"
+}

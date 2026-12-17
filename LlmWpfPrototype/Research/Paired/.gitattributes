@@ -1,0 +1,4 @@
+# The preview and evidence hashes cover the stored bytes.
+Evidence/** -text
+Preview/** -text
+Solver/** -text

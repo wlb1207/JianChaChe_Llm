@@ -203,6 +203,10 @@ public sealed partial class MainViewModel
                 {
                     IsDatabaseCenterPanelExpanded = false;
                 }
+                if (IsCrossSectionPanelExpanded)
+                {
+                    IsCrossSectionPanelExpanded = false;
+                }
 
                 FocusSideChatInputRequested?.Invoke();
             }

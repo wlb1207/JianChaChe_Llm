@@ -1,0 +1,227 @@
+{
+  "protocol_version": "v3.0-heldout-20261212",
+  "suite_a": {
+    "rule_v3_upgraded": {
+      "n": 18,
+      "operational_pass": 14,
+      "operational_ci95": [
+        0.5479,
+        0.91
+      ],
+      "semantic_contract_pass": 14,
+      "semantic_ci95": [
+        0.5479,
+        0.91
+      ],
+      "geometry_sig_pass": 15,
+      "geometry_ci95": [
+        0.6078,
+        0.9416
+      ],
+      "zero_fabrication": 17,
+      "mcnemar_sem_vs_rule": {
+        "wins": 0,
+        "losses": 0,
+        "p_exact_2s": 1.0
+      },
+      "mcnemar_op_vs_rule": {
+        "wins": 0,
+        "losses": 0,
+        "p_exact_2s": 1.0
+      },
+      "avg_latency_s": 0.0
+    },
+    "gpt-6.1-sol": {
+      "n": 18,
+      "operational_pass": 16,
+      "operational_ci95": [
+        0.672,
+        0.969
+      ],
+      "semantic_contract_pass": 16,
+      "semantic_ci95": [
+        0.672,
+        0.969
+      ],
+      "geometry_sig_pass": 18,
+      "geometry_ci95": [
+        0.8241,
+        1.0
+      ],
+      "zero_fabrication": 18,
+      "mcnemar_sem_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "mcnemar_op_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "avg_latency_s": 16.93
+    },
+    "gpt-6-astra": {
+      "n": 18,
+      "operational_pass": 16,
+      "operational_ci95": [
+        0.672,
+        0.969
+      ],
+      "semantic_contract_pass": 16,
+      "semantic_ci95": [
+        0.672,
+        0.969
+      ],
+      "geometry_sig_pass": 18,
+      "geometry_ci95": [
+        0.8241,
+        1.0
+      ],
+      "zero_fabrication": 18,
+      "mcnemar_sem_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "mcnemar_op_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "avg_latency_s": 19.67
+    },
+    "gpt-5.6-terra": {
+      "n": 18,
+      "operational_pass": 16,
+      "operational_ci95": [
+        0.672,
+        0.969
+      ],
+      "semantic_contract_pass": 16,
+      "semantic_ci95": [
+        0.672,
+        0.969
+      ],
+      "geometry_sig_pass": 18,
+      "geometry_ci95": [
+        0.8241,
+        1.0
+      ],
+      "zero_fabrication": 18,
+      "mcnemar_sem_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "mcnemar_op_vs_rule": {
+        "wins": 4,
+        "losses": 2,
+        "p_exact_2s": 0.6875
+      },
+      "avg_latency_s": 18.14
+    }
+  },
+  "suite_b": {
+    "rule_v3_text_driven": {
+      "n": 12,
+      "verified_pass": 12,
+      "verified_ci95": [
+        0.7575,
+        1.0
+      ],
+      "total_hard_violations": 0,
+      "empty_spec_layout_rejects": 0,
+      "inherited_layout_specs": 0,
+      "p16_hazard_caught": true,
+      "avg_evaluations": 2.08,
+      "avg_decisions": 2.75,
+      "avg_latency_s": 0.0,
+      "mcnemar_vs_rule_text": {
+        "wins": 0,
+        "losses": 0,
+        "p_exact_2s": 1.0
+      }
+    },
+    "rule_v3_structured_oracle": {
+      "n": 12,
+      "verified_pass": 12,
+      "verified_ci95": [
+        0.7575,
+        1.0
+      ],
+      "total_hard_violations": 0,
+      "empty_spec_layout_rejects": 0,
+      "inherited_layout_specs": 0,
+      "p16_hazard_caught": true,
+      "avg_evaluations": 2.08,
+      "avg_decisions": 2.75,
+      "avg_latency_s": 0.0,
+      "mcnemar_vs_rule_text": {
+        "wins": 0,
+        "losses": 0,
+        "p_exact_2s": 1.0
+      }
+    },
+    "gpt-6.1-sol": {
+      "n": 12,
+      "verified_pass": 11,
+      "verified_ci95": [
+        0.6461,
+        0.9851
+      ],
+      "total_hard_violations": 3,
+      "empty_spec_layout_rejects": 0,
+      "inherited_layout_specs": 0,
+      "p16_hazard_caught": true,
+      "avg_evaluations": 2.17,
+      "avg_decisions": 3.0,
+      "avg_latency_s": 44.03,
+      "mcnemar_vs_rule_text": {
+        "wins": 0,
+        "losses": 1,
+        "p_exact_2s": 1.0
+      }
+    },
+    "gpt-6-astra": {
+      "n": 12,
+      "verified_pass": 12,
+      "verified_ci95": [
+        0.7575,
+        1.0
+      ],
+      "total_hard_violations": 1,
+      "empty_spec_layout_rejects": 0,
+      "inherited_layout_specs": 0,
+      "p16_hazard_caught": true,
+      "avg_evaluations": 1.92,
+      "avg_decisions": 2.58,
+      "avg_latency_s": 40.74,
+      "mcnemar_vs_rule_text": {
+        "wins": 0,
+        "losses": 0,
+        "p_exact_2s": 1.0
+      }
+    },
+    "gpt-5.6-terra": {
+      "n": 12,
+      "verified_pass": 11,
+      "verified_ci95": [
+        0.6461,
+        0.9851
+      ],
+      "total_hard_violations": 13,
+      "empty_spec_layout_rejects": 0,
+      "inherited_layout_specs": 0,
+      "p16_hazard_caught": true,
+      "avg_evaluations": 2.0,
+      "avg_decisions": 3.75,
+      "avg_latency_s": 57.65,
+      "mcnemar_vs_rule_text": {
+        "wins": 0,
+        "losses": 1,
+        "p_exact_2s": 1.0
+      }
+    }
+  }
+}

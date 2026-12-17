@@ -1,0 +1,101 @@
+"""Execute canonical and legacy designs using the shared calibrated evaluation."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from design_contract import design_bytes, design_hash, joint_acceptance, normalize_design
+from design_search import evaluate_candidate
+from envelope_solver import BridgeCrossSectionInput
+from llm_closed_loop_engine import RUNS_ROOT
+
+CAD = Path(r"E:\SolidWorks_CAD_Workspace\models\generate_car.py")
+EXPORTS = Path(r"E:\SolidWorks_CAD_Workspace\exports\oem_span_v1")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=["cad", "apdl", "validate"])
+    parser.add_argument("--footprint", action="store_true")
+    parser.add_argument("--figures", action="store_true")
+    parser.add_argument("--spec", type=Path, required=True)
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--modal", action="store_true", help="Calibrated evaluation includes modal analysis")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", args.tag):
+        parser.error("Invalid run folder name")
+    original = args.spec.read_bytes()
+    request = json.loads(original)
+    if args.stage in ("apdl","cad"):
+        from adaptive_layout import strict_bridge
+        _, issues = strict_bridge(request.get("bridge"))
+        if issues:
+            raise ValueError("，".join(t for _, t in issues))
+    design = normalize_design(request)
+    raw = design_bytes(design)
+    if args.stage == "validate":
+        print(json.dumps({"design_sha256": design_hash(design), "canonical_design": design}, ensure_ascii=False))
+        return
+    if args.stage == "cad":
+        from adaptive_layout import cad_blockers, CAD_REASONS
+        blockers = cad_blockers(design)
+        if blockers:
+            raise ValueError("；".join(CAD_REASONS[c] for c in blockers))
+        if (CAD.parent/args.tag).exists() or (EXPORTS/f"{args.tag}_audit.json").exists():
+            raise FileExistsError("需要新的模型副本标识，禁止覆盖旧证据")
+    folder = RUNS_ROOT / args.tag
+    folder.mkdir(exist_ok=False)
+    (folder / "request.json").write_bytes(original)
+    (folder / "design.json").write_bytes(raw)
+    from adaptive_layout import component_schedule
+    (folder / "component_schedule.json").write_text(
+        json.dumps(component_schedule(design), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf8")
+    b, h, t = design["chord_mm"]
+    spec = {"spec_id": "CUSTOM", "label": f"{b}x{h}x{t}",
+            "chord_b_mm": b, "chord_h_mm": h, "chord_t_mm": t,
+            "web_t_mm": design["web_mm"], "col70_t_mm": design["col70_mm"]}
+    if design.get("material_profile"):
+        spec["material_profile"] = design["material_profile"]
+    spec["export_figures"] = args.figures
+    evaluation = evaluate_candidate(BridgeCrossSectionInput(**design["bridge"]),
+        design["n1"], design["n2"], spec, folder, args.tag)
+    if not evaluation["geometry_pass"]:
+        raise ValueError("Current task geometry constraints failed")
+    physics = json.loads(Path(evaluation["apdl_measured_webs"]["audit_path"]).read_bytes())
+    from build_parametric_apdl import ApdlDesignParams, evaluate_apdl_metrics
+    physics["audit"] = evaluate_apdl_metrics(physics.get("metrics") or {}, ApdlDesignParams(**physics["params"]))
+    physics.update(design_sha256=design_hash(design), design_file=str(folder / "design.json"),
+                   request_sha256=hashlib.sha256(original).hexdigest(), evaluation=evaluation)
+    if args.stage == "apdl" and (args.footprint or design.get("material_profile",{}).get("p16_mm")):
+        from joint_footprint import run_footprint
+        zones=run_footprint(ApdlDesignParams(**physics["params"]), folder/"footprint")
+        physics["independent_patches"]=zones
+        physics["independent_patches_pass"]=all(z["pass"] for z in zones.values())
+    if args.figures:
+        from section_figures import bind_figures
+        bind_figures(physics, folder)
+    (folder / "apdl_audit.json").write_text(json.dumps(physics, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.stage == "apdl":
+        print(f"apdl {design_hash(design)} {folder / 'apdl_audit.json'}", flush=True)
+        return
+    python = CAD.parent.parent / ".venv/Scripts/python.exe"
+    subprocess.run([str(python), "-B", "-X", "utf8", str(Path(__file__).with_name("adaptive_cad.py")),
+                    str(folder/"design.json"), args.tag],check=True)
+    model = CAD.parent / args.tag
+    (model / "design.json").write_bytes(raw)
+    audit_path = EXPORTS / f"{args.tag}_audit.json"
+    audit = json.loads(audit_path.read_bytes())
+    audit.update(design_sha256=design_hash(design), design_file=str(model / "design.json"),native_datum_required=True,
+                 request_sha256=hashlib.sha256(original).hexdigest(),
+                 calibrated_apdl_audit=str(folder / "apdl_audit.json"))
+    audit["joint_acceptance"] = joint_acceptance(design, audit, physics)
+    audit_path.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
+    (folder / "joint_acceptance.json").write_text(json.dumps(audit["joint_acceptance"], ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"cad {design_hash(design)} {audit_path}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
+

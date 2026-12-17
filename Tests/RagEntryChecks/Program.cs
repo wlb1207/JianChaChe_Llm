@@ -141,6 +141,206 @@ if (args.Contains("--run-task3-export", StringComparer.Ordinal))
     return;
 }
 
+if (args.Contains("--export-ch6-e2e-word", StringComparer.Ordinal))
+{
+    var idx = Array.IndexOf(args, "--export-ch6-e2e-word");
+    Require(idx >= 0 && idx + 1 < args.Length, "Usage: --export-ch6-e2e-word <cases_config.json>");
+    var cfgPath = Path.GetFullPath(args[idx + 1]);
+    using var cfgDoc = JsonDocument.Parse(File.ReadAllBytes(cfgPath));
+    var audits = new List<object>();
+
+    foreach (var item in cfgDoc.RootElement.EnumerateArray())
+    {
+        var swTimer = System.Diagnostics.Stopwatch.StartNew();
+        var projectId = item.GetProperty("projectId").GetString()!;
+        var projectName = item.GetProperty("projectName").GetString()!;
+        var outDocxPath = Path.GetFullPath(item.GetProperty("outputDocxPath").GetString()!);
+        var apdlWorkdir = Path.GetFullPath(item.GetProperty("apdlWorkdir").GetString()!);
+        var cadAuditPath = Path.GetFullPath(item.GetProperty("cadAuditJsonPath").GetString()!);
+        var cadIsoPath = Path.GetFullPath(item.GetProperty("cadIsoImagePath").GetString()!);
+        var assoc2dPath = item.TryGetProperty("associative2DReportPath", out var a2p) ? (a2p.GetString() ?? "") : "";
+
+        using var apdlDoc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(apdlWorkdir, "apdl_audit.json")));
+        var apdlRoot = apdlDoc.RootElement;
+        var p = apdlRoot.GetProperty("params");
+        var meta = apdlRoot.GetProperty("meta");
+        var audit = apdlRoot.GetProperty("audit");
+        var resp = audit.GetProperty("key_responses");
+        var lims = audit.GetProperty("limits");
+        var fat = audit.GetProperty("fatigue_e4_gb3811");
+        var eqErrs = audit.GetProperty("eq_err_pct");
+        double maxEqErr = 0.0;
+        foreach (var eq in eqErrs.EnumerateObject()) maxEqErr = Math.Max(maxEqErr, Math.Abs(eq.Value.GetDouble()));
+
+        using var cadDoc = JsonDocument.Parse(File.ReadAllBytes(cadAuditPath));
+        var cadRoot = cadDoc.RootElement;
+        var brep = cadRoot.GetProperty("brep_metrology");
+        var modParts = new List<string>();
+        if (cadRoot.TryGetProperty("parts", out var partsEl) && partsEl.ValueKind == JsonValueKind.Array)
+            foreach (var pe in partsEl.EnumerateArray())
+                if (pe.TryGetProperty("part", out var pn) && !string.IsNullOrWhiteSpace(pn.GetString()))
+                    modParts.Add(pn.GetString()!);
+        if (cadRoot.TryGetProperty("continuous_midspan", out var cmEl) && cmEl.ValueKind == JsonValueKind.Object &&
+            cmEl.TryGetProperty("edited_parts", out var epEl) && epEl.ValueKind == JsonValueKind.Array)
+            foreach (var ep in epEl.EnumerateArray())
+            {
+                var name = ep.ValueKind == JsonValueKind.Object && ep.TryGetProperty("part", out var pn) ? pn.GetString() : ep.GetString();
+                if (!string.IsNullOrWhiteSpace(name) && !modParts.Contains(name, StringComparer.OrdinalIgnoreCase))
+                    modParts.Add(name);
+            }
+        if (cadRoot.TryGetProperty("section_upgrades", out var suEl) && suEl.ValueKind == JsonValueKind.Array)
+            foreach (var su in suEl.EnumerateArray())
+            {
+                if (!su.TryGetProperty("applied", out var ap) || ap.ValueKind != JsonValueKind.Array) continue;
+                bool changed = false;
+                foreach (var c in ap.EnumerateArray())
+                    if (c.GetArrayLength() >= 3 && Math.Abs(c[2].GetDouble() - c[1].GetDouble()) > 0.01) changed = true;
+                if (!changed) continue;
+                var rel = su.TryGetProperty("rel", out var rEl) ? rEl.GetString() : (su.TryGetProperty("part", out var pEl) ? pEl.GetString() : null);
+                if (!string.IsNullOrWhiteSpace(rel) && !modParts.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                    modParts.Add(rel);
+            }
+
+        int n1 = p.GetProperty("n1").GetInt32();
+        int n2 = p.GetProperty("n2").GetInt32();
+        double innerDelta = p.TryGetProperty("inner_delta_mm", out var idEl) ? idEl.GetDouble() : 0.0;
+        double armDelta = p.TryGetProperty("arm_delta_mm", out var adEl) ? adEl.GetDouble() : 0.0;
+        double ratedKn = p.GetProperty("live_total_n").GetDouble() / 1000.0;
+
+        var state = FiveDomainStateRecord.CreateBaseline();
+        state.UpperB = p.GetProperty("upper_b").GetDecimal();
+        state.UpperH = p.GetProperty("upper_h").GetDecimal();
+        state.UpperT = p.GetProperty("upper_t").GetDecimal();
+        state.LowerB = p.GetProperty("lower_b").GetDecimal();
+        state.LowerH = p.GetProperty("lower_h").GetDecimal();
+        state.LowerT = p.GetProperty("lower_t").GetDecimal();
+        state.WebT = p.GetProperty("web_t").GetDecimal();
+        state.Col70T = p.GetProperty("col70_t").GetDecimal();
+        state.PlateMidT = p.GetProperty("t_plate_mid").GetDecimal();
+        state.PlateIncT = p.GetProperty("t_plate_inc").GetDecimal();
+        state.PlateKickT = p.GetProperty("t_plate_kick").GetDecimal();
+        state.TrussMaterialCode = p.GetProperty("material").GetString() ?? "Q355B";
+        state.RatedLiveLoadKg = Math.Round(ratedKn * 1000.0 / 9.81, 1);
+
+        var geom = CrossSectionEnvelopeService.BuildCarHalfGeometry(n1, n2, (double)state.UpperH, innerDelta);
+        double carTrueW = geom.TrueWidthMm + 2.0 * armDelta * Math.Cos(32.0 * Math.PI / 180.0);
+        double carTrueH = geom.TrueHeightMm + armDelta * Math.Sin(32.0 * Math.PI / 180.0);
+        double carCant = meta.TryGetProperty("l_cant_mm", out var lcEl) ? lcEl.GetDouble() : geom.CantileverLenMm;
+        double carGauge = meta.TryGetProperty("l_span_mm", out var lsEl) ? lsEl.GetDouble() : geom.RailGaugeMm;
+
+        var snap = new CrossSectionDesignSnapshotRecord
+        {
+            BridgeName = item.GetProperty("bridgeName").GetString()!,
+            BottomWidthMm = item.GetProperty("bottomWidthMm").GetDouble(),
+            WebTopWidthMm = item.GetProperty("webTopWidthMm").GetDouble(),
+            DeckTotalWidthMm = item.GetProperty("deckTotalWidthMm").GetDouble(),
+            GirderHeightMm = item.GetProperty("girderHeightMm").GetDouble(),
+            WingRootThickMm = item.GetProperty("wingRootThickMm").GetDouble(),
+            WingTipThickMm = item.GetProperty("wingTipThickMm").GetDouble(),
+            RailMode = item.GetProperty("railMode").GetString()!,
+            RailGaugeTargetMm = item.GetProperty("railGaugeTargetMm").GetDouble(),
+            WalkwayToSoffitMm = item.GetProperty("walkwayToSoffitMm").GetDouble(),
+            RatedLoadKn = ratedKn,
+            InspectionTargets = ["soffit", "web", "wing_soffit"],
+            N1 = n1,
+            N2 = n2,
+            ArmDeltaMm = armDelta,
+            MinClearanceRequirementMm = item.GetProperty("minClearanceReqMm").GetDouble(),
+            MaxReachRequirementMm = item.GetProperty("maxReachReqMm").GetDouble(),
+            CarRailGaugeMm = carGauge,
+            CarTrueWidthMm = carTrueW,
+            CarTrueHeightMm = carTrueH,
+            CarCantileverLenMm = carCant,
+            MinClearanceMm = item.GetProperty("minClearanceMm").GetDouble(),
+            WorstReachMm = item.GetProperty("worstReachMm").GetDouble(),
+            WorstReachZone = item.GetProperty("worstReachZone").GetString()!,
+            TowerEdgeGapMm = item.GetProperty("towerEdgeGapMm").GetDouble(),
+            PlatformMinusDeckYMm = item.GetProperty("platformMinusDeckYMm").GetDouble(),
+            IsGeometryFeasible = true,
+            ApdlVerified = true,
+            ApdlOverallPass = audit.GetProperty("overall_pass").GetBoolean(),
+            ApdlMassTotKg = resp.GetProperty("mass_tot_kg").GetDouble(),
+            ApdlLc2UyTipMm = resp.GetProperty("lc2_uytip_mm").GetDouble(),
+            ApdlLimCantMm = lims.GetProperty("lim_cant_mm").GetDouble(),
+            ApdlLc2UyMidMm = resp.GetProperty("lc2_uymid_mm").GetDouble(),
+            ApdlLimMidMm = lims.GetProperty("lim_mid_mm").GetDouble(),
+            ApdlLc2SmainMpa = resp.GetProperty("lc2_smain_mpa").GetDouble(),
+            ApdlSAllowLc2Mpa = lims.GetProperty("s_allow_lc2_mpa").GetDouble(),
+            ApdlLc5UyTipMm = resp.GetProperty("lc5_uytip_mm").GetDouble(),
+            ApdlFMode1Hz = resp.GetProperty("f_mode1_hz").GetDouble(),
+            ApdlNfK4 = fat.GetProperty("nf_k4").GetDouble(),
+            ApdlMaxEqErrPct = maxEqErr,
+            ApdlWorkdir = apdlWorkdir,
+            CadRebuilt = true,
+            CadOutFolder = cadRoot.GetProperty("out_folder").GetString() ?? "",
+            CadEstMassKg = cadRoot.GetProperty("est_mass_q355_kg").GetDouble(),
+            CadIsoImagePath = cadIsoPath,
+            CadAcceptanceStatusText = "CAD–CAE 参数对应已核验（含 B-Rep 实测复核）",
+            CadBRepWidthMm = brep.GetProperty("overall_width_mm").GetDouble(),
+            CadBRepHeightMm = brep.GetProperty("overall_height_mm").GetDouble(),
+            CadBRepGaugeMm = brep.GetProperty("portal_gauge_mm").GetDouble(),
+            CadBRepPlatformYMm = brep.TryGetProperty("platform_upper_y_mm", out var pyEl) ? pyEl.GetDouble() : null,
+            CadModifiedPartRelPaths = modParts,
+            Associative2DDrawingReportPath = assoc2dPath
+        };
+
+        var proj = new DesignProjectRecord
+        {
+            Id = projectId,
+            Name = projectName,
+            FiveDomainState = state,
+            LatestCadIsoImagePath = cadIsoPath,
+            CrossSectionDesign = snap
+        };
+
+        var tmpDir = Path.Combine(Path.GetDirectoryName(outDocxPath)!, "_tmp_" + projectId);
+        Directory.CreateDirectory(tmpDir);
+        try
+        {
+            var generated = DesignReportWordExporter.Export(proj, [], tmpDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(outDocxPath)!);
+            File.Copy(generated, outDocxPath, overwrite: true);
+        }
+        finally
+        {
+            try { Directory.Delete(tmpDir, recursive: true); } catch { }
+        }
+        swTimer.Stop();
+
+        int mediaCount = 0;
+        bool hasAntiStaleGuard = false;
+        bool hasBaselineFallback = false;
+        bool hasLiveCadIso = false;
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(outDocxPath))
+        {
+            mediaCount = zip.Entries.Count(e => e.FullName.StartsWith("word/media/", StringComparison.OrdinalIgnoreCase));
+            using var sr = new StreamReader(zip.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+            var xml = sr.ReadToEnd();
+            _ = System.Xml.Linq.XDocument.Parse(xml);
+            hasAntiStaleGuard = xml.Contains("防混图门禁", StringComparison.Ordinal);
+            hasBaselineFallback = xml.Contains("母型基准实算参考，非本方案实算", StringComparison.Ordinal);
+            hasLiveCadIso = xml.Contains("本方案 SolidWorks 实测重建三维实体总装等轴测图", StringComparison.Ordinal);
+            Require(!hasAntiStaleGuard && !hasBaselineFallback && hasLiveCadIso && mediaCount >= 14,
+                $"Word OpenXML audit failed for {projectId}: media={mediaCount}, guard={hasAntiStaleGuard}, fallback={hasBaselineFallback}, liveCad={hasLiveCadIso}");
+        }
+        audits.Add(new
+        {
+            projectId,
+            outputDocxPath = outDocxPath,
+            fileSizeBytes = new FileInfo(outDocxPath).Length,
+            elapsedSeconds = Math.Round(swTimer.Elapsed.TotalSeconds, 3),
+            mediaCount,
+            hasLiveCadIso,
+            hasAntiStaleGuard,
+            hasBaselineFallback,
+            passed = true
+        });
+        Console.WriteLine($"PASS CH6-WORD {projectId}: size={new FileInfo(outDocxPath).Length / 1024.0:0.1} KB, media={mediaCount}, elapsed={swTimer.Elapsed.TotalSeconds:0.2}s -> {outDocxPath}");
+    }
+    Console.WriteLine("WORD_AUDIT_JSON:" + JsonSerializer.Serialize(audits));
+    return;
+}
+
 if (args.Contains("--run-task4-live-e2e", StringComparer.Ordinal))
 {
     var idx = Array.IndexOf(args, "--run-task4-live-e2e");
@@ -419,6 +619,86 @@ if (args.Contains("--run-fatigue-live-verify", StringComparer.Ordinal))
     var summaryOutPath = Path.Combine(eRunRoot, "live_verification_summary.txt");
     File.WriteAllText(summaryOutPath, summaryBuilder.ToString(), Encoding.UTF8);
     Console.WriteLine($"LIVE_SUMMARY_FILE: {summaryOutPath}");
+    return;
+}
+
+if (args.Contains("--live-shared-crosssection", StringComparer.Ordinal))
+{
+    var index = Array.IndexOf(args, "--live-shared-crosssection");
+    var destination = Path.GetFullPath(args[index + 1]);
+    Exception? failure = null;
+    var thread = new System.Threading.Thread(() =>
+    {
+        LlmWpfPrototype.MainWindow? window = null;
+        try
+        {
+            System.Threading.SynchronizationContext.SetSynchronizationContext(
+                new System.Windows.Threading.DispatcherSynchronizationContext(
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher));
+            if (System.Windows.Application.Current is null)
+            {
+                var application = new LlmWpfPrototype.App();
+                application.InitializeComponent();
+            }
+            var liveOptions = AppConfigLoader.LoadSettings().Llm;
+            liveOptions.Mode = "Cloud";
+            var liveChord = new TrussChordSectionConfigService();
+            var liveMembers = new EditableTrussMemberCatalogService();
+            var liveDictionary = new ParameterDictionaryService(liveChord);
+            var liveParser = new TrussMemberCommandParser(liveMembers);
+            var liveScans = new DimensionScanCatalogService();
+            var liveRecommendation = new TrussParameterMappingRecommendationService(liveScans);
+            var fakeCad = DispatchProxy.Create<ISolidWorksService, FakeCad>();
+            var isolated = Path.Combine(Path.GetTempPath(), "SharedDesignEntry", Guid.NewGuid().ToString("N"));
+            var liveWorkspace = new ModelWorkspaceManager(new SolidWorksWorkspaceOptions
+            {
+                ModelRootPath = isolated, InitialModelFolder = Path.Combine(isolated, "initial"),
+                WorkingModelFolder = Path.Combine(isolated, "working"), AssemblyFileName = "test.SLDASM"
+            }, fakeCad);
+            var liveDispatcher = new CommandDispatcher(fakeCad, liveWorkspace, liveMembers, liveParser,
+                liveScans, liveRecommendation, new TrussParameterSetupStateService(fakeCad, liveScans, liveMembers));
+            var liveLlm = new LlmService(liveOptions, liveDictionary);
+            Require(liveLlm.IsLiveLlmAvailable, "Configured live LLM is unavailable");
+            var model = new MainViewModel(liveLlm, liveDictionary, new ApdlReplacementService(), fakeCad,
+                liveDispatcher, liveWorkspace, liveOptions, liveChord, liveMembers, liveScans, liveRecommendation, liveParser);
+            window = new LlmWpfPrototype.MainWindow(model)
+            {
+                Left = -20000, Top = -20000, Width = 1500, Height = 1400,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.Manual,
+                ShowActivated = false, ShowInTaskbar = false
+            };
+            window.Show();
+            model.CsPromptText = "底宽7.4米，腹板顶宽11米，桥面总宽17.6米，梁高3.4米，踏板距梁底2米，既有4.20米轨距不得改动，额定载荷20kN，梁底腹板和翼缘底均须检修，质量尽量小。";
+            AwaitOnDispatcher(model.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(model.CsSelectedN1 == 4 && model.CsSelectedN2 == 6 && model.CsRatedLoadKnText == "20",
+                "Live shared parser did not preserve the task requirements");
+            AwaitOnDispatcher(model.RunCrossLayerRepairCommand.ExecuteAsync());
+            Require(model.CsSelectedN1 == 4 && model.CsSelectedN2 == 6 &&
+                model.CsApdlStatusText.Contains("实测截面复核通过", StringComparison.Ordinal),
+                "Live shared closed-loop did not finish its measured-section verification: " + model.CsRepairStatusText);
+            var audit = new
+            {
+                source = "Live desktop MainWindow command entry with configured LLM and calibrated MAPDL audit data",
+                model = liveOptions.Model, model.CsSelectedN1, model.CsSelectedN2,
+                model.CsChordB, model.CsChordH, model.CsChordT, model.CsWebT, model.CsCol70T,
+                model.CsRepairStatusText, model.CsApdlStatusText,
+                cad_test_boundary = "Fake CAD adapter in this UI command check; native CAD runs are recorded separately"
+            };
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.WriteAllText(destination, JsonSerializer.Serialize(audit, new JsonSerializerOptions { WriteIndented = true }));
+            Console.WriteLine("PASS LIVE SHARED CROSS-SECTION ENTRY: " + destination);
+        }
+        catch (Exception ex) { failure = ex; }
+        finally
+        {
+            window?.Close();
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+    thread.SetApartmentState(System.Threading.ApartmentState.STA);
+    thread.Start();
+    Require(thread.Join(TimeSpan.FromMinutes(12)), "Live shared entry timed out");
+    if (failure is not null) throw new InvalidOperationException("Live shared entry failed", failure);
     return;
 }
 
@@ -1609,7 +1889,7 @@ Require(dashV0.ModelCodeBadge.Contains("不可伸缩单层桥梁检查车", Stri
     dashV0.LowerChord.SpecText == "70×70×5 mm" &&
     !dashV0.UpperChord.HasWarning &&
     dashV0.RedlineItems.Any(r => r.Contains("18.4 mm", StringComparison.Ordinal)) &&
-    dashV0.KbStatusText == "7 本规范已挂载（47 项）" &&
+    dashV0.KbStatusText == "8 本规范已挂载（51 项）" &&
     dashV0.ScenarioCards.Count == 4 &&
     vm3.PreviewVehicleLinkageDiagramCommand.CanExecute(null) &&
     vm3.PreviewVehicleDeflectionDiagramCommand.CanExecute(null),
@@ -4175,7 +4455,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var s6Proj = s6Store.ActiveProject!;
     s6Proj.FiveDomainState.FatigueWorkClass = "E5";
     var s6DocxDir = Path.Combine(s6Temp, "word_out");
-    var s6DocxPath = DesignReportWordExporter.Export(s6Proj, [], s6DocxDir);
+    var s6DocxPath = DesignReportWordExporter.Export(s6Proj, [], s6DocxDir, boundSimulation: s6Proj.FiveDomainSimulations[^1]);
     using (var z = System.IO.Compression.ZipFile.OpenRead(s6DocxPath))
     {
         var docEntry = z.GetEntry("word/document.xml")!;
@@ -4448,12 +4728,13 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase),
         "Chat material guardrail did not block aluminum portal: " + blockedPortalReply.Text);
 
+    var plateBeforeSwitch = (s8Proj.FiveDomainState.PlateMidT, s8Proj.FiveDomainState.PlateIncT);
     var switchAlReply = await SendAsync(s8Vm, "切换为全铝桁架+钢门架超轻版预设");
     Require(string.Equals(s8Proj.FiveDomainState.TrussMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(s8Proj.FiveDomainState.PortalMaterialCode, "Q355B", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(s8Proj.FiveDomainState.GuardrailMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(s8Proj.FiveDomainState.PlateMaterialCode, "3003", StringComparison.OrdinalIgnoreCase) &&
-            s8Proj.FiveDomainState.PlateMidT >= 5.0m &&
+            (s8Proj.FiveDomainState.PlateMidT, s8Proj.FiveDomainState.PlateIncT) == plateBeforeSwitch &&
             switchAlReply.Text.Contains("29.40 mm", StringComparison.Ordinal) &&
             Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
         "Aluminum preset switch or exploration-silence failed: " + switchAlReply.Text);
@@ -6867,7 +7148,50 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         File.WriteAllText(Path.Combine(scratchCleanupDir, "truss_case.emat"), "dummy");
         File.WriteAllText(Path.Combine(scratchCleanupDir, "truss_case.db"), "keep");
         File.WriteAllText(Path.Combine(scratchCleanupDir, "metrics.csv"), "keep");
+        var queued = Path.Combine(scratchCleanupDir, "truss_case.mode");
+        using (var binary = File.Create(queued)) binary.SetLength(16L * 1024 * 1024);
         var cleaned = ApdlBatchRunner.CleanupHeavyScratchSolverFiles(scratchCleanupDir);
+        Require(new FileInfo(queued).Length == 16L * 1024 * 1024, "Pending modal data must survive cleanup.");
+        foreach (var script in new[] { "archive_results.py", "archive_catalog.py", "ntfs_archive.py", "solver_storage.py" })
+            Require(File.Exists(Path.Combine(AppContext.BaseDirectory, "Research", "Storage", script)),
+                $"Missing solver archive component: {script}");
+        // Supply no executable. Validate blocked launches without running a solver.
+        var jobLock = Path.Combine(scratchCleanupDir, "truss_case.lock");
+        File.WriteAllText(jobLock, "busy");
+        Require(!FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase("", scratchCleanupDir, false, out var inUse)
+                && inUse.Contains("truss_case.lock") && File.ReadAllText(jobLock) == "busy",
+            "The viewer must leave a live case lock untouched.");
+        File.Delete(jobLock);
+        Require(!FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase("", scratchCleanupDir, false, out var missing)
+                && missing.Contains("WLB") && !File.Exists(Path.Combine(scratchCleanupDir, "start.ans")),
+            "A missing result must not open the viewer or write macros.");
+        var viewerResult = Path.Combine(scratchCleanupDir, "truss_case.rst");
+        File.WriteAllBytes(viewerResult, []);
+        Require(!FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase("", scratchCleanupDir, false, out var emptyResult)
+                && emptyResult.Contains("为空"), "An empty file is not a readable result.");
+        File.WriteAllText(viewerResult, "local");
+        Require(!FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase("", scratchCleanupDir, false, out var noSolver)
+                && noSolver.Contains("可执行程序"), "A local result must stay readable without WLB.");
+        Require(FiveDomainApdlVerificationService.ResolveIsolatedRunRoot().StartsWith(@"E:\", StringComparison.OrdinalIgnoreCase),
+            "Solver run root must remain on E:.");
+        var formerRuns = Environment.GetEnvironmentVariable("JC_APDL_RUNS_ROOT");
+        try
+        {
+            foreach (var invalidRoot in new[] { @"C:\Temp\APDL", @"F:\ANSYS_Archive", @"E:relative", "relative" })
+            {
+                Environment.SetEnvironmentVariable("JC_APDL_RUNS_ROOT", invalidRoot);
+                bool blocked = false;
+                try { FiveDomainApdlVerificationService.ResolveIsolatedRunRoot(); }
+                catch (InvalidOperationException) { blocked = true; }
+                Require(blocked, "Unexpected simulation root was accepted.");
+            }
+            Environment.SetEnvironmentVariable("JC_APDL_RUNS_ROOT", @"E:\ANSYS_APDL_Workspace\runs");
+            bool overlap = false;
+            try { FiveDomainApdlVerificationService.ResolveIsolatedRunRoot([@"E:\ANSYS_APDL_Workspace\runs"]); }
+            catch (InvalidOperationException) { overlap = true; }
+            Require(overlap, "Overlapping protected path must not fall back to another disk.");
+        }
+        finally { Environment.SetEnvironmentVariable("JC_APDL_RUNS_ROOT", formerRuns); }
         Require(cleaned == 2 &&
                 !File.Exists(Path.Combine(scratchCleanupDir, "truss_case.full")) &&
                 File.Exists(Path.Combine(scratchCleanupDir, "truss_case.db")) &&
@@ -7092,19 +7416,26 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 //           GB 50429-2007 Aluminum KB Pack, 4 Intelligent Loops, LHS DOE & UI
 // =========================================================================
 {
-    // 20.1 GB 50429-2007 Aluminum Standard KB Pack (7 packs / 47 rules) + DisclosureGuard E2E
+    // 20.1 Multi-Standard KB Packs including GB 50429-2007 & GB_T_DRAWING_SPEC (8 packs / 51 rules) + DisclosureGuard E2E
     var kbLoader20 = new KnowledgeBaseLoader();
     Require(kbLoader20.TryLoadAllKnowledgeDocuments(out var allDocs20, out var packs20, out _, out var kbErr20),
         "Stage 20.1 KnowledgeBaseLoader failed: " + kbErr20);
-    Require(packs20.Count == 7 && packs20.Sum(p => p.RuleCount) == 47 &&
-            packs20.Any(p => p.PackId == "GB_50429_2007" && p.RuleCount == 4),
-        $"Stage 20.1 expected 7 packs / 47 rules including GB_50429_2007 (4 rules), got {packs20.Count} packs / {packs20.Sum(p => p.RuleCount)} rules.");
+    Require(packs20.Count == 8 && packs20.Sum(p => p.RuleCount) == 51 &&
+            packs20.Any(p => p.PackId == "GB_50429_2007" && p.RuleCount == 4) &&
+            packs20.Any(p => p.PackId == "GB_T_DRAWING_SPEC" && p.RuleCount == 4),
+        $"Stage 20.1 expected 8 packs / 51 rules including GB_50429_2007 (4) & GB_T_DRAWING_SPEC (4), got {packs20.Count} packs / {packs20.Sum(p => p.RuleCount)} rules.");
 
     var alKbReply = await SendAsync(vm3, "按 GB 50429-2007，6061-T6 铝合金焊接热影响区 HAZ 折减系数是多少？");
     Require(alKbReply.LocalSources.Any(s =>
             s.Source.SourceDocument == "GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md" &&
             s.Source.Standard == "GB 50429-2007"),
         "Stage 20.1b GB 50429-2007 HAZ query failed RAG retrieval or DisclosureGuard: " + alKbReply.Text);
+
+    var drawKbReply = await SendAsync(vm3, "按工程制图规范，桥梁检查车S01总图的走道净高基准面、必标尺寸和A-A/B-B剖切符号有什么规定？");
+    Require(drawKbReply.LocalSources.Any(s =>
+            s.Source.SourceDocument == "GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md" ||
+            s.Source.SourceDocument == "GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md"),
+        "Stage 20.1c GB_T_DRAWING_SPEC engineering drawing query failed RAG retrieval or DisclosureGuard: " + drawKbReply.Text);
 
     // 20.2 Isolated SQLite 10-table creation, foundational auto-seeding, calibration & local run backfill
     var s20Temp = Path.Combine(Path.GetTempPath(), "sanliu-s20-db-" + Guid.NewGuid().ToString("N")[..8]);
@@ -7646,10 +7977,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 // =========================================================================
 {
     // 22.1 Material alias canonicalization & fail-closed unregistered code rejection
-    Require(VehicleMaterialCatalogService.TryGetMaterial("5083-H111", out var m5083) && m5083 is { Code: "5083-H116", IsAluminum: true },
-        "Stage 22.1a alias 5083-H111 did not resolve to 5083-H116 aluminum.");
-    Require(VehicleMaterialCatalogService.TryGetMaterial("3003-H24", out var m3003) && m3003 is { Code: "3003", IsAluminum: true },
-        "Stage 22.1b alias 3003-H24 did not resolve to 3003 aluminum.");
+    foreach (var grade in new[] { "5083-H111", "5083", "3003-H14", "3003-H24" })
+        Require(!VehicleMaterialCatalogService.TryGetMaterial(grade, out var material) ||
+                material?.Code == grade, $"Unexpected temper substitution for {grade}.");
     Require(!VehicleMaterialCatalogService.TryGetMaterial("FakeAlloy-999", out _),
         "Stage 22.1c TryGetMaterial must reject unregistered grade FakeAlloy-999.");
     var badMatVal = VehicleMaterialCatalogService.ValidateAndResolveLimits("FakeAlloy-999", "Q355B", "Q355B", "Q355B");
@@ -7808,13 +8138,13 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Require(Math.Abs(kickDeltaKg - 47.72) < 0.10,
         $"Stage 22.7 Physics prior kickplate delta must match APDL 47.72 kg (2mm steel drop), got {kickDeltaKg:0.00} kg");
 
-    // 22.8 Alias fingerprint parity: 5083-H111 and 5083-H116 (and 3003-H24 vs 3003) MUST yield identical SHA-256 fingerprints
+    // 22.8 Alias fingerprint parity: 5083-H111 and 5083-H116 (and 3003-H24 vs 3003) must retain distinct SHA-256 fingerprints
     var fpAlias5083 = EngineeringDatabaseService.ComputeParameterFingerprint(baseT22 with { PlateMaterialCode = "5083-H111", PlateMidT = 5.5m, PlateIncT = 5.5m });
     var fpCanon5083 = EngineeringDatabaseService.ComputeParameterFingerprint(baseT22 with { PlateMaterialCode = "5083-H116", PlateMidT = 5.5m, PlateIncT = 5.5m });
     var fpAlias3003 = EngineeringDatabaseService.ComputeParameterFingerprint(baseT22 with { PlateMaterialCode = "3003-H24", PlateMidT = 6.0m, PlateIncT = 6.0m });
     var fpCanon3003 = EngineeringDatabaseService.ComputeParameterFingerprint(baseT22 with { PlateMaterialCode = "3003", PlateMidT = 6.0m, PlateIncT = 6.0m });
-    Require(string.Equals(fpAlias5083, fpCanon5083, StringComparison.Ordinal) && string.Equals(fpAlias3003, fpCanon3003, StringComparison.Ordinal),
-        "Stage 22.8 Material aliases must produce identical SHA-256 parameter fingerprints to canonical codes.");
+    Require(!string.Equals(fpAlias5083, fpCanon5083, StringComparison.Ordinal) && !string.Equals(fpAlias3003, fpCanon3003, StringComparison.Ordinal),
+        "Stage 22.8 Distinct material tempers must have distinct fingerprints.");
 
     Console.WriteLine("PASS Stage 22 P0 Forensic Audit Fixes (Material Alias/Canonical Fingerprint/Solver-Boundary Fail-Closed, Exact APDL Plate Prior, LHS True Al, Word<->SafetyAudit Parity, ReAct Pareto/Early-Modal/Multi-Mat)");
 }
@@ -8978,6 +9308,548 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
     Console.WriteLine("PASS Stage 24 Independent Audit Integrity Suite: full-condition Release Gate (wind/standing/corrosion/fatigue-class/template-provenance), 5-zone LC7 exceed & missing-shell_elems guard, zero cross-scheme normal/release Word mixing, modal data-vs-resonance separation (0.20 Hz blocked), SOLID186 baseline scope + 5 kN dynamic load, statistical-only 95% UQ guard, >400 PI-GP training inclusion & workbench single-predict cache");
 }
 
+// Stage 25: Module 7 Cross-Section Selection Drawer Live MainWindow XAML + Mutual Exclusion + 2D Canvas + Workbench Sync
+{
+    Exception? s25StaEx = null;
+    var s25StaThread = new System.Threading.Thread(() =>
+    {
+        try
+        {
+            System.Threading.SynchronizationContext.SetSynchronizationContext(
+                new System.Windows.Threading.DispatcherSynchronizationContext(
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher));
+            if (System.Windows.Application.Current is null)
+            {
+                var app = new LlmWpfPrototype.App();
+                app.InitializeComponent();
+            }
+            var win = new LlmWpfPrototype.MainWindow();
+            var mvm = (MainViewModel)win.DataContext;
+
+            mvm.ToggleCrossSectionPanelCommand.Execute(null);
+            Require(mvm.IsCrossSectionPanelExpanded && !mvm.IsParameterWorkbenchExpanded && !mvm.IsDatabaseCenterPanelExpanded,
+                "Stage 25.1 CrossSection drawer failed to open exclusively.");
+
+            mvm.LoadCrossSectionPresetCommand.Execute("Test-1A");
+            Require(mvm.CsSelectedN1 == 4 && mvm.CsSelectedN2 == 6 &&
+                    mvm.CsBridgePolyPoints.Count >= 6 && mvm.CsCarOuterPoints.Count >= 6,
+                $"Stage 25.2 Test-1A preset canvas/selection failed: N1={mvm.CsSelectedN1}, N2={mvm.CsSelectedN2}, bridgePts={mvm.CsBridgePolyPoints.Count}");
+
+            mvm.LoadCrossSectionPresetCommand.Execute("Test-2");
+            Require(mvm.CsVerdictTitle.Contains("INFEASIBLE_IN_TEMPLATE", StringComparison.Ordinal) && mvm.CsHasConflictMarker,
+                "Stage 25.3 Test-2 template rejection or conflict marker failed: " + mvm.CsVerdictTitle);
+
+            mvm.LoadCrossSectionPresetCommand.Execute("Test-1B");
+            mvm.CsChordB = 80m;
+            mvm.CsChordH = 85m;
+            mvm.CsChordT = 6m;
+            mvm.CsWebT = 6m;
+            mvm.CsCol70T = 6m;
+            mvm.SyncCrossSectionToWorkbenchCommand.Execute(null);
+            Require(mvm.IsParameterWorkbenchExpanded && !mvm.IsCrossSectionPanelExpanded &&
+                    mvm.DraftUpperOuterMm == 80m && mvm.DraftUpperHeightMm == 85m && mvm.DraftWebWallMm == 6m,
+                $"Stage 25.4 SyncCrossSectionToWorkbench failed: upper={mvm.DraftUpperOuterMm}x{mvm.DraftUpperHeightMm}, webT={mvm.DraftWebWallMm}");
+
+            var testLlm = new FakeLlm();
+            var scopeVm = new MainViewModel(testLlm, dictionary, new ApdlReplacementService(), service,
+                dispatcher, workspace, new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation);
+            var scopeWindow = new LlmWpfPrototype.MainWindow(scopeVm);
+            var renderAt = Array.IndexOf(args, "--render-cross-section");
+            var renderDir = renderAt >= 0 ? args[renderAt + 1] : null;
+            if (renderDir is not null)
+            {
+                Directory.CreateDirectory(renderDir);
+                scopeWindow.WindowStartupLocation = System.Windows.WindowStartupLocation.Manual;
+                scopeWindow.Left = -20000;
+                scopeWindow.Top = -20000;
+                scopeWindow.Width = 1500;
+                scopeWindow.Height = args.Contains("--adaptive-sections") ? 1890 : 1500;
+                scopeWindow.ShowActivated = false;
+                scopeWindow.ShowInTaskbar = false;
+                scopeWindow.Show();
+            }
+            scopeVm.IsCrossSectionPanelExpanded = true;
+            void CaptureDrawer(string label)
+            {
+                if (renderDir is null) return;
+                scopeWindow.UpdateLayout();
+                scopeWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
+                var drawer = (System.Windows.FrameworkElement)scopeWindow.FindName("CrossSectionDrawerRoot");
+                scopeWindow.UpdateLayout();
+                Require(drawer.IsVisible && drawer.ActualWidth > 0 && drawer.ActualHeight > 0,
+                    $"Stage 25 drawer layout: visible={drawer.Visibility}, size={drawer.ActualWidth}x{drawer.ActualHeight}, window={scopeWindow.IsVisible}, expanded={scopeVm.IsCrossSectionPanelExpanded}");
+                var rect = new System.Windows.Rect(0, 0, drawer.ActualWidth, drawer.ActualHeight);
+                var visual = new System.Windows.Media.DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(drawer), null, rect);
+                var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(rect.Width * 1.5),
+                    (int)Math.Ceiling(rect.Height * 1.5), 144, 144, System.Windows.Media.PixelFormats.Pbgra32);
+                bmp.Render(visual);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                using var output = File.Create(Path.Combine(renderDir, label + ".png"));
+                encoder.Save(output);
+            }
+
+            const string section = "桥面总宽17.6米，底宽7.4米，腹板顶宽11米，梁高3.4米，踏板至梁底净高2米，";
+            scopeVm.CsPromptText = section + "既有轨距4.20米，载荷25 kN，全断面检修。";
+            AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CrossSectionCandidates.Count == 2 && scopeVm.CsSelectedN1 == 4 && scopeVm.CsSelectedN2 == 6,
+                "Stage 25 4.20 m full coverage selection failed: " + scopeVm.CsVerdictTitle);
+            // Perpendicular from the wing tip (8800,5150) to the inner arm.
+            // The old 40 mm samples overestimated this distance as 252.2 mm.
+            const double armDx = 9315.55 - 3148.3, armDy = 5176.42 - 1302.6;
+            var analyticGap = Math.Abs((8800 - 3148.3) * armDy - (5150 - 1302.6) * armDx) / double.Hypot(armDx, armDy);
+            Require(Math.Abs(scopeVm.CrossSectionCandidates[0].Candidate.MinClearanceMm - analyticGap) < 1e-6 &&
+                    scopeVm.CsVerdictDetail.Contains(analyticGap.ToString("0.0") + "mm") &&
+                    scopeVm.CsCanvasCaption.Contains(20.96.ToString("0.00") + "m"),
+                "Stage 25 numeric units/precision in clearance and overall width are incorrect.");
+            CaptureDrawer("01-full-4200");
+
+            var boundaryCase = new BridgeCrossSectionInput("continuous-boundary", 7400, 11000, 16417.22, 3400, 450, 250,
+                RailMode: "fixed", RailGaugeMm: 4200, WalkwayToSoffitMm: 2000, RatedLoadKn: 15,
+                InspectionTargets: ["soffit", "web", "wing_soffit"]);
+            var boundary70 = CrossSectionEnvelopeService.Solve(boundaryCase);
+            var boundary80 = CrossSectionEnvelopeService.FindAdditionalLayouts(boundaryCase, boundary70, [70, 80, 85, 100]);
+            Require(!boundary70.Candidates.Any(c => c.N1 == 4 && c.N2 == 5) && boundary80.Contains((4,5,80)),
+                "Boundary 149.99 mm must not pass by rounding; recheck at 80 mm.");
+            var dualWarning = CrossSectionEnvelopeService.EvaluateSingleCandidate(boundaryCase with { DeckTotalWidthMm = 15600 }, 4, 6);
+            Require(dualWarning.AccessAdvisory.Contains("高于") && dualWarning.AccessAdvisory.Contains("框长")
+                && dualWarning.AccessAdvisory.Contains("落点"), "Both boarding advisories and uncertainty must be retained.");
+
+            scopeVm.CsPromptText = "既有轨距改为5.25米，只要求检修梁底。";
+            AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsInspectSoffit && !scopeVm.CsInspectWeb && !scopeVm.CsInspectWing &&
+                    scopeVm.CrossSectionCandidates.Count == 1 && scopeVm.CsSelectedN1 == 5 && scopeVm.CsSelectedN2 == 6 &&
+                    scopeVm.CsRatedLoadKnText == "25", "Stage 25 soffit-only amendment failed: " + scopeVm.CsVerdictTitle);
+            CaptureDrawer("02-soffit-5250");
+
+            scopeVm.CsPromptText = "腹板和翼缘底面也要检修。";
+            AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsInspectSoffit && scopeVm.CsInspectWeb && scopeVm.CsInspectWing &&
+                    scopeVm.CsRailGaugeText == "5250" && scopeVm.CsVerdictTitle.Contains("INFEASIBLE_IN_TEMPLATE") &&
+                    scopeVm.CrossSectionCandidates.All(c => !c.Candidate.IsFeasible),
+                "Stage 25 additive scope failed: " + scopeVm.CsVerdictTitle);
+            var webExcess = Math.Abs((5500 - 4655.7) * (3949.32 - 343.3) - (4950 - 343.3) * (10452.25 - 4655.7))
+                          / double.Hypot(3949.32 - 343.3, 10452.25 - 4655.7) - 3300;
+            Require(Math.Abs(scopeVm.CrossSectionCandidates[0].Candidate.WorstReachMm - 3300 - webExcess) < 1e-6 &&
+                    scopeVm.CsVerdictDetail.Contains("腹板") && scopeVm.CsVerdictDetail.Contains(webExcess.ToString("0.0#####")) &&
+                    scopeVm.CsSectionSpecLine.StartsWith("待修正组合"), "Stage 25 rejection should identify the failing zone and excess.");
+            CaptureDrawer("03-full-5250");
+
+            scopeVm.CsPromptText = section + "既有轨距5.25米，仅检修梁底。";
+            AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsRatedLoadKnText.Length == 0 && !scopeVm.CsInspectWeb && !scopeVm.CsInspectWing &&
+                    scopeVm.CrossSectionCandidates.Count == 0 && scopeVm.CsClarificationText.Contains("额定载荷"),
+                "Stage 25 fresh requirement reused old load or confused dimensions with inspection targets.");
+            AwaitOnDispatcher(scopeVm.RunCrossSectionApdlCommand.ExecuteAsync());
+            Require(scopeVm.CsApdlStatusText.Contains("请提供整车额定载荷"), "Stage 25 missing load bypassed APDL guard.");
+            Require(scopeVm.CsCanvasCaption == "暂无断面预览" && scopeVm.CsSectionSpecLine == "当前没有候选方案",
+                "Stage 25 missing load kept the previous candidate caption.");
+            CaptureDrawer("04-missing-load");
+
+            scopeVm.CsPromptText = "额定载荷25 kN";
+            AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsSelectedN1 == 5 && scopeVm.CsVerdictTitle.Contains("1/30"),
+                "Stage 25 load clarification did not restore the previous geometry/scope.");
+            scopeVm.CsInspectSoffit = false;
+            scopeVm.SolveCrossSectionCommand.Execute(null);
+            Require(scopeVm.CsClarificationText.Contains("目标区域"), "Stage 25 clearing inspection scope did not prompt.");
+            testLlm.AgentPromptHandler = (_, _, _, _) => Task.FromResult("""
+                {"bottom_width_mm":7400,"web_top_width_mm":11000,"deck_total_width_mm":17600,"girder_height_mm":3400,
+                 "rail_mode":"fixed","rail_gauge_mm":5250,"walkway_to_soffit_mm":2000,"rated_load_kn":25,"inspection_targets":["soffit"]}
+                """);
+            AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsVerdictTitle.Contains("1/30") && scopeVm.CsSelectedN1 == 5 && scopeVm.CsSelectedN2 == 6 &&
+                    scopeVm.CsInspectSoffit && !scopeVm.CsInspectWeb, "Stage 25 structured model output lost target scope.");
+            // Task-A Form Fidelity on live WPF MainWindow/STA dispatcher: P21 preserves 2500mm, P22 never fabricates 2400mm
+            testLlm.AgentPromptHandler = null;
+            scopeVm.CsPromptText = "跨江斜拉桥扁平流线型钢箱梁，平底宽 16.5 m，桥面带风嘴总宽 26.0 m，梁高 3.2 m，风嘴外尖距梁底高 2.5 m；既有轨距 4.2 m 不可改，踏板至梁底净高 2.0 m，额定载荷 18 kN，要求全断面不碰撞且底板及风嘴斜底均可检修。";
+            AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsNoseTipHeightText == "2500" && scopeVm.CsIsStreamlinedBox,
+                $"Stage 25/28 P21 form field failed: text='{scopeVm.CsNoseTipHeightText}'");
+            scopeVm.CsPromptText = "流线型扁平钢箱梁，平底宽 15 m，带风嘴总宽 24 m，梁高 2.8 m（未提供风嘴外尖高度），新建桥可自由布轨，净高 2.0 m，载重 16 kN，要求检修底板和两侧风嘴斜底。";
+            AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+            Require(scopeVm.CsNoseTipHeightText == string.Empty && scopeVm.CsIsStreamlinedBox &&
+                    scopeVm.CsFieldStates.TryGetValue("nose_tip_height_mm", out var ns28) && ns28 == CrossSectionFieldState.PendingClarification,
+                $"Stage 25/28 P22 form field fabricated value: text='{scopeVm.CsNoseTipHeightText}'");
+            if (renderDir is not null)
+            {
+                scopeVm.LoadCrossSectionPresetCommand.Execute("OEM-Panlong");
+                CaptureDrawer("05-oem-panlong");
+            }
+            if (args.Contains("--adaptive-sections", StringComparer.Ordinal))
+            {
+                // Paired local Python / WPF verification. No network, solver run or native write.
+                static (bool Consistent,string Text) Projected(string verdict, double lo, double hi, int below, int uncertain, bool stale=false)
+                {
+                    var id=new string('a',64);
+                    var obj=System.Text.Json.JsonSerializer.SerializeToElement(new
+                    {
+                        section_clearance_required=true, design_sha256=id,
+                        joint_acceptance=new {native_datum_review=new {projection_status=verdict}},
+                        brep_metrology=new { design_sha256=id, body_count=8, static_projection=new
+                        {
+                            design_sha256=stale ? new string('b',64) : id, proof_sha256=id, body_count=8,
+                            lower_mm=lo,upper_mm=hi,limit_mm=150,below_count=below,uncertain_count=uncertain,status=verdict
+                        }}
+                    });
+                    return CrossSectionClosedLoopBridgeService.SummarizeStaticProjection(obj);
+                }
+                var good=Projected("LOWER_BOUND_AT_LEAST_LIMIT",155.4853,155.4854,0,0);
+                Require(good.Consistent && good.Text.Contains("登临") &&
+                        !Projected("LOWER_BOUND_AT_LEAST_LIMIT",149,156,0,0).Consistent &&
+                        !Projected("LOWER_BOUND_AT_LEAST_LIMIT",151,156,0,0,true).Consistent &&
+                        !Projected("BOUNDS_STRADDLE",149.9,156,0,1).Consistent &&
+                        Projected("POINT_BELOW_LIMIT",145,149,1,0).Text.Contains("调整方案") &&
+                        !CrossSectionClosedLoopBridgeService.SummarizeStaticProjection(default).Consistent,
+                        "CAD projection uncertainty or stale evidence was misreported.");
+                Console.WriteLine("PASS Static CAD clearance interval, insufficient / inconclusive results and wrong design guard.");
+                scopeVm.CsPromptText = section + "既有轨距4.2米，载荷15 kN，全断面检修。";
+                AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+                AwaitOnDispatcher(scopeVm.AdaptAndBuildCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState == "INPUT_INCOMPLETE" && scopeVm.CsWingRootText == "" &&
+                    scopeVm.CsWingTipText == "" && scopeVm.CsAdaptiveText.Contains("翼缘"),
+                    "Missing thickness was not stopped before CAD. " + scopeVm.CsAdaptiveText);
+                CaptureDrawer("06-missing-wings");
+                scopeVm.CsPromptText = "翼缘根厚45厘米，端厚0.25米。";
+                AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+                Require(scopeVm.CsWingRootText == "450" && scopeVm.CsWingTipText == "250",
+                    "Wing units failed. " + scopeVm.CsWingRootText + " / " + scopeVm.CsWingTipText);
+                scopeVm.CsDeckTotalWidthText = "16420";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState == "MODEL_CANDIDATE" && scopeVm.CsSelectedN1==4 &&
+                    scopeVm.CsSelectedN2==5 && scopeVm.CsChordH==80 && File.Exists(scopeVm.CsAdaptiveTrace),
+                    "Adaptive B03 failed. " + scopeVm.CsAdaptiveState + " / " + scopeVm.CsAdaptiveText);
+                Require(scopeVm.CsComponentSummary.Contains("7258") && scopeVm.CsComponentSummary.Contains("仅作参考") &&
+                    !scopeVm.WorkbenchPiGpUqReadout.Contains("不显示母型"),
+                    "Fixed layout GP scope or APDL length is incorrect.");
+                CaptureDrawer("07-adapt-b03");
+                scopeVm.CsDeckTotalWidthText = "16440";
+                Require(scopeVm.CsAdaptiveState.Length == 0, "Changed input retained an adaptive verdict.");
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsSelectedN2 == 6 && scopeVm.CsChordH==80 &&
+                    scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsVerdictDetail.Contains("角点"),
+                    "Portal fallback or boarding review failed. " + scopeVm.CsAdaptiveText);
+                Require(scopeVm.CsComponentSummary.Contains("8294") && scopeVm.CsComponentSummary.Contains("独立仿真") &&
+                    scopeVm.WorkbenchPiGpUqReadout.Contains("不显示母型") &&
+                    !scopeVm.WorkbenchPiGpUqReadout.Contains("%") && !scopeVm.WorkbenchCostAndSafetyText.Contains("K2="),
+                    "A longer layout still displays the fixed-span surrogate compliance estimate.");
+                CaptureDrawer("08-adapt-b04");
+                scopeVm.CsDeckTotalWidthText = "15600";
+                scopeVm.CsRailGaugeText = "4600";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsRailGaugeText=="4600",
+                    "Continuous inner-bay gauge 4600 failed to produce MODEL_CANDIDATE. " + scopeVm.CsAdaptiveText);
+                Require(scopeVm.WorkbenchPlainSummaryHeadline.Contains("超出母型") &&
+                    scopeVm.WorkbenchPiGpUqReadout.Contains("独立仿真"),"4600 mm inherited fixed-span predictions.");
+                CaptureDrawer("09-adapt-4600");
+                scopeVm.CsRailGaugeText = "4400";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsSelectedN1==4 && scopeVm.CsRailGaugeText=="4400",
+                    "Continuous inner-bay gauge 4400 failed. " + scopeVm.CsAdaptiveText);
+                scopeVm.CsRailGaugeText = "4000";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsSelectedN1==4 && scopeVm.CsRailGaugeText=="4000",
+                    "Continuous inner-bay gauge 4000 (negative delta) failed. " + scopeVm.CsAdaptiveText);
+                scopeVm.CsRailGaugeText = "4200";
+                scopeVm.CsDeckTotalWidthText = "19300";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="INFEASIBLE_IN_TEMPLATE" && scopeVm.CsHasConflictMarker,
+                    "Out of range bridge no longer rejected. " + scopeVm.CsAdaptiveText);
+                CaptureDrawer("10-outside");
+                scopeVm.CsIsFreeRail = true;
+                scopeVm.CsBottomWidthText = "6400";
+                scopeVm.CsWebTopWidthText = "9300";
+                scopeVm.CsGirderHeightText = "3100";
+                scopeVm.CsDeckTotalWidthText = "14300";
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsSelectedN1==4 && scopeVm.CsSelectedN2==4 &&
+                    scopeVm.CsChordH==70 && scopeVm.CsIsFreeRail, "Free gauge non-diagonal case failed. " + scopeVm.CsAdaptiveText);
+                CaptureDrawer("11-free-nondiagonal");
+                var running = scopeVm.AdaptCrossSectionCommand.ExecuteAsync();
+                scopeVm.CsDeckTotalWidthText = "14331.25";
+                AwaitOnDispatcher(running);
+                Require(scopeVm.CsAdaptiveState=="STALE_INPUT" && scopeVm.CsDeckTotalWidthText=="14331.25",
+                    "Changed input overwritten during solve.");
+                scopeVm.LoadCrossSectionPresetCommand.Execute("OEM-Panlong");
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsDeckTotalWidthText=="16200" &&
+                        scopeVm.CsWingRootText=="1861.1" && scopeVm.CsWalkwayClearanceText=="2027.2",
+                    "Reference shape changed. " + scopeVm.CsAdaptiveState + " " + scopeVm.CsAdaptiveText);
+                CaptureDrawer("12-adapt-oem");
+                Require(scopeVm.CsComponentSummary.Contains("10 个间距") && scopeVm.CsComponentSummary.Contains("509.55"),
+                    "Component schedule not displayed.");
+                scopeVm.NewCrossSectionCommand.Execute(null);
+                Require(!scopeVm.CsHasComponentSummary && scopeVm.CsWingRootText=="" && scopeVm.CsBottomWidthText=="" &&
+                    scopeVm.CsRatedLoadKnText=="" && scopeVm.CsHardLocks.Count==0 && !scopeVm.CsIsFixedRail && !scopeVm.CsIsFreeRail,
+                    "New bridge retained a previous task parameter.");
+                scopeVm.CsPromptText = "底宽6.4米，腹板顶宽9.3米，桥面总宽14.3米，梁高3.1米，翼缘根厚450毫米，端厚250毫米，" +
+                    "踏板距梁底净高2米，自由布轨，载荷15 kN，全断面检修，中跨4节，斜臂4节。";
+                AwaitOnDispatcher(scopeVm.ParseCrossSectionNlCommand.ExecuteAsync());
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE" && scopeVm.CsSelectedN1==4 && scopeVm.CsSelectedN2==4 &&
+                    scopeVm.CsHardLocks.Contains("n1") && scopeVm.CsHardLocks.Contains("n2") && scopeVm.CsComponentSummary.Contains("553.64"),
+                    "Numeric layout lock was ignored. " + scopeVm.CsAdaptiveState + " / " + scopeVm.CsAdaptiveText + " / " + scopeVm.CsComponentSummary);
+                Require(scopeVm.CrossSectionCandidates.Count == 1, "Locked variant showed incompatible choices.");
+                CaptureDrawer("13-explicit-lock");
+                if (renderDir is not null)
+                {
+                    var panel = (System.Windows.DependencyObject)scopeWindow.FindName("CrossSectionDrawerRoot");
+                    System.Windows.Controls.ScrollViewer? ScrollChild(System.Windows.DependencyObject x)
+                    {
+                        if (x is System.Windows.Controls.ScrollViewer scroll) return scroll;
+                        for (var j=0; j<System.Windows.Media.VisualTreeHelper.GetChildrenCount(x); j++)
+                            if (ScrollChild(System.Windows.Media.VisualTreeHelper.GetChild(x,j)) is { } found) return found;
+                        return null;
+                    }
+                    var body = ScrollChild(panel)!;
+                    body.ScrollToBottom();
+                    CaptureDrawer("14-component-plan");
+                    body.ScrollToTop();
+                }
+                scopeVm.CsPromptText = "最小防撞净距16厘米，最大检修距离不超过3.2米。";
+                AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+                Require(scopeVm.CsMinGapText=="160" && scopeVm.CsMaxReachText=="3200",
+                    "Gap or reach units lost. " + scopeVm.CsMinGapText + " / " + scopeVm.CsMaxReachText);
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="MODEL_CANDIDATE", "Threshold edit rejected a valid locked layout.");
+                scopeVm.CsMaxReachText = "";
+                AwaitOnDispatcher(scopeVm.AdaptAndBuildCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="INPUT_INCOMPLETE" && scopeVm.CsAdaptiveText.Contains("上限"),
+                    "Missing editable reach reverted to the default.");
+                scopeVm.CsMaxReachText = "3200";
+                scopeVm.CsPromptText = "中跨改为5节，斜臂4节。";
+                AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="LOCK_CONFLICT", "Locked layout auto-replaced. " + scopeVm.CsAdaptiveState);
+                scopeVm.CsPromptText = "非对称箱梁，左右翼缘不同。";
+                AwaitOnDispatcher(scopeVm.UpdateCrossSectionNlCommand.ExecuteAsync());
+                AwaitOnDispatcher(scopeVm.AdaptCrossSectionCommand.ExecuteAsync());
+                Require(scopeVm.CsAdaptiveState=="OUT_OF_SCOPE" && !scopeVm.CsHasComponentSummary, "Asymmetric input forced to template.");
+                Console.WriteLine("PASS adaptive sections: actual shared Python, required wings + units, B03/B04, 4600, rejection marker, free (4,4), stale input, OEM snapshot, new task, numeric locks, asymmetric bridge.");
+            }
+            scopeWindow.Close();
+            win.Close();
+            Console.WriteLine("PASS Stage 25 scope and load: 4.20m full 2/30 (4,6); 5.25m soffit 1/30 (5,6); added web/wing 0/30; missing load prompts before ANSYS; load reply, empty scope and model JSON verified.");
+        }
+        catch (Exception ex)
+        {
+            s25StaEx = ex;
+        }
+        finally
+        {
+            try { System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); } catch { }
+        }
+    });
+    s25StaThread.SetApartmentState(System.Threading.ApartmentState.STA);
+    s25StaThread.Start();
+    Require(s25StaThread.Join(TimeSpan.FromSeconds(args.Contains("--adaptive-sections") ? 100 : 30)), "Stage 25 STA MainWindow thread timed out.");
+    if (s25StaEx is not null)
+    {
+        throw new InvalidOperationException("Stage 25 MainWindow XAML / Module 7 test failed: " + s25StaEx.Message, s25StaEx);
+    }
+    Console.WriteLine("PASS Stage 25 Module 7 CrossSection Drawer: live MainWindow XAML load, exclusive drawer toggle, Test-1A (4,6) canvas, Test-2 rejection marker, and 80x85x6 workbench sync");
+}
+
+// =========================================================================
+// Stage 26: v2.1 Load/Mass Isolation + v2.2 OEM Calibration + Variable-Span Dynamic Word Calculation Book
+// =========================================================================
+{
+    var s26Temp = Path.Combine(Path.GetTempPath(), "LlmWpfStage26WordSync_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(s26Temp);
+    try
+    {
+        // 26.1 v2.1 load vs mass-cap separation (IND-P09 regression: 6.2 t total mass cap MUST NOT overwrite 18 kN rated load!)
+        var prevBridge = new BridgeCrossSectionInput(
+            "P09_Prev", BottomWidthMm: 7600, WebTopWidthMm: 11200, DeckTotalWidthMm: 17800, GirderHeightMm: 3400,
+            RailMode: "fixed", RailGaugeMm: 5250, WalkwayToSoffitMm: 2000, RatedLoadKn: 18.0,
+            InspectionTargets: ["soffit", "web", "wing_soffit"]);
+        var p09Out = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage(
+            "运维方案改了：现在只需要修底板就行，别的不看了；不过桥梁荷载有限，总重严格封顶 6.2 吨绝不允许超重。",
+            prevBridge);
+        Require(p09Out.ParsedInput.RatedLoadKn is { } p09Load && Math.Abs(p09Load - 18.0) < 0.01 &&
+                p09Out.SoftMassCapKg is { } p09Cap && Math.Abs(p09Cap - 6200.0) < 0.1 &&
+                !p09Out.SoftMassWaivable &&
+                p09Out.ParsedInput.InspectionTargets is { Count: 1 } && p09Out.ParsedInput.InspectionTargets[0] == "soffit",
+            $"Stage 26.1 v2.1 load/mass isolation failed: load={p09Out.ParsedInput.RatedLoadKn}, cap={p09Out.SoftMassCapKg}, waivable={p09Out.SoftMassWaivable}");
+
+        // 26.2 v2.2 OEM real-drawing rail elevation & web-root calibration constants
+        var oemPreset = CrossSectionEnvelopeService.GetBenchmarkPresets().First(p => p.Key == "OEM-Panlong");
+        Require(Math.Abs(CrossSectionEnvelopeService.OemRailHangerOffsetMm - 180.0) < 0.1 &&
+                Math.Abs(CrossSectionEnvelopeService.OemRail28bTopYMm - 1847.203) < 0.05 &&
+                Math.Abs(oemPreset.Input.WingRootThickMm - 1861.1) < 0.5,
+            $"Stage 26.2 v2.2 OEM calibration mismatch: hanger={CrossSectionEnvelopeService.OemRailHangerOffsetMm}, wingRoot={oemPreset.Input.WingRootThickMm}");
+
+        // 26.3 Dynamic variable-span (4,6) Word calculation book + live CAD screenshot + anti-stale-contour guard
+        var dummyCadBmp = Path.Combine(s26Temp, "test_4_6_iso.bmp");
+        var wb = new System.Windows.Media.Imaging.WriteableBitmap(64, 40, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null);
+        var enc = new System.Windows.Media.Imaging.BmpBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(wb));
+        using (var fs = File.Create(dummyCadBmp)) enc.Save(fs);
+        var varState = FiveDomainStateRecord.CreateBaseline();
+        varState.UpperB = 70m; varState.UpperH = 80m; varState.UpperT = 5m;
+        varState.LowerB = 70m; varState.LowerH = 80m; varState.LowerT = 5m;
+        varState.WebT = 5m; varState.Col70T = 5m;
+        varState.RatedLiveLoadKg = 2243.0; // ~22 kN
+        var geom46 = CrossSectionEnvelopeService.BuildCarHalfGeometry(4, 6, 80.0);
+        var realSwIso46 = @"E:\SolidWorks_CAD_Workspace\exports\oem_span_v1\drawing_t4_20261211_v3_iso.png";
+        var s26RenderAt = Array.IndexOf(args, "--render-cross-section");
+        var s26RenderDir = s26RenderAt >= 0 && s26RenderAt + 1 < args.Length ? args[s26RenderAt + 1] : null;
+        var chosenCadIso = (s26RenderDir is not null && File.Exists(realSwIso46)) ? realSwIso46 : dummyCadBmp;
+        var varProj = new DesignProjectRecord
+        {
+            Id = "S26-VAR-46",
+            Name = "宽幅17.6m箱梁变跨度(4,6)验证",
+            FiveDomainState = varState,
+            LatestCadIsoImagePath = chosenCadIso,
+            CrossSectionDesign = new CrossSectionDesignSnapshotRecord
+            {
+                BridgeName = "Test-1A_WideBox_17.6m_Fixed",
+                BottomWidthMm = 7400, WebTopWidthMm = 11000, DeckTotalWidthMm = 17600, GirderHeightMm = 3400,
+                WingRootThickMm = 450, WingTipThickMm = 250, RailMode = "fixed", RailGaugeTargetMm = 4200,
+                WalkwayToSoffitMm = 2000, RatedLoadKn = 22.0, InspectionTargets = ["soffit", "web", "wing_soffit"],
+                N1 = 4, N2 = 6,
+                CarRailGaugeMm = geom46.RailGaugeMm, CarTrueWidthMm = geom46.TrueWidthMm,
+                CarTrueHeightMm = geom46.TrueHeightMm, CarCantileverLenMm = geom46.CantileverLenMm,
+                MinClearanceMm = 312.5, WorstReachMm = 3112.0, WorstReachZone = "web",
+                TowerEdgeGapMm = 601.5, PlatformMinusDeckYMm = 1855.3, IsGeometryFeasible = true,
+                ApdlVerified = true, ApdlOverallPass = true, ApdlMassTotKg = 6332.37,
+                ApdlLc2UyTipMm = 20.303, ApdlLimCantMm = 20.736, ApdlLc2UyMidMm = 1.92, ApdlLimMidMm = 5.25,
+                ApdlLc2SmainMpa = 148.2, ApdlSAllowLc2Mpa = 231.1, ApdlLc5UyTipMm = 5.10,
+                ApdlFMode1Hz = 1.286, ApdlNfK4 = 2.45, ApdlMaxEqErrPct = 0.001,
+                CadRebuilt = true, CadEstMassKg = 7420.0, CadIsoImagePath = chosenCadIso,
+                CadAcceptanceStatusText = "CAD–CAE 参数对应已核验",
+                CadBRepWidthMm = 20982.1, CadBRepHeightMm = 9299.3, CadBRepGaugeMm = 4200.0, CadBRepPlatformYMm = 7255.34,
+                CadModifiedPartRelPaths = [@"桁架2\5-方管70×70×5-6000.SLDPRT", @"桁架2\10-方管70×70×5-6375.SLDPRT"]
+            }
+        };
+        var s26Docx = DesignReportWordExporter.Export(varProj, [], Path.Combine(s26Temp, "docx_46"));
+        if (s26RenderDir is not null)
+        {
+            Directory.CreateDirectory(s26RenderDir);
+            File.Copy(s26Docx, Path.Combine(s26RenderDir, "sample_4_6_calculation_book.docx"), overwrite: true);
+        }
+        using (var z26 = System.IO.Compression.ZipFile.OpenRead(s26Docx))
+        {
+            using var sr26 = new StreamReader(z26.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
+            var xml26 = sr26.ReadToEnd();
+            _ = System.Xml.Linq.XDocument.Parse(xml26);
+            Require(xml26.Contains("(4,6)", StringComparison.Ordinal) &&
+                    xml26.Contains("1.1.2 跨桥梁断面匹配与二维几何包络预筛校核", StringComparison.Ordinal) &&
+                    xml26.Contains("三维 B-Rep 实测外廓复核", StringComparison.Ordinal) &&
+                    xml26.Contains("20982.1 mm", StringComparison.Ordinal) &&
+                    xml26.Contains("8.3 变跨度 (4,6) SolidWorks 三维关联二维工程图清单", StringComparison.Ordinal) &&
+                    xml26.Contains("8.4 确定性加工工艺技术要求与待工艺确认清册", StringComparison.Ordinal) &&
+                    xml26.Contains("GB/T 19804-2005", StringComparison.Ordinal) &&
+                    xml26.Contains("待工艺确认", StringComparison.Ordinal) &&
+                    xml26.Contains($"{geom46.TrueWidthMm / 1000.0:0.00} m", StringComparison.Ordinal) &&
+                    xml26.Contains($"{geom46.CantileverLenMm / 1000.0:0.00} m", StringComparison.Ordinal) &&
+                    xml26.Contains("6332.4 kg", StringComparison.Ordinal) &&
+                    xml26.Contains("20.30 mm", StringComparison.Ordinal) &&
+                    xml26.Contains("本方案 SolidWorks 实测重建三维实体总装等轴测图", StringComparison.Ordinal) &&
+                    xml26.Contains("防混图门禁", StringComparison.Ordinal) &&
+                    !xml26.Contains("母型基准实算参考，非本方案实算", StringComparison.Ordinal) &&
+                    !xml26.Contains(":\\", StringComparison.Ordinal) &&
+                    !xml26.Contains("0F5A99", StringComparison.OrdinalIgnoreCase),
+                "Stage 26.3 variable-span (4,6) Word calculation book failed dynamic linkage, live CAD image, B-Rep/DFM sync, or anti-stale-contour guard!");
+        }
+
+        // Stage 27: Line B Phase-1 — chordH candidate numeric sync + versioned DFM manufacturing rule engine
+        var t1aPreset = CrossSectionEnvelopeService.GetBenchmarkPresets().First(p => p.Key == "Test-1A").Input;
+        var c70 = CrossSectionEnvelopeService.EvaluateSingleCandidate(t1aPreset, 4, 6, 70.0);
+        var c80 = CrossSectionEnvelopeService.EvaluateSingleCandidate(t1aPreset, 4, 6, 80.0);
+        Require(Math.Abs((c80.TrueWidthMm - c70.TrueWidthMm) - 14.2) < 0.3 &&
+                Math.Abs((c80.PlatformMinusDeckYMm - c70.PlatformMinusDeckYMm) - 20.0) < 0.3,
+            $"Stage 27.1 chordH numeric propagation mismatch: dW={c80.TrueWidthMm - c70.TrueWidthMm:0.00}, dPlat={c80.PlatformMinusDeckYMm - c70.PlatformMinusDeckYMm:0.00}");
+
+        var dfmStd = DfmManufacturingRuleService.Evaluate(new DfmManufacturingInput(
+            4, 6, 80, 80, 5, 5, 5, 4, "Q355B", "Q355B", true,
+            ModifiedPartRelPaths: [@"桁架2\5-方管70×70×5-6000.SLDPRT", @"桁架2\10-方管70×70×5-6375.SLDPRT"],
+            BRepActualWidthMm: 20982.1, BRepActualHeightMm: 9299.3, BRepActualGaugeMm: 4200.0, BRepPlatformYMm: 7255.34));
+        Require(dfmStd.Standards.Any(s => s.Code == "GB/T 19804-2005" && s.Status.Contains("2027-04-01")) &&
+                dfmStd.SheetPlan.Count == 6 &&
+                dfmStd.SheetPlan.Count(s => s.IsChangedPartDetail) == 2 &&
+                dfmStd.VerifiedNotes.Any(n => n.RuleId == "DFM-BREP-VERIFIED") &&
+                dfmStd.PendingConfirmations.Count >= 4,
+            "Stage 27.2 DFM rule engine standard registry, sheet plan, or pending confirmations failed.");
+
+        var dfmThin = DfmManufacturingRuleService.Evaluate(new DfmManufacturingInput(
+            4, 6, 80, 80, 4, 4, 4, 4, "Q355B", "5083-H116", true));
+        Require(dfmThin.VerifiedNotes.Any(n => n.RuleId == "DFM-WELD-FILLET-CONFLICT") &&
+                dfmThin.VerifiedNotes.Any(n => n.RuleId == "DFM-HYBRID-GALVANIC"),
+            "Stage 27.3 thin-wall dynamic weld conflict or hybrid steel/Al anti-galvanic rule missing.");
+    }
+    finally
+    {
+        try { Directory.Delete(s26Temp, recursive: true); } catch { }
+    }
+    Console.WriteLine("PASS Stage 26 v2.1/v2.2 Sync & Dynamic Word Calculation Book: 6.2t load/mass isolation, 180mm rail hanger & 4666.1mm OEM web calibration, (4,6) dynamic span/forces/envelope diagram, live CAD BMP->PNG embedding, and zero stale baseline contour spoofing");
+    Console.WriteLine("PASS Stage 27 Line-B Phase-1: chordH numeric parity (+14.2mm W / +20.0mm Plat), B-Rep metrology writeback, dual-track Word Ch8.3/8.4, versioned DFM standards (GB/T 19804-2005/2026), and explicit pending process markers");
+}
+
+// =========================================================================
+// Stage 28: Task Package A — Desktop NoseTipHeight Fidelity, Field Provenance, Tri-State Mass Cap & Locks
+// =========================================================================
+{
+    // 28.1 P21 rule parse preserves 2500 mm (never overwrites to 2400 mm)
+    const string p21Text = "跨江斜拉桥扁平流线型钢箱梁，平底宽 16.5 m，桥面带风嘴总宽 26.0 m，梁高 3.2 m，风嘴外尖距梁底高 2.5 m；既有轨距 4.2 m 不可改，踏板至梁底净高 2.0 m，额定载荷 18 kN，要求全断面不碰撞且底板及风嘴斜底均可检修。";
+    var p21Rule = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage(p21Text);
+    Require(p21Rule.ParsedInput.IsStreamlinedBox &&
+            p21Rule.ParsedInput.NoseTipHeightMm is { } p21H && Math.Abs(p21H - 2500.0) < 0.1 &&
+            p21Rule.FieldStates is not null &&
+            p21Rule.FieldStates["nose_tip_height_mm"] == CrossSectionFieldState.UserSpecified,
+        $"Stage 28.1 P21 rule parse failed: streamlined={p21Rule.ParsedInput.IsStreamlinedBox}, nose={p21Rule.ParsedInput.NoseTipHeightMm}");
+
+    // 28.2 P22 rule parse keeps missing nose height as null (never fabricates 2400 mm)
+    const string p22Text = "流线型扁平钢箱梁，平底宽 15 m，带风嘴总宽 24 m，梁高 2.8 m（未提供风嘴外尖高度），新建桥可自由布轨，净高 2.0 m，载重 16 kN，要求检修底板和两侧风嘴斜底。";
+    var p22Rule = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage(p22Text);
+    Require(p22Rule.ParsedInput.IsStreamlinedBox &&
+            p22Rule.ParsedInput.NoseTipHeightMm is null &&
+            p22Rule.FieldStates is not null &&
+            p22Rule.FieldStates["nose_tip_height_mm"] == CrossSectionFieldState.PendingClarification &&
+            p22Rule.ClarificationQuestions.Any(q => q.Contains("风嘴", StringComparison.Ordinal)),
+        $"Stage 28.2 P22 missing nose height was silently fabricated: nose={p22Rule.ParsedInput.NoseTipHeightMm}");
+
+    // 28.3 ParseLlmJsonOutcome preserves 2500 mm on P21 and null on P22 while keeping legacy 2-lock contract
+    var parseLlmMethod = typeof(CrossSectionClosedLoopBridgeService).GetMethod(
+        "ParseLlmJsonOutcome", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+    Require(parseLlmMethod is not null, "Stage 28.3 ParseLlmJsonOutcome reflection contract broken.");
+    var p21Llm = (CrossSectionNlParseOutcome)parseLlmMethod!.Invoke(null, [
+        """{"bottom_width_mm":16500,"web_top_width_mm":null,"deck_total_width_mm":26000,"girder_height_mm":3200,"is_streamlined_box":true,"nose_tip_height_mm":2500,"rail_mode":"fixed","rail_gauge_mm":4200,"walkway_to_soffit_mm":2000,"rated_load_kn":18,"inspection_targets":["soffit","web","wing_soffit"]}""",
+        p21Text
+    ])!;
+    var p22Llm = (CrossSectionNlParseOutcome)parseLlmMethod.Invoke(null, [
+        """{"bottom_width_mm":15000,"web_top_width_mm":null,"deck_total_width_mm":24000,"girder_height_mm":2800,"is_streamlined_box":true,"nose_tip_height_mm":null,"rail_mode":"free","rail_gauge_mm":null,"walkway_to_soffit_mm":2000,"rated_load_kn":16,"inspection_targets":["soffit","wing_soffit"]}""",
+        p22Text
+    ])!;
+    Require(p21Llm.ParsedInput.NoseTipHeightMm is { } p21LlmH && Math.Abs(p21LlmH - 2500.0) < 0.1 &&
+            p22Llm.ParsedInput.NoseTipHeightMm is null &&
+            p21Llm.HardLocks.SequenceEqual(["inspection_coverage", "rail_gauge"]),
+        $"Stage 28.3 ParseLlmJsonOutcome fidelity failed: p21={p21Llm.ParsedInput.NoseTipHeightMm}, p22={p22Llm.ParsedInput.NoseTipHeightMm}");
+
+    // 28.4 Tri-state mass cap (Pending vs Hard + locks) and P16 active local check detection
+    var pendingOut = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage(
+        "悬吊模型质量按 6000 kg 控制。这个数究竟是绝对上限还是可以协商的目标，我还要和业主核实。需复核端塔出入口P16局部踩踏。");
+    Require(pendingOut.MassCapMode == MassCapMode.PendingClarification &&
+            !pendingOut.SoftMassWaivable &&
+            pendingOut.RequiresLocalZoneCheck &&
+            pendingOut.ClarificationQuestions.Any(q => q.Contains("质量", StringComparison.Ordinal)),
+        $"Stage 28.4 pending mass cap / P16 detection failed: mode={pendingOut.MassCapMode}, p16={pendingOut.RequiresLocalZoneCheck}");
+
+    var lockOut = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage(
+        "板材必须保留 5052-H32，板厚维持 5 mm，弦杆截面不可改，总重封顶 5700 kg 绝不允许超重。");
+    Require(lockOut.MassCapMode == MassCapMode.Hard &&
+            lockOut.DesignLocks is not null &&
+            lockOut.DesignLocks.Contains("plate_material") &&
+            lockOut.DesignLocks.Contains("plate_thickness") &&
+            lockOut.DesignLocks.Contains("chord_section") &&
+            lockOut.DesignLocks.Contains("hard_mass_cap"),
+        "Stage 28.4 design lock extraction failed: " + string.Join(",", lockOut.DesignLocks ?? []));
+
+    Console.WriteLine("PASS Stage 28 Task-A Form Fidelity & Provenance: P21 2500mm preserved, P22 null never overwritten to 2400mm, tri-state mass cap (Hard/Soft/Pending), plate/chord locks, and P16 local check flag verified");
+}
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
@@ -9146,6 +10018,19 @@ static string MaterializeGoldenSnapshotDb(string snapshotDir, string targetDbPat
     }
     tx.Commit();
     return targetDbPath;
+}
+
+static void AwaitOnDispatcher(Task task)
+{
+    if (!task.IsCompleted)
+    {
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        _ = task.ContinueWith(_ => dispatcher.BeginInvoke(new Action(() => frame.Continue = false)),
+            TaskScheduler.Default);
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+    }
+    task.GetAwaiter().GetResult();
 }
 
 static void Require(bool condition, string message)

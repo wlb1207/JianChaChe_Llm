@@ -734,10 +734,10 @@ l,1121,1123
 l,1123,1125
 l,1125,1129
 l,1129,2033
-k,181,-871.2,542.07
-k,182,-871.2,542.07,1350
-k,183,7426.2,542.07
-k,184,7426.2,542.07,1350
+k,181,-871.316,541.897
+k,182,-871.316,541.897,1350
+k,183,7426.316,541.897
+k,184,7426.316,541.897,1350
 k,185,-935.57,582.12
 k,186,-935.57,582.12,1350
 k,187,7490.57,582.12
@@ -798,10 +798,10 @@ k,237,-5613.27,3493.24
 k,238,-5613.27,3493.24,1350
 k,239,12168.27,3493.24
 k,240,12168.27,3493.24,1350
-k,241,-6070.66,3777.04
-k,242,-6070.66,3777.04,1350
-k,243,12625.66,3777.04
-k,244,12625.66,3777.04,1350
+k,241,-6074.657,3779.531
+k,242,-6074.657,3779.531,1350
+k,243,12629.657,3779.531
+k,244,12629.657,3779.531,1350
 l,1,229
 l,229,37
 l,37,41
@@ -1022,10 +1022,10 @@ k,379,-3899.42,2686.49,50
 k,380,-3899.42,2686.49,1300
 k,381,10454.42,2686.49,50
 k,382,10454.42,2686.49,1300
-k,383,-4322.05,2955.69,50
-k,384,-4322.05,2955.69,1300
-k,385,10877.05,2955.69,50
-k,386,10877.05,2955.69,1300
+k,383,-4332.05,2955.69,50
+k,384,-4332.05,2955.69,1300
+k,385,10887.05,2955.69,50
+k,386,10887.05,2955.69,1300
 k,387,-4764.69,3224.88,50
 k,388,-4764.69,3224.88,1300
 k,389,11319.69,3224.88,50
@@ -2511,10 +2511,10 @@ k,4179,-3899.42,2696.95,50
 k,4180,-3899.42,2696.95,1300
 k,4181,10454.42,2696.95,50
 k,4182,10454.42,2696.95,1300
-k,4183,-4322.05,2966.15,50
-k,4184,-4322.05,2966.15,1300
-k,4185,10877.05,2966.15,50
-k,4186,10877.05,2966.15,1300
+k,4183,-4332.05,2966.15,50
+k,4184,-4332.05,2966.15,1300
+k,4185,10887.05,2966.15,50
+k,4186,10887.05,2966.15,1300
 k,4187,-4764.69,3235.34,50
 k,4188,-4764.69,3235.34,1300
 k,4189,11319.69,3235.34,50
@@ -3323,7 +3323,7 @@ CERIG,NBM2,NLOC2,UX
 *DIM,SBX,ARRAY,12
 *DIM,SBY,ARRAY,12
 SBX(1)  =  -870.98, -1303.61, -1736.25, -2168.88, -2601.52, -3034.15
-SBX(7)  = -3466.78, -3899.42, -4322.05, -4764.69, -5197.32, -5630.83
+SBX(7)  = -3466.78, -3899.42, -4332.05, -4764.69, -5197.32, -5630.83
 SBY(1)  =   802.13,  1071.33,  1340.52,  1609.71,  1878.91,  2148.10
 SBY(7)  =  2417.30,  2686.49,  2955.69,  3224.88,  3494.08,  3763.66
 
@@ -3424,13 +3424,13 @@ CM,EL_DK17_PATCH,ELEM
         *ENDIF
 
         CMSEL,S,ND_BEAM_ALL
-        NSEL,R,LOC,X,XM_LO-15.0,XM_LO+15.0
-        NSEL,R,LOC,Y,YB_LO-15.0,YB_LO+15.0
+        NSEL,R,LOC,X,XM_LO-0.5,XM_LO+0.5
+        NSEL,R,LOC,Y,YB_LO-0.5,YB_LO+0.5
         CM,ND_BM_SLO,NODE
 
         CMSEL,S,ND_BEAM_ALL
-        NSEL,R,LOC,X,XM_HI-15.0,XM_HI+15.0
-        NSEL,R,LOC,Y,YB_HI-15.0,YB_HI+15.0
+        NSEL,R,LOC,X,XM_HI-0.5,XM_HI+0.5
+        NSEL,R,LOC,Y,YB_HI-0.5,YB_HI+0.5
         CM,ND_BM_SHI,NODE
 
         ! Bind front tread edge -> lower stair beam (UY bearing)
@@ -3498,8 +3498,8 @@ CM,EL_DK_P11,ELEM
     *IF,ISIDE,EQ,1,THEN
         X11_LO = -6074.5
         X11_HI = -5613.9
-        XBM_A  = -6070.66
-        YBM_A  = 3777.04
+        XBM_A  = -6074.657
+        YBM_A  = 3779.531
         XBM_B  = -5630.83
         YBM_B  = 3763.66
     *ELSE
@@ -3507,8 +3507,8 @@ CM,EL_DK_P11,ELEM
         X11_HI = 12629.5
         XBM_A  = 12185.83
         YBM_A  = 3763.66
-        XBM_B  = 12625.66
-        YBM_B  = 3777.04
+        XBM_B  = 12629.657
+        YBM_B  = 3779.531
     *ENDIF
     KBASE = 40000 + ISIDE*100
     K,KBASE+1,X11_LO,3789.8,75.0
@@ -3528,12 +3528,12 @@ CM,EL_DK_P11,ELEM
     CM,EL_DK_P11,ELEM
 
     CMSEL,S,ND_BEAM_ALL
-    NSEL,R,LOC,X,XBM_A-15.0,XBM_A+15.0
-    NSEL,R,LOC,Y,YBM_A-15.0,YBM_A+15.0
+    NSEL,R,LOC,X,XBM_A-0.5,XBM_A+0.5
+    NSEL,R,LOC,Y,YBM_A-0.5,YBM_A+0.5
     CM,ND_BM_11A,NODE
     CMSEL,S,ND_BEAM_ALL
-    NSEL,R,LOC,X,XBM_B-15.0,XBM_B+15.0
-    NSEL,R,LOC,Y,YBM_B-15.0,YBM_B+15.0
+    NSEL,R,LOC,X,XBM_B-0.5,XBM_B+0.5
+    NSEL,R,LOC,Y,YBM_B-0.5,YBM_B+0.5
     CM,ND_BM_11B,NODE
 
     CMSEL,S,ND_11_CUR
@@ -3589,34 +3589,36 @@ CM,EL_DK_P11,ELEM
 ! ------------------------------------------------------------------------------
 ! [5.4] PART 18 BOTTOM STAIR TRANSITION PLATES (2 pcs: 406x1200 mm bent profile, 30.6 kg)
 ! Closes the 330mm gap between Part-35 mid walkway (Y=481) and Step-1 (Y=829) on both sides!
-! Supported on exact transverse beams K181-K182 (-871.2,542.1) & Step-1 K351-K352 (-871.0,802.1)
+! Supported on exact transverse beams K181-K182 (-871.316,541.897) & Step-1 K351-K352 (-871.0,802.1)
 ! ------------------------------------------------------------------------------
 ESEL,NONE
 CM,EL_DK_P18,ELEM
 *DO,ISIDE,1,2
     *IF,ISIDE,EQ,1,THEN
-        X18_IN  = -716.1
-        X18_OUT = -846.0
-        XBM_18A = -871.20
-        YBM_18A = 542.07
+        X18_IN  = -717.117
+        X18_TOP = -844.009
+        X18_OUT = -843.535
+        XBM_18A = -871.316
+        YBM_18A = 541.897
         XBM_18B = -870.98
         YBM_18B = 802.13
     *ELSE
-        X18_IN  = 7271.1
-        X18_OUT = 7401.0
-        XBM_18A = 7426.20
-        YBM_18A = 542.07
+        X18_IN  = 7272.117
+        X18_TOP = 7399.009
+        X18_OUT = 7398.535
+        XBM_18A = 7426.316
+        YBM_18A = 541.897
         XBM_18B = 7425.98
         YBM_18B = 802.13
     *ENDIF
     KBASE = 45000 + ISIDE*100
-    ! Bent profile: inner lip (X18_IN, 487.6) -> bend (X18_OUT, 560.0) -> top (X18_OUT, 817.3)
-    K,KBASE+1,X18_IN,487.6,75.0
-    K,KBASE+2,X18_IN,487.6,1275.0
-    K,KBASE+3,X18_OUT,560.0,1275.0
-    K,KBASE+4,X18_OUT,560.0,75.0
-    K,KBASE+5,X18_OUT,817.3,1275.0
-    K,KBASE+6,X18_OUT,817.3,75.0
+    ! Bent profile: inner lip (X18_IN, 489.528) -> bend (X18_OUT, 568.188) -> top (X18_TOP, 817.079)
+    K,KBASE+1,X18_IN,489.528,75.0
+    K,KBASE+2,X18_IN,489.528,1275.0
+    K,KBASE+3,X18_OUT,568.188,1275.0
+    K,KBASE+4,X18_OUT,568.188,75.0
+    K,KBASE+5,X18_TOP,817.079,1275.0
+    K,KBASE+6,X18_TOP,817.079,75.0
     ASEL,NONE
     A,KBASE+1,KBASE+2,KBASE+3,KBASE+4
     A,KBASE+4,KBASE+3,KBASE+5,KBASE+6
@@ -3631,17 +3633,17 @@ CM,EL_DK_P18,ELEM
     CM,EL_DK_P18,ELEM
 
     CMSEL,S,ND_BEAM_ALL
-    NSEL,R,LOC,X,XBM_18A-15.0,XBM_18A+15.0
-    NSEL,R,LOC,Y,YBM_18A-15.0,YBM_18A+15.0
+    NSEL,R,LOC,X,XBM_18A-0.5,XBM_18A+0.5
+    NSEL,R,LOC,Y,YBM_18A-0.5,YBM_18A+0.5
     CM,ND_BM_18A,NODE
     CMSEL,S,ND_BEAM_ALL
-    NSEL,R,LOC,X,XBM_18B-15.0,XBM_18B+15.0
-    NSEL,R,LOC,Y,YBM_18B-15.0,YBM_18B+15.0
+    NSEL,R,LOC,X,XBM_18B-0.5,XBM_18B+0.5
+    NSEL,R,LOC,Y,YBM_18B-0.5,YBM_18B+0.5
     CM,ND_BM_18B,NODE
 
-    ! Bind bend line (Y=560.0) -> lower beam K181-K182 (Y=542.1)
+    ! Bind bend line (Y=568.188) -> lower beam K181-K182 (Y=541.897)
     CMSEL,S,ND_18_CUR
-    NSEL,R,LOC,Y,559.0,561.0
+    NSEL,R,LOC,Y,567.188,569.188
     *GET,N_18A,NODE,0,COUNT
     *DEL,ARR_18,,NOPR
     *DIM,ARR_18,ARRAY,N_18A
@@ -3659,9 +3661,9 @@ CM,EL_DK_P18,ELEM
         CERIG,NBM,NSH,UY
     *ENDDO
 
-    ! Bind top edge (Y=817.3) -> Step-1 beam K351-K352 (Y=802.1) in UX (stops vertical wall ROTZ tipping!)
+    ! Bind top edge (Y=817.079) -> Step-1 beam K351-K352 (Y=802.1) in UX (stops vertical wall ROTZ tipping!)
     CMSEL,S,ND_18_CUR
-    NSEL,R,LOC,Y,816.3,818.3
+    NSEL,R,LOC,Y,816.079,818.079
     *GET,N_18B,NODE,0,COUNT
     *DEL,ARR_18,,NOPR
     *DIM,ARR_18,ARRAY,N_18B
@@ -3681,8 +3683,8 @@ CM,EL_DK_P18,ELEM
 
     ! Minimal 2-corner locating on bend line
     CMSEL,S,ND_18_CUR
-    NLOC1 = NODE(X18_OUT,560.0,75.0)
-    NLOC2 = NODE(X18_OUT,560.0,1275.0)
+    NLOC1 = NODE(X18_OUT,568.188,75.0)
+    NLOC2 = NODE(X18_OUT,568.188,1275.0)
     CMSEL,S,ND_BM_18A
     NBM1  = NODE(XBM_18A,YBM_18A,75.0)
     NBM2  = NODE(XBM_18A,YBM_18A,1275.0)
@@ -4304,7 +4306,6 @@ ALLSEL,ALL
     SABS,0
 
     /GRAPHICS,POWER
-    /ESHAPE,2.2
     /TYPE,1,3
     /SHADE,1,1
     /GLINE,1,-1
@@ -4319,10 +4320,8 @@ ALLSEL,ALL
     PNGR,COLOR,2
     PNGR,TMOD,1
     /GFILE,1200
-    /VIEW,1,1.0,0.55,1.25
     /VUP,1,Y
     /AUTO,1
-    /DIST,1,1.12,1
     /DSCALE,1,AUTO
     /PLOPTS,INFO,1
     /PLOPTS,LEG1,1
@@ -4332,14 +4331,20 @@ ALLSEL,ALL
     /PLOPTS,DATE,0
     /TRIAD,LBOT
 
-    /TITLE,JC-GD-NG LC2 3D Total Displacement USUM (mm)
+    ! BEGIN LC2_GALLERY_V2
+    ! Common seven-frame sequence for fixed and variable-span reports.
+    /ESHAPE,1
+    /VIEW,1,0.60,2.10,1.10
+    /VUP,1,Y
+    /AUTO,1
+    /DSCALE,1,AUTO
+    ALLSEL,ALL
     ESEL,S,TYPE,,1
     ESEL,A,TYPE,,3
     NSLE,S
-    /TITLE,JC-GD-NG Full Vehicle (BEAM188 + 29 SHELL181 Plates) - LC2 3D Displacement (mm)
+    SHELL,TOP
+    /TITLE,LC2 - Structure incl. walkway plates | USUM (mm)
     PLNSOL,U,SUM,0
-
-    /TITLE,JC-GD-NG LC2 3D Primary Steel Von Mises Stress SEQV (MPa)
     CMSEL,S,DOM_G1_UPPER
     CMSEL,A,DOM_G2_LOWER
     CMSEL,A,DOM_G2_COL70
@@ -4347,9 +4352,46 @@ ALLSEL,ALL
     CMSEL,A,DOM_G3_FIXED
     CMSEL,A,DOM_G4_TOWER50
     NSLE,S
+    /TITLE,LC2 - Primary truss | SEQV (MPa)
     PLNSOL,S,EQV,0
-
+    /TITLE,LC2 - Primary truss | USUM (mm)
+    PLNSOL,U,SUM,0
+    ALLSEL,ALL
+    ESEL,S,TYPE,,1
+    ESEL,A,TYPE,,3
+    NSLE,S
+    SHELL,TOP
+    /TITLE,LC2 - Structure incl. walkway plates | SEQV (MPa)
+    PLNSOL,S,EQV,0
+    ALLSEL,ALL
+    ESEL,S,TYPE,,3
+    NSLE,S
+    /AUTO,1
+    ! FULL honors separate TOP/BOT requests instead of rendering the visible side twice.
+    /GRAPHICS,FULL
+    /ESHAPE,0
+    /GLINE,1,-1
+    /AUTO,1
+    /TITLE,LC2 - Walkway plates only | USUM (mm)
+    PLNSOL,U,SUM,0
+    SHELL,TOP
+    /TITLE,LC2 - Walkway plates only | TOP SEQV (MPa)
+    PLNSOL,S,EQV,0
+    SHELL,BOT
+    /TITLE,LC2 - Walkway plates only | BOTTOM SEQV (MPa)
+    PLNSOL,S,EQV,0
+    SHELL,TOP
+    ALLSEL,ALL
+    /GRAPHICS,POWER
+    /ESHAPE,1
+    /GLINE,1,-1
+    /AUTO,1
+    ! END LC2_GALLERY_V2
     /SHOW,CLOSE
+    *CFOPEN,lc2_views,txt
+    *VWRITE
+    ('LC2_GALLERY_V2')
+    *CFCLOS
     ALLSEL,ALL
 *ENDIF
 

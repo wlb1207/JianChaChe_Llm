@@ -341,6 +341,10 @@ public sealed partial class MainViewModel
                 {
                     IsDatabaseCenterPanelExpanded = false;
                 }
+                if (IsCrossSectionPanelExpanded)
+                {
+                    IsCrossSectionPanelExpanded = false;
+                }
                 SyncMaterialDraftFromActiveProject();
             }
         }
@@ -1221,6 +1225,7 @@ public sealed partial class MainViewModel
         IsMaterialConfigPanelExpanded = false;
         IsSideChatPanelExpanded = false;
         IsDatabaseCenterPanelExpanded = false;
+        IsCrossSectionPanelExpanded = false;
         _lastModifiedParameterSummary = string.Empty;
 
         await _workspaceManager.SwitchProjectWorkspaceAsync(

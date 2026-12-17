@@ -39,6 +39,34 @@ public partial class App : System.Windows.Application
 
         try
         {
+            if (e.Args is ["--archive-results"])
+            {
+                // Offline access to receipts does not depend on CAD, the design
+                // evidence package or initialization of the chat service.
+                var archive = new Research.Paired.ArchiveWindow
+                {
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    ShowInTaskbar = true
+                };
+                MainWindow = archive;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                archive.Show();
+                return;
+            }
+            if (e.Args.Length == 2 && e.Args[0] == "--render-section-lab")
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                _ = RenderLabAsync(e.Args[1]);
+                return;
+            }
+            if (e.Args.Contains("--section-lab") || Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "桥车断面设计")
+            {
+                var lab = new SectionLabWindow();
+                MainWindow = lab;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                lab.Show();
+                return;
+            }
             WriteStartupInfo("开始创建主窗口。");
             var window = new MainWindow();
             MainWindow = window;
@@ -55,6 +83,22 @@ public partial class App : System.Windows.Application
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(-1);
+        }
+    }
+
+    private async Task RenderLabAsync(string directory)
+    {
+        try
+        {
+            var lab = new SectionLabWindow();
+            await lab.RenderVerification(directory);
+            Shutdown(0);
+        }
+        catch (Exception ex)
+        {
+            WriteStartupLog("断面工作台离屏绘制失败", ex);
+            File.WriteAllText(Path.Combine(directory, "error.txt"), ex.ToString());
+            Shutdown(2);
         }
     }
 

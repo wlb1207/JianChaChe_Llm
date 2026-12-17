@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "principle": "原厂已确认要求 / 本地已核验标准条款 / 力学与几何实算结果 -> 确定性条件规则 -> 图纸技术要求；缺少依据项一律输出待工艺确认，严禁模型补编数值。",
+  "standards": [
+    {
+      "code": "GB 50661-2011",
+      "title": "钢结构焊接规范",
+      "status": "现行",
+      "effectiveDate": "2012-08-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_50661_2011/verified/04_fillet_size_lap_transition_and_inspection.md",
+      "notes": "已核验表5.4.2最小角焊脚、5.4.3棱边最大焊脚、表5.4.4不等厚对接过渡、表8.2.1焊缝外观质量；8.2.2~8.2.4无损探伤比例与8.3动载补充条款未入本地原文，标待确认。"
+    },
+    {
+      "code": "GB/T 6728-2025",
+      "title": "结构用冷弯型钢",
+      "status": "现行",
+      "effectiveDate": "2025-11-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_T_6728_2025/verified/03_tolerances_corner_radius_and_formulas.md",
+      "notes": "已核验表4外圆弧半径R、附录B表B.1壁厚允许偏差、6.2.1定尺规则、6.3.1弯曲度与表23锯切斜度。"
+    },
+    {
+      "code": "GB/T 1591-2018",
+      "title": "低合金高强度结构钢",
+      "status": "现行",
+      "effectiveDate": "2019-02-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_T_1591_2018/verified/01_grade_designation_and_chemical_composition.md",
+      "notes": "已核验Q355B化学成分、力学性能与20°C冲击要求。"
+    },
+    {
+      "code": "GB 50017-2017",
+      "title": "钢结构设计标准",
+      "status": "现行",
+      "effectiveDate": "2018-07-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_50017_2017/verified/07_welded_connections.md",
+      "notes": "已核验焊缝连接、高强螺栓连接与空心管节点构造要求。"
+    },
+    {
+      "code": "GB/T 3811-2008",
+      "title": "起重机设计规范",
+      "status": "现行",
+      "effectiveDate": "2008-10-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_T_3811_2008/verified/13_structural_detailing_and_minimum_thickness.md",
+      "notes": "已核验表34中腐蚀闭口截面最小壁厚4.0 mm与表33疲劳工作级别。"
+    },
+    {
+      "code": "GB 50429-2007",
+      "title": "铝合金结构设计规范",
+      "status": "现行",
+      "effectiveDate": "2008-03-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md",
+      "notes": "已核验铝合金焊接热影响区折减、钢铝异材严禁直焊及绝缘防电偶腐蚀要求。"
+    },
+    {
+      "code": "JT/T 1430-2022",
+      "title": "悬挂式桥梁检查车技术条件",
+      "status": "现行（推荐性行业标准）",
+      "effectiveDate": "2022-07-01",
+      "localVerified": true,
+      "localEvidence": "KnowledgeBase/JT_T_1430_2022/verified/02_deflection_and_load_capacity.md",
+      "notes": "适用于公路桥梁检查车参考边界；原厂盘龙柳江原型为铁路梁母型，应用边界须在图样与计算书明示。"
+    },
+    {
+      "code": "GB/T 19804-2005",
+      "title": "焊接结构的一般尺寸公差和形位公差",
+      "status": "现行（注意：新版 GB/T 19804-2026 将于 2027-04-01 实施）",
+      "effectiveDate": "2005-12-01",
+      "localVerified": false,
+      "localEvidence": "外部公开标准平台版本索引（未入本地原文）",
+      "notes": "具体公差等级（如B/F级）须由原厂图样或工艺会签确认，不得自动补填。"
+    },
+    {
+      "code": "GB/T 1804-2000",
+      "title": "一般公差 未注公差的线性和角度尺寸的公差",
+      "status": "现行",
+      "effectiveDate": "2000-12-01",
+      "localVerified": false,
+      "localEvidence": "外部公开标准平台版本索引（未入本地原文）",
+      "notes": "未注机加工一般公差等级（如m级）须由工艺会签确认，不得自动补填。"
+    },
+    {
+      "code": "OEM-PORTAL-DWG",
+      "title": "原厂《门架图(1月14改).dwg》实测图注",
+      "status": "原厂专有依据",
+      "effectiveDate": "2026-12-11",
+      "localVerified": true,
+      "localEvidence": "stage1_dimension_function_20261211/原图—CAD尺寸与功能核对表.md (B01/B04)",
+      "notes": "吊孔中心至底梁下表面 2026±1 mm；吊孔直径 Φ52 (0/-0.5) mm。"
+    }
+  ],
+  "bomSemanticsDisclaimer": "三维关联明细表所列长度为SolidWorks实体净尺寸，不自动等同于成品加工尺寸或毛坯下料长度；斜切坡口、焊接收缩余量及端头加工余量须在工艺会签后于下料单补足。",
+  "defaultPendingItems": [
+    {
+      "id": "PEND-NDT",
+      "category": "无损检测比例与动载抽检",
+      "detail": "GB 50661-2011 第8.2.2~8.2.4条无损检测比例及第8.3节动荷载补充条款尚未导入本地全文，超声波/磁粉抽检比例标记为【待工艺确认】。"
+    },
+    {
+      "id": "PEND-WELD-TOL",
+      "category": "焊接一般公差与机加工未注公差等级",
+      "detail": "GB/T 19804-2005（2027-04-01将被GB/T 19804-2026替代）与 GB/T 1804-2000 具体公差等级未见本车原厂图样明示，标记为【待工艺确认】。"
+    },
+    {
+      "id": "PEND-ROUGH-COAT",
+      "category": "功能面粗糙度与防腐涂装体系",
+      "detail": "除原厂门架图已核实Φ52(0/-0.5)吊孔与2026±1 mm定位外，其余配合面粗糙度Ra、除锈等级、涂装干膜厚度及镀锌排液孔位置标记为【待工艺确认】。"
+    },
+    {
+      "id": "PEND-BEVEL-STOCK",
+      "category": "斜切坡口与毛坯下料余量",
+      "detail": "相贯方管斜切坡口角度、焊缝组对间隙及毛坯下料放量须由工艺员结合焊装胎具会签确认，不从三维实体外形自动推定。"
+    }
+  ]
+}

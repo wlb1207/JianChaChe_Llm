@@ -1,0 +1,471 @@
+"""Canonical design files and evidence-based acceptance for both desktop and experiments."""
+from dataclasses import asdict, fields
+from decimal import Decimal
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+
+from envelope_solver import BridgeCrossSectionInput
+
+GRAVITY = Decimal("9.80665")
+CONTRACT_VERSION = 2
+
+
+def load_to_kn(value, unit):
+    factors = {"kn": Decimal(1), "n": Decimal("0.001"),
+               "kg": GRAVITY / 1000, "公斤": GRAVITY / 1000,
+               "吨": GRAVITY, "t": GRAVITY}
+    number = Decimal(str(value))
+    if not number.is_finite() or number <= 0 or unit.lower() not in factors:
+        raise ValueError("Invalid rated load or unit")
+    return float(number * factors[unit.lower()])
+
+
+def normalize_requirement_load(parsed, text):
+    """Preserve the model response separately and convert explicit loads with standard gravity."""
+    result = dict(parsed)
+    value, unit = parsed.get("rated_load_value"), parsed.get("rated_load_unit")
+    explicit = re.search(r"(?:额定(?:总)?(?:载荷|载重|荷载|载)|(?:总)?(?:载荷|载重|荷载))[^\d]{0,12}(\d+(?:\.\d+)?)\s*(kN|KN|kn|kg|公斤|吨|t|N)", text)
+    if explicit:
+        value, unit = explicit.groups()
+    if value is not None and unit:
+        result["rated_load_kn"] = load_to_kn(value, unit)
+    return result
+
+
+def normalize_design(payload):
+    if payload.get("schema") not in (1, CONTRACT_VERSION):
+        raise ValueError("Unsupported design schema")
+    raw_bridge = payload["bridge"]
+    bridge = {}
+    for field in fields(BridgeCrossSectionInput):
+        name = field.name
+        pascal = "".join(part.capitalize() for part in name.split("_"))
+        present = [key for key in (name, pascal) if key in raw_bridge]
+        if len(present) == 2 and raw_bridge[present[0]] != raw_bridge[present[1]]:
+            raise ValueError(f"Conflicting bridge aliases: {name}")
+        if present:
+            bridge[name] = raw_bridge[present[0]]
+    bridge.setdefault("name", "CrossSectionDesign")
+    bridge = asdict(BridgeCrossSectionInput(**bridge))
+    # JSON serializers may emit 4200 or 4200.0 for the same physical dimension.
+    bridge = {key: float(value) if isinstance(value, (int, float)) and not isinstance(value, bool)
+              else value for key, value in bridge.items()}
+    targets = bridge.get("inspection_targets")
+    if targets is not None:
+        if set(targets) - {"soffit", "web", "wing_soffit"}:
+            raise ValueError("Unsupported inspection target")
+        bridge["inspection_targets"] = sorted(set(targets))
+    from section_materials import normalize_profile
+    profile = None
+    if "material_profile" in payload:
+        profile = normalize_profile(payload["material_profile"])
+        if profile["truss"] != payload["material"]:
+            raise ValueError("Conflicting truss material codes")
+    elif any(k in payload for k in ("plate_material", "plate_material_code", "plate_mm", "plateMaterialCode")):
+        raise ValueError("Specify the plate in material_profile")
+    n1, n2 = payload["n1"], payload["n2"]
+    b, h, t = payload["chord_mm"]
+    web, col = payload["web_mm"], payload["col70_mm"]
+    load = bridge["rated_load_kn"]
+    if (type(n1) is not int or type(n2) is not int or n1 not in range(2, 8)
+            or n2 not in range(3, 8) or (profile is None and payload["material"] != "Q355B")):
+        raise ValueError("Invalid topology or material")
+    values = (b, h, t, web, col, load)
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in values):
+        raise ValueError("Design dimensions and rated load must be positive finite numbers")
+    if 2*t >= min(b, h) or 2*web >= 50 or 2*col >= 70:
+        raise ValueError("Invalid hollow section")
+    from fixed_span import fixed_delta,layout_spec
+    delta=fixed_delta(n1,n2,bridge)
+    if ("inner_delta_mm" in payload and payload["inner_delta_mm"]!=delta
+        or "fixed_span" in payload and payload["fixed_span"]!=layout_spec(n1,n2,delta)):
+        raise ValueError("Conflicting fixed midspan and locked bridge gauge")
+    from bridge_outline import outline_data,custom_bridge
+    shape=outline_data(payload.get("outline"),bridge)
+    if "left" in shape:
+        bridge=custom_bridge(bridge,shape)
+    arm = payload.get("arm_delta_mm",0.0)
+    if type(arm) not in (int,float) or not math.isfinite(arm) or abs(arm)>100:
+        raise ValueError("arm_delta_mm must be finite and within the research interval [-100,100]")
+    return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2,
+            **({"arm_delta_mm":float(arm)} if arm else {}),
+            **({"outline":shape} if shape else {}),
+            **({"fixed_span":layout_spec(n1,n2,delta)} if delta else {}),
+            "chord_mm": [float(b), float(h), float(t)], "web_mm": float(web),
+            "col70_mm": float(col), "material": payload["material"], "bridge": bridge,
+            **({"material_profile": profile} if profile is not None else {})}
+
+
+def design_bytes(payload):
+    return json.dumps(normalize_design(payload), ensure_ascii=False, sort_keys=True,
+                      indent=2, allow_nan=False).encode("utf-8")
+
+
+def design_hash(payload):
+    return hashlib.sha256(design_bytes(payload)).hexdigest()
+
+
+def freeze_design(payload, root):
+    content = design_bytes(payload)
+    digest = hashlib.sha256(content).hexdigest()
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / f"{digest}.json"
+    try:
+        with path.open("xb") as output:
+            output.write(content)
+    except FileExistsError:
+        if path.read_bytes() != content:
+            raise ValueError("Stored design digest does not match its content")
+    return {"design_sha256": digest, "design_json_path": str(path),
+            "payload": json.loads(content)}
+
+
+def evidence_design_matches(design, evidence):
+    """Accept a legacy numeric representation only after verifying its original bytes and payload."""
+    if evidence.get("design_sha256") == design_hash(design):
+        return True
+    original_path = evidence.get("design_file")
+    if not original_path:
+        return False
+    try:
+        original = Path(original_path).read_bytes()
+        return (hashlib.sha256(original).hexdigest() == evidence.get("design_sha256")
+                and normalize_design(json.loads(original)) == normalize_design(design))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def check_cad_evidence(design, audit):
+    """Require saved dimensions and physical section measurements, never inferred defaults."""
+    design = normalize_design(design)
+    issues = []
+    if design.get("fixed_span"):
+        expected_delta = design["fixed_span"]["inner_delta_mm"]
+        actual_delta = audit.get("inner_delta_mm")
+        cont = audit.get("continuous_midspan") or {}
+        if (not isinstance(actual_delta, (int, float)) or abs(actual_delta - expected_delta) > 1e-6
+                or cont.get("inner_7_swapped") != 4 or cont.get("inner_21_swapped") != 2
+                or (cont.get("truss1_audit") or {}).get("red_errors") != []
+                or (cont.get("top_audit") or {}).get("red_errors") != []):
+            issues.append("CAD_CONTINUOUS_MIDSPAN_UNVERIFIED")
+    if audit.get("arm_delta_mm",0.)!=design.get("arm_delta_mm",0.):
+        issues.append("CAD_ARM_ADJUSTMENT_MISMATCH")
+    if design.get("arm_delta_mm"):
+        try:
+            measure=audit["brep_metrology"]["arm_dimensions"]
+            required={5:[6000.],10:[6375.],12:[6187.],15:[6189.,6251.],16:[6051.,6158.],8:[6650.],9:[6705.]}
+            shift=1220*(design["n2"]-5)+design["arm_delta_mm"]
+            expected=sorted((k,x+shift) for k,v in required.items() for x in v)
+            actual=sorted((int(x["part"].split("-")[0]),x["measured_mm"]) for x in measure)
+            if len(actual)!=len(expected) or not all(a==b and abs(x-y)<.02 for (a,x),(b,y) in zip(actual,expected)):
+                issues.append("CAD_ARM_LENGTH_MISMATCH")
+        except (KeyError,ValueError,TypeError,AttributeError):
+            issues.append("CAD_ARM_READBACK_INCOMPLETE")
+    identity_matches = evidence_design_matches(design, audit)
+    if not identity_matches:
+        issues.append("CAD_DESIGN_DIGEST_MISMATCH")
+    for key, expected in (("n1", design["n1"]), ("n2", design["n2"]),
+                          ("chord_bht", design["chord_mm"]), ("web_t", design["web_mm"]),
+                          ("col70_t", design["col70_mm"])):
+        if audit.get(key) != expected:
+            issues.append(f"CAD_PARAMETER_MISMATCH:{key}")
+    platform=design.get("material_profile",{}).get("p16_mm")
+    if platform or audit.get("p16_readback"):
+        evidence=audit.get("p16_readback") or {}
+        if evidence.get("instances")!=2 or evidence.get("readback_mm")!=platform or not platform:
+            issues.append("P16_CAD_THICKNESS_UNVERIFIED")
+    if audit.get("outside_sandbox") != 0 or not audit.get("instances"):
+        issues.append("CAD_REFERENCES_UNVERIFIED")
+    for key in ("top_audit", "truss1", "truss2"):
+        part = audit.get(key, {})
+        feature_audit = part if key == "top_audit" else part.get("audit")
+        if key != "top_audit" and part.get("skipped") is True:
+            continue
+        if not isinstance(feature_audit, dict) or feature_audit.get("red_errors") != []:
+            issues.append(f"CAD_FEATURES_UNVERIFIED:{key}")
+    rows = audit.get("section_upgrades", [])
+    if not rows:
+        issues.append("CAD_SECTION_READBACK_MISSING")
+    for row in rows:
+        edits, actual = row.get("applied", []), row.get("readback_mm", {})
+        if not edits or any(name not in actual or abs(actual[name]-mm) > .01 for name, _, mm in edits):
+            issues.append(f"CAD_SECTION_READBACK_MISMATCH:{row.get('part')}")
+    cavities = {"3-方管70×70×5-1603.SLDPRT": (70, design["chord_mm"][2], 1.0),
+                "7-方管50×50×5×1748.SLDPRT": (50, design["web_mm"], math.cos(math.radians(27))),
+                "5-方管50×50×5-1603.SLDPRT": (50, design["web_mm"], math.cos(math.radians(12)))}
+    for name, (outer, wall, factor) in cavities.items():
+        row = next((r for r in rows if r.get("part") == name), {})
+        axes = row.get("solid_section", {}).get("axes", [])
+        if len(axes) != 2:
+            issues.append(f"CAD_SOLID_SECTION_MISSING:{name}")
+            continue
+        expected_axes = sorted([(outer, wall), (outer*factor, wall*factor)])
+        for axis, (expected_outer, expected_wall) in zip(sorted(axes, key=lambda x:x["outer_mm"]), expected_axes):
+            if (abs(axis["outer_mm"]-expected_outer) > .03 or len(axis["walls_mm"]) != 2
+                    or any(abs(v-expected_wall) > .03 for v in axis["walls_mm"])):
+                issues.append(f"CAD_SOLID_SECTION_MISMATCH:{name}")
+    placement = audit.get("placement_audit", {})
+    required_placement_checks={
+        'all_instances_fully_resolved','saved_active_instances_stable','all_references_isolated',
+        'no_exact_duplicate_instances','all_instance_transforms_finite_and_orthogonal',
+        'all_orientations_match_reference_family','end_connector_x_position',
+        'step_support_relative_height','both_end_flange_mounting_regions',
+        'both_platform_support_sets_follow_plate','source_drawing_fixed_member_quantities'}
+    placement_checks=placement.get('checks',[])
+    if (placement.get("status") != "VERIFIED" or placement.get("all_instances_checked") is not True
+            or not required_placement_checks.issubset({c.get('name') for c in placement_checks})
+            or any(c.get("pass") is not True for c in placement_checks)):
+        issues.append("CAD_COMPONENT_PLACEMENT_UNVERIFIED")
+    if design.get("material_profile") and not audit.get("verified_material_profile") == design["material_profile"]:
+        issues.append("CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED")
+    from drawing_bom import check_bom_audit
+    issues.extend(check_bom_audit(audit.get('bom_audit')))
+    interference = audit.get("interference_top")
+    if (not isinstance(interference, dict) or type(interference.get("count")) is not int
+            or interference["count"] < 0):
+        issues.append("CAD_INTERFERENCE_CHECK_MISSING")
+    return {"evidence_complete": not issues, "issues": issues,
+            "identity_match": identity_matches,
+            "identity_mode": "canonical_digest" if audit.get("design_sha256") == design_hash(design) else "verified_original_payload" if identity_matches else "unverified",
+            "interference_count": interference.get("count") if isinstance(interference, dict) else None,
+            "assembly_release": "PENDING_INTERFERENCE_REVIEW" if isinstance(interference, dict) and interference.get("count", 0) else "CHECKED"}
+
+
+def projection_check(design,cad_audit,metrology):
+    """A local, bound trace is mandatory for new static-clearance receipts."""
+    from envelope_solver import BridgeCrossSectionInput, build_bridge_half_polygon
+    from section_body_audit import evaluate_saved
+    summary=metrology["static_projection"]
+    design_path=Path(cad_audit["design_file"]).resolve()
+    root=design_path.parent
+    if (root.parent!=Path(r"E:\SolidWorks_CAD_Workspace\models").resolve() or
+            design_path.name!='design.json' or root.name=='oem_span_v1'):
+        raise ValueError("Unexpected projection proof location")
+    evidence=(root/"placement_evidence").resolve()
+    if evidence.parent!=root:
+        raise ValueError("External projection proof")
+    assembly=root/"总装配"/"总装配体.SLDASM"
+    proof=evidence/"projection.json"
+    for f in (assembly,proof,evidence/"adaptive_body_extremes.tsv",evidence/"bridge_extra.tsv"):
+        if not f.resolve().is_relative_to(root):raise ValueError("External CAD data")
+    content=proof.read_bytes()
+    if hashlib.sha256(content).hexdigest()!=summary["proof_sha256"]:
+        raise ValueError("Stale projection proof")
+    from bridge_outline import projection_source
+    half=projection_source(design["bridge"],design.get("outline"))
+    data=evaluate_saved(evidence/"adaptive_body_extremes.tsv",assembly,metrology,half,
+                        design["bridge"]["min_clearance_mm"],evidence)
+    data.update(design_sha256=design_hash(design),source_bridge_half=half,
+                assembly_sha256=hashlib.sha256(assembly.read_bytes()).hexdigest())
+    if json.loads(content)!=json.loads(json.dumps(data)):
+        raise ValueError("Projection could not be reproduced")
+    expected={k:v for k,v in data.items() if k!='rows'}
+    expected['proof_sha256']=hashlib.sha256(content).hexdigest()
+    if json.loads(json.dumps(expected))!=json.loads(json.dumps(summary)):
+        raise ValueError("Stale clearance summary")
+    return data["status"]
+
+
+def native_datum_review(design, cad_audit):
+    """Research consistency only. No code tolerance or structural certification is implied."""
+    raw = cad_audit.get("brep_metrology")
+    if raw is None and not cad_audit.get("native_datum_required"):
+        return dict(status="HISTORICAL_NOT_REMEASURED",required=False,issues=[])
+    issues=[]
+    report=dict(required=True,issues=issues,coordinate_review_mm=0.1,rail_review_mm=0.01,
+                basis="diagnostic coordinate matching only, not a manufacturing tolerance")
+    try:
+        if not isinstance(raw,dict) or raw.get("source")!="NATIVE_ACTIVE_SOLID_EXTREMA" or raw.get("read_only") is not True or raw.get("design_sha256")!=design_hash(design):
+            raise ValueError("missing or mismatched native extraction")
+        def numeric(v):
+            if type(v) not in (int,float) or not math.isfinite(v): raise ValueError("invalid mm")
+            return v
+        from adaptive_layout import component_schedule
+        from build_parametric_apdl import StairMapping
+        plan=component_schedule(design)
+        n1,n2=design["n1"],design["n2"]
+        a,h,_=design["chord_mm"]
+        stair=StairMapping(n1,n2,(a,h,a,h),design.get("fixed_span",{}).get("inner_delta_mm",0.0),arm_delta_mm=design.get("arm_delta_mm",0.))
+        if raw["feature_recheck"]["red_errors"]!=[] or raw["feature_recheck"]["features_checked"]<=0:
+            issues.append("REOPEN_FEATURES")
+        if min(raw["body_count"],raw["parts_with_solids"],raw["active_instances"])<=0:
+            issues.append("REOPEN_BODIES")
+        if (raw["all_instances"] != cad_audit.get("instances")
+                or raw["all_instances"] != raw["active_instances"] + len(raw["suppressed_instances"])):
+            issues.append("REOPEN_INSTANCE_COUNT")
+        span=numeric(raw["portal_gauge_mm"])
+        rail=plan["rail_target_mm"]
+        report["gauge_error_mm"]=abs(span-plan["rail_generated_mm"])
+        if report["gauge_error_mm"]>0.01 or (rail is not None and abs(span-rail)>0.01):
+            issues.append("NATIVE_RAIL_GAUGE")
+        towers=raw["towers"]
+        if len(towers)!=2 or {t["sign"] for t in towers}!={-1,1}:
+            raise ValueError("both towers required")
+        if design.get("arm_delta_mm"):
+            if any(abs(numeric(t["tower_inner_s_mm"])-plan["tower_inner_s_mm"])>.1 or
+                   abs(numeric(t["platform_y_mm"])-plan["platform_y_reference_mm"])>.1 for t in towers):
+                issues.append("ARM_TOWER_MOTION_MISMATCH")
+        if any(abs(numeric(t["p16_mm"])-plan["floor_thickness_mm"]["P16"])>.01 for t in towers):
+            issues.append("NATIVE_PLATFORM_THICKNESS")
+        for key in ("overall_width_mm","overall_height_mm"):
+            if numeric(raw[key])<=0: raise ValueError("nonpositive dimensions")
+        if cad_audit.get('section_clearance_required'):
+            try:
+                status=projection_check(design,cad_audit,raw)
+            except (OSError,KeyError,TypeError,ValueError,IndexError,OverflowError,ArithmeticError,AttributeError):
+                status='INVALID_OR_MISSING'
+            report['projection_status']=status
+            if status!='LOWER_BOUND_AT_LEAST_LIMIT':issues.append('STATIC_'+status)
+            # The 131 mm axial mate alone cannot prevent the two mirrored
+            # end tubes from sliding up through P35 or away from their seat.
+            # This test includes both sides, even for zero collision pairs.
+            try:
+                from midspan_datum import from_receipt
+                midspan=from_receipt(cad_audit)
+                report["middle_cross_tube"]=midspan
+                issues.extend(midspan["issues"])
+            except (OSError,KeyError,TypeError,ValueError,IndexError,OverflowError,ArithmeticError,AttributeError):
+                issues.append("MIDSPAN_T20_INCOMPLETE")
+        sides=raw["stair_to_apdl"]
+        if len(sides)!=2 or {s["side"] for s in sides}!={-1,1}:
+            raise ValueError("both arms required")
+        for key,target in (("p13",stair.rungs()),("p20",stair.transition_beams())):
+            errors=[]
+            for s in sides:
+                actual=s[key]["actual"]
+                if len(actual)!=len(target): raise ValueError("support count")
+                errors.extend(math.dist(tuple(numeric(x) for x in p),q) for p,q in zip(actual,target))
+            report[key+"_max_offset_mm"]=max(errors)
+            if max(errors)>report["coordinate_review_mm"]:
+                issues.append(key.upper()+"_CENTRES")
+    except (KeyError,ValueError,TypeError,IndexError,OverflowError):
+        issues.append("REOPEN_DATUM_INCOMPLETE")
+    return dict(report,status="REVIEW_REQUIRED" if issues else "CONSISTENT_AT_REVIEW_PRECISION")
+
+
+def joint_acceptance(design, cad_audit, measured_apdl):
+    design = normalize_design(design)
+    cad = check_cad_evidence(design, cad_audit)
+    b, h, t = design["chord_mm"]
+    from build_parametric_apdl import ApdlDesignParams
+    expected = asdict(ApdlDesignParams(arm_delta_mm=design.get("arm_delta_mm",0.), inner_delta_mm=design.get("fixed_span",{}).get("inner_delta_mm",0.), n1=design["n1"], n2=design["n2"],
+        upper_b=b, upper_h=h, upper_t=t, lower_b=b, lower_h=h, lower_t=t,
+        web_t=design["web_mm"], col70_t=design["col70_mm"], material=design["material"],
+        material_profile=design.get("material_profile"), live_total_n=design["bridge"]["rated_load_kn"] * 1000,
+        do_modal=1, modal_prestress=1, do_fatigue=1, measured_web_override=True).resolved())
+    params = measured_apdl.get("params", {})
+    # Plotting leaves physical inputs unchanged.
+    parameter_match = ({**{"material_profile": None,"inner_delta_mm":0.0,"arm_delta_mm":0.0}, **params, "do_png": 0} == expected
+                       and params.get("do_png") in (0, 1))
+    from build_parametric_apdl import evaluate_apdl_metrics, stair_mapping
+    # Equal loads/sections alone cannot authenticate results from the old stair geometry.
+    mapping = stair_mapping(ApdlDesignParams(**expected))
+    expected_map = mapping.audit()
+    recorded_map = (measured_apdl.get("meta") or {}).get("stair_mapping")
+    current_map = json.dumps(expected_map, sort_keys=True) == json.dumps(recorded_map, sort_keys=True)
+    # Legacy variants have the same N1/N2 and section but a different stair.
+    # Require saved native readback before pairing with a new FE result.
+    require_saved = bool(isinstance(cad_audit,dict) and cad_audit.get("saved_stair_required"))
+    stair_verified = design["n2"] == 5 and not require_saved
+    if not stair_verified and isinstance(cad_audit, dict):
+        stair = (cad_audit.get("truss2") or {}).get("stair") or {}
+        # When only the chord changes the five-bay CAD still has a freshly
+        # seated landing. Its pattern is exported by the adaptive CAD module
+        # while the unchanged nominal FE still uses the upper seed version.
+        # Validate the physical pitch independently; never promote the old
+        # nominal FE coordinates to a measured mapping.
+        cad_version = "adaptive_stair_v1" if require_saved else expected_map["version"]
+        if isinstance(stair,dict) and stair.get("version")==cad_version:
+            pattern, saved = stair.get("pattern"), stair.get("reopen")
+            if isinstance(pattern,dict) and isinstance(saved,dict):
+                values = [pattern.get(k) for k in ("pitch","run","rise")]
+                targets = [mapping.pitch, *mapping.adjusted_tread]
+                gaps = saved.get("support_distances_mm")
+                stair_verified = (
+                    saved.get("tread_count") == 11 + expected_map["extra_steps"]
+                    and all(isinstance(v,(float,int)) and abs(v-t)<.001 for v,t in zip(values,targets))
+                    and isinstance(gaps,dict) and len(gaps)==7
+                    and all(isinstance(v,(float,int)) and 0<=v<=.01 for v in gaps.values()))
+                if require_saved:
+                    features=saved.get("features") or {}
+                    residual=saved.get("lip_error_mm")
+                    first_tube=f"13-方管50×50×5-1200-{82+mapping.extra}"
+                    seats={first_tube,"20-下-方管70×70×5-1280-2",
+                           *(f"21-方管50×50×5-120-{i}" for i in range(1,6))}
+                    landing=stair.get("landing")
+                    stair_verified=bool(stair_verified and saved.get("seat_status")==3
+                        and pattern.get("intervals")==10+mapping.extra
+                        and saved.get("first_tube")==first_tube and set(gaps)==seats
+                        and isinstance(landing,dict) and landing.get("measured_chord_bh_mm")==[b,h]
+                        and type(residual) in (int,float) and abs(residual)<=.01
+                        and isinstance(features,dict) and features.get("red_errors")==[]
+                        and features.get("yellow_warnings")==[] and type(features.get("features_checked")) is int
+                        and features["features_checked"]>0)
+    mapping_ready = (current_map and stair_verified and not expected_map["p18_connection_pending"]
+                     and not expected_map["lower_chord_reference_pending"]
+                     and expected_map["reference"] != "nominal_unmeasured")
+    raw = measured_apdl.get("metrics")
+    checked = (evaluate_apdl_metrics(raw, ApdlDesignParams(**expected))
+               if parameter_match and isinstance(raw, dict) else {})
+    physics = (checked.get("overall_pass") is True and evidence_design_matches(design, measured_apdl)
+               and measured_apdl.get("ok") is True
+               and measured_apdl.get("ansys_errors") == 0 and parameter_match
+               and measured_apdl.get("params", {}).get("measured_web_override") is True
+               and measured_apdl.get("audit", {}).get("overall_pass") is True)
+    pending_material = cad["issues"] == ["CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED"]
+    try:
+        macro = Path(measured_apdl["meta"]["mac_path"]).read_text(encoding="ascii")
+        p16_current = all(token in macro for token in ("Z16_M = 690.0","Z16_M = 675.0"))
+    except (KeyError,OSError,TypeError,UnicodeError):
+        p16_current = False
+    datum = native_datum_review(design, cad_audit)
+    mapping_ready = mapping_ready and not datum["issues"]
+    complete = cad["evidence_complete"] and physics and mapping_ready and p16_current
+    return {"design_sha256": design_hash(design), "cad": cad,
+            "measured_mechanics_pass": physics, "physics_parameters_match": parameter_match,
+            "cad_cae_correspondence_verified": complete,
+            "stair_mapping_current": current_map, "p16_cutout_current":p16_current,
+            "stair_cad_readback_match": stair_verified,
+            "stair_reference": expected_map["reference"],
+            "native_datum_review": datum,
+            "lower_chord_reference_pending": expected_map["lower_chord_reference_pending"],
+            "p18_connection_pending": expected_map["p18_connection_pending"],
+            "geometry_verified_material_pending": pending_material and physics and mapping_ready and p16_current,
+            "status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW" if complete and cad["interference_count"]
+            else "JOINT_VERIFIED" if complete else "EVIDENCE_INCOMPLETE_OR_FAILED"}
+
+
+def find_joint_evidence(design, runs_root):
+    """Find current, matching evidence and recompute its verdict instead of trusting a saved status."""
+    digest = design_hash(design)
+    pending = None
+    candidates = sorted(Path(runs_root).glob("*/apdl_audit.json"),
+                        key=lambda p:p.stat().st_mtime_ns, reverse=True)
+    for physical in candidates:
+        folder = physical.parent
+        physics_file = folder / "apdl_audit.json"
+        frozen_file = folder / "design.json"
+        if not physics_file.is_file() or not frozen_file.is_file():
+            continue
+        try:
+            if design_hash(json.loads(frozen_file.read_bytes())) != digest:
+                continue
+            export = Path("E:/SolidWorks_CAD_Workspace/exports/oem_span_v1") / (folder.name + "_audit.json")
+            physics = json.loads(physics_file.read_bytes())
+            cad = json.loads(export.read_bytes())
+            result = {"cad_audit_path": str(export), "apdl_audit_path": str(physics_file),
+                      **joint_acceptance(design, cad, physics)}
+            if result["cad_cae_correspondence_verified"]:
+                return result
+            if pending is None:
+                pending = result
+        except (OSError, ValueError, KeyError):
+            continue
+    if pending is not None:
+        return pending
+    return {"design_sha256": digest, "cad_cae_correspondence_verified": False,
+            "status": "AWAITING_CURRENT_ASSEMBLY_EVIDENCE"}

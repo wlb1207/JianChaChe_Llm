@@ -1,0 +1,18 @@
+{
+  "version": "2.1.0-posthoc-replay",
+  "declared_after_reading_v2_results": true,
+  "primary_endpoint": "strict_parser_geometry_acceptance",
+  "primary_definition": "all 14 designated fields match AND geometry signature matches AND no blocking contract issue",
+  "secondary_endpoints": ["raw_all_fields_match", "normalized_all_fields_match", "operational_parser_geometry_acceptance", "geometry_signature_match"],
+  "operational_field_exception": "hard_locks label list only; actual locked dimensions, targets, mass cap and waiver remain scored",
+  "numeric_tolerance": {"rated_load_kn": 0.001, "dimensions_mm": 1.0, "soft_mass_cap_kg": 1.0},
+  "missing_key_is_not_null_or_false": true,
+  "boolean_is_not_numeric": true,
+  "complete_cad_cae_acceptance": "NOT_EVALUATED",
+  "pool_suite_a_and_b": false,
+  "mass_cap_scope_must_be_confirmed_before_cae_comparison": true,
+  "runtime_verdict_reads_expected_labels": false,
+  "absence_of_solution_is_not_infeasibility_proof": true,
+  "new_statistical_significance_claims": false,
+  "dataset_role": "posthoc_correction_and_regression_not_new_blind_test"
+}

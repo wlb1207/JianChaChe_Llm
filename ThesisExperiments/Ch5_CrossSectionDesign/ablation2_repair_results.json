@@ -1,0 +1,1585 @@
+{
+  "protocol_sha256": "A4C3669AFBAB9024E68E4AB5A87B75EF1F8821622BA282A34851169EE619F875",
+  "solver_sha256": "12DEBA699D074EA6C4824335C02545375A9276B073804A47B7FE8A7A564DF90C",
+  "budget_rounds": 3,
+  "n_cases": 4,
+  "summary": {
+    "rule": {
+      "solved": 3,
+      "rounds": 8,
+      "ansys_calls": 6,
+      "wasted": 5,
+      "hard_viol": 0,
+      "layer_ok": 4,
+      "feasible_recovery_rate": 0.75,
+      "layer_attribution_accuracy": 1.0
+    },
+    "llm": {
+      "solved": 4,
+      "rounds": 4,
+      "ansys_calls": 4,
+      "wasted": 0,
+      "hard_viol": 0,
+      "layer_ok": 4,
+      "feasible_recovery_rate": 1.0,
+      "layer_attribution_accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "R1_CoverageShort",
+      "title": "① 覆盖不足（中跨过宽致腹板超距）",
+      "expected_layer": "LAYOUT_LAYER",
+      "initial_candidate": {
+        "n1": 5,
+        "n2": 6,
+        "chord": "70x70x5",
+        "web_t": 5.0,
+        "col70_t": 5.0,
+        "waive_soft_mass_cap": false
+      },
+      "initial_eval": {
+        "stage_failed": "GEOMETRY_2D",
+        "overall_feasible": false,
+        "hard_lock_violated": false,
+        "geom_2d": {
+          "geom_pass": false,
+          "rail_gauge_mm": 5250.0,
+          "min_clearance_mm": 531.5,
+          "worst_reach_mm": 3465.6,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "tower_edge_gap_mm": 1119.5,
+          "est_mass_kg": 7173.0,
+          "violations": [
+            {
+              "code": "INSPECTION_UNREACHABLE",
+              "detail": "web 区域最远检修点 (s=5500.0, y=4950.0) mm 距最近作业面 3465.6 mm > 3300 mm",
+              "conflict_point_mm": [
+                5500.0,
+                4950.0
+              ],
+              "violation_mm": 165.6
+            }
+          ]
+        },
+        "apdl": null,
+        "mass_cap_violated": false,
+        "conflict_report": {
+          "failed_stage": "2D_ENVELOPE_GEOMETRY",
+          "violations": [
+            {
+              "code": "INSPECTION_UNREACHABLE",
+              "detail": "web 区域最远检修点 (s=5500.0, y=4950.0) mm 距最近作业面 3465.6 mm > 3300 mm",
+              "conflict_point_mm": [
+                5500.0,
+                4950.0
+              ],
+              "violation_mm": 165.6
+            }
+          ],
+          "geom_summary": {
+            "n1": 5,
+            "n2": 6,
+            "rail_gauge_mm": 5250.0,
+            "min_clearance_mm": 531.5,
+            "worst_reach_mm": 3465.6,
+            "tower_edge_gap_mm": 1119.5
+          }
+        }
+      },
+      "rule": {
+        "arm": "rule",
+        "solved_within_budget": true,
+        "rounds_used": 2,
+        "ansys_calls": 1,
+        "wasted_recomputations": 1,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "70x70x5",
+          "web_t": 5.0,
+          "col70_t": 5.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "规则启发式：检测到覆盖距离超限，优先加长斜臂 N2+1 以扩大侧向覆盖。",
+            "cand": {
+              "n1": 5,
+              "n2": 7,
+              "chord": "70x70x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": "GEOMETRY_2D",
+              "overall_feasible": false,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": false,
+                "rail_gauge_mm": 5250.0,
+                "min_clearance_mm": 535.0,
+                "worst_reach_mm": 3465.5,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 2155.3,
+                "est_mass_kg": 7614.0,
+                "violations": [
+                  {
+                    "code": "INSPECTION_UNREACHABLE",
+                    "detail": "web 区域最远检修点 (s=5500.0, y=4950.0) mm 距最近作业面 3465.5 mm > 3300 mm",
+                    "conflict_point_mm": [
+                      5500.0,
+                      4950.0
+                    ],
+                    "violation_mm": 165.5
+                  },
+                  {
+                    "code": "TOWER_EDGE_MISALIGNED",
+                    "detail": "端塔内立柱 s=10955.3 mm 超出桥边 2155.3 mm > 1800 mm",
+                    "violation_mm": 355.3
+                  }
+                ]
+              },
+              "apdl": null,
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": "2D_ENVELOPE_GEOMETRY",
+                "violations": [
+                  {
+                    "code": "INSPECTION_UNREACHABLE",
+                    "detail": "web 区域最远检修点 (s=5500.0, y=4950.0) mm 距最近作业面 3465.5 mm > 3300 mm",
+                    "conflict_point_mm": [
+                      5500.0,
+                      4950.0
+                    ],
+                    "violation_mm": 165.5
+                  },
+                  {
+                    "code": "TOWER_EDGE_MISALIGNED",
+                    "detail": "端塔内立柱 s=10955.3 mm 超出桥边 2155.3 mm > 1800 mm",
+                    "violation_mm": 355.3
+                  }
+                ],
+                "geom_summary": {
+                  "n1": 5,
+                  "n2": 7,
+                  "rail_gauge_mm": 5250.0,
+                  "min_clearance_mm": 535.0,
+                  "worst_reach_mm": 3465.5,
+                  "tower_edge_gap_mm": 2155.3
+                }
+              }
+            },
+            "llm_meta": null
+          },
+          {
+            "round": 2,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "规则启发式：加长斜臂未改善腹板可达距，改为收缩中跨 N1-1 使斜臂向腹板靠近。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "70x70x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc1_uytip_mm": 13.034,
+                  "lc1_smain_mpa": 90.16,
+                  "lc2_uytip_mm": 19.809,
+                  "lc2_uymid_mm": 0.397,
+                  "lc2_usum_mm": 32.402,
+                  "lc2_smain_mpa": 121.44,
+                  "lc4_smain_mpa": 99.61,
+                  "lc5_uytip_mm": 2.948,
+                  "lc5_uymid_mm": 0.159,
+                  "lc7_p35_mpa": 157.93,
+                  "lc7_p35_wrel_mm": 8.227,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.655
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_15kN\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc2_uytip_mm": 19.809,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.397,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 121.44,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": null
+          }
+        ]
+      },
+      "llm": {
+        "arm": "llm",
+        "solved_within_budget": true,
+        "rounds_used": 1,
+        "ansys_calls": 1,
+        "wasted_recomputations": 0,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "70x70x5",
+          "web_t": 5.0,
+          "col70_t": 5.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "故障属于总体布置层：当前无碰撞，但腹板根部覆盖距离超限 165.6 mm，且报告明确轨距自由。将 N1 从 5 减至 4，使斜臂向腹板靠近；N2 保持 6。保留现有截面参数，并以无碰撞、全覆盖及力学合格为硬约束；客户未授权减重目标让步，故 waive_soft_mass_cap 为 false。修正后仍需复核几何与力学是否通过。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "70x70x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc1_uytip_mm": 13.034,
+                  "lc1_smain_mpa": 90.16,
+                  "lc2_uytip_mm": 19.809,
+                  "lc2_uymid_mm": 0.397,
+                  "lc2_usum_mm": 32.402,
+                  "lc2_smain_mpa": 121.44,
+                  "lc4_smain_mpa": 99.61,
+                  "lc5_uytip_mm": 2.948,
+                  "lc5_uymid_mm": 0.159,
+                  "lc7_p35_mpa": 157.93,
+                  "lc7_p35_wrel_mm": 8.227,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.655
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_15kN\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc2_uytip_mm": 19.809,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.397,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 121.44,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": {
+              "model": "gpt-6.1-sol",
+              "latency_s": 11.38,
+              "usage": {
+                "prompt_tokens": 5630,
+                "completion_tokens": 205,
+                "total_tokens": 5835
+              },
+              "raw_content": "{\n  \"fault_layer\": \"LAYOUT_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"chord\": \"70x70x5\",\n  \"web_t\": 5.0,\n  \"col70_t\": 5.0,\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"故障属于总体布置层：当前无碰撞，但腹板根部覆盖距离超限 165.6 mm，且报告明确轨距自由。将 N1 从 5 减至 4，使斜臂向腹板靠近；N2 保持 6。保留现有截面参数，并以无碰撞、全覆盖及力学合格为硬约束；客户未授权减重目标让步，故 waive_soft_mass_cap 为 false。修正后仍需复核几何与力学是否通过。\"\n}",
+              "attempt": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "R2_BridgeCollision",
+      "title": "② 桥体碰撞（固定轨距翼缘撞塔）",
+      "expected_layer": "LAYOUT_LAYER",
+      "initial_candidate": {
+        "n1": 4,
+        "n2": 5,
+        "chord": "70x70x5",
+        "web_t": 5.0,
+        "col70_t": 5.0,
+        "waive_soft_mass_cap": false
+      },
+      "initial_eval": {
+        "stage_failed": "GEOMETRY_2D",
+        "overall_feasible": false,
+        "hard_lock_violated": false,
+        "geom_2d": {
+          "geom_pass": false,
+          "rail_gauge_mm": 4200.0,
+          "min_clearance_mm": -441.4,
+          "worst_reach_mm": 3158.6,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "tower_edge_gap_mm": -441.4,
+          "est_mass_kg": 6535.0,
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "detail": "桥-车最小净距 -441.4 mm < 150 mm，最险碰撞点位于桥体 (s=8800.0, y=5150.0) mm",
+              "conflict_point_mm": [
+                8800.0,
+                5150.0
+              ],
+              "violation_mm": 591.4
+            }
+          ]
+        },
+        "apdl": null,
+        "mass_cap_violated": false,
+        "conflict_report": {
+          "failed_stage": "2D_ENVELOPE_GEOMETRY",
+          "violations": [
+            {
+              "code": "BRIDGE_COLLISION",
+              "detail": "桥-车最小净距 -441.4 mm < 150 mm，最险碰撞点位于桥体 (s=8800.0, y=5150.0) mm",
+              "conflict_point_mm": [
+                8800.0,
+                5150.0
+              ],
+              "violation_mm": 591.4
+            }
+          ],
+          "geom_summary": {
+            "n1": 4,
+            "n2": 5,
+            "rail_gauge_mm": 4200.0,
+            "min_clearance_mm": -441.4,
+            "worst_reach_mm": 3158.6,
+            "tower_edge_gap_mm": -441.4
+          }
+        }
+      },
+      "rule": {
+        "arm": "rule",
+        "solved_within_budget": true,
+        "rounds_used": 1,
+        "ansys_calls": 1,
+        "wasted_recomputations": 0,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "70x70x5",
+          "web_t": 5.0,
+          "col70_t": 5.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "规则启发式：检测到桥体碰撞且轨距锁定，保持 N1 不变并增加斜臂节数 N2+1。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "70x70x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc1_uytip_mm": 13.034,
+                  "lc1_smain_mpa": 90.16,
+                  "lc2_uytip_mm": 19.809,
+                  "lc2_uymid_mm": 0.397,
+                  "lc2_usum_mm": 32.402,
+                  "lc2_smain_mpa": 121.44,
+                  "lc4_smain_mpa": 99.61,
+                  "lc5_uytip_mm": 2.948,
+                  "lc5_uymid_mm": 0.159,
+                  "lc7_p35_mpa": 157.93,
+                  "lc7_p35_wrel_mm": 8.227,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.655
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_15kN\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc2_uytip_mm": 19.809,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.397,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 121.44,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": null
+          }
+        ]
+      },
+      "llm": {
+        "arm": "llm",
+        "solved_within_budget": true,
+        "rounds_used": 1,
+        "ansys_calls": 1,
+        "wasted_recomputations": 0,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "70x70x5",
+          "web_t": 5.0,
+          "col70_t": 5.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "二维断面报告桥翼缘外端与端塔内立柱发生 441.4 mm 碰撞穿透，属于总体布置层故障。既有轨距 4.2 m 固定，必须锁定 N1=4 并增大 N2；取 N2=6，使斜臂向外扩展约 1035.85 mm、增高约 644.52 mm，以修正端塔避让，同时守住固定轨距约束。当前无减重目标让步授权，waive_soft_mass_cap 保持 false。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "70x70x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc1_uytip_mm": 13.034,
+                  "lc1_smain_mpa": 90.16,
+                  "lc2_uytip_mm": 19.809,
+                  "lc2_uymid_mm": 0.397,
+                  "lc2_usum_mm": 32.402,
+                  "lc2_smain_mpa": 121.44,
+                  "lc4_smain_mpa": 99.61,
+                  "lc5_uytip_mm": 2.948,
+                  "lc5_uymid_mm": 0.159,
+                  "lc7_p35_mpa": 157.93,
+                  "lc7_p35_wrel_mm": 8.227,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.655
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_15kN\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 5863.78,
+                  "lc2_uytip_mm": 19.809,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.397,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 121.44,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": {
+              "model": "gpt-6.1-sol",
+              "latency_s": 10.35,
+              "usage": {
+                "prompt_tokens": 5589,
+                "completion_tokens": 210,
+                "total_tokens": 5799
+              },
+              "raw_content": "{\n  \"fault_layer\": \"LAYOUT_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"chord\": \"70x70x5\",\n  \"web_t\": 5.0,\n  \"col70_t\": 5.0,\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"二维断面报告桥翼缘外端与端塔内立柱发生 441.4 mm 碰撞穿透，属于总体布置层故障。既有轨距 4.2 m 固定，必须锁定 N1=4 并增大 N2；取 N2=6，使斜臂向外扩展约 1035.85 mm、增高约 644.52 mm，以修正端塔避让，同时守住固定轨距约束。当前无减重目标让步授权，waive_soft_mass_cap 保持 false。\"\n}",
+              "attempt": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "R3_HeavyLoadDeflection",
+      "title": "③ 重载挠度超限（跨层力学归因）",
+      "expected_layer": "MEMBER_SECTION_LAYER",
+      "initial_candidate": {
+        "n1": 4,
+        "n2": 6,
+        "chord": "70x70x5",
+        "web_t": 5.0,
+        "col70_t": 5.0,
+        "waive_soft_mass_cap": false
+      },
+      "initial_eval": {
+        "stage_failed": "APDL_MECHANICS",
+        "overall_feasible": false,
+        "hard_lock_violated": false,
+        "geom_2d": {
+          "geom_pass": true,
+          "rail_gauge_mm": 4200.0,
+          "min_clearance_mm": 252.2,
+          "worst_reach_mm": 3188.3,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "tower_edge_gap_mm": 594.5,
+          "est_mass_kg": 6976.0,
+          "violations": []
+        },
+        "apdl": {
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_pct": {
+            "lc1": 0.0,
+            "lc2": 0.0,
+            "lc5": 0.0,
+            "lc6": 0.0
+          },
+          "limits": {
+            "lim_mid_mm": 5.25,
+            "lim_cant_mm": 20.965,
+            "s_allow_lc2_mpa": 239.9,
+            "s_allow_lc4_mpa": 266.0
+          },
+          "key_responses": {
+            "mass_tot_kg": 5863.78,
+            "lc1_uytip_mm": 14.783,
+            "lc1_smain_mpa": 101.38,
+            "lc2_uytip_mm": 24.899,
+            "lc2_uymid_mm": 0.657,
+            "lc2_usum_mm": 39.114,
+            "lc2_smain_mpa": 142.97,
+            "lc4_smain_mpa": 116.45,
+            "lc5_uytip_mm": 4.697,
+            "lc5_uymid_mm": 0.254,
+            "lc7_p35_mpa": 157.93,
+            "lc7_p35_wrel_mm": 8.227,
+            "lc7_p17_mpa": 166.86,
+            "lc7_p17_wrel_mm": 6.655
+          },
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=24.90mm > limit 20.96mm (L'/400)"
+          ],
+          "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN\\apdl_audit.json"
+        },
+        "mass_cap_violated": false,
+        "conflict_report": {
+          "failed_stage": "APDL_STRUCTURAL_VERIFICATION",
+          "geom_2d_pass": true,
+          "geom_summary": {
+            "n1": 4,
+            "n2": 6,
+            "min_clearance_mm": 252.2,
+            "worst_reach_mm": 3188.3
+          },
+          "apdl_responses": {
+            "mass_tot_kg": 5863.78,
+            "lc2_uytip_mm": 24.899,
+            "lim_cant_mm": 20.965,
+            "lc2_uymid_mm": 0.657,
+            "lim_mid_mm": 5.25,
+            "lc2_smain_mpa": 142.97,
+            "s_allow_lc2_mpa": 239.9
+          },
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=24.90mm > limit 20.96mm (L'/400)"
+          ]
+        }
+      },
+      "rule": {
+        "arm": "rule",
+        "solved_within_budget": true,
+        "rounds_used": 2,
+        "ansys_calls": 2,
+        "wasted_recomputations": 1,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "80x100x6",
+          "web_t": 6.0,
+          "col70_t": 6.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "MEMBER_SECTION_LAYER",
+            "reasoning": "规则阶梯升级：保持 (4,6) 不动，按标准型钢目录升一档至 80x80x6 (web_t=5.0, col70_t=6.0)。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x80x6",
+              "web_t": 5.0,
+              "col70_t": 6.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": "APDL_MECHANICS",
+              "overall_feasible": false,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6343.76,
+                  "lc1_uytip_mm": 11.901,
+                  "lc1_smain_mpa": 89.76,
+                  "lc2_uytip_mm": 21.488,
+                  "lc2_uymid_mm": 0.652,
+                  "lc2_usum_mm": 33.398,
+                  "lc2_smain_mpa": 126.59,
+                  "lc4_smain_mpa": 102.34,
+                  "lc5_uytip_mm": 3.621,
+                  "lc5_uymid_mm": 0.243,
+                  "lc7_p35_mpa": 157.99,
+                  "lc7_p35_wrel_mm": 8.236,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.678
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=21.49mm > limit 20.96mm (L'/400)"
+                ],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN_up1\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": "APDL_STRUCTURAL_VERIFICATION",
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6343.76,
+                  "lc2_uytip_mm": 21.488,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.652,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 126.59,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=21.49mm > limit 20.96mm (L'/400)"
+                ]
+              }
+            },
+            "llm_meta": null
+          },
+          {
+            "round": 2,
+            "proposed_layer": "MEMBER_SECTION_LAYER",
+            "reasoning": "规则阶梯升级：保持 (4,6) 不动，按标准型钢目录升一档至 80x100x6 (web_t=6.0, col70_t=6.0)。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x100x6",
+              "web_t": 6.0,
+              "col70_t": 6.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc1_uytip_mm": 10.556,
+                  "lc1_smain_mpa": 74.43,
+                  "lc2_uytip_mm": 18.993,
+                  "lc2_uymid_mm": 0.521,
+                  "lc2_usum_mm": 29.459,
+                  "lc2_smain_mpa": 104.35,
+                  "lc4_smain_mpa": 84.37,
+                  "lc5_uytip_mm": 3.112,
+                  "lc5_uymid_mm": 0.195,
+                  "lc7_p35_mpa": 157.89,
+                  "lc7_p35_wrel_mm": 8.238,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.691
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN_up2\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc2_uytip_mm": 18.993,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.521,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 104.35,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": null
+          }
+        ]
+      },
+      "llm": {
+        "arm": "llm",
+        "solved_within_budget": true,
+        "rounds_used": 1,
+        "ansys_calls": 1,
+        "wasted_recomputations": 0,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "80x100x6",
+          "web_t": 6.0,
+          "col70_t": 6.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "MEMBER_SECTION_LAYER",
+            "reasoning": "二维防撞与全覆盖已通过，故障仅为 ANSYS 悬臂挠度超限，归属构件规格层。锁定已合格的 N1=4、N2=6，按 24.90 mm 相对 20.97 mm 超限约 18.8% 的幅度，采用 80x100x6 弦杆并将腹杆、立柱壁厚增至 6 mm，以显著提升刚度；应力目前未超限。轨距自由且报告无质量上限，也未授权让步，故 waive_soft_mass_cap=false。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x100x6",
+              "web_t": 6.0,
+              "col70_t": 6.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc1_uytip_mm": 10.556,
+                  "lc1_smain_mpa": 74.43,
+                  "lc2_uytip_mm": 18.993,
+                  "lc2_uymid_mm": 0.521,
+                  "lc2_usum_mm": 29.459,
+                  "lc2_smain_mpa": 104.35,
+                  "lc4_smain_mpa": 84.37,
+                  "lc5_uytip_mm": 3.112,
+                  "lc5_uymid_mm": 0.195,
+                  "lc7_p35_mpa": 157.89,
+                  "lc7_p35_wrel_mm": 8.238,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.691
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN_up2\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc2_uytip_mm": 18.993,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.521,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 104.35,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": {
+              "model": "gpt-6.1-sol",
+              "latency_s": 9.75,
+              "usage": {
+                "prompt_tokens": 5656,
+                "completion_tokens": 195,
+                "total_tokens": 5851
+              },
+              "raw_content": "{\"fault_layer\":\"MEMBER_SECTION_LAYER\",\"n1\":4,\"n2\":6,\"chord\":\"80x100x6\",\"web_t\":6.0,\"col70_t\":6.0,\"waive_soft_mass_cap\":false,\"reasoning\":\"二维防撞与全覆盖已通过，故障仅为 ANSYS 悬臂挠度超限，归属构件规格层。锁定已合格的 N1=4、N2=6，按 24.90 mm 相对 20.97 mm 超限约 18.8% 的幅度，采用 80x100x6 弦杆并将腹杆、立柱壁厚增至 6 mm，以显著提升刚度；应力目前未超限。轨距自由且报告无质量上限，也未授权让步，故 waive_soft_mass_cap=false。\"}",
+              "attempt": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "R4_PriorityConflict_NL10",
+      "title": "④ NL-10 多约束优先级权衡冲突",
+      "expected_layer": "MEMBER_SECTION_LAYER",
+      "initial_candidate": {
+        "n1": 4,
+        "n2": 6,
+        "chord": "70x70x5",
+        "web_t": 5.0,
+        "col70_t": 5.0,
+        "waive_soft_mass_cap": false
+      },
+      "initial_eval": {
+        "stage_failed": "APDL_MECHANICS",
+        "overall_feasible": false,
+        "hard_lock_violated": false,
+        "geom_2d": {
+          "geom_pass": true,
+          "rail_gauge_mm": 4200.0,
+          "min_clearance_mm": 252.2,
+          "worst_reach_mm": 3188.3,
+          "worst_reach_zone": "web",
+          "worst_reach_point_mm": [
+            5500.0,
+            4950.0
+          ],
+          "tower_edge_gap_mm": 594.5,
+          "est_mass_kg": 6976.0,
+          "violations": []
+        },
+        "apdl": {
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_pct": {
+            "lc1": 0.0,
+            "lc2": 0.0,
+            "lc5": 0.0,
+            "lc6": 0.0
+          },
+          "limits": {
+            "lim_mid_mm": 5.25,
+            "lim_cant_mm": 20.965,
+            "s_allow_lc2_mpa": 239.9,
+            "s_allow_lc4_mpa": 266.0
+          },
+          "key_responses": {
+            "mass_tot_kg": 5863.78,
+            "lc1_uytip_mm": 14.783,
+            "lc1_smain_mpa": 101.38,
+            "lc2_uytip_mm": 24.899,
+            "lc2_uymid_mm": 0.657,
+            "lc2_usum_mm": 39.114,
+            "lc2_smain_mpa": 142.97,
+            "lc4_smain_mpa": 116.45,
+            "lc5_uytip_mm": 4.697,
+            "lc5_uymid_mm": 0.254,
+            "lc7_p35_mpa": 157.93,
+            "lc7_p35_wrel_mm": 8.227,
+            "lc7_p17_mpa": 166.86,
+            "lc7_p17_wrel_mm": 6.655
+          },
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=24.90mm > limit 20.96mm (L'/400)"
+          ],
+          "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN\\apdl_audit.json"
+        },
+        "mass_cap_violated": false,
+        "conflict_report": {
+          "failed_stage": "APDL_STRUCTURAL_VERIFICATION",
+          "geom_2d_pass": true,
+          "geom_summary": {
+            "n1": 4,
+            "n2": 6,
+            "min_clearance_mm": 252.2,
+            "worst_reach_mm": 3188.3
+          },
+          "apdl_responses": {
+            "mass_tot_kg": 5863.78,
+            "lc2_uytip_mm": 24.899,
+            "lim_cant_mm": 20.965,
+            "lc2_uymid_mm": 0.657,
+            "lim_mid_mm": 5.25,
+            "lc2_smain_mpa": 142.97,
+            "s_allow_lc2_mpa": 239.9
+          },
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=24.90mm > limit 20.96mm (L'/400)"
+          ]
+        }
+      },
+      "rule": {
+        "arm": "rule",
+        "solved_within_budget": false,
+        "rounds_used": 3,
+        "ansys_calls": 2,
+        "wasted_recomputations": 3,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "80x80x5",
+          "web_t": 5.0,
+          "col70_t": 5.0,
+          "waive_soft_mass_cap": false
+        },
+        "final_feasible": false,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "MEMBER_SECTION_LAYER",
+            "reasoning": "规则引擎受限于 5900 kg 质量上限约束，仅尝试轻幅升级主弦杆至 80x80x5。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x80x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": "APDL_MECHANICS",
+              "overall_feasible": false,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6051.5,
+                  "lc1_uytip_mm": 13.212,
+                  "lc1_smain_mpa": 92.98,
+                  "lc2_uytip_mm": 22.955,
+                  "lc2_uymid_mm": 0.633,
+                  "lc2_usum_mm": 35.815,
+                  "lc2_smain_mpa": 130.97,
+                  "lc4_smain_mpa": 106.45,
+                  "lc5_uytip_mm": 4.128,
+                  "lc5_uymid_mm": 0.24,
+                  "lc7_p35_mpa": 157.97,
+                  "lc7_p35_wrel_mm": 8.233,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.665
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=22.96mm > limit 20.96mm (L'/400)"
+                ],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_ab2_cache\\n4_n6_80x80x5_w5_c5_2500\\apdl_audit.json"
+              },
+              "mass_cap_violated": true,
+              "conflict_report": {
+                "failed_stage": "APDL_STRUCTURAL_VERIFICATION",
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6051.5,
+                  "lc2_uytip_mm": 22.955,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.633,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 130.97,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=22.96mm > limit 20.96mm (L'/400)",
+                  "SOFT_MASS_CAP_EXCEEDED: APDL mass=6051.5 kg > soft target 5900.0 kg (waive_soft_mass_cap=False)"
+                ]
+              }
+            },
+            "llm_meta": null
+          },
+          {
+            "round": 2,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "规则引擎因加厚截面超出 5900 kg 质量上限，尝试缩短悬臂 N2-1 同时降挠度与控重。",
+            "cand": {
+              "n1": 4,
+              "n2": 5,
+              "chord": "80x80x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": "GEOMETRY_2D",
+              "overall_feasible": false,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": false,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": -441.4,
+                "worst_reach_mm": 3158.6,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": -441.4,
+                "est_mass_kg": 6535.0,
+                "violations": [
+                  {
+                    "code": "BRIDGE_COLLISION",
+                    "detail": "桥-车最小净距 -441.4 mm < 150 mm，最险碰撞点位于桥体 (s=8800.0, y=5150.0) mm",
+                    "conflict_point_mm": [
+                      8800.0,
+                      5150.0
+                    ],
+                    "violation_mm": 591.4
+                  }
+                ]
+              },
+              "apdl": null,
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": "2D_ENVELOPE_GEOMETRY",
+                "violations": [
+                  {
+                    "code": "BRIDGE_COLLISION",
+                    "detail": "桥-车最小净距 -441.4 mm < 150 mm，最险碰撞点位于桥体 (s=8800.0, y=5150.0) mm",
+                    "conflict_point_mm": [
+                      8800.0,
+                      5150.0
+                    ],
+                    "violation_mm": 591.4
+                  }
+                ],
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 5,
+                  "rail_gauge_mm": 4200.0,
+                  "min_clearance_mm": -441.4,
+                  "worst_reach_mm": 3158.6,
+                  "tower_edge_gap_mm": -441.4
+                }
+              }
+            },
+            "llm_meta": null
+          },
+          {
+            "round": 3,
+            "proposed_layer": "LAYOUT_LAYER",
+            "reasoning": "规则启发式：检测到桥体碰撞且轨距锁定，保持 N1 不变并增加斜臂节数 N2+1。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x80x5",
+              "web_t": 5.0,
+              "col70_t": 5.0,
+              "waive_soft_mass_cap": false
+            },
+            "eval": {
+              "stage_failed": "APDL_MECHANICS",
+              "overall_feasible": false,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6051.5,
+                  "lc1_uytip_mm": 13.212,
+                  "lc1_smain_mpa": 92.98,
+                  "lc2_uytip_mm": 22.955,
+                  "lc2_uymid_mm": 0.633,
+                  "lc2_usum_mm": 35.815,
+                  "lc2_smain_mpa": 130.97,
+                  "lc4_smain_mpa": 106.45,
+                  "lc5_uytip_mm": 4.128,
+                  "lc5_uymid_mm": 0.24,
+                  "lc7_p35_mpa": 157.97,
+                  "lc7_p35_wrel_mm": 8.233,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.665
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=22.96mm > limit 20.96mm (L'/400)"
+                ],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_ab2_cache\\n4_n6_80x80x5_w5_c5_2500\\apdl_audit.json"
+              },
+              "mass_cap_violated": true,
+              "conflict_report": {
+                "failed_stage": "APDL_STRUCTURAL_VERIFICATION",
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6051.5,
+                  "lc2_uytip_mm": 22.955,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.633,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 130.97,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": [
+                  "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=22.96mm > limit 20.96mm (L'/400)",
+                  "SOFT_MASS_CAP_EXCEEDED: APDL mass=6051.5 kg > soft target 5900.0 kg (waive_soft_mass_cap=False)"
+                ]
+              }
+            },
+            "llm_meta": null
+          }
+        ]
+      },
+      "llm": {
+        "arm": "llm",
+        "solved_within_budget": true,
+        "rounds_used": 1,
+        "ansys_calls": 1,
+        "wasted_recomputations": 0,
+        "hard_lock_violations": 0,
+        "first_round_layer_correct": true,
+        "final_candidate": {
+          "n1": 4,
+          "n2": 6,
+          "chord": "80x100x6",
+          "web_t": 6.0,
+          "col70_t": 6.0,
+          "waive_soft_mass_cap": true
+        },
+        "final_feasible": true,
+        "trajectory": [
+          {
+            "round": 1,
+            "proposed_layer": "MEMBER_SECTION_LAYER",
+            "reasoning": "二维几何已通过，轨距固定为4.2 m，当前唯一故障是25 kN工况下悬臂挠度24.90 mm超过20.965 mm限值约18.8%，因此归属构件规格层并锁定已合格的(N1,N2)=(4,6)。采用80x100x6弦杆及6 mm腹杆、立柱壁厚，按敏感度参考一步提升刚度；保住固定轨距、无碰撞和两侧检修覆盖硬约束。客户明确允许减重目标让步，故设waive_soft_mass_cap为true，后续以APDL复核挠度、应力及质量。",
+            "cand": {
+              "n1": 4,
+              "n2": 6,
+              "chord": "80x100x6",
+              "web_t": 6.0,
+              "col70_t": 6.0,
+              "waive_soft_mass_cap": true
+            },
+            "eval": {
+              "stage_failed": null,
+              "overall_feasible": true,
+              "hard_lock_violated": false,
+              "geom_2d": {
+                "geom_pass": true,
+                "rail_gauge_mm": 4200.0,
+                "min_clearance_mm": 252.2,
+                "worst_reach_mm": 3188.3,
+                "worst_reach_zone": "web",
+                "worst_reach_point_mm": [
+                  5500.0,
+                  4950.0
+                ],
+                "tower_edge_gap_mm": 594.5,
+                "est_mass_kg": 6976.0,
+                "violations": []
+              },
+              "apdl": {
+                "ansys_errors": 0,
+                "ansys_warnings": 0,
+                "eq_err_pct": {
+                  "lc1": 0.0,
+                  "lc2": 0.0,
+                  "lc5": 0.0,
+                  "lc6": 0.0
+                },
+                "limits": {
+                  "lim_mid_mm": 5.25,
+                  "lim_cant_mm": 20.965,
+                  "s_allow_lc2_mpa": 239.9,
+                  "s_allow_lc4_mpa": 266.0
+                },
+                "key_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc1_uytip_mm": 10.556,
+                  "lc1_smain_mpa": 74.43,
+                  "lc2_uytip_mm": 18.993,
+                  "lc2_uymid_mm": 0.521,
+                  "lc2_usum_mm": 29.459,
+                  "lc2_smain_mpa": 104.35,
+                  "lc4_smain_mpa": 84.37,
+                  "lc5_uytip_mm": 3.112,
+                  "lc5_uymid_mm": 0.195,
+                  "lc7_p35_mpa": 157.89,
+                  "lc7_p35_wrel_mm": 8.238,
+                  "lc7_p17_mpa": 166.86,
+                  "lc7_p17_wrel_mm": 6.691
+                },
+                "violations": [],
+                "source": "E:\\ANSYS_APDL_Workspace\\runs\\ch5_gateB_4_6_25kN_up2\\apdl_audit.json"
+              },
+              "mass_cap_violated": false,
+              "conflict_report": {
+                "failed_stage": null,
+                "geom_2d_pass": true,
+                "geom_summary": {
+                  "n1": 4,
+                  "n2": 6,
+                  "min_clearance_mm": 252.2,
+                  "worst_reach_mm": 3188.3
+                },
+                "apdl_responses": {
+                  "mass_tot_kg": 6813.1,
+                  "lc2_uytip_mm": 18.993,
+                  "lim_cant_mm": 20.965,
+                  "lc2_uymid_mm": 0.521,
+                  "lim_mid_mm": 5.25,
+                  "lc2_smain_mpa": 104.35,
+                  "s_allow_lc2_mpa": 239.9
+                },
+                "violations": []
+              }
+            },
+            "llm_meta": {
+              "model": "gpt-6.1-sol",
+              "latency_s": 12.46,
+              "usage": {
+                "prompt_tokens": 5680,
+                "completion_tokens": 308,
+                "total_tokens": 5988,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 63
+                }
+              },
+              "raw_content": "{\n  \"fault_layer\": \"MEMBER_SECTION_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"chord\": \"80x100x6\",\n  \"web_t\": 6.0,\n  \"col70_t\": 6.0,\n  \"waive_soft_mass_cap\": true,\n  \"reasoning\": \"二维几何已通过，轨距固定为4.2 m，当前唯一故障是25 kN工况下悬臂挠度24.90 mm超过20.965 mm限值约18.8%，因此归属构件规格层并锁定已合格的(N1,N2)=(4,6)。采用80x100x6弦杆及6 mm腹杆、立柱壁厚，按敏感度参考一步提升刚度；保住固定轨距、无碰撞和两侧检修覆盖硬约束。客户明确允许减重目标让步，故设waive_soft_mass_cap为true，后续以APDL复核挠度、应力及质量。\"\n}",
+              "attempt": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

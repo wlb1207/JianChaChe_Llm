@@ -1,0 +1,7 @@
+﻿strategy,n,true_violations,accuracy_pct,false_safe,miss_rate_pct,false_alarm,feasible_recall_pct
+"旧 (4,5) 固定 PI-GP（名义均值）",66,23,65.2,23,100.0,0,100.0
+"旧 (4,5) 固定 PI-GP（95% UCB）",66,23,65.2,23,100.0,0,100.0
+跨布局物理先验 CL-Physics-Only,66,23,83.3,0,0.0,11,74.4
+15维黑箱 GP（95% UCB）,66,23,93.9,0,0.0,4,90.7
+跨布局 PI-GP 名义均值（本文）,66,23,92.4,5,21.7,0,100.0
+跨布局 PI-GP 95% 机会约束 UCB（本文推荐）,66,23,93.9,0,0.0,4,90.7

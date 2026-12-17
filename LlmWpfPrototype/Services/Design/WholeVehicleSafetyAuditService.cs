@@ -60,9 +60,13 @@ public static class WholeVehicleSafetyAuditService
         double suspendedMassKg,
         double vehicleMassKg,
         double lc2G2StressMpa,
-        double lc2G3StressMpa)
+        double lc2G3StressMpa,
+        double railGaugeM = RailGaugeM,
+        double cantileverLengthM = CantileverLengthM)
     {
         ArgumentNullException.ThrowIfNull(target);
+        var effRailGaugeM = railGaugeM > 1.0 ? railGaugeM : RailGaugeM;
+        var effCantileverM = cantileverLengthM > 1.0 ? cantileverLengthM : CantileverLengthM;
         var trussMat = VehicleMaterialCatalogService.GetMaterial(target.TrussMaterialCode, "Q355B");
         var effSuspKg = suspendedMassKg > 100.0 ? suspendedMassKg : 5587.65;
         var effVehKg = vehicleMassKg > effSuspKg ? vehicleMassKg : effSuspKg + 498.8;
@@ -78,16 +82,16 @@ public static class WholeVehicleSafetyAuditService
         // 1. Rail reactions & anti-lift check (twin rail carries full vehicle mass: suspended truss + rigidly bolted H150 portal frame)
         var rSymRailKn = (deadVehKn + liveTotalKn) / 2.0;
         var rSymWheelKn = rSymRailKn / 2.0;
-        var rHeavyRailKn = (deadVehKn + liveMidKn) / 2.0 + liveEndKn * (RailGaugeM + CantileverLengthM) / RailGaugeM;
-        var rLightRailKn = (deadVehKn + liveMidKn) / 2.0 - liveEndKn * CantileverLengthM / RailGaugeM;
+        var rHeavyRailKn = (deadVehKn + liveMidKn) / 2.0 + liveEndKn * (effRailGaugeM + effCantileverM) / effRailGaugeM;
+        var rLightRailKn = (deadVehKn + liveMidKn) / 2.0 - liveEndKn * effCantileverM / effRailGaugeM;
         var rHeavyWheelKn = rHeavyRailKn / 2.0;
         var antiLiftPassed = rLightRailKn > 0.5;
 
         // 2. GB/T 3811 Table 54 overturning stability (stabilizing moment from full vehicle deadweight riding on twin rails)
-        var mStabKnm = deadVehKn * (RailGaugeM / 2.0);
-        var mOvCase1 = 1.5 * liveEndKn * CantileverLengthM;
+        var mStabKnm = deadVehKn * (effRailGaugeM / 2.0);
+        var mOvCase1 = 1.5 * liveEndKn * effCantileverM;
         var kCase1 = mOvCase1 > 0.01 ? mStabKnm / mOvCase1 : 99.0;
-        var mOvCase2 = 1.3 * liveEndKn * CantileverLengthM + windTotalKn * WindCentroidHeightM;
+        var mOvCase2 = 1.3 * liveEndKn * effCantileverM + windTotalKn * WindCentroidHeightM;
         var kCase2 = mOvCase2 > 0.01 ? mStabKnm / mOvCase2 : 99.0;
         var overturningPassed = kCase1 > 1.0 && kCase2 > 1.0;
 
@@ -110,7 +114,7 @@ public static class WholeVehicleSafetyAuditService
             : "GB 50017-2017 附录D c类(冷弯焊接方矩管)";
 
         // Cantilever root statics (twin trusses, H_truss=1.60 m, cantilever self-weight share 0.35 + end live load)
-        var cantileverRootMomentKnm = 0.35 * deadSuspKn * (CantileverLengthM * 0.5) + liveEndKn * CantileverLengthM;
+        var cantileverRootMomentKnm = 0.35 * deadSuspKn * (effCantileverM * 0.5) + liveEndKn * effCantileverM;
         var cantileverRootShearKn = 0.35 * deadSuspKn + liveEndKn;
         var nG2EqKn = cantileverRootMomentKnm / (2.0 * TrussDepthM);
         var nG3EqKn = cantileverRootShearKn / (2.0 * 0.70710678); // diagonal inclination ~45 deg

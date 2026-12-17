@@ -1,0 +1,24 @@
+{
+  "bridge": {
+    "name": "B09",
+    "bottom_width_mm": 7400,
+    "web_top_width_mm": 11000,
+    "deck_total_width_mm": 16420,
+    "girder_height_mm": 4500,
+    "wing_root_thick_mm": 450,
+    "wing_tip_thick_mm": 250,
+    "is_streamlined_box": false,
+    "nose_tip_height_mm": null,
+    "rail_mode": "fixed",
+    "rail_gauge_mm": 4200,
+    "walkway_to_soffit_mm": 2000,
+    "rated_load_kn": 15,
+    "inspection_targets": [
+      "soffit",
+      "web",
+      "wing_soffit"
+    ],
+    "min_clearance_mm": 150.0,
+    "max_reach_mm": 3300.0
+  }
+}

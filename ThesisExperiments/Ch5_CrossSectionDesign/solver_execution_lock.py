@@ -1,0 +1,30 @@
+"""Serialize this project's native MAPDL jobs across desktop and experiment workers."""
+from contextlib import contextmanager
+from pathlib import Path
+import msvcrt
+import time
+
+
+@contextmanager
+def solver_execution_lock(root):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / ".shared_mapdl_execution.lock").open("a+b") as handle:
+        if handle.tell() == 0:
+            handle.write(b"0")
+            handle.flush()
+        start = time.monotonic()
+        while True:
+            handle.seek(0)
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if time.monotonic()-start > 1800:
+                    raise TimeoutError("Another project MAPDL evaluation still owns the solver lock")
+                time.sleep(.5)
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)

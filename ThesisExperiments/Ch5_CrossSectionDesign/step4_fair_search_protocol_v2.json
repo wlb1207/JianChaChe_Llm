@@ -1,0 +1,298 @@
+{
+  "created": "2026-12-10T19:56:55",
+  "scope": "FIXED_LAYOUT_FINITE_CATALOGUE_MEASURED_SECTION_FEA",
+  "dataset_role": "Previously demonstrated cases, paired method validation; external generalization requires independent data",
+  "cases": [
+    {
+      "id": "T4",
+      "parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 20,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": null,
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "已记录底板/梁底、两侧斜腹板及翼缘底全断面覆盖为硬约束；新桥轨距可自由调整，因此轨距不锁定。20 kN 总额定载荷高于 JT/T 1430-2022 摘要所列全车额定载荷不低于 15 kN 的边界。N1=5、N2=6及轨距5250 mm方案的失败原因无法仅凭当前信息确定：未提供N1、N2的定义、方案校核结果或失效项；也不能据此推导修正后的N1/N2或最终合格方案。需结合32°对称斜臂桁架布置、全断面覆盖校核及结构计算确定。"
+      },
+      "text": "宽幅斜腹板箱梁桥：底宽 7.4 米，斜腹板顶宽 11.0 米，桥面总宽 17.6 米，梁高 3.4 米，踏板距梁底净高 2.0 米；新桥尚未装轨道，轨距可自由调整；梁底、两侧斜腹板和翼缘底全断面必须覆盖；额定总载荷 20 kN，尽量轻。目前初步草拟了 (N1=5, N2=6)（轨距 5.25 米）方案，请诊断失败原因并修正到最终合格。",
+      "n1": 4,
+      "n2": 6
+    },
+    {
+      "id": "T2",
+      "parsed": {
+        "bottom_width_mm": 7400,
+        "web_top_width_mm": 11000,
+        "deck_total_width_mm": 17600,
+        "girder_height_mm": 3400,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 25,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": 6700,
+        "soft_mass_waivable": true,
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "宽幅斜腹板单箱单室箱梁桥；桥底既有轨距固定为4200 mm，严禁改动；梁底、两侧腹板及翼缘底面均须覆盖检修。额定总载荷为25 kN。整车有限元悬挂质量目标为不超过6700 kg；若与结构刚度安全冲突，可适度让步。踏板至梁底面净高按2.0 m控制，即2000 mm。"
+      },
+      "text": "有一座宽幅斜腹板单箱单室箱梁桥：底板宽 7.4 米，斜腹板顶宽 11.0 米，桥面总宽 17.6 米，梁高 3.4 米；桥底既有 4.20 米轨道严禁改动；要求梁底、两侧腹板与翼缘底面全断面必须覆盖检修；额定总载荷 25 kN；希望整车尽量轻（软目标：有限元悬挂质量尽量控制在 6.7 吨以内），但如果与结构刚度安全冲突，减重目标可适度让步。",
+      "n1": 4,
+      "n2": 6
+    },
+    {
+      "id": "T3A",
+      "parsed": {
+        "bottom_width_mm": 8000,
+        "web_top_width_mm": 11200,
+        "deck_total_width_mm": 18200,
+        "girder_height_mm": 3300,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 5250,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 18,
+        "inspection_targets": [
+          "soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": false,
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "客户要求仅检修梁底；桥底既有轨距 5250 mm 严禁改动。"
+      },
+      "text": "一座三车道大跨斜腹板箱梁桥：底板宽 8.0 米，斜腹板顶宽 11.2 米，桥面总宽 18.2 米，梁高 3.3 米；桥底既有 5.25 米轨道严禁改动；踏板至梁底净高 2.0 米，额定总载荷 18 kN；本次仅要求检修梁底。",
+      "n1": 5,
+      "n2": 6
+    },
+    {
+      "id": "T1",
+      "parsed": {
+        "bottom_width_mm": 5800,
+        "web_top_width_mm": 8000,
+        "deck_total_width_mm": 12600,
+        "girder_height_mm": 2200,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": null,
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "新建桥尚未安装轨道，属于 free 模式；可结合桥梁断面和全断面检修覆盖需求推荐轨距，目前不构成缺失项。“尽量轻”记录为轻量化偏好，但未给出质量上限，也未说明安全冲突时是否允许让步。"
+      },
+      "text": "新建双车道中小跨径预应力箱梁桥，底板宽 5.8 米，斜腹板顶宽 8.0 米，桥面总宽 12.6 米，梁高 2.2 米；目前尚未安装轨道，请帮我推荐合适轨距；要求踏板距梁底净高 2.0 米，额定总载荷 15 kN，梁底、两侧斜腹板和翼缘底全断面都要检修，尽量轻。",
+      "n1": 3,
+      "n2": 4
+    },
+    {
+      "id": "T5",
+      "parsed": {
+        "bottom_width_mm": 6400,
+        "web_top_width_mm": 8600,
+        "deck_total_width_mm": 13800,
+        "girder_height_mm": 2400,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 1900,
+        "rated_load_kn": 15.69064,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": false,
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "客户要求检查梁底、两侧斜腹板和翼缘底面；桥底尚未装轨道，轨距可推荐；额定载重按1.6吨换算为15.70 kN。整车尽量轻，作为质量优化偏好，未提供明确质量上限。"
+      },
+      "text": "我们有一座常规斜腹板箱梁桥：底板宽 6.4 米，斜腹板顶宽 8.6 米，桥面总宽 13.8 米，梁高 2.4 米，需要检查梁底、两侧斜腹板和翼缘底面，整车尽量轻。桥底还没装轨道，你们推荐轨距；踏板距梁底净高留 1.9 米，额定载重按 1.6 吨算。",
+      "n1": 4,
+      "n2": 4
+    }
+  ],
+  "catalog": [
+    {
+      "spec_id": "S0",
+      "label": "70×70×5 / w5 / c5",
+      "chord_b_mm": 70.0,
+      "chord_h_mm": 70.0,
+      "chord_t_mm": 5.0,
+      "web_t_mm": 5.0,
+      "col70_t_mm": 5.0,
+      "chord_area_mm2": 1300.0,
+      "chord_linear_mass_kg_m": 10.205,
+      "chord_Ix_cm4": 92.08,
+      "chord_Wx_cm3": 26.31,
+      "b0_over_t": 12.0,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "zero_contact (OEM baseline H=70<=85mm)"
+    },
+    {
+      "spec_id": "S1",
+      "label": "80×80×5 / w5 / c5",
+      "chord_b_mm": 80.0,
+      "chord_h_mm": 80.0,
+      "chord_t_mm": 5.0,
+      "web_t_mm": 5.0,
+      "col70_t_mm": 5.0,
+      "chord_area_mm2": 1500.0,
+      "chord_linear_mass_kg_m": 11.775,
+      "chord_Ix_cm4": 141.25,
+      "chord_Wx_cm3": 35.31,
+      "b0_over_t": 14.0,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "zero_contact (H=80<=85mm, red_tube=1270mm)"
+    },
+    {
+      "spec_id": "S2",
+      "label": "80×80×6 / w5 / c6",
+      "chord_b_mm": 80.0,
+      "chord_h_mm": 80.0,
+      "chord_t_mm": 6.0,
+      "web_t_mm": 5.0,
+      "col70_t_mm": 6.0,
+      "chord_area_mm2": 1776.0,
+      "chord_linear_mass_kg_m": 13.942,
+      "chord_Ix_cm4": 163.16,
+      "chord_Wx_cm3": 40.79,
+      "b0_over_t": 11.33,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "zero_contact (H=80<=85mm, red_tube=1270mm)"
+    },
+    {
+      "spec_id": "S3",
+      "label": "80×80×6 / w6 / c6",
+      "chord_b_mm": 80.0,
+      "chord_h_mm": 80.0,
+      "chord_t_mm": 6.0,
+      "web_t_mm": 6.0,
+      "col70_t_mm": 6.0,
+      "chord_area_mm2": 1776.0,
+      "chord_linear_mass_kg_m": 13.942,
+      "chord_Ix_cm4": 163.16,
+      "chord_Wx_cm3": 40.79,
+      "b0_over_t": 11.33,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "zero_contact (H=80<=85mm, red_tube=1270mm)"
+    },
+    {
+      "spec_id": "S4",
+      "label": "80×85×6 / w6 / c6",
+      "chord_b_mm": 80.0,
+      "chord_h_mm": 85.0,
+      "chord_t_mm": 6.0,
+      "web_t_mm": 6.0,
+      "col70_t_mm": 6.0,
+      "chord_area_mm2": 1836.0,
+      "chord_linear_mass_kg_m": 14.413,
+      "chord_Ix_cm4": 188.97,
+      "chord_Wx_cm3": 44.46,
+      "b0_over_t": 12.17,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "zero_contact (H=85mm SW 零门架碰触上限)"
+    },
+    {
+      "spec_id": "S5",
+      "label": "80×100×6 / w6 / c6",
+      "chord_b_mm": 80.0,
+      "chord_h_mm": 100.0,
+      "chord_t_mm": 6.0,
+      "web_t_mm": 6.0,
+      "col70_t_mm": 6.0,
+      "chord_area_mm2": 2016.0,
+      "chord_linear_mass_kg_m": 15.826,
+      "chord_Ix_cm4": 280.5,
+      "chord_Wx_cm3": 56.1,
+      "b0_over_t": 14.67,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "portal_check_required (H=100>85mm, 需核门架/法兰净空)"
+    },
+    {
+      "spec_id": "S6",
+      "label": "100×100×6 / w6 / c6",
+      "chord_b_mm": 100.0,
+      "chord_h_mm": 100.0,
+      "chord_t_mm": 6.0,
+      "web_t_mm": 6.0,
+      "col70_t_mm": 6.0,
+      "chord_area_mm2": 2256.0,
+      "chord_linear_mass_kg_m": 17.71,
+      "chord_Ix_cm4": 333.59,
+      "chord_Wx_cm3": 66.72,
+      "b0_over_t": 14.67,
+      "cad_zero_portal_contact": null,
+      "cad_evidence_required": true,
+      "cad_clearance_note": "portal_check_required (H=100>85mm, red_tube=1250mm)"
+    }
+  ],
+  "prompt": "你是单层不可伸缩式桥梁检查车（JC-GD-NG，32°对称斜臂桁架）受约束方案搜索与仿真反馈修正总工。\n你的职责：阅读客户约束/软目标、冻结 2D 断面求解器反馈与 ANSYS 18.0 全口径实算反馈，做出有力学与几何依据的下一步决策，并向工程师清晰解释取舍。最终成败一律以工具实算为准。\n\n【可用 GB/T 6728 Q355B 标准化型钢规格库（仅含几何截面属性与 CAD 门架净空分级，按自重由轻到重排列）】\n[\n  {\n    \"spec_id\": \"S0\",\n    \"label\": \"70×70×5 / w5 / c5\",\n    \"chord_b_mm\": 70.0,\n    \"chord_h_mm\": 70.0,\n    \"chord_t_mm\": 5.0,\n    \"web_t_mm\": 5.0,\n    \"col70_t_mm\": 5.0,\n    \"chord_area_mm2\": 1300.0,\n    \"chord_linear_mass_kg_m\": 10.205,\n    \"chord_Ix_cm4\": 92.08,\n    \"chord_Wx_cm3\": 26.31,\n    \"b0_over_t\": 12.0,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"zero_contact (OEM baseline H=70<=85mm)\"\n  },\n  {\n    \"spec_id\": \"S1\",\n    \"label\": \"80×80×5 / w5 / c5\",\n    \"chord_b_mm\": 80.0,\n    \"chord_h_mm\": 80.0,\n    \"chord_t_mm\": 5.0,\n    \"web_t_mm\": 5.0,\n    \"col70_t_mm\": 5.0,\n    \"chord_area_mm2\": 1500.0,\n    \"chord_linear_mass_kg_m\": 11.775,\n    \"chord_Ix_cm4\": 141.25,\n    \"chord_Wx_cm3\": 35.31,\n    \"b0_over_t\": 14.0,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"zero_contact (H=80<=85mm, red_tube=1270mm)\"\n  },\n  {\n    \"spec_id\": \"S2\",\n    \"label\": \"80×80×6 / w5 / c6\",\n    \"chord_b_mm\": 80.0,\n    \"chord_h_mm\": 80.0,\n    \"chord_t_mm\": 6.0,\n    \"web_t_mm\": 5.0,\n    \"col70_t_mm\": 6.0,\n    \"chord_area_mm2\": 1776.0,\n    \"chord_linear_mass_kg_m\": 13.942,\n    \"chord_Ix_cm4\": 163.16,\n    \"chord_Wx_cm3\": 40.79,\n    \"b0_over_t\": 11.33,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"zero_contact (H=80<=85mm, red_tube=1270mm)\"\n  },\n  {\n    \"spec_id\": \"S3\",\n    \"label\": \"80×80×6 / w6 / c6\",\n    \"chord_b_mm\": 80.0,\n    \"chord_h_mm\": 80.0,\n    \"chord_t_mm\": 6.0,\n    \"web_t_mm\": 6.0,\n    \"col70_t_mm\": 6.0,\n    \"chord_area_mm2\": 1776.0,\n    \"chord_linear_mass_kg_m\": 13.942,\n    \"chord_Ix_cm4\": 163.16,\n    \"chord_Wx_cm3\": 40.79,\n    \"b0_over_t\": 11.33,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"zero_contact (H=80<=85mm, red_tube=1270mm)\"\n  },\n  {\n    \"spec_id\": \"S4\",\n    \"label\": \"80×85×6 / w6 / c6\",\n    \"chord_b_mm\": 80.0,\n    \"chord_h_mm\": 85.0,\n    \"chord_t_mm\": 6.0,\n    \"web_t_mm\": 6.0,\n    \"col70_t_mm\": 6.0,\n    \"chord_area_mm2\": 1836.0,\n    \"chord_linear_mass_kg_m\": 14.413,\n    \"chord_Ix_cm4\": 188.97,\n    \"chord_Wx_cm3\": 44.46,\n    \"b0_over_t\": 12.17,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"zero_contact (H=85mm SW 零门架碰触上限)\"\n  },\n  {\n    \"spec_id\": \"S5\",\n    \"label\": \"80×100×6 / w6 / c6\",\n    \"chord_b_mm\": 80.0,\n    \"chord_h_mm\": 100.0,\n    \"chord_t_mm\": 6.0,\n    \"web_t_mm\": 6.0,\n    \"col70_t_mm\": 6.0,\n    \"chord_area_mm2\": 2016.0,\n    \"chord_linear_mass_kg_m\": 15.826,\n    \"chord_Ix_cm4\": 280.5,\n    \"chord_Wx_cm3\": 56.1,\n    \"b0_over_t\": 14.67,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"portal_check_required (H=100>85mm, 需核门架/法兰净空)\"\n  },\n  {\n    \"spec_id\": \"S6\",\n    \"label\": \"100×100×6 / w6 / c6\",\n    \"chord_b_mm\": 100.0,\n    \"chord_h_mm\": 100.0,\n    \"chord_t_mm\": 6.0,\n    \"web_t_mm\": 6.0,\n    \"col70_t_mm\": 6.0,\n    \"chord_area_mm2\": 2256.0,\n    \"chord_linear_mass_kg_m\": 17.71,\n    \"chord_Ix_cm4\": 333.59,\n    \"chord_Wx_cm3\": 66.72,\n    \"b0_over_t\": 14.67,\n    \"cad_zero_portal_contact\": null,\n    \"cad_evidence_required\": true,\n    \"cad_clearance_note\": \"portal_check_required (H=100>85mm, red_tube=1250mm)\"\n  }\n]\n\n【通用机械与几何设计原则（无特定算例答案）】\n1. 两层解耦归因：\n   - 若 2D 几何包络失败（BRIDGE_COLLISION / INSPECTION_UNREACHABLE / RAIL_GAUGE_MISMATCH），故障在 LAYOUT_LAYER，严禁仅靠换截面解决：\n     * rail_mode=\"fixed\" 时严禁改动 N1（轨距硬锁）；翼缘角碰端塔时应增加斜臂节数 N2。\n     * rail_mode=\"free\" 且无碰撞但腹板覆盖距超 3300 mm（INSPECTION_UNREACHABLE）时，增大 N1 会把 32° 斜臂向外推远、加长 N2 对腹板根部覆盖几乎无效，应减小 N1 使斜臂向腹板收拢。\n     * 若 30 组模板（N1∈[2..7], N2∈[3..7]）在硬约束下全部不可行，必须输出 action=\"DECLARE_INFEASIBLE\"，指出精确冲突位置与物理原因，并提出构型/轨道层面的工程解决方向。\n   - 若 2D 几何已通过，仅 ANSYS 力学（主要是 LC2 悬臂挠度 |UY_tip| > L'/400 或预应力模态 F1 < 1.0 Hz）失败，故障在 MEMBER_SECTION_LAYER：必须锁死已通过几何校核的 (N1, N2)，从规格库 S0..S6 中选取更强规格。\n2. 空间桁架截面选型一般力学规律：\n   - 空间桁架整体抗弯刚度主要由弦杆轴向力偶与腹杆剪切刚度共同决定（单根弦杆局部惯性矩 Ix 翻倍并不能使整车挠度减半，等效刚度响应远弱于单根欧拉梁）。\n   - 竖向悬臂挠度超限时，增大主弦杆强轴高度 H 的单位质量刚度效率显著高于增大宽度 B；在贴近红线时，50 系列腹杆壁厚由 5 mm 增至 6 mm 可有效降低桁架剪切变形。\n   - 尽量优先选用优先具有既往装配经验（H <= 85 mm）的规格，最终仍须检查当前完整装配且满足客户质量要求的最轻候选规格；仅当 H <= 85 mm 全不合格或客户要求大刚度储备时再考虑 S5/S6（并说明需核查门架净空）。\n3. CAD–CAE 斜拉腹杆实体一致性门控：\n   - 每个候选的最终力学判据统一采用实测斜拉 B-Rep 截面（--measured-webs）复算，名义截面结果用于对照；一旦实测斜拉截面复算失败（overall_pass=false），该方案视为不合格，必须继续升级截面以留足实体稳健裕度。\n4. 最小质量最优性与合格方案取舍：\n   - 若目标为寻找最小质量稳健合格方案，且已找到稳健通过的候选 S_k，应检查是否已排除更轻档位（如 S_{k-1}）；若尚未评估过紧邻的更轻档位且它有可能达标，可先试算验证最优性；若所有更轻档位均已实算不合格或被实体门控淘汰，则可输出 action=\"ACCEPT\"，或在需要对比高刚度储备方案时仅允许至多 1 次 action=\"COMPARE_SPEC\"。\n\n仅输出单个严格合法 JSON 对象：\n{\n  \"action\": \"PROPOSE_LAYOUT\" | \"PROPOSE_SPEC\" | \"COMPARE_SPEC\" | \"ACCEPT\" | \"DECLARE_INFEASIBLE\",\n  \"fault_layer\": \"REQUIREMENT_LAYER\" | \"LAYOUT_LAYER\" | \"MEMBER_SECTION_LAYER\" | \"CAD_CAE_GEOMETRIC_CONSISTENCY_GATE\" | \"NONE\",\n  \"n1\": null,\n  \"n2\": null,\n  \"spec_id\": null,\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"简洁严谨的工程与力学归因依据（引用工具返回的关键数值）\",\n  \"tradeoff_explanation\": \"面向工程师的方案取舍说明（仅在 ACCEPT 或 DECLARE_INFEASIBLE 时详写，其余可简写）\"\n}",
+  "prompt_sha256": "4119ec53783090c912b35f87595066f357e8a3ce53e907190f924aa1118f26e9",
+  "seeds": [
+    17,
+    43,
+    89
+  ],
+  "policies": [
+    "ascending_catalogue",
+    "random",
+    "llm"
+  ],
+  "candidate_budget": 7,
+  "physical_evaluations_per_candidate": 2,
+  "mass_basis": "Measured-section suspended-body FEA mass",
+  "cad_scope": "FEA reference; final assembly evidence is audited separately"
+}

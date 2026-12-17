@@ -626,6 +626,8 @@ public static class LlmDesignAgentService
         };
 
         // Loop 4: Cross-project positive & negative experience memory from SQLite DB
+        // The historical GP has no layout inputs. Section-design snapshots use the joint FE path.
+        bool fixedTemplateGp = activeProject?.CrossSectionDesign is null;
         var activeDb = experienceDb ?? EngineeringDatabaseService.AmbientOverrideForTests;
         if (activeDb is null)
         {
@@ -689,7 +691,8 @@ public static class LlmDesignAgentService
             {
                 var warmStartBlock = round == 1
                     ? CombineWarmStartAndExperienceMemory(
-                        FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion, activeDb),
+                        fixedTemplateGp ? FiveDomainSurrogateModelService.BuildSurrogateWarmStartBlock(userGoal, activeProject, corrosion, activeDb)
+                                        : "跨断面设计不采用固定模板代理预测。请以联合求解和对应有限元实算为准。",
                         expMemory?.PromptBlock)
                     : string.Empty;
                 var proposePrompt = BuildAutonomousRoundPrompt(userGoal, currentState, corrosion, round, clampedMaxRounds, historyNotes, warmStartBlock);
@@ -726,7 +729,7 @@ public static class LlmDesignAgentService
                     {
                         // Optional PI-GP 95% chance-constrained pre-flight gate (before spending ~60s on real ANSYS):
                         // only intercepts once on attempt == 0 when PI-GP is >95% certain proposal violates redlines.
-                        if (enableSurrogatePreFlightGate && attempt == 0 && activeDb is not null)
+                        if (fixedTemplateGp && enableSurrogatePreFlightGate && attempt == 0 && activeDb is not null)
                         {
                             var preGate = FiveDomainSurrogateModelService.Predict(
                                 proposedTarget, corrosion, historicalRecords: null, experienceDb: activeDb, useExperienceDb: true);
@@ -773,7 +776,7 @@ public static class LlmDesignAgentService
             FiveDomainSurrogatePrediction? roundPreUq = null;
             try
             {
-                roundPreUq = FiveDomainSurrogateModelService.Predict(
+                roundPreUq = !fixedTemplateGp ? null : FiveDomainSurrogateModelService.Predict(
                     acceptedTarget, corrosion, historicalRecords: null, experienceDb: activeDb, useExperienceDb: activeDb is not null);
             }
             catch

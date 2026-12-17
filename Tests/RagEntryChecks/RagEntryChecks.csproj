@@ -11,6 +11,7 @@
     <Error Condition="'$(AppOutput)' == '' or !Exists('$(AppOutput)\LlmWpfPrototype.dll')" Text="Set AppOutput to the absolute application build directory." />
   </Target>
   <ItemGroup>
+    <Content Include="$(AppOutput)\Research\Storage\*.py" CopyToOutputDirectory="PreserveNewest" Link="Research\Storage\%(Filename)%(Extension)" />
     <Reference Include="LlmWpfPrototype" HintPath="$(AppOutput)\LlmWpfPrototype.dll" />
     <Content Include="$(AppOutput)\Config\*.json" CopyToOutputDirectory="Always" Link="Config\%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\DisclosurePolicy\*.json" CopyToOutputDirectory="Always" Link="DisclosurePolicy\%(Filename)%(Extension)" />

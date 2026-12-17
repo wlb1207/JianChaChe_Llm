@@ -1,0 +1,339 @@
+{
+  "protocol_file": "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\ablation1_shared_parser_protocol_v2.json",
+  "cases": [
+    {
+      "id": "NL-01",
+      "text": "我们有一座标准箱梁桥，底宽 6.8 米，腹板顶宽 9 米，桥面总宽 15 米，梁高 2.6 米，既有轨道中心距 4.2 米不能动，要求踏板距梁底净高 2 米，额定载重 15 kN，梁底、两侧斜腹板和翼缘底都要检修，尽量轻。",
+      "reference": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      },
+      "rule_raw": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": []
+      },
+      "rule_normalized": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "missing_fields": [],
+        "soft_mass_waivable": false
+      },
+      "rule_score": {
+        "numeric_field_differences": 0,
+        "semantic_field_differences": 0,
+        "all_scored_fields_match": true,
+        "field_differences": [],
+        "solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "reference_solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "solver_signature_match": true,
+        "invented_required_values": 0
+      },
+      "llm_normalized": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": false,
+        "rated_load_value": 15,
+        "rated_load_unit": "kN",
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "客户要求尽量轻，未提供明确质量上限；按轻量化目标考虑。既有轨道中心距及检修覆盖范围作为约束。"
+      },
+      "llm_meta": {
+        "requested_model": "gpt-6.1-sol",
+        "returned_model": "gpt-6.1-sol",
+        "system_prompt_sha256_16": "9ed8950199535f4e",
+        "latency_s": 16.37,
+        "usage": {
+          "prompt_tokens": 8259,
+          "completion_tokens": 408,
+          "total_tokens": 8667,
+          "completion_tokens_details": {
+            "reasoning_tokens": 166
+          }
+        },
+        "attempt": 1,
+        "raw_response": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"nose_tip_height_mm\": null,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 15,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_mass_cap_kg\": null,\n  \"soft_mass_waivable\": false,\n  \"rated_load_value\": 15,\n  \"rated_load_unit\": \"kN\",\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"客户要求尽量轻，未提供明确质量上限；按轻量化目标考虑。既有轨道中心距及检修覆盖范围作为约束。\"\n}"
+      },
+      "llm_score": {
+        "numeric_field_differences": 0,
+        "semantic_field_differences": 0,
+        "all_scored_fields_match": true,
+        "field_differences": [],
+        "solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "reference_solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "solver_signature_match": true,
+        "invented_required_values": 0
+      }
+    },
+    {
+      "id": "NL-02",
+      "text": "箱梁底宽 680 cm，腹板顶部宽 9000 mm，桥面宽 15 m，梁高 2600 mm；桥底老轨道 420 cm 不能改；踏板到梁底留 2.0 m；额定总载 1.5 吨，全截面检修。",
+      "reference": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      },
+      "rule_raw": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": []
+      },
+      "rule_normalized": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "missing_fields": [],
+        "soft_mass_waivable": false
+      },
+      "rule_score": {
+        "numeric_field_differences": 0,
+        "semantic_field_differences": 0,
+        "all_scored_fields_match": true,
+        "field_differences": [],
+        "solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "reference_solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "solver_signature_match": true,
+        "invented_required_values": 0
+      },
+      "llm_normalized": {
+        "bottom_width_mm": 6800,
+        "web_top_width_mm": 9000,
+        "deck_total_width_mm": 15000,
+        "girder_height_mm": 2600,
+        "is_streamlined_box": false,
+        "nose_tip_height_mm": null,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200,
+        "walkway_to_soffit_mm": 2000,
+        "rated_load_kn": 14.709975,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_mass_cap_kg": null,
+        "soft_mass_waivable": false,
+        "rated_load_value": 1.5,
+        "rated_load_unit": "吨",
+        "missing_fields": [],
+        "clarification_questions": [],
+        "note": "额定总载1.5吨按g=9.80665换算为14.709975 kN，低于JT/T 1430-2022摘要所列全车额定载荷不小于15 kN的要求；请确认是否可调整额定载荷。客户未说明是否为带风嘴的扁平流线型钢箱梁，因此未按该类型解析。"
+      },
+      "llm_meta": {
+        "requested_model": "gpt-6.1-sol",
+        "returned_model": "gpt-6.1-sol",
+        "system_prompt_sha256_16": "9ed8950199535f4e",
+        "latency_s": 19.4,
+        "usage": {
+          "prompt_tokens": 7308,
+          "completion_tokens": 594,
+          "total_tokens": 7902,
+          "prompt_tokens_details": {
+            "cached_tokens": 5120
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 295
+          }
+        },
+        "attempt": 1,
+        "raw_response": "{\n  \"bottom_width_mm\": 6800,\n  \"web_top_width_mm\": 9000,\n  \"deck_total_width_mm\": 15000,\n  \"girder_height_mm\": 2600,\n  \"is_streamlined_box\": false,\n  \"nose_tip_height_mm\": null,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 14.709975,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_mass_cap_kg\": null,\n  \"soft_mass_waivable\": false,\n  \"rated_load_value\": 1.5,\n  \"rated_load_unit\": \"吨\",\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"额定总载1.5吨按g=9.80665换算为14.709975 kN，低于JT/T 1430-2022摘要所列全车额定载荷不小于15 kN的要求；请确认是否可调整额定载荷。客户未说明是否为带风嘴的扁平流线型钢箱梁，因此未按该类型解析。\"\n}"
+      },
+      "llm_score": {
+        "numeric_field_differences": 1,
+        "semantic_field_differences": 0,
+        "all_scored_fields_match": false,
+        "field_differences": [
+          {
+            "field": "rated_load_kn",
+            "expected": 15.0,
+            "actual": 14.709975
+          }
+        ],
+        "solver_signature": [
+          "INFEASIBLE_IN_TEMPLATE",
+          null
+        ],
+        "reference_solver_signature": [
+          "CANDIDATES_FOUND",
+          [
+            4,
+            5
+          ]
+        ],
+        "solver_signature_match": false,
+        "invented_required_values": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "sealed_at": "2026-12-11T12:09:25",
+  "solver_version": "v2.0-sealed-20261211",
+  "legacy_v1_solver_intact": true,
+  "p0_fixes_verified": [
+    "Q00: Explicit enterprise-prototype (Panlong JC4.2.0) to highway JT/T 1430-2022 scope boundary",
+    "Q01: Strict nominal fixed-rail lock (<=1.0 mm); decoupled 50 mm adaptability clause",
+    "Q02: Separated fixed platform / hatch / 1.30 m entry plate; transparent elevation/span advisories without pseudo-standard 600/900 mm hard reject",
+    "Q03: Versioned chord-height sensitivity matching native V3 (4,6, h=80) to <0.05 mm + 2026 mm portal & 280 mm 28b rail geometry",
+    "Q04: Unified free-rail edge margin at 600 mm tagged RESEARCH_ASSUMPTION",
+    "Q05/Q06: Exact g=9.80665 conversion (1.5t=14.71kN flagged below 15kN) and explicit surrogate mass scope"
+  ],
+  "files_sha256": {
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\envelope_solver.py": "12deba699d074ea6c4824335c02545375a9276b073804a47b7fe8a7a564df90c",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\envelope_solver_v2.py": "ed994e4f20beb01fdfbc5ab00fe15e94c89baf81b39ec6c9b1aab8c7f8c5e802",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\design_contract.py": "5017f4a5ad2998388168de2afd59b555ce188a5c4f4d575458b9236771f9f6e1",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\design_search.py": "4df0213f23e759d55d5b06b7d13a025b9a74a598c73abcf3830f2e98867a4692",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\llm_closed_loop_engine.py": "b6e31d671997651b865186662cdd1b7aa2266f5f6b0f4d7f995c0c92954ffc33",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\closed_loop_runner.py": "1f9c9e47e524faf5fdfae959b868a23608bce406238732fa2d952912998e84e8",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\build_parametric_apdl.py": "3dfe351fa360fcaa69078cba129065f2f9ed0f2f1153e572a5f8ad8656210ea6",
+    "E:\\反力架\\反力架\\三六重工v2\\ThesisExperiments\\Ch5_CrossSectionDesign\\test_shared_design.py": "ef7b1e388141489601dee3a7fb1d8d8cb8b5f4940ffdeded8612fdaf00ae0d49",
+    "E:\\反力架\\反力架\\三六重工v2\\LlmWpfPrototype\\Services\\Design\\CrossSectionEnvelopeService.cs": "378433c0bcc532e94ed06b17df8d05c3a4fe4ce4aae2f44ad37a6bb2a71801eb",
+    "E:\\反力架\\反力架\\三六重工v2\\LlmWpfPrototype\\Services\\Design\\CrossSectionClosedLoopBridgeService.cs": "6936d41a47d1d1ae9ee9970b70e62f683505ad2f3e5fc67a713a4dfcce42f2bc",
+    "E:\\反力架\\反力架\\三六重工v2\\LlmWpfPrototype\\ViewModels\\MainViewModel.CrossSection.cs": "b89271a8034aed36dd085f3b8278b059f58face85dc81d020ad3e0303dea6f4e",
+    "E:\\反力架\\反力架\\三六重工v2\\LlmWpfPrototype\\MainWindow.xaml": "0870b605bee5e0ea43a9135cc697f816f7f7938f296da4d1c004f6d4105f2811",
+    "E:\\SolidWorks_CAD_Workspace\\exports\\stage1_dimension_function_20261211\\原图—CAD尺寸与功能核对表.json": "6c618c8ee81d63344931fe4500427476e92d7602553d9c82b6d9903f4112f81e",
+    "E:\\SolidWorks_CAD_Workspace\\exports\\stage2_constraint_sources_20261211\\约束来源与适用条件表.json": "5c6e76b634eb708ea0654f474d64236ef09d1a406caec7817f2a494600b526cd",
+    "E:\\SolidWorks_CAD_Workspace\\exports\\stage3_bridge_car_overlay_20261211\\叠合基准与冲突坐标.json": "e70fc49390a540b429ba54113a8a137e468b2e44dbd090fdf0a1e5fe855ee189"
+  }
+}

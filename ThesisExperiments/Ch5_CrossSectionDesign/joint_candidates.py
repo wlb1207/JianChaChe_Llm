@@ -1,0 +1,454 @@
+"""Enumerate geometry separately for each section height. No FE labels in proposal context."""
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+from envelope_solver_v2 import solve_cross_section
+from fixed_span import fixed_delta
+from section_materials import normalize_profile
+from llm_closed_loop_engine import freeze_design_json
+
+
+def attach_desktop_geometry_reviews(view, layouts, evaluated):
+    """Only numerical evidence from checked layouts. No CAD paths or FE labels."""
+    by_layout = {(c["n1"], c["n2"]): c["by_height"] for c in layouts}
+    def compact(info):
+        boarding = info.get("boarding_review", {})
+        return dict(landing_proxy=boarding.get("proxy_state", "UNKNOWN"),
+                    radial_margin_mm=boarding.get("radial_margin_mm"),
+                    inspect_distance_mm=round(info["worst_reach_mm"], 4) if "worst_reach_mm" in info else None,
+                    near_clearance_limit=info.get("review_near_clearance_limit"),
+                    review_codes=[x["code"] for x in info.get("advisories", [])])
+    for layout in view.get("layout_information", []):
+        data = by_layout[(layout["n1"], layout["n2"])]
+        for height, geometry in layout["margins_by_height"].items():
+            geometry.update(compact(data[height]))
+            if ((layout["n1"],layout["n2"],layout.get("gauge")) == (4,5,4200)
+                    and float(height) in (70.,80.,85.,100.)):
+                geometry["reference_portal_projection_mm"] = dict(
+                    fixed=85.-float(height), moving=105.-float(height),
+                    basis="unmodified portal 7 and chord 34; signed vertical gap only; zero needs review")
+    # CAD evidence on the standard (4,5) research copy only. Do not classify
+    # different widths, gauges or altered portal joints by extrapolation.
+    examples = []
+    scope = {(r["n1"],r["n2"],r["rail_gauge_mm"]) for r in layouts}
+    if (4,5,4200) in scope:
+        for key, spec in view.get("sections", {}).items():
+            dims = tuple(spec.get(k) for k in ("chord_b_mm","chord_h_mm","chord_t_mm","web_t_mm","col70_t_mm"))
+            if dims == (80,100,6,6,6):
+                examples.append(dict(n1=4, n2=5, gauge_mm=4200, spec=key,
+                    state="REFERENCE_PORTAL_CONFLICT", pairs=4, vertical_envelope_overlap_mm=15,
+                    components="fixed portal 7 / lower chord 34",
+                    scope="unchanged reference joint only; check actual CAD before any release"))
+    if examples:
+        view["reference_assembly_conflicts"] = examples
+    view["boarding_review"] = dict(
+        status="PENDING", target="DECK_OUTER_CORNER_PROXY", whole_vehicle_verified=False,
+        basis="Reference hinge and P16 geometry. Actual landing, sweep, bearing and lock unknown.",
+        evaluated=[dict(candidate_id=r["candidate_id"], n1=r["n1"], n2=r["n2"], spec=r["spec_id"],
+                        **compact(r["geometry_review"])) for r in evaluated if "geometry_review" in r])
+
+
+def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False):
+    heights = {}
+    layouts = {}
+    seed = None
+    if seed_only:
+        seed = {(r["n1"],r["n2"]) for r in solve_cross_section(
+            bridge,70.,allow_compensation=compensation)["candidates"]}
+    for spec in catalog:
+        h = spec["chord_h_mm"]
+        if h not in heights:
+            heights[h] = solve_cross_section(bridge,h,allow_compensation=compensation)
+        result = heights[h]
+        if result["status"] == "INPUT_INCOMPLETE":
+            return result
+        for c in result["candidates"]:
+            key = c["n1"],c["n2"]
+            if seed is not None and key not in seed:
+                continue
+            row = layouts.setdefault(key,dict(n1=key[0],n2=key[1],rail_gauge_mm=c["rail_gauge_mm"],
+                compatible_specs=[],by_height={},fixed_span=c["fixed_span"]))
+            row["compatible_specs"].append(spec["spec_id"])
+            row["by_height"][str(float(h))] = {k:v for k,v in c.items() if k in
+                ("min_clearance_mm","tower_edge_gap_mm","platform_minus_deck_y_mm","advisories",
+                 "boarding_review","review_near_clearance_limit","worst_reach_mm")}
+    return dict(status="CANDIDATES_FOUND" if layouts else "INFEASIBLE_IN_TEMPLATE",
+                candidates=list(layouts.values()),heights_mm=list(heights),
+                geometry_pair_count=sum(len(c["compatible_specs"]) for c in layouts.values()),
+                scope="analytical screening only; verify assembly, access and FE independently")
+
+
+def profile_for(spec, plate):
+    item = dict(spec)
+    if plate and plate["plate_id"] != "CURRENT":
+        profile = dict(item["material_profile"])
+        profile.pop("cards_sha256",None)
+        profile.update(plate=plate["material"],plate_mm=plate["plate_mm"],p16_mm=plate.get("p16_mm"))
+        item["material_profile"]=normalize_profile(profile)
+    return item
+
+
+def plate_choices(profile, alternatives=()):
+    original=profile or {"plate":"Q355B","plate_mm":[4.,4.,4.]}
+    def row(key,m,sizes):
+        return dict(plate_id=key,material=m,plate_mm=sizes,thickness_mm=sizes[1])
+    result=[row("CURRENT",original["plate"],original["plate_mm"])]
+    result[0]["p16_mm"]=original.get("p16_mm",original["plate_mm"][1])
+    if profile:
+        mid,inc,kick=profile["plate_mm"]
+        for value in (4.,5.,6.):
+            if value!=inc:
+                result.append(row(f"INC{int(value)}",profile["plate"],[mid,value,kick]))
+            if value!=result[0]["p16_mm"] and value>=inc:
+                result.append(dict(row(f"P16T{int(value)}",profile["plate"],[mid,inc,kick]),p16_mm=value))
+        for i,code in enumerate(alternatives):
+            if code!=profile["plate"]:
+                opt=dict(row(f"MAT{i}",code,[mid,inc,kick]),p16_mm=result[0]["p16_mm"])
+                profile_for(dict(material_profile=profile),opt)
+                result.append(opt)
+    return result
+
+
+def make_checker(workdir,tag):
+    cache={}
+    def check(rec,zone):
+        from build_parametric_apdl import ApdlDesignParams
+        from joint_footprint import run_footprint
+        key=rec["candidate_id"]
+        if key not in cache:
+            data=json.loads(Path(rec["apdl_measured_webs"]["audit_path"]).read_bytes())
+            params=ApdlDesignParams(**data["params"])
+            if not params.measured_web_override or (params.n1,params.n2)!=(rec["n1"],rec["n2"]):
+                raise ValueError("Unmatched local FE record")
+            cache[key]=run_footprint(params,workdir/f"{tag}_patch_{key}")
+        return cache[key][zone]
+    return check
+
+
+def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
+                     *,candidate_catalog,evaluation_budget=7,mass_cap=None,mass_cap_mode=None,
+                     mass_cap_scope=None,hard_locks=(),mass_waivable=False,customer_text="",progress=None,
+                     require_local_check=False,required_local_zones=None,plate_options=None,evaluator=None,
+                     local_check_evaluator=None,freeze=freeze_design_json,autonomous=False,
+                     decision_budget=None,eligible_tuples=None,goal="repair",desktop_guard=False,
+                     evidence_store=None,objective="mass",fixed_min_mm=None,landing_required=False,replay_only=False,require_cad_copy=False):
+    from design_memory import (ZONES, choose, recheck, annotate_view, check_memory_action, numeric)
+    guarded = autonomous and desktop_guard
+    if evidence_store is not None and not guarded:
+        raise ValueError("Evidence memory requires desktop guards")
+    if objective not in ("mass","edits","clearance"):
+        raise ValueError("Unknown preference")
+    if fixed_min_mm is not None and (not numeric(fixed_min_mm) or fixed_min_mm < 0):
+        raise ValueError("Invalid fixed portal clearance")
+    from decision_v4 import build_view, interpret, decision_effect
+    if goal not in ("lighten","repair"):raise ValueError("Unsupported objective")
+    turns=2*evaluation_budget+4 if decision_budget is None else decision_budget
+    if type(turns)!=int or not 1<=turns<=204:raise ValueError("Invalid decision budget")
+    from design_search import (evaluate_candidate,resolve_mass_cap_mode,
+                               _recompute_record_feasibility,normalize_action_decision)
+    specs={s["spec_id"]:s for s in candidate_catalog}
+    initial=specs[initial_spec]
+    if type(evaluation_budget)!=int or not 1<=evaluation_budget<=100:
+        raise ValueError("Invalid candidate budget")
+    locks=set(str(k).lower() for k in hard_locks or ())
+    mode=resolve_mass_cap_mode(mass_cap,mass_waivable,mass_cap_mode)
+    zones=list(dict.fromkeys(required_local_zones or (["P11","P16","P18"] if require_local_check else [])))
+    if evidence_store is not None:
+        zones=list(ZONES)
+    if set(zones)-{"P11","P16","P18"}:raise ValueError("Unsupported footprint")
+    if mass_cap is not None:
+        import math
+        if type(mass_cap) not in (float,int) or not math.isfinite(mass_cap) or mass_cap<=0:
+            raise ValueError("Invalid mass limit")
+    geom=geometry_matrix(bridge,candidate_catalog)
+    rows=[]; errors=[]; decisions=[]
+    result=dict(scope="JOINT_RESEARCH_SCREENING",geometry=geom,evaluations=rows,decisions=decisions,
+                mass_cap_mode=mode,mass_cap_scope=mass_cap_scope,hard_locks=sorted(locks),
+                required_local_zones=zones,proposal_violations=errors,waived_constraints=[],
+                best=None,accepted_candidate_id=None,accepted_by_model=None,first_feasible_evaluation=None,
+                evaluation_budget=evaluation_budget,whole_vehicle_verified=False,decision_budget=turns,goal=goal,effects=[],autonomous=autonomous)
+    result["design_memory"]=dict(restored=0, discarded=0, objective=objective,
+                                 fixed_min_mm=fixed_min_mm,landing_required=landing_required)
+    def end(state,**kw):
+        result["design_memory"].update(
+            restored=sum(bool(r.get("memory_reused")) for r in rows),
+            discarded=evidence_store.discarded if evidence_store else 0,
+            newly_evaluated=sum(not r.get("memory_reused") for r in rows),
+            states=[dict(id=r["candidate_id"],eligible=r["feasible"],issues=r.get("review_issues",[]),
+                         from_memory=bool(r.get("memory_reused"))) for r in rows])
+        result.update(outcome_state=state,status=state,model_calls=len(decisions),candidate_evaluations=len(rows),
+            new_solver_runs=sum(r.get("new_solver_runs",0) for r in rows),
+            cache_reads=sum(r.get("cache_reads",0) for r in rows),
+            local_check_batches=sum(bool(r["local_checks"]) and not r.get("memory_reused") for r in rows),**kw)
+        return result
+    if geom["status"]=="INPUT_INCOMPLETE":
+        return end("CLARIFICATION_REQUIRED",clarification_prompt="；".join(m["prompt"] for m in geom["missing_fields"]))
+    if mode=="pending" or mass_cap is not None and (mass_cap_scope!="suspended_model" or mode=="none"
+            or mode=="soft_waivable" and not mass_waivable):
+        return end("CLARIFICATION_REQUIRED",ask_field="mass_scope_or_permission",
+                   clarification_prompt="当前仅有悬挂结构质量。请明确该口径的限值及让步权限，整机限重须补充行走机构等质量证据。")
+    if landing_required:
+        return end("CLARIFICATION_REQUIRED",ask_field="landing",
+                   clarification_prompt="已要求确认实际登临。需要现场驻车落点、翻板开度和支承记录，参考投影不能代替实测。")
+    plates=plate_options or plate_choices(initial.get("material_profile"))
+    base=plates[0]
+    allowed={p["plate_id"]:p for p in plates
+        if ("plate_material" not in locks or p["material"]==base["material"])
+        and ("plate_thickness" not in locks or (p["plate_mm"]==base["plate_mm"] and p.get("p16_mm")==base.get("p16_mm")))}
+    keys=[]
+    unknown_portal=False
+    for c in geom["candidates"]:
+        a,b=c["n1"],c["n2"]
+        if (("layout" in locks or "n1" in locks) and n1!=a or
+            ("layout" in locks or "n2" in locks) and n2!=b or
+            "rail_gauge" in locks and bridge.rail_mode=="free" and n1!=a):continue
+        for s in c["compatible_specs"]:
+            if "chord_section" in locks and s!=initial_spec:continue
+            if guarded:
+                height=specs[s]["chord_h_mm"]
+                known=(a,b,c["rail_gauge_mm"])==(4,5,4200) and height in (70,80,85,100)
+                if known and height>85:
+                    continue
+                if fixed_min_mm is not None:
+                    if not known:
+                        unknown_portal=True
+                        continue
+                    if 85-height < fixed_min_mm:
+                        continue
+            keys.extend((a,b,s,p) for p in allowed)
+    if require_cad_copy and keys:
+        from adaptive_layout import SPEC_KEYS, cad_limits
+        from collections import Counter
+        screened=[]; limitations=Counter()
+        for a,b,s,p in keys:
+            item=profile_for(specs[s],allowed[p])
+            blockers=cad_limits(a,b,tuple(item[k] for k in SPEC_KEYS), item.get("material_profile"),fixed_delta(a,b,bridge),
+                                bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None)
+            if blockers:
+                limitations.update(blockers)
+            else:
+                screened.append((a,b,s,p))
+        result["cad_screen"]=dict(checked=len(keys),retained=len(screened),exclusions=dict(limitations))
+        if not screened:
+            return end("CLARIFICATION_REQUIRED",ask_field="cad_scope",
+                       clarification_prompt="几何有解，但当前自动建模范围没有可用组合。请核实板厚、节数与门架连接，或单独开展仿真。")
+        keys=screened
+    if eligible_tuples is not None:
+        subset={tuple(k) for k in eligible_tuples}
+        keys=[k for k in keys if k in subset]
+    if len(keys)!=len(set(keys)):raise ValueError("Duplicate candidate")
+    if unknown_portal:
+        result["design_memory"]["unmeasured_portal_excluded"]=True
+        if not keys:
+            return end("CLARIFICATION_REQUIRED",ask_field="portal",clarification_prompt="当前布置缺少对应固定侧门架的实测间隙，请先核实接口。")
+    original=(n1,n2,initial_spec,base["plate_id"])
+    known_rows={}
+    if evidence_store is not None:
+        # Match by physical input, never by a transient option name or candidate number.
+        distinct={}
+        for key in sorted(keys,key=lambda k:k!=original):
+            x,y,s,p=key
+            item=profile_for(specs[s],allowed[p])
+            identity=evidence_store.identity(x,y,item)
+            if identity in distinct:
+                continue
+            distinct[identity]=key
+            found=evidence_store.recall(x,y,item,identity)
+            if found is not None:
+                known_rows[key]=found
+        keys=list(distinct.values())
+    result["eligible_count"]=len(keys)
+    if not keys:return end("NO_GEOMETRY_WITHIN_LOCKS")
+    tested=set()
+    current=n1,n2,initial_spec,base["plate_id"]
+    pending=None
+    fresh_count=0
+    check=local_check_evaluator or make_checker(run_root,tag)
+    def refresh():
+        if evidence_store is not None:
+            for r in rows:
+                recheck(r,mass_cap,mode,zones)
+            result["best"]=choose(rows,goal,objective)
+        else:
+            result["best"]=min((r for r in rows if r["feasible"]),key=lambda r:r["mass_kg"],default=None)
+        if result["best"] is not None and result["first_feasible_evaluation"] is None:
+            result["first_feasible_evaluation"]=len(rows)
+    def bind(row,key):
+        a,b,s,p=key
+        layout=next(c for c in geom["candidates"] if (c["n1"],c["n2"])==(a,b))
+        row["geometry_review"]=layout["by_height"][str(float(specs[s]["chord_h_mm"]))]
+        def fields(x,y,sid,pid):
+            plate=allowed[pid]
+            return [x,y,*[specs[sid][k] for k in ("chord_b_mm","chord_h_mm","chord_t_mm","web_t_mm","col70_t_mm")],
+                    plate["material"],*plate["plate_mm"],plate.get("p16_mm") or plate["plate_mm"][1]]
+        row.update(n1=a,n2=b,spec_id=s,plate_id=p,candidate_id=len(rows)+1,baseline=key==original,
+                   edit_count=sum(v!=w for v,w in zip(fields(*key),fields(*original))),inner_delta_mm=fixed_delta(a,b,bridge))
+        row.setdefault("local_checks",{})
+    for key,row in known_rows.items():
+        bind(row,key)
+        tested.add(key)
+        rows.append(row)
+        current=key
+        refresh()
+    if known_rows and progress:
+        progress(f"已按当前约束重审 {len(known_rows)} 份历史试算，保留 {sum(r['feasible'] for r in rows)} 个可行方案。")
+    if original in keys and original not in tested:
+        pending=original
+    elif evidence_store is not None and goal=="lighten" and original not in keys:
+        return end("CLARIFICATION_REQUIRED",clarification_prompt="基准方案已不符合当前几何或锁定条件，无法建立减重参照。请先修复基准。")
+    def violation(code):
+        errors.append(dict(turn=len(decisions),code=code))
+    for _ in range(turns+1):
+        if len(errors)>=4:break
+        if pending:
+            if replay_only:
+                return end("EVIDENCE_INCOMPLETE",evidence_error="NO_EXACT_REPLAY_EVIDENCE")
+            current=pending
+            a,b,s,p=current
+            item=profile_for(specs[s],allowed[p])
+            fresh_count+=1
+            if progress:progress(f"联合校核 ({a},{b}) {s} {p}，{fresh_count}/{evaluation_budget}")
+            row=(evaluator or evaluate_candidate)(bridge,a,b,item,run_root,f"{tag}_{a}_{b}_{s}_{p}")
+            bind(row,current)
+            row["local_checks"]={}
+            if autonomous:
+                import math
+                if (row.get("geometry_pass") is not True or type(row.get("mass_kg")) not in (float,int)
+                        or not math.isfinite(row["mass_kg"]) or row["mass_kg"]<=0
+                        or type(row.get("mechanics_pass"))!=bool):
+                    return end("EVIDENCE_INCOMPLETE")
+                for zone in zones:
+                    data=check(row,zone)
+                    if not isinstance(data,dict) or data.get("evidence_valid") is not True:
+                        return end("EVIDENCE_INCOMPLETE")
+                    if (not all(type(data.get(n)) in (int,float) and math.isfinite(data[n]) and data[n]>0
+                                for n in ("peak_mpa","screen_limit_mpa"))
+                            or data.get("pass") is not (data["peak_mpa"]<=data["screen_limit_mpa"])):
+                        return end("EVIDENCE_INCOMPLETE")
+                    row["local_checks"][zone]=data
+            if evidence_store is not None:
+                try:
+                    evidence_store.remember(a,b,item,row)
+                except (KeyError,ValueError,OSError,TypeError,ArithmeticError,AttributeError) as ex:
+                    return end("EVIDENCE_INCOMPLETE",evidence_error=type(ex).__name__)
+                recheck(row,mass_cap,mode,zones)
+            else:
+                _recompute_record_feasibility(row,mass_cap,mode,zones)
+            if autonomous and decisions:
+                effect=decision_effect(rows[-1] if rows else None,row,decisions[-1]["decision"])
+                result["effects"].append(effect)
+                if progress:progress(f"复核 {effect['target']}，新出现的问题 {effect['introduced']}，待处理 {effect['remaining']}")
+            tested.add(current);rows.append(row);refresh();pending=None
+        if len(decisions)>=turns:break
+        a,b,s,p=current
+        remaining=[k for k in keys if k not in tested]
+        result["fresh_evaluations"]=fresh_count
+        if guarded and not remaining and result["best"] is None:
+            return end("EXHAUSTED_FINITE_CATALOGUE",controller_stop="ALL_ALLOWED_CHECKED")
+        context=dict(customer_requirements=dict(original_text=customer_text,bridge=asdict(bridge),
+            mass_cap_kg=mass_cap,mass_cap_mode=mode,mass_cap_scope=mass_cap_scope,hard_locks=sorted(locks),
+            required_local_zones=zones),current_layout=dict(n1=a,n2=b,current_spec_id=s,active_plate_id=p,
+            feasible=current in keys),available_feasible_layouts=geom["candidates"],
+            remaining_tuples_n1_n2_spec_plate=remaining,available_plate_options=list(allowed.values()),
+            evaluated_history=rows,remaining_evaluation_budget=evaluation_budget-fresh_count,
+            rejected_actions=errors,objective="在已评价且符合硬约束的方案中最小化悬挂结构质量。")
+        # Keep local file paths in the audit, outside the LLM prompt.
+        prompt=json.loads(json.dumps(context,allow_nan=False),object_hook=lambda obj:
+            {key:value for key,value in obj.items() if key not in ("audit_path","report","mac_path")})
+        if autonomous:
+            prompt.update(goal=goal,turns_left=turns-len(decisions),
+                          last_effect=result["effects"][-1] if result["effects"] else None)
+            view=build_view(candidate_catalog,prompt)
+            if guarded:
+                attach_desktop_geometry_reviews(view, geom["candidates"], rows)
+                actions=["STOP","ASK"]
+                best=result["best"]
+                can_accept=best is not None and (evidence_store is not None or goal!="lighten" or best["mass_kg"]<rows[0]["mass_kg"]-1e-6)
+                if can_accept:actions.append("ACCEPT")
+                if replay_only and remaining and not can_accept:
+                    return end("EVIDENCE_INCOMPLETE",evidence_error="NO_EXACT_REPLAY_EVIDENCE")
+                if not replay_only and remaining and fresh_count<evaluation_budget and view["turns_left"]>1 and not (can_accept and goal=="repair"):
+                    actions.append("TEST")
+                if not can_accept and "TEST" not in actions:
+                    return end("STOPPED_WITHOUT_ACCEPTANCE",controller_stop="INSUFFICIENT_BUDGET_OR_NO_IMPROVEMENT")
+                view["permitted_actions"]=actions
+                view["remaining_option_count"]=len(remaining)
+                if "TEST" not in actions:view["options"]={}
+                if evidence_store is not None:
+                    view["constraints"].update(fixed_min_mm=fixed_min_mm,landing_required=landing_required)
+                    annotate_view(view,rows,best,objective)
+            raw,meta=decision_provider(candidate_catalog,json.loads(json.dumps(view,allow_nan=False)))
+            fault=check_memory_action(raw,view) if evidence_store is not None else None
+            d=dict(action="INVALID_RESPONSE",issue=fault) if fault else interpret(raw,view)
+            decisions.append(dict(decision=d,raw_decision=raw,meta=meta,view=view))
+            if d["action"]=="INVALID_RESPONSE":
+                violation(d["issue"])
+                if progress and evidence_store is not None:
+                    progress(f"已拦截不一致的设计动作 {d['issue']}，仅允许按本轮已核验的编号和约束重新决策。")
+                continue
+            if d["action"]=="STOP":return end("STOPPED_WITHOUT_ACCEPTANCE")
+        else:
+            raw,meta=decision_provider(candidate_catalog,prompt)
+            d=normalize_action_decision(raw,current_n1=a,current_n2=b,current_spec_id=s)
+            decisions.append(dict(decision=d,raw_decision=raw,meta=meta))
+        action=d["action"]
+        if action=="ASK_CLARIFICATION":
+            return end("CLARIFICATION_REQUIRED",clarification_prompt=d.get("reasoning") or "请明确设计约束。")
+        if action=="DECLARE_INFEASIBLE":
+            if remaining or result["best"] or any(r["mechanics_pass"] and r["mass_requirement_pass"]
+                    and not all(r["local_checks"].get(z,{}).get("evidence_valid") for z in zones) for r in rows):
+                violation("UNSUPPORTED_INFEASIBILITY_DECLARATION");continue
+            return end("EXHAUSTED_FINITE_CATALOGUE")
+        if action in ("ACCEPT_CANDIDATE","REQUEST_LOCAL_CHECK"):
+            cid=d.get("candidate_id")
+            if type(cid)!=int or not 1<=cid<=len(rows):
+                violation("UNKNOWN_CANDIDATE");continue
+            r=rows[cid-1]
+            if any(d.get(k) is not None and d[k]!=r[k] for k in ("n1","n2","spec_id","plate_id")):
+                violation("MISMATCHED_CANDIDATE");continue
+            if action=="REQUEST_LOCAL_CHECK":
+                z=d.get("target_zone")
+                if z not in ("P11","P16","P18") or r["local_checks"]:
+                    violation("INVALID_OR_REPEATED_CHECK");continue
+                for zone in ("P11","P16","P18"):
+                    r["local_checks"][zone]=check(r,zone)
+                _recompute_record_feasibility(r,mass_cap,mode,list(r["local_checks"]))
+                refresh();continue
+            if evidence_store is not None:
+                # A long model call may overlap with evidence changes. Verify the selected
+                # artifacts one more time before freezing anything.
+                item=profile_for(specs[r["spec_id"]],allowed[r["plate_id"]])
+                verified=evidence_store.recall(r["n1"],r["n2"],item,r["evidence_id"])
+                if (verified is None or verified["mass_kg"]!=r["mass_kg"]
+                        or verified["local_checks"]!=r["local_checks"]
+                        or verified["mechanics_pass"]!=r["mechanics_pass"]):
+                    return end("EVIDENCE_INCOMPLETE",evidence_error="EVIDENCE_CHANGED_DURING_DECISION")
+                refresh()
+                if result["best"] is not r:
+                    violation("RECHECK_CURRENT_BEST_AND_EXCLUSIONS");continue
+            elif goal=="lighten" and r["mass_kg"]>=rows[0]["mass_kg"]-1e-6:
+                violation("NO_MASS_REDUCTION");continue
+            if not r["feasible"] or (evidence_store is None and r["mass_kg"]>result["best"]["mass_kg"]+1e-6):
+                violation("ACCEPT_WITHOUT_BEST_FEASIBLE_EVIDENCE");continue
+            if bool(d.get("waive_soft_mass_cap"))!=r["requires_mass_waiver"] or (
+                    r["requires_mass_waiver"] and d.get("waive_soft_mass_cap") is not True):
+                violation("INVALID_MASS_WAIVER");continue
+            if r["requires_mass_waiver"]:result["waived_constraints"].append(dict(limit_kg=mass_cap,actual_kg=r["mass_kg"]))
+            item=profile_for(specs[r["spec_id"]],allowed[r["plate_id"]])
+            return end("ACCEPTED_VERIFIED",best=r,accepted_candidate_id=cid,accepted_by_model=r["spec_id"],
+                frozen_design=freeze(bridge,r["n1"],r["n2"],item),cad_status="PENDING",catalogue_exhausted=not remaining)
+        if action not in ("PROPOSE_LAYOUT","PROPOSE_SPEC","COMPARE_SPEC","PROPOSE_PLATE_MATERIAL"):
+            violation("UNKNOWN_ACTION");continue
+        x,y=d.get("n1"),d.get("n2")
+        sid=d.get("spec_id") or s
+        pid=d.get("plate_id") or p
+        if type(x)!=int or type(y)!=int or type(sid)!=str or type(pid)!=str or (x,y,sid,pid) not in keys:
+            violation("OUTSIDE_GEOMETRY_CATALOGUE_OR_LOCKS");continue
+        if (x,y)!=(a,b) and action!="PROPOSE_LAYOUT":
+            violation("LAYOUT_ACTION_REQUIRED");continue
+        if (x,y,sid,pid) in tested:violation("REPEATED_CANDIDATE");continue
+        if fresh_count>=evaluation_budget:violation("BUDGET_EXHAUSTED");continue
+        pending=x,y,sid,pid
+    return end("FOUND_FEASIBLE_NOT_ACCEPTED" if result["best"] else "SEARCH_LIMIT_REACHED")
+

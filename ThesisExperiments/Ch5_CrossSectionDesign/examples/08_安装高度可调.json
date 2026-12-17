@@ -1,0 +1,86 @@
+{
+  "bridge": {
+    "name": "左右不等翼缘 · 安装高度可调",
+    "girder_height_mm": 3400,
+    "rail_mode": "fixed",
+    "rail_gauge_mm": 4200,
+    "walkway_to_soffit_mm": 2000,
+    "rated_load_kn": 15,
+    "inspection_targets": [
+      "soffit",
+      "web",
+      "wing_soffit"
+    ],
+    "min_clearance_mm": 150.0,
+    "max_reach_mm": 3300.0
+  },
+  "outline": {
+    "left": [
+      [
+        0,
+        0
+      ],
+      [
+        3700,
+        0,
+        "soffit"
+      ],
+      [
+        4550,
+        1450,
+        "web"
+      ],
+      [
+        5400,
+        2980,
+        "web"
+      ],
+      [
+        7800,
+        3250,
+        "wing_soffit"
+      ]
+    ],
+    "right": [
+      [
+        0,
+        0
+      ],
+      [
+        3900,
+        0,
+        "soffit"
+      ],
+      [
+        4600,
+        1500,
+        "web"
+      ],
+      [
+        5600,
+        2950,
+        "web"
+      ],
+      [
+        7400,
+        3100,
+        "wing_soffit"
+      ],
+      [
+        8250,
+        3150,
+        "wing_soffit"
+      ]
+    ],
+    "deck_edges_mm": [
+      3460,
+      3400
+    ]
+  },
+  "options": {
+    "walkway_range_mm": [
+      2000,
+      2030
+    ]
+  }
+}

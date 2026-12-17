@@ -1,0 +1,1187 @@
+[
+  {
+    "series": "BI_E2E_G4600_R5",
+    "title": "典型案例 1：既有 4600 mm 固定轨距 + 20 kN + 5% 挠度余量（连续中跨补偿 + ANSYS 自动升档闭环）",
+    "prompt": "普通箱梁，底板宽7.4m，腹板顶宽11m，桥面总宽16.42m，梁高3.4m，翼缘根厚450mm，端厚250mm，固定轨距4.6m，走道距梁底2m，额定载荷20kN，检修梁底、腹板和翼缘底，净距至少150mm，检修距离不超过3.3m，保留5%挠度余量。",
+    "extracted_evidence_count": 15,
+    "initial_selected": {
+      "n1": 4,
+      "n2": 5,
+      "spec": "S0",
+      "rail_mm": 4600.0,
+      "inner_delta_mm": 200.0,
+      "arm_mm": 0.0,
+      "clearance_mm": 348.60000000000036,
+      "worst_reach_mm": 3293.9757920027923,
+      "radial_margin_mm": 76.31042980957591
+    },
+    "timings_s": {
+      "nl_parse_s": 0.021,
+      "layout_2d_s": 0.042,
+      "ansys_plus_sw_total_s": 790.037,
+      "e2e_total_s": 790.1,
+      "ansys_solve_s": 220.433,
+      "cad_rebuild_s": 569.604
+    },
+    "outcome": {
+      "request_sha256": "86bc34d145899c0ba27ee738f085577cdfed86336d940cbddab4eb02bbe369e2",
+      "selection_sha256": "628d6cdf72f7364b0bf0fbefdf8736547792abcb51d3eee3f19747dcd6fd902e",
+      "trials": [
+        {
+          "spec": "S0",
+          "tag": "BI_E2E_G4600_R5_v1",
+          "sha256": "628d6cdf72f7364b0bf0fbefdf8736547792abcb51d3eee3f19747dcd6fd902e",
+          "n1": 4,
+          "n2": 5,
+          "arm_mm": 0.0,
+          "chord_mm": [
+            70.0,
+            70.0,
+            5.0
+          ],
+          "web_mm": 5.0,
+          "col70_mm": 5.0,
+          "clearance_mm": 348.60000000000036,
+          "load_kn": 20.0,
+          "status": "PREFERENCE_REJECTED",
+          "runs": {
+            "nominal": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v1\\nominal\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "9d035218d83b6abdfc23e5fd4ef8fc319376331396acb02f7d2b7c8c30d1bbcb",
+              "out_sha256": "dc35db160e952a482ddb73b515efd9e28b48e0cfba3a7cde072310b314f10d8f"
+            },
+            "calibrated": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v1\\calibrated\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "fc3508001a7210145b457caf2ee13ceb3412e718d7c7281e50d320386d0d0487",
+              "out_sha256": "92514c1e8363249f2ed47913bf2dac3c32b169b3570afdcd3b8449229fdaec05"
+            }
+          },
+          "key_responses": {
+            "mass_tot_kg": 5617.01,
+            "n_shell_elems": 7135,
+            "lc1_uytip_mm": 11.282,
+            "lc1_smain_mpa": 91.52,
+            "lc2_uytip_mm": 17.839,
+            "lc2_uymid_mm": 0.784,
+            "lc2_usum_mm": 29.118,
+            "lc2_smain_mpa": 121.3,
+            "lc4_smain_mpa": 103.5,
+            "lc5_uytip_mm": 3.041,
+            "lc5_uymid_mm": 0.242,
+            "lc7_p35_mpa": 157.93,
+            "lc7_p35_wrel_mm": 8.236,
+            "lc7_p17_mpa": 162.56,
+            "lc7_p17_wrel_mm": 6.18,
+            "lc7_p11_mpa": 3.01,
+            "lc7_p18_mpa": 1.41,
+            "lc7_p16_mpa": 8.61,
+            "lc6_smain_mpa": 67.55,
+            "f_mode1_hz": 1.262,
+            "f_mode2_hz": 1.376,
+            "f_mode3_hz": 2.139
+          },
+          "checks": {
+            "cant_lc2_pass": true,
+            "cant_lc5_pass": true,
+            "mid_lc2_pass": true,
+            "stress_lc2_pass": true,
+            "stress_lc4_pass": true,
+            "shell_lc7_pass": true,
+            "fatigue_pass": true,
+            "modal_pass": true
+          },
+          "violations": [
+            "用户要求的挠度限值 17.239 mm 未满足"
+          ],
+          "fe_path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v1\\apdl_audit.json",
+          "limit_mm": 18.146,
+          "required_limit_mm": 17.2387,
+          "remaining_mm": 0.30700000000000216,
+          "remaining_pct": 1.6918329108343555
+        },
+        {
+          "spec": "S1",
+          "tag": "BI_E2E_G4600_R5_v2",
+          "sha256": "b2c7d95ee3624026e5859002a5a5a5d5fb4e5a391ee19a4ee58c632d12fd6ba7",
+          "n1": 4,
+          "n2": 5,
+          "arm_mm": 0.0,
+          "chord_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_mm": 5.0,
+          "col70_mm": 5.0,
+          "clearance_mm": 338.45663944647583,
+          "load_kn": 20.0,
+          "status": "MECHANICS_PASSED",
+          "runs": {
+            "nominal": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v2\\nominal\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "8146d61a3a4cb75a47da6077baa812507c8fd03910cfc723c5fe89c245013c59",
+              "out_sha256": "04bdcb182963237d9900cb7c7ccc8a736d380eee41435c93c31c8073f8afa594"
+            },
+            "calibrated": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v2\\calibrated\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "3277cb072bda4f17af707fd2daca54578de63caf8b419215d0edf4a615508c43",
+              "out_sha256": "15664ee885c0d412c39d83808319384a94df867da2e402ece35a692cf54a650d"
+            }
+          },
+          "key_responses": {
+            "mass_tot_kg": 5625.69,
+            "n_shell_elems": 7135,
+            "lc1_uytip_mm": 9.416,
+            "lc1_smain_mpa": 81.93,
+            "lc2_uytip_mm": 15.982,
+            "lc2_uymid_mm": 0.779,
+            "lc2_usum_mm": 25.521,
+            "lc2_smain_mpa": 109.3,
+            "lc4_smain_mpa": 92.65,
+            "lc5_uytip_mm": 2.634,
+            "lc5_uymid_mm": 0.235,
+            "lc7_p35_mpa": 157.96,
+            "lc7_p35_wrel_mm": 8.245,
+            "lc7_p17_mpa": 162.56,
+            "lc7_p17_wrel_mm": 6.171,
+            "lc7_p11_mpa": 3.01,
+            "lc7_p18_mpa": 1.36,
+            "lc7_p16_mpa": 8.61,
+            "lc6_smain_mpa": 60.5,
+            "f_mode1_hz": 1.452,
+            "f_mode2_hz": 1.593,
+            "f_mode3_hz": 2.221
+          },
+          "checks": {
+            "cant_lc2_pass": true,
+            "cant_lc5_pass": true,
+            "mid_lc2_pass": true,
+            "stress_lc2_pass": true,
+            "stress_lc4_pass": true,
+            "shell_lc7_pass": true,
+            "fatigue_pass": true,
+            "modal_pass": true
+          },
+          "violations": [],
+          "fe_path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v2\\apdl_audit.json",
+          "limit_mm": 18.146,
+          "required_limit_mm": 17.2387,
+          "remaining_mm": 2.1640000000000015,
+          "remaining_pct": 11.92549322164665,
+          "native_error": "Command '['E:\\\\SolidWorks_CAD_Workspace\\\\.venv\\\\Scripts\\\\python.exe', '-B', '-X', 'utf8', '-u', 'E:\\\\反力架\\\\反力架\\\\三六重工v2\\\\ThesisExperiments\\\\Ch5_CrossSectionDesign\\\\adaptive_cad.py', 'E:\\\\ANSYS_APDL_Workspace\\\\runs\\\\BI_E2E_G4600_R5_v2\\\\design.json', 'BI_E2E_G4600_R5_v2']' returned non-zero exit status 1."
+        }
+      ],
+      "case": "BI_E2E_G4600_R5",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5",
+      "whole_vehicle_verified": false,
+      "cad_status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW",
+      "final_selection": {
+        "n1": 4,
+        "n2": 5,
+        "inner_delta_mm": 200.0,
+        "arm_mm": 0.0,
+        "spec": "S1",
+        "installation_mm": 2000.0,
+        "rail_mm": 4600.0,
+        "width_mm": 19300.9,
+        "height_mm": 8664.8,
+        "clearance_mm": 338.45663944647583,
+        "critical_side": "left",
+        "worst_reach_mm": 3285.8845690636144,
+        "reach_side": "left",
+        "radial_margin_mm": 55.111351392820325,
+        "platform_y_mm": 6610.825,
+        "tower_s_mm": 8565.678,
+        "errors": [],
+        "installation_shift_mm": 0.0,
+        "sides": {
+          "left": {
+            "clearance_mm": 338.45663944647583,
+            "critical": "gap",
+            "car_pt": [
+              3878.8072812170067,
+              1712.6311551869549
+            ],
+            "bridge_pt": [
+              3700.0,
+              2000.0
+            ],
+            "worst_reach_mm": 3285.8845690636144,
+            "worst_zone": "web_2",
+            "worst_point": [
+              5500.0,
+              4950.0
+            ],
+            "zone_reach_mm": {
+              "soffit_1": 2000.0,
+              "web_2": 3285.8845690636144,
+              "wing_soffit_3": 3285.8845690636144
+            },
+            "tower_edge_mm": 355.6779999999999,
+            "platform_deck_mm": 1210.8249999999998,
+            "radial_margin_mm": 55.111351392820325,
+            "landing_target_mm": [
+              8210.0,
+              5400.0
+            ],
+            "landing_source": "corner_proxy",
+            "reference_platform_range_mm": [
+              4140.175858113721,
+              6668.05277405528
+            ]
+          },
+          "right": {
+            "clearance_mm": 338.45663944647583,
+            "critical": "gap",
+            "car_pt": [
+              3878.8072812170067,
+              1712.6311551869549
+            ],
+            "bridge_pt": [
+              3700.0,
+              2000.0
+            ],
+            "worst_reach_mm": 3285.8845690636144,
+            "worst_zone": "web_2",
+            "worst_point": [
+              5500.0,
+              4950.0
+            ],
+            "zone_reach_mm": {
+              "soffit_1": 2000.0,
+              "web_2": 3285.8845690636144,
+              "wing_soffit_3": 3285.8845690636144
+            },
+            "tower_edge_mm": 355.6779999999999,
+            "platform_deck_mm": 1210.8249999999998,
+            "radial_margin_mm": 55.111351392820325,
+            "landing_target_mm": [
+              8210.0,
+              5400.0
+            ],
+            "landing_source": "corner_proxy",
+            "reference_platform_range_mm": [
+              4140.175858113721,
+              6668.05277405528
+            ]
+          }
+        },
+        "car": {
+          "solver_version": "v2.3-continuous-20261212",
+          "n1": 4,
+          "n2": 5,
+          "chord_h_mm": 80.0,
+          "rail_gauge_mm": 4600.0,
+          "rail_s_mm": 2300.0,
+          "lug_top_y_mm": 1418.0,
+          "portal_hole_y_mm": 1353.0,
+          "portal_bot_y_mm": -673.0,
+          "portal_half_rect_mm": {
+            "s_min": 1900.0,
+            "s_max": 2700.0,
+            "y_base": -673.0,
+            "y_hole": 1353.0,
+            "y_lug_top": 1418.0,
+            "hole_to_base_mm": 2026.0
+          },
+          "end_tower_components_mm": {
+            "fixed_platform_16": {
+              "y": 6610.82,
+              "s_in": 8615.68,
+              "s_out": 9525.68,
+              "dims_xyz": [
+                1265.0,
+                4.0,
+                910.0
+              ]
+            },
+            "hatch_door": {
+              "dims_xyz": [
+                615.0,
+                4.0,
+                620.0
+              ],
+              "note": "竖直爬梯口小翻盖门（原始母型负s侧低4mm，非桥面跳板）"
+            },
+            "entry_plate": {
+              "y": 6610.82,
+              "s_tip_inward": 7246.18,
+              "s_hinge": 8565.68,
+              "dims_xyz": [
+                980.0,
+                4.0,
+                1230.0
+              ],
+              "frame_len_mm": 1300.0
+            },
+            "tower_top_y": 7961.82,
+            "tower_top_above_platform_mm": 1351.0
+          },
+          "inner_steel_polyline": [
+            [
+              0.0,
+              1161.8
+            ],
+            [
+              3030.4,
+              1161.8
+            ],
+            [
+              3347.5141326594003,
+              1382.04875164
+            ],
+            [
+              8441.85375530091,
+              4551.8600723947175
+            ],
+            [
+              8565.678,
+              4591.825
+            ],
+            [
+              8565.678,
+              7961.825
+            ]
+          ],
+          "outer_steel_polyline": [
+            [
+              0.0,
+              -518.0
+            ],
+            [
+              3487.5,
+              -518.0
+            ],
+            [
+              4193.6,
+              -55.9
+            ],
+            [
+              9650.48,
+              3391.53
+            ],
+            [
+              9565.68,
+              4591.82
+            ],
+            [
+              9565.68,
+              7961.82
+            ],
+            [
+              8565.68,
+              7961.82
+            ]
+          ],
+          "standing_segments": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4170.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                4330.7,
+                343.3
+              ],
+              [
+                9098.478,
+                3324.8250000000003
+              ]
+            ],
+            [
+              [
+                8615.678,
+                6610.825
+              ],
+              [
+                9525.678,
+                6610.825
+              ]
+            ],
+            [
+              [
+                8865.678,
+                3324.8250000000003
+              ],
+              [
+                8865.678,
+                6610.825
+              ]
+            ]
+          ],
+          "true_width_mm": 19300.9,
+          "true_height_mm": 8664.8,
+          "cantilever_len_mm": 7265.7,
+          "est_mass_kg": 6610.0,
+          "mass_basis": "ESTIMATED_Q355B_SURROGATE_ONLY",
+          "geometry_proxy_meta": {
+            "calibration_version": "v2.3-continuous-20261212",
+            "chord_h_mm": 80.0,
+            "platform_y_adjustment_mm": 20.02,
+            "tower_s_adjustment_mm": 7.08,
+            "reference_models": [
+              "working_mother (4,5, h=70)",
+              "current_v3 (4,6, h=80)"
+            ]
+          },
+          "p5_upper_face_source": "F44_B03_projected_outer_face_v1"
+        },
+        "plan": {
+          "basis": "TARGET_ONLY",
+          "design_sha256": "b2c7d95ee3624026e5859002a5a5a5d5fb4e5a391ee19a4ee58c632d12fd6ba7",
+          "length_unit": "mm",
+          "n1": 4,
+          "n2": 5,
+          "inner_delta_mm": 200.0,
+          "arm_delta_mm": 0.0,
+          "rail_target_mm": 4600.0,
+          "rail_centers_s_mm": [
+            -2300.0,
+            2300.0
+          ],
+          "rail_generated_mm": 4600.0,
+          "rail_bays_mm": [
+            1050.0,
+            1250.0,
+            1250.0,
+            1050.0
+          ],
+          "pin_x_apdl_mm": [
+            977.5,
+            5577.5
+          ],
+          "reference_pin_y_mm": 1353.0,
+          "apdl_cantilever_mm": 7258.6,
+          "legacy_pi_gp_scope": "OUTSIDE_FIXED_TEMPLATE",
+          "final_checks_require_apdl": true,
+          "center_extension_mm": 400.0,
+          "arm_extension_each_mm": 0.0,
+          "truss1_adjusted_parts": [
+            34,
+            4,
+            35,
+            13,
+            26,
+            24,
+            25
+          ],
+          "truss1_inner_diagonals": [
+            "7-central-bay.SLDPRT",
+            "21-central-bay.SLDPRT"
+          ],
+          "truss2_adjusted_parts": [],
+          "midspan_assembly_mate_mm": null,
+          "stair_intervals": 10,
+          "stair_pitch_mm": 509.5467,
+          "stair_run_mm": 425.0,
+          "stair_rise_mm": 258.0,
+          "contact_reference": true,
+          "chord_width_height_wall_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_wall_mm": 5.0,
+          "col70_wall_mm": 5.0,
+          "floor_thickness_mm": {
+            "mid": 4.0,
+            "stair": 4.0,
+            "kick": 4.0,
+            "P16": 4.0
+          },
+          "width_mm": 19300.9,
+          "height_mm": 8664.8,
+          "estimated_overall_height_mm": 8654.82,
+          "dimensions_basis": "width is envelope only; compare reopened solid extrema before use",
+          "platform_y_reference_mm": 6610.825,
+          "tower_inner_s_mm": 8565.678,
+          "reference_only": false,
+          "native_blockers": []
+        },
+        "design": {
+          "schema": 2,
+          "n1": 4,
+          "n2": 5,
+          "fixed_span": {
+            "gauge_mm": 4600.0,
+            "inner_delta_mm": 200.0,
+            "bays_mm": [
+              1050.0,
+              1250.0,
+              1250.0,
+              1050.0
+            ],
+            "research_only": false,
+            "pin_x_mm": [
+              977.5,
+              5577.5
+            ]
+          },
+          "chord_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_mm": 5.0,
+          "col70_mm": 5.0,
+          "material": "Q355B",
+          "bridge": {
+            "name": "典型案例 1：既有 4600 mm 固定轨距 + 20 kN + 5% 挠度余量（连续中跨补偿 + ANSYS 自动升档闭环）",
+            "bottom_width_mm": 7400.0,
+            "web_top_width_mm": 11000.0,
+            "deck_total_width_mm": 16420.0,
+            "girder_height_mm": 3400.0,
+            "wing_root_thick_mm": 450.0,
+            "wing_tip_thick_mm": 250.0,
+            "is_streamlined_box": false,
+            "nose_tip_height_mm": null,
+            "rail_mode": "fixed",
+            "rail_gauge_mm": 4600.0,
+            "walkway_to_soffit_mm": 2000.0,
+            "rated_load_kn": 20.0,
+            "inspection_targets": [
+              "soffit",
+              "web",
+              "wing_soffit"
+            ],
+            "min_clearance_mm": 150.0,
+            "max_reach_mm": 3300.0
+          }
+        },
+        "design_sha256": "b2c7d95ee3624026e5859002a5a5a5d5fb4e5a391ee19a4ee58c632d12fd6ba7"
+      },
+      "fe_path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v2\\apdl_audit.json",
+      "status": "CAD_CAE_VERIFIED",
+      "message": "建模或重开核查未完成，请检查本算例的 cad_build.log。",
+      "final_tag": "BI_E2E_G4600_R5_v2",
+      "cad_check": {
+        "design_sha256": "b2c7d95ee3624026e5859002a5a5a5d5fb4e5a391ee19a4ee58c632d12fd6ba7",
+        "cad": {
+          "evidence_complete": true,
+          "issues": [],
+          "identity_match": true,
+          "identity_mode": "canonical_digest",
+          "interference_count": 162,
+          "assembly_release": "PENDING_INTERFERENCE_REVIEW"
+        },
+        "measured_mechanics_pass": true,
+        "physics_parameters_match": true,
+        "cad_cae_correspondence_verified": true,
+        "stair_mapping_current": true,
+        "p16_cutout_current": true,
+        "stair_cad_readback_match": true,
+        "stair_reference": "continuous_inner_bay",
+        "native_datum_review": {
+          "required": true,
+          "issues": [],
+          "coordinate_review_mm": 0.1,
+          "rail_review_mm": 0.01,
+          "basis": "diagnostic coordinate matching only, not a manufacturing tolerance",
+          "gauge_error_mm": 2.000888343900442e-11,
+          "projection_status": "LOWER_BOUND_AT_LEAST_LIMIT",
+          "middle_cross_tube": {
+            "end_members": [
+              {
+                "side": -1,
+                "name": "桁架1-2分之1-2/20-方管50×50×5×1280-19",
+                "normal_offset_mm": 4.547473508864641e-13,
+                "flange_offset_mm": -9.094947017729282e-12,
+                "axial_projected_gap_mm": 130.99999999999181,
+                "deck_underside_clearance_y_mm": 82.015069172179,
+                "top_above_deck_mm": -86.0150691721791,
+                "clash_rows": 0,
+                "clash_pairs": 0,
+                "largest_overlap_mm3": 0.0
+              },
+              {
+                "side": 1,
+                "name": "桁架1-2分之1-2/20-方管50×50×5×1280-14",
+                "normal_offset_mm": -7.275957614183426e-12,
+                "flange_offset_mm": -4.547473508864641e-13,
+                "axial_projected_gap_mm": 130.99999999993133,
+                "deck_underside_clearance_y_mm": 82.01506917218,
+                "top_above_deck_mm": -86.0150691721801,
+                "clash_rows": 0,
+                "clash_pairs": 0,
+                "largest_overlap_mm3": 0.0
+              }
+            ],
+            "issues": [],
+            "reference": "Truss 1 P20 vs P33, P29 and P35, local axes 45:28. Research diagnostic only."
+          },
+          "p13_max_offset_mm": 0.022458179958874114,
+          "p20_max_offset_mm": 0.046618134230245654,
+          "status": "CONSISTENT_AT_REVIEW_PRECISION"
+        },
+        "lower_chord_reference_pending": false,
+        "p18_connection_pending": false,
+        "geometry_verified_material_pending": false,
+        "status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW"
+      },
+      "cad_audit_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_G4600_R5_v2_audit.json",
+      "cad_iso_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_G4600_R5_v2_iso.bmp",
+      "cad_side_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_G4600_R5_v2_side.bmp",
+      "apdl_workdir": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_G4600_R5_v2"
+    }
+  },
+  {
+    "series": "BI_E2E_W16440_A10",
+    "title": "典型案例 2：未见加宽 16440 mm 普通箱梁 + 4200 mm 固定轨距 + 15 kN（斜臂 +10 mm 连续微调闭环）",
+    "prompt": "普通箱梁，桥宽16.44m，梁底宽7.4m，腹板顶宽11m，梁高3.4m，翼缘根厚450mm，端厚250mm，固定轨距4.2m，走道距梁底2m，载荷15kN，检修梁底、腹板和翼缘底，净距至少150mm，检修距离不超过3.3m。",
+    "extracted_evidence_count": 14,
+    "initial_selected": {
+      "n1": 4,
+      "n2": 5,
+      "spec": "S1",
+      "rail_mm": 4200.0,
+      "inner_delta_mm": 0.0,
+      "arm_mm": 10,
+      "clearance_mm": 154.16880776171746,
+      "worst_reach_mm": 3177.227755945564,
+      "radial_margin_mm": 89.79820419225803
+    },
+    "timings_s": {
+      "nl_parse_s": 0.001,
+      "layout_2d_s": 0.088,
+      "ansys_plus_sw_total_s": 575.533,
+      "e2e_total_s": 575.622,
+      "ansys_solve_s": 108.061,
+      "cad_rebuild_s": 467.472
+    },
+    "outcome": {
+      "request_sha256": "2337b0840224b0173811b9f8a26fa8a6ed38426bb56b7885a2bc6a1a9f783725",
+      "selection_sha256": "1da578cdef4a079798ed78c57992c5169b8ac76cd410e6bffe4adf3a0b492835",
+      "trials": [
+        {
+          "spec": "S1",
+          "tag": "BI_E2E_W16440_A10_v1",
+          "sha256": "1da578cdef4a079798ed78c57992c5169b8ac76cd410e6bffe4adf3a0b492835",
+          "n1": 4,
+          "n2": 5,
+          "arm_mm": 10,
+          "chord_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_mm": 5.0,
+          "col70_mm": 5.0,
+          "clearance_mm": 154.16880776171746,
+          "load_kn": 15.0,
+          "status": "MECHANICS_PASSED",
+          "runs": {
+            "nominal": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10_v1\\nominal\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "227041c92267060162c2767b96b8801283fe5372ba30eb0da6be0187745fcdd7",
+              "out_sha256": "a3b8b15b52af3e3400d67469fdc0028f8f38dd1aab06b8c4567c0a401c081b31"
+            },
+            "calibrated": {
+              "status": true,
+              "audit": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10_v1\\calibrated\\apdl_audit.json",
+              "warnings": 0,
+              "macro_sha256": "09de7e9066e4b747645841ec100f5cb2bbfa966a2f60baa64c4d9dc4231ce478",
+              "out_sha256": "d9d4425a37736a72a9e9851869e2ba05820656458847aa918392ad93c2886163"
+            }
+          },
+          "key_responses": {
+            "mass_tot_kg": 5581.21,
+            "n_shell_elems": 7021,
+            "lc1_uytip_mm": 8.6,
+            "lc1_smain_mpa": 75.77,
+            "lc2_uytip_mm": 13.395,
+            "lc2_uymid_mm": 0.349,
+            "lc2_usum_mm": 21.899,
+            "lc2_smain_mpa": 99.47,
+            "lc4_smain_mpa": 83.75,
+            "lc5_uytip_mm": 1.947,
+            "lc5_uymid_mm": 0.151,
+            "lc7_p35_mpa": 157.96,
+            "lc7_p35_wrel_mm": 8.243,
+            "lc7_p17_mpa": 162.56,
+            "lc7_p17_wrel_mm": 6.175,
+            "lc7_p11_mpa": 3.01,
+            "lc7_p18_mpa": 1.37,
+            "lc7_p16_mpa": 8.61,
+            "lc6_smain_mpa": 59.81,
+            "f_mode1_hz": 1.458,
+            "f_mode2_hz": 1.597,
+            "f_mode3_hz": 2.288
+          },
+          "checks": {
+            "cant_lc2_pass": true,
+            "cant_lc5_pass": true,
+            "mid_lc2_pass": true,
+            "stress_lc2_pass": true,
+            "stress_lc4_pass": true,
+            "shell_lc7_pass": true,
+            "fatigue_pass": true,
+            "modal_pass": true
+          },
+          "violations": [],
+          "fe_path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10_v1\\apdl_audit.json",
+          "limit_mm": 18.168,
+          "required_limit_mm": 18.168,
+          "remaining_mm": 4.773,
+          "remaining_pct": 26.271466314398943,
+          "native_error": "Command '['E:\\\\SolidWorks_CAD_Workspace\\\\.venv\\\\Scripts\\\\python.exe', '-B', '-X', 'utf8', '-u', 'E:\\\\反力架\\\\反力架\\\\三六重工v2\\\\ThesisExperiments\\\\Ch5_CrossSectionDesign\\\\adaptive_cad.py', 'E:\\\\ANSYS_APDL_Workspace\\\\runs\\\\BI_E2E_W16440_A10_v1\\\\design.json', 'BI_E2E_W16440_A10_v1']' returned non-zero exit status 1."
+        }
+      ],
+      "case": "BI_E2E_W16440_A10",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10",
+      "whole_vehicle_verified": false,
+      "cad_status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW",
+      "final_selection": {
+        "n1": 4,
+        "n2": 5,
+        "inner_delta_mm": 0.0,
+        "arm_mm": 10,
+        "spec": "S1",
+        "installation_mm": 2000.0,
+        "rail_mm": 4200.0,
+        "width_mm": 18917.8,
+        "height_mm": 8670.1,
+        "clearance_mm": 154.16880776171746,
+        "critical_side": "left",
+        "worst_reach_mm": 3177.227755945564,
+        "reach_side": "left",
+        "radial_margin_mm": 89.79820419225803,
+        "platform_y_mm": 6616.107950819672,
+        "tower_s_mm": 8374.168573770492,
+        "errors": [],
+        "installation_shift_mm": 0.0,
+        "sides": {
+          "left": {
+            "clearance_mm": 154.16880776171746,
+            "critical": "gap",
+            "car_pt": [
+              8374.168807761704,
+              5149.999934753719
+            ],
+            "bridge_pt": [
+              8220.0,
+              5150.0
+            ],
+            "worst_reach_mm": 3177.227755945564,
+            "worst_zone": "web_2",
+            "worst_point": [
+              5496.940818242729,
+              4944.9863410089165
+            ],
+            "zone_reach_mm": {
+              "soffit_1": 2000.0,
+              "web_2": 3177.227755945564,
+              "wing_soffit_3": 3174.168573770492
+            },
+            "tower_edge_mm": 154.168573770492,
+            "platform_deck_mm": 1216.1079508196717,
+            "radial_margin_mm": 89.79820419225803,
+            "landing_target_mm": [
+              8220.0,
+              5400.0
+            ],
+            "landing_source": "corner_proxy",
+            "reference_platform_range_mm": [
+              4101.734333515351,
+              6706.49429865365
+            ]
+          },
+          "right": {
+            "clearance_mm": 154.16880776171746,
+            "critical": "gap",
+            "car_pt": [
+              8374.168807761704,
+              5149.999934753719
+            ],
+            "bridge_pt": [
+              8220.0,
+              5150.0
+            ],
+            "worst_reach_mm": 3177.227755945564,
+            "worst_zone": "web_2",
+            "worst_point": [
+              5496.940818242729,
+              4944.9863410089165
+            ],
+            "zone_reach_mm": {
+              "soffit_1": 2000.0,
+              "web_2": 3177.227755945564,
+              "wing_soffit_3": 3174.168573770492
+            },
+            "tower_edge_mm": 154.168573770492,
+            "platform_deck_mm": 1216.1079508196717,
+            "radial_margin_mm": 89.79820419225803,
+            "landing_target_mm": [
+              8220.0,
+              5400.0
+            ],
+            "landing_source": "corner_proxy",
+            "reference_platform_range_mm": [
+              4101.734333515351,
+              6706.49429865365
+            ]
+          }
+        },
+        "car": {
+          "solver_version": "v2.3-continuous-20261212",
+          "n1": 4,
+          "n2": 5,
+          "chord_h_mm": 80.0,
+          "rail_gauge_mm": 4200.0,
+          "rail_s_mm": 2100.0,
+          "lug_top_y_mm": 1418.0,
+          "portal_hole_y_mm": 1353.0,
+          "portal_bot_y_mm": -673.0,
+          "portal_half_rect_mm": {
+            "s_min": 1700.0,
+            "s_max": 2500.0,
+            "y_base": -673.0,
+            "y_hole": 1353.0,
+            "y_lug_top": 1418.0,
+            "hole_to_base_mm": 2026.0
+          },
+          "end_tower_components_mm": {
+            "fixed_platform_16": {
+              "y": 6616.11,
+              "s_in": 8424.17,
+              "s_out": 9334.17,
+              "dims_xyz": [
+                1265.0,
+                4.0,
+                910.0
+              ]
+            },
+            "hatch_door": {
+              "dims_xyz": [
+                615.0,
+                4.0,
+                620.0
+              ],
+              "note": "竖直爬梯口小翻盖门（原始母型负s侧低4mm，非桥面跳板）"
+            },
+            "entry_plate": {
+              "y": 6616.11,
+              "s_tip_inward": 7054.67,
+              "s_hinge": 8374.17,
+              "dims_xyz": [
+                980.0,
+                4.0,
+                1230.0
+              ],
+              "frame_len_mm": 1300.0
+            },
+            "tower_top_y": 7967.11,
+            "tower_top_above_platform_mm": 1351.0
+          },
+          "inner_steel_polyline": [
+            [
+              0.0,
+              1161.8
+            ],
+            [
+              2830.4,
+              1161.8
+            ],
+            [
+              3147.5141326594003,
+              1382.04875164
+            ],
+            [
+              8250.344321338645,
+              4557.143091262642
+            ],
+            [
+              8374.168573770492,
+              4597.107950819672
+            ],
+            [
+              8374.168573770492,
+              7967.107950819672
+            ]
+          ],
+          "outer_steel_polyline": [
+            [
+              0.0,
+              -518.0
+            ],
+            [
+              3287.5,
+              -518.0
+            ],
+            [
+              3993.6,
+              -55.9
+            ],
+            [
+              9458.97,
+              3396.81
+            ],
+            [
+              9374.17,
+              4597.11
+            ],
+            [
+              9374.17,
+              7967.11
+            ],
+            [
+              8374.17,
+              7967.11
+            ]
+          ],
+          "standing_segments": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                3970.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                4130.7,
+                343.3
+              ],
+              [
+                8906.968573770491,
+                3330.1079508196726
+              ]
+            ],
+            [
+              [
+                8424.168573770492,
+                6616.107950819672
+              ],
+              [
+                9334.168573770492,
+                6616.107950819672
+              ]
+            ],
+            [
+              [
+                8674.168573770492,
+                3330.1079508196726
+              ],
+              [
+                8674.168573770492,
+                6616.107950819672
+              ]
+            ]
+          ],
+          "true_width_mm": 18917.8,
+          "true_height_mm": 8670.1,
+          "cantilever_len_mm": 7274.2,
+          "est_mass_kg": 6538.6,
+          "mass_basis": "ESTIMATED_Q355B_SURROGATE_ONLY",
+          "geometry_proxy_meta": {
+            "calibration_version": "v2.3-continuous-20261212",
+            "chord_h_mm": 80.0,
+            "platform_y_adjustment_mm": 20.02,
+            "tower_s_adjustment_mm": 7.08,
+            "reference_models": [
+              "working_mother (4,5, h=70)",
+              "current_v3 (4,6, h=80)"
+            ]
+          },
+          "p5_upper_face_source": "F44_B03_projected_outer_face_v1"
+        },
+        "plan": {
+          "basis": "TARGET_ONLY",
+          "design_sha256": "1da578cdef4a079798ed78c57992c5169b8ac76cd410e6bffe4adf3a0b492835",
+          "length_unit": "mm",
+          "n1": 4,
+          "n2": 5,
+          "inner_delta_mm": 0.0,
+          "arm_delta_mm": 10.0,
+          "rail_target_mm": 4200.0,
+          "rail_centers_s_mm": [
+            -2100.0,
+            2100.0
+          ],
+          "rail_generated_mm": 4200.0,
+          "rail_bays_mm": [
+            1050.0,
+            1050.0,
+            1050.0,
+            1050.0
+          ],
+          "pin_x_apdl_mm": [
+            1177.5,
+            5377.5
+          ],
+          "reference_pin_y_mm": 1353.0,
+          "apdl_cantilever_mm": 7267.090566037737,
+          "legacy_pi_gp_scope": "OUTSIDE_FIXED_TEMPLATE",
+          "final_checks_require_apdl": true,
+          "center_extension_mm": 0.0,
+          "arm_extension_each_mm": 10.0,
+          "truss1_adjusted_parts": [],
+          "truss1_inner_diagonals": [],
+          "truss2_adjusted_parts": [
+            5,
+            10,
+            12,
+            15,
+            16,
+            8,
+            9
+          ],
+          "midspan_assembly_mate_mm": 4050.0,
+          "stair_intervals": 10,
+          "stair_pitch_mm": 510.5467,
+          "stair_run_mm": 425.84804809615645,
+          "stair_rise_mm": 258.52991926423323,
+          "contact_reference": true,
+          "chord_width_height_wall_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_wall_mm": 5.0,
+          "col70_wall_mm": 5.0,
+          "floor_thickness_mm": {
+            "mid": 4.0,
+            "stair": 4.0,
+            "kick": 4.0,
+            "P16": 4.0
+          },
+          "width_mm": 18917.8,
+          "height_mm": 8670.1,
+          "estimated_overall_height_mm": 8660.11,
+          "dimensions_basis": "width is envelope only; compare reopened solid extrema before use",
+          "platform_y_reference_mm": 6616.107950819672,
+          "tower_inner_s_mm": 8374.168573770492,
+          "reference_only": false,
+          "native_blockers": []
+        },
+        "design": {
+          "schema": 2,
+          "n1": 4,
+          "n2": 5,
+          "arm_delta_mm": 10.0,
+          "chord_mm": [
+            80.0,
+            80.0,
+            5.0
+          ],
+          "web_mm": 5.0,
+          "col70_mm": 5.0,
+          "material": "Q355B",
+          "bridge": {
+            "name": "典型案例 2：未见加宽 16440 mm 普通箱梁 + 4200 mm 固定轨距 + 15 kN（斜臂 +10 mm 连续微调闭环）",
+            "bottom_width_mm": 7400.0,
+            "web_top_width_mm": 11000.0,
+            "deck_total_width_mm": 16440.0,
+            "girder_height_mm": 3400.0,
+            "wing_root_thick_mm": 450.0,
+            "wing_tip_thick_mm": 250.0,
+            "is_streamlined_box": false,
+            "nose_tip_height_mm": null,
+            "rail_mode": "fixed",
+            "rail_gauge_mm": 4200.0,
+            "walkway_to_soffit_mm": 2000.0,
+            "rated_load_kn": 15.0,
+            "inspection_targets": [
+              "soffit",
+              "web",
+              "wing_soffit"
+            ],
+            "min_clearance_mm": 150.0,
+            "max_reach_mm": 3300.0
+          }
+        },
+        "design_sha256": "1da578cdef4a079798ed78c57992c5169b8ac76cd410e6bffe4adf3a0b492835"
+      },
+      "fe_path": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10_v1\\apdl_audit.json",
+      "status": "CAD_CAE_VERIFIED",
+      "message": "建模或重开核查未完成，请检查本算例的 cad_build.log。",
+      "final_tag": "BI_E2E_W16440_A10_v1",
+      "cad_check": {
+        "design_sha256": "1da578cdef4a079798ed78c57992c5169b8ac76cd410e6bffe4adf3a0b492835",
+        "cad": {
+          "evidence_complete": true,
+          "issues": [],
+          "identity_match": true,
+          "identity_mode": "canonical_digest",
+          "interference_count": 162,
+          "assembly_release": "PENDING_INTERFERENCE_REVIEW"
+        },
+        "measured_mechanics_pass": true,
+        "physics_parameters_match": true,
+        "cad_cae_correspondence_verified": true,
+        "stair_mapping_current": true,
+        "p16_cutout_current": true,
+        "stair_cad_readback_match": true,
+        "stair_reference": "calibrated_chord_height",
+        "native_datum_review": {
+          "required": true,
+          "issues": [],
+          "coordinate_review_mm": 0.1,
+          "rail_review_mm": 0.01,
+          "basis": "diagnostic coordinate matching only, not a manufacturing tolerance",
+          "gauge_error_mm": 2.000888343900442e-11,
+          "projection_status": "LOWER_BOUND_AT_LEAST_LIMIT",
+          "middle_cross_tube": {
+            "end_members": [
+              {
+                "side": -1,
+                "name": "桁架1-2分之1-1/20-方管50×50×5×1280-10",
+                "normal_offset_mm": -9.094947017729282e-13,
+                "flange_offset_mm": -1.000444171950221e-11,
+                "axial_projected_gap_mm": 130.99999999999181,
+                "deck_underside_clearance_y_mm": 82.0150691721803,
+                "top_above_deck_mm": -86.0150691721803,
+                "clash_rows": 0,
+                "clash_pairs": 0,
+                "largest_overlap_mm3": 0.0
+              },
+              {
+                "side": 1,
+                "name": "桁架1-2分之1-1/20-方管50×50×5×1280-4",
+                "normal_offset_mm": -7.275957614183426e-12,
+                "flange_offset_mm": -1.3642420526593924e-12,
+                "axial_projected_gap_mm": 130.9999999999859,
+                "deck_underside_clearance_y_mm": 82.0150691721803,
+                "top_above_deck_mm": -86.0150691721803,
+                "clash_rows": 0,
+                "clash_pairs": 0,
+                "largest_overlap_mm3": 0.0
+              }
+            ],
+            "issues": [],
+            "reference": "Truss 1 P20 vs P33, P29 and P35, local axes 45:28. Research diagnostic only."
+          },
+          "p13_max_offset_mm": 0.02245817994792269,
+          "p20_max_offset_mm": 0.0466181345089864,
+          "status": "CONSISTENT_AT_REVIEW_PRECISION"
+        },
+        "lower_chord_reference_pending": false,
+        "p18_connection_pending": false,
+        "geometry_verified_material_pending": false,
+        "status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW"
+      },
+      "cad_audit_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_W16440_A10_v1_audit.json",
+      "cad_iso_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_W16440_A10_v1_iso.bmp",
+      "cad_side_path": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\BI_E2E_W16440_A10_v1_side.bmp",
+      "apdl_workdir": "E:\\ANSYS_APDL_Workspace\\runs\\BI_E2E_W16440_A10_v1"
+    }
+  }
+]

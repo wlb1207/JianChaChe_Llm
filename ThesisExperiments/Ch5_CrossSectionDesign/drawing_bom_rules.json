@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "source_original": "E:\\智能检查车项目\\检查车基本类型及其典型产品CAD图纸2026.3.25\\不伸缩单层检查车\\总图及桁架.dwg",
+  "source_snapshot": "E:\\SolidWorks_CAD_Workspace\\exports\\drawing_reference_20261211\\truss_main.dwg",
+  "source_sha256": "f817c955ae055ba5d7cdc94c47ee5259caa25b493816d393c0d95151be41e887",
+  "scope": "Four fixed-member families: eight central end gussets, two central transverse end links, two longitudinal links per inclined arm, and five end-platform supports per inclined arm. Bay-dependent posts and diagonals are excluded.",
+  "rules": [
+    {
+      "id": "T1_C31",
+      "part_label": "筋板-10X120X110",
+      "quantity": 8,
+      "source_dwg": "总图及桁架.dwg",
+      "label_handle": "335486",
+      "quantity_handle": "335488",
+      "label_position": [
+        2258029.799417353,
+        22719.20719258282,
+        0.0
+      ],
+      "quantity_position": [
+        2259939.523018143,
+        22723.86553726373,
+        0.0
+      ],
+      "relative_part": "桁架1/31-筋板10×120×110.SLDPRT",
+      "quantity_per_group": 8,
+      "group_count": 1
+    },
+    {
+      "id": "T1_C10",
+      "part_label": "方管70X70X5-1280",
+      "quantity": 2,
+      "source_dwg": "总图及桁架.dwg",
+      "label_handle": "33565F",
+      "quantity_handle": "335510",
+      "label_position": [
+        2265072.436462908,
+        26217.87030784693,
+        0.0
+      ],
+      "quantity_position": [
+        2266995.523018143,
+        26223.81305115208,
+        0.0
+      ],
+      "relative_part": "桁架1/10-方管70×70×5×1280.SLDPRT",
+      "quantity_per_group": 2,
+      "group_count": 1
+    },
+    {
+      "id": "T2_C12",
+      "part_label": "方管50X50X5-6187",
+      "quantity": 2,
+      "source_dwg": "总图及桁架.dwg",
+      "label_handle": "30391F",
+      "quantity_handle": "3035E1",
+      "label_position": [
+        2273450.578401992,
+        86120.78779316499,
+        0.0
+      ],
+      "quantity_position": [
+        2275844.514878075,
+        86133.50195097241,
+        0.0
+      ],
+      "relative_part": "桁架2/12-方管50×50×5-6187.SLDPRT",
+      "quantity_per_group": 2,
+      "group_count": 2
+    },
+    {
+      "id": "T2_C21",
+      "part_label": "方管50X50X5-120",
+      "quantity": 5,
+      "source_dwg": "总图及桁架.dwg",
+      "label_handle": "30A71C",
+      "quantity_handle": "3036E8",
+      "label_position": [
+        2273418.047581766,
+        89646.68993970416,
+        0.0
+      ],
+      "quantity_position": [
+        2275844.514878075,
+        89664.01529365683,
+        0.0
+      ],
+      "relative_part": "桁架2/21-方管50×50×5-120.SLDPRT",
+      "quantity_per_group": 5,
+      "group_count": 2
+    }
+  ]
+}

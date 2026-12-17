@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AppOutput Condition="'$(AppOutput)' == ''">E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows</AppOutput>
+    <OutputType>WinExe</OutputType><AssemblyName>PairedV3Probe</AssemblyName>
+    <TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="legacy_cases.json" CopyToOutputDirectory="PreserveNewest" />
+    <AssemblyMetadata Include="V3ProductDir" Value="$(AppOutput)" />
+    <Content Include="$(AppOutput)\Research\Paired\**\*" CopyToOutputDirectory="PreserveNewest" Link="Research\Paired\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(AppOutput)\Research\Storage\*.py" CopyToOutputDirectory="PreserveNewest" Link="Research\Storage\%(Filename)%(Extension)" />
+    <Reference Include="LlmWpfPrototype"><HintPath>$(AppOutput)\LlmWpfPrototype.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

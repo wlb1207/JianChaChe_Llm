@@ -1,0 +1,5 @@
+﻿arm,n_cases,solver_sig_pass,solver_sig_pct,solver_sig_ci95_lo,solver_sig_ci95_hi,exec_fields_pass,exec_fields_pct,exec_fields_ci95_lo,exec_fields_ci95_hi,all_fields_pass,all_fields_pct,all_fields_ci95_lo,all_fields_ci95_hi,numeric_errors_total,semantic_errors_total,invented_required_total,missing_input_recall,mean_latency_s
+rule_desktop_v2,24,20,83.3,64.1,93.3,17,70.8,50.8,85.1,17,70.8,50.8,85.1,2,11,0,6/6,0.0
+gpt-6.1-sol,24,24,100.0,86.2,100.0,23,95.8,79.8,99.3,16,66.7,46.7,82.0,1,7,0,6/6,31.546
+gpt-6-astra,24,24,100.0,86.2,100.0,23,95.8,79.8,99.3,15,62.5,42.7,78.8,1,8,0,6/6,30.236
+gpt-5.6-terra,24,24,100.0,86.2,100.0,23,95.8,79.8,99.3,14,58.3,38.8,75.5,1,10,0,6/6,26.512

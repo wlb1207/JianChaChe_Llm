@@ -126,6 +126,7 @@ public sealed partial class MainViewModel
                 if (IsReleasePanelExpanded) IsReleasePanelExpanded = false;
                 if (IsParameterWorkbenchExpanded) IsParameterWorkbenchExpanded = false;
                 if (IsSideChatPanelExpanded) IsSideChatPanelExpanded = false;
+                if (IsCrossSectionPanelExpanded) IsCrossSectionPanelExpanded = false;
                 RefreshDatabaseCenterData();
             }
         }

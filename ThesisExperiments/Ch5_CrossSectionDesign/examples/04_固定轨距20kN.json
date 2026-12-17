@@ -1,0 +1,24 @@
+{
+  "bridge": {
+    "bottom_width_mm": 7400.0,
+    "deck_total_width_mm": 16420.0,
+    "girder_height_mm": 3400.0,
+    "inspection_targets": [
+      "soffit",
+      "web",
+      "wing_soffit"
+    ],
+    "is_streamlined_box": false,
+    "max_reach_mm": 3300.0,
+    "min_clearance_mm": 150.0,
+    "name": "固定轨距 4600 · 20 kN",
+    "nose_tip_height_mm": null,
+    "rail_gauge_mm": 4600.0,
+    "rail_mode": "fixed",
+    "rated_load_kn": 20.0,
+    "walkway_to_soffit_mm": 2000.0,
+    "web_top_width_mm": 11000.0,
+    "wing_root_thick_mm": 450.0,
+    "wing_tip_thick_mm": 250.0
+  }
+}

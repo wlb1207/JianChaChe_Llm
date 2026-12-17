@@ -130,6 +130,10 @@ public sealed record FiveDomainVerificationReport(
     string ContourShellMidZoomSourcePath = "",
     string ContourShellHatchZoomSourcePath = "")
 {
+    // Local operational status only. Never include paths or storage metadata
+    // in the persisted mechanical data or the model's engineering context.
+    internal string ArchiveNote { get; init; } = "";
+
     public FiveDomainSimulationRecord ToPersistedRecord(
         string? contourDisplacementRelPath = null,
         string? contourStressRelPath = null,
@@ -219,6 +223,7 @@ public sealed record FiveDomainVerificationReport(
         ComplianceNotes = [.. ComplianceNotes],
         CaseDirectory = CaseDirectory,
         DbFilePath = DbFilePath,
+        Lc2FigureHashes = Succeeded ? Lc2ContourSet.Archive(CaseDirectory) : [],
         ContourDisplacementRelativePath = contourDisplacementRelPath ?? string.Empty,
         ContourStressRelativePath = contourStressRelPath ?? string.Empty,
         ContourFatigueRelativePath = contourFatigueRelPath ?? string.Empty,
@@ -487,7 +492,7 @@ public sealed record FiveDomainVerificationReport(
 public static class FiveDomainApdlVerificationService
 {
     public const string ReviewedTemplateRelativePath = @"Templates\jc_gd_ng_5domain_verified.inp";
-    public const string ReviewedTemplateSha256 = "2A8DB0652955301BF8AE75B41A0A187D6C9495A710BF51DB0D517D955A1D8AD7";
+    public const string ReviewedTemplateSha256 = "5F9BE4ED026D4887E99DAE2EC0BE43E4A4F90CEEF1C979957B9106AE78DE9C1D";
 
     private const double BaselineMassKg = 5587.65;
     private const double AllowableComboAMpa = 239.9;
@@ -801,8 +806,7 @@ public static class FiveDomainApdlVerificationService
     }
 
     /// <summary>
-    /// Chooses an isolated APDL scratch run directory strictly off C: whenever a non-C: workspace drive exists,
-    /// while remaining fully portable across machines and never overlapping ProtectedPaths.
+    /// The E: workspace is required. Never fall back to a profile, F: or another disk.
     /// </summary>
     public static string ResolveIsolatedRunRoot(IEnumerable<string>? protectedPaths = null)
     {
@@ -810,44 +814,10 @@ public static class FiveDomainApdlVerificationService
             .Where(p => !string.IsNullOrWhiteSpace(p) && Path.IsPathFullyQualified(p))
             .Select(p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)))
             .ToArray();
-
-        try
-        {
-            var nonCDrives = DriveInfo.GetDrives()
-                .Where(d => d.IsReady && d.DriveType == DriveType.Fixed &&
-                            !d.Name.StartsWith("C:", StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-
-            foreach (var d in nonCDrives)
-            {
-                var existingWs = Path.Combine(d.RootDirectory.FullName, "ANSYS_APDL_Workspace");
-                if (Directory.Exists(existingWs))
-                {
-                    var candidate = Path.Combine(existingWs, "runs", "app_inloop");
-                    if (!OverlapsAny(candidate, protectedFull))
-                    {
-                        return candidate;
-                    }
-                }
-            }
-
-            foreach (var d in nonCDrives)
-            {
-                var candidate = Path.Combine(d.RootDirectory.FullName, "SanliuApdlRuns", "app_inloop");
-                if (!OverlapsAny(candidate, protectedFull))
-                {
-                    return candidate;
-                }
-            }
-        }
-        catch
-        {
-        }
-
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SanliuBridgeCar",
-            "ApdlFiveDomainRuns");
+        var candidate = SolverResultArchive.RequireLocal(Path.Combine(SolverResultArchive.RunsRoot, "app_inloop"));
+        if (OverlapsAny(candidate, protectedFull))
+            throw new InvalidOperationException("E 盘仿真目录与受保护目录重叠，已停止写入。");
+        return candidate;
     }
 
     private static readonly string[] ForceLiveAnsysMarkers =
@@ -1213,6 +1183,8 @@ public static class FiveDomainApdlVerificationService
         };
 
         var activeDb = experienceDb ?? (customRunner is null ? TryResolveDefaultDb() : null);
+        int expectedPngCount = Lc2ContourSet.Names.Length + (request.IncludeFatigue ? 1 : 0)
+            + (request.IncludeShellContours ? 4 : 0) + (request.IncludeModal ? 3 : 0);
 
         // Loop 1 (Fast Path): Optional deterministic SHA-256 parameter-fingerprint cache hit
         // Enforces 5-zone SHELL181 LC7 completeness AND exact/re-evaluated FatigueWorkClass parity!
@@ -1226,7 +1198,7 @@ public static class FiveDomainApdlVerificationService
                 requireShellLc7: true,
                 recordHitIfFound: false);
             if (cached is not null &&
-                (!request.RenderContours || File.Exists(cached.ContourDispPath) || File.Exists(cached.ContourStressPath)))
+                (!request.RenderContours || Lc2ContourSet.Complete(cached.CaseDirectory, expectedPngCount)))
             {
                 var cachedLc7 = EvaluateShellLc7(cached, normPlate.AllowableComboAMpa, requireShellModel: true);
                 DualStandardFatigueReport? cachedFatigue = null;
@@ -1328,10 +1300,11 @@ public static class FiveDomainApdlVerificationService
         }
 
         stopwatch.Stop();
+        var verificationMs = Math.Max(0L, stopwatch.ElapsedMilliseconds - runResult.ArchiveElapsedMs);
 
         if (!runResult.Succeeded)
         {
-            return CreateFailedReport(request, stopwatch.ElapsedMilliseconds, runResult.Message);
+            return CreateFailedReport(request, verificationMs, runResult.Message);
         }
 
         var map = runResult.Metrics.ToDictionary(m => m.Name, m => m.Value, StringComparer.OrdinalIgnoreCase);
@@ -1450,12 +1423,36 @@ public static class FiveDomainApdlVerificationService
         var modal2Png = string.Empty;
         var modal3Png = string.Empty;
 
+        // LC2_GALLERY_V2 adds five views after 000/001, before optional fatigue, LC7 and modes.
+        if (request.RenderContours && Lc2ContourSet.IsCurrent(caseDir))
+        {
+            if (!Lc2ContourSet.Complete(caseDir, expectedPngCount))
+                return CreateFailedReport(request, verificationMs, "云图序列缺失或数量异常，已阻止图片错位。");
+            int index = Lc2ContourSet.Names.Length;
+            if (request.IncludeFatigue) fatiguePng = ProbePng(index++);
+            if (request.IncludeShellContours)
+            {
+                shellArchPng = ProbePng(index++);
+                shellMidZoomPng = ProbePng(index++);
+                shellHatchZoomPng = ProbePng(index++);
+                walkwayLc7Png = ProbePng(index++);
+            }
+            if (request.IncludeModal)
+            {
+                modalPng = ProbePng(index++);
+                modal2Png = ProbePng(index++);
+                modal3Png = ProbePng(index);
+            }
+        }
+        else if (request.RenderContours && customRunner is null)
+            return CreateFailedReport(request, verificationMs, "当前求解未写入云图版本标识，已阻止混用历史图片。");
+        // Legacy test fixtures and imported runs only.
         // Dynamic deterministic PNG indexing:
         // - Unified 29-plate runs (shell_elems > 0 & IncludeShellContours):
         //     * 4-plot APDL standard: 000=Disp, 001=Stress, [Fatigue], [FullMesh, MidZoom, HatchZoom, WalkwayLC7], [Mode1, Mode2, Mode3]
         //     * 2-plot legacy mock:   000=Disp, 001=Stress, [Fatigue], [FullMesh, WalkwayLC7], [Mode1, Mode2, Mode3]
         // - Legacy / fake-runner fixtures (shell_elems == 0): preserve exact 000..005 legacy mapping for 100% backward compatibility!
-        if (shellElems > 0 && request.IncludeShellContours && request.RenderContours)
+        else if (shellElems > 0 && request.IncludeShellContours && request.RenderContours)
         {
             var nextIdx = 2;
             if (request.IncludeFatigue)
@@ -1549,7 +1546,7 @@ public static class FiveDomainApdlVerificationService
             ScenarioTag: request.ScenarioTag,
             TargetParameters: request.TargetParameters,
             CorrosionLevel: request.CorrosionLevel,
-            ElapsedMs: stopwatch.ElapsedMilliseconds,
+            ElapsedMs: verificationMs,
             MassTotalKg: massTotal,
             DeltaMassKg: deltaMass,
             DeltaMassPct: deltaMassPct,
@@ -1625,7 +1622,10 @@ public static class FiveDomainApdlVerificationService
             ModalDataComplete: modalAudit.HasModalData,
             ModalResonancePassed: modalAudit.ResonancePassed,
             ContourShellMidZoomSourcePath: shellMidZoomPng,
-            ContourShellHatchZoomSourcePath: shellHatchZoomPng);
+            ContourShellHatchZoomSourcePath: shellHatchZoomPng)
+        {
+            ArchiveNote = runResult.ArchiveNote
+        };
 
         // Loop 1 + 2: Automatically ingest real solve into SQLite experience bank + surrogate MAPE log
         if (activeDb is not null)
@@ -2046,6 +2046,29 @@ public static class FiveDomainApdlVerificationService
             return false;
         }
 
+        // A stale-looking lock can still belong to a running solver or a viewer.
+        // Do not touch macros or try to recreate a disconnected WLB result.
+        var lockPath = Path.Combine(caseDirectory, "truss_case.lock");
+        if (File.Exists(lockPath))
+        {
+            message = "算例存在 truss_case.lock，请先确认求解或查看进程是否仍在运行。已保留锁文件和原始结果。";
+            return false;
+        }
+        try
+        {
+            using var result = File.OpenRead(Path.Combine(caseDirectory, "truss_case.rst"));
+            if (result.ReadByte() < 0)
+            {
+                message = "该算例的 truss_case.rst 为空，请核对求解日志和归档记录。";
+                return false;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            message = "无法读取 truss_case.rst。若已归档，请将 WLB 接回 F 盘后重试。也可在“归档记录”中核验原路径。";
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(solverExecutablePath) || !File.Exists(solverExecutablePath))
         {
             message = "未找到本机 ANSYS Mechanical APDL 可执行程序，无法直接拉起 GUI。";
@@ -2054,6 +2077,7 @@ public static class FiveDomainApdlVerificationService
 
         try
         {
+            caseDirectory = SolverResultArchive.RequireLocal(caseDirectory);
             var binDir = Path.GetDirectoryName(solverExecutablePath)!;
             var wrapper = ApdlBatchRunner.ResolveVersionedBatchWrapper(binDir, FileVersionInfo.GetVersionInfo(solverExecutablePath).FileVersion)
                           ?? solverExecutablePath;
@@ -2194,19 +2218,13 @@ public static class FiveDomainApdlVerificationService
             ]);
             File.WriteAllText(Path.Combine(caseDirectory, "start.ans"), startAns, Encoding.ASCII);
 
-            // Clean up any stale lock file left by an earlier closed/aborted GUI session so no lock modal blocks startup
-            var lockPath = Path.Combine(caseDirectory, "truss_case.lock");
-            if (File.Exists(lockPath))
-            {
-                try { File.Delete(lockPath); } catch { }
-            }
-
             var psi = new ProcessStartInfo
             {
                 FileName = wrapper,
                 WorkingDirectory = caseDirectory,
                 UseShellExecute = false
             };
+            SolverResultArchive.UseLocalScratch(psi, caseDirectory);
             psi.ArgumentList.Add("-g");
             psi.ArgumentList.Add("-s");
             psi.ArgumentList.Add("read");

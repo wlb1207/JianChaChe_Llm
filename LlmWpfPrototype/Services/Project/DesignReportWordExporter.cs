@@ -86,7 +86,9 @@ public static partial class DesignReportWordExporter
     {
         Directory.CreateDirectory(outputDirectory);
         var safeName = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
-        var reportPath = Path.Combine(outputDirectory, $"{safeName}-{DateTime.Now:yyyyMMdd-HHmmss}.docx");
+        var label = $"{safeName}-{DateTime.Now:yyyyMMdd-HHmmssfff}";
+        var reportPath = Path.Combine(outputDirectory, label + ".docx");
+        if (File.Exists(reportPath)) reportPath = Path.Combine(outputDirectory, $"{label}-{Guid.NewGuid():N}.docx");
         BuildDocumentCore(project, conversations, reportPath, isBlankTemplate: false, boundSimulation);
         return reportPath;
     }
@@ -167,6 +169,7 @@ public static partial class DesignReportWordExporter
     }
 
     private static bool HasAnyLiveContour(FiveDomainSimulationRecord s) =>
+        s.Lc2FigureHashes is { Length: 7 } ||
         !string.IsNullOrWhiteSpace(s.ContourDisplacementRelativePath) ||
         !string.IsNullOrWhiteSpace(s.ContourStressRelativePath) ||
         !string.IsNullOrWhiteSpace(s.ContourFatigueRelativePath) ||
@@ -210,7 +213,23 @@ public static partial class DesignReportWordExporter
                         r.FatigueWorkClass).Count == 0);
         }
 
-        var unverifiedCurrentScheme = !isBlankTemplate && latestSim is null;
+        var csSnap = isBlankTemplate ? null : project.CrossSectionDesign;
+        var csInnerDeltaMm = csSnap is null
+            ? 0.0
+            : CrossSectionEnvelopeService.FixedInnerDeltaMm(csSnap.N1, csSnap.RailMode, csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm);
+        var isVariableSpan = csSnap is not null && (
+            csSnap.N1 != CrossSectionEnvelopeService.BaseN1 ||
+            csSnap.N2 != CrossSectionEnvelopeService.BaseN2 ||
+            Math.Abs(csInnerDeltaMm) > 1e-6 ||
+            Math.Abs(csSnap.ArmDeltaMm) > 1e-6);
+        var hasCrossSectionApdl = csSnap is { ApdlVerified: true };
+        if (isVariableSpan) latestSim = null;
+
+        var plateCount = csSnap is null ? 29 : 7 + 2 * (11 + (int)Math.Floor(1220.0 * (csSnap.N2 - 5) / 509.55));
+        var useSectionResults = hasCrossSectionApdl && latestSim is null;
+        var sectionFigures = useSectionResults ? CrossSectionFigures.Load(csSnap, fiveState) : null;
+
+        var unverifiedCurrentScheme = !isBlankTemplate && latestSim is null && !hasCrossSectionApdl;
         var hasUnmatchedHistoricalRuns = unverifiedCurrentScheme && project.FiveDomainSimulations is { Count: > 0 };
 
         FiveDomainSimulationRecord? modalRun = null;
@@ -244,7 +263,7 @@ public static partial class DesignReportWordExporter
 
         var boundCaseId = latestSim is not null
             ? (!string.IsNullOrWhiteSpace(latestSim.CaseLabel) ? latestSim.CaseLabel : latestSim.SchemeLabel)
-            : (isBlankTemplate ? "母型基准参考" : "当前方案待计算");
+            : (useSectionResults ? $"({csSnap!.N1},{csSnap.N2})" : isBlankTemplate ? "母型基准参考" : "当前方案待计算");
         var activeStandingN = latestSim?.Parameters.StandingLoadN > 100.0
             ? latestSim.Parameters.StandingLoadN
             : (fiveState.StandingLoadN > 100.0 ? fiveState.StandingLoadN : 3500.0);
@@ -265,9 +284,20 @@ public static partial class DesignReportWordExporter
             string.Equals(guardMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(plateMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase);
         var materialProfileSummary = VehicleMaterialCatalogService.FormatMaterialProfileCompact(fiveState);
+        var activeRailGaugeM = csSnap is { CarRailGaugeMm: > 1000.0 } ? csSnap.CarRailGaugeMm / 1000.0 : RailGaugeM;
+        var activeCantileverM = csSnap is { CarCantileverLenMm: > 1000.0 } ? csSnap.CarCantileverLenMm / 1000.0 : CantileverLengthM;
+        var activeTotalSpanM = csSnap is { CarTrueWidthMm: > 5000.0 }
+            ? csSnap.CarTrueWidthMm / 1000.0
+            : (double)(profile.Vehicle.TotalSpanMm / 1000m);
+        var spanLabelTag = csSnap is not null ? $"({csSnap.N1},{csSnap.N2})" : string.Empty;
+
         var deflRatioLabel = isAluminumTruss ? "L'/250" : "L'/400";
-        var liveDeflLimitMm = matVal.CantileverLiveDeflectionLimitMm;
-        var totalDeflLimitMm = matVal.CantileverTotalDeflectionLimitMm;
+        var liveDeflLimitMm = csSnap is not null
+            ? (csSnap.ApdlLimCantMm > 1.0 ? csSnap.ApdlLimCantMm : Math.Round(activeCantileverM * 1000.0 / (isAluminumTruss ? 250.0 : 400.0), 2))
+            : matVal.CantileverLiveDeflectionLimitMm;
+        var totalDeflLimitMm = csSnap is not null
+            ? Math.Round(activeCantileverM * 1000.0 / (isAluminumTruss ? 200.0 : 300.0), 2)
+            : matVal.CantileverTotalDeflectionLimitMm;
         var sLimAStd = trussMat.AllowableComboAMpa;
         var sLimACon = trussMat.ConservativeComboAMpa;
         var sLimBStd = trussMat.AllowableComboBMpa;
@@ -290,11 +320,15 @@ public static partial class DesignReportWordExporter
             : $"文件编号：{docCode} · 版本 {versionOrReleaseTag}";
 
         // Determine active mass & governing FEA numbers for deterministic mechanics chapters (Ch 3, 5, 6, 8)
-        var massSuspKg = latestSim?.MassTotalKg > 100 ? latestSim.MassTotalKg : fiveCal.Baseline.MassTotalKg;
+        var massSuspKg = latestSim?.MassTotalKg > 100
+            ? latestSim.MassTotalKg
+            : (hasCrossSectionApdl && csSnap!.ApdlMassTotKg > 100 ? csSnap.ApdlMassTotKg : fiveCal.Baseline.MassTotalKg);
         var massVehKg = latestSim?.MassVehicleKg > 100 ? latestSim.MassVehicleKg : massSuspKg + 498.69;
         var ratedLiveKg = latestSim?.Parameters.RatedLiveLoadKg > 100
             ? latestSim.Parameters.RatedLiveLoadKg
-            : (fiveState.RatedLiveLoadKg > 100 ? fiveState.RatedLiveLoadKg : 1600.0);
+            : (csSnap is { RatedLoadKn: > 1.0 }
+                ? Math.Round(csSnap.RatedLoadKn * 1000.0 / GravityMs2, 0)
+                : (fiveState.RatedLiveLoadKg > 100 ? fiveState.RatedLiveLoadKg : 1600.0));
         var activeWindPa = latestSim?.Parameters.WindPressurePa > 10.0
             ? latestSim.Parameters.WindPressurePa
             : (fiveState.WindPressurePa > 10.0 ? fiveState.WindPressurePa : DefaultWindPressurePa);
@@ -302,16 +336,24 @@ public static partial class DesignReportWordExporter
         var (corrDisplayLabel, corrMinWallMm) = DescribeCorrosionCondition(
             latestSim?.Parameters.CorrosionLevel ?? fiveState.CorrosionLevel,
             trussMat);
-        var lc1Stress = latestSim?.Lc1StressMpa > 0 ? latestSim.Lc1StressMpa : fiveCal.Baseline.Lc1StressMpa;
-        var lc1Defl = latestSim?.Lc1DeflectionMm > 0 ? latestSim.Lc1DeflectionMm : fiveCal.Baseline.Lc1DeflectionMm;
-        var lc2Stress = latestSim?.Lc2StressMpa > 0 ? latestSim.Lc2StressMpa : fiveCal.Baseline.Lc2StressMpa;
-        var lc2Defl = latestSim?.Lc2DeflectionMm > 0 ? latestSim.Lc2DeflectionMm : fiveCal.Baseline.Lc2DeflectionMm;
-        var lc2WindSway = latestSim?.Lc2WindSwayMm > 0 ? latestSim.Lc2WindSwayMm : fiveCal.Baseline.Lc2WindSwayMm;
-        var lc4Stress = latestSim?.Lc4StressMpa > 0 ? latestSim.Lc4StressMpa : fiveCal.Baseline.Lc4StaticStressMpa;
-        var lc5LiveDefl = latestSim?.Lc5LiveDeflectionMm > 0 ? latestSim.Lc5LiveDeflectionMm : fiveCal.Baseline.Lc5LiveDeflectionMm;
+        var lc1Stress = sectionFigures?.Lc1Stress ?? (latestSim?.Lc1StressMpa > 0 ? latestSim.Lc1StressMpa : fiveCal.Baseline.Lc1StressMpa);
+        var lc1Defl = sectionFigures?.Lc1Deflection ?? (latestSim?.Lc1DeflectionMm > 0 ? latestSim.Lc1DeflectionMm : fiveCal.Baseline.Lc1DeflectionMm);
+        var lc2Stress = latestSim?.Lc2StressMpa > 0
+            ? latestSim.Lc2StressMpa
+            : (hasCrossSectionApdl && csSnap!.ApdlLc2SmainMpa > 0 ? csSnap.ApdlLc2SmainMpa : fiveCal.Baseline.Lc2StressMpa);
+        var lc2Defl = latestSim?.Lc2DeflectionMm > 0
+            ? latestSim.Lc2DeflectionMm
+            : (hasCrossSectionApdl && csSnap!.ApdlLc2UyTipMm > 0 ? csSnap.ApdlLc2UyTipMm : fiveCal.Baseline.Lc2DeflectionMm);
+        var lc2WindSway = sectionFigures?.Lc2Sway ?? (latestSim?.Lc2WindSwayMm > 0 ? latestSim.Lc2WindSwayMm : fiveCal.Baseline.Lc2WindSwayMm);
+        var lc4Stress = sectionFigures?.Lc4Stress ?? (latestSim?.Lc4StressMpa > 0 ? latestSim.Lc4StressMpa : fiveCal.Baseline.Lc4StaticStressMpa);
+        var lc5LiveDefl = latestSim?.Lc5LiveDeflectionMm > 0
+            ? latestSim.Lc5LiveDeflectionMm
+            : (hasCrossSectionApdl && csSnap!.ApdlLc5UyTipMm > 0 ? csSnap.ApdlLc5UyTipMm : fiveCal.Baseline.Lc5LiveDeflectionMm);
         var dataBasisTag = latestSim is not null
             ? $"本轮绑定实算（{latestSim.SchemeLabel}，算例编号 {boundCaseId}）"
-            : (isBlankTemplate ? "母型基准标定（70×70×5 mm）" : "当前方案尚未完成 ANSYS 实算（待计算）");
+            : (hasCrossSectionApdl
+                ? $"跨断面变节数参数化 ANSYS 18.0 实算（({csSnap!.N1},{csSnap.N2})，0 报错）"
+                : (isBlankTemplate ? "母型基准标定（70×70×5 mm）" : "当前方案尚未完成 ANSYS 实算（待计算）"));
 
         var body = new XElement(W + "body");
 
@@ -353,7 +395,7 @@ public static partial class DesignReportWordExporter
         body.Add(CreateParagraph(string.Empty, spaceBefore: 600, spaceAfter: 120));
         body.Add(CreateParagraph("桥梁检查车结构设计计算说明书",
             fontSizeHalfPt: 44, bold: true, colorHex: "000000", align: "center", spaceAfter: 140, useHeiTi: true));
-        body.Add(CreateParagraph($"（{profile.Vehicle.StandardModelCode} 型不可伸缩单层梁底固定轨道式 · 总跨 {profile.Vehicle.TotalSpanMm / 1000m:0.00} m / 双侧 {profile.Vehicle.CantileverLengthMm / 1000m:0.00} m 悬臂）",
+        body.Add(CreateParagraph($"（{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型不可伸缩单层梁底轨道式 · 总跨 {activeTotalSpanM:0.00} m / 轨距 {activeRailGaugeM:0.00} m / 双侧 {activeCantileverM:0.00} m 悬臂）",
             fontSizeHalfPt: 22, bold: false, colorHex: "000000", align: "center", spaceAfter: 260));
 
         body.Add(CreateTable(
@@ -439,8 +481,11 @@ public static partial class DesignReportWordExporter
         body.Add(CreateHeading1("第一章  工程概况、设计依据与材料许用指标"));
         body.Add(CreateHeading2("1.1 车型总体概况与核心技术参数"));
         body.Add(CreateParagraph(
-            $"本计算说明书校核对象为 {profile.Vehicle.StandardModelCode} 型{profile.Vehicle.VehicleName}，采用梁底固定双轨道悬挂支承，整车桁架总跨度 {profile.Vehicle.TotalSpanMm / 1000m:0.00} m，双轨道支座中心距 {RailGaugeM:0.00} m，左右两侧各设 {CantileverLengthM:0.00} m 对称大悬臂作业桁架及端部爬梯塔架。当前分部位选材方案：{materialProfileSummary}（主桁架 {trussMat.Code} 闭口方矩管，上部固定/活动门架 {portalMat.Code} H150 型钢，走道花纹板 {plateMat.Code}）。",
-            fontSizeHalfPt: 19, colorHex: "1E293B", spaceAfter: 80));
+            $"本计算说明书校核对象为 {profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型{profile.Vehicle.VehicleName}，采用梁底双轨道悬挂支承，整车桁架总跨度 {activeTotalSpanM:0.00} m，双轨道支座中心距 {activeRailGaugeM:0.00} m，左右两侧各设 {activeCantileverM:0.00} m 对称大悬臂作业桁架及端部爬梯塔架。当前分部位选材方案：{materialProfileSummary}（主桁架 {trussMat.Code} 闭口方矩管，上部固定/活动门架 {portalMat.Code} H150 型钢，走道花纹板 {plateMat.Code}）。",
+            fontSizeHalfPt: 19, colorHex: "1E293B", spaceAfter: 60));
+        body.Add(CreateParagraph(
+            "【口径与适用边界声明】① 质量口径：有限元 APDL 模型质量仅计主承重桁架及显式走道板/配重（母型基准约 6.64 t，不含行走小车、连接螺栓及全部细部附件），与 SolidWorks 全装配三维实体估算总重（母型约 7.73 t）口径不同，不得直接混同为整机悬吊总重验收；② 规范适用边界：本结构母型源于盘龙柳江特大桥双线铁路梁检查车（JC4.2.0），面向公路箱梁变型研究时参照推荐行标 JT/T 1430—2022 开展条件校核。",
+            fontSizeHalfPt: 17, colorHex: "475569", spaceAfter: 80));
         if (unverifiedCurrentScheme)
         {
             var isoMsg = hasUnmatchedHistoricalRuns
@@ -452,26 +497,104 @@ public static partial class DesignReportWordExporter
         body.Add(CreateTable(
             ["技术参数项", "设计取值", "技术参数项", "设计取值"],
             [
-                ["行业标准车型代号", $"{profile.Vehicle.StandardModelCode}（JT/T 1430—2022）", "桁架总跨 / 支座轨距", $"{profile.Vehicle.TotalSpanMm / 1000m:0.00} m / {RailGaugeM:0.00} m"],
-                ["单侧最大悬臂长度 L'", $"{CantileverLengthM:0.00} m（双侧对称）", "工作通道有效净宽", $"{upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm（≥ 800 mm）"],
+                ["行业标准车型代号", $"{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")}（JT/T 1430—2022）", "桁架总跨 / 支座轨距", $"{activeTotalSpanM:0.00} m / {activeRailGaugeM:0.00} m"],
+                ["单侧最大悬臂长度 L'", $"{activeCantileverM:0.00} m（双侧对称）", "工作通道有效净宽", $"{upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm（≥ 800 mm）"],
                 ["额定工作活载荷 P_Q", $"{ratedLiveKg:0} kg（{ratedLiveKg * GravityMs2 / 1000.0:0.00} kN）", "工作风级 / 计算风压", $"{windGradeLabel}（约 {windSpeedMs:0.0} m/s）"],
-                ["悬挂结构计算总重", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massSuspKg:0.0} kg（含走道板）", "整车含上部门架总重", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massVehKg:0.0} kg（含 {portalMat.Code} H150 门架）"],
+                ["APDL 悬挂结构质量", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massSuspKg:0.0} kg（有限元口径）", "含门架结构估算质量", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massVehKg:0.0} kg（不含行走/附件）"],
                 ["分部位主体材质配置", $"{trussMat.Code}桁架 / {portalMat.Code}门架 / {plateMat.Code}板", "悬臂纯活载挠度限值", $"≤ {liveDeflLimitMm:0.00} mm（JT/T 1430 {deflRatioLabel}）"],
                 ["结构腐蚀防护环境", isBlankTemplate ? "【默认：中等腐蚀 / 请按桥位核实】" : corrDisplayLabel, "结构疲劳利用等级", fatigueRun is not null ? $"{fatigueRun.FatigueWorkClass} 级（GB/T 3811）" : $"{activeFatigueClass} 级（GB/T 3811）"]
             ],
             colWidthsDxa: [2150, 2450, 2150, 2450]));
 
-        // Embed authentic SolidWorks 3D Assembly Isometric View + 8-Zone Structural Partition Schematic directly in Ch. 1.1
-        var swIsoAsset = ResolveBundledAssetPath("CalculationBook", isAluminumTruss ? "sw_aluminum_iso.png" : "sw_steel_iso.png")
+        // Embed live project SolidWorks 3D CAD screenshot first; if unavailable, label static baseline schematic explicitly
+        var liveCadIsoPng = isBlankTemplate
+            ? null
+            : (ConvertImageToTempPngIfNeeded(csSnap?.CadIsoImagePath, ctx)
+               ?? ConvertImageToTempPngIfNeeded(project.LatestCadIsoImagePath, ctx));
+        var swIsoAsset = liveCadIsoPng
+                         ?? ResolveBundledAssetPath("CalculationBook", isAluminumTruss ? "sw_aluminum_iso.png" : "sw_steel_iso.png")
                          ?? ResolveBundledAssetPath("Hero", isAluminumTruss ? "vehicle_3d_aluminum.png" : "vehicle_3d_steel.png");
         if (!string.IsNullOrWhiteSpace(swIsoAsset))
         {
-            var swImg = ctx.RegisterImage(
-                swIsoAsset,
-                $"SolidWorks 三维实体总装等轴测模型图（JC-GD-NG，主桁架 {trussMat.Code} · 门架 {portalMat.Code} · 走道板 {plateMat.Code}）",
-                "图谱_SolidWorks整车三维总装");
+            var isLiveCadIso = !string.IsNullOrWhiteSpace(liveCadIsoPng);
+            var swCaption = isLiveCadIso
+                ? $"本方案 SolidWorks 实测重建三维实体总装等轴测图（JC-GD-NG {spanLabelTag}，主桁架 {trussMat.Code} · 门架 {portalMat.Code} · 走道板 {plateMat.Code}）"
+                : (isVariableSpan || unverifiedCurrentScheme
+                    ? $"母型基准三维总装结构示意图（当前方案尚未生成 SolidWorks 实拍三维截图，不代表改型后最新实体外形）"
+                    : $"SolidWorks 三维实体总装等轴测模型图（JC-GD-NG，主桁架 {trussMat.Code} · 门架 {portalMat.Code} · 走道板 {plateMat.Code}）");
+            var swImg = ctx.RegisterImage(swIsoAsset, swCaption, "图谱_SolidWorks整车三维总装");
             AppendBookmarkedFigure(body, swImg, ctx, maxWidthEmu: 5_400_000L, maxHeightEmu: 3_250_000L);
-            ctx.RegisterIndexEntry("三维模型", "SolidWorks 整车三维总装模型图", $"{trussMat.Code}/{portalMat.Code}/{plateMat.Code}", "SW_3D_ASM", swImg.BookmarkName!, "1.1 节");
+            ctx.RegisterIndexEntry("三维模型", isLiveCadIso ? "本方案 SolidWorks 实拍三维模型图" : "SolidWorks 整车三维总装模型图", $"{trussMat.Code}/{portalMat.Code}/{plateMat.Code}", "SW_3D_ASM", swImg.BookmarkName!, "1.1 节");
+        }
+
+        if (csSnap is not null)
+        {
+            body.Add(CreateHeading2("1.1.2 跨桥梁断面匹配与二维几何包络预筛校核"));
+            body.Add(CreateParagraph(
+                $"目标桥梁断面：{csSnap.BridgeName}（箱梁底宽 {csSnap.BottomWidthMm:0.#} mm，桥面总宽 {csSnap.DeckTotalWidthMm:0.#} mm，梁高 {csSnap.GirderHeightMm:0.#} mm，踏板距梁底净高 {csSnap.WalkwayToSoffitMm:0.#} mm，布轨模式 {csSnap.RailMode}）。" +
+                $"经 v2.2 原图轨顶高差（28b 轨道吊挂偏置 180 mm）校准后的 30 组 (N1, N2) 二维几何包络预筛，选定构型 ({csSnap.N1}, {csSnap.N2})。",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 50));
+            var innerDeltaMm = CrossSectionEnvelopeService.FixedInnerDeltaMm(csSnap.N1, csSnap.RailMode, csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm);
+            string railBasis;
+            if (csSnap.RailMode == "fixed")
+            {
+                if (Math.Abs(innerDeltaMm) > 1e-6 && csSnap.N1 >= 3)
+                {
+                    var bays = Enumerable.Repeat(1050.0, csSnap.N1).ToArray();
+                    var mid = csSnap.N1 / 2;
+                    if (csSnap.N1 % 2 == 0) { bays[mid - 1] = 1050.0 + innerDeltaMm; bays[mid] = 1050.0 + innerDeltaMm; }
+                    else { bays[mid - 1] = 1050.0 + innerDeltaMm; bays[mid + 1] = 1050.0 + innerDeltaMm; }
+                    var bayText = string.Join("/", bays.Select(v => v.ToString("0.#", CultureInfo.InvariantCulture)));
+                    railBasis = $"锁定轨距 {csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm:0.0} mm（对称内跨连续补偿 ΔL={innerDeltaMm:+0.#;-0.#;0} mm，中跨分节 [{bayText}] mm）";
+                }
+                else
+                {
+                    railBasis = $"锁定轨距 {csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm:0.0} mm (±1 mm 名义对齐)";
+                }
+            }
+            else
+            {
+                railBasis = "自由布轨（距梁底边 ≥ 600 mm 研究假设）";
+            }
+            var minClearReq = csSnap.MinClearanceRequirementMm > 0 ? csSnap.MinClearanceRequirementMm : 150.0;
+            var maxReachReq = csSnap.MaxReachRequirementMm > 0 ? csSnap.MaxReachRequirementMm : 3300.0;
+            var armText = Math.Abs(csSnap.ArmDeltaMm) > 1e-6
+                ? $"（斜臂每侧连续微调 {csSnap.ArmDeltaMm:+0.#;-0.#;0} mm）"
+                : string.Empty;
+            var csRows = new List<string[]>
+            {
+                new[] { "中跨/斜臂节数 (N1, N2)", $"({csSnap.N1}, {csSnap.N2}){armText}", "32° 对称模板 N1∈[3..5], N2∈[4..6]", csSnap.IsGeometryFeasible ? "几何通过" : "存在几何冲突" },
+                new[] { "车体轨距 / 轨道模式", $"{csSnap.CarRailGaugeMm:0.0} mm ({csSnap.RailMode})", railBasis, "已核验" },
+                new[] { "桥-车最小防撞净距", $"{csSnap.MinClearanceMm:+0.0;-0.0;0.0} mm", $"≥ {minClearReq:0.#} mm（当前任务包络下限）", csSnap.MinClearanceMm >= minClearReq - 1e-6 ? "满足" : "超限" },
+                new[] { "目标区最远检修覆盖距", $"{csSnap.WorstReachMm:0.0} mm（{csSnap.WorstReachZone}）", $"≤ {maxReachReq:0.#} mm（当前任务可达上限）", csSnap.WorstReachMm <= maxReachReq + 1e-6 ? "满足" : "超限" },
+                new[] { "端塔净距 / 平台-桥面高差", $"端塔隙 {csSnap.TowerEdgeGapMm:0.0} mm / 高差 {csSnap.PlatformMinusDeckYMm:+0.0;-0.0;0.0} mm", "端塔隙 ≤ 1800 mm；高差仅作登临提示", string.IsNullOrWhiteSpace(csSnap.AccessAdvisory) ? "正常" : "需复核登临" },
+                new[] { "SolidWorks 变型重建状态", csSnap.CadRebuilt ? $"已重建，全钢估算 {csSnap.CadEstMassKg:0.0} kg" : "尚未执行本跨度 CAD 重建", "全装配口径与 APDL 梁壳口径分离", csSnap.CadRebuilt ? csSnap.CadAcceptanceStatusText : "待 CAD 重建" }
+            };
+            if (csSnap.CadBRepWidthMm.HasValue && csSnap.CadBRepHeightMm.HasValue)
+            {
+                var dw = csSnap.CadBRepWidthMm.Value - csSnap.CarTrueWidthMm;
+                var dh = csSnap.CadBRepHeightMm.Value - csSnap.CarTrueHeightMm;
+                csRows.Add([
+                    "三维 B-Rep 实测外廓复核",
+                    $"宽 {csSnap.CadBRepWidthMm.Value:0.0} mm / 高 {csSnap.CadBRepHeightMm.Value:0.0} mm",
+                    $"相对二维代理差：ΔW={dw:+0.0;-0.0;0.0} mm，ΔH={dh:+0.0;-0.0;0.0} mm",
+                    Math.Abs(dw) <= 25.0 && Math.Abs(dh) <= 25.0 ? "实测一致" : "须复核差值"
+                ]);
+            }
+            body.Add(CreateTable(
+                ["跨断面匹配校核项", "当前方案取值", "校核边界 / 依据", "预筛结论"],
+                csRows,
+                colWidthsDxa: [2150, 2350, 2900, 1800]));
+            var csEnvPng = RenderCrossSectionEnvelopeDiagram(csSnap, fiveState.UpperH, ctx);
+            if (!string.IsNullOrWhiteSpace(csEnvPng))
+            {
+                var envImg = ctx.RegisterImage(
+                    csEnvPng,
+                    $"目标桥梁断面（{csSnap.BridgeName}）与选定检查车 ({csSnap.N1},{csSnap.N2}) 二维对称包络适配图（含门架、180 mm 吊挂 28b 轨道及 1.30 m 出入口踏板）",
+                    "图谱_跨桥梁断面二维适配图");
+                AppendBookmarkedFigure(body, envImg, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_300_000L);
+                ctx.RegisterIndexEntry("跨断面适配", $"桥梁断面与 ({csSnap.N1},{csSnap.N2}) 二维适配图", $"净距 {csSnap.MinClearanceMm:+0.0;-0.0;0.0} mm / 覆盖 {csSnap.WorstReachMm:0} mm", "FIG_CS_ENVELOPE", envImg.BookmarkName!, "1.1.2 节");
+            }
         }
 
         var zoneMapAsset = ResolveBundledAssetPath("FiveDomain", "fig_vehicle_editable_zones.png");
@@ -762,7 +885,9 @@ public static partial class DesignReportWordExporter
             suspendedMassKg: massSuspKg,
             vehicleMassKg: massVehKg,
             lc2G2StressMpa: realG2StressWord,
-            lc2G3StressMpa: realG3StressWord);
+            lc2G3StressMpa: realG3StressWord,
+            railGaugeM: activeRailGaugeM,
+            cantileverLengthM: activeCantileverM);
         var costEstimateWord = VehicleMaterialCatalogService.EstimateVehicleCost(
             targetWord,
             massSteelInclGuardKg: steelInclGuardKgWord,
@@ -784,9 +909,9 @@ public static partial class DesignReportWordExporter
         var pBrakeReqKn = safetyAuditWord.RequiredBrakeForceKn;
         var pAdhesionCapKn = safetyAuditWord.AdhesionCapacityKn;
 
-        var qDeadKnPerM = deadVehKn / 18.90;
-        var qRootMaxKn = liveEndKn + qDeadKnPerM * CantileverLengthM;
-        var mRootMaxKnm = liveEndKn * CantileverLengthM + 0.5 * qDeadKnPerM * CantileverLengthM * CantileverLengthM;
+        var qDeadKnPerM = deadVehKn / activeTotalSpanM;
+        var qRootMaxKn = liveEndKn + qDeadKnPerM * activeCantileverM;
+        var mRootMaxKnm = liveEndKn * activeCantileverM + 0.5 * qDeadKnPerM * activeCantileverM * activeCantileverM;
 
         body.Add(CreateHeading1("第三章  设计载荷计算与工况组合（GB/T 3811—2008 & JT/T 1430—2022）"));
         body.Add(CreateHeading2("3.1 永久载荷（结构自重）计算"));
@@ -800,8 +925,8 @@ public static partial class DesignReportWordExporter
             MSub("G", "整"), MOp("="), MSub("m", "整"), MR("·", true), MR("g"),
             MOp("="), MNum($"{massVehKg:0.0} × 9.80665 × 10⁻³ = {deadVehKn:0.00} kN")));
         body.Add(CreateFormulaWhereBlock(
-            ("G_悬 / m_悬", $"悬挂主桁架与 29 块走道花纹板自重（{massSuspKg:0.0} kg，折合 {deadSuspKn:0.00} kN）；"),
-            ("G_整 / m_整", $"整车含上部固定/活动 H150 门架与护栏总自重（{massVehKg:0.0} kg，等效均布线载 q_G = G_整 / 18.90 = {qDeadKnPerM:0.00} kN/m）。")));
+            ("G_悬 / m_悬", $"悬挂主桁架与 {plateCount} 块走道花纹板自重（{massSuspKg:0.0} kg，折合 {deadSuspKn:0.00} kN）；"),
+            ("G_整 / m_整", $"整车含上部固定/活动 H150 门架与护栏总自重（{massVehKg:0.0} kg，等效均布线载 q_G = G_整 / {activeTotalSpanM:0.00} = {qDeadKnPerM:0.00} kN/m）。")));
         ctx.RegisterIndexEntry("载荷工况", "整车计算总自重 G_整", $"{massVehKg:0.0} kg ({deadVehKn:0.00} kN)", "G_VEH_TOTAL", bmDeadLoad, "3.1 节");
 
         if (!isBlankTemplate && project.LastSolidWorksMaterialSync is { } swSync && swSync.MatchesState(fiveState) && swSync.AssemblyMassKg > 10.0)
@@ -868,7 +993,8 @@ public static partial class DesignReportWordExporter
         // Dynamic 300-DPI Load Schematic + Shear Q(x) + Bending Moment M(x) Diagram right after 3.4
         var dynamicLoadQmPng = RenderLoadShearMomentDiagram(
             deadVehKn, liveMidKn, liveEndKn, windTotalKn,
-            rHeavyRailKn, rLightRailKn, mRootMaxKnm, qRootMaxKn, windGradeLabel, ctx);
+            rHeavyRailKn, rLightRailKn, mRootMaxKnm, qRootMaxKn, windGradeLabel, ctx,
+            totalSpanM: activeTotalSpanM, railGaugeM: activeRailGaugeM, cantileverLenM: activeCantileverM, spanTag: spanLabelTag);
         if (!string.IsNullOrWhiteSpace(dynamicLoadQmPng))
         {
             var qmImg = ctx.RegisterImage(
@@ -879,7 +1005,7 @@ public static partial class DesignReportWordExporter
             ctx.RegisterIndexEntry("工程简图", "LC2 受力简图与剪力/弯矩图", $"M_max={mRootMaxKnm:0.0} kN·m / Q={qRootMaxKn:0.0} kN", "FIG_LOAD_QM_LIVE", qmImg.BookmarkName!, "3.4 节");
         }
 
-        // Helper to resolve live project ANSYS contour or fall back to authentic bundled baseline contour
+        // Helper to resolve live project ANSYS contour. NEVER silently insert stale baseline contours into unverified or variable-span schemes!
         var liveContoursRun = isBlankTemplate ? null : latestWithContours;
         (string? Path, bool IsLive) ResolveContour(string? liveRelPath, string bundledFile)
         {
@@ -887,6 +1013,15 @@ public static partial class DesignReportWordExporter
             {
                 var p = ChatImageAttachmentService.TryResolveSafeAttachmentPath(liveRelPath);
                 if (!string.IsNullOrWhiteSpace(p) && File.Exists(p)) return (p, true);
+            }
+            if (useSectionResults)
+            {
+                var path = sectionFigures?.Resolve(bundledFile);
+                return (path, path is not null);
+            }
+            if (!isBlankTemplate && (unverifiedCurrentScheme || isVariableSpan))
+            {
+                return (null, false);
             }
             var fallback = ResolveBundledAssetPath("CalculationBook", bundledFile);
             return (!string.IsNullOrWhiteSpace(fallback) && File.Exists(fallback)) ? (fallback, false) : (null, false);
@@ -898,7 +1033,9 @@ public static partial class DesignReportWordExporter
         body.Add(CreateHeading1("第四章  整车有限元建模、解析手算互校、静力、模态与疲劳校核"));
         body.Add(CreateHeading2("4.1 有限元离散模型、网格无关性验证与 CAD/CAE 同源审计"));
         body.Add(CreateParagraph(
-            $"采用 ANSYS 18.0 Mechanical APDL 建立全车三维空间有限元模型：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，准确计入剪切变形与弯扭耦合），29 块在位承力走道与踏步花纹板（中跨 35#、斜段 22 块 17# 折弯踏步、11#/18#/16# 平台板）采用显式 SHELL181 四节点壳单元（KEYOPT(3)=2，ESIZE=75 mm，共 7021 壳单元，通过 CERIG 与桁架承重横梁耦合），非承力侧边踢脚板（APDL 简化质点 95.44 kg）与端部翻盖板（26.03 kg）采用 MASS21 守恒配重。模型按分部位材料卡独立赋值（主桁架/法兰 MAT,1 = {trussMat.Code}：E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³；安全护栏 MAT,2 = {guardMat.Code}；走道板 MAT,3 = {plateMat.Code}；上部 H150 门架 {portalMat.Code} 按支座反力解析耦合校核）。主桁架网格经三级网格无关性 GCI 收敛验证，采用 ESIZE = 150 mm（相对 75/40 mm 加密网格 LC2 应力误差 0.02%、挠度误差 0.21%）。边界条件采用保守静定悬挂简支边界 BC3：左侧两轨道吊点约束 UX/UY/UZ/ROTX/ROTY，右侧两轨道吊点释放 UX 消除虚假拱效应，全部 4 支座释放 ROTZ 模拟真实销轴铰接。",
+            isVariableSpan
+                ? $"采用 ANSYS 18.0 Mechanical APDL 参数化宏生成器建立当前变节数 ({csSnap!.N1},{csSnap.N2}) 空间三维桁架模型（轨距 {activeRailGaugeM:0.00} m、双侧悬臂 {activeCantileverM:0.00} m、总宽 {activeTotalSpanM:0.00} m）：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，同步执行名义腹杆与 CAD 实测斜腹杆双工况校核），材料 {trussMat.Code}（E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³）。边界条件采用保守静定悬挂简支边界 BC3；主桁架网格经三级网格无关性 GCI 验证采用 ESIZE = 150 mm。参数化模型共计 {plateCount} 块承载板，采用 SHELL181 单元。LC7 在中跨和踏步同时加载，读取五区响应。"
+                : $"采用 ANSYS 18.0 Mechanical APDL 建立全车三维空间有限元模型：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，准确计入剪切变形与弯扭耦合），29 块在位承力走道与踏步花纹板（中跨 35#、斜段 22 块 17# 折弯踏步、11#/18#/16# 平台板）采用显式 SHELL181 四节点壳单元（KEYOPT(3)=2，ESIZE=75 mm，共 7021 壳单元，通过 CERIG 与桁架承重横梁耦合），非承力侧边踢脚板（APDL 简化质点 95.44 kg）与端部翻盖板（26.03 kg）采用 MASS21 守恒配重。模型按分部位材料卡独立赋值（主桁架/法兰 MAT,1 = {trussMat.Code}：E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³；安全护栏 MAT,2 = {guardMat.Code}；走道板 MAT,3 = {plateMat.Code}；上部 H150 门架 {portalMat.Code} 按支座反力解析耦合校核）。主桁架网格经三级网格无关性 GCI 收敛验证，采用 ESIZE = 150 mm（相对 75/40 mm 加密网格 LC2 应力误差 0.02%、挠度误差 0.21%）。边界条件采用保守静定悬挂简支边界 BC3：左侧两轨道吊点约束 UX/UY/UZ/ROTX/ROTY，右侧两轨道吊点释放 UX 消除虚假拱效应，全部 4 支座释放 ROTZ 模拟真实销轴铰接。",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
         // Inline 4.1 ANSYS BEAM188+29-plate SHELL181 arch topology & mesh convergence figures
@@ -950,12 +1087,12 @@ public static partial class DesignReportWordExporter
         var steinerPriorWord = PhysicsInformedGaussianProcessService.ComputeSteinerPhysicsPrior(targetWord);
         var bmHandCalc = ctx.ReserveBookmarkName("计算_悬臂解析手算互校");
         body.Add(CreateParagraph(
-            $"为防止有限元边界误设或量纲失真，按经典悬臂空间双桁架结构力学手算悬臂根部控制截面（L' = {CantileverLengthM:0.00} m，有效桁架计算高度 H_桁 = {trussDepthM:0.00} m，前后双片主桁架对称分担）并与本机 ANSYS 18.0 实算结果互校：",
+            $"为防止有限元边界误设或量纲失真，按经典悬臂空间双桁架结构力学手算悬臂根部控制截面（L' = {activeCantileverM:0.00} m，有效桁架计算高度 H_桁 = {trussDepthM:0.00} m，前后双片主桁架对称分担）并与本机 ANSYS 18.0 实算结果互校：",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 40));
         body.Add(CreateFormulaParagraph("4-1", ctx, bmHandCalc,
             MSub("M", "max"), MOp("="), MSub("P", "端"), MR("·", true), MSup("L", "'"), MOp("+"),
             MFrac(MNum("1"), MNum("2")), MSub("q", "G"), MSup(MDelims("(", ")", MSup("L", "'")), MNum("2")),
-            MOp("="), MNum($"{liveEndKn:0.00}×{CantileverLengthM:0.00} + 0.5×{qDeadKnPerM:0.00}×{CantileverLengthM:0.00}²"),
+            MOp("="), MNum($"{liveEndKn:0.00}×{activeCantileverM:0.00} + 0.5×{qDeadKnPerM:0.00}×{activeCantileverM:0.00}²"),
             MOp("="), MNum($"{mRootMaxKnm:0.00} kN·m")));
         body.Add(CreateFormulaParagraph("4-2", ctx, null,
             MSub("N", "弦"), MOp("="), MFrac(MSub("M", "max"), [MNum("2"), MSub("H", "桁")]),
@@ -1024,9 +1161,9 @@ public static partial class DesignReportWordExporter
             new XElement(W + "tr",
                 new XElement(W + "trPr", new XElement(W + "cantSplit")),
                 CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc2Stress:0.0} MPa（≤ {sLimBCon:0.0}）", 2300, null, "LC2 主结构峰值应力", "ANSYS_LC2_SIGMA", bmLc2Stress, ctx, bold: false, colorHex: "000000"),
-                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc2Defl:0.00} mm（风摆 {lc2WindSway:0.00}）", 2300, null, "LC2 悬臂垂向挠度", "ANSYS_LC2_DEFL", bmLc2Defl, ctx, bold: false, colorHex: "000000"),
+                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : (latestSim is null && hasCrossSectionApdl ? $"{lc2Defl:0.00} mm（≤ {liveDeflLimitMm:0.00}）" : $"{lc2Defl:0.00} mm（风摆 {lc2WindSway:0.00}）"), 2300, null, "LC2 悬臂垂向挠度", "ANSYS_LC2_DEFL", bmLc2Defl, ctx, bold: false, colorHex: "000000"),
                 CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc5LiveDefl:0.00} mm（≤ {liveDeflLimitMm:0.00}）", 2300, null, "LC5 纯活载挠度", "ANSYS_LC5_DEFL", null, ctx, bold: false, colorHex: "000000"),
-                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc4Stress:0.0} MPa（≤ {sLimCCon:0.0}）", 2300, null, "LC4 静载峰值应力", "ANSYS_LC4_SIGMA", null, ctx, bold: false, colorHex: "000000")));
+                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : (latestSim is null && hasCrossSectionApdl ? "见 4.2 变节数实算表" : $"{lc4Stress:0.0} MPa（≤ {sLimCCon:0.0}）"), 2300, null, "LC4 静载峰值应力", "ANSYS_LC4_SIGMA", null, ctx, bold: false, colorHex: "000000")));
         body.Add(kpiStripTbl);
         body.Add(CreateParagraph(string.Empty, fontSizeHalfPt: 10, spaceAfter: 40));
 
@@ -1060,6 +1197,23 @@ public static partial class DesignReportWordExporter
                 ["时间与同源算例", "整车实算规格", "总重/Δ(kg)", "LC1 满载", $"LC2 偏载+{windGradeLabel}", "静载/纯活载", "结论与耗时"],
                 simRows,
                 colWidthsDxa: [1650, 2200, 1180, 1070, 1300, 980, 820]));
+        }
+        else if (hasCrossSectionApdl && csSnap is not null)
+        {
+            body.Add(CreateParagraph(
+                $"本方案为跨桥梁断面变节数构型 ({csSnap.N1},{csSnap.N2})，参数化 ANSYS 18.0 实算的最大力平衡相对误差为 {csSnap.ApdlMaxEqErrPct:0.000}%。悬挂结构{(csSnap.ApdlOverallPass ? "通过现有工况初筛" : "未通过现有工况初筛")}。门架、行走机构、逐区踩踏及装配仍需独立核验。",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["变节数参数化 APDL 校核项", "实算取值", "规范 / 控制限值", "单项判定"],
+                [
+                    ["APDL 结构质量 m_悬", $"{csSnap.ApdlMassTotKg:0.0} kg", csSnap.SoftMassCapKg.HasValue ? $"目标上限 {csSnap.SoftMassCapKg.Value:0.0} kg（{(csSnap.SoftMassWaivable ? "可让步" : "不可豁免")}）" : "轻量化参考", "已实算"],
+                    ["LC2 悬臂端最大垂向挠度", $"{csSnap.ApdlLc2UyTipMm:0.00} mm", $"≤ {csSnap.ApdlLimCantMm:0.00} mm（按本工况）", csSnap.ApdlLc2UyTipMm <= csSnap.ApdlLimCantMm ? "合格" : "超限"],
+                    ["LC2 跨中最大垂向挠度", $"{csSnap.ApdlLc2UyMidMm:0.00} mm", $"≤ {csSnap.ApdlLimMidMm:0.00} mm（按本工况）", csSnap.ApdlLc2UyMidMm <= csSnap.ApdlLimMidMm ? "合格" : "超限"],
+                    ["LC2 主结构峰值等效应力", $"{csSnap.ApdlLc2SmainMpa:0.0} MPa", $"≤ {csSnap.ApdlSAllowLc2Mpa:0.0} MPa", csSnap.ApdlLc2SmainMpa <= csSnap.ApdlSAllowLc2Mpa ? "合格" : "超限"],
+                    ["LC5 纯活载悬臂挠度", $"{csSnap.ApdlLc5UyTipMm:0.00} mm", $"≤ {csSnap.ApdlLimCantMm:0.00} mm", csSnap.ApdlLc5UyTipMm <= csSnap.ApdlLimCantMm ? "合格" : "超限"],
+                    ["预应力一阶基频 f1 / 疲劳 nf_K4", $"f1 = {csSnap.ApdlFMode1Hz:0.000} Hz / nf = {csSnap.ApdlNfK4:0.00}", "f1 ≥ 1.00 Hz / nf ≥ 1.00", csSnap.ApdlFMode1Hz >= 1.0 && csSnap.ApdlNfK4 >= 1.0 ? "合格" : "需复核"]
+                ],
+                colWidthsDxa: [2400, 2100, 2900, 1800]));
         }
         else if (isBlankTemplate)
         {
@@ -1096,34 +1250,89 @@ public static partial class DesignReportWordExporter
         }
 
         // Inline 4.2 LC2 3D Displacement & Stress Contours (strictly from bound simulation / same-fingerprint run)
-        var (dispPath, dispLive) = ResolveContour(liveContoursRun?.ContourDisplacementRelativePath, "ansys_01_lc2_disp.png");
-        if (!string.IsNullOrWhiteSpace(dispPath))
+        var gallery = useSectionResults ? sectionFigures?.Lc2Plots : Lc2ContourSet.Resolve(liveContoursRun);
+        if (gallery is not null)
         {
-            var imgDisp = ctx.RegisterImage(
-                dispPath,
-                $"ANSYS 18.0 整车 LC2 最不利工况（单侧偏载 + {windGradeLabel}）3D 总位移云图（{(dispLive ? $"算例 {boundCaseId} 本方案实算，悬臂最大挠度 {lc2Defl:0.00} mm" : "母型基准实算参考，非本方案实算")}）",
-                "图谱_ANSYS_LC2位移云图");
-            AppendBookmarkedFigure(body, imgDisp, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_350_000L);
-            ctx.RegisterIndexEntry("有限元云图", "LC2 3D 总位移云图", dispLive ? $"{boundCaseId} · {lc2Defl:0.00} mm" : "母型基准参考", "ANSYS_FIG_LC2_DISP", imgDisp.BookmarkName!, "4.2 节");
+            body.Add(CreateParagraph(
+                "LC2 单侧偏载与工作风作用下，整体视图显示梁和脚踩板。总位移 USUM 为位移矢量的模，单位 mm。等效应力 SEQV 单位为 MPa。整体应力图用于观察分布，板件另列上下表面。各图色标独立，变形按显示比例放大。",
+                fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 80));
+            void AddLc2(int index, string caption, string key, bool newPage)
+            {
+                var image = ctx.RegisterImage(gallery[index], $"LC2  {caption}（算例 {boundCaseId}）", "图谱_LC2_" + key);
+                var previous = body.Elements().Last();
+                AppendBookmarkedFigure(body, image, ctx, maxWidthEmu: 5_500_000L, maxHeightEmu: index == 4 ? 4_100_000L : 3_680_000L);
+                if (newPage && previous.NextNode is XElement first && first.Element(W + "pPr") is XElement props)
+                {
+                    var page = new XElement(W + "pageBreakBefore");
+                    if (props.Element(W + "keepNext") is XElement keep) keep.AddAfterSelf(page);
+                    else props.AddFirst(page);
+                }
+                ctx.RegisterIndexEntry("有限元云图", "LC2 " + caption, boundCaseId, "ANSYS_FIG_LC2_" + key,
+                    image.BookmarkName!, "4.2 节");
+            }
+            AddLc2(0, "整体结构（含脚踩板）总位移 USUM / mm", "DISP", true);
+            AddLc2(3, "整体结构（含脚踩板）等效应力 SEQV / MPa", "COMBINED", false);
+            AddLc2(2, "主桁架总位移 USUM / mm", "TRUSS_DISP", true);
+            AddLc2(1, "主桁架等效应力 SEQV / MPa", "SEQV", false);
+            AddLc2(4, "脚踩板总位移 USUM / mm", "DECK_DISP", true);
+            body.Add(CreateParagraph(
+                "脚踩板视图只显示 SHELL181 板单元，梁杆支承已隐藏。上、下表面按壳单元局部法向区分。LC2 反映工作组合下的响应，局部踩踏另按对应加载工况检查。",
+                fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 80));
+            AddLc2(5, "脚踩板上表面等效应力 SEQV / MPa", "DECK_TOP", true);
+            AddLc2(6, "脚踩板下表面等效应力 SEQV / MPa", "DECK_BOTTOM", false);
         }
-        var (stressPath, stressLive) = ResolveContour(liveContoursRun?.ContourStressRelativePath, "ansys_02_lc2_stress.png");
-        if (!string.IsNullOrWhiteSpace(stressPath))
+        else if (!isBlankTemplate && (useSectionResults ? sectionFigures is null : liveContoursRun?.Lc2FigureHashes?.Length > 0))
         {
-            var imgStress = ctx.RegisterImage(
-                stressPath,
-                $"ANSYS 18.0 整车 LC2 最不利工况 3D 主钢结构等效应力云图（{(stressLive ? $"算例 {boundCaseId} 本方案实算，峰值应力 {lc2Stress:0.0} MPa" : "母型基准实算参考，非本方案实算")}）",
-                "图谱_ANSYS_LC2应力云图");
-            AppendBookmarkedFigure(body, imgStress, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_350_000L);
-            ctx.RegisterIndexEntry("有限元云图", "LC2 3D 等效应力云图", stressLive ? $"{boundCaseId} · {lc2Stress:0.0} MPa" : "母型基准参考", "ANSYS_FIG_LC2_SEQV", imgStress.BookmarkName!, "4.2 节");
+            body.Add(CreateParagraph("【防混图门禁】当前算例云图缺失或校验不一致，已停止插入该组图片。请重新求解并开启出图。",
+                fontSizeHalfPt: 18, colorHex: "92400E", spaceAfter: 60));
+        }
+        else
+        {
+            if (!isBlankTemplate && (sectionFigures is not null || liveContoursRun is not null))
+                body.Add(CreateParagraph("历史算例仅保留原有视图。生成分区云图需重新求解并开启出图。",
+                    fontSizeHalfPt: 18, colorHex: "92400E", spaceAfter: 60));
+            var (dispPath, dispLive) = ResolveContour(liveContoursRun?.ContourDisplacementRelativePath, "ansys_01_lc2_disp.png");
+            var (stressPath, stressLive) = ResolveContour(liveContoursRun?.ContourStressRelativePath, "ansys_02_lc2_stress.png");
+            if (string.IsNullOrWhiteSpace(dispPath) && string.IsNullOrWhiteSpace(stressPath) && !isBlankTemplate)
+            {
+                body.Add(CreateParagraph(
+                    "【防混图门禁】当前方案尚未生成本方案实时 ANSYS 位移与应力云图，系统已按同源一致原则自动拦截旧母型静态云图插入；在软件中执行当前方案 ANSYS 求解并导出云图后，重新导出计算书即可自动嵌入最新实算云图。",
+                    fontSizeHalfPt: 17, bold: true, colorHex: "475569", spaceAfter: 60));
+            }
+            if (!string.IsNullOrWhiteSpace(dispPath))
+            {
+                var imgDisp = ctx.RegisterImage(
+                    dispPath,
+                    $"ANSYS 18.0 整车 LC2 最不利工况（单侧偏载 + {windGradeLabel}）3D 总位移云图（{(dispLive ? $"算例 {boundCaseId} 本方案实算，悬臂最大挠度 {lc2Defl:0.00} mm" : "母型基准实算参考，非本方案实算")}）",
+                    "图谱_ANSYS_LC2位移云图");
+                AppendBookmarkedFigure(body, imgDisp, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_350_000L);
+                ctx.RegisterIndexEntry("有限元云图", "LC2 3D 总位移云图", dispLive ? $"{boundCaseId} · {lc2Defl:0.00} mm" : "母型基准参考", "ANSYS_FIG_LC2_DISP", imgDisp.BookmarkName!, "4.2 节");
+            }
+            if (!string.IsNullOrWhiteSpace(stressPath))
+            {
+                var imgStress = ctx.RegisterImage(
+                    stressPath,
+                    $"ANSYS 18.0 整车 LC2 最不利工况 3D 主钢结构等效应力云图（{(stressLive ? $"算例 {boundCaseId} 本方案实算，峰值应力 {lc2Stress:0.0} MPa" : "母型基准实算参考，非本方案实算")}）",
+                    "图谱_ANSYS_LC2应力云图");
+                AppendBookmarkedFigure(body, imgStress, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_350_000L);
+                ctx.RegisterIndexEntry("有限元云图", "LC2 3D 等效应力云图", stressLive ? $"{boundCaseId} · {lc2Stress:0.0} MPa" : "母型基准参考", "ANSYS_FIG_LC2_SEQV", imgStress.BookmarkName!, "4.2 节");
+            }
+
+        }
+
+        if (useSectionResults && sectionFigures?.Resolve("ansys_lc2_strain.png") is string strainPath)
+        {
+            var strain = ctx.RegisterImage(strainPath, $"ANSYS 18.0 {boundCaseId} 主桁架 LC2 等效弹性应变（EPEL,EQV）", "图谱_LC2等效应变");
+            AppendBookmarkedFigure(body, strain, ctx, maxWidthEmu: 5_550_000L, maxHeightEmu: 3_350_000L);
         }
 
         // Section 4.3: Modal Dynamics
         body.Add(CreateHeading2("4.3 模态动力学分析（固有频率、有效质量参与比与防共振判定）"));
-        var modalCaseId = modalRun is not null ? (!string.IsNullOrWhiteSpace(modalRun.CaseLabel) ? modalRun.CaseLabel : modalRun.SchemeLabel) : string.Empty;
+        var modalCaseId = useSectionResults ? boundCaseId : modalRun is not null ? (!string.IsNullOrWhiteSpace(modalRun.CaseLabel) ? modalRun.CaseLabel : modalRun.SchemeLabel) : string.Empty;
         var modalAuditWord = FatigueAndModalEvaluationService.EvaluateModalResonance(
             modalRun?.ModalFrequenciesHz,
             modalRun?.ModalPrestressed ?? true);
-        var f1ValWord = modalAuditWord.HasModalData ? modalAuditWord.FundamentalFrequencyHz : 1.271;
+        var f1ValWord = useSectionResults ? csSnap!.ApdlFMode1Hz : modalAuditWord.HasModalData ? modalAuditWord.FundamentalFrequencyHz : 1.271;
         var t1ValWord = 1.0 / Math.Max(0.001, f1ValWord);
         var modalRatioWord = f1ValWord / FatigueAndModalEvaluationService.WindGustUpperBandHz;
         var modalRatioFormulaText = isBlankTemplate
@@ -1151,6 +1360,23 @@ public static partial class DesignReportWordExporter
                 "ANSYS_MODAL_F1",
                 bmModalF1,
                 "4.3 节");
+        }
+        else if (hasCrossSectionApdl && csSnap is { ApdlFMode1Hz: > 0.05 })
+        {
+            var csF1 = csSnap.ApdlFMode1Hz;
+            var csT1 = 1.0 / csF1;
+            var csRatio = csF1 / FatigueAndModalEvaluationService.WindGustUpperBandHz;
+            var csPass = csF1 >= 1.0;
+            body.Add(CreateFormulaParagraph("4-4", ctx, bmModalF1,
+                MSub("T", "1"), MOp("="), MFrac(MNum("1"), MSub("f", "1")),
+                MOp("="), MNum($"{csT1:0.000} s，  "),
+                MFrac(MSub("f", "1"), MSub("f", "风,max")),
+                MOp("="), MFrac(MNum($"{csF1:0.000}"), MNum("0.35")),
+                MOp("="), MNum(csPass ? $"{csRatio:0.00}（f₁ ≥ 1.00 Hz，满足研究筛选值）" : $"{csRatio:0.00}（f₁ < 1.00 Hz，需复核）")));
+            body.Add(CreateFormulaWhereBlock(
+                ("f_1 / T_1", $"跨断面变节数 ({csSnap.N1},{csSnap.N2}) 参数化 APDL 满载预应力一阶基频 f_1 = {csF1:0.000} Hz（自振周期 {csT1:0.000} s）；"),
+                ("适用边界", "变跨研究按 1.00 Hz 筛选。振型采用归一化幅值，实际响应需结合振型方向与有效质量判读。")));
+            ctx.RegisterIndexEntry("仿真结果", "满载预应力模态一阶基频 f1", $"({csSnap.N1},{csSnap.N2}) 参数化实算 · {csF1:0.000} Hz ({(csPass ? "避频合格" : "需复核")})", "ANSYS_MODAL_F1", bmModalF1, "4.3 节");
         }
         else
         {
@@ -1246,8 +1472,8 @@ public static partial class DesignReportWordExporter
 
         // Section 4.4: Dual-Standard Fatigue
         body.Add(CreateHeading2("4.4 结构疲劳强度与循环寿命校核（GB/T 3811 应力比法 + GB 50017 应力幅法）"));
-        var fatigueCaseId = fatigueRun is not null ? (!string.IsNullOrWhiteSpace(fatigueRun.CaseLabel) ? fatigueRun.CaseLabel : fatigueRun.SchemeLabel) : string.Empty;
-        var fatDsVal = fatigueRun is not null ? fatigueRun.FatigueMaxDeltaSigmaMpa : 19.0;
+        var fatigueCaseId = useSectionResults ? boundCaseId : fatigueRun is not null ? (!string.IsNullOrWhiteSpace(fatigueRun.CaseLabel) ? fatigueRun.CaseLabel : fatigueRun.SchemeLabel) : string.Empty;
+        var fatDsVal = sectionFigures?.StressRange ?? (fatigueRun is not null ? fatigueRun.FatigueMaxDeltaSigmaMpa : 19.0);
         var fatK4Val = fatigueRun is not null ? fatigueRun.FatigueMinSafetyFactorK4 : 2.73;
         var fatK3Val = fatigueRun is not null ? fatigueRun.FatigueMinSafetyFactorK3 : 3.42;
         var bmFatigue = ctx.ReserveBookmarkName("结果_疲劳K4系数");
@@ -1264,6 +1490,20 @@ public static partial class DesignReportWordExporter
                 ("σ_min / σ_max", $"同单元 8 角点逐点带符号对齐提取的 LC6 空载下限与 LC1 满载上限正应力（{(fatigueRun is not null ? $"算例 {fatigueCaseId} 实算" : "母型模板参考")}）；"),
                 ("n_f,K3 / n_f,K4", $"GB/T 3811—2008 应力比法与 GB 50017 应力幅法双口径控制安全系数（K3 打磨焊缝 nf = {fatK3Val:0.00} / K4 普通焊缝 nf = {fatK4Val:0.00}）。")));
             ctx.RegisterIndexEntry("仿真结果", "结构疲劳最大应力幅与 K4 系数", fatigueRun is not null ? $"{fatigueCaseId} · Δσ={fatDsVal:0.0} / K4={fatK4Val:0.00}" : "模板参考 K4=2.73", "ANSYS_FATIGUE_K4", bmFatigue, "4.4 节");
+        }
+        else if (hasCrossSectionApdl && csSnap is { ApdlNfK4: > 0.01 })
+        {
+            var csNf = csSnap.ApdlNfK4;
+            var bmCsFat = new XElement(W + "p",
+                new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 40), new XAttribute(W + "after", 60))),
+                new XElement(W + "bookmarkStart", new XAttribute(W + "id", ctx.AllocateBookmarkId()), new XAttribute(W + "name", bmFatigue)),
+                CreateRun(
+                    $"【变节数参数化 APDL 疲劳核验】当前 ({csSnap.N1},{csSnap.N2}) 方案经 ANSYS 18.0 E4 级疲劳实算，K4 普通焊缝安全系数 nf_K4 = {csNf:0.00}（{(csNf >= 1.0 ? "≥ 1.0，合格" : "< 1.0，需复核")}）；下表仅保留 Q355B 母型基准对照参考。",
+                    18, bold: false, colorHex: "1E293B"));
+            var bmCsFId = int.Parse(bmCsFat.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
+            bmCsFat.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmCsFId)));
+            body.Add(bmCsFat);
+            ctx.RegisterIndexEntry("仿真结果", "结构疲劳最大应力幅与 K4 系数", $"({csSnap.N1},{csSnap.N2}) 参数化实算 · K4={csNf:0.00}", "ANSYS_FATIGUE_K4", bmFatigue, "4.4 节");
         }
         else
         {
@@ -1357,10 +1597,10 @@ public static partial class DesignReportWordExporter
         {
             var imgFat = ctx.RegisterImage(
                 fatPath,
-                $"ANSYS 18.0 全车 3D 疲劳循环应力幅云图（{(fatLive ? $"算例 {fatigueCaseId} 本方案实算，LC6⇄LC1 最大 Δσ = {fatDsVal:0.0} MPa" : "Q355B 母型基准参考云图，非本方案实算，LC6⇄LC1")}）",
+                $"ANSYS 18.0 主体桁架五分区 {(useSectionResults ? "K4 控制点循环应力范围图" : "3D 疲劳循环应力幅云图")}（{(fatLive ? $"算例 {fatigueCaseId} 本方案实算，LC6⇄LC1 最大 Δσ = {fatDsVal:0.0} MPa" : "Q355B 母型基准参考云图，非本方案实算，LC6⇄LC1")}）",
                 "图谱_ANSYS_疲劳循环应力幅云图");
             AppendBookmarkedFigure(body, imgFat, ctx, maxWidthEmu: 5_450_000L, maxHeightEmu: 3_250_000L);
-            ctx.RegisterIndexEntry("有限元云图", "3D 疲劳循环应力幅云图", fatLive ? $"{fatigueCaseId} · Δσ={fatDsVal:0.0} MPa" : "母型基准参考（未实算）", "ANSYS_FIG_FATIGUE", imgFat.BookmarkName!, "4.4 节");
+            ctx.RegisterIndexEntry("有限元云图", "主体桁架循环应力范围图", fatLive ? $"{fatigueCaseId} · Δσ={fatDsVal:0.0} MPa" : "母型基准参考（未实算）", "ANSYS_FIG_FATIGUE", imgFat.BookmarkName!, "4.4 节");
         }
 
         body.Add(CreateParagraph(
@@ -1441,7 +1681,7 @@ public static partial class DesignReportWordExporter
             MSub("P", "端"), MR("·", true), MFrac(MSup("L", "'"), MSub("L", "s")),
             MOp("="), MNum($"{rLightRailKn:0.00} kN")));
         body.Add(CreateFormulaWhereBlock(
-            ("L_s / L'", $"梁底双轨道中心距 L_s = {RailGaugeM:0.00} m，单侧对称悬臂长度 L' = {CantileverLengthM:0.00} m；"),
+            ("L_s / L'", $"梁底双轨道中心距 L_s = {activeRailGaugeM:0.00} m，单侧对称悬臂长度 L' = {activeCantileverM:0.00} m；"),
             ("R_max / R_min", $"LC2 最不利偏载下重载侧总反力 {rHeavyRailKn:0.00} kN（单吊点最大轮压 ≈ {rHeavyWheelKn:0.00} kN）、轻载侧反力 {rLightRailKn:0.00} kN {(safetyAuditWord.AntiLiftPassed ? "> 0（无抬轮失稳）" : "≤ 0（存在抬轮风险）")}；对称满载 LC1 单轨 R_L=R_R={rSymRailKn:0.00} kN（单吊点 {rSymWheelKn:0.00} kN）。")));
         ctx.RegisterIndexEntry("稳定安全", "最不利单侧轨道支座反力 R_max", $"{rHeavyRailKn:0.00} kN (单轮 {rHeavyWheelKn:0.00} kN)", "REACTION_R_MAX", bmReaction, "5.1 节");
 
@@ -1462,8 +1702,8 @@ public static partial class DesignReportWordExporter
         body.Add(CreateTable(
             ["抗倾覆校验工况（GB/T 3811 表 54）", "稳定力矩 M_稳 (kN·m)", "倾覆力矩算式与数值 (kN·m)", "稳定比 K = M_稳/M_倾", "判定结论"],
             [
-                ["工况 Ⅰ · 基本稳定性（1.5 P_端 单侧偏载无风）", $"{mStabKnm:0.00}", $"1.5 × {liveEndKn:0.00} × {CantileverLengthM:0.00} = {mOvCase1Knm:0.00}", $"{kOvCase1:0.00}", kOvCase1 > 1.0 ? "满足 (> 1.0)" : "需复核"],
-                [$"工况 Ⅱ · 动态稳定性（1.3 P_端 + {windGradeLabel}）", $"{mStabKnm:0.00}", $"1.3×{liveEndKn:0.00}×{CantileverLengthM:0.00} + {windTotalKn:0.00}×{WindCentroidHeightM:0.00} = {mOvCase2Knm:0.00}", $"{kOvCase2:0.00}", kOvCase2 > 1.0 ? "满足 (> 1.0)" : "需复核"]
+                ["工况 Ⅰ · 基本稳定性（1.5 P_端 单侧偏载无风）", $"{mStabKnm:0.00}", $"1.5 × {liveEndKn:0.00} × {activeCantileverM:0.00} = {mOvCase1Knm:0.00}", $"{kOvCase1:0.00}", kOvCase1 > 1.0 ? "满足 (> 1.0)" : "需复核"],
+                [$"工况 Ⅱ · 动态稳定性（1.3 P_端 + {windGradeLabel}）", $"{mStabKnm:0.00}", $"1.3×{liveEndKn:0.00}×{activeCantileverM:0.00} + {windTotalKn:0.00}×{WindCentroidHeightM:0.00} = {mOvCase2Knm:0.00}", $"{kOvCase2:0.00}", kOvCase2 > 1.0 ? "满足 (> 1.0)" : "需复核"]
             ],
             colWidthsDxa: [2800, 1500, 2600, 1300, 1000]));
 
@@ -1564,7 +1804,11 @@ public static partial class DesignReportWordExporter
             "注：单处法兰具体螺栓颗数、边距/间距（GB/T 3811 表 36）及受拉撬力效应须与施工图节点大样核对；严禁在承受动载的主要受力接头采用 C 级普通螺栓或承压型高强度螺栓。",
             fontSizeHalfPt: 17, colorHex: "475569", spaceAfter: 80));
 
-        body.Add(CreateHeading2($"6.3 走道花纹板 {standingLoadKn:0.#} kN 局部踩踏承载校核（JT/T 1430—2022 · 29 块显式 SHELL181 梁-壳耦合）"));
+        body.Add(CreateHeading2($"6.3 走道花纹板 {standingLoadKn:0.#} kN 局部踩踏承载校核（JT/T 1430—2022 · {plateCount} 块显式 SHELL181 梁-壳耦合）"));
+        if (csSnap is not null && csSnap.N2 != 5)
+        {
+            body.Add(CreateParagraph("斜梯连接待复核。变节数方案须核对 18 号底部过渡板与首根横梁的实际连接。上缘未确认接触时，仅按下部支承等效计算，结果限于方案筛选，不作为该节点或整车验收依据。"));
+        }
         var walkwayAnalytic = WalkwayPlateMechanicsService.Evaluate(targetWord);
         var hasBoundSimForShell = !isBlankTemplate && latestSim is not null;
         var shellAuditWord = hasBoundSimForShell
@@ -1581,24 +1825,49 @@ public static partial class DesignReportWordExporter
             ? "待计算"
             : (shellAuditWord is not null
                 ? (!shellAuditWord.DataComplete ? "数据不完整" : (shellPassWord ? "合格" : "超限"))
-                : (shellPassWord ? "合格" : "复核"));
+                : "解析预估，待实算");
+        if (sectionFigures is not null)
+        {
+            shellAllowWord = sectionFigures.PlateAllowable;
+            shellPeakWord = sectionFigures.ZoneStresses.Max();
+            shellPeakWrelWord = sectionFigures.PlateDeflection;
+            shellVerdictWord = sectionFigures.CombinedLoadPassed ? "联合加载初筛通过，逐区待核" : "联合加载未通过";
+        }
         var bmWalkway = ctx.ReserveBookmarkName("结果_LC7走道板应力");
         ctx.RegisterIndexEntry(
             "仿真结果",
             $"LC7 走道板 {standingLoadKn:0.#} kN 五区踩踏峰值",
             unverifiedCurrentScheme
                 ? "当前方案待计算"
+                : sectionFigures is not null ? $"联合加载五区响应峰值 {shellPeakWord:0.00} MPa，逐区待核"
                 : (shellAuditWord is not null ? $"{boundCaseId} · {shellPeakWord:0.0} MPa ({shellAuditWord.ControllingZoneName})" : $"解析预估 {shellPeakWord:0.0} MPa"),
             "SHELL181_LC7_PEAK",
             bmWalkway,
             "6.3 节");
         body.Add(CreateFormulaParagraph("6-3", ctx, bmWalkway,
             MSub("σ", "LC7,max"), MOp("="), MNum($"{shellPeakWord:0.0} MPa"),
-            MOp(shellPeakWord <= shellAllowWord + 0.5 ? "≤" : ">"),
+            MOp(shellPeakWord <= shellAllowWord ? "≤" : ">"),
             MDelims("[", "]", MSub("σ", "板")), MOp("="), MNum($"{shellAllowWord:0.0} MPa，  "),
             MSub("w", "rel,max"), MOp("="), MNum($"{shellPeakWrelWord:0.00} mm（{shellVerdictWord}）")));
 
-        if (hasBoundSimForShell && !hasShellFea)
+        if (sectionFigures is not null)
+        {
+            var zone = sectionFigures.ZoneStresses;
+            body.Add(CreateParagraph($"斜梯板厚 {fiveState.PlateIncT:0.##} mm，端塔 P16 平台板厚 {fiveState.CrossSectionPlatformT ?? fiveState.PlateIncT:0.##} mm。", fontSizeHalfPt: 18));
+            body.Add(CreateParagraph(
+                "LC7 同时在 P35 与 P17 施加局部荷载。表中 P11、P16、P18 为间接响应，不能据此判断该处直接受力时的承载能力。单区结果为 3.5 kN 研究工况，实际可踩范围和连接边界待核。",
+                fontSizeHalfPt: 18, bold: true, colorHex: "92400E", spaceAfter: 60));
+            body.Add(CreateTable(
+                ["分区", "LC7 加载方式", "峰值 / MPa", "单区独立工况"],
+                [
+                    ["P35", "联合加载", $"{zone[0]:0.00}", "待核"],
+                    ["P17", "联合加载", $"{zone[1]:0.00}", "待核"],
+                    ["P11", "间接响应", $"{zone[2]:0.00}", sectionFigures.PatchResult("P11")],
+                    ["P16", "间接响应", $"{zone[3]:0.00}", sectionFigures.PatchResult("P16")],
+                    ["P18", "间接响应", $"{zone[4]:0.00}", sectionFigures.PatchResult("P18")]
+                ], colWidthsDxa: [1500, 2650, 2050, 3000]));
+        }
+        else if (hasBoundSimForShell && !hasShellFea)
         {
             body.Add(CreateParagraph(
                 $"【LC7 五区壳板数据不完整】绑定算例（{SanitizeXmlText(boundCaseId)}）缺少显式 SHELL181 壳单元数（shell_elems = 0）及五区走道板实算结果（{shellAuditWord!.VerdictSummary}）；按现行梁壳统一模板规则禁止退化为板厚经验放行，请重新运行完整梁壳模板实算。",
@@ -1806,12 +2075,12 @@ public static partial class DesignReportWordExporter
         var strengthLimitDesc = isAluminumTruss
             ? $"{trussMat.Code} 焊态 HAZ: {sLimAStd:0.0} / {sLimBStd:0.0} / {sLimCStd:0.0} MPa"
             : $"表22: {sLimAStd:0.0}/{sLimBStd:0.0}/{sLimCStd:0.0}（式28: {sLimACon:0.0}/{sLimBCon:0.0}/{sLimCCon:0.0}）";
-        var modalVerdictRow4 = isBlankTemplate
+        var modalVerdictRow4 = useSectionResults ? (csSnap!.ApdlFMode1Hz >= 1.0 ? "满足研究值" : "需复核") : isBlankTemplate
             ? "合格"
             : (unverifiedCurrentScheme
                 ? "待计算"
                 : (!modalAuditWord.HasModalData ? "待补算" : modalAuditWord.VerdictLabel));
-        var fatigueVerdictRow5 = isBlankTemplate
+        var fatigueVerdictRow5 = useSectionResults ? (csSnap!.ApdlNfK4 >= 1.0 ? "K4 满足" : "需复核") : isBlankTemplate
             ? "合格"
             : (unverifiedCurrentScheme
                 ? "待计算"
@@ -1822,11 +2091,12 @@ public static partial class DesignReportWordExporter
                 ["1", "静力强度（LC1 / LC2 / LC4）", unverifiedCurrentScheme ? "当前方案待计算（未引用旧方案实算）" : $"{lc1Stress:0.0} / {lc2Stress:0.0} / {lc4Stress:0.0} MPa", strengthLimitDesc, unverifiedCurrentScheme ? "待计算" : (strengthPassDual ? "合格" : "复核")],
                 ["2", "悬臂静刚度（LC2 总 / LC5 活载）", unverifiedCurrentScheme ? "当前方案待计算" : $"总 {lc2Defl:0.00} mm / 活载 {lc5LiveDefl:0.00} mm", $"总 ≤ {totalDeflLimitMm:0.0} mm；活载 ≤ {liveDeflLimitMm:0.00} mm (JT/T 1430 {deflRatioLabel})", unverifiedCurrentScheme ? "待计算" : (stiffnessPass ? "合格" : "复核")],
                 ["3", $"{windGradeLabel}侧摆与抗倾覆", unverifiedCurrentScheme ? $"风侧摆待计算；理论 K_倾 = {kOvCase2:0.00}" : $"风侧摆 {lc2WindSway:0.00} mm；K_倾 = {kOvCase2:0.00}", "K_倾 > 1.0（GB/T 3811 表 54）", unverifiedCurrentScheme ? "待计算" : (safetyAuditWord.OverturningPassed && safetyAuditWord.AntiLiftPassed ? "合格" : "复核")],
-                ["4", "模态动力学（防风振避频）", modalRun is not null ? $"基频 f1={modalAuditWord.FundamentalFrequencyHz:0.000} Hz（算例 {modalCaseId}，前 {modalRun.ModalFrequenciesHz.Length} 阶）" : (isBlankTemplate ? "参考基频 f1=1.271 Hz（12阶预应力）" : (unverifiedCurrentScheme ? "当前方案待计算" : $"本方案（{boundCaseId}）尚未实算模态")), $"f1 ≥ {FatigueAndModalEvaluationService.MinSafeFundamentalFrequencyHz:0.00} Hz（避开脉动风 0.05~0.35 Hz）", modalVerdictRow4],
+                ["4", "模态动力学（防风振避频）", useSectionResults ? $"f1={csSnap!.ApdlFMode1Hz:0.000} Hz" : modalRun is not null ? $"基频 f1={modalAuditWord.FundamentalFrequencyHz:0.000} Hz（算例 {modalCaseId}，前 {modalRun.ModalFrequenciesHz.Length} 阶）" : (isBlankTemplate ? "参考基频 f1=1.271 Hz（12阶预应力）" : (unverifiedCurrentScheme ? "当前方案待计算" : $"本方案（{boundCaseId}）尚未实算模态")), useSectionResults ? "变跨研究筛选值 f1 ≥ 1.00 Hz" : $"f1 ≥ {FatigueAndModalEvaluationService.MinSafeFundamentalFrequencyHz:0.00} Hz（避开脉动风 0.05~0.35 Hz）", modalVerdictRow4],
+                useSectionResults ? ["5", "主桁架疲劳", $"K4 = {csSnap!.ApdlNfK4:0.00}", "同单元循环安全系数 ≥ 1.0", fatigueVerdictRow5] :
                 ["5", "双国标结构疲劳（K3 / K4）", fatigueRun is not null ? $"{fatigueRun.FatigueWorkClass}级 K3 nf={fatigueRun.FatigueMinSafetyFactorK3:0.00} / K4 nf={fatigueRun.FatigueMinSafetyFactorK4:0.00}（算例 {fatigueCaseId}）" : (isBlankTemplate ? "参考 E4 级 K3 nf=3.42 / K4 nf=2.73" : (unverifiedCurrentScheme ? $"当前方案（{activeFatigueClass} 级）待计算" : $"本方案（{boundCaseId}）尚未实算 {activeFatigueClass} 级疲劳")), isAluminumTruss ? "nf ≥ 1.0（GB 50429 / EC9 铝焊）" : "nf ≥ 1.0（GB/T 3811 表31/33）", fatigueVerdictRow5],
                 ["6", "轨道抗风防滑（水平轨工作态）", $"需制动力 {pBrakeReqKn:0.00} kN / 黏着 {pAdhesionCapKn:0.00} kN", "GB/T 3811 式 142~143（暴风态锁夹轨器）", pAdhesionCapKn >= pBrakeReqKn ? "合格" : "须锁夹轨器"],
                 ["7", "防腐壁厚与宽厚比构造", $"弦杆 t={fiveState.UpperT:0.#} mm，b₀/t={upperEval.NetFlatWidthThicknessRatio:0.#}", $"{corrDisplayLabel} t ≥ {corrMinWallMm:0.0} mm；b₀/t ≤ 32.5 (GB 50017)", !upperEval.HasBoundaryWarning && !lowerEval.HasBoundaryWarning && fiveState.UpperT >= corrMinWallMm && fiveState.LowerT >= corrMinWallMm ? "合格" : "复核"],
-                ["8", $"走道板 {standingLoadKn:0.#} kN 踩踏与通行净宽", unverifiedCurrentScheme ? $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；LC7 壳板待实算" : $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；LC7 五区峰值 {shellPeakWord:0.0} MPa / w_rel={shellPeakWrelWord:0.00} mm ({plateMat.Code} 中{fiveState.PlateMidT:0.#}/斜{fiveState.PlateIncT:0.#}/踢脚{fiveState.EffectivePlateKickT:0.#}mm)", $"净宽 ≥ 800 mm；SHELL181 五区均 ≤ {shellAllowWord:0.0} MPa 且数据完整", shellVerdictWord],
+                ["8", $"走道板 {standingLoadKn:0.#} kN 踩踏与通行净宽", unverifiedCurrentScheme ? $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；LC7 壳板待实算" : $"净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；{(sectionFigures is not null ? "LC7 联合加载峰值" : shellAuditWord is null ? "解析预估" : "LC7 五区峰值")} {shellPeakWord:0.0} MPa / w_rel={shellPeakWrelWord:0.00} mm ({plateMat.Code} 中{fiveState.PlateMidT:0.#}/斜{fiveState.PlateIncT:0.#}/踢脚{fiveState.EffectivePlateKickT:0.#}mm)", $"净宽 ≥ 800 mm；SHELL181 五区均 ≤ {shellAllowWord:0.0} MPa 且数据完整", shellVerdictWord],
                 ["9", "压杆整体屈曲与整车造价估算", $"下弦/腹杆屈曲 {safetyAuditWord.LowerChordBucklingEtaPct:0.0}%/{safetyAuditWord.WebBucklingEtaPct:0.0}%；预估造价约 ¥{costEstimateWord.TotalEstimatedCostRmb / 10000.0:0.00}万", "GB 50017 / GB 50429 屈曲利用率 ≤ 100%", unverifiedCurrentScheme ? "待计算" : (safetyAuditWord.BucklingPassed ? "合格" : "复核")]
             ],
             colWidthsDxa: [600, 1950, 2350, 3350, 950]));
@@ -1846,70 +2116,124 @@ public static partial class DesignReportWordExporter
         body.Add(CreateParagraph(mfgText, fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
         // NEW 8.3: Paired 14-Sheet AutoCAD 2024 2D Drawing Manifest & 3D/2D BOM Mass Parity Declaration
-        body.Add(CreateHeading2("8.3 配套 AutoCAD 2024 二维生产图纸目录（14 张 A3 图框）与三维/二维 BOM 同源一致性声明"));
+        var dfmPkg = DfmManufacturingRuleService.Evaluate(new DfmManufacturingInput(
+            csSnap?.N1 ?? 4,
+            csSnap?.N2 ?? 5,
+            (double)fiveState.UpperB,
+            (double)fiveState.UpperH,
+            (double)fiveState.UpperT,
+            (double)fiveState.WebT,
+            (double)fiveState.Col70T,
+            (double)fiveState.PlateMidT,
+            PrimaryMaterial: trussMat.Code,
+            WalkwayMaterial: plateMat.Code,
+            IsDynamicLoad: true,
+            ModifiedPartRelPaths: csSnap?.CadModifiedPartRelPaths,
+            BRepActualWidthMm: csSnap?.CadBRepWidthMm,
+            BRepActualHeightMm: csSnap?.CadBRepHeightMm,
+            BRepActualGaugeMm: csSnap?.CadBRepGaugeMm,
+            BRepPlatformYMm: csSnap?.CadBRepPlatformYMm));
+
         var bmCad2D = ctx.ReserveBookmarkName("交付_二维图纸目录14张");
-        body.Add(CreateParagraph(
-            $"本计算说明书所对应的 8 大结构域截面尺寸与分部位材质（{materialProfileSummary}）已与本系统 AutoCAD 2024 无头出图引擎同源联动，按自底向上物理明细表引擎同步更新全套 14 张 A3 生产图纸 BOM 单重、总重、尺寸标注与异材防焊接技术要求（总装结构重口径与第三章一致）：",
-            fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 50));
-        var drawingPairs = new List<(string Id, string DocNo, string Title, string File)>();
-        try
+        if (isVariableSpan && csSnap is not null)
         {
-            var mapping = AutoCad2DMappingLoader.Load();
-            foreach (var sh in mapping.Sheets)
-            {
-                var displayName = string.Equals(sh.Id, "S01", StringComparison.OrdinalIgnoreCase)
-                    ? "整车总装总图（含技术参数表）"
-                    : sh.Name;
-                drawingPairs.Add((sh.Id, sh.DocNoOriginal, displayName, sh.File));
-            }
+            body.Add(CreateHeading2($"8.3 变跨度 ({csSnap.N1},{csSnap.N2}) SolidWorks 三维关联二维工程图清单与口径声明"));
+            body.Add(CreateParagraph(
+                $"当前方案为变跨度构型 ({csSnap.N1},{csSnap.N2})，原有 AutoCAD 14 张图框脚本仅适用于母型 (4,5) 同拓扑改截面/材质；本方案以 SolidWorks 关联工程图（.SLDDRW）作为几何与尺寸真源（导出 .DWG/.PDF），视图几何、比例与三维模型保持同步，并按信息完整性为发生几何/壁厚改动的零件补出关联详图。{dfmPkg.BomSemanticsDisclaimer}",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 50));
+            var assocRows = dfmPkg.SheetPlan
+                .Select(s => new[] { s.SheetNo, s.SheetSize, s.SheetTitle, s.TargetModelRelPath.Replace('\\', '/'), s.Purpose })
+                .ToList();
+            var bmAssocPara = new XElement(W + "p",
+                new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 20))),
+                new XElement(W + "bookmarkStart", new XAttribute(W + "id", ctx.AllocateBookmarkId()), new XAttribute(W + "name", bmCad2D)),
+                CreateRun($"配套 SolidWorks 三维关联工程图目录（共 {assocRows.Count} 张，含总装/三大焊合图及变动零件详图）：", 17, bold: true, colorHex: "1E293B"));
+            var bmAssocId = int.Parse(bmAssocPara.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
+            bmAssocPara.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmAssocId)));
+            body.Add(bmAssocPara);
+            body.Add(CreateTable(
+                ["图号", "图幅", "图样名称", "关联三维对象", "主要表达内容"],
+                assocRows,
+                colWidthsDxa: [700, 650, 2250, 2300, 3300]));
+            ctx.RegisterIndexEntry("交付清册", $"变跨度 ({csSnap.N1},{csSnap.N2}) 三维关联二维工程图", $"共 {assocRows.Count} 张关联图样", "SW_ASSOC_2D", bmCad2D, "8.3 节");
         }
-        catch
+        else
         {
-            drawingPairs.AddRange([
-                ("S01", "JC4.2.0", "整车总装总图（含技术参数表）", "总图及桁架.dwg"),
-                ("S02", "JC4.2.1.1 (1/2)", "桁架 1（1/2）", "总图及桁架.dwg"),
-                ("S03", "JC4.2.1.1 (2/2)", "桁架 1（2/2）明细表", "总图及桁架.dwg"),
-                ("S04", "JC4.2.1.2 (1/3)", "桁架 2（1/3）", "总图及桁架.dwg"),
-                ("S05", "JC4.2.1.2 (2/3)", "桁架 2（2/3）明细表", "总图及桁架.dwg"),
-                ("S06", "JC4.2.1.2 (3/3)", "桁架 2（3/3）", "总图及桁架.dwg"),
-                ("S07", "JC4.2.1.3", "桁架 3（端塔/爬梯段）", "总图及桁架.dwg"),
-                ("S08", "JC4.2.1.4", "走道花纹板组件", "总图及桁架.dwg"),
-                ("S09", "JC4.2.1.5", "安全护栏与对接法兰", "总图及桁架.dwg"),
-                ("S10", "JC4.2.2", "固定门架总成（H150）", "门架图.dwg"),
-                ("S11", "JC4.2.2.1", "固定门架立柱与加劲肋", "门架图.dwg"),
-                ("S12", "JC4.2.2.2", "门架连接板与支座件", "门架图.dwg"),
-                ("S13", "JC4.2.3", "活动门架总成（含导向轮组）", "门架图.dwg"),
-                ("S14", "JC4.2.3.1", "活动门架钢结构件", "门架图.dwg")
-            ]);
-        }
-        var halfSheets = (drawingPairs.Count + 1) / 2;
-        var sheetRows = new List<string[]>();
-        for (int i = 0; i < halfSheets; i++)
-        {
-            var left = drawingPairs[i];
-            var rIdx = i + halfSheets;
-            if (rIdx < drawingPairs.Count)
+            body.Add(CreateHeading2("8.3 配套 AutoCAD 2024 二维生产图纸目录（14 张 A3 图框）与三维/二维 BOM 同源一致性声明"));
+            body.Add(CreateParagraph(
+                $"本计算说明书所对应的 8 大结构域截面尺寸与分部位材质（{materialProfileSummary}）已与本系统 AutoCAD 2024 无头出图引擎同源联动，按自底向上物理明细表引擎同步更新全套 14 张 A3 生产图纸 BOM 单重、总重、尺寸标注与异材防焊接技术要求（总装结构重口径与第三章一致）：",
+                fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 50));
+            var drawingPairs = new List<(string Id, string DocNo, string Title, string File)>();
+            try
             {
-                var right = drawingPairs[rIdx];
-                sheetRows.Add([left.Id, left.DocNo, left.Title, right.Id, right.DocNo, right.Title]);
+                var mapping = AutoCad2DMappingLoader.Load();
+                foreach (var sh in mapping.Sheets)
+                {
+                    var displayName = string.Equals(sh.Id, "S01", StringComparison.OrdinalIgnoreCase)
+                        ? "整车总装总图（含技术参数表）"
+                        : sh.Name;
+                    drawingPairs.Add((sh.Id, sh.DocNoOriginal, displayName, sh.File));
+                }
             }
-            else
+            catch
             {
-                sheetRows.Add([left.Id, left.DocNo, left.Title, "—", "—", "—"]);
+                drawingPairs.AddRange([
+                    ("S01", "JC4.2.0", "整车总装总图（含技术参数表）", "总图及桁架.dwg"),
+                    ("S02", "JC4.2.1.1 (1/2)", "桁架 1（1/2）", "总图及桁架.dwg"),
+                    ("S03", "JC4.2.1.1 (2/2)", "桁架 1（2/2）明细表", "总图及桁架.dwg"),
+                    ("S04", "JC4.2.1.2 (1/3)", "桁架 2（1/3）", "总图及桁架.dwg"),
+                    ("S05", "JC4.2.1.2 (2/3)", "桁架 2（2/3）明细表", "总图及桁架.dwg"),
+                    ("S06", "JC4.2.1.2 (3/3)", "桁架 2（3/3）", "总图及桁架.dwg"),
+                    ("S07", "JC4.2.1.3", "桁架 3（端塔/爬梯段）", "总图及桁架.dwg"),
+                    ("S08", "JC4.2.1.4", "走道花纹板组件", "总图及桁架.dwg"),
+                    ("S09", "JC4.2.1.5", "安全护栏与对接法兰", "总图及桁架.dwg"),
+                    ("S10", "JC4.2.2", "固定门架总成（H150）", "门架图.dwg"),
+                    ("S11", "JC4.2.2.1", "固定门架立柱与加劲肋", "门架图.dwg"),
+                    ("S12", "JC4.2.2.2", "门架连接板与支座件", "门架图.dwg"),
+                    ("S13", "JC4.2.3", "活动门架总成（含导向轮组）", "门架图.dwg"),
+                    ("S14", "JC4.2.3.1", "活动门架钢结构件", "门架图.dwg")
+                ]);
             }
+            var halfSheets = (drawingPairs.Count + 1) / 2;
+            var sheetRows = new List<string[]>();
+            for (int i = 0; i < halfSheets; i++)
+            {
+                var left = drawingPairs[i];
+                var rIdx = i + halfSheets;
+                if (rIdx < drawingPairs.Count)
+                {
+                    var right = drawingPairs[rIdx];
+                    sheetRows.Add([left.Id, left.DocNo, left.Title, right.Id, right.DocNo, right.Title]);
+                }
+                else
+                {
+                    sheetRows.Add([left.Id, left.DocNo, left.Title, "—", "—", "—"]);
+                }
+            }
+            var bmCadPara = new XElement(W + "p",
+                new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 20))),
+                new XElement(W + "bookmarkStart", new XAttribute(W + "id", ctx.AllocateBookmarkId()), new XAttribute(W + "name", bmCad2D)),
+                CreateRun("配套 14 张 A3 二维施工图纸清单（AutoCAD 2024 矢量图框与 PDF 合订本）：", 17, bold: true, colorHex: "1E293B"));
+            var bmCadId = int.Parse(bmCadPara.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
+            bmCadPara.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmCadId)));
+            body.Add(bmCadPara);
+            body.Add(CreateTable(
+                ["图页", "原图号", "图纸名称", "图页", "原图号", "图纸名称"],
+                sheetRows,
+                colWidthsDxa: [650, 1450, 2500, 650, 1450, 2500]));
+            ctx.RegisterIndexEntry("交付清册", "配套 AutoCAD 2024 二维生产图", $"共 {drawingPairs.Count} 张 A3 图框", "AUTOCAD_14SHEETS", bmCad2D, "8.3 节");
         }
-        var bmCadPara = new XElement(W + "p",
-            new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 20))),
-            new XElement(W + "bookmarkStart", new XAttribute(W + "id", ctx.AllocateBookmarkId()), new XAttribute(W + "name", bmCad2D)),
-            CreateRun("配套 14 张 A3 二维施工图纸清单（AutoCAD 2024 矢量图框与 PDF 合订本）：", 17, bold: true, colorHex: "0F5A99"));
-        var bmCadId = int.Parse(bmCadPara.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
-        bmCadPara.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmCadId)));
-        body.Add(bmCadPara);
+
+        body.Add(CreateHeading2("8.4 确定性加工工艺技术要求与待工艺确认清册（带标准年号）"));
+        body.Add(CreateParagraph(dfmPkg.Principle, fontSizeHalfPt: 17, colorHex: "334155", spaceAfter: 40));
+        var dfmRows = dfmPkg.VerifiedNotes
+            .Select(n => new[] { n.RuleId, n.Category, n.StandardCitation, n.Text })
+            .Concat(dfmPkg.PendingConfirmations.Select(p => new[] { p.Id, $"[待工艺确认] {p.Category}", "须工艺会签补足", p.Detail }))
+            .ToList();
         body.Add(CreateTable(
-            ["图页", "原图号", "图纸名称", "图页", "原图号", "图纸名称"],
-            sheetRows,
-            colWidthsDxa: [650, 1450, 2500, 650, 1450, 2500]));
-        ctx.RegisterIndexEntry("交付清册", "配套 AutoCAD 2024 二维生产图", $"共 {drawingPairs.Count} 张 A3 图框", "AUTOCAD_14SHEETS", bmCad2D, "8.3 节");
+            ["规则编号", "工艺类别", "标准条款 / 依据", "确定性图纸注记或待确认边界"],
+            dfmRows,
+            colWidthsDxa: [1200, 1750, 2150, 4100]));
 
         // =====================================================================
         // CHAPTER 9: MECHANISM REFERENCE DIAGRAMS, HIGHER MODES & FIGURE/BOOKMARK INDEX
@@ -1941,7 +2265,7 @@ public static partial class DesignReportWordExporter
         var (modal2Path, modal2Live) = ResolveContour(modalRun?.ContourModal2RelativePath, "ansys_06_modal2.png");
         if (!string.IsNullOrWhiteSpace(modal2Path))
         {
-            var f2Val = modalRun is { ModalFrequenciesHz.Length: > 1 } ? modalRun.ModalFrequenciesHz[1] : 1.381;
+            var f2Val = sectionFigures?.Mode2 ?? (modalRun is { ModalFrequenciesHz.Length: > 1 } ? modalRun.ModalFrequenciesHz[1] : 1.381);
             var imgM2 = ctx.RegisterImage(
                 modal2Path,
                 $"ANSYS 18.0 满载预应力第 2 阶模态 3D 振型云图（{(modal2Live ? $"算例 {modalCaseId} 本方案实算，f2 = {f2Val:0.000} Hz" : "Q355B 母型基准参考云图，非本方案实算，f2 = 1.381 Hz")}）",
@@ -1951,7 +2275,7 @@ public static partial class DesignReportWordExporter
         var (modal3Path, modal3Live) = ResolveContour(modalRun?.ContourModal3RelativePath, "ansys_07_modal3.png");
         if (!string.IsNullOrWhiteSpace(modal3Path))
         {
-            var f3Val = modalRun is { ModalFrequenciesHz.Length: > 2 } ? modalRun.ModalFrequenciesHz[2] : 2.238;
+            var f3Val = sectionFigures?.Mode3 ?? (modalRun is { ModalFrequenciesHz.Length: > 2 } ? modalRun.ModalFrequenciesHz[2] : 2.238);
             var imgM3 = ctx.RegisterImage(
                 modal3Path,
                 $"ANSYS 18.0 满载预应力第 3 阶模态 3D 振型云图（{(modal3Live ? $"算例 {modalCaseId} 本方案实算，f3 = {f3Val:0.000} Hz" : "Q355B 母型基准参考云图，非本方案实算，f3 = 2.238 Hz")}）",

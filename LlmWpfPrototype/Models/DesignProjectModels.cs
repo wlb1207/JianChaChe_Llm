@@ -393,6 +393,8 @@ public sealed class FiveDomainStateRecord
     public decimal PlateMidT { get; set; } = 4.0m;
     public decimal PlateIncT { get; set; } = 4.0m;
     public decimal PlateKickT { get; set; } = 0.0m;
+    // Only consumed by the cross-section solver. Null follows the stair group.
+    public decimal? CrossSectionPlatformT { get; set; }
     public double StandingLoadN { get; set; } = 3500.0;
     public double PlateMatRatio { get; set; } = 1.0;
     public double RatedLiveLoadKg { get; set; } = 1600.0;
@@ -650,6 +652,7 @@ public sealed class FiveDomainSimulationRecord
     public List<string> ComplianceNotes { get; set; } = [];
     public string CaseDirectory { get; set; } = string.Empty;
     public string DbFilePath { get; set; } = string.Empty;
+    public string[] Lc2FigureHashes { get; set; } = [];
     public string ContourDisplacementRelativePath { get; set; } = string.Empty;
     public string ContourStressRelativePath { get; set; } = string.Empty;
     public string ContourFatigueRelativePath { get; set; } = string.Empty;
@@ -744,6 +747,7 @@ public sealed class FiveDomainSimulationRecord
         ComplianceNotes = [.. ComplianceNotes],
         CaseDirectory = CaseDirectory,
         DbFilePath = DbFilePath,
+        Lc2FigureHashes = Lc2FigureHashes?.ToArray() ?? [],
         ContourDisplacementRelativePath = ContourDisplacementRelativePath,
         ContourStressRelativePath = ContourStressRelativePath,
         ContourFatigueRelativePath = ContourFatigueRelativePath,
@@ -982,6 +986,75 @@ public sealed class DesignReleaseRecord
     };
 }
 
+public sealed class CrossSectionDesignSnapshotRecord
+{
+    public string BridgeName { get; set; } = string.Empty;
+    public double BottomWidthMm { get; set; }
+    public double? WebTopWidthMm { get; set; }
+    public double DeckTotalWidthMm { get; set; }
+    public double GirderHeightMm { get; set; }
+    public double WingRootThickMm { get; set; } = 400.0;
+    public double WingTipThickMm { get; set; } = 220.0;
+    public bool IsStreamlinedBox { get; set; }
+    public double? NoseTipHeightMm { get; set; }
+    public string RailMode { get; set; } = "fixed";
+    public double? RailGaugeTargetMm { get; set; }
+    public double WalkwayToSoffitMm { get; set; } = 2000.0;
+    public double RatedLoadKn { get; set; } = 15.69;
+    public List<string> InspectionTargets { get; set; } = ["soffit", "web", "wing_soffit"];
+
+    public int N1 { get; set; } = 4;
+    public int N2 { get; set; } = 5;
+    public double ArmDeltaMm { get; set; }
+    public double MinClearanceRequirementMm { get; set; } = 150.0;
+    public double MaxReachRequirementMm { get; set; } = 3300.0;
+    public double CarRailGaugeMm { get; set; } = 4200.0;
+    public double CarTrueWidthMm { get; set; } = 18886.7;
+    public double CarTrueHeightMm { get; set; } = 8644.8;
+    public double CarCantileverLenMm { get; set; } = 7350.0;
+    public double MinClearanceMm { get; set; }
+    public double WorstReachMm { get; set; }
+    public string WorstReachZone { get; set; } = string.Empty;
+    public double TowerEdgeGapMm { get; set; }
+    public double PlatformMinusDeckYMm { get; set; }
+    public string AccessAdvisory { get; set; } = string.Empty;
+    public bool IsGeometryFeasible { get; set; }
+
+    public bool ApdlVerified { get; set; }
+    public bool ApdlOverallPass { get; set; }
+    public double ApdlMassTotKg { get; set; }
+    public double ApdlLc2UyTipMm { get; set; }
+    public double ApdlLimCantMm { get; set; }
+    public double ApdlLc2UyMidMm { get; set; }
+    public double ApdlLimMidMm { get; set; }
+    public double ApdlLc2SmainMpa { get; set; }
+    public double ApdlSAllowLc2Mpa { get; set; }
+    public double ApdlLc5UyTipMm { get; set; }
+    public double ApdlFMode1Hz { get; set; }
+    public double ApdlNfK4 { get; set; }
+    public double ApdlMaxEqErrPct { get; set; }
+    public string ApdlWorkdir { get; set; } = string.Empty;
+    public List<string> ApdlViolations { get; set; } = [];
+
+    public bool CadRebuilt { get; set; }
+    public string CadOutFolder { get; set; } = string.Empty;
+    public double CadEstMassKg { get; set; }
+    public string CadIsoImagePath { get; set; } = string.Empty;
+    public string CadAcceptanceStatusText { get; set; } = string.Empty;
+    public double? CadBRepWidthMm { get; set; }
+    public double? CadBRepHeightMm { get; set; }
+    public double? CadBRepGaugeMm { get; set; }
+    public double? CadBRepPlatformYMm { get; set; }
+    public List<string> CadModifiedPartRelPaths { get; set; } = [];
+    public string Associative2DDrawingReportPath { get; set; } = string.Empty;
+    public string DfmDrawingNotesSummary { get; set; } = string.Empty;
+
+    public double? SoftMassCapKg { get; set; }
+    public bool SoftMassWaivable { get; set; }
+    public string ScopeStatement { get; set; } = string.Empty;
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+}
+
 public sealed class DesignProjectRecord
 {
     public string Id { get; set; } = string.Empty;
@@ -1049,6 +1122,10 @@ public sealed class DesignProjectRecord
     public CadCaeSyncAuditRecord? LastCadCaeSync { get; set; }
 
     public SolidWorksMaterialSyncRecord? LastSolidWorksMaterialSync { get; set; }
+
+    public CrossSectionDesignSnapshotRecord? CrossSectionDesign { get; set; }
+
+    public string? LatestCadIsoImagePath { get; set; }
 
     public string? LastRecommendedScenarioTag { get; set; }
 

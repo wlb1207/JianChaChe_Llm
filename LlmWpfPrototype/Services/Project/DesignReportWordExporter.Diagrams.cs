@@ -205,7 +205,11 @@ public static partial class DesignReportWordExporter
         double mRootMaxKnm,
         double qRootMaxKn,
         string windLabel,
-        ReportBuildContext ctx)
+        ReportBuildContext ctx,
+        double totalSpanM = 18.90,
+        double railGaugeM = RailGaugeM,
+        double cantileverLenM = CantileverLengthM,
+        string? spanTag = null)
     {
         try
         {
@@ -236,15 +240,20 @@ public static partial class DesignReportWordExporter
             using var hatchLinePen = new Pen(Color.FromArgb(145, 145, 145), 0.9f);
             using var lightGrayFill = new SolidBrush(Color.FromArgb(240, 240, 240));
 
+            var effRailGaugeM = railGaugeM > 1.0 ? railGaugeM : RailGaugeM;
+            var effCantM = cantileverLenM > 1.0 ? cantileverLenM : CantileverLengthM;
+            var effTotalSpanM = totalSpanM > effRailGaugeM ? totalSpanM : effRailGaugeM + 2.0 * effCantM;
+            var tagSuffix = string.IsNullOrWhiteSpace(spanTag) ? string.Empty : $" [{spanTag}]";
+
             // Clean academic header (pure white background, pure black title + rule)
             g.DrawString(
-                $"JC-GD-NG 整车最不利偏载工况（LC2：{windLabel}）受力简图、剪力图 Q(x) 与弯矩图 M(x)",
+                $"JC-GD-NG{tagSuffix} 整车最不利偏载工况（LC2：{windLabel}）受力简图、剪力图 Q(x) 与弯矩图 M(x)",
                 titleFont, blackBrush, 28, 18);
             g.DrawLine(new Pen(Color.Black, 1.8f), 28, 50, Wpx - 28, 50);
 
-            // Coordinate mapping: x in [-9.45, +9.45] m -> pixel [140, 1540]
-            const double halfSpan = 9.45;
-            const double halfGauge = RailGaugeM / 2.0; // 2.10 m
+            // Dynamic coordinate mapping: x in [-halfSpan, +halfSpan] m -> pixel [140, 1540]
+            var halfSpan = effRailGaugeM / 2.0 + effCantM;
+            var halfGauge = effRailGaugeM / 2.0;
             float MapX(double xm) => (float)(140.0 + (xm + halfSpan) / (2.0 * halfSpan) * 1400.0);
 
             float xLeftEnd = MapX(-halfSpan);
@@ -259,10 +268,10 @@ public static partial class DesignReportWordExporter
 
             // ---------------- Panel 1: Load & Support Schematic ----------------
             float yBeam = 240f;
-            g.DrawString("(a) 整车双轨对称悬挂受力与载荷布置简图（总长 18.90 m = 7.35 m + 4.20 m + 7.35 m）", secFont, blackBrush, 36, 72);
+            g.DrawString($"(a) 整车双轨对称悬挂受力与载荷布置简图（总长 {effTotalSpanM:0.00} m ≈ {effCantM:0.00} m + {effRailGaugeM:0.00} m + {effCantM:0.00} m）", secFont, blackBrush, 36, 72);
 
-            // Distributed dead-weight arrows (q_G = deadVehKn / 18.90 kN/m)
-            var qDead = deadVehKn / 18.90;
+            // Distributed dead-weight arrows (q_G = deadVehKn / totalSpanM kN/m)
+            var qDead = deadVehKn / effTotalSpanM;
             g.DrawLine(deadPen, xLeftEnd, yBeam - 42, xRightEnd, yBeam - 42);
             for (int k = 0; k <= 18; k++)
             {
@@ -296,9 +305,9 @@ public static partial class DesignReportWordExporter
             g.DrawString($"R_min = {rLightKn:0.00} kN（轻载侧）", lblFont, blackBrush, xSupR - 72, yBeam + 96);
 
             // Span labels
-            g.DrawString("L' = 7.35 m（左侧悬臂）", noteFont, blackBrush, (xLeftEnd + xSupL) / 2f - 76, yBeam + 20);
-            g.DrawString("L_s = 4.20 m", noteFont, blackBrush, xMid - 42, yBeam + 20);
-            g.DrawString("L' = 7.35 m（右侧空载悬臂）", noteFont, blackBrush, (xSupR + xRightEnd) / 2f - 88, yBeam + 20);
+            g.DrawString($"L' = {effCantM:0.00} m（左侧悬臂）", noteFont, blackBrush, (xLeftEnd + xSupL) / 2f - 76, yBeam + 20);
+            g.DrawString($"L_s = {effRailGaugeM:0.00} m", noteFont, blackBrush, xMid - 42, yBeam + 20);
+            g.DrawString($"L' = {effCantM:0.00} m（右侧空载悬臂）", noteFont, blackBrush, (xSupR + xRightEnd) / 2f - 88, yBeam + 20);
 
             // ---------------- Panel 2: Exact Analytical Shear Force Diagram Q(x) ----------------
             float yQ0 = 560f;
@@ -400,6 +409,337 @@ public static partial class DesignReportWordExporter
             g.DrawString($"M_max（左支座根部）= -{mRootMaxKnm:0.00} kN·m（上弦受拉 / 下弦受压）", lblFont, blackBrush, xSupL - 220, MapM(-mLeftRoot) - 24);
             g.DrawString($"M_右根 = -{mRightRoot:0.00} kN·m", lblFont, blackBrush, xSupR + 10, MapM(-mRightRoot) - 20);
             g.DrawString($"M_跨中 = {mCenter:+0.0;-0.0} kN·m", lblFont, blackBrush, xMid - 65, MapM(mCenter) + 8);
+
+            bmp.Save(path, ImageFormat.Png);
+            return path;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? ConvertImageToTempPngIfNeeded(string? sourcePath, ReportBuildContext ctx)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath)) return null;
+        if (sourcePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return sourcePath;
+        try
+        {
+            var outPath = Path.Combine(Path.GetTempPath(), $"jc_cad_iso_{Guid.NewGuid():N}.png");
+            ctx.TempFilesToCleanup.Add(outPath);
+            using var img = System.Drawing.Image.FromFile(sourcePath);
+            img.Save(outPath, ImageFormat.Png);
+            return outPath;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? RenderCrossSectionEnvelopeDiagram(
+        CrossSectionDesignSnapshotRecord cs,
+        decimal chordHMm,
+        ReportBuildContext ctx)
+    {
+        try
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"jc_cs_envelope_{Guid.NewGuid():N}.png");
+            ctx.TempFilesToCleanup.Add(path);
+
+            var bridgeInp = new BridgeCrossSectionInput(
+                cs.BridgeName,
+                BottomWidthMm: cs.BottomWidthMm,
+                WebTopWidthMm: cs.IsStreamlinedBox ? null : cs.WebTopWidthMm,
+                DeckTotalWidthMm: cs.DeckTotalWidthMm,
+                GirderHeightMm: cs.GirderHeightMm,
+                WingRootThickMm: cs.WingRootThickMm,
+                WingTipThickMm: cs.WingTipThickMm,
+                IsStreamlinedBox: cs.IsStreamlinedBox,
+                NoseTipHeightMm: cs.NoseTipHeightMm,
+                RailMode: cs.RailMode,
+                RailGaugeMm: cs.RailGaugeTargetMm,
+                WalkwayToSoffitMm: cs.WalkwayToSoffitMm,
+                RatedLoadKn: cs.RatedLoadKn,
+                InspectionTargets: cs.InspectionTargets);
+            var (bridgeHalf, _) = CrossSectionEnvelopeService.BuildBridgeHalfPolygon(bridgeInp);
+            var geom = CrossSectionEnvelopeService.BuildCarHalfGeometry(cs.N1, cs.N2, (double)chordHMm, CrossSectionEnvelopeService.FixedInnerDeltaMm(cs.N1, "fixed", cs.CarRailGaugeMm));
+
+            static List<Point2D> Mirror(IReadOnlyList<Point2D> half)
+            {
+                var full = new List<Point2D>(half.Count * 2);
+                for (var i = half.Count - 1; i >= 0; i--) full.Add(new(-half[i].S, half[i].Y));
+                full.AddRange(half);
+                return full;
+            }
+
+            var bFull = Mirror(bridgeHalf);
+            var inFull = Mirror(geom.InnerSteelPolyline);
+            var outFull = Mirror(geom.OuterSteelPolyline);
+
+            const int Wpx = 1600, Hpx = 940;
+            using var bmp = new Bitmap(Wpx, Hpx);
+            bmp.SetResolution(200f, 200f);
+            using var g = Graphics.FromImage(bmp);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Color.White);
+
+            using var titleFont = new Font("SimHei", 18f, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var noteFont = new Font("SimSun", 13f, FontStyle.Regular, GraphicsUnit.Pixel);
+            using var smallFont = new Font("SimHei", 12f, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var lblFont = new Font("Times New Roman", 13.5f, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var blackBrush = new SolidBrush(Color.Black);
+            using var darkBrush = new SolidBrush(Color.FromArgb(40, 48, 60));
+            using var headerPen = new Pen(Color.Black, 1.8f);
+
+            g.DrawString(
+                $"跨桥梁断面二维包络适配图：{cs.BridgeName} × 检查车 ({cs.N1}, {cs.N2}) [H={chordHMm:0} mm]",
+                titleFont, blackBrush, 28, 16);
+            g.DrawLine(headerPen, 28, 46, Wpx - 28, 46);
+
+            var allPts = bFull.Concat(inFull).Concat(outFull).ToList();
+            var maxAbsS = Math.Max(9500.0, allPts.Max(p => Math.Abs(p.S)) + 900.0);
+            var minY = Math.Min(-1000.0, allPts.Min(p => p.Y) - 380.0);
+            var maxY = Math.Max(8500.0, allPts.Max(p => p.Y) + 750.0);
+
+            const float plotLeft = 70f, plotTop = 82f, plotW = 1460f, plotH = 740f;
+            var scale = Math.Min(plotW / (2.0 * maxAbsS), plotH / Math.Max(1000.0, maxY - minY));
+            var cx = plotLeft + plotW * 0.5;
+            var cy = plotTop + plotH + minY * scale;
+            PointF Map(Point2D p) => new((float)(cx + p.S * scale), (float)(cy - p.Y * scale));
+            PointF MapSY(double s, double y) => new((float)(cx + s * scale), (float)(cy - y * scale));
+            static Point2D Lerp(Point2D a, Point2D b, double t) => new(a.S + (b.S - a.S) * t, a.Y + (b.Y - a.Y) * t);
+
+            // Compact monochrome technical drawing legend strip
+            g.DrawString("图例（黑白工程制图）：斜影灰区=桥梁箱梁 | 粗黑实线=主桁架外廓与16#固定平台 | 细灰线=腹杆/护栏 | 中灰框=H150门架 | 实心黑I=28b吊轨(距梁底180mm) | 点划线=防撞内缘 | 虚线=走道爬梯",
+                noteFont, darkBrush, 32, 54);
+
+            // 1. Bridge section with subtle 45-deg concrete hatch & crisp charcoal outline
+            using var bridgeHatch = new HatchBrush(HatchStyle.LightUpwardDiagonal, Color.FromArgb(208, 212, 218), Color.FromArgb(240, 242, 245));
+            using var bridgePen = new Pen(Color.FromArgb(45, 48, 54), 2.0f);
+            var bPts = bFull.Select(Map).ToArray();
+            g.FillPolygon(bridgeHatch, bPts);
+            g.DrawPolygon(bridgePen, bPts);
+
+            // 2. Closed structural truss band (stops at 16# fixed platform, distinct from upper guardrail)
+            var inner = geom.InnerSteelPolyline;
+            var outer = geom.OuterSteelPolyline;
+            var midTopS = inner[1].S;
+            var midTopY = inner[1].Y;
+            var midBotS = outer[1].S;
+            var midBotY = outer[1].Y;
+            var armTopIn = inner[2];
+            var armTopOut = inner[3];
+            var armBotIn = outer[2];
+            var armBotOut = outer[3];
+            var towInS = inner[4].S;
+            var towOutS = outer[4].S;
+            var towYLo = inner[4].Y;
+            var platY = geom.FixedPlatformYMm;
+            var towYHi = inner[5].Y;
+
+            Point2D[] trussPoly =
+            [
+                new(-towOutS, platY), new(-towOutS, towYLo), new(-armBotOut.S, armBotOut.Y), new(-armBotIn.S, armBotIn.Y),
+                new(-midBotS, midBotY), new(midBotS, midBotY),
+                armBotIn, armBotOut, new(towOutS, towYLo), new(towOutS, platY),
+                new(towInS, platY), new(towInS, towYLo), armTopOut, armTopIn, new(midTopS, midTopY),
+                new(-midTopS, midTopY), new(-armTopIn.S, armTopIn.Y), new(-armTopOut.S, armTopOut.Y),
+                new(-towInS, towYLo), new(-towInS, platY)
+            ];
+            using var trussFill = new SolidBrush(Color.FromArgb(250, 250, 251));
+            using var trussPen = new Pen(Color.FromArgb(24, 24, 27), 2.3f);
+            using var webPen = new Pen(Color.FromArgb(148, 154, 164), 1.05f);
+            using var railGuardPen = new Pen(Color.FromArgb(95, 102, 112), 1.25f);
+            g.FillPolygon(trussFill, trussPoly.Select(Map).ToArray());
+
+            // Midspan + exact N2 inclined-arm truss web members
+            var midXs = new List<double> { -midTopS };
+            for (var k = -cs.N1; k <= cs.N1; k++)
+            {
+                var x = k * CrossSectionEnvelopeService.StepN1Mm;
+                if (Math.Abs(x) < midTopS - 180.0) midXs.Add(x);
+            }
+            midXs.Add(midTopS);
+            midXs.Sort();
+            for (var i = 0; i < midXs.Count; i++)
+            {
+                g.DrawLine(webPen, MapSY(midXs[i], midBotY), MapSY(midXs[i], midTopY));
+                if (i < midXs.Count - 1)
+                {
+                    var up = (i % 2) == 0;
+                    g.DrawLine(webPen, MapSY(midXs[i], up ? midBotY : midTopY), MapSY(midXs[i + 1], up ? midTopY : midBotY));
+                }
+            }
+            foreach (var sign in new[] { -1.0, 1.0 })
+            {
+                Point2D S(Point2D p) => new(sign * p.S, p.Y);
+                for (var i = 0; i <= cs.N2; i++)
+                {
+                    var t = i / (double)cs.N2;
+                    var topP = Lerp(armTopIn, armTopOut, t);
+                    var botP = Lerp(armBotIn, armBotOut, t);
+                    g.DrawLine(webPen, Map(S(botP)), Map(S(topP)));
+                    if (i < cs.N2)
+                    {
+                        var tN = (i + 1) / (double)cs.N2;
+                        var topN = Lerp(armTopIn, armTopOut, tN);
+                        var botN = Lerp(armBotIn, armBotOut, tN);
+                        g.DrawLine(webPen, Map(S(i % 2 == 0 ? botP : topP)), Map(S(i % 2 == 0 ? topN : botN)));
+                    }
+                }
+                // End-tower lower shaft bracing + upper 1351 mm guardrail frame
+                for (var k = 1; k <= 2; k++)
+                {
+                    var ry = towYLo + (platY - towYLo) * (k / 3.0);
+                    g.DrawLine(webPen, MapSY(sign * towInS, ry), MapSY(sign * towOutS, ry));
+                }
+                g.DrawLine(railGuardPen, MapSY(sign * towInS, platY), MapSY(sign * towInS, towYHi));
+                g.DrawLine(railGuardPen, MapSY(sign * towOutS, platY), MapSY(sign * towOutS, towYHi));
+                g.DrawLine(railGuardPen, MapSY(sign * towInS, towYHi), MapSY(sign * towOutS, towYHi));
+                g.DrawLine(railGuardPen, MapSY(sign * towInS, platY + (towYHi - platY) * 0.5), MapSY(sign * towOutS, platY + (towYHi - platY) * 0.5));
+            }
+            g.DrawPolygon(trussPen, trussPoly.Select(Map).ToArray());
+
+            // 3. Complete walkway + inclined arm stairs + end-tower vertical ladder
+            var walkEnd = geom.StandingSegments[0].B.S;
+            var (stA, stB) = geom.StandingSegments[1];
+            var (ladA, ladB) = geom.StandingSegments[3];
+            using var walkPen = new Pen(Color.FromArgb(105, 112, 122), 1.5f) { DashStyle = DashStyle.Dash };
+            g.DrawLine(walkPen, MapSY(-walkEnd, 0), MapSY(walkEnd, 0));
+            foreach (var sign in new[] { -1.0, 1.0 })
+            {
+                g.DrawLine(walkPen, MapSY(sign * stA.S, stA.Y), MapSY(sign * stB.S, stB.Y));
+                g.DrawLine(walkPen, MapSY(sign * ladA.S, ladA.Y), MapSY(sign * ladB.S, ladB.Y));
+            }
+
+            // 4. Rectangular H150 portal frame + H150 base cradle + trolley clevis + solid black 28b I-beam rail (180 mm below soffit)
+            var soffitY = cs.WalkwayToSoffitMm;
+            var railTopY = soffitY - CrossSectionEnvelopeService.OemRailHangerOffsetMm;
+            var railBotY = railTopY - CrossSectionEnvelopeService.OemRail28bHeightMm;
+            var pw = CrossSectionEnvelopeService.PortalHalfWidthSMm;
+            var baseTopY = geom.PortalBaseYMm + 150.0;
+            using var portalFill = new SolidBrush(Color.FromArgb(205, 218, 222, 228));
+            using var portalBaseFill = new SolidBrush(Color.FromArgb(55, 60, 68));
+            using var portalPen = new Pen(Color.FromArgb(30, 34, 40), 1.7f);
+            using var hangerPen = new Pen(Color.FromArgb(30, 34, 40), 2.2f);
+            using var railFill = new SolidBrush(Color.FromArgb(17, 17, 17));
+            using var innerEnvPen = new Pen(Color.FromArgb(24, 24, 27), 1.8f) { DashStyle = DashStyle.DashDot };
+            using var platPen = new Pen(Color.FromArgb(17, 17, 17), 4.0f);
+            using var entryPen = new Pen(Color.FromArgb(30, 34, 40), 3.4f);
+            using var cablePen = new Pen(Color.FromArgb(100, 106, 116), 1.3f) { DashStyle = DashStyle.Dot };
+
+            foreach (var sign in new[] { -1.0, 1.0 })
+            {
+                var rs = sign * geom.RailSMm;
+                var upright = new[]
+                {
+                    MapSY(rs - pw, baseTopY),
+                    MapSY(rs + pw, baseTopY),
+                    MapSY(rs + pw, geom.PortalLugTopYMm),
+                    MapSY(rs - pw, geom.PortalLugTopYMm)
+                };
+                g.FillPolygon(portalFill, upright);
+                g.DrawPolygon(portalPen, upright);
+
+                var baseCradle = new[]
+                {
+                    MapSY(rs - pw, geom.PortalBaseYMm),
+                    MapSY(rs + pw, geom.PortalBaseYMm),
+                    MapSY(rs + pw, baseTopY),
+                    MapSY(rs - pw, baseTopY)
+                };
+                g.FillPolygon(portalBaseFill, baseCradle);
+                g.DrawPolygon(portalPen, baseCradle);
+
+                // Trolley clevis & lug pin between 1343 mm and 28b rail lower flange
+                var trolleyTopY = Math.Max(railBotY, geom.PortalHoleYMm + 40.0);
+                g.DrawLine(hangerPen, MapSY(rs - 110.0, geom.PortalHoleYMm), MapSY(rs - 110.0, trolleyTopY));
+                g.DrawLine(hangerPen, MapSY(rs + 110.0, geom.PortalHoleYMm), MapSY(rs + 110.0, trolleyTopY));
+                g.DrawLine(hangerPen, MapSY(rs - 180.0, geom.PortalHoleYMm), MapSY(rs + 180.0, geom.PortalHoleYMm));
+
+                // Bridge soffit hanger (180 mm)
+                g.DrawLine(hangerPen, MapSY(rs, railTopY), MapSY(rs, soffitY));
+                g.DrawLine(hangerPen, MapSY(rs - 140.0, soffitY), MapSY(rs + 140.0, soffitY));
+
+                // 28b I-beam cross-section (solid engineering black)
+                const double hf = 135.0, hw = 44.0, ft = 48.0;
+                PointF[] iBeam =
+                [
+                    MapSY(rs - hf, railTopY), MapSY(rs + hf, railTopY),
+                    MapSY(rs + hf, railTopY - ft), MapSY(rs + hw, railTopY - ft),
+                    MapSY(rs + hw, railBotY + ft), MapSY(rs + hf, railBotY + ft),
+                    MapSY(rs + hf, railBotY), MapSY(rs - hf, railBotY),
+                    MapSY(rs - hf, railBotY + ft), MapSY(rs - hw, railBotY + ft),
+                    MapSY(rs - hw, railTopY - ft), MapSY(rs - hf, railTopY - ft)
+                ];
+                g.FillPolygon(railFill, iBeam);
+
+                // 16# fixed platform + 1.30 m inward entry plate + diagonal stay cable
+                g.DrawLine(platPen, MapSY(sign * towInS, platY), MapSY(sign * towOutS, platY));
+                g.DrawLine(cablePen, MapSY(sign * towInS, towYHi), MapSY(sign * geom.EntryPlateInwardTipSMm, platY));
+                g.DrawLine(entryPen, MapSY(sign * geom.EntryPlateInwardTipSMm, platY), MapSY(sign * towInS, platY));
+            }
+
+            // 5. Anti-collision inner steel envelope (crisp black dash-dot line)
+            g.DrawLines(innerEnvPen, inFull.Select(Map).ToArray());
+
+            // 6. Standard GB/T monochrome engineering leader callouts (rail + portal + entry plate)
+            using var leaderPen = new Pen(Color.FromArgb(45, 48, 54), 1.2f);
+            using var whiteBg = new SolidBrush(Color.White);
+            void DrawLeader(Point2D anchor, double dxMm, double dyMm, string text)
+            {
+                var p0 = Map(anchor);
+                var p1 = MapSY(anchor.S + dxMm, anchor.Y + dyMm);
+                var sz = g.MeasureString(text, noteFont);
+                var rightSide = dxMm >= 0;
+                var p2 = new PointF(rightSide ? p1.X + sz.Width + 6f : p1.X - sz.Width - 6f, p1.Y);
+                g.DrawLine(leaderPen, p0, p1);
+                g.DrawLine(leaderPen, p1, p2);
+                g.FillEllipse(blackBrush, p0.X - 2.5f, p0.Y - 2.5f, 5f, 5f);
+                var tx = rightSide ? p1.X + 3f : p2.X + 3f;
+                var ty = p1.Y - sz.Height - 1f;
+                g.FillRectangle(whiteBg, tx - 2f, ty, sz.Width + 4f, sz.Height);
+                g.DrawString(text, noteFont, blackBrush, tx, ty);
+            }
+            DrawLeader(new(-geom.RailSMm, 0.5 * (railTopY + railBotY)), 620.0, -80.0, "28b吊轨(距梁底180mm)");
+            DrawLeader(new(-geom.EntryPlateInwardTipSMm - 500.0, platY), 600.0, 480.0, "1.30m可翻踏板与16#固定平台");
+
+            // 7. Platform vs bridge deck elevation gap dimension line (monochrome GB/T dimension arrows)
+            var deckTopY = bridgeHalf.Max(p => p.Y);
+            var deckOuterS = bridgeHalf.Max(p => p.S);
+            var deltaY = platY - deckTopY;
+            if (Math.Abs(deltaY) > CrossSectionEnvelopeService.AccessElevationAdvisoryMm)
+            {
+                var dimS = Math.Min(deckOuterS - 200.0, geom.EntryPlateInwardTipSMm + 240.0);
+                using var dimPen = new Pen(Color.FromArgb(24, 24, 27), 1.4f);
+                using var dimDashPen = new Pen(Color.FromArgb(24, 24, 27), 1.3f) { DashStyle = DashStyle.Dash };
+                var ptBot = MapSY(dimS, deckTopY);
+                var ptTop = MapSY(dimS, platY);
+                g.DrawLine(dimDashPen, ptBot, ptTop);
+                g.DrawLine(dimPen, MapSY(dimS - 220.0, deckTopY), MapSY(dimS + 220.0, deckTopY));
+                g.DrawLine(dimPen, MapSY(dimS - 220.0, platY), MapSY(dimS + 220.0, platY));
+                // Clean black arrowheads
+                g.FillPolygon(blackBrush, [ptTop, new PointF(ptTop.X - 4f, ptTop.Y + 9f), new PointF(ptTop.X + 4f, ptTop.Y + 9f)]);
+                g.FillPolygon(blackBrush, [ptBot, new PointF(ptBot.X - 4f, ptBot.Y - 9f), new PointF(ptBot.X + 4f, ptBot.Y - 9f)]);
+
+                var mid = MapSY(dimS - 260.0, 0.5 * (deckTopY + platY));
+                var warnTxt = $"ΔH = {deltaY:+0;-0;0} mm (需登临适配)";
+                var sz = g.MeasureString(warnTxt, smallFont);
+                var rx = Math.Max(40f, mid.X - sz.Width - 10f);
+                var ry = mid.Y - sz.Height * 0.5f - 3f;
+                g.FillRectangle(whiteBg, rx, ry, sz.Width + 10f, sz.Height + 6f);
+                g.DrawRectangle(dimPen, rx, ry, sz.Width + 10f, sz.Height + 6f);
+                g.DrawString(warnTxt, smallFont, blackBrush, rx + 5f, ry + 3f);
+            }
+
+            // Summary metrics box at bottom
+            var infoLine = $"轨距 L_s = {cs.CarRailGaugeMm / 1000.0:0.00} m（模式：{cs.RailMode}） | 总宽 {cs.CarTrueWidthMm / 1000.0:0.00} m | 单侧悬臂 L' = {cs.CarCantileverLenMm / 1000.0:0.00} m | 最小净距 {cs.MinClearanceMm:+0.0;-0.0;0.0} mm | 最远覆盖 {cs.WorstReachMm:0.0} mm | 28b 轨顶距梁底 180 mm (v2.2)";
+            g.DrawString(infoLine, noteFont, darkBrush, 36, Hpx - 60);
+            var accessSuffix = Math.Abs(cs.PlatformMinusDeckYMm) > CrossSectionEnvelopeService.AccessElevationAdvisoryMm ? "（超过 1.0 m，需登临/端塔适配）" : "（与桥面基本齐平）";
+            var verdictLine = $"几何包络结论：{(cs.IsGeometryFeasible ? "PASS 通过" : "存在几何冲突")} | 端塔隙 {cs.TowerEdgeGapMm:0.0} mm | 平台-桥面高差 {cs.PlatformMinusDeckYMm:+0.0;-0.0;0.0} mm{accessSuffix}";
+            g.DrawString(verdictLine, lblFont, blackBrush, 36, Hpx - 36);
 
             bmp.Save(path, ImageFormat.Png);
             return path;

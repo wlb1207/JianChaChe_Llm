@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import concurrent.futures
 import hashlib
-import os
 import shutil
 import subprocess
 import time
@@ -23,12 +22,12 @@ from pathlib import Path
 from run_ch3_extended_vv import (
     ANSYS_EXE,
     EXPECTED_SHA256,
-    HEAVY_EXTS,
     TEMPLATE_PATH,
-    TMP_ROOT,
     ExtCase,
     make_case_apdl,
+    parse_kv_csv,
 )
+from solver_storage import archive_completed_results, new_batch_directory, solver_environment
 
 
 def sha256_file(p: Path) -> str:
@@ -272,12 +271,7 @@ ALLSEL,ALL
 
 def run_plot_job(job_name: str, case: ExtCase, static_block: str, modal_block: str = "") -> list[Path]:
     t0 = time.time()
-    work_dir = PLOT_RUNS_ROOT / job_name
-    work_dir.mkdir(parents=True, exist_ok=True)
-    for f in work_dir.iterdir():
-        if f.is_file():
-            f.unlink()
-
+    work_dir = new_batch_directory(PLOT_RUNS_ROOT, job_name)
     tpl_text = TEMPLATE_PATH.read_text(encoding="utf-8", errors="ignore")
     inp = make_case_apdl(tpl_text, case)
 
@@ -293,16 +287,13 @@ def run_plot_job(job_name: str, case: ExtCase, static_block: str, modal_block: s
     inp_file = work_dir / "truss_case.inp"
     inp_file.write_text(inp, encoding="utf-8")
 
-    env = os.environ.copy()
-    env["TEMP"] = str(TMP_ROOT)
-    env["TMP"] = str(TMP_ROOT)
+    env = solver_environment(work_dir)
     env["ANSYS_SYSDIR"] = "winx64"
-    TMP_ROOT.mkdir(parents=True, exist_ok=True)
 
     cmd = [
         str(ANSYS_EXE), "-b", "-p", "ane3fl", "-np", "4",
         "-dir", str(work_dir), "-j", "truss_case",
-        "-i", str(inp_file), "-o", str(work_dir / "truss_case.out"),
+        "-i", str(inp_file), "-o", str(work_dir / "solver.out"),
     ]
     res = subprocess.run(cmd, cwd=str(work_dir), env=env, capture_output=True, text=True, timeout=600)
     err_txt = (work_dir / "truss_case.err").read_text(encoding="utf-8", errors="ignore") if (work_dir / "truss_case.err").exists() else ""
@@ -319,16 +310,16 @@ def run_plot_job(job_name: str, case: ExtCase, static_block: str, modal_block: s
         shutil.copy2(p, dst)
         copied.append(dst)
 
-    # Clean heavy ANSYS binary scratch files
-    for f in work_dir.iterdir():
-        if f.is_file() and f.suffix.lower() in HEAVY_EXTS:
-            f.unlink(missing_ok=True)
+    metrics = parse_kv_csv(work_dir / "metrics.csv")
+    if res.returncode in (0, 8) and n_err == 0 and copied and metrics.get("shell_elems", 0) > 6000:
+        archive_completed_results(work_dir, "truss_case", "batch")
     return copied
 
 
 def main() -> None:
     got_sha = sha256_file(TEMPLATE_PATH)
-    assert got_sha == EXPECTED_SHA256, f"Template SHA mismatch: {got_sha}"
+    if got_sha != EXPECTED_SHA256:
+        raise RuntimeError(f"Template SHA mismatch: {got_sha}")
     print(f"Verified locked template SHA-256: {got_sha}")
 
     jobs = [

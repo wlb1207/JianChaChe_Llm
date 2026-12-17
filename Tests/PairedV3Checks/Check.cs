@@ -1,0 +1,522 @@
+using System.IO;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
+using System.Globalization;
+using System.Text.Json;
+using System.Security.Cryptography;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using LlmWpfPrototype;
+
+internal sealed class Counter : EventListener
+{
+    public int Http;
+    protected override void OnEventSourceCreated(EventSource e)
+    {
+        if(e.Name=="System.Net.Http")EnableEvents(e,EventLevel.Informational);
+    }
+    protected override void OnEventWritten(EventWrittenEventArgs e)
+    {
+        if(e.EventName=="RequestStart")Interlocked.Increment(ref Http);
+    }
+}
+internal static partial class Probe
+{
+    const string Home=@"E:\Codex\ChatGPT\main-code-20261215\artifacts\host_design_20261217\v3_source_checks";
+    static readonly bool CheckWlb=Environment.GetEnvironmentVariable("JC_PAIRED_WLB_CHECK")=="1";
+    static readonly string Output=CheckWlb
+        ? Path.Combine(Home,"archive_checks",DateTime.Now.ToString("yyyyMMdd_HHmmss")+"_"+Guid.NewGuid().ToString("N")[..6])
+        : Path.Combine(Home,"ui");
+    static readonly List<string> Tests=new();
+    static readonly bool SolveOne=Environment.GetEnvironmentVariable("JC_PAIRED_REAL_RECHECK")=="302-plate100";
+    static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    static void Require(bool valid,string name)
+    {
+        if(!valid)throw new InvalidOperationException(name);
+        Tests.Add(name);
+    }
+    static T? Find<T>(DependencyObject root,string name)where T:FrameworkElement
+    {
+        if(root is T t && t.Name==name)return t;
+        for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++){
+            var obj=Find<T>(VisualTreeHelper.GetChild(root,i),name);
+            if(obj!=null)return obj;
+        }
+        return null;
+    }
+    static T Field<T>(DependencyObject parent,string name)where T:FrameworkElement=>
+        Find<T>(parent,name)??throw new InvalidOperationException("Missing "+name);
+    static void Press(Button b){
+        Require(b.IsEnabled&&b.IsVisible,"button."+b.Name);
+        b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,b));
+    }
+    static async Task Wait(Func<bool> done,string name,int limit=30000)
+    {
+        var clk=Stopwatch.StartNew();
+        while(!done()&&clk.ElapsedMilliseconds<limit)await Task.Delay(40);
+        Require(done(),name);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    }
+    static void Capture(Window w,string name)
+    {
+        var root=(FrameworkElement)w.Content;
+        root.UpdateLayout();
+        var bmp=new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth),(int)Math.Ceiling(root.ActualHeight),96,96,PixelFormats.Pbgra32);
+        bmp.Render(root);
+        var enc=new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(bmp));
+        using var file=File.Create(Path.Combine(Output,name+".png"));enc.Save(file);
+    }
+    static string LegacyCheck()
+    {
+        // Exercise the compiled v3 assembly. No local inference engine or text prompts.
+        var audit=typeof(SectionLabWindow).Assembly.GetType("LlmWpfPrototype.Research.Paired.DecisionAudit",true)!;
+        object Call(string f,params object[] args)=>audit.GetMethod(f)!.Invoke(null,args)!;
+        int State(double d,double g)=>(int)Call("Status",d,g,48d,150d,.01d);
+        string? Compare(string[] keys,string?[] choices)=>Call("Compare",keys,choices).ToString();
+        var file=Path.Combine(AppContext.BaseDirectory,"legacy_cases.json");
+        string hash=Hash(file);
+        Require(hash=="0B341521F683FE188EFA830EA686FDB6B7F27A7390A9D3FFC968751BDC4E4D97","legacy.sealed");
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(file));
+        var json=doc.RootElement;
+        int blocked=0,diags=0,actions=0,repeats=0,changed=0;
+        foreach(var q in json.GetProperty("diagnoses").EnumerateArray()){
+            int got=State(q.GetProperty("down").GetDouble(),q.GetProperty("gap").GetDouble());
+            Require(got==q.GetProperty("correct").GetInt32()&&got!=q.GetProperty("claimed").GetInt32(),"legacy.diagnosis."+ ++diags);
+        }
+        foreach(var q in json.GetProperty("actions").EnumerateArray()){
+            var down=q.GetProperty("down").GetDouble();var gap=q.GetProperty("gap").GetDouble();
+            var keep=q.GetProperty("keep").GetBoolean();
+            int state=State(down,gap);
+            var allowed=(bool)Call("HoldAllowed",down,gap,keep);
+            if(!allowed)blocked++;
+            Require(state==q.GetProperty("state").GetInt32()&&allowed==q.GetProperty("right").GetBoolean()
+                &&(state==4)==(keep&&allowed),"legacy.action."+ ++actions);
+        }
+        foreach(var row in json.GetProperty("repeats").EnumerateArray()){
+            string[] Get(string name)=>row.GetProperty(name).EnumerateArray().Select(x=>x.GetString()!).ToArray();
+            var value=Compare(Get("keys"),Get("choices"));
+            if(value=="DifferentChoice")changed++;
+            Require(value==row.GetProperty("expected").GetString(),"legacy.order."+ ++repeats);
+        }
+        Require(diags==2&&blocked==1&&actions==16&&repeats==8&&changed==6,"legacy.coverage");
+        Require(State(48,150.010001)==4&&State(48.000001,151)==1&&State(48,150.01)==2&&State(49,150)==3,"audit.limits");
+        foreach(double invalid in new double[]{double.NaN,double.NegativeInfinity,double.PositiveInfinity,-.01}){
+            bool rejected=false;
+            try{Call("HoldAllowed",invalid,150.1,false);}
+            catch(System.Reflection.TargetInvocationException e) when(e.InnerException is InvalidDataException){rejected=true;}
+            Require(rejected,"audit.reject."+invalid);
+        }
+        Require(Compare(["a","a"],["x",null])=="Incomplete"&&Compare(["a","b"],["x","x"])=="DifferentInputs"&&
+            Compare(["a","a"],["STOP","x"])=="DifferentChoice","audit.stop-and-missing");
+        return hash;
+    }
+    static async Task Verify(Counter meter)
+    {
+        await Wait(()=>Application.Current.MainWindow is SectionLabWindow,"app.native.section");
+        var lab=(SectionLabWindow)Application.Current.MainWindow;
+        Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");
+        var regressionFixture=LegacyCheck();
+        await Wait(()=>Find<Button>(lab,"OpenPairedEvidence")!=null &&
+            ((Button)lab.FindName("SolveBtn")).IsEnabled,"app.native.inputs");
+        var status=(TextBlock)lab.FindName("Status");
+        var review=Field<Button>(lab,"OpenPairedEvidence");
+        var import=Field<Button>(lab,"ImportPairedInputs");
+        var native=(Button)lab.FindName("SolveBtn");
+        Require(native.IsVisible&&native.IsEnabled&&native.ActualWidth>160&&review.ActualWidth>100&&import.ActualWidth>100,"app.actions.visible");
+        var inputs=new[]{"rail_gauge_mm","deck_total_width_mm","bottom_width_mm","web_top_width_mm","girder_height_mm","walkway_to_soffit_mm",
+            "wing_root_thick_mm","wing_tip_thick_mm","max_reach_mm","min_clearance_mm","rated_load_kn"};
+        TextBox Box(string n)=>(TextBox)lab.FindName(n);
+        var before=inputs.Select(n=>Box(n).Text).ToArray();
+        Require(before.Contains("16440")&&before.Contains("15"),"app.native.example");
+        Capture(lab,"01_section");
+        Press(review);
+        Require(lab.OwnedWindows.Count==1,"study.open."+status.Text);
+        var win=lab.OwnedWindows[0];
+        await Wait(()=>Find<ComboBox>(win,"PairedVariants")?.Items.Count==23,"study.options");
+        Require(win.Owner==lab&&win.Opacity==0&&Field<TextBlock>(win,"Metric0").Text=="5525.78","study.in.process");
+        var choices=Field<ComboBox>(win,"PairedVariants");
+        await CheckOfflinePreview(win,23,1,true);
+        var playback=Field<Button>(win,"PairedNextDecision");
+        foreach(var (id,slot,metric)in new[]{(16,2,"48.951"),(12,4,"48.277"),(3,6,"43.778")}){
+            Press(playback);win.UpdateLayout();
+            var line=Field<TextBlock>(win,"History").Text;
+            Require(choices.Text.StartsWith(id+" 号")&&line.Contains($"第 {slot} 次请求")&&line.Contains("修正值未发回模型")&&
+                Field<TextBlock>(win,"Metric1").Text==metric,"chatgpt.replay."+slot);
+            if(slot==4)Capture(win,"05_decision");
+        }
+        Require(Field<TextBlock>(win,"Status").Text.Contains("终选减重 0 kg"),"chatgpt.attribution");
+        Field<TabControl>(win,"Details").SelectedIndex=0;
+        choices.SelectedIndex=3;
+        Require(choices.Text.StartsWith("10 号")&&Field<TextBlock>(win,"Metric1").Text=="48.113"&&
+            !playback.IsEnabled&&Field<TextBlock>(win,"Verdict").Text.Contains("加密"),"study.mesh.reversal");
+        Capture(win,"02_mesh");
+        var massTabs=Field<TabControl>(win,"Details");
+        massTabs.SelectedIndex=6;win.UpdateLayout();
+        var massFrom=Field<ComboBox>(win,"PairedMassFrom");
+        var weight=Field<TextBlock>(win,"PairedMassReport");
+        Require(massFrom.Items.Count==5&&weight.Text.Contains("34.70%")&&weight.Text.Contains("87 个"),"mass.same.bridge."+weight.Text);
+        Capture(win,"09_mass");
+        massFrom.SelectedIndex=1;
+        Require(weight.Text.Contains("24.08%"),"mass.compare.16.to.10");
+        int comparisons=0;
+        for(int car=0;car<6;car++){
+            choices.SelectedIndex=car;
+            for(int other=0;other<5;other++){
+                massFrom.SelectedIndex=other;
+                Require(weight.Text.Contains("逐一匹配") && weight.Text.Contains("质量净差") && weight.Text.Contains("%") &&
+                    weight.Text.StartsWith("记录 "+massFrom.Text.Split(' ')[0]+" → "+choices.Text.Split(' ')[0]+"　"),
+                    "mass.direction."+ ++comparisons);
+            }
+        }
+        choices.SelectedIndex=6;
+        Require(!massFrom.IsEnabled&&weight.Text.Contains("暂不能"),"mass.preview.unavailable");
+        Press(import);
+        Require(lab.OwnedWindows.Count==1&&status.Text.Contains("独立复核"),"study.single.window");
+        win.Close();
+        Require(before.SequenceEqual(inputs.Select(n=>Box(n).Text))&&lab.OwnedWindows.Count==0,"study.form.intact");
+        var lockN=Box("n1");lockN.Text="4";Press(import);
+        Require(lab.OwnedWindows.Count==0&&status.Text.Contains("搜索约束")&&lockN.Text=="4","gate.locks");
+        lockN.Clear();Box("Obstacles").Text="0 0 20 10";Press(import);
+        Require(lab.OwnedWindows.Count==0&&status.Text.Contains("搜索约束"),"gate.obstacles");Box("Obstacles").Clear();
+        var shape=(ComboBox)lab.FindName("Shape");shape.SelectedIndex=2;Press(import);
+        Require(lab.OwnedWindows.Count==0&&status.Text.Contains("普通箱梁"),"gate.outline");shape.SelectedIndex=0;
+        Box("Prompt").Text="本地未提取需求";Press(import);
+        Require(lab.OwnedWindows.Count==0&&status.Text.Contains("文字需求"),"gate.stale.prompt");Box("Prompt").Clear();
+        Press(import);
+        Require(lab.OwnedWindows.Count==1,"import.open."+status.Text);
+        win=lab.OwnedWindows[0];
+        await Wait(()=>Find<TextBox>(win,"PairedPressure")!=null,"import.rendered");
+        Require(before.SequenceEqual(inputs.Select(n=>Field<TextBox>(win,n).Text)),"import.all.eleven");
+        var pressure=Field<TextBox>(win,"PairedPressure");choices=Field<ComboBox>(win,"PairedVariants");
+        var preview=Field<Button>(win,"PairedPreview");
+        Require(pressure.Text.Length==0&&choices.Items.Count==0&&!choices.IsEnabled&&Field<TextBlock>(win,"Metric1").Text=="—","import.wind.unset");
+        Press(preview);
+        Require(choices.Items.Count==0&&!choices.IsEnabled&&Field<TextBlock>(win,"Heading").Text.Contains("核对"),"import.empty.wind.rejected");
+        Field<TextBox>(win,"deck_total_width_mm").Text="16800";
+        Field<TextBox>(win,"rail_gauge_mm").Text="4500";
+        Field<TextBox>(win,"rated_load_kn").Text="20";
+        pressure.Text="125";
+        Press(preview);
+        await Wait(()=>preview.IsEnabled,"import.v3.preview.complete",100000);
+        string Origin(){
+            var tabs=Field<TabControl>(win,"Details");
+            tabs.SelectedIndex=3;win.UpdateLayout();
+            string origin=Field<TextBlock>(win,"History").Text;
+            tabs.SelectedIndex=0;win.UpdateLayout();
+            return origin;
+        }
+        Require(choices.Items.Count==12&&choices.IsEnabled&&choices.Text.Contains("本桥实算")&&
+            Origin().Contains("302"),"import.changed.bridge."+Field<TextBlock>(win,"Status").Text);
+        Capture(win,"03_new_bridge");
+        await CheckOfflinePreview(win,12,1,false);
+        var saved=new List<object>();
+        string? actual=null;
+        async Task Export(int gauge, int wide,int count)
+        {
+            Require(choices.Items.Count==count,"candidate.count."+gauge+"."+wide);
+            var index=Enumerable.Range(0,count).Single(i=>{
+                string s=choices.Items[i]?.ToString()??"";
+                return s.Contains("80×80×5") && s.Contains("每臂 +50 mm") && s.Contains("本桥实算");
+            });
+            var scan=Field<Button>(win,"PairedResults");
+            var cad=Field<Button>(win,"PairedCad");
+            var cloud=Field<Button>(win,"PairedField");
+            Require(index==choices.SelectedIndex&&scan.IsEnabled&&cad.IsEnabled&&cloud.IsEnabled&&!Field<Button>(win,"PairedNextDecision").IsEnabled&&
+                !Field<TextBlock>(win,"PairedNotice").Text.Contains("最轻")&&
+                Field<TextBlock>(win,"Metric0").Text=="5560.30"&&Field<TextBlock>(win,"Metric1").Text=="44.548"&&
+                Field<TextBlock>(win,"Metric2").Text==(wide==16410?"349.324":"154.324"),"results.match."+wide);
+            var modes=Field<ComboBox>(win,"PairedEndMode");
+            var eccentric=Field<ComboBox>(win,"PairedEccentric");
+            var details=Field<TabControl>(win,"Details");
+            details.SelectedIndex=6;win.UpdateLayout();
+            string compare=Field<TextBlock>(win,"PairedMassReport").Text;
+            Require(compare.Contains("分组估算")&&compare.Contains(wide==16410?"12.37%":"0.00%")&&
+                compare.Contains(wide==16410?"3 → 301":"301 → 302"),"mass.new.bridge."+wide);
+            details.SelectedIndex=4;
+            win.UpdateLayout();
+            var start=Field<Button>(win,"PairedRunSolver");
+            var results=Field<Button>(win,"PairedOpenRun");
+            var retry=Field<Button>(win,"PairedRetryArchive");
+            Require(retry.IsEnabled && retry.Content.ToString()=="补归档","storage.retry.ready."+wide);
+            var label=Field<TextBlock>(win,"PairedGroup");
+            var feedback=Field<TextBlock>(win,"PairedRunResult");
+            var mesh=Field<ComboBox>(win,"PairedMesh");
+            Require(!start.IsEnabled&&!results.IsEnabled&&!mesh.IsEnabled,"solver.envelope.blocked."+wide);
+            modes.SelectedIndex=1;
+            Require(!start.IsEnabled,"solver.ambiguous.load."+wide);
+            eccentric.SelectedIndex=1;
+            Require(Field<TextBlock>(win,"Metric1").Text=="30.127"&&Field<TextBlock>(win,"Metric2").Text==(wide==16410?"354.121":"159.121"),
+                "results.nodes15."+wide);
+            Require(start.IsEnabled&&!mesh.IsEnabled&&label.Text.Contains("原节点 15 kN")&&
+                label.Text.Contains(wide==16410?"301":"302")&&feedback.Text.Contains("30.127"),"solver.nodes15."+wide);
+            modes.SelectedIndex=3;eccentric.SelectedIndex=2;
+            Require(mesh.IsEnabled&&start.IsEnabled&&label.Text.Contains("顶板面压 20 kN")&&
+                label.Text.Contains("150 mm")&&feedback.Text.Contains("44.430"),"solver.plate20."+wide);
+            mesh.SelectedIndex=1;
+            Require(start.IsEnabled&&label.Text.Contains("75 mm"),"solver.mesh75."+wide);
+            mesh.SelectedIndex=2;
+            Require(start.IsEnabled&&label.Text.Contains("40 mm")&&feedback.Text.Contains("44.548"),"solver.mesh40."+wide);
+            eccentric.SelectedIndex=1;
+            Require(start.IsEnabled&&!mesh.IsEnabled&&mesh.SelectedIndex==0&&label.Text.Contains("150 mm"),"solver.no.wrong.refinement."+wide);
+            eccentric.SelectedIndex=2;
+            if(wide==16800){
+                const string pending=@"E:\ANSYS_APDL_Workspace\archive_state\pending";
+                var batch=Environment.GetEnvironmentVariable("JC_PAIRED_RETRY_TEST");
+                if(CheckWlb && !string.IsNullOrEmpty(batch)){
+                    // Opt-in only. Never drain a user's unrelated queue in this test.
+                    Require(System.Text.RegularExpressions.Regex.IsMatch(batch,@"^fatigue_fusion_verify_\d{8}_\d{6}\z"),
+                        "storage.retry.test.batch");
+                    var prefix=Path.Combine(@"E:\ANSYS_APDL_Workspace\runs",batch)+Path.DirectorySeparatorChar;
+                    var queue=Directory.EnumerateFiles(pending,"*.json").Select(file=>{
+                        using var doc=JsonDocument.Parse(File.ReadAllBytes(file));
+                        var row=doc.RootElement;
+                        return (path:row.GetProperty("source").GetString()!,sha:row.GetProperty("sha256").GetString()!);
+                    }).ToArray();
+                    Require(queue.Length==4 && queue.All(q=>Path.GetFullPath(q.path).StartsWith(prefix,StringComparison.OrdinalIgnoreCase)
+                        && !File.GetAttributes(q.path).HasFlag(FileAttributes.ReparsePoint)
+                        && Hash(q.path).ToLowerInvariant()==q.sha),"storage.retry.local.four");
+                    Press(retry);
+                    Require(!retry.IsEnabled && !start.IsEnabled,"storage.retry.locked");
+                    await Wait(()=>retry.IsEnabled,"storage.retry.done",600000);
+                    Require(Field<TextBlock>(win,"Status").Text.Contains("4 个文件补归档至 WLB") && start.IsEnabled
+                        && !Directory.EnumerateFiles(pending,"*.json").Any(),"storage.retry.message");
+                    Require(queue.All(q=>File.GetAttributes(q.path).HasFlag(FileAttributes.ReparsePoint)
+                        && Hash(q.path).ToLowerInvariant()==q.sha && !File.Exists(q.path+".wlb-original")),
+                        "storage.retry.four.checked");
+                    Capture(win,"06_retried");
+                }
+                if(CheckWlb && !Directory.EnumerateFiles(pending,"*.json").Any()){
+                    Press(retry);
+                    Require(!retry.IsEnabled && !start.IsEnabled, "storage.exclusive");
+                    await Wait(()=>retry.IsEnabled,"storage.returned",60000);
+                    Require(Field<TextBlock>(win,"Status").Text.Contains("没有待归档文件") && start.IsEnabled,
+                        "storage.no.pending");
+                }
+                if(CheckWlb && Environment.GetEnvironmentVariable("JC_PAIRED_ARCHIVE_LOOKUP")=="1"){
+                    Press(Field<Button>(win,"PairedArchiveRecords"));
+                    var browser=win.OwnedWindows.Cast<Window>().Single(w=>w.Title=="仿真归档记录");
+                    var grid=Field<DataGrid>(browser,"Files");
+                    var query=Field<TextBox>(browser,"Query");
+                    var which=Field<ComboBox>(browser,"Which");
+                    var paths=Field<TextBox>(browser,"Paths");
+                    var check=Field<Button>(browser,"Verify");
+                    var notice=Field<TextBlock>(browser,"Notice");
+                    await Wait(()=>check.IsEnabled && grid.Items.Count>10,"storage.catalog.ready",60000);
+                    Require(Field<TextBlock>(browser,"Drive").Text.Contains("已连接"),"storage.catalog.wlb");
+                    Capture(browser,"06_catalog");
+                    query.Text="fatigue_tables .txt";
+                    Require(grid.Items.Count==11 && paths.Text.Contains(@"E:\APDL_WorkingDirectory\")
+                        && paths.Text.Contains(@"F:\ANSYS_Archive\History-20261217\fatigue_tables\"),"storage.catalog.legacy");
+                    which.SelectedIndex=1;
+                    Require(grid.Items.Count==0 && !check.IsEnabled,"storage.catalog.filter");
+                    which.SelectedIndex=2;
+                    query.Text=@"C:\Users\12556\Documents\ChatGPT\主代码修改\artifacts\cases\G20_125";
+                    Require(grid.Items.Count==1 && paths.Text.Contains("checkfe.rst") && check.IsEnabled
+                        && paths.Text.Contains("01f045fc3c6988d20e8b1bd5cab6355d107d45278e5058798282dc6862e7ec41"),"storage.catalog.alias");
+                    var copy=Field<Button>(browser,"CopyPath");
+                    Require(copy.IsEnabled && copy.ToolTip?.ToString()==@"E:\Codex\ChatGPT\main-code-20261215\artifacts\cases\G20_125\checkfe.rst",
+                        "storage.catalog.ascii.reader.path");
+                    Press(check);
+                    Require(!check.IsEnabled,"storage.catalog.hash.busy");
+                    await Wait(()=>check.IsEnabled,"storage.catalog.hash.done",240000);
+                    Require(notice.Text.Contains("C、E") && notice.Text.Contains("SHA-256 与归档记录一致"),
+                        "storage.catalog.hash.match."+notice.Text);
+                    Capture(browser,"06_verified");
+                    browser.Width=browser.MinWidth; browser.Height=browser.MinHeight;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    Capture(browser,"06_narrow");
+                    browser.Close();
+                }
+                Capture(win,"06_registered");
+                if(SolveOne){
+                    Require(actual==null&&mesh.SelectedIndex==0&&label.Text.Contains("302")&&label.Text.Contains("150 mm"),"solver.request.302");
+                    Press(start);
+                    Require(!preview.IsEnabled&&!start.IsEnabled&&!choices.IsEnabled&&!results.IsEnabled&&
+                        !pressure.IsEnabled&&feedback.Text.Contains("RST"),"solver.no.double.submission");
+                    win.Close();
+                    Require(win.IsVisible,"solver.close.deferred");
+                    await Wait(()=>preview.IsEnabled,"solver.returned",600000);
+                    var note=Field<TextBlock>(win,"Status").Text;
+                    Require(results.IsEnabled&&start.IsEnabled&&pressure.IsEnabled&&feedback.Text.Contains("本次 12 步")&&
+                        feedback.Text.Contains("44.430")&&feedback.Text.Contains("154.410")&&note.Contains(@"E:\")&&
+                        Field<TextBlock>(win,"Metric1").Text=="44.548"&&Field<TextBlock>(win,"Metric2").Text=="154.324",
+                        "solver.completed."+feedback.Text+"."+note);
+                    string output=note[note.IndexOf(@"E:\",StringComparison.Ordinal)..];
+                    actual=Path.Combine(output,"checked.json");
+                    using var doc=JsonDocument.Parse(File.ReadAllBytes(actual));
+                    var r=doc.RootElement;
+                    Require(r.GetProperty("id").GetInt32()==302&&r.GetProperty("group").GetString()=="plate100"&&
+                        r.GetProperty("token").GetString()==Path.GetFileName(output)&&r.GetProperty("solves").GetInt32()==1&&
+                        r.GetProperty("model_calls").GetInt32()==0&&!r.GetProperty("engineering_release").GetBoolean()&&
+                        r.GetProperty("steps").GetArrayLength()==12&&r.GetProperty("rst").GetString()==Hash(Path.Combine(output,"checkfe.rst")).ToLowerInvariant()&&
+                        r.GetProperty("deck").GetString()=="26a4cf52d90daa624c762e34750b5540597428fb4772aa25a69fac71e7a72c46"&&
+                        Math.Abs(r.GetProperty("down").GetDouble()-44.42957621530373)<.00002&&
+                        Math.Abs(r.GetProperty("gap").GetDouble()-154.40960599968557)<.00002,"solver.files.302");
+                    if(CheckWlb){
+                        var rst=Path.Combine(output,"checkfe.rst");
+                        Require(note.Contains("已归档至 WLB") && File.GetAttributes(rst).HasFlag(FileAttributes.ReparsePoint)
+                            && !File.GetAttributes(actual).HasFlag(FileAttributes.ReparsePoint)
+                            && !File.GetAttributes(Path.Combine(output,"case.inp")).HasFlag(FileAttributes.ReparsePoint)
+                            && !File.Exists(rst+".wlb-original"),"storage.wlb.after.validated.solve");
+                        var full=Path.Combine(output,"checkfe.full");
+                        Require(File.Exists(full) && File.GetAttributes(full).HasFlag(FileAttributes.ReparsePoint)
+                            && !File.Exists(full+".wlb-original"),"storage.wlb.paired.full");
+                    }
+                    Capture(win,"06_ansys");
+                    await CheckOfflinePreview(win,12,1,false,44.42957621530373);
+                    details.SelectedIndex=4;
+                    win.UpdateLayout();
+                    mesh.SelectedIndex=1;
+                    Require(!results.IsEnabled&&!feedback.Text.Contains("本次 12 步")&&!Field<TextBlock>(win,"Status").Text.Contains(output),"solver.other.mesh.clears.new");
+                }
+            }
+            modes.SelectedIndex=eccentric.SelectedIndex=0;
+            choices.SelectedIndex=0;
+            Require(!start.IsEnabled&&!results.IsEnabled&&label.Text.Contains("没有匹配"),"solver.preview.blocked."+wide);
+            details.SelectedIndex=0;
+            win.UpdateLayout();
+            Require(choices.Text.Contains("仅预检")&&!scan.IsEnabled&&!cad.IsEnabled&&!cloud.IsEnabled&&
+                !Field<TextBlock>(win,"Verdict").Text.Contains("满足"),"results.other.candidate."+wide);
+            choices.SelectedIndex=index;
+            Require(scan.IsEnabled&&Origin().Contains(wide==16410?"301":"302"),"results.restored."+wide);
+            var save=Field<Button>(win,"PairedSave");
+            Press(save);
+            await Wait(()=>preview.IsEnabled,"save.complete."+wide,100000);
+            var result=Field<TextBlock>(win,"Status").Text;
+            Require(result.Contains("已保存")&&result.Contains(@"E:\"),"save.return."+wide+"."+result);
+            string folder=result[result.IndexOf(@"E:\",StringComparison.Ordinal)..];
+            using var record=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"info.json")));
+            var entry=record.RootElement;
+            var numbers=entry.GetProperty("numbers").EnumerateArray().Select(v=>v.GetDouble()).ToArray();
+            Require(numbers.SequenceEqual(new double[]{gauge,wide,7400,11000,3400,2000,450,250,3300,150,20,125})&&
+                entry.GetProperty("solves").GetInt32()==0&&entry.GetProperty("requests").GetInt32()==0&&
+                entry.GetProperty("macro").GetString()==Hash(Path.Combine(folder,"nominal.mac")).ToLowerInvariant(),"save.data."+wide);
+            saved.Add(new{gauge,width=wide,count,index,form=choices.Text,numbers,folder,hash=Hash(Path.Combine(folder,"info.json")),
+                design=entry.GetProperty("design").GetString(),macro=entry.GetProperty("macro").GetString(),source="offline.v3.user.control"});
+        }
+        await Export(4500,16800,12);
+        Field<TextBox>(win,"deck_total_width_mm").Text="16410";
+        Require(choices.Items.Count==0&&!Field<Button>(win,"PairedSave").IsEnabled,"input.cleared.before.second.bridge");
+        Press(preview);await Wait(()=>preview.IsEnabled,"preview.4500.16410",100000);
+        await Export(4500,16410,34);
+        Capture(win,"04_gauge_only");
+        pressure.Text="200";
+        Require(!choices.IsEnabled&&choices.Items.Count==0&&Field<TextBlock>(win,"Metric1").Text=="—"&&
+            !Field<Button>(win,"PairedResults").IsEnabled,"import.wind.invalidate");
+        Press(preview);await Wait(()=>preview.IsEnabled,"preview.new.wind",100000);
+        Require(choices.Items.Count>0&&choices.Items.Cast<string>().All(x=>x.Contains("仅预检"))&&
+            !Field<Button>(win,"PairedResults").IsEnabled,"results.wind.no.carryover");
+        await CheckOfflinePreview(win,choices.Items.Count,0,false);
+        win.Close();
+        Require(before.SequenceEqual(inputs.Select(n=>Box(n).Text))&&native.IsEnabled,"import.separate.inputs");
+        Require(meter.Http==0,"network.no.requests");
+        int offlineRequests=meter.Http;
+        int mockCount=await CheckAdviceWithStub();
+        Require(meter.Http<=mockCount,"network.only.in.memory");
+        var product=typeof(SectionLabWindow).Assembly.Location;
+        var expected=typeof(Probe).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute),false)
+            .Cast<System.Reflection.AssemblyMetadataAttribute>().Single(x=>x.Key=="V3ProductDir").Value!;
+        var target=Path.Combine(expected,"LlmWpfPrototype.dll");
+        Require(Hash(product)==Hash(target),"app.hash");
+        Require(SolveOne==(actual!=null),"solver.opt.in.only");
+        File.WriteAllText(Path.Combine(Output,SolveOne?"real_test.json":"tested.json"),JsonSerializer.Serialize(new{tests=Tests,host=Hash(target),http=offlineRequests,inMemoryMock=mockCount,httpEvents=meter.Http,saved,regressionFixture,actual,
+            command="--section-lab",loaded="App / SectionLabWindow / BridgeFigure",originalMainWindowLoaded=false,release=false}));
+    }
+    private static async Task VerifyArchiveStartup(Counter meter)
+    {
+        await Wait(()=>Application.Current.MainWindow?.Title=="仿真归档记录","lookup.startup");
+        var w=Application.Current.MainWindow;
+        Require(w.Opacity==0 && w.Owner==null && Application.Current.Windows.Count==1,
+            "lookup.standalone.only");
+        var files=Field<DataGrid>(w,"Files");
+        var verify=Field<Button>(w,"Verify");
+        var retry=Field<Button>(w,"Retry");
+        var filter=Field<TextBox>(w,"Query");
+        await Wait(()=>verify.IsEnabled && files.Items.Count>=11,"lookup.loaded",60000);
+        Require(!Field<TextBlock>(w,"Totals").Text.Contains("无法读取"),"lookup.clean");
+        Capture(w,"archive");
+        filter.Text="fatigue_tables .txt";
+        Require(files.Items.Count==11 && Field<TextBox>(w,"Paths").Text.Contains(@"F:\ANSYS_Archive\History-20261217\fatigue_tables\"),
+            "lookup.eleven");
+        filter.Text="疲劳输出格式";
+        Require(files.Items.Count==1 && Field<TextBlock>(w,"Notice").Text.Contains("保留原文件名"),
+            "lookup.legacy.name.search");
+        filter.Text="fatigue_tables .txt";
+        files.SelectedIndex=2;
+        Capture(w,"fatigue");
+        filter.Clear();
+        var selector=Field<ComboBox>(w,"Which");
+        selector.SelectedIndex=1;
+        Require((files.Items.Count>0)==retry.IsEnabled,"lookup.retry.available");
+        var batch=Environment.GetEnvironmentVariable("JC_PAIRED_RETRY_TEST");
+        if(!string.IsNullOrWhiteSpace(batch)){
+            Require(System.Text.RegularExpressions.Regex.IsMatch(batch,@"^fatigue_fusion_verify_\d{8}_\d{6}\z"),
+                "lookup.retry.restricted");
+            const string pending=@"E:\ANSYS_APDL_Workspace\archive_state\pending";
+            string prefix=Path.Combine(@"E:\ANSYS_APDL_Workspace\runs",batch)+Path.DirectorySeparatorChar;
+            var sources=Directory.EnumerateFiles(pending,"*.json").Select(file=>{
+                using var doc=JsonDocument.Parse(File.ReadAllBytes(file));
+                var row=doc.RootElement;
+                return (path:row.GetProperty("source").GetString()!,sha:row.GetProperty("sha256").GetString()!);
+            }).ToArray();
+            Require(sources.Length==4 && files.Items.Count==4 && sources.All(q=>
+                Path.GetFullPath(q.path).StartsWith(prefix,StringComparison.OrdinalIgnoreCase)
+                && !File.GetAttributes(q.path).HasFlag(FileAttributes.ReparsePoint)
+                && Hash(q.path).ToLowerInvariant()==q.sha),"lookup.retry.local.files");
+            Press(verify);
+            await Wait(()=>verify.IsEnabled,"lookup.local.hash",60000);
+            Require(Field<TextBlock>(w,"Notice").Text.Contains("与待归档记录一致"),"lookup.retry.local.hash");
+            Capture(w,"pending");
+            Press(retry);
+            Require(!retry.IsEnabled && !verify.IsEnabled,"lookup.retry.busy");
+            w.Close();
+            Require(w.IsVisible,"lookup.close.while.transferring");
+            await Wait(()=>Field<Button>(w,"Refresh").IsEnabled && files.Items.Count==0,
+                "lookup.retry.returned",600000);
+            Require(!retry.IsEnabled && Field<TextBlock>(w,"Notice").Text.Contains("4 个文件补归档至 WLB"),
+                "lookup.retry.message");
+            Require(sources.All(q=>File.GetAttributes(q.path).HasFlag(FileAttributes.ReparsePoint)
+                && Hash(q.path).ToLowerInvariant()==q.sha && !File.Exists(q.path+".wlb-original")),
+                "lookup.retry.four.checked");
+            Capture(w,"retried");
+        }
+        selector.SelectedIndex=0;
+        var count=files.Items.Count;
+        Press(Field<Button>(w,"Refresh"));
+        await Wait(()=>verify.IsEnabled,"lookup.refreshed",60000);
+        Require(count==files.Items.Count && meter.Http==0,"lookup.refresh.no.web");
+        File.WriteAllText(Path.Combine(Output,"archive_test.json"),
+            JsonSerializer.Serialize(new{tests=Tests,count,http=meter.Http,solves=0}));
+    }
+
+    [STAThread] static int Main(string[] args)
+    {
+        Directory.CreateDirectory(Output);
+        void Fail(Exception ex)=>File.WriteAllText(Path.Combine(Output,"error.txt"),ex.ToString());
+        try{
+            bool lookup=CheckWlb && args.SequenceEqual(new[]{"--archive-results"});
+            if(!lookup && !args.SequenceEqual(new[]{"--section-lab"}))throw new InvalidOperationException("Use an offline window.");
+            if(lookup){
+                var t=typeof(App).Assembly.GetType("LlmWpfPrototype.Research.Paired.ArchiveWindow",true)!;
+                Window.OpacityProperty.OverrideMetadata(t,new UIPropertyMetadata(0d));
+                Window.ShowActivatedProperty.OverrideMetadata(t,new FrameworkPropertyMetadata(false));
+                Window.ShowInTaskbarProperty.OverrideMetadata(t,new FrameworkPropertyMetadata(false,null,(_,_)=>false));
+            }
+            CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+            Window.OpacityProperty.OverrideMetadata(typeof(SectionLabWindow),new UIPropertyMetadata(0d));
+            Window.ShowInTaskbarProperty.OverrideMetadata(typeof(SectionLabWindow),new FrameworkPropertyMetadata(false));
+            Window.ShowActivatedProperty.OverrideMetadata(typeof(SectionLabWindow),new FrameworkPropertyMetadata(false));
+            using var meter=new Counter();
+            var app=new App();app.InitializeComponent();
+            app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(async ()=>{
+                try{if(lookup)await VerifyArchiveStartup(meter);else await Verify(meter);app.Shutdown(0);}
+                catch(Exception ex){Fail(ex);app.Shutdown(1);}
+            }));
+            return app.Run();
+        }catch(Exception ex){Fail(ex);return 1;}
+    }
+}

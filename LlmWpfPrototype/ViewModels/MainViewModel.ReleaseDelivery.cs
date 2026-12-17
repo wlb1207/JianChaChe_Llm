@@ -132,6 +132,10 @@ public sealed partial class MainViewModel
                 {
                     IsDatabaseCenterPanelExpanded = false;
                 }
+                if (IsCrossSectionPanelExpanded)
+                {
+                    IsCrossSectionPanelExpanded = false;
+                }
 
                 RefreshAutoCad2DEnvironmentStatus();
                 SyncReleaseDraftFromActiveProject();

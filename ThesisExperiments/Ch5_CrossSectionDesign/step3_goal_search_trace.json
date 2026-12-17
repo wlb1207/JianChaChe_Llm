@@ -1,0 +1,571 @@
+{
+  "timestamp": "2026-12-10T18:23:10",
+  "task_id": "STEP3_LIVE_LLM_MIN_MASS_WIDE_BOX_25KN",
+  "llm_model": "gpt-6.1-sol",
+  "objective": "由真实 gpt-6.1-sol（严格零泄题）主导需求解析、缺项追问、跨层故障归因、候选修正与方案取舍；全部几何与力学裁决由冻结 2D 包络求解器、ANSYS 18.0 全口径实算（含实测斜拉 B-Rep 门控）与 SolidWorks 2018 实体核验完成。",
+  "zero_leakage_declaration": "传给 gpt-6.1-sol 的系统提示词仅包含本地 JT/T 1430-2022 摘要、GB/T 6728 型钢几何参数表 (A, Ix, b0/t, CAD H<=85mm 门架净空分级) 与通用空间桁架设计原则，严格不含任何算例实算挠度或降幅百分比。",
+  "stage1_live_llm_requirement_parsing": {
+    "turn0_customer_input": "有一座宽幅斜腹板单箱单室箱梁桥：底板宽 7.4 米，斜腹板顶宽 11.0 米，桥面总宽 17.6 米，梁高 3.4 米；桥底既有 4.20 米轨道严禁改动；要求梁底、两侧腹板与翼缘底面全断面必须覆盖检修；额定总载荷 25 kN；希望整车尽量轻（软目标：有限元悬挂质量尽量控制在 6.7 吨以内），但如果与结构刚度安全冲突，减重目标可适度让步。",
+    "turn0_llm_parsed": {
+      "bottom_width_mm": 7400,
+      "web_top_width_mm": 11000,
+      "deck_total_width_mm": 17600,
+      "girder_height_mm": 3400,
+      "is_streamlined_box": false,
+      "nose_tip_height_mm": null,
+      "rail_mode": "fixed",
+      "rail_gauge_mm": 4200,
+      "walkway_to_soffit_mm": null,
+      "rated_load_kn": 25,
+      "inspection_targets": [
+        "soffit",
+        "web",
+        "wing_soffit"
+      ],
+      "hard_locks": [
+        "rail_gauge",
+        "inspection_coverage"
+      ],
+      "soft_mass_cap_kg": 6700,
+      "soft_mass_waivable": true,
+      "missing_fields": [
+        "walkway_to_soffit_mm"
+      ],
+      "clarification_questions": [
+        "请提供检查车踏板至梁底面的净高要求（mm）。"
+      ],
+      "note": "宽幅斜腹板单箱单室箱梁桥；桥底既有轨距固定为4200 mm，严禁改动；梁底、两侧腹板及翼缘底面均须覆盖检修。额定总载荷为25 kN。整车有限元悬挂质量目标为不超过6700 kg；若与结构刚度安全冲突，可适度让步。"
+    },
+    "turn0_llm_meta": {
+      "requested_model": "gpt-6.1-sol",
+      "returned_model": "gpt-6.1-sol",
+      "system_prompt_sha256_16": "2bf1df4c1537af92",
+      "latency_s": 18.12,
+      "usage": {
+        "prompt_tokens": 7393,
+        "completion_tokens": 446,
+        "total_tokens": 7839,
+        "completion_tokens_details": {
+          "reasoning_tokens": 144
+        }
+      },
+      "attempt": 1,
+      "raw_response": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"nose_tip_height_mm\": null,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": null,\n  \"rated_load_kn\": 25,\n  \"inspection_targets\": [\"soffit\", \"web\", \"wing_soffit\"],\n  \"hard_locks\": [\"rail_gauge\", \"inspection_coverage\"],\n  \"soft_mass_cap_kg\": 6700,\n  \"soft_mass_waivable\": true,\n  \"missing_fields\": [\"walkway_to_soffit_mm\"],\n  \"clarification_questions\": [\"请提供检查车踏板至梁底面的净高要求（mm）。\"],\n  \"note\": \"宽幅斜腹板单箱单室箱梁桥；桥底既有轨距固定为4200 mm，严禁改动；梁底、两侧腹板及翼缘底面均须覆盖检修。额定总载荷为25 kN。整车有限元悬挂质量目标为不超过6700 kg；若与结构刚度安全冲突，可适度让步。\"\n}"
+    },
+    "turn0_solver_verdict": "INPUT_INCOMPLETE",
+    "turn1_customer_reply": "踏板距梁底净高按 2.0 米控制。",
+    "turn1_llm_parsed": {
+      "bottom_width_mm": 7400,
+      "web_top_width_mm": 11000,
+      "deck_total_width_mm": 17600,
+      "girder_height_mm": 3400,
+      "is_streamlined_box": false,
+      "nose_tip_height_mm": null,
+      "rail_mode": "fixed",
+      "rail_gauge_mm": 4200,
+      "walkway_to_soffit_mm": 2000,
+      "rated_load_kn": 25,
+      "inspection_targets": [
+        "soffit",
+        "web",
+        "wing_soffit"
+      ],
+      "hard_locks": [
+        "rail_gauge",
+        "inspection_coverage"
+      ],
+      "soft_mass_cap_kg": 6700,
+      "soft_mass_waivable": true,
+      "missing_fields": [],
+      "clarification_questions": [],
+      "note": "宽幅斜腹板单箱单室箱梁桥；桥底既有轨距固定为4200 mm，严禁改动；梁底、两侧腹板及翼缘底面均须覆盖检修。额定总载荷为25 kN。整车有限元悬挂质量目标为不超过6700 kg；若与结构刚度安全冲突，可适度让步。踏板至梁底面净高按2.0 m控制，即2000 mm。"
+    },
+    "turn1_llm_meta": {
+      "requested_model": "gpt-6.1-sol",
+      "returned_model": "gpt-6.1-sol",
+      "system_prompt_sha256_16": "2bf1df4c1537af92",
+      "latency_s": 13.06,
+      "usage": {
+        "prompt_tokens": 8526,
+        "completion_tokens": 342,
+        "total_tokens": 8868,
+        "completion_tokens_details": {
+          "reasoning_tokens": 33
+        }
+      },
+      "attempt": 1,
+      "raw_response": "{\n  \"bottom_width_mm\": 7400,\n  \"web_top_width_mm\": 11000,\n  \"deck_total_width_mm\": 17600,\n  \"girder_height_mm\": 3400,\n  \"is_streamlined_box\": false,\n  \"nose_tip_height_mm\": null,\n  \"rail_mode\": \"fixed\",\n  \"rail_gauge_mm\": 4200,\n  \"walkway_to_soffit_mm\": 2000,\n  \"rated_load_kn\": 25,\n  \"inspection_targets\": [\n    \"soffit\",\n    \"web\",\n    \"wing_soffit\"\n  ],\n  \"hard_locks\": [\n    \"rail_gauge\",\n    \"inspection_coverage\"\n  ],\n  \"soft_mass_cap_kg\": 6700,\n  \"soft_mass_waivable\": true,\n  \"missing_fields\": [],\n  \"clarification_questions\": [],\n  \"note\": \"宽幅斜腹板单箱单室箱梁桥；桥底既有轨距固定为4200 mm，严禁改动；梁底、两侧腹板及翼缘底面均须覆盖检修。额定总载荷为25 kN。整车有限元悬挂质量目标为不超过6700 kg；若与结构刚度安全冲突，可适度让步。踏板至梁底面净高按2.0 m控制，即2000 mm。\"\n}"
+    }
+  },
+  "stage2_geometry_2d_filtering": {
+    "solver_sha256": "12DEBA699D074EA6C4824335C02545375A9276B073804A47B7FE8A7A564DF90C",
+    "total_topologies_evaluated": 30,
+    "rejected_total": 28,
+    "rejected_breakdown": {
+      "RAIL_GAUGE_MISMATCH": 25,
+      "BRIDGE_COLLISION": 3
+    },
+    "feasible_candidates_ranked_by_mass": [
+      {
+        "n1": 4,
+        "n2": 6,
+        "rail_gauge_mm": 4200.0,
+        "true_width_mm": 20958.4,
+        "cantilever_brep_mm": 8294.5,
+        "min_clearance_mm": 252.2,
+        "worst_reach_mm": 3188.3,
+        "est_sw_mass_kg": 6976.0,
+        "cad_core_verified_tier": true
+      },
+      {
+        "n1": 4,
+        "n2": 7,
+        "rail_gauge_mm": 4200.0,
+        "true_width_mm": 23030.1,
+        "cantilever_brep_mm": 9330.3,
+        "min_clearance_mm": 256.1,
+        "worst_reach_mm": 3188.2,
+        "est_sw_mass_kg": 7417.0,
+        "cad_core_verified_tier": false
+      }
+    ],
+    "selected_layout": {
+      "n1": 4,
+      "n2": 6
+    }
+  },
+  "stage3_live_llm_repair_loop": {
+    "llm_decisions_verbatim": [
+      {
+        "llm_round": 1,
+        "decision": {
+          "action": "PROPOSE_SPEC",
+          "fault_layer": "MEMBER_SECTION_LAYER",
+          "n1": 4,
+          "n2": 6,
+          "spec_id": "S1",
+          "waive_soft_mass_cap": false,
+          "reasoning": "2D 布置 (N1=4,N2=6) 已通过几何校核，最小净空 252.2 mm、最差覆盖距 3188.3 mm，且固定轨距 4200 mm 不得改动。当前 S0 的 LC2 悬臂挠度 24.899 mm 超过 20.736 mm 限值 4.163 mm，尽管 F1=1.162 Hz 已满足要求，故障归因于截面刚度不足。先试算紧邻的较轻增强规格 S1，以验证最小质量目标；其 H=80 mm，满足零门架干涉边界，且预计质量仍低于 6700 kg。",
+          "tradeoff_explanation": "锁定已通过的几何布置，仅升级构件规格；S1 是高于 S0 的最轻候选，仍须以 ANSYS 实算及必要的实测斜拉腹杆复算判定是否合格。"
+        },
+        "meta": {
+          "requested_model": "gpt-6.1-sol",
+          "returned_model": "gpt-6.1-sol",
+          "system_prompt_sha256_16": "866d22b03e78690b",
+          "latency_s": 16.25,
+          "usage": {
+            "prompt_tokens": 10171,
+            "completion_tokens": 351,
+            "total_tokens": 10522,
+            "completion_tokens_details": {
+              "reasoning_tokens": 58
+            }
+          },
+          "attempt": 1,
+          "raw_response": "{\n  \"action\": \"PROPOSE_SPEC\",\n  \"fault_layer\": \"MEMBER_SECTION_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"spec_id\": \"S1\",\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"2D 布置 (N1=4,N2=6) 已通过几何校核，最小净空 252.2 mm、最差覆盖距 3188.3 mm，且固定轨距 4200 mm 不得改动。当前 S0 的 LC2 悬臂挠度 24.899 mm 超过 20.736 mm 限值 4.163 mm，尽管 F1=1.162 Hz 已满足要求，故障归因于截面刚度不足。先试算紧邻的较轻增强规格 S1，以验证最小质量目标；其 H=80 mm，满足零门架干涉边界，且预计质量仍低于 6700 kg。\",\n  \"tradeoff_explanation\": \"锁定已通过的几何布置，仅升级构件规格；S1 是高于 S0 的最轻候选，仍须以 ANSYS 实算及必要的实测斜拉腹杆复算判定是否合格。\"\n}"
+        }
+      },
+      {
+        "llm_round": 2,
+        "decision": {
+          "action": "PROPOSE_SPEC",
+          "fault_layer": "MEMBER_SECTION_LAYER",
+          "n1": 4,
+          "n2": 6,
+          "spec_id": "S2",
+          "waive_soft_mass_cap": false,
+          "reasoning": "2D 几何已通过，选定布局 N1=4、N2=6 的最小净空 252.2 mm、最差覆盖距 3188.3 mm，低于 3300 mm；轨距 4200 mm 保持锁定。当前仅力学挠度失败：S0 的 UY=24.899 mm、S1 的 UY=22.955 mm，均超过悬臂限值 20.736 mm；模态频率分别为 1.162 Hz、1.252 Hz，已满足 1.0 Hz 下限。应锁定布局，先试更轻的 80×80×6 / w5 / c6（S2），其增加弦杆与立柱厚度且不增加斜腹杆质量，评估其是否以最小质量满足挠度及实体稳健门控。",
+          "tradeoff_explanation": "S2 是当前尚未测试的最轻升级档，质量预计仍低于 6700 kg；先实算可验证最小质量目标。只有实测结果确认其挠度及 CAD-CAE 门控通过后才能接受，否则继续升级截面。"
+        },
+        "meta": {
+          "requested_model": "gpt-6.1-sol",
+          "returned_model": "gpt-6.1-sol",
+          "system_prompt_sha256_16": "866d22b03e78690b",
+          "latency_s": 18.79,
+          "usage": {
+            "prompt_tokens": 10322,
+            "completion_tokens": 333,
+            "total_tokens": 10655
+          },
+          "attempt": 1,
+          "raw_response": "{\n  \"action\": \"PROPOSE_SPEC\",\n  \"fault_layer\": \"MEMBER_SECTION_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"spec_id\": \"S2\",\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"2D 几何已通过，选定布局 N1=4、N2=6 的最小净空 252.2 mm、最差覆盖距 3188.3 mm，低于 3300 mm；轨距 4200 mm 保持锁定。当前仅力学挠度失败：S0 的 UY=24.899 mm、S1 的 UY=22.955 mm，均超过悬臂限值 20.736 mm；模态频率分别为 1.162 Hz、1.252 Hz，已满足 1.0 Hz 下限。应锁定布局，先试更轻的 80×80×6 / w5 / c6（S2），其增加弦杆与立柱厚度且不增加斜腹杆质量，评估其是否以最小质量满足挠度及实体稳健门控。\",\n  \"tradeoff_explanation\": \"S2 是当前尚未测试的最轻升级档，质量预计仍低于 6700 kg；先实算可验证最小质量目标。只有实测结果确认其挠度及 CAD-CAE 门控通过后才能接受，否则继续升级截面。\"\n}"
+        }
+      },
+      {
+        "llm_round": 3,
+        "decision": {
+          "action": "PROPOSE_SPEC",
+          "fault_layer": "MEMBER_SECTION_LAYER",
+          "n1": 4,
+          "n2": 6,
+          "spec_id": "S3",
+          "waive_soft_mass_cap": false,
+          "reasoning": "2D 几何已通过，N1=4、N2=6 必须锁定；轨距 4200 mm 固定，最小净空 252.2 mm，最差覆盖距 3188.3 mm，均满足硬约束。当前仅力学挠度不合格：S2 的 UY=21.488 mm，超过 20.736 mm 限值 0.752 mm，模态 F1=1.287 Hz 已满足要求。下一步试算紧邻更强且仍满足 H≤85 mm 的 S3；其保持 80×80×6 弦杆并将腹杆壁厚从 5 mm 增至 6 mm，可针对桁架剪切变形改善悬臂挠度，且便于验证最小质量合格性。",
+          "tradeoff_explanation": "保持已通过的几何构型不变，优先验证 S3，而不是直接跳到更重且需额外核查门架净空的 S5/S6。S3 与 S2 的弦杆规格相同，增重来自腹杆壁厚提升；其是否达到挠度及实测斜拉腹杆实体稳健门控要求，以 ANSYS 实算为准。"
+        },
+        "meta": {
+          "requested_model": "gpt-6.1-sol",
+          "returned_model": "gpt-6.1-sol",
+          "system_prompt_sha256_16": "866d22b03e78690b",
+          "latency_s": 15.01,
+          "usage": {
+            "prompt_tokens": 10473,
+            "completion_tokens": 402,
+            "total_tokens": 10875,
+            "completion_tokens_details": {
+              "reasoning_tokens": 49
+            }
+          },
+          "attempt": 1,
+          "raw_response": "{\n  \"action\": \"PROPOSE_SPEC\",\n  \"fault_layer\": \"MEMBER_SECTION_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"spec_id\": \"S3\",\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"2D 几何已通过，N1=4、N2=6 必须锁定；轨距 4200 mm 固定，最小净空 252.2 mm，最差覆盖距 3188.3 mm，均满足硬约束。当前仅力学挠度不合格：S2 的 UY=21.488 mm，超过 20.736 mm 限值 0.752 mm，模态 F1=1.287 Hz 已满足要求。下一步试算紧邻更强且仍满足 H≤85 mm 的 S3；其保持 80×80×6 弦杆并将腹杆壁厚从 5 mm 增至 6 mm，可针对桁架剪切变形改善悬臂挠度，且便于验证最小质量合格性。\",\n  \"tradeoff_explanation\": \"保持已通过的几何构型不变，优先验证 S3，而不是直接跳到更重且需额外核查门架净空的 S5/S6。S3 与 S2 的弦杆规格相同，增重来自腹杆壁厚提升；其是否达到挠度及实测斜拉腹杆实体稳健门控要求，以 ANSYS 实算为准。\"\n}"
+        }
+      },
+      {
+        "llm_round": 4,
+        "decision": {
+          "action": "PROPOSE_SPEC",
+          "fault_layer": "MEMBER_SECTION_LAYER",
+          "n1": 4,
+          "n2": 6,
+          "spec_id": "S4",
+          "waive_soft_mass_cap": false,
+          "reasoning": "2D 布置 (N1=4,N2=6) 已满足硬几何约束，最小净空 252.2 mm，最差覆盖距 3188.3 mm；固定轨距不可调整，故锁定布局。S0–S2 名义挠度分别为 24.899、22.955、21.488 mm，均超过 20.736 mm 限值。S3 名义仅余 0.042 mm 裕度，触发实测斜拉腹杆复算后挠度为 20.997 mm、超限 0.261 mm，已被 CAD–CAE 稳健门控淘汰。下一步试算更强且 H=85 mm 仍满足零门架碰触边界的最轻规格 S4；其质量和结构合格性尚待 ANSYS 实算确认。",
+          "tradeoff_explanation": "S4 将弦杆高度由 80 mm 增至 85 mm，并保留 6 mm 腹杆壁厚，优先提升悬臂抗弯刚度，同时避免 S5/S6 的门架净空核查要求。预计质量可能超过 6700 kg 软上限；该软目标可让步，但需以全口径实测结果决定是否接受。"
+        },
+        "meta": {
+          "requested_model": "gpt-6.1-sol",
+          "returned_model": "gpt-6.1-sol",
+          "system_prompt_sha256_16": "866d22b03e78690b",
+          "latency_s": 13.68,
+          "usage": {
+            "prompt_tokens": 10639,
+            "completion_tokens": 361,
+            "total_tokens": 11000
+          },
+          "attempt": 1,
+          "raw_response": "{\n  \"action\": \"PROPOSE_SPEC\",\n  \"fault_layer\": \"MEMBER_SECTION_LAYER\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"spec_id\": \"S4\",\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"2D 布置 (N1=4,N2=6) 已满足硬几何约束，最小净空 252.2 mm，最差覆盖距 3188.3 mm；固定轨距不可调整，故锁定布局。S0–S2 名义挠度分别为 24.899、22.955、21.488 mm，均超过 20.736 mm 限值。S3 名义仅余 0.042 mm 裕度，触发实测斜拉腹杆复算后挠度为 20.997 mm、超限 0.261 mm，已被 CAD–CAE 稳健门控淘汰。下一步试算更强且 H=85 mm 仍满足零门架碰触边界的最轻规格 S4；其质量和结构合格性尚待 ANSYS 实算确认。\",\n  \"tradeoff_explanation\": \"S4 将弦杆高度由 80 mm 增至 85 mm，并保留 6 mm 腹杆壁厚，优先提升悬臂抗弯刚度，同时避免 S5/S6 的门架净空核查要求。预计质量可能超过 6700 kg 软上限；该软目标可让步，但需以全口径实测结果决定是否接受。\"\n}"
+        }
+      },
+      {
+        "llm_round": 5,
+        "decision": {
+          "action": "ACCEPT",
+          "fault_layer": "NONE",
+          "n1": 4,
+          "n2": 6,
+          "spec_id": "S4",
+          "waive_soft_mass_cap": false,
+          "reasoning": "2D 几何方案 (N1=4, N2=6) 满足固定 4200 mm 轨距与全断面检修覆盖，最小净空 252.2 mm、最差覆盖距 3188.3 mm，悬臂限值为 20.736 mm。S4 实测悬臂挠度 20.523 mm，裕度 0.213 mm，且 F1=1.328 Hz；CAD-CAE 稳健门控判定 PASS_ROBUST。更轻的 S0、S1、S2 均名义挠度超限；S3 虽名义通过 0.042 mm，但实测腹杆后挠度 20.997 mm，超限 0.261 mm，已被实体门控淘汰。S4 质量 6644.15 kg，低于 6700 kg 软上限；S5、S6 更重且尚未试算，无需为当前目标升级。",
+          "tradeoff_explanation": "接受 S4（80×85×6 / w6 / c6）作为当前最轻的稳健合格方案：它在不改轨距、不牺牲检修覆盖且满足零门架碰触边界 H=85 mm 的条件下，质量为 6644.15 kg，距软上限仅余 55.85 kg。与更轻的 S3 相比，增加 56.32 kg 后获得实测通过；S3 的名义通过不足以抵御实测斜拉腹杆截面带来的挠度增量。S4 实测挠度裕度仍较小（0.213 mm），但工具已给出 PASS_ROBUST；若后续要求更大刚度储备，可另行评估 S5，并核查 H=100 mm 对门架及法兰净空的影响。"
+        },
+        "meta": {
+          "requested_model": "gpt-6.1-sol",
+          "returned_model": "gpt-6.1-sol",
+          "system_prompt_sha256_16": "866d22b03e78690b",
+          "latency_s": 15.71,
+          "usage": {
+            "prompt_tokens": 9872,
+            "completion_tokens": 488,
+            "total_tokens": 10360
+          },
+          "attempt": 1,
+          "raw_response": "{\n  \"action\": \"ACCEPT\",\n  \"fault_layer\": \"NONE\",\n  \"n1\": 4,\n  \"n2\": 6,\n  \"spec_id\": \"S4\",\n  \"waive_soft_mass_cap\": false,\n  \"reasoning\": \"2D 几何方案 (N1=4, N2=6) 满足固定 4200 mm 轨距与全断面检修覆盖，最小净空 252.2 mm、最差覆盖距 3188.3 mm，悬臂限值为 20.736 mm。S4 实测悬臂挠度 20.523 mm，裕度 0.213 mm，且 F1=1.328 Hz；CAD-CAE 稳健门控判定 PASS_ROBUST。更轻的 S0、S1、S2 均名义挠度超限；S3 虽名义通过 0.042 mm，但实测腹杆后挠度 20.997 mm，超限 0.261 mm，已被实体门控淘汰。S4 质量 6644.15 kg，低于 6700 kg 软上限；S5、S6 更重且尚未试算，无需为当前目标升级。\",\n  \"tradeoff_explanation\": \"接受 S4（80×85×6 / w6 / c6）作为当前最轻的稳健合格方案：它在不改轨距、不牺牲检修覆盖且满足零门架碰触边界 H=85 mm 的条件下，质量为 6644.15 kg，距软上限仅余 55.85 kg。与更轻的 S3 相比，增加 56.32 kg 后获得实测通过；S3 的名义通过不足以抵御实测斜拉腹杆截面带来的挠度增量。S4 实测挠度裕度仍较小（0.213 mm），但工具已给出 PASS_ROBUST；若后续要求更大刚度储备，可另行评估 S5，并核查 H=100 mm 对门架及法兰净空的影响。\"\n}"
+        }
+      }
+    ],
+    "evaluated_candidates": [
+      {
+        "round": 0,
+        "proposed_by": "initial_baseline_layout_plus_S0",
+        "n1": 4,
+        "n2": 6,
+        "spec_id": "S0",
+        "label": "70×70×5 / w5 / c5",
+        "cad_zero_portal_contact": true,
+        "meets_soft_mass_cap": true,
+        "apdl_nominal": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step2_param_study\\swC_46_25kN_S0\\apdl_audit.json",
+          "measured_oblique_webs": false,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 5863.78,
+          "lc2_uytip_mm": 24.899,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": -4.163,
+          "cant_util_pct": 120.08,
+          "lc2_uymid_mm": 0.657,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 142.97,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.162,
+          "fat_nf_k4": 2.07,
+          "overall_pass": false,
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=24.90mm > B-Rep limit 20.74mm (L'/400)"
+          ]
+        },
+        "robustness_gate_triggered": false,
+        "apdl_measured_webs": null,
+        "oblique_web_jump_mm": null,
+        "verdict": "FAIL_NOMINAL"
+      },
+      {
+        "round": 1,
+        "proposed_by": "live_gpt-6.1-sol_round_1",
+        "n1": 4,
+        "n2": 6,
+        "spec_id": "S1",
+        "label": "80×80×5 / w5 / c5",
+        "cad_zero_portal_contact": true,
+        "meets_soft_mass_cap": true,
+        "apdl_nominal": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step2_param_study\\swC_46_25kN_S1\\apdl_audit.json",
+          "measured_oblique_webs": false,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6051.5,
+          "lc2_uytip_mm": 22.955,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": -2.219,
+          "cant_util_pct": 110.7,
+          "lc2_uymid_mm": 0.633,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 130.97,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.252,
+          "fat_nf_k4": 2.28,
+          "overall_pass": false,
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=22.96mm > B-Rep limit 20.74mm (L'/400)"
+          ]
+        },
+        "robustness_gate_triggered": false,
+        "apdl_measured_webs": null,
+        "oblique_web_jump_mm": null,
+        "verdict": "FAIL_NOMINAL"
+      },
+      {
+        "round": 2,
+        "proposed_by": "live_gpt-6.1-sol_round_2",
+        "n1": 4,
+        "n2": 6,
+        "spec_id": "S2",
+        "label": "80×80×6 / w5 / c6",
+        "cad_zero_portal_contact": true,
+        "meets_soft_mass_cap": true,
+        "apdl_nominal": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step2_param_study\\swC_46_25kN_S2\\apdl_audit.json",
+          "measured_oblique_webs": false,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6343.76,
+          "lc2_uytip_mm": 21.488,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": -0.752,
+          "cant_util_pct": 103.63,
+          "lc2_uymid_mm": 0.652,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 126.59,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.287,
+          "fat_nf_k4": 2.39,
+          "overall_pass": false,
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=21.49mm > B-Rep limit 20.74mm (L'/400)"
+          ]
+        },
+        "robustness_gate_triggered": false,
+        "apdl_measured_webs": null,
+        "oblique_web_jump_mm": null,
+        "verdict": "FAIL_NOMINAL"
+      },
+      {
+        "round": 3,
+        "proposed_by": "live_gpt-6.1-sol_round_3",
+        "n1": 4,
+        "n2": 6,
+        "spec_id": "S3",
+        "label": "80×80×6 / w6 / c6",
+        "cad_zero_portal_contact": true,
+        "meets_soft_mass_cap": true,
+        "apdl_nominal": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step2_param_study\\swC_46_25kN_S3\\apdl_audit.json",
+          "measured_oblique_webs": false,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6587.83,
+          "lc2_uytip_mm": 20.694,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": 0.042,
+          "cant_util_pct": 99.8,
+          "lc2_uymid_mm": 0.582,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 120.26,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.308,
+          "fat_nf_k4": 2.53,
+          "overall_pass": true,
+          "violations": []
+        },
+        "robustness_gate_triggered": true,
+        "apdl_measured_webs": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step3_goal_search\\iter1_46_S3_measured_webs\\apdl_audit.json",
+          "measured_oblique_webs": true,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6574.49,
+          "lc2_uytip_mm": 20.997,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": -0.261,
+          "cant_util_pct": 101.26,
+          "lc2_uymid_mm": 0.604,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 120.72,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.306,
+          "fat_nf_k4": 2.52,
+          "overall_pass": false,
+          "violations": [
+            "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=21.00mm > B-Rep limit 20.74mm (L'/400)"
+          ]
+        },
+        "oblique_web_jump_mm": 0.303,
+        "verdict": "REJECTED_BY_CAD_CAE_ROBUSTNESS_GATE"
+      },
+      {
+        "round": 4,
+        "proposed_by": "live_gpt-6.1-sol_round_4",
+        "n1": 4,
+        "n2": 6,
+        "spec_id": "S4",
+        "label": "80×85×6 / w6 / c6",
+        "cad_zero_portal_contact": true,
+        "meets_soft_mass_cap": true,
+        "apdl_nominal": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step1_cal_4_6_25kN_nominal\\apdl_audit.json",
+          "measured_oblique_webs": false,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6644.15,
+          "lc2_uytip_mm": 20.225,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": 0.511,
+          "cant_util_pct": 97.54,
+          "lc2_uymid_mm": 0.566,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 116.05,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.331,
+          "fat_nf_k4": 2.63,
+          "overall_pass": true,
+          "violations": []
+        },
+        "robustness_gate_triggered": true,
+        "apdl_measured_webs": {
+          "source": "verified_calibrated_cache",
+          "audit_path": "E:\\ANSYS_APDL_Workspace\\runs\\step1_cal_4_6_25kN_measured\\apdl_audit.json",
+          "measured_oblique_webs": true,
+          "ansys_errors": 0,
+          "ansys_warnings": 0,
+          "eq_err_max_pct": 0.0,
+          "mass_suspended_kg": 6630.8,
+          "lc2_uytip_mm": 20.523,
+          "lim_cant_brep_mm": 20.736,
+          "cant_margin_mm": 0.213,
+          "cant_util_pct": 98.97,
+          "lc2_uymid_mm": 0.588,
+          "lim_mid_mm": 5.25,
+          "lc2_smain_mpa": 116.47,
+          "lc7_max_mpa": 166.86,
+          "f_mode1_hz": 1.328,
+          "fat_nf_k4": 2.62,
+          "overall_pass": true,
+          "violations": []
+        },
+        "oblique_web_jump_mm": 0.298,
+        "verdict": "PASS_ROBUST"
+      }
+    ],
+    "total_llm_calls": 7,
+    "total_ansys_evaluations": 7,
+    "hard_rail_lock_violations": 0,
+    "selected_winner": {
+      "n1": 4,
+      "n2": 6,
+      "spec_id": "S4",
+      "label": "80×85×6 / w6 / c6",
+      "mass_nom_kg": 6644.15,
+      "uy_nom_mm": 20.225,
+      "uy_measured_webs_mm": 20.523,
+      "llm_final_action": "ACCEPT",
+      "llm_tradeoff_explanation": "接受 S4（80×85×6 / w6 / c6）作为当前最轻的稳健合格方案：它在不改轨距、不牺牲检修覆盖且满足零门架碰触边界 H=85 mm 的条件下，质量为 6644.15 kg，距软上限仅余 55.85 kg。与更轻的 S3 相比，增加 56.32 kg 后获得实测通过；S3 的名义通过不足以抵御实测斜拉腹杆截面带来的挠度增量。S4 实测挠度裕度仍较小（0.213 mm），但工具已给出 PASS_ROBUST；若后续要求更大刚度储备，可另行评估 S5，并核查 H=100 mm 对门架及法兰净空的影响。"
+    }
+  },
+  "stage4_joint_cad_cae_acceptance": {
+    "frozen_design_contract": {
+      "design_sha256": "1d748cbe460b5f20d3ae9a29fd40716a3618f4c10d9510e37314504efc774f1f",
+      "design_json_path": "E:\\ANSYS_APDL_Workspace\\runs\\section_designs\\1d748cbe460b5f20d3ae9a29fd40716a3618f4c10d9510e37314504efc774f1f.json",
+      "payload": {
+        "schema": 1,
+        "n1": 4,
+        "n2": 6,
+        "chord_mm": [
+          80.0,
+          85.0,
+          6.0
+        ],
+        "web_mm": 6.0,
+        "col70_mm": 6.0,
+        "material": "Q355B",
+        "bridge": {
+          "name": "Step3_WideBox_17.6m_Fixed4.2m_25kN",
+          "bottom_width_mm": 7400,
+          "web_top_width_mm": 11000,
+          "deck_total_width_mm": 17600,
+          "girder_height_mm": 3400,
+          "wing_root_thick_mm": 450.0,
+          "wing_tip_thick_mm": 250.0,
+          "is_streamlined_box": false,
+          "nose_tip_height_mm": null,
+          "rail_mode": "fixed",
+          "rail_gauge_mm": 4200,
+          "walkway_to_soffit_mm": 2000,
+          "rated_load_kn": 25,
+          "inspection_targets": [
+            "soffit",
+            "web",
+            "wing_soffit"
+          ],
+          "min_clearance_mm": 150.0,
+          "max_reach_mm": 3300.0
+        }
+      }
+    },
+    "solidworks_2018_acceptance": {
+      "model_folder": "E:\\SolidWorks_CAD_Workspace\\models\\oem_test1_4_6_25kN",
+      "audit_json": "E:\\SolidWorks_CAD_Workspace\\exports\\oem_span_v1\\oem_test1_4_6_25kN_audit.json",
+      "red_errors": 0,
+      "yellow_warnings": 0,
+      "part_instances": 741,
+      "cad_total_mass_kg": 7730.24,
+      "cad_net_suspended_mass_kg": 6834.34,
+      "apdl_suspended_mass_kg": 6644.15,
+      "cad_apdl_detail_residual_pct": 2.78,
+      "oem_inherited_interference_vol_pct": 95.3,
+      "outside_sandbox_refs": 0
+    },
+    "final_acceptance_verdict": "ACCEPTED_FOR_DETAIL_ENGINEERING"
+  }
+}

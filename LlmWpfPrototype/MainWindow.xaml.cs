@@ -27,6 +27,12 @@ public partial class MainWindow : Window
     private GridLength _savedSidebarWidth = new(288);
     private string _floatingSelectedText = string.Empty;
 
+    private void OpenSectionLab(object sender, RoutedEventArgs e)
+    {
+        var lab = new SectionLabWindow(_viewModel?.SectionModel) { Owner = this };
+        lab.Show();
+    }
+
     public MainWindow()
     {
         InitializeComponent();

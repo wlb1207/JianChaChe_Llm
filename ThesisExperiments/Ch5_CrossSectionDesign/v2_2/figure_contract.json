@@ -1,0 +1,12 @@
+{
+  "claim": "同一原图断面、轨道和安装基准下，原厂二维关系可复现；紧凑车在沿用原厂接口映射时出现错位和腹板投影交叠。完整三维适配与通行仍待确认。",
+  "question": "固定真实桥梁后，现有紧凑车能否通过已明确的安装与局部二维筛查？",
+  "panels": {"a": "原厂同源二维参考，标注真实轨道和吊孔基准", "b": "相同桥梁坐标下的紧凑车原生投影，显示计算所得错位和交叠"},
+  "archetype": "quantitative grid",
+  "backend": "python matplotlib; continue existing stage3 Python workflow",
+  "export_mm": [297, 380],
+  "comparison": "identical coordinate limits and equal aspect; identical bridge and rail coordinate hash",
+  "data_policy": "all source vectors retained; hidden/dimension/center lines excluded from visible context only; known web material regions drive the local overlap test",
+  "uncertainty": "drawing curves retain 0.2 mm flattening tolerance; no statistical uncertainty; incomplete mounting chain and 3D sweep explicitly unresolved",
+  "forbidden_claims": ["whole vehicle safety passed", "3D native interference completed", "bridge resized to fit", "525mm mismatch is a proven wheel-gauge measurement"]
+}

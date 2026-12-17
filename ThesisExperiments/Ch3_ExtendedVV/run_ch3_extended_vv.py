@@ -18,7 +18,7 @@ Chapter 3 Extended V&V & Multi-Physics ANSYS 18.0 Batch Runner (26 real solver r
 Strict Engineering Safeguards:
   1. Never modifies locked master template jc_gd_ng_5domain_verified.inp (verifies SHA-256).
   2. All runs & scratch stay strictly on E:\ANSYS_APDL_Workspace\ (zero C: writes).
-  3. Checks exit code, zero '*** ERROR ***', shell_elems > 6000, and cleans heavy binary files after extraction.
+  3. Checks exit code, zero '*** ERROR ***', shell_elems > 6000, and submits checked results to the v3 archive.
 """
 from __future__ import annotations
 
@@ -28,23 +28,22 @@ import csv
 import hashlib
 import os
 import re
-import shutil
+import sys
 import subprocess
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
+STORAGE_DIR = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Research/Storage"
+if str(STORAGE_DIR) not in sys.path:
+    sys.path.insert(0, str(STORAGE_DIR))
+from solver_storage import archive_completed_results, batch_path, new_batch_directory, solver_environment
+
 TEMPLATE_PATH = Path(r"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\Templates\jc_gd_ng_5domain_verified.inp")
 EXPECTED_SHA256 = "7FD061F24862F0C6A7B1352010E7CF2F804D9EF61DDF87A7DDBF536B6051E718"
 ANSYS_EXE = Path(r"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe")
 RUNS_ROOT = Path(r"E:\ANSYS_APDL_Workspace\runs\ch3_extended_vv")
-TMP_ROOT = Path(r"E:\ANSYS_APDL_Workspace\tmp")
 OUT_DIR = Path(r"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_ExtendedVV")
-
-HEAVY_EXTS = {
-    ".db", ".dbb", ".rst", ".full", ".emat", ".esav", ".mode",
-    ".r001", ".r002", ".mntr", ".stat", ".page", ".ldhi", ".tri", ".osav", ".BCS",
-}
 
 MATERIALS = {
     "Q355B": {"E": 206000.0, "nu": 0.28, "rho": 7850.0, "allow_A": 239.9, "allow_B": 264.9, "allow_C": 291.0, "sigma_b": 490.0},
@@ -714,40 +713,31 @@ def parse_fatigue_summary(path: Path) -> dict[str, float]:
 
 
 def run_one(c: ExtCase, template_text: str) -> dict[str, object]:
-    run_dir = RUNS_ROOT / c.case_id
-    run_dir.mkdir(parents=True, exist_ok=True)
-    case_tmp = TMP_ROOT / f"extvv_{c.case_id}"
-    case_tmp.mkdir(parents=True, exist_ok=True)
-
-    inp_file = run_dir / "truss_case.inp"
-    out_file = run_dir / "solver.out"
+    run_dir = batch_path(RUNS_ROOT, c.case_id)
     metrics_file = run_dir / "metrics.csv"
     ext_file = run_dir / "extended_vv_metrics.csv"
 
     # Skip if already cleanly solved & verified
-    if metrics_file.exists() and ext_file.exists():
+    if (run_dir.resolve() == run_dir and metrics_file.is_file() and ext_file.is_file()
+            and not os.path.lexists(run_dir / "truss_case.lock")):
         err_cnt = sum((run_dir / fn).read_text(encoding="utf-8", errors="replace").count("*** ERROR ***")
                       for fn in ("truss_case.err", "solver.out") if (run_dir / fn).exists())
         if err_cnt == 0:
             m = parse_kv_csv(metrics_file)
             em = parse_kv_csv(ext_file)
             fm = parse_fatigue_summary(run_dir / "fatigue_summary.txt")
-            if m.get("shell_elems", 0) > 6000:
+            if em and m.get("shell_elems", 0) > 6000:
                 print(f"[CACHE] {c.case_id} (errors=0)", flush=True)
                 return {**asdict(c), **m, **em, **fm, "ansys_errors": 0, "elapsed_sec": 0.0}
 
-    # Clear stale logs before fresh run so ANSYS append never leaks old errors
-    for stale in ("truss_case.err", "solver.out", "metrics.csv", "extended_vv_metrics.csv", "fatigue_summary.txt"):
-        sp = run_dir / stale
-        if sp.exists():
-            sp.unlink()
-
+    run_dir = new_batch_directory(RUNS_ROOT, c.case_id)
+    inp_file = run_dir / "truss_case.inp"
+    out_file = run_dir / "solver.out"
+    metrics_file = run_dir / "metrics.csv"
+    ext_file = run_dir / "extended_vv_metrics.csv"
     inp_file.write_text(make_case_apdl(template_text, c), encoding="ascii", errors="ignore")
 
-    env = os.environ.copy()
-    env["TEMP"] = str(case_tmp)
-    env["TMP"] = str(case_tmp)
-    env["ANSYS_SCRATCH"] = str(case_tmp)
+    env = solver_environment(run_dir)
 
     t0 = time.time()
     cmd = [
@@ -767,16 +757,9 @@ def run_one(c: ExtCase, template_text: str) -> dict[str, object]:
     em = parse_kv_csv(ext_file)
     fm = parse_fatigue_summary(run_dir / "fatigue_summary.txt")
 
-    # Clean heavy binary files & scratch dir
-    for f in run_dir.iterdir():
-        if f.suffix in HEAVY_EXTS or f.name.startswith("truss_case.r"):
-            try:
-                f.unlink()
-            except OSError:
-                pass
-    shutil.rmtree(case_tmp, ignore_errors=True)
-
-    status = "OK" if (res.returncode in (0, 8) and err_cnt == 0 and m.get("shell_elems", 0) > 6000) else "FAIL"
+    status = "OK" if (res.returncode in (0, 8) and err_cnt == 0 and em and m.get("shell_elems", 0) > 6000) else "FAIL"
+    if status == "OK":
+        archive_completed_results(run_dir, "truss_case", "batch")
     print(
         f"[{status}] {c.case_id:24s} ({dt:5.1f}s, err={err_cnt}) | "
         f"M={m.get('mass_total',0):7.2f}kg LC2={m.get('lc2_smain',0):6.2f}MPa/{m.get('lc2_uytip',0):6.3f}mm "
@@ -794,11 +777,10 @@ def main() -> None:
     args = parser.parse_args()
 
     sha = hashlib.sha256(TEMPLATE_PATH.read_bytes()).hexdigest().upper()
-    assert sha == EXPECTED_SHA256, f"Template SHA mismatch: {sha}"
+    if sha != EXPECTED_SHA256:
+        raise RuntimeError(f"Template SHA mismatch: {sha}")
     template_text = TEMPLATE_PATH.read_text(encoding="utf-8", errors="ignore")
 
-    RUNS_ROOT.mkdir(parents=True, exist_ok=True)
-    TMP_ROOT.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     all_cases = build_all_cases()

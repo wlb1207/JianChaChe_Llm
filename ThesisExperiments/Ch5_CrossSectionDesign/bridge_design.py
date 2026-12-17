@@ -1,0 +1,300 @@
+"""Mixed integer / length search with explicit two-sided constraints. Units: mm, kN.
+A passing search is a preliminary geometry proposal. Only the native runner can
+supply a live mechanics result and an independent reopened CAD measurement.
+"""
+from dataclasses import asdict
+from pathlib import Path
+from collections import Counter
+import json, math, hashlib, itertools, functools
+from bridge_outline import ensure,scalar,section_geometry,outline_data,custom_bridge,SIDES,SIDE_NAME,ZONES
+from adaptive_layout import strict_bridge,component_schedule
+from envelope_solver import BridgeCrossSectionInput, _dist_pt_to_seg, _point_in_poly
+from envelope_solver_v2 import build_car_half_geometry_v2,DEFAULT_TOWER_EDGE_MAX_GAP_MM
+from continuous_envelope import _crossing,check_inspection_reach,boarding_review,HINGE_DS_MM,HINGE_DY_MM,RADIUS_UPPER_MM
+from fixed_span import fixed_delta
+from design_contract import normalize_design,design_hash
+from section_body_audit import bridge_cells
+
+# Section sizes from the local catalog. No benchmark responses, surrogate scores or test labels.
+SPECS={'S0':(70.,70.,5.,5.,5.),'S1':(80.,80.,5.,5.,5.),'S2':(80.,80.,6.,5.,6.),'S3':(80.,80.,6.,6.,6.)}
+OBJECTIVES={'compact':'少节段、少改动','reserve':'净距余量优先','access':'检修覆盖优先','landing':'登临余量优先'}
+RULES={'gap':'净距不足','reach':'超出检修距离','tower':'端塔偏离桥缘','height':'桥面超出端塔高度范围',
+       'rail':'轨道与梁底不匹配','landing':'登临点超出参考半径','height_diff':'平台高差超限',
+       'obstacle':'障碍物净距不足','width':'整车宽度超限','platform':'平台与登临点相互位置不符'}
+OPTIONS={'objective','spec','step_mm','max_arm_mm','arm_mm','min_reserve_mm','max_width_mm',
+         'landing_mm','require_corner','max_platform_delta_mm','allow_arm','rail_margin_mm','n1','n2','walkway_range_mm','deflection_reserve_pct'}
+def digest(v):
+    return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()).hexdigest()
+
+def norm_request(req):
+    ensure(isinstance(req,dict) and isinstance(req.get('bridge'),dict),'请提供桥梁断面和设计要求')
+    ensure(not set(req)-{'bridge','outline','options'},'存在未识别的要求，请检查输入字段')
+    raw=req['bridge'].copy()
+    ensure('is_streamlined_box' in raw or (isinstance(req.get('outline'),dict) and 'left' in req['outline']),'请明确箱梁、风嘴或自定义断面类型')
+    shape=outline_data(req.get('outline'),raw)
+    if 'left' in shape:
+        raw=custom_bridge(raw,shape)
+        ensure(not set(raw)-set(BridgeCrossSectionInput.__dataclass_fields__),'自定义断面输入包含未知字段')
+        raw.setdefault('name','实测断面')
+        b=BridgeCrossSectionInput(**raw)
+    else:
+        b,issues=strict_bridge(raw)
+        ensure(not issues,'、'.join(t for _,t in issues))
+    ensure(isinstance(b.name,str) and 0<len(b.name.strip())<=90,'请提供有效的方案名称')
+    ensure(isinstance(b.inspection_targets,list) and b.inspection_targets and all(isinstance(x,str) and x in ('soffit','web','wing_soffit')for x in b.inspection_targets),'请选择梁底、腹板或翼缘底作为检修目标')
+    b.inspection_targets=sorted(set(b.inspection_targets))
+    for key,label in (('bottom_width_mm','梁底宽'),('deck_total_width_mm','桥面宽'),('girder_height_mm','梁高'),('walkway_to_soffit_mm','梁底至走道高度'),('rated_load_kn','额定载荷'),('min_clearance_mm','最小净距'),('max_reach_mm','最大检修距离')):
+        scalar(getattr(b,key),label,positive=True)
+    ensure(b.rail_mode in ('fixed','free'),'请选择固定轨距或自由布轨')
+    if b.rail_mode=='fixed':scalar(b.rail_gauge_mm,'固定轨距',positive=True)
+    else:ensure(b.rail_gauge_mm is None,'自由布轨不能同时指定固定轨距')
+    if 'left' not in shape:
+        if b.is_streamlined_box:
+            ensure(0<scalar(b.nose_tip_height_mm,'风嘴高度')<=b.girder_height_mm and b.bottom_width_mm<b.deck_total_width_mm,'请检查风嘴高度及外伸宽度')
+        else:
+            ensure(b.bottom_width_mm<=scalar(b.web_top_width_mm,'腹板顶宽')<=b.deck_total_width_mm,'请核对梁底、腹板顶和桥面宽度顺序')
+            ensure(all(scalar(v,'翼缘厚度',positive=True)<b.girder_height_mm for v in (b.wing_root_thick_mm,b.wing_tip_thick_mm)),'翼缘厚度必须小于梁高')
+            ensure(b.web_top_width_mm!=b.deck_total_width_mm or b.wing_root_thick_mm==b.wing_tip_thick_mm,'无悬挑段时根、端板厚须一致')
+    raw_options=req.get('options',{})
+    ensure(isinstance(raw_options,dict) and not set(raw_options)-OPTIONS,'存在未识别的选型条件')
+    opts=dict(objective='compact',spec='auto',step_mm=10,max_arm_mm=100.,min_reserve_mm=0.,allow_arm=True,require_corner=False,rail_margin_mm=600.)
+    opts.update(raw_options)
+    ensure(opts['objective'] in OBJECTIVES and opts['spec'] in ('auto',*SPECS),'不支持的目标或截面型号')
+    ensure(type(opts['allow_arm']) is bool and type(opts['require_corner']) is bool,'请明确微调与登临筛选选项')
+    ensure(type(opts['step_mm']) in (int,float) and 1<=opts['step_mm']<=100,'搜索步长须在 1 到 100 mm 之间')
+    for k in ('max_arm_mm','min_reserve_mm','rail_margin_mm','max_platform_delta_mm','max_width_mm'):
+        if k in opts:ensure(scalar(opts[k])>=0,'余量或边界不能为负')
+    ensure(opts['max_arm_mm']<=100,'当前斜臂研究范围为每侧 ±100 mm')
+    if 'arm_mm' in opts:ensure(abs(scalar(opts['arm_mm']))<=opts['max_arm_mm'] and (opts['allow_arm'] or not opts['arm_mm']),'给定臂长增量超出本次搜索范围')
+    for k,lo,hi in [('n1',3,5),('n2',4,6)]:
+        if k in opts:ensure(type(opts[k]) is int and lo<=opts[k]<=hi,'节数超出本次可生成范围')
+    if 'walkway_range_mm' in opts:
+        r=opts['walkway_range_mm']
+        ensure(isinstance(r,(list,tuple)) and len(r)==2,'安装高度范围应给出两个端点')
+        lo,hi=map(scalar,r)
+        ensure(1800<=lo<=b.walkway_to_soffit_mm<=hi<=2200,'安装高度范围应在 1800～2200 mm 内且包含给定值')
+        opts['walkway_range_mm']=[lo,hi]
+    if 'deflection_reserve_pct' in opts:
+        ensure(0<=scalar(opts['deflection_reserve_pct'])<100,'挠度余量百分比应在 0 至 100 之间')
+    if 'landing_mm' in opts:
+        land=opts['landing_mm']
+        ensure(isinstance(land,dict) and land and not set(land)-set(SIDES),'请说明登临点在哪一侧')
+        for k,p in land.items():
+            ensure(isinstance(p,(list,tuple)) and len(p)==2 and scalar(p[0])>0,'登临点为 [向外距离,相对梁底高程]')
+            scalar(p[1])
+    result=dict(bridge=asdict(b),options=opts)
+    if shape:result['outline']=shape
+    return result
+
+def poly_gap(a,b):
+    """Closed polygon to closed polygon distance. Return zero on contact or containment."""
+    if _point_in_poly(*a[0],b):return (0.,a[0],a[0])
+    if _point_in_poly(*b[0],a):return (0.,b[0],b[0])
+    best=(float('inf'),None,None)
+    for p,q in zip(a,a[1:]+a[:1]):
+        for u,v in zip(b,b[1:]+b[:1]):
+            hit=_crossing(p,q,u,v)
+            if hit is not None:return (0.,hit,hit)
+            d,pt=_dist_pt_to_seg(*p,*u,*v)
+            if d<best[0]:best=d,p,pt
+            d,pt=_dist_pt_to_seg(*u,*p,*q)
+            if d<best[0]:best=d,pt,u
+    return best
+
+def polygons(car):
+    vehicle=car['outer_steel_polyline']+list(reversed(car['inner_steel_polyline'][:-1]))
+    p=car['portal_half_rect_mm']
+    rail=[(p['s_min'],p['y_base']),(p['s_max'],p['y_base']),(p['s_max'],p['y_lug_top']),(p['s_min'],p['y_lug_top'])]
+    return vehicle,rail
+
+def score_geometry(req,geom,car):
+    opts=req['options'];b=req['bridge']
+    target=b['min_clearance_mm']+opts['min_reserve_mm']
+    errors=[]; sides={}
+    def fail(side,rule,amount):
+        if amount>1.e-7:errors.append({'side':side,'code':rule,'excess_mm':amount,'label':SIDE_NAME.get(side,'')+RULES[rule]})
+    tower=car['inner_steel_polyline'][-1][0]
+    bottom_y=car['inner_steel_polyline'][-2][1]
+    top_y=car['inner_steel_polyline'][-1][1]
+    platform=car['standing_segments'][2][0][1]
+    if 'max_width_mm' in opts:fail('','width',car['true_width_mm']-opts['max_width_mm'])
+    vehicle,portal=polygons(car)
+    same=geom['sides']['left']['poly']==geom['sides']['right']['poly'] and geom['sides']['left']['targets']==geom['sides']['right']['targets']
+    shared=None
+    for name,side in geom['sides'].items():
+        edge,deck=side['end'],side['deck']
+        limit=side['bottom']-(opts['rail_margin_mm'] if b['rail_mode']=='free' else 0.)
+        fail(name,'rail',car['rail_s_mm']-limit)
+        if not same or shared is None:
+            clear=min(poly_gap(v,side['poly'])for v in (vehicle,portal))
+            zones=side['targets']
+            access=check_inspection_reach(zones,list(zones),car['standing_segments']) if zones else (0.,None,None,{})
+            shared=(clear,access)
+        clear,access=shared
+        label='gap'
+        for shape in geom['obstacles']:
+            obs=[(side['sign']*x,y)for x,y in shape]
+            closest=min(poly_gap(v,obs)for v in (vehicle,portal))
+            if closest[0]<clear[0]:
+                clear=closest;label='obstacle'
+        gap,pt_car,pt_bridge=clear
+        fail(name,label,target-gap)
+        reach,zone,witness,by_zone=access
+        fail(name,'reach',reach-b['max_reach_mm'])
+        fail(name,'tower',max(tower-edge-DEFAULT_TOWER_EDGE_MAX_GAP_MM,edge-tower))
+        fail(name,'height',max(bottom_y-500.-deck,deck-top_y))
+        supplied=opts.get('landing_mm',{}).get(name)
+        tx,ty=(supplied[0],supplied[1]+geom['datum_mm']) if supplied else (edge,deck)
+        signed=tower-tx+HINGE_DS_MM; rise=platform-ty+HINGE_DY_MM
+        margin=RADIUS_UPPER_MM-math.hypot(signed,rise)
+        if supplied or opts['require_corner']:
+            fail(name,'landing',-margin)
+            fail(name,'platform',-signed)
+        if 'max_platform_delta_mm' in opts:fail(name,'height_diff',abs(platform-ty)-opts['max_platform_delta_mm'])
+        dymax=math.sqrt(max(0.,RADIUS_UPPER_MM**2-signed**2))
+        lower=None if abs(signed)>RADIUS_UPPER_MM else ty-HINGE_DY_MM-dymax
+        upper=None if lower is None else ty-HINGE_DY_MM+dymax
+        sides[name]=dict(clearance_mm=gap,critical=label,car_pt=pt_car,bridge_pt=pt_bridge,
+             worst_reach_mm=reach,worst_zone=zone,worst_point=witness,zone_reach_mm=by_zone,
+             tower_edge_mm=tower-edge,platform_deck_mm=platform-deck,
+             radial_margin_mm=margin,landing_target_mm=[tx,ty],landing_source='input' if supplied else 'corner_proxy',
+             reference_platform_range_mm=[lower,upper] if lower is not None else None)
+    critical=min(sides,key=lambda k:sides[k]['clearance_mm'])
+    far=max(sides,key=lambda k:sides[k]['worst_reach_mm'])
+    return dict(clearance_mm=sides[critical]['clearance_mm'],critical_side=critical,
+          worst_reach_mm=sides[far]['worst_reach_mm'],reach_side=far,
+          radial_margin_mm=min(v['radial_margin_mm'] for v in sides.values()),
+          platform_y_mm=platform,tower_s_mm=tower,sides=sides,errors=errors)
+
+def rank(row,opts):
+    vals=(row['n1']+2*row['n2'],abs(row['arm_mm']),row['spec'],-row['clearance_mm'],row['worst_reach_mm'])
+    objective=opts['objective']
+    metric={'compact':0.,'reserve':-row['clearance_mm'],'access':row['worst_reach_mm'],'landing':-row['radial_margin_mm']}[objective]
+    corner=row['radial_margin_mm'] < -1.e-7
+    rise=abs(row.get('installation_shift_mm',0.))
+    if objective=='compact':return (corner,rise,*vals)
+    return (round(metric,5),corner,rise,*vals)
+
+def lengths(opts):
+    if 'arm_mm' in opts:return [float(opts['arm_mm'])]
+    if not opts['allow_arm']:return [0.]
+    step=opts['step_mm']; limit=opts['max_arm_mm']
+    return sorted({-limit,0.,limit}|{sign*i*step for i in range(1,int(limit/step)+1)for sign in (-1,1)},key=lambda x:(abs(x),-x))
+
+def design_for(req,c):
+    width,height,t,web,col=SPECS[c['spec']]
+    d=dict(schema=2,n1=c['n1'],n2=c['n2'],material='Q355B',chord_mm=[width,height,t],
+        web_mm=web,col70_mm=col,arm_delta_mm=c['arm_mm'],bridge=dict(req['bridge'],walkway_to_soffit_mm=c.get('installation_mm',req['bridge']['walkway_to_soffit_mm'])))
+    if req.get('outline'):d['outline']=req['outline']
+    return normalize_design(d)
+
+def car_for(c):
+    h=SPECS[c['spec']][1]
+    car=build_car_half_geometry_v2(c['n1'],c['n2'],h,c['inner_delta_mm'],c['arm_mm'])
+    # P5 near surface, measured from the upper two extrema of the long
+    # chord. Two independent pre-existing templates (Adapt13_F44_c at
+    # 70 mm, Adapt13_B03_d at 80 mm), not the passing/failing test labels.
+    # N1 odd: use the inward of the two archived attachment positions.
+    x=3148.343213817-.08290811576*(h-70.) + (c['n1']-4)*525 + c['inner_delta_mm']
+    if c['n1']!=4:x-=.174
+    y=1362.04875164+2.*(h-70.)
+    length=6000.+(c['n2']-5)*1220.+c['arm_mm']
+    car['inner_steel_polyline'][2:4]=[(x,y),(x+length*45/53,y+length*28/53)]
+    car['p5_upper_face_source']='F44_B03_projected_outer_face_v1'
+    return car
+
+def compact(c):
+    return {k:v for k,v in c.items() if k not in ('sides','score')}
+
+def present(req,c):
+    d=design_for(req,c)
+    plan=component_schedule(d)
+    return dict(c,car=car_for(c),plan=plan,design=d,design_sha256=design_hash(d))
+
+def candidates(req,geom):
+    b=req['bridge'];opts=req['options']
+    # S1, S2 and S3 share the same geometry. Wall upgrades are evaluated by FE.
+    specs=('S0','S1') if opts['spec']=='auto' else (opts['spec'],)
+    for n1,n2 in itertools.product([opts['n1']] if 'n1' in opts else range(3,6),[opts['n2']] if 'n2' in opts else range(4,7)):
+        dx=fixed_delta(n1,n2,b)
+        if b['rail_mode']=='fixed' and abs(n1*1050+2*dx-b['rail_gauge_mm'])>1.e-6:continue
+        for spec,arm in itertools.product(specs,lengths(opts)):
+            c=dict(n1=n1,n2=n2,inner_delta_mm=dx,arm_mm=arm,spec=spec,
+                   installation_mm=b['walkway_to_soffit_mm'])
+            car=car_for(c)
+            c.update(rail_mm=car['rail_gauge_mm'],width_mm=car['true_width_mm'],height_mm=car['true_height_mm'],
+                     **score_geometry(req,geom,car))
+            yield c
+
+def solve(req,*,trace=False):
+    result={'engine':'bridge-profile-2','whole_vehicle_verified':False,'cad_status':'NOT_RUN','mechanics':'NOT_RUN'}
+    try:
+        req=norm_request(req)
+        b=req['bridge'];opts=req['options']
+        geom=section_geometry(b,req.get('outline'))
+        if req.get('outline'):bridge_cells({'cells':geom['cells'],'axis':'hanger_midpoint_P35_top_mm'})
+        result.update(request=req,request_sha256=digest(req),geometry=geom)
+        if not (1800<=b['walkway_to_soffit_mm']<=2200) or b['rated_load_kn']<15:
+            reasons=[]
+            if not 1800<=b['walkway_to_soffit_mm']<=2200:reasons.append('梁底至走道高度超出本模板 1800～2200 mm 的研究范围')
+            if b['rated_load_kn']<15:reasons.append('载荷低于本模板 15 kN 的筛选下限，原输入已保留')
+            return dict(result,status='OUT_OF_SCOPE',message='。'.join(reasons))
+        requested=b['walkway_to_soffit_mm']
+        elevations={requested}
+        if 'walkway_range_mm' in opts:
+            lo,hi=opts['walkway_range_mm']
+            elevations.update([lo,hi])
+            elevations.update(range(math.ceil(lo/10)*10,math.floor(hi/10)*10+1,10))
+        all_rows=[]; geometries={}
+        # Do not retain a full six-zone audit for every proposal in large searches.
+        for height in sorted(elevations,key=lambda h:abs(requested-h)):
+            current=dict(req,bridge=dict(b,walkway_to_soffit_mm=height))
+            g=section_geometry(current['bridge'],req.get('outline'))
+            geometries[height]=g
+            for candidate in candidates(current,g):
+                candidate['installation_shift_mm']=height-requested
+                all_rows.append(compact(candidate))
+        def detail(row):
+            g=geometries[row['installation_mm']]
+            result['geometry']=g
+            return dict(row,**score_geometry(req,g,car_for(row)))
+        if not all_rows:
+            return dict(result,status='NO_LAYOUT',message='固定轨距无法在指定中跨节数与内跨补偿范围内精确匹配，未替换成近似轨距。')
+        good=sorted((r for r in all_rows if not r['errors']),key=lambda r:rank(r,opts))
+        rigid=[r for r in good if not r['arm_mm']]
+        failed=[r for r in all_rows if r['errors']]
+        result.update(tried=len(all_rows),feasible=len(good),integer_feasible=len(rigid),
+                      rejection_counts=dict(Counter(e['label'] for r in failed for e in r['errors'])))
+        if trace:result['trace']=[compact(r) for r in all_rows]
+        if not good:
+            near=min(failed,key=lambda r:(round(max(e['excess_mm'] for e in r['errors']),5),len(r['errors']),rank(r,opts)))
+            desc=sorted(near['errors'],key=lambda x:-x['excess_mm'])
+            near=detail(near)
+            return dict(result,status='NO_LAYOUT',nearest=dict(near,car=car_for(near)),
+                        message='当前搜索范围没有合格布局。最接近的方案仍有'+ '、'.join(e['label']+f" {e['excess_mm']:.1f} mm" for e in desc[:4])+'。')
+        chosen=detail(good[0])
+        item=present(req,chosen)
+        peers=[r for r in all_rows if r['n1']==chosen['n1'] and r['spec']==chosen['spec'] and r['installation_mm']==chosen['installation_mm']]
+        alt=[r for r in peers if r['arm_mm']==0.]
+        options={}
+        for row in good:
+            options.setdefault((row['n1'],row['n2'],row['spec']),compact(row))
+        result.update(selected=item,alternatives=list(options.values()),zero_adjustment=[compact(r) for r in alt],
+            integer_best=compact(rigid[0]) if rigid else None,full_radius_feasible=sum(r['radial_margin_mm']>=0 for r in good),
+            integer_radius_feasible=sum(r['radial_margin_mm']>=0 for r in rigid))
+        message=f"按{OBJECTIVES[opts['objective']]}选择中跨 {chosen['n1']} 节、每侧斜臂 {chosen['n2']} 节"
+        message+=f"，每侧沿斜臂调整 {chosen['arm_mm']:+g} mm。" if chosen['arm_mm'] else '，采用整节长度。'
+        if chosen.get('installation_shift_mm'):
+            message+=f"梁底至走道在允许范围内由 {requested:g} 调至 {chosen['installation_mm']:g} mm。"
+        if chosen['radial_margin_mm']<0:message+='桥缘参考点超出登临半径，须调整登临设计。'
+        else:message+='登临半径为几何初筛，展开路径和支承仍需核实。'
+        if b['is_streamlined_box']:message+='风嘴模型的腹板和翼缘底共用同一条斜面。'
+        return dict(result,status='LAYOUT_REVIEW' if chosen['radial_margin_mm']<0 else 'GEOMETRY_CANDIDATE',message=message)
+    except (ValueError,KeyError,TypeError,ArithmeticError) as e:
+        return dict(result,status='INPUT_REQUIRED',message=str(e) or '请核对断面和需求。')
+
+def verified_selection(req,selection_id,request_id):
+    proposed=solve(req)
+    ensure(proposed.get('selected') and proposed.get('request_sha256')==request_id
+           and proposed['selected']['design_sha256']==selection_id,'输入或方案已变动，请重新选型')
+    return proposed

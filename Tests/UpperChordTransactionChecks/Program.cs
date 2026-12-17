@@ -1,8 +1,11 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using LlmWpfPrototype;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
+using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.ViewModels;
 
 public class FakeCad : DispatchProxy
 {
@@ -330,6 +333,51 @@ static class Program
             Assert(f.Cad.Requests.Count == 18, $"expected 9 (3 main) + 4 (1159) + 2 (20-下) + 3 (1530) = 18 requests, got {f.Cad.Requests.Count}");
             Assert(f.Cad.Requests.All(req => req.PartFilePath.StartsWith(f.Work, StringComparison.OrdinalIgnoreCase)), "lower_chord request escaped working folder");
             Assert(!f.Cad.Requests.Any(req => req.PartFilePath.Contains("初始模型", StringComparison.OrdinalIgnoreCase)), "stray 初始模型 copy was selected");
+        });
+        await Test("CrossSectionEnvelopeService matches frozen envelope_solver.py 1:1 on Dev-1, Test-1A/1B, Test-2", () => Sync(() =>
+        {
+            var presets = CrossSectionEnvelopeService.GetBenchmarkPresets().ToDictionary(p => p.Key, p => p.Input);
+            var dev1 = CrossSectionEnvelopeService.Solve(presets["Dev-1"]);
+            Assert(dev1.Status == CrossSectionSolveStatus.CandidatesFound && dev1.Recommended is { N1: 4, N2: 5 }, "Dev-1 must recommend (4,5)");
+            Assert(Math.Abs(dev1.Recommended!.MinClearanceMm - 287.2) < 0.5 && Math.Abs(dev1.Recommended.EstMassKg - 6535.0) < 0.5, "Dev-1 metrics drift");
+
+            var t1a = CrossSectionEnvelopeService.Solve(presets["Test-1A"]);
+            Assert(t1a.Status == CrossSectionSolveStatus.CandidatesFound && t1a.Recommended is { N1: 4, N2: 6 }, "Test-1A must blind-select (4,6)");
+            Assert(Math.Abs(t1a.Recommended!.MinClearanceMm - 252.2) < 0.5 && Math.Abs(t1a.Recommended.WorstReachMm - 3188.3) < 0.5, "Test-1A metrics drift");
+
+            var t1b = CrossSectionEnvelopeService.Solve(presets["Test-1B"]);
+            Assert(t1b.Status == CrossSectionSolveStatus.CandidatesFound && t1b.Recommended is { N1: 4, N2: 6 }, "Test-1B must blind-select (4,6)");
+
+            var t2 = CrossSectionEnvelopeService.Solve(presets["Test-2"]);
+            Assert(t2.Status == CrossSectionSolveStatus.InfeasibleInTemplate && t2.FeasibleCount == 0 && t2.NearestMisses.Count == 3, "Test-2 must reject as INFEASIBLE_IN_TEMPLATE");
+        }));
+        await Test("CrossSectionEnvelopeService 3-state contract separates missing inputs from JT/T 1430 violations", () => Sync(() =>
+        {
+            var missingRes = CrossSectionEnvelopeService.Solve(new BridgeCrossSectionInput(
+                "MissingClearance", BottomWidthMm: 6800, WebTopWidthMm: 9000, DeckTotalWidthMm: 15000,
+                GirderHeightMm: 2600, RailMode: "fixed", RailGaugeMm: 4200, WalkwayToSoffitMm: null, RatedLoadKn: 15.0,
+                InspectionTargets: ["soffit", "web"]));
+            Assert(missingRes.Status == CrossSectionSolveStatus.InputIncomplete && missingRes.MissingFields.Any(m => m.Field == "walkway_to_soffit_mm"), "missing clearance misclassified");
+
+            var lowClr = CrossSectionEnvelopeService.Solve(new BridgeCrossSectionInput(
+                "LowClearance", BottomWidthMm: 6800, WebTopWidthMm: 9000, DeckTotalWidthMm: 15000,
+                GirderHeightMm: 2600, RailMode: "fixed", RailGaugeMm: 4200, WalkwayToSoffitMm: 1500.0, RatedLoadKn: 15.0,
+                InspectionTargets: ["soffit", "web", "wing_soffit"]));
+            Assert(lowClr.Status == CrossSectionSolveStatus.InfeasibleInTemplate && lowClr.GlobalViolations.Any(v => v.Code == "WALKWAY_CLEARANCE_OUT_OF_JT1430"), "JT1430 1.5m gate failed");
+        }));
+        await Test("CrossSectionClosedLoopBridgeService NL rule parser and cross-layer fault attribution", async () =>
+        {
+            var p2 = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage("箱梁底宽 680 cm，腹板顶部宽 9000 mm，桥面宽 15 m，梁高 2600 mm；桥底老轨道 420 cm 不能改；踏板到梁底留 2.0 m；额定总载 1.5 吨，全截面检修。");
+            Assert(p2.ParsedInput.BottomWidthMm == 6800 && p2.ParsedInput.RailGaugeMm == 4200 && p2.ParsedInput.RatedLoadKn == 15.0, "NL-02 unit parse failed");
+
+            var p10 = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage("底宽 7.4 m，腹板顶宽 11 m，桥面总宽 17.6 m，梁高 3.4 m，既有轨道 4.2 m 绝对不能改，净高 2.0 m，载荷 25 kN，两侧腹板和翼缘必须可检修，但减重目标可以让步。");
+            Assert(p10.SoftPreferences.Contains("waive_lightweight") && p10.HardLocks.Contains("rail_gauge"), "NL-10 polarity parse failed");
+
+            var t1b = CrossSectionEnvelopeService.GetBenchmarkPresets().Single(p => p.Key == "Test-1B").Input;
+            var geom46 = CrossSectionEnvelopeService.EvaluateSingleCandidate(t1b, 4, 6);
+            var failApdl = new CrossSectionApdlResult(true, false, 0, 0, 4, 6, 5863.8, 24.90, 20.97, 0.66, 5.25, 142.97, 239.9, 4.70, 0, 0, 0, ["CANTILEVER_DEFLECTION_EXCEEDED"], "");
+            var rep = await CrossSectionClosedLoopBridgeService.ProposeCrossLayerRepairAsync(null, "重载 25 kN 挠度超限", t1b, geom46, failApdl, 70m, 70m, 5m, 5m, 5m);
+            Assert(rep.FaultLayer == CrossLayerFaultTarget.MemberSectionLayer && rep.N1 == 4 && rep.N2 == 6 && rep.ChordB >= 80m && rep.WebT >= 6m, "must lock (4,6) and upgrade member section");
         });
         Console.WriteLine($"RESULT Passed={Pass} Failed={Fail}; fake files and CAD delegates only; no network or SolidWorks started");
         return Fail==0?0:1;

@@ -89,6 +89,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private readonly ILlmService _llmService;
+    internal ILlmService SectionModel => _llmService;
     private readonly ParameterDictionaryService _parameterDictionaryService;
     private readonly ApdlReplacementService _apdlReplacementService;
     private readonly ISolidWorksService _solidWorksService;
@@ -271,6 +272,7 @@ public sealed partial class MainViewModel : ObservableObject
         AppendGlobalDiagnosticLogOnly("[VersionMarker] UnifiedChatOrchestrator runtime v2 loaded");
         InitializeProjectManagement(projectStore);
         InitializeDatabaseCenterCommands();
+        InitializeCrossSectionCommands();
     }
 
     public Func<string, string, string?>? SelectLogExportPathHandler { get; set; }

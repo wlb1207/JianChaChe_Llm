@@ -1,0 +1,6 @@
+﻿arm,n_tasks,task_success,task_success_pct,task_success_ci95_lo,task_success_ci95_hi,first_layer_ok,hard_lock_violations,protocol_violations,total_apdl_evals,total_new_ansys_runs,total_cache_reads,mean_apdl_evals_feasible,mean_layout_steps_feasible,mean_mass_kg_feasible,mean_llm_latency_s
+rule_heuristic,10,7,70.0,39.7,89.2,10,0,0,14,16,12,2.67,0.67,6161.0,0.0
+rule_solver_guided,10,10,100.0,72.2,100.0,10,0,0,19,26,12,2.17,0.83,5906.0,0.0
+gpt-6.1-sol,10,10,100.0,72.2,100.0,10,0,0,18,28,8,2.33,1.83,5906.0,79.75
+gpt-6-astra,10,10,100.0,72.2,100.0,10,0,0,18,26,10,2.17,1.33,5906.0,53.25
+gpt-5.6-terra,10,10,100.0,72.2,100.0,10,0,0,18,28,8,2.33,1.67,5906.0,87.14

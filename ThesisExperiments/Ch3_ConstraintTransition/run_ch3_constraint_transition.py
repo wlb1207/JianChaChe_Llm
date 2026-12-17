@@ -14,8 +14,7 @@ Strict Engineering Safeguards:
   1. Verifies jc_gd_ng_5domain_verified.inp SHA-256 before solving (never modifies template).
   2. Isolates ALL solver runs and TEMP/TMP/ANSYS_SCRATCH strictly on E: drive (zero C: writes).
   3. Checks exit code, zero '*** ERROR ***' lines in truss_case.err/solver.out, and shell_elems > 6000.
-  4. Persists per-case CSV checkpoints (auto-resumes cleanly if interrupted) and cleans heavy binary
-     scratch files (.db/.rst/.full/.emat/.esav/.mode) after extracting metrics.csv.
+  4. Keeps per-case CSV checkpoints and submits validated results to the v3 archive.
 """
 from __future__ import annotations
 
@@ -24,18 +23,21 @@ import csv
 import hashlib
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
+STORAGE_DIR = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Research/Storage"
+if str(STORAGE_DIR) not in sys.path:
+    sys.path.insert(0, str(STORAGE_DIR))
+from solver_storage import archive_completed_results, new_batch_directory, solver_environment
+
 TEMPLATE_PATH = Path(r"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\Templates\jc_gd_ng_5domain_verified.inp")
 EXPECTED_SHA256 = "7FD061F24862F0C6A7B1352010E7CF2F804D9EF61DDF87A7DDBF536B6051E718"
 ANSYS_EXE = Path(r"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe")
 RUNS_ROOT = Path(r"E:\ANSYS_APDL_Workspace\runs\ch3_constraint_transition")
-TMP_ROOT = Path(r"E:\ANSYS_APDL_Workspace\tmp")
 OUT_DIR = Path(r"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_ConstraintTransition")
 
 # Exact material parameters from LlmWpfPrototype/Config/material-catalog.json
@@ -87,9 +89,6 @@ CHORD_SPECS = [
     ("70x70x5.0", 70.0, 70.0, 5.0),
     ("70x80x5.0", 70.0, 80.0, 5.0),
 ]
-
-HEAVY_EXTS = {".db", ".dbb", ".rst", ".full", ".emat", ".esav", ".mode", ".r001", ".r002", ".mntr", ".stat", ".page", ".ldhi", ".tri", ".osav", ".BCS"}
-
 
 @dataclass
 class CaseSpec:
@@ -373,27 +372,12 @@ def classify_case(c: CaseSpec, m: dict[str, float]) -> dict[str, object]:
 
 
 def run_single_case(c: CaseSpec, template_text: str, np_cores: int) -> dict[str, object]:
-    run_dir = RUNS_ROOT / c.case_id
-    run_dir.mkdir(parents=True, exist_ok=True)
-    TMP_ROOT.mkdir(parents=True, exist_ok=True)
-
-    # Clean stale outputs from prior failed attempt
-    for fn in ("metrics.csv", "truss_case.err", "solver.out", "model.dat"):
-        p = run_dir / fn
-        if p.exists():
-            p.unlink()
-
+    run_dir = new_batch_directory(RUNS_ROOT, c.case_id)
     bindings = build_bindings(c)
     apdl_code = render_apdl(template_text, bindings)
     (run_dir / "model.dat").write_text(apdl_code, encoding="ascii", errors="strict")
 
-    case_tmp = run_dir / "_tmp"
-    case_tmp.mkdir(parents=True, exist_ok=True)
-    env = os.environ.copy()
-    env["TEMP"] = str(case_tmp)
-    env["TMP"] = str(case_tmp)
-    env["ANSYS_SCRATCH"] = str(case_tmp)
-
+    env = solver_environment(run_dir)
     cmd = [
         str(ANSYS_EXE),
         "-b",
@@ -422,19 +406,12 @@ def run_single_case(c: CaseSpec, template_text: str, np_cores: int) -> dict[str,
     if m.get("shell_elems", 0.0) < 6000:
         raise RuntimeError(f"[{c.case_id}] shell_elems={m.get('shell_elems')} < 6000 (SHELL181 missing!)")
 
-    # Clean heavy binary files while keeping metrics.csv, model.dat, truss_case.err, solver.out
-    for f in run_dir.iterdir():
-        if f.is_file() and f.suffix.lower() in HEAVY_EXTS:
-            try:
-                f.unlink()
-            except OSError:
-                pass
-    shutil.rmtree(case_tmp, ignore_errors=True)
-
     row = classify_case(c, m)
     row["ansys_rc"] = proc.returncode
     row["ansys_err_count"] = err_cnt
     row["elapsed_sec"] = elapsed
+    if proc.returncode in (0, 8):
+        archive_completed_results(run_dir, "truss_case", "batch")
     return row
 
 
@@ -496,8 +473,6 @@ def main() -> None:
     print(f"Template SHA-256 VERIFIED: {sha}", flush=True)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    RUNS_ROOT.mkdir(parents=True, exist_ok=True)
-    TMP_ROOT.mkdir(parents=True, exist_ok=True)
 
     b1_cases = build_b1_cases()
     b2_cases = build_b2_cases()

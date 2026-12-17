@@ -1,0 +1,333 @@
+{
+  "created_at": "2026-12-10T20:22:21",
+  "cases": [
+    {
+      "id": "NL-01",
+      "section": "Dev-1",
+      "text": "我们有一座标准箱梁桥，底宽 6.8 米，腹板顶宽 9 米，桥面总宽 15 米，梁高 2.6 米，既有轨道中心距 4.2 米不能动，要求踏板距梁底净高 2 米，额定载重 15 kN，梁底、两侧斜腹板和翼缘底都要检修，尽量轻。",
+      "ref": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-02",
+      "section": "Dev-1",
+      "text": "箱梁底宽 680 cm，腹板顶部宽 9000 mm，桥面宽 15 m，梁高 2600 mm；桥底老轨道 420 cm 不能改；踏板到梁底留 2.0 m；额定总载 1.5 吨，全截面检修。",
+      "ref": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-03",
+      "section": "Dev-1",
+      "text": "箱梁底宽 6.8 m，腹板顶宽 9.0 m，总宽 15 m，梁高 2.6 m，既有轨距 4.2 m，要求两侧斜腹板和底板都能修。",
+      "ref": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "soffit",
+          "web"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [
+          "walkway_to_soffit_mm",
+          "rated_load_kn"
+        ],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-04",
+      "section": "Dev-1",
+      "text": "底宽 6.8 m、腹板顶宽 9 m、桥面总宽 15 m、梁高 2.6 m，既有轨距 4.2 m，轨道很紧贴梁底使得踏板距梁底只能留 1.5 m，额定载荷 15 kN，全截面检修。",
+      "ref": {
+        "bottom_width_mm": 6800.0,
+        "web_top_width_mm": 9000.0,
+        "deck_total_width_mm": 15000.0,
+        "girder_height_mm": 2600.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 1500.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-05",
+      "section": "Test-1A",
+      "text": "有一座宽幅预应力箱梁桥，底宽 7.4 米，斜腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米；桥底既有轨道 4.2 米严禁改动，踏板到梁底净高 2.0 米，载重 15 kN，两侧斜腹板和悬臂翼缘底面必须全部能修到，在满足前提下尽量控制自重。",
+      "ref": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-06",
+      "section": "Test-1B",
+      "text": "新建宽幅箱梁桥，底宽 7.4 米，腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米，还没有装轨道可以由你们推荐轨距，踏板距梁底净高 2.0 米，上面要放重型检测仪要求整车额定载重 25 kN，要求两侧腹板和翼缘全覆盖，希望整车越轻越好。",
+      "ref": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 25.0,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "lightweight"
+        ],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-07",
+      "section": "Test-1A",
+      "text": "宽幅箱梁桥，底宽 7.4 米，腹板顶宽 11 米，桥面总宽 17.6 米，梁高 3.4 米，没装轨道，也没定最终载重，但两侧腹板必须能检修。",
+      "ref": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": null,
+        "rated_load_kn": null,
+        "inspection_targets": [
+          "web"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [
+          "walkway_to_soffit_mm",
+          "rated_load_kn"
+        ],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-08",
+      "section": "Test-2",
+      "text": "跨江扁平钢箱梁，平底宽 18 米，桥面带风嘴总宽 28 米，梁高只有 3 米，既有轨距 4.2 米固定不变，踏板距梁底净高 2.0 米，载重 15 kN，要求不撞梁体且底板和两侧风嘴都能修到。",
+      "ref": {
+        "bottom_width_mm": 18000.0,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": 28000.0,
+        "girder_height_mm": 3000.0,
+        "is_streamlined_box": true,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-09",
+      "section": "Test-2",
+      "text": "还是那座 28 米宽、18 米平底、3 米高的扁平钢箱梁，就算轨道还没装允许你们自己选轨距，净高 2.0 米、载重 15 kN，能不能用你们现有单层 32° 对称车覆盖全断面？",
+      "ref": {
+        "bottom_width_mm": 18000.0,
+        "web_top_width_mm": null,
+        "deck_total_width_mm": 28000.0,
+        "girder_height_mm": 3000.0,
+        "is_streamlined_box": true,
+        "rail_mode": "free",
+        "rail_gauge_mm": null,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 15.0,
+        "inspection_targets": [
+          "soffit",
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "inspection_coverage"
+        ],
+        "soft_preferences": [],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": false
+      }
+    },
+    {
+      "id": "NL-10",
+      "section": "Test-1A_Tradeoff",
+      "text": "承接宽幅箱梁桥（底宽 7.4 m，腹板顶宽 11 m，桥面总宽 17.6 m，梁高 3.4 m，净高 2.0 m，载荷 25 kN）：既有轨道 4.2 m 绝对不能改，两侧腹板和翼缘必须可检修，但减重目标可以让步。",
+      "ref": {
+        "bottom_width_mm": 7400.0,
+        "web_top_width_mm": 11000.0,
+        "deck_total_width_mm": 17600.0,
+        "girder_height_mm": 3400.0,
+        "is_streamlined_box": false,
+        "rail_mode": "fixed",
+        "rail_gauge_mm": 4200.0,
+        "walkway_to_soffit_mm": 2000.0,
+        "rated_load_kn": 25.0,
+        "inspection_targets": [
+          "web",
+          "wing_soffit"
+        ],
+        "hard_locks": [
+          "rail_gauge",
+          "inspection_coverage"
+        ],
+        "soft_preferences": [
+          "waive_lightweight"
+        ],
+        "expected_missing": [],
+        "nose_tip_height_mm": null,
+        "soft_mass_waivable": true
+      }
+    }
+  ],
+  "parser_prompt_sha256": "9ed8950199535f4e5ac157fe61820a3920f0f1c3c85aa8b034f4c8657617092a",
+  "parser_prompt": "你是单层不可伸缩式桥梁检查车（JC-GD-NG，32°对称斜臂桁架）智能设计系统的工程需求解析专家。\n本地行业标准知识库 JT/T 1430-2022 摘要：\n{\n  \"standard\": \"JT/T 1430-2022\",\n  \"name\": \"悬挂式桥梁检查车技术条件\",\n  \"language\": \"zh-CN\",\n  \"verified\": true,\n  \"source_type\": \"rule_index\",\n  \"description\": \"JT/T 1430-2022 悬挂式桥梁检查车技术条件结构化边界规则索引，覆盖分类尺寸、桁架挠度限值、额定载荷、抗风能力、选材工艺、安全护栏与动静载试验边界。\",\n  \"knowledge_base_path\": \"KnowledgeBase/JT_T_1430_2022/verified\",\n  \"rules\": [\n    {\n      \"id\": \"JT1430-01\",\n      \"file\": \"verified/01_classification_dimensions.md\",\n      \"topic\": \"检查车分类、结构与桁架尺寸规格\",\n      \"clause\": \"3, 4.1, 4.2, 4.3, 表1, 表2\",\n      \"keywords\": [\n        \"检查车\",\n        \"桥梁检查车\",\n        \"悬挂式\",\n        \"分类\",\n        \"型号\",\n        \"GD\",\n        \"NG\",\n        \"桁架净宽\",\n        \"净宽\",\n        \"净高\",\n        \"梁底面\",\n        \"尺寸规格\",\n        \"通道\",\n        \"JT/T 1430\",\n        \"1430\"\n      ],\n      \"summary\": \"规定悬挂式桥梁检查车分类代号、结构组成及桁架净宽（0.8~3.0 m）与踏板至梁底净高（1.8~2.2 m）尺寸边界。\",\n      \"key_limits\": [\n        \"桁架净宽 b：0.8 m <= b <= 3.0 m（800 mm ~ 3000 mm）\",\n        \"桁架踏板到梁底面净高 h：1.8 m <= h <= 2.2 m（1800 mm ~ 2200 mm）\"\n      ],\n      \"must_require\": [\n        \"检查车类型\",\n        \"桁架净宽\",\n        \"净高要求\"\n      ],\n      \"do_not_answer_without\": [\n        \"桁架净尺寸\"\n      ]\n    },\n    {\n      \"id\": \"JT1430-02\",\n      \"file\": \"verified/02_deflection_and_load_capacity.md\",\n      \"topic\": \"检查车竖向挠度限值、承载能力与抗风能力\",\n      \"clause\": \"5.1.1, 5.1.2, 5.1.3, 5.1.4, 表3\",\n      \"keywords\": [\n        \"挠度\",\n        \"竖向挠度\",\n        \"悬臂挠度\",\n        \"刚度\",\n        \"L/800\",\n        \"L'/400\",\n        \"承载能力\",\n        \"集中载荷\",\n        \"额定载荷\",\n        \"抗风\",\n        \"风速\",\n        \"13.8\",\n        \"行走速度\",\n        \"制动距离\",\n        \"同步\",\n        \"轨距\",\n        \"JT/T 1430\",\n        \"1430\"\n      ],\n      \"summary\": \"规定检查车桁架竖向挠度限值（钢桁架简支 L/800、悬臂 L'/400）、承载能力（集中 >= 3.5 kN、全车 >= 15 kN）、抗风能力（作业 >= 13.8 m/s）及行走制动性能。\",\n      \"key_limits\": [\n        \"钢桁架简支跨中最大挠度 <= L/800\",\n        \"钢桁架悬臂端最大挠度 <= L'/400\",\n        \"铝合金桁架简支 <= L/500，悬臂端 <= L'/250\",\n        \"任意位置额定集中载荷 >= 3.5 kN，全车额定载荷 >= 15 kN\",\n        \"作业状态抗风能力 >= 13.8 m/s，驻车状态 > 设计基准风速\",\n        \"行走速度 5~20 m/min，紧急制动距离 <= 200 mm，同步偏差 <= 1°\"\n      ],\n      \"key_formulas\": [\n        \"f <= L/800\",\n        \"f' <= L'/400\"\n      ],\n      \"must_require\": [\n        \"桁架材料（钢或铝合金）\",\n        \"吊点间距L或悬臂长度L'\",\n        \"仿真或实测挠度\",\n        \"载荷工况\"\n      ],\n      \"do_not_answer_without\": [\n        \"跨度或悬臂长度\",\n        \"计算挠度值\"\n      ]\n    },\n    {\n      \"id\": \"JT1430-03\",\n      \"file\": \"verified/03_materials_and_fasteners.md\",\n      \"topic\": \"检查车材料、紧固件与焊接材料选用\",\n      \"clause\": \"5.2, 5.3.1, 5.3.2, 5.3.3, 5.3.4\",\n      \"keywords\": [\n        \"材料\",\n        \"钢材\",\n        \"Q355\",\n        \"Q355GNH\",\n        \"低合金高强度结构钢\",\n        \"重防腐\",\n        \"40Cr\",\n        \"铝合金\n\n严格解析规范：\n1. 长度统一换算为 mm，质量软上限统一换算为 kg。额定载荷同时输出 rated_load_value 和 rated_load_unit，保留客户原始数值及单位（kg、吨、kN 或 N），程序按 g=9.80665 精确换算，禁止提前把重力加速度近似成 9.81。\n2. rail_mode 语义：\"fixed\"=桥底已有既有/老轨道不可改动（必须读取 rail_gauge_mm）；\"free\"=新建桥尚未装轨道或允许推荐轨距（rail_gauge_mm 置 null 且不算缺失）；未明确轨道状态时置 null 并追问。\n3. 严禁编造缺失参数！若客户未提供底宽、桥面总宽、梁高、踏板距梁底净高、额定载荷、检修目标区域或固定轨距值，对应字段必须填 null（列表为空数组），并在 missing_fields 与 clarification_questions 中列出具体中文追问，绝对不要瞎填默认值。\n4. 多轮补充对话时，以给定 current_state 为基础合并更新：保留未改字段；若客户说“追加/还要检修某部位”则取并集，“只/仅检修某部位”则替换，“取消/不检修某部位”则移除。\n5. 扁平流线型钢箱梁（带风嘴）将 is_streamlined_box 设为 true，web_top_width_mm 置 null，若给出风嘴高度则填 nose_tip_height_mm（否则置 null）。\n6. inspection_targets 仅从 [\"soffit\", \"web\", \"wing_soffit\"] 选取（对应梁底/底板、斜腹板/腹板、翼缘底面；“全断面/全截面”表示三项全选）。仅用于描述几何尺寸的“底板宽/腹板顶宽/梁底净高”本身不代表检修目标。\n7. hard_locks 从 [\"rail_gauge\", \"inspection_coverage\"] 选取；soft_mass_cap_kg 记录客户期望的质量上限（kg，无则 null）；soft_mass_waivable 为布尔值（客户明确说明安全冲突时减重可让步则为 true，明确封顶不可超则为 false）。\n8. 仅输出单个严格合法 JSON 对象，字段必须包含：\nbottom_width_mm, web_top_width_mm, deck_total_width_mm, girder_height_mm, is_streamlined_box, nose_tip_height_mm, rail_mode, rail_gauge_mm, walkway_to_soffit_mm, rated_load_kn, inspection_targets, hard_locks, soft_mass_cap_kg, soft_mass_waivable, rated_load_value, rated_load_unit, missing_fields, clarification_questions, note。",
+  "arms": [
+    "existing_rule_parser",
+    "shared_desktop_llm_parser"
+  ],
+  "common_postprocessing": "Identical explicit-unit conversion with g=9.80665; legacy schema adapter maps waive_lightweight to soft_mass_waivable.",
+  "reference_corrections": [
+    "NL-02: 1.5 t equals 14.709975 kN; no automatic 15 kN floor. The current minimum-load rule determines eligibility.",
+    "NL-08 and NL-09: no wind-nose tip height was supplied; reference is null and the actual shared solver decides required clarification.",
+    "NL-08: the text requests bottom plate and wind noses, mapped to soffit and wing_soffit without adding web inspection."
+  ],
+  "numeric_tolerance": {
+    "length_mm": 1,
+    "rated_load_kn": 0.0001
+  },
+  "score_fields": [
+    "bottom_width_mm",
+    "web_top_width_mm",
+    "deck_total_width_mm",
+    "girder_height_mm",
+    "rail_gauge_mm",
+    "walkway_to_soffit_mm",
+    "rated_load_kn",
+    "nose_tip_height_mm",
+    "rail_mode",
+    "is_streamlined_box",
+    "inspection_targets",
+    "hard_locks",
+    "soft_mass_waivable"
+  ],
+  "not_scored": "Legacy soft_preferences/expected_missing are retained in source references but superseded by soft_mass_waivable and the actual shared solver's required-input contract.",
+  "data_role": "Previously demonstrated constructed texts; corrected expert reference for functional paired evaluation, not independent human annotation or external generalization.",
+  "configuration": "The application's configured real model; raw model ID, latency, replies and usage retained per case; one call per arm/case."
+}

@@ -336,12 +336,18 @@ public sealed partial class MainViewModel
 
     private void StartAnsysLauncher(string path)
     {
+        // A user can change the job inside the external launcher. Give each session
+        // a clean E: directory without reusing a completed or archived case.
+        var folder = SolverResultArchive.RequireLocal(Path.Combine(SolverResultArchive.RunsRoot,
+            "manual_launcher", Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(folder);
         var startInfo = new ProcessStartInfo
         {
             FileName = path,
-            WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            WorkingDirectory = folder,
             UseShellExecute = false
         };
+        SolverResultArchive.UseLocalScratch(startInfo, folder);
         startInfo.Environment.Remove("OPENAI_API_KEY");
         if (!string.IsNullOrWhiteSpace(_options.ApiKeyEnvName))
             startInfo.Environment.Remove(_options.ApiKeyEnvName);
@@ -503,7 +509,7 @@ public sealed partial class MainViewModel
             _memoryStore.RecordActionTurn(input, guiMsg, "open_ansys_gui_with_db", launched ? "带 .db 数据库启动 ANSYS GUI 查看 3D 结果" : "未能带 .db 打开 ANSYS GUI", launched, ConversationTurnKind.SimulationAction);
             if (IsTaskActiveOnUi(task))
             {
-                StatusMessage = launched ? "已启动 ANSYS GUI 并自动加载最近一次实算数据库。" : "未检测到可打开的实算数据库。";
+                StatusMessage = launched ? "已启动 ANSYS GUI 并自动加载最近一次实算数据库。" : "未打开实算结果，请查看会话提示。";
                 PersistActiveConversationSnapshot(input);
             }
             return true;
@@ -914,7 +920,7 @@ public sealed partial class MainViewModel
         if (IsTaskActiveOnUi(task))
         {
             StatusMessage = report.Succeeded
-                ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 实算复核（{report.ElapsedMs / 1000.0:0.0} s）。"
+                ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 实算复核（{report.ElapsedMs / 1000.0:0.0} s）。{report.ArchiveNote}"
                 : "本地 ANSYS 实算复核未完成。";
             PersistActiveConversationSnapshot(input);
             RefreshWelcomeDashboard();
@@ -1350,16 +1356,19 @@ public sealed partial class MainViewModel
         state.GuardrailMaterialCode = VehicleMaterialCatalogService.GetMaterial(nextGuard, trussSpec.Code).Code;
         state.PlateMaterialCode = plateSpec.Code;
         state.PlateMatRatio = plateSpec.DensityRatioVsSteel;
+        _lastCrossSectionApdl = null;
+        if (project.CrossSectionDesign is { } prior)
+        {
+            prior.ApdlVerified = false;
+            prior.ApdlOverallPass = false;
+            prior.ApdlWorkdir = string.Empty;
+            prior.CadAcceptanceStatusText = "材料变更，待核对装配材料及质量";
+        }
         state.MaterialPresetId = VehicleMaterialCatalogService.InferPresetId(
             state.TrussMaterialCode, state.PortalMaterialCode, state.GuardrailMaterialCode, state.PlateMaterialCode);
 
-        var plateAutoBumped = false;
-        if (plateSpec.IsAluminum)
-        {
-            var minPlate = preset?.RecommendedPlateThicknessMm > 0 ? Math.Max(5.0m, preset.RecommendedPlateThicknessMm) : 5.0m;
-            if (state.PlateMidT < minPlate) { state.PlateMidT = minPlate; plateAutoBumped = true; }
-            if (state.PlateIncT < minPlate) { state.PlateIncT = minPlate; plateAutoBumped = true; }
-        }
+        var recommendedPlate = Math.Max(plateSpec.MinWalkwayPlateMm, preset?.RecommendedPlateThicknessMm ?? 0m);
+        var thicknessReview = Math.Min(state.PlateMidT, state.PlateIncT) < recommendedPlate;
 
         state.Source = $"分部位材料配置（{parsed.SummaryDescription}）";
         state.UpdatedAt = DateTime.Now;
@@ -1379,10 +1388,8 @@ public sealed partial class MainViewModel
         sb.AppendLine($"- **生效配置**：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
         sb.AppendLine($"- **主桁架材料卡（APDL MAT,1）**：`{trussSpec.Code}`（E = {trussSpec.ElasticModulusMpa:0} MPa，ρ = {trussSpec.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 **{trussSpec.AllowableComboAMpa:0.0} / {trussSpec.AllowableComboBMpa:0.0} / {trussSpec.AllowableComboCMpa:0.0} MPa**）");
         sb.AppendLine($"- **自动切换挠度红线**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**（{deflRule}），满载总挠度 ≤ **{val.CantileverTotalDeflectionLimitMm:0.0} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**");
-        if (plateAutoBumped)
-        {
-            sb.AppendLine($"- **局部踩踏防超限联动**：因走道板已切换为 `{plateSpec.Code}` 铝合金花纹板，系统已自动将走道板厚补齐至 **{state.PlateMidT:0.#} mm**（满足 3.5 kN 局部踩踏下限 ≥ 5.0 mm）。");
-        }
+        if (thicknessReview)
+            sb.AppendLine($"- 当前中跨板 {state.PlateMidT:0.##} mm、踏步板 {state.PlateIncT:0.##} mm。材料与预设建议厚度为 {recommendedPlate:0.##} mm，请核对板厚并进行局部踩踏校核。");
         foreach (var adv in val.EngineeringAdvisories)
         {
             sb.AppendLine($"- **工程工艺提醒**：{adv}");

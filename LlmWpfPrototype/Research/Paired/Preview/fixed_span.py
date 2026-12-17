@@ -1,0 +1,77 @@
+"""Two symmetric continuous inner bays for arbitrary fixed rail gauges across even & odd N1."""
+
+from math import isfinite
+
+MAX_INNER_DELTA_MM = 262.5
+
+NOMINAL_TOL_MM = 1.0
+
+def inner_bay_bounds(n1):
+    """Symmetric inner-bay |s| bounds [lo, hi] in mm around X_SYM (even: 0..1050, odd: 525..1575)."""
+    if n1 not in range(3, 8):
+        raise ValueError(f"Continuous inner-bay compensation requires n1 in [3..7] (got {n1})")
+    lo = 0.0 if (n1 % 2 == 0) else 525.0
+    return lo, lo + 1050.0
+
+def fixed_delta(n1, n2, bridge):
+    def read(k):
+        return bridge.get(k) if isinstance(bridge, dict) else getattr(bridge, k, None)
+    if read("rail_mode") != "fixed" or n1 not in range(3, 8):
+        return 0.0
+    gauge = read("rail_gauge_mm")
+    if isinstance(gauge, bool) or not isinstance(gauge, (int, float)) or not isfinite(gauge):
+        return 0.0
+    diff = float(gauge) - 1050.0 * n1
+    # Sub-millimetre discrepancies (e.g. 4200.5 mm) stay at delta=0 so GAUGE_CONFIRMATION fires.
+    if abs(diff) <= NOMINAL_TOL_MM:
+        return 0.0
+    delta = diff * 0.5
+    if -MAX_INNER_DELTA_MM < delta <= MAX_INNER_DELTA_MM:
+        return delta
+    if n1 == 3 and abs(delta + MAX_INNER_DELTA_MM) <= 1e-6:
+        return delta
+    return 0.0
+
+def check_delta(n1, n2, delta):
+    if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not isfinite(delta):
+        raise ValueError("Non-finite inner bay correction")
+    if abs(delta) <= 1e-9:
+        return
+    if n1 not in range(3, 8) or n2 not in range(3, 8) or abs(delta) > MAX_INNER_DELTA_MM + 1e-6:
+        raise ValueError(
+            f"Unsupported inner bay correction (n1={n1}, n2={n2}, delta={delta}); "
+            f"requires n1 in [3..7], n2 in [3..7], |delta| <= {MAX_INNER_DELTA_MM} mm"
+        )
+
+def map_mid(x, delta, n1=4):
+    if abs(delta) <= 1e-9:
+        return x
+    lo, hi = inner_bay_bounds(n1)
+    s = x - 3277.5
+    a = abs(s)
+    if a <= lo:
+        return x
+    sgn = 1.0 if s >= 0.0 else -1.0
+    if a >= hi:
+        return x + sgn * delta
+    return x + sgn * delta * (a - lo) / 1050.0
+
+def layout_spec(n1, n2, delta):
+    check_delta(n1, n2, delta)
+    bays = [1050.0] * n1
+    if abs(delta) > 1e-9:
+        mid = n1 // 2
+        if n1 % 2 == 0:
+            bays[mid - 1] = 1050.0 + delta
+            bays[mid] = 1050.0 + delta
+        else:
+            bays[mid - 1] = 1050.0 + delta
+            bays[mid + 1] = 1050.0 + delta
+    gauge = sum(bays)
+    return dict(
+        gauge_mm=gauge,
+        inner_delta_mm=float(delta),
+        bays_mm=bays,
+        research_only=bool(abs(delta) > 1e-9 and n1 not in range(3, 6)),
+        pin_x_mm=[3277.5 - gauge / 2.0, 3277.5 + gauge / 2.0],
+    )

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "approval": "User-confirmed multi-standard engineering knowledge base (GB/T 3811-2008, JT/T 1430-2022, GB 50017-2017, GB 50429-2007, GB/T 6728-2025, GB/T 1591-2018, GB 50661-2011)",
+  "approval": "User-confirmed multi-standard engineering knowledge base (GB/T 3811-2008, JT/T 1430-2022, GB 50017-2017, GB 50429-2007, GB/T 6728-2025, GB/T 1591-2018, GB 50661-2011, GB/T Drawing Spec)",
   "endpoint": "https://api.kgnas.top/v1/chat/completions",
   "documents": [
     {
@@ -331,6 +331,34 @@
       "chunkId": "jt_t_1430_2022-rule-0006",
       "clause": "7, 附录A, 附录B",
       "standard": "JT/T 1430-2022"
+    },
+    {
+      "file": "GB_T_DRAWING_SPEC/verified/01_sheet_scale_and_lineweights.md",
+      "sha256": "8911C774340A26807A0789D9F775FA00FED3D675F46F696E68216D9FDA79AB9A",
+      "chunkId": "gb_t_drawing_spec-rule-0001",
+      "clause": "GB/T 14689, GB/T 14690, GB/T 4457.4, 原厂S01-S14实证",
+      "standard": "GB/T 制图规范与原厂14页套图"
+    },
+    {
+      "file": "GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md",
+      "sha256": "E1854F5BEEC62AF7822CC1746988D338CFBCEEDB6377D65A1FB32146E9ABD4E3",
+      "chunkId": "gb_t_drawing_spec-rule-0002",
+      "clause": "GB/T 4458.1, 原厂S01-S14视图体系实证",
+      "standard": "GB/T 制图规范与原厂14页套图"
+    },
+    {
+      "file": "GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md",
+      "sha256": "B58EFA20521EF424E3E9EFD2A0C7D68BA0047D540A5A7DD15F98963B7B0F97EA",
+      "chunkId": "gb_t_drawing_spec-rule-0003",
+      "clause": "GB/T 4458.4, GB/T 50105, JT/T 1430-2022 表2, 原厂S01实证",
+      "standard": "GB/T 制图规范与原厂14页套图"
+    },
+    {
+      "file": "GB_T_DRAWING_SPEC/verified/04_welding_tolerance_and_bom.md",
+      "sha256": "8D38B6DE4C6B914427ED656A9ABFF628CD6FDE10B8F7EBD7D59E376C45E6A40D",
+      "chunkId": "gb_t_drawing_spec-rule-0004",
+      "clause": "GB/T 324, GB/T 10609, GB 50661-2011 5.1.2-5.1.4, 原厂S01-S14实证",
+      "standard": "GB/T 制图规范与原厂14页套图"
     }
   ]
 }

@@ -89,6 +89,7 @@ public sealed partial class MainViewModel
                 if (IsReleasePanelExpanded) IsReleasePanelExpanded = false;
                 if (IsSideChatPanelExpanded) IsSideChatPanelExpanded = false;
                 if (IsDatabaseCenterPanelExpanded) IsDatabaseCenterPanelExpanded = false;
+                if (IsCrossSectionPanelExpanded) IsCrossSectionPanelExpanded = false;
                 SyncParameterDraftFromActiveProject();
             }
         }
@@ -743,10 +744,38 @@ public sealed partial class MainViewModel
         return pred;
     }
 
+    // These workbench cards are parameter estimates for the original (4,5) chassis only.
+    // Loading a section variant does not re-train that predictor or change its fixed span.
+    private bool OutsideWorkbenchTemplate
+    {
+        get
+        {
+            if (_csAdaptiveSelection)
+            {
+                return CsSelectedN1 != 4 || CsSelectedN2 != 5 ||
+                    _lastSelectedCandidate is null || Math.Abs(_lastSelectedCandidate.RailGaugeMm - 4200.0) > 1e-6 ||
+                    (CsIsFixedRail && (ReadDimension(CsRailGaugeText) is not double g || Math.Abs(g-4200.0)>1e-6));
+            }
+            return ActiveProject?.CrossSectionDesign is { } snap &&
+                (snap.N1 != 4 || snap.N2 != 5 || Math.Abs(snap.CarRailGaugeMm - 4200.0) > 1e-6 ||
+                 snap.RailMode=="fixed" && snap.RailGaugeTargetMm is double t && Math.Abs(t-4200.0)>1e-6);
+        }
+    }
+
+    private void RefreshWorkbenchScopeNotices()
+    {
+        OnPropertyChanged(nameof(WorkbenchPlainSummaryHeadline));
+        OnPropertyChanged(nameof(WorkbenchPiGpUqReadout));
+        OnPropertyChanged(nameof(WorkbenchPiGpUqTooltip));
+        OnPropertyChanged(nameof(WorkbenchCostAndSafetyText));
+        OnPropertyChanged(nameof(WorkbenchCostAndSafetyTooltip));
+    }
+
     public string WorkbenchPlainSummaryHeadline
     {
         get
         {
+            if (OutsideWorkbenchTemplate) return "当前断面超出母型预测范围，请用变节数仿真核对质量。";
             var pred = GetCachedWorkbenchSurrogatePrediction();
             var estMassKg = pred.MassTotalKg > 100.0 ? pred.MassTotalKg : EstimateHangingMassKg(pred.Target);
             var deltaKg = estMassKg - 5587.65;
@@ -769,6 +798,7 @@ public sealed partial class MainViewModel
     {
         get
         {
+            if (OutsideWorkbenchTemplate) return "当前方案不显示母型 PI-GP 预测与达标概率，须独立仿真。";
             var pred = GetCachedWorkbenchSurrogatePrediction();
             if (pred.HasStatisticalUq)
             {
@@ -785,6 +815,7 @@ public sealed partial class MainViewModel
     {
         get
         {
+            if (OutsideWorkbenchTemplate) return "原代理模型未纳入中跨节数、斜臂节数和非标准轨距。请在跨断面工作台核对当前构型的有限元结果。";
             var pred = GetCachedWorkbenchSurrogatePrediction();
             if (pred.HasStatisticalUq)
             {
@@ -965,6 +996,7 @@ public sealed partial class MainViewModel
     {
         get
         {
+            if (OutsideWorkbenchTemplate) return "变型工况的成本与性能需按实际部件和仿真结果复核。";
             var pred = GetCachedWorkbenchSurrogatePrediction();
             var costWan = pred.CostEstimate.TotalEstimatedCostRmb / 10000.0;
             var maxBuck = Math.Max(pred.SafetyAudit.LowerChordBucklingEtaPct, pred.SafetyAudit.WebBucklingEtaPct);
@@ -976,6 +1008,7 @@ public sealed partial class MainViewModel
     {
         get
         {
+            if (OutsideWorkbenchTemplate) return "参数台的成本、频率及稳定性估算采用母型布置。请单独核对当前断面。";
             var pred = GetCachedWorkbenchSurrogatePrediction();
             var target = pred.Target;
             var isPiGp = pred.HasStatisticalUq;

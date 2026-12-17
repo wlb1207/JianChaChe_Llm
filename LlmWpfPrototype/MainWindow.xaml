@@ -1240,6 +1240,58 @@
                                         </ControlTemplate>
                                     </Button.Template>
                                 </Button>
+                                <!-- 模块 7：右侧「跨断面智能选型与闭环工作台」抽屉开关 -->
+                                <Button Margin="5,2,0,2"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{x:Null}"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ToggleCrossSectionPanelCommand}"
+                                        ToolTip="点击打开/关闭右侧「跨断面智能选型与闭环工作台」（自然语言解析、冻结二维桥-车包络选型/越界拒判、变节数 ANSYS 实算、跨层归因修正与 SolidWorks 131 件实机重建）">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="CsPillBorder"
+                                                    Padding="8.5,3"
+                                                    CornerRadius="11"
+                                                    Background="#FFF0FDF4"
+                                                    BorderBrush="#FF86EFAC"
+                                                    BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="CsDot"
+                                                             Width="6"
+                                                             Height="6"
+                                                             Margin="0,0,5,0"
+                                                             Fill="#FF16A34A"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="CsLabel"
+                                                               FontSize="11"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#FF14532D"
+                                                               Text="{Binding CrossSectionShortBadge}" />
+                                                    <TextBlock x:Name="CsChevron"
+                                                               Text=" ▸"
+                                                               FontSize="10.8"
+                                                               Foreground="#FF16A34A"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CsPillBorder" Property="Background" Value="#FFDCFCE7" />
+                                                    <Setter TargetName="CsPillBorder" Property="BorderBrush" Value="#FF4ADE80" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsCrossSectionPanelExpanded}" Value="True">
+                                                    <Setter TargetName="CsPillBorder" Property="Background" Value="#FF0F4C81" />
+                                                    <Setter TargetName="CsPillBorder" Property="BorderBrush" Value="#FF0F4C81" />
+                                                    <Setter TargetName="CsDot" Property="Fill" Value="#FF93C5FD" />
+                                                    <Setter TargetName="CsLabel" Property="Foreground" Value="#FFFFFFFF" />
+                                                    <Setter TargetName="CsChevron" Property="Foreground" Value="#FFBFDBFE" />
+                                                    <Setter TargetName="CsChevron" Property="Text" Value=" ◂" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
                                 <TextBlock Margin="8,2,0,2"
                                            FontSize="12"
                                            Foreground="#FF94A3B8"
@@ -7027,6 +7079,325 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 模块 7：右侧附属分支窗口 · 跨断面智能选型与闭环工作台 ==================== -->
+        <Border x:Name="CrossSectionDrawerRoot"
+                Grid.Column="3"
+                Width="444"
+                Margin="10,0,0,0"
+                Background="#FFF2F5FA"
+                BorderBrush="#FFCBD5E1"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True"
+                Visibility="{Binding IsCrossSectionPanelExpanded, Converter={StaticResource BoolToVis}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#FF0F172A" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 顶部深板岩标题栏 -->
+                <Border Grid.Row="0" Background="#FF1E293B" Padding="14,11,12,11">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="14" CornerRadius="2" Background="#FF4ADE80" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="跨断面智能选型与闭环工作台"
+                                           FontSize="13.8"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FFFFFFFF" />
+                            </StackPanel>
+                            <TextBlock Text="单层不可伸缩式 · 32° 对称模板 · 自适应选型与仿真"
+                                       FontSize="10.1"
+                                       Foreground="#FF94A3B8"
+                                       Margin="12,3,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Width="26" Height="26" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                ToolTip="关闭跨断面智能选型窗口"
+                                Command="{Binding ToggleCrossSectionPanelCommand}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="CsCloseBg" CornerRadius="6" Background="#FF334155">
+                                        <TextBlock Text="✕" FontSize="11.5" FontWeight="Bold" Foreground="#FFE2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="CsCloseBg" Property="Background" Value="#FF475569" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- 主体滚动工作区 -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10">
+                    <StackPanel>
+                        <Button Height="36" Margin="0,0,0,8" Padding="11,5" HorizontalContentAlignment="Center"
+                                Background="#FF1E293B" Foreground="#FFFFFFFF" BorderThickness="0" FontSize="12.5"
+                                FontWeight="SemiBold" Content="桥梁断面智能设计工作台 · 斜臂微调与实机复核"
+                                Click="OpenSectionLab" Cursor="Hand"
+                                ToolTip="打开断面智能设计窗口：支持左右折线/DXF/CSV导入、斜臂连续微调、挠度余量自动升档与真实 SolidWorks/ANSYS 闭环" />
+                        <!-- 卡片 1：公开基准断面一键切换 & 自然语言输入 -->
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="1. 断面示例与客户需求" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" Margin="0,0,0,6" />
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Content="Dev-1 15m" Command="{Binding LoadCrossSectionPresetCommand}" CommandParameter="Dev-1" Margin="0,0,4,4" Padding="7,3" FontSize="10.5" Background="#FFF8FAFC" Foreground="#FF1E293B" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                    <Button Content="Test-1A 固定轨" Command="{Binding LoadCrossSectionPresetCommand}" CommandParameter="Test-1A" Margin="0,0,4,4" Padding="7,3" FontSize="10.5" Background="#FFF8FAFC" Foreground="#FF1E293B" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                    <Button Content="Test-1B 25kN重载" Command="{Binding LoadCrossSectionPresetCommand}" CommandParameter="Test-1B" Margin="0,0,4,4" Padding="7,3" FontSize="10.5" Background="#FFF8FAFC" Foreground="#FF1E293B" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                    <Button Content="Test-2 28m越界" Command="{Binding LoadCrossSectionPresetCommand}" CommandParameter="Test-2" Margin="0,0,0,4" Padding="7,3" FontSize="10.5" Background="#FFF8FAFC" Foreground="#FF1E293B" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                    <Button Content="原图折线参考" Command="{Binding LoadCrossSectionPresetCommand}" CommandParameter="OEM-Panlong"
+                                            ToolTip="仅重现断面特征尺寸，完整原图障碍物须独立复核。" Margin="0,0,4,4" Padding="7,3" FontSize="10.5" Background="#FFF1F5F9" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                    <Button Content="新断面" Command="{Binding NewCrossSectionCommand}" IsEnabled="{Binding IsCrossSectionIdle}"
+                                            ToolTip="清空当前断面与锁定记录，保留项目材料和历史计算结果。" Padding="7,3" Margin="0,0,0,4" FontSize="10.5" Background="#FFF1F5F9" BorderBrush="#FFCBD5E1" Cursor="Hand" />
+                                </WrapPanel>
+                                <TextBox Text="{Binding CsPromptText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="58"
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontSize="11"
+                                         Padding="6,4"
+                                         BorderBrush="#FFCBD5E1"
+                                         Margin="0,0,0,6" />
+                                <UniformGrid Columns="2" IsEnabled="{Binding IsCrossSectionIdle}">
+                                    <Button Content="解析新需求" Command="{Binding ParseCrossSectionNlCommand}"
+                                            ToolTip="从这段原话开始新任务，缺少的条件会提示补充" Height="30" Margin="0,0,3,0"
+                                            FontSize="11.2" FontWeight="SemiBold" Foreground="White" Background="#FF0F4C81" Cursor="Hand" />
+                                    <Button Content="更新当前需求" Command="{Binding UpdateCrossSectionNlCommand}"
+                                            ToolTip="将这段补充应用到当前表单，保留未改的条件" Height="30" Margin="3,0,0,0"
+                                            FontSize="11.2" Foreground="#FF0F4C81" Background="#FFEFF6FF" Cursor="Hand" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 卡片 2：结构化桥梁断面与轨道约束参数 -->
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="2. 桥梁断面与轨道硬约束（mm / kN）" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" Margin="0,0,0,6" />
+                                <UniformGrid Columns="4" Margin="0,0,0,4">
+                                    <StackPanel Margin="0,0,4,4">
+                                        <TextBlock Text="底板宽 Wb" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsBottomWidthText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,4,4">
+                                        <TextBlock Text="腹板顶宽" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsWebTopWidthText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,4,4">
+                                        <TextBlock Text="桥面总宽 Wt" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsDeckTotalWidthText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,4">
+                                        <TextBlock Text="梁高 Hg" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsGirderHeightText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <UniformGrid Columns="3" Margin="0,0,0,6">
+                                    <StackPanel Margin="0,0,4,0">
+                                        <TextBlock Text="踏板净高 h" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsWalkwayClearanceText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,4,0">
+                                        <TextBlock Text="既有轨距 G" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsRailGaugeText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CsIsFixedRail}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="额定载重 (kN)" FontSize="9.8" Foreground="#FF64748B" />
+                                        <TextBox Text="{Binding CsRatedLoadKnText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <UniformGrid Columns="2" Margin="0,0,0,6">
+                                    <DockPanel Margin="0,0,6,0">
+                                        <TextBlock Text="初筛净距下限" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBox Text="{Binding CsMinGapText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2"
+                                                 ToolTip="单位 mm。150 为研究初筛值，请按项目要求设置。" />
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="检修距离上限" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBox Text="{Binding CsMaxReachText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2"
+                                                 ToolTip="检修目标到作业面的最大几何距离，单位 mm。3300 为研究初筛值，不代表人员实际能触及。" />
+                                    </DockPanel>
+                                </UniformGrid>
+                                <UniformGrid Columns="2" IsEnabled="{Binding CsUsesWings}" Margin="0,0,0,6">
+                                    <DockPanel Margin="0,0,6,0">
+                                        <TextBlock Text="翼缘根厚" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBox Text="{Binding CsWingRootText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2"
+                                                 ToolTip="翼缘根部自桥面顶起算的厚度，单位 mm" />
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="翼缘端厚" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBox Text="{Binding CsWingTipText, UpdateSourceTrigger=PropertyChanged}" FontSize="11" Padding="4,2"
+                                                 ToolTip="翼缘外端自桥面顶起算的厚度，单位 mm" />
+                                    </DockPanel>
+                                </UniformGrid>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <RadioButton Content="固定既有轨道" IsChecked="{Binding CsIsFixedRail}" GroupName="CsRailMode" FontSize="10.5" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <RadioButton Content="新建自由布轨" IsChecked="{Binding CsIsFreeRail}" GroupName="CsRailMode" FontSize="10.5" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <CheckBox Content="扁平风嘴箱梁" IsChecked="{Binding CsIsStreamlinedBox}" FontSize="10.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="风嘴高" FontSize="9.8" Foreground="#FF64748B" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <TextBox Text="{Binding CsNoseTipHeightText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CsIsStreamlinedBox}" Width="58" FontSize="10.5" Padding="4,1" VerticalAlignment="Center" />
+                                </WrapPanel>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <TextBlock Text="检修区域" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <CheckBox Content="梁底" IsChecked="{Binding CsInspectSoffit}" Margin="0,0,10,0" />
+                                    <CheckBox Content="腹板" IsChecked="{Binding CsInspectWeb}" Margin="0,0,10,0" />
+                                    <CheckBox Content="翼缘底面" IsChecked="{Binding CsInspectWing}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding CsFieldStateSummary}" FontSize="9.8" Foreground="#FF475569" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Visibility="{Binding CsHasFieldStateSummary, Converter={StaticResource BoolToVis}}" />
+                                <UniformGrid Columns="3" IsEnabled="{Binding IsCrossSectionIdle}">
+                                    <Button Content="当前弦高校核" Command="{Binding SolveCrossSectionCommand}"
+                                            ToolTip="仅用当前弦高预览 30 种节数组合，缺少翼缘厚度或风嘴高度时按提示暂估。" Height="29" FontSize="10.8"
+                                            Margin="0,0,4,0" Background="#FFF1F5F9" BorderBrush="#FF94A3B8" Foreground="#FF0F172A" Cursor="Hand" />
+                                    <Button Content="自适应选型" Command="{Binding AdaptCrossSectionCommand}"
+                                            ToolTip="比较多种弦高和节数，保留锁定条件，不启动 SolidWorks。" Height="29" FontSize="11" FontWeight="SemiBold"
+                                            Margin="0,0,4,0" Background="#FFE6F4F2" BorderBrush="#FF41958A" Foreground="#FF115E59" Cursor="Hand" />
+                                    <Button Content="自适应并建模" Command="{Binding AdaptAndBuildCrossSectionCommand}"
+                                            ToolTip="选型后运行 ANSYS，在独立副本生成 SolidWorks 装配。不会修改母型。" Height="29" FontSize="11" FontWeight="SemiBold"
+                                            Background="#FF0F766E" BorderBrush="#FF0F766E" Foreground="White" Cursor="Hand" />
+                                </UniformGrid>
+                                <TextBlock Text="{Binding CsAdaptiveText}" ToolTip="{Binding CsAdaptiveTrace}"
+                                           Visibility="{Binding CsHasAdaptiveText, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,6,0,0" TextWrapping="Wrap" FontSize="10.5" Foreground="#FF115E59" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 卡片 3：三态裁决 & 实时 2D 矢量断面包络图 -->
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock Text="3. 断面初选与车桥位置" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" VerticalAlignment="Center" />
+                                    <Border DockPanel.Dock="Right" Padding="6,2" CornerRadius="5" Background="{Binding CsFaultLayerBgHex}" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding CsFaultLayerBadge}" FontSize="9.8" FontWeight="SemiBold" Foreground="{Binding CsFaultLayerFgHex}" />
+                                    </Border>
+                                </DockPanel>
+                                <Border Background="{Binding CsVerdictBgHex}" CornerRadius="7" Padding="8,6" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding CsVerdictTitle}" FontSize="11.2" FontWeight="Bold" Foreground="{Binding CsVerdictFgHex}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CsVerdictDetail}" FontSize="10.2" Foreground="{Binding CsVerdictFgHex}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FFFEF9C3" BorderBrush="#FFFACC15" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,6"
+                                        Visibility="{Binding CsShowClarification, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding CsClarificationText}" FontSize="10.2" Foreground="#FF854D0E" TextWrapping="Wrap" />
+                                </Border>
+                                <!-- 原生 WPF 矢量断面画布（黑白灰学术工程制图风：按线宽/线型/明度区分结构，仅冲突点标暗红） -->
+                                <Border Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,0,0,4"
+                                        Visibility="{Binding CsHasBridgePreview, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <Canvas Width="392" Height="204" ClipToBounds="True" Background="#FFFFFFFF">
+                                            <Polygon Points="{Binding CsBridgePolyPoints}" Fill="#FFE5E7EB" Stroke="#FF374151" StrokeThickness="1.35" />
+                                            <Path Data="{Binding CsCarTrussFillGeometry}" Fill="#FFF8FAFC" Stroke="#FF111827" StrokeThickness="1.5" />
+                                            <Path Data="{Binding CsCarTrussWebGeometry}" Stroke="#FF9CA3AF" StrokeThickness="0.65" />
+                                            <Path Data="{Binding CsCarGuardrailGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" />
+                                            <Path Data="{Binding CsWalkwayGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" StrokeDashArray="3 2" />
+                                            <Path Data="{Binding CsPortalGeometry}" Fill="#FFD1D5DB" Stroke="#FF1F2937" StrokeThickness="1.1" />
+                                            <Path Data="{Binding CsPortalBaseGeometry}" Fill="#FF374151" Stroke="#FF111827" StrokeThickness="1.0" />
+                                            <Path Data="{Binding CsRailGeometry}" Fill="#FF111827" Stroke="#FF111827" StrokeThickness="0.6" />
+                                            <Polyline Points="{Binding CsCarInnerPoints}" Stroke="#FF111827" StrokeThickness="1.15" StrokeDashArray="5 2 1.5 2" />
+                                            <Path Data="{Binding CsPlatformGeometry}" Stroke="#FF111827" StrokeThickness="2.4" />
+                                            <Path Data="{Binding CsEntryCableGeometry}" Stroke="#FF6B7280" StrokeThickness="0.8" StrokeDashArray="2 2" />
+                                            <Path Data="{Binding CsEntryPlateGeometry}" Stroke="#FF1F2937" StrokeThickness="2.0" />
+                                            <Path Data="{Binding CsAccessGapGeometry}" Stroke="#FF111827" StrokeThickness="1.0" StrokeDashArray="2 2" />
+                                            <Border Background="#FFFFFFFF" BorderBrush="#FF374151" BorderThickness="0.8" CornerRadius="2" Padding="3,0.5"
+                                                    Canvas.Left="{Binding CsAccessGapLabelX}" Canvas.Top="{Binding CsAccessGapLabelY}"
+                                                    Visibility="{Binding CsHasAccessGapWarning, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{Binding CsAccessGapLabel}" FontSize="8.6" FontWeight="SemiBold" Foreground="#FF111827" />
+                                            </Border>
+                                            <Ellipse Width="10" Height="10" Fill="#FFB91C1C" Stroke="#FFFFFFFF" StrokeThickness="1.2"
+                                                     Canvas.Left="{Binding CsConflictX}" Canvas.Top="{Binding CsConflictY}"
+                                                     Visibility="{Binding CsHasConflictMarker, Converter={StaticResource BoolToVis}}" />
+                                        </Canvas>
+                                        <TextBlock Text="浅灰=箱梁 · 粗黑=桁架/16#平台/28b吊轨 · 中灰=H150门架 · 点划线=防撞内缘 · 虚线=走道"
+                                                   FontSize="8.3" Foreground="#FF4B5563" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding CsCanvasCaption}" FontSize="9.5" FontWeight="SemiBold" Foreground="#FF111827" HorizontalAlignment="Center" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 候选布置 / 最接近越界方案列表 -->
+                                <ItemsControl ItemsSource="{Binding CrossSectionCandidates}" Margin="0,2,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.SelectCrossSectionCandidateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Padding="6,4"
+                                                    Margin="0,0,0,4"
+                                                    Background="#FFF8FAFC"
+                                                    BorderBrush="#FFE2E8F0"
+                                                    BorderThickness="1"
+                                                    Cursor="Hand">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding ConfigLabel}" FontSize="11.2" FontWeight="Bold" Foreground="#FF0F172A" Margin="0,0,6,0" />
+                                                        <Border Padding="5,1" CornerRadius="4" Background="{Binding BadgeBgHex}" Margin="0,0,6,0">
+                                                            <TextBlock Text="{Binding VerdictBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding BadgeFgHex}" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding RailGaugeText}" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding ClearanceText}" FontSize="10" Foreground="#FF475569" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding MassText}" FontSize="10" FontWeight="SemiBold" Foreground="#FF0F4C81" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding DetailNote}" FontSize="9.5" Foreground="#FF64748B" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 卡片 4：跨层闭环验证与修复（ANSYS 18.0 + 跨层纠错 + SolidWorks + 同步参数台） -->
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,4">
+                            <StackPanel>
+                                <TextBlock Text="4. 仿真复核与方案修正" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding CsComponentSummary}" TextWrapping="Wrap" FontSize="10.3" Foreground="#FF334155" LineHeight="16"
+                                           Margin="0,0,0,5" Visibility="{Binding CsHasComponentSummary, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding CsSectionSpecLine}" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF0F4C81" Margin="0,0,0,6" TextWrapping="Wrap" />
+                                <UniformGrid Columns="2" Margin="0,0,0,6">
+                                    <Button Content="⚡ ANSYS 变节数实算"
+                                            Command="{Binding RunCrossSectionApdlCommand}"
+                                            IsEnabled="{Binding IsCrossSectionIdle}"
+                                            Height="30" Margin="0,0,4,4" FontSize="10.8" FontWeight="SemiBold" Background="#FF0F4C81" Foreground="#FFFFFFFF" BorderThickness="0" Cursor="Hand" />
+                                    <Button Content="🔧 跨层归因与修正"
+                                            Command="{Binding RunCrossLayerRepairCommand}"
+                                            IsEnabled="{Binding IsCrossSectionIdle}"
+                                            Height="30" Margin="4,0,0,4" FontSize="10.8" FontWeight="SemiBold" Background="#FF15803D" Foreground="#FFFFFFFF" BorderThickness="0" Cursor="Hand" />
+                                    <Button Content="重建当前三维副本"
+                                            Command="{Binding RunCrossSectionCadRebuildCommand}"
+                                            IsEnabled="{Binding IsCrossSectionIdle}"
+                                            Height="28" Margin="0,0,4,0" FontSize="10.5" Background="#FFF1F5F9" BorderBrush="#FF94A3B8" Foreground="#FF0F172A" Cursor="Hand" />
+                                    <Button Content="→ 同步参数台/计算书"
+                                            Command="{Binding SyncCrossSectionToWorkbenchCommand}"
+                                            Height="28" Margin="4,0,0,0" FontSize="10.5" Background="#FFECFDF5" BorderBrush="#FF86EFAC" Foreground="#FF14532D" Cursor="Hand" />
+                                </UniformGrid>
+                                <Border Background="#FFEFF6FF" BorderBrush="#FFBFDBFE" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,4"
+                                        Visibility="{Binding CsHasRepairStatus, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding CsRepairStatusText}" FontSize="10.1" Foreground="#FF1E3A8A" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding CsApdlStatusText}" FontSize="10.1" Foreground="#FF334155" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,5">
+                                    <TextBlock Text="{Binding CsCadStatusText}" FontSize="10.1" Foreground="#FF334155" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Border>
 
