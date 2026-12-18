@@ -5,13 +5,15 @@ from bridge_design import solve,verified_selection,SPECS,ensure
 from variant_native import RUNS, MODELS, solve_fe, generate_native, save, load, fresh_tag, valid_tag
 
 def postcheck(trial,a,options):
-    capacity=a["limits"]["lim_cant_mm"]
-    response=a["key_responses"]["lc2_uytip_mm"]
+    stiffness=a["static_stiffness"]
+    ensure(stiffness["step"]=="LC5", "须提供纯额定活载静刚度记录")
+    capacity=stiffness["cant_limit_mm"]
+    response=stiffness["cant_mm"]
     from math import isfinite
     ensure(all(type(v) in (int,float) and isfinite(v) for v in (response,capacity)) and capacity>0,
            '挠度限值或响应值无效')
     limit=capacity*(1.-options.get("deflection_reserve_pct",0.)/100.)
-    trial.update(limit_mm=capacity,required_limit_mm=limit,
+    trial.update(lc5_cant_mm=abs(response),limit_mm=capacity,required_limit_mm=limit,
                  remaining_mm=capacity-abs(response),remaining_pct=100*(capacity-abs(response))/capacity)
     if abs(response)>limit and a["overall_pass"]:
         trial.update(status="PREFERENCE_REJECTED",violations=[*trial["violations"],f"用户要求的挠度限值 {limit:.3f} mm 未满足"])
@@ -76,7 +78,7 @@ def execute(req,selection_id,request_id,*,native=False,series=None,progress=None
     result={'request_sha256':request_id,'selection_sha256':selection_id,'trials':[],
             'case':series,'path':str(directory),'whole_vehicle_verified':False,'cad_status':'NOT_RUN'}
     best=first['selected']
-    choices=list(SPECS)
+    choices=list(inp["options"].get("spec_ids",SPECS))
     pending=choices[choices.index(best['spec']):] if inp['options']['spec']=='auto' else [best['spec']]
     emit('启动本地研究算例 '+series)
     repeat=None;retried=False
@@ -88,6 +90,9 @@ def execute(req,selection_id,request_id,*,native=False,series=None,progress=None
             continue
         selected=s['selected']
         d=selected['design']
+        if not s['mapping']['apdl_geometry_passed']:
+            result.update(s['level_c'])
+            return finish('MAPPING_REVIEW_REQUIRED','该方案尚未通过命令流几何审计，保留候选待复核。')
         tag=series+'_v'+str(i)
         if not (i==1 and _saved):save(directory/(tag+'.json'),s)
         trial={'spec':spec,'tag':tag,'sha256':selected['design_sha256'],'n1':d['n1'],'n2':d['n2'],
@@ -121,6 +126,9 @@ def execute(req,selection_id,request_id,*,native=False,series=None,progress=None
             return finish('FE_PASSED_REVIEW','修正截面计算判据通过，未运行三维装配。')
         emit('开始隔离生成 SolidWorks 原生装配、干涉检测和只读重开。')
         try:
+            if s["mapping"]["native_blockers"]:
+                result.update(s["level_c"])
+                return finish("MAPPING_REVIEW_REQUIRED","已完成力学初筛，原生映射待核。")
             check=generate_native(d,tag)
         except Exception as exc:
             trial.update(native_error=str(exc))

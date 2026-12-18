@@ -94,14 +94,9 @@ def proposal_conflict(action, allowed_ids):
 
 
 def physical_params(bridge, n1, n2, spec):
-    from build_parametric_apdl import ApdlDesignParams
-    from fixed_span import fixed_delta
-    sizes = {side+"_"+axis: spec["chord_"+axis+"_mm"]
-             for side in ("upper","lower") for axis in "bht"}
-    return ApdlDesignParams(n1=n1, n2=n2, **sizes, web_t=spec["web_t_mm"],
-        col70_t=spec["col70_t_mm"], inner_delta_mm=fixed_delta(n1,n2,bridge),
-        live_total_n=bridge.rated_load_kn*1000, material_profile=spec.get("material_profile"),
-        do_modal=1, modal_prestress=1, do_fatigue=1, measured_web_override=True, do_png=0).resolved()
+    from project_loads import candidate_params, physical_spec
+    inputs = physical_spec(bridge, n1, n2, dict(spec, export_figures=False))
+    return candidate_params(n1, n2, inputs, bridge.rated_load_kn, True)
 
 
 class ProjectEvidence:
@@ -114,9 +109,12 @@ class ProjectEvidence:
                  if k not in ("name","min_clearance_mm","max_reach_mm","inspection_targets")}
         self.bridge = bridge
         base = Path(__file__).resolve().parent
-        version = [digest((base/f).read_bytes()) for f in
+        from apdl_geometry_kernel import CONVENTION_VERSION
+        version = [CONVENTION_VERSION] + [digest((base/f).read_bytes()) for f in
                    ("build_parametric_apdl.py", "joint_footprint.py", "section_materials.py",
-                    "fixed_span.py", "design_memory.py")]
+                    "fixed_span.py", "design_space_contract.py", "design_space_contract.json",
+                    "apdl_geometry_kernel.py", "p16_roof_support.py", "wind_distribution.py",
+                    "load_cases.py", "fea_post_audit.py", "project_loads.py", "design_memory.py")]
         self.folder = self.root/"desktop_shared"/"decision_memory_v3"/signature(project)/signature([scope,version])
         self.index = {}
         self.discarded = 0
@@ -132,6 +130,8 @@ class ProjectEvidence:
 
     def identity(self, n1, n2, spec):
         p = asdict(physical_params(self.bridge,n1,n2,spec))
+        if spec.get("topology_tag"):
+            p["topology_tag"] = spec["topology_tag"]
         # 5 and 5.0 encode identical dimensions.
         def canonical(x):
             if isinstance(x, dict):

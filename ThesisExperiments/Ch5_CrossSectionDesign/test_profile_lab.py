@@ -288,7 +288,8 @@ def fake_fe(response, passed=True):
     return {
         "audit": {
             "limits": {"lim_cant_mm": 18.146},
-            "key_responses": {"lc2_uytip_mm": response},
+            "static_stiffness": {"step": "LC5", "cant_limit_mm": 18.146, "cant_mm": response},
+            "key_responses": {"lc2_uytip_mm": 35.0},
             "overall_pass": passed, "checks": {}, "violations": [] if passed else ["挠度超限"],
         },
         "runs": {"nominal": {"status": passed}, "calibrated": {"status": passed}},

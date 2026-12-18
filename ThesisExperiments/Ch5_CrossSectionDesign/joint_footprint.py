@@ -52,7 +52,7 @@ def run_footprint(p, out, mesh=37.5):
  macro.write_text('\n'.join(lines)+'\n',encoding='ascii')
 
  with solver_execution_lock(RUNS_ROOT):
-     proc=subprocess.run([str(ANSYS_PY),str(MAPDL_RUNNER),"run",str(macro),"--jobname","foot","--workdir",str(out),"--np","2","--tmp-dir",str(out)],capture_output=True)
+     proc=subprocess.run([str(ANSYS_PY),"-B",str(MAPDL_RUNNER),"run",str(macro),"--jobname","foot","--workdir",str(out),"--np","2","--tmp-dir",str(out)],stdin=subprocess.DEVNULL,capture_output=True)
  (out/"solver.log").write_bytes(proc.stdout+proc.stderr)
  text=(out/"foot.out").read_text(errors="replace") if (out/"foot.out").exists() else ""
  if proc.returncode or "*** ERROR ***" in text or not text:

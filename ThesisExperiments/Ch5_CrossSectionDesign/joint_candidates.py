@@ -5,6 +5,8 @@ from pathlib import Path
 
 from envelope_solver_v2 import solve_cross_section
 from fixed_span import fixed_delta
+import design_space_contract as space
+import design_status as level
 from section_materials import normalize_profile
 from llm_closed_loop_engine import freeze_design_json
 
@@ -26,7 +28,7 @@ def attach_desktop_geometry_reviews(view, layouts, evaluated):
             if ((layout["n1"],layout["n2"],layout.get("gauge")) == (4,5,4200)
                     and float(height) in (70.,80.,85.,100.)):
                 geometry["reference_portal_projection_mm"] = dict(
-                    fixed=85.-float(height), moving=105.-float(height),
+                    fixed=space.PORTAL_Y-float(height), moving=space.PORTAL_Y+20.-float(height),
                     basis="unmodified portal 7 and chord 34; signed vertical gap only; zero needs review")
     # CAD evidence on the standard (4,5) research copy only. Do not classify
     # different widths, gauges or altered portal joints by extrapolation.
@@ -49,18 +51,23 @@ def attach_desktop_geometry_reviews(view, layouts, evaluated):
                         **compact(r["geometry_review"])) for r in evaluated if "geometry_review" in r])
 
 
-def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False):
+def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False, search_options=None):
+    from design_search import candidate_layouts
     heights = {}
+    nearest = []
     layouts = {}
     seed = None
     if seed_only:
         seed = {(r["n1"],r["n2"]) for r in solve_cross_section(
-            bridge,70.,allow_compensation=compensation)["candidates"]}
+            bridge,70.,allow_compensation=compensation,search_options=search_options)["candidates"]}
     for spec in catalog:
         h = spec["chord_h_mm"]
-        if h not in heights:
-            heights[h] = solve_cross_section(bridge,h,allow_compensation=compensation)
-        result = heights[h]
+        key = (h, spec.get("arm_delta_mm", 0.), json.dumps(spec.get("outline"), sort_keys=True))
+        if key not in heights:
+            heights[key] = candidate_layouts(bridge, spec, compensation=compensation, search_options=search_options)
+            if heights[key].get("nearest_miss"):
+                nearest.append(dict(heights[key]["nearest_miss"], spec_id=spec["spec_id"]))
+        result = heights[key]
         if result["status"] == "INPUT_INCOMPLETE":
             return result
         for c in result["candidates"]:
@@ -71,10 +78,12 @@ def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False):
                 compatible_specs=[],by_height={},fixed_span=c["fixed_span"]))
             row["compatible_specs"].append(spec["spec_id"])
             row["by_height"][str(float(h))] = {k:v for k,v in c.items() if k in
-                ("min_clearance_mm","tower_edge_gap_mm","platform_minus_deck_y_mm","advisories",
-                 "boarding_review","review_near_clearance_limit","worst_reach_mm")}
+                ("min_clearance_mm","clearance_point_bridge_mm","critical_side","arm_delta_mm",
+                 "tower_edge_gap_mm","platform_minus_deck_y_mm","advisories",
+                 "boarding_review","review_near_clearance_limit","worst_reach_mm","sides")}
     return dict(status="CANDIDATES_FOUND" if layouts else "INFEASIBLE_IN_TEMPLATE",
-                candidates=list(layouts.values()),heights_mm=list(heights),
+                nearest_miss=min(nearest, key=level.miss_key, default=None),
+                candidates=list(layouts.values()),heights_mm=list(dict.fromkeys(k[0] for k in heights)),
                 geometry_pair_count=sum(len(c["compatible_specs"]) for c in layouts.values()),
                 scope="analytical screening only; verify assembly, access and FE independently")
 
@@ -161,7 +170,9 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         import math
         if type(mass_cap) not in (float,int) or not math.isfinite(mass_cap) or mass_cap<=0:
             raise ValueError("Invalid mass limit")
-    geom=geometry_matrix(bridge,candidate_catalog)
+    search_options = {k:x for k,x,axis in zip(("n1","n2"),(n1,n2),space.window()) if x not in axis}
+    geom=geometry_matrix(bridge,candidate_catalog,search_options=search_options)
+    searched=level.scope(search_options,catalogue=list(specs),budget=evaluation_budget,hard_locks=sorted(locks))
     rows=[]; errors=[]; decisions=[]
     result=dict(scope="JOINT_RESEARCH_SCREENING",geometry=geom,evaluations=rows,decisions=decisions,
                 mass_cap_mode=mode,mass_cap_scope=mass_cap_scope,hard_locks=sorted(locks),
@@ -181,9 +192,14 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             new_solver_runs=sum(r.get("new_solver_runs",0) for r in rows),
             cache_reads=sum(r.get("cache_reads",0) for r in rows),
             local_check_batches=sum(bool(r["local_checks"]) and not r.get("memory_reused") for r in rows),**kw)
-        return result
+        return level.attach(result,level.joint_verdict(result,searched,specs,bridge))
     if geom["status"]=="INPUT_INCOMPLETE":
         return end("CLARIFICATION_REQUIRED",clarification_prompt="；".join(m["prompt"] for m in geom["missing_fields"]))
+    if space.outside_generator(n1,n2,initial):
+        # The evidence cache resolves APDL parameters. Reject unmapped inputs before lookup.
+        design=space.from_spec(bridge,n1,n2,initial)
+        decision=level.mapping_verdict(design,space.mapping_review(design))
+        return level.attach(end(level.MAPPING_REVIEW_REQUIRED),decision)
     if mode=="pending" or mass_cap is not None and (mass_cap_scope!="suspended_model" or mode=="none"
             or mode=="soft_waivable" and not mass_waivable):
         return end("CLARIFICATION_REQUIRED",ask_field="mass_scope_or_permission",
@@ -208,13 +224,11 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             if guarded:
                 height=specs[s]["chord_h_mm"]
                 known=(a,b,c["rail_gauge_mm"])==(4,5,4200) and height in (70,80,85,100)
-                if known and height>85:
-                    continue
                 if fixed_min_mm is not None:
                     if not known:
                         unknown_portal=True
                         continue
-                    if 85-height < fixed_min_mm:
+                    if space.PORTAL_Y-height < fixed_min_mm:
                         continue
             keys.extend((a,b,s,p) for p in allowed)
     if require_cad_copy and keys:
@@ -224,7 +238,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         for a,b,s,p in keys:
             item=profile_for(specs[s],allowed[p])
             blockers=cad_limits(a,b,tuple(item[k] for k in SPEC_KEYS), item.get("material_profile"),fixed_delta(a,b,bridge),
-                                bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None)
+                                bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None,
+                                 item.get("arm_delta_mm",0.),item.get("topology_tag",space.DEFAULT_TAG))
             if blockers:
                 limitations.update(blockers)
             else:
@@ -310,6 +325,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             fresh_count+=1
             if progress:progress(f"联合校核 ({a},{b}) {s} {p}，{fresh_count}/{evaluation_budget}")
             row=(evaluator or evaluate_candidate)(bridge,a,b,item,run_root,f"{tag}_{a}_{b}_{s}_{p}")
+            if row.get("status")==level.MAPPING_REVIEW_REQUIRED:
+                decision={k:row[k] for k in ("status","reason_codes","searched_scope","nearest_candidate",
+                                             "physical_infeasibility_proved","relaxation_suggestions","engineering_release")}
+                return level.attach(end(level.MAPPING_REVIEW_REQUIRED),decision)
             bind(row,current)
             row["local_checks"]={}
             if autonomous:

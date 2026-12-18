@@ -45,6 +45,7 @@ internal sealed partial class Desk
     private readonly Stack<int> previous=new();
     private Option? active;
     private bool changed=false,quiet=true,busy=false;
+    public DeskMode Mode => DeskMode.HistoricalReplay;
     internal bool Busy => busy;
     private bool original=true;
     private int generation;

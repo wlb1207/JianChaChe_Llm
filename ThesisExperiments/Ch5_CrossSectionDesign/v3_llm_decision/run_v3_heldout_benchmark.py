@@ -639,7 +639,7 @@ def _score_suite_b_task(task: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, 
     elif exp["outcome_state"] == "CLARIFICATION_REQUIRED":
         if "ask_field" in exp and res.get("ask_field") != exp["ask_field"]:
             cand_ok = False
-    elif exp["outcome_state"] in ("PROVEN_INFEASIBLE", "BUDGET_EXHAUSTED"):
+    elif exp["outcome_state"] in ("MECHANICS_FAILED", "BUDGET_EXHAUSTED"):
         if res.get("accepted_by_model") is not None:
             cand_ok = False
 

@@ -74,6 +74,8 @@
     <None Update="Assets\CalculationBook\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <EmbeddedResource Include="..\ThesisExperiments\Ch5_CrossSectionDesign\design_space_contract.json"
+                      LogicalName="Ch5.design_space_contract.json" />
     <Resource Include="Assets\Hero\*.png" />
     <None Update="APDL\original_bridge_car.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

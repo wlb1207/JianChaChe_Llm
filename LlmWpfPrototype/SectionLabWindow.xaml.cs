@@ -483,8 +483,8 @@ public partial class SectionLabWindow : Window
         foreach(var trial in final["trials"]!.AsArray())
         {
             if(trial==null)continue;
-            desc.AppendLine($"{Value(trial,"spec")}   {Size(trial["chord_mm"])} mm，{F(trial,"load_kn")} kN，悬臂挠度 {F(trial["key_responses"],"lc2_uytip_mm","0.000")} mm。");
-            if(trial["remaining_mm"]!=null)desc.AppendLine($"相对挠度限值余量 {F(trial,"remaining_mm","0.000")} mm，余量比例 {F(trial,"remaining_pct")}%。");
+            desc.AppendLine($"{Value(trial,"spec")}   {Size(trial["chord_mm"])} mm，{F(trial,"load_kn")} kN，LC2 悬臂响应 {F(trial["key_responses"],"lc2_uytip_mm","0.000")} mm。");
+            if(trial["lc5_cant_mm"]!=null)desc.AppendLine($"LC5 悬臂静挠度 {F(trial,"lc5_cant_mm","0.000")} mm，余量 {F(trial,"remaining_mm","0.000")} mm（{F(trial,"remaining_pct")}%）。");
             if(trial["violations"]!=null)foreach(var v in trial["violations"]!.AsArray())desc.AppendLine(v?.ToString());
             if(trial["native_error"]!=null)desc.AppendLine(Value(trial,"native_error"));
         }

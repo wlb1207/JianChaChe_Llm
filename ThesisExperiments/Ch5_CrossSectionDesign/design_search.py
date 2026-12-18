@@ -5,6 +5,8 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from envelope_solver_v2 import solve_cross_section
+import design_status as level
+import design_space_contract as space
 from llm_closed_loop_engine import evaluate_apdl_calibrated, freeze_design_json, load_leak_free_catalog
 
 ACTION_ALIASES = {
@@ -81,15 +83,63 @@ def _recompute_record_feasibility(
     record["feasible"] = bool(record.get("geometry_pass", True) and record.get("mechanics_pass") and mass_pass and local_pass)
 
 
+def candidate_layouts(bridge, spec, *, compensation=True, only=None, search_options=None):
+    """Keep the legacy v2 default, with full signed contours for measured profiles."""
+    height = spec.get("chord_h_mm", 70.0)
+    arm, outline = spec.get("arm_delta_mm", 0.), spec.get("outline")
+    opts = dict(search_options or {})
+    if only:
+        opts.update(n1=only[0], n2=only[1])
+    if not (outline or arm):
+        return solve_cross_section(bridge, chord_h_mm=height, allow_compensation=compensation,
+                                   search_options=opts)
+
+    from itertools import product
+    from bridge_design import car_for, norm_request, score_geometry, section_geometry
+    from fixed_span import fixed_delta, layout_spec
+    req = norm_request({"bridge": asdict(bridge), "outline": outline, "options": {"arm_mm": arm}})
+    shape = section_geometry(req["bridge"], req.get("outline"))
+    rows, failed = [], []
+    if 1800 <= bridge.walkway_to_soffit_mm <= 2200 and bridge.rated_load_kn >= 15:
+        for a, b in product(*space.window(opts)):
+            delta = fixed_delta(a, b, bridge) if compensation else 0.
+            car = car_for(dict(n1=a, n2=b, arm_mm=arm, inner_delta_mm=delta), chord_h_mm=height)
+            review = score_geometry(req, shape, car)
+            if bridge.rail_mode == "fixed":
+                diff = abs(car["rail_gauge_mm"] - bridge.rail_gauge_mm)
+                if diff > 1e-6:
+                    review["errors"].append(dict(code="GAUGE_CONFIRMATION", excess_mm=diff))
+            gap = review["clearance_mm"]
+            side = review["sides"][review["critical_side"]]
+            row = dict(review, n1=a, n2=b, arm_delta_mm=arm, chord_h_mm=height,
+                       rail_gauge_mm=car["rail_gauge_mm"], fixed_span=layout_spec(a, b, delta),
+                       min_clearance_mm=gap, clearance_point_bridge_mm=side["bridge_pt"],
+                       clearance_point_car_mm=side["car_pt"], violations=review["errors"],
+                       true_width_mm=car["true_width_mm"], true_height_mm=car["true_height_mm"],
+                       boarding_review=dict(status="PENDING", radial_margin_mm=review["radial_margin_mm"]),
+                       review_near_clearance_limit=abs(gap-bridge.min_clearance_mm) <= 1.)
+            (failed if review["errors"] else rows).append(row)
+    nearest = min(failed, default=None, key=lambda r: (
+        any(e["code"] == "GAUGE_CONFIRMATION" for e in r["errors"]),
+        max(e["excess_mm"] for e in r["errors"]), len(r["errors"])))
+    return dict(status="CANDIDATES_FOUND" if rows else "INFEASIBLE_IN_TEMPLATE", candidates=rows,
+                evaluated_total=len(rows)+len(failed), recommended=rows[0] if rows else None,
+                nearest_miss=nearest)
+
+
 def evaluate_candidate(bridge, n1, n2, spec, run_root, tag):
+    from project_loads import physical_spec
     start = time.perf_counter()
-    geometry = solve_cross_section(bridge, chord_h_mm=spec.get("chord_h_mm", 70.0))
-    feasible = any(c["n1"] == n1 and c["n2"] == n2 for c in geometry.get("candidates", []))
-    if not feasible:
-        return {"n1": n1, "n2": n2, "spec_id": spec["spec_id"],
-                "mechanics_pass": False, "geometry_pass": False, "geometry": geometry}
-    from fixed_span import fixed_delta
-    spec = dict(spec, inner_delta_mm=fixed_delta(n1,n2,bridge))
+    spec = physical_spec(bridge, n1, n2, spec)
+    mapping = space.mapping_review(space.from_spec(bridge,n1,n2,spec))
+    geometry = candidate_layouts(bridge, spec, only=(n1, n2))
+    selected = next((c for c in geometry["candidates"] if (c["n1"], c["n2"]) == (n1,n2)), None)
+    if not mapping["apdl_geometry_passed"] or not selected:
+        phase = "ANALYSIS_ONLY" if not mapping["apdl_geometry_passed"] else geometry["status"]
+        decision = level.geometry_verdict(phase,level.scope(dict(n1=n1,n2=n2),spec=spec["spec_id"]),
+                                          selected or geometry.get("nearest_miss"),mapping)
+        return dict(n1=n1,n2=n2,spec_id=spec["spec_id"],geometry_pass=bool(selected),mechanics_pass=False,
+                    mapping=mapping,geometry=geometry,**decision)
     nominal = evaluate_apdl_calibrated(n1, n2, spec, bridge.rated_load_kn, False, run_root, tag + "_nom")
     measured = evaluate_apdl_calibrated(n1, n2, spec, bridge.rated_load_kn, True, run_root, tag + "_meas")
     return {"n1": n1, "n2": n2, "spec_id": spec["spec_id"], "label": spec["label"],
@@ -121,7 +171,20 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
     plate_by_id = {p["plate_id"]: p for p in (plate_options or [])}
     active_plate_id = next(iter(plate_by_id), None)
 
-    geometry = solve_cross_section(bridge)
+    search_options = {name: count for name, count, axis in zip(("n1","n2"), (n1,n2), space.window())
+                      if count not in axis}
+    # A miss at the initial height does not exhaust the remaining section heights.
+    geometry = candidate_layouts(bridge, by_id[initial_spec], search_options=search_options)
+    if geometry["status"] == "INFEASIBLE_IN_TEMPLATE" and "chord_section" not in locks:
+        from joint_candidates import geometry_matrix
+        matrix = geometry_matrix(bridge,catalog,search_options=search_options)
+        if matrix["candidates"]:
+            rows = matrix["candidates"]
+            geometry = dict(matrix,recommended=rows[0])
+        elif matrix.get("nearest_miss"):
+            geometry["nearest_miss"] = matrix["nearest_miss"]
+    searched = level.scope(search_options, catalogue=list(by_id), budget=evaluation_budget,
+                           initial_spec=initial_spec, evaluated=geometry.get("evaluated_total",0))
     feasible_layouts = {(c["n1"], c["n2"]) for c in geometry.get("candidates", [])}
     result = {"scope": "FIXED_LAYOUT_FINITE_CATALOGUE", "policy": policy,
               "bridge": asdict(bridge), "geometry": geometry, "evaluation_budget": evaluation_budget,
@@ -132,8 +195,15 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
               "accepted_by_model": None, "accepted_candidate_id": None,
               "outcome_state": None, "status": geometry["status"], "best": None,
               "first_feasible_evaluation": None}
+    if geometry["status"] != "INPUT_INCOMPLETE" and space.outside_generator(n1,n2,by_id[initial_spec]):
+        design = space.from_spec(bridge,n1,n2,by_id[initial_spec])
+        result.update(level.mapping_verdict(design,space.mapping_review(design)))
+        result["outcome_state"] = result["status"]
+        return result
     if geometry["status"] != "CANDIDATES_FOUND":
-        result["outcome_state"] = "PROVEN_INFEASIBLE" if geometry["status"] == "INFEASIBLE_IN_TEMPLATE" else "CLARIFICATION_REQUIRED"
+        result.update(level.geometry_verdict(geometry["status"], searched, geometry.get("nearest_miss"),
+                                             reasons=[v["code"] for v in geometry.get("global_violations",[])]))
+        result["outcome_state"] = result["status"]
         return result
 
     history = result["evaluations"]
@@ -316,7 +386,7 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
             elif result["best"] is not None or not all_tested:
                 issue = "UNSUPPORTED_INFEASIBILITY_DECLARATION"
             else:
-                result["outcome_state"] = "PROVEN_INFEASIBLE"
+                result["outcome_state"] = level.MECHANICS_FAILED
                 break
 
         elif action == "PROPOSE_PLATE_MATERIAL":
@@ -372,19 +442,48 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
         if result["best"] is not None:
             result["outcome_state"] = "ACCEPTED_VERIFIED" if result["accepted_by_model"] else "FOUND_FEASIBLE_NOT_ACCEPTED"
         elif len(tested_specs) == len(catalog):
-            result["outcome_state"] = "PROVEN_INFEASIBLE"
+            result["outcome_state"] = level.MECHANICS_FAILED
         else:
             result["outcome_state"] = "BUDGET_EXHAUSTED"
 
-    if result["outcome_state"] == "CLARIFICATION_REQUIRED":
-        result["status"] = "CLARIFICATION_REQUIRED"
+    chosen = result["best"] or (history[-1] if history else {})
+    layout = next((r for r in geometry["candidates"] if (r["n1"],r["n2"]) ==
+                   (chosen.get("n1",n1),chosen.get("n2",n2))), geometry["recommended"])
+    spec_id = chosen.get("spec_id",initial_spec)
+    reviewed_spec = by_id[spec_id]
+    if "by_height" in layout:
+        detail=layout["by_height"].get(str(float(reviewed_spec["chord_h_mm"])),{})
+        layout=dict(layout,**detail)
+    layout=dict(layout,spec_id=spec_id,portal7_gap_mm=space.PORTAL_Y-reviewed_spec.get("chord_h_mm",70.))
+    codes = []
+    if result["outcome_state"] == "CLARIFICATION_REQUIRED" or mass_mode == "pending":
+        status = level.INPUT_INCOMPLETE
+        codes.append("CLARIFICATION_REQUIRED")
     elif result["best"]:
-        result["status"] = "MECHANICS_FEASIBLE_CAD_PENDING"
+        status = level.VERIFIED_PENDING_REVIEW
+        codes.append("CAD_AND_ENGINEERING_REVIEW_REQUIRED")
+    elif any(h.get("status") == level.MAPPING_REVIEW_REQUIRED for h in history):
+        status = level.MAPPING_REVIEW_REQUIRED
+        codes.extend(c for h in history for c in h.get("reason_codes", []))
+    elif result["outcome_state"] == level.MECHANICS_FAILED:
+        status = level.MECHANICS_FAILED
+        codes.append("EVALUATED_CONSTRAINTS_FAILED")
     else:
-        result["status"] = "NO_FEASIBLE_CANDIDATE_WITHIN_BUDGET"
+        status = level.BUDGET_EXHAUSTED
+        codes.append("SEARCH_BUDGET_OR_DECISION_LIMIT")
+    if bridge.rail_mode=="free":
+        codes.append("FREE_RAIL_MOUNTING_REVIEW")
+    if layout["portal7_gap_mm"]<0:
+        codes.append("PORTAL7_OFFSET_REQUIRED")
+    if reviewed_spec.get("material_profile"):
+        codes.append("CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED")
+    result.update(level.verdict(status, codes, searched, layout))
+    if result["outcome_state"] == level.MECHANICS_FAILED:
+        result["outcome_state"] = status
     result["catalogue_exhausted"] = len(tested_specs) == len(catalog)
     result["candidate_evaluations"] = len(history)
-    result["physical_evaluation_requests"] = 2 * len(history)
+    result["physical_evaluation_requests"] = 2 * sum(h.get("geometry_pass",True) and
+                                                    h.get("status")!=level.MAPPING_REVIEW_REQUIRED for h in history)
     result["new_solver_runs"] = sum(h.get("new_solver_runs", 0) for h in history)
     result["cache_reads"] = sum(h.get("cache_reads", 0) for h in history)
     result["model_calls"] = len(result["decisions"])

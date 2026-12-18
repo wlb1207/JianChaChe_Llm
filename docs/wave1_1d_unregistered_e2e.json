@@ -1,0 +1,5184 @@
+{
+  "convention_version": "0A-1D",
+  "baseline_head": "273e3383a0241faea1cd6be45c1aa7b377c62ac1",
+  "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1d_unregistered_20261218\\h18_s1_n46_plate100",
+  "case_id": "h18_s1_n46_plate100",
+  "source_cad": "E:\\SolidWorks_CAD_Workspace\\models\\BI_STUDY_SPAN_H18_S1",
+  "design": {
+    "bridge": {
+      "bottom_width_mm": 7400.0,
+      "deck_total_width_mm": 18000.0,
+      "girder_height_mm": 4100.0,
+      "inspection_targets": [
+        "soffit",
+        "web",
+        "wing_soffit"
+      ],
+      "is_streamlined_box": false,
+      "max_reach_mm": 3300.0,
+      "min_clearance_mm": 150.0,
+      "name": "换桥研究 · 固定轨距 4200 · 桥面 18000",
+      "nose_tip_height_mm": null,
+      "rail_gauge_mm": 4200.0,
+      "rail_mode": "fixed",
+      "rated_load_kn": 20.0,
+      "walkway_to_soffit_mm": 2000.0,
+      "web_top_width_mm": 13500.0,
+      "wind_q_pa": 125.0,
+      "wing_root_thick_mm": 450.0,
+      "wing_tip_thick_mm": 250.0
+    },
+    "chord_mm": [
+      80.0,
+      80.0,
+      5.0
+    ],
+    "col70_mm": 5.0,
+    "material": "Q355B",
+    "n1": 4,
+    "n2": 6,
+    "schema": 2,
+    "web_mm": 5.0
+  },
+  "original_design_sha256": "b4905700689ce1dde11cde4238e218b4b920b199b4d2df1acf0603c6c53f4335",
+  "original_cad_extremes_sha256": "371b2bdd902bebbc58de80fffc969e855832311a32820aba98a7a76483253c6b",
+  "metrology": {
+    "design_sha256": "b4905700689ce1dde11cde4238e218b4b920b199b4d2df1acf0603c6c53f4335",
+    "portal_gauge_mm": 4200.00000000002,
+    "overall_width_mm": 20982.09753994821,
+    "body_count": 732,
+    "whole_vehicle_verified": false
+  },
+  "historical_vehicles": 8,
+  "design_hash_occurrences": {
+    "solver-reference": 0,
+    "measured": 0,
+    "bridges": 0
+  },
+  "entry": "DynamicV4Runner.CreateNewDesign().CalculateDynamicV4Async",
+  "registry": "ThesisExperiments/Ch5_CrossSectionDesign/dynamic_case_registry.py",
+  "registration_sha256": "27e0caff683ddb7d698a2797d670b652ca49f6509f5fb4ea0b257c7c2fec2a88",
+  "registration": {
+    "schema": "dynamic_v4",
+    "study": "wave1_1d_unregistered_20261218",
+    "case_id": "h18_s1_n46_plate100",
+    "jobname": "case",
+    "registered_only_8_cars": false,
+    "engineering_release": false,
+    "dry_run": false,
+    "status": "ARCHIVED",
+    "solves": 1,
+    "convention_version": "0A-1D",
+    "design_sha256": "b4905700689ce1dde11cde4238e218b4b920b199b4d2df1acf0603c6c53f4335",
+    "analysis_sha256": "97353ad2ef9b727f9d0b8677f0fe2037545330cd85523cc7cdcabf8b49442812",
+    "cad_extremes_sha256": "371b2bdd902bebbc58de80fffc969e855832311a32820aba98a7a76483253c6b",
+    "macro_sha256": "d66fc9e657d811da9b7bc6e769aa0bdc7f0c7787fe0630940eba4093ba95ea3f",
+    "step_map": {
+      "LC1": 1,
+      "LC2": 2,
+      "LC3": 3,
+      "LC4": 4,
+      "LC5": 5,
+      "LC6": 6,
+      "LC7_P35": 7,
+      "LC7_P17": 8,
+      "LC8": 9,
+      "LC9": 10,
+      "LC10": 11
+    },
+    "archive_receipt": {
+      "archived": 2,
+      "pending": 0,
+      "errors": [],
+      "reason": "",
+      "case_registered": 2,
+      "case_pending": 0,
+      "case_archived": 2,
+      "case_unconfirmed": 0
+    },
+    "returncode": 0,
+    "ansys_errors": 0,
+    "ansys_warnings": 0,
+    "files_sha256": {
+      "adaptive_body_extremes.tsv": "371b2bdd902bebbc58de80fffc969e855832311a32820aba98a7a76483253c6b",
+      "analysis.json": "97353ad2ef9b727f9d0b8677f0fe2037545330cd85523cc7cdcabf8b49442812",
+      "apdl_audit.json": "bc9b06f3ef44c9ee182f1f73d962d7ddea55421393bc71fe64f47780c5b62f4a",
+      "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91",
+      "case.err": "e04f246cc87fbd3aaf582f560fae85baf1c6b662303c7286c1fc0f1eabd6c31d",
+      "case.full": "3e256fd762115911d88ee3b2de0af5609c7363ef3fa7258ccb9bf5a1c8527b40",
+      "case.mac": "d66fc9e657d811da9b7bc6e769aa0bdc7f0c7787fe0630940eba4093ba95ea3f",
+      "case.out": "faeaac522e1a8d84bb82d2d062c9508408d0a5f8af5615e766fe4c09860e401f",
+      "case.rst": "08ae296595e79b3b6729bcd10c332337c42beac430ba885e239c6379b78d3375",
+      "design.json": "b4905700689ce1dde11cde4238e218b4b920b199b4d2df1acf0603c6c53f4335",
+      "metrics.csv": "28655faa98b7cd0785e3da5fa0709806e025d39df91afe128db1137dc3197bff",
+      "p16_uy.csv": "9d34f24ca187580c4b8c391aa6d9d27010b67c08786181d22444a394410016a5",
+      "roof.csv": "a790cfab981acf43a592ac82591c581857bce35788cd6c0055cf05f4aaefdfbc",
+      "stair_nodes.csv": "7148ad5e15b2017a13dcbc6b997a5c0e66dc5b87ce097ae048265801c16f271f",
+      "summary.json": "460aee99e51878ce85238b73b7399d7e3758fd0f22c3d56022da862b42d92d37",
+      "wind_faces.csv": "33f1757539989d58c455055f5e3bb6ebd7b6b34949f822744be7a6450f327d4b"
+    }
+  },
+  "analysis": {
+    "full_envelope": true,
+    "wind_distribution_mode": "tributary",
+    "wind_cx": 1.3,
+    "p16_mode": "bearing",
+    "p16_mesh_mm": 40,
+    "p16_extremes_tsv": "adaptive_body_extremes.tsv",
+    "end_load_mode": "plate",
+    "eccentric_ratio": 1,
+    "lc7_footprint_mm": 200,
+    "test_load_split": "legacy_scaled",
+    "task_limit_mm": 48,
+    "measured_web_override": true,
+    "do_modal": 0,
+    "do_fatigue": 0,
+    "do_png": 0
+  },
+  "verify_registration": true,
+  "archived_rst_rechecked": true,
+  "macro_reproduced": true,
+  "registered_only_8_cars": false,
+  "engineering_release": false,
+  "whole_vehicle_verified": false,
+  "solves": 1,
+  "np_cores": 2,
+  "runner_elapsed_s": 34.118,
+  "geometry": {
+    "fixed_span": {
+      "gauge_mm": 4200.0,
+      "inner_delta_mm": 0.0,
+      "bays_mm": [
+        1050.0,
+        1050.0,
+        1050.0,
+        1050.0
+      ],
+      "research_only": false,
+      "pin_x_mm": [
+        1177.5,
+        5377.5
+      ]
+    },
+    "l_span_mm": 4200.0,
+    "l_cant_mm": 8294.45,
+    "veh_len_mm": 20958.4,
+    "p12_backward_segments": 0,
+    "p12_stringers": [
+      {
+        "side": "L",
+        "z_mm": 50.0,
+        "segments": 27,
+        "length_mm": 7406.995928,
+        "chord_mm": 7406.995925,
+        "reverse_count": 0
+      },
+      {
+        "side": "L",
+        "z_mm": 1300.0,
+        "segments": 27,
+        "length_mm": 7406.995928,
+        "chord_mm": 7406.995925,
+        "reverse_count": 0
+      },
+      {
+        "side": "R",
+        "z_mm": 50.0,
+        "segments": 27,
+        "length_mm": 7406.995928,
+        "chord_mm": 7406.995925,
+        "reverse_count": 0
+      },
+      {
+        "side": "R",
+        "z_mm": 1300.0,
+        "segments": 27,
+        "length_mm": 7406.995928,
+        "chord_mm": 7406.995925,
+        "reverse_count": 0
+      }
+    ],
+    "chord_guard": {
+      "ok": true,
+      "paths": 8,
+      "min_dx_mm": 35.801,
+      "reverse": [],
+      "reason": ""
+    },
+    "p16_roof": {
+      "mode": "bearing",
+      "plates": {
+        "L": {
+          "x_outer_mm": -7099.028111,
+          "sign": 1,
+          "beam_y_mm": 7709.344796,
+          "short_mm": 635.0,
+          "long_mm": [
+            650.0,
+            950.0,
+            1300.0
+          ],
+          "axis_edges": [
+            [
+              1083,
+              1090
+            ],
+            [
+              1090,
+              1086
+            ],
+            [
+              1084,
+              1087
+            ],
+            [
+              1085,
+              1088
+            ],
+            [
+              1089,
+              1090
+            ]
+          ],
+          "post": 149,
+          "cad": {
+            "x_outer": -7099.028111,
+            "y_plate": 7736.344796,
+            "z_limits_mm": [
+              25.0,
+              1290.0
+            ],
+            "notch_z_mm": 675.0,
+            "observed_outline_points": [
+              [
+                15.0,
+                675.0
+              ],
+              [
+                925.0,
+                25.0
+              ],
+              [
+                925.0,
+                1290.0
+              ]
+            ],
+            "profile_vertices_complete": false,
+            "measured_post_z_mm": 1000.0,
+            "short_tube_count": 4,
+            "p17_z_mm": [
+              650.0,
+              950.0,
+              1300.0
+            ],
+            "p20_u_mm": 635.0,
+            "vertical_gaps_mm": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "measurements": [
+              {
+                "name": "桁架3-1/17-方管50×50×5-900-1",
+                "u_mm": 475.0,
+                "z_mm": 650.0,
+                "y_mm": 7709.344796,
+                "gap_mm": 0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3-1/17-方管50×50×5-900-2",
+                "u_mm": 475.0,
+                "z_mm": 950.0,
+                "y_mm": 7709.344796,
+                "gap_mm": 0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3-1/17-方管50×50×5-900-3",
+                "u_mm": 475.0,
+                "z_mm": 1300.0,
+                "y_mm": 7709.344796,
+                "gap_mm": 0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3-1/20-方管50×50×5-600-1",
+                "u_mm": 635.0,
+                "z_mm": 325.0,
+                "y_mm": 7709.344796,
+                "gap_mm": 0.0,
+                "size_mm": [
+                  50.0,
+                  50.0,
+                  600.0
+                ]
+              }
+            ],
+            "area_mm2": 731900
+          },
+          "axis_length_mm": 3500.0,
+          "clear_length_mm": 3300.0
+        },
+        "R": {
+          "x_outer_mm": 13654.028111,
+          "sign": -1,
+          "beam_y_mm": 7709.344796,
+          "short_mm": 655.0,
+          "long_mm": [
+            650.0,
+            950.0,
+            1300.0
+          ],
+          "axis_edges": [
+            [
+              1091,
+              1098
+            ],
+            [
+              1098,
+              1094
+            ],
+            [
+              1092,
+              1095
+            ],
+            [
+              1093,
+              1096
+            ],
+            [
+              1097,
+              1098
+            ]
+          ],
+          "post": 877,
+          "cad": {
+            "x_outer": 13654.028111,
+            "y_plate": 7736.344796,
+            "z_limits_mm": [
+              10.0,
+              1275.0
+            ],
+            "notch_z_mm": 660.0,
+            "observed_outline_points": [
+              [
+                15.0,
+                660.0
+              ],
+              [
+                925.0,
+                10.0
+              ],
+              [
+                925.0,
+                1275.0
+              ]
+            ],
+            "profile_vertices_complete": false,
+            "measured_post_z_mm": 1000.0,
+            "short_tube_count": 4,
+            "p17_z_mm": [
+              650.0,
+              950.0,
+              1300.0
+            ],
+            "p20_u_mm": 655.0,
+            "vertical_gaps_mm": [
+              -0.0,
+              -0.0,
+              -0.0,
+              -0.0
+            ],
+            "measurements": [
+              {
+                "name": "桁架3右-1/17-方管50×50×5-900-4",
+                "u_mm": 475.0,
+                "z_mm": 650.0,
+                "y_mm": 7709.344796,
+                "gap_mm": -0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3右-1/17-方管50×50×5-900-5",
+                "u_mm": 475.0,
+                "z_mm": 950.0,
+                "y_mm": 7709.344796,
+                "gap_mm": -0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3右-1/17-方管50×50×5-900-6",
+                "u_mm": 475.0,
+                "z_mm": 1300.0,
+                "y_mm": 7709.344796,
+                "gap_mm": -0.0,
+                "size_mm": [
+                  900.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "name": "桁架3右-1/20-方管50×50×5-600-1",
+                "u_mm": 655.0,
+                "z_mm": 325.0,
+                "y_mm": 7709.344796,
+                "gap_mm": -0.0,
+                "size_mm": [
+                  50.0,
+                  50.0,
+                  600.0
+                ]
+              }
+            ],
+            "area_mm2": 731900
+          },
+          "axis_length_mm": 3500.0,
+          "clear_length_mm": 3300.0
+        }
+      },
+      "added_tubes": 8,
+      "nominal_wall_mm": 5.0,
+      "weld_verified": false,
+      "wall_independently_measured": false,
+      "axis_length_mm": 7000.0,
+      "clear_length_mm": 6600.0,
+      "line_ids": [
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        1564,
+        1565,
+        1566,
+        1567,
+        1568,
+        1184,
+        1185,
+        1186,
+        1187,
+        1188,
+        1189,
+        1190,
+        1191,
+        1192,
+        1193,
+        1194,
+        1195,
+        1569,
+        1570,
+        1571,
+        1572,
+        1573
+      ],
+      "geometry": {
+        "L": {
+          "x_outer_mm": -7099.028111,
+          "sign": 1,
+          "y_plate_mm": 7736.344796,
+          "z_limits_mm": [
+            25,
+            1290
+          ],
+          "notch_z_mm": 675,
+          "notch_u_mm": 660
+        },
+        "R": {
+          "x_outer_mm": 13654.028111,
+          "sign": -1,
+          "y_plate_mm": 7736.344796,
+          "z_limits_mm": [
+            10,
+            1275
+          ],
+          "notch_z_mm": 660,
+          "notch_u_mm": 660
+        }
+      },
+      "mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "area_mm2": 731900,
+      "blank_mm": [
+        910,
+        1265
+      ],
+      "cutout_mm": [
+        645,
+        650
+      ],
+      "thickness_mm": 4.0,
+      "tsv_sha256": "371b2bdd902bebbc58de80fffc969e855832311a32820aba98a7a76483253c6b",
+      "line_count": 34
+    },
+    "wind_anet_m2": 20.396119597388637,
+    "wind_cx_basis": "legacy research baseline, two-plane coefficient unverified"
+  },
+  "step_map": {
+    "LC1": 1,
+    "LC2": 2,
+    "LC3": 3,
+    "LC4": 4,
+    "LC5": 5,
+    "LC6": 6,
+    "LC7_P35": 7,
+    "LC7_P17": 8,
+    "LC8": 9,
+    "LC9": 10,
+    "LC10": 11
+  },
+  "load_plan": {
+    "steps": {
+      "LC1": {
+        "index": 1,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "L": 5000.0,
+          "R": 5000.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC2": {
+        "index": 2,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "L": 10000.0
+        },
+        "mode": "plate",
+        "loaded_side": "L",
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": 1,
+        "wind_fz_n": 3314.36625,
+        "wind_weights": [
+          1.0,
+          0.7
+        ]
+      },
+      "LC3": {
+        "index": 3,
+        "gravity": true,
+        "factor": 1.25,
+        "zones_n": {
+          "mid": 12500.0,
+          "L": 6250.0,
+          "R": 6250.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 25000.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC4": {
+        "index": 4,
+        "gravity": true,
+        "factor": 1.5,
+        "zones_n": {
+          "mid": 15000.0,
+          "L": 7500.0,
+          "R": 7500.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 30000.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC5": {
+        "index": 5,
+        "gravity": false,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "L": 5000.0,
+          "R": 5000.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC6": {
+        "index": 6,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {},
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 0.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC7_P35": {
+        "index": 7,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "P35": 3500.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 3500.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC7_P17": {
+        "index": 8,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "P17": 3500.0
+        },
+        "mode": "plate",
+        "loaded_side": null,
+        "point": null,
+        "live_n": 3500.0,
+        "wind_direction": 0,
+        "wind_fz_n": 0.0,
+        "wind_weights": [
+          0.0,
+          0.0
+        ]
+      },
+      "LC8": {
+        "index": 9,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "R": 10000.0
+        },
+        "mode": "plate",
+        "loaded_side": "R",
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": 1,
+        "wind_fz_n": 3314.36625,
+        "wind_weights": [
+          1.0,
+          0.7
+        ]
+      },
+      "LC9": {
+        "index": 10,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "L": 10000.0
+        },
+        "mode": "plate",
+        "loaded_side": "L",
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": -1,
+        "wind_fz_n": -3314.36625,
+        "wind_weights": [
+          -0.7,
+          -1.0
+        ]
+      },
+      "LC10": {
+        "index": 11,
+        "gravity": true,
+        "factor": 1.0,
+        "zones_n": {
+          "mid": 10000.0,
+          "R": 10000.0
+        },
+        "mode": "plate",
+        "loaded_side": "R",
+        "point": null,
+        "live_n": 20000.0,
+        "wind_direction": -1,
+        "wind_fz_n": -3314.36625,
+        "wind_weights": [
+          -0.7,
+          -1.0
+        ]
+      }
+    },
+    "patches": {
+      "P35": [
+        892.5,
+        481.0,
+        675.0
+      ],
+      "P17": [
+        -3313.0771,
+        2226.61,
+        675.0
+      ]
+    },
+    "mid_area_mm2": 10083800.0,
+    "wind_cx": 1.3,
+    "wind_q_pa": 125.0,
+    "wind_anet_m2": 20.3961,
+    "wind_cx_basis": "legacy research baseline, two-plane coefficient unverified",
+    "test_load_split": "legacy_scaled",
+    "footprint_mm": 200
+  },
+  "params": {
+    "n1": 4,
+    "n2": 6,
+    "upper_b": 80.0,
+    "upper_h": 80.0,
+    "upper_t": 5.0,
+    "lower_b": 80.0,
+    "lower_h": 80.0,
+    "lower_t": 5.0,
+    "col70_t": 5.0,
+    "web_t": 5.0,
+    "tower_t": 5.0,
+    "t_plate_mid": 4.0,
+    "t_plate_inc": 4.0,
+    "t_plate_kick": 4.0,
+    "plate_mat_ratio": 1.0,
+    "portal_tf": 7.0,
+    "portal_tw": 10.0,
+    "guard_b": 30.0,
+    "guard_t": 3.0,
+    "flange_t": 20.0,
+    "material": "Q355B",
+    "truss_e": 206000.0,
+    "truss_nu": 0.28,
+    "truss_rho": 7.85e-09,
+    "guard_e": 206000.0,
+    "guard_nu": 0.28,
+    "guard_rho": 7.85e-09,
+    "portal_rho": 7.85e-09,
+    "live_total_n": 20000.0,
+    "live_mid_n": 10000.0,
+    "live_end_n": 5000.0,
+    "wind_q_pa": 125.0,
+    "f_stand_n": 3500.0,
+    "bc_mode": 3,
+    "mesh_esize": 150.0,
+    "deck_esize": 75.0,
+    "do_modal": 0,
+    "modal_prestress": 1,
+    "do_fatigue": 0,
+    "fat_work_class": 4,
+    "do_png": 0,
+    "measured_web_override": true,
+    "material_profile": null,
+    "inner_delta_mm": 0.0,
+    "arm_delta_mm": 0.0,
+    "p16_mode": "bearing",
+    "p16_extremes_tsv": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1d_unregistered_20261218\\h18_s1_n46_plate100\\adaptive_body_extremes.tsv",
+    "p16_mesh_mm": 40,
+    "end_load_mode": "plate",
+    "eccentric_ratio": 1,
+    "lc7_footprint_mm": 200,
+    "wind_distribution_mode": "tributary",
+    "wind_cx": 1.3,
+    "full_envelope": true,
+    "test_load_split": "legacy_scaled",
+    "task_limit_mm": 48
+  },
+  "metrics": {
+    "n1_bays": 4.0,
+    "n2_bays": 6.0,
+    "l_span_mm": 4200.0,
+    "l_cant_mm": 8294.45,
+    "l_cant_nom_mm": 8385.85,
+    "n_sup1": 1.0,
+    "n_sup2": 1.0,
+    "n_sup3": 1.0,
+    "n_sup4": 1.0,
+    "n_plat_left": 29.0,
+    "n_plat_right": 29.0,
+    "n_nodes": 14543.0,
+    "n_elems": 14175.0,
+    "n_beams": 5332.0,
+    "mass_tot_kg": 6090.5001,
+    "mass_steel_kg": 4836.3892,
+    "mass_g6_kg": 1254.1109,
+    "lc1_rfy_n": -79727.4022,
+    "lc1_uytip_mm": -12.5358,
+    "lc1_uymid_mm": -0.3432,
+    "lc1_usum_mm": 17.8794,
+    "lc1_smain_mpa": 89.0864,
+    "lc2_rfy_n": -79727.4046,
+    "p16_mesh_lines": 34.0,
+    "lc2_beam_uymin_mm": -31.5849,
+    "lc2_global_uymin_mm": -31.5849,
+    "lc2_rfy1_n": 26553.7337,
+    "lc2_rfy2_n": 4702.9195,
+    "lc2_rfy3_n": 36723.0518,
+    "lc2_rfy4_n": 11747.6983,
+    "p16_l_area_mm2": 731900.0112,
+    "p16_r_area_mm2": 731900.0112,
+    "lc2_p16_l_uymin_mm": -31.0936,
+    "lc2_p16_r_uymin_mm": 4.2886,
+    "lc2_p16_l_top_mpa": 42.6955,
+    "lc2_p16_l_bot_mpa": 42.6955,
+    "lc2_p16_r_top_mpa": 0.8502,
+    "lc2_p16_r_bot_mpa": 0.8502,
+    "lc2_rfz_n": 3314.3662,
+    "lc2_uytip_mm": -31.5849,
+    "lc2_uymid_mm": -0.8537,
+    "lc2_usum_mm": 50.032,
+    "lc2_uzmax_mm": 23.7305,
+    "lc2_smain_mpa": 160.2844,
+    "lc2_sg1_mpa": 96.4933,
+    "lc2_sg2_mpa": 104.1316,
+    "lc2_sg3_mpa": 160.2844,
+    "lc2_sg4_mpa": 51.7916,
+    "lc4_smain_mpa": 100.5626,
+    "lc5_rfy_n": -20000.0004,
+    "lc5_uytip_mm": -3.4745,
+    "lc5_uymid_mm": -0.1999,
+    "lc5_smain_mpa": 23.0004,
+    "lc6_rfy_n": -59727.4026,
+    "lc6_smain_mpa": 66.151,
+    "n_shell_elems": 8469.0,
+    "lc5_mid_fixed_mm": -0.1555,
+    "lc5_left_fixed_mm": -3.4571,
+    "lc5_right_fixed_mm": -3.4745,
+    "lc7_p35_area_mm2": 39999.999,
+    "lc7_p17_area_mm2": 39999.999,
+    "lc7_p35_delta_rfy_n": 3500.0003,
+    "lc7_p17_delta_rfy_n": 3500.0004,
+    "lc7_max": 167.1875,
+    "lc7_p35_mpa": 158.143,
+    "lc7_p35_wrel_mm": 8.2421,
+    "lc7_p17_mpa": 167.1875,
+    "lc7_p17_wrel_mm": 6.7033,
+    "lc7_p11_mpa": 3.0131,
+    "lc7_p18_mpa": 1.3313,
+    "lc7_p16_mpa": 1.0358,
+    "fat_min_nf_k3": 999.0,
+    "fat_min_nf_k4": 999.0,
+    "fat_max_ds_mpa": 0.0,
+    "fat_ctrl_dom": 0.0,
+    "fat_ctrl_life4_1e4": 99999.0,
+    "fat_dom1_nfk4": 999.0,
+    "fat_dom2_nfk4": 999.0,
+    "fat_dom3_nfk4": 999.0,
+    "fat_dom4_nfk4": 999.0,
+    "fat_dom5_nfk4": 999.0,
+    "modal_prestress": 1.0,
+    "f_mode1_hz": 0.0,
+    "f_mode2_hz": 0.0,
+    "f_mode3_hz": 0.0,
+    "lc1_rfz_n": 0.0,
+    "lc1_global_uymin_mm": -12.5358,
+    "lc1_global_usum_mm": 17.8794,
+    "lc1_p16_peak_mpa": 21.8587,
+    "lc2_global_usum_mm": 50.032,
+    "lc2_p16_peak_mpa": 42.6955,
+    "lc3_rfy_n": -84727.4023,
+    "lc3_rfz_n": 0.0,
+    "lc3_uytip_mm": -13.4044,
+    "lc3_usum_mm": 19.2256,
+    "lc3_global_uymin_mm": -13.4356,
+    "lc3_global_usum_mm": 19.2256,
+    "lc3_smain_mpa": 94.8245,
+    "lc3_p16_peak_mpa": 27.0787,
+    "lc4_rfy_n": -89727.4038,
+    "lc4_rfz_n": 0.0,
+    "lc4_uytip_mm": -14.273,
+    "lc4_usum_mm": 20.5797,
+    "lc4_global_uymin_mm": -14.4098,
+    "lc4_global_usum_mm": 20.5797,
+    "lc4_p16_peak_mpa": 32.2988,
+    "lc5_rfz_n": 0.0,
+    "lc5_usum_mm": 5.7226,
+    "lc5_global_uymin_mm": -3.9404,
+    "lc5_global_usum_mm": 5.7226,
+    "lc5_p16_peak_mpa": 20.8802,
+    "lc6_rfz_n": 0.0,
+    "lc6_uytip_mm": -9.0613,
+    "lc6_usum_mm": 12.6254,
+    "lc6_global_uymin_mm": -9.0613,
+    "lc6_global_usum_mm": 12.6254,
+    "lc6_p16_peak_mpa": 1.0358,
+    "lc7_p35_rfy_n": -63227.4029,
+    "lc7_p35_rfz_n": 0.0,
+    "lc7_p35_uytip_mm": -9.1147,
+    "lc7_p35_usum_mm": 12.746,
+    "lc7_p35_global_uymin_mm": -9.4555,
+    "lc7_p35_global_usum_mm": 12.746,
+    "lc7_p35_smain_mpa": 67.6936,
+    "lc7_p35_p16_peak_mpa": 1.0358,
+    "lc7_p17_rfy_n": -63227.4029,
+    "lc7_p17_rfz_n": 0.0,
+    "lc7_p17_uytip_mm": -12.8383,
+    "lc7_p17_usum_mm": 18.1115,
+    "lc7_p17_global_uymin_mm": -14.0013,
+    "lc7_p17_global_usum_mm": 18.1115,
+    "lc7_p17_smain_mpa": 83.2131,
+    "lc7_p17_p16_peak_mpa": 1.0358,
+    "lc8_rfy_n": -79727.4041,
+    "lc8_rfz_n": 3314.3663,
+    "lc8_uytip_mm": -31.8318,
+    "lc8_usum_mm": 50.5822,
+    "lc8_global_uymin_mm": -31.8318,
+    "lc8_global_usum_mm": 50.5822,
+    "lc8_smain_mpa": 157.6229,
+    "lc8_p16_peak_mpa": 33.8457,
+    "lc9_rfy_n": -79727.404,
+    "lc9_rfz_n": -3314.3663,
+    "lc9_uytip_mm": -29.5353,
+    "lc9_usum_mm": 43.2335,
+    "lc9_global_uymin_mm": -29.7477,
+    "lc9_global_usum_mm": 43.2335,
+    "lc9_smain_mpa": 153.4026,
+    "lc9_p16_peak_mpa": 42.7775,
+    "lc10_rfy_n": -79727.4036,
+    "lc10_rfz_n": -3314.3662,
+    "lc10_uytip_mm": -29.7243,
+    "lc10_usum_mm": 43.7974,
+    "lc10_global_uymin_mm": -29.9697,
+    "lc10_global_usum_mm": 43.7974,
+    "lc10_smain_mpa": 152.2427,
+    "lc10_p16_peak_mpa": 33.901
+  },
+  "min_rfy_n": 4320.602157598318,
+  "min_rfy_step": "LC9",
+  "min_rfy_node": 633,
+  "returncode": 0,
+  "ansys_errors": 0,
+  "ansys_warnings": 0,
+  "p16_support_verified": true,
+  "p16_weld_verified": false,
+  "p16": {
+    "roof_csv": {
+      "ok": true,
+      "mode": "bearing",
+      "nodes": 315,
+      "nodes_by_side": {
+        "L": 149,
+        "R": 166
+      },
+      "counts": {
+        "L": [
+          33,
+          25,
+          25,
+          16,
+          14,
+          30,
+          6
+        ],
+        "R": [
+          25,
+          50,
+          25,
+          17,
+          13,
+          30,
+          6
+        ]
+      },
+      "max_axial_interpolation_mm": 19.76180000000022,
+      "max_transverse_mm": 25.000010999999176,
+      "max_vertical_error_mm": 0.00020000000040454324,
+      "max_misregistration_mm": 0.00020399999993969686,
+      "sha256": "a790cfab981acf43a592ac82591c581857bce35788cd6c0055cf05f4aaefdfbc",
+      "weld_verified": false
+    },
+    "plates": {
+      "L": {
+        "area_mm2": 731900.0112,
+        "stress_mpa": 42.6955,
+        "min_uy_mm": -31.09364636,
+        "relative_sag_mm": 1.765814165592733,
+        "sag_node": 13657,
+        "shell_nodes": 561
+      },
+      "R": {
+        "area_mm2": 731900.0112,
+        "stress_mpa": 0.8502,
+        "min_uy_mm": 4.28862261,
+        "relative_sag_mm": 0.0619742092639326,
+        "sag_node": 14270,
+        "shell_nodes": 561
+      }
+    },
+    "rfy_n": [
+      26553.7337,
+      4702.9195,
+      36723.0518,
+      11747.6983
+    ],
+    "rfy_sum_n": 79727.4033,
+    "delta_rfy_error_n": 0.0007000000041443855,
+    "balance_error_n": 0.0004943350068060681,
+    "mid_center_mm": [
+      3277.5,
+      481,
+      675
+    ],
+    "end_center_mm": [
+      -6553.12891028952,
+      7736.344796,
+      833.6434280639431
+    ],
+    "live_zones_n": [
+      10000.0,
+      10000.0,
+      0.0
+    ],
+    "live_force_n": [
+      0.0,
+      -20000.0,
+      0.0
+    ],
+    "live_moment_about_origin_nmm": [
+      15086434.280639432,
+      0.0,
+      32756289.1028952
+    ],
+    "loaded_area_mm2": 731900
+  },
+  "static_stiffness": {
+    "step": "LC5",
+    "mid_mm": 0.1555,
+    "cant_mm": 3.4745,
+    "mid_limit_mm": 5.25,
+    "cant_limit_mm": 20.736125,
+    "mid_ok": true,
+    "cant_ok": true,
+    "ok": true
+  },
+  "combined_response": {
+    "steps": [
+      "LC2",
+      "LC8",
+      "LC9",
+      "LC10"
+    ],
+    "beam_tip_down_mm": {
+      "step": "LC8",
+      "value": 31.8318
+    },
+    "beam_usum_mm": {
+      "step": "LC8",
+      "value": 50.5822
+    },
+    "global_down_mm": {
+      "step": "LC8",
+      "value": 31.8318
+    },
+    "global_usum_mm": {
+      "step": "LC8",
+      "value": 50.5822
+    }
+  },
+  "task_specific": {
+    "limit_mm": 48,
+    "quantity": "global_down_mm",
+    "step": "LC8",
+    "value": 31.8318,
+    "ok": true
+  },
+  "stress_combinations": {
+    "A": {
+      "n": 1.48,
+      "steps": [
+        "LC1"
+      ],
+      "control_step": "LC1",
+      "peak_mpa": 89.0864,
+      "limit_mpa": 239.9,
+      "ok": true
+    },
+    "B": {
+      "n": 1.34,
+      "steps": [
+        "LC2",
+        "LC8",
+        "LC9",
+        "LC10"
+      ],
+      "control_step": "LC2",
+      "peak_mpa": 160.2844,
+      "limit_mpa": 264.9,
+      "ok": true
+    },
+    "C": {
+      "n": 1.22,
+      "steps": [
+        "LC3",
+        "LC4"
+      ],
+      "control_step": "LC4",
+      "peak_mpa": 100.5626,
+      "limit_mpa": 291.0,
+      "ok": true
+    }
+  },
+  "combo_a_conservative_screen_ok": true,
+  "lc7_max": 167.1875,
+  "overall_pass": false,
+  "violations": [
+    "FATIGUE_ESTIMATED",
+    "MODAL_NOT_RUN"
+  ],
+  "modal_status": "NOT_RUN",
+  "fatigue_status": "ESTIMATED",
+  "max_abs_residual": [
+    0.00022325076861307025,
+    0.000401803947170265,
+    6.487151449618977e-05,
+    0.5168884620070457,
+    1.1300557334907353,
+    1.6844396442174911
+  ],
+  "max_force_error_n": 0.000401803947170265,
+  "max_moment_error_nmm": 1.6844396442174911,
+  "max_ems_error_mpa": 4.743156432596152e-05,
+  "fea_post_audit": {
+    "ok": true,
+    "failures": [],
+    "origin_mm": [
+      3277.5,
+      0.0,
+      675.0
+    ],
+    "component_order": [
+      "FX_N",
+      "FY_N",
+      "FZ_N",
+      "MX_Nmm",
+      "MY_Nmm",
+      "MZ_Nmm"
+    ],
+    "max_abs_residual": [
+      0.00022325076861307025,
+      0.000401803947170265,
+      6.487151449618977e-05,
+      0.5168884620070457,
+      1.1300557334907353,
+      1.6844396442174911
+    ],
+    "max_force_error_n": 0.000401803947170265,
+    "max_moment_error_nmm": 1.6844396442174911,
+    "gravity": [
+      0.0,
+      -59727.403017336925,
+      0.0,
+      310933.0404532138,
+      0.0,
+      28661.62385616142
+    ],
+    "max_ems_error_mpa": 4.743156432596152e-05,
+    "ems_indices": [
+      30,
+      31,
+      33,
+      35,
+      36,
+      38
+    ],
+    "main_sections": [
+      11,
+      12,
+      18,
+      13,
+      19,
+      21,
+      22,
+      23,
+      14
+    ],
+    "steps": {
+      "LC1": {
+        "index": 1,
+        "reactions": [
+          0.00016348537610610947,
+          79727.40303586028,
+          -2.9047646648905356e-05,
+          -1822367.6245614868,
+          0.18850511452183127,
+          -28662.679499916732
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              1129.113126493823,
+              19321.81394111939,
+              1675.1036518182968,
+              11450.830554429424,
+              40806.818264399015,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              19394.447609998806,
+              970.1063726733079,
+              9814.444097147818,
+              -81284.46866709371,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              20462.42946043135,
+              -1321.6833131079159,
+              -146168.55612129223,
+              17429.520390766033,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -1129.112963008447,
+              20548.712024310727,
+              -1323.5267404313354,
+              -148420.38789565238,
+              70727.84010577998,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -79727.40301733692,
+          0.0,
+          1822367.3210926428,
+          0.0,
+          28661.623856198672
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          0.0,
+          1511434.280639429,
+          0.0,
+          3.725290298461914e-08
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "L": [
+            0.0,
+            -5000.0,
+            0.0,
+            793217.1403197162,
+            0.0,
+            49153144.551447585
+          ],
+          "R": [
+            0.0,
+            -5000.0,
+            0.0,
+            718217.1403197173,
+            0.0,
+            -49153144.55144762
+          ]
+        },
+        "residual": [
+          0.00016348537610610947,
+          1.852335117291659e-05,
+          -2.9047646648905356e-05,
+          -0.303468843922019,
+          0.18850511452183127,
+          -1.0556437180603098
+        ],
+        "incremental_residual": [
+          4.120066296309233e-05,
+          5.494468496181071e-06,
+          -8.998740213428391e-06,
+          -0.08742569340392947,
+          0.04452483239583671,
+          -0.2634640149772167
+        ],
+        "delta_rfy_n": 20000.00000549447,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.3057795375516357,
+              0.12841048422136492,
+              0.009648527675224245
+            ],
+            "uy_mm": 0.12841048422136492,
+            "usum_mm": 0.33178829414184763,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -6.835003489932828,
+              -12.367407743724756,
+              1.1707056399093054
+            ],
+            "uy_mm": -12.367407743724756,
+            "usum_mm": 14.178878612296971,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              6.140085864906788,
+              -12.53581333884465,
+              1.2899551891018557
+            ],
+            "uy_mm": -12.53581333884465,
+            "usum_mm": 14.01824721156944,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              6.140085864906788,
+              -12.53581333884465,
+              1.2899551891018557
+            ],
+            "uy_mm": -12.53581333884465,
+            "usum_mm": 14.01824721156944,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              12.469435297439338,
+              -12.401068050939983,
+              3.2248338707375024
+            ],
+            "uy_mm": -12.401068050939983,
+            "usum_mm": 17.879397611075333,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -12.371517224011642,
+                -12.244271689169661,
+                3.4742300190408493
+              ],
+              "uy_mm": -12.244271689169661,
+              "usum_mm": 17.749560609981955,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                12.469435297439338,
+                -12.401068050939983,
+                3.2248338707375024
+              ],
+              "uy_mm": -12.401068050939983,
+              "usum_mm": 17.879397611075333,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 89.08642959594727,
+          "apdl_mpa": 89.0864,
+          "abs_error_mpa": 2.959594726803516e-05,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -5.903802871704102,
+            -82.09405517578125,
+            1.088571548461914
+          ]
+        },
+        "max_u_error_mm": 1.3338844649268822e-05
+      },
+      "LC2": {
+        "index": 2,
+        "reactions": [
+          0.00018520043522585183,
+          79727.4032347113,
+          -3314.366248531348,
+          -12600525.172928285,
+          1678.4019089117646,
+          -98334952.04224274
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              5440.6556065201,
+              26553.733679490768,
+              2260.0985888407236,
+              -174490.2100489478,
+              -151345.03918154078,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              4702.919532488748,
+              -2474.2354796857244,
+              -154748.03193450475,
+              85778.4368040151,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              11747.6982652853,
+              -860.7776172489858,
+              -201591.19923867984,
+              302410.51242905285,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -5440.655421319665,
+              36723.05175744648,
+              -2239.4517404373614,
+              -450180.3844483714,
+              62833.550439273604,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -79727.40301733692,
+          3314.36625,
+          12600525.055577919,
+          -1678.7848066310114,
+          98334950.7267514
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          3314.36625,
+          12289592.015124705,
+          -1678.7848066310114,
+          98306289.10289524
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "L": [
+            0.0,
+            -10000.0,
+            0.0,
+            1586434.2806394324,
+            0.0,
+            98306289.10289517
+          ],
+          "wind_1": [
+            0.0,
+            0.0,
+            1949.627205882353,
+            6295975.137932507,
+            -987.5204744851796,
+            0.0
+          ],
+          "wind_2": [
+            0.0,
+            0.0,
+            1364.739044117647,
+            4407182.596552771,
+            -691.2643321458318,
+            0.0
+          ]
+        },
+        "residual": [
+          0.00018520043522585183,
+          0.00021737437054980546,
+          1.4686520444229245e-06,
+          -0.11735036596655846,
+          -0.3828977192467846,
+          -1.315491333603859
+        ],
+        "incremental_residual": [
+          6.291572208283469e-05,
+          0.00020434548787306994,
+          2.1517558707273565e-05,
+          0.09869278408586979,
+          -0.5268780013727792,
+          -0.5233116298913956
+        ],
+        "delta_rfy_n": 20000.000204345488,
+        "points": {
+          "midspan": {
+            "node": 1440,
+            "xyz_mm": [
+              3277.5000000000005,
+              454.0,
+              470.0
+            ],
+            "u_mm": [
+              -1.3609337682404539,
+              0.10409646473083926,
+              8.684521416028571e-05
+            ],
+            "uy_mm": 0.10409646473083926,
+            "usum_mm": 1.3649090823379817,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -19.419199643176636,
+              -31.58494731861482,
+              10.036702696211234
+            ],
+            "uy_mm": -31.58494731861482,
+            "usum_mm": 38.4115817548999,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -5.486350554190024,
+              4.652543111104976,
+              8.377829892522685
+            ],
+            "uy_mm": 4.652543111104976,
+            "usum_mm": 11.042383506842997,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -19.419199643176636,
+              -31.58494731861482,
+              10.036702696211234
+            ],
+            "uy_mm": -31.58494731861482,
+            "usum_mm": 38.4115817548999,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 2790,
+            "xyz_mm": [
+              -7099.025000000001,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              -32.84246900764102,
+              -31.23348734317028,
+              21.190693293038546
+            ],
+            "uy_mm": -31.23348734317028,
+            "usum_mm": 50.03202958479166,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -32.84246900764102,
+                -31.23348734317028,
+                21.190693293038546
+              ],
+              "uy_mm": -31.23348734317028,
+              "usum_mm": 50.03202958479166,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3275,
+              "xyz_mm": [
+                12704.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -7.010697296106135,
+                4.199036872278668,
+                12.524719696690164
+              ],
+              "uy_mm": 4.199036872278668,
+              "usum_mm": 14.954945359747866,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 160.28444743156433,
+          "apdl_mpa": 160.2844,
+          "abs_error_mpa": 4.743156432596152e-05,
+          "element": 1324,
+          "section": 13,
+          "end": "J",
+          "components_mpa": [
+            -12.423526763916016,
+            -145.58432006835938,
+            2.2766005992889404
+          ]
+        },
+        "max_u_error_mm": 4.73186148184368e-05
+      },
+      "LC3": {
+        "index": 3,
+        "reactions": [
+          0.00017378522170474753,
+          84727.40303723406,
+          -3.129736637674796e-05,
+          -2200226.216577811,
+          0.19963661907240748,
+          -28662.745366729796
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              1355.3836539713884,
+              20435.272335083504,
+              1871.5849858714878,
+              15918.074764489953,
+              41228.1425060922,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              20526.162549017583,
+              1020.6671324200555,
+              14710.256699261306,
+              -88112.61568437063,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              21830.71450641689,
+              -1442.5060600620973,
+              -167384.27850530096,
+              29141.47000152066,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -1355.3834801861667,
+              21935.253646716083,
+              -1449.7460895268125,
+              -170410.3129397395,
+              75787.58799762066,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -84727.40301733692,
+          0.0,
+          2200225.8912525,
+          0.0,
+          28661.623856206123
+        ],
+        "live_and_wind": [
+          0.0,
+          -25000.0,
+          0.0,
+          1889292.8507992863,
+          0.0,
+          4.470348358154297e-08
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -12500.0,
+            0.0,
+            -5.6843418860808015e-09,
+            0.0,
+            9.094947017729282e-08
+          ],
+          "L": [
+            0.0,
+            -6250.0,
+            0.0,
+            991521.4253996453,
+            0.0,
+            61441430.689309485
+          ],
+          "R": [
+            0.0,
+            -6250.0,
+            0.0,
+            897771.4253996467,
+            0.0,
+            -61441430.68930953
+          ]
+        },
+        "residual": [
+          0.00017378522170474753,
+          1.9897139281965792e-05,
+          -3.129736637674796e-05,
+          -0.3253253111615777,
+          0.19963661907240748,
+          -1.1215105236733507
+        ],
+        "incremental_residual": [
+          5.1500508561730385e-05,
+          6.868256605230272e-06,
+          -1.1248459941270994e-05,
+          -0.10928216064348817,
+          0.05565633694641292,
+          -0.32933082059025764
+        ],
+        "delta_rfy_n": 25000.000006868257,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.3243376526755072,
+              0.08953378054377883,
+              0.008828832108798004
+            ],
+            "uy_mm": 0.08953378054377883,
+            "usum_mm": 0.33658454967203233,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -7.320347546892339,
+              -13.231681948656966,
+              1.415147247830993
+            ],
+            "uy_mm": -13.231681948656966,
+            "usum_mm": 15.187742990015039,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              6.572158107827389,
+              -13.404429320035057,
+              1.5508362753405938
+            ],
+            "uy_mm": -13.404429320035057,
+            "usum_mm": 15.009233183044664,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 13566,
+            "xyz_mm": [
+              -6856.381052176471,
+              7736.3447959999985,
+              1136.25
+            ],
+            "u_mm": [
+              -10.787786787179094,
+              -13.435607543050418,
+              3.3505951935885023
+            ],
+            "uy_mm": -13.435607543050418,
+            "usum_mm": 17.553301170087853,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              13.368645707396613,
+              -13.260937256859647,
+              3.8793840058055644
+            ],
+            "uy_mm": -13.260937256859647,
+            "usum_mm": 19.22557581048646,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -13.258975318308295,
+                -13.100687919810124,
+                4.199296140733045
+              ],
+              "uy_mm": -13.100687919810124,
+              "usum_mm": 19.106609812872165,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                13.368645707396613,
+                -13.260937256859647,
+                3.8793840058055644
+              ],
+              "uy_mm": -13.260937256859647,
+              "usum_mm": 19.22557581048646,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 94.82450866699219,
+          "apdl_mpa": 94.8245,
+          "abs_error_mpa": 8.666992187045253e-06,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -6.321408271789551,
+            -87.42053985595703,
+            1.0825605392456055
+          ]
+        },
+        "max_u_error_mm": 2.4189513538885876e-05
+      },
+      "LC4": {
+        "index": 4,
+        "reactions": [
+          0.00018408514733891934,
+          89727.40303860765,
+          -3.35470672325755e-05,
+          -2578084.8085940536,
+          0.21076782047748566,
+          -28662.811232462525
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              1581.654181449092,
+              21548.73072904753,
+              2068.0663199246324,
+              20385.318974549366,
+              41649.466747780796,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              21657.87748803641,
+              1071.2278921668521,
+              19606.069301375348,
+              -94940.76270165708,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              23198.99955240254,
+              -1563.3288070162816,
+              -188600.00088931076,
+              40853.41961227312,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -1581.6539973639447,
+              23321.795269121165,
+              -1575.96543862227,
+              -192400.23798382544,
+              80847.33588946046,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -89727.40301733692,
+          0.0,
+          2578084.4614123576,
+          0.0,
+          28661.623856221024
+        ],
+        "live_and_wind": [
+          0.0,
+          -30000.0,
+          0.0,
+          2267151.420959144,
+          0.0,
+          5.960464477539063e-08
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -15000.0,
+            0.0,
+            -6.821210263296962e-09,
+            0.0,
+            1.0913936421275139e-07
+          ],
+          "L": [
+            0.0,
+            -7500.0,
+            0.0,
+            1189825.7104795743,
+            0.0,
+            73729716.82717139
+          ],
+          "R": [
+            0.0,
+            -7500.0,
+            0.0,
+            1077325.7104795761,
+            0.0,
+            -73729716.82717143
+          ]
+        },
+        "residual": [
+          0.00018408514733891934,
+          2.1270723664201796e-05,
+          -3.35470672325755e-05,
+          -0.34718169597908854,
+          0.21076782047748566,
+          -1.1873762415016245
+        ],
+        "incremental_residual": [
+          6.18004341959022e-05,
+          8.241840987466276e-06,
+          -1.3498160797098535e-05,
+          -0.131138545460999,
+          0.0667875383514911,
+          -0.3951965384185314
+        ],
+        "delta_rfy_n": 30000.00000824184,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.3428957677993702,
+              0.05065707686619565,
+              0.00800913654237163
+            ],
+            "uy_mm": 0.05065707686619565,
+            "usum_mm": 0.3467099555529111,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -7.805691603851755,
+              -14.095956153589034,
+              1.6595888557527154
+            ],
+            "uy_mm": -14.095956153589034,
+            "usum_mm": 16.198118300237375,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              7.004230350748043,
+              -14.273045301225581,
+              1.8117173615793079
+            ],
+            "uy_mm": -14.273045301225581,
+            "usum_mm": 16.00191815925283,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 13566,
+            "xyz_mm": [
+              -6856.381052176471,
+              7736.3447959999985,
+              1136.25
+            ],
+            "u_mm": [
+              -11.493655200735711,
+              -14.409775196500089,
+              3.929516643095649
+            ],
+            "uy_mm": -14.409775196500089,
+            "usum_mm": 18.846401039334644,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              14.267856117354087,
+              -14.12080646277942,
+              4.533934140873465
+            ],
+            "uy_mm": -14.12080646277942,
+            "usum_mm": 20.579734015253198,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -14.146433412604779,
+                -13.957104150450451,
+                4.924362262425262
+              ],
+              "uy_mm": -13.957104150450451,
+              "usum_mm": 20.47368257679551,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                14.267856117354087,
+                -14.12080646277942,
+                4.533934140873465
+              ],
+              "uy_mm": -14.12080646277942,
+              "usum_mm": 20.579734015253198,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 100.56258010864258,
+          "apdl_mpa": 100.5626,
+          "abs_error_mpa": 1.9891357425194656e-05,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -6.739013671875,
+            -92.74701690673828,
+            1.0765495300292969
+          ]
+        },
+        "max_u_error_mm": 3.401525319901566e-05
+      },
+      "LC5": {
+        "index": 5,
+        "reactions": [
+          4.12005465477705e-05,
+          20000.000005494538,
+          -8.998756186429091e-06,
+          -1511434.3680651537,
+          0.044524979777634144,
+          -0.26346443220973015
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              905.0821099112745,
+              4453.8335758561225,
+              785.9253362126881,
+              17868.97684023995,
+              1685.2969667661437,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              4526.859756075244,
+              202.2430389871564,
+              19583.25040845659,
+              -27312.588069125206,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              5473.140183942397,
+              -483.2909878167299,
+              -84862.88953603586,
+              46847.7984430088,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -905.082068710728,
+              5546.166489620772,
+              -504.87739638187077,
+              -87959.70017634719,
+              20238.991567361205,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -20000.0,
+          0.0,
+          1511434.280639429,
+          0.0,
+          3.725290298461914e-08
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          0.0,
+          1511434.280639429,
+          0.0,
+          3.725290298461914e-08
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "L": [
+            0.0,
+            -5000.0,
+            0.0,
+            793217.1403197162,
+            0.0,
+            49153144.551447585
+          ],
+          "R": [
+            0.0,
+            -5000.0,
+            0.0,
+            718217.1403197173,
+            0.0,
+            -49153144.55144762
+          ]
+        },
+        "residual": [
+          4.12005465477705e-05,
+          5.4945376177784055e-06,
+          -8.998756186429091e-06,
+          -0.08742572460323572,
+          0.044524979777634144,
+          -0.26346439495682716
+        ],
+        "incremental_residual": [
+          4.12005465477705e-05,
+          5.4945376177784055e-06,
+          -8.998756186429091e-06,
+          -0.08742572460323572,
+          0.044524979777634144,
+          -0.26346439495682716
+        ],
+        "delta_rfy_n": 20000.000005494538,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.0742324604954659,
+              -0.15550681471034006,
+              -0.0032787822657055587
+            ],
+            "uy_mm": -0.15550681471034006,
+            "usum_mm": 0.17234725998899098,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -1.941376227837839,
+              -3.4570968197285117,
+              0.9777664316868314
+            ],
+            "uy_mm": -3.4570968197285117,
+            "usum_mm": 4.083685501348564,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              1.7282889716825107,
+              -3.4744639247619165,
+              1.0435243449548801
+            ],
+            "uy_mm": -3.4744639247619165,
+            "usum_mm": 4.018435689746059,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 13611,
+            "xyz_mm": [
+              -6742.557522764706,
+              7736.344795999999,
+              1136.25
+            ],
+            "u_mm": [
+              -2.8234736542267957,
+              -3.9403788028386444,
+              2.3634778944844608
+            ],
+            "uy_mm": -3.9403788028386444,
+            "usum_mm": 5.393015514875664,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 2790,
+            "xyz_mm": [
+              -7099.025000000001,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              -3.5498323771862226,
+              -3.4256649225615523,
+              2.900264486768833
+            ],
+            "uy_mm": -3.4256649225615523,
+            "usum_mm": 5.72258893867109,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -3.5498323771862226,
+                -3.4256649225615523,
+                2.900264486768833
+              ],
+              "uy_mm": -3.4256649225615523,
+              "usum_mm": 5.72258893867109,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                3.596841639829684,
+                -3.43947682367892,
+                2.6182005402718955
+              ],
+              "uy_mm": -3.43947682367892,
+              "usum_mm": 5.623365955699235,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 23.000387066975236,
+          "apdl_mpa": 23.0004,
+          "abs_error_mpa": 1.2933024763128742e-05,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -1.6704214811325073,
+            -21.30592155456543,
+            -0.024044031277298927
+          ]
+        },
+        "max_u_error_mm": 3.607523808346613e-05
+      },
+      "LC6": {
+        "index": 6,
+        "reactions": [
+          0.00012228471314301714,
+          59727.40303036581,
+          -2.0048906435476965e-05,
+          -310933.25649636425,
+          0.14398028212599456,
+          -28662.416035864502
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              224.03101658240485,
+              14867.98036526332,
+              889.1783156056088,
+              -6418.146285810046,
+              39121.521297632666,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              14867.587853923518,
+              767.8633336861404,
+              -9768.80631130988,
+              -53971.88059796626,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              14989.28927648894,
+              -838.3923252911901,
+              -61305.66658525742,
+              -29418.278052243244,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -224.0308942976917,
+              15002.545534690025,
+              -818.6493440494656,
+              -60460.687719304275,
+              50488.848538418926,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -59727.403017336925,
+          0.0,
+          310933.0404532138,
+          0.0,
+          28661.62385616142
+        ],
+        "live_and_wind": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "by_zone": {},
+        "residual": [
+          0.00012228471314301714,
+          1.302888267673552e-05,
+          -2.0048906435476965e-05,
+          -0.21604315045988187,
+          0.14398028212599456,
+          -0.792179703083093
+        ],
+        "incremental_residual": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_rfy_n": 0.0,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.23154707705617142,
+              0.28391729893170525,
+              0.012927309940929659
+            ],
+            "uy_mm": 0.28391729893170525,
+            "usum_mm": 0.3665926852355905,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -4.893627262095001,
+              -8.910310923996262,
+              0.19293920822245103
+            ],
+            "uy_mm": -8.910310923996262,
+            "usum_mm": 10.167519563820669,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              4.411796893224257,
+              -9.061349414082702,
+              0.24643084414700833
+            ],
+            "uy_mm": -9.061349414082702,
+            "usum_mm": 10.081306125304753,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              4.411796893224257,
+              -9.061349414082702,
+              0.24643084414700833
+            ],
+            "uy_mm": -9.061349414082702,
+            "usum_mm": 10.081306125304753,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              8.872593657609624,
+              -8.961591227261037,
+              0.6066333304656504
+            ],
+            "uy_mm": -8.961591227261037,
+            "usum_mm": 12.625412450102704,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -8.821684846825429,
+                -8.81860676660812,
+                0.5739655322719659
+              ],
+              "uy_mm": -8.81860676660812,
+              "usum_mm": 12.486768407919325,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                8.872593657609624,
+                -8.961591227261037,
+                0.6066333304656504
+              ],
+              "uy_mm": -8.961591227261037,
+              "usum_mm": 12.625412450102704,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 66.15097415447235,
+          "apdl_mpa": 66.151,
+          "abs_error_mpa": 2.5845527645174116e-05,
+          "element": 1288,
+          "section": 13,
+          "end": "J",
+          "components_mpa": [
+            -4.229781150817871,
+            -60.88176345825195,
+            1.0394295454025269
+          ]
+        },
+        "max_u_error_mm": 4.941408270298098e-05
+      },
+      "LC7_P35": {
+        "index": 7,
+        "reactions": [
+          0.0001230171401402913,
+          63227.403032102164,
+          -1.9722802562682773e-05,
+          -310933.25493334606,
+          0.14036377845332026,
+          -8376162.426253732
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              230.9562474635677,
+              16735.227051303726,
+              1444.7132535318158,
+              85161.79008503977,
+              46278.872880480405,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              14748.831227675542,
+              762.718283818237,
+              -9899.110620276388,
+              -54065.569261896555,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              14870.545901172272,
+              -833.820089567662,
+              -60771.87284798037,
+              -29731.786793297448,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -230.95612444642757,
+              16872.798851950625,
+              -1373.6114675051933,
+              -150405.69150317908,
+              50681.93184803933,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -63227.403017336925,
+          0.0,
+          310933.0404532134,
+          0.0,
+          8376161.623856162
+        ],
+        "live_and_wind": [
+          0.0,
+          -3500.0,
+          0.0,
+          -3.979039320256561e-10,
+          0.0,
+          8347500.0
+        ],
+        "by_zone": {
+          "P35": [
+            0.0,
+            -3500.0,
+            0.0,
+            -3.979039320256561e-10,
+            0.0,
+            8347500.0
+          ]
+        },
+        "residual": [
+          0.0001230171401402913,
+          1.4765239029657096e-05,
+          -1.9722802562682773e-05,
+          -0.21448013267945498,
+          0.14036377845332026,
+          -0.8023975705727935
+        ],
+        "incremental_residual": [
+          7.324269972741604e-07,
+          1.7363563529215753e-06,
+          3.261038727941923e-07,
+          0.001563017789976584,
+          -0.0036165036726742983,
+          -0.01021786779165268
+        ],
+        "delta_rfy_n": 3500.0000017363564,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.24315454741442913,
+              0.2977751198774551,
+              0.012949784452677509
+            ],
+            "uy_mm": 0.2977751198774551,
+            "usum_mm": 0.3846580986586912,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -4.996132611798207,
+              -9.114689031829602,
+              0.19340924390561476
+            ],
+            "uy_mm": -9.114689031829602,
+            "usum_mm": 10.395975392297567,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              4.325421322880187,
+              -8.939160199178007,
+              0.24649998033438503
+            ],
+            "uy_mm": -8.939160199178007,
+            "usum_mm": 9.933711135688394,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 5470,
+            "xyz_mm": [
+              859.1666666666667,
+              481.0,
+              708.3333333333334
+            ],
+            "u_mm": [
+              -0.2414081103712295,
+              -9.455539195905489,
+              0.009336894413585085
+            ],
+            "uy_mm": -9.455539195905489,
+            "usum_mm": 9.458624981394248,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 2790,
+            "xyz_mm": [
+              -7099.025000000001,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              -8.986187582764595,
+              -9.021126465774774,
+              0.5729494360240601
+            ],
+            "uy_mm": -9.021126465774774,
+            "usum_mm": 12.746001766843396,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -8.986187582764595,
+                -9.021126465774774,
+                0.5729494360240601
+              ],
+              "uy_mm": -9.021126465774774,
+              "usum_mm": 12.746001766843396,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                8.734047765295538,
+                -8.840966964343766,
+                0.6073998483039256
+              ],
+              "uy_mm": -8.840966964343766,
+              "usum_mm": 12.442476514215384,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 67.69362437725067,
+          "apdl_mpa": 67.6936,
+          "abs_error_mpa": 2.437725066783969e-05,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -4.3040361404418945,
+            -62.51140594482422,
+            0.8781822919845581
+          ]
+        },
+        "max_u_error_mm": 3.919590548839835e-05
+      },
+      "LC7_P17": {
+        "index": 8,
+        "reactions": [
+          0.0001343149269814603,
+          63227.403070413755,
+          -1.4039824804967793e-05,
+          -310933.2257557642,
+          0.048663180321455,
+          -23095682.557951476
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              252.55837597654318,
+              18494.831209169708,
+              1070.184952525386,
+              3124.785186346129,
+              43566.324122641505,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              12994.525255008874,
+              674.8760710627037,
+              -17226.37034956789,
+              -55169.94644568762,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              13120.20424259051,
+              -754.4053572501778,
+              -48486.1984757741,
+              -34205.50175412951,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -252.5582416616162,
+              18617.842363644664,
+              -990.6556803777368,
+              -80479.59622857209,
+              52739.917142354374,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -63227.403017336925,
+          0.0,
+          310933.0404532138,
+          0.0,
+          23095681.473856162
+        ],
+        "live_and_wind": [
+          0.0,
+          -3500.0,
+          0.0,
+          0.0,
+          0.0,
+          23067019.85
+        ],
+        "by_zone": {
+          "P17": [
+            0.0,
+            -3500.0,
+            0.0,
+            0.0,
+            0.0,
+            23067019.85
+          ]
+        },
+        "residual": [
+          0.0001343149269814603,
+          5.3076830226927996e-05,
+          -1.4039824804967793e-05,
+          -0.18530255038058385,
+          0.048663180321455,
+          -1.0840953141450882
+        ],
+        "incremental_residual": [
+          1.203021383844316e-05,
+          4.0047947550192475e-05,
+          6.009081630509172e-06,
+          0.03074060007929802,
+          -0.09531710180453956,
+          -0.2919156104326248
+        ],
+        "delta_rfy_n": 3500.0000400479476,
+        "points": {
+          "midspan": {
+            "node": 1441,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.6666666666666
+            ],
+            "u_mm": [
+              -0.4667280935411905,
+              0.32892687716417146,
+              0.013907513766206588
+            ],
+            "uy_mm": 0.32892687716417146,
+            "usum_mm": 0.5711579665562982,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -7.4458685076742865,
+              -12.838286015392805,
+              0.1937027447668102
+            ],
+            "uy_mm": -12.838286015392805,
+            "usum_mm": 14.842508763680632,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              2.3999206085298095,
+              -6.167636450362087,
+              0.2452059909571911
+            ],
+            "uy_mm": -6.167636450362087,
+            "usum_mm": 6.622649340640227,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 8462,
+            "xyz_mm": [
+              -3279.7437666666665,
+              2226.6100000000015,
+              708.3333333333334
+            ],
+            "u_mm": [
+              -2.896095368720126,
+              -14.001273482583384,
+              0.035461161173063034
+            ],
+            "uy_mm": -14.001273482583384,
+            "usum_mm": 14.297702088544387,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 2790,
+            "xyz_mm": [
+              -7099.025000000001,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              -12.898876963066831,
+              -12.700823893902584,
+              0.5769600040739897
+            ],
+            "uy_mm": -12.700823893902584,
+            "usum_mm": 18.111455969594605,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -12.898876963066831,
+                -12.700823893902584,
+                0.5769600040739897
+              ],
+              "uy_mm": -12.700823893902584,
+              "usum_mm": 18.111455969594605,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                5.638182271461416,
+                -6.104578713468659,
+                0.6035617111995936
+              ],
+              "uy_mm": -6.104578713468659,
+              "usum_mm": 8.331822569785237,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 83.21309471130371,
+          "apdl_mpa": 83.2131,
+          "abs_error_mpa": 5.2886962862430664e-06,
+          "element": 1325,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -5.328348159790039,
+            -75.49357604980469,
+            2.3911705017089844
+          ]
+        },
+        "max_u_error_mm": 4.4030405394579475e-05
+      },
+      "LC8": {
+        "index": 9,
+        "reactions": [
+          0.00010370247764512897,
+          79727.40283290751,
+          -3314.3663134028257,
+          -12450525.572466385,
+          1679.5319644557312,
+          98277627.05323106
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              4463.414133760722,
+              4701.187327135054,
+              584.546623900942,
+              -139635.49755428152,
+              -252904.41570954176,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              26658.79496488526,
+              -832.0221501599782,
+              -184658.88571663862,
+              -5622.248593853263,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              36604.341464242556,
+              -2227.7430179677895,
+              -456330.13452627184,
+              322387.00766436674,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              -4463.414030058244,
+              11763.079076644639,
+              -839.1477691760003,
+              -189880.2366840465,
+              72583.75119059633,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -79727.40301733692,
+          3314.36625,
+          12450525.055577923,
+          -1678.7848066310114,
+          -98277627.47903901
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          3314.36625,
+          12139592.015124708,
+          -1678.7848066310114,
+          -98306289.10289517
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "R": [
+            0.0,
+            -10000.0,
+            0.0,
+            1436434.2806394347,
+            0.0,
+            -98306289.10289524
+          ],
+          "wind_1": [
+            0.0,
+            0.0,
+            1949.627205882353,
+            6295975.137932507,
+            -987.5204744851796,
+            0.0
+          ],
+          "wind_2": [
+            0.0,
+            0.0,
+            1364.739044117647,
+            4407182.596552771,
+            -691.2643321458318,
+            0.0
+          ]
+        },
+        "residual": [
+          0.00010370247764512897,
+          -0.00018442941654939204,
+          -6.340282561723143e-05,
+          -0.5168884620070457,
+          0.7471578247198067,
+          -0.4258079528808594
+        ],
+        "incremental_residual": [
+          -1.8582235497888178e-05,
+          -0.00019745829922612756,
+          -4.335391895438079e-05,
+          -0.3008453119546175,
+          0.6031775425938122,
+          0.366371750831604
+        ],
+        "delta_rfy_n": 19999.9998025417,
+        "points": {
+          "midspan": {
+            "node": 1440,
+            "xyz_mm": [
+              3277.5000000000005,
+              454.0,
+              470.0
+            ],
+            "u_mm": [
+              0.7836763242197476,
+              0.10685750192392399,
+              -0.0026727471123843627
+            ],
+            "uy_mm": 0.10685750192392399,
+            "usum_mm": 0.790932519521813,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              4.76562903630959,
+              4.8003547781636735,
+              7.355450864275399
+            ],
+            "uy_mm": 4.8003547781636735,
+            "usum_mm": 9.992861628418838,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              18.66554400288398,
+              -31.831783971824127,
+              10.947191152724194
+            ],
+            "uy_mm": -31.831783971824127,
+            "usum_mm": 38.49033642210419,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              18.66554400288398,
+              -31.831783971824127,
+              10.947191152724194
+            ],
+            "uy_mm": -31.831783971824127,
+            "usum_mm": 38.49033642210419,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              33.13333174607759,
+              -31.465099027426945,
+              21.69543820137954
+            ],
+            "uy_mm": -31.465099027426945,
+            "usum_mm": 50.58223174348178,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2788,
+              "xyz_mm": [
+                -6149.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                6.828338478844095,
+                4.185697005676601,
+                11.706713511994032
+              ],
+              "uy_mm": 4.185697005676601,
+              "usum_mm": 14.184266179711116,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                33.13333174607759,
+                -31.465099027426945,
+                21.69543820137954
+              ],
+              "uy_mm": -31.465099027426945,
+              "usum_mm": 50.58223174348178,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 157.62294536828995,
+          "apdl_mpa": 157.6229,
+          "abs_error_mpa": 4.5368289960379116e-05,
+          "element": 1289,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -12.605009078979492,
+            -144.0795135498047,
+            0.9384227395057678
+          ]
+        },
+        "max_u_error_mm": 3.174348177736874e-05
+      },
+      "LC9": {
+        "index": 10,
+        "reactions": [
+          0.00022325076861307025,
+          79727.40323881217,
+          3314.3662553142576,
+          8805790.323361848,
+          -1679.1549643622711,
+          -98334952.41119105
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              -2205.0412122310736,
+              33942.33293261042,
+              2766.743898369389,
+              163738.408584967,
+              334803.2316354397,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              12130.015554381325,
+              2773.2156906070263,
+              205485.43544177187,
+              -157235.5446551254,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              4320.602157598318,
+              -416.64976714578455,
+              162921.81888313242,
+              -287177.8350067481,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              2205.041435481842,
+              29334.4525942221,
+              -1808.943566516373,
+              -108028.61078867386,
+              68532.9482331269,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -79727.40301733692,
+          -3314.36625,
+          -8805790.413392643,
+          1678.784806633671,
+          98334950.7267514
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          -3314.36625,
+          -9116723.453845857,
+          1678.784806633671,
+          98306289.10289524
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "L": [
+            0.0,
+            -10000.0,
+            0.0,
+            1586434.2806394324,
+            0.0,
+            98306289.10289517
+          ],
+          "wind_1": [
+            0.0,
+            0.0,
+            -1364.739044117647,
+            -4407182.596552754,
+            691.2643321396256,
+            0.0
+          ],
+          "wind_2": [
+            0.0,
+            0.0,
+            -1949.627205882353,
+            -6295975.137932531,
+            987.5204744940455,
+            0.0
+          ]
+        },
+        "residual": [
+          0.00022325076861307025,
+          0.00022147524578031152,
+          5.314257577992976e-06,
+          -0.09003079496324062,
+          -0.37015772860013385,
+          -1.6844396442174911
+        ],
+        "incremental_residual": [
+          0.0001009660554700531,
+          0.000208446363103576,
+          2.5363164240843616e-05,
+          0.12601235508918762,
+          -0.5141380107261284,
+          -0.8922599405050278
+        ],
+        "delta_rfy_n": 20000.000208446363,
+        "points": {
+          "midspan": {
+            "node": 1442,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              743.3333333333334
+            ],
+            "u_mm": [
+              -1.4129887006338009,
+              0.12288430775950286,
+              0.021991228671833923
+            ],
+            "uy_mm": 0.12288430775950286,
+            "usum_mm": 1.418492592631638,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 26,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              -18.4355092849298,
+              -29.535331276574663,
+              -5.013750510486456
+            ],
+            "uy_mm": -29.535331276574663,
+            "usum_mm": 35.17586516907787,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 369,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              0.0
+            ],
+            "u_mm": [
+              -4.971432839092806,
+              4.090956824964782,
+              -8.368639206842929
+            ],
+            "uy_mm": 4.090956824964782,
+            "usum_mm": 10.558654951822458,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 13537,
+            "xyz_mm": [
+              -6932.2634051176465,
+              7736.344795999999,
+              1097.8125
+            ],
+            "u_mm": [
+              -26.30029274892732,
+              -29.747705640892352,
+              -4.445119737760122
+            ],
+            "uy_mm": -29.747705640892352,
+            "usum_mm": 39.95485551293462,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 2790,
+            "xyz_mm": [
+              -7099.025000000001,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              -31.572283654650214,
+              -29.203804197346464,
+              -4.411552765308413
+            ],
+            "uy_mm": -29.203804197346464,
+            "usum_mm": 43.233471669156344,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2790,
+              "xyz_mm": [
+                -7099.025000000001,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                -31.572283654650214,
+                -29.203804197346464,
+                -4.411552765308413
+              ],
+              "uy_mm": -29.203804197346464,
+              "usum_mm": 43.233471669156344,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3274,
+              "xyz_mm": [
+                12704.025,
+                9089.345,
+                0.0
+              ],
+              "u_mm": [
+                -6.446859158113853,
+                3.670257996293779,
+                -16.386636326088958
+              ],
+              "uy_mm": 3.670257996293779,
+              "usum_mm": 17.987624547099408,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 153.40255403518677,
+          "apdl_mpa": 153.4026,
+          "abs_error_mpa": 4.5964813239152136e-05,
+          "element": 1324,
+          "section": 13,
+          "end": "J",
+          "components_mpa": [
+            -11.359498977661133,
+            -139.09129333496094,
+            2.9517617225646973
+          ]
+        },
+        "max_u_error_mm": 2.833084365505556e-05
+      },
+      "LC10": {
+        "index": 11,
+        "reactions": [
+          0.00014175280375638977,
+          79727.40283700822,
+          3314.366190442743,
+          8955789.92382355,
+          -1678.0249086287804,
+          98277626.68428388
+        ],
+        "supports": [
+          {
+            "node": 583,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              -3182.282684990576,
+              12089.786580254513,
+              1091.1919334295906,
+              198593.1210796338,
+              233243.85510744003,
+              0.0
+            ]
+          },
+          {
+            "node": 615,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              0.0
+            ],
+            "reactions": [
+              0.0,
+              34085.89098677781,
+              4415.429020132747,
+              175574.58165963725,
+              -248636.23005299736,
+              0.0
+            ]
+          },
+          {
+            "node": 633,
+            "xyz_mm": [
+              5377.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              0.0,
+              29177.2453565558,
+              -1783.615167864589,
+              -91817.11640445955,
+              -267201.33977143955,
+              0.0
+            ]
+          },
+          {
+            "node": 661,
+            "xyz_mm": [
+              1177.5,
+              0.0,
+              1350.0
+            ],
+            "reactions": [
+              3182.2828267433797,
+              4374.4799134201085,
+              -408.63959525500525,
+              152271.53697565242,
+              78283.14898444964,
+              0.0
+            ]
+          }
+        ],
+        "applied": [
+          0.0,
+          -79727.40301733692,
+          -3314.36625,
+          -8955790.41339264,
+          1678.784806633671,
+          -98277627.47903901
+        ],
+        "live_and_wind": [
+          0.0,
+          -20000.0,
+          -3314.36625,
+          -9266723.453845855,
+          1678.784806633671,
+          -98306289.10289517
+        ],
+        "by_zone": {
+          "mid": [
+            0.0,
+            -10000.0,
+            0.0,
+            -4.547473508864641e-09,
+            0.0,
+            7.275957614183426e-08
+          ],
+          "R": [
+            0.0,
+            -10000.0,
+            0.0,
+            1436434.2806394347,
+            0.0,
+            -98306289.10289524
+          ],
+          "wind_1": [
+            0.0,
+            0.0,
+            -1364.739044117647,
+            -4407182.596552754,
+            691.2643321396256,
+            0.0
+          ],
+          "wind_2": [
+            0.0,
+            0.0,
+            -1949.627205882353,
+            -6295975.137932531,
+            987.5204744940455,
+            0.0
+          ]
+        },
+        "residual": [
+          0.00014175280375638977,
+          -0.0001803287013899535,
+          -5.95572569181968e-05,
+          -0.4895690903067589,
+          0.7598980048906014,
+          -0.7947551310062408
+        ],
+        "incremental_residual": [
+          1.9468090613372624e-05,
+          -0.00019335758406668901,
+          -3.950835071009351e-05,
+          -0.27352594025433064,
+          0.6159177227646069,
+          -0.002575427293777466
+        ],
+        "delta_rfy_n": 19999.999806642416,
+        "points": {
+          "midspan": {
+            "node": 1442,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              743.3333333333334
+            ],
+            "u_mm": [
+              0.8010597902381068,
+              0.12465530446139197,
+              0.019231152574822552
+            ],
+            "uy_mm": 0.12465530446139197,
+            "usum_mm": 0.8109288314618233,
+            "direction": "UY_MIN",
+            "reference": "l_span_mm",
+            "reference_mm": 4200.0
+          },
+          "left_cantilever_tip": {
+            "node": 24,
+            "xyz_mm": [
+              -7203.03,
+              5624.388,
+              0.0
+            ],
+            "u_mm": [
+              4.349686003604678,
+              4.307637083106844,
+              -7.695446318609887
+            ],
+            "uy_mm": 4.307637083106844,
+            "usum_mm": 9.833381901071377,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "right_cantilever_tip": {
+            "node": 371,
+            "xyz_mm": [
+              13758.03,
+              5624.388,
+              1350.0
+            ],
+            "u_mm": [
+              17.7663337960258,
+              -29.72428991044884,
+              -5.797630518786824
+            ],
+            "uy_mm": -29.72428991044884,
+            "usum_mm": 35.11108865963269,
+            "direction": "UY_MIN",
+            "reference": "l_cant_mm",
+            "reference_mm": 8294.45
+          },
+          "global_worst": {
+            "node": 3101,
+            "xyz_mm": [
+              13654.028,
+              7709.345,
+              800.0
+            ],
+            "u_mm": [
+              26.072438640176692,
+              -29.96968592920601,
+              -5.686551750582943
+            ],
+            "uy_mm": -29.96968592920601,
+            "usum_mm": 40.12843134428613,
+            "direction": "UY_MIN",
+            "reference": null,
+            "reference_mm": null
+          },
+          "global_usum": {
+            "node": 3277,
+            "xyz_mm": [
+              13654.025,
+              9089.345,
+              1350.0
+            ],
+            "u_mm": [
+              31.950441779718812,
+              -29.37772586261448,
+              -5.859525646787159
+            ],
+            "uy_mm": -29.37772586261448,
+            "usum_mm": 43.79743768285407,
+            "direction": "USUM_MAX",
+            "reference": null,
+            "reference_mm": null
+          },
+          "end_tower_top": {
+            "L": {
+              "node": 2787,
+              "xyz_mm": [
+                -6149.025000000001,
+                9089.345,
+                0.0
+              ],
+              "u_mm": [
+                6.351100551469333,
+                3.7306727729050375,
+                -15.381059538798002
+              ],
+              "uy_mm": 3.7306727729050375,
+              "usum_mm": 17.053779349147742,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            },
+            "R": {
+              "node": 3277,
+              "xyz_mm": [
+                13654.025,
+                9089.345,
+                1350.0
+              ],
+              "u_mm": [
+                31.950441779718812,
+                -29.37772586261448,
+                -5.859525646787159
+              ],
+              "uy_mm": -29.37772586261448,
+              "usum_mm": 43.79743768285407,
+              "direction": "UY_MIN",
+              "reference": "l_cant_mm",
+              "reference_mm": 8294.45
+            }
+          }
+        },
+        "ems": {
+          "peak_mpa": 152.24266076087952,
+          "apdl_mpa": 152.2427,
+          "abs_error_mpa": 3.923912049685896e-05,
+          "element": 1289,
+          "section": 13,
+          "end": "I",
+          "components_mpa": [
+            -11.281110763549805,
+            -137.32745361328125,
+            3.634096384048462
+          ]
+        },
+        "max_u_error_mm": 3.7682854063803006e-05
+      }
+    },
+    "contrasts": {
+      "LC2-LC9": {
+        "load": [
+          0.0,
+          0.0,
+          6628.7325,
+          21406315.46897056,
+          -3357.5696132646826,
+          0.0
+        ],
+        "reaction": [
+          -3.8050333387218416e-05,
+          -4.1008752305060625e-06,
+          -6628.732503845606,
+          -21406315.496290132,
+          3357.5568732740358,
+          0.3689483106136322
+        ],
+        "residual": [
+          -3.8050333387218416e-05,
+          -4.1008752305060625e-06,
+          -3.845605533570051e-06,
+          -0.027319572865962982,
+          -0.012739990646878141,
+          0.3689483106136322
+        ]
+      },
+      "LC8-LC10": {
+        "load": [
+          0.0,
+          0.0,
+          6628.7325,
+          21406315.468970563,
+          -3357.5696132646826,
+          0.0
+        ],
+        "reaction": [
+          -3.80503261112608e-05,
+          -4.1007151594385505e-06,
+          -6628.732503845569,
+          -21406315.496289935,
+          3357.5568730845116,
+          0.36894717812538147
+        ],
+        "residual": [
+          -3.80503261112608e-05,
+          -4.1007151594385505e-06,
+          -3.84556915378198e-06,
+          -0.027319371700286865,
+          -0.012740180171022075,
+          0.36894717812538147
+        ]
+      },
+      "LC2-LC8": {
+        "load": [
+          0.0,
+          0.0,
+          0.0,
+          149999.99999999627,
+          0.0,
+          196612578.2057904
+        ],
+        "reaction": [
+          8.149795758072287e-05,
+          0.0004018037870991975,
+          6.487147766165435e-05,
+          -149999.60046190023,
+          -1.1300555439665914,
+          -196612579.0954738
+        ],
+        "residual": [
+          8.149795758072287e-05,
+          0.0004018037870991975,
+          6.487147766165435e-05,
+          0.3995380960404873,
+          -1.1300555439665914,
+          -0.8896833956241608
+        ]
+      },
+      "LC9-LC10": {
+        "load": [
+          0.0,
+          0.0,
+          0.0,
+          149999.99999999814,
+          0.0,
+          196612578.2057904
+        ],
+        "reaction": [
+          8.149796485668048e-05,
+          0.000401803947170265,
+          6.487151449618977e-05,
+          -149999.6004617028,
+          -1.1300557334907353,
+          -196612579.09547493
+        ],
+        "residual": [
+          8.149796485668048e-05,
+          0.000401803947170265,
+          6.487151449618977e-05,
+          0.39953829534351826,
+          -1.1300557334907353,
+          -0.8896845281124115
+        ]
+      }
+    },
+    "wind_faces": [
+      {
+        "plane": 1,
+        "nodes": 1209,
+        "weight_mm2": 9584400.975739013,
+        "centroid_xy_mm": [
+          3278.0065175903915,
+          3229.3225694309617
+        ],
+        "centroid_error_mm": 1.791496797849705e-11,
+        "weight_error_mm2": -5.21540641784668e-08,
+        "max_node_weight_error_mm2": 4.984030965715647e-10
+      },
+      {
+        "plane": 2,
+        "nodes": 1206,
+        "weight_mm2": 9584400.97573902,
+        "centroid_xy_mm": [
+          3278.006517590396,
+          3229.3225694309735
+        ],
+        "centroid_error_mm": 5.303219854654618e-12,
+        "weight_error_mm2": -4.470348358154297e-08,
+        "max_node_weight_error_mm2": 4.984030965715647e-10
+      }
+    ],
+    "roof_pairs": 315,
+    "patches": {
+      "mid": {
+        "area_mm2": 10083800.0,
+        "elements": 2185,
+        "xyz_mm": [
+          3277.4999999999927,
+          481.00000000000324,
+          674.9999999999995
+        ]
+      },
+      "L": {
+        "area_mm2": 731900.0000000001,
+        "elements": 503,
+        "xyz_mm": [
+          -6553.128910289516,
+          7736.344795999998,
+          833.6434280639432
+        ]
+      },
+      "R": {
+        "area_mm2": 731900.0,
+        "elements": 503,
+        "xyz_mm": [
+          13108.128910289524,
+          7736.344796000001,
+          818.6434280639435
+        ]
+      },
+      "P35": {
+        "area_mm2": 40000.00000000001,
+        "elements": 9,
+        "xyz_mm": [
+          892.5,
+          480.99999999999983,
+          674.9999999999999
+        ]
+      },
+      "P17": {
+        "area_mm2": 39999.99999999997,
+        "elements": 9,
+        "xyz_mm": [
+          -3313.0771000000004,
+          2226.610000000001,
+          675.0
+        ]
+      }
+    },
+    "end_nodes_center_mm": {},
+    "fixed_stations": {
+      "selection_step": "LC5",
+      "midspan": {
+        "node": 1441,
+        "xyz_mm": [
+          3277.5,
+          454.0,
+          606.6666666666666
+        ],
+        "direction": "UY",
+        "reference": "l_span_mm",
+        "reference_mm": 4200.0,
+        "uy_mm": {
+          "LC1": 0.12841048422136492,
+          "LC2": 0.1129609660684263,
+          "LC3": 0.08953378054377883,
+          "LC4": 0.05065707686619565,
+          "LC5": -0.15550681471034006,
+          "LC6": 0.28391729893170525,
+          "LC7_P35": 0.2977751198774551,
+          "LC7_P17": 0.32892687716417146,
+          "LC8": 0.11525818990961549,
+          "LC9": 0.13832002704225385,
+          "LC10": 0.14061725088344254
+        }
+      },
+      "left_cantilever_tip": {
+        "node": 26,
+        "xyz_mm": [
+          -7203.03,
+          5624.388,
+          1350.0
+        ],
+        "direction": "UY",
+        "reference": "l_cant_mm",
+        "reference_mm": 8294.45,
+        "uy_mm": {
+          "LC1": -12.367407743724756,
+          "LC2": -31.58494731861482,
+          "LC3": -13.231681948656966,
+          "LC4": -14.095956153589034,
+          "LC5": -3.4570968197285117,
+          "LC6": -8.910310923996262,
+          "LC7_P35": -9.114689031829602,
+          "LC7_P17": -12.838286015392805,
+          "LC8": 4.8003547781636735,
+          "LC9": -29.535331276574663,
+          "LC10": 6.849970820203805
+        }
+      },
+      "right_cantilever_tip": {
+        "node": 371,
+        "xyz_mm": [
+          13758.03,
+          5624.388,
+          1350.0
+        ],
+        "direction": "UY",
+        "reference": "l_cant_mm",
+        "reference_mm": 8294.45,
+        "uy_mm": {
+          "LC1": -12.53581333884465,
+          "LC2": 4.652543111104976,
+          "LC3": -13.404429320035057,
+          "LC4": -14.273045301225581,
+          "LC5": -3.4744639247619165,
+          "LC6": -9.061349414082702,
+          "LC7_P35": -8.939160199178007,
+          "LC7_P17": -6.167636450362087,
+          "LC8": -31.831783971824127,
+          "LC9": 6.760037172480282,
+          "LC10": -29.72428991044884
+        }
+      },
+      "end_tower_top": {
+        "L": {
+          "node": 2790,
+          "xyz_mm": [
+            -7099.025000000001,
+            9089.345,
+            1350.0
+          ],
+          "direction": "UY",
+          "reference": "l_cant_mm",
+          "reference_mm": 8294.45,
+          "uy_mm": {
+            "LC1": -12.244271689169661,
+            "LC2": -31.23348734317028,
+            "LC3": -13.100687919810124,
+            "LC4": -13.957104150450451,
+            "LC5": -3.4256649225615523,
+            "LC6": -8.81860676660812,
+            "LC7_P35": -9.021126465774774,
+            "LC7_P17": -12.700823893902584,
+            "LC8": 4.7150797954975365,
+            "LC9": -29.203804197346464,
+            "LC10": 6.744762941321341
+          }
+        },
+        "R": {
+          "node": 3277,
+          "xyz_mm": [
+            13654.025,
+            9089.345,
+            1350.0
+          ],
+          "direction": "UY",
+          "reference": "l_cant_mm",
+          "reference_mm": 8294.45,
+          "uy_mm": {
+            "LC1": -12.401068050939983,
+            "LC2": 4.575449076411122,
+            "LC3": -13.260937256859647,
+            "LC4": -14.12080646277942,
+            "LC5": -3.43947682367892,
+            "LC6": -8.961591227261037,
+            "LC7_P35": -8.840966964343766,
+            "LC7_P17": -6.104578713468659,
+            "LC8": -31.465099027426945,
+            "LC9": 6.662822241223595,
+            "LC10": -29.37772586261448
+          }
+        }
+      }
+    },
+    "mass": {
+      "cad_total_kg": null,
+      "suspended_net_kg": null,
+      "fea_kg": 6090.50012158453,
+      "unmapped_residual_kg": null,
+      "centroid_mm": [
+        3277.020126065956,
+        3002.452521108381,
+        680.2058690775984
+      ],
+      "by_section": {
+        "11": {
+          "domain": "G1_UPPER",
+          "count": 476,
+          "mass_kg": 722.991046300423,
+          "length_mm": 61400.51348623546,
+          "section_area_mm2": 1500.0000000000005
+        },
+        "12": {
+          "domain": "G2_LOWER",
+          "count": 454,
+          "mass_kg": 684.7506813352596,
+          "length_mm": 58152.924104905265,
+          "section_area_mm2": 1500.0000000000005
+        },
+        "13": {
+          "domain": "G3_WEB50",
+          "count": 1354,
+          "mass_kg": 1261.473317363917,
+          "length_mm": 178552.48653417063,
+          "section_area_mm2": 900.0000000000009
+        },
+        "14": {
+          "domain": "G4_TOWER50",
+          "count": 1224,
+          "mass_kg": 856.0105586481782,
+          "length_mm": 121162.14559776039,
+          "section_area_mm2": 900.0000000000009
+        },
+        "15": {
+          "domain": "GUARD",
+          "count": 712,
+          "mass_kg": 233.16456169260422,
+          "length_mm": 91674.35782519626,
+          "section_area_mm2": 324.0
+        },
+        "16": {
+          "domain": "FLANGE",
+          "count": 8,
+          "mass_kg": 149.4940619049775,
+          "length_mm": 359.9967777322372,
+          "section_area_mm2": 52900.0
+        },
+        "17": {
+          "domain": "FLANGE",
+          "count": 8,
+          "mass_kg": 100.2288,
+          "length_mm": 320.0,
+          "section_area_mm2": 39900.0
+        },
+        "18": {
+          "domain": "G2_COL70",
+          "count": 140,
+          "mass_kg": 184.02308068907445,
+          "length_mm": 18032.638970021988,
+          "section_area_mm2": 1300.0000000000002
+        },
+        "19": {
+          "domain": "G3_FIXED",
+          "count": 792,
+          "mass_kg": 506.85517365391183,
+          "length_mm": 71741.70893898248,
+          "section_area_mm2": 900.0000000000009
+        },
+        "21": {
+          "domain": "G3_WEB50",
+          "count": 112,
+          "mass_kg": 91.76938193352278,
+          "length_mm": 14471.132761095192,
+          "section_area_mm2": 807.8405000000002
+        },
+        "22": {
+          "domain": "G3_WEB50",
+          "count": 52,
+          "mass_kg": 45.62854955481457,
+          "length_mm": 6600.762530044617,
+          "section_area_mm2": 880.5882740000009
+        },
+        "31": {
+          "domain": "SHELL181",
+          "count": 2185,
+          "mass_kg": 316.6313200000001,
+          "length_mm": 0.0,
+          "surface_mm2": 10083800.0,
+          "thickness_mm": 4.0
+        },
+        "32": {
+          "domain": "SHELL181",
+          "count": 4862,
+          "mass_kg": 686.0655813504002,
+          "length_mm": 0.0,
+          "surface_mm2": 21849222.336000003,
+          "thickness_mm": 4.0
+        },
+        "33": {
+          "domain": "SHELL181",
+          "count": 224,
+          "mass_kg": 34.713905759999975,
+          "length_mm": 0.0,
+          "surface_mm2": 1105538.399999999,
+          "thickness_mm": 4.0
+        },
+        "34": {
+          "domain": "SHELL181",
+          "count": 1006,
+          "mass_kg": 45.96332000000001,
+          "length_mm": 0.0,
+          "surface_mm2": 1463800.0,
+          "thickness_mm": 4.0
+        },
+        "35": {
+          "domain": "SHELL181",
+          "count": 192,
+          "mass_kg": 30.186781397446502,
+          "length_mm": 0.0,
+          "surface_mm2": 961362.4648868311,
+          "thickness_mm": 4.0
+        },
+        "R22": {
+          "domain": "MASS21",
+          "count": 158,
+          "mass_kg": 57.26,
+          "length_mm": 0.0
+        },
+        "R23": {
+          "domain": "MASS21",
+          "count": 158,
+          "mass_kg": 57.26,
+          "length_mm": 0.0
+        },
+        "R24": {
+          "domain": "MASS21",
+          "count": 29,
+          "mass_kg": 13.015,
+          "length_mm": 0.0
+        },
+        "R25": {
+          "domain": "MASS21",
+          "count": 29,
+          "mass_kg": 13.015,
+          "length_mm": 0.0
+        }
+      },
+      "by_domain": {
+        "G1_UPPER": {
+          "mass_kg": 722.991046300423,
+          "length_mm": 61400.51348623546
+        },
+        "G2_LOWER": {
+          "mass_kg": 684.7506813352596,
+          "length_mm": 58152.924104905265
+        },
+        "G3_WEB50": {
+          "mass_kg": 1398.8712488522542,
+          "length_mm": 199624.38182531044
+        },
+        "G4_TOWER50": {
+          "mass_kg": 856.0105586481782,
+          "length_mm": 121162.14559776039
+        },
+        "GUARD": {
+          "mass_kg": 233.16456169260422,
+          "length_mm": 91674.35782519626
+        },
+        "FLANGE": {
+          "mass_kg": 249.72286190497752,
+          "length_mm": 679.9967777322372
+        },
+        "G2_COL70": {
+          "mass_kg": 184.02308068907445,
+          "length_mm": 18032.638970021988
+        },
+        "G3_FIXED": {
+          "mass_kg": 506.85517365391183,
+          "length_mm": 71741.70893898248
+        },
+        "SHELL181": {
+          "mass_kg": 1113.5609085078468,
+          "length_mm": 0.0
+        },
+        "MASS21": {
+          "mass_kg": 140.55,
+          "length_mm": 0.0
+        }
+      },
+      "source": "RST geometry and section data, resolved densities and MASS21 constants",
+      "error_kg": 2.1584529349638615e-05
+    },
+    "clearance": {
+      "minimum": {
+        "step": "LC9",
+        "node": 252,
+        "side": "R",
+        "clearance_mm": 243.6286494320433,
+        "xyz_mm": [
+          7149.51125,
+          2254.1075,
+          1350.0
+        ],
+        "loaded_xyz_mm": [
+          7146.125562130891,
+          2254.941607094401,
+          1348.2830395867306
+        ],
+        "half_width_mm": 40.000000000000014,
+        "closest_xy_mm": [
+          6977.5,
+          2483.000000000003
+        ]
+      },
+      "by_step": {
+        "LC1": {
+          "step": "LC1",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 249.32432753735696,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7150.674711686363,
+            2251.226218615462,
+            0.33407642681060695
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC2": {
+          "step": "LC2",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 243.8634090163958,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7146.394516827184,
+            2254.8485652814775,
+            1.6601015752271275
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC3": {
+          "step": "LC3",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 249.47298220077414,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7150.735040296677,
+            2251.085730845174,
+            0.398039782136215
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC4": {
+          "step": "LC4",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 249.62164127734962,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7150.795368906992,
+            2250.9452430748856,
+            0.46200313746182137
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC5": {
+          "step": "LC5",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 246.9151287010577,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7149.752564441257,
+            2253.545548918846,
+            0.2558534213024209
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC6": {
+          "step": "LC6",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 248.7297531515856,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7150.433397245105,
+            2251.788169696616,
+            0.07822300550819257
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC7_P35": {
+          "step": "LC7_P35",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 248.69004121042747,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7150.397609195798,
+            2251.810993711955,
+            0.07827187463116668
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC7_P17": {
+          "step": "LC7_P17",
+          "node": 227,
+          "side": "R",
+          "clearance_mm": 247.78782914247716,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            7149.6110551498405,
+            2252.3495733848586,
+            0.07784931576475237
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC8": {
+          "step": "LC8",
+          "node": 177,
+          "side": "L",
+          "clearance_mm": 244.1821257823238,
+          "xyz_mm": [
+            -594.51125,
+            2254.1075,
+            0.0
+          ],
+          "loaded_xyz_mm": [
+            -591.9272142354558,
+            2254.8467626997767,
+            1.4493662119956645
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            -422.5,
+            2483.000000000003
+          ]
+        },
+        "LC9": {
+          "step": "LC9",
+          "node": 252,
+          "side": "R",
+          "clearance_mm": 243.6286494320433,
+          "xyz_mm": [
+            7149.51125,
+            2254.1075,
+            1350.0
+          ],
+          "loaded_xyz_mm": [
+            7146.125562130891,
+            2254.941607094401,
+            1348.2830395867306
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            6977.5,
+            2483.000000000003
+          ]
+        },
+        "LC10": {
+          "step": "LC10",
+          "node": 202,
+          "side": "L",
+          "clearance_mm": 243.99711395804945,
+          "xyz_mm": [
+            -594.51125,
+            2254.1075,
+            1350.0
+          ],
+          "loaded_xyz_mm": [
+            -591.7211294912893,
+            2254.9242010423022,
+            1348.4208038129473
+          ],
+          "half_width_mm": 40.000000000000014,
+          "closest_xy_mm": [
+            -422.5,
+            2483.000000000003
+          ]
+        }
+      },
+      "profile_xy_mm": [
+        [
+          3277.5,
+          2483.000000000003
+        ],
+        [
+          6977.5,
+          2483.000000000003
+        ],
+        [
+          10027.5,
+          6133.000000000004
+        ],
+        [
+          12277.5,
+          6333.000000000004
+        ],
+        [
+          12277.5,
+          6583.000000000004
+        ],
+        [
+          3277.5,
+          6583.000000000004
+        ],
+        [
+          -5722.5,
+          6583.000000000004
+        ],
+        [
+          -5722.5,
+          6333.000000000004
+        ],
+        [
+          -3472.5,
+          6133.000000000004
+        ],
+        [
+          -422.5,
+          2483.000000000003
+        ],
+        [
+          3277.5,
+          2483.000000000003
+        ]
+      ],
+      "closed": true,
+      "scope": "2D beam nodes with section half-widths",
+      "walkway_top_y_mm": 483.00000000000324,
+      "required_mm": 150.0,
+      "ok": true
+    }
+  },
+  "archive_receipt": {
+    "archived": 2,
+    "pending": 0,
+    "errors": [],
+    "reason": "",
+    "case_registered": 2,
+    "case_pending": 0,
+    "case_archived": 2,
+    "case_unconfirmed": 0
+  },
+  "archive_files": [
+    {
+      "source": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1d_unregistered_20261218\\h18_s1_n46_plate100\\case.rst",
+      "target": "F:\\ANSYS_Archive\\Auto\\02\\026091df6ca04680ae291b33a95e2e6d.rst",
+      "kind": "parametric",
+      "slot": "026091df6ca04680ae291b33a95e2e6d",
+      "sha256": "08ae296595e79b3b6729bcd10c332337c42beac430ba885e239c6379b78d3375",
+      "bytes": 356581376,
+      "registration": "bd78828c4adf3fc8558d8e7d1b3db06f8828f1669d371497853ddf3418a2c1c0.json",
+      "verified_link_and_sha256": true,
+      "verified_control": true
+    },
+    {
+      "source": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1d_unregistered_20261218\\h18_s1_n46_plate100\\case.full",
+      "target": "F:\\ANSYS_Archive\\Auto\\03\\03e3091688384469b12d291c12259eb1.full",
+      "kind": "parametric",
+      "slot": "03e3091688384469b12d291c12259eb1",
+      "sha256": "3e256fd762115911d88ee3b2de0af5609c7363ef3fa7258ccb9bf5a1c8527b40",
+      "bytes": 23003136,
+      "registration": "f6812b4453ffd00ae3cd073d0a9dfe25b22bb543c870679df29a2a377ede5842.json",
+      "verified_link_and_sha256": true,
+      "verified_control": true
+    }
+  ],
+  "completed_before": 38,
+  "final_archive_status": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 40,
+    "reserve": {
+      ".rst": 2028,
+      ".mode": 1023,
+      ".full": 1005,
+      ".esav": 128,
+      ".emat": 128,
+      ".r001": 128
+    }
+  }
+}

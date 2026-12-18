@@ -89,15 +89,16 @@ class StairMappingChecks(unittest.TestCase):
                 self.assertFalse(joint_acceptance(d,{},data)["p16_cutout_current"])
                 with tempfile.TemporaryDirectory() as td:
                     path=Path(td)/"new.mac"
-                    generate_apdl_macro(params,path)
-                    data["meta"]["mac_path"]=str(path)
+                    data["meta"]=generate_apdl_macro(params,path)
                     verdict=joint_acceptance(d,{},data)
                     self.assertTrue(verdict["p16_cutout_current"])
                     path.write_text(path.read_text(encoding="ascii").replace("Z16_M = 690.0","Z16_M = 710.5"),encoding="ascii")
                     self.assertFalse(joint_acceptance(d,{},data)["cad_cae_correspondence_verified"])
                 self.assertTrue(verdict["stair_mapping_current"])
                 self.assertEqual(verdict["stair_cad_readback_match"],params.n2==5)
-                self.assertEqual(verdict["cad_cae_correspondence_verified"],params.n2==5)
+                # Nominal geometry cannot authenticate the measured roof connections.
+                self.assertEqual(verdict["p16_status"], "CONTROL_ONLY")
+                self.assertFalse(verdict["cad_cae_correspondence_verified"])
 
     def test_calibrated_chord_height_kinematics_80_and_85(self):
         # Verify linear chord-height stair kinematics match live 80x80 and 80x85 B-Reps within 0.05 mm

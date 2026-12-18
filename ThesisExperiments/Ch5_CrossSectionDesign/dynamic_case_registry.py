@@ -1,0 +1,321 @@
+"""One immutable input set per Ch5 static run. No historical selection or mass lookup."""
+import argparse
+from dataclasses import asdict
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+
+if __name__ == "__main__":  # also under python -I
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_parametric_apdl as ap
+from design_contract import CONTRACT_VERSION, design_bytes
+from fea_post_audit import bridge_contours
+from project_loads import bridge_wind
+from solver_execution_lock import solver_execution_lock
+from solver_storage import batch_path, nt
+
+JOB = "case"
+TSV = "adaptive_body_extremes.tsv"
+OPTIONS = dict(full_envelope=True, wind_distribution_mode="tributary", wind_cx=1.30,
+               p16_mode="perimeter_control", p16_mesh_mm=40., p16_extremes_tsv=None,
+               end_load_mode="nodes", eccentric_ratio=1., lc7_footprint_mm=200.,
+               test_load_split="legacy_scaled", task_limit_mm=None, measured_web_override=True,
+               do_modal=0, do_fatigue=0, do_png=0)
+OUTPUTS = {"case.out", "case.rst", "case.err", "metrics.csv", "apdl_audit.json",
+           "roof.csv", "p16_uy.csv", "wind_faces.csv", "stair_nodes.csv", "archive_receipt.json"}
+
+
+def _require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha256(path):
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _encode(data):
+    return json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def _unique(pairs):
+    result = dict(pairs)
+    _require(len(result) == len(pairs), "Duplicate JSON key")
+    return result
+
+
+def _read(path):
+    return json.loads(path.read_bytes(), object_pairs_hook=_unique)
+
+
+def _store(path, data):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("xb") as stream:
+        stream.write(_encode(data))
+    tmp.replace(path)
+
+
+def _inputs(design, options):
+    """Keep the canonical CAD design hash separate from the load hypothesis."""
+    data = dict(design)
+    _require({"n1", "n2"} <= data.keys(), "Missing topology")
+    _require(not options.keys() - OPTIONS.keys(), "Unknown analysis option")
+    for key in OPTIONS.keys() & data.keys():
+        _require(key not in options, "Duplicate analysis option")
+        options[key] = data.pop(key)
+    settings = {**OPTIONS, **options}
+    _require(all(type(settings[k]) is int and settings[k] == 0 for k in ("do_modal", "do_fatigue", "do_png"))
+             and type(settings["measured_web_override"]) is bool
+             and settings["wind_distribution_mode"] == "tributary",
+             "Dynamic static RST audit requires tributary wind and modal/fatigue/PNG off")
+    bridge = dict(data.get("bridge", {}))
+    for key in ("wind_q_pa", "rated_load_kn"):
+        if key in data:
+            _require(key not in bridge or bridge[key] == data[key], "Conflicting project load")
+            bridge[key] = data.pop(key)
+    if "live_total_n" in data:
+        value = data.pop("live_total_n")
+        _require(type(value) in (int, float) and bridge.setdefault("rated_load_kn", value/1000)*1000 == value,
+                 "Conflicting live load")
+    _require(type(bridge.get("rated_load_kn")) in (float, int), "Supply rated_load_kn or live_total_n")
+    if "inner_delta_mm" in data:
+        delta = data["inner_delta_mm"]
+        _require(type(delta) in (int, float) and math.isfinite(delta), "Invalid inner delta")
+        if delta and not bridge.get("rail_mode"):
+            bridge.update(rail_mode="fixed", rail_gauge_mm=1050*data["n1"]+2*delta)
+    if "chord" in data:
+        _require("chord_mm" not in data, "Duplicate chord")
+        section = data.pop("chord")
+        data["chord_mm"] = [section[k] for k in "bht"] if isinstance(section, dict) else section
+    if "web" in data:
+        _require("web_mm" not in data, "Duplicate web")
+        data["web_mm"] = data.pop("web")
+    data = {"schema": CONTRACT_VERSION, "material": "Q355B", "web_mm": 5., "col70_mm": 5.,
+            "chord_mm": [70., 70., 5.], **data, "bridge": bridge}
+    _require(not data.keys() - {"schema", "n1", "n2", "material", "material_profile", "chord_mm", "web_mm",
+                                "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline", "topology_tag"},
+             "Unknown design field")
+    if (data.get("outline") or {}).get("left"):
+        for key in ("wing_root_thick_mm", "wing_tip_thick_mm"):
+            bridge.setdefault(key, None)
+    content = design_bytes(data)
+    normalized = json.loads(content)
+    if normalized["bridge"]["rail_mode"] == "fixed":
+        gauge = normalized["bridge"]["rail_gauge_mm"]
+        nominal = 1050*normalized["n1"]+2*normalized.get("fixed_span", {}).get("inner_delta_mm", 0.)
+        _require(type(gauge) in (int, float) and abs(gauge-nominal) <= 1e-6, "Unmapped fixed rail gauge")
+    source = settings["p16_extremes_tsv"]
+    if source is not None:
+        source = Path(source)
+        _require(source.is_absolute() and source.suffix.lower() == ".tsv", "Expected absolute CAD TSV path")
+        settings["p16_extremes_tsv"] = TSV
+    return content, normalized, settings, source
+
+
+def _params(design, settings, folder):
+    b, h, t = design["chord_mm"]
+    bridge = design["bridge"]
+    settings = dict(settings)
+    if settings["p16_extremes_tsv"]:
+        _require(settings["p16_extremes_tsv"] == TSV, "Unexpected CAD input")
+        settings["p16_extremes_tsv"] = str(folder/TSV)
+    return ap.ApdlDesignParams(
+        n1=design["n1"], n2=design["n2"], material=design["material"],
+        material_profile=design.get("material_profile"), upper_b=b, upper_h=h, upper_t=t,
+        lower_b=b, lower_h=h, lower_t=t, web_t=design["web_mm"], col70_t=design["col70_mm"],
+        inner_delta_mm=design.get("fixed_span", {}).get("inner_delta_mm", 0.),
+        arm_delta_mm=design.get("arm_delta_mm", 0.), wind_q_pa=bridge_wind(bridge),
+        live_total_n=bridge["rated_load_kn"]*1000, **settings).resolved()
+
+
+def _summary(result, steps, receipt):
+    audit, post = result["audit"], result["fea_post_audit"]
+    _require(result["ok"] and result["returncode"] == result["ansys_errors"] == result["ansys_warnings"] == 0
+             and post["ok"] and not post["failures"] and audit["eq_ok"] and audit["sup_ok"]
+             and audit["lc7_status"] == "SPLIT_VERIFIED" and post["clearance"] is not None
+             and len(post["wind_faces"]) == 2 and result["p16"]["roof_csv"]["ok"]
+             and result["p16_support_verified"] == (result["params"]["p16_mode"] in ap.BEARING_MODES)
+             and not result["p16_weld_verified"], "Incomplete static or independent audit")
+    records = post["steps"]
+    _require({name: v["index"] for name, v in records.items()} == steps, "Result set mismatch")
+    minimum = min((pin["reactions"][1], name, pin["node"]) for name, v in records.items() for pin in v["supports"])
+    return dict(step_map=steps, engineering_release=False, archive_receipt=receipt,
+                min_rfy_n=minimum[0], min_rfy_step=minimum[1], min_rfy_node=minimum[2],
+                **{k: result[k] for k in ("returncode", "ansys_errors", "ansys_warnings",
+                                           "p16_support_verified", "p16_weld_verified", "p16")},
+                **{k: audit[k] for k in ("static_stiffness", "combined_response", "task_specific",
+                                          "stress_combinations", "combo_a_conservative_screen_ok", "lc7_max",
+                                          "overall_pass", "violations", "modal_status", "fatigue_status")},
+                **{k: post[k] for k in ("mass", "clearance", "max_abs_residual", "max_force_error_n",
+                                          "max_moment_error_nmm", "max_ems_error_mpa", "fixed_stations",
+                                          "wind_faces", "roof_pairs")})
+
+
+def _files(folder, settings, real):
+    names = {"design.json", "analysis.json", "case.mac", "summary.json"}
+    if settings["p16_extremes_tsv"]:
+        names.add(TSV)
+    if real:
+        names.update(OUTPUTS)
+        if settings["end_load_mode"] != "plate":
+            names.add("end_nodes.csv")
+        # Read through original paths after Storage has verified and linked WLB results.
+        for ext in nt.FORMATS:
+            binary = folder/(JOB+ext)
+            if os.path.lexists(binary) and binary.stat().st_size >= nt.MIN_BYTES:
+                names.add(binary.name)
+    return {name: sha256(folder/name) for name in sorted(names)}
+
+
+def _receipt_status(receipt):
+    counts = [receipt.get("case_"+key) for key in ("registered", "archived", "pending", "unconfirmed")]
+    if any(type(n) is not int or n < 0 for n in counts):
+        return "UNCONFIRMED"
+    registered, archived, pending, unknown = counts
+    if unknown or registered != archived+pending:
+        return "UNCONFIRMED"
+    return "PENDING" if pending else "ARCHIVED"
+
+
+def verify_registration(folder, expected_sha256=None):
+    """Offline integrity check. An external digest pins the sidecar across machines."""
+    folder = Path(folder).absolute()
+    path = folder/"registration.json"
+    seal = (folder/"registration.sha256").read_text(encoding="ascii").strip()
+    _require(sha256(path) == seal and (expected_sha256 is None or seal == expected_sha256),
+             "Registration SHA-256 mismatch")
+    reg = _read(path)
+    _require(reg["schema"] == "dynamic_v4" and reg["jobname"] == JOB
+             and reg["convention_version"] in ("0A-1D", ap.CONVENTION_VERSION)
+             and reg["case_id"] == folder.name and reg["study"] == folder.parent.name
+             and reg["registered_only_8_cars"] is False and reg["engineering_release"] is False
+             and type(reg["dry_run"]) is bool and reg["solves"] == int(not reg["dry_run"]),
+             "Invalid registration identity")
+    real = not reg["dry_run"]
+    settings = _read(folder/"analysis.json")
+    design = _read(folder/"design.json")
+    _require(settings.keys() == OPTIONS.keys() and settings["p16_extremes_tsv"] in (None, TSV),
+             "Invalid analysis settings")
+    hashes = _files(folder, settings, real)
+    _require(hashes == reg["files_sha256"] and hashes["case.mac"] == reg["macro_sha256"]
+             and hashes["design.json"] == reg["design_sha256"] and hashes.get(TSV) == reg["cad_extremes_sha256"]
+             and hashes["analysis.json"] == reg["analysis_sha256"], "Input or output SHA-256 mismatch")
+    steps = reg["step_map"]
+    _require(steps == ap.step_map(settings["full_envelope"]), "Step map mismatch")
+    summary = _read(folder/"summary.json")
+    if real:
+        result = _read(folder/"apdl_audit.json")
+        meta = result["meta"]
+        receipt = _read(folder/"archive_receipt.json")
+        state = _receipt_status(receipt)
+        _require(state != "UNCONFIRMED" and state == reg["status"] and receipt == reg["archive_receipt"]
+                 and receipt["case_registered"] == sum(Path(k).suffix in nt.FORMATS and
+                     (folder/k).stat().st_size >= nt.MIN_BYTES for k in hashes),
+                 "Archive receipt mismatch or registration not confirmed")
+        _require(all(reg[k] == result[k] == 0 for k in ("returncode", "ansys_errors", "ansys_warnings"))
+                 and result["params"] == asdict(_params(design, settings, folder))
+                 and meta["mac_sha256"] == hashes["case.mac"] and meta["step_map"] == steps
+                 and meta["convention_version"] == reg["convention_version"]
+                 and meta["p16_roof"]["tsv_sha256"] == hashes.get(TSV)
+                 and result["p16"]["roof_csv"]["sha256"] == hashes["roof.csv"]
+                 and summary == _summary(result, steps, receipt), "Solver evidence mismatch")
+    else:
+        _require(reg["status"] == "DRY_RUN" and reg["archive_receipt"] is None
+                 and summary == _dry_summary(steps) and not any(os.path.lexists(folder/n) for n in OUTPUTS),
+                 "Dry run must not contain solver results")
+    return reg
+
+
+def _dry_summary(steps):
+    return dict(step_map=steps, engineering_release=False, archive_receipt=None, solved=False)
+
+
+def register_case(design, study, case_id, *, runs_root=None, dry_run=True, **options):
+    """Freeze design, measured P16 data and load settings before one optional serial solve."""
+    _require(type(dry_run) is bool, "Expected explicit dry_run flag")
+    _require(all(isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,80}", name)
+                 and not Path(name).is_reserved() for name in (study, case_id)), "Invalid study or case name")
+    content, design, settings, source = _inputs(design, options)
+    from design_space_contract import mapping_review
+    from design_status import MappingRequired
+    mapping = mapping_review(design)
+    if not mapping["apdl_geometry_passed"]:
+        raise MappingRequired(design, mapping)
+    bridge = dict(design["bridge"], outline=design.get("outline"))
+    if not dry_run:
+        bridge_contours(bridge, 0.)  # refuse an incomplete clearance model before MAPDL
+    root = Path(runs_root or os.environ.get("JC_APDL_RUNS_ROOT") or ap.DEFAULT_RUNS)
+    folder = batch_path(batch_path(root, study), case_id)
+    folder.mkdir()  # never resume, replace, or follow a case left by a previous job
+    nt.real_directory(folder)
+    if source:
+        (folder/TSV).write_bytes(source.read_bytes())
+    (folder/"design.json").write_bytes(content)
+    _store(folder/"analysis.json", settings)
+    params = _params(design, settings, folder)
+    commands, meta = ap.render_apdl_macro(params)
+    macro = commands.replace("\n", os.linesep).encode("ascii")
+    steps = meta["step_map"]
+    reg = dict(schema="dynamic_v4", study=study, case_id=case_id, jobname=JOB,
+               registered_only_8_cars=False, engineering_release=False, dry_run=dry_run,
+               status="REGISTERED", solves=0, convention_version=meta["convention_version"],
+               design_sha256=sha256(folder/"design.json"), analysis_sha256=sha256(folder/"analysis.json"),
+               cad_extremes_sha256=meta["p16_roof"]["tsv_sha256"],
+               macro_sha256=hashlib.sha256(macro).hexdigest(), step_map=steps, archive_receipt=None)
+    _store(folder/"registration.json", reg)
+    if dry_run:
+        (folder/"case.mac").write_bytes(macro)
+        summary = _dry_summary(steps)
+        reg.update(status="DRY_RUN")
+    else:
+        with solver_execution_lock(ap.DEFAULT_RUNS):
+            # Ch5 reads the static RST, roof, wind and log before its single parametric submission.
+            result = ap.run_parametric_apdl(params, folder, jobname=JOB, np_cores=2,
+                bridge=bridge, expected_macro_sha256=reg["macro_sha256"])
+        reg.update(solves=1, status="AUDIT_FAILED", returncode=result["returncode"],
+                   ansys_errors=result["ansys_errors"], ansys_warnings=result["ansys_warnings"])
+        if not result["ok"] or "archive_receipt" not in result:
+            _store(folder/"registration.json", reg)
+            raise ValueError("Solver or independent audit failed. Preserve the case for review.")
+        receipt = result["archive_receipt"]
+        summary = _summary(result, steps, receipt)
+        reg.update(archive_receipt=receipt, status=_receipt_status(receipt))
+    _store(folder/"summary.json", summary)
+    reg["files_sha256"] = _files(folder, settings, not dry_run)
+    _store(folder/"registration.json", reg)
+    (folder/"registration.sha256").write_text(sha256(folder/"registration.json"), encoding="ascii")
+    verify_registration(folder)
+    return folder
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--verify", type=Path)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--run", action="store_true")
+    args = cli.parse_args()
+    if args.verify:
+        folder = args.verify
+        verify_registration(folder)
+    else:
+        req = json.load(sys.stdin, object_pairs_hook=_unique)
+        _require(set(req) == {"study", "case_id", "design", "analysis"}, "Unexpected request fields")
+        _require(isinstance(req["analysis"], dict) and req["analysis"].keys() <= OPTIONS.keys(), "Bad options")
+        from design_status import MappingRequired
+        try:
+            folder = register_case(req["design"], req["study"], req["case_id"], dry_run=args.dry_run, **req["analysis"])
+        except MappingRequired as exc:
+            print(json.dumps(dict(ok=False, **exc.decision), ensure_ascii=False))
+            raise SystemExit(2) from None
+    print(json.dumps(dict(ok=True, folder=str(folder), sha256=sha256(folder/"registration.json"))))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,463 @@
+"""P35-referenced P16 geometry, idealised bearing strips and independent mesh checks.
+
+Coordinates are millimetres. The TSV measures outer faces, not the wall or weld.
+The 645 mm width of the cut-out is nominal when the export omits its inner edge.
+"""
+import csv
+import hashlib
+import math
+from collections import defaultdict
+from pathlib import Path
+
+MODES = ("perimeter_control", "frame_control", "bearing", "translation_control")
+BEARING_MODES = ("bearing", "translation_control")
+SIDES = (("L", "桁架3-", 1), ("R", "桁架3右-", -1))
+AREA_MM2 = 910 * 1265 - 645 * 650
+
+
+def _check(valid, message):
+    if not valid:
+        raise ValueError(message)
+
+
+def _bounds(points):
+    return tuple(min(a) for a in zip(*points)) + tuple(max(a) for a in zip(*points))
+
+
+def _mid(box):
+    return tuple((box[k] + box[k + 3]) / 2 for k in range(3))
+
+
+def _origin(parts):
+    p35 = [v for k, v in parts.items() if "桁架1" in k and "/35-花纹板" in k]
+    _check(len(p35) == 1, "Expected one P35 datum")
+    return _mid(_bounds(p35[0]))
+
+
+def read_p16_from_extremes(tsv_path):
+    """Return body-0 points and both towers, rejecting a mirrored or partial export."""
+    parts = defaultdict(list)
+    for row in Path(tsv_path).read_text(encoding="utf-16").splitlines():
+        fields = row.split("\t")
+        if fields[0] != "EXTREME":
+            continue
+        _check(len(fields) >= 6, "Short EXTREME record")
+        if fields[2] == "0":
+            point = tuple(map(float, fields[3:6]))
+            _check(all(map(math.isfinite, point)), "Non-finite CAD coordinates")
+            parts[fields[1]].append(point)
+
+    x35, y35, z35 = _origin(parts)
+    towers = {}
+    for side, prefix, sign in SIDES:
+        group = {k: _bounds(v) for k, v in parts.items() if k.startswith(prefix)}
+
+        def members(token, count, size):
+            found = [(k, b) for k, b in group.items() if token in k]
+            _check(len(found) == count, f"{side}: expected {count} {token}")
+            for name, box in found:
+                dims = [box[j+3] - box[j] for j in range(3)]
+                _check(math.dist(dims, size) < .05, f"{name}: unexpected dimensions")
+            return found
+
+        cols = [_mid(b) for _, b in members("/2-方管50×50×5-3370-", 4, (50, 3370, 50))]
+        xref = min(q[0] for q in cols)
+        zref = sign * max(sign*q[2] for q in cols)
+        _check(abs(xref - x35 + 675) < .05 and all(
+            any(math.hypot(cx - xref - z, cz - zref + sign*u) < .05 for cx, _, cz in cols)
+            for u in (0, 950) for z in (0, 1350)), "Invalid 950 x 1350 tower footprint")
+        post = _mid(members("/13-方管50×50×5-1354-", 1, (50, 1354, 50))[0][1])
+        shorts = members("/12-方管50×50×5-300-", 4, (300, 50, 50))
+        _check(abs(post[0]-xref-1000) < .05 and abs(sign*(zref-post[2])-950) < .05
+               and len({round(_mid(b)[1], 2) for _, b in shorts}) == 4
+               and all(abs(_mid(b)[0]-xref-1175) < .05 and abs(_mid(b)[2]-post[2]) < .05
+                       for _, b in shorts), "Invalid P13/P12 orientation")
+        name, box = members("/16-花纹板4×910×1265-", 1, (1265, 4, 910))[0]
+        points = sorted({(round(sign*(zref-z), 3), round(x-xref, 3)) for x, _, z in parts[name]})
+        lo, hi = (round(box[k]-xref, 3) for k in (0, 3))
+        cut = lo + 650
+        vertices = [(15, cut), (15, hi), (925, hi), (925, lo), (660, lo), (660, cut)]
+        _check(abs(lo - (25 if side == "L" else 10)) < .02
+               and any(math.dist(pt, vertices[0]) < .02 for pt in points)
+               and all(min(math.dist(pt, v) for v in vertices) < .02 for pt in points),
+               "P16 notch or datum mismatch")
+        longs = sorted(members("/17-方管50×50×5-900-", 3, (50, 50, 900)), key=lambda r: r[1][0])
+        cross = members("/20-方管50×50×5-600-", 1, (600, 50, 50))
+        measured = []
+        for index, (key, b) in enumerate(longs + cross):
+            cx, cy, cz = _mid(b)
+            u, z = sign*(zref-cz), cx-xref
+            target = (475, (650, 950, 1300)[index]) if index < 3 else (635 if side == "L" else 655, 325)
+            _check(math.dist((u, z), target) < .02 and abs(box[1]-b[4]) < .02,
+                   f"{key}: bearing axis or vertical gap mismatch")
+            measured.append(dict(name=key, u_mm=round(u, 4), z_mm=round(z, 4),
+                                 y_mm=round(481+cy-y35, 6), gap_mm=round(box[1]-b[4], 5),
+                                 size_mm=[round(b[k+3]-b[k], 4) for k in (2, 1, 0)]))
+        towers[side] = dict(x_outer=round(3277.5+z35-zref, 6), y_plate=round(481+_mid(box)[1]-y35, 6),
+            z_limits_mm=[lo, hi], notch_z_mm=cut, observed_outline_points=[list(q) for q in points],
+            profile_vertices_complete=len(points) == 6, measured_post_z_mm=round(post[0]-xref, 5),
+            short_tube_count=len(shorts), p17_z_mm=[m["z_mm"] for m in measured[:3]],
+            p20_u_mm=measured[-1]["u_mm"], vertical_gaps_mm=[m["gap_mm"] for m in measured],
+            measurements=measured, area_mm2=AREA_MM2)
+    _check(abs(towers["L"]["y_plate"] - towers["R"]["y_plate"]) < .01, "Unequal P16 elevations")
+    return dict(parts), towers
+
+
+def _roof_lines(kps, edges, plate):
+    """Check the complete coplanar frame against its expected axes and extents."""
+    x, y, sign = plate["x_outer_mm"], plate["beam_y_mm"], plate["sign"]
+    spans = defaultdict(list)
+    ids = []
+    for lid, (i, j, sec, _) in enumerate(edges, 1):
+        a, b = kps[i-1], kps[j-1]
+        if max(abs(q[1]-y) for q in (a, b)) > .03 or abs((a[0]+b[0])/2 - x) > 1000:
+            continue
+        u, v = (sign*(q[0]-x) for q in (a, b))
+        _check(sec == 14 and (abs(u-v) < .01 or abs(a[2]-b[2]) < .01), "Invalid roof beam")
+        axis, station, ends = ("u", u, (a[2], b[2])) if abs(u-v) < .01 else ("z", a[2], (u, v))
+        spans[axis, round(station, 4)].append(sorted(ends))
+        ids.append(lid)
+    lengths = {("u", 0): 1350, ("u", 950): 1350, ("z", 0): 950, ("z", 1350): 950,
+               ("u", plate["short_mm"]): 650, **{("z", z): 950 for z in plate["long_mm"]}}
+    _check(spans.keys() == lengths.keys(), "Missing or unexpected roof axis")
+    for key, segments in spans.items():
+        last = 0
+        for start, end in sorted(segments):
+            _check(abs(start-last) < .001 and end-start > .1, "Overlapping or interrupted roof beam")
+            last = end
+        _check(abs(last-lengths[key]) < .02, "Incorrect roof axis length")
+    return ids
+
+
+def insert_p16_support_tubes(parts, towers, kps, edges, mode="bearing"):
+    """Split the sec-14 ring at the real intersections, including the P13 foot."""
+    _check(mode in MODES, "Invalid P16 mode")
+    info = dict(mode=mode, plates={}, added_tubes=0, nominal_wall_mm=5., weld_verified=False,
+                wall_independently_measured=False, axis_length_mm=0., clear_length_mm=0., line_ids=[])
+    if mode == "perimeter_control":
+        return kps, edges, info
+    _origin(parts)
+    result, lines = list(kps), list(edges)
+    for side, _, sign in SIDES:
+        t = towers[side]
+        x, y = t["x_outer"], t["y_plate"]-27
+        short, zs = t["p20_u_mm"], t["p17_z_mm"]
+        _check(len(zs) == 3 and math.dist(zs, [650, 950, 1300]) < .02
+               and abs(short - (635 if side == "L" else 655)) < .02
+               and len(t["vertical_gaps_mm"]) == 4 and max(map(abs, t["vertical_gaps_mm"])) < .02
+               and all(m["name"] in parts and abs(m["y_mm"]-y) < .02 for m in t["measurements"]),
+               "Missing or misregistered support evidence")
+
+        def point(u, z, existing=False):
+            target = (x+sign*u, y, float(z))
+            ids = [i for i, q in enumerate(result) if math.dist(target, q) < .15]
+            _check(len(ids) == int(existing), "Missing, extra or ambiguous roof keypoint")
+            if ids:
+                result[ids[0]] = target
+                return ids[0]+1
+            result.append(target)
+            return len(result)
+
+        def split(ids):
+            matches = [k for k, (i, j, sec, _) in enumerate(lines)
+                       if {i, j} == {ids[0], ids[-1]} and sec == 14]
+            _check(len(matches) == 1, "Expected one original P16 perimeter beam")
+            ix = matches[0]
+            first, _, sec, ori = lines[ix]
+            if first != ids[0]:
+                ids.reverse()
+            lines[ix:ix+1] = [(i, j, sec, ori) for i, j in zip(ids, ids[1:])]
+
+        outer = {z: point(0, z, z in (0, 1350)) for z in [0, *zs, 1350]}
+        inner = {z: point(950, z, z in (0, 1000, 1350)) for z in [0, *zs, 1000, 1350]}
+        a, b = point(short, 0), point(short, zs[0])
+        split([outer[z] for z in sorted(outer)])
+        split([inner[z] for z in sorted(inner)])
+        split([outer[0], a, inner[0]])
+        ties = [(outer[zs[0]], b), (b, inner[zs[0]]), (outer[zs[1]], inner[zs[1]]),
+                (outer[zs[2]], inner[zs[2]]), (a, b)]
+        length = sum(math.dist(result[i-1], result[j-1]) for i, j in ties)
+        _check(abs(length-3500) < .05, "Incomplete P16 support chain")
+        lines.extend((i, j, 14, 0) for i, j in ties)
+        info["plates"][side] = dict(x_outer_mm=x, sign=sign, beam_y_mm=y, short_mm=short,
+            long_mm=zs, axis_edges=[list(pair) for pair in ties], post=inner[1000], cad=t,
+            axis_length_mm=length, clear_length_mm=3300.)
+        info["added_tubes"] += 4
+        info["axis_length_mm"] += length
+        info["clear_length_mm"] += 3300.
+    _check(len({tuple(sorted((i, j))) for i, j, _, _ in lines}) == len(lines)
+           and all(math.dist(result[i-1], result[j-1]) > .1 for i, j, _, _ in lines),
+           "Duplicate or zero-length edge")
+    for plate in info["plates"].values():
+        info["line_ids"].extend(_roof_lines(result, lines, plate))
+    return result, lines, info
+
+
+def emit_p16_bearing_apdl(roof_report):
+    """Assign one master per shell slave in the 50-mm bearing footprints; nearest node on that tube only."""
+    mode = roof_report["mode"]
+    _check(mode in BEARING_MODES, "Bearing constraints requested for a control")
+    left, right = (roof_report["plates"][side] for side in ("L", "R"))
+    lines = []
+    w = lines.append
+    w("    ! Measured P17/P20 bearing strips. No weld or friction law.")
+    w("    *IF,ISIDE,EQ,1,THEN")
+    w(f"        XROOF={left['x_outer_mm']:.6f}")
+    w(f"        U20RF={left['short_mm']:.4f}")
+    w("        IRS=1")
+    w("    *ELSE")
+    w(f"        XROOF={right['x_outer_mm']:.6f}")
+    w(f"        U20RF={right['short_mm']:.4f}")
+    w("        IRS=-1")
+    w("    *ENDIF")
+    w("    CMSEL,S,ND_16_CUR")
+    w("    *GET,N_16S,NODE,0,COUNT")
+    w("    *DEL,ARR_16,,NOPR")
+    w("    *DIM,ARR_16,ARRAY,N_16S")
+    w("    *GET,NCUR,NODE,0,NUM,MIN")
+    w("    *DO,IS,1,N_16S")
+    w("        ARR_16(IS)=NCUR")
+    w("        NCUR=NDNEXT(NCUR)")
+    w("    *ENDDO")
+    w("    *DO,IS,1,N_16S")
+    w("        NSH=ARR_16(IS)")
+    w("        XS=NX(NSH)")
+    w("        ZS=NZ(NSH)")
+    w("        URF=(XS-XROOF)*IRS")
+    w("        IBAR=0")
+    w("        *IF,ISIDE,EQ,1,THEN")
+    w("            CMSEL,S,ND_BM_TOPL")
+    w("        *ELSE")
+    w("            CMSEL,S,ND_BM_TOPR")
+    w("        *ENDIF")
+    # Restrict by actual plane first so a vertical post from another storey cannot be picked.
+    w("        NSEL,R,LOC,Y,Y16_BM-0.03,Y16_BM+0.03")
+    w("        *IF,ABS(URF-U20RF),LE,25.02,AND,ZS,LE,625.02,THEN")
+    w("            IBAR=4")
+    w("            XRF=XROOF+IRS*U20RF")
+    w("            NSEL,R,LOC,X,XRF-0.03,XRF+0.03")
+    w("            NSEL,R,LOC,Z,-0.03,650.03")
+    for n, z in enumerate(left["long_mm"], 1):
+        _check(abs(z-right["long_mm"][n-1]) < .01, "Nonmatching roof stations")
+        w(f"        *ELSEIF,ABS(ZS-{z:.3f}),LE,25.02,THEN")
+        w(f"            IBAR={n}")
+        w(f"            NSEL,R,LOC,Z,{z-.03:.4f},{z+.03:.4f}")
+    w("        *ELSEIF,ABS(URF),LE,25.02,THEN")
+    w("            IBAR=5")
+    w("            NSEL,R,LOC,X,XROOF-0.03,XROOF+0.03")
+    w("        *ELSEIF,ABS(URF-950),LE,25.02,THEN")
+    w("            IBAR=6")
+    w("            XRF=XROOF+IRS*950")
+    w("            NSEL,R,LOC,X,XRF-0.03,XRF+0.03")
+    w("        *ELSEIF,ABS(ZS),LE,25.02,THEN")
+    w("            IBAR=7")
+    w("            NSEL,R,LOC,Z,-0.03,0.03")
+    w("        *ENDIF")
+    w("        *IF,IBAR,GT,0,THEN")
+    w("            NBM=NODE(XS,Y16_BM,ZS)")
+    w("            ALLSEL,ALL")
+    w("            CERIG,NBM,NSH," + ("UXYZ" if mode == "translation_control" else "UY"))
+    w("            *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
+    w("(F2.0,3(',',F8.0),6(',',F14.4))")
+    w("        *ENDIF")
+    w("    *ENDDO")
+    if mode == "bearing":
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NLOC1=NODE(X16_A,Y16_PL,Z16_A)")
+        w("    NLOC2=NODE(X16_B,Y16_PL,Z16_A)")
+        w("    *IF,ISIDE,EQ,1,THEN")
+        w("        CMSEL,S,ND_BM_TOPL")
+        w("    *ELSE")
+        w("        CMSEL,S,ND_BM_TOPR")
+        w("    *ENDIF")
+        w("    NSEL,R,LOC,Y,Y16_BM-0.03,Y16_BM+0.03")
+        w("    NSEL,R,LOC,Z,1299.97,1300.03")
+        w("    NBM1=NODE(X16_A,Y16_BM,Z16_A)")
+        w("    NBM2=NODE(X16_B,Y16_BM,Z16_A)")
+        w("    ALLSEL,ALL")
+        w("    CERIG,NBM1,NLOC1,UX")
+        w("    CERIG,NBM1,NLOC1,UZ")
+        w("    CERIG,NBM2,NLOC2,UZ")
+    w("    ALLSEL,ALL")
+    return lines
+
+
+def audit_p16_roof_csv(csv_path, roof_report):
+    """Check actual shell/master pairs. A perimeter control has no bearing verification."""
+    mode = roof_report["mode"]
+    _check(mode in MODES, "Unknown P16 connection mode")
+    bearing = mode in BEARING_MODES
+    counts = {k: [0]*7 for k in ("L", "R")}
+    nodes = {"L": 0, "R": 0}
+    max_dx = max_gap = max_dy = max_mis = 0.
+    seen, masters = set(), {}
+    for side, line, slave, master, x, y, z, X, Y, Z in _rows(Path(csv_path), 10):
+        _check(side in (1, 2) and (line in range(1, 8) if bearing else line == 0)
+               and slave.is_integer() and master.is_integer() and min(slave, master) > 0
+               and slave != master and slave not in seen, "Invalid or duplicate P16 constraint")
+        seen.add(slave)
+        _check(masters.setdefault(master, (X, Y, Z)) == (X, Y, Z), "Inconsistent master node")
+        code = "L" if side == 1 else "R"
+        nodes[code] += 1
+        if not bearing:
+            geom = roof_report["geometry"][code]
+            _check(abs(y-geom["y_plate_mm"]) < .03 and abs(y-Y-27) < .2
+                   and abs(X-geom["x_outer_mm"]) < 951 and -.1 <= Z <= 1350.1,
+                   "Invalid perimeter connection")
+            continue
+        r = roof_report["plates"][code]
+        counts[code][int(line)-1] += 1
+        u, U = ((v-r["x_outer_mm"])*r["sign"] for v in (x, X))
+        if line in (1, 2, 3, 7):
+            target = 0. if line == 7 else r["long_mm"][int(line)-1]
+            gap, mis, dx = abs(z-target), abs(Z-target), abs(u-U)
+        else:
+            target = {4: r["short_mm"], 5: 0., 6: 950.}[line]
+            gap, mis, dx = abs(u-target), abs(U-target), abs(z-Z)
+            if line == 4:
+                _check(z <= 625.02 and Z <= 650.02, "P20 outside physical contact")
+        mis = max(mis, abs(Y-r["beam_y_mm"]))
+        dy = abs(y-Y-27)
+        lo, hi = r["cad"]["z_limits_mm"]
+        _check(gap <= 25.021 and mis < .03 and dx <= 75.05 and dy < .015
+               and -.01 <= U <= 950.01 and -.01 <= Z <= 1350.01
+               and 14.99 <= u <= 925.01 and lo-.01 <= z <= hi+.01
+               and (u >= 659.99 or z >= r["cad"]["notch_z_mm"]-.01),
+               "P16 link does not land on a registered support")
+        max_dx, max_gap = max(max_dx, dx), max(max_gap, gap)
+        max_dy, max_mis = max(max_dy, dy), max(max_mis, mis)
+    _check(not seen.intersection(masters) and min(nodes.values()) > 0, "Missing or chained P16 attachment")
+    if bearing:
+        _check(all(min(items[:4]) >= 3 for items in counts.values()), "Incomplete P17/P20 attachments")
+    return dict(ok=True, mode=mode, nodes=len(seen), nodes_by_side=nodes, counts=counts if bearing else None,
+                max_axial_interpolation_mm=max_dx if bearing else None, max_transverse_mm=max_gap if bearing else None,
+                max_vertical_error_mm=max_dy if bearing else None, max_misregistration_mm=max_mis if bearing else None,
+                sha256=hashlib.sha256(Path(csv_path).read_bytes()).hexdigest(), weld_verified=False)
+
+
+def prepare_p16(params, kps, edges, dx_t, dy_t):
+    """Keep the nominal control available. Evidence must match this frame, never a sibling car."""
+    path = params.p16_extremes_tsv
+    parts, towers = read_p16_from_extremes(path) if path else ({}, {})
+    thickness = (params.material_profile or {}).get("p16_mm") or params.t_plate_inc
+    if path:
+        _check(thickness == 4 and params.tower_t == 5, "TSV requires P16=4 and nominal 50x50x5 tubes")
+    kps, edges, roof = insert_p16_support_tubes(parts, towers, kps, edges, params.p16_mode)
+    mesh = params.p16_mesh_mm
+    active = params.p16_mode != "perimeter_control"
+    roof.update(geometry={}, mesh_mm=mesh, shell_mesh_mm=min(40., mesh) if active else mesh,
+                area_mm2=AREA_MM2, blank_mm=[910, 1265], cutout_mm=[645, 650], thickness_mm=thickness,
+                tsv_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest() if path else None)
+    for side, _, sign in SIDES:
+        x = round((-6056.083+dx_t) if side == "L" else (12611.083-dx_t), 2)
+        y = round(7071.796+dy_t, 2)
+        if path:
+            t = towers[side]
+            _check(math.hypot(t["x_outer"]-x, t["y_plate"]-y) < .15, "CAD and FE datums differ")
+            x, y = t["x_outer"], t["y_plate"]
+        lo = 25 if side == "L" else 10
+        roof["geometry"][side] = dict(x_outer_mm=x, sign=sign, y_plate_mm=y, z_limits_mm=[lo, lo+1265],
+                                      notch_z_mm=lo+650, notch_u_mm=660)
+        if not active and mesh != params.deck_esize:
+            # A refined perimeter control uses the same local element size, but no extra supports.
+            ids = [lid for lid, (i, j, sec, _) in enumerate(edges, 1) if sec == 14 and
+                   all(abs(kps[k-1][1]-y+27) < .15 and -.15 <= sign*(kps[k-1][0]-x) <= 950.15
+                       for k in (i, j))]
+            _check(ids, "Missing perimeter mesh")
+            roof["line_ids"].extend(ids)
+    roof["line_count"] = len(roof["line_ids"])
+    _check(len(set(roof["line_ids"])) == roof["line_count"], "Duplicate roof mesh selection")
+    return kps, edges, roof
+
+
+def _rows(path, size):
+    with path.open(encoding="ascii", newline="") as stream:
+        for row in csv.reader(stream):
+            if row:
+                values = list(map(float, row))
+                _check(len(values) == size and all(map(math.isfinite, values)), f"Invalid {path.name}")
+                yield values
+
+
+def _end_center(workdir, meta, metrics):
+    load = meta["end_load"]
+    roof = meta["p16_roof"]
+    if load["mode"] == "plate":
+        g = roof["geometry"]["L"]
+        # First moments of the blank minus the removed outer corner.
+        u = (910*1265*470 - 645*650*337.5) / AREA_MM2
+        z = (910*1265*632.5 - 645*650*325) / AREA_MM2 + g["z_limits_mm"][0]
+        return [g["x_outer_mm"]+u, g["y_plate_mm"], z]
+    nodes = {"L": [], "R": []}
+    seen = set()
+    for side, nid, x, y, z in _rows(workdir/"end_nodes.csv", 5):
+        _check(side in (1, 2) and nid.is_integer() and nid > 0 and nid not in seen, "Invalid end node")
+        seen.add(nid)
+        nodes["L" if side == 1 else "R"].append([x, y, z])
+    for code, name in (("L", "left"), ("R", "right")):
+        pts = nodes[code]
+        if load["mode"] == "feet":
+            _check(len(pts) == 4 and all(math.dist(q, t) < .01 for q, t in
+                   zip(pts, load["feet_mm"][code], strict=True)), "Incorrect tower feet")
+        else:
+            _check(len(pts) == metrics["n_plat_"+name] and len(pts) > 0, "Missing end nodes")
+    return [sum(a)/len(a) for a in zip(*nodes["L"])]
+
+
+def audit_p16_results(workdir, meta, metrics, params):
+    """Read back both plates, the load centroid and four individual support reactions."""
+    roof = meta["p16_roof"]
+    mesh = audit_p16_roof_csv(workdir/"roof.csv", roof)
+    _check(metrics["p16_mesh_lines"] == roof["line_count"], "Missing roof LESIZE lines")
+    corners = {"L": {}, "R": {}}
+    shells = {"L": {}, "R": {}}
+    for side, ix, nid, x, z, uy in _rows(workdir/"p16_uy.csv", 6):
+        _check(side in (1, 2) and ix in range(5) and nid.is_integer() and nid > 0, "Bad P16 node")
+        code = "L" if side == 1 else "R"
+        g = roof["geometry"][code]
+        u = (x-g["x_outer_mm"])*g["sign"]
+        if ix:
+            _check(ix not in corners[code] and math.dist((u, z), ((ix-1)%2*950, (ix-1)//2*1350)) < .15,
+                   "Invalid roof reference corner")
+            corners[code][ix] = uy
+        else:
+            _check(nid not in shells[code] and 14.99 <= u <= 925.01
+                   and g["z_limits_mm"][0]-.01 <= z <= g["z_limits_mm"][1]+.01
+                   and (u >= 659.99 or z >= g["notch_z_mm"]-.01), "Unexpected P16 shell node")
+            shells[code][nid] = (u/950, z/1350, uy)
+    for side, _, slave, _, x, _, z, *_ in _rows(workdir/"roof.csv", 10):
+        code = "L" if side == 1 else "R"
+        g = roof["geometry"][code]
+        u = (x-g["x_outer_mm"])*g["sign"]
+        _check(slave in shells[code], "Slave outside P16 shell mesh")
+        a, b, _ = shells[code][slave]
+        _check(math.hypot(u-950*a, z-1350*b) < .001, "Inconsistent P16 slave coordinates")
+    plates = {}
+    for code in ("L", "R"):
+        c, pts = corners[code], shells[code]
+        q = code.lower()
+        area = metrics[f"p16_{q}_area_mm2"]
+        _check(len(c) == 4 and pts and abs(area-AREA_MM2) < .1, "Incomplete P16 shell area or references")
+        uymin = min(t[2] for t in pts.values())
+        _check(abs(uymin-metrics[f"lc2_p16_{q}_uymin_mm"]) < .0001, "P16 UY readback mismatch")
+        sag, node = max(((1-u)*((1-v)*c[1]+v*c[3]) + u*((1-v)*c[2]+v*c[4]) - uy, int(nid))
+                        for nid, (u, v, uy) in pts.items())
+        faces = [metrics[f"lc2_p16_{q}_{face}_mpa"] for face in ("top", "bot")]
+        _check(all(math.isfinite(v) and v >= 0 for v in faces), "Invalid P16 stress")
+        stress = max(faces)
+        plates[code] = dict(area_mm2=area, stress_mpa=stress, min_uy_mm=uymin,
+                            relative_sag_mm=sag, sag_node=node, shell_nodes=len(pts))
+    center = _end_center(workdir, meta, metrics)
+    mid, end = params.live_mid_n, meta["end_load"]["lc2_end_n"]
+    pins = [metrics[f"lc2_rfy{i}_n"] for i in range(1, 5)]
+    total = sum(pins)
+    # FSUM reports the applied resultant (negative Y), NODE,RF,FY the opposite support force.
+    delta = total + metrics["lc6_rfy_n"] - mid - end
+    residual = total - (metrics["mass_tot_kg"]*9.80665 + mid + end)
+    _check(abs(total+metrics["lc2_rfy_n"]) < .1 and abs(delta) < .1 and abs(residual) < .1,
+           f"RFY balance failed: delta={delta:.5f} N, total error={residual:.5f} N")
+    return dict(roof_csv=mesh, plates=plates, rfy_n=pins, rfy_sum_n=total, delta_rfy_error_n=delta,
+                balance_error_n=residual, mid_center_mm=[3277.5, 481, 675], end_center_mm=center,
+                live_zones_n=[mid, end, 0.], live_force_n=[0., -mid-end, 0.],
+                live_moment_about_origin_nmm=[675*mid+center[2]*end, 0., -3277.5*mid-center[0]*end],
+                loaded_area_mm2=AREA_MM2 if params.end_load_mode == "plate" else 0)

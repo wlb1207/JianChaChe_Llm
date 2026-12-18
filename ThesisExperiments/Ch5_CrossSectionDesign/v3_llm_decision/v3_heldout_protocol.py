@@ -633,7 +633,7 @@ def build_suite_b_tasks() -> List[Dict[str, Any]]:
                 plate_from_deck("P_Q355_5", "B1_Q355B_T5p0"),
             ],
             "require_comfort_hard": False,
-            "expected": {"outcome_state": "PROVEN_INFEASIBLE", "plate_id": None, "waive_mass": False},
+            "expected": {"outcome_state": "MECHANICS_FAILED", "plate_id": None, "waive_mass": False},
         },
         # --- Axis B3: Active Local Stepping Hazard Discovery (Real T4 18.75mm ANSYS Runs) ---
         {
@@ -647,7 +647,7 @@ def build_suite_b_tasks() -> List[Dict[str, Any]]:
             "hard_locks": ["chord_section"],
             "mass_cap_kg": None, "mass_cap_mode": "none", "mass_cap_scope": "suspended_model",
             "plate_options": t4_plate_options,
-            "expected": {"outcome_state": "PROVEN_INFEASIBLE", "plate_id": None, "must_run_local_zone": "P16"},
+            "expected": {"outcome_state": "MECHANICS_FAILED", "plate_id": None, "must_run_local_zone": "P16"},
         },
         {
             "id": "V3-D08",

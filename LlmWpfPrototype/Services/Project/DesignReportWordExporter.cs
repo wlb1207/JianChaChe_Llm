@@ -982,8 +982,8 @@ public static partial class DesignReportWordExporter
             ["工况代号", "工况名称与规范组合", "载荷组成", isAluminumTruss ? "焊态 HAZ 许用上限" : "强度许用上限 (表22 / 式28)", "刚度 / 专项校核限值"],
             [
                 ["LC1", "组合 A · 额定对称满载", $"1.0 G + 1.0 P_Q ({liveTotalKn:0.00} kN)", sLimAPair, $"总挠度 ≤ {totalDeflLimitMm:0.0} mm"],
-                ["LC2", $"组合 B · 单侧偏载 + {windGradeLabel}", $"1.0 G + P_偏 ({liveMidKn + liveEndKn:0.00} kN) + P_WⅡ ({windTotalKn:0.00} kN)", sLimBPair, $"总挠度 ≤ {totalDeflLimitMm:0.0} mm，复核横向风摆"],
-                ["LC3", "组合 B · 1.25× 动载试验", $"1.0 G + 1.25 P_Q ({1.25 * liveTotalKn:0.00} kN)", sLimBPair, "运行平稳、无异常振动与卡滞"],
+                ["LC2", $"组合 B · 单侧偏载 + {windGradeLabel}", $"1.0 G + P_偏 ({liveMidKn + liveEndKn:0.00} kN) + P_WⅡ ({windTotalKn:0.00} kN)", sLimBPair, useSectionResults ? "组合响应，专项限值另核" : $"总挠度 ≤ {totalDeflLimitMm:0.0} mm，复核横向风摆"],
+                ["LC3", useSectionResults ? "组合 C · 1.25× 动载试验" : "组合 B · 1.25× 动载试验", $"1.0 G + 1.25 P_Q ({1.25 * liveTotalKn:0.00} kN)", useSectionResults ? sLimCPair : sLimBPair, "运行平稳、无异常振动与卡滞"],
                 ["LC4", "组合 C · 1.50× 静载试验", $"1.0 G + 1.50 P_Q ({1.50 * liveTotalKn:0.00} kN)", sLimCPair, "无塑性屈服失稳，卸载无残余变形"],
                 ["LC5", "纯额定活载刚度工况", $"0 G + 1.0 P_Q ({liveTotalKn:0.00} kN)", "—", $"悬臂挠度 ≤ {liveDeflLimitMm:0.00} mm (JT/T 1430 {deflRatioLabel})"],
                 ["LC6", "空载纯自重（疲劳下限）", "1.0 G（无活载、无风载）", "与 LC1 构成疲劳循环 Δσ", isAluminumTruss ? "GB 50429 / EN 1999-1-3 铝焊疲劳" : "GB/T 3811 表31/33 & GB 50017"]
@@ -1160,8 +1160,8 @@ public static partial class DesignReportWordExporter
                 CreateCell("LC4 1.50×静载峰值应力", 2300, isHeader: true, shadeHex: null, addHeaderBottomRule: true)),
             new XElement(W + "tr",
                 new XElement(W + "trPr", new XElement(W + "cantSplit")),
-                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc2Stress:0.0} MPa（≤ {sLimBCon:0.0}）", 2300, null, "LC2 主结构峰值应力", "ANSYS_LC2_SIGMA", bmLc2Stress, ctx, bold: false, colorHex: "000000"),
-                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : (latestSim is null && hasCrossSectionApdl ? $"{lc2Defl:0.00} mm（≤ {liveDeflLimitMm:0.00}）" : $"{lc2Defl:0.00} mm（风摆 {lc2WindSway:0.00}）"), 2300, null, "LC2 悬臂垂向挠度", "ANSYS_LC2_DEFL", bmLc2Defl, ctx, bold: false, colorHex: "000000"),
+                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc2Stress:0.0} MPa（≤ {(useSectionResults ? csSnap!.ApdlSAllowLc2Mpa : sLimBCon):0.0}）", 2300, null, "LC2 主结构峰值应力", "ANSYS_LC2_SIGMA", bmLc2Stress, ctx, bold: false, colorHex: "000000"),
+                CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : (latestSim is null && hasCrossSectionApdl ? $"{lc2Defl:0.00} mm（组合响应）" : $"{lc2Defl:0.00} mm（风摆 {lc2WindSway:0.00}）"), 2300, null, "LC2 悬臂垂向挠度", "ANSYS_LC2_DEFL", bmLc2Defl, ctx, bold: false, colorHex: "000000"),
                 CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : $"{lc5LiveDefl:0.00} mm（≤ {liveDeflLimitMm:0.00}）", 2300, null, "LC5 纯活载挠度", "ANSYS_LC5_DEFL", null, ctx, bold: false, colorHex: "000000"),
                 CreateBookmarkedCell(unverifiedCurrentScheme ? "当前方案待计算" : (latestSim is null && hasCrossSectionApdl ? "见 4.2 变节数实算表" : $"{lc4Stress:0.0} MPa（≤ {sLimCCon:0.0}）"), 2300, null, "LC4 静载峰值应力", "ANSYS_LC4_SIGMA", null, ctx, bold: false, colorHex: "000000")));
         body.Add(kpiStripTbl);
@@ -1207,9 +1207,9 @@ public static partial class DesignReportWordExporter
                 ["变节数参数化 APDL 校核项", "实算取值", "规范 / 控制限值", "单项判定"],
                 [
                     ["APDL 结构质量 m_悬", $"{csSnap.ApdlMassTotKg:0.0} kg", csSnap.SoftMassCapKg.HasValue ? $"目标上限 {csSnap.SoftMassCapKg.Value:0.0} kg（{(csSnap.SoftMassWaivable ? "可让步" : "不可豁免")}）" : "轻量化参考", "已实算"],
-                    ["LC2 悬臂端最大垂向挠度", $"{csSnap.ApdlLc2UyTipMm:0.00} mm", $"≤ {csSnap.ApdlLimCantMm:0.00} mm（按本工况）", csSnap.ApdlLc2UyTipMm <= csSnap.ApdlLimCantMm ? "合格" : "超限"],
-                    ["LC2 跨中最大垂向挠度", $"{csSnap.ApdlLc2UyMidMm:0.00} mm", $"≤ {csSnap.ApdlLimMidMm:0.00} mm（按本工况）", csSnap.ApdlLc2UyMidMm <= csSnap.ApdlLimMidMm ? "合格" : "超限"],
-                    ["LC2 主结构峰值等效应力", $"{csSnap.ApdlLc2SmainMpa:0.0} MPa", $"≤ {csSnap.ApdlSAllowLc2Mpa:0.0} MPa", csSnap.ApdlLc2SmainMpa <= csSnap.ApdlSAllowLc2Mpa ? "合格" : "超限"],
+                    ["LC2 悬臂端最大垂向挠度", $"{csSnap.ApdlLc2UyTipMm:0.00} mm", "组合响应", "专项另核"],
+                    ["LC2 跨中最大垂向挠度", $"{csSnap.ApdlLc2UyMidMm:0.00} mm", "组合响应", "专项另核"],
+                    ["LC2 主梁组合正应力峰值", $"{csSnap.ApdlLc2SmainMpa:0.0} MPa", $"≤ {csSnap.ApdlSAllowLc2Mpa:0.0} MPa", csSnap.ApdlLc2SmainMpa <= csSnap.ApdlSAllowLc2Mpa ? "合格" : "超限"],
                     ["LC5 纯活载悬臂挠度", $"{csSnap.ApdlLc5UyTipMm:0.00} mm", $"≤ {csSnap.ApdlLimCantMm:0.00} mm", csSnap.ApdlLc5UyTipMm <= csSnap.ApdlLimCantMm ? "合格" : "超限"],
                     ["预应力一阶基频 f1 / 疲劳 nf_K4", $"f1 = {csSnap.ApdlFMode1Hz:0.000} Hz / nf = {csSnap.ApdlNfK4:0.00}", "f1 ≥ 1.00 Hz / nf ≥ 1.00", csSnap.ApdlFMode1Hz >= 1.0 && csSnap.ApdlNfK4 >= 1.0 ? "合格" : "需复核"]
                 ],
@@ -2089,7 +2089,9 @@ public static partial class DesignReportWordExporter
             ["序号", "校核项目", "本方案代表计算值", "国标 / 行标限值要求", "判定"],
             [
                 ["1", "静力强度（LC1 / LC2 / LC4）", unverifiedCurrentScheme ? "当前方案待计算（未引用旧方案实算）" : $"{lc1Stress:0.0} / {lc2Stress:0.0} / {lc4Stress:0.0} MPa", strengthLimitDesc, unverifiedCurrentScheme ? "待计算" : (strengthPassDual ? "合格" : "复核")],
-                ["2", "悬臂静刚度（LC2 总 / LC5 活载）", unverifiedCurrentScheme ? "当前方案待计算" : $"总 {lc2Defl:0.00} mm / 活载 {lc5LiveDefl:0.00} mm", $"总 ≤ {totalDeflLimitMm:0.0} mm；活载 ≤ {liveDeflLimitMm:0.00} mm (JT/T 1430 {deflRatioLabel})", unverifiedCurrentScheme ? "待计算" : (stiffnessPass ? "合格" : "复核")],
+                useSectionResults
+                    ? ["2", "悬臂静刚度（LC5 纯活载）", $"{lc5LiveDefl:0.00} mm", $"≤ {liveDeflLimitMm:0.00} mm (JT/T 1430 {deflRatioLabel})", lc5LiveDefl <= liveDeflLimitMm ? "合格" : "复核"]
+                    : ["2", "悬臂静刚度（LC2 总 / LC5 活载）", unverifiedCurrentScheme ? "当前方案待计算" : $"总 {lc2Defl:0.00} mm / 活载 {lc5LiveDefl:0.00} mm", $"总 ≤ {totalDeflLimitMm:0.0} mm；活载 ≤ {liveDeflLimitMm:0.00} mm (JT/T 1430 {deflRatioLabel})", unverifiedCurrentScheme ? "待计算" : (stiffnessPass ? "合格" : "复核")],
                 ["3", $"{windGradeLabel}侧摆与抗倾覆", unverifiedCurrentScheme ? $"风侧摆待计算；理论 K_倾 = {kOvCase2:0.00}" : $"风侧摆 {lc2WindSway:0.00} mm；K_倾 = {kOvCase2:0.00}", "K_倾 > 1.0（GB/T 3811 表 54）", unverifiedCurrentScheme ? "待计算" : (safetyAuditWord.OverturningPassed && safetyAuditWord.AntiLiftPassed ? "合格" : "复核")],
                 ["4", "模态动力学（防风振避频）", useSectionResults ? $"f1={csSnap!.ApdlFMode1Hz:0.000} Hz" : modalRun is not null ? $"基频 f1={modalAuditWord.FundamentalFrequencyHz:0.000} Hz（算例 {modalCaseId}，前 {modalRun.ModalFrequenciesHz.Length} 阶）" : (isBlankTemplate ? "参考基频 f1=1.271 Hz（12阶预应力）" : (unverifiedCurrentScheme ? "当前方案待计算" : $"本方案（{boundCaseId}）尚未实算模态")), useSectionResults ? "变跨研究筛选值 f1 ≥ 1.00 Hz" : $"f1 ≥ {FatigueAndModalEvaluationService.MinSafeFundamentalFrequencyHz:0.00} Hz（避开脉动风 0.05~0.35 Hz）", modalVerdictRow4],
                 useSectionResults ? ["5", "主桁架疲劳", $"K4 = {csSnap!.ApdlNfK4:0.00}", "同单元循环安全系数 ≥ 1.0", fatigueVerdictRow5] :

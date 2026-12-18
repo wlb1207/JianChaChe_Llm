@@ -106,12 +106,33 @@ public sealed record CrossSectionCadResult(
 public static class CrossSectionClosedLoopBridgeService
 {
     public const double StandardGravityMps2 = 9.80665;
-    public const int CadVerifiedMinN1 = 3;
-    public const int CadVerifiedMaxN1 = 5;
-    public const int CadVerifiedMinN2 = 4;
-    public const int CadVerifiedMaxN2 = 6;
-    // Compatibility name: this is a height threshold, not a zero-interference guarantee.
-    public const decimal CadZeroPortalContactMaxChordHMm = 85m;
+    // Embed the same data that Ch5 reads. Native generation and saved CAD evidence
+    // are distinct: a topology alone cannot qualify a new section or gauge.
+    private static readonly JsonElement Space = ReadSpace();
+
+    private static JsonElement ReadSpace()
+    {
+        using var stream = typeof(CrossSectionClosedLoopBridgeService).Assembly
+            .GetManifestResourceStream("Ch5.design_space_contract.json")
+            ?? throw new InvalidDataException("缺少 Ch5 设计空间契约");
+        using var document = JsonDocument.Parse(stream);
+        return document.RootElement.Clone();
+    }
+
+    public static decimal CadZeroPortalContactMaxChordHMm =>
+        Space.GetProperty("native_copy").GetProperty("portal7_y_mm").GetDecimal();
+
+    public static bool CanRequestNativeCheck(int n1, int n2) =>
+        Space.GetProperty("native_copy").GetProperty("pairs").EnumerateArray()
+            .Any(pair => pair[0].GetInt32() == n1 && pair[1].GetInt32() == n2);
+
+    public static bool IsApdlTopologySupported(int n1, int n2)
+    {
+        var domain = Space.GetProperty("apdl_supported_domain");
+        static bool Within(int value, JsonElement range) =>
+            value >= range[0].GetInt32() && value <= range[1].GetInt32();
+        return Within(n1, domain.GetProperty("n1")) && Within(n2, domain.GetProperty("n2"));
+    }
 
     private static string ResolvePath(string envVar, string fallback, string? repoRelative = null)
     {
@@ -139,10 +160,12 @@ public static class CrossSectionClosedLoopBridgeService
     public static string DefaultApdlRunsRoot => Simulation.SolverResultArchive.RunsRoot;
     public static string DefaultSwWorkspaceRoot => ResolvePath("JC_SW_WORKSPACE_ROOT", @"E:\SolidWorks_CAD_Workspace");
 
-    // Compatibility name: the generator's supported parameter range; every actual scheme needs native verification.
+    // Compatibility query: at least one bound historical readback for these bay counts.
+    // The current section, gauge, material and arm still need their own checks.
     public static bool IsCadVerifiedCoreTopology(int n1, int n2) =>
-        n1 is >= CadVerifiedMinN1 and <= CadVerifiedMaxN1 &&
-        n2 is >= CadVerifiedMinN2 and <= CadVerifiedMaxN2;
+        Space.GetProperty("cad_verified_domain").GetProperty("verified").EnumerateArray()
+            .Select(row => row.GetProperty("parameters"))
+            .Any(p => p[0].GetInt32() == n1 && p[1].GetInt32() == n2);
 
     public static async Task<CrossSectionNlParseOutcome> ParseNaturalLanguageAsync(
         ILlmService? llmService,
@@ -244,7 +267,8 @@ public static class CrossSectionClosedLoopBridgeService
                         latestApdl.OverallPass,
                         latestApdl.MassTotKg,
                         latestApdl.Lc2UyTipMm,
-                        latestApdl.LimCantMm,
+                        latestApdl.Lc5UyTipMm,
+                        lc5LimitMm = latestApdl.LimCantMm,
                         latestApdl.Lc2SmainMpa,
                         latestApdl.SAllowLc2Mpa,
                         latestApdl.Violations
@@ -335,6 +359,8 @@ public static class CrossSectionClosedLoopBridgeService
         CancellationToken ct = default,
         string? designFile = null, bool footprint = false)
     {
+        if (!IsApdlTopologySupported(n1, n2))
+            return FailedApdl(n1, n2, $"MAPPING_REVIEW_REQUIRED · ({n1},{n2}) 的 APDL 节数映射待复核。");
         if (!File.Exists(DefaultParametricApdlScript))
         {
             return FailedApdl(n1, n2, $"未找到参数化 APDL 生成脚本：{DefaultParametricApdlScript}");
@@ -359,6 +385,8 @@ public static class CrossSectionClosedLoopBridgeService
         if (exitCode != 0 || !File.Exists(auditFile))
         {
             var errDetail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
+            if (exitCode == 2 && stdout.Contains("MAPPING_REVIEW_REQUIRED", StringComparison.Ordinal))
+                return FailedApdl(n1, n2, $"命令流映射待复核，未启动求解。{stdout.Trim()}");
             return FailedApdl(n1, n2, $"ANSYS 18.0 执行失败 (exit={exitCode})：{errDetail.Trim()}");
         }
 
@@ -371,6 +399,8 @@ public static class CrossSectionClosedLoopBridgeService
             return FailedApdl(n1, n2, "缺少有限元结果，须补算：" + audit.GetProperty("violations").ToString());
         var kr = audit.GetProperty("key_responses");
         var lims = audit.GetProperty("limits");
+        var hasStiffness = audit.TryGetProperty("static_stiffness", out var stiffness)
+            && stiffness.GetProperty("step").GetString() == "LC5";
         var eq = audit.GetProperty("eq_err_pct");
         var maxEq = new[] { "lc1", "lc2", "lc5", "lc6" }
             .Select(k => eq.TryGetProperty(k, out var el) ? el.GetDouble() : 0.0)
@@ -392,12 +422,12 @@ public static class CrossSectionClosedLoopBridgeService
             N2: n2,
             MassTotKg: kr.GetProperty("mass_tot_kg").GetDouble(),
             Lc2UyTipMm: kr.GetProperty("lc2_uytip_mm").GetDouble(),
-            LimCantMm: lims.GetProperty("lim_cant_mm").GetDouble(),
+            LimCantMm: hasStiffness ? stiffness.GetProperty("cant_limit_mm").GetDouble() : lims.GetProperty("lim_cant_mm").GetDouble(),
             Lc2UyMidMm: kr.GetProperty("lc2_uymid_mm").GetDouble(),
             LimMidMm: lims.GetProperty("lim_mid_mm").GetDouble(),
             Lc2SmainMpa: kr.GetProperty("lc2_smain_mpa").GetDouble(),
             SAllowLc2Mpa: lims.GetProperty("s_allow_lc2_mpa").GetDouble(),
-            Lc5UyTipMm: kr.GetProperty("lc5_uytip_mm").GetDouble(),
+            Lc5UyTipMm: hasStiffness ? stiffness.GetProperty("cant_mm").GetDouble() : kr.GetProperty("lc5_uytip_mm").GetDouble(),
             FMode1Hz: kr.TryGetProperty("f_mode1_hz", out var fm) ? fm.GetDouble() : 0.0,
             NfK4: nfK4,
             MaxEqErrPct: maxEq,
@@ -418,14 +448,17 @@ public static class CrossSectionClosedLoopBridgeService
         string? designFile = null,
         bool allowExtendedTopology = false)
     {
-        if (!allowExtendedTopology && !IsCadVerifiedCoreTopology(n1, n2))
+        // The legacy explicit override applies only to isolated generator trials.
+        // Canonical designs must pass the Ch5 mapping check before native execution.
+        var explicitTrial = allowExtendedTopology && designFile is null && IsApdlTopologySupported(n1, n2);
+        if (chordH > CadZeroPortalContactMaxChordHMm || (!explicitTrial && !CanRequestNativeCheck(n1, n2)))
         {
+            var reason = chordH > CadZeroPortalContactMaxChordHMm
+                ? $"PORTAL7_OFFSET_REQUIRED · 固定侧门架投影余量 {CadZeroPortalContactMaxChordHMm - chordH:0.###} mm，需联动偏移。"
+                : $"NATIVE_TOPOLOGY_READBACK_REQUIRED · ({n1},{n2}) 需原生重建与回读。";
+            var admission = IsApdlTopologySupported(n1, n2) ? "READY_FOR_APDL_ONLY" : "MAPPING_REVIEW_REQUIRED";
             return new CrossSectionCadResult(false, n1, n2, string.Empty, 0, 0, -1, 0, string.Empty,
-                $"当前生成器支持范围为 N1∈[{CadVerifiedMinN1}..{CadVerifiedMaxN1}]、N2∈[{CadVerifiedMinN2}..{CadVerifiedMaxN2}]；({n1},{n2}) 默认仅进行 APDL 仿真评估。范围内方案仍需逐项完成原生装配校核。");
-        }
-        if (chordH > CadZeroPortalContactMaxChordHMm)
-        {
-            onProgress?.Invoke($"提示：主弦杆高度 H={chordH:0} mm 超出当前默认高度范围 {CadZeroPortalContactMaxChordHMm:0} mm，重建后须重点核查门架与法兰净空。");
+                $"{admission} · {reason} 具体构型还须通过几何审计。");
         }
         if (!File.Exists(DefaultSwGeneratorScript))
         {
@@ -936,14 +969,15 @@ public static class CrossSectionClosedLoopBridgeService
         if (apdl is not null && !apdl.OverallPass)
         {
             // Candidate sections require subsequent CAD and APDL verification.
-            var deficitPct = (apdl.Lc2UyTipMm - apdl.LimCantMm) / Math.Max(1.0, apdl.LimCantMm) * 100.0;
+            var deficitPct = (Math.Abs(apdl.Lc5UyTipMm) - apdl.LimCantMm) / Math.Max(1.0, apdl.LimCantMm) * 100.0;
             if (curB < 80m || curH < 85m || curWebT < 6m)
             {
                 var targetH = deficitPct > 22.0 ? 100m : 85m;
+                var reason = deficitPct > 0 ? $"LC5 悬臂静挠度超限 {deficitPct:0.0}%" : "复核未通过项及缺项";
                 return new CrossSectionRepairSuggestion(
                     false, CrossLayerFaultTarget.MemberSectionLayer,
                     cur.N1, cur.N2, 80m, targetH, 6m, 6m, 6m, waive,
-                    $"二维几何已通过，故障归属构件规格层（悬臂挠度超限 {deficitPct:0.1}%）：锁定 ({cur.N1},{cur.N2}) 不动，升级主弦杆至 80×{targetH:0}×6、腹杆/端柱壁厚至 6 mm。");
+                    $"二维几何已通过，故障归属构件规格层（{reason}），锁定 ({cur.N1},{cur.N2}) 不动，升级主弦杆至 80×{targetH:0}×6、腹杆/端柱壁厚至 6 mm。");
             }
             return new CrossSectionRepairSuggestion(
                 false, CrossLayerFaultTarget.MemberSectionLayer,
@@ -972,7 +1006,7 @@ public static class CrossSectionClosedLoopBridgeService
             }
         }
         catch { }
-        return "JT/T 1430-2022: 踏板至梁底净高 1800..2200 mm；轨距适应偏差 <= 50 mm；总额定载荷 >= 15 kN；钢桁架跨中 f <= L/800，悬臂 f' <= L'/400。";
+        return "JT/T 1430-2022: 踏板至梁底净高 1800..2200 mm；轨距适应偏差 <= 50 mm；总额定载荷 >= 15 kN；LC5 纯额定活载下钢桁架跨中 f <= L/800，悬臂 f' <= L'/400。";
     }
 
     private static string BuildNlParserSystemPrompt(string kbExcerpt) =>
@@ -1177,7 +1211,7 @@ public static class CrossSectionClosedLoopBridgeService
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
-            Arguments = arguments,
+            Arguments = "-B " + arguments,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,

@@ -33,15 +33,20 @@ public static class CrossSectionSharedController
         };
         info.Environment["PYTHONUTF8"] = "1";
         if (stage == "search") CrossSectionClosedLoopBridgeService.ConfigureSolverEnvironment(info);
-        foreach (var value in new[] { script, stage, "--request", input, "--output", output })
+        foreach (var value in new[] { "-B", script, stage, "--request", input, "--output", output })
             info.ArgumentList.Add(value);
-        using var process = new Process { StartInfo = info };
-        process.Start();
-        var errorTask = process.StandardError.ReadToEndAsync(ct);
+        var process = Process.Start(info) ?? throw new IOException("无法启动共享设计控制器");
+        var errorTask = process.StandardError.ReadToEndAsync();
+        Task<string?>? pendingRead = null;
         try
         {
-            while (await process.StandardOutput.ReadLineAsync(ct) is { } line)
+            while (true)
             {
+                // A Windows pipe read may outlive cancellation. Stop waiting immediately
+                // and hand that same read to the cleanup task before draining the pipe.
+                pendingRead = process.StandardOutput.ReadLineAsync();
+                if (await pendingRead.WaitAsync(ct) is not { } line) break;
+                ct.ThrowIfCancellationRequested();
                 if (!line.StartsWith('{')) continue;
                 using var message = JsonDocument.Parse(line);
                 var node = message.RootElement;
@@ -70,7 +75,42 @@ public static class CrossSectionSharedController
         }
         finally
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            if (process.HasExited)
+                process.Dispose();
+            else
+                await CancelAsync(process, pendingRead, errorTask);
+        }
+    }
+
+    private static async Task CancelAsync(Process process, Task<string?>? pendingRead, Task<string> errorTask)
+    {
+        // Python owns the solver lock, result checks and archive receipt. Killing even
+        // the wrapper can release the lock while MAPDL is still writing its results.
+        var cleanup = FinishStepAsync(process, pendingRead, errorTask);
+        if (await Task.WhenAny(cleanup, Task.Delay(TimeSpan.FromSeconds(30))) != cleanup)
+            Trace.TraceWarning("共享设计控制器取消等待超过 30 秒，后台继续等待当前步骤完成，保留求解器及其归档流程。");
+    }
+
+    private static async Task FinishStepAsync(Process process, Task<string?>? pendingRead, Task<string> errorTask)
+    {
+        using (process)
+        {
+            try
+            {
+                using (var input = process.StandardInput)
+                {
+                    await input.WriteLineAsync(JsonSerializer.Serialize(new { kind = "cancel" }));
+                    await input.FlushAsync();
+                }
+                if (pendingRead != null) await pendingRead.ConfigureAwait(false);
+                await Task.WhenAll(process.WaitForExitAsync(), process.StandardOutput.ReadToEndAsync(), errorTask)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException)
+            {
+                // The wrapper may have closed its pipe concurrently with cancellation.
+                Trace.TraceWarning("共享设计控制器取消时管道已关闭，未终止任何进程。{0}", ex.GetType().Name);
+            }
         }
     }
 }

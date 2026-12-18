@@ -1156,7 +1156,7 @@ public sealed partial class MainViewModel
                 var verdict = res.OverallPass ? (_csRequiresLocalZoneCheck ? "初筛与三处局部研究工况通过" : "初筛通过，逐区踩踏待核") : "初筛未通过（请查看超限项及缺项）";
                 CsApdlStatusText =
                     $"[ANSYS 18.0 {verdict}] {res.AnsysErrors}Err/{res.AnsysWarnings}Warn · 平衡误差 {res.MaxEqErrPct:0.000}% | " +
-                    $"悬挂结构质量 {res.MassTotKg:0.0} kg | LC2 悬臂 {res.Lc2UyTipMm:0.00}/{res.LimCantMm:0.00} mm | " +
+                    $"悬挂结构质量 {res.MassTotKg:0.0} kg | LC2 响应 {res.Lc2UyTipMm:0.00} mm | LC5 悬臂 {res.Lc5UyTipMm:0.00}/{res.LimCantMm:0.00} mm | " +
                     $"主应力 {res.Lc2SmainMpa:0.0}/{res.SAllowLc2Mpa:0.0} MPa | F1={res.FMode1Hz:0.00}Hz · nf_K4={res.NfK4:0.00}";
             }
             UpdateFaultLayerBadge();
@@ -1264,7 +1264,12 @@ public sealed partial class MainViewModel
                     CsRepairStatusText = outcomeState switch
                     {
                         "EXHAUSTED_FINITE_CATALOGUE" => "当前锁定条件下已测完允许的组合，未找到合格方案。",
-                        "NO_GEOMETRY_WITHIN_LOCKS" => "当前断面与锁定条件下没有可用布置。",
+                        "NO_GEOMETRY_WITHIN_LOCKS" or "GEOMETRY_INFEASIBLE_WITHIN_SCOPE" => "当前断面与锁定条件下没有可用布置。",
+                        "MAPPING_REVIEW_REQUIRED" => "候选模型的几何或支承映射待复核，已暂停实算。",
+                        "MECHANICS_FAILED" => "已验算候选未通过指定力学判据。",
+                        "BUDGET_EXHAUSTED" => "预算已用完，仍有候选待核。",
+                        "VERIFIED_PENDING_REVIEW" => "本次约定检查通过，待工程复核。",
+                        "INPUT_INCOMPLETE" => "请先补全或核对设计输入。",
                         "EVIDENCE_INCOMPLETE" => "实算证据不全，已暂停采用。",
                         "FOUND_FEASIBLE_NOT_ACCEPTED" => "存在合格候选，但模型未完成接收。保留原方案。",
                         _ => "搜索已停止，未确认可用方案。详见本轮决策记录。"
@@ -1322,7 +1327,7 @@ public sealed partial class MainViewModel
                 CsChordB = chord[0]; CsChordH = chord[1]; CsChordT = chord[2];
                 CsWebT = web; CsCol70T = col;
                 _lastCrossSectionApdl = verified;
-                CsApdlStatusText = $"[实测截面复核通过] 悬臂挠度 {verified.Lc2UyTipMm:0.000}/{verified.LimCantMm:0.000} mm，" +
+                CsApdlStatusText = $"[实测截面复核通过] LC5 悬臂静挠度 {verified.Lc5UyTipMm:0.000}/{verified.LimCantMm:0.000} mm，" +
                     $"质量 {verified.MassTotKg:0.0} kg，0Err/{verified.AnsysWarnings}Warn";
                 _lastSelectedCandidate = CrossSectionEnvelopeService.EvaluateSingleCandidate(bridge, CsSelectedN1, CsSelectedN2, (double)CsChordH);
                 if (_lastCrossSectionSolve is not null)

@@ -23,6 +23,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from build_parametric_apdl import ApdlDesignParams, run_parametric_apdl  # noqa: E402
+from project_loads import candidate_params, wind_pa
 from envelope_solver_v2 import BridgeCrossSectionInput, solve_cross_section  # noqa: E402
 from run_ablation1_parser import _extract_json_obj, resolve_llm_config  # noqa: E402
 
@@ -61,7 +62,7 @@ def load_jt1430_summary() -> str:
     if JT1430_KB_PATH.exists():
         txt = JT1430_KB_PATH.read_text(encoding="utf-8")
         return txt[:2600]
-    return "JT/T 1430-2022: 踏板至梁底净高 1800..2200 mm；机构轨距偏差适应能力 >= 50 mm（不用于放宽固定轨距名义匹配）；额定总载 >= 15 kN；钢桁架跨中 f<=L/800，悬臂 f'<=L'/400。"
+    return "JT/T 1430-2022: 踏板至梁底净高 1800..2200 mm；机构轨距偏差适应能力 >= 50 mm（不用于放宽固定轨距名义匹配）；额定总载 >= 15 kN；LC5 纯额定活载下钢桁架跨中 f<=L/800，悬臂 f'<=L'/400。"
 
 
 def build_parser_system_prompt() -> str:
@@ -99,7 +100,7 @@ def build_repair_system_prompt(catalog: List[Dict[str, Any]]) -> str:
         "     * rail_mode=\"fixed\" 时严禁改动 N1（轨距硬锁）；翼缘角碰端塔时应增加斜臂节数 N2。\n"
         "     * rail_mode=\"free\" 且无碰撞但腹板覆盖距超 3300 mm（INSPECTION_UNREACHABLE）时，增大 N1 会把 32° 斜臂向外推远、加长 N2 对腹板根部覆盖几乎无效，应减小 N1 使斜臂向腹板收拢。\n"
         "     * 若 30 组模板（N1∈[2..7], N2∈[3..7]）在硬约束下全部不可行，必须输出 action=\"DECLARE_INFEASIBLE\"，指出精确冲突位置与物理原因，并提出构型/轨道层面的工程解决方向。\n"
-        "   - 若 2D 几何已通过，仅 ANSYS 力学（主要是 LC2 悬臂挠度 |UY_tip| > L'/400 或预应力模态 F1 < 1.0 Hz）失败，故障在 MEMBER_SECTION_LAYER：必须锁死已通过几何校核的 (N1, N2)，从规格库 S0..S6 中选取更强规格。\n"
+        "   - 若 2D 几何已通过，仅 ANSYS 力学（例如 LC5 额定静刚度超限或预应力模态 F1 < 1.0 Hz）失败，故障在 MEMBER_SECTION_LAYER：必须锁死已通过几何校核的 (N1, N2)，从规格库 S0..S6 中选取更强规格。\n"
         "2. 空间桁架截面选型一般力学规律：\n"
         "   - 空间桁架整体抗弯刚度主要由弦杆轴向力偶与腹杆剪切刚度共同决定（单根弦杆局部惯性矩 Ix 翻倍并不能使整车挠度减半，等效刚度响应远弱于单根欧拉梁）。\n"
         "   - 竖向悬臂挠度超限时，增大主弦杆强轴高度 H 的单位质量刚度效率显著高于增大宽度 B；在贴近红线时，50 系列腹杆壁厚由 5 mm 增至 6 mm 可有效降低桁架剪切变形。\n"
@@ -263,25 +264,22 @@ def _find_matching_calibrated_audit(
     from dataclasses import asdict
     from build_parametric_apdl import generate_apdl_macro, missing_apdl_evidence
     import tempfile
-    target = ApdlDesignParams(n1=n1, n2=n2, upper_b=spec["chord_b_mm"],
-        upper_h=spec["chord_h_mm"], upper_t=spec["chord_t_mm"],
-        lower_b=spec["chord_b_mm"], lower_h=spec["chord_h_mm"], lower_t=spec["chord_t_mm"],
-        web_t=spec["web_t_mm"], col70_t=spec["col70_t_mm"], inner_delta_mm=spec.get("inner_delta_mm",0.), live_total_n=live_kn*1000, material_profile=spec.get("material_profile"),
-        do_modal=1, modal_prestress=1, do_fatigue=1, measured_web_override=measured_webs,
-        do_png=int(measured_webs and spec.get("export_figures", False))).resolved()
+    target = candidate_params(n1, n2, spec, live_kn, measured_webs)
     expected = asdict(target)
     scratch = RUNS_ROOT / "cache_verification"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as folder:
         macro = Path(folder) / "expected.mac"
-        generate_apdl_macro(target, macro)
+        expected_meta = generate_apdl_macro(target, macro)
         expected_commands = macro.read_bytes()
     for p in candidates:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             macro_path = Path(data["meta"]["mac_path"])
             if (data.get("ok") is True and data.get("ansys_errors") == 0
-                    and {"material_profile": None, "inner_delta_mm":0., **data.get("params", {})} == expected
+                    and data["meta"].get("convention_version") == expected_meta["convention_version"]
+                    and {"material_profile": None, "inner_delta_mm":0., "arm_delta_mm":0.,
+                         **data.get("params", {})} == expected
                     and not missing_apdl_evidence(data.get("metrics") or {}, target)
                     and macro_path.read_bytes() == expected_commands):
                 return p
@@ -306,7 +304,8 @@ def summarize_apdl_audit(data: Dict[str, Any], audit_path: str, source: str, mea
         kr.get("lc7_p18_mpa", 0.0),
         kr.get("lc7_p16_mpa", 0.0),
     )
-    margin_mm = round(lim["lim_cant_mm"] - kr["lc2_uytip_mm"], 3)
+    stiffness = a["static_stiffness"]
+    margin_mm = round(stiffness["cant_limit_mm"] - stiffness["cant_mm"], 3)
     return {
         "source": source,
         "audit_path": audit_path,
@@ -318,7 +317,12 @@ def summarize_apdl_audit(data: Dict[str, Any], audit_path: str, source: str, mea
         "lc2_uytip_mm": round(kr["lc2_uytip_mm"], 3),
         "lim_cant_brep_mm": round(lim["lim_cant_mm"], 3),
         "cant_margin_mm": margin_mm,
-        "cant_util_pct": round(kr["lc2_uytip_mm"] / lim["lim_cant_mm"] * 100.0, 2),
+        "lc5_cant_mm": round(stiffness["cant_mm"], 3),
+        "cant_util_pct": round(stiffness["cant_mm"] / stiffness["cant_limit_mm"] * 100.0, 2),
+        "static_stiffness": stiffness,
+        "combined_response": a["combined_response"],
+        "task_specific": a["task_specific"],
+        "stress_combinations": a["stress_combinations"],
         "lc2_uymid_mm": round(kr["lc2_uymid_mm"], 3),
         "lim_mid_mm": round(lim["lim_mid_mm"], 3),
         "lc2_smain_mpa": round(kr["lc2_smain_mpa"], 2),
@@ -343,6 +347,8 @@ def evaluate_apdl_calibrated(
     run_parent: Path,
     tag: str,
 ) -> Dict[str, Any]:
+    from solver_execution_lock import check_cancelled, solver_execution_lock
+    check_cancelled()
     hit = _find_matching_calibrated_audit(n1, n2, spec, live_kn, measured_webs)
     if hit is not None:
         data = json.loads(hit.read_text(encoding="utf-8"))
@@ -350,27 +356,9 @@ def evaluate_apdl_calibrated(
 
     workdir = run_parent / tag
     workdir.mkdir(parents=True, exist_ok=True)
-    params = ApdlDesignParams(
-        n1=n1,
-        n2=n2,
-        upper_b=spec["chord_b_mm"],
-        upper_h=spec["chord_h_mm"],
-        upper_t=spec["chord_t_mm"],
-        lower_b=spec["chord_b_mm"],
-        lower_h=spec["chord_h_mm"],
-        lower_t=spec["chord_t_mm"],
-        web_t=spec["web_t_mm"],
-        col70_t=spec["col70_t_mm"],
-        inner_delta_mm=spec.get("inner_delta_mm",0.), live_total_n=live_kn * 1000.0, material_profile=spec.get("material_profile"),
-        do_modal=1,
-        modal_prestress=1,
-        do_fatigue=1,
-        measured_web_override=measured_webs,
-        do_png=int(measured_webs and spec.get("export_figures", False)),
-    )
+    params = candidate_params(n1, n2, spec, live_kn, measured_webs)
     job = f"j{n1}{n2}_{spec['spec_id'].lower()}_{'m' if measured_webs else 'n'}"
     print(f"  [LIVE ANSYS 18.0] {tag}: ({n1},{n2}) {spec['spec_id']} @ {live_kn:.2f} kN measured={measured_webs} ...", flush=True)
-    from solver_execution_lock import solver_execution_lock
     with solver_execution_lock(RUNS_ROOT):
         hit = _find_matching_calibrated_audit(n1, n2, spec, live_kn, measured_webs)
         if hit is not None:
@@ -378,6 +366,7 @@ def evaluate_apdl_calibrated(
             return summarize_apdl_audit(data, str(hit), source="verified_calibrated_cache", measured_webs=measured_webs)
         attempts = []
         for attempt in range(1, 4):
+            check_cancelled()
             res = run_parametric_apdl(params, workdir, jobname=job)
             attempts.append({"attempt": attempt, "ok": res.get("ok"), "returncode": res.get("returncode")})
             if res.get("ok") is True:
@@ -398,12 +387,13 @@ def evaluate_apdl_calibrated(
                 print("  [RETRY] Native ANSYS license startup failed; retrying the unchanged macro", flush=True)
                 time.sleep(2 * attempt)
         (workdir / "execution_attempts.json").write_text(json.dumps(attempts, indent=2), encoding="utf-8")
+    check_cancelled()
     if res.get("ok") is not True:
         raise RuntimeError(f"ANSYS execution failed in {workdir}: {res.get('stdout', '')} {res.get('stderr', '')}")
     summary = summarize_apdl_audit(res, str(workdir / "apdl_audit.json"), source="live_ansys_18_0", measured_webs=measured_webs)
     print(
         f"    -> err={summary['ansys_errors']} warn={summary['ansys_warnings']} "
-        f"mass={summary['mass_suspended_kg']:.2f}kg UY={summary['lc2_uytip_mm']:.3f}/{summary['lim_cant_brep_mm']:.3f}mm "
+        f"mass={summary['mass_suspended_kg']:.2f}kg LC5 UY={summary['lc5_cant_mm']:.3f}/{summary['lim_cant_brep_mm']:.3f}mm "
         f"F1={summary['f_mode1_hz']:.3f}Hz pass={summary['overall_pass']}",
         flush=True,
     )
@@ -427,6 +417,7 @@ def build_bridge_from_parsed(name: str, parsed: Dict[str, Any]) -> BridgeCrossSe
         rail_gauge_mm=parsed.get("rail_gauge_mm"),
         walkway_to_soffit_mm=parsed.get("walkway_to_soffit_mm"),
         rated_load_kn=parsed.get("rated_load_kn"),
+        wind_q_pa=wind_pa(parsed["wind_q_pa"]) if parsed.get("wind_q_pa") is not None else None,
         min_clearance_mm=150.0 if parsed.get("min_clearance_mm") is None else float(parsed["min_clearance_mm"]),
         max_reach_mm=3300.0 if parsed.get("max_reach_mm") is None else float(parsed["max_reach_mm"]),
         inspection_targets=list(parsed.get("inspection_targets") or []) or None,
@@ -436,6 +427,7 @@ def build_bridge_from_parsed(name: str, parsed: Dict[str, Any]) -> BridgeCrossSe
 def freeze_design_json(bridge: BridgeCrossSectionInput, n1: int, n2: int, spec: Dict[str, Any]) -> Dict[str, Any]:
     from design_contract import freeze_design
     payload = {"schema": 2, "n1": n1, "n2": n2,
+               "arm_delta_mm": spec.get("arm_delta_mm", 0.), "outline": spec.get("outline"),
                "chord_mm": [spec["chord_b_mm"], spec["chord_h_mm"], spec["chord_t_mm"]],
                "web_mm": spec["web_t_mm"], "col70_mm": spec["col70_t_mm"],
                "material": spec.get("material_profile", {}).get("truss", "Q355B"), "bridge": asdict(bridge),

@@ -75,6 +75,8 @@ class JointTests(unittest.TestCase):
             self.assertIn("DK_TOP16\nSECDATA,5.000,3,0,5",text)
             self.assertIn("Z16_M = 690.0",text)
             self.assertIn("Z16_M = 675.0",text)
+            self.assertLess(text.index("Z16_M = 675.0"), text.index("Z16_M = 690.0"))
+            self.assertIn("Z16_M = 1350.0-Z16_M", text)
             self.assertIn("DK_LAND11\nSECDATA,T_PLATE_INC",text)
 
     def search(self,actions,**kw):

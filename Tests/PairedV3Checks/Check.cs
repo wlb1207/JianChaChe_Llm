@@ -120,6 +120,7 @@ internal static partial class Probe
         var lab=(SectionLabWindow)Application.Current.MainWindow;
         Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");
         var regressionFixture=LegacyCheck();
+        await CheckDynamicV4();
         await Wait(()=>Find<Button>(lab,"OpenPairedEvidence")!=null &&
             ((Button)lab.FindName("SolveBtn")).IsEnabled,"app.native.inputs");
         var status=(TextBlock)lab.FindName("Status");

@@ -30,7 +30,7 @@ def observed(row):
             if "CANT" in name and "DEFLECTION" in misses:continue
             if "STRESS" in name: misses.append("STRESS")
             elif "SHELL" in name or "PLATE" in name:misses.append("PLATE")
-            elif "DEFLECT" in name:misses.append("DEFLECTION")
+            elif "DEFLECT" in name or "STIFFNESS" in name or "VERTICAL_LIMIT" in name:misses.append("DEFLECTION")
             else:misses.append("GLOBAL")
         if not misses:misses.append("GLOBAL")
     if not row.get("mass_requirement_pass"):misses.append("MASS")
@@ -43,7 +43,7 @@ def observed(row):
     return dict(candidate_id=row["candidate_id"],n1=row["n1"],n2=row["n2"],spec=row["spec_id"],
                 plate=row["plate_id"],feasible=bool(row["feasible"]),mass_kg=row.get("mass_kg"),
                 requires_waiver=row.get("requires_mass_waiver",False),issues=sorted(set(misses)),
-                global_check={k:a[k] for k in ("lc2_uytip_mm","lim_cant_brep_mm","cant_margin_mm","lc2_smain_mpa",
+                global_check={k:a[k] for k in ("lc2_uytip_mm","lc5_cant_mm","lim_cant_brep_mm","cant_margin_mm","lc2_smain_mpa",
                     "lc7_max_mpa","f_mode1_hz","fat_nf_k4","violations") if k in a},
                 direct_load=local)
 

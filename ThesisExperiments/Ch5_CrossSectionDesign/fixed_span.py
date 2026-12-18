@@ -1,14 +1,16 @@
 """Two symmetric continuous inner bays for arbitrary fixed rail gauges across even & odd N1."""
 from math import isfinite
 
-MAX_INNER_DELTA_MM = 262.5
-NOMINAL_TOL_MM = 1.0
+from design_space_contract import APDL, NATIVE_PAIRS, positive_count
+
+MAX_INNER_DELTA_MM = APDL["max_inner_delta_mm"]
+NOMINAL_TOL_MM = APDL["nominal_tolerance_mm"]
 
 
 def inner_bay_bounds(n1):
     """Symmetric inner-bay |s| bounds [lo, hi] in mm around X_SYM (even: 0..1050, odd: 525..1575)."""
-    if n1 not in range(3, 8):
-        raise ValueError(f"Continuous inner-bay compensation requires n1 in [3..7] (got {n1})")
+    if n1 < APDL["inner_bay_first_n1"]:
+        raise ValueError(f"Continuous inner-bay compensation requires paired inner bays (got {n1})")
     lo = 0.0 if (n1 % 2 == 0) else 525.0
     return lo, lo + 1050.0
 
@@ -16,7 +18,7 @@ def inner_bay_bounds(n1):
 def fixed_delta(n1, n2, bridge):
     def read(k):
         return bridge.get(k) if isinstance(bridge, dict) else getattr(bridge, k, None)
-    if read("rail_mode") != "fixed" or n1 not in range(3, 8):
+    if read("rail_mode") != "fixed" or n1 < APDL["inner_bay_first_n1"]:
         return 0.0
     gauge = read("rail_gauge_mm")
     if isinstance(gauge, bool) or not isinstance(gauge, (int, float)) or not isfinite(gauge):
@@ -28,7 +30,7 @@ def fixed_delta(n1, n2, bridge):
     delta = diff * 0.5
     if -MAX_INNER_DELTA_MM < delta <= MAX_INNER_DELTA_MM:
         return delta
-    if n1 == 3 and abs(delta + MAX_INNER_DELTA_MM) <= 1e-6:
+    if n1 == APDL["inner_bay_first_n1"] and abs(delta + MAX_INNER_DELTA_MM) <= 1e-6:
         return delta
     return 0.0
 
@@ -53,10 +55,10 @@ def check_delta(n1, n2, delta):
         raise ValueError("Non-finite inner bay correction")
     if abs(delta) <= 1e-9:
         return
-    if n1 not in range(3, 8) or n2 not in range(3, 8) or abs(delta) > MAX_INNER_DELTA_MM + 1e-6:
+    if n1 < APDL["inner_bay_first_n1"] or not positive_count(n2) or abs(delta) > MAX_INNER_DELTA_MM + 1e-6:
         raise ValueError(
             f"Unsupported inner bay correction (n1={n1}, n2={n2}, delta={delta}); "
-            f"requires n1 in [3..7], n2 in [3..7], |delta| <= {MAX_INNER_DELTA_MM} mm"
+            f"requires paired inner bays, |delta| <= {MAX_INNER_DELTA_MM} mm"
         )
 
 
@@ -90,6 +92,6 @@ def layout_spec(n1, n2, delta):
         gauge_mm=gauge,
         inner_delta_mm=float(delta),
         bays_mm=bays,
-        research_only=bool(abs(delta) > 1e-9 and n1 not in range(3, 6)),
+        research_only=bool(abs(delta) > 1e-9 and (n1, n2) not in NATIVE_PAIRS),
         pin_x_mm=[3277.5 - gauge / 2.0, 3277.5 + gauge / 2.0],
     )

@@ -204,15 +204,17 @@ def write_pack(initial,outcome,folder):
                 for ext in ['mac','out']:
                     f=case/k/('bi_'+k+'.'+ext)
                     ensure(hashlib.sha256(f.read_bytes()).hexdigest()==meta['macro_sha256' if ext=='mac' else 'out_sha256'],'求解文件已有变化')
-            v=t['key_responses'];lim=audit['audit']['limits']
+            v=t['key_responses']
+            stiffness=audit['audit'].get('static_stiffness',{})
             verdict={'MECHANICS_PASSED':'计算通过','PREFERENCE_REJECTED':'挠度余量不足','NATIVE_GEOMETRY_REJECTED':'装配尺寸待改'}.get(t['status'],'超限')
-            fe.append([i,t['spec'],num(v['lc2_uytip_mm'],3),num(lim['lim_cant_mm'],3),
+            fe.append([i,t['spec'],num(v['lc2_uytip_mm'],3),num(stiffness.get('cant_mm'),3),
+                       num(stiffness.get('cant_limit_mm'),3),
                        num(v['lc2_smain_mpa']),num(v['f_mode1_hz'],3),num(v['mass_tot_kg']),verdict])
             store('第'+str(i)+'轮计算.json',audit)
             shutil.copyfile(case/'calibrated/metrics.csv',folder/('第'+str(i)+'轮响应.csv'))
             shutil.copyfile(case/'calibrated/bi_calibrated.mac',folder/('第'+str(i)+'轮.mac'))
-        chunks+=['<section><h2>04　ANSYS 实算</h2>',table(['轮次','截面','端挠度 mm','限值 mm','主结构应力 MPa','一阶频率 Hz','计算质量 kg','判据'],fe),
-        '<p class="muted">表中为修正腹杆截面的 LC2 挠度和主结构应力。各轮原始程序、响应与判别见同目录。质量为悬挂结构计算口径，未含外门架及部分附件。名义与修正截面分别实算，选型判据采用后者。</p></section>']
+        chunks+=['<section><h2>04　ANSYS 实算</h2>',table(['轮次','截面','LC2 组合 mm','LC5 悬臂 mm','LC5 限值 mm','LC2 主结构应力 MPa','一阶频率 Hz','计算质量 kg','判据'],fe),
+        '<p class="muted">表中采用修正腹杆截面。悬臂静刚度和余量取 LC5 纯额定活载，LC2 为偏载含风响应。旧记录缺少固定测点时以横线标记。各轮原始程序、响应与判别见同目录。质量为悬挂结构计算口径，未含外门架及部分附件。名义与修正截面分别实算，选型判据采用后者。</p></section>']
         if opts.get('deflection_reserve_pct'):
             chunks.append('<p>本次附加挠度余量要求为 '+num(opts['deflection_reserve_pct'])+'%。表中限值为原计算限值。</p>')
         if 'walkway_range_mm' in opts:

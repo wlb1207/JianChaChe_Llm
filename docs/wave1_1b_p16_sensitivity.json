@@ -1,0 +1,2658 @@
+{
+  "convention_version": "0A-1B",
+  "baseline_head": "273e3383a0241faea1cd6be45c1aa7b377c62ac1",
+  "date_local": "2026-12-18",
+  "scope": "Ch5 4×5，4200 mm，左偏 LC2 静力敏感性。仅实测方管几何与承压带对应关系可按算例核验。",
+  "release": false,
+  "plate100_training_baseline": false,
+  "whole_vehicle_verified": false,
+  "cad": {
+    "working_copy": "E:\\SolidWorks_CAD_Workspace\\models\\BI_STUDY_HOST_73cabefcc69e",
+    "design_sha256": "5de0fa74d6e01821c1a56c36d3bfcc8f86a9a6ae604645d1bb627d5de7f688dd",
+    "extremes_tsv": "E:\\SolidWorks_CAD_Workspace\\models\\BI_STUDY_HOST_73cabefcc69e\\placement_evidence\\adaptive_body_extremes.tsv",
+    "extremes_sha256": "f05df1c6f10c63b57b39e9040080635563e04e765e36a0b23cf52a85d91cb336",
+    "datum": "P35 (3277.5,481,675) mm. X=-SW_Z, Y=SW_Y, Z=SW_X after translation.",
+    "geometry": {
+      "L": {
+        "x_outer": -6056.085184,
+        "y_plate": 7071.821408,
+        "z_limits_mm": [
+          25.0,
+          1290.0
+        ],
+        "notch_z_mm": 675.0,
+        "observed_outline_points": [
+          [
+            15.0,
+            675.0
+          ],
+          [
+            925.0,
+            25.0
+          ],
+          [
+            925.0,
+            1290.0
+          ]
+        ],
+        "profile_vertices_complete": false,
+        "measured_post_z_mm": 1000.0,
+        "short_tube_count": 4,
+        "p17_z_mm": [
+          650.0,
+          950.0,
+          1300.0
+        ],
+        "p20_u_mm": 634.9997,
+        "vertical_gaps_mm": [
+          -0.00081,
+          -0.00081,
+          -0.00081,
+          -0.00057
+        ],
+        "measurements": [
+          {
+            "name": "桁架3-1/17-方管50×50×5-900-1",
+            "u_mm": 474.9997,
+            "z_mm": 650.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3-1/17-方管50×50×5-900-2",
+            "u_mm": 474.9997,
+            "z_mm": 950.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3-1/17-方管50×50×5-900-3",
+            "u_mm": 474.9997,
+            "z_mm": 1300.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3-1/20-方管50×50×5-600-1",
+            "u_mm": 634.9997,
+            "z_mm": 325.0,
+            "y_mm": 7044.821554,
+            "gap_mm": -0.00057,
+            "size_mm": [
+              50.0,
+              50.0,
+              600.0
+            ]
+          }
+        ],
+        "area_mm2": 731900
+      },
+      "R": {
+        "x_outer": 12611.085184,
+        "y_plate": 7071.821408,
+        "z_limits_mm": [
+          10.0,
+          1275.0
+        ],
+        "notch_z_mm": 660.0,
+        "observed_outline_points": [
+          [
+            15.0,
+            660.0
+          ],
+          [
+            925.0,
+            10.0
+          ],
+          [
+            925.0,
+            1275.0
+          ]
+        ],
+        "profile_vertices_complete": false,
+        "measured_post_z_mm": 1000.0,
+        "short_tube_count": 4,
+        "p17_z_mm": [
+          650.0,
+          950.0,
+          1300.0
+        ],
+        "p20_u_mm": 654.9997,
+        "vertical_gaps_mm": [
+          -0.00081,
+          -0.00081,
+          -0.00081,
+          -0.00059
+        ],
+        "measurements": [
+          {
+            "name": "桁架3右-1/17-方管50×50×5-900-4",
+            "u_mm": 474.9997,
+            "z_mm": 650.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3右-1/17-方管50×50×5-900-5",
+            "u_mm": 474.9997,
+            "z_mm": 950.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3右-1/17-方管50×50×5-900-6",
+            "u_mm": 474.9997,
+            "z_mm": 1300.0,
+            "y_mm": 7044.821412,
+            "gap_mm": -0.00081,
+            "size_mm": [
+              900.0,
+              50.0008,
+              50.0
+            ]
+          },
+          {
+            "name": "桁架3右-1/20-方管50×50×5-600-1",
+            "u_mm": 654.9997,
+            "z_mm": 325.0,
+            "y_mm": 7044.821572,
+            "gap_mm": -0.00059,
+            "size_mm": [
+              50.0,
+              50.0,
+              600.0
+            ]
+          }
+        ],
+        "area_mm2": 731900
+      }
+    },
+    "blank_mm": [
+      910,
+      1265
+    ],
+    "nominal_cutout_mm": [
+      645,
+      650
+    ],
+    "area_mm2": 731900,
+    "cutout_width_independently_measured": false,
+    "nominal_wall_mm": 5,
+    "wall_independently_measured": false,
+    "weld_verified": false,
+    "axis_length_per_side_mm": 3500,
+    "clear_length_per_side_mm": 3300,
+    "cad_total_kg": null,
+    "cad_suspended_net_kg": null,
+    "unmapped_residual_kg": null
+  },
+  "common": {
+    "material": "Q355B",
+    "chord_mm": [
+      70,
+      70,
+      5
+    ],
+    "plate_mm": 4,
+    "measured_web_override": true,
+    "n1": 4,
+    "n2": 5,
+    "rail_mm": 4200,
+    "baseline_csv_sha256": "0f02afad263efda3e245a7ab5a15c97d464f079c1900848964eb557e3774484b",
+    "wind_q_pa": 125,
+    "wind_speed_measured_m_s": null,
+    "wind_speed_equivalent_m_s": 14.142136,
+    "C_x": 1.3,
+    "A_net_m2": 18.38,
+    "wind_total_z_n": 2986.75,
+    "wind_front_rear_weight": [
+      1,
+      0.7
+    ],
+    "zone_order": [
+      "mid",
+      "left",
+      "right"
+    ],
+    "moment_origin_mm": [
+      0,
+      0,
+      0
+    ],
+    "rfy_order_xz_mm": [
+      [
+        1177.5,
+        0
+      ],
+      [
+        5377.5,
+        0
+      ],
+      [
+        1177.5,
+        1350
+      ],
+      [
+        5377.5,
+        1350
+      ]
+    ],
+    "delta_rfy_error_n": "sum(NODE RF FY, LC2) + FSUM FY(LC6) - LC2 live magnitude",
+    "balance_error_n": "sum(NODE RF FY, LC2) - 9.80665 * fea_mass_kg - LC2 live magnitude",
+    "local_sag": "max of bilinear interpolation of four roof frame UYs minus shell UY, LC2",
+    "stress": "P16 SHELL181 nodal EQV envelope of TOP and BOT. SMAIN is primary BEAM188 domain, not chord only.",
+    "solver": "MAPDL 18.0",
+    "cores": 2,
+    "serial_lock": "solver_execution_lock(DEFAULT_RUNS)",
+    "static_steps": 7,
+    "modal": false,
+    "fatigue": false,
+    "png": false
+  },
+  "case_count": 7,
+  "omitted": [
+    "m1_20kn_bearing_nodes_75",
+    "m2_20kn_bearing_feet_75"
+  ],
+  "reason_omitted": "按 7 个独立算例上限，保留 100% 三组端载、板面两档偏载、周边对照、母型和细网格。未外推缺项。",
+  "cases": [
+    {
+      "case_id": "m0_base_1600_perim_nodes",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m0_base_1600_perim_nodes",
+      "mode": "perimeter_control",
+      "end_load_mode": "nodes",
+      "eccentric_ratio": 0.75,
+      "rated_n": 15690.64,
+      "lc2_zone_fractions": [
+        0.5,
+        0.25,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.0,
+      "roof_beam_mesh_mm": 150.0,
+      "shell_mesh_mm": 75.0,
+      "roof_mesh_lines": 0,
+      "wind_node_count": 2174,
+      "added_tubes": 0,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": false,
+      "p16_weld_verified": false,
+      "p16_status": "CONTROL_ONLY",
+      "fea_mass_kg": 5407.0757,
+      "lc2_global_down_mm": 14.8835,
+      "lc2_tip_window_down_mm": 14.8835,
+      "lc2_smain_mpa": 110.038,
+      "lc2_max_chord_mpa": 76.4381,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.75,
+      "lc2_p16_max_mpa": 8.5054,
+      "lc2_p16_max_relative_sag_mm": 1.598774226,
+      "lc2_p16_max_absolute_down_mm": 14.57065701,
+      "roof_csv": {
+        "ok": true,
+        "mode": "perimeter_control",
+        "nodes": 90,
+        "nodes_by_side": {
+          "L": 45,
+          "R": 45
+        },
+        "counts": null,
+        "max_axial_interpolation_mm": null,
+        "max_transverse_mm": null,
+        "max_vertical_error_mm": null,
+        "max_misregistration_mm": null,
+        "sha256": "4ede02ef81ba210ddfa1a247fd25ceef2539a5bb8d47aaa073f69fa334345787",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731899.9995,
+          "stress_mpa": 8.5014,
+          "min_uy_mm": -14.57065701,
+          "relative_sag_mm": 1.598298805,
+          "sag_node": 11892,
+          "shell_nodes": 185
+        },
+        "R": {
+          "area_mm2": 731899.9995,
+          "stress_mpa": 8.5054,
+          "min_uy_mm": -4.19607727,
+          "relative_sag_mm": 1.598774226,
+          "sag_node": 12128,
+          "shell_nodes": 185
+        }
+      },
+      "rfy_n": [
+        17091.0297,
+        8721.6962,
+        23648.7795,
+        15331.7738
+      ],
+      "rfy_sum_n": 64793.2792,
+      "delta_rfy_error_n": -0.0005,
+      "balance_error_n": 0.000286595,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5649.469310345,
+        4979.86,
+        675.0
+      ],
+      "live_zones_n": [
+        7845.32,
+        3922.66,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -11767.98,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        7943386.5,
+        0.0,
+        -3552089.015082758
+      ],
+      "loaded_area_mm2": 0,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          17091.029687391,
+          8721.696206447,
+          23648.779518166,
+          15331.773849636
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 0,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -14.8835265
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -14.8835265
+          },
+          "span_window": {
+            "node": 1279,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.3826424
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -14.8835265
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.08,
+              7044.86,
+              1350.0
+            ],
+            "uy_mm": -14.6915924
+          },
+          "plate_L": {
+            "node": 11870,
+            "xyz_mm": [
+              -6041.08518,
+              7071.82141,
+              1290.0
+            ],
+            "uy_mm": -14.570657
+          },
+          "cantilever_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.9619438
+          },
+          "top_frame_R": {
+            "node": 2351,
+            "xyz_mm": [
+              12611.08,
+              7044.86,
+              1350.0
+            ],
+            "uy_mm": -3.9280846
+          },
+          "plate_R": {
+            "node": 12128,
+            "xyz_mm": [
+              12166.08518,
+              7071.82141,
+              660.0
+            ],
+            "uy_mm": -4.1960773
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": -0.0279405
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -14.8835265
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.9619438
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 11767.9799852,
+        "lc7_minus_lc6_rfy_n": 6999.9999929,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1313525
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.1986594
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.3120363
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 25.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "949c61ed8e6671c9c369c21db1a3d1febbdb8ade25f8f6a942359159ad8c31e8",
+        "metrics.csv": "6a304e7635a8397d72d7169f514c648864a0cf17d7913c24f292e00a84dd404e",
+        "p16_uy.csv": "a770fe2e7192df33fa991fd655cb81e88509074c686b069d50bf577ad6501f72",
+        "case.out": "10ed8812311cd13863f83f983a95ca2f5e6ef5eb2842528c0c9fa57635052efe",
+        "apdl_audit.json": "c2a5a3f7b71228235ac61b5cd35e4ada2c955103a6656426e58abbbf567807e7",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\019fd1977f3443e1a65d686ea1c69a22.full",
+          "sha256": "a14b8d027190447f1ad20eb0802cb8cc6386a068511baae4a8e9733d6fa895a4",
+          "bytes": 19070976,
+          "receipt": "fd2a68064fdfb0f754e98b42fa1c77d795e780ed856c2446af44ba3f0eded381.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\010462d7089a471db018c2728ade8ad7.rst",
+          "sha256": "19d54b48175b40174581fd9af807ea8e603d3af74e9b2f54b36d05b44890e879",
+          "bytes": 194183168,
+          "receipt": "b250717628a7e3e2993666ade925b394a1e5f47170151f9e5074760ae0e6866f.json"
+        }
+      ],
+      "post_review": {
+        "initial_audit_error": "RFY balance failed: delta=106050.59890 N, total error=0.00029 N",
+        "correction": "FSUM opposite to NODE RF. Original macro, CSV and results unchanged; no re-solve."
+      }
+    },
+    {
+      "case_id": "m1b_20kn_bearing_nodes_100",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m1b_20kn_bearing_nodes_100",
+      "mode": "bearing",
+      "end_load_mode": "nodes",
+      "eccentric_ratio": 1,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.0,
+      "roof_beam_mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "roof_mesh_lines": 34,
+      "wind_node_count": 2243,
+      "added_tubes": 8,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": true,
+      "p16_weld_verified": false,
+      "p16_status": "BEARING_MAPPING_VERIFIED",
+      "fea_mass_kg": 5456.5313,
+      "lc2_global_down_mm": 25.3917,
+      "lc2_tip_window_down_mm": 25.3917,
+      "lc2_smain_mpa": 155.0666,
+      "lc2_max_chord_mpa": 98.7675,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.7498,
+      "lc2_p16_max_mpa": 1.1372,
+      "lc2_p16_max_relative_sag_mm": 0.057797455,
+      "lc2_p16_max_absolute_down_mm": 24.8962943,
+      "roof_csv": {
+        "ok": true,
+        "mode": "bearing",
+        "nodes": 315,
+        "nodes_by_side": {
+          "L": 149,
+          "R": 166
+        },
+        "counts": {
+          "L": [
+            33,
+            25,
+            25,
+            16,
+            14,
+            30,
+            6
+          ],
+          "R": [
+            25,
+            50,
+            25,
+            17,
+            13,
+            30,
+            6
+          ]
+        },
+        "max_axial_interpolation_mm": 19.7617,
+        "max_transverse_mm": 25.000284,
+        "max_vertical_error_mm": 0.0004,
+        "max_misregistration_mm": 0.000484,
+        "sha256": "b94f9622581644541897c1cb0fdd8709d81457e0bbcfae5b78691aba1d55b2c9",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 1.1372,
+          "min_uy_mm": -24.8962943,
+          "relative_sag_mm": 0.053059523,
+          "sag_node": 12417,
+          "shell_nodes": 561
+        },
+        "R": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 0.9004,
+          "min_uy_mm": 2.59624748,
+          "relative_sag_mm": 0.057797455,
+          "sag_node": 13081,
+          "shell_nodes": 561
+        }
+      },
+      "rfy_n": [
+        25595.9406,
+        4274.2819,
+        32419.7868,
+        11220.2833
+      ],
+      "rfy_sum_n": 73510.2926,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": -7.3145e-05,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5649.469310345,
+        4979.86,
+        675.0
+      ],
+      "live_zones_n": [
+        10000.0,
+        10000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -20000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        13500000.0,
+        0.0,
+        23719693.10344828
+      ],
+      "loaded_area_mm2": 0,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          25595.94057113,
+          4274.281911533,
+          32419.786809839,
+          11220.283288937
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 315,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.3917331
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.3917331
+          },
+          "span_window": {
+            "node": 1278,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              470.0
+            ],
+            "uy_mm": -0.8624577
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.3917331
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -25.0458019
+          },
+          "plate_L": {
+            "node": 12218,
+            "xyz_mm": [
+              -6041.08518,
+              7071.82141,
+              1290.0
+            ],
+            "uy_mm": -24.8962943
+          },
+          "cantilever_R": {
+            "node": 238,
+            "xyz_mm": [
+              6515.255,
+              1859.46,
+              1350.0
+            ],
+            "uy_mm": -0.7563379
+          },
+          "top_frame_R": {
+            "node": 2231,
+            "xyz_mm": [
+              11661.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": 2.4724291
+          },
+          "plate_R": {
+            "node": 12779,
+            "xyz_mm": [
+              11686.08518,
+              7071.82141,
+              1275.0
+            ],
+            "uy_mm": 2.5962475
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": 0.0120314
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.3917331
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": 2.7855036
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 20000.0000325,
+        "lc7_minus_lc6_rfy_n": 7000.0000036,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1674279
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.8025072
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.9470248
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 24.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=25.39mm > B-Rep limit 18.15mm (L'/400)",
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "37f660a2ba9dbd35fe62541a45bb03576469b6326b1c810f5e21eec75bef0028",
+        "metrics.csv": "36e5ad5712d2cec2b33508324847a6e1481c1c5d63b31f61bb43c1a937cbb61d",
+        "p16_uy.csv": "d9e071b44236acd861b262e504cc135ee3a4225c288795e87dbd293e3eac363d",
+        "case.out": "e615d44233cb4522b3133cb803fd7ca744e6a3f9a8fe97dedf32091aa97df24f",
+        "apdl_audit.json": "d29f2eee0d7b5f720283971d1e0697eaf3c348da8f9a0bfc675e616854224c80",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\01f727b6847e43ae891d0f7271fe9aa9.full",
+          "sha256": "1de261580e72123332bc2b700472621d837666b77e733b03ea6974ddc7dde489",
+          "bytes": 20971520,
+          "receipt": "2f8861203a96fd802e84b71b8d9194120c1238089c865ad86c3e8b4dd215b6e1.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\0110116a223244b68d2ae57295782c18.rst",
+          "sha256": "0dbbd286b3ed7f1e67c8e7f8682ad05b7355d1711e5cc1de780e1ecc5c01c54a",
+          "bytes": 210632704,
+          "receipt": "3fb41aa1c8cb4f238af10e65eb2239685e46980a2441affe06c2f87aa94e0e64.json"
+        }
+      ]
+    },
+    {
+      "case_id": "m2b_20kn_bearing_feet_100",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m2b_20kn_bearing_feet_100",
+      "mode": "bearing",
+      "end_load_mode": "feet",
+      "eccentric_ratio": 1,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.0,
+      "roof_beam_mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "roof_mesh_lines": 34,
+      "wind_node_count": 2243,
+      "added_tubes": 8,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": true,
+      "p16_weld_verified": false,
+      "p16_status": "BEARING_MAPPING_VERIFIED",
+      "fea_mass_kg": 5456.5313,
+      "lc2_global_down_mm": 25.1798,
+      "lc2_tip_window_down_mm": 25.1798,
+      "lc2_smain_mpa": 154.6075,
+      "lc2_max_chord_mpa": 98.5429,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.75,
+      "lc2_p16_max_mpa": 1.1372,
+      "lc2_p16_max_relative_sag_mm": 0.057797386,
+      "lc2_p16_max_absolute_down_mm": 24.67992252,
+      "roof_csv": {
+        "ok": true,
+        "mode": "bearing",
+        "nodes": 315,
+        "nodes_by_side": {
+          "L": 149,
+          "R": 166
+        },
+        "counts": {
+          "L": [
+            33,
+            25,
+            25,
+            16,
+            14,
+            30,
+            6
+          ],
+          "R": [
+            25,
+            50,
+            25,
+            17,
+            13,
+            30,
+            6
+          ]
+        },
+        "max_axial_interpolation_mm": 19.7617,
+        "max_transverse_mm": 25.000284,
+        "max_vertical_error_mm": 0.0004,
+        "max_misregistration_mm": 0.000484,
+        "sha256": "b94f9622581644541897c1cb0fdd8709d81457e0bbcfae5b78691aba1d55b2c9",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 1.1372,
+          "min_uy_mm": -24.67992252,
+          "relative_sag_mm": 0.053059697,
+          "sag_node": 12417,
+          "shell_nodes": 561
+        },
+        "R": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 0.9004,
+          "min_uy_mm": 2.49528527,
+          "relative_sag_mm": 0.057797386,
+          "sag_node": 13081,
+          "shell_nodes": 561
+        }
+      },
+      "rfy_n": [
+        25514.3145,
+        4355.8288,
+        32338.5812,
+        11301.5681
+      ],
+      "rfy_sum_n": 73510.2926,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": -7.3145e-05,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5581.08,
+        5014.86,
+        675.0
+      ],
+      "live_zones_n": [
+        10000.0,
+        10000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -20000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        13500000.0,
+        0.0,
+        23035800.0
+      ],
+      "loaded_area_mm2": 0,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          25514.314502322,
+          4355.828770621,
+          32338.58118491,
+          11301.568122806
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 315,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.1798419
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.1798419
+          },
+          "span_window": {
+            "node": 1278,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              470.0
+            ],
+            "uy_mm": -0.855157
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.1798419
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -24.8281855
+          },
+          "plate_L": {
+            "node": 12218,
+            "xyz_mm": [
+              -6041.08518,
+              7071.82141,
+              1290.0
+            ],
+            "uy_mm": -24.6799225
+          },
+          "cantilever_R": {
+            "node": 238,
+            "xyz_mm": [
+              6515.255,
+              1859.46,
+              1350.0
+            ],
+            "uy_mm": -0.7722485
+          },
+          "top_frame_R": {
+            "node": 2231,
+            "xyz_mm": [
+              11661.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": 2.3718761
+          },
+          "plate_R": {
+            "node": 12779,
+            "xyz_mm": [
+              11686.08518,
+              7071.82141,
+              1275.0
+            ],
+            "uy_mm": 2.4952853
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": 0.0110117
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.1798419
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": 2.6674996
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 20000.0000319,
+        "lc7_minus_lc6_rfy_n": 7000.0000035,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1684647
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.7555499
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.8810091
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 25.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=25.18mm > B-Rep limit 18.15mm (L'/400)",
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "e3a885e51ae23b2ea6925504275357049aaf4f58aa3ad4046ec2ea44aed46e9f",
+        "metrics.csv": "1367173d0cca3802acdb44488f54a1b1d4d6414dc1cdc42434d1c2330339793b",
+        "p16_uy.csv": "7610404be42cb19f01860bc82b645c6c6ad4375c2bd8d753ddcdb44564173de2",
+        "case.out": "012b84913dfdd025e8046466cb3e27575e6cbb4b1124eafec0da94623a8a0b0c",
+        "apdl_audit.json": "38d2471fa5e94fc5e3dba6a4b96fd1b899e140d6377dfe8ac45c33988f8d9958",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\02\\02557883aafa41a79fbaf711735df713.full",
+          "sha256": "5df21739eba3bb944d4443950c9713d9ad03a0e6be3e98c28613abf0f312b5f7",
+          "bytes": 20971520,
+          "receipt": "48e9210448042ccbffa2ba295ff75bca633cfc6095af0f2a4d7cbc4d5530add8.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\01249187334b4a5088bf4084905f215f.rst",
+          "sha256": "93c28d362d84959116c29c5031676de6b91df98e7095314201563328a89955a8",
+          "bytes": 210632704,
+          "receipt": "edf3ddb55e1fe81f81bdd7344fa559db2744ac7f7c5997c0f12f4f1a5bf8d1f2.json"
+        }
+      ]
+    },
+    {
+      "case_id": "m3_20kn_bearing_plate_75",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m3_20kn_bearing_plate_75",
+      "mode": "bearing",
+      "end_load_mode": "plate",
+      "eccentric_ratio": 0.75,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.25,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.006831534,
+      "roof_beam_mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "roof_mesh_lines": 34,
+      "wind_node_count": 2243,
+      "added_tubes": 8,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": true,
+      "p16_weld_verified": false,
+      "p16_status": "BEARING_MAPPING_VERIFIED",
+      "fea_mass_kg": 5456.5313,
+      "lc2_global_down_mm": 17.2562,
+      "lc2_tip_window_down_mm": 17.2562,
+      "lc2_smain_mpa": 123.4072,
+      "lc2_max_chord_mpa": 83.6467,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.75,
+      "lc2_p16_max_mpa": 21.8057,
+      "lc2_p16_max_relative_sag_mm": 0.906580781,
+      "lc2_p16_max_absolute_down_mm": 16.89864877,
+      "roof_csv": {
+        "ok": true,
+        "mode": "bearing",
+        "nodes": 315,
+        "nodes_by_side": {
+          "L": 149,
+          "R": 166
+        },
+        "counts": {
+          "L": [
+            33,
+            25,
+            25,
+            16,
+            14,
+            30,
+            6
+          ],
+          "R": [
+            25,
+            50,
+            25,
+            17,
+            13,
+            30,
+            6
+          ]
+        },
+        "max_axial_interpolation_mm": 19.7617,
+        "max_transverse_mm": 25.000284,
+        "max_vertical_error_mm": 0.0004,
+        "max_misregistration_mm": 0.000484,
+        "sha256": "b94f9622581644541897c1cb0fdd8709d81457e0bbcfae5b78691aba1d55b2c9",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 21.8057,
+          "min_uy_mm": -16.89864877,
+          "relative_sag_mm": 0.906580781,
+          "sag_node": 12453,
+          "shell_nodes": 561
+        },
+        "R": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 0.8891,
+          "min_uy_mm": -2.78190443,
+          "relative_sag_mm": 0.058477736,
+          "sag_node": 13081,
+          "shell_nodes": 561
+        }
+      },
+      "rfy_n": [
+        18237.0136,
+        8574.8869,
+        26485.5558,
+        15212.8363
+      ],
+      "rfy_sum_n": 68510.2926,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": -7.3145e-05,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5510.18598329,
+        7071.821408,
+        833.643428064
+      ],
+      "live_zones_n": [
+        10000.0,
+        5000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -15000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        10918217.140319716,
+        0.0,
+        -5224070.083552402
+      ],
+      "loaded_area_mm2": 731900,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          18237.013612917,
+          8574.886897568,
+          26485.555808216,
+          15212.836253905
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 315,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -17.2561908
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -17.2561908
+          },
+          "span_window": {
+            "node": 1279,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.5163874
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -17.2561908
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -17.0413598
+          },
+          "plate_L": {
+            "node": 12218,
+            "xyz_mm": [
+              -6041.08518,
+              7071.82141,
+              1290.0
+            ],
+            "uy_mm": -16.8986488
+          },
+          "cantilever_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.9084571
+          },
+          "top_frame_R": {
+            "node": 2351,
+            "xyz_mm": [
+              12611.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -2.891421
+          },
+          "plate_R": {
+            "node": 12915,
+            "xyz_mm": [
+              12596.08518,
+              7071.82141,
+              1275.0
+            ],
+            "uy_mm": -2.7819044
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": -0.0777414
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -17.2561908
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -2.9084571
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 15000.0000233,
+        "lc7_minus_lc6_rfy_n": 7000.0000037,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1721575
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.0949398
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.1408324
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 19.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "db5d3356d785a879a8bafc2eb53656a800c0e5e9612138bba4b7edc7be8922b5",
+        "metrics.csv": "7e22889d93791a34c25d83fb3f187c0fb3664ccf118deead0ff88f823fb4f112",
+        "p16_uy.csv": "1c8ed04e4c97b8facc6bda811ae2bb7e1399045232da72e74ce8c127aa0360a3",
+        "case.out": "e7e735a6fff0128397484f1c53f82ce1519ef8a5993942278173428d05f93727",
+        "apdl_audit.json": "a01998868c548865685dfc409e11a9fcc6a211469eea2be19c2a1f906896ce6b",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\02\\029a4d24b95347a3bc1c21a476083532.full",
+          "sha256": "292b4c633927b2644faffec484b367901ca7651568dcfa2eb334f9eac668138e",
+          "bytes": 20971520,
+          "receipt": "a4c0dc34825b3efc5376761348603d80c4e2bce0aea1fc8755936117ab334708.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\0143f8635e434870bdff0705a4369b60.rst",
+          "sha256": "91269360d0a3c758657ec52b8d4777c5ed43d144cee7840e40c2e7aff0cad812",
+          "bytes": 210632704,
+          "receipt": "c3d58bb81222f6a05fd53fdec2aa127e86214609bad854fe2dc9225a128aad32.json"
+        }
+      ]
+    },
+    {
+      "case_id": "m3b_20kn_bearing_plate_100",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m3b_20kn_bearing_plate_100",
+      "mode": "bearing",
+      "end_load_mode": "plate",
+      "eccentric_ratio": 1,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.013663069,
+      "roof_beam_mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "roof_mesh_lines": 34,
+      "wind_node_count": 2243,
+      "added_tubes": 8,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": true,
+      "p16_weld_verified": false,
+      "p16_status": "BEARING_MAPPING_VERIFIED",
+      "fea_mass_kg": 5456.5313,
+      "lc2_global_down_mm": 26.0485,
+      "lc2_tip_window_down_mm": 26.0485,
+      "lc2_smain_mpa": 158.0839,
+      "lc2_max_chord_mpa": 103.8488,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.7499,
+      "lc2_p16_max_mpa": 42.6842,
+      "lc2_p16_max_relative_sag_mm": 1.762847148,
+      "lc2_p16_max_absolute_down_mm": 25.66099579,
+      "roof_csv": {
+        "ok": true,
+        "mode": "bearing",
+        "nodes": 315,
+        "nodes_by_side": {
+          "L": 149,
+          "R": 166
+        },
+        "counts": {
+          "L": [
+            33,
+            25,
+            25,
+            16,
+            14,
+            30,
+            6
+          ],
+          "R": [
+            25,
+            50,
+            25,
+            17,
+            13,
+            30,
+            6
+          ]
+        },
+        "max_axial_interpolation_mm": 19.7617,
+        "max_transverse_mm": 25.000284,
+        "max_vertical_error_mm": 0.0004,
+        "max_misregistration_mm": 0.000484,
+        "sha256": "b94f9622581644541897c1cb0fdd8709d81457e0bbcfae5b78691aba1d55b2c9",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 42.6842,
+          "min_uy_mm": -25.66099579,
+          "relative_sag_mm": 1.762847148,
+          "sag_node": 12453,
+          "shell_nodes": 561
+        },
+        "R": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 0.8778,
+          "min_uy_mm": 2.67465297,
+          "relative_sag_mm": 0.059200542,
+          "sag_node": 13066,
+          "shell_nodes": 561
+        }
+      },
+      "rfy_n": [
+        24032.3365,
+        4736.5011,
+        33651.7639,
+        11089.6911
+      ],
+      "rfy_sum_n": 73510.2926,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": -7.3145e-05,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5510.18598329,
+        7071.821408,
+        833.643428064
+      ],
+      "live_zones_n": [
+        10000.0,
+        10000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -20000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        15086434.280639432,
+        0.0,
+        22326859.832895197
+      ],
+      "loaded_area_mm2": 731900,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          24032.336483845,
+          4736.501091921,
+          33651.763927011,
+          11089.6910768
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 315,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.0484534
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.0484534
+          },
+          "span_window": {
+            "node": 1279,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.8377673
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.0484534
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -25.7152185
+          },
+          "plate_L": {
+            "node": 12347,
+            "xyz_mm": [
+              -5851.3793,
+              7071.82141,
+              1136.25
+            ],
+            "uy_mm": -25.6609958
+          },
+          "cantilever_R": {
+            "node": 238,
+            "xyz_mm": [
+              6515.255,
+              1859.46,
+              1350.0
+            ],
+            "uy_mm": -0.7542173
+          },
+          "top_frame_R": {
+            "node": 2231,
+            "xyz_mm": [
+              11661.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": 2.5880497
+          },
+          "plate_R": {
+            "node": 12779,
+            "xyz_mm": [
+              11686.08518,
+              7071.82141,
+              1275.0
+            ],
+            "uy_mm": 2.674653
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": 0.0022295
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.0484534
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": 2.8846381
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 20000.0000305,
+        "lc7_minus_lc6_rfy_n": 7000.0000034,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1721575
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.0949398
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.1408324
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 19.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=26.05mm > B-Rep limit 18.15mm (L'/400)",
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "e7ff9a77fd896dd46ee79cd44207432e73c1d56e3621f6903d22b0c55122f32c",
+        "metrics.csv": "31fb223490dfc42f8290d55bd5c4322ecdb2a1ef988ea791cf004ae1eac49365",
+        "p16_uy.csv": "613df8eedd52ea1c3c67f0695ab3499a519b986ed0900523a153bd1464882b85",
+        "case.out": "7132395a53b24add0dd17b0a0a03101a9ed162cc75c435f50d100204f15b8036",
+        "apdl_audit.json": "fdd12c4bdc757f98174baf78aeb807b7d56acf54ffa4916b755262d1bd54623d",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\03\\031b3098231545aa9325f47872698572.full",
+          "sha256": "0600d70c4e6b08b863c3256001154bb52e934b67432d1bc13f840510239b595a",
+          "bytes": 20971520,
+          "receipt": "d0ca58448c78a206d5da9261010988829e8ffd9a4132dd61c89b07e78ef8ebc9.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\014f47e625eb48378478aa261b05214d.rst",
+          "sha256": "2fdd47c5852849797c579da647628c744fe1fb3c66b39175273a61a04da5630a",
+          "bytes": 210632704,
+          "receipt": "b16c6e3fe265e59703113bb5dbaa586ba99906e86cdd29e71b3858efbc9deba1.json"
+        }
+      ]
+    },
+    {
+      "case_id": "m4_20kn_perim_plate_100",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m4_20kn_perim_plate_100",
+      "mode": "perimeter_control",
+      "end_load_mode": "plate",
+      "eccentric_ratio": 1,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.013663069,
+      "roof_beam_mesh_mm": 40,
+      "shell_mesh_mm": 40.0,
+      "roof_mesh_lines": 8,
+      "wind_node_count": 2242,
+      "added_tubes": 0,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": false,
+      "p16_weld_verified": false,
+      "p16_status": "CONTROL_ONLY",
+      "fea_mass_kg": 5407.0757,
+      "lc2_global_down_mm": 94.4226,
+      "lc2_tip_window_down_mm": 25.97,
+      "lc2_smain_mpa": 157.3002,
+      "lc2_max_chord_mpa": 103.0463,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.75,
+      "lc2_p16_max_mpa": 430.7966,
+      "lc2_p16_max_relative_sag_mm": 72.645351505,
+      "lc2_p16_max_absolute_down_mm": 94.42264031,
+      "roof_csv": {
+        "ok": true,
+        "mode": "perimeter_control",
+        "nodes": 162,
+        "nodes_by_side": {
+          "L": 81,
+          "R": 81
+        },
+        "counts": null,
+        "max_axial_interpolation_mm": null,
+        "max_transverse_mm": null,
+        "max_vertical_error_mm": null,
+        "max_misregistration_mm": null,
+        "sha256": "340f6ddb841888e6790b25c25b21f6f6ea948e5f9aa1975b7e61eb6c5b92e130",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 430.7966,
+          "min_uy_mm": -94.42264031,
+          "relative_sag_mm": 72.645351505,
+          "sag_node": 12077,
+          "shell_nodes": 561
+        },
+        "R": {
+          "area_mm2": 731900.0112,
+          "stress_mpa": 9.3842,
+          "min_uy_mm": 1.9822058,
+          "relative_sag_mm": 1.605672965,
+          "sag_node": 12779,
+          "shell_nodes": 561
+        }
+      },
+      "rfy_n": [
+        23929.1938,
+        4659.538,
+        33512.1957,
+        10924.3718
+      ],
+      "rfy_sum_n": 73025.2993,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": 0.000386595,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5510.18598329,
+        7071.821408,
+        833.643428064
+      ],
+      "live_zones_n": [
+        10000.0,
+        10000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -20000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        15086434.280639432,
+        0.0,
+        22326859.832895197
+      ],
+      "loaded_area_mm2": 731900,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          23929.19378946,
+          4659.538022601,
+          33512.195675488,
+          10924.37177535
+        ],
+        "area_mm2": {
+          "L": 731900.0,
+          "R": 731900.0
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 0,
+        "lc2_min_uy": {
+          "global": {
+            "node": 12077,
+            "xyz_mm": [
+              -5585.79107,
+              7071.82141,
+              675.0
+            ],
+            "uy_mm": -94.4226403
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.9699544
+          },
+          "span_window": {
+            "node": 1279,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.8452517
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.9699544
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.08,
+              7044.86,
+              1350.0
+            ],
+            "uy_mm": -25.6400184
+          },
+          "plate_L": {
+            "node": 12077,
+            "xyz_mm": [
+              -5585.79107,
+              7071.82141,
+              675.0
+            ],
+            "uy_mm": -94.4226403
+          },
+          "cantilever_R": {
+            "node": 238,
+            "xyz_mm": [
+              6515.255,
+              1859.46,
+              1350.0
+            ],
+            "uy_mm": -0.7227215
+          },
+          "top_frame_R": {
+            "node": 2231,
+            "xyz_mm": [
+              11661.08,
+              7044.86,
+              1350.0
+            ],
+            "uy_mm": 2.7254225
+          },
+          "plate_R": {
+            "node": 12779,
+            "xyz_mm": [
+              12140.79107,
+              7071.82141,
+              660.0
+            ],
+            "uy_mm": 1.9822058
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": -0.0056658
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -25.9699544
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": 3.0475495
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 19999.9999778,
+        "lc7_minus_lc6_rfy_n": 6999.999995,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1721758
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.122423
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.1413756
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 19.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=25.97mm > B-Rep limit 18.15mm (L'/400)",
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "fe12b94649b7c8fb1b1cfcdb221dbd77c1b7d93001b22504dd592b9ef40701cc",
+        "metrics.csv": "c2409545b881ca35dfe84eceeac59b794bcf3d98ef5d2e551d8ad3bb589e869e",
+        "p16_uy.csv": "ea2909896f94c508d4c3a8f0d61ef26b1c7da3d60714265e6b54eb51dc7224ad",
+        "case.out": "622b349703c7a7e52a966a64261ba53bbc72ba937142b068f2b200cdc044693d",
+        "apdl_audit.json": "ee19fea23d8fe3e6b7ff8b851de1f55e6c6cc2e6e2e39d6f201847888f8c0397",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\03\\0331bb79ba8e4136bb9b2da915b57861.full",
+          "sha256": "3b519aed0e00c722b3bddda2ea3968728837de630114b285218436161ed473b9",
+          "bytes": 20643840,
+          "receipt": "be49e92d27553e06f725124ff94a35eb8a100ccb840cce3e34099c0359c04b44.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\01788b1261854fb998538c4fd3156202.rst",
+          "sha256": "7cec5eb3a5da23d9c2556fdcc5e49d5e870dda4eb208506ae3244e53ff45d621",
+          "bytes": 205389824,
+          "receipt": "37b7faec0f2cd384e95e0f46e419dcb4de2399fa5de18fa7fa41e6d132e349bd.json"
+        }
+      ]
+    },
+    {
+      "case_id": "m5_20kn_bearing_plate_100_fine",
+      "case_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218\\m5_20kn_bearing_plate_100_fine",
+      "mode": "bearing",
+      "end_load_mode": "plate",
+      "eccentric_ratio": 1,
+      "rated_n": 20000,
+      "lc2_zone_fractions": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "lc2_pressure_mpa": 0.013663069,
+      "roof_beam_mesh_mm": 25,
+      "shell_mesh_mm": 25.0,
+      "roof_mesh_lines": 34,
+      "wind_node_count": 2300,
+      "added_tubes": 8,
+      "p12_backward_segments": 0,
+      "chord_guard_ok": true,
+      "p16_cutout_current": true,
+      "p16_support_verified": true,
+      "p16_weld_verified": false,
+      "p16_status": "BEARING_MAPPING_VERIFIED",
+      "fea_mass_kg": 5456.5313,
+      "lc2_global_down_mm": 26.1011,
+      "lc2_tip_window_down_mm": 26.1011,
+      "lc2_smain_mpa": 158.4661,
+      "lc2_max_chord_mpa": 104.2342,
+      "lc2_smain_location": {
+        "section": 13,
+        "xyz_mm": [
+          1124.0,
+          454.0,
+          1290.0
+        ]
+      },
+      "lc2_rfz_fsum_n": 2986.7498,
+      "lc2_p16_max_mpa": 38.0499,
+      "lc2_p16_max_relative_sag_mm": 1.442681328,
+      "lc2_p16_max_absolute_down_mm": 25.58782028,
+      "roof_csv": {
+        "ok": true,
+        "mode": "bearing",
+        "nodes": 546,
+        "nodes_by_side": {
+          "L": 278,
+          "R": 268
+        },
+        "counts": {
+          "L": [
+            61,
+            76,
+            38,
+            25,
+            22,
+            46,
+            10
+          ],
+          "R": [
+            50,
+            76,
+            38,
+            25,
+            22,
+            47,
+            10
+          ]
+        },
+        "max_axial_interpolation_mm": 12.4998,
+        "max_transverse_mm": 25.000284,
+        "max_vertical_error_mm": 0.0004,
+        "max_misregistration_mm": 0.000484,
+        "sha256": "780bd918b227a1982c17117d084e21e8288ccd3793e38f9e665bf61c92f18378",
+        "weld_verified": false
+      },
+      "plates": {
+        "L": {
+          "area_mm2": 731899.9875,
+          "stress_mpa": 38.0499,
+          "min_uy_mm": -25.58782028,
+          "relative_sag_mm": 1.442681328,
+          "sag_node": 12953,
+          "shell_nodes": 1300
+        },
+        "R": {
+          "area_mm2": 731899.9875,
+          "stress_mpa": 0.8822,
+          "min_uy_mm": 2.63738815,
+          "relative_sag_mm": 0.058552795,
+          "sag_node": 14396,
+          "shell_nodes": 1300
+        }
+      },
+      "rfy_n": [
+        23928.2955,
+        4642.0092,
+        33755.8044,
+        11184.1833
+      ],
+      "rfy_sum_n": 73510.2924,
+      "delta_rfy_error_n": -0.0002,
+      "balance_error_n": -0.000273145,
+      "mid_center_mm": [
+        3277.5,
+        481,
+        675
+      ],
+      "end_center_mm": [
+        -5510.18598329,
+        7071.821408,
+        833.643428064
+      ],
+      "live_zones_n": [
+        10000.0,
+        10000.0,
+        0.0
+      ],
+      "live_force_n": [
+        0.0,
+        -20000.0,
+        0.0
+      ],
+      "live_moment_about_origin_nmm": [
+        15086434.280639432,
+        0.0,
+        22326859.832895197
+      ],
+      "loaded_area_mm2": 731900,
+      "rst_readback": {
+        "sets": 7,
+        "rfy_n": [
+          23928.295522224,
+          4642.009187852,
+          33755.804401671,
+          11184.183340328
+        ],
+        "area_mm2": {
+          "L": 731899.999999998,
+          "R": 731899.999999998
+        },
+        "all_p16_normals_y_positive": true,
+        "bearing_nearest_pairs_checked": 546,
+        "lc2_min_uy": {
+          "global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.1011111
+          },
+          "beam_global": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.1011111
+          },
+          "span_window": {
+            "node": 1279,
+            "xyz_mm": [
+              3802.49,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.8380708
+          },
+          "cantilever_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.1011111
+          },
+          "top_frame_L": {
+            "node": 2291,
+            "xyz_mm": [
+              -6056.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": -25.7672598
+          },
+          "plate_L": {
+            "node": 12448,
+            "xyz_mm": [
+              -6041.08518,
+              7071.82141,
+              1290.0
+            ],
+            "uy_mm": -25.5878203
+          },
+          "cantilever_R": {
+            "node": 238,
+            "xyz_mm": [
+              6515.255,
+              1859.46,
+              1350.0
+            ],
+            "uy_mm": -0.7660243
+          },
+          "top_frame_R": {
+            "node": 2231,
+            "xyz_mm": [
+              11661.085,
+              7044.821,
+              1350.0
+            ],
+            "uy_mm": 2.5456364
+          },
+          "plate_R": {
+            "node": 13748,
+            "xyz_mm": [
+              11686.08518,
+              7071.82141,
+              1275.0
+            ],
+            "uy_mm": 2.6373881
+          },
+          "midspan": {
+            "node": 1270,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              470.0
+            ],
+            "uy_mm": 0.0010546
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -26.1011111
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": 2.8369063
+          }
+        },
+        "lc2_minus_lc6_rfy_n": 19999.9999128,
+        "lc7_minus_lc6_rfy_n": 6999.9999866,
+        "lc5_min_uy": {
+          "midspan": {
+            "node": 1271,
+            "xyz_mm": [
+              3277.5,
+              454.0,
+              606.66667
+            ],
+            "uy_mm": -0.1721576
+          },
+          "tip_L": {
+            "node": 278,
+            "xyz_mm": [
+              -6167.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.0950549
+          },
+          "tip_R": {
+            "node": 282,
+            "xyz_mm": [
+              12722.18,
+              4979.86,
+              1350.0
+            ],
+            "uy_mm": -3.1408305
+          }
+        }
+      },
+      "solver": {
+        "returncode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "normal_completion": true,
+        "mapdl_elapsed_s": 26.0,
+        "engineering_release": false,
+        "existing_flags": [
+          "CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|=26.10mm > B-Rep limit 18.15mm (L'/400)",
+          "FATIGUE_ESTIMATED",
+          "MODAL_NOT_RUN"
+        ]
+      },
+      "evidence_sha256": {
+        "case.mac": "5262b956e7fd1427d3a0bb05f6f83f2011bee240949abae93275f88738af748f",
+        "metrics.csv": "0981f888ca72f6bf7b4bee3bfd9d82053fd39ddb68034fa04283e07a022c4d30",
+        "p16_uy.csv": "9f6f2997f788f3eded51e0889c824d0c7dbdf656205ca8965cd3d277a3bccd78",
+        "case.out": "e86c70abeb0eb0f5b27b50a68fd60f273b5692c907933184ce11d5db8f01c5e4",
+        "apdl_audit.json": "e3ce4acae1bcd217b0ce9de1ea6ee4a3bb3f482ef42a30bbd826fcc43a76161f",
+        "archive_receipt.json": "fe64537111fe34810a265880fa6f12aca987be3a573a89af789ad00ffb63ba91"
+      },
+      "archive_receipt": {
+        "archived": 2,
+        "pending": 0,
+        "errors": [],
+        "reason": "",
+        "case_registered": 2,
+        "case_pending": 0,
+        "case_archived": 2,
+        "case_unconfirmed": 0
+      },
+      "archived_files": [
+        {
+          "file": "case.full",
+          "path": "F:\\ANSYS_Archive\\Auto\\03\\0358d5723dac49c3bb39eccb11dbc85f.full",
+          "sha256": "09e7a387db31c66e9d0e4758fc6ad67d30c8d142e744e3c8f0628c27508c519d",
+          "bytes": 24051712,
+          "receipt": "9df6cc4c585baca5e323d136e1bf9a43c41595abfa72ec0a58dd09ca0be04c23.json"
+        },
+        {
+          "file": "case.rst",
+          "path": "F:\\ANSYS_Archive\\Auto\\01\\018a28806e174a119f53546424d3b99d.rst",
+          "sha256": "350385d27278337ec2f211fa2aacd7be76f3037cb138f8751bf312ab75d087d8",
+          "bytes": 230293504,
+          "receipt": "d5236f4c127c22524ecfd5c4449c63f74a2286fb0106c33b8e29a7fc79bc66a1.json"
+        }
+      ]
+    }
+  ],
+  "comparisons_pct": {
+    "m5_vs_m3b": {
+      "lc2_global_down_mm": 0.20193,
+      "lc2_tip_window_down_mm": 0.20193,
+      "lc2_smain_mpa": 0.24177,
+      "lc2_p16_max_mpa": -10.85718,
+      "lc2_p16_max_relative_sag_mm": -18.16186
+    },
+    "m3b_vs_m4": {
+      "lc2_global_down_mm": -72.41285,
+      "lc2_tip_window_down_mm": 0.30227,
+      "lc2_smain_mpa": 0.49822,
+      "lc2_p16_max_mpa": -90.0918,
+      "lc2_p16_max_relative_sag_mm": -97.57335
+    },
+    "m3b_vs_m1b": {
+      "lc2_global_down_mm": 2.58667,
+      "lc2_tip_window_down_mm": 2.58667,
+      "lc2_smain_mpa": 1.94581,
+      "lc2_p16_max_mpa": 3653.44706,
+      "lc2_p16_max_relative_sag_mm": 2950.04286
+    },
+    "m3b_vs_m2b": {
+      "lc2_global_down_mm": 3.44999,
+      "lc2_tip_window_down_mm": 3.44999,
+      "lc2_smain_mpa": 2.24853,
+      "lc2_p16_max_mpa": 3653.44706,
+      "lc2_p16_max_relative_sag_mm": 2950.0465
+    }
+  },
+  "findings": [
+    "同为 40 mm 承压网格与 100% 左偏时，plate 控制本轮三种位置的整车下挠、主承力域应力与 P16 应力。",
+    "周边对照 m4 局部变形远超板厚，线性解仅用于识别模型敏感性。",
+    "加密同时改变承压带离散和风节点。局部应力与相对下挠未证实收敛。",
+    "七份 RST 中 LC7 相对 LC6 的竖向反力增量均约 7000 N。现有 P35 和 P17 两处各加载 3500 N，1C 应拆成独立踩踏工况。"
+  ],
+  "storage": {
+    "kind": "parametric",
+    "runs_root": "E:\\ANSYS_APDL_Workspace\\runs\\wave1_1b_p16_20261218",
+    "initial_status": {
+      "wlb": true,
+      "pending": 0,
+      "completed": 18
+    },
+    "final_status": {
+      "wlb": true,
+      "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+      "archive": "F:\\ANSYS_Archive\\Auto",
+      "minimum_mib": 16,
+      "formats": [
+        ".rst",
+        ".mode",
+        ".full",
+        ".esav",
+        ".emat",
+        ".r001"
+      ],
+      "pending": 0,
+      "completed": 32,
+      "reserve": {
+        ".rst": 2032,
+        ".mode": 1023,
+        ".full": 1009,
+        ".esav": 128,
+        ".emat": 128,
+        ".r001": 128
+      }
+    },
+    "case_totals": {
+      "case_registered": 14,
+      "case_archived": 14,
+      "case_pending": 0,
+      "case_unconfirmed": 0
+    },
+    "bytes": 1620049920,
+    "original_link_sha256_rechecked": true,
+    "wlb_receipts_rechecked": true
+  }
+}

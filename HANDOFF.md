@@ -1,4 +1,5 @@
 # 项目交接备忘（HANDOFF）
+> [波次 1 · 物理口径与模型版本](docs/physics_convention_lock.md) · [JSON 清单](docs/physics_convention_lock.json)
 
 ## 仿真存储交接（2026-12-17）
 

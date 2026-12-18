@@ -65,6 +65,7 @@ class BridgeCrossSectionInput:
     inspection_targets: Optional[List[str]] = None  # e.g. ["soffit", "web", "wing_soffit"]
     min_clearance_mm: float = DEFAULT_MIN_COLLISION_CLEARANCE_MM
     max_reach_mm: float = DEFAULT_MAX_REACH_DIST_MM
+    wind_q_pa: Optional[float] = None  # Missing on legacy designs.
 
 
 def build_bridge_half_polygon(inp: BridgeCrossSectionInput) -> Tuple[List[Tuple[float, float]], Dict[str, List[Tuple[float, float]]]]:

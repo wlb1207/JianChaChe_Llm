@@ -11,13 +11,14 @@ Hard engineering invariants verified on every generated model:
   1. Single connected BEAM188 wireframe component (BFS check before ANSYS launch).
   2. Exact 4-pin support node selection: N_SUP1 == N_SUP2 == N_SUP3 == N_SUP4 == 1.
   3. Exact reaction force equilibrium: |RF_Y + W_total + F_live| / |RF_Y| < 0.1%.
-  4. Dynamic JT/T 1430-2022 span & cantilever deflection checks (L/800 & L'/400 steel; L/500 & L'/250 Al).
+  4. LC5 rated-live JT/T 1430-2022 span & cantilever deflection checks (L/800 & L'/400 steel; L/500 & L'/250 Al).
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -29,18 +30,25 @@ from dataclasses import asdict, dataclass, replace, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from apdl_geometry_kernel import (CONVENTION_VERSION, X_SYM, _fit_rung_connections,
+                                  _order_baseline_stringers, audit_beams, audit_chords,
+                                  audit_stringers, parse_beams)
+
 STORAGE_DIR = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Research/Storage"
 if str(STORAGE_DIR) not in sys.path:
     sys.path.insert(0, str(STORAGE_DIR))
-from solver_storage import archive_completed_results
+from solver_storage import archive_completed_results, solver_environment
+from load_cases import ECCENTRIC, evaluate_layers, plan_loads, step_map
+from wind_distribution import apdl_table, apply_wind, check_wind_faces, schedule
+from p16_roof_support import (AREA_MM2, BEARING_MODES, MODES, audit_p16_results,
+                              emit_p16_bearing_apdl, prepare_p16)
 
 DEFAULT_RUNS = Path(r"E:\ANSYS_APDL_Workspace\runs")
 BASELINE_CSV = DEFAULT_RUNS / "ch5_baseline_4_5/baseline_active_lines.csv"
 MAPDL_RUNNER = Path(r"E:\ANSYS_APDL_Workspace\.agent\skills\ansys-apdl-structural\scripts\mapdl_runner.py")
-ANSYS_PY = Path(r"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe")
+ANSYS_PY = Path(os.environ.get("JC_PYTHON_EXE") or r"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe")
 
 # Exact geometric constants calibrated from baseline_active_lines.csv & 4-car B-Rep audit
-X_SYM = 3277.50
 DX_MID = 1050.00
 DX_ARM = 1035.850
 DY_ARM = 644.528
@@ -100,6 +108,21 @@ class ApdlDesignParams:
     material_profile: Optional[dict] = None
     inner_delta_mm: float = 0.0
     arm_delta_mm: float = 0.0
+    p16_mode: str = "perimeter_control"
+    p16_extremes_tsv: Optional[str] = None
+    p16_mesh_mm: Optional[float] = None
+    end_load_mode: str = "nodes"
+    eccentric_ratio: float = 0.75
+    lc7_footprint_mm: float = 200.0
+    wind_distribution_mode: str = "node_equal"
+    wind_cx: float = 1.30
+    full_envelope: bool = False
+    test_load_split: str = "legacy_scaled"
+    task_limit_mm: Optional[float] = None
+
+    @property
+    def eccentric_factor(self):
+        return 2.0 if self.eccentric_ratio == 1.0 else 1.0
 
     @property
     def truss_is_aluminum(self):
@@ -112,7 +135,33 @@ class ApdlDesignParams:
 
     def resolved(self) -> "ApdlDesignParams":
         p = ApdlDesignParams(**asdict(self))
-        if type(p.arm_delta_mm) not in (int,float) or not -100<=p.arm_delta_mm<=100:
+        if type(p.full_envelope) is not bool or p.wind_distribution_mode not in ("node_equal", "tributary"):
+            raise ValueError("Invalid envelope or wind distribution")
+        if p.full_envelope:
+            p.wind_distribution_mode = "tributary"
+        if p.lc7_footprint_mm not in (100., 200.) or p.test_load_split not in ("legacy_scaled", "jtt1430_split"):
+            raise ValueError("Unknown footprint or test loading")
+        for value in (p.wind_cx, p.live_total_n, p.f_stand_n, p.wind_q_pa,
+                      p.task_limit_mm if p.task_limit_mm is not None else 1.):
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError("Invalid load or response limit")
+        if (min(p.wind_cx, p.live_total_n, p.f_stand_n) <= 0 or p.task_limit_mm == 0
+                or (p.test_load_split == "jtt1430_split" and p.live_total_n <= 3500.)):
+            raise ValueError("Invalid load magnitude")
+        if p.p16_mode not in MODES or p.end_load_mode not in ("nodes", "feet", "plate"):
+            raise ValueError("Unknown P16 mode or end load mode")
+        if type(p.eccentric_ratio) not in (int, float) or p.eccentric_ratio not in (.75, 1.):
+            raise ValueError("eccentric_ratio must be 0.75 or 1.0")
+        if p.p16_mesh_mm is None:
+            p.p16_mesh_mm = p.deck_esize
+        if type(p.p16_mesh_mm) not in (int, float) or not math.isfinite(p.p16_mesh_mm) or p.p16_mesh_mm < .01:
+            raise ValueError("Invalid P16 mesh size")
+        if p.p16_extremes_tsv:
+            p.p16_extremes_tsv = str(Path(p.p16_extremes_tsv).resolve())
+        elif p.p16_mode != "perimeter_control":
+            raise ValueError("A measured P16 frame requires p16_extremes_tsv")
+        from design_space_contract import apdl_arm
+        if not apdl_arm(p.arm_delta_mm):
             raise ValueError("arm adjustment out of range")
         if p.material_profile is not None:
             from section_materials import normalize_profile, resolve_profile
@@ -144,6 +193,9 @@ class ApdlDesignParams:
             p.live_mid_n = 0.50 * p.live_total_n
         if p.live_end_n is None:
             p.live_end_n = 0.25 * p.live_total_n
+        if p.eccentric_ratio == 1 and (not math.isclose(p.live_mid_n, .5*p.live_total_n)
+                                        or not math.isclose(p.live_end_n, .25*p.live_total_n)):
+            raise ValueError("100% eccentric loading requires the 50/25/25 rated split")
         return p
 
 
@@ -457,8 +509,9 @@ def build_spliced_wireframe(
     *, chord_bh: tuple = (70., 70., 70., 70.), arm_delta_mm: float = 0.,
 ) -> Tuple[List[Tuple[float, float, float]], List[Tuple[int, int, int, int]], List[Tuple[float, float]], int]:
     """Return (keypoints, lines[(kp1, kp2, elem_sec, kori)], left_rungs[(x, y)], n_steps)."""
-    if not (2 <= n1 <= 7 and 3 <= n2 <= 7):
-        raise ValueError(f"Unsupported bay counts (n1={n1}, n2={n2}); allowed n1 in [2..7], n2 in [3..7].")
+    from design_space_contract import apdl_pair
+    if not apdl_pair(n1, n2):
+        raise ValueError(f"Unsupported bay counts (n1={n1}, n2={n2}); MAPPING_REVIEW_REQUIRED")
 
     dn1 = n1 - 4
     dn2 = n2 - 5
@@ -527,6 +580,7 @@ def build_spliced_wireframe(
                 elif abs(ln["x"+j] - 10877.05) < .005:
                     item["x"+j] = 10887.05 + dx_r1
             new_stair_lines.append(item)
+        _order_baseline_stringers(new_stair_lines)
     else:
         # Collect exact tie-stub endpoints on Z=50 (left arm) from spliced frame_lines
         tie_pts_l: List[Tuple[float, float]] = []
@@ -556,11 +610,11 @@ def build_spliced_wireframe(
                 rung_sec = 19 if idx >= n_steps - 1 else 13
                 new_stair_lines.append({"x1": mx, "y1": ry, "z1": 50.0, "x2": mx, "y2": ry, "z2": 1300.0, "elem_sec": rung_sec, "kori": 0})
 
-            # Sort stringer points from inner to outer (-X descending on left) and deduplicate within 1.0 mm
+            # Sort stringer points from inner to outer (-X descending on left) and use the same merge tolerance as _get_kp
             str_pts.sort(key=lambda p: -p[0])
             dedup: List[Tuple[float, float]] = []
             for p in str_pts:
-                if not dedup or math.hypot(p[0] - dedup[-1][0], p[1] - dedup[-1][1]) > 1.0:
+                if not dedup or math.hypot(p[0] - dedup[-1][0], p[1] - dedup[-1][1]) > 0.6:
                     dedup.append(p)
             for p1, p2 in zip(dedup, dedup[1:]):
                 mx1, mx2 = _mx(p1[0]), _mx(p2[0])
@@ -589,7 +643,7 @@ def build_spliced_wireframe(
                     elif 0.17 < ratio < 0.26:
                         ln["elem_sec"] = 22  # 5-方管50x50x5-1603 (12 deg oblique section)
 
-    # 5. Deduplicate keypoints within 0.5 mm and deduplicate identical lines
+    # 5. Deduplicate keypoints within 0.6 mm and deduplicate identical lines
     kps: List[Tuple[float, float, float]] = []
     grid: Dict[Tuple[int, int, int], List[int]] = defaultdict(list)
 
@@ -641,11 +695,20 @@ def build_spliced_wireframe(
     if comps != 1:
         raise RuntimeError(f"Wireframe for ({n1},{n2}) has {comps} disconnected components (expected 1)!")
 
+    audit_stringers(kps, line_tuples, check_shape=False)
     return kps, line_tuples, left_rungs, n_steps
 
 
 def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path = BASELINE_CSV,
                         *, native_stair=None) -> dict:
+    commands, meta = render_apdl_macro(params, csv_path, native_stair=native_stair)
+    out_mac.parent.mkdir(parents=True, exist_ok=True)
+    out_mac.write_text(commands, encoding="ascii")
+    return dict(meta, mac_path=str(out_mac), mac_sha256=hashlib.sha256(out_mac.read_bytes()).hexdigest())
+
+
+def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *, native_stair=None):
+    """Render in memory so evidence review never needs to write beside an existing case."""
     p = params.resolved()
     dn1 = p.n1 - 4
     dn2 = p.n2 - 5
@@ -687,6 +750,11 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         left_rungs=mapping.rungs()
         line_tuples=[(i,j,23 if sec==21 and inner_lo < abs((kps[i-1][0]+kps[j-1][0])/2-X_SYM) < inner_hi+delta else sec,ori)
                      for i,j,sec,ori in line_tuples]
+    rail_seats = {"method": "measured_baseline"}
+    if p.arm_delta_mm or dn2 or abs(mapping.chord_bh[1]-70.) >= 1e-6:
+        kps, rail_seats = _fit_rung_connections(kps, line_tuples, len(left_rungs))
+    kps, line_tuples, roof = prepare_p16(p, kps, line_tuples, dx_t, dy_t)
+    unused_p12 = {q["temporary"] for q in rail_seats.get("registered_stations", [])}
     pin_targets = [
         (x_pin_l, 0.0, 0.0), (x_pin_r, 0.0, 0.0),
         (x_pin_l, 0.0, 1350.0), (x_pin_r, 0.0, 1350.0),
@@ -716,8 +784,12 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     p35_x_lo = x_pin_l - 1870.0
     p35_x_hi = x_pin_r + 1870.0
     p35_len = p35_x_hi - p35_x_lo
-    patch35_x1 = x_pin_l - 385.0
-    patch35_x2 = x_pin_l - 185.0
+    half = p.lc7_footprint_mm/2
+    patch35_x1 = x_pin_l - 285.0 - half
+    patch35_x2 = x_pin_l - 285.0 + half
+    zlo, zhi = 675.-half, 675.+half
+    wind_plan = schedule(p, kps, line_tuples) if p.wind_distribution_mode == "tributary" else None
+    steps = step_map(p.full_envelope)
     p35x = [p35_x_lo] + mid_xb[:3] + [patch35_x1, patch35_x2] + mid_xb[3:] + [p35_x_hi]
 
     # Group lines by (elem_sec, kori) for compact LATT + LMESH
@@ -792,7 +864,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w(f"LIVE_MID_N = {p.live_mid_n:.3f}")
     w(f"LIVE_END_N = {p.live_end_n:.3f}")
     w(f"WIND_Q_PA = {p.wind_q_pa:.3f}")
-    w("WIND_CX = 1.30")
+    w(f"WIND_CX = {p.wind_cx:.8f}")
     w(f"WIND_ANET = {wind_anet:.4f}")
     w(f"F_STAND_N = {p.f_stand_n:.2f}")
     w(f"DO_MODAL = {p.do_modal}")
@@ -883,8 +955,10 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w(f"SECTYPE,22,BEAM,HREC")
     w(f"SECDATA,{50.0 * COS_12:.3f},50.000,{p.web_t:.3f},{p.web_t:.3f},{p.web_t * COS_12:.3f},{p.web_t * COS_12:.3f}")
     w("")
-    w(f"! --- [3] PARAMETRIC 3D TRUSS WIREFRAME ({len(kps)} KPs, {len(line_tuples)} active lines) ---")
+    w(f"! --- [3] PARAMETRIC 3D TRUSS WIREFRAME ({len(kps)-len(unused_p12)} KPs, {len(line_tuples)} active lines) ---")
     for kid, (kx, ky, kz) in enumerate(kps, start=1):
+        if kid in unused_p12:
+            continue
         w(f"K,{kid},{kx:.3f},{ky:.3f},{kz:.3f}")
     w(f"K,10003,{-51126.94 + dx_r1:.2f},100000.0,0.0")
     w(f"K,10004,{57670.02 + dx_l1:.2f},100000.0,0.0")
@@ -896,6 +970,15 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
 
     w("")
     w("! --- [4] EXACT DOMAIN ATTRIBUTES & BEAM188 MESHING ---")
+    if roof["line_ids"]:
+        w("LSEL,NONE")
+        for lid in roof["line_ids"]:
+            w(f"LSEL,A,LINE,,{lid}")
+        w("*GET,N_RF_LINES,LINE,0,COUNT")
+        w(f"LESIZE,ALL,{roof['mesh_mm']:.4f}")
+        w("ALLSEL,ALL")
+    else:
+        w("N_RF_LINES=0")
     for (esec, kori), lids in sorted(grouped.items()):
         mat_id = 2 if esec == 15 else 1
         w("LSEL,NONE")
@@ -1020,7 +1103,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     for idx, xv in enumerate(p35x, start=1):
         w(f"P35X({idx}) = {xv:.2f}")
     w("*DIM,P35Z,ARRAY,6")
-    w("P35Z(1) = 40.0, 60.0, 575.0, 775.0, 1290.0, 1310.0")
+    w(f"P35Z(1) = 40.0, 60.0, {zlo:.1f}, {zhi:.1f}, 1290.0, 1310.0")
     w(f"*DO,IX,1,{len(p35x)}")
     w("    *DO,IZ,1,6")
     w("        KID = 20000 + IX*10 + IZ")
@@ -1046,7 +1129,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("CM,ND_DK_P35,NODE")
     w("CMSEL,S,AR_DK_P35")
     w(f"ASEL,R,LOC,X,{patch35_x1 - 0.5:.2f},{patch35_x2 + 0.5:.2f}")
-    w("ASEL,R,LOC,Z,574.5,775.5")
+    w(f"ASEL,R,LOC,Z,{zlo-.5:.1f},{zhi+.5:.1f}")
     w("ESLA,S")
     w("CM,EL_DK35_PATCH,ELEM")
 
@@ -1109,7 +1192,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         w(f"SBX({idx}) = {rx:.2f}")
         w(f"SBY({idx}) = {ry:.2f}")
     w("*DIM,ST_Z,ARRAY,4")
-    w("ST_Z(1) = 75.0, 575.0, 775.0, 1275.0")
+    w(f"ST_Z(1) = 75.0, {zlo:.1f}, {zhi:.1f}, 1275.0")
     w("*DIM,ST_X,ARRAY,4")
     w("ESEL,NONE")
     w("CM,EL_DK_P17,ELEM")
@@ -1151,7 +1234,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("            X_HI = X_FOLD")
     w("        *ENDIF")
     w("        XC_ST = 0.5*(X_LO+X_HI)")
-    w("        ST_X(1) = X_LO, XC_ST-100.0, XC_ST+100.0, X_HI")
+    w(f"        ST_X(1) = X_LO, XC_ST-{half:.1f}, XC_ST+{half:.1f}, X_HI")
     w("        KBASE = 30000 + (ISIDE-1)*5000 + IST*100")
     w("        *DO,IX,1,4")
     w("            *DO,IZ,1,4")
@@ -1197,8 +1280,8 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w(f"            *IF,IST,EQ,{ist_patch},THEN")
     w("                CMSEL,S,AR_ST_CUR")
     w("                ASEL,R,LOC,Y,YT-1.0,YT+1.0")
-    w("                ASEL,R,LOC,X,XC_ST-101.0,XC_ST+101.0")
-    w("                ASEL,R,LOC,Z,574.0,776.0")
+    w(f"                ASEL,R,LOC,X,XC_ST-{half+1:.1f},XC_ST+{half+1:.1f}")
+    w(f"                ASEL,R,LOC,Z,{zlo-1:.1f},{zhi+1:.1f}")
     w("                ESLA,S")
     w("                CM,EL_DK17_PATCH,ELEM")
     w("            *ENDIF")
@@ -1471,27 +1554,31 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
 
     # [5.5] Part 16 Notched Top-Tower Platforms
     w("! [5.5] PART 16 NOTCHED TOP-TOWER PLATFORMS")
+    w(f"ESIZE,{roof['shell_mesh_mm']:.4f}")
+    w("*CFOPEN,roof,csv")
     w("ESEL,NONE")
     w("CM,EL_DK_P16,ELEM")
-    w(f"Y16_PL = {7071.796 + dy_t:.2f}")
-    w(f"Y16_BM = {7044.796 + dy_t:.2f}")
+    y16 = roof["geometry"]["L"]["y_plate_mm"]
+    w(f"Y16_PL = {y16:.6f}")
+    w(f"Y16_BM = {y16-27:.6f}")
     w("*DO,ISIDE,1,2")
-    w("    *IF,ISIDE,EQ,1,THEN")
-    w(f"        X16_A = {-6041.083 + dx_t:.2f}")
-    # Native P16: 910 x 1265 blank, 645 x 650 cut-out on the outer corner.
-    w(f"        X16_M = {-6041.083 + 645.0 + dx_t:.2f}")
-    w(f"        X16_B = {-5131.083 + dx_t:.2f}")
-    w("        Z16_A = 75.0")
-    w("        Z16_M = 690.0")
-    w("        Z16_B = 1340.0")
-    w("    *ELSE")
-    w(f"        X16_A = {11686.083 - dx_t:.2f}")
-    w(f"        X16_M = {12596.083 - 645.0 - dx_t:.2f}")
-    w(f"        X16_B = {12596.083 - dx_t:.2f}")
-    w("        Z16_A = 60.0")
-    w("        Z16_M = 675.0")
-    w("        Z16_B = 1325.0")
+    for code in ("L", "R"):
+        w("    *IF,ISIDE,EQ,1,THEN" if code == "L" else "    *ELSE")
+        geo = roof["geometry"][code]
+        x, sign = geo["x_outer_mm"], geo["sign"]
+        lo, hi = geo["z_limits_mm"]
+        xa, xb = sorted((x+sign*15, x+sign*925))
+        w(f"        X16_A = {xa:.6f}")
+        w(f"        X16_M = {x+sign*geo['notch_u_mm']:.6f}")
+        w(f"        X16_B = {xb:.6f}")
+        w(f"        Z16_A = {1350-hi:.1f}")
+        w(f"        Z16_M = {1350-geo['notch_z_mm']:.1f}")
+        w(f"        Z16_B = {1350-lo:.1f}")
     w("    *ENDIF")
+    w("    ! Offsets from P13 short-tube side. Reverse area winding to keep normal +Y.")
+    w("    Z16_A = 1350.0-Z16_A")
+    w("    Z16_M = 1350.0-Z16_M")
+    w("    Z16_B = 1350.0-Z16_B")
     w("    KBASE = 50000 + ISIDE*100")
     w("    K,KBASE+11,X16_A,Y16_PL,Z16_A")
     w("    K,KBASE+12,X16_A,Y16_PL,Z16_M")
@@ -1503,74 +1590,87 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("    K,KBASE+32,X16_B,Y16_PL,Z16_M")
     w("    K,KBASE+33,X16_B,Y16_PL,Z16_B")
     w("    ASEL,NONE")
-    w("    A,KBASE+11,KBASE+12,KBASE+22,KBASE+21")
-    w("    A,KBASE+21,KBASE+22,KBASE+32,KBASE+31")
+    w("    A,KBASE+11,KBASE+21,KBASE+22,KBASE+12")
+    w("    A,KBASE+21,KBASE+31,KBASE+32,KBASE+22")
     w("    *IF,ISIDE,EQ,1,THEN")
-    w("        A,KBASE+22,KBASE+23,KBASE+33,KBASE+32")
+    w("        A,KBASE+22,KBASE+32,KBASE+33,KBASE+23")
     w("    *ELSE")
-    w("        A,KBASE+12,KBASE+13,KBASE+23,KBASE+22")
+    w("        A,KBASE+12,KBASE+22,KBASE+23,KBASE+13")
     w("    *ENDIF")
     w("    AATT,3,,3,0,34")
     w("    AMESH,ALL")
     w("    ESLA,S")
     w("    CM,EL_16_CUR,ELEM")
+    w("    *IF,ISIDE,EQ,1,THEN")
+    w("        CM,EL_P16_L,ELEM")
+    w("    *ELSE")
+    w("        CM,EL_P16_R,ELEM")
+    w("    *ENDIF")
     w("    NSLE,S")
     w("    CM,ND_16_CUR,NODE")
     w("    CMSEL,S,EL_DK_P16")
     w("    CMSEL,A,EL_16_CUR")
     w("    CM,EL_DK_P16,ELEM")
-    w("    CMSEL,S,ND_16_CUR")
-    w("    NSEL,R,LOC,X,X16_A-1.0,X16_A+1.0")
-    w("    CM,ND_16_SUP,NODE")
-    w("    CMSEL,S,ND_16_CUR")
-    w("    NSEL,R,LOC,X,X16_B-1.0,X16_B+1.0")
-    w("    CMSEL,A,ND_16_SUP")
-    w("    CM,ND_16_SUP,NODE")
-    w("    CMSEL,S,ND_16_CUR")
-    w("    NSEL,R,LOC,Z,Z16_A-1.0,Z16_A+1.0")
-    w("    CMSEL,A,ND_16_SUP")
-    w("    CM,ND_16_SUP,NODE")
-    w("    CMSEL,S,ND_16_CUR")
-    w("    NSEL,R,LOC,Z,Z16_B-1.0,Z16_B+1.0")
-    w("    CMSEL,A,ND_16_SUP")
-    w("    CM,ND_16_SUP,NODE")
-    w("    CMSEL,S,ND_16_SUP")
-    w("    *GET,N_16S,NODE,0,COUNT")
-    w("    *DEL,ARR_16,,NOPR")
-    w("    *DIM,ARR_16,ARRAY,N_16S")
-    w("    *GET,NCUR,NODE,0,NUM,MIN")
-    w("    *DO,IS,1,N_16S")
-    w("        ARR_16(IS) = NCUR")
-    w("        NCUR = NDNEXT(NCUR)")
-    w("    *ENDDO")
-    w("    *DO,IS,1,N_16S")
-    w("        NSH = ARR_16(IS)")
-    w("        XS = NX(NSH)")
-    w("        ZS = NZ(NSH)")
-    w("        *IF,ISIDE,EQ,1,THEN")
-    w("            CMSEL,S,ND_BM_TOPL")
-    w("        *ELSE")
-    w("            CMSEL,S,ND_BM_TOPR")
-    w("        *ENDIF")
-    w("        NBM = NODE(XS,Y16_BM,ZS)")
-    w("        ALLSEL,ALL")
-    w("        CERIG,NBM,NSH,UY")
-    w("    *ENDDO")
-    w("    CMSEL,S,ND_16_CUR")
-    w("    NLOC1 = NODE(X16_A,Y16_PL,Z16_A)")
-    w("    NLOC2 = NODE(X16_B,Y16_PL,Z16_A)")
-    w("    *IF,ISIDE,EQ,1,THEN")
-    w("        CMSEL,S,ND_BM_TOPL")
-    w("    *ELSE")
-    w("        CMSEL,S,ND_BM_TOPR")
-    w("    *ENDIF")
-    w("    NBM1 = NODE(X16_A,Y16_BM,Z16_A)")
-    w("    NBM2 = NODE(X16_B,Y16_BM,Z16_A)")
-    w("    ALLSEL,ALL")
-    w("    CERIG,NBM1,NLOC1,UX")
-    w("    CERIG,NBM1,NLOC1,UZ")
-    w("    CERIG,NBM2,NLOC2,UZ")
+    if p.p16_mode in BEARING_MODES:
+        lines_out.extend(emit_p16_bearing_apdl(roof))
+    else:
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,X,X16_A-1.0,X16_A+1.0")
+        w("    CM,ND_16_SUP,NODE")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,X,X16_B-1.0,X16_B+1.0")
+        w("    CMSEL,A,ND_16_SUP")
+        w("    CM,ND_16_SUP,NODE")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,Z,Z16_A-1.0,Z16_A+1.0")
+        w("    CMSEL,A,ND_16_SUP")
+        w("    CM,ND_16_SUP,NODE")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,Z,Z16_B-1.0,Z16_B+1.0")
+        w("    CMSEL,A,ND_16_SUP")
+        w("    CM,ND_16_SUP,NODE")
+        w("    CMSEL,S,ND_16_SUP")
+        w("    *GET,N_16S,NODE,0,COUNT")
+        w("    *DEL,ARR_16,,NOPR")
+        w("    *DIM,ARR_16,ARRAY,N_16S")
+        w("    *GET,NCUR,NODE,0,NUM,MIN")
+        w("    *DO,IS,1,N_16S")
+        w("        ARR_16(IS) = NCUR")
+        w("        NCUR = NDNEXT(NCUR)")
+        w("    *ENDDO")
+        w("    *DO,IS,1,N_16S")
+        w("        NSH = ARR_16(IS)")
+        w("        XS = NX(NSH)")
+        w("        ZS = NZ(NSH)")
+        w("        *IF,ISIDE,EQ,1,THEN")
+        w("            CMSEL,S,ND_BM_TOPL")
+        w("        *ELSE")
+        w("            CMSEL,S,ND_BM_TOPR")
+        w("        *ENDIF")
+        w("        NBM = NODE(XS,Y16_BM,ZS)")
+        w("        ALLSEL,ALL")
+        w("        CERIG,NBM,NSH,UY")
+        w("        IBAR=0")
+        w("        *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
+        w("(F2.0,3(',',F8.0),6(',',F14.4))")
+        w("    *ENDDO")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NLOC1 = NODE(X16_A,Y16_PL,Z16_A)")
+        w("    NLOC2 = NODE(X16_B,Y16_PL,Z16_A)")
+        w("    *IF,ISIDE,EQ,1,THEN")
+        w("        CMSEL,S,ND_BM_TOPL")
+        w("    *ELSE")
+        w("        CMSEL,S,ND_BM_TOPR")
+        w("    *ENDIF")
+        w("    NBM1 = NODE(X16_A,Y16_BM,Z16_A)")
+        w("    NBM2 = NODE(X16_B,Y16_BM,Z16_A)")
+        w("    ALLSEL,ALL")
+        w("    CERIG,NBM1,NLOC1,UX")
+        w("    CERIG,NBM1,NLOC1,UZ")
+        w("    CERIG,NBM2,NLOC2,UZ")
     w("*ENDDO")
+    w("*CFCLOS")
+    w("ESIZE,DECK_ESIZE")
 
     w("CMSEL,S,EL_DK_P35")
     w("CMSEL,A,EL_DK_P17")
@@ -1685,21 +1785,24 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("CMSEL,A,ND_SUP4")
     w("CM,ND_SUPPORTS,NODE")
 
-    w("ESEL,S,TYPE,,1")
-    w("NSLE,S")
-    w("NSEL,R,LOC,Z,-10.0,10.0")
-    w("CMSEL,U,ND_SUPPORTS")
-    w("CM,ND_WIND_FRONT,NODE")
-    w("*GET,N_WIND_FRONT,NODE,0,COUNT")
-    w("ESEL,S,TYPE,,1")
-    w("NSLE,S")
-    w("NSEL,R,LOC,Z,1340.0,1360.0")
-    w("CMSEL,U,ND_SUPPORTS")
-    w("CM,ND_WIND_REAR,NODE")
-    w("*GET,N_WIND_REAR,NODE,0,COUNT")
-    w("N_WIND_NODES = N_WIND_FRONT+N_WIND_REAR")
+    if wind_plan:
+        lines_out.extend(apdl_table(wind_plan))
+    else:
+        w("ESEL,S,TYPE,,1")
+        w("NSLE,S")
+        w("NSEL,R,LOC,Z,-10.0,10.0")
+        w("CMSEL,U,ND_SUPPORTS")
+        w("CM,ND_WIND_FRONT,NODE")
+        w("*GET,N_WIND_FRONT,NODE,0,COUNT")
+        w("ESEL,S,TYPE,,1")
+        w("NSLE,S")
+        w("NSEL,R,LOC,Z,1340.0,1360.0")
+        w("CMSEL,U,ND_SUPPORTS")
+        w("CM,ND_WIND_REAR,NODE")
+        w("*GET,N_WIND_REAR,NODE,0,COUNT")
+        w("N_WIND_NODES = N_WIND_FRONT+N_WIND_REAR")
     # Read back the actual meshed transverse beams, including both stringer intersections.
-    # Separate file keeps the existing 62-result contract intact.
+    # Keep the node evidence separate from scalar response metrics.
     w("*CFOPEN,stair_nodes,csv")
     w("*VWRITE")
     w("('side,index,count,x_mm,y_mm,z_min_mm,z_max_mm')")
@@ -1739,55 +1842,114 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("ALLSEL,ALL")
     w("FINISH")
 
-    w("! --- [8] MULTI-LOADSTEP STATIC SOLUTION (LC1..LC7) ---")
+    # End loads are independent of the old platform MASS21 node pool.
+    feet = {}
+    if p.end_load_mode == "feet":
+        # Lower ends of the eight tower flange elements (not the offset truss seats).
+        foot_pts = [min((kps[i-1], kps[j-1]), key=lambda pt: pt[1])
+                    for i, j, sec, _ in line_tuples if sec == 17]
+        for side in ("L", "R"):
+            group = sorted(pt for pt in foot_pts if (pt[0] < X_SYM) == (side == "L"))
+            if len(group) != 4 or any(math.dist(q, (group[0][0]+950*(n//2), group[0][1], 1350*(n%2))) > .02
+                                      for n, q in enumerate(group)):
+                raise ValueError("Expected four tower flange feet per end")
+            feet[side] = [list(pt) for pt in group]
+    if p.end_load_mode != "plate":
+        w("*CFOPEN,end_nodes,csv")
+        for idx, side in enumerate(("LEFT", "RIGHT"), 1):
+            w(f"ISIDE={idx}")
+            if feet:
+                w("CMSEL,S,ND_BEAM_ALL")
+                for n, (x, y, z) in enumerate(feet[side[0]], 1):
+                    tag = f"FT{side[0]}{n}"
+                    w(f"{tag}=NODE({x:.3f},{y:.3f},{z:.3f})")
+                    w(f"*VWRITE,ISIDE,{tag},NX({tag}),NY({tag}),NZ({tag})")
+                    w("(F2.0,',',F9.0,3(',',F16.6))")
+            else:
+                w(f"CMSEL,S,ND_PLAT_{side}")
+                w("*GET,NCUR,NODE,0,NUM,MIN")
+                w(f"*DO,INOD,1,N_PLAT_{side}")
+                w("    *VWRITE,ISIDE,NCUR,NX(NCUR),NY(NCUR),NZ(NCUR)")
+                w("(F2.0,',',F9.0,3(',',F16.6))")
+                w("    NCUR=NDNEXT(NCUR)")
+                w("*ENDDO")
+        w("*CFCLOS")
+        w("ALLSEL,ALL")
+
+    def apply_end(side, factor, indent=""):
+        if p.end_load_mode == "plate":
+            w(f"{indent}CMSEL,S,EL_P16_{side[0]}")
+            w(f"{indent}SFE,ALL,2,PRES,,{factor}*LIVE_END_N/{AREA_MM2:.1f}")
+        elif feet:
+            w(f"{indent}CMSEL,S,ND_BEAM_ALL")
+            for n in range(1, 5):
+                w(f"{indent}F,FT{side[0]}{n},FY,-{factor}*LIVE_END_N/4.0")
+        else:
+            w(f"{indent}CMSEL,S,ND_PLAT_{side}")
+            w(f"{indent}F,ALL,FY,-{factor}*LIVE_END_N/N_PLAT_{side}")
+
+    run17 = round(mapping.adjusted_tread[0]-2, 5) if dn2 else 423.
+    sx, sy = (round(v, 2) for v in left_rungs[ist_patch-1])
+    patches = {"P35": [round(x_pin_l-285., 2), 481., 675.],
+               "P17": [sx+17.832-run17/2, sy+27., 675.]}
+    loads = plan_loads(p, roof, round(p35_len, 2)*1270., round(wind_anet, 4), patches)
+    w("! --- [8] MULTI-LOADSTEP STATIC SOLUTION ---")
     w("/SOLU")
     w("ANTYPE,STATIC")
     w("OUTRES,ALL,ALL")
     w("FZ_WIND_TOT = WIND_Q_PA*WIND_CX*WIND_ANET")
     w(f"P_MID_UNIF = LIVE_MID_N/({p35_len:.2f}*1270.0)")
-    w("P_STAND_MPA = F_STAND_N/(200.0*200.0)")
-
-    for step_id, desc, grav_str, mult_str, do_r, do_wind in [
-        (1, "LC1 Rated Full Load", "GRAV_Y", "1.0", True, False),
-        (2, "LC2 Unbalanced Cantilever + Working Wind", "GRAV_Y", "1.0", False, True),
-        (3, "LC3 1.25x Dynamic Test Load", "GRAV_Y", "1.25", True, False),
-        (4, "LC4 1.50x Static Test Load", "GRAV_Y", "1.50", True, False),
-        (5, "LC5 Pure Rated Live Load Only (Gravity=0)", "0.0", "1.0", True, False),
-        (6, "LC6 Empty Dead-Load Only", "GRAV_Y", "0.0", False, False),
-    ]:
-        w(f"! === {desc} ===")
+    w(f"P_STAND_MPA = F_STAND_N/{p.lc7_footprint_mm**2:.1f}")
+    for name, case in loads["steps"].items():
+        # Default keeps seven SOLVEs. Independent linear substeps in LC7 have
+        # mutually exclusive tabular pressures. Full envelope uses one SOLVE per result.
+        if not p.full_envelope and name == "LC7_P17":
+            continue
+        w(f"! === {name} ===")
         w("ALLSEL,ALL")
         w("FDELE,ALL,ALL")
         w("SFEDELE,ALL,ALL,PRES")
-        w(f"ACEL,0.0,{grav_str},0.0")
-        if mult_str != "0.0":
+        w("ACEL,0.0," + ("GRAV_Y" if case["gravity"] else "0.0") + ",0.0")
+        if name.startswith("LC7_"):
+            if p.full_envelope:
+                w(f"CMSEL,S,EL_DK{name[-2:]}_PATCH")
+                w("SFE,ALL,2,PRES,,P_STAND_MPA")
+            else:
+                w("AUTOTS,OFF")
+                w("NSUBST,2,2,2")
+                for part, values in ((35, ("P_STAND_MPA", "0.")), (17, ("0.", "P_STAND_MPA"))):
+                    w(f"*DIM,FP{part},TABLE,3,1,1,TIME")
+                    for k, (time, val) in enumerate(zip((6., 6.5, 7.), ("0.", *values)), 1):
+                        w(f"FP{part}({k},0)={time}")
+                        w(f"FP{part}({k},1)={val}")
+                    w(f"CMSEL,S,EL_DK{part}_PATCH")
+                    w(f"SFE,ALL,2,PRES,1,%FP{part}%")
+        elif case["point"]:
+            point = case["point"]
+            # Equal pressure over the three rated payload areas. Concentrated force
+            # acts on the P16 outermost physical corner, including its transverse lever.
             w("CMSEL,S,EL_DK_P35")
-            w(f"SFE,ALL,2,PRES,,{mult_str}*P_MID_UNIF")
-            w("CMSEL,S,ND_PLAT_LEFT")
-            w(f"F,ALL,FY,-{mult_str}*LIVE_END_N/N_PLAT_LEFT")
-            if do_r:
-                w("CMSEL,S,ND_PLAT_RIGHT")
-                w(f"F,ALL,FY,-{mult_str}*LIVE_END_N/N_PLAT_RIGHT")
-        if do_wind:
-            w("CMSEL,S,ND_WIND_FRONT")
-            w("F,ALL,FZ,(FZ_WIND_TOT*(1.0/1.70))/N_WIND_FRONT")
-            w("CMSEL,S,ND_WIND_REAR")
-            w("F,ALL,FZ,(FZ_WIND_TOT*(0.70/1.70))/N_WIND_REAR")
+            w("CMSEL,A,EL_DK_P16")
+            w(f"SFE,ALL,2,PRES,,{point['pressure_mpa']:.14f}")
+            w(f"CMSEL,S,EL_P16_{point['side']}")
+            w("NSLE,S")
+            w("NTEST=NODE(" + ",".join(f"{x:.6f}" for x in point["xyz_mm"]) + ")")
+            w("ALLSEL,ALL")
+            w(f"F,NTEST,FY,-{point['force_n']:.6f}")
+        elif name != "LC6":
+            mult = str(case["factor"])
+            w("CMSEL,S,EL_DK_P35")
+            w(f"SFE,ALL,2,PRES,,{mult}*P_MID_UNIF")
+            for side in ("LEFT", "RIGHT"):
+                if side[0] in case["zones_n"]:
+                    apply_end(side, str(p.eccentric_factor) if name in ECCENTRIC else mult)
+        if case["wind_direction"]:
+            lines_out.extend(apply_wind(case["wind_direction"], p.wind_distribution_mode))
         w("ALLSEL,ALL")
-        w(f"TIME,{step_id}.0")
+        w(f"TIME,{case['index']}.0")
         w("SOLVE")
-
-    w("! === LC7 JT/T 1430 Local 3.5 kN Standing Load ===")
-    w("ALLSEL,ALL")
-    w("FDELE,ALL,ALL")
-    w("SFEDELE,ALL,ALL,PRES")
-    w("ACEL,0.0,GRAV_Y,0.0")
-    w("CMSEL,S,EL_DK35_PATCH")
-    w("CMSEL,A,EL_DK17_PATCH")
-    w("SFE,ALL,2,PRES,,P_STAND_MPA")
-    w("ALLSEL,ALL")
-    w("TIME,7.0")
-    w("SOLVE")
+    if not p.full_envelope:
+        w("NSUBST,1")
     w("FINISH")
 
     w("! --- [9] POST-PROCESSING ---")
@@ -1825,17 +1987,47 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         "LC_RFX", "LC_RFY", "LC_RFZ", "LC_UYMIN", "LC_UYMID", "LC_UYTIP", "LC_USUM", "LC_UZMAX",
         "LC_SMAX", "LC_SMAIN", "LC_SMSEC", "LC_SMX", "LC_SMY", "LC_SMZ",
         "LC_SG1", "LC_SG2", "LC_SG2C", "LC_SG3", "LC_SG4", "LC_SGRD",
+        "LC_ALLUY", "LC_ALLUS", "LC_P16T", "LC_P16B",
     ]:
-        w(f"*DIM,{arr},ARRAY,6")
+        w(f"*DIM,{arr},ARRAY,{len(steps)}")
 
-    w("*DO,ILC,1,6")
-    w("    SET,ILC")
+    w(f"*DO,ILC,1,{len(steps)}")
+    if p.full_envelope:
+        w("    SET,ILC")
+    else:
+        w("    *IF,ILC,LE,6,THEN")
+        w("        SET,ILC")
+        w("    *ELSE")
+        w("        ISUB7=ILC-6")
+        w("        SET,7,ISUB7")
+        w("    *ENDIF")
+    w("    ALLSEL,ALL")
+    w("    NSORT,U,Y,0,0")
+    w("    *GET,LC_ALLUY(ILC),SORT,0,MIN")
+    w("    NSORT,U,SUM,0,1")
+    w("    *GET,LC_ALLUS(ILC),SORT,0,MAX")
+    w("    CMSEL,S,EL_DK_P16")
+    w("    NSLE,S")
+    for face in ("TOP", "BOT"):
+        w(f"    SHELL,{face}")
+        w("    NSORT,S,EQV,0,1")
+        w(f"    *GET,LC_P16{face[0]}(ILC),SORT,0,MAX")
     w("    ALLSEL,ALL")
     w("    CMSEL,S,ND_SUPPORTS")
     w("    FSUM")
     w("    *GET,RF_X,FSUM,0,ITEM,FX")
     w("    *GET,RF_Y,FSUM,0,ITEM,FY")
-    w("    *GET,RF_Z,FSUM,0,ITEM,FZ")
+    if wind_plan:
+        # Wind acts on the pin nodes too. FSUM omits forces applied directly at
+        # restrained DOFs. Use the negative of the four actual reactions instead.
+        w("    RF_Z=0.")
+        for pin in range(1, 5):
+            w(f"    CMSEL,S,ND_SUP{pin}")
+            w("    *GET,NRFP,NODE,0,NUM,MIN")
+            w("    *GET,RFZPIN,NODE,NRFP,RF,FZ")
+            w("    RF_Z=RF_Z-RFZPIN")
+    else:
+        w("    *GET,RF_Z,FSUM,0,ITEM,FZ")
     w("    LC_RFX(ILC) = RF_X")
     w("    LC_RFY(ILC) = RF_Y")
     w("    LC_RFZ(ILC) = RF_Z")
@@ -1901,6 +2093,60 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         w(f"    *GET,{arr_name}(ILC),SORT,0,MAX")
     w("*ENDDO")
 
+    # Fixed cross-sections for rated stiffness, separate from historical search windows.
+    w("ALLSEL,ALL")
+    w("SET,5")
+    station_x = {"MID": X_SYM, "LEFT": min(kps)[0], "RIGHT": max(kps)[0]}
+    for tag, sx in station_x.items():
+        w("CMSEL,S,ND_BEAM_ALL")
+        w(f"NSEL,R,LOC,X,{sx-.01:.3f},{sx+.01:.3f}")
+        w("NSORT,U,Y,0,0")
+        w(f"*GET,U5_{tag},SORT,0,MIN")
+    # LC2: actual nodal reactions, P16 top/bottom nodal stress and corner-referenced sag.
+    w("ALLSEL,ALL")
+    w("SET,2")
+    w("NSORT,U,Y,0,0")
+    w("*GET,UY_ALL2,SORT,0,MIN")
+    for n in range(1, 5):
+        w(f"CMSEL,S,ND_SUP{n}")
+        w("*GET,NRFP,NODE,0,NUM,MIN")
+        w(f"*GET,RFY2_{n},NODE,NRFP,RF,FY")
+    w("ALLSEL,ALL")
+    w("ESEL,S,TYPE,,3")
+    w("ETABLE,ERASE")
+    w("ETABLE,RFVOL,VOLU")
+    w("*CFOPEN,p16_uy,csv")
+    for idx, side in enumerate(("L", "R"), 1):
+        geo = roof["geometry"][side]
+        w(f"ISIDE={idx}")
+        w(f"CMSEL,S,EL_P16_{side}")
+        w("SSUM")
+        w("*GET,V16,SSUM,0,ITEM,RFVOL")
+        w(f"AREA16_{side}=V16/{roof['thickness_mm']:.3f}")
+        w("NSLE,S")
+        for surface in ("TOP", "BOT"):
+            w(f"SHELL,{surface}")
+            w("NSORT,S,EQV,0,1")
+            w(f"*GET,S16_{side}_{surface},SORT,0,MAX")
+        w("NSORT,U,Y,0,0")
+        w(f"*GET,UY16_{side},SORT,0,MIN")
+        w("*GET,N16CNT,NODE,0,COUNT")
+        w("*GET,NCUR,NODE,0,NUM,MIN")
+        w("IPT=0")
+        w("*DO,INOD,1,N16CNT")
+        w("    *VWRITE,ISIDE,IPT,NCUR,NX(NCUR),NZ(NCUR),UY(NCUR)")
+        w("(F2.0,',',F2.0,',',F9.0,3(',',F18.8))")
+        w("    NCUR=NDNEXT(NCUR)")
+        w("*ENDDO")
+        w(f"CMSEL,S,ND_BM_TOP{side}")
+        for k, (u, z) in enumerate(((0, 0), (950, 0), (0, 1350), (950, 1350)), 1):
+            w(f"IPT={k}")
+            w(f"NCUR=NODE({geo['x_outer_mm']+geo['sign']*u:.6f},Y16_BM,{z})")
+            w("*VWRITE,ISIDE,IPT,NCUR,NX(NCUR),NZ(NCUR),UY(NCUR)")
+            w("(F2.0,',',F2.0,',',F9.0,3(',',F18.8))")
+        w("ALLSEL,ALL")
+    w("*CFCLOS")
+
     # [9C] LC7 Shell check with parameterized reference nodes
     w("! --- [9C] SHELL181 WALKWAY & LC7 3.5kN STANDING CHECK ---")
     w("ALLSEL,ALL")
@@ -1913,6 +2159,11 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("SSUM")
     w("*GET,V_SH,SSUM,0,ITEM,EV_SH")
     w("M_SH_TOT = V_SH*DK_RHO*1000.0")
+    for part, thickness in ((35, "T_PLATE_MID"), (17, "T_PLATE_INC")):
+        w(f"CMSEL,S,EL_DK{part}_PATCH")
+        w("SSUM")
+        w("*GET,VFP,SSUM,0,ITEM,EV_SH")
+        w(f"AREA_FP{part}=VFP/{thickness}")
     w("CMSEL,S,ND_DK_P35")
     w(f"N_S35A = NODE({x_pin_l - 570.0:.2f},481.0,675.0)")
     w(f"N_S35B = NODE({x_pin_l:.2f},481.0,675.0)")
@@ -1931,40 +2182,27 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("NSORT,U,Y,0,0")
     w("*GET,UY_P17_LC6,SORT,0,MIN")
     w("SAG17_6 = 0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC6")
-    w("SET,7")
-    w("ALLSEL,ALL")
-    w("CMSEL,S,ND_SUPPORTS")
-    w("FSUM")
-    w("*GET,RFY_LC7,FSUM,0,ITEM,FY")
-    w("CMSEL,S,EL_DK35_PATCH")
-    w("NSLE,S")
-    w("NSORT,U,Y,0,0")
-    w("*GET,UY_P35_LC7,SORT,0,MIN")
-    w("WREL_P35 = (0.5*(UY(N_S35A)+UY(N_S35B)) - UY_P35_LC7) - SAG35_6")
-    w("CMSEL,S,EL_DK17_PATCH")
-    w("NSLE,S")
-    w("NSORT,U,Y,0,0")
-    w("*GET,UY_P17_LC7,SORT,0,MIN")
-    w("WREL_P17 = (0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC7) - SAG17_6")
-    for cm_sh, out_v, t_v, b_v in [
-        ("EL_DK_P35", "SH_LC7_P35", "S7_35T", "S7_35B"),
-        ("EL_DK_P17", "SH_LC7_P17", "S7_17T", "S7_17B"),
-        ("EL_DK_P11", "SH_LC7_P11", "S7_11T", "S7_11B"),
-        ("EL_DK_P18", "SH_LC7_P18", "S7_18T", "S7_18B"),
-        ("EL_DK_P16", "SH_LC7_P16", "S7_16T", "S7_16B"),
-    ]:
-        w(f"CMSEL,S,{cm_sh}")
+    for substep, part in enumerate((35, 17), 1):
+        w("ALLSEL,ALL")
+        w(f"SET,{6+substep}" if p.full_envelope else f"SET,7,{substep}")
+        w(f"CMSEL,S,EL_DK{part}_PATCH")
         w("NSLE,S")
-        w("SHELL,TOP")
-        w("NSORT,S,EQV,0,1")
-        w(f"*GET,{t_v},SORT,0,MAX")
-        w("SHELL,BOT")
-        w("NSORT,S,EQV,0,1")
-        w(f"*GET,{b_v},SORT,0,MAX")
-        w(f"{out_v} = {t_v}")
-        w(f"*IF,{b_v},GT,{out_v},THEN")
-        w(f"    {out_v} = {b_v}")
-        w("*ENDIF")
+        w("NSORT,U,Y,0,0")
+        w(f"*GET,UY_P{part}_LC7,SORT,0,MIN")
+        w(f"WREL_P{part} = (0.5*(UY(N_S{part}A)+UY(N_S{part}B)) - UY_P{part}_LC7) - SAG{part}_6")
+        for zone in (part, 11, 18, 16):
+            w(f"CMSEL,S,EL_DK_P{zone}")
+            w("NSLE,S")
+            for face in ("TOP", "BOT"):
+                w(f"SHELL,{face}")
+                w("NSORT,S,EQV,0,1")
+                w(f"*GET,S7_{face},SORT,0,MAX")
+            var = f"SH_LC7_P{zone}"
+            peak = "MAX(S7_TOP,S7_BOT)"
+            if substep == 2 and zone != part:
+                peak = f"MAX({peak},{var})"
+            w(f"{var} = {peak}")
+    w("RFY_LC7 = LC_RFY(7)")
     w("ALLSEL,ALL")
     w("")
     # [9C-FAT] Exact 8-Corner Same-Element Signed Cyclic Fatigue (verbatim from jc_gd_ng_5domain_verified.inp)
@@ -2395,10 +2633,8 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("        ACEL,0.0,GRAV_Y,0.0")
     w("        CMSEL,S,EL_DK_P35")
     w("        SFE,ALL,2,PRES,,P_MID_UNIF")
-    w("        CMSEL,S,ND_PLAT_LEFT")
-    w("        F,ALL,FY,-LIVE_END_N/N_PLAT_LEFT")
-    w("        CMSEL,S,ND_PLAT_RIGHT")
-    w("        F,ALL,FY,-LIVE_END_N/N_PLAT_RIGHT")
+    apply_end("LEFT", "1.0", "        ")
+    apply_end("RIGHT", "1.0", "        ")
     w("        ALLSEL,ALL")
     w("        SOLVE")
     w("        FINISH")
@@ -2458,7 +2694,7 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("('MASS_KG:      TOT=',F8.2,' STEEL=',F8.2,' G6_PLT=',F7.2,' G1=',F7.2,' G2=',F7.2,' G2C=',F6.2,' G3=',F7.2,' G3F=',F6.2,' G4=',F7.2,' GRD=',F6.2,' FLG=',F6.2)")
     w("*VWRITE,F_MODE1,F_MODE2,F_MODE3")
     w("('MODAL_HZ:     F1=',F7.3,' F2=',F7.3,' F3=',F7.3)")
-    w("*DO,ILC,1,6")
+    w(f"*DO,ILC,1,{len(steps)}")
     w("    V_RFX = LC_RFX(ILC)")
     w("    V_RFY = LC_RFY(ILC)")
     w("    V_RFZ = LC_RFZ(ILC)")
@@ -2517,6 +2753,14 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         ("lc1_usum_mm", "LC_USUM(1)", "mm"),
         ("lc1_smain_mpa", "LC_SMAIN(1)", "MPa"),
         ("lc2_rfy_n", "LC_RFY(2)", "N"),
+        ("p16_mesh_lines", "N_RF_LINES", "count"),
+        ("lc2_beam_uymin_mm", "LC_UYMIN(2)", "mm"),
+        ("lc2_global_uymin_mm", "UY_ALL2", "mm"),
+        *((f"lc2_rfy{i}_n", f"RFY2_{i}", "N") for i in range(1, 5)),
+        *((f"p16_{s.lower()}_area_mm2", f"AREA16_{s}", "mm2") for s in ("L", "R")),
+        *((f"lc2_p16_{s.lower()}_uymin_mm", f"UY16_{s}", "mm") for s in ("L", "R")),
+        *((f"lc2_p16_{s.lower()}_{face.lower()}_mpa", f"S16_{s}_{face}", "MPa")
+          for s in ("L", "R") for face in ("TOP", "BOT")),
         ("lc2_rfz_n", "LC_RFZ(2)", "N"),
         ("lc2_uytip_mm", "LC_UYTIP(2)", "mm"),
         ("lc2_uymid_mm", "LC_UYMID(2)", "mm"),
@@ -2535,6 +2779,14 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         ("lc6_rfy_n", "LC_RFY(6)", "N"),
         ("lc6_smain_mpa", "LC_SMAIN(6)", "MPa"),
         ("n_shell_elems", "N_SHELL_TOT", "count"),
+        ("lc5_mid_fixed_mm", "U5_MID", "mm"),
+        ("lc5_left_fixed_mm", "U5_LEFT", "mm"),
+        ("lc5_right_fixed_mm", "U5_RIGHT", "mm"),
+        ("lc7_p35_area_mm2", "AREA_FP35", "mm2"),
+        ("lc7_p17_area_mm2", "AREA_FP17", "mm2"),
+        ("lc7_p35_delta_rfy_n", "LC_RFY(6)-LC_RFY(7)", "N"),
+        ("lc7_p17_delta_rfy_n", "LC_RFY(6)-LC_RFY(8)", "N"),
+        ("lc7_max", "MAX(SH_LC7_P35,SH_LC7_P17)", "MPa"),
         ("lc7_p35_mpa", "SH_LC7_P35", "MPa"),
         ("lc7_p35_wrel_mm", "WREL_P35", "mm"),
         ("lc7_p17_mpa", "SH_LC7_P17", "MPa"),
@@ -2557,6 +2809,17 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         ("f_mode2_hz", "F_MODE2", "Hz"),
         ("f_mode3_hz", "F_MODE3", "Hz"),
     ]
+    existing_keys = {row[0] for row in metrics_rows}
+    for name, index in steps.items():
+        prefix = name.lower()
+        for suffix, var, unit in (("rfy_n", "RFY", "N"), ("rfz_n", "RFZ", "N"),
+                                  ("uytip_mm", "UYTIP", "mm"), ("usum_mm", "USUM", "mm"),
+                                  ("global_uymin_mm", "ALLUY", "mm"), ("global_usum_mm", "ALLUS", "mm"),
+                                  ("smain_mpa", "SMAIN", "MPa")):
+            key = prefix+"_"+suffix
+            if key not in existing_keys:
+                metrics_rows.append((key, f"LC_{var}({index})", unit))
+        metrics_rows.append((prefix+"_p16_peak_mpa", f"MAX(LC_P16T({index}),LC_P16B({index}))", "MPa"))
     for m_key, m_expr, m_unit in metrics_rows:
         w(f"V_MET = {m_expr}")
         w("*VWRITE,V_MET")
@@ -2565,14 +2828,36 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     w("/GOPR")
     w("FINISH")
 
-    out_mac.parent.mkdir(parents=True, exist_ok=True)
-    out_mac.write_text("\n".join(lines_out) + "\n", encoding="ascii")
-
-    return {
+    commands = "\n".join(lines_out) + "\n"
+    points, beams = parse_beams(commands)
+    audit_beams(points, beams, len(left_rungs))
+    rails = audit_stringers([points.get(i) for i in range(1, len(kps)+1)], beams)
+    chords = audit_chords(points, beams)
+    if not chords["ok"]:
+        raise ValueError(f"Lower chord backtracking: {chords['reverse']}")
+    return commands, {
         "n1": p.n1,
         "n2": p.n2,
         "material": p.material,
-        "kps": len(kps),
+        "step_map": steps,
+        "station_x_mm": station_x,
+        "static_result_times": list(range(1, 12)) if p.full_envelope else [1,2,3,4,5,6,6.5,7],
+        "wind_plan": wind_plan,
+        "wind_cx": p.wind_cx, "wind_cx_basis": loads["wind_cx_basis"], "wind_q_pa": p.wind_q_pa,
+        "load_plan": loads,
+        "kps": len(points),
+        "p12_stringers": rails,
+        "p12_seats": rail_seats,
+        "p12_backward_segments": sum(r["reverse_count"] for r in rails),
+        "chord_guard": chords,
+        "convention_version": CONVENTION_VERSION,
+        "p16_support_verified": False,
+        "p16_weld_verified": False,
+        "p16_roof": roof,
+        "end_load": {"mode": p.end_load_mode, "eccentric_ratio": p.eccentric_ratio,
+                     "feet_mm": feet, "lc2_end_n": p.eccentric_factor*p.live_end_n,
+                     "lc2_plate_pressure_mpa": p.eccentric_factor*p.live_end_n/AREA_MM2
+                     if p.end_load_mode == "plate" else 0.},
         "lines": len(line_tuples),
         "n_steps_per_side": n_steps,
         "stair_mapping": mapping.audit(),
@@ -2584,7 +2869,6 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
         "l_cant_mm": l_cant_mm,
         "veh_len_mm": veh_len_mm,
         "wind_anet_m2": wind_anet,
-        "mac_path": str(out_mac),
     }
 
 
@@ -2633,6 +2917,12 @@ def missing_apdl_evidence(metrics, params):
     """.split())
     required.update(f"n_sup{i}" for i in range(1, 5))
     required.update(f"lc7_p{i}_mpa" for i in (35, 17, 11, 18, 16))
+    if params.full_envelope or "lc7_p35_area_mm2" in metrics:
+        required.update(("lc5_mid_fixed_mm", "lc5_left_fixed_mm", "lc5_right_fixed_mm", "lc7_max"))
+        required.update(f"lc7_p{part}_{field}" for part in (35, 17) for field in ("area_mm2", "delta_rfy_n"))
+        for name in step_map(params.full_envelope):
+            required.update(name.lower()+"_"+field for field in ("smain_mpa", "uytip_mm", "usum_mm",
+                            "global_uymin_mm", "global_usum_mm", "rfy_n", "rfz_n", "p16_peak_mpa"))
     if params.do_modal:
         required.update(f"f_mode{i}_hz" for i in range(1, 4))
     if params.do_fatigue:
@@ -2671,27 +2961,23 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
     l_cant = metrics["l_cant_mm"]
     l_cant_nom = metrics.get("l_cant_nom_mm", l_cant + (BASE_CANT_NOM_MM - BASE_CANT_BREP_MM))
 
-    # JT/T 1430-2022 Table 3 static deflection limits (enforces stricter B-Rep L' matching WPF Module 7 1:1)
-    lim_mid_mm = l_span / (500.0 if is_al else 800.0)
-    lim_cant_mm = l_cant / (250.0 if is_al else 400.0)
+    layers = evaluate_layers(metrics, p)
+    stiffness = layers["static_stiffness"]
+    combos = layers["stress_combinations"]
+    lim_mid_mm, lim_cant_mm = stiffness["mid_limit_mm"], stiffness["cant_limit_mm"]
     lim_cant_nom_mm = l_cant_nom / (250.0 if is_al else 400.0)
-    # Allowable primary structural stress (Q355B: 355/1.48 = 239.9 MPa; 6061-T6 Al welded: 120.0 MPa)
-    s_allow_mpa = 120.0 if is_al else 239.9
-    s_allow_lc4_mpa = 150.0 if is_al else 266.0
+    s_allow_mpa = combos["B"]["limit_mpa"]
+    s_allow_lc4_mpa = combos["C"]["limit_mpa"]
     dk_allow_mpa = 120.0 if dk_is_al else 239.9
-
     if p.material_profile:
         from section_materials import resolve_profile
         cards = resolve_profile(p.material_profile)
-        # Retain existing conservative ceilings pending reconciliation of the Ch3/desktop load combinations.
-        s_allow_mpa = min(s_allow_mpa, cards["truss"]["allowableComboBMpa"])
-        s_allow_lc4_mpa = min(s_allow_lc4_mpa, cards["truss"]["allowableComboCMpa"])
         dk_allow_mpa = cards["plate"]["allowableComboAMpa"]
 
     # Reaction force equilibrium checks
     w_n = metrics["mass_tot_kg"] * 9.80665
     f_live_full = p.live_mid_n + 2.0 * p.live_end_n
-    f_live_unbal = p.live_mid_n + p.live_end_n
+    f_live_unbal = p.live_mid_n + p.eccentric_factor * p.live_end_n
 
     exp_lc1 = w_n + f_live_full
     exp_lc2 = w_n + f_live_unbal
@@ -2714,9 +3000,13 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
     lc2_smain = metrics["lc2_smain_mpa"]
     lc4_smain = metrics["lc4_smain_mpa"]
 
-    cant_lc2_pass = lc2_cant_mm <= lim_cant_mm
-    cant_lc5_pass = lc5_cant_mm <= lim_cant_mm
-    mid_lc2_pass = lc2_mid_mm <= lim_mid_mm
+    cant_lc5_pass = stiffness["cant_ok"]
+    lc7_split = "lc7_p35_area_mm2" in metrics
+    lc7_peak = max(metrics["lc7_p35_mpa"], metrics["lc7_p17_mpa"])
+    summary_ok = lc7_split and abs(metrics["lc7_max"]-lc7_peak) < .0001
+    footprint_ok = lc7_split and all(
+        abs(metrics[f"lc7_p{part}_area_mm2"]-p.lc7_footprint_mm**2) < .1
+        and abs(metrics[f"lc7_p{part}_delta_rfy_n"]-p.f_stand_n) < .1 for part in (35, 17))
     stress_lc2_pass = lc2_smain <= s_allow_mpa
     stress_lc4_pass = lc4_smain <= s_allow_lc4_mpa
 
@@ -2776,18 +3066,18 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
         violations.append("END_PLATFORM_LOAD_NODES_INVALID")
     if not eq_ok:
         violations.append(f"FSUM_EQUILIBRIUM_ERROR_MAX_{max(err_lc1_pct, err_lc2_pct, err_lc5_pct, err_lc6_pct):.3f}pct")
-    if not cant_lc2_pass:
-        violations.append(
-            f"CANTILEVER_DEFLECTION_EXCEEDED: LC2 |UY_tip|={lc2_cant_mm:.2f}mm > B-Rep limit {lim_cant_mm:.2f}mm (L'/{250 if is_al else 400})"
-        )
-    if not mid_lc2_pass:
-        violations.append(
-            f"MIDSPAN_DEFLECTION_EXCEEDED: LC2 |UY_mid|={lc2_mid_mm:.2f}mm > limit {lim_mid_mm:.2f}mm (L/{500 if is_al else 800})"
-        )
-    if not stress_lc2_pass:
-        violations.append(f"PRIMARY_STRESS_LC2_EXCEEDED: {lc2_smain:.2f}MPa > {s_allow_mpa:.1f}MPa")
-    if not stress_lc4_pass:
-        violations.append(f"STATIC_TEST_STRESS_LC4_EXCEEDED: {lc4_smain:.2f}MPa > {s_allow_lc4_mpa:.1f}MPa")
+    for zone in ("cant", "mid"):
+        if not stiffness[zone+"_ok"]:
+            violations.append(f"LC5_{zone.upper()}_STIFFNESS_EXCEEDED: {stiffness[zone+'_mm']:.3f} mm")
+    if layers["task_specific"]["ok"] is False:
+        violations.append("TASK_VERTICAL_LIMIT_EXCEEDED")
+    for code, check in combos.items():
+        if not check["ok"]:
+            violations.append(f"COMBO_{code}_STRESS_EXCEEDED: {check['control_step']} {check['peak_mpa']:.2f} MPa")
+    if lc7_split and not footprint_ok:
+        violations.append("LC7_AREA_OR_FORCE_MISMATCH")
+    if lc7_split and not summary_ok:
+        violations.append("LC7_MAX_MISMATCH")
     if not shell_lc7_pass:
         violations.append(f"SHELL_LC7_5ZONE_FAILED: elems={n_shell}, zones={lc7_zones}, allow={dk_allow_mpa:.1f}MPa")
     if p.do_fatigue and not fat_block["fatigue_pass"]:
@@ -2801,6 +3091,9 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
 
     return {
         "overall_pass": len(violations) == 0,
+        **layers,
+        "lc7_status": ("SPLIT_VERIFIED" if footprint_ok and summary_ok else "INVALID" if lc7_split else "LEGACY_UNVERIFIED"),
+        "lc7_max": lc7_peak,
         "assessment_scope": "suspended_structure_screening_only",
         "whole_vehicle_verified": False,
         "stair_geometry_reference": stair_mapping(p).audit()["reference"],
@@ -2808,7 +3101,8 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
         "lower_chord_reference_pending": stair_mapping(p).v3,
         "stair_connection_scope": stair_mapping(p).audit()["p18_connection"],
         "lc7_direct_load_zones": ["p35", "p17"],
-        "independent_footprint_status": {zone: "NOT_RUN" for zone in lc7_zones},
+        "independent_footprint_status": {
+            zone: "SPLIT_VERIFIED" if footprint_ok and summary_ok and zone in ("p35", "p17") else "NOT_RUN" for zone in lc7_zones},
         "evidence_status": ("NOT_RUN" if not p.do_modal else "ESTIMATED" if not p.do_fatigue
                             else "FAIL" if violations else "PASS"),
         "modal_status": ("NOT_RUN" if not p.do_modal else "PASS" if modal_pass else "FAIL"),
@@ -2846,6 +3140,7 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
             "lc4_smain_mpa": round(lc4_smain, 2),
             "lc5_uytip_mm": round(lc5_cant_mm, 3),
             "lc5_uymid_mm": round(lc5_mid_mm, 3),
+            "lc7_max": max(lc7_zones["p35"], lc7_zones["p17"]),
             "lc7_p35_mpa": lc7_zones["p35"],
             "lc7_p35_wrel_mm": round(metrics["lc7_p35_wrel_mm"], 3),
             "lc7_p17_mpa": lc7_zones["p17"],
@@ -2860,9 +3155,11 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
         },
         "fatigue_e4_gb3811": fat_block,
         "checks": {
-            "cant_lc2_pass": cant_lc2_pass,
+            "cant_lc2_pass": None,  # no code limit assigned to combined displacement
             "cant_lc5_pass": cant_lc5_pass,
-            "mid_lc2_pass": mid_lc2_pass,
+            "mid_lc5_pass": stiffness["mid_ok"],
+            "mid_lc2_pass": None,
+            "combo_a_conservative_screen_ok": layers["combo_a_conservative_screen_ok"],
             "stress_lc2_pass": stress_lc2_pass,
             "stress_lc4_pass": stress_lc4_pass,
             "shell_lc7_pass": shell_lc7_pass,
@@ -2883,7 +3180,9 @@ def _check_job_directory(workdir: Path, jobname: str) -> None:
     # every job. Look at names only so unplugging WLB cannot hide an old result.
     if workdir.exists():
         for entry in workdir.iterdir():
-            if (entry.name.lower() in {"metrics.csv", "apdl_audit.json", "stair_nodes.csv"}
+            if (entry.name.lower() in {"metrics.csv", "apdl_audit.json", "stair_nodes.csv", "roof.csv",
+                                       "p16_uy.csv", "end_nodes.csv", "wind_faces.csv", "archive_receipt.json",
+                                       jobname.lower()+".out", jobname.lower()+".mac"}
                     or entry.suffix.lower() in {".rst", ".mode", ".full", ".emat", ".esav", ".r001", ".wlb-original", ".lock"}
                     or entry.is_symlink() and entry.stem.lower() == jobname.lower()):
                 raise FileExistsError(f"Use a fresh ANSYS directory to preserve {entry.name}")
@@ -2894,7 +3193,7 @@ def run_parametric_apdl(
     workdir: Path,
     jobname: str = "case",
     np_cores: int = 2,
-    *, native_stair=None,
+    *, native_stair=None, bridge=None, expected_macro_sha256=None,
 ) -> dict:
     workdir = Path(workdir)
     _check_job_directory(workdir, jobname)
@@ -2910,8 +3209,11 @@ def run_parametric_apdl(
     else:
         meta = generate_apdl_macro(params, mac_path)
 
+    if expected_macro_sha256 is not None and meta["mac_sha256"] != expected_macro_sha256:
+        raise ValueError("APDL changed after registration, solver not started")
+    env = solver_environment(workdir) if DEFAULT_RUNS in workdir.parents else None
     cmd = [
-        str(ANSYS_PY),
+        str(ANSYS_PY), "-B",
         str(MAPDL_RUNNER),
         "run",
         str(mac_path),
@@ -2922,31 +3224,47 @@ def run_parametric_apdl(
         "--np",
         str(np_cores),
         "--tmp-dir",
-        str(workdir),
+        env["TEMP"] if env else str(workdir),
+        "--timeout", "86400",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    from solver_execution_lock import check_cancelled
+    check_cancelled()
+    proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          cwd=workdir, env=env)
+    return _finish_parametric(params, workdir, jobname, meta, proc, native_stair=native_stair, bridge=bridge)
+
+
+def _finish_parametric(params, workdir, jobname, meta, proc, *, native_stair=None, bridge=None):
+    """Read the actual exit status and evidence before submitting a completed, clean job."""
     stdout = proc.stdout.strip()
     stderr = proc.stderr.strip()
-
+    strict = bool(params.p16_extremes_tsv or params.end_load_mode != "nodes" or params.eccentric_ratio != .75
+                  or params.p16_mesh_mm not in (None, params.deck_esize) or meta.get("wind_plan")
+                  or params.test_load_split != "legacy_scaled" or params.lc7_footprint_mm != 200.)
     metrics_csv = workdir / "metrics.csv"
     err_path = workdir / f"{jobname}.err"
     out_path = workdir / f"{jobname}.out"
-    n_err = 0
-    n_warn = 0
-    if err_path.exists():
-        txt = err_path.read_text(encoding="utf-8", errors="ignore")
-        n_err = txt.count("*** ERROR ***")
-        n_warn = txt.count("*** WARNING ***")
-    completed_clean = (
-        metrics_csv.exists()
-        and n_err == 0
-        and out_path.exists()
-        and "ANSYS RUN COMPLETED" in out_path.read_text(encoding="utf-8", errors="ignore")
-    )
-    if (proc.returncode != 0 and not completed_clean) or not metrics_csv.exists():
+    out = out_path.read_text(encoding="ascii", errors="ignore") if out_path.exists() else ""
+    err = err_path.read_text(encoding="ascii", errors="ignore") if err_path.exists() else ""
+
+    def message_count(kind):
+        counts = re.findall(rf"NUMBER OF {kind}\s+MESSAGES ENCOUNTERED\s*=\s*(\d+)", out, re.I)
+        pattern = rf"\*\*\*\s*{kind}\s*\*\*\*"
+        return max([len(re.findall(pattern, text, re.I)) for text in (out, err)] + list(map(int, counts)))
+
+    n_err = message_count("ERROR") + message_count("FATAL")
+    n_warn = message_count("WARNING")
+    completed_clean = (metrics_csv.exists() and not n_err and "ANSYS RUN COMPLETED" in out
+                       and not os.path.lexists(workdir / (jobname + ".lock")))
+    strict_ok = (completed_clean and proc.returncode == 0 and n_warn == 0
+                 and all(re.search(rf"NUMBER OF {kind}\s+MESSAGES ENCOUNTERED\s*=\s*0\b", out, re.I)
+                         for kind in ("ERROR", "WARNING")))
+    if ((proc.returncode != 0 and not completed_clean) or not metrics_csv.exists()
+            or (strict and not strict_ok)):
         return {
             "ok": False,
             "returncode": proc.returncode,
+            "ansys_errors": n_err, "ansys_warnings": n_warn,
             "meta": meta,
             "stdout": stdout[-2000:],
             "stderr": stderr[-1000:],
@@ -2978,9 +3296,41 @@ def run_parametric_apdl(
         "audit": audit,
         "runner_stdout": stdout,
     }
+    eligible = completed_clean and audit.get("evidence_status") != "MISSING_RESULT"
+    if eligible:
+        try:
+            if not audit["sup_ok"] or not audit["eq_ok"]:
+                raise ValueError("Invalid supports or force balance")
+            result["p16"] = audit_p16_results(workdir, meta, metrics, params.resolved())
+            meta["p16_support_verified"] = bool(params.p16_mode in BEARING_MODES
+                                                 and meta["p16_roof"]["tsv_sha256"]
+                                                 and result["p16"]["roof_csv"]["ok"])
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            result.update(ok=False, p16_error=str(exc))
+        if result["ok"]:
+            try:
+                if audit["lc7_status"] != "SPLIT_VERIFIED":
+                    raise ValueError("LC7 split load or footprint not verified")
+                if meta.get("wind_plan") and not params.do_modal:
+                    from fea_post_audit import audit_rst
+                    post = audit_rst(workdir/(jobname+".rst"), meta, metrics, params, bridge)
+                    result.update(fea_post_audit=post, wind_faces=post["wind_faces"])
+                    if not post["ok"]:
+                        raise ValueError(str(post["failures"]))
+                elif meta.get("wind_plan"):
+                    # Modal runs replace the static RST. Never label their static sets as independently read.
+                    result["wind_faces"] = check_wind_faces(workdir/"wind_faces.csv", meta["wind_plan"])
+                    result["rst_audit_status"] = "STATIC_RST_UNAVAILABLE_AFTER_MODAL"
+            except (ImportError, KeyError, IndexError, TypeError, ValueError, RuntimeError, OSError) as exc:
+                result.update(ok=False, post_error=str(exc))
+    elif strict:
+        result["ok"] = False
+    result.update(p16_support_verified=meta["p16_support_verified"], p16_weld_verified=False)
     (workdir / "apdl_audit.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    if result["ok"] and completed_clean and audit.get("evidence_status") != "MISSING_RESULT":
-        archive_completed_results(workdir, jobname, "parametric")
+    if result["ok"] and eligible:
+        receipt = archive_completed_results(workdir, jobname, "parametric")
+        (workdir / "archive_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        result["archive_receipt"] = receipt
     return result
 
 

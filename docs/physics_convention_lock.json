@@ -1,0 +1,521 @@
+{
+  "convention_version": "0A-2A",
+  "baseline_head": "273e3383a0241faea1cd6be45c1aa7b377c62ac1",
+  "models": {
+    "ch3_historical": {
+      "sha256": "7FD061F24862F0C6A7B1352010E7CF2F804D9EF61DDF87A7DDBF536B6051E718",
+      "status": "封存只读",
+      "hash_source": "EXPECTED_SHA256",
+      "bindings": [
+        "ThesisExperiments/Ch3_ConstraintTransition/run_ch3_constraint_transition.py",
+        "ThesisExperiments/Ch3_ExtendedVV/run_ch3_extended_vv.py"
+      ]
+    },
+    "v3_template_current": {
+      "path": "LlmWpfPrototype/Templates/jc_gd_ng_5domain_verified.inp",
+      "sha256": "5F9BE4ED026D4887E99DAE2EC0BE43E4A4F90CEEF1C979957B9106AE78DE9C1D"
+    },
+    "v4_clean_target": {
+      "sha256": null,
+      "status": "未冻结",
+      "targets": [
+        "梯梁无折返",
+        "P16 真实方管支承",
+        "统一工况与测点"
+      ],
+      "p16_support_verified": false
+    }
+  },
+  "end_load": {
+    "basis": "研究约定",
+    "positions": {
+      "nodes": "约 5 m 原端节点",
+      "feet": "塔脚四点等分",
+      "plate": "约 7 m P16 塔顶 L 形板均布面压"
+    },
+    "control": "三组对照，逐指标取最不利包络并记录控制组、方向和工况",
+    "plate100_training_baseline": false,
+    "gate": "1B 五例承压带通过。1C 已核节点和板面子集的正反风与左右偏载。仍待局部收敛、净距与三组端载全交叉复核"
+  },
+  "wave1_1b": {
+    "report": "wave1_1b_p16_sensitivity.md",
+    "evidence": "wave1_1b_p16_sensitivity.json",
+    "scope": "4×5，4200 mm，Q355B，125 Pa，左偏静力",
+    "cases": 7,
+    "clean_runs": 7,
+    "archived_files": 14,
+    "pending": 0,
+    "p16_support_verified_cases": [
+      "m1b",
+      "m2b",
+      "m3",
+      "m3b",
+      "m5"
+    ],
+    "controls_unverified": [
+      "m0",
+      "m4"
+    ],
+    "support_rule": "bearing 或 translation_control，实测 TSV 配准并通过实际 roof.csv 审计，逐例认定",
+    "p16_weld_verified": false,
+    "wall_independently_measured": false,
+    "area_per_plate_mm2": 731900,
+    "m0": {
+      "rated_kg": 1600,
+      "eccentric_ratio": 0.75,
+      "mode": "perimeter_control",
+      "end": "nodes",
+      "lc2_global_down_mm": 14.8835
+    },
+    "left_100_20kn_40mm_global_down_mm": {
+      "nodes": 25.3917,
+      "feet": 25.1798,
+      "plate": 26.0485
+    },
+    "plate100_mesh": {
+      "mesh_mm": [
+        40,
+        25
+      ],
+      "p16_mpa": [
+        42.6842,
+        38.0499
+      ],
+      "relative_sag_mm": [
+        1.762847,
+        1.442681
+      ],
+      "convergence_verified": false
+    },
+    "review_1C": "风节点数随网格变化。LC7 同时施加 P35 和 P17，实测 LC7−LC6 反力约 7000 N，需区分单点与双点。"
+  },
+  "wave1_1c": {
+    "report": "wave1_1c_loads_audit.md",
+    "evidence": "wave1_1c_loads_audit.json",
+    "cases": 3,
+    "clean_runs": 3,
+    "static_sets": 33,
+    "archived_files": 6,
+    "pending": 0,
+    "case_order": [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "scope": "4×5，轨距 4200 mm，Q355B，bearing 40 mm，仅静力",
+    "step_map": {
+      "LC1": 1,
+      "LC2": 2,
+      "LC3": 3,
+      "LC4": 4,
+      "LC5": 5,
+      "LC6": 6,
+      "LC7_P35": 7,
+      "LC7_P17": 8,
+      "LC8": 9,
+      "LC9": 10,
+      "LC10": 11
+    },
+    "eccentric": {
+      "LC2": [
+        "L",
+        "+Z"
+      ],
+      "LC8": [
+        "R",
+        "+Z"
+      ],
+      "LC9": [
+        "L",
+        "-Z"
+      ],
+      "LC10": [
+        "R",
+        "-Z"
+      ]
+    },
+    "lc7_single_n": 3500,
+    "footprint_mm": [
+      200,
+      200,
+      100
+    ],
+    "lc7_max_mpa": [
+      162.5618,
+      162.5618,
+      239.5771
+    ],
+    "c3_test_split_n": {
+      "LC3": [
+        4375,
+        20625
+      ],
+      "LC4": [
+        5250,
+        24750
+      ]
+    },
+    "static_stiffness": "LC5",
+    "stress_steps": {
+      "A": [
+        "LC1"
+      ],
+      "B": [
+        "LC2",
+        "LC8",
+        "LC9",
+        "LC10"
+      ],
+      "C": [
+        "LC3",
+        "LC4"
+      ]
+    },
+    "global_down_mm": [
+      15.297,
+      26.2653,
+      26.7898
+    ],
+    "controlling_down": [
+      "LC8",
+      "LC8",
+      "LC8"
+    ],
+    "clearance_mm": [
+      153.8089,
+      148.0887,
+      147.8498
+    ],
+    "controlling_clearance": [
+      "LC2",
+      "LC9",
+      "LC9"
+    ],
+    "clearance_required_mm": 150,
+    "clearance_ok": [
+      true,
+      false,
+      false
+    ],
+    "whole_vehicle_verified": false
+  },
+  "wave1_1d": {
+    "report": "wave1_1d_unregistered_e2e.md",
+    "evidence": "wave1_1d_unregistered_e2e.json",
+    "wave1_complete": true,
+    "engine": "Ch5",
+    "historical_preview_frozen": true,
+    "case_id": "h18_s1_n46_plate100",
+    "registration_sha256": "27e0caff683ddb7d698a2797d670b652ca49f6509f5fb4ea0b257c7c2fec2a88",
+    "registered_only_8_cars": false,
+    "engineering_release": false,
+    "whole_vehicle_verified": false,
+    "n1": 4,
+    "n2": 6,
+    "gauge_mm": 4200,
+    "rated_kn": 20,
+    "wind_q_pa": 125,
+    "wind_cx": 1.3,
+    "end_load_mode": "plate",
+    "eccentric_ratio": 1,
+    "p16_mode": "bearing",
+    "p16_mesh_mm": 40,
+    "p16_support_verified": true,
+    "p16_weld_verified": false,
+    "solves": 1,
+    "static_sets": 11,
+    "clean_runs": 1,
+    "archived_files": 2,
+    "pending": 0,
+    "lc5_stiffness_ok": true,
+    "global_down_mm": 31.8318,
+    "controlling_down": "LC8",
+    "global_usum_mm": 50.5822,
+    "task_down_limit_mm": 48,
+    "clearance_mm": 243.6286,
+    "controlling_clearance": "LC9",
+    "clearance_required_mm": 150,
+    "clearance_ok": true,
+    "main_peak_mpa": {
+      "A": 89.0864,
+      "B": 160.2844,
+      "C": 100.5626
+    }
+  },
+  "live_load": {
+    "basis": "研究约定",
+    "order": [
+      "mid",
+      "loaded_end",
+      "opposite_end"
+    ],
+    "historical": {
+      "kg": 1600,
+      "rated_kn": 15.69064,
+      "zones_kg": [
+        800,
+        400,
+        400
+      ],
+      "lc2_kn": 11.76798
+    },
+    "rated_kn": 20,
+    "cases": [
+      {
+        "id": "balanced",
+        "rated_fractions": [
+          0.5,
+          0.25,
+          0.25
+        ],
+        "zones_kn": [
+          10,
+          5,
+          5
+        ],
+        "resultant_kn": 20
+      },
+      {
+        "id": "75",
+        "rated_fractions": [
+          0.5,
+          0.25,
+          0
+        ],
+        "zones_kn": [
+          10,
+          5,
+          0
+        ],
+        "resultant_kn": 15
+      },
+      {
+        "id": "100",
+        "rated_fractions": [
+          0.5,
+          0.5,
+          0
+        ],
+        "zones_kn": [
+          10,
+          10,
+          0
+        ],
+        "resultant_kn": 20
+      }
+    ],
+    "loaded_sides": [
+      "left",
+      "right"
+    ],
+    "record": [
+      "zone_fractions",
+      "zone_forces_n",
+      "load_centroids_mm",
+      "origin_mm",
+      "resultant_n",
+      "moment_n_mm"
+    ],
+    "standard": {
+      "basis": "本机已验证规范",
+      "ref": "JT/T 1430—2022 §5.1.3、A.4.3、A.4.4",
+      "min_total_kn": 15,
+      "min_point_kn": 3.5,
+      "dynamic_factor": 1.25,
+      "static_factor": 1.5
+    },
+    "review_1C": {
+      "basis": "待核原件",
+      "lc3_lc4": "c3 已按 P16 外角 3.5 kN 与 P35 + 两 P16 均布 16.5 kN 分别乘倍率，位置与分布适用性待核",
+      "lc7_footprint_mm": {
+        "GB_50429": [
+          100,
+          100
+        ],
+        "v3_template_current": [
+          200,
+          200
+        ]
+      }
+    }
+  },
+  "wind": {
+    "basis": "研究约定",
+    "baseline_pa": 125,
+    "formula": "GB/T 3811—2008 式10 p=0.625*v_s^2",
+    "independent_checks": [
+      {
+        "basis": "本机已验证规范",
+        "ref": "JT/T 1430—2022 §5.1.4",
+        "v_s_m_s": 13.8,
+        "p_pa": 119.025
+      },
+      {
+        "basis": "本机已验证规范",
+        "ref": "GB/T 3811—2008 表15 内陆一般工作态",
+        "v_s_m_s": 15.5,
+        "p_pa": 150
+      }
+    ],
+    "record": [
+      "v_s_m_s",
+      "p_pa",
+      "C_x",
+      "A_net_m2"
+    ],
+    "tributary": {
+      "weight": "BEAM188 XY 投影长乘名义杆宽，两端均分",
+      "positive": [
+        1,
+        0.7
+      ],
+      "negative": [
+        -0.7,
+        -1
+      ],
+      "divisor": 1.7,
+      "centroid_tolerance_mm": 0.001
+    },
+    "review_1C": "1.30 研究基线，1.70 表16单片直边平面桁架对照。双片矩形方管遮挡仍待核。13.8 m/s 未另算"
+  },
+  "response": {
+    "stiffness": {
+      "basis": "本机已验证规范",
+      "ref": "JT/T 1430—2022 表3，额定载荷静刚度",
+      "steel": [
+        "L/800",
+        "L'/400"
+      ],
+      "aluminium": [
+        "L/500",
+        "L'/250"
+      ]
+    },
+    "layers": [
+      "额定载荷静刚度",
+      "组合工况总响应",
+      "任务专项"
+    ],
+    "task_example_mm": 48,
+    "stations": [
+      "跨中",
+      "左悬臂端",
+      "右悬臂端",
+      "端塔顶",
+      "全局最不利点"
+    ],
+    "forbidden_cross_basis_mm": 14.678,
+    "stress": {
+      "basis": "本机已验证规范",
+      "ref": "GB/T 3811—2008 表20 载荷组合，表22 安全系数",
+      "A": {
+        "case": "无风工作",
+        "n": 1.48,
+        "Q355B_mpa": 239.9
+      },
+      "B": {
+        "case": "有风工作",
+        "n": 1.34,
+        "Q355B_mpa": 264.9
+      },
+      "C": {
+        "case": "特殊或非工作",
+        "n": 1.22,
+        "Q355B_mpa": 291.0
+      },
+      "lc2_239_9_mpa": "研究约定，仅作含风工况保守专项筛选值"
+    }
+  },
+  "mass": {
+    "basis": "研究约定",
+    "report_kg": [
+      "总装 CAD",
+      "悬挂净实体",
+      "FEA",
+      "未映射残差"
+    ],
+    "residual": "悬挂净实体减同范围 FEA",
+    "lump_residual_at_midspan": false
+  },
+  "angle": {
+    "baseline_deg": {
+      "main": 31.891,
+      "step": 32,
+      "review": "2B"
+    },
+    "joint": {
+      "basis": "本机已验证规范",
+      "ref": "GB 50017—2017 §13.2.1",
+      "recommended_min_deg": 30
+    },
+    "stairs": {
+      "basis": "待核原件",
+      "ref": "GB 4053.2—2009",
+      "range_deg": [
+        30,
+        75
+      ],
+      "preferred_deg": [
+        30,
+        35
+      ],
+      "frequent_two_way_max_deg": 38,
+      "occasional_max_deg": 42,
+      "g_plus_2r_mm": [
+        550,
+        700
+      ]
+    },
+    "scope_2E": {
+      "basis": "研究约定",
+      "range_deg": [
+        30,
+        45
+      ],
+      "preferred_deg": [
+        30,
+        38
+      ],
+      "coupling": "踏步面水平，联动 g/r"
+    }
+  },
+  "level_c": {
+    "INPUT_INCOMPLETE": "缺少或冲突的输入须补正",
+    "GEOMETRY_INFEASIBLE_WITHIN_SCOPE": "在声明的几何范围内已查明无可行布置",
+    "MAPPING_REVIEW_REQUIRED": "几何、支承、载荷或测点映射证据不足",
+    "MECHANICS_FAILED": "有效力学结果违反明确的判据",
+    "BUDGET_EXHAUSTED": "预算耗尽，尚不能判定范围内无解",
+    "VERIFIED_PENDING_REVIEW": "约定检查通过，仍须人工工程复核"
+  },
+  "wave2_2a": {
+    "evidence": "wave2_2a_212_reclass.json",
+    "report": "wave2_2a_212_reclass.md",
+    "contract": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json",
+    "contract_sha256": "825a697b47626608377891c1b9748848f4d83a1e078c85a1146c545d877b4117",
+    "evidence_sha256": "73714d252166069053a01aec17ae129928470815a7fe7a25061e7aa70d2002b1",
+    "search_domain": "positive integer counts, finite arm adjustment, hollow rectangles; explicit finite windows and budgets",
+    "apdl_supported_domain": "nominal grid and per-candidate geometry audit required",
+    "cad_verified_domain": "5 exact bound parameter records, 36 additional unbound readbacks, no whole vehicle release",
+    "admission": [
+      "READY_FOR_NATIVE_CHECK",
+      "READY_FOR_APDL_ONLY",
+      "MAPPING_REVIEW_REQUIRED"
+    ],
+    "comparison": {
+      "legacy": 100,
+      "generator": 101,
+      "expanded": 101,
+      "additional_sensitivity": 105
+    },
+    "level_c": {
+      "GEOMETRY_INFEASIBLE_WITHIN_SCOPE": 111,
+      "MAPPING_REVIEW_REQUIRED": 101
+    },
+    "nominal_passed": 30,
+    "guarded_variants": 38,
+    "physical_infeasibility_proved": false,
+    "new_mapdl_runs": 0,
+    "new_cad_rebuilds": 0,
+    "engineering_release": false
+  }
+}

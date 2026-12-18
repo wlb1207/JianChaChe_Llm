@@ -35,10 +35,12 @@ def save(path, value):
 
 def params_for(d, measured, *, export_figures=False):
     d=normalize_design(d)
+    from project_loads import bridge_wind
     b,h,t=d['chord_mm']
     return ApdlDesignParams(n1=d['n1'],n2=d['n2'],inner_delta_mm=d.get('fixed_span',{}).get('inner_delta_mm',0.),
         arm_delta_mm=d.get('arm_delta_mm',0.),upper_b=b,upper_h=h,upper_t=t,lower_b=b,lower_h=h,lower_t=t,
         web_t=d['web_mm'],col70_t=d['col70_mm'],material=d['material'],material_profile=d.get('material_profile'),
+        wind_q_pa=bridge_wind(d['bridge']),
         live_total_n=d['bridge']['rated_load_kn']*1000,do_modal=1,modal_prestress=1,do_fatigue=1,
         do_png=1 if (measured and export_figures) else 0,measured_web_override=measured)
 
@@ -54,7 +56,11 @@ def solve_fe(d, tag, *, comparison=True, export_figures=False):
     directory=RUNS/valid_tag(tag)
     require(not directory.exists(),'分析目录已存在，不允许覆盖')
     plan=component_schedule(d)
-    require(not plan['native_blockers'],str(plan['native_blockers']))
+    from design_space_contract import mapping_review
+    from design_status import MappingRequired
+    mapping = mapping_review(d)
+    if not mapping["apdl_geometry_passed"]:
+        raise MappingRequired(d, mapping)
     solver_environment()
     directory.mkdir(exist_ok=False)
     (directory/'design.json').write_bytes(design_bytes(d))
@@ -104,6 +110,9 @@ def attach_native(d,tag):
     return check
 
 def generate_native(d,tag):
+    from adaptive_layout import cad_blockers
+    blockers = cad_blockers(d)
+    require(not blockers, str(blockers))
     directory=RUNS/valid_tag(tag)
     require((directory/'design.json').read_bytes()==design_bytes(d),'设计参数已改变')
     require(not (MODELS/tag).exists() and not (EXPORT/(tag+'_audit.json')).exists(),'禁止覆盖原生模型')

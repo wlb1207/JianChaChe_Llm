@@ -16,13 +16,19 @@ from design_contract import normalize_design,design_hash
 from section_body_audit import bridge_cells
 
 # Section sizes from the local catalog. No benchmark responses, surrogate scores or test labels.
-SPECS={'S0':(70.,70.,5.,5.,5.),'S1':(80.,80.,5.,5.,5.),'S2':(80.,80.,6.,5.,6.),'S3':(80.,80.,6.,6.,6.)}
+import design_status as level
+import design_space_contract as space
+from llm_closed_loop_engine import load_leak_free_catalog
+
+SPECS = {s["spec_id"]: tuple(s[k] for k in space.DIM_KEYS) for s in load_leak_free_catalog()}
 OBJECTIVES={'compact':'少节段、少改动','reserve':'净距余量优先','access':'检修覆盖优先','landing':'登临余量优先'}
 RULES={'gap':'净距不足','reach':'超出检修距离','tower':'端塔偏离桥缘','height':'桥面超出端塔高度范围',
        'rail':'轨道与梁底不匹配','landing':'登临点超出参考半径','height_diff':'平台高差超限',
        'obstacle':'障碍物净距不足','width':'整车宽度超限','platform':'平台与登临点相互位置不符'}
 OPTIONS={'objective','spec','step_mm','max_arm_mm','arm_mm','min_reserve_mm','max_width_mm',
-         'landing_mm','require_corner','max_platform_delta_mm','allow_arm','rail_margin_mm','n1','n2','walkway_range_mm','deflection_reserve_pct'}
+         'landing_mm','require_corner','max_platform_delta_mm','allow_arm','rail_margin_mm','n1','n2','walkway_range_mm','deflection_reserve_pct',
+         'n1_range','n2_range','arm_delta_mm','chord_mm','web_mm','col70_mm','material_profile',
+         'topology_tag','search_budget','rail_mounting_x_mm','spec_ids'}
 def digest(v):
     return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()).hexdigest()
 
@@ -57,17 +63,51 @@ def norm_request(req):
             ensure(b.web_top_width_mm!=b.deck_total_width_mm or b.wing_root_thick_mm==b.wing_tip_thick_mm,'无悬挑段时根、端板厚须一致')
     raw_options=req.get('options',{})
     ensure(isinstance(raw_options,dict) and not set(raw_options)-OPTIONS,'存在未识别的选型条件')
-    opts=dict(objective='compact',spec='auto',step_mm=10,max_arm_mm=100.,min_reserve_mm=0.,allow_arm=True,require_corner=False,rail_margin_mm=600.)
+    defaults = space.SEARCH
+    opts=dict(objective='compact',spec='auto',step_mm=defaults['default_step_mm'],
+              max_arm_mm=defaults['default_arm_radius_mm'],min_reserve_mm=0.,allow_arm=True,
+              require_corner=False,rail_margin_mm=defaults['rail_margin_mm'])
     opts.update(raw_options)
-    ensure(opts['objective'] in OBJECTIVES and opts['spec'] in ('auto',*SPECS),'不支持的目标或截面型号')
+    if 'arm_delta_mm' in opts:
+        ensure(opts.get('arm_mm',opts['arm_delta_mm'])==opts['arm_delta_mm'],'斜臂增量不一致')
+        opts['arm_mm']=opts.pop('arm_delta_mm')
+    if 'chord_mm' in opts:
+        ensure(opts['spec'] in ('auto','CUSTOM'),'自定义截面与指定型号冲突')
+        ensure(isinstance(opts['chord_mm'],(list,tuple)) and len(opts['chord_mm'])==3,'主弦截面需给出 B、H、t')
+        dims=space.validate_section((*opts['chord_mm'],opts.get('web_mm',5.),opts.get('col70_mm',5.)))
+        opts.update(spec='CUSTOM',chord_mm=list(dims[:3]),web_mm=dims[3],col70_mm=dims[4])
+    else:
+        ensure(opts['spec'] in ('auto',*SPECS) and not {'web_mm','col70_mm'} & opts.keys(),'请核对截面型号和尺寸')
+    if 'spec_ids' in opts:
+        ids=opts['spec_ids']
+        ensure(isinstance(ids,(list,tuple)) and ids and all(isinstance(k,str) and k in SPECS for k in ids)
+               and len(set(ids))==len(ids) and (opts['spec']=='auto' or opts['spec'] in ids),
+               '截面搜索目录应包含不重复的标准型号')
+        opts['spec_ids']=list(ids)
+    if 'material_profile' in opts:
+        from section_materials import normalize_profile
+        opts['material_profile']=normalize_profile(opts['material_profile'])
+    ensure(opts['objective'] in OBJECTIVES,'不支持的选型目标')
     ensure(type(opts['allow_arm']) is bool and type(opts['require_corner']) is bool,'请明确微调与登临筛选选项')
-    ensure(type(opts['step_mm']) in (int,float) and 1<=opts['step_mm']<=100,'搜索步长须在 1 到 100 mm 之间')
+    ensure(scalar(opts['step_mm'])>0,'搜索步长须为正数')
     for k in ('max_arm_mm','min_reserve_mm','rail_margin_mm','max_platform_delta_mm','max_width_mm'):
         if k in opts:ensure(scalar(opts[k])>=0,'余量或边界不能为负')
-    ensure(opts['max_arm_mm']<=100,'当前斜臂研究范围为每侧 ±100 mm')
-    if 'arm_mm' in opts:ensure(abs(scalar(opts['arm_mm']))<=opts['max_arm_mm'] and (opts['allow_arm'] or not opts['arm_mm']),'给定臂长增量超出本次搜索范围')
-    for k,lo,hi in [('n1',3,5),('n2',4,6)]:
-        if k in opts:ensure(type(opts[k]) is int and lo<=opts[k]<=hi,'节数超出本次可生成范围')
+    if b.rail_mode=='free':
+        ensure(opts['rail_margin_mm']>=defaults['rail_margin_mm'],'自由轨退距不可小于默认下限')
+    if 'rail_mounting_x_mm' in opts:
+        pins=opts['rail_mounting_x_mm']
+        ensure(b.rail_mode=='free' and isinstance(pins,(list,tuple)) and len(pins)==2,
+               '自由布轨安装位置须给出相对吊点中线的左右坐标')
+        left,right=map(scalar,pins)
+        ensure(left<0<right and abs(left+right)<1e-6,'请按吊点中线复核安装位置')
+        opts['rail_mounting_x_mm']=[left,right]
+    if 'arm_mm' in opts:
+        arm=abs(scalar(opts['arm_mm']))
+        if 'max_arm_mm' not in raw_options:opts['max_arm_mm']=max(arm,opts['max_arm_mm'])
+        ensure(arm<=opts['max_arm_mm'] and (opts['allow_arm'] or not arm),'给定臂长增量超出本次搜索范围')
+    space.window(opts)
+    space.validate_search(1,1,opts.get('arm_mm',0.),opts.get('topology_tag',space.DEFAULT_TAG))
+    ensure(space.positive_count(opts.get('search_budget',defaults['default_budget'])),'搜索预算须为正整数')
     if 'walkway_range_mm' in opts:
         r=opts['walkway_range_mm']
         ensure(isinstance(r,(list,tuple)) and len(r)==2,'安装高度范围应给出两个端点')
@@ -125,6 +165,9 @@ def score_geometry(req,geom,car):
         edge,deck=side['end'],side['deck']
         limit=side['bottom']-(opts['rail_margin_mm'] if b['rail_mode']=='free' else 0.)
         fail(name,'rail',car['rail_s_mm']-limit)
+        if 'rail_mounting_x_mm' in opts:
+            pin=opts['rail_mounting_x_mm'][int(name=='right')]
+            fail(name,'rail',abs(car['rail_s_mm']-abs(pin)))
         if not same or shared is None:
             clear=min(poly_gap(v,side['poly'])for v in (vehicle,portal))
             zones=side['targets']
@@ -182,14 +225,18 @@ def lengths(opts):
     return sorted({-limit,0.,limit}|{sign*i*step for i in range(1,int(limit/step)+1)for sign in (-1,1)},key=lambda x:(abs(x),-x))
 
 def design_for(req,c):
-    width,height,t,web,col=SPECS[c['spec']]
+    width,height,t,web,col=c.get('dims') or SPECS[c['spec']]
+    opts=req['options']
     d=dict(schema=2,n1=c['n1'],n2=c['n2'],material='Q355B',chord_mm=[width,height,t],
         web_mm=web,col70_mm=col,arm_delta_mm=c['arm_mm'],bridge=dict(req['bridge'],walkway_to_soffit_mm=c.get('installation_mm',req['bridge']['walkway_to_soffit_mm'])))
+    if 'material_profile' in opts:
+        d.update(material_profile=opts['material_profile'],material=opts['material_profile']['truss'])
+    if 'topology_tag' in opts:d['topology_tag']=opts['topology_tag']
     if req.get('outline'):d['outline']=req['outline']
     return normalize_design(d)
 
-def car_for(c):
-    h=SPECS[c['spec']][1]
+def car_for(c, *, chord_h_mm=None):
+    h=(c.get('dims') or SPECS[c['spec']])[1] if chord_h_mm is None else chord_h_mm
     car=build_car_half_geometry_v2(c['n1'],c['n2'],h,c['inner_delta_mm'],c['arm_mm'])
     # P5 near surface, measured from the upper two extrema of the long
     # chord. Two independent pre-existing templates (Adapt13_F44_c at
@@ -211,22 +258,35 @@ def present(req,c):
     plan=component_schedule(d)
     return dict(c,car=car_for(c),plan=plan,design=d,design_sha256=design_hash(d))
 
-def candidates(req,geom):
+def sections(opts):
+    return opts.get('spec_ids',('S0','S1')) if opts['spec']=='auto' else (opts['spec'],)
+
+
+def candidates(req,geom,*,diagnose_gauge=False):
     b=req['bridge'];opts=req['options']
-    # S1, S2 and S3 share the same geometry. Wall upgrades are evaluated by FE.
-    specs=('S0','S1') if opts['spec']=='auto' else (opts['spec'],)
-    for n1,n2 in itertools.product([opts['n1']] if 'n1' in opts else range(3,6),[opts['n2']] if 'n2' in opts else range(4,7)):
+    # Automatic baseline comparisons retain S0/S1. All catalog sections and custom
+    # rectangles can be selected explicitly without changing historical ranking.
+    specs=sections(opts)
+    axis1,axis2=space.window(opts)
+    arms=lengths(opts)
+    for n1,n2 in itertools.product(axis1,axis2):
         dx=fixed_delta(n1,n2,b)
-        if b['rail_mode']=='fixed' and abs(n1*1050+2*dx-b['rail_gauge_mm'])>1.e-6:continue
-        for spec,arm in itertools.product(specs,lengths(opts)):
+        mismatch=(abs(n1*1050+2*dx-b['rail_gauge_mm']) if b['rail_mode']=='fixed' else 0.)
+        if mismatch>1.e-6 and not diagnose_gauge:continue
+        for spec,arm in itertools.product(specs,arms):
             c=dict(n1=n1,n2=n2,inner_delta_mm=dx,arm_mm=arm,spec=spec,
                    installation_mm=b['walkway_to_soffit_mm'])
+            if spec=='CUSTOM':
+                c['dims']=(*opts['chord_mm'],opts['web_mm'],opts['col70_mm'])
             car=car_for(c)
             c.update(rail_mm=car['rail_gauge_mm'],width_mm=car['true_width_mm'],height_mm=car['true_height_mm'],
                      **score_geometry(req,geom,car))
+            if mismatch>1.e-6:
+                c['errors'].append(dict(side='',code='GAUGE_CONFIRMATION',excess_mm=mismatch,
+                                        label='固定轨距与生成轨距不符'))
             yield c
 
-def solve(req,*,trace=False):
+def _solve(req,*,trace=False):
     result={'engine':'bridge-profile-2','whole_vehicle_verified':False,'cad_status':'NOT_RUN','mechanics':'NOT_RUN'}
     try:
         req=norm_request(req)
@@ -245,6 +305,14 @@ def solve(req,*,trace=False):
             lo,hi=opts['walkway_range_mm']
             elevations.update([lo,hi])
             elevations.update(range(math.ceil(lo/10)*10,math.floor(hi/10)*10+1,10))
+        a,bays=space.window(opts)
+        budget=opts.get('search_budget',space.SEARCH['default_budget'])
+        arms=(1 if 'arm_mm' in opts or not opts['allow_arm'] else
+              1+2*math.ceil(opts['max_arm_mm']/opts['step_mm']))
+        estimate=(a.stop-a.start)*(bays.stop-bays.start)*len(elevations)*arms*len(sections(opts))
+        if estimate>budget:
+            return dict(result,status=level.BUDGET_EXHAUSTED,estimated_candidates=estimate,
+                        message='候选窗超过本次预算，请分窗搜索或显式调整预算。')
         all_rows=[]; geometries={}
         # Do not retain a full six-zone audit for every proposal in large searches.
         for height in sorted(elevations,key=lambda h:abs(requested-h)):
@@ -259,7 +327,10 @@ def solve(req,*,trace=False):
             result['geometry']=g
             return dict(row,**score_geometry(req,g,car_for(row)))
         if not all_rows:
-            return dict(result,status='NO_LAYOUT',message='固定轨距无法在指定中跨节数与内跨补偿范围内精确匹配，未替换成近似轨距。')
+            # A diagnostic neighbour must never be selected in place of a locked gauge.
+            near=min(candidates(req,geom,diagnose_gauge=True), key=lambda c:(
+                abs(c['rail_mm']-b['rail_gauge_mm']), *level.miss_key(c), rank(c,opts)))
+            return dict(result,status='NO_LAYOUT',nearest=near,tried=0,message='固定轨距无法在指定中跨节数与内跨补偿范围内精确匹配，未替换成近似轨距。')
         good=sorted((r for r in all_rows if not r['errors']),key=lambda r:rank(r,opts))
         rigid=[r for r in good if not r['arm_mm']]
         failed=[r for r in all_rows if r['errors']]
@@ -292,6 +363,42 @@ def solve(req,*,trace=False):
         return dict(result,status='LAYOUT_REVIEW' if chosen['radial_margin_mm']<0 else 'GEOMETRY_CANDIDATE',message=message)
     except (ValueError,KeyError,TypeError,ArithmeticError) as e:
         return dict(result,status='INPUT_REQUIRED',message=str(e) or '请核对断面和需求。')
+
+def solve(req,*,trace=False):
+    result=_solve(req,trace=trace)
+    record=result.get('request',{})
+    opts=record.get('options',{})
+    searched=level.scope(opts,conditions=opts,evaluated=result.get('tried',0),
+                         budget=opts.get('search_budget',space.SEARCH['default_budget']),
+                         bridge=record.get('bridge',{}).get('name'),
+                         sections=list(sections(opts)) if opts else [])
+    row=result.get('selected') or result.get('nearest')
+    reasons=[]
+    if result.get('selected'):
+        mapping=space.mapping_review(row['design'])
+        if 'rail_mounting_x_mm' in opts:
+            mapping['reason_codes'].remove('FREE_RAIL_MOUNTING_REVIEW')
+            mapping['rail_mounting_x_mm']=opts['rail_mounting_x_mm']
+        result.update(mapping=mapping,mapping_status=mapping['mapping_status'])
+    elif row and result['status']=='NO_LAYOUT':
+        # Distinguish an exact-gauge or generator gap from an exhausted geometry window.
+        if (not result['tried'] or not space.apdl_arm(opts.get('arm_mm', 0.))
+                or opts.get('topology_tag',space.DEFAULT_TAG)!=space.DEFAULT_TAG
+                or any(k in opts and not space.APDL[k][0]<=opts[k]<=space.APDL[k][1] for k in ('n1','n2'))):
+            mapping=space.mapping_review(design_for(record,row))
+            result.update(mapping=mapping,mapping_status=mapping['mapping_status'])
+    phase=result['status']
+    if result.get('mapping_status')==level.MAPPING_REVIEW_REQUIRED and not result.get('selected'):
+        phase=level.MAPPING_REVIEW_REQUIRED
+    return level.attach(result,level.geometry_verdict(phase,searched,row,result.get('mapping'),reasons))
+
+
+def assess(req):
+    """Level C entry. Existing desktop clients still consume solve() phase tokens."""
+    result=solve(req)
+    return dict(result['level_c'],geometry_status=result['status'],
+                mapping_status=result.get('mapping_status'),mapping=result.get('mapping'))
+
 
 def verified_selection(req,selection_id,request_id):
     proposed=solve(req)

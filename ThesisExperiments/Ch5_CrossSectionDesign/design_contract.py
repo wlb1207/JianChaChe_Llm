@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from envelope_solver import BridgeCrossSectionInput
+from design_space_contract import DEFAULT_TAG, validate_search, validate_section
 
 GRAVITY = Decimal("9.80665")
 CONTRACT_VERSION = 2
@@ -53,6 +54,15 @@ def normalize_design(payload):
     # JSON serializers may emit 4200 or 4200.0 for the same physical dimension.
     bridge = {key: float(value) if isinstance(value, (int, float)) and not isinstance(value, bool)
               else value for key, value in bridge.items()}
+    from project_loads import wind_pa
+    if bridge["wind_q_pa"] is None:
+        bridge.pop("wind_q_pa")  # preserve the hashes of archived geometry-only designs
+    else:
+        bridge["wind_q_pa"] = wind_pa(bridge["wind_q_pa"], required=True)
+    if any(k in payload for k in ("wind_q_pa","wind_pa","WindQPa","WindPressurePa")):
+        raise ValueError("Wind pressure belongs to bridge.wind_q_pa")
+    if any(k in raw_bridge for k in ("wind_pa","WindPressurePa","wind_speed","wind_pressure_pa")):
+        raise ValueError("Use wind_q_pa in Pa. Other weather inputs require review.")
     targets = bridge.get("inspection_targets")
     if targets is not None:
         if set(targets) - {"soffit", "web", "wing_soffit"}:
@@ -70,14 +80,14 @@ def normalize_design(payload):
     b, h, t = payload["chord_mm"]
     web, col = payload["web_mm"], payload["col70_mm"]
     load = bridge["rated_load_kn"]
-    if (type(n1) is not int or type(n2) is not int or n1 not in range(2, 8)
-            or n2 not in range(3, 8) or (profile is None and payload["material"] != "Q355B")):
-        raise ValueError("Invalid topology or material")
-    values = (b, h, t, web, col, load)
-    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in values):
-        raise ValueError("Design dimensions and rated load must be positive finite numbers")
-    if 2*t >= min(b, h) or 2*web >= 50 or 2*col >= 70:
-        raise ValueError("Invalid hollow section")
+    arm = payload.get("arm_delta_mm", 0.)
+    tag = payload.get("topology_tag", DEFAULT_TAG)
+    validate_search(n1, n2, arm, tag)
+    validate_section((b, h, t, web, col))
+    if profile is None and payload["material"] != "Q355B":
+        raise ValueError("Use material_profile for other materials")
+    if type(load) not in (int, float) or not math.isfinite(load) or load <= 0:
+        raise ValueError("Rated load must be a positive finite number")
     from fixed_span import fixed_delta,layout_spec
     delta=fixed_delta(n1,n2,bridge)
     if ("inner_delta_mm" in payload and payload["inner_delta_mm"]!=delta
@@ -87,10 +97,8 @@ def normalize_design(payload):
     shape=outline_data(payload.get("outline"),bridge)
     if "left" in shape:
         bridge=custom_bridge(bridge,shape)
-    arm = payload.get("arm_delta_mm",0.0)
-    if type(arm) not in (int,float) or not math.isfinite(arm) or abs(arm)>100:
-        raise ValueError("arm_delta_mm must be finite and within the research interval [-100,100]")
     return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2,
+            **({"topology_tag": tag} if tag != DEFAULT_TAG else {}),
             **({"arm_delta_mm":float(arm)} if arm else {}),
             **({"outline":shape} if shape else {}),
             **({"fixed_span":layout_spec(n1,n2,delta)} if delta else {}),
@@ -347,19 +355,65 @@ def native_datum_review(design, cad_audit):
     return dict(report,status="REVIEW_REQUIRED" if issues else "CONSISTENT_AT_REVIEW_PRECISION")
 
 
+def p16_evidence(measured_apdl):
+    """Replay the recorded geometry and actual bearing pairs. Never upgrade legacy text tokens."""
+    from build_parametric_apdl import ApdlDesignParams, render_apdl_macro
+    from p16_roof_support import BEARING_MODES, audit_p16_roof_csv
+
+    meta = measured_apdl.get("meta") or {}
+    verdict = dict(p16_cutout_current=False, p16_support_verified=False,
+                   p16_weld_verified=False, p16_status="LEGACY_UNVERIFIED")
+    if not isinstance(meta, dict) or "p16_roof" not in meta:
+        return verdict
+    verdict["p16_status"] = "GEOMETRY_EVIDENCE_INVALID"
+    try:
+        path = Path(meta["mac_path"])
+        raw = path.read_bytes()
+        params = ApdlDesignParams(**measured_apdl["params"])
+        commands, expected = render_apdl_macro(params)
+        if (hashlib.sha256(raw).hexdigest() != meta["mac_sha256"]
+                or path.read_text(encoding="ascii") != commands
+                or any(meta[k] != expected[k] for k in ("p16_roof", "end_load", "convention_version"))
+                or meta["p16_weld_verified"] is not False):
+            return verdict
+        verdict["p16_cutout_current"] = True
+        if params.p16_mode not in BEARING_MODES:
+            verdict["p16_status"] = "CONTROL_ONLY"
+            return verdict
+        verdict["p16_status"] = "SUPPORT_EVIDENCE_INVALID"
+        roof = meta["p16_roof"]
+        if (roof["tsv_sha256"] and meta["p16_support_verified"] is True
+                and measured_apdl.get("ok") is True and measured_apdl.get("ansys_errors") == 0
+                and measured_apdl.get("ansys_warnings") == 0
+                and measured_apdl["metrics"]["p16_mesh_lines"] == roof["line_count"]
+                and audit_p16_roof_csv(path.with_name("roof.csv"), roof) == measured_apdl["p16"]["roof_csv"]):
+            verdict.update(p16_support_verified=True, p16_status="BEARING_MAPPING_VERIFIED")
+    except (KeyError, OSError, TypeError, ValueError, RuntimeError):
+        pass
+    return verdict
+
+
 def joint_acceptance(design, cad_audit, measured_apdl):
     design = normalize_design(design)
     cad = check_cad_evidence(design, cad_audit)
     b, h, t = design["chord_mm"]
     from build_parametric_apdl import ApdlDesignParams
-    expected = asdict(ApdlDesignParams(arm_delta_mm=design.get("arm_delta_mm",0.), inner_delta_mm=design.get("fixed_span",{}).get("inner_delta_mm",0.), n1=design["n1"], n2=design["n2"],
+    from project_loads import bridge_wind
+    expected = asdict(ApdlDesignParams(wind_q_pa=bridge_wind(design["bridge"]),
+        arm_delta_mm=design.get("arm_delta_mm",0.), inner_delta_mm=design.get("fixed_span",{}).get("inner_delta_mm",0.), n1=design["n1"], n2=design["n2"],
         upper_b=b, upper_h=h, upper_t=t, lower_b=b, lower_h=h, lower_t=t,
         web_t=design["web_mm"], col70_t=design["col70_mm"], material=design["material"],
         material_profile=design.get("material_profile"), live_total_n=design["bridge"]["rated_load_kn"] * 1000,
         do_modal=1, modal_prestress=1, do_fatigue=1, measured_web_override=True).resolved())
     params = measured_apdl.get("params", {})
-    # Plotting leaves physical inputs unchanged.
-    parameter_match = ({**{"material_profile": None,"inner_delta_mm":0.0,"arm_delta_mm":0.0}, **params, "do_png": 0} == expected
+    p16 = p16_evidence(measured_apdl)
+    # Accept a measured frame only after replay. A different load hypothesis is still a separate study.
+    if p16["p16_support_verified"]:
+        for key in ("p16_mode", "p16_extremes_tsv", "p16_mesh_mm"):
+            expected[key] = params[key]
+    legacy = dict(material_profile=None, inner_delta_mm=0., arm_delta_mm=0., p16_mode="perimeter_control",
+                  p16_mesh_mm=75., p16_extremes_tsv=None, end_load_mode="nodes", eccentric_ratio=.75)
+    parameter_match = ({**legacy, **params, "do_png": 0} == expected
                        and params.get("do_png") in (0, 1))
     from build_parametric_apdl import evaluate_apdl_metrics, stair_mapping
     # Equal loads/sections alone cannot authenticate results from the old stair geometry.
@@ -417,24 +471,19 @@ def joint_acceptance(design, cad_audit, measured_apdl):
                and measured_apdl.get("params", {}).get("measured_web_override") is True
                and measured_apdl.get("audit", {}).get("overall_pass") is True)
     pending_material = cad["issues"] == ["CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED"]
-    try:
-        macro = Path(measured_apdl["meta"]["mac_path"]).read_text(encoding="ascii")
-        p16_current = all(token in macro for token in ("Z16_M = 690.0","Z16_M = 675.0"))
-    except (KeyError,OSError,TypeError,UnicodeError):
-        p16_current = False
     datum = native_datum_review(design, cad_audit)
     mapping_ready = mapping_ready and not datum["issues"]
-    complete = cad["evidence_complete"] and physics and mapping_ready and p16_current
+    complete = cad["evidence_complete"] and physics and mapping_ready and p16["p16_support_verified"]
     return {"design_sha256": design_hash(design), "cad": cad,
             "measured_mechanics_pass": physics, "physics_parameters_match": parameter_match,
             "cad_cae_correspondence_verified": complete,
-            "stair_mapping_current": current_map, "p16_cutout_current":p16_current,
+            "stair_mapping_current": current_map, **p16,
             "stair_cad_readback_match": stair_verified,
             "stair_reference": expected_map["reference"],
             "native_datum_review": datum,
             "lower_chord_reference_pending": expected_map["lower_chord_reference_pending"],
             "p18_connection_pending": expected_map["p18_connection_pending"],
-            "geometry_verified_material_pending": pending_material and physics and mapping_ready and p16_current,
+            "geometry_verified_material_pending": pending_material and physics and mapping_ready and p16["p16_support_verified"],
             "status": "CAD_CAE_MATCHED_PENDING_INTERFERENCE_REVIEW" if complete and cad["interference_count"]
             else "JOINT_VERIFIED" if complete else "EVIDENCE_INCOMPLETE_OR_FAILED"}
 

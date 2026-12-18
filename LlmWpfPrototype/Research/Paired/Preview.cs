@@ -31,7 +31,7 @@ internal sealed partial class Desk
         Check(vals[0]<vals[1]&&vals[2]<=vals[3]&&vals[3]<=vals[1]&&vals[7]<=vals[6]&&vals[6]<vals[4],"轨距、梁宽或厚度不匹配。");
         return vals;
     }
-    private static ProcessStartInfo LocalPython(string file, bool includePackages)
+    internal static ProcessStartInfo LocalPython(string file, bool includePackages, DeskMode mode = DeskMode.HistoricalReplay)
     {
         var start=new ProcessStartInfo(Python){WorkingDirectory=Path.GetDirectoryName(file)!,CreateNoWindow=true,UseShellExecute=false,
             RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
@@ -39,9 +39,14 @@ internal sealed partial class Desk
         start.ArgumentList.Add("-I");
         if(!includePackages)start.ArgumentList.Add("-S");
         foreach(var s in new[]{"-B","-X","utf8",file})start.ArgumentList.Add(s);
-        foreach(string k in new[]{"TEMP","TMP","TMPDIR","ANSYS_TMP","ANSYS_TMP_DIR","ANSYS_SCRATCH"})start.Environment[k]=Base+@"\runtime\Temp";
-        start.Environment["MPLCONFIGDIR"]=Base+@"\runtime\mpl";
-        start.Environment["LOCALAPPDATA"]=Base+@"\runtime";
+        bool dynamicCase = mode == DeskMode.NewDesign;
+        var temp = dynamicCase ? Services.Simulation.SolverResultArchive.RequireLocal(Path.Combine(RunsRoot, "_v4_tmp")) : TempDir;
+        Directory.CreateDirectory(temp);
+        var runtime = dynamicCase ? temp : Path.Combine(Base, "runtime");
+        Services.Simulation.SolverResultArchive.UseLocalScratch(start, temp);
+        start.Environment["MPLCONFIGDIR"]=Path.Combine(runtime, "mpl");
+        start.Environment["LOCALAPPDATA"]=runtime;
+        if (dynamicCase) start.Environment["JC_APDL_RUNS_ROOT"] = RunsRoot;
         start.Environment["PYTHONDONTWRITEBYTECODE"]="1";
         start.Environment["PYTHONIOENCODING"]="utf-8";
         foreach(string k in start.Environment.Keys.ToArray())

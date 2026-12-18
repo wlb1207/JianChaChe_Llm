@@ -29,15 +29,26 @@ def main():
     original = args.spec.read_bytes()
     request = json.loads(original)
     if args.stage in ("apdl","cad"):
-        from adaptive_layout import strict_bridge
-        _, issues = strict_bridge(request.get("bridge"))
-        if issues:
-            raise ValueError("，".join(t for _, t in issues))
+        if isinstance(request.get("outline"), dict) and "left" in request["outline"]:
+            # Explicit polylines replace the scalar web and flange dimensions.
+            from bridge_design import norm_request
+            norm_request({"bridge": request["bridge"], "outline": request["outline"]})
+        else:
+            from adaptive_layout import strict_bridge
+            _, issues = strict_bridge(request.get("bridge"))
+            if issues:
+                raise ValueError("，".join(t for _, t in issues))
     design = normalize_design(request)
     raw = design_bytes(design)
+    from design_space_contract import mapping_review
+    from design_status import MappingRequired, mapping_verdict
+    mapping = mapping_review(design)
     if args.stage == "validate":
-        print(json.dumps({"design_sha256": design_hash(design), "canonical_design": design}, ensure_ascii=False))
+        print(json.dumps({"design_sha256": design_hash(design), "canonical_design": design,
+                          "mapping": mapping, "level_c": mapping_verdict(design, mapping)}, ensure_ascii=False))
         return
+    if not mapping["apdl_geometry_passed"] or (args.stage == "cad" and mapping["native_blockers"]):
+        raise MappingRequired(design, mapping)
     if args.stage == "cad":
         from adaptive_layout import cad_blockers, CAD_REASONS
         blockers = cad_blockers(design)
@@ -53,7 +64,11 @@ def main():
     (folder / "component_schedule.json").write_text(
         json.dumps(component_schedule(design), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf8")
     b, h, t = design["chord_mm"]
+    from project_loads import bridge_wind
     spec = {"spec_id": "CUSTOM", "label": f"{b}x{h}x{t}",
+            "arm_delta_mm": design.get("arm_delta_mm", 0.),
+            "outline": design.get("outline"),  # Includes asymmetric edges and obstacles.
+            "wind_q_pa": bridge_wind(design["bridge"]),
             "chord_b_mm": b, "chord_h_mm": h, "chord_t_mm": t,
             "web_t_mm": design["web_mm"], "col70_t_mm": design["col70_mm"]}
     if design.get("material_profile"):
@@ -97,5 +112,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from design_status import MappingRequired
+    try:
+        main()
+    except MappingRequired as exc:
+        print(str(exc))
+        raise SystemExit(2) from None
 

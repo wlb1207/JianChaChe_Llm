@@ -1,16 +1,47 @@
+using System.Diagnostics;
 using System.IO;
+using LlmWpfPrototype.Services.Simulation;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using LlmWpfPrototype.Services.Design;
 namespace LlmWpfPrototype.Research.Paired;
 
-// Offline inputs pinned to this research session. No host settings are used.
+public enum DeskMode { HistoricalReplay, NewDesign }
+
+public sealed record PreviewDigest(string File, string Baseline, string? Actual)
+{
+    public bool Matches => Actual == Baseline;
+}
+
+// Only historical replay consumes the pinned evidence and the frozen Preview engine.
 internal static class PairedSource
 {
-    public const string Base=@"E:\Codex\ChatGPT\main-code-20261215";
-    public const string Python=@"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe";
-    public const string Artifact=Base+@"\artifacts\host_design_20261217";
+    private static string Configured(string name, string fallback)
+    {
+        var value = Environment.GetEnvironmentVariable(name)?.Trim();
+        var path = string.IsNullOrEmpty(value) ? fallback : value;
+        Check(Path.IsPathFullyQualified(path), "请配置绝对路径。");
+        return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+    }
+
+    public static string Base => Configured("JC_PAIRED_BASE", @"E:\Codex\ChatGPT\main-code-20261215");
+    public static string Python => Configured("JC_PYTHON_EXE", @"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe");
+    public static string Artifact => Configured("JC_PAIRED_ARTIFACT", Path.Combine(Base, @"artifacts\host_design_20261217"));
+    public static string TempDir => Configured("JC_PAIRED_TEMP", Path.Combine(Base, @"runtime\Temp"));
+    public static string RunsRoot => SolverResultArchive.RunsRoot;
+    public static string RegistryScript
+    {
+        get
+        {
+            const string relative = @"ThesisExperiments\Ch5_CrossSectionDesign";
+            string[] options = [Path.Combine(Services.AppPaths.ProjectRoot, "..", relative),
+                                Path.Combine(Sources(), @"..\..\..", relative)];
+            var root = Configured("JC_CH5_ROOT", options.FirstOrDefault(d =>
+                File.Exists(Path.Combine(d, "dynamic_case_registry.py"))) ?? options[0]);
+            return Path.Combine(root, "dynamic_case_registry.py");
+        }
+    }
     public static string Hash(Stream s)=>Convert.ToHexString(SHA256.HashData(s)).ToLowerInvariant();
     public static string Hash(string p){using var stream=File.OpenRead(p);return Hash(stream);}
     public static void Check(bool yes,string reason){if(!yes)throw new InvalidDataException(reason);}
@@ -53,12 +84,38 @@ internal static class PairedSource
         (@"template.json","485207af637b26c967cfda88caa4d3c8c91331ac3c7d2b90bdc2d905cb5b18ca"),
         (@"bridge_data\baseline_active_lines.csv","0f02afad263efda3e245a7ab5a15c97d464f079c1900848964eb557e3774484b"),
     ];
-    public static void VerifyPreview()
+    public static PreviewDigest[] AuditPreviewDigests(string? directory = null)
     {
-        foreach (var (name,digest) in Required)
-            Check(Hash(Path.Combine(PreviewHome,name)) == digest,"本地预检程序变化，请核对版本。");
-        Directory.CreateDirectory(Path.Combine(Base,@"runtime\Temp"));
+        // Do not resolve ModuleHome for v4. A Ch5-only deployment need not contain Evidence.
+        directory ??= new[] { Path.Combine(AppContext.BaseDirectory, @"Research\Paired\Preview"),
+            Path.Combine(Services.AppPaths.ProjectRoot, @"Research\Paired\Preview"),
+            Path.Combine(Sources(), "Preview") }.FirstOrDefault(Directory.Exists);
+        return Required.Select(item =>
+        {
+            string? actual = null;
+            try { if (directory is not null) actual = Hash(Path.Combine(directory, item.File)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* missing or unreadable */ }
+            var entry = new PreviewDigest(item.File, item.Hash, actual);
+            if (!entry.Matches) Trace.TraceWarning("Preview {0} expected {1}, actual {2}",
+                entry.File, entry.Baseline, entry.Actual ?? "unavailable");
+            return entry;
+        }).ToArray();
     }
+
+    public static PreviewDigest[] VerifyPreview(bool strict)
+    {
+        var entries = AuditPreviewDigests(strict ? PreviewHome : null);
+        if (strict)
+        {
+            Check(entries.All(x => x.Matches), "本地预检程序变化，请核对版本。");
+            Directory.CreateDirectory(TempDir);
+        }
+        return entries;
+    }
+
+    public static void VerifyPreview() => VerifyPreview(strict: true);
+
+    public static DynamicV4Runner CreateNewDesign() => new(VerifyPreview(strict: false));
     private static (string File,string Digest) Input(string name) => name switch
     {
         "original" => (@"Evidence\original.json","d53db2199b9671122f202882be1671c197ed4dde3c3a267b4ab585d12d6e5ead"),
@@ -69,12 +126,14 @@ internal static class PairedSource
         "mass-pairs" => (@"Evidence\mass-pairs.json","f8fa1011e130bcc6dbc6618e9ab21e5a758aa19790848cc4dfc46a28086355fe"),
         _ => throw new InvalidDataException("未登记的本地数据。")
     };
+    internal static void VerifyEvidence(string name, byte[] raw) =>
+        Check(ChatGptVehicleChoice.Hash(raw) == Input(name).Digest, "本地数据版本不符。请核对研究资料。");
+
     public static Stream Resource(string name)
     {
-        var (file, hash) = Input(name);
-        byte[] raw = File.ReadAllBytes(Path.Combine(ModuleHome(),file));
-        Check(ChatGptVehicleChoice.Hash(raw) == hash, "本地数据版本不符。请核对研究资料。");
-        return new MemoryStream(raw,false);
+        byte[] raw = File.ReadAllBytes(Path.Combine(ModuleHome(), Input(name).File));
+        VerifyEvidence(name, raw);
+        return new MemoryStream(raw, false);
     }
     public static JsonNode Read(string name)
     {
@@ -83,6 +142,7 @@ internal static class PairedSource
     }
     public static Desk Create()
     {
+        VerifyPreview();
         var original = Read("original");
         var data = Read("measured");
         var turns = Read("turns").AsArray();

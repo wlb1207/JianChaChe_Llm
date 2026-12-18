@@ -185,7 +185,9 @@ public sealed partial class MainViewModel
             "OUT_OF_SCOPE" => "超出当前检查车构型范围",
             "CLARIFICATION_REQUIRED" => "设计条件待确认",
             "LOCK_CONFLICT" => "锁定条件与可选方案冲突",
-            "INFEASIBLE_IN_TEMPLATE" => "当前对称模板内没有可行组合",
+            "INFEASIBLE_IN_TEMPLATE" or "GEOMETRY_INFEASIBLE_WITHIN_SCOPE" => "本次搜索范围内没有合格布局",
+            "MAPPING_REVIEW_REQUIRED" => "构型映射待复核",
+            "BUDGET_EXHAUSTED" => "本次搜索预算已用完",
             "GEOMETRY_MISMATCH" => "两次几何校核不一致",
             "STALE_INPUT" => "输入已变化",
             _ => "自适应选型暂停"
@@ -193,15 +195,16 @@ public sealed partial class MainViewModel
         CsVerdictDetail = message;
         CsVerdictFgHex = "#FF854D0E";
         CsVerdictBgHex = "#FFFEF9C3";
-        CsClarificationText = state == "INFEASIBLE_IN_TEMPLATE" ? "" : message;
+        var noLayout = state is "INFEASIBLE_IN_TEMPLATE" or "GEOMETRY_INFEASIBLE_WITHIN_SCOPE";
+        CsClarificationText = noLayout ? "" : message;
         _lastCrossSectionCad = null;
         _lastCrossSectionApdl = null;
         CsApdlStatusText = "当前输入尚未复核。";
         CsCadStatusText = "本次未生成三维副本。";
-        CsFaultLayerBadge = state == "INFEASIBLE_IN_TEMPLATE" ? "当前模板无解" : "需核对输入";
+        CsFaultLayerBadge = noLayout ? "本次范围无解" : "需核对输入";
         CsFaultLayerBgHex = "#FFFEF3C7";
         CsFaultLayerFgHex = "#FF92400E";
-        if (state != "INFEASIBLE_IN_TEMPLATE")
+        if (!noLayout)
         {
             CrossSectionCandidates.Clear();
             _lastSelectedCandidate = null;

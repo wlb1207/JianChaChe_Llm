@@ -3,6 +3,19 @@ from contextlib import contextmanager
 from pathlib import Path
 import msvcrt
 import time
+from threading import Event
+
+# One desktop request per Python process. Standalone jobs leave this unset.
+cancel_requested = Event()
+
+
+class SearchCancelled(Exception):
+    """Stop between steps, never interrupt an active solve or its archive receipt."""
+
+
+def check_cancelled():
+    if cancel_requested.is_set():
+        raise SearchCancelled()
 
 
 @contextmanager
@@ -15,6 +28,7 @@ def solver_execution_lock(root):
             handle.flush()
         start = time.monotonic()
         while True:
+            check_cancelled()
             handle.seek(0)
             try:
                 msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
@@ -24,6 +38,7 @@ def solver_execution_lock(root):
                     raise TimeoutError("Another project MAPDL evaluation still owns the solver lock")
                 time.sleep(.5)
         try:
+            check_cancelled()
             yield
         finally:
             handle.seek(0)

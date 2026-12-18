@@ -31,10 +31,9 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
-from fixed_span import fixed_delta, check_delta, layout_spec
+from fixed_span import fixed_delta, check_delta, layout_spec, NOMINAL_TOL_MM
+from design_space_contract import SEARCH, window
 from envelope_solver import (
-    ALLOWED_N1,
-    ALLOWED_N2,
     ARM_ANGLE_DEG,
     BASE_N1,
     BASE_N2,
@@ -67,13 +66,14 @@ JT1430_RAIL_INSTALL_LATERAL_DEV_MAX_MM = 20.0     # Clause 5.5.3.4: installed ra
 JT1430_GUARDRAIL_MIN_HEIGHT_MM = 1200.0           # Clause 6.2.2: car platform guardrail min height
 
 # Strict nominal rail gauge alignment tolerance for locked fixed-rail mode (Q01 fix)
-NOMINAL_RAIL_GAUGE_MATCH_TOL_MM = 1.0  # Floating-point / unit rounding tolerance only
+NOMINAL_RAIL_GAUGE_MATCH_TOL_MM = NOMINAL_TOL_MM  # Floating-point / unit rounding tolerance only
 
 # Unified research geometric assumptions (explicitly NOT claimed as national standards)
 DEFAULT_MIN_COLLISION_CLEARANCE_MM = 150.0
 DEFAULT_MAX_REACH_DIST_MM = 3300.0
 DEFAULT_TOWER_EDGE_MAX_GAP_MM = 1800.0
-DEFAULT_RAIL_EDGE_MARGIN_MM = 600.0  # Unified Q04 free-rail edge margin (G <= Wb - 1200 mm)
+ALLOWED_N1, ALLOWED_N2 = window()
+DEFAULT_RAIL_EDGE_MARGIN_MM = SEARCH["rail_margin_mm"]  # Unified Q04 free-rail edge margin (G <= Wb - 1200 mm)
 
 # Calibrated B-Rep geometry constants (stage1_dimension_function_20261211)
 BASELINE_CHORD_H_MM = 70.0
@@ -333,6 +333,7 @@ def solve_cross_section_v2(
     fixed_rail_match_tol_mm: float = NOMINAL_RAIL_GAUGE_MATCH_TOL_MM,
     rail_edge_margin_mm: float = DEFAULT_RAIL_EDGE_MARGIN_MM,
     allow_compensation: bool = True,
+    *, search_options=None, arm_delta_mm=0.,
 ) -> Dict[str, Any]:
     """Strict 3-state deterministic v2 solver with provenance-tagged constraints & access advisories."""
     # --- State 1: Input Completeness Check ---
@@ -421,10 +422,11 @@ def solve_cross_section_v2(
     feasible: List[Dict[str, Any]] = []
     rejected: List[Dict[str, Any]] = []
 
-    for n1 in ALLOWED_N1:
-        for n2 in ALLOWED_N2:
+    axis1, axis2 = window(search_options)
+    for n1 in axis1:
+        for n2 in axis2:
             delta=fixed_delta(n1,n2,inp) if allow_compensation else 0.0
-            car = build_car_half_geometry_v2(n1, n2, chord_h_mm=chord_h_mm, inner_delta_mm=delta)
+            car = build_car_half_geometry_v2(n1, n2, chord_h_mm=chord_h_mm, inner_delta_mm=delta, arm_delta_mm=arm_delta_mm)
             violations: List[Dict[str, Any]] = []
             advisories: List[Dict[str, Any]] = []
 
@@ -575,7 +577,7 @@ def solve_cross_section_v2(
             "status": "CANDIDATES_FOUND",
             "case_name": inp.name,
             "scope_statement": RESEARCH_SCOPE_STATEMENT_V2,
-            "evaluated_total": len(ALLOWED_N1) * len(ALLOWED_N2),
+            "evaluated_total": len(axis1) * len(axis2),
             "feasible_count": len(feasible),
             "recommended": feasible[0],
             "candidates": feasible,
@@ -593,7 +595,7 @@ def solve_cross_section_v2(
         "status": "INFEASIBLE_IN_TEMPLATE",
         "case_name": inp.name,
         "scope_statement": RESEARCH_SCOPE_STATEMENT_V2,
-        "evaluated_total": len(ALLOWED_N1) * len(ALLOWED_N2),
+        "evaluated_total": len(axis1) * len(axis2),
         "feasible_count": 0,
         "candidates": [],
         "nearest_miss": rejected[0],

@@ -152,6 +152,7 @@ def run_2d_geometry_study() -> Dict[str, Any]:
     assert sha == FROZEN_SOLVER_SHA256, f"Frozen solver hash mismatch: {sha}"
 
     # Full 30-topology intrinsic vehicle geometry grid
+    from design_space_contract import cad_record
     grid30 = []
     for n1 in es.ALLOWED_N1:
         for n2 in es.ALLOWED_N2:
@@ -165,7 +166,7 @@ def run_2d_geometry_study() -> Dict[str, Any]:
                 "lim_mid_steel_mm": round(g["rail_gauge_mm"] / 800.0, 2),
                 "lim_cant_steel_mm": round(g["cantilever_len_mm"] / 400.0, 2),
                 "est_sw_mass_kg": g["est_mass_kg"],
-                "cad_hw_verified_tier": (3 <= n1 <= 5 and 4 <= n2 <= 6),
+                "cad_hw_verified_tier": bool(cad_record(n1, n2, 0., 0., (70., 70., 5., 5., 5.))),
             })
 
     dev1 = es.BridgeCrossSectionInput(
@@ -203,9 +204,15 @@ def _extract_apdl_row(tag: str, sweep: str, spec_id: str, params: apdl.ApdlDesig
     fat = aud["fatigue_e4_gb3811"]
     eq_max = max(aud["eq_err_pct"].values())
     lc7_max = max(kr["lc7_p35_mpa"], kr["lc7_p17_mpa"], kr["lc7_p11_mpa"], kr["lc7_p18_mpa"], kr["lc7_p16_mpa"])
-    util_cant = round(kr["lc2_uytip_mm"] / lims["lim_cant_mm"], 4)
-    util_mid = round(kr["lc2_uymid_mm"] / lims["lim_mid_mm"], 4)
-    util_stress = round(kr["lc2_smain_mpa"] / lims["s_allow_lc2_mpa"], 4)
+    stiffness = aud.get("static_stiffness")
+    # Historical CSVs have LC5 windows only. Never substitute a combined LC2 value.
+    cant, mid = ((stiffness["cant_mm"], stiffness["mid_mm"]) if stiffness else
+                 (abs(kr["lc5_uytip_mm"]), abs(kr["lc5_uymid_mm"])))
+    util_cant = round(cant / (stiffness["cant_limit_mm"] if stiffness else lims["lim_cant_mm"]), 4)
+    util_mid = round(mid / (stiffness["mid_limit_mm"] if stiffness else lims["lim_mid_mm"]), 4)
+    combos = aud.get("stress_combinations")
+    util_stress = round(max(v["peak_mpa"]/v["limit_mpa"] for v in combos.values()) if combos else
+                        kr["lc2_smain_mpa"] / lims["s_allow_lc2_mpa"], 4)
     util_lc7 = round(lc7_max / lims["dk_allow_mpa"], 4)
     util_fat = round(1.0 / max(0.01, fat["nf_k4"]), 4)
     util_modal = round(1.0 / max(0.01, kr["f_mode1_hz"]), 4) if kr["f_mode1_hz"] > 0 else 0.0
@@ -240,6 +247,8 @@ def _extract_apdl_row(tag: str, sweep: str, spec_id: str, params: apdl.ApdlDesig
         "lc2_uymid_mm": kr["lc2_uymid_mm"],
         "lim_mid_mm": lims["lim_mid_mm"],
         "lc5_uytip_mm": kr["lc5_uytip_mm"],
+        "stiffness_basis": "LC5_FIXED" if stiffness else "LEGACY_LC5_WINDOW",
+        "lc5_cant_mm": cant, "lc5_mid_mm": mid,
         "lc2_smain_mpa": kr["lc2_smain_mpa"],
         "lc4_smain_mpa": kr["lc4_smain_mpa"],
         "lc7_max_mpa": round(lc7_max, 2),
@@ -287,7 +296,7 @@ def run_or_reuse_apdl(
         raise RuntimeError(f"ANSYS failed on {tag}: errors={res.get('ansys_errors')}, stdout={res.get('stdout','')[-500:]}")
     kr = res["audit"]["key_responses"]
     fat = res["audit"]["fatigue_e4_gb3811"]
-    print(f"    -> DONE {dt:.1f}s | 0Err/{res['ansys_warnings']}Warn | mass={kr['mass_tot_kg']:.1f}kg | UY={kr['lc2_uytip_mm']:.3f}/{res['audit']['limits']['lim_cant_mm']:.3f}mm | S={kr['lc2_smain_mpa']:.1f}MPa | F1={kr['f_mode1_hz']:.3f}Hz | nfK4={fat['nf_k4']:.2f} | pass={res['audit']['overall_pass']}", flush=True)
+    print(f"    -> DONE {dt:.1f}s | 0Err/{res['ansys_warnings']}Warn | mass={kr['mass_tot_kg']:.1f}kg | LC5 UY={res['audit']['static_stiffness']['cant_mm']:.3f}/{res['audit']['limits']['lim_cant_mm']:.3f}mm | S={kr['lc2_smain_mpa']:.1f}MPa | F1={kr['f_mode1_hz']:.3f}Hz | nfK4={fat['nf_k4']:.2f} | pass={res['audit']['overall_pass']}", flush=True)
     return _extract_apdl_row(tag, sweep, spec_id, params, audit_path, res)
 
 

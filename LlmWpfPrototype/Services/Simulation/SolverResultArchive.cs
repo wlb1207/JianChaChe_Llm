@@ -86,41 +86,7 @@ internal static class SolverResultArchive
         try
         {
             var (exit, data) = await InvokeAsync(folder, Script, arguments).ConfigureAwait(false);
-            if (!data.TryGetProperty("pending", out var pending)) return deferred;
-            var caseNote = "";
-            if (submitting)
-            {
-                if (!data.TryGetProperty("case_unconfirmed", out var unknown) || unknown.GetInt32() != 0)
-                    return deferred;
-                var remaining = data.GetProperty("case_pending").GetInt32();
-                var archived = data.GetProperty("case_archived").GetInt32();
-                if (remaining < 0 || archived < 0 ||
-                    data.GetProperty("case_registered").GetInt32() != (long)remaining + archived)
-                    return deferred;
-                if (remaining == 0)
-                {
-                    var note = archived > 0 ? "大文件已归档至 WLB。" : "";
-                    return pending.GetInt32() == 0 ? note : note + $"另有 {pending.GetInt32()} 个文件待归档。请查看归档记录。";
-                }
-                caseNote = $"本次已归档 {archived} 个文件，待归档 {remaining} 个。";
-            }
-            if (pending.GetInt32() > 0)
-            {
-                var help = (data.TryGetProperty("reason", out var reason) ? reason.GetString() : "") switch
-                {
-                    "offline" => "请将 WLB 接回 F 盘后点击“补归档”。",
-                    "busy" => "归档程序正在使用中，请稍后补归档。",
-                    "reserve" => "请补充原路径链接后重试，操作见归档说明。",
-                    "space" => "WLB 空间不足，请腾出空间后补归档。",
-                    "review" => "请在“归档记录”核对原文件及求解日志。",
-                    _ => "点击“补归档”可处理剩余文件。"
-                };
-                return $"{caseNote}E 盘共有 {pending.GetInt32()} 个文件待归档。{help}";
-            }
-            if (exit != 0) return deferred;
-            var count = data.GetProperty("archived").GetInt32();
-            if (submitting) return deferred;
-            return count == 0 ? "没有待归档文件。" : $"已将 {count} 个文件补归档至 WLB。";
+            return DescribeReceipt(data, submitting, exit, deferred);
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException
             or System.ComponentModel.Win32Exception or UnauthorizedAccessException or JsonException
@@ -129,6 +95,49 @@ internal static class SolverResultArchive
             Trace.TraceWarning("ANSYS archive deferred ({0}).", ex.GetType().Name);
             return deferred;
         }
+    }
+
+    // Python Ch5 already submitted this job. Describe the bound receipt without re-submitting it.
+    internal static string DescribeSubmission(JsonElement data) =>
+        DescribeReceipt(data, true, 0, "本次归档登记未确认，请保留 E 盘算例，核对求解日志和归档记录。");
+
+    private static string DescribeReceipt(JsonElement data, bool submitting, int exit, string deferred)
+    {
+        if (!data.TryGetProperty("pending", out var pending)) return deferred;
+        var caseNote = "";
+        if (submitting)
+        {
+            if (!data.TryGetProperty("case_unconfirmed", out var unknown) || unknown.GetInt32() != 0)
+                return deferred;
+            var remaining = data.GetProperty("case_pending").GetInt32();
+            var archived = data.GetProperty("case_archived").GetInt32();
+            if (remaining < 0 || archived < 0 ||
+                data.GetProperty("case_registered").GetInt32() != (long)remaining + archived)
+                return deferred;
+            if (remaining == 0)
+            {
+                var note = archived > 0 ? "大文件已归档至 WLB。" : "";
+                return pending.GetInt32() == 0 ? note : note + $"另有 {pending.GetInt32()} 个文件待归档。请查看归档记录。";
+            }
+            caseNote = $"本次已归档 {archived} 个文件，待归档 {remaining} 个。";
+        }
+        if (pending.GetInt32() > 0)
+        {
+            var help = (data.TryGetProperty("reason", out var reason) ? reason.GetString() : "") switch
+            {
+                "offline" => "请将 WLB 接回 F 盘后点击“补归档”。",
+                "busy" => "归档程序正在使用中，请稍后补归档。",
+                "reserve" => "请补充原路径链接后重试，操作见归档说明。",
+                "space" => "WLB 空间不足，请腾出空间后补归档。",
+                "review" => "请在“归档记录”核对原文件及求解日志。",
+                _ => "点击“补归档”可处理剩余文件。"
+            };
+            return $"{caseNote}E 盘共有 {pending.GetInt32()} 个文件待归档。{help}";
+        }
+        if (exit != 0) return deferred;
+        var count = data.GetProperty("archived").GetInt32();
+        if (submitting) return deferred;
+        return count == 0 ? "没有待归档文件。" : $"已将 {count} 个文件补归档至 WLB。";
     }
 
     private const string CatalogScript = @"Research\Storage\archive_catalog.py";

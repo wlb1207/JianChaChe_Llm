@@ -162,7 +162,7 @@ class ContractChecks(unittest.TestCase):
         def decide(*args):
             return {"action":"DECLARE_INFEASIBLE"}, {}
         result = run_search(bridge(),4,6,"S0","unused","regression",decide,evaluation_budget=2,evaluator=evaluate)
-        self.assertEqual(result["status"],"NO_FEASIBLE_CANDIDATE_WITHIN_BUDGET")
+        self.assertEqual(result["status"],"BUDGET_EXHAUSTED")
         self.assertTrue(any(v["code"]=="UNSUPPORTED_INFEASIBILITY_DECLARATION" for v in result["proposal_violations"]))
 
     def test_v2_q01_fixed_rail_does_not_misuse_50mm_adaptability_as_gauge_tolerance(self):
