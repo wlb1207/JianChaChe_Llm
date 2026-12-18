@@ -105,8 +105,10 @@ class GeometryTests(OfflineCase):
         k[i-1] = (k[j-1][0]-1, *k[i-1][1:])
         with self.assertRaisesRegex(RuntimeError, "Folded"):
             kernel.audit_stringers(k, edges)
-        p = apdl.ApdlDesignParams(upper_b=80, upper_h=80, lower_b=80, lower_h=80, arm_delta_mm=-67.74)
-        with self.assertRaisesRegex(ValueError, "Lower chord backtracking"):
+        # A finite change of station order is mapped. A sub-0.6 mm
+        # residual at the transverse seat still requires explicit review.
+        p = apdl.ApdlDesignParams(arm_delta_mm=-75.6)
+        with self.assertRaisesRegex(ValueError, "P20 and first upright"):
             apdl.generate_apdl_macro(p, self.root / "rejected.mac")
         self.assertFalse((self.root / "rejected.mac").exists())
 

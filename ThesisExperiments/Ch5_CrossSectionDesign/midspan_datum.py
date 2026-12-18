@@ -78,10 +78,11 @@ def midspan_seats(parts,interference):
     return dict(end_members=rows,issues=sorted(issues),reference='Truss 1 P20 vs P33, P29 and P35, local axes 45:28. Research diagnostic only.')
 
 def from_receipt(audit):
+    from design_contract import isolated_model
     root=Path(audit["design_file"]).resolve().parent
     assembly=root/"总装配"/"总装配体.SLDASM"
     evidence=(root/'placement_evidence'/'adaptive_body_extremes.tsv').resolve()
-    if root.parent!=Path(r"E:\SolidWorks_CAD_Workspace\models").resolve() or not evidence.is_relative_to(root):
+    if not isolated_model(root) or not evidence.is_relative_to(root):
         raise ValueError("Missing isolated evidence")
     rows=evidence.read_text(encoding='utf16').splitlines()
     if not rows or rows[0]!='DOCUMENT\t'+str(assembly) or rows[-1]!='COMPLETE\t1':

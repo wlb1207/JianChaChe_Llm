@@ -90,28 +90,32 @@ def candidate_layouts(bridge, spec, *, compensation=True, only=None, search_opti
     opts = dict(search_options or {})
     if only:
         opts.update(n1=only[0], n2=only[1])
-    if not (outline or arm):
+    flat = spec.get("custom_outer_flat_mm",0.)
+    offset = spec.get("portal7_offset_mm",0.)
+    if not (outline or arm or flat or offset):
         return solve_cross_section(bridge, chord_h_mm=height, allow_compensation=compensation,
                                    search_options=opts)
 
     from itertools import product
     from bridge_design import car_for, norm_request, score_geometry, section_geometry
     from fixed_span import fixed_delta, layout_spec
-    req = norm_request({"bridge": asdict(bridge), "outline": outline, "options": {"arm_mm": arm}})
+    req = norm_request({"bridge": asdict(bridge), "outline": outline,
+                        "options": {"arm_mm":arm, "custom_outer_flat_mm":flat}})
     shape = section_geometry(req["bridge"], req.get("outline"))
     rows, failed = [], []
     if 1800 <= bridge.walkway_to_soffit_mm <= 2200 and bridge.rated_load_kn >= 15:
         for a, b in product(*space.window(opts)):
             delta = fixed_delta(a, b, bridge) if compensation else 0.
-            car = car_for(dict(n1=a, n2=b, arm_mm=arm, inner_delta_mm=delta), chord_h_mm=height)
+            car = car_for(dict(n1=a, n2=b, arm_mm=arm, inner_delta_mm=delta,custom_outer_flat_mm=flat,portal7_offset_mm=offset), chord_h_mm=height)
             review = score_geometry(req, shape, car)
             if bridge.rail_mode == "fixed":
                 diff = abs(car["rail_gauge_mm"] - bridge.rail_gauge_mm)
-                if diff > 1e-6:
+                if diff > space.APDL["nominal_tolerance_mm"]:
                     review["errors"].append(dict(code="GAUGE_CONFIRMATION", excess_mm=diff))
             gap = review["clearance_mm"]
             side = review["sides"][review["critical_side"]]
             row = dict(review, n1=a, n2=b, arm_delta_mm=arm, chord_h_mm=height,
+                       custom_outer_flat_mm=flat, **({"portal7_offset_mm":offset} if offset else {}),
                        rail_gauge_mm=car["rail_gauge_mm"], fixed_span=layout_spec(a, b, delta),
                        min_clearance_mm=gap, clearance_point_bridge_mm=side["bridge_pt"],
                        clearance_point_car_mm=side["car_pt"], violations=review["errors"],
@@ -217,6 +221,16 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
         random.Random(seed).shuffle(order)
     start = time.perf_counter()
 
+    def with_plate(spec_id, plate_id):
+        spec = dict(by_id[spec_id])
+        if plate_id and plate_id in plate_by_id:
+            plate=plate_by_id[plate_id]
+            spec["plate_option"]=plate
+            if spec.get("material_profile"):
+                from joint_candidates import profile_for
+                spec=profile_for(spec,plate)
+        return spec
+
     def refresh_best():
         feasible_rows = [h for h in history if h.get("feasible")]
         result["best"] = min(feasible_rows, key=lambda h: h.get("mass_kg", float("inf"))) if feasible_rows else None
@@ -226,9 +240,7 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
         if pending_spec is not None and layout_valid and len(history) < evaluation_budget:
             if progress:
                 progress(f"校核 ({n1},{n2}) {pending_spec}，候选 {len(history)+1}/{evaluation_budget}")
-            spec_payload = dict(by_id[pending_spec])
-            if pending_plate and pending_plate in plate_by_id:
-                spec_payload["plate_option"] = plate_by_id[pending_plate]
+            spec_payload = with_plate(pending_spec,pending_plate)
             record = evaluator(bridge, n1, n2, spec_payload, run_root, f"{tag}_{n1}_{n2}_{pending_spec}")
             record.setdefault("n1", n1)
             record.setdefault("n2", n2)
@@ -450,11 +462,12 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
     layout = next((r for r in geometry["candidates"] if (r["n1"],r["n2"]) ==
                    (chosen.get("n1",n1),chosen.get("n2",n2))), geometry["recommended"])
     spec_id = chosen.get("spec_id",initial_spec)
-    reviewed_spec = by_id[spec_id]
+    reviewed_spec = with_plate(spec_id,chosen.get("plate_id"))
     if "by_height" in layout:
-        detail=layout["by_height"].get(str(float(reviewed_spec["chord_h_mm"])),{})
+        detail=layout.get("by_spec",{}).get(spec_id,layout["by_height"].get(str(float(reviewed_spec["chord_h_mm"])),{}))
         layout=dict(layout,**detail)
-    layout=dict(layout,spec_id=spec_id,portal7_gap_mm=space.PORTAL_Y-reviewed_spec.get("chord_h_mm",70.))
+    gap = space.PORTAL_Y+reviewed_spec.get("portal7_offset_mm",0.)-reviewed_spec.get("chord_h_mm",70.)
+    layout=dict(layout,spec_id=spec_id,portal7_gap_mm=gap)
     codes = []
     if result["outcome_state"] == "CLARIFICATION_REQUIRED" or mass_mode == "pending":
         status = level.INPUT_INCOMPLETE
@@ -476,7 +489,10 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
     if layout["portal7_gap_mm"]<0:
         codes.append("PORTAL7_OFFSET_REQUIRED")
     if reviewed_spec.get("material_profile"):
-        codes.append("CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED")
+        witness=space.material_witness(bridge,layout["n1"],layout["n2"],reviewed_spec)
+        if not witness:
+            codes.append("CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED")
+        result["cad_material_witness"]=witness
     result.update(level.verdict(status, codes, searched, layout))
     if result["outcome_state"] == level.MECHANICS_FAILED:
         result["outcome_state"] = status
@@ -490,5 +506,5 @@ def run_search(bridge, n1, n2, initial_spec, run_root, tag, decision_provider=No
     result["elapsed_seconds"] = round(time.perf_counter() - start, 3)
     if result["best"]:
         best = result["best"]
-        result["frozen_design"] = freeze_design_json(bridge, best["n1"], best["n2"], by_id[best["spec_id"]])
+        result["frozen_design"] = freeze_design_json(bridge, best["n1"], best["n2"], reviewed_spec)
     return result

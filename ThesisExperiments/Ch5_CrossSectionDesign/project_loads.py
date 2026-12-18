@@ -40,6 +40,8 @@ def candidate_params(n1, n2, spec, live_kn, measured_webs):
         n1=n1, n2=n2, **dims, web_t=spec["web_t_mm"], col70_t=spec["col70_t_mm"],
         inner_delta_mm=spec.get("inner_delta_mm", 0.0),
         arm_delta_mm=spec.get("arm_delta_mm", 0.0),
+        custom_outer_flat_mm=spec.get("custom_outer_flat_mm", 0.0),
+        portal7_offset_mm=spec.get("portal7_offset_mm",0.),
         live_total_n=live_kn * 1000.0, wind_q_pa=wind_pa(spec.get("wind_q_pa")),
         material_profile=spec.get("material_profile"),
         do_modal=1, modal_prestress=1, do_fatigue=1, measured_web_override=measured_webs,

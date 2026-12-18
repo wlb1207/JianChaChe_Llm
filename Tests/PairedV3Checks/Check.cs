@@ -27,9 +27,13 @@ internal static partial class Probe
 {
     const string Home=@"E:\Codex\ChatGPT\main-code-20261215\artifacts\host_design_20261217\v3_source_checks";
     static readonly bool CheckWlb=Environment.GetEnvironmentVariable("JC_PAIRED_WLB_CHECK")=="1";
+    // Optional fresh evidence directory for an offline section-lab run.
+    // Keep earlier screenshots intact without enabling the WLB retry test.
     static readonly string Output=CheckWlb
         ? Path.Combine(Home,"archive_checks",DateTime.Now.ToString("yyyyMMdd_HHmmss")+"_"+Guid.NewGuid().ToString("N")[..6])
-        : Path.Combine(Home,"ui");
+        : Environment.GetEnvironmentVariable("JC_PAIRED_UI_OUTPUT") is { Length: > 0 } destination
+            ? Path.Combine(Path.GetFullPath(destination), Guid.NewGuid().ToString("N"))
+            : Path.Combine(Home,"ui");
     static readonly List<string> Tests=new();
     static readonly bool SolveOne=Environment.GetEnvironmentVariable("JC_PAIRED_REAL_RECHECK")=="302-plate100";
     static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));

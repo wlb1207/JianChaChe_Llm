@@ -128,7 +128,8 @@ def _indices(haystack, needles):
 def _mesh(rst):
     import numpy as np
     elems = rst.mesh.elem
-    _require(all(e[1] in (1, 2, 3) for e in elems), "Unexpected element type")
+    _require(all(e[1] in (1, 2, 3, 4) for e in elems), "Unexpected element type")
+    links=[e[:11] for e in elems if e[1]==4]
     beams, masses, shells = (np.asarray([e[:size] for e in elems if e[1] == kind], int)
                               for kind, size in ((1, 12), (2, 11), (3, 14)))
     ids, xyz = rst.mesh.nnum, rst.mesh.nodes
@@ -142,12 +143,67 @@ def _mesh(rst):
     area = aa + ab
     _require((area > 0).all(), "Degenerate shell")
     centers = ((a+b+c)*aa[:, None]+(a+c+d)*ab[:, None])/(3*area[:, None])
-    return dict(ids=ids, xyz=xyz, beams=beams, masses=masses, shells=shells, ends=ends, area=area,
+    return dict(ids=ids, xyz=xyz, links=links, beams=beams, masses=masses, shells=shells, ends=ends, area=area,
                 normal=(first+second)/area[:, None], centers=centers, corners=corners, secs=rst.section_data)
+
+
+def mass_attachments(mesh):
+    """R22..25 must sit on physical I/J nodes. R26 is checked separately at its offset."""
+    import numpy as np
+    ends=np.unique(mesh["beams"][:,10:12])
+    mass=mesh["masses"]
+    report={}
+    for real in (22,23,24,25):
+        ids=mass[mass[:,2]==real,10]
+        bad=np.setdiff1d(ids,ends)
+        report[str(real)]=dict(count=len(ids),off_beam=bad.tolist(),duplicates=len(ids)-len(np.unique(ids)))
+    return report
+
+
+def beam_properties(mesh, p, *, enforce=True):
+    """Independent area and centroidal inertia check using the RST library.
+
+    Slots 6, 11 and 13 are A, Iyy and Izz in the release-18 beam record.
+    Derive both diagonal walls from the projected void, independently of
+    the order in SECDATA. Older inputs can be diagnosed without admission.
+    """
+    def hollow(a,b,u,v):
+        return (a*b-u*v, (a*b**3-u*v**3)/12., (b*a**3-v*u**3)/12.)
+
+    present=set(map(int,mesh["beams"][:,3]))
+    expected={}
+    for sec,h,b,t in ((11,p.upper_h,p.upper_b,p.upper_t),(12,p.lower_h,p.lower_b,p.lower_t)):
+        h,b,t=(round(v,3) for v in (h,b,t))
+        expected[sec]=hollow(h,b,h-2*t,b-2*t)
+    _require({11,12}<=present, "Missing chord sections")
+    if p.measured_web_override:
+        _require({21,22}<=present, "Missing oblique web sections")
+        if p.inner_delta_mm:
+            _require(23 in present,"Missing interior diagonal section")
+        factors={21:math.cos(math.radians(27)),22:math.cos(math.radians(12))}
+        if 23 in present:
+            slope=(.781771640551496/1.53431323465237)*(1+p.inner_delta_mm/1050.)
+            factors[23]=1/math.hypot(1.,slope)
+        void=50.-2*p.web_t
+        for sec,co in factors.items():
+            expected[sec]=hollow(50.*co,50.,void*co,void)
+    result={}
+    for sec,reference in expected.items():
+        actual=tuple(float(mesh["secs"][sec][i]) for i in (6,11,13))
+        errors=[abs(a-b)/b for a,b in zip(actual,reference)]
+        passed=all(math.isfinite(e) and e<1.e-7 for e in errors)
+        _require(passed or not enforce,f"RST area or second moment mismatch, SEC{sec}: {actual} vs {reference}")
+        result[str(sec)]=dict(rst_area_mm2=actual[0],expected_area_mm2=reference[0],
+                rst_iyy_izz_mm4=list(actual[1:]),expected_iyy_izz_mm4=list(reference[1:]),
+                max_relative_error=max(errors),passed=passed)
+    return result
 
 
 def _ledger(mesh, p):
     import numpy as np
+    attachments=mass_attachments(mesh)
+    _require(all(not r["off_beam"] and not r["duplicates"] for r in attachments.values()),
+             "MASS21 requires unique beam I/J attachment nodes: "+str(attachments))
     sections, by_domain = {}, {}
     moment = np.zeros(3)
 
@@ -181,7 +237,12 @@ def _ledger(mesh, p):
     end = .013015*(p.t_plate_mid/4 if not p.material_profile and ratio < .5 else 1.)
     for real in np.unique(masses[:, 2]):
         nodes = masses[masses[:, 2] == real, 10]
-        kg = {22: inc, 23: inc, 24: end, 25: end}[real]*1000
+        if real==26:
+            # Independent slot subtraction. Check positions separately against the RST.
+            area=120.*180.-2.*(22.*18.+math.pi*11.**2)
+            kg=len(nodes)*area*p.portal7_offset_mm*p.truss_rho*1000
+        else:
+            kg = {22: inc, 23: inc, 24: end, 25: end}[real]*1000
         add("R"+str(real), "MASS21", np.full(len(nodes), kg/len(nodes)), mesh["xyz"][_indices(mesh["ids"], nodes)])
     total = sum(v["mass_kg"] for v in sections.values())
     return dict(cad_total_kg=None, suspended_net_kg=None, fea_kg=total, unmapped_residual_kg=None,
@@ -268,7 +329,8 @@ def _reactions(rst, index, mesh, meta):
     values, ids, dofs = rst.nodal_reaction_forces(index)
     nodes = np.unique(ids)
     xyz = mesh["xyz"][_indices(mesh["ids"], nodes)]
-    expected = [(meta[f"x_pin_{side}_mm"], 0, z) for z in PLANES for side in ("l", "r")]
+    expected = (meta["portal7"]["supports_mm"] if meta.get("portal7") else
+                [(meta[f"x_pin_{side}_mm"], 0, z) for z in PLANES for side in ("l", "r")])
     _require(len(nodes) == 4 and all(min(math.dist(t, x) for x in xyz) < .02 for t in expected)
              and np.isfinite(values).all() and np.isin(dofs, range(1, 7)).all(), "Invalid RST supports")
     sums, pins = np.zeros(6), []
@@ -401,7 +463,14 @@ def _audit(rst, folder, meta, metrics, p, bridge):
              and len(rst.time_values) == len(order) and np.allclose(rst.time_values, times, atol=1e-7, rtol=0),
              "Unexpected static RST result sets")
     mesh = _mesh(rst)
-    ledger = _ledger(mesh, p)
+    properties = {}
+    if "oblique_web_basis" in meta:
+        _require(meta["oblique_web_basis"]=="HREC_projected_outer_and_inner_v2","Unknown web basis")
+        properties = dict(beam_properties=beam_properties(mesh,p),mass_attachments=mass_attachments(mesh))
+    from portal_fea import check_links, check_displacement
+    offsets=check_links(mesh,meta,p)
+    from mass_accounts import from_frozen
+    ledger = from_frozen(folder,p,_ledger(mesh,p))
     ledger["error_kg"] = ledger["fea_kg"]-metrics["mass_tot_kg"]
     _require(abs(ledger["error_kg"]) < .001, "Mass ledger mismatch")
     patches = _patches(mesh, plan)
@@ -448,6 +517,8 @@ def _audit(rst, folder, meta, metrics, p, bridge):
         records[name] = dict(index=index, reactions=reaction.tolist(), supports=pins, applied=total.tolist(),
             live_and_wind=live.tolist(), by_zone=zones, residual=residual.tolist(), incremental_residual=(actual+live).tolist(),
             delta_rfy_n=float(actual[1]), points=points, ems=stress, max_u_error_mm=float(max(diffs)))
+        if offsets:
+            records[name]["offset_check"]=check_displacement(offsets,nodes,raw)
 
     for first, second in (("LC2", "LC9"), ("LC8", "LC10"), ("LC2", "LC8"), ("LC9", "LC10")):
         if second not in records:
@@ -475,7 +546,7 @@ def _audit(rst, folder, meta, metrics, p, bridge):
         max_ems_error_mpa=max(r["ems"]["abs_error_mpa"] for r in records.values()),
         ems_indices=list(EMS), main_sections=list(MAIN), steps=records, contrasts=contrasts,
         wind_faces=faces, roof_pairs=roof_count, patches=patches, end_nodes_center_mm=ends,
-        fixed_stations=_fixed_stations(records, ids[beam], disp), mass=ledger, clearance=clearance)
+        fixed_stations=_fixed_stations(records, ids[beam], disp), mass=ledger, clearance=clearance, **properties)
 
 
 def audit_rst(path, meta, metrics, params, bridge=None):

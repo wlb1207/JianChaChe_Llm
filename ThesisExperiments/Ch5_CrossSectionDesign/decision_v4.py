@@ -69,7 +69,7 @@ def build_view(catalog,ctx):
                      density_kg_m3=card["densityKgPerM3"],limit_mpa=card["allowableComboAMpa"],
                      min_walkway_mm=card["minWalkwayPlateMm"])
     ss={k:{v:specs[k][v] for v in ("chord_b_mm","chord_h_mm","chord_t_mm","web_t_mm","col70_t_mm",
-             "chord_Ix_cm4","chord_area_mm2") if v in specs[k]} for k in sorted(used_s)}
+             "chord_Ix_cm4","chord_area_mm2","portal7_offset_mm","chord_linear_mass_kg_m") if v in specs[k]} for k in sorted(used_s)}
     targets=(history[-1]["issues"] or ["LIGHTEN"]) if history else ["GEOMETRY"]
     shape=[]
     for row in ctx["available_feasible_layouts"]:

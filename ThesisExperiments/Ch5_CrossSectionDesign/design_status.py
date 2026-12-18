@@ -28,6 +28,8 @@ def witness(row):
     if point is not None:
         point = [(-1 if side == "left" else 1)*point[0], point[1]]
     return dict(n1=row["n1"], n2=row["n2"], spec=row.get("spec", row.get("spec_id")),
+                **({"custom_outer_flat_mm":row["custom_outer_flat_mm"],"topology_tag":"custom_outer_flat"}
+                   if row.get("custom_outer_flat_mm") else {}),
                 arm_delta_mm=row.get("arm_mm", row.get("arm_delta_mm", 0.)),
                 rail_gauge_mm=row.get("rail_mm", row.get("rail_gauge_mm")),
                 min_clearance_mm=row.get("clearance_mm", row.get("min_clearance_mm")),
@@ -65,7 +67,11 @@ def suggestions(row, codes):
         actions.append(dict(action="VERIFY_HANGER_AND_STIFFENER", gauge_mm=(row or {}).get("rail_mm",
                             (row or {}).get("rail_gauge_mm")), required_edge_margin_mm=SEARCH["rail_margin_mm"]))
     if "PORTAL7_OFFSET_REQUIRED" in codes and row and "portal7_gap_mm" in row:
-        actions.append(dict(action="OFFSET_PORTAL7", minimum_offset_mm=-row["portal7_gap_mm"]))
+        from portal_interface import offset_for
+        from design_space_contract import PORTAL_Y
+        needed=max(0.,-row["portal7_gap_mm"])
+        actions.append(dict(action="OFFSET_PORTAL7", minimum_offset_mm=needed,
+                            design_offset_mm=offset_for(PORTAL_Y+row.get("portal7_offset_mm",0.)+needed)))
     if "LANDING_RADIUS_REVIEW" in codes and row:
         actions.append(dict(action="VERIFY_LANDING_TARGET",
                             minimum_radial_gain_mm=-row["radial_margin_mm"]))
@@ -127,7 +133,8 @@ def mapping_verdict(design, mapping):
     a, b = design["n1"], design["n2"]
     arm = design.get("arm_delta_mm", 0.)
     delta = design.get("fixed_span", {}).get("inner_delta_mm", 0.)
-    row = dict(n1=a, n2=b, arm_mm=arm, inner_delta_mm=delta, rail_mm=1050*a+2*delta)
+    row = dict(n1=a, n2=b, arm_mm=arm, inner_delta_mm=delta, rail_mm=1050*a+2*delta,
+               **{k:design[k] for k in ("custom_outer_flat_mm","portal7_offset_mm") if k in design})
     try:
         req = norm_request(dict(bridge=design["bridge"], outline=design.get("outline")))
         car = car_for(row, chord_h_mm=design["chord_mm"][1])
@@ -178,10 +185,10 @@ def joint_verdict(result, searched, specs, bridge):
         status = MAPPING_REVIEW_REQUIRED
     if record:
         item = specs[record["spec_id"]]
-        nearest["portal7_gap_mm"] = PORTAL_Y-item["chord_h_mm"]
+        nearest["portal7_gap_mm"] = PORTAL_Y+item.get("portal7_offset_mm",0.)-item["chord_h_mm"]
         if nearest["portal7_gap_mm"] < 0:
             codes.append("PORTAL7_OFFSET_REQUIRED")
-        if item.get("material_profile"):
+        if item.get("material_profile") and not record.get("cad_material_witness"):
             codes.append("CAD_MATERIAL_AND_THICKNESS_READBACK_REQUIRED")
     if bridge.rail_mode == "free":
         codes.append("FREE_RAIL_MOUNTING_REVIEW")

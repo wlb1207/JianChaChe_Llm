@@ -80,9 +80,11 @@ class SectionTests(unittest.TestCase):
         self.assertEqual(p40["inner_delta_mm"],-100.0)
         p435=self.solve(request(rail_gauge_mm=4350),"MODEL_CANDIDATE")["component_schedule"]
         self.assertEqual(p435["rail_bays_mm"],[1050,1125,1125,1050])
-        r=self.solve(request(rail_gauge_mm=4200.5),"ANALYSIS_ONLY")
+        r=self.solve(request(rail_gauge_mm=4200.5),"MODEL_CANDIDATE")
         self.assertEqual(r["component_schedule"]["rail_target_mm"],4200.5)
-        self.assertIn("GAUGE_CONFIRMATION",r["selected"]["cad_blockers"])
+        self.assertEqual(r["component_schedule"]["inner_delta_mm"],.25)
+        self.assertEqual(r["component_schedule"]["rail_generated_mm"],4200.5)
+        self.assertNotIn("GAUGE_CONFIRMATION",r["selected"]["cad_blockers"])
         self.solve(request(rail_gauge_mm=2200),"INFEASIBLE_IN_TEMPLATE")
         self.solve(request(rail_mode="free"),"INPUT_INCOMPLETE")
 

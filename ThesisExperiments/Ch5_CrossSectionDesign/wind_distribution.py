@@ -18,7 +18,7 @@ def face_factors(direction):
     return (1., .70) if direction == 1 else (-.70, -1.)
 
 
-def schedule(p, kps, lines):
+def schedule(p, kps, lines, *, precision=(3,3,3)):
     """First moments from the unmeshed line endpoints as emitted by the K commands."""
     widths = nominal_widths(p)
     planes = {}
@@ -26,7 +26,7 @@ def schedule(p, kps, lines):
         groups = defaultdict(list)
         area = mx = my = 0.
         for lid, (i, j, sec, _) in enumerate(lines, 1):
-            a, b = (tuple(round(v, 3) for v in kps[n-1]) for n in (i, j))
+            a, b = (tuple(round(v, k) for v,k in zip(kps[n-1],precision,strict=True)) for n in (i, j))
             if max(abs(a[2]-z), abs(b[2]-z)) > .01:
                 continue
             width = widths.get(sec, 0.)

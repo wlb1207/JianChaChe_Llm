@@ -15,6 +15,18 @@ CAD = Path(r"E:\SolidWorks_CAD_Workspace\models\generate_car.py")
 EXPORTS = Path(r"E:\SolidWorks_CAD_Workspace\exports\oem_span_v1")
 
 
+def analysis_spec(design, figures=False):
+    """Use the same dimensions and eccentricity for layout, cache identity and APDL."""
+    from project_loads import bridge_wind
+    b, h, t = design["chord_mm"]
+    return dict(spec_id="CUSTOM", label=f"{b}x{h}x{t}", outline=design.get("outline"),
+                arm_delta_mm=design.get("arm_delta_mm", 0.), wind_q_pa=bridge_wind(design["bridge"]),
+                portal7_offset_mm=design.get("portal7_offset_mm", 0.),
+                chord_b_mm=b, chord_h_mm=h, chord_t_mm=t, web_t_mm=design["web_mm"],
+                col70_t_mm=design["col70_mm"], export_figures=figures,
+                **({"material_profile": design["material_profile"]} if design.get("material_profile") else {}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["cad", "apdl", "validate"])
@@ -40,7 +52,7 @@ def main():
                 raise ValueError("，".join(t for _, t in issues))
     design = normalize_design(request)
     raw = design_bytes(design)
-    from design_space_contract import mapping_review
+    from design_space_contract import mapping_review, study_native
     from design_status import MappingRequired, mapping_verdict
     mapping = mapping_review(design)
     if args.stage == "validate":
@@ -54,7 +66,12 @@ def main():
         blockers = cad_blockers(design)
         if blockers:
             raise ValueError("；".join(CAD_REASONS[c] for c in blockers))
-        if (CAD.parent/args.tag).exists() or (EXPORTS/f"{args.tag}_audit.json").exists():
+        from wave2c_native import ROOT
+        managed = study_native(design)
+        if managed and (len(args.tag) > 40 or Path(args.tag).is_reserved()):
+            raise ValueError("Invalid native batch ID")
+        if ((CAD.parent/args.tag).exists() or (EXPORTS/f"{args.tag}_audit.json").exists()
+                or (ROOT/args.tag).exists() or (ROOT/f"{args.tag}_audit.json").exists()):
             raise FileExistsError("需要新的模型副本标识，禁止覆盖旧证据")
     folder = RUNS_ROOT / args.tag
     folder.mkdir(exist_ok=False)
@@ -63,17 +80,7 @@ def main():
     from adaptive_layout import component_schedule
     (folder / "component_schedule.json").write_text(
         json.dumps(component_schedule(design), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf8")
-    b, h, t = design["chord_mm"]
-    from project_loads import bridge_wind
-    spec = {"spec_id": "CUSTOM", "label": f"{b}x{h}x{t}",
-            "arm_delta_mm": design.get("arm_delta_mm", 0.),
-            "outline": design.get("outline"),  # Includes asymmetric edges and obstacles.
-            "wind_q_pa": bridge_wind(design["bridge"]),
-            "chord_b_mm": b, "chord_h_mm": h, "chord_t_mm": t,
-            "web_t_mm": design["web_mm"], "col70_t_mm": design["col70_mm"]}
-    if design.get("material_profile"):
-        spec["material_profile"] = design["material_profile"]
-    spec["export_figures"] = args.figures
+    spec = analysis_spec(design, args.figures)
     evaluation = evaluate_candidate(BridgeCrossSectionInput(**design["bridge"]),
         design["n1"], design["n2"], spec, folder, args.tag)
     if not evaluation["geometry_pass"]:
@@ -98,10 +105,17 @@ def main():
     python = CAD.parent.parent / ".venv/Scripts/python.exe"
     subprocess.run([str(python), "-B", "-X", "utf8", str(Path(__file__).with_name("adaptive_cad.py")),
                     str(folder/"design.json"), args.tag],check=True)
-    model = CAD.parent / args.tag
-    (model / "design.json").write_bytes(raw)
-    audit_path = EXPORTS / f"{args.tag}_audit.json"
-    audit = json.loads(audit_path.read_bytes())
+    if managed:
+        from wave2c_native import saved_trial
+        model = ROOT / args.tag
+        audit = saved_trial(model, design)
+        audit_path = folder / "native_joined.json"
+    else:
+        model = CAD.parent / args.tag
+        with (model / "design.json").open("xb") as stream:
+            stream.write(raw)
+        audit_path = EXPORTS / f"{args.tag}_audit.json"
+        audit = json.loads(audit_path.read_bytes())
     audit.update(design_sha256=design_hash(design), design_file=str(model / "design.json"),native_datum_required=True,
                  request_sha256=hashlib.sha256(original).hexdigest(),
                  calibrated_apdl_audit=str(folder / "apdl_audit.json"))

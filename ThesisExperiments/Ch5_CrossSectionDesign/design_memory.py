@@ -112,7 +112,7 @@ class ProjectEvidence:
         from apdl_geometry_kernel import CONVENTION_VERSION
         version = [CONVENTION_VERSION] + [digest((base/f).read_bytes()) for f in
                    ("build_parametric_apdl.py", "joint_footprint.py", "section_materials.py",
-                    "fixed_span.py", "design_space_contract.py", "design_space_contract.json",
+                    "fixed_span.py", "outer_flat.py", "design_space_contract.py", "design_space_contract.json",
                     "apdl_geometry_kernel.py", "p16_roof_support.py", "wind_distribution.py",
                     "load_cases.py", "fea_post_audit.py", "project_loads.py", "design_memory.py")]
         self.folder = self.root/"desktop_shared"/"decision_memory_v3"/signature(project)/signature([scope,version])

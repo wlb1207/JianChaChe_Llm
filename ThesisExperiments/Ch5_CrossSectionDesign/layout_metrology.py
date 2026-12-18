@@ -149,7 +149,7 @@ def saved_arm_dimensions(sw,doc,folder):
     return measured
 
 
-def readback(sw,folder,plan,*,bridge=None,outline=None):
+def readback(sw,folder,plan,*,bridge=None,outline=None,force_rebuild=False,measure=None):
     import generate_car as g
     from native_feature_audit import run,feature_audit
     folder=Path(folder).resolve()
@@ -166,6 +166,10 @@ def readback(sw,folder,plan,*,bridge=None,outline=None):
             raise RuntimeError("CAD document did not reopen read-only")
         doc.Visible=True
         doc.ResolveAllLightWeightComponents(False)
+        if force_rebuild:
+            g.fully_resolve(doc)
+            if not doc.ForceRebuild3(False):
+                raise RuntimeError(("Reopen rebuild failed", feature_audit(sw,doc,evidence,"failed_rebuild")))
         lines=run(sw,doc,evidence,"adaptive_body_extremes",MACRO)
         parts={}; bodies=0; read=0; total=None; suppressed=[]
         for line in lines[1:-1]:
@@ -186,6 +190,11 @@ def readback(sw,folder,plan,*,bridge=None,outline=None):
         if total!=len(parts)+len(suppressed): raise RuntimeError("Incomplete assembly enumeration")
         if not bodies or read!=6*bodies:raise RuntimeError("Incomplete native body extrema")
         data=summarize(parts,plan)
+        if force_rebuild:
+            data["force_rebuild_all"] = True
+        if plan.get("portal7_offset_mm"):
+            from portal_interface import saved_portal
+            data["portal7"]=saved_portal(sw,g,doc,folder)
         data['arm_dimensions']=saved_arm_dimensions(sw,doc,folder)
         print("ARM_READBACK",len(data['arm_dimensions']),flush=True)
         data.update(body_count=bodies,all_instances=total,suppressed_instances=suppressed,
@@ -208,6 +217,8 @@ def readback(sw,folder,plan,*,bridge=None,outline=None):
             data['static_projection']={k:v for k,v in static.items() if k!='rows'}
             data['static_projection'].update(proof_sha256=sha256(proof.read_bytes()).hexdigest())
             print('STATIC_CAD_CLEARANCE_MM',static['status'],static['lower_mm'],static['upper_mm'],flush=True)
+        if measure is not None:
+            measure(doc)
         (evidence/"adaptive_metrology.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf8")
         return data
     finally:

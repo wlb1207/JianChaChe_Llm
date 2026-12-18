@@ -29,6 +29,7 @@ CAD_REASONS = {
     "TOPOLOGY_MAPPING_REQUIRED": "构型映射待补充",
     "PLATE_NOT_MAPPED": "当前中跨、斜梯、踢脚板仅支持 4/4/4 mm，端平台 P16 支持 4、5、6 mm",
     "PORTAL7_OFFSET_REQUIRED": "固定门架 7 需联动偏移并复核净空",
+    "PORTAL7_LINKAGE_READBACK_REQUIRED": "联动后的门架、连接板、销孔和轨距须实测",
     "OUTLINE_NOT_VERIFIED": "请核对轮廓与检修目标",
 }
 
@@ -121,12 +122,22 @@ def component_schedule(d):
     delta=fixed_delta(a,b,d["bridge"])
     bays=layout_spec(a,b,delta)
     arm=d.get("arm_delta_mm",0.)
+    flat=d.get("custom_outer_flat_mm",0.)
+    if flat:
+        car=build_car_half_geometry_v2(a,b,h,delta,arm,custom_outer_flat_mm=flat)
+        return dict(basis="CUSTOM_OUTER_FLAT_CONCEPT",design_sha256=design_hash(d),n1=a,n2=b,
+                    topology_tag="custom_outer_flat",custom_outer_flat_mm=flat,arm_delta_mm=arm,
+                    inner_delta_mm=delta,rail_target_mm=d["bridge"]["rail_gauge_mm"],
+                    rail_generated_mm=bays["gauge_mm"],pin_x_apdl_mm=bays["pin_x_mm"],
+                    tower_inner_s_mm=car["inner_steel_polyline"][-1][0],width_mm=car["true_width_mm"],
+                    reference_only=True,native_blockers=cad_blockers(d),final_checks_require_apdl=True)
     if not space.apdl_pair(a,b) or not space.apdl_arm(arm) or d.get("topology_tag",space.DEFAULT_TAG)!=space.DEFAULT_TAG:
         return dict(basis="MAPPING_REVIEW_REQUIRED",design_sha256=design_hash(d),n1=a,n2=b,
                     arm_delta_mm=arm,inner_delta_mm=delta,rail_generated_mm=bays["gauge_mm"],
                     reference_only=True,native_blockers=cad_blockers(d),final_checks_require_apdl=True)
     stair=StairMapping(a,b,(w,h,w,h),delta,arm_delta_mm=arm)
-    car=build_car_half_geometry_v2(a,b,h,delta,arm)
+    offset=d.get("portal7_offset_mm",0.)
+    car=build_car_half_geometry_v2(a,b,h,delta,arm,portal7_offset_mm=offset)
     profile=d.get("material_profile",{})
     plates=profile.get("plate_mm",[4.,4.,4.])
     # Keep the installation target separate from the template's nominal pin positions.
@@ -135,6 +146,8 @@ def component_schedule(d):
         rail_target_mm=d["bridge"]["rail_gauge_mm"],rail_centers_s_mm=[-car["rail_s_mm"],car["rail_s_mm"]],
         rail_generated_mm=bays["gauge_mm"],rail_bays_mm=bays["bays_mm"],pin_x_apdl_mm=bays["pin_x_mm"],
         reference_pin_y_mm=car["portal_hole_y_mm"],
+        **({"portal7_offset_mm":offset,"p17_connector_thickness_mm":20.+offset,"p2_length_mm":1202.+offset,
+            "portal_projection_mm":[85.-h+offset,105.-h+offset]} if offset else {}),
         apdl_cantilever_mm=BASE_CANT_BREP_MM+(b-5)*DX_ARM+arm*45/53,
         legacy_pi_gp_scope=("REFERENCE_ONLY" if (a,b,delta,arm)==(4,5,0,0) and
                             (d["bridge"]["rail_mode"]=="free" or abs(d["bridge"]["rail_gauge_mm"]-4200.)<1e-6)
@@ -165,7 +178,7 @@ def _compact_candidate(c):
             "clearance_point_car_mm","clearance_point_bridge_mm","review_near_clearance_limit",
             "worst_reach_mm","worst_reach_zone","worst_reach_point_mm","per_zone_reach_mm",
             "boarding_review","true_width_mm","true_height_mm","cantilever_len_mm",
-            "tower_edge_gap_mm","platform_minus_deck_y_mm","violations","advisories") if k in c}
+            "tower_edge_gap_mm","platform_minus_deck_y_mm","custom_outer_flat_mm","violations","advisories") if k in c}
 
 
 def _finite(x):
@@ -202,7 +215,7 @@ def adaptive_layout(request):
         return end("INPUT_INCOMPLETE","请提供参数对象和断面数据。")
     seed = dict(request.get("design") or {})
     raw = request.get("bridge",seed.get("bridge"))
-    for key in ("outline","arm_delta_mm","topology_tag","material_profile"):
+    for key in ("outline","arm_delta_mm","topology_tag","material_profile","custom_outer_flat_mm","portal7_offset_mm"):
         if key in request:
             if key in seed and seed[key]!=request[key]:
                 return end("INPUT_INCOMPLETE","当前条件与设计快照不一致。",[(key,"请核对输入")])
@@ -300,8 +313,26 @@ def adaptive_layout(request):
     except ValueError as exc:
         return end("INPUT_INCOMPLETE",str(exc))
     arm=seed.get("arm_delta_mm",0.)
-    tag=seed.get("topology_tag",space.DEFAULT_TAG)
+    flat=seed.get("custom_outer_flat_mm",0.)
+    try:
+        tag=space.flat_topology(flat,seed.get("topology_tag"))
+    except ValueError as exc:
+        return end("INPUT_INCOMPLETE",str(exc))
+    if flat:
+        seed["topology_tag"]=tag
     catalog,original=_specs(seed)
+    from section_library import library, section_screen
+    from portal_interface import offset_for
+    extended = request.get("spec_ids")
+    if extended is not None:
+        catalog.update(library())
+        if (not isinstance(extended,(list,tuple)) or not extended
+                or not all(isinstance(k,str) and k in catalog for k in extended)):
+            return end("INPUT_INCOMPLETE","请核对候选截面编号。")
+        catalog={k:catalog[k] for k in extended}
+    linked=request.get("link_portal7", bool(seed.get("portal7_offset_mm") or extended))
+    if type(linked) is not bool or (not linked and seed.get("portal7_offset_mm")):
+        return end("INPUT_INCOMPLETE","请核对门架联动与已有偏移值。")
     objective=request.get("objective","mass")
     if not isinstance(objective,str) or objective not in ("mass","edits","clearance"):
         return end("INPUT_INCOMPLETE","请指定初选偏好（质量、少改动或净距）。")
@@ -315,7 +346,9 @@ def adaptive_layout(request):
     nearest=[]
     from design_search import candidate_layouts
     for h in sorted(set(d[1] for d in catalog.values())):
-        solved=candidate_layouts(bridge,dict(chord_h_mm=h,outline=shape,arm_delta_mm=arm),
+        offset=offset_for(h) if linked and not flat else 0.
+        solved=candidate_layouts(bridge,dict(chord_h_mm=h,outline=shape,arm_delta_mm=arm,
+                                            custom_outer_flat_mm=flat,portal7_offset_mm=offset),
                                  search_options=search_options)
         compatible=[(s,d) for s,d in catalog.items() if d[1]==h]
         result["by_height"].append(dict(h=h,specs=[s for s,d in compatible],
@@ -326,8 +359,10 @@ def adaptive_layout(request):
         for c in solved["candidates"]:
             a,b=c["n1"],c["n2"]
             layouts.add((a,b))
-            known=(a,b,c["rail_gauge_mm"])==(4,5,4200) and h in (70,80,85,100)
+            standard=not flat and (a,b,c["rail_gauge_mm"])==(4,5,4200) and h in (70,80,85,100)
             for key,d in compatible:
+                known=standard if not offset else bool(space.cad_record(
+                    a,b,fixed_delta(a,b,bridge),arm,d,seed.get("material_profile"),tag,offset))
                 result["geometry_pairs"]+=1
                 if (explicit_n1 is not None and a!=explicit_n1) or (explicit_n2 is not None and b!=explicit_n2):
                     filtered["LOCK_LAYOUT"]+=1
@@ -336,26 +371,32 @@ def adaptive_layout(request):
                         or "web" in locks and d[3]!=original[3] or "col70" in locks and d[4]!=original[4]):
                     filtered["LOCK_SECTION"]+=1
                     continue
-                if minimum is not None and (not known or space.PORTAL_Y-h < minimum):
+                if extended or linked or key=="CURRENT":
+                    blocked=section_screen(d,seed.get("material_profile"),offset_mm=offset)["search_blockers"]
+                    if blocked:
+                        filtered.update(blocked)
+                        continue
+                if minimum is not None and (not known or space.PORTAL_Y+offset-h < minimum):
                     filtered["UNKNOWN_PORTAL" if not known else "PORTAL_LIMIT"]+=1
                     continue
                 reasons=cad_limits(a,b,d,seed.get("material_profile"),fixed_delta(a,b,bridge),
-                                   bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None,arm,tag)
+                                   bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None,arm,tag,offset)
                 for code in reasons:
                     filtered[code]+=1
                 rad=c["boarding_review"]["radial_margin_mm"]
                 from build_parametric_apdl import StairMapping
-                calibrated=(space.apdl_pair(a,b) and space.apdl_arm(arm) and
+                calibrated=(not flat and space.apdl_pair(a,b) and space.apdl_arm(arm) and
                             StairMapping(a,b,d[:2]*2,fixed_delta(a,b,bridge),arm_delta_mm=arm).upper_contact)
                 area=d[0]*h-(d[0]-2*d[2])*(h-2*d[2])
-                span_mm=1050*a+2440*b
+                span_mm=c["rail_gauge_mm"]+2440*b+2*(arm+flat)
                 preference={"mass": (span_mm*area,span_mm,d[3],d[4]),
                             "edits": ((a!=seed["n1"])+(b!=seed["n2"])+sum(x!=y for x,y in zip(d,original)),span_mm),
                             "clearance": (-c["min_clearance_mm"],c["worst_reach_mm"])}[objective]
                 rank=(bool(reasons),rad<0,c["review_near_clearance_limit"],known and h>=space.PORTAL_Y,
                       not calibrated,*preference,-c["min_clearance_mm"],a,b,key)
                 row=dict(_compact_candidate(c),spec_id=key,chord_mm=list(d[:3]),web_mm=d[3],col70_mm=d[4],
-                    upper_contact_reference=calibrated,portal_reference_gap_mm=space.PORTAL_Y-h if known else None,
+                    upper_contact_reference=calibrated,portal_reference_gap_mm=space.PORTAL_Y+offset-h if known else None,
+                    **({"portal7_offset_mm":offset} if offset else {}),
                     cad_blockers=reasons,can_generate_copy=not reasons,chord_size_proxy_mm3=area*span_mm,
                     clearance_margin_mm=c["min_clearance_mm"]-bridge.min_clearance_mm,
                     reach_margin_mm=bridge.max_reach_mm-c["worst_reach_mm"])
@@ -376,15 +417,20 @@ def adaptive_layout(request):
     result["candidates"]=rows
     selected=rows[0]
     a,b,h=selected["n1"],selected["n2"],selected["chord_h_mm"]
-    design={k:v for k,v in seed.items() if k!="fixed_span"}
+    design={k:v for k,v in seed.items() if k not in ("fixed_span","portal7_offset_mm")}
+    if selected.get("portal7_offset_mm"):
+        design["portal7_offset_mm"]=selected["portal7_offset_mm"]
     design.update({k:selected[k] for k in ("n1","n2","chord_mm","web_mm","col70_mm")})
     d=normalize_design(design)
-    car=build_car_half_geometry_v2(a,b,h,fixed_delta(a,b,bridge),d.get("arm_delta_mm",0.))
+    car=build_car_half_geometry_v2(a,b,h,fixed_delta(a,b,bridge),d.get("arm_delta_mm",0.),custom_outer_flat_mm=flat,
+                                    portal7_offset_mm=d.get("portal7_offset_mm",0.))
     result.update(selected=selected,design=d,design_sha256=design_hash(d),component_schedule=component_schedule(d),
                   vehicle_half_mm={k:car[k] for k in ("inner_steel_polyline","outer_steel_polyline","standing_segments",
                     "portal_half_rect_mm","rail_s_mm","portal_hole_y_mm","end_tower_components_mm")})
     summary=(f"({a},{b}) · {selected['spec_id']} · 轨距 {selected['rail_gauge_mm']:g} mm · "
              f"净距 {selected['min_clearance_mm']:.2f} mm · 最远检修距离 {selected['worst_reach_mm']:.1f} mm")
+    if flat:
+        summary+=f" · 定制外侧平段 {flat:+g} mm/侧"
     if not space.mapping_review(d)["apdl_geometry_passed"] and not selected["cad_blockers"]:
         return end("ANALYSIS_ONLY",summary+"。当前几何映射未通过命令流审计，须复核。")
     if selected["cad_blockers"]:

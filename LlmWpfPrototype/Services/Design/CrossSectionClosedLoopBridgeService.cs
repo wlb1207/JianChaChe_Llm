@@ -122,6 +122,37 @@ public static class CrossSectionClosedLoopBridgeService
     public static decimal CadZeroPortalContactMaxChordHMm =>
         Space.GetProperty("native_copy").GetProperty("portal7_y_mm").GetDecimal();
 
+    public static decimal Portal7OffsetMm(decimal heightMm) =>
+        heightMm <= CadZeroPortalContactMaxChordHMm ? 0m :
+            heightMm - CadZeroPortalContactMaxChordHMm + Space.GetProperty("native_copy").GetProperty("portal7_linked_gap_mm").GetDecimal();
+
+    private static bool HasFrozenPortalLink(string? file, int n1, int n2,
+        decimal b, decimal h, decimal t, decimal web, decimal col)
+    {
+        if (file is null || !File.Exists(file)) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+            var d = doc.RootElement;
+            return d.ValueKind == JsonValueKind.Object &&
+                d.TryGetProperty("portal7_offset_mm", out var offset) && offset.ValueKind == JsonValueKind.Number &&
+                offset.TryGetDecimal(out var value) && value == Portal7OffsetMm(h) &&
+                d.TryGetProperty("n1", out var a) && a.GetInt32() == n1 &&
+                d.TryGetProperty("n2", out var c) && c.GetInt32() == n2 &&
+                d.TryGetProperty("chord_mm", out var chord) &&
+                chord.EnumerateArray().Select(x => x.GetDecimal()).SequenceEqual(new[] { b, h, t }) &&
+                d.TryGetProperty("web_mm", out var w) && w.GetDecimal() == web &&
+                d.TryGetProperty("col70_mm", out var column) && column.GetDecimal() == col;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    internal static double GaugeNumericalZeroMm =>
+        Space.GetProperty("apdl_supported_domain").GetProperty("nominal_tolerance_mm").GetDouble();
+
     public static bool CanRequestNativeCheck(int n1, int n2) =>
         Space.GetProperty("native_copy").GetProperty("pairs").EnumerateArray()
             .Any(pair => pair[0].GetInt32() == n1 && pair[1].GetInt32() == n2);
@@ -304,6 +335,13 @@ public static class CrossSectionClosedLoopBridgeService
             spec = new { schema = 2, n1, n2, chord_mm = new[] { b, h, t }, web_mm = web, col70_mm = col,
                 material = profile.truss, material_profile = profile, bridge };
         }
+        // Preserve existing hashes for the entire unshifted domain.
+        if (h > CadZeroPortalContactMaxChordHMm)
+        {
+            var linked = JsonSerializer.SerializeToNode(spec)!.AsObject();
+            linked["portal7_offset_mm"] = Portal7OffsetMm(h);
+            return linked;
+        }
         return spec;
     }
 
@@ -451,9 +489,15 @@ public static class CrossSectionClosedLoopBridgeService
         // The legacy explicit override applies only to isolated generator trials.
         // Canonical designs must pass the Ch5 mapping check before native execution.
         var explicitTrial = allowExtendedTopology && designFile is null && IsApdlTopologySupported(n1, n2);
-        if (chordH > CadZeroPortalContactMaxChordHMm || (!explicitTrial && !CanRequestNativeCheck(n1, n2)))
+        // Only the canonical Ch5 runner can admit isolated 2B/2C points. It checks
+        // the exact dimensions, gauge, arm, materials and topology before solving.
+        var checkFrozenPoint = designFile is not null && IsCadVerifiedCoreTopology(n1, n2);
+        var missingOffset = chordH > CadZeroPortalContactMaxChordHMm &&
+            !HasFrozenPortalLink(designFile, n1, n2, chordB, chordH, chordT, webT, col70T);
+        if (missingOffset ||
+            (!explicitTrial && !checkFrozenPoint && !CanRequestNativeCheck(n1, n2)))
         {
-            var reason = chordH > CadZeroPortalContactMaxChordHMm
+            var reason = missingOffset
                 ? $"PORTAL7_OFFSET_REQUIRED · 固定侧门架投影余量 {CadZeroPortalContactMaxChordHMm - chordH:0.###} mm，需联动偏移。"
                 : $"NATIVE_TOPOLOGY_READBACK_REQUIRED · ({n1},{n2}) 需原生重建与回读。";
             var admission = IsApdlTopologySupported(n1, n2) ? "READY_FOR_APDL_ONLY" : "MAPPING_REVIEW_REQUIRED";
@@ -468,7 +512,7 @@ public static class CrossSectionClosedLoopBridgeService
         // The joint runner validates FE data first, then starts its own SolidWorks interpreter.
         var interpreter = designFile is null ? DefaultSwPythonExe : DefaultAnsysPythonExe;
         var pyExe = File.Exists(interpreter) ? interpreter : "python";
-        var folder = $"wpf_car_{n1}_{n2}_{Guid.NewGuid():N}";
+        var folder = designFile is null ? $"wpf_car_{n1}_{n2}_{Guid.NewGuid():N}" : $"wpf_{Guid.NewGuid():N}";
         var chordArg = (chordB != 70m || chordH != 70m || chordT != 5m)
             ? $" --chord {chordB.ToString(CultureInfo.InvariantCulture)},{chordH.ToString(CultureInfo.InvariantCulture)},{chordT.ToString(CultureInfo.InvariantCulture)}"
             : string.Empty;
@@ -484,7 +528,16 @@ public static class CrossSectionClosedLoopBridgeService
         onProgress?.Invoke($"正在生成并校核当前方案的 SolidWorks 三维装配 ({n1},{n2}) ...");
         var (exitCode, stdout, stderr) = await RunProcessAsync(pyExe, args, ct);
         var exportDir = Path.Combine(DefaultSwWorkspaceRoot, "exports", "oem_span_v1");
-        var auditPath = Path.Combine(exportDir, $"{folder}_audit.json");
+        var joined = Path.Combine(DefaultApdlRunsRoot, folder, "native_joined.json");
+        var managed = designFile is not null && File.Exists(joined);
+        var modelStore = Path.Combine(DefaultSwWorkspaceRoot, "models");
+        if (managed)
+        {
+            modelStore = Path.Combine(modelStore, "wave2_2c_20261218");
+            exportDir = modelStore;
+        }
+        var model = Path.Combine(modelStore, folder);
+        var auditPath = managed ? joined : Path.Combine(exportDir, $"{folder}_audit.json");
         var isoPath = Path.Combine(exportDir, $"{folder}_iso.bmp");
         if (exitCode != 0 || !File.Exists(auditPath))
         {
@@ -499,7 +552,9 @@ public static class CrossSectionClosedLoopBridgeService
 
         using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(auditPath, ct));
         var root = doc.RootElement;
-        if (!MatchesFrozenDesign(root, designFile))
+        if (!MatchesFrozenDesign(root, designFile) ||
+            (managed && (!root.TryGetProperty("design_file", out var boundDesign) ||
+                         !string.Equals(boundDesign.GetString(), Path.Combine(model, "design.json"), StringComparison.OrdinalIgnoreCase))))
             return new CrossSectionCadResult(false, n1, n2, folder, 0, 0, -1, 0, string.Empty,
                 $"CAD 记录与当前设计参数不匹配：{auditPath}");
         var topAud = root.GetProperty("top_audit");
@@ -616,9 +671,9 @@ public static class CrossSectionClosedLoopBridgeService
             Succeeded: accepted,
             N1: n1,
             N2: n2,
-            OutFolder: Path.Combine(DefaultSwWorkspaceRoot, "models", folder),
+            OutFolder: model,
             VolCm3: root.GetProperty("vol_cm3").GetDouble(),
-            EstMassKg: root.GetProperty("est_mass_q355_kg").GetDouble(),
+            EstMassKg: ReadOptDouble(root, "cad_total_kg") ?? root.GetProperty("est_mass_q355_kg").GetDouble(),
             RedErrors: topAud.GetProperty("red_errors").GetArrayLength(),
             YellowWarnings: topAud.GetProperty("yellow_warnings").GetArrayLength(),
             IsoBmpPath: File.Exists(isoPath) ? isoPath : string.Empty,

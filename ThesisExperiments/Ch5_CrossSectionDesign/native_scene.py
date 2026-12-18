@@ -3,7 +3,7 @@ Meshes are for display, never used to validate a clearance or structural conditi
 """
 from pathlib import Path
 import hashlib,sys,json,os,time,math,subprocess
-from variant_native import MODELS,RUNS,load,valid_tag,require,save
+from variant_native import bound_model,RUNS,load,valid_tag,require,save
 from solver_execution_lock import solver_execution_lock
 
 def _raw(d,attr):
@@ -110,8 +110,8 @@ def capture(sw,folder,record,output):
 
 def capture_many(tags,dest):
     import pythoncom,win32com.client,win32process
-    paths=[(MODELS/valid_tag(t)).resolve() for t in tags]
-    require(all(f.parent==MODELS.resolve() and f.is_dir() for f in paths),'Only completed research variants')
+    receipts={valid_tag(t):load(RUNS/t/'native_joined.json') for t in tags}
+    paths=[bound_model(tag,receipt) for tag,receipt in receipts.items()]
     pythoncom.CoInitialize()
     sw=None; owned=False
     try:
@@ -125,7 +125,7 @@ def capture_many(tags,dest):
         print('Independent SolidWorks graphics process',pid,flush=True)
         for folder in paths:
             require(_raw(sw,'GetDocumentCount')==0 and not _raw(sw,'UserControl'),'Unexpected open documents')
-            rec=load(RUNS/folder.name/'native_joined.json')
+            rec=receipts[folder.name]
             capture(sw,folder,rec,dest/folder.name)
     finally:
         try:

@@ -38,6 +38,8 @@ def params_for(d, measured, *, export_figures=False):
     from project_loads import bridge_wind
     b,h,t=d['chord_mm']
     return ApdlDesignParams(n1=d['n1'],n2=d['n2'],inner_delta_mm=d.get('fixed_span',{}).get('inner_delta_mm',0.),
+        custom_outer_flat_mm=d.get('custom_outer_flat_mm',0.),
+        portal7_offset_mm=d.get('portal7_offset_mm',0.),
         arm_delta_mm=d.get('arm_delta_mm',0.),upper_b=b,upper_h=h,upper_t=t,lower_b=b,lower_h=h,lower_t=t,
         web_t=d['web_mm'],col70_t=d['col70_mm'],material=d['material'],material_profile=d.get('material_profile'),
         wind_q_pa=bridge_wind(d['bridge']),
@@ -87,20 +89,51 @@ def solve_fe(d, tag, *, comparison=True, export_figures=False):
     save(directory/'apdl_audit.json',result)
     return result
 
+def model_path(d,tag):
+    from design_space_contract import study_native
+    from wave2c_native import ROOT
+    return (ROOT if study_native(d) else MODELS)/valid_tag(tag)
+
+
+def bound_model(tag,receipt):
+    """Resolve a saved research model without inferring its location from today's routing policy."""
+    from wave2c_native import ROOT
+    from design_contract import isolated_model
+    tag=valid_tag(tag)
+    design=Path(receipt["design_file"])
+    folder=design.parent
+    require(folder in (ROOT/tag,MODELS/tag) and isolated_model(folder)
+            and design.name=="design.json" and design.resolve()==design and design.is_file()
+            and hashlib.sha256(design.read_bytes()).hexdigest()==receipt["design_sha256"],"Wrong native binding")
+    return folder
+
+
 def attach_native(d,tag):
     d=normalize_design(d)
     directory=RUNS/valid_tag(tag)
-    folder=MODELS/tag
-    proof=EXPORT/(tag+'_audit.json')
+    from design_space_contract import study_native
+    from design_contract import isolated_model
+    managed=study_native(d)
+    folder=model_path(d,tag)
+    proof=folder/"placement_evidence/cad_audit.json" if managed else EXPORT/(tag+'_audit.json')
     raw=design_bytes(d)
-    require((directory/'design.json').read_bytes()==raw and folder.resolve().parent==MODELS.resolve(),'不同的设计文件')
-    require(not (folder/'design.json').exists() and not (directory/'joint_acceptance.json').exists(),'已有绑定记录')
+    require((directory/'design.json').read_bytes()==raw and isolated_model(folder),'不同的设计文件')
+    require(not (directory/'joint_acceptance.json').exists() and not (directory/'native_joined.json').exists(),
+            '已有绑定记录')
+    if managed:
+        from wave2c_native import saved_trial
+        receipt=saved_trial(folder,d)
+    else:
+        require(not (folder/'design.json').exists(),'已有绑定记录')
     analysis=load(directory/'apdl_audit.json')
-    receipt=load(proof)
+    if not managed:
+        receipt=load(proof)
     require(analysis.get('design_sha256')==receipt['brep_metrology']['design_sha256']==design_hash(d)
-        and receipt['out_folder']==tag and not receipt.get('design_file'),'原生设计标识不一致')
-    save(directory/'native_receipt_original.json',receipt)
-    (folder/'design.json').write_bytes(raw)
+        and receipt['out_folder']==tag and (managed or not receipt.get('design_file')),'原生设计标识不一致')
+    save(directory/'native_receipt_original.json',load(proof) if managed else receipt)
+    if not managed:
+        with (folder/'design.json').open("xb") as out:
+            out.write(raw)
     receipt.update(design_sha256=design_hash(d),design_file=str(folder/'design.json'),native_datum_required=True,
                    calibrated_apdl_audit=str(directory/'apdl_audit.json'))
     check=joint_acceptance(d,receipt,analysis)
@@ -109,13 +142,36 @@ def attach_native(d,tag):
     save(directory/'native_joined.json',receipt)
     return check
 
-def generate_native(d,tag):
+def generate_native(d,tag,*,native_trial=False,save_floating=False):
+    """Keep the original joint acceptance path. Trial returns CAD evidence only."""
+    if native_trial or save_floating:
+        from wave2c_native import ROOT
+        from design_space_contract import native_trial as admit
+        d = normalize_design(d)
+        admit(d["n1"],d["n2"],d.get("arm_delta_mm",0.),d.get("fixed_span",{}).get("inner_delta_mm",0.),
+              save_floating=save_floating)
+        directory = RUNS/ROOT.name/valid_tag(tag)
+        require(directory.resolve()==directory, "Invalid trial directory")
+        if not directory.exists():
+            directory.mkdir(parents=True)
+            with (directory/"design.json").open("xb") as stream:
+                stream.write(design_bytes(d))
+        require((directory/"design.json").read_bytes()==design_bytes(d), "Expected frozen Wave 2C trial design")
+        require(len(tag)<=40 and not (ROOT/tag).exists(),"Choose a fresh CAD trial ID")
+        args = [str(SW/".venv/Scripts/python.exe"),"-B","-X","utf8","-u",
+                str(Path(__file__).with_name("adaptive_cad.py")),str(directory/"design.json"),tag,"--native-trial"]
+        if save_floating:
+            args.append("--save-floating")
+        with (directory/"cad_build.log").open("xb") as log:
+            subprocess.run(args,stdout=log,stderr=subprocess.STDOUT,check=True)
+        return load(ROOT/tag/"placement_evidence"/"level1.json")
     from adaptive_layout import cad_blockers
     blockers = cad_blockers(d)
     require(not blockers, str(blockers))
     directory=RUNS/valid_tag(tag)
     require((directory/'design.json').read_bytes()==design_bytes(d),'设计参数已改变')
-    require(not (MODELS/tag).exists() and not (EXPORT/(tag+'_audit.json')).exists(),'禁止覆盖原生模型')
+    require(not model_path(d,tag).exists() and not (MODELS/tag).exists()
+            and not (EXPORT/(tag+'_audit.json')).exists(),'禁止覆盖原生模型')
     python=SW/'.venv/Scripts/python.exe'
     # Multiple designers may solve mechanics at once, but no concurrent new SW rebuilds.
     with solver_execution_lock(RUNS/'_bridge_native_serial'), (directory/'cad_build.log').open('xb') as log:
@@ -124,10 +180,21 @@ def generate_native(d,tag):
     return attach_native(d,tag)
 
 if __name__=='__main__':
-    mode,source,tag=sys.argv[1:]
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("mode",choices=["fe","attach","native","trial"])
+    cli.add_argument("source")
+    cli.add_argument("tag")
+    cli.add_argument("--save-floating",action="store_true")
+    args=cli.parse_args()
+    mode,source,tag=args.mode,args.source,args.tag
+    if args.save_floating and mode not in ("native","trial"):
+        cli.error("--save-floating is a CAD option")
     d=load(Path(source))
     if mode=='fe':
         solve_fe(d,tag)
+    elif mode in ('native','trial'):
+        print(generate_native(d,tag,native_trial=mode=='trial',save_floating=args.save_floating))
     elif mode=='attach':
         print(attach_native(d,tag)['status'])
     else:

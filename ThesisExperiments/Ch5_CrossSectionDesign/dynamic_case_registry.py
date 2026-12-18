@@ -26,6 +26,7 @@ OPTIONS = dict(full_envelope=True, wind_distribution_mode="tributary", wind_cx=1
                end_load_mode="nodes", eccentric_ratio=1., lc7_footprint_mm=200.,
                test_load_split="legacy_scaled", task_limit_mm=None, measured_web_override=True,
                do_modal=0, do_fatigue=0, do_png=0)
+OPTION_KEYS = set(OPTIONS) | {"mesh_esize", "deck_esize", "linear_solver", "keypoint_decimals", "p18_contact_sha256"}
 OUTPUTS = {"case.out", "case.rst", "case.err", "metrics.csv", "apdl_audit.json",
            "roof.csv", "p16_uy.csv", "wind_faces.csv", "stair_nodes.csv", "archive_receipt.json"}
 
@@ -65,11 +66,12 @@ def _inputs(design, options):
     """Keep the canonical CAD design hash separate from the load hypothesis."""
     data = dict(design)
     _require({"n1", "n2"} <= data.keys(), "Missing topology")
-    _require(not options.keys() - OPTIONS.keys(), "Unknown analysis option")
-    for key in OPTIONS.keys() & data.keys():
+    _require(not options.keys() - OPTION_KEYS, "Unknown analysis option")
+    for key in OPTION_KEYS & data.keys():
         _require(key not in options, "Duplicate analysis option")
         options[key] = data.pop(key)
     settings = {**OPTIONS, **options}
+    _check_mesh(settings)
     _require(all(type(settings[k]) is int and settings[k] == 0 for k in ("do_modal", "do_fatigue", "do_png"))
              and type(settings["measured_web_override"]) is bool
              and settings["wind_distribution_mode"] == "tributary",
@@ -99,7 +101,8 @@ def _inputs(design, options):
     data = {"schema": CONTRACT_VERSION, "material": "Q355B", "web_mm": 5., "col70_mm": 5.,
             "chord_mm": [70., 70., 5.], **data, "bridge": bridge}
     _require(not data.keys() - {"schema", "n1", "n2", "material", "material_profile", "chord_mm", "web_mm",
-                                "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline", "topology_tag"},
+                                "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline",
+                                "topology_tag", "custom_outer_flat_mm", "portal7_offset_mm"},
              "Unknown design field")
     if (data.get("outline") or {}).get("left"):
         for key in ("wing_root_thick_mm", "wing_tip_thick_mm"):
@@ -109,13 +112,25 @@ def _inputs(design, options):
     if normalized["bridge"]["rail_mode"] == "fixed":
         gauge = normalized["bridge"]["rail_gauge_mm"]
         nominal = 1050*normalized["n1"]+2*normalized.get("fixed_span", {}).get("inner_delta_mm", 0.)
-        _require(type(gauge) in (int, float) and abs(gauge-nominal) <= 1e-6, "Unmapped fixed rail gauge")
+        from fixed_span import NOMINAL_TOL_MM
+        _require(type(gauge) in (int, float) and abs(gauge-nominal) <= NOMINAL_TOL_MM, "Unmapped fixed rail gauge")
     source = settings["p16_extremes_tsv"]
     if source is not None:
         source = Path(source)
         _require(source.is_absolute() and source.suffix.lower() == ".tsv", "Expected absolute CAD TSV path")
         settings["p16_extremes_tsv"] = TSV
     return content, normalized, settings, source
+
+
+def _check_mesh(settings):
+    digits = settings.get("keypoint_decimals",3)
+    _require(type(digits) is int and digits in (3,9), "Unsupported keypoint precision")
+    _require(settings.get("linear_solver","default") in ("default","pcg4"), "Unknown static solver")
+    # Optional mesh refinement. Keep old 150/75 mm analysis files byte-compatible.
+    for name,default in (("mesh_esize",150.),("deck_esize",75.)):
+        size = settings.get(name,default)
+        _require(type(size) in (float, int) and 0 < size <= default and round(size,2)==size,
+                 "Expected a positive mesh refinement in mm at APDL output precision")
 
 
 def _params(design, settings, folder):
@@ -130,6 +145,8 @@ def _params(design, settings, folder):
         material_profile=design.get("material_profile"), upper_b=b, upper_h=h, upper_t=t,
         lower_b=b, lower_h=h, lower_t=t, web_t=design["web_mm"], col70_t=design["col70_mm"],
         inner_delta_mm=design.get("fixed_span", {}).get("inner_delta_mm", 0.),
+        custom_outer_flat_mm=design.get("custom_outer_flat_mm", 0.),
+        portal7_offset_mm=design.get("portal7_offset_mm", 0.),
         arm_delta_mm=design.get("arm_delta_mm", 0.), wind_q_pa=bridge_wind(bridge),
         live_total_n=bridge["rated_load_kn"]*1000, **settings).resolved()
 
@@ -161,6 +178,10 @@ def _files(folder, settings, real):
     names = {"design.json", "analysis.json", "case.mac", "summary.json"}
     if settings["p16_extremes_tsv"]:
         names.add(TSV)
+    if "p18_contact_sha256" in settings:
+        names.add("stair_saved.tsv")
+    if (folder/"cad_mass.json").exists():
+        names.add("cad_mass.json")
     if real:
         names.update(OUTPUTS)
         if settings["end_load_mode"] != "plate":
@@ -192,7 +213,7 @@ def verify_registration(folder, expected_sha256=None):
              "Registration SHA-256 mismatch")
     reg = _read(path)
     _require(reg["schema"] == "dynamic_v4" and reg["jobname"] == JOB
-             and reg["convention_version"] in ("0A-1D", ap.CONVENTION_VERSION)
+             and reg["convention_version"] in ("0A-1D", "0A-2A", "0A-2B", ap.CONVENTION_VERSION)
              and reg["case_id"] == folder.name and reg["study"] == folder.parent.name
              and reg["registered_only_8_cars"] is False and reg["engineering_release"] is False
              and type(reg["dry_run"]) is bool and reg["solves"] == int(not reg["dry_run"]),
@@ -200,7 +221,12 @@ def verify_registration(folder, expected_sha256=None):
     real = not reg["dry_run"]
     settings = _read(folder/"analysis.json")
     design = _read(folder/"design.json")
-    _require(settings.keys() == OPTIONS.keys() and settings["p16_extremes_tsv"] in (None, TSV),
+    if design.get("custom_outer_flat_mm") and reg["convention_version"] == "0A-2C":
+        _require(reg.get("concept_only") is True and reg.get("cad_verified") is False
+                 and reg["cad_extremes_sha256"] is None and settings["p16_mode"]=="perimeter_control"
+                 and reg["custom_outer_flat"]["concept_only"] is True, "Invalid concept status")
+    _check_mesh(settings)
+    _require(OPTIONS.keys() <= settings.keys() <= OPTION_KEYS and settings["p16_extremes_tsv"] in (None, TSV),
              "Invalid analysis settings")
     hashes = _files(folder, settings, real)
     _require(hashes == reg["files_sha256"] and hashes["case.mac"] == reg["macro_sha256"]
@@ -213,13 +239,30 @@ def verify_registration(folder, expected_sha256=None):
         result = _read(folder/"apdl_audit.json")
         meta = result["meta"]
         receipt = _read(folder/"archive_receipt.json")
+        if "cad_mass.json" in hashes:
+            _require(result["fea_post_audit"]["mass"]["cad_mass_sha256"]==hashes["cad_mass.json"],
+                     "Ledger not bound to static RST")
         state = _receipt_status(receipt)
         _require(state != "UNCONFIRMED" and state == reg["status"] and receipt == reg["archive_receipt"]
                  and receipt["case_registered"] == sum(Path(k).suffix in nt.FORMATS and
                      (folder/k).stat().st_size >= nt.MIN_BYTES for k in hashes),
                  "Archive receipt mismatch or registration not confirmed")
+        expected = asdict(_params(design, settings, folder))
+        if "p18_contact_sha256" in settings:
+            _require(hashes["stair_saved.tsv"] == settings["p18_contact_sha256"]
+                     == meta["stair_mapping"]["p18_contact_sha256"] and
+                     ap.frozen_p18_contact(folder/TSV,settings["p18_contact_sha256"]), "Stale P18 bearing")
+        elif "p18_contact_sha256" not in result["params"]:
+            expected.pop("p18_contact_sha256")
+        if "portal7_offset_mm" not in result["params"] and not expected["portal7_offset_mm"]:
+            expected.pop("portal7_offset_mm")
+        for key in ("linear_solver","keypoint_decimals"):
+            if key not in result["params"] and key not in settings:
+                expected.pop(key)
+        if reg["convention_version"] in ("0A-1D", "0A-2A") and not expected["custom_outer_flat_mm"]:
+            expected.pop("custom_outer_flat_mm")
         _require(all(reg[k] == result[k] == 0 for k in ("returncode", "ansys_errors", "ansys_warnings"))
-                 and result["params"] == asdict(_params(design, settings, folder))
+                 and result["params"] == expected
                  and meta["mac_sha256"] == hashes["case.mac"] and meta["step_map"] == steps
                  and meta["convention_version"] == reg["convention_version"]
                  and meta["p16_roof"]["tsv_sha256"] == hashes.get(TSV)
@@ -236,7 +279,7 @@ def _dry_summary(steps):
     return dict(step_map=steps, engineering_release=False, archive_receipt=None, solved=False)
 
 
-def register_case(design, study, case_id, *, runs_root=None, dry_run=True, **options):
+def register_case(design, study, case_id, *, runs_root=None, dry_run=True, research_concept=False, cad_mass_path=None, **options):
     """Freeze design, measured P16 data and load settings before one optional serial solve."""
     _require(type(dry_run) is bool, "Expected explicit dry_run flag")
     _require(all(isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,80}", name)
@@ -245,8 +288,25 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, **opt
     from design_space_contract import mapping_review
     from design_status import MappingRequired
     mapping = mapping_review(design)
-    if not mapping["apdl_geometry_passed"]:
+    concept = mapping["apdl_concept_passed"] and source is None
+    _require(type(research_concept) is bool, "Expected explicit research flag")
+    if research_concept:
+        _require(concept and not dry_run and settings["p16_mode"] == "perimeter_control"
+                 and settings["full_envelope"] is True and settings["end_load_mode"] == "plate",
+                 "Research concept requires a custom flat, unmeasured perimeter and static envelope")
+    if not mapping["apdl_geometry_passed"] and not ((dry_run or research_concept) and concept):
         raise MappingRequired(design, mapping)
+    if "p18_contact_sha256" in settings:
+        _require(source and not concept and design["n2"]!=5 and settings["p16_mode"] in ap.BEARING_MODES,
+                 "P18 side contact requires measured support data")
+        ap.frozen_p18_contact(source,settings["p18_contact_sha256"])
+    mass_input=None
+    if cad_mass_path is not None:
+        from mass_accounts import validate_cad
+        _require(source and not concept and not dry_run and Path(cad_mass_path).is_absolute(),
+                 "Mass ledger needs measured bearing evidence")
+        mass_input=Path(cad_mass_path).read_bytes()
+        validate_cad(json.loads(mass_input), design, source)
     bridge = dict(design["bridge"], outline=design.get("outline"))
     if not dry_run:
         bridge_contours(bridge, 0.)  # refuse an incomplete clearance model before MAPDL
@@ -256,6 +316,10 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, **opt
     nt.real_directory(folder)
     if source:
         (folder/TSV).write_bytes(source.read_bytes())
+        if "p18_contact_sha256" in settings:
+            (folder/"stair_saved.tsv").write_bytes((source.parent/"stair_saved.tsv").read_bytes())
+    if mass_input:
+        (folder/"cad_mass.json").write_bytes(mass_input)
     (folder/"design.json").write_bytes(content)
     _store(folder/"analysis.json", settings)
     params = _params(design, settings, folder)
@@ -268,16 +332,21 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, **opt
                design_sha256=sha256(folder/"design.json"), analysis_sha256=sha256(folder/"analysis.json"),
                cad_extremes_sha256=meta["p16_roof"]["tsv_sha256"],
                macro_sha256=hashlib.sha256(macro).hexdigest(), step_map=steps, archive_receipt=None)
+    if concept:
+        reg.update(concept_only=True, cad_verified=False, custom_outer_flat=meta["custom_outer_flat"])
     _store(folder/"registration.json", reg)
     if dry_run:
         (folder/"case.mac").write_bytes(macro)
+        if meta.get("custom_outer_flat"):
+            reg["custom_outer_flat"] = meta["custom_outer_flat"]
         summary = _dry_summary(steps)
         reg.update(status="DRY_RUN")
     else:
         with solver_execution_lock(ap.DEFAULT_RUNS):
             # Ch5 reads the static RST, roof, wind and log before its single parametric submission.
             result = ap.run_parametric_apdl(params, folder, jobname=JOB, np_cores=2,
-                bridge=bridge, expected_macro_sha256=reg["macro_sha256"])
+                bridge=bridge, expected_macro_sha256=reg["macro_sha256"],
+                **({"research_concept":True} if research_concept else {}))
         reg.update(solves=1, status="AUDIT_FAILED", returncode=result["returncode"],
                    ansys_errors=result["ansys_errors"], ansys_warnings=result["ansys_warnings"])
         if not result["ok"] or "archive_receipt" not in result:
@@ -307,7 +376,7 @@ def main():
     else:
         req = json.load(sys.stdin, object_pairs_hook=_unique)
         _require(set(req) == {"study", "case_id", "design", "analysis"}, "Unexpected request fields")
-        _require(isinstance(req["analysis"], dict) and req["analysis"].keys() <= OPTIONS.keys(), "Bad options")
+        _require(isinstance(req["analysis"], dict) and req["analysis"].keys() <= OPTION_KEYS, "Bad options")
         from design_status import MappingRequired
         try:
             folder = register_case(req["design"], req["study"], req["case_id"], dry_run=args.dry_run, **req["analysis"])

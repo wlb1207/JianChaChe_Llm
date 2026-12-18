@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json,time,os
 from bridge_design import solve,verified_selection,SPECS,ensure
-from variant_native import RUNS, MODELS, solve_fe, generate_native, save, load, fresh_tag, valid_tag
+from variant_native import RUNS, MODELS, model_path, bound_model, solve_fe, generate_native, save, load, fresh_tag, valid_tag
 
 def postcheck(trial,a,options):
     stiffness=a["static_stiffness"]
@@ -45,7 +45,7 @@ def recover_initial(series):
     initial=load(folder/'initial.json')
     tag=series+'_v1';raw=initial['selected']['design']
     d=RUNS/tag
-    ensure(not any(f.exists() for f in [folder/'result.json',d/'cad_build.log',d/'joint_acceptance.json',MODELS/tag,EXPORT/(tag+'_audit.json')]),'只支持尚未进入 CAD 的中断算例')
+    ensure(not any(f.exists() for f in [folder/'result.json',d/'cad_build.log',d/'joint_acceptance.json',MODELS/tag,model_path(raw,tag),EXPORT/(tag+'_audit.json')]),'只支持尚未进入 CAD 的中断算例')
     ensure(load(folder/(tag+'.json'))==initial and (d/'design.json').read_bytes()==design_bytes(raw),'历史输入不一致')
     audit=load(d/'apdl_audit.json')
     ensure(audit['design_sha256']==design_hash(raw) and audit['ok'] and audit['ansys_errors']==0 and audit['audit']['overall_pass'] and audit['params']==asdict(params_for(raw,True).resolved()),'复核记录不一致')
@@ -135,7 +135,7 @@ def execute(req,selection_id,request_id,*,native=False,series=None,progress=None
             return finish('CAD_ERROR','建模或重开核查未完成，请检查本算例的 cad_build.log。')
         receipt=load(RUNS/tag/'native_joined.json')
         metrology=receipt['brep_metrology']
-        result.update(cad_status=check['status'],joint=check,assembly=str(MODELS/tag/'总装配/总装配体.SLDASM'),
+        result.update(cad_status=check['status'],joint=check,assembly=str(bound_model(tag,receipt)/'总装配/总装配体.SLDASM'),
                       cad_audit=str(RUNS/tag/'native_joined.json'),projection=metrology['static_projection'],
                       readback={k:metrology[k] for k in ['body_count','overall_width_mm','overall_height_mm','portal_gauge_mm',
                                                        'towers','arm_dimensions','stair_to_apdl']})

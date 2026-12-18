@@ -19,8 +19,11 @@ from section_body_audit import bridge_cells
 import design_status as level
 import design_space_contract as space
 from llm_closed_loop_engine import load_leak_free_catalog
+from section_library import library, section_screen
+from portal_interface import offset_for
 
 SPECS = {s["spec_id"]: tuple(s[k] for k in space.DIM_KEYS) for s in load_leak_free_catalog()}
+SPECS.update(library())
 OBJECTIVES={'compact':'少节段、少改动','reserve':'净距余量优先','access':'检修覆盖优先','landing':'登临余量优先'}
 RULES={'gap':'净距不足','reach':'超出检修距离','tower':'端塔偏离桥缘','height':'桥面超出端塔高度范围',
        'rail':'轨道与梁底不匹配','landing':'登临点超出参考半径','height_diff':'平台高差超限',
@@ -28,7 +31,7 @@ RULES={'gap':'净距不足','reach':'超出检修距离','tower':'端塔偏离�
 OPTIONS={'objective','spec','step_mm','max_arm_mm','arm_mm','min_reserve_mm','max_width_mm',
          'landing_mm','require_corner','max_platform_delta_mm','allow_arm','rail_margin_mm','n1','n2','walkway_range_mm','deflection_reserve_pct',
          'n1_range','n2_range','arm_delta_mm','chord_mm','web_mm','col70_mm','material_profile',
-         'topology_tag','search_budget','rail_mounting_x_mm','spec_ids'}
+         'topology_tag','search_budget','rail_mounting_x_mm','spec_ids','custom_outer_flat_mm','walkway_range','link_portal7','require_section_screen'}
 def digest(v):
     return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()).hexdigest()
 
@@ -68,9 +71,16 @@ def norm_request(req):
               max_arm_mm=defaults['default_arm_radius_mm'],min_reserve_mm=0.,allow_arm=True,
               require_corner=False,rail_margin_mm=defaults['rail_margin_mm'])
     opts.update(raw_options)
+    if 'walkway_range' in opts:
+        ensure('walkway_range_mm' not in opts,'走道高度范围重复')
+        opts['walkway_range_mm'] = opts.pop('walkway_range')
+    if 'custom_outer_flat_mm' in opts:
+        opts['topology_tag'] = space.flat_topology(opts['custom_outer_flat_mm'], opts.get('topology_tag'))
     if 'arm_delta_mm' in opts:
         ensure(opts.get('arm_mm',opts['arm_delta_mm'])==opts['arm_delta_mm'],'斜臂增量不一致')
         opts['arm_mm']=opts.pop('arm_delta_mm')
+    for flag in ('link_portal7','require_section_screen'):
+        ensure(flag not in opts or type(opts[flag]) is bool,'联动和截面筛查选项应为布尔值')
     if 'chord_mm' in opts:
         ensure(opts['spec'] in ('auto','CUSTOM'),'自定义截面与指定型号冲突')
         ensure(isinstance(opts['chord_mm'],(list,tuple)) and len(opts['chord_mm'])==3,'主弦截面需给出 B、H、t')
@@ -232,17 +242,22 @@ def design_for(req,c):
     if 'material_profile' in opts:
         d.update(material_profile=opts['material_profile'],material=opts['material_profile']['truss'])
     if 'topology_tag' in opts:d['topology_tag']=opts['topology_tag']
+    if c.get('portal7_offset_mm'):
+        d['portal7_offset_mm']=c['portal7_offset_mm']
+    if c.get('custom_outer_flat_mm'):
+        d['custom_outer_flat_mm']=c['custom_outer_flat_mm']
     if req.get('outline'):d['outline']=req['outline']
     return normalize_design(d)
 
 def car_for(c, *, chord_h_mm=None):
     h=(c.get('dims') or SPECS[c['spec']])[1] if chord_h_mm is None else chord_h_mm
-    car=build_car_half_geometry_v2(c['n1'],c['n2'],h,c['inner_delta_mm'],c['arm_mm'])
+    flat=c.get('custom_outer_flat_mm',0.)
+    car=build_car_half_geometry_v2(c['n1'],c['n2'],h,c['inner_delta_mm'],c['arm_mm'],custom_outer_flat_mm=flat,portal7_offset_mm=c.get('portal7_offset_mm',0.))
     # P5 near surface, measured from the upper two extrema of the long
     # chord. Two independent pre-existing templates (Adapt13_F44_c at
     # 70 mm, Adapt13_B03_d at 80 mm), not the passing/failing test labels.
     # N1 odd: use the inward of the two archived attachment positions.
-    x=3148.343213817-.08290811576*(h-70.) + (c['n1']-4)*525 + c['inner_delta_mm']
+    x=3148.343213817-.08290811576*(h-70.) + (c['n1']-4)*525 + c['inner_delta_mm'] + flat
     if c['n1']!=4:x-=.174
     y=1362.04875164+2.*(h-70.)
     length=6000.+(c['n2']-5)*1220.+c['arm_mm']
@@ -272,16 +287,36 @@ def candidates(req,geom,*,diagnose_gauge=False):
     for n1,n2 in itertools.product(axis1,axis2):
         dx=fixed_delta(n1,n2,b)
         mismatch=(abs(n1*1050+2*dx-b['rail_gauge_mm']) if b['rail_mode']=='fixed' else 0.)
-        if mismatch>1.e-6 and not diagnose_gauge:continue
+        if mismatch>space.APDL["nominal_tolerance_mm"] and not diagnose_gauge:continue
         for spec,arm in itertools.product(specs,arms):
             c=dict(n1=n1,n2=n2,inner_delta_mm=dx,arm_mm=arm,spec=spec,
                    installation_mm=b['walkway_to_soffit_mm'])
+            if opts.get('custom_outer_flat_mm'):
+                c['custom_outer_flat_mm']=opts['custom_outer_flat_mm']
             if spec=='CUSTOM':
                 c['dims']=(*opts['chord_mm'],opts['web_mm'],opts['col70_mm'])
+            dims=c.get('dims') or SPECS[spec]
+            linked=opts.get('link_portal7',spec.startswith(('RHS-','SHS-','ENG-')) or spec=='CUSTOM')
+            if linked and dims[1]>space.PORTAL_Y and not c.get('custom_outer_flat_mm'):
+                c['portal7_offset_mm']=offset_for(dims[1])
             car=car_for(c)
             c.update(rail_mm=car['rail_gauge_mm'],width_mm=car['true_width_mm'],height_mm=car['true_height_mm'],
                      **score_geometry(req,geom,car))
-            if mismatch>1.e-6:
+            if opts.get('require_section_screen',spec=='CUSTOM' or spec.startswith(('RHS-','SHS-','ENG-'))):
+                screen=section_screen(dims,opts.get('material_profile'),offset_mm=c.get('portal7_offset_mm',0.))
+                for code in screen['search_blockers']:
+                    quantity={'WALL_BELOW_CARD_MINIMUM':screen['wall_min_mm']-min(dims[2:]),
+                              'INSUFFICIENT_FLAT_SEAT':screen['seat_width_mm']-screen['flat_mm'],
+                              'CHORD_THINNER_THAN_WEB':dims[3]-dims[2],
+                              'CHORD_SMALLER_THAN_WEB50':50.-min(dims[:2]),
+                              'BOX_WALL_SLENDERNESS':max(dims[:2])/(2+screen['limit'])-dims[2] if screen['limit'] else 0.,
+                              'TUBE_JOINT_SLENDERNESS':max(dims[:2])/screen['limit']-dims[2] if screen['limit'] else 0.,
+                              'PIN_EDGE_REVIEW':-screen['pin_envelope_margin_mm'],
+                              'HANGER_PROJECTION_REVIEW':-min(screen['hanger_lateral_gap_mm']),
+                              'PORTAL7_OFFSET_REQUIRED':-screen['portal7_gaps_mm'][0]}.get(code)
+                    c['errors'].append(dict(side='',code=code,excess_mm=quantity or 0.,
+                                            label='截面或连接需复核 '+code,screen=screen))
+            if mismatch>space.APDL["nominal_tolerance_mm"]:
                 c['errors'].append(dict(side='',code='GAUGE_CONFIRMATION',excess_mm=mismatch,
                                         label='固定轨距与生成轨距不符'))
             yield c
@@ -325,7 +360,9 @@ def _solve(req,*,trace=False):
         def detail(row):
             g=geometries[row['installation_mm']]
             result['geometry']=g
-            return dict(row,**score_geometry(req,g,car_for(row)))
+            details=score_geometry(req,g,car_for(row))
+            details["errors"]=row["errors"]  # Keep connection and wall checks during nearest-candidate replay.
+            return dict(row,**details)
         if not all_rows:
             # A diagnostic neighbour must never be selected in place of a locked gauge.
             near=min(candidates(req,geom,diagnose_gauge=True), key=lambda c:(
@@ -355,6 +392,8 @@ def _solve(req,*,trace=False):
             integer_radius_feasible=sum(r['radial_margin_mm']>=0 for r in rigid))
         message=f"按{OBJECTIVES[opts['objective']]}选择中跨 {chosen['n1']} 节、每侧斜臂 {chosen['n2']} 节"
         message+=f"，每侧沿斜臂调整 {chosen['arm_mm']:+g} mm。" if chosen['arm_mm'] else '，采用整节长度。'
+        if chosen.get('custom_outer_flat_mm'):
+            message+=f"采用定制外侧平段，每侧调整 {chosen['custom_outer_flat_mm']:+g} mm，须另行设计横联与接头。"
         if chosen.get('installation_shift_mm'):
             message+=f"梁底至走道在允许范围内由 {requested:g} 调至 {chosen['installation_mm']:g} mm。"
         if chosen['radial_margin_mm']<0:message+='桥缘参考点超出登临半径，须调整登临设计。'

@@ -32,7 +32,8 @@ from typing import Dict, List, Optional, Tuple
 
 from apdl_geometry_kernel import (CONVENTION_VERSION, X_SYM, _fit_rung_connections,
                                   _order_baseline_stringers, audit_beams, audit_chords,
-                                  audit_stringers, parse_beams)
+                                  audit_stringers, parse_beams, register_p12_faces, register_root,
+                                  register_guard_stubs)
 
 STORAGE_DIR = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Research/Storage"
 if str(STORAGE_DIR) not in sys.path:
@@ -108,8 +109,14 @@ class ApdlDesignParams:
     material_profile: Optional[dict] = None
     inner_delta_mm: float = 0.0
     arm_delta_mm: float = 0.0
+    custom_outer_flat_mm: float = field(default=0., kw_only=True)
+    portal7_offset_mm: float = field(default=0., kw_only=True)
+    # Optional cross-check of the linear solve on an unchanged beam/shell mesh.
+    linear_solver: str = field(default="default", kw_only=True)
+    keypoint_decimals: int = field(default=3, kw_only=True)
     p16_mode: str = "perimeter_control"
     p16_extremes_tsv: Optional[str] = None
+    p18_contact_sha256: Optional[str] = None
     p16_mesh_mm: Optional[float] = None
     end_load_mode: str = "nodes"
     eccentric_ratio: float = 0.75
@@ -135,6 +142,10 @@ class ApdlDesignParams:
 
     def resolved(self) -> "ApdlDesignParams":
         p = ApdlDesignParams(**asdict(self))
+        if p.linear_solver not in ("default","pcg4") or (p.linear_solver == "pcg4" and p.do_modal):
+            raise ValueError("Unsupported linear solver or modal combination")
+        if type(p.keypoint_decimals) is not int or p.keypoint_decimals not in (3,9):
+            raise ValueError("Unsupported beam coordinate precision")
         if type(p.full_envelope) is not bool or p.wind_distribution_mode not in ("node_equal", "tributary"):
             raise ValueError("Invalid envelope or wind distribution")
         if p.full_envelope:
@@ -160,9 +171,17 @@ class ApdlDesignParams:
             p.p16_extremes_tsv = str(Path(p.p16_extremes_tsv).resolve())
         elif p.p16_mode != "perimeter_control":
             raise ValueError("A measured P16 frame requires p16_extremes_tsv")
-        from design_space_contract import apdl_arm
+        from design_space_contract import apdl_arm, apdl_flat, validate_section
+        from portal_interface import offset_for
+        for dims in ((p.upper_b,p.upper_h,p.upper_t),(p.lower_b,p.lower_h,p.lower_t)):
+            validate_section((*dims,p.web_t,p.col70_t))
+        if (type(p.portal7_offset_mm) not in (float,int) or not math.isfinite(p.portal7_offset_mm)
+                or p.portal7_offset_mm and (p.custom_outer_flat_mm or p.portal7_offset_mm!=offset_for(p.lower_h))):
+            raise ValueError("Invalid portal eccentricity")
         if not apdl_arm(p.arm_delta_mm):
             raise ValueError("arm adjustment out of range")
+        if not apdl_flat(p.custom_outer_flat_mm) or (p.custom_outer_flat_mm and p.p16_extremes_tsv):
+            raise ValueError("No native measured bearing for custom outer flat concept")
         if p.material_profile is not None:
             from section_materials import normalize_profile, resolve_profile
             p.material_profile = normalize_profile(p.material_profile)
@@ -306,6 +325,7 @@ class StairMapping:
     chord_bh: tuple
     inner_delta_mm: float = 0.0
     arm_delta_mm: float = field(default=0.0,kw_only=True)
+    p18_contact_sha256: Optional[str] = field(default=None,kw_only=True)
 
     @property
     def v3(self):
@@ -335,7 +355,7 @@ class StairMapping:
     def upper_contact(self):
         # Only measured combinations use the P18 side restraint. A nominal
         # variant stays provisional until its actual CAD supports are checked.
-        return self.n2==5 or self.v3 or self.calibrated_70
+        return self.n2==5 or self.v3 or self.calibrated_70 or self.p18_contact_sha256 is not None
 
     @property
     def _chord_dh(self):
@@ -452,7 +472,8 @@ class StairMapping:
             "version": "adaptive_stair_v1" if self.n2 != 5 else "stair_upper_seed_v2",
             "transition_beams_left_mm": self.transition_beams(),
             "lower_chord_reference_pending": self.v3,
-            "reference": ("adaptive_saved_cad" if self.n2!=5 and self.upper_contact else
+            "reference": ("adjusted_arm_parameterization" if self.arm_delta_mm else
+                          "adaptive_saved_cad" if self.n2!=5 and self.upper_contact else
                           "continuous_inner_bay" if self.inner_delta_mm else
                           "working_mother" if baseline else
                           "calibrated_chord_height" if self.n2==5 and self.chord_bh[1] in (70.,80.,85.) and self.chord_bh[1]==self.chord_bh[3] else
@@ -463,12 +484,59 @@ class StairMapping:
             "p18_connection": ("baseline_upper_tie" if self.n2==5 else
                                "measured_first_tube_side" if self.upper_contact else "lower_support_proxy_no_upper_tie"),
             "p18_connection_pending": not self.upper_contact,
+            **({"p18_contact_sha256":self.p18_contact_sha256,"p18_weld_verified":False}
+               if self.p18_contact_sha256 else {}),
             "rung_xy_left_mm": self.rungs(), "p18_midline_left_mm": self.p18(),
         }
 
 
+def frozen_p18_contact(extrema, expected):
+    """Prove the seven contacts from the same local copy, including an unregistered first trial."""
+    if not extrema or not isinstance(expected,str) or not re.fullmatch("[0-9a-f]{64}",expected):
+        raise ValueError("Missing P18 contact identity")
+    path = Path(extrema)
+    content = (path.parent/"stair_saved.tsv").read_bytes()
+    if hashlib.sha256(content).hexdigest() != expected:
+        raise ValueError("P18 contact digest mismatch")
+    lines = content.decode("utf16").splitlines()
+    top = path.read_text("utf16").splitlines()
+    if (not top or not lines or top[-1]!="COMPLETE\t1"
+            or not top[0].startswith("DOCUMENT\t") or not lines[0].startswith("DOCUMENT\t")
+            or lines[-1] != "COMPLETE"+lines[0][8:]
+            or Path(top[0].split("\t")[1]).parent.parent != Path(lines[0].split("\t")[1]).parent.parent):
+        raise ValueError("P18 and P16 belong to different assemblies")
+    close = [r[2] for row in lines if len(r:=row.split("\t"))==4
+             and r[:2]==["D","18-花纹板-4×400×1200-1"] and 0 <= float(r[3]) <= .01]
+    first = [n for n in close if n.startswith("13-方管50×50×5-1200-")]
+    wanted = {"20-下-方管70×70×5-1280-2",*(f"21-方管50×50×5-120-{i}" for i in range(1,6)),*first}
+    active = {r.split("\t")[1].split("/")[-1] for r in top if r.startswith("BODY\t桁架2")}
+    if len(close)!=7 or len(first)!=1 or set(close)!=wanted or not wanted <= active:
+        raise ValueError("P18 bearing evidence incomplete")
+    return expected
+
+
 def stair_mapping(p: ApdlDesignParams) -> StairMapping:
-    return StairMapping(p.n1, p.n2, (p.upper_b, p.upper_h, p.lower_b, p.lower_h), p.inner_delta_mm,arm_delta_mm=p.arm_delta_mm)
+    mapping = StairMapping(p.n1, p.n2, (p.upper_b, p.upper_h, p.lower_b, p.lower_h),
+                           p.inner_delta_mm+p.custom_outer_flat_mm, arm_delta_mm=p.arm_delta_mm)
+    if p.p18_contact_sha256 is not None:
+        if mapping.upper_contact or p.custom_outer_flat_mm:
+            raise ValueError("Unexpected P18 side contact")
+        return replace(mapping, p18_contact_sha256=frozen_p18_contact(p.p16_extremes_tsv,p.p18_contact_sha256))
+    if (mapping.upper_contact or not p.p16_extremes_tsv or p.custom_outer_flat_mm
+            or p.material_profile or p.material != "Q355B"
+            or (p.upper_b,p.upper_h,p.upper_t)!=(p.lower_b,p.lower_h,p.lower_t)):
+        return mapping
+    # A measured P16 frame alone says nothing about the P18 landing. Require the
+    # same assembly's saved contact test, bound to exactly this set of extrema.
+    from design_space_contract import cad_record
+    record = cad_record(p.n1,p.n2,p.inner_delta_mm,p.arm_delta_mm,
+                        (p.upper_b,p.upper_h,p.upper_t,p.web_t,p.col70_t),offset=p.portal7_offset_mm)
+    contact = (record or {}).get("p18_side_contact")
+    if (contact and contact["contact_count"]==7 and 0 <= contact["max_gap_mm"] <= .01
+            and re.fullmatch("[a-f0-9]{64}",contact["stair_saved_sha256"])
+            and hashlib.sha256(Path(p.p16_extremes_tsv).read_bytes()).hexdigest()==record["extremes_sha256"]):
+        return replace(mapping,p18_contact_sha256=contact["stair_saved_sha256"])
+    return mapping
 
 
 def _map_frame_endpoints(lines, mapping):
@@ -506,7 +574,7 @@ def _map_frame_endpoints(lines, mapping):
 
 def build_spliced_wireframe(
     n1: int, n2: int, csv_path: Path = BASELINE_CSV, measured_web_override: bool = False,
-    *, chord_bh: tuple = (70., 70., 70., 70.), arm_delta_mm: float = 0.,
+    *, chord_bh: tuple = (70., 70., 70., 70.), arm_delta_mm: float = 0., joint_audit=None,
 ) -> Tuple[List[Tuple[float, float, float]], List[Tuple[int, int, int, int]], List[Tuple[float, float]], int]:
     """Return (keypoints, lines[(kp1, kp2, elem_sec, kori)], left_rungs[(x, y)], n_steps)."""
     from design_space_contract import apdl_pair
@@ -566,6 +634,11 @@ def build_spliced_wireframe(
     # 4. Tie both the transverse members and the shells to one CAD array.
     mapping = StairMapping(n1, n2, chord_bh, arm_delta_mm=arm_delta_mm)
     _map_frame_endpoints(frame_lines, mapping)
+    if joint_audit is None:
+        joint_audit = {}
+    joint_audit.update(root=[], contacts=[], fixed_links={})
+    if arm_delta_mm:
+        joint_audit["root"] = register_root(frame_lines, dx_l1, mapping.transition_beams()[0], arm_delta_mm)
     left_rungs = mapping.rungs()
     n_steps = len(left_rungs) - 1
     if not arm_delta_mm and dn2 == 0 and abs(chord_bh[1] - 70.0) < 1e-6:
@@ -592,6 +665,10 @@ def build_spliced_wireframe(
 
         new_stair_lines = []
         drop_h = 10.46
+        contacts = register_p12_faces(frame_lines, tie_pts_l, left_rungs)
+        joint_audit["contacts"] = list(contacts.values())
+        for seat in contacts.values():
+            tie_pts_l[tie_pts_l.index(seat["frame_mm"])] = seat["seat_mm"]
 
         for side in (1, 2):  # 1=left, 2=right (mirror around X_SYM)
             def _mx(x_val: float) -> float:
@@ -600,12 +677,13 @@ def build_spliced_wireframe(
             # Build stringer node sequence along Z=50 and Z=1300
             str_pts: List[Tuple[float, float]] = list(tie_pts_l)
             for idx, (rx, ry) in enumerate(left_rungs):
-                top_y = ry + drop_h
+                top_y = contacts[idx]["seat_mm"][1] if idx in contacts else ry + drop_h
                 str_pts.append((rx, top_y))
                 mx = _mx(rx)
                 # Vertical drops from stringer down to rung (SEC 19)
-                new_stair_lines.append({"x1": mx, "y1": ry, "z1": 50.0, "x2": mx, "y2": top_y, "z2": 50.0, "elem_sec": 19, "kori": 0})
-                new_stair_lines.append({"x1": mx, "y1": ry, "z1": 1300.0, "x2": mx, "y2": top_y, "z2": 1300.0, "elem_sec": 19, "kori": 0})
+                for z in (50., 1300.):
+                    new_stair_lines.append(dict(x1=mx, y1=ry, z1=z, x2=mx, y2=top_y, z2=z,
+                                                elem_sec=19, kori=0, role="shared_drop" if idx in contacts else "drop"))
                 # Transverse stair rung (top 2 rungs SEC 19, rest SEC 13, matching baseline)
                 rung_sec = 19 if idx >= n_steps - 1 else 13
                 new_stair_lines.append({"x1": mx, "y1": ry, "z1": 50.0, "x2": mx, "y2": ry, "z2": 1300.0, "elem_sec": rung_sec, "kori": 0})
@@ -663,9 +741,18 @@ def build_spliced_wireframe(
 
     line_tuples: List[Tuple[int, int, int, int]] = []
     seen_edges = set()
+    guard_stubs = []
     for ln in combined:
         k1 = _get_kp(ln["x1"], ln["y1"], ln["z1"])
         k2 = _get_kp(ln["x2"], ln["y2"], ln["z2"])
+        # Preserve the role of the orthogonal source edge across KP merging.
+        if (dn2 > 0 and ln["elem_sec"] == 19 and ln["x1"] == ln["x2"] and ln["y1"] == ln["y2"]
+                and (ln["z1"], ln["z2"]) in ((0.,40.), (1350.,1310.))):
+            guard_stubs.append((k1,k2))
+        if ln.get("role") == "shared_drop":
+            if k2 in joint_audit["fixed_links"] or k1 == k2 or (min(k1,k2), max(k1,k2)) in seen_edges:
+                raise ValueError("Ambiguous shared P12 drop")
+            joint_audit["fixed_links"][k2] = k1
         if k1 == k2:
             continue
         edge = (min(k1, k2), max(k1, k2))
@@ -673,6 +760,8 @@ def build_spliced_wireframe(
             continue
         seen_edges.add(edge)
         line_tuples.append((k1, k2, ln["elem_sec"], ln["kori"]))
+
+    joint_audit["guard_stubs"] = register_guard_stubs(kps, line_tuples, guard_stubs)
 
     # 6. Mandatory graph connectivity check (BFS)
     adj: Dict[int, List[int]] = defaultdict(list)
@@ -707,7 +796,8 @@ def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path 
     return dict(meta, mac_path=str(out_mac), mac_sha256=hashlib.sha256(out_mac.read_bytes()).hexdigest())
 
 
-def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *, native_stair=None):
+def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *,
+                      native_stair=None, _historical_2b_grid=False):
     """Render in memory so evidence review never needs to write beside an existing case."""
     p = params.resolved()
     dn1 = p.n1 - 4
@@ -715,26 +805,31 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     from fixed_span import check_delta, inner_bay_bounds, map_mid, layout_spec
     delta=p.inner_delta_mm
     check_delta(p.n1,p.n2,delta)
-    dx_l1 = -525.0 * dn1 - delta
-    dx_r1 = +525.0 * dn1 + delta
+    flat = p.custom_outer_flat_mm
+    dx_l1 = -525.0 * dn1 - delta - flat
+    dx_r1 = +525.0 * dn1 + delta + flat
     arm_x = p.arm_delta_mm*45/53
     arm_y = p.arm_delta_mm*28/53
     dx_l2 = dx_l1 - DX_ARM * dn2 - arm_x
     dx_r2 = dx_r1 + DX_ARM * dn2 + arm_x
     dy_2 = +DY_ARM * dn2 + arm_y
 
-    x_pin_l = 1177.5 + dx_l1  # == X_SYM - 525 * n1
-    x_pin_r = 5377.5 + dx_r1  # == X_SYM + 525 * n1
+    x_pin_l = X_SYM - 525*p.n1 - delta
+    x_pin_r = X_SYM + 525*p.n1 + delta
+    import portal_fea
+    portal = portal_fea.mapping(p,x_pin_l,x_pin_r)
     l_span_mm = x_pin_r - x_pin_l
-    l_cant_mm = BASE_CANT_BREP_MM + DX_ARM * dn2 + arm_x
-    l_cant_nom_mm = BASE_CANT_NOM_MM + DX_ARM * dn2 + arm_x
-    veh_len_mm = BASE_LEN_MM + 2*delta + DX_MID * dn1 + 2.0 * (DX_ARM * dn2 + arm_x)
+    l_cant_mm = BASE_CANT_BREP_MM + DX_ARM * dn2 + arm_x + flat
+    l_cant_nom_mm = BASE_CANT_NOM_MM + DX_ARM * dn2 + arm_x + flat
+    veh_len_mm = BASE_LEN_MM + 2*delta + DX_MID * dn1 + 2.0 * (DX_ARM * dn2 + arm_x + flat)
     wind_anet = 18.38 * (veh_len_mm / BASE_LEN_MM)
 
     mapping = stair_mapping(p)
     dx_t, dy_t = mapping.tower_shift
+    joints = {}
     kps, line_tuples, left_rungs, n_steps = build_spliced_wireframe(
-        p.n1, p.n2, csv_path, measured_web_override=p.measured_web_override, chord_bh=mapping.chord_bh,arm_delta_mm=p.arm_delta_mm
+        p.n1, p.n2, csv_path, measured_web_override=p.measured_web_override, chord_bh=mapping.chord_bh,
+        arm_delta_mm=p.arm_delta_mm, joint_audit=joints
     )
 
     if native_stair is not None:
@@ -750,10 +845,38 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         left_rungs=mapping.rungs()
         line_tuples=[(i,j,23 if sec==21 and inner_lo < abs((kps[i-1][0]+kps[j-1][0])/2-X_SYM) < inner_hi+delta else sec,ori)
                      for i,j,sec,ori in line_tuples]
+    flat_proof = None
+    if flat:
+        from outer_flat import splice
+        if native_stair is not None:
+            raise ValueError("Native stair replay cannot represent a custom outer flat")
+        flat_proof = splice(kps, line_tuples, (x_pin_l,x_pin_r), flat)
+        left_rungs = mapping.rungs()
     rail_seats = {"method": "measured_baseline"}
     if p.arm_delta_mm or dn2 or abs(mapping.chord_bh[1]-70.) >= 1e-6:
-        kps, rail_seats = _fit_rung_connections(kps, line_tuples, len(left_rungs))
+        kps, rail_seats = _fit_rung_connections(kps, line_tuples, len(left_rungs), joints["fixed_links"])
+        rail_seats["contact_registration"] = joints["contacts"]
+    from p16_roof_support import register_section_towers
+    if _historical_2b_grid:
+        # Only wave2_geometry.grid can request the sealed non-bearing 2B
+        # scan. The generator and solver always use the current tower datum.
+        if (p.p16_extremes_tsv or p.portal7_offset_mm or flat or native_stair or
+                p.n1!=4 or p.n2 not in (4,5,6) or p.upper_h not in (70.,80.,85.)):
+            raise ValueError("Not a historical 2B grid configuration")
+        tower_motion=None
+    else:
+        kps,dx_t,dy_t,tower_motion=register_section_towers(p,kps,line_tuples,dx_t,dy_t)
+    seat_dx=seat_dy=0.
+    if tower_motion:
+        seat_dx=tower_motion["left_dx_mm"]
+        seat_dy=tower_motion["seat_dy_mm"]
+        l_cant_mm-=seat_dx
+        l_cant_nom_mm-=seat_dx
+        veh_len_mm-=2*seat_dx
+        wind_anet=18.38*(veh_len_mm/BASE_LEN_MM)
     kps, line_tuples, roof = prepare_p16(p, kps, line_tuples, dx_t, dy_t)
+    if tower_motion:
+        roof["section_motion"]=tower_motion
     unused_p12 = {q["temporary"] for q in rail_seats.get("registered_stations", [])}
     pin_targets = [
         (x_pin_l, 0.0, 0.0), (x_pin_r, 0.0, 0.0),
@@ -781,16 +904,34 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         ]
 
     if delta: mid_xb=[map_mid(x,delta,p.n1) for x in mid_xb]
-    p35_x_lo = x_pin_l - 1870.0
-    p35_x_hi = x_pin_r + 1870.0
+    from outer_flat import walkway
+    mid_xb, ref_a, ref_b = walkway(mid_xb, (x_pin_l,x_pin_r), flat, p.lc7_footprint_mm)
+    p35_x_lo = x_pin_l - 1870.0 - flat
+    p35_x_hi = x_pin_r + 1870.0 + flat
     p35_len = p35_x_hi - p35_x_lo
     half = p.lc7_footprint_mm/2
-    patch35_x1 = x_pin_l - 285.0 - half
-    patch35_x2 = x_pin_l - 285.0 + half
+    patch35_x1 = (ref_a+ref_b)/2 - half
+    patch35_x2 = (ref_a+ref_b)/2 + half
     zlo, zhi = 675.-half, 675.+half
-    wind_plan = schedule(p, kps, line_tuples) if p.wind_distribution_mode == "tributary" else None
+    # Serialize the same endpoints used in the independent wind area/centroid plan.
+    k_precision = p.keypoint_decimals
+    x_precision = k_precision if abs(delta-round(delta,3)) < 1e-10 else 9
+    wind_plan = (schedule(p, kps, line_tuples,precision=(x_precision,k_precision,k_precision))
+                 if p.wind_distribution_mode == "tributary" else None)
     steps = step_map(p.full_envelope)
-    p35x = [p35_x_lo] + mid_xb[:3] + [patch35_x1, patch35_x2] + mid_xb[3:] + [p35_x_hi]
+    p35x = sorted([p35_x_lo, *mid_xb, patch35_x1, patch35_x2, p35_x_hi])
+    # Keep both skin edges, the patch and the pressure denominator on the
+    # same stations. Rounding opposite sides independently to 0.01 mm can
+    # change the tributary area or put an LC7 corner outside its selector.
+    # Internal crossbars retain the baseline CSV resolution when neither
+    # the locked gauge nor the pressure patch needs further decimals.
+    critical_x = [p35_x_lo, p35_x_hi, x_pin_l, x_pin_r, patch35_x1, patch35_x2, ref_a, ref_b]
+    p35_precision = 2 if all(abs(v-round(v,2))<1.e-10 for v in critical_x) else 9
+    p35_area_length = round(p35_x_hi,p35_precision)-round(p35_x_lo,p35_precision)
+    p35_area_length = round(p35_area_length,p35_precision)
+    if flat:
+        flat_proof.update(p35_crossbeams_mm=mid_xb, p35_limits_mm=[p35_x_lo,p35_x_hi],
+                          p35_lc7_references_mm=[ref_a,ref_b], p35_patch_mm=[patch35_x1,patch35_x2])
 
     # Group lines by (elem_sec, kori) for compact LATT + LMESH
     grouped: Dict[Tuple[int, int], List[int]] = defaultdict(list)
@@ -799,7 +940,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w = lines_out.append
 
     w("! ==============================================================================")
-    w(f"! JC-GD-NG Parametric Variable-Bay APDL Macro: N1={p.n1} (rail={l_span_mm:.0f}mm), N2={p.n2} (L'={l_cant_mm:.0f}mm)")
+    rail_label = f"{l_span_mm:.9f}".rstrip("0").rstrip(".")
+    w(f"! JC-GD-NG Parametric Variable-Bay APDL Macro: N1={p.n1} (rail={rail_label}mm), N2={p.n2} (L'={l_cant_mm:.0f}mm)")
     w(f"! Material={p.material}, Upper={p.upper_b}x{p.upper_h}x{p.upper_t}, Lower={p.lower_b}x{p.lower_h}x{p.lower_t}")
     w(f"! LiveTotal={p.live_total_n:.2f}N (Mid={p.live_mid_n:.2f}N, End={p.live_end_n:.2f}N/side), Wind={p.wind_q_pa:.1f}Pa")
     if native_stair is not None:
@@ -815,8 +957,12 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("! --- [1] DESIGN PARAMETERS ---")
     w(f"N1_BAYS = {p.n1}")
     w(f"N2_BAYS = {p.n2}")
+    if flat:
+        w("! CUSTOM_OUTER_FLAT CONCEPT ONLY - NOT AN OEM OR SOLVED CONFIGURATION")
+        w(f"OUTER_FLAT_MM = {flat:.8f}")
     if p.arm_delta_mm:w(f"ARM_RESID_MM = {p.arm_delta_mm:.8f}")
-    w(f"L_SPAN_MM = {l_span_mm:.2f}")
+    span_precision = 2 if abs(l_span_mm-round(l_span_mm,2)) < 1e-10 else 9
+    w(f"L_SPAN_MM = {l_span_mm:.{span_precision}f}")
     w(f"L_CANT_MM = {l_cant_mm:.2f}")
     w(f"L_CANT_NOM_MM = {l_cant_nom_mm:.2f}")
     w(f"UPPER_B = {p.upper_b:.3f}")
@@ -945,21 +1091,23 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("SECDATA,COL70_B,COL70_H,COL70_T,COL70_T,COL70_T,COL70_T")
     w("SECTYPE,19,BEAM,HREC")
     w("SECDATA,50.0,50.0,5.0,5.0,5.0,5.0")
-    # Measured oblique-prism sections for Truss-1 diagonals (local y = in-plane shrunken, local z = global Z = 50 mm)
-    w(f"SECTYPE,21,BEAM,HREC")
-    w(f"SECDATA,{50.0 * COS_27:.3f},50.000,{p.web_t:.3f},{p.web_t:.3f},{p.web_t * COS_27:.3f},{p.web_t * COS_27:.3f}")
+    # The oblique extrusion contracts both the outside and inside of W1.
+    # HREC t1/t2 reduce W1, t3/t4 reduce W2. Keep chord H,B unchanged.
+    oblique = {21:COS_27}
     if delta and p.measured_web_override:
-        co=math.cos(math.atan2(.781771640551496*(1+delta/1050.),1.53431323465237))
-        w("SECTYPE,23,BEAM,HREC")
-        w(f"SECDATA,{50*co:.9f},50,{p.web_t},{p.web_t},{p.web_t*co:.9f},{p.web_t*co:.9f}")
-    w(f"SECTYPE,22,BEAM,HREC")
-    w(f"SECDATA,{50.0 * COS_12:.3f},50.000,{p.web_t:.3f},{p.web_t:.3f},{p.web_t * COS_12:.3f},{p.web_t * COS_12:.3f}")
+        oblique[23]=math.cos(math.atan2(.781771640551496*(1+delta/1050.),1.53431323465237))
+    oblique[22]=COS_12
+    for number,co in oblique.items():
+        w(f"SECTYPE,{number},BEAM,HREC")
+        wall = p.web_t*co
+        w(f"SECDATA,{50*co:.9f},50.000,{wall:.9f},{wall:.9f},{p.web_t:.9f},{p.web_t:.9f}")
     w("")
     w(f"! --- [3] PARAMETRIC 3D TRUSS WIREFRAME ({len(kps)-len(unused_p12)} KPs, {len(line_tuples)} active lines) ---")
     for kid, (kx, ky, kz) in enumerate(kps, start=1):
         if kid in unused_p12:
             continue
-        w(f"K,{kid},{kx:.3f},{ky:.3f},{kz:.3f}")
+        # A small continuous correction must survive APDL serialization at the pins.
+        w(f"K,{kid},{kx:.{x_precision}f},{ky:.{k_precision}f},{kz:.{k_precision}f}")
     w(f"K,10003,{-51126.94 + dx_r1:.2f},100000.0,0.0")
     w(f"K,10004,{57670.02 + dx_l1:.2f},100000.0,0.0")
     w("ALLSEL,ALL")
@@ -1026,7 +1174,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
 
     w("! --- [5] PARAMETRIC IN-PLACE SHELL181 WALKWAY PLATES + RESIDUAL MASS21 ---")
     w("ESEL,S,TYPE,,1")
-    w("NSLE,S")
+    # Only the two load-bearing BEAM188 ends. Orientation/interpolation
+    # nodes can be inside an end deck box without any translational stiffness.
+    w("NSLE,S,POS,1")
+    w("NSLE,A,POS,2")
     w("CM,ND_BEAM_ALL,NODE")
     w(f"M_PLATE_END_T = 0.013015*(T_PLATE_END/4.0)")
     w(f"M_RES_INC_T = {0.04772 * ((p.n2 + p.arm_delta_mm/1220.) / 5.0):.5f}*(T_PLATE_KICK/4.0)*PLATE_MAT_RATIO")
@@ -1061,14 +1212,14 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("*GET,N_DECK_RINC,NODE,0,COUNT")
 
     w("CMSEL,S,ND_BEAM_ALL")
-    w(f"NSEL,R,LOC,X,{-6155.0 + dx_l2:.2f},{-4970.0 + dx_l2:.2f}")
-    w(f"NSEL,R,LOC,Y,{4965.0 + dy_2:.2f},{4995.0 + dy_2:.2f}")
+    w(f"NSEL,R,LOC,X,{-6155.0 + dx_l2 + seat_dx:.2f},{-4970.0 + dx_l2 + seat_dx:.2f}")
+    w(f"NSEL,R,LOC,Y,{4965.0 + dy_2 + seat_dy:.2f},{4995.0 + dy_2 + seat_dy:.2f}")
     w("CM,ND_PLAT_LEFT,NODE")
     w("*GET,N_PLAT_LEFT,NODE,0,COUNT")
 
     w("CMSEL,S,ND_BEAM_ALL")
-    w(f"NSEL,R,LOC,X,{11525.0 + dx_r2:.2f},{12710.0 + dx_r2:.2f}")
-    w(f"NSEL,R,LOC,Y,{4965.0 + dy_2:.2f},{4995.0 + dy_2:.2f}")
+    w(f"NSEL,R,LOC,X,{11525.0 + dx_r2 - seat_dx:.2f},{12710.0 + dx_r2 - seat_dx:.2f}")
+    w(f"NSEL,R,LOC,Y,{4965.0 + dy_2 + seat_dy:.2f},{4995.0 + dy_2 + seat_dy:.2f}")
     w("CM,ND_PLAT_RIGHT,NODE")
     w("*GET,N_PLAT_RIGHT,NODE,0,COUNT")
 
@@ -1098,10 +1249,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w(f"! [5.1] PART 35 MID WALKWAY ({p35_len:.1f} x 1270 mm, {len(mid_xb)} crossbeams)")
     w(f"*DIM,MID_XB,ARRAY,{len(mid_xb)}")
     for idx, xv in enumerate(mid_xb, start=1):
-        w(f"MID_XB({idx}) = {xv:.2f}")
+        w(f"MID_XB({idx}) = {xv:.{p35_precision}f}")
     w(f"*DIM,P35X,ARRAY,{len(p35x)}")
     for idx, xv in enumerate(p35x, start=1):
-        w(f"P35X({idx}) = {xv:.2f}")
+        w(f"P35X({idx}) = {xv:.{p35_precision}f}")
     w("*DIM,P35Z,ARRAY,6")
     w(f"P35Z(1) = 40.0, 60.0, {zlo:.1f}, {zhi:.1f}, 1290.0, 1310.0")
     w(f"*DO,IX,1,{len(p35x)}")
@@ -1212,7 +1363,7 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("        XFD_L = XF_L - 423.0")
     w("        YT = YB_LO + 27.0")
     w("        YTOP = YT + 256.0")
-    if dn2:
+    if dn2 or p.arm_delta_mm:
         tread_run, tread_rise = mapping.adjusted_tread
         w(f"        *IF,IST,LT,{n_steps},THEN")
         w(f"            XFD_L = XF_L - {tread_run-2:.5f}")
@@ -1560,7 +1711,7 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("CM,EL_DK_P16,ELEM")
     y16 = roof["geometry"]["L"]["y_plate_mm"]
     w(f"Y16_PL = {y16:.6f}")
-    w(f"Y16_BM = {y16-27:.6f}")
+    w(f"Y16_BM = {y16-25-roof['thickness_mm']/2.:.6f}")
     w("*DO,ISIDE,1,2")
     for code in ("L", "R"):
         w("    *IF,ISIDE,EQ,1,THEN" if code == "L" else "    *ELSE")
@@ -1723,6 +1874,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("*ENDIF")
     w("ALLSEL,ALL")
 
+    if portal:
+        lines_out.extend(portal_fea.elements(portal))
     w("! --- [6] MESH COUNTS ---")
     w("*GET,N_NODES_TOT,NODE,0,COUNT")
     w("*GET,N_ELEMS_TOT,ELEM,0,COUNT")
@@ -1731,10 +1884,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("ALLSEL,ALL")
 
     w("! --- [7] PARAMETRIC 4-PIN BOUNDARY CONDITIONS ---")
-    w(f"NSEL,S,LOC,Y,-2.0,2.0")
-    w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
-    w("NSEL,R,LOC,Z,-2.0,2.0")
-    w("*GET,N_SUP1,NODE,0,COUNT")
+    if portal:
+        lines_out.extend(portal_fea.pin_selection(1))
+    else:
+        w(f"NSEL,S,LOC,Y,-2.0,2.0")
+        w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
+        w("NSEL,R,LOC,Z,-2.0,2.0")
+        w("*GET,N_SUP1,NODE,0,COUNT")
     w("D,ALL,UX,0")
     w("D,ALL,UY,0")
     w("D,ALL,UZ,0")
@@ -1742,10 +1898,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("D,ALL,ROTY,0")
     w("CM,ND_SUP1,NODE")
 
-    w("NSEL,S,LOC,Y,-2.0,2.0")
-    w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
-    w("NSEL,R,LOC,Z,-2.0,2.0")
-    w("*GET,N_SUP2,NODE,0,COUNT")
+    if portal:
+        lines_out.extend(portal_fea.pin_selection(2))
+    else:
+        w("NSEL,S,LOC,Y,-2.0,2.0")
+        w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
+        w("NSEL,R,LOC,Z,-2.0,2.0")
+        w("*GET,N_SUP2,NODE,0,COUNT")
     w("*IF,BC_MODE,EQ,2,THEN")
     w("    D,ALL,UX,0")
     w("*ENDIF")
@@ -1755,10 +1914,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("D,ALL,ROTY,0")
     w("CM,ND_SUP2,NODE")
 
-    w("NSEL,S,LOC,Y,-2.0,2.0")
-    w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
-    w("NSEL,R,LOC,Z,1349.0,1351.0")
-    w("*GET,N_SUP3,NODE,0,COUNT")
+    if portal:
+        lines_out.extend(portal_fea.pin_selection(3))
+    else:
+        w("NSEL,S,LOC,Y,-2.0,2.0")
+        w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
+        w("NSEL,R,LOC,Z,1349.0,1351.0")
+        w("*GET,N_SUP3,NODE,0,COUNT")
     w("D,ALL,UX,0")
     w("D,ALL,UY,0")
     w("D,ALL,UZ,0")
@@ -1766,10 +1928,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("D,ALL,ROTY,0")
     w("CM,ND_SUP3,NODE")
 
-    w("NSEL,S,LOC,Y,-2.0,2.0")
-    w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
-    w("NSEL,R,LOC,Z,1349.0,1351.0")
-    w("*GET,N_SUP4,NODE,0,COUNT")
+    if portal:
+        lines_out.extend(portal_fea.pin_selection(4))
+    else:
+        w("NSEL,S,LOC,Y,-2.0,2.0")
+        w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
+        w("NSEL,R,LOC,Z,1349.0,1351.0")
+        w("*GET,N_SUP4,NODE,0,COUNT")
     w("*IF,BC_MODE,EQ,2,THEN")
     w("    D,ALL,UX,0")
     w("*ENDIF")
@@ -1888,17 +2053,20 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
             w(f"{indent}CMSEL,S,ND_PLAT_{side}")
             w(f"{indent}F,ALL,FY,-{factor}*LIVE_END_N/N_PLAT_{side}")
 
-    run17 = round(mapping.adjusted_tread[0]-2, 5) if dn2 else 423.
+    run17 = round(mapping.adjusted_tread[0]-2, 5) if dn2 or p.arm_delta_mm else 423.
     sx, sy = (round(v, 2) for v in left_rungs[ist_patch-1])
-    patches = {"P35": [round(x_pin_l-285., 2), 481., 675.],
+    patches = {"P35": [round((ref_a+ref_b)/2, p35_precision), 481., 675.],
                "P17": [sx+17.832-run17/2, sy+27., 675.]}
-    loads = plan_loads(p, roof, round(p35_len, 2)*1270., round(wind_anet, 4), patches)
+    loads = plan_loads(p, roof, p35_area_length*1270., round(wind_anet, 4), patches)
     w("! --- [8] MULTI-LOADSTEP STATIC SOLUTION ---")
     w("/SOLU")
     w("ANTYPE,STATIC")
+    if p.linear_solver == "pcg4":
+        w("EQSLV,PCG,1.0E-12")
+        w("PCGOPT,4")
     w("OUTRES,ALL,ALL")
     w("FZ_WIND_TOT = WIND_Q_PA*WIND_CX*WIND_ANET")
-    w(f"P_MID_UNIF = LIVE_MID_N/({p35_len:.2f}*1270.0)")
+    w(f"P_MID_UNIF = LIVE_MID_N/({p35_area_length:.{p35_precision}f}*1270.0)")
     w(f"P_STAND_MPA = F_STAND_N/{p.lc7_footprint_mm**2:.1f}")
     for name, case in loads["steps"].items():
         # Default keeps seven SOLVEs. Independent linear substeps in LC7 have
@@ -2014,10 +2182,20 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"    *GET,LC_P16{face[0]}(ILC),SORT,0,MAX")
     w("    ALLSEL,ALL")
     w("    CMSEL,S,ND_SUPPORTS")
-    w("    FSUM")
-    w("    *GET,RF_X,FSUM,0,ITEM,FX")
-    w("    *GET,RF_Y,FSUM,0,ITEM,FY")
-    if wind_plan:
+    if portal:
+        # Element FSUM does not include forces transferred by constraint equations.
+        w("    RF_X=0.")
+        w("    RF_Y=0.")
+        for pin in range(1,5):
+            w(f"    *GET,RFXPIN,NODE,PI{pin},RF,FX")
+            w(f"    *GET,RFYPIN,NODE,PI{pin},RF,FY")
+            w("    RF_X=RF_X-RFXPIN")
+            w("    RF_Y=RF_Y-RFYPIN")
+    else:
+        w("    FSUM")
+        w("    *GET,RF_X,FSUM,0,ITEM,FX")
+        w("    *GET,RF_Y,FSUM,0,ITEM,FY")
+    if wind_plan or portal:
         # Wind acts on the pin nodes too. FSUM omits forces applied directly at
         # restrained DOFs. Use the negative of the four actual reactions instead.
         w("    RF_Z=0.")
@@ -2039,7 +2217,7 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("    *GET,LC_UYMIN(ILC),SORT,0,MIN")
     w("    NSORT,U,Z,0,1")
     w("    *GET,LC_UZMAX(ILC),SORT,0,MAX")
-    w(f"    NSEL,R,LOC,Y,-100.0,{5100.0 + dy_2:.2f}")
+    w(f"    NSEL,R,LOC,Y,-100.0,{5100.0 + dy_2 + seat_dy:.2f}")
     w("    NSORT,U,Y,0,0")
     w("    *GET,LC_UYTIP(ILC),SORT,0,MIN")
     w("    ESEL,S,TYPE,,1")
@@ -2165,8 +2343,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("*GET,VFP,SSUM,0,ITEM,EV_SH")
         w(f"AREA_FP{part}=VFP/{thickness}")
     w("CMSEL,S,ND_DK_P35")
-    w(f"N_S35A = NODE({x_pin_l - 570.0:.2f},481.0,675.0)")
-    w(f"N_S35B = NODE({x_pin_l:.2f},481.0,675.0)")
+    w(f"N_S35A = NODE({ref_a:.{p35_precision}f},481.0,675.0)")
+    w(f"N_S35B = NODE({ref_b:.{p35_precision}f},481.0,675.0)")
     w("CMSEL,S,ND_BEAM_ALL")
     w(f"N_S17A = NODE({left_rungs[ist_patch - 1][0]:.2f},{left_rungs[ist_patch - 1][1]:.2f},675.0)")
     w(f"N_S17B = NODE({left_rungs[ist_patch][0]:.2f},{left_rungs[ist_patch][1]:.2f},675.0)")
@@ -2830,6 +3008,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
 
     commands = "\n".join(lines_out) + "\n"
     points, beams = parse_beams(commands)
+    if any(min(math.dist(pt,k) for k in points.values()) > 1e-6 for pt in pin_targets):
+        raise ValueError("Emitted beam grid no longer contains the exact rail gauge")
     audit_beams(points, beams, len(left_rungs))
     rails = audit_stringers([points.get(i) for i in range(1, len(kps)+1)], beams)
     chords = audit_chords(points, beams)
@@ -2850,6 +3030,9 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         "p12_seats": rail_seats,
         "p12_backward_segments": sum(r["reverse_count"] for r in rails),
         "chord_guard": chords,
+        "oblique_web_basis": "HREC_projected_outer_and_inner_v2",
+        "root_registration": joints["root"],
+        "guard_stub_registration": joints["guard_stubs"],
         "convention_version": CONVENTION_VERSION,
         "p16_support_verified": False,
         "p16_weld_verified": False,
@@ -2860,9 +3043,11 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
                      if p.end_load_mode == "plate" else 0.},
         "lines": len(line_tuples),
         "n_steps_per_side": n_steps,
-        "stair_mapping": mapping.audit(),
+        "stair_mapping": (dict(mapping.audit(), reference="custom_outer_flat_concept") if flat else mapping.audit()),
+        "custom_outer_flat": flat_proof,
         "arm_delta_mm":p.arm_delta_mm, "arm_offset_xy_mm":[arm_x, arm_y],
         "fixed_span": layout_spec(p.n1,p.n2,delta),
+        **({"portal7":portal} if portal else {}),
         "x_pin_l_mm": x_pin_l,
         "x_pin_r_mm": x_pin_r,
         "l_span_mm": l_span_mm,
@@ -3193,8 +3378,15 @@ def run_parametric_apdl(
     workdir: Path,
     jobname: str = "case",
     np_cores: int = 2,
-    *, native_stair=None, bridge=None, expected_macro_sha256=None,
+    *, native_stair=None, bridge=None, expected_macro_sha256=None, research_concept=False,
 ) -> dict:
+    if params.custom_outer_flat_mm or research_concept:
+        if not (research_concept is True and params.custom_outer_flat_mm and native_stair is None
+                and params.p16_mode == "perimeter_control" and not params.p16_extremes_tsv
+                and params.full_envelope and params.wind_distribution_mode == "tributary"
+                and params.end_load_mode == "plate" and not (params.do_modal or params.do_fatigue or params.do_png)
+                and expected_macro_sha256 and bridge and DEFAULT_RUNS in Path(workdir).resolve().parents):
+            raise ValueError("Custom outer flat is concept only. Explicit registered static research solve required.")
     workdir = Path(workdir)
     _check_job_directory(workdir, jobname)
     if native_stair is not None:
@@ -3296,6 +3488,11 @@ def _finish_parametric(params, workdir, jobname, meta, proc, *, native_stair=Non
         "audit": audit,
         "runner_stdout": stdout,
     }
+    if params.custom_outer_flat_mm:
+        flags = dict(concept_only=True, cad_verified=False, engineering_release=False,
+                     standard_cache_eligible=False, assessment_scope="APDL_CONCEPT")
+        result.update(flags)
+        audit.update(flags)
     eligible = completed_clean and audit.get("evidence_status") != "MISSING_RESULT"
     if eligible:
         try:

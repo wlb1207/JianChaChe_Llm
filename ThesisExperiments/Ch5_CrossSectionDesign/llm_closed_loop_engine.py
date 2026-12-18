@@ -278,7 +278,7 @@ def _find_matching_calibrated_audit(
             macro_path = Path(data["meta"]["mac_path"])
             if (data.get("ok") is True and data.get("ansys_errors") == 0
                     and data["meta"].get("convention_version") == expected_meta["convention_version"]
-                    and {"material_profile": None, "inner_delta_mm":0., "arm_delta_mm":0.,
+                    and {"material_profile": None, "inner_delta_mm":0., "arm_delta_mm":0., "custom_outer_flat_mm":0.,
                          **data.get("params", {})} == expected
                     and not missing_apdl_evidence(data.get("metrics") or {}, target)
                     and macro_path.read_bytes() == expected_commands):
@@ -427,6 +427,7 @@ def build_bridge_from_parsed(name: str, parsed: Dict[str, Any]) -> BridgeCrossSe
 def freeze_design_json(bridge: BridgeCrossSectionInput, n1: int, n2: int, spec: Dict[str, Any]) -> Dict[str, Any]:
     from design_contract import freeze_design
     payload = {"schema": 2, "n1": n1, "n2": n2,
+               **{k:spec[k] for k in ("topology_tag","custom_outer_flat_mm","portal7_offset_mm") if k in spec},
                "arm_delta_mm": spec.get("arm_delta_mm", 0.), "outline": spec.get("outline"),
                "chord_mm": [spec["chord_b_mm"], spec["chord_h_mm"], spec["chord_t_mm"]],
                "web_mm": spec["web_t_mm"], "col70_mm": spec["col70_t_mm"],

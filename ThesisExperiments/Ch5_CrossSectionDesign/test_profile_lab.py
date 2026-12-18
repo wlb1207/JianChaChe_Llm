@@ -75,7 +75,7 @@ class LayoutTests(unittest.TestCase):
         for number, bridge, options, status in [
             (7, {}, {}, "NO_LAYOUT"),
             (1, {}, {"n2": 5, "allow_arm": False}, "NO_LAYOUT"),
-            (1, {"rail_gauge_mm": 4200.5}, {}, "NO_LAYOUT"),
+            (1, {"rail_gauge_mm": 4200.5}, {"n1":5}, "NO_LAYOUT"),
             (1, {"rated_load_kn": 12}, {}, "OUT_OF_SCOPE"),
             (1, {"walkway_to_soffit_mm": 2201}, {}, "OUT_OF_SCOPE"),
             (1, {}, {"arm_mm": True}, "INPUT_REQUIRED"),

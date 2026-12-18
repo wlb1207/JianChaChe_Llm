@@ -9681,6 +9681,29 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
                 Math.Abs(oemPreset.Input.WingRootThickMm - 1861.1) < 0.5,
             $"Stage 26.2 v2.2 OEM calibration mismatch: hanger={CrossSectionEnvelopeService.OemRailHangerOffsetMm}, wingRoot={oemPreset.Input.WingRootThickMm}");
 
+        // Wave 2B. Full precision rail input, unique ownership on an exact half-bay.
+        foreach (var gauge2B in new[] { 4199.5, 4200.0, 4200.5, 4200.999, 4350, 4450.0001234, 4725, 4725.00001 })
+        {
+            var owners2B = Enumerable.Range(3, 5).Where(n =>
+            {
+                var delta2B = CrossSectionEnvelopeService.FixedInnerDeltaMm(n, "fixed", gauge2B);
+                var car2B = CrossSectionEnvelopeService.BuildCarHalfGeometry(n, 5, 70, delta2B);
+                return Math.Abs(car2B.RailGaugeMm - gauge2B) < 1e-8;
+            }).ToArray();
+            Require(owners2B.SequenceEqual(new[] { gauge2B <= 4725 ? 4 : 5 }), $"2B rail compensation {gauge2B}");
+        }
+        Require(CrossSectionClosedLoopBridgeService.IsCadVerifiedCoreTopology(6, 5) &&
+                CrossSectionClosedLoopBridgeService.IsCadVerifiedCoreTopology(4, 7) &&
+                !CrossSectionClosedLoopBridgeService.IsCadVerifiedCoreTopology(6, 7) &&
+                !CrossSectionClosedLoopBridgeService.CanRequestNativeCheck(6, 5) &&
+                !CrossSectionClosedLoopBridgeService.CanRequestNativeCheck(4, 7),
+            "2B verified points cannot promote a whole native topology.");
+
+        Require(CrossSectionClosedLoopBridgeService.Portal7OffsetMm(85m) == 0m &&
+                CrossSectionClosedLoopBridgeService.Portal7OffsetMm(85.1m) == 5.1m &&
+                CrossSectionClosedLoopBridgeService.Portal7OffsetMm(100m) == 20m,
+            "2C linked portal must preserve contact at 85 mm and recover the specified gap above it.");
+
         // 26.3 Dynamic variable-span (4,6) Word calculation book + live CAD screenshot + anti-stale-contour guard
         var dummyCadBmp = Path.Combine(s26Temp, "test_4_6_iso.bmp");
         var wb = new System.Windows.Media.Imaging.WriteableBitmap(64, 40, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null);

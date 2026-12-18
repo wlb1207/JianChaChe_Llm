@@ -37,12 +37,20 @@ def design(n1, n2, **kw):
 class DesignSpaceTests(TestCase):
     def test_search_window_is_not_an_acceptance_rectangle(self):
         for a,b,state in ((1,1,level.MAPPING_REVIEW_REQUIRED), (6,7,"READY_FOR_APDL_ONLY"),
-                          (8,8,level.MAPPING_REVIEW_REQUIRED), (4,7,"READY_FOR_APDL_ONLY"),
-                          (6,5,"READY_FOR_APDL_ONLY"), (15,12,level.MAPPING_REVIEW_REQUIRED)):
+                          (8,8,level.MAPPING_REVIEW_REQUIRED), (5,7,"READY_FOR_APDL_ONLY"),
+                          (6,6,"READY_FOR_APDL_ONLY"), (15,12,level.MAPPING_REVIEW_REQUIRED)):
             with self.subTest(pair=(a,b)):
                 result=space.mapping_review(design(a,b))
                 self.assertEqual(result["mapping_status"],state)
                 self.assertFalse(result["cad_verified_domain"] or result["whole_vehicle_verified"])
+        for a,b in ((6,5),(4,7)):
+            witness=space.mapping_review(design(a,b))
+            self.assertTrue(witness["cad_verified_domain"])
+            self.assertFalse(witness["whole_vehicle_verified"])
+            self.assertIn("FREE_RAIL_MOUNTING_REVIEW",witness["reason_codes"])
+            neighbour=space.mapping_review(design(a,b,arm_delta_mm=10))
+            self.assertEqual(neighbour["mapping_status"],"READY_FOR_APDL_ONLY")
+            self.assertFalse(neighbour["cad_verified_domain"])
         self.assertEqual(list(space.window(dict(n1_range=[8,10]))[0]),[8,9,10])
         self.assertEqual(assess(dict(case(1),options=dict(n1=8,n2=8)))["status"],level.MAPPING_REVIEW_REQUIRED)
 
@@ -57,7 +65,8 @@ class DesignSpaceTests(TestCase):
         for arm in (-200,200):
             r=solve(dict(case(1),options=dict(arm_delta_mm=arm,chord_mm=[100,80,6])))
             self.assertEqual(r["selected"]["design"]["arm_delta_mm"],arm)
-            self.assertIn("APDL_ARM_MAPPING_REQUIRED",r["reason_codes"])
+            self.assertTrue(r["mapping"]["apdl_geometry_passed"])
+            self.assertIn("NATIVE_ARM_MAPPING_REQUIRED",r["reason_codes"])
             self.assertFalse(r["mapping"]["cad_verified_domain"])
         for dims in ([40,40,3],[80,100,6],[200,120,8],[220,90,7]):
             self.assertEqual(space.validate_section([*dims,5,5])[:3],tuple(dims))
@@ -77,7 +86,7 @@ class DesignSpaceTests(TestCase):
 
     def test_unmapped_topology_never_requests_a_run_directory(self):
         with patch("dynamic_case_registry.batch_path") as create:
-            for item in (design(8,8),design(4,5,arm_delta_mm=125),design(4,5,topology_tag="custom_outer_flat")):
+            for item in (design(8,8),design(4,5,arm_delta_mm=-300),design(4,5,topology_tag="custom_outer_flat")):
                 with self.assertRaises(level.MappingRequired) as ctx:
                     register_case(item,"unused","unused",dry_run=True)
                 self.assertEqual(ctx.exception.decision["status"],level.MAPPING_REVIEW_REQUIRED)
@@ -118,10 +127,9 @@ class DesignSpaceTests(TestCase):
         req=case(1)
         req["bridge"]["rail_gauge_mm"]=4200.5
         r=solve(req)
-        self.assertNotIn("selected",r)
-        self.assertEqual(r["level_c"]["status"],level.MAPPING_REVIEW_REQUIRED)
-        self.assertEqual(r["nearest_candidate"]["errors"][-1]["excess_mm"],.5)
-        self.assertIn("GAUGE_CONFIRMATION",r["reason_codes"])
+        self.assertEqual(r["selected"]["rail_mm"],4200.5)
+        self.assertEqual(r["selected"]["inner_delta_mm"],.25)
+        self.assertNotIn("GAUGE_CONFIRMATION",r["reason_codes"])
 
     def test_portal_and_material_evidence_remain_independent(self):
         profile=dict(truss="6061-T6",guard="6061-T6",portal="Q355B",plate="Q355B",plate_mm=[4,4,4])
@@ -135,13 +143,12 @@ class DesignSpaceTests(TestCase):
         self.assertEqual(solve(dict(case(1),options=dict(spec="S4")))["mapping"]["portal7_gap_mm"],0)
 
     def test_guarded_variants(self):
-        for height,arm,reason in ((70,-80,"CHORD_GUARD_REQUIRED"),(70,40,"P12_STATION_REVIEW_REQUIRED"),
-                                  (85,90,"P12_STATION_REVIEW_REQUIRED")):
+        for height,arm in ((70,-80),(70,40),(85,90)):
             d=design(4,6,arm_delta_mm=arm)
             d["chord_mm"]=[min(height,80),height,5]
             result=space.mapping_review(d)
-            self.assertEqual(result["mapping_status"],level.MAPPING_REVIEW_REQUIRED)
-            self.assertIn(reason,result["reason_codes"])
+            self.assertTrue(result["apdl_geometry_passed"])
+            self.assertFalse(result["cad_verified_domain"])
 
 
 class VerdictTests(TestCase):
@@ -181,7 +188,7 @@ class VerdictTests(TestCase):
 
     def test_mapping_precedes_memory_and_solver(self):
         from joint_candidates import run_joint_search
-        spec=dict(design_search.load_leak_free_catalog()[0],arm_delta_mm=200.)
+        spec=dict(design_search.load_leak_free_catalog()[0],arm_delta_mm=301.)
         cache=Mock(discarded=0)
         start=Mock(side_effect=AssertionError("No solver or model allowed"))
         r=run_joint_search(bridge(),4,6,"S0",Path("."),"unused",start,candidate_catalog=[spec],
@@ -208,10 +215,13 @@ class VerdictTests(TestCase):
         lock=json.loads((DOCS/"physics_convention_lock.json").read_bytes())
         report=json.loads((DOCS/"wave2_2a_212_reclass.json").read_bytes())
         self.assertEqual(set(lock["level_c"]),set(level.STATES))
-        self.assertEqual(report["convention_version"],lock["convention_version"])
+        self.assertEqual(report["convention_version"],"0A-2A")
         meta=lock["wave2_2a"]
         self.assertEqual(meta["contract_sha256"],report["contract_sha256"])
-        self.assertEqual(meta["contract_sha256"],sha256((DOCS.parent/meta["contract"]).read_bytes()).hexdigest())
+        self.assertEqual(lock["wave2_2b"]["contract_sha256"],sha256((DOCS.parent/meta["contract"]).read_bytes()).hexdigest())
+        original=json.loads((DOCS/lock["wave2_2b"]["evidence"]).read_bytes())
+        self.assertEqual(lock["wave2_2b"]["original_contract_sha256"],original["contract_sha256"])
+        self.assertEqual(lock["wave2_2c"]["contract_sha256"],sha256((DOCS.parent/lock["wave2_2c"]["contract"]).read_bytes()).hexdigest())
         self.assertEqual(meta["evidence_sha256"],sha256((DOCS/meta["evidence"]).read_bytes()).hexdigest())
         self.assertEqual(report["legacy_differences"],[])
         self.assertEqual(report["sensitivity"]["totals"]["layouts"],105)

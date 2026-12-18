@@ -137,15 +137,127 @@ def replay(source, workers):
         probes=probes(), rows=rows)
 
 
+def focus_comparison(base, report, requests):
+    """Reissue the actual winning macros, including both original U03 refusals."""
+    from wave2_geometry import proposal
+    from design_status import witness
+    focus = {}
+    selected = set(base["sensitivity"]["new_hits"])
+    for old, new, request in zip(base["rows"],report["rows"],requests,strict=True):
+        b = request["bridge"]
+        name = b["name"]
+        if (name not in selected | {"U03_free","U03_5250","Flat-28"}
+                and not (b["rail_gauge_mm"] == 4200 and b["deck_total_width_mm"] == 16800)):
+            continue
+        stage = "sensitivity" if name in selected else "expanded"
+        n1,n2 = WINDOWS["expanded"]
+        options = dict(n1_range=n1, n2_range=n2)
+        if stage == "sensitivity":
+            options.update(EXTRA)
+        result = solve(dict(request,options=options))
+        before, after = old[stage], new[stage]
+        row = dict(bridge=b, stage=stage, phase=result["status"],
+                   before={k:before[k] for k in ("mapping_status","audit_passed","reason_codes","nearest_candidate")},
+                   after={k:after[k] for k in ("mapping_status","audit_passed","reason_codes","nearest_candidate")})
+        if after["hits"]:
+            c = result["selected"]
+            if any(witness(c)[k] != before["nearest_candidate"][k]
+                   for k in ("n1","n2","spec","arm_delta_mm","rail_gauge_mm")):
+                raise ValueError("Selected a different candidate for "+name)
+            row.update(mapping=result["mapping"], design_sha256=c["design_sha256"],
+                       radial_margin_mm=c["radial_margin_mm"], macro=proposal(c["design"]))
+        focus[name] = row
+    return focus
+
+
+def alternatives(rows, requests, workers):
+    """Hinge direction plus radius plus an emitted APDL macro, separately."""
+    from blindzone import with_corner_and_mapping
+    names = {r["name"] for r in rows if r["first"]}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        checks = list(pool.map(with_corner_and_mapping,
+                               (r for r in requests if r["bridge"]["name"] in names)))
+    if names != {r["name"] for r in checks}:
+        raise ValueError("Incomplete corner comparison")
+    return dict(original_first_hits=len(names), requires_corner=True, requires_apdl=True,
+                boarding_path_verified=False, order=["arm","walkway","flat","both"],
+                outcomes=counts(r["first"] or "unresolved" for r in checks),
+                by_layer=counts(r["selected"]["layer"] for r in checks if r["selected"]),
+                remaining=[r["name"] for r in checks if not r["first"]], rows=checks)
+
+
+def add_closure(report, source, workers):
+    """Compare against the sealed 2A grid without updating its table or hashes."""
+    from blindzone import closure, reconcile_hits, STAGES, TIERS, STEP, SECTIONS, FLATS, blind_width, width_coverage
+    original = DOCS/"wave2_2a_212_reclass.json"
+    base = json.loads(original.read_bytes())
+    if base["source_sha256"] != report["source_sha256"] or len(base["rows"]) != 212:
+        raise ValueError("Different source data from 2A")
+    requests = json.loads((source/SOURCES[1]).read_bytes())
+    todo = []
+    for old,new,request in zip(base["rows"],report["rows"],requests,strict=True):
+        if (old["name"] != new["name"] or new["name"] != request["bridge"]["name"]
+                or any(old[s][k] != new[s][k] for s in (*WINDOWS,"sensitivity")
+                       for k in ("phase","evaluated","hits","integer_hits"))):
+            raise ValueError("Changed baseline geometry: "+old["name"])
+        if not old["expanded"]["hits"]:
+            todo.append(request)
+    if len(todo) != 111:
+        raise ValueError("Expected 111 finite-window misses")
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        rows = list(pool.map(closure,todo))
+    partition = reconcile_hits(rows)
+    hits = {row["name"]:row["attempts"][row["first"]] for row in rows if row["first"]}
+    mapped = counts(r["layer"] for r in hits.values())
+    margins = {name:r["radial_margin_mm"] for name,r in hits.items() if not r["radius_screen"]}
+    flat_set = {r["name"] for r in rows if r["flat_only"]["hit"]}
+    walk_set = {r["name"] for r in rows if r["walkway_only"]["hit"]}
+    arm_set = {r["name"] for r in rows if (r["first"] or "").startswith("arm_")}
+    unresolved = [r["name"] for r in rows if not r["first"]]
+    return dict(source_2a_sha256=hashlib.sha256(original.read_bytes()).hexdigest(),
+                baseline_geometry_reproduced=True, original_misses=len(rows),
+                focus=focus_comparison(base,report,requests),
+                corner_comparison=alternatives(rows,requests,workers),
+                controls=dict(axes=WINDOWS["expanded"], sections=SECTIONS, arm_tiers_mm=TIERS,
+                              arm_step_mm=STEP, symmetric=True, flat_adjustments_each_mm=FLATS,
+                              walkway_range_mm=SEARCH["walkway_range_mm"], walkway_step_mm=10,
+                              order=list(STAGES),
+                              full_width_gaps_mm={str(t):blind_width(t) for t in TIERS},
+                              width_coverage=[width_coverage(t,FLATS) for t in TIERS]),
+                **partition,
+                first_hit_layers=mapped, negative_radius_mm=margins,
+                radius_screened=len(hits)-len(margins), geometry_total=212-len(unresolved),
+                independent=dict(arm_at_300=len(arm_set), flat_at_100=len(flat_set),
+                                 walkway_at_100=len(walk_set), both_at_100=len(flat_set & walk_set),
+                                 arm_and_flat=len(arm_set & flat_set),arm_and_walk=len(arm_set & walk_set),
+                                 all_three=len(arm_set & flat_set & walk_set),
+                                 union=len(arm_set | flat_set | walk_set)),
+                remaining=unresolved, rows=rows)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("--workers", type=int, default=4)
+    cli.add_argument("--blindzone",action="store_true",help="Verify all historical counts and add 2B closure")
+    cli.add_argument("--output",type=Path,default=DOCS/"wave2_2b_212_replay.json")
     args = cli.parse_args()
+    file = args.output
+    if file.resolve() == (DOCS/"wave2_2a_212_reclass.json").resolve():
+        raise ValueError("The historical 2A table is sealed")
     report = replay(args.source, args.workers)
-    file = DOCS/"wave2_2a_212_reclass.json"
+    if args.blindzone:
+        print("Replayed three windows",flush=True)
+        report["closure"] = add_closure(report,args.source,args.workers)
+        print("First hits",report["closure"]["first_hits"],flush=True)
     # One row per line keeps the complete per-section comparison diffable.
-    body = json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2, ensure_ascii=False)
+    other = {k: v for k, v in report.items() if k not in ("rows","closure")}
+    if "closure" in report:
+        other["closure"] = {k:v for k,v in report["closure"].items() if k!="rows"}
+    body = json.dumps(other, indent=2, ensure_ascii=False,allow_nan=False)
+    if "closure" in report:
+        details = ",\n".join("    "+json.dumps(r,ensure_ascii=False,allow_nan=False) for r in report["closure"]["rows"])
+        body = body[:-2]+',\n  "blindzone_rows": [\n'+details+'\n  ]\n}'
     rows = ",\n".join("    "+json.dumps(r, ensure_ascii=False, allow_nan=False) for r in report["rows"])
     file.write_text(body[:-2]+',\n  "rows": [\n'+rows+'\n  ]\n}\n', encoding="utf8")
     print(report["totals"], "legacy differences", report["legacy_differences"])

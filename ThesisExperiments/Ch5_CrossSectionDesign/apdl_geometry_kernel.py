@@ -4,7 +4,7 @@ import math
 
 X_SYM = 3277.50
 RAIL_Z = (50., 1300.)
-CONVENTION_VERSION = "0A-2A"
+CONVENTION_VERSION = "0A-2C"
 
 
 def _stringer_id(a, b, sec):
@@ -38,7 +38,137 @@ def _order_baseline_stringers(stairs):
                 ln[axis+"1"], ln[axis+"2"] = x, y
 
 
-def _staged_p12(points, lines):
+def register_root(lines, dx, seat, arm):
+    """Reinsert the two real stations in axial order, before point merging.
+
+    P20 is transverse. The post on the face of the truss follows the outer
+    pattern. Their projections may exchange order without swapping the
+    transverse beam, brace or upright. Only the *joint* on the post centreline
+    is interpolated, between the unchanged seat and its next chord neighbour.
+    """
+    flange_x = -739.71 + dx
+    post_x = -935.57 + dx - arm * 45 / 53
+    if post_x + 25 >= flange_x:
+        raise ValueError("First 50 mm upright reaches the flange station")
+    result = []
+    for side in (-1, 1):
+        def mirror(x):
+            return x if side == -1 else 2 * X_SYM - x
+        for z in (0., 1350.):
+            def point(edge, end):
+                return (mirror(edge["x"+end]), edge["y"+end])
+            segments = [e for e in lines if e["elem_sec"] == 12 and not e["kori"]
+                        and e["z1"] == e["z2"] == z
+                        and any(abs(point(e, "1")[0] - x) < .001 for x in (flange_x, seat[0], post_x))
+                        and point(e, "2")[0] < flange_x]
+            # Follow the source chain, never a sorted list of unrelated members.
+            def one(start):
+                match = [e for e in segments if math.dist(point(e, "1"), start) < .001]
+                if len(match) != 1:
+                    raise ValueError("Ambiguous lower chord root")
+                return match[0]
+            start = (flange_x, 460.01)
+            first = one(start)
+            second = one(seat)
+            post = point(second, "2")
+            third = one(post)
+            end = point(third, "2")
+            if (math.dist(point(first, "2"), seat) > .001 or abs(post[0]-post_x) > .001
+                    or not end[0] < min(post_x, seat[0]) < max(post_x, seat[0]) < flange_x):
+                raise ValueError("Unmapped P20 / first upright chain")
+            inner = post_x > seat[0]
+            ref = start if inner else end
+            y = seat[1] + (post_x-seat[0])*(ref[1]-seat[1])/(ref[0]-seat[0])
+            joint = (post_x, y)
+            if math.dist(joint, seat) <= .6:
+                raise ValueError("P20 and first upright require a common seat review (<=0.6 mm)")
+            posts = [(e, j) for e in lines if e["elem_sec"] == 13 for j in ("1", "2")
+                     if e["z"+j] == z and math.dist(point(e, j), post) < .001]
+            if len(posts) != 1:
+                raise ValueError("Expected one first upright at each lower chord")
+            web, j = posts[0]
+            web["y"+j] = y
+            path = [start, joint, seat, end] if inner else [start, seat, joint, end]
+            for edge, a, b in zip((first, second, third), path, path[1:]):
+                for j, (x, y0) in zip(("1", "2"), (a, b)):
+                    edge["x"+j], edge["y"+j] = mirror(x), y0
+            result.append(dict(side=side, z_mm=z, order="web_P20" if inner else "P20_web",
+                               seat_mm=seat, original_web_mm=post, joint_mm=joint,
+                               min_pitch_mm=min(math.dist(a, b) for a, b in zip(path, path[1:]))))
+    return result
+
+
+def register_guard_stubs(points, edges, stubs):
+    """Reunite guard rails at the elevation of their transverse socket.
+
+    In the CSV each 40 mm SEC19 stub runs exactly on Z. One repeated bay
+    rises 644.528 mm, while the source coordinates have 0.01 mm precision.
+    After splicing, a longitudinal SEC15 endpoint can otherwise win the KP
+    lookup on one side of a stub, and a SEC13 post on the other side.
+    Only the rail node can move and only within the source rounding error.
+    """
+    incident = defaultdict(list)
+    for a,b,section,_ in edges:
+        incident[a].append(section)
+        incident[b].append(section)
+    changes = []
+    for post,rail in stubs:
+        x,y,z = points[post-1]
+        u,v,w = points[rail-1]
+        if abs(u-x) < 1.e-9 and abs(v-y) < 1.e-9:
+            continue
+        if (abs(u-x) > 1.e-9 or abs(v-y) > .005 or 13 not in incident[post]
+                or sorted(incident[rail]) != [15,15,19] or abs(z-w) != 40):
+            raise ValueError("Unexpected guard stub at inclined splice")
+        changes.append(dict(post=post, rail=rail, before_mm=(u,v,w), after_mm=(x,y,w)))
+        points[rail-1] = (x,y,w)
+    return changes
+
+
+def register_p12_faces(frame, ties, rungs):
+    """Place a shared bearing point on the 50 mm tie face, never shift P13.
+
+    The ties and rung axes are still distinct source records here. A sliver
+    between the two attachment points cannot be a P12 element. For an
+    interior tie only, locate its rail-side contact vertically over P13 on
+    the same rail line. The frame end of the transverse stub stays fixed.
+    The spatial merge and the independent vertical link check remain exact.
+    """
+    a, b = max(ties), min(ties)
+    slope = (b[1]-a[1])/(b[0]-a[0])
+    contacts = {}
+    for idx, (x, y) in enumerate(rungs):
+        projected = (x, a[1]+(x-a[0])*slope)
+        for tie in ties:
+            if abs(tie[0]-x) <= .05 or min(math.dist(tie, projected), math.dist(tie, (x,y+10.46))) > .6:
+                continue
+            if (tie in (a,b) or idx in contacts or projected[1]-y <= .6
+                    or math.dist(tie, projected) > .6):
+                raise ValueError("Ambiguous P12 contact on transverse tie")
+            roles = set()
+            for e in frame:
+                if e["elem_sec"] != 19:
+                    continue
+                for j, k in (("1", "2"), ("2", "1")):
+                    z = e["z"+j]
+                    if (z not in RAIL_Z or (z, e["z"+k]) not in ((50.,0.), (1300.,1350.))):
+                        continue
+                    side = -1 if e["x"+j] < X_SYM else 1
+                    def mx(u):
+                        return u if side < 0 else 2*X_SYM-u
+                    if any(math.dist((mx(e["x"+t]), e["y"+t]), tie) > .001 for t in (j,k)):
+                        continue
+                    e["x"+j], e["y"+j] = mx(x), projected[1]
+                    roles.add((side,z))
+            if len(roles) != 4:
+                raise ValueError("Partial P12 tie seat")
+            contacts[idx] = dict(source="frame_tie/P13_drop", rung_index=idx,
+                                 frame_mm=tie, seat_mm=projected, tread_mm=(x,y),
+                                 contact_offset_mm=math.dist(tie,projected), roles=sorted(roles))
+    return contacts
+
+
+def _staged_p12(points, lines, fixed_links=None):
     """Identify temporary near-coincident stations by their neighbours, never by slope alone."""
     ties, drops = set(), {}
     for i, j, sec, _ in lines:
@@ -62,7 +192,12 @@ def _staged_p12(points, lines):
     # with a tie. Keep that tie fixed, and require an actual transverse tread.
     tread_ends = {k for i, j, sec, _ in lines if sec in (13, 19)
                   and {points[i-1][2], points[j-1][2]} == set(RAIL_Z) for k in (i, j)}
-    shared = {}
+    shared = dict(fixed_links or {})
+    for high, low in shared.items():
+        a, b = points[high-1], points[low-1]
+        if low not in tread_ends or abs(a[0]-b[0]) > .05 or a[1]-b[1] <= .6 or a[2] != b[2]:
+            raise RuntimeError("Invalid registered P12 link")
+        drops.pop(high, None)
     staged = {}
     for i, j, sec, _ in lines:
         a, b = points[i-1], points[j-1]
@@ -122,13 +257,13 @@ def _collapse_stations(points, lines, clashes, drops):
     return witness
 
 
-def _fit_rung_connections(kps, lines, rung_count):
+def _fit_rung_connections(kps, lines, rung_count, fixed_links=None):
     """Keep each tread and every frame tie fixed, place only the top of its short vertical link.
     For regenerated rails a constant 10.46 mm offset would kink the two straight tubes when
     the chord height changes. Use the two extreme fixed frame ties as the reference line.
     This is an FE connection idealisation, not the measured size of a weld.
     """
-    staged, drops, shared = _staged_p12(kps, lines)
+    staged, drops, shared = _staged_p12(kps, lines, fixed_links)
     rails = defaultdict(list)
     for i, j, sec, _ in lines:
         key = staged.get((i, j)) or _stringer_id(kps[i-1], kps[j-1], sec)
@@ -257,7 +392,7 @@ def audit_beams(points, lines, rung_count):
                 raise ValueError("Detached or ambiguous tread end")
             x, y, z = points[links.pop()]
             a = points[i]
-            if z != a[2] or abs(x-a[0]) > .051 or y-a[1] <= .6:
+            if z != a[2] or round(abs(x-a[0]), 9) > .05 or y-a[1] <= .6:
                 raise ValueError("Invalid tread link")
 
 
@@ -301,6 +436,8 @@ def audit_chords(points, lines):
             if (b[0]-X_SYM)*side <= 0:
                 raise ValueError("Lower chord crosses centre")
             dx = round(side*(b[0]-a[0]), 6)
+            if math.dist(a,b) <= .6:
+                raise ValueError("Lower chord joint spacing <=0.6 mm after emission")
             changes.append(dx)
             if dx <= 0 or b[1] <= a[1]:
                 reverse.append(dict(family=family, side=side, z=z, points=[i, j], a=a, b=b,

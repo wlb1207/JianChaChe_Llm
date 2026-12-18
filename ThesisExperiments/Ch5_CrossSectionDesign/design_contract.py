@@ -81,9 +81,16 @@ def normalize_design(payload):
     web, col = payload["web_mm"], payload["col70_mm"]
     load = bridge["rated_load_kn"]
     arm = payload.get("arm_delta_mm", 0.)
-    tag = payload.get("topology_tag", DEFAULT_TAG)
+    from design_space_contract import flat_topology
+    flat = payload.get("custom_outer_flat_mm", 0.)
+    tag = flat_topology(flat, payload.get("topology_tag", "custom_outer_flat" if flat else DEFAULT_TAG))
     validate_search(n1, n2, arm, tag)
     validate_section((b, h, t, web, col))
+    from portal_interface import offset_for
+    offset=payload.get("portal7_offset_mm",0.)
+    if (type(offset) not in (int,float) or not math.isfinite(offset) or
+            (offset and (offset!=offset_for(h) or tag!=DEFAULT_TAG))):
+        raise ValueError("Portal offset conflicts with the chord envelope or topology")
     if profile is None and payload["material"] != "Q355B":
         raise ValueError("Use material_profile for other materials")
     if type(load) not in (int, float) or not math.isfinite(load) or load <= 0:
@@ -99,7 +106,9 @@ def normalize_design(payload):
         bridge=custom_bridge(bridge,shape)
     return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2,
             **({"topology_tag": tag} if tag != DEFAULT_TAG else {}),
+            **({"custom_outer_flat_mm":float(flat)} if flat else {}),
             **({"arm_delta_mm":float(arm)} if arm else {}),
+            **({"portal7_offset_mm":float(offset)} if offset else {}),
             **({"outline":shape} if shape else {}),
             **({"fixed_span":layout_spec(n1,n2,delta)} if delta else {}),
             "chord_mm": [float(b), float(h), float(t)], "web_mm": float(web),
@@ -151,6 +160,8 @@ def check_cad_evidence(design, audit):
     """Require saved dimensions and physical section measurements, never inferred defaults."""
     design = normalize_design(design)
     issues = []
+    if design.get("topology_tag",DEFAULT_TAG) != DEFAULT_TAG:
+        issues.append("CAD_TOPOLOGY_UNVERIFIED")
     if design.get("fixed_span"):
         expected_delta = design["fixed_span"]["inner_delta_mm"]
         actual_delta = audit.get("inner_delta_mm")
@@ -181,6 +192,18 @@ def check_cad_evidence(design, audit):
                           ("col70_t", design["col70_mm"])):
         if audit.get(key) != expected:
             issues.append(f"CAD_PARAMETER_MISMATCH:{key}")
+    shift=design.get("portal7_offset_mm",0.)
+    observed=(audit.get("brep_metrology") or {}).get("portal7",{})
+    if shift or observed:
+        spec=observed.get("plan",{})
+        reading=observed.get("saved",{})
+        bearings=observed.get("end_bearings",[])
+        if (not shift or spec.get("post_length_mm")!=1202.+shift or len(bearings)!=8
+                or any(abs(v.get("length_mm",0.)-1202.-shift)>.01 or min(v.get("margins_mm") or [-1])<0.
+                       for v in bearings) or spec.get("portal7_offset_mm")!=shift or spec.get("connector_thickness_mm")!=20.+shift
+                or reading.get("verified") is not True or reading.get("pin_bores")!=8
+                or reading.get("diameter_mm")!=52. or spec.get("support_delta_y_mm")!=-shift):
+            issues.append("PORTAL_INTERFACE_UNVERIFIED")
     platform=design.get("material_profile",{}).get("p16_mm")
     if platform or audit.get("p16_readback"):
         evidence=audit.get("p16_readback") or {}
@@ -243,6 +266,14 @@ def check_cad_evidence(design, audit):
             "assembly_release": "PENDING_INTERFERENCE_REVIEW" if isinstance(interference, dict) and interference.get("count", 0) else "CHECKED"}
 
 
+def isolated_model(root):
+    """Permit only direct children of the approved local model stores."""
+    store = Path(r"E:\SolidWorks_CAD_Workspace\models")
+    batches = ("wave2_2b_20261218", "wave2_2c_20261218")
+    return (root.name.lower() not in ("oem_span_v1", *batches)
+            and root.parent in (store, *(store/name for name in batches)) and root.resolve() == root)
+
+
 def projection_check(design,cad_audit,metrology):
     """A local, bound trace is mandatory for new static-clearance receipts."""
     from envelope_solver import BridgeCrossSectionInput, build_bridge_half_polygon
@@ -250,8 +281,7 @@ def projection_check(design,cad_audit,metrology):
     summary=metrology["static_projection"]
     design_path=Path(cad_audit["design_file"]).resolve()
     root=design_path.parent
-    if (root.parent!=Path(r"E:\SolidWorks_CAD_Workspace\models").resolve() or
-            design_path.name!='design.json' or root.name=='oem_span_v1'):
+    if not isolated_model(root) or design_path.name != 'design.json':
         raise ValueError("Unexpected projection proof location")
     evidence=(root/"placement_evidence").resolve()
     if evidence.parent!=root:
@@ -400,6 +430,8 @@ def joint_acceptance(design, cad_audit, measured_apdl):
     from build_parametric_apdl import ApdlDesignParams
     from project_loads import bridge_wind
     expected = asdict(ApdlDesignParams(wind_q_pa=bridge_wind(design["bridge"]),
+        custom_outer_flat_mm=design.get("custom_outer_flat_mm",0.),
+        portal7_offset_mm=design.get("portal7_offset_mm",0.),
         arm_delta_mm=design.get("arm_delta_mm",0.), inner_delta_mm=design.get("fixed_span",{}).get("inner_delta_mm",0.), n1=design["n1"], n2=design["n2"],
         upper_b=b, upper_h=h, upper_t=t, lower_b=b, lower_h=h, lower_t=t,
         web_t=design["web_mm"], col70_t=design["col70_mm"], material=design["material"],
@@ -411,8 +443,9 @@ def joint_acceptance(design, cad_audit, measured_apdl):
     if p16["p16_support_verified"]:
         for key in ("p16_mode", "p16_extremes_tsv", "p16_mesh_mm"):
             expected[key] = params[key]
-    legacy = dict(material_profile=None, inner_delta_mm=0., arm_delta_mm=0., p16_mode="perimeter_control",
-                  p16_mesh_mm=75., p16_extremes_tsv=None, end_load_mode="nodes", eccentric_ratio=.75)
+    legacy = dict(material_profile=None, inner_delta_mm=0., arm_delta_mm=0., custom_outer_flat_mm=0., portal7_offset_mm=0.,
+                  linear_solver="default", keypoint_decimals=3, p16_mode="perimeter_control",
+                  p16_mesh_mm=75., p16_extremes_tsv=None, p18_contact_sha256=None, end_load_mode="nodes", eccentric_ratio=.75)
     parameter_match = ({**legacy, **params, "do_png": 0} == expected
                        and params.get("do_png") in (0, 1))
     from build_parametric_apdl import evaluate_apdl_metrics, stair_mapping

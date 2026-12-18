@@ -4,6 +4,8 @@ from math import isfinite
 from design_space_contract import APDL, NATIVE_PAIRS, positive_count
 
 MAX_INNER_DELTA_MM = APDL["max_inner_delta_mm"]
+# SW2018's final placement check skips corrections <= 1e-6 mm *per side*.
+# Use the identical full-gauge numerical zero in every selection path.
 NOMINAL_TOL_MM = APDL["nominal_tolerance_mm"]
 
 
@@ -24,13 +26,13 @@ def fixed_delta(n1, n2, bridge):
     if isinstance(gauge, bool) or not isinstance(gauge, (int, float)) or not isfinite(gauge):
         return 0.0
     diff = float(gauge) - 1050.0 * n1
-    # Sub-millimetre discrepancies (e.g. 4200.5 mm) stay at delta=0 so GAUGE_CONFIRMATION fires.
+    # Only floating point noise is nominal. A 0.5 mm change is two 0.25 mm corrections.
     if abs(diff) <= NOMINAL_TOL_MM:
         return 0.0
     delta = diff * 0.5
     if -MAX_INNER_DELTA_MM < delta <= MAX_INNER_DELTA_MM:
         return delta
-    if n1 == APDL["inner_bay_first_n1"] and abs(delta + MAX_INNER_DELTA_MM) <= 1e-6:
+    if n1 == APDL["inner_bay_first_n1"] and delta == -MAX_INNER_DELTA_MM:
         return delta
     return 0.0
 

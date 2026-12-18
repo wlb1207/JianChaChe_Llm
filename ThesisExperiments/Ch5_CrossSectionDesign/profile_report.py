@@ -220,12 +220,13 @@ def write_pack(initial,outcome,folder):
         if 'walkway_range_mm' in opts:
             chunks.append('<p>给定安装高度区间为 '+' 至 '.join(num(x) for x in opts['walkway_range_mm'])+' mm，当前选择 '+num(c['design']['bridge']['walkway_to_soffit_mm'])+' mm。须另核对桥上轨道与吊挂标高。</p>')
         if outcome.get('readback'):
-            from variant_native import MODELS,EXPORT
+            from variant_native import bound_model, EXPORT, MODELS
             from design_contract import joint_acceptance
             t=outcome['trials'][-1]
             tag=t['tag'];directory=RUNS/tag
             receipt=json.loads((directory/'native_joined.json').read_bytes())
-            assembly=MODELS/tag/'总装配/总装配体.SLDASM'
+            model=bound_model(tag,receipt)
+            assembly=model/'总装配/总装配体.SLDASM'
             ensure(assembly.resolve()==Path(outcome['assembly']).resolve() and assembly.is_file(),'装配体不在核实位置')
             joint=joint_acceptance(c['design'],receipt,audit)
             ensure(json.loads(json.dumps(joint))==outcome['joint'],'当前几何证据与原始记录不同，请重新复核')
@@ -249,7 +250,7 @@ def write_pack(initial,outcome,folder):
                 '<p>'+link('待审干涉.csv','逐对干涉清单')+'　'+link('斜臂尺寸实测.csv','九个驱动尺寸')+'　'+link('联合复核.json','联合复核数据')+'</p>',
                 '<p>SolidWorks 总装配体保留在原生生成目录，请保留整套引用。<br><code>'+esc(str(assembly))+'</code></p></section>']
             (folder/'装配体路径.txt').write_text(str(assembly)+'\n',encoding='utf-8-sig')
-            bmp=EXPORT/(tag+'_iso.bmp')
+            bmp=(EXPORT if model.parent==MODELS else model.parent)/(tag+'_iso.bmp')
             if bmp.exists():
                 shutil.copyfile(bmp,folder/'原生装配.bmp')
                 chunks.append('<figure><img src="原生装配.bmp" alt="SolidWorks 生成装配"><figcaption>原生装配视图。该模型内部干涉待复核。</figcaption></figure>')

@@ -138,7 +138,7 @@ public static class CrossSectionEnvelopeService
     public const double Jt1430WalkwayClearanceMinMm = 1800.0;
     public const double Jt1430WalkwayClearanceMaxMm = 2200.0;
     public const double Jt1430RailDeviationAdaptabilityMinMm = 50.0; // Clause 5.1.1 e): mechanism adaptability, NOT nominal gauge tolerance
-    public const double NominalRailGaugeMatchTolMm = 1.0;            // Q01 fix: strict nominal fixed-rail alignment (float rounding only)
+    public static double NominalRailGaugeMatchTolMm => CrossSectionClosedLoopBridgeService.GaugeNumericalZeroMm;
     public const double Jt1430MinTotalLoadKn = 15.0;
 
     // Unified research geometric assumptions (explicitly NOT claimed as national standards)
@@ -348,7 +348,7 @@ public static class CrossSectionEnvelopeService
         var trueH = Math.Round(8644.8 + StepArmYMm * d2 + dyPlatChord, 1);
 
         return new CarHalfGeometry(
-            n1, n2, Math.Round(gauge, 1), Math.Round(railS, 1),
+            n1, n2, gauge, railS,
             trueW, trueH, Math.Round(towOutS - railS, 1), estMass,
             innerPoly, outerPoly, standing,
             chordHMm, Math.Round(portalBaseY, 2), Math.Round(portalHoleY, 2), Math.Round(portalLugTopY, 2),
@@ -536,7 +536,7 @@ public static class CrossSectionEnvelopeService
         var delta = diff * 0.5;
         if (delta > -MaxInnerDeltaMm && delta <= MaxInnerDeltaMm)
             return delta;
-        if (n1 == 3 && Math.Abs(delta + MaxInnerDeltaMm) <= 1e-6)
+        if (n1 == 3 && delta == -MaxInnerDeltaMm)
             return delta;
         return 0.0;
     }
@@ -562,8 +562,8 @@ public static class CrossSectionEnvelopeService
                 violations.Add(new(
                     "RAIL_GAUGE_MISMATCH",
                     "客户固定轨距精确锁定（JT/T 1430 50mm为机构适应能力，不放宽轨距）",
-                    $"车体名义轨距 {car.RailGaugeMm:0} mm 与锁定轨距 {inp.RailGaugeMm:0} mm 偏差 {gErr:0.0} mm（单侧错位 {gErr * 0.5:0.0} mm，按总轨距偏差判定）",
-                    Math.Round(gErr - NominalRailGaugeMatchTolMm, 1)));
+                    $"车体名义轨距 {car.RailGaugeMm:G12} mm 与锁定轨距 {inp.RailGaugeMm:G12} mm 偏差 {gErr:G9} mm（单侧错位 {gErr * 0.5:G9} mm，按总轨距偏差判定）",
+                    gErr - NominalRailGaugeMatchTolMm));
             }
         }
         else

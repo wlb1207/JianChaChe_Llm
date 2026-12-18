@@ -9,7 +9,7 @@ stage3_bridge_car_overlay_20261211):
     from the enterprise prototype (JC4.2.0, Panlong Liujiang Bridge) and applies to highway
     box-girder scenarios referencing recommended standard JT/T 1430-2022.
   - Q01 (Rail Gauge Lock vs Adaptability): Decouples JT/T 1430 Clause 5.1.1 e) running-mechanism
-    adaptability (>=50 mm) from fixed nominal rail gauge matching (strict <=1.0 mm rounding tol).
+    adaptability (>=50 mm) from numerical zero and continuous inner-bay compensation.
   - Q02 (End-Tower Access & Elevation): Separates fixed platform (16-花纹板 910x1265),
     vertical-ladder hatch (615x620), and inward entry gangplank (1230x980 / frame 1300x1050);
     keeps collision hard-gated and reports transparent elevation/span advisories without
@@ -103,7 +103,7 @@ ENTRY_PLATE_FRAME_LEN_MM = 1300.0     # C04: nominal frame outer length along s
 ACCESS_ELEVATION_ADVISORY_MM = 1000.0  # Flag engineering access review when |plat_y - deck_top_y| > 1.0 m
 
 RESEARCH_SCOPE_STATEMENT_V2 = (
-    "【研究对象与适用边界】本系统基于企业既有单层不可伸缩对称 32° 轨行式桥梁检查车结构母型"
+    "【研究对象与适用边界】本系统基于企业既有单层不可伸缩对称轨行式桥梁检查车结构母型，主弦约 31.891°，踏步特征基准 32°"
     "（盘龙柳江特大桥 JC4.2.0），面向公路箱梁桥梁检查车参数化设计场景，参照现行推荐性行业标准"
     " JT/T 1430-2022 建立条件约束与研究假设；二维包络求解仅作安装与几何预筛查，不替代三维运动扫掠、"
     "完整行走机构、驻车登临通道细部及整机实物试验验收。"
@@ -120,7 +120,7 @@ CONSTRAINT_PROVENANCE_V2: Dict[str, Dict[str, str]] = {
     },
     "RAIL_GAUGE_MISMATCH": {
         "category": "USER_TASK_CONSTRAINT",
-        "source": "客户既有固定轨距精确锁定（名义容差<=1 mm；JT/T 1430 第5.1.1e条 50 mm 为机构偏差适应能力下限，不用于放宽固定轨距）",
+        "source": f"客户既有固定轨距精确锁定（全距浮点容差 {NOMINAL_TOL_MM:g} mm，50 mm 机构适应能力不用于放宽固定轨距）",
     },
     "RAIL_GAUGE_EXCEEDS_SOFFIT": {
         "category": "RESEARCH_ASSUMPTION",
@@ -176,7 +176,7 @@ def get_oem_panlong_reference_bridge() -> BridgeCrossSectionInput:
     )
 
 
-def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CHORD_H_MM, inner_delta_mm: float = 0.0, arm_delta_mm: float = 0.0) -> Dict[str, Any]:
+def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CHORD_H_MM, inner_delta_mm: float = 0.0, arm_delta_mm: float = 0.0, *, custom_outer_flat_mm: float = 0., portal7_offset_mm: float = 0.) -> Dict[str, Any]:
     """Calibrated v2 right-half 2D car geometry with chord-height sensitivity & explicit sub-assemblies.
 
     Coordinates (s, y) in mm relative to 35-花纹板 mid-walkway top surface (y=0) and symmetry plane (s=0).
@@ -188,20 +188,25 @@ def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CH
 
     rail_s = 2100.0 + (HALF_N1_MM * d1 + inner_delta_mm)
     gauge = 2.0 * rail_s
+    from design_space_contract import flat_topology
+    tag = flat_topology(custom_outer_flat_mm)
+    # Everything outboard of the pins (including the stair entrance)
+    # moves as one. Keep the hanger plate centres and portal fixed.
+    outboard = HALF_N1_MM*d1 + inner_delta_mm + custom_outer_flat_mm
 
     # Chord-height derived elevation & lateral shifts calibrated to native V3 (4,6, h=80 -> +20.02 Y, +7.08 S)
     dy_plat_chord = CHORD_H_TO_PLATFORM_Y_MM_PER_MM * dh
     ds_tow_chord = CHORD_H_TO_TOWER_S_MM_PER_MM * dh
     dy_mid_top_chord = dh  # Upper chord outer face grows with chord_h
 
-    mid_top_s = 2830.4 + (HALF_N1_MM * d1 + inner_delta_mm)
+    mid_top_s = 2830.4 + outboard
     mid_top_y = 1151.8 + dy_mid_top_chord
-    arm_top_in = (3148.3 + (HALF_N1_MM * d1 + inner_delta_mm), 1302.6 + dy_mid_top_chord)
+    arm_top_in = (3148.3 + outboard, 1302.6 + dy_mid_top_chord)
     arm_top_out = (
-        8279.7 + (HALF_N1_MM * d1 + inner_delta_mm) + STEP_ARM_S_MM * d2 + ds_tow_chord,
+        8279.7 + outboard + STEP_ARM_S_MM * d2 + ds_tow_chord,
         4531.9 + STEP_ARM_Y_MM * d2 + dy_plat_chord,
     )
-    tow_in_s = 8358.6 + (HALF_N1_MM * d1 + inner_delta_mm) + STEP_ARM_S_MM * d2 + ds_tow_chord
+    tow_in_s = 8358.6 + outboard + STEP_ARM_S_MM * d2 + ds_tow_chord
     tow_y_lo = 4571.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord
     tow_y_hi = 7941.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord
 
@@ -210,15 +215,15 @@ def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CH
         (tow_in_s, tow_y_lo), (tow_in_s, tow_y_hi),
     ]
 
-    arm_bot_in = (3993.6 + (HALF_N1_MM * d1 + inner_delta_mm), -55.9)
+    arm_bot_in = (3993.6 + outboard, -55.9)
     arm_bot_out = (
-        9443.4 + (HALF_N1_MM * d1 + inner_delta_mm) + STEP_ARM_S_MM * d2 + ds_tow_chord,
+        9443.4 + outboard + STEP_ARM_S_MM * d2 + ds_tow_chord,
         3371.5 + STEP_ARM_Y_MM * d2 + dy_plat_chord,
     )
     tow_out_s = tow_in_s + 1000.0
     outer_steel_polyline = [
         (0.0, -518.0),
-        (round(3287.5 + (HALF_N1_MM * d1 + inner_delta_mm), 2), -518.0),
+        (round(3287.5 + outboard, 2), -518.0),
         (round(arm_bot_in[0], 2), round(arm_bot_in[1], 2)),
         (round(arm_bot_out[0], 2), round(arm_bot_out[1], 2)),
         (round(tow_out_s, 2), round(tow_y_lo, 2)),
@@ -227,10 +232,10 @@ def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CH
     ]
 
     # Standing surfaces (explicitly separating 3 distinct end-tower assemblies per Stage 1 C01-C04)
-    walk_s_end = 3970.0 + (HALF_N1_MM * d1 + inner_delta_mm)
-    stair_start = (4130.7 + (HALF_N1_MM * d1 + inner_delta_mm), 343.3)
+    walk_s_end = 3970.0 + outboard
+    stair_start = (4130.7 + outboard, 343.3)
     stair_end = (
-        8891.4 + (HALF_N1_MM * d1 + inner_delta_mm) + STEP_ARM_S_MM * d2 + ds_tow_chord,
+        8891.4 + outboard + STEP_ARM_S_MM * d2 + ds_tow_chord,
         3304.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord,
     )
     plat_y = 6590.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord
@@ -248,27 +253,33 @@ def build_car_half_geometry_v2(n1: int, n2: int, chord_h_mm: float = BASELINE_CH
     # Explicit portal frame geometry (right half: fixed portal at +rail_s; mirrored left is moving portal)
     # Native V3 (4,6, h=80): floor_top_y=-34.1925, fixed_portal_base_y=-707.1925 -> relative -673.00 mm (+1.0 * dh)
     portal_half_w = PORTAL_BASE_WIDTH_S_MM * 0.5
-    portal_base_y = PORTAL_FIXED_BASE_Y_MM + 1.0 * dh
+    from portal_interface import offset_for
+    if portal7_offset_mm and portal7_offset_mm != offset_for(chord_h_mm):
+        raise ValueError("Portal height does not match chord depth")
+    portal_base_y = PORTAL_FIXED_BASE_Y_MM + 1.0 * dh - portal7_offset_mm
     portal_hole_y = portal_base_y + PORTAL_HOLE_TO_BASE_MM
     portal_lug_top_y = portal_hole_y + PORTAL_LUG_RADIUS_MM
 
-    est_mass_kg = round(MASS_BASE_KG + MASS_PER_N1_KG * (d1 + 2*inner_delta_mm/STEP_N1_MM) + MASS_PER_N2_KG * d2, 1)
-    true_w = round(18886.7 + STEP_N1_MM * d1 + 2*inner_delta_mm + 2.0 * STEP_ARM_S_MM * d2 + 2.0 * ds_tow_chord, 1)
-    true_h = round(8644.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord, 1)
+    est_mass_kg = round(MASS_BASE_KG + MASS_PER_N1_KG * (d1 + 2*(inner_delta_mm+custom_outer_flat_mm)/STEP_N1_MM) + MASS_PER_N2_KG * d2, 1)
+    true_w = round(18886.7 + STEP_N1_MM * d1 + 2*(inner_delta_mm+custom_outer_flat_mm) + 2.0 * STEP_ARM_S_MM * d2 + 2.0 * ds_tow_chord, 1)
+    true_h = round(8644.8 + STEP_ARM_Y_MM * d2 + dy_plat_chord + portal7_offset_mm, 1)
 
     return {
         "solver_version": SOLVER_VERSION,
         "n1": n1,
         "n2": n2,
         "chord_h_mm": float(chord_h_mm),
-        "rail_gauge_mm": round(gauge, 1),
-        "rail_s_mm": round(rail_s, 1),
+        "rail_gauge_mm": gauge,
+        "rail_s_mm": rail_s,
+        **({"custom_outer_flat_mm":custom_outer_flat_mm, "topology_tag":tag,
+            "mass_basis":"length estimate only, connectors not designed"} if custom_outer_flat_mm else {}),
         "lug_top_y_mm": round(portal_lug_top_y, 2),
+        **({"portal7_offset_mm":portal7_offset_mm} if portal7_offset_mm else {}),
         "portal_hole_y_mm": round(portal_hole_y, 2),
         "portal_bot_y_mm": round(portal_base_y, 2),
         "portal_half_rect_mm": {
-            "s_min": round(rail_s - portal_half_w, 1),
-            "s_max": round(rail_s + portal_half_w, 1),
+            "s_min": rail_s - portal_half_w,
+            "s_max": rail_s + portal_half_w,
             "y_base": round(portal_base_y, 2),
             "y_hole": round(portal_hole_y, 2),
             "y_lug_top": round(portal_lug_top_y, 2),
@@ -437,8 +448,8 @@ def solve_cross_section_v2(
                     violations.append(_tag_violation(
                         "RAIL_GAUGE_MISMATCH",
                         (
-                            f"车体名义轨距 {car['rail_gauge_mm']:.0f} mm 与客户锁定轨距 {inp.rail_gauge_mm:.1f} mm "
-                            f"偏差 {g_err:.1f} mm（单侧错位 {g_err * 0.5:.1f} mm > 名义匹配容差 {fixed_rail_match_tol_mm:.1f} mm；"
+                            f"车体名义轨距 {car['rail_gauge_mm']:.12g} mm 与客户锁定轨距 {inp.rail_gauge_mm:.12g} mm "
+                            f"全距偏差 {g_err:g} mm > 浮点容差 {fixed_rail_match_tol_mm:g} mm（单侧错位 {g_err * 0.5:g} mm。"
                             "注：50 mm 为机构偏差适应能力下限，不用于放宽固定轨距）"
                         ),
                         g_err - fixed_rail_match_tol_mm,

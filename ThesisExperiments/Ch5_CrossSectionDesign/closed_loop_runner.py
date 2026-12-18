@@ -62,6 +62,56 @@ def desktop_decision(catalog, context):
                                   "latency_s": round(time.perf_counter()-start, 3)}
 
 
+def search_catalog(design, request):
+    """Keep the original benchmark menu by default. An explicit spec_ids list selects the larger menu."""
+    import design_space_contract as space
+    from portal_interface import offset_for
+    from section_library import library
+    from section_materials import material_limits
+    catalog = load_leak_free_catalog()
+    dims = (*design["chord_mm"],design["web_mm"],design["col70_mm"])
+    options = request.get("spec_ids")
+    if options is not None:
+        extra = library()
+        menu = {s["spec_id"]:s for s in catalog}
+        if (not isinstance(options,list) or not options or not all(isinstance(k,str) and
+                (k in menu or k in extra or k=="INITIAL") for k in options) or len(set(options))!=len(options)):
+            raise ValueError("Choose distinct section IDs from the design-space catalogue")
+        catalog = [menu[k] if k in menu else dict(spec_id=k,label=k,cad_evidence_required=True,
+                   **dict(zip(space.DIM_KEYS,dims if k=="INITIAL" else extra[k]))) for k in options]
+    def dimensions(s):
+        return tuple(s[k] for k in space.DIM_KEYS)
+    current = next((s for s in catalog if dimensions(s)==dims),None)
+    if current is None:
+        if options is not None:
+            raise ValueError("Include the current section in spec_ids (INITIAL for a custom input)")
+        current = dict(spec_id="INITIAL",label="当前自定义截面",cad_evidence_required=True,
+                       **dict(zip(space.DIM_KEYS,dims)))
+        catalog.append(current)
+    profile = design.get("material_profile")
+    card = material_limits(profile)["zones"]["truss"]
+    linked = request.get("link_portal7",bool(design.get("portal7_offset_mm") or options))
+    if type(linked) is not bool or (not linked and design.get("portal7_offset_mm")):
+        raise ValueError("Inconsistent frozen portal shift")
+    for item in catalog:
+        for key in ("material_profile","topology_tag","custom_outer_flat_mm","arm_delta_mm","outline"):
+            if key in design:
+                item[key]=design[key]
+        b,h,t,_,_=dimensions(item)
+        if linked and not design.get("custom_outer_flat_mm"):
+            item["portal7_offset_mm"]=offset_for(h)
+        if item is current and item.get("portal7_offset_mm",0.)!=design.get("portal7_offset_mm",0.):
+            raise ValueError("Portal linkage must be frozen before comparing a shifted baseline")
+        if options is not None or item["spec_id"]=="INITIAL" or linked:
+            item["require_section_screen"]=True
+        area=b*h-(b-2*t)*(h-2*t)
+        inertia=(b*h**3-(b-2*t)*(h-2*t)**3)/12.
+        item.update(chord_area_mm2=area, chord_linear_mass_kg_m=area*card["density_kg_m3"]*1.e-6,
+                    chord_Ix_cm4=inertia/1.e4,chord_Wx_cm3=2*inertia/h/1000.,
+                    b0_over_t=(max(b,h)-2*t)/t)
+    return catalog,current["spec_id"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["search", "parser-prompt", "normalize-requirement", "adaptive-layout"])
@@ -95,30 +145,12 @@ def main():
             profile=dict(design["material_profile"],plate=required_plate)
             profile.pop("cards_sha256",None)
             design["material_profile"]=normalize_profile(profile)
-        catalog = load_leak_free_catalog()
-        b, h, t = design["chord_mm"]
-        current = next((s for s in catalog if [s["chord_b_mm"], s["chord_h_mm"], s["chord_t_mm"]] == [b,h,t]
-                        and s["web_t_mm"] == design["web_mm"] and s["col70_t_mm"] == design["col70_mm"]), None)
-        if current is None:
-            from run_step2_param_study import rect_section_props
-            properties = rect_section_props(b, h, t)
-            current = {"spec_id": "INITIAL", "label": "当前自定义截面", "chord_b_mm": b,
-                       "chord_h_mm": h, "chord_t_mm": t, "web_t_mm": design["web_mm"],
-                       "col70_t_mm": design["col70_mm"], "section_props": properties,
-                       "cad_evidence_required": True}
-            catalog.append(current)
-        if design.get("material_profile"):
-            catalog = [dict(item, material_profile=design["material_profile"]) for item in catalog]
-        if design.get("topology_tag"):
-            catalog = [dict(item, topology_tag=design["topology_tag"]) for item in catalog]
-        if design.get("arm_delta_mm") or design.get("outline"):
-            catalog = [dict(item, arm_delta_mm=design.get("arm_delta_mm", 0.),
-                            outline=design.get("outline")) for item in catalog]
+        catalog, current_id = search_catalog(design,request)
         from design_memory import ProjectEvidence
         bridge = BridgeCrossSectionInput(**design["bridge"])
         store = ProjectEvidence(args.output.parent.parent,request.get("memory_scope") or args.output.stem,bridge)
         result = run_joint_search(bridge, design["n1"], design["n2"],
-            current["spec_id"], RUNS_ROOT / "shared_closed_loop", args.output.stem, desktop_decision,
+            current_id, RUNS_ROOT / "shared_closed_loop", args.output.stem, desktop_decision,
             autonomous=True, desktop_guard=True, require_cad_copy=request.get("require_cad_copy") is True,
             decision_budget=request.get("decision_budget"),
             evaluation_budget=request.get("evaluation_budget", 7), mass_cap=request.get("mass_cap"),

@@ -544,12 +544,15 @@ public static partial class DesignReportWordExporter
                     var mid = csSnap.N1 / 2;
                     if (csSnap.N1 % 2 == 0) { bays[mid - 1] = 1050.0 + innerDeltaMm; bays[mid] = 1050.0 + innerDeltaMm; }
                     else { bays[mid - 1] = 1050.0 + innerDeltaMm; bays[mid + 1] = 1050.0 + innerDeltaMm; }
-                    var bayText = string.Join("/", bays.Select(v => v.ToString("0.#", CultureInfo.InvariantCulture)));
-                    railBasis = $"锁定轨距 {csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm:0.0} mm（对称内跨连续补偿 ΔL={innerDeltaMm:+0.#;-0.#;0} mm，中跨分节 [{bayText}] mm）";
+                    var bayText = string.Join("/", bays.Select(v => v.ToString("0.########", CultureInfo.InvariantCulture)));
+                    railBasis = $"锁定轨距 {csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm:0.0#######} mm（对称内跨连续补偿 ΔL={innerDeltaMm:+0.########;-0.########;0} mm，中跨分节 [{bayText}] mm）";
                 }
                 else
                 {
-                    railBasis = $"锁定轨距 {csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm:0.0} mm (±1 mm 名义对齐)";
+                    var target = csSnap.RailGaugeTargetMm ?? csSnap.CarRailGaugeMm;
+                    var alignment = Math.Abs(target - 1050.0 * csSnap.N1) <= CrossSectionEnvelopeService.NominalRailGaugeMatchTolMm
+                        ? "名义轨距对齐" : "超出本节数组合的补偿范围，需复核";
+                    railBasis = $"锁定轨距 {target:0.0#######} mm（{alignment}）";
                 }
             }
             else

@@ -34,8 +34,9 @@ def _origin(parts):
     return _mid(_bounds(p35[0]))
 
 
-def read_p16_from_extremes(tsv_path):
+def read_p16_from_extremes(tsv_path, thickness_mm=4.):
     """Return body-0 points and both towers, rejecting a mirrored or partial export."""
+    _check(thickness_mm in (4.,5.,6.), "Unsupported P16 plate thickness")
     parts = defaultdict(list)
     for row in Path(tsv_path).read_text(encoding="utf-16").splitlines():
         fields = row.split("\t")
@@ -72,7 +73,7 @@ def read_p16_from_extremes(tsv_path):
                and len({round(_mid(b)[1], 2) for _, b in shorts}) == 4
                and all(abs(_mid(b)[0]-xref-1175) < .05 and abs(_mid(b)[2]-post[2]) < .05
                        for _, b in shorts), "Invalid P13/P12 orientation")
-        name, box = members("/16-花纹板4×910×1265-", 1, (1265, 4, 910))[0]
+        name, box = members("/16-花纹板4×910×1265-", 1, (1265, thickness_mm, 910))[0]
         points = sorted({(round(sign*(zref-z), 3), round(x-xref, 3)) for x, _, z in parts[name]})
         lo, hi = (round(box[k]-xref, 3) for k in (0, 3))
         cut = lo + 650
@@ -98,7 +99,7 @@ def read_p16_from_extremes(tsv_path):
             profile_vertices_complete=len(points) == 6, measured_post_z_mm=round(post[0]-xref, 5),
             short_tube_count=len(shorts), p17_z_mm=[m["z_mm"] for m in measured[:3]],
             p20_u_mm=measured[-1]["u_mm"], vertical_gaps_mm=[m["gap_mm"] for m in measured],
-            measurements=measured, area_mm2=AREA_MM2)
+            measurements=measured, area_mm2=AREA_MM2, **({"thickness_mm":thickness_mm} if thickness_mm!=4. else {}))
     _check(abs(towers["L"]["y_plate"] - towers["R"]["y_plate"]) < .01, "Unequal P16 elevations")
     return dict(parts), towers
 
@@ -140,7 +141,7 @@ def insert_p16_support_tubes(parts, towers, kps, edges, mode="bearing"):
     result, lines = list(kps), list(edges)
     for side, _, sign in SIDES:
         t = towers[side]
-        x, y = t["x_outer"], t["y_plate"]-27
+        x, y = t["x_outer"], t["y_plate"]-25-t.get("thickness_mm",4.)/2.
         short, zs = t["p20_u_mm"], t["p17_z_mm"]
         _check(len(zs) == 3 and math.dist(zs, [650, 950, 1300]) < .02
                and abs(short - (635 if side == "L" else 655)) < .02
@@ -301,7 +302,7 @@ def audit_p16_roof_csv(csv_path, roof_report):
         nodes[code] += 1
         if not bearing:
             geom = roof_report["geometry"][code]
-            _check(abs(y-geom["y_plate_mm"]) < .03 and abs(y-Y-27) < .2
+            _check(abs(y-geom["y_plate_mm"]) < .03 and abs(y-Y-25-roof_report["thickness_mm"]/2.) < .2
                    and abs(X-geom["x_outer_mm"]) < 951 and -.1 <= Z <= 1350.1,
                    "Invalid perimeter connection")
             continue
@@ -317,7 +318,7 @@ def audit_p16_roof_csv(csv_path, roof_report):
             if line == 4:
                 _check(z <= 625.02 and Z <= 650.02, "P20 outside physical contact")
         mis = max(mis, abs(Y-r["beam_y_mm"]))
-        dy = abs(y-Y-27)
+        dy = abs(y-Y-25-roof_report["thickness_mm"]/2.)
         lo, hi = r["cad"]["z_limits_mm"]
         _check(gap <= 25.021 and mis < .03 and dx <= 75.05 and dy < .015
                and -.01 <= U <= 950.01 and -.01 <= Z <= 1350.01
@@ -338,10 +339,10 @@ def audit_p16_roof_csv(csv_path, roof_report):
 def prepare_p16(params, kps, edges, dx_t, dy_t):
     """Keep the nominal control available. Evidence must match this frame, never a sibling car."""
     path = params.p16_extremes_tsv
-    parts, towers = read_p16_from_extremes(path) if path else ({}, {})
     thickness = (params.material_profile or {}).get("p16_mm") or params.t_plate_inc
+    parts, towers = read_p16_from_extremes(path,thickness) if path else ({}, {})
     if path:
-        _check(thickness == 4 and params.tower_t == 5, "TSV requires P16=4 and nominal 50x50x5 tubes")
+        _check(params.tower_t == 5, "TSV requires nominal 50x50x5 tubes")
     kps, edges, roof = insert_p16_support_tubes(parts, towers, kps, edges, params.p16_mode)
     mesh = params.p16_mesh_mm
     active = params.p16_mode != "perimeter_control"
@@ -350,7 +351,7 @@ def prepare_p16(params, kps, edges, dx_t, dy_t):
                 tsv_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest() if path else None)
     for side, _, sign in SIDES:
         x = round((-6056.083+dx_t) if side == "L" else (12611.083-dx_t), 2)
-        y = round(7071.796+dy_t, 2)
+        y = round(7071.796+dy_t+(thickness-4.)/2., 2)
         if path:
             t = towers[side]
             _check(math.hypot(t["x_outer"]-x, t["y_plate"]-y) < .15, "CAD and FE datums differ")
@@ -361,7 +362,7 @@ def prepare_p16(params, kps, edges, dx_t, dy_t):
         if not active and mesh != params.deck_esize:
             # A refined perimeter control uses the same local element size, but no extra supports.
             ids = [lid for lid, (i, j, sec, _) in enumerate(edges, 1) if sec == 14 and
-                   all(abs(kps[k-1][1]-y+27) < .15 and -.15 <= sign*(kps[k-1][0]-x) <= 950.15
+                   all(abs(kps[k-1][1]-y+25+thickness/2.) < .15 and -.15 <= sign*(kps[k-1][0]-x) <= 950.15
                        for k in (i, j))]
             _check(ids, "Missing perimeter mesh")
             roof["line_ids"].extend(ids)
@@ -461,3 +462,104 @@ def audit_p16_results(workdir, meta, metrics, params):
                 live_zones_n=[mid, end, 0.], live_force_n=[0., -mid-end, 0.],
                 live_moment_about_origin_nmm=[675*mid+center[2]*end, 0., -3277.5*mid-center[0]*end],
                 loaded_area_mm2=AREA_MM2 if params.end_load_mode == "plate" else 0)
+
+
+def register_section_towers(params, kps, edges, dx, dy):
+    """Move the entire end tower and its flange, retaining shared beam end IDs.
+
+    The P35-referenced, 70 mm baseline has 35 mm from the upper chord
+    centreline to its top. The chord top rises 2*dH and the centreline
+    1.5*dH. The upper flange and every tower row translate together.
+    The existing sub-0.15 mm agreement check runs independently for both ends.
+    """
+    dh = params.upper_h-70.
+    if (params.upper_h != params.lower_h or not dh or params.custom_outer_flat_mm
+            or (params.upper_h < 85. and not params.p16_extremes_tsv)
+            or (params.n1, params.n2, params.upper_h, params.upper_b) == (4,6,80.,80.)):
+        return kps,dx,dy,None
+    move_x, move_y = -.709545*dh,2*dh
+    base_y = 4979.86+dy
+    ids = {idx for i,j,sec,_ in edges if sec in (14,17) for idx in (i,j)}
+    out = list(kps)
+    shifted, seats = [], []
+    for idx,(x,y,z) in enumerate(kps,1):
+        u = min(x,6555.-x)-dx
+        if idx in ids and y > base_y+.1:
+            delta_y = move_y
+            shifted.append(idx)
+        elif -.1 < y-base_y < .1 and -6250 < u < -4900:
+            delta_y = 1.5*dh
+            seats.append(idx)
+        else:
+            continue
+        out[idx-1]=(x+(move_x if x<3277.5 else -move_x),y+delta_y,z)
+    _check(len(shifted)>0 and len(seats)>=8 and ids <= set(shifted+seats),
+           "Incomplete tower and flange mapping")
+    for i,j,sec,_ in edges:
+        if sec == 17:
+            _check(abs(math.dist(out[i-1],out[j-1])-40.)<.02,"Changed flange length")
+    proof = dict(section_dh_mm=dh, left_dx_mm=move_x, right_dx_mm=-move_x,
+                 tower_dy_mm=move_y, seat_dy_mm=1.5*dh,
+                 tower_keypoints=shifted, seat_keypoints=seats)
+    if params.portal7_offset_mm:
+        proof["end_posts"]=register_post_ends(params,out,seats,dx+move_x,1.5*dh+dy)
+    return out,dx+move_x,dy+move_y,proof
+
+def register_post_ends(p, kps, seats, dx, dy):
+    """Register P2 outer/inner ends and P19 seats. End nodes keep the original beam connectivity."""
+    dh = p.upper_h-70.
+    length = 1202.+p.portal7_offset_mm
+    # 2B P19 footprint is 190 mm wide. For offline projection only, two
+    # measured stock margins give its motion relative to the end face.
+    m = 15.96578535 - .79436*dh + p.portal7_offset_mm
+    canonical_outer = -6056.08+dx-95.-m
+    nominal_y = 4979.86+dy
+    stations = {(side,z):[canonical_outer,canonical_outer+length] for side in ("L","R") for z in (0.,1350.)}
+    if p.p16_extremes_tsv:
+        parts = defaultdict(list)
+        for line in Path(p.p16_extremes_tsv).read_text("utf16").splitlines():
+            row = line.split("\t")
+            if row[0]=="EXTREME" and row[2]=="0":
+                parts[row[1]].append(tuple(map(float,row[3:6])))
+        x0,y0,z0 = _origin(parts)
+        def project(v):
+            x,y,z = v
+            return (3277.5-abs(z-z0),481.+y-y0,675.+x-x0)
+        seen = set()
+        for name, pts in parts.items():
+            if not name.startswith("桁架2") or "/2-方管70×70×5-1202-" not in name:
+                continue
+            bb = _bounds([project(v) for v in pts])
+            side = "L" if _mid(_bounds(pts))[2]>z0 else "R"
+            z = 0. if _mid(bb)[2]<675. else 1350.
+            _check((side,z) not in seen and abs(bb[3]-bb[0]-length)<.01 and abs(bb[0]-canonical_outer)<.15
+                   and abs(bb[4]-bb[1]-p.upper_h)<.01 and abs(bb[5]-bb[2]-p.upper_b)<.01
+                   and abs(_mid(bb)[2]-z)<.01 and abs(_mid(bb)[1]-nominal_y)<.15,
+                   "Stale or incomplete extended P2 support")
+            stations[side,z] = [bb[0],bb[3]]
+            seen.add((side,z))
+            for index,target in [(0, -6056.08+dx),(3, -5106.08+dx)]:
+                flange = name.rsplit("/",1)[0]+"/19-法兰板-20×190×210-"+str(int(name[-1])+index)
+                seat = _bounds([project(v) for v in parts[flange]])
+                _check(abs(_mid(seat)[0]-target)<.15 and abs(_mid(seat)[2]-z)<.01 and
+                       abs(bb[4]-seat[1])<.01 and seat[0]>=bb[0] and seat[3]<=bb[3],
+                       "P19 does not bear on P2")
+        _check(seen==stations.keys(),"All four P2 instances are required")
+    ends = []
+    flanges = []
+    for idx in seats:
+        x,y,z = kps[idx-1]
+        side = "L" if x<3277.5 else "R"
+        u = min(x,6555.-x)-dx
+        if abs(u+6167.18)<.02 or abs(u+4975.18)<.02:
+            v = stations[side,z][0 if u < -6000. else 1]
+            kps[idx-1] = (v if side=="L" else 6555.-v,y,z)
+            ends.append(list(kps[idx-1]))
+        if abs(u+6050.89)<.02 or abs(u+5106.08)<.02:
+            v = dx+(-6056.08 if u < -6000. else -5106.08)
+            kps[idx-1] = (v if side=="L" else 6555.-v,y,z)
+            if z!=675.:
+                flanges.append(list(kps[idx-1]))
+    _check(len(ends)==8 and len(flanges)==8, "Missing end or flange axes")
+    return dict(length_mm=length,endpoints_mm=ends,seat_axes_mm=flanges,
+                source="P35 registered B-rep" if p.p16_extremes_tsv else "offline projection")

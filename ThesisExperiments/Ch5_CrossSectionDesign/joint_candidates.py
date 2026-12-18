@@ -37,13 +37,19 @@ def attach_desktop_geometry_reviews(view, layouts, evaluated):
     if (4,5,4200) in scope:
         for key, spec in view.get("sections", {}).items():
             dims = tuple(spec.get(k) for k in ("chord_b_mm","chord_h_mm","chord_t_mm","web_t_mm","col70_t_mm"))
-            if dims == (80,100,6,6,6):
+            if dims == (80,100,6,6,6) and not spec.get("portal7_offset_mm"):
                 examples.append(dict(n1=4, n2=5, gauge_mm=4200, spec=key,
                     state="REFERENCE_PORTAL_CONFLICT", pairs=4, vertical_envelope_overlap_mm=15,
                     components="fixed portal 7 / lower chord 34",
                     scope="unchanged reference joint only; check actual CAD before any release"))
     if examples:
         view["reference_assembly_conflicts"] = examples
+    from portal_interface import projected_gaps
+    for spec in view.get("sections",{}).values():
+        if offset:=spec.get("portal7_offset_mm"):
+            fixed,moving=projected_gaps(spec["chord_h_mm"],offset)
+            spec["linked_portal_projection_mm"]=dict(fixed=fixed,moving=moving,
+                scope="section envelope only, verify saved faces and seat before acceptance")
     view["boarding_review"] = dict(
         status="PENDING", target="DECK_OUTER_CORNER_PROXY", whole_vehicle_verified=False,
         basis="Reference hinge and P16 geometry. Actual landing, sweep, bearing and lock unknown.",
@@ -62,7 +68,9 @@ def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False, sear
             bridge,70.,allow_compensation=compensation,search_options=search_options)["candidates"]}
     for spec in catalog:
         h = spec["chord_h_mm"]
-        key = (h, spec.get("arm_delta_mm", 0.), json.dumps(spec.get("outline"), sort_keys=True))
+        key = (h, spec.get("arm_delta_mm", 0.), spec.get("custom_outer_flat_mm", 0.),
+               spec.get("portal7_offset_mm",0.),
+               json.dumps(spec.get("outline"), sort_keys=True))
         if key not in heights:
             heights[key] = candidate_layouts(bridge, spec, compensation=compensation, search_options=search_options)
             if heights[key].get("nearest_miss"):
@@ -75,12 +83,13 @@ def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False, sear
             if seed is not None and key not in seed:
                 continue
             row = layouts.setdefault(key,dict(n1=key[0],n2=key[1],rail_gauge_mm=c["rail_gauge_mm"],
-                compatible_specs=[],by_height={},fixed_span=c["fixed_span"]))
+                compatible_specs=[],by_height={},by_spec={},fixed_span=c["fixed_span"]))
             row["compatible_specs"].append(spec["spec_id"])
-            row["by_height"][str(float(h))] = {k:v for k,v in c.items() if k in
-                ("min_clearance_mm","clearance_point_bridge_mm","critical_side","arm_delta_mm",
-                 "tower_edge_gap_mm","platform_minus_deck_y_mm","advisories",
+            row["by_spec"][spec["spec_id"]] = {k:v for k,v in c.items() if k in
+                ("min_clearance_mm","clearance_point_bridge_mm","critical_side","arm_delta_mm","custom_outer_flat_mm",
+                 "portal7_offset_mm","tower_edge_gap_mm","platform_minus_deck_y_mm","advisories",
                  "boarding_review","review_near_clearance_limit","worst_reach_mm","sides")}
+            row["by_height"].setdefault(str(float(h)),row["by_spec"][spec["spec_id"]])
     return dict(status="CANDIDATES_FOUND" if layouts else "INFEASIBLE_IN_TEMPLATE",
                 nearest_miss=min(nearest, key=level.miss_key, default=None),
                 candidates=list(layouts.values()),heights_mm=list(dict.fromkeys(k[0] for k in heights)),
@@ -213,6 +222,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         if ("plate_material" not in locks or p["material"]==base["material"])
         and ("plate_thickness" not in locks or (p["plate_mm"]==base["plate_mm"] and p.get("p16_mm")==base.get("p16_mm")))}
     keys=[]
+    from section_library import section_screen
+    from collections import Counter
+    excluded_sections=Counter()
+    screened_sections={}
     unknown_portal=False
     for c in geom["candidates"]:
         a,b=c["n1"],c["n2"]
@@ -221,25 +234,43 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             "rail_gauge" in locks and bridge.rail_mode=="free" and n1!=a):continue
         for s in c["compatible_specs"]:
             if "chord_section" in locks and s!=initial_spec:continue
-            if guarded:
-                height=specs[s]["chord_h_mm"]
-                known=(a,b,c["rail_gauge_mm"])==(4,5,4200) and height in (70,80,85,100)
-                if fixed_min_mm is not None:
+            for p,plate in allowed.items():
+                if specs[s].get("require_section_screen"):
+                    if (s,p) not in screened_sections:
+                        item=profile_for(specs[s],plate)
+                        screened_sections[s,p]=section_screen(tuple(item[k] for k in space.DIM_KEYS),
+                                   item.get("material_profile"),offset_mm=item.get("portal7_offset_mm",0.))
+                    issues=screened_sections[s,p]["search_blockers"]
+                    if issues:
+                        excluded_sections.update(issues)
+                        continue
+                if guarded and fixed_min_mm is not None:
+                    item=profile_for(specs[s],plate)
+                    height=item["chord_h_mm"]
+                    offset=item.get("portal7_offset_mm",0.)
+                    known=(a,b,c["rail_gauge_mm"])==(4,5,4200) and height in (70,80,85,100)
+                    if offset:
+                        known=bool(space.cad_record(a,b,fixed_delta(a,b,bridge),item.get("arm_delta_mm",0.),
+                            tuple(item[k] for k in space.DIM_KEYS),item.get("material_profile"),
+                            item.get("topology_tag",space.DEFAULT_TAG),offset))
                     if not known:
                         unknown_portal=True
                         continue
-                    if space.PORTAL_Y-height < fixed_min_mm:
+                    if space.PORTAL_Y+offset-height < fixed_min_mm:
                         continue
-            keys.extend((a,b,s,p) for p in allowed)
+                keys.append((a,b,s,p))
+    if screened_sections:
+        result["section_screen"]=dict(exclusions=dict(excluded_sections),
+            profiles=[dict(spec_id=s,plate_id=p,**review) for (s,p),review in screened_sections.items()])
     if require_cad_copy and keys:
         from adaptive_layout import SPEC_KEYS, cad_limits
-        from collections import Counter
         screened=[]; limitations=Counter()
         for a,b,s,p in keys:
             item=profile_for(specs[s],allowed[p])
             blockers=cad_limits(a,b,tuple(item[k] for k in SPEC_KEYS), item.get("material_profile"),fixed_delta(a,b,bridge),
                                 bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else None,
-                                 item.get("arm_delta_mm",0.),item.get("topology_tag",space.DEFAULT_TAG))
+                                 item.get("arm_delta_mm",0.),item.get("topology_tag",space.DEFAULT_TAG),
+                                 item.get("portal7_offset_mm",0.))
             if blockers:
                 limitations.update(blockers)
             else:
@@ -292,7 +323,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     def bind(row,key):
         a,b,s,p=key
         layout=next(c for c in geom["candidates"] if (c["n1"],c["n2"])==(a,b))
-        row["geometry_review"]=layout["by_height"][str(float(specs[s]["chord_h_mm"]))]
+        row["geometry_review"]=layout.get("by_spec",{}).get(s,layout["by_height"][str(float(specs[s]["chord_h_mm"]))])
+        item=profile_for(specs[s],allowed[p])
+        if item.get("material_profile"):
+            row["cad_material_witness"]=space.material_witness(bridge,a,b,item)
         def fields(x,y,sid,pid):
             plate=allowed[pid]
             return [x,y,*[specs[sid][k] for k in ("chord_b_mm","chord_h_mm","chord_t_mm","web_t_mm","col70_t_mm")],

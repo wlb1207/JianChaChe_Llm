@@ -1,6 +1,6 @@
 {
-  "convention_version": "0A-2A",
-  "baseline_head": "273e3383a0241faea1cd6be45c1aa7b377c62ac1",
+  "convention_version": "0A-2C",
+  "baseline_head": "fbb48581a42599041f390864b08af9443bedab1e",
   "models": {
     "ch3_historical": {
       "sha256": "7FD061F24862F0C6A7B1352010E7CF2F804D9EF61DDF87A7DDBF536B6051E718",
@@ -441,7 +441,26 @@
     "baseline_deg": {
       "main": 31.891,
       "step": 32,
-      "review": "2B"
+      "review": "2B_OEM_READBACK",
+      "main_exact": 31.890791801845708,
+      "main_axis_horizontal_vertical": [
+        45,
+        28
+      ],
+      "difference_deg": 0.109208198154292,
+      "p13_local_facet_mm": [
+        37.31411623089025,
+        23.316447626261095
+      ],
+      "p17_run_rise_mm": [
+        425,
+        258
+      ],
+      "p18_included_deg": 122,
+      "pitch_mm": 509.5467,
+      "main_basis": "OEM truss2 and P5 assembly axes, atan2(28,45). Used for arm offsets and P13 translation.",
+      "step_basis": "OEM P13 local 44 mm flat, P18 D5 minus 90 deg. Used to project pitch increments on P17.",
+      "native_copy_reference_sha256": "2bfdd006b2ce21f53bfd6c807eaf2ba6d467d259ef11667930bacc5c56599d6d"
     },
     "joint": {
       "basis": "本机已验证规范",
@@ -517,5 +536,893 @@
     "new_mapdl_runs": 0,
     "new_cad_rebuilds": 0,
     "engineering_release": false
+  },
+  "wave2_2b": {
+    "contract": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json",
+    "original_contract_sha256": "f00b875ba55a9760cbaa819febe0ec86c5e41da301d5347d77029a64173c235f",
+    "contract_sha256": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "geometry_limits_mm": {
+      "vertical_link_dx": 0.05,
+      "joint_merge": 0.6,
+      "numerical_gauge_zero": 2e-06
+    },
+    "search_arm_tiers_mm": [
+      100,
+      150,
+      200,
+      300
+    ],
+    "apdl_arm_range_mm": [
+      -200,
+      300
+    ],
+    "outer_flat_concept_only": true,
+    "engineering_release": false,
+    "convention_version": "0A-2B",
+    "evidence": "wave2_2b_sw_blindzone.json",
+    "evidence_sha256": "516bbea38a2b38728734a7beccb6f4e3fa403a2209ea3a947b27bfa06a3b4dcb",
+    "report": "wave2_2b_sw_blindzone.md",
+    "report_sha256": "1f5f0ff24eebab64267358d083fbfdfac68a73422d468954e2be8f6f642f0d63",
+    "angle_lock": {
+      "structural_chord_deg": 31.890791801845708,
+      "structural_source": "OEM truss2 and P5 axes, atan2(28,45)",
+      "tread_feature_deg": 32.0,
+      "tread_source": "12 P13 local 44 mm flats and P18 D5@Sketch2 122 deg minus 90 deg",
+      "difference_deg": 0.10920819815429184,
+      "pitch_mm": 509.5467,
+      "independent_upper_landing": true
+    },
+    "mapping_repair": {
+      "scan_before": {
+        "pass": 151,
+        "lower_chord_backtracking": 36,
+        "p12_station_review": 2
+      },
+      "scan_after_pass": 189,
+      "vertical_link_protection_mm": 0.05,
+      "joint_merge_protection_mm": 0.6,
+      "near_station_offsets_mm": {
+        "4x6_H70_arm40": 0.31862,
+        "4x6_H85_arm90": 0.35391
+      },
+      "physical_anchors": [
+        "P20 root seat",
+        "first vertical web",
+        "outer end array"
+      ],
+      "thresholds_relaxed": false
+    },
+    "continuous_gauge": {
+      "probe_count": 22,
+      "numerical_zero_mm": 2e-06,
+      "examples_mm": {
+        "4200.5": 0.25,
+        "4350": 75.0,
+        "4450": 125.0
+      },
+      "dead_zone_mm": 0.0,
+      "dead_zone_closed": true
+    },
+    "cad": {
+      "solidworks_revision": "26.0.0",
+      "level1_cases": 6,
+      "level2_cases": 6,
+      "verified_domain_added": 6,
+      "interference_removed": false,
+      "whole_vehicle_verified": false,
+      "engineering_release": false
+    },
+    "mapdl": {
+      "formal_cases": 4,
+      "steps_per_case": 11,
+      "load_kn": 20,
+      "wind_pa": 125,
+      "cx": 1.3,
+      "bearing_mm": 40,
+      "zero_error_warning": true,
+      "archived_large_files": 6,
+      "archived_bytes": 1438121984,
+      "pending": 0,
+      "failed_unqueued_cases": 7,
+      "failed_unqueued_files": 10,
+      "failed_unqueued_bytes": 3021012992,
+      "fatigue_status": "FATIGUE_ESTIMATED",
+      "modal_status": "MODAL_NOT_RUN"
+    },
+    "blindzone": {
+      "original_misses": 111,
+      "first_hits": {
+        "arm_150": 2,
+        "arm_200": 2,
+        "arm_300": 1,
+        "flat": 42,
+        "flat_extended_arm": 4,
+        "walkway": 0,
+        "walkway_extended_arm": 0,
+        "flat_walkway": 0,
+        "unresolved": 60
+      },
+      "first_hit_layers": {
+        "APDL": 4,
+        "APDL_CONCEPT": 42,
+        "SEARCH": 5
+      },
+      "radius_passed": 44,
+      "radius_failed": 7,
+      "custom_outer_flat_concept_only": true,
+      "walkway_range_mm": [
+        1800,
+        2200
+      ],
+      "remaining_unresolved": 60,
+      "physical_infeasibility_proved": false,
+      "independent": {
+        "arm_at_300": 5,
+        "flat_at_100": 47,
+        "walkway_at_100": 17,
+        "both_at_100": 17,
+        "arm_and_flat": 5,
+        "arm_and_walk": 4,
+        "all_three": 4,
+        "union": 47
+      },
+      "reconciliation": {
+        "first_hit_total": 51,
+        "independent_union": 47,
+        "additional_joint_cases": [
+          "B07",
+          "B19",
+          "B31",
+          "B43"
+        ],
+        "flat_extended_arm_cases": [
+          "B07",
+          "B19",
+          "B31",
+          "B43"
+        ],
+        "flat_at_100_first": 42,
+        "flat_walkway_first": 0
+      }
+    }
+  },
+  "wave2_2c": {
+    "contract": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json",
+    "contract_sha256": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "convention_version": "0A-2C",
+    "evidence": "wave2_2c_section_material_portal.json",
+    "report": "wave2_2c_section_material_portal.md",
+    "engineering_release": false,
+    "evidence_sha256": "e7da00233d45a18f1fa49557948c3b114666b9c6883dc79ce705d0dec9e0a8be",
+    "report_sha256": "3918afed158fe4362a1333f1009d5404ae08ca05966e0e3f49529ddac857ed10",
+    "domain": {
+      "contract_sha256": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+      "prior": 11,
+      "added": 7,
+      "total": 18,
+      "scope": "Exact geometry, material profile and portal shift. Historical unspecified profiles use Q355B. 2C requires native Level 1/2 and bound 11-step RST, mass and Diff. No interference clearance or engineering release.",
+      "copies": [
+        "wave2_2c_20261218/AminusB",
+        "wave2_2c_20261218/H85a",
+        "wave2_2c_20261218/H100c",
+        "wave2_2c_20261218/Q460CH85a",
+        "wave2_2c_20261218/N47H100c",
+        "wave2_2c_20261218/AlH85a",
+        "wave2_2c_20261218/BI_AminusS0C"
+      ]
+    },
+    "archive": {
+      "files": 15,
+      "bytes": 5096079360,
+      "verified_cases": 15,
+      "steps": 165,
+      "initial": 6,
+      "corrected_native": 8,
+      "unchanged_concepts": 1,
+      "directory": "F:\\ANSYS_Archive\\Auto",
+      "pending_at_verification": 0,
+      "checked": [
+        "WLB volume",
+        "receipt and registry",
+        "link",
+        "E-path size, SHA-256 and fresh RST audit"
+      ]
+    },
+    "whole_vehicle_verified": false,
+    "study": "wave2_2c_20261218",
+    "models": "E:\\SolidWorks_CAD_Workspace\\models\\wave2_2c_20261218",
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs\\wave2_2c_20261218",
+    "catalogue": {
+      "reference": {
+        "n1": 4,
+        "n2": 5,
+        "material": "Q355B",
+        "arm_mm": 0.0,
+        "inner_delta_mm": 0.0,
+        "scope": "offline render with section-dependent portal offset. Recheck each layout."
+      },
+      "library_count": 91,
+      "total_count": 98,
+      "supported_count": 43,
+      "screen_and_geometry_count": 29,
+      "blocked": {
+        "CHORD_GUARD_REQUIRED": 5,
+        "P12_STATION_REVIEW_REQUIRED": 50
+      },
+      "dimensions_sha256": "ad21e571b511d2d54ab867472a89248e8b443fdbd282fd98c34838ee672e7714",
+      "macro_table_sha256": "eae9ed1e7eb8fa80874a2cee7cdf663af644078dc8230b9ad208e82b8f513b3b"
+    },
+    "constraints": {
+      "hollow": "B>2t and H>2t",
+      "strong_axis": "SECDATA,H,B",
+      "encoding": "ASCII",
+      "steel_reference": "GB 50017-2017 7.3.1-3 and 13.1.2",
+      "clear_wall_ratio": "max(B-2t,H-2t)/t",
+      "tube_joint_ratio": "max(B,H)/t",
+      "static_screen_limit": "40*sqrt(235/fy)",
+      "aluminum_local_stability_verified": false,
+      "seat_width_mm": 30,
+      "edge_ligament_mm": 10,
+      "assumed_outer_radius": "2t"
+    },
+    "portal7": {
+      "offset_mm": "0 if h<=85 else h-85+5",
+      "fixed_mm": "85-h+offset",
+      "moving_mm": "105-h+offset",
+      "h85_boundary": "contact review",
+      "h100": {
+        "portal7_offset_mm": 20.0,
+        "interface_translation_mm": [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        "gap_before_mm": [
+          -15.0,
+          5.0
+        ],
+        "gap_after_mm": [
+          5.0,
+          25.0
+        ],
+        "post_length_mm": 1222.0,
+        "connector_thickness_mm": 40.0,
+        "increment_area_mm2": 20047.73457783127,
+        "increment_kg_each": 3.1474943287195103,
+        "increment_centers_mm": [
+          [
+            852.5,
+            -15.0,
+            -105.0
+          ],
+          [
+            1502.5,
+            -15.0,
+            -105.0
+          ],
+          [
+            852.5,
+            -15.0,
+            1455.0
+          ],
+          [
+            1502.5,
+            -15.0,
+            1455.0
+          ]
+        ],
+        "fixed_support_x_mm": 1177.5,
+        "support_delta_y_mm": -20.0,
+        "assumption": "Differential rigid offset of 2B supports. External portal excluded. Added P17 metal only.",
+        "supports_mm": [
+          [
+            1177.5,
+            -20.0,
+            0.0
+          ],
+          [
+            5377.5,
+            -20.0,
+            0.0
+          ],
+          [
+            1177.5,
+            -20.0,
+            1350.0
+          ],
+          [
+            5377.5,
+            -20.0,
+            1350.0
+          ]
+        ],
+        "attachment_mm": [
+          [
+            1177.5,
+            0.0,
+            0.0
+          ],
+          [
+            5377.5,
+            0.0,
+            0.0
+          ],
+          [
+            1177.5,
+            0.0,
+            1350.0
+          ],
+          [
+            5377.5,
+            0.0,
+            1350.0
+          ]
+        ],
+        "native_centers_mm": [
+          [
+            852.5000000002801,
+            -14.99999999998829,
+            1455.000000000503
+          ],
+          [
+            1502.5000000002601,
+            -14.99999999998829,
+            1455.000000000503
+          ],
+          [
+            852.5000000002801,
+            -14.99999999999136,
+            -105.00000000039597
+          ],
+          [
+            1502.5000000002492,
+            -14.99999999999136,
+            -105.00000000039597
+          ]
+        ]
+      },
+      "interface_count": 43,
+      "pin_bores": 8,
+      "pin_bore_diameter_mm": 52,
+      "p17_slot_width_mm": 22,
+      "translation_mm": [
+        0,
+        -20,
+        0
+      ],
+      "rail_gauge_mm": 4200,
+      "rigid": "CERIG,ALL",
+      "mass_increment_kg": 12.58997731487804,
+      "offset_control": {
+        "H100": {
+          "baseline_count": 178,
+          "variant_count": 174,
+          "counts": {
+            "added": 0,
+            "removed": 4,
+            "changed": 0,
+            "retained": 174
+          },
+          "delta_mm3": -74591.72
+        },
+        "N47H100": {
+          "baseline_count": 186,
+          "variant_count": 182,
+          "counts": {
+            "added": 0,
+            "removed": 4,
+            "changed": 0,
+            "retained": 182
+          },
+          "delta_mm3": -74591.72
+        }
+      },
+      "support_check": {
+        "H100": {
+          "checked": 44,
+          "translation_error_mm": 5.551115123125783e-17,
+          "rotation_error_rad": 0.0
+        },
+        "N47H100": {
+          "checked": 44,
+          "translation_error_mm": 8.326672684688674e-17,
+          "rotation_error_rad": 0.0
+        }
+      }
+    },
+    "materials": {
+      "measured_profiles": {
+        "Q460CH85": {
+          "truss": "Q460C",
+          "portal": "Q355B",
+          "guard": "Q355B",
+          "plate": "Q355B",
+          "plate_mm": [
+            4.0,
+            4.0,
+            4.0
+          ],
+          "cards_sha256": "40bf5b102f87ac386367fa8d54a88c16bec3bcf3565a9ada4356c89c6cdf84d8",
+          "p16_mm": 5.0
+        },
+        "AlH85": {
+          "truss": "6061-T6",
+          "portal": "Q355B",
+          "guard": "6061-T6",
+          "plate": "Q355B",
+          "plate_mm": [
+            4.0,
+            4.0,
+            4.0
+          ],
+          "cards_sha256": "b46abd0746b3949d54d086a3f6f8bab418b9f1eb2a28f14aba5e1532ee9adb2c",
+          "p16_mm": 5.0
+        }
+      },
+      "q460d_native_confirmed": false,
+      "lc5_divisors": {
+        "steel": [
+          800,
+          400
+        ],
+        "aluminum": [
+          500,
+          250
+        ]
+      },
+      "safety_factors": {
+        "A": 1.48,
+        "B": 1.34,
+        "C": 1.22
+      },
+      "strength_reference": "GB/T 3811 Eq. (28) steel sensitivity. Aluminium HAZ project screen.",
+      "aluminium_negative_support_n": {
+        "LC2": -1755.0768259425272,
+        "LC8": -1761.511530602673,
+        "LC9": -2106.8478564616676,
+        "LC10": -2066.551330448935
+      }
+    },
+    "comparison_4x7": {
+      "reference_run": "n47s0_axes",
+      "current_run": "n47h100_axes",
+      "metrics": {
+        "global_down_mm": {
+          "before": {
+            "step": "LC8",
+            "value": 45.384
+          },
+          "after": {
+            "step": "LC8",
+            "value": 36.4536
+          },
+          "change_mm": -8.930399999999999,
+          "reduction_percent": 19.67741935483871
+        },
+        "global_usum_mm": {
+          "before": {
+            "step": "LC8",
+            "value": 72.2301
+          },
+          "after": {
+            "step": "LC8",
+            "value": 56.3547
+          },
+          "change_mm": -15.875399999999992,
+          "reduction_percent": 21.978925683336993
+        },
+        "beam_tip_down_mm": {
+          "before": {
+            "step": "LC8",
+            "value": 45.384
+          },
+          "after": {
+            "step": "LC8",
+            "value": 36.4536
+          },
+          "change_mm": -8.930399999999999,
+          "reduction_percent": 19.67741935483871
+        },
+        "beam_usum_mm": {
+          "before": {
+            "step": "LC8",
+            "value": 72.2301
+          },
+          "after": {
+            "step": "LC8",
+            "value": 56.3547
+          },
+          "change_mm": -15.875399999999992,
+          "reduction_percent": 21.978925683336993
+        }
+      },
+      "delta_suspended_kg": 627.6464730251255,
+      "reference_fea_kg": 6341.685090887754,
+      "current_fea_kg": 7086.036292822877,
+      "reference_clearance": {
+        "step": "LC9",
+        "node": 252,
+        "side": "R",
+        "clearance_mm": 248.45979480381308,
+        "xyz_mm": [
+          7149.51125,
+          2254.1075,
+          1350.0
+        ],
+        "loaded_xyz_mm": [
+          7145.7290343358345,
+          2254.858712029911,
+          1347.6236203700278
+        ],
+        "half_width_mm": 35.00000000000002,
+        "closest_xy_mm": [
+          6977.5,
+          2483.000000000003
+        ]
+      },
+      "current_clearance": {
+        "step": "LC9",
+        "node": 252,
+        "side": "R",
+        "clearance_mm": 233.24343450048337,
+        "xyz_mm": [
+          7149.51125,
+          2254.1075,
+          1350.0
+        ],
+        "loaded_xyz_mm": [
+          7145.778907971658,
+          2255.16441823215,
+          1348.4118957411094
+        ],
+        "half_width_mm": 50.00000000000004,
+        "closest_xy_mm": [
+          6977.5,
+          2483.000000000003
+        ]
+      }
+    },
+    "negative_arm": {
+      "reference_run": "aminus_s0",
+      "current_run": "aminus_axes",
+      "web_mm": [
+        5.0,
+        6.0
+      ],
+      "delta_global_down_mm": -1.034600000000001,
+      "delta_global_usum_mm": -1.6274999999999977,
+      "delta_suspended_kg": 265.89905102718603,
+      "delta_fea_kg": 218.7920327546999,
+      "direct_weld_review": [
+        "CHORD_THINNER_THAN_WEB"
+      ],
+      "engineering_release": false
+    },
+    "mass": {
+      "ledgers": 27,
+      "cad_sources": 11,
+      "instances": 7882,
+      "column_group": {
+        "桁架1/1-方管70×70×5-1530.SLDPRT": 8,
+        "桁架2/32-筋板70×70×5×1530.SLDPRT": 4
+      },
+      "cad_quantity_kg": "mass.accounting.cad_total_kg",
+      "excluded_per_assembly": 108,
+      "excluded_kg": 729.7010481197,
+      "element_classes": [
+        "BEAM188",
+        "SHELL181",
+        "MASS21"
+      ],
+      "residual": "suspended_net_kg - fea_kg",
+      "residual_applied_to_fea": false,
+      "historical": {
+        "1B": 7,
+        "1C": 3,
+        "1D": 1,
+        "2B": 1
+      },
+      "max_closure_error_kg": 1.5688783605583012e-11
+    },
+    "analysis": {
+      "static_steps": [
+        "LC1",
+        "LC2",
+        "LC3",
+        "LC4",
+        "LC5",
+        "LC6",
+        "LC7_P35",
+        "LC7_P17",
+        "LC8",
+        "LC9",
+        "LC10"
+      ],
+      "wind_q_pa": 125,
+      "wind_cx": 1.3,
+      "live_n_native": 20000,
+      "support_native": "bearing",
+      "mesh_mm": 40,
+      "admitted_errors": 0,
+      "admitted_warnings": 0,
+      "independent_rst": true,
+      "max_errors": {
+        "max_force_error_n": 3.429048229008913e-05,
+        "max_moment_error_nmm": 0.7133664786815643,
+        "max_ems_error_mpa": 4.881143569690494e-05,
+        "peak_u_error_mm": 4.988232033653617e-05
+      },
+      "initial_analyses_retained": 6,
+      "primary_runs": [
+        "aminus_s0",
+        "aminus_axes",
+        "h85_axes",
+        "h100_axes",
+        "n47s0_axes",
+        "n47h100_axes",
+        "q460ch85_axes",
+        "alh85_axes"
+      ],
+      "cad_parameter_points_only": true
+    },
+    "interference": {
+      "tolerance_mm3": 0.01,
+      "units": "region",
+      "saved_diffs": 27,
+      "legacy_3_to_16_source_found": false,
+      "comparisons": {
+        "S0 → 2B N65b": {
+          "baseline_count": 156,
+          "variant_count": 183,
+          "counts": {
+            "added": 33,
+            "removed": 6,
+            "changed": 8,
+            "retained": 142
+          },
+          "delta_mm3": 89401.03
+        },
+        "S0 → 2B N47b": {
+          "baseline_count": 156,
+          "variant_count": 172,
+          "counts": {
+            "added": 16,
+            "removed": 0,
+            "changed": 18,
+            "retained": 138
+          },
+          "delta_mm3": 8939.34
+        },
+        "S0 → −150 S0": {
+          "baseline_count": 156,
+          "variant_count": 164,
+          "counts": {
+            "added": 8,
+            "removed": 0,
+            "changed": 0,
+            "retained": 156
+          },
+          "delta_mm3": 298423.72
+        },
+        "−150 腹杆 5 → 6": {
+          "baseline_count": 164,
+          "variant_count": 164,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "changed": 71,
+            "retained": 93
+          },
+          "delta_mm3": 23101.07
+        },
+        "S0 → H85": {
+          "baseline_count": 156,
+          "variant_count": 178,
+          "counts": {
+            "added": 58,
+            "removed": 36,
+            "changed": 48,
+            "retained": 72
+          },
+          "delta_mm3": 219707.36
+        },
+        "S0 → H100": {
+          "baseline_count": 156,
+          "variant_count": 174,
+          "counts": {
+            "added": 58,
+            "removed": 40,
+            "changed": 44,
+            "retained": 72
+          },
+          "delta_mm3": 330462.44
+        },
+        "H85 → H100": {
+          "baseline_count": 178,
+          "variant_count": 174,
+          "counts": {
+            "added": 0,
+            "removed": 4,
+            "changed": 90,
+            "retained": 84
+          },
+          "delta_mm3": 110755.08
+        },
+        "4×5 H100 只改偏移": {
+          "baseline_count": 178,
+          "variant_count": 174,
+          "counts": {
+            "added": 0,
+            "removed": 4,
+            "changed": 0,
+            "retained": 174
+          },
+          "delta_mm3": -74591.72
+        },
+        "4×7 H100 只改偏移": {
+          "baseline_count": 186,
+          "variant_count": 182,
+          "counts": {
+            "added": 0,
+            "removed": 4,
+            "changed": 0,
+            "retained": 182
+          },
+          "delta_mm3": -74591.72
+        },
+        "4×7 S0 → H100": {
+          "baseline_count": 172,
+          "variant_count": 182,
+          "counts": {
+            "added": 58,
+            "removed": 48,
+            "changed": 52,
+            "retained": 72
+          },
+          "delta_mm3": 376844.26
+        },
+        "H85 → Q460C、P16 加厚": {
+          "baseline_count": 178,
+          "variant_count": 178,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "changed": 2,
+            "retained": 176
+          },
+          "delta_mm3": 4920.0
+        },
+        "Q460C → 钢铝混合": {
+          "baseline_count": 178,
+          "variant_count": 178,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "changed": 0,
+            "retained": 178
+          },
+          "delta_mm3": 0.0
+        },
+        "G04 平段增量，按插入痕迹": {
+          "baseline_count": 158,
+          "variant_count": 208,
+          "counts": {
+            "added": 50,
+            "removed": 0,
+            "changed": 0,
+            "retained": 158
+          },
+          "delta_mm3": 92446.26
+        }
+      }
+    },
+    "concept": {
+      "run": "g04_flat1150",
+      "live_n": 15000,
+      "support": "perimeter_control",
+      "outer_flat_each_mm": 1150,
+      "concept_only": true,
+      "cad_verified": false,
+      "engineering_release": false,
+      "web_projection_corrected": false,
+      "loaded_clearance_mm": 146.25110804304495
+    },
+    "diagnostics": {
+      "mapdl_failed": [
+        "h100_c",
+        "n47h100_c",
+        "n47h100_d"
+      ],
+      "pre_render": [
+        "h85_a"
+      ],
+      "retained_2b": [
+        "a150",
+        "n47",
+        "n47_b100",
+        "n47_b100_d50_pcg",
+        "n47_pcg",
+        "n47_seat_k9_pcg",
+        "n47_seat_pcg"
+      ],
+      "arm_negative_original": "G13a STATIC_POINT_BELOW_LIMIT",
+      "private_interruption_pid": 49308
+    },
+    "boundaries": [
+      "PENDING_INTERFERENCE_REVIEW",
+      "P16_WELD_NOT_VERIFIED",
+      "FATIGUE_ESTIMATED",
+      "MODAL_NOT_RUN",
+      "NOT_FULL_3D_CLEARANCE",
+      "NO_BOARDING_APPROVAL",
+      "NO_ENGINEERING_RELEASE"
+    ],
+    "validation": {
+      "date": "2026-12-18",
+      "build": {
+        "configuration": "Debug",
+        "target": "net8.0-windows",
+        "warnings": 0,
+        "errors": 0,
+        "host_sha256": "d97a94ab9f16b02266175473cdeb176bf6634c85df93128ba0a802d2fe07ddaf"
+      },
+      "rag_entry_passed": 68,
+      "paired_v3": {
+        "command": "--section-lab",
+        "passed": 291,
+        "http": 0,
+        "in_memory_mock": 10,
+        "actual": null,
+        "host_sha256": "d97a94ab9f16b02266175473cdeb176bf6634c85df93128ba0a802d2fe07ddaf",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\wave2_2c_20261218\\_checks\\paired\\7784853d4885497191039f533426dbd9\\tested.json",
+        "record_sha256": "b14ca2d4baf77c24da3914d038239e37ba8fda365ba572aebce52cc0bd258a1c"
+      },
+      "ch5": {
+        "recursive_modules": 27,
+        "passed": 325,
+        "wave2_2c_tests": 38,
+        "failures": 0,
+        "errors": 0
+      },
+      "archive_checks_passed": 26,
+      "storage_entry_checks_passed": 10,
+      "replay": {
+        "offline": true,
+        "full": true,
+        "implementation_sha256_count": 66
+      },
+      "archive_status": {
+        "wlb": true,
+        "completed": 68,
+        "pending": 0
+      },
+      "worktree": {
+        "modified": 42,
+        "untracked": 34,
+        "staged": 0,
+        "includes_prior_2b": true,
+        "diff_check_exit": 0,
+        "lf_crlf_notices": 21
+      },
+      "caches": {
+        "repo": {
+          "directories": 8,
+          "pyc": 67
+        },
+        "ch5": {
+          "directories": 6,
+          "pyc": 59
+        },
+        "increase": 0
+      },
+      "protected_files_verified": 653,
+      "remaining_sldworks_pids": [
+        17684,
+        21980,
+        27432,
+        38352,
+        44652
+      ]
+    }
   }
 }
