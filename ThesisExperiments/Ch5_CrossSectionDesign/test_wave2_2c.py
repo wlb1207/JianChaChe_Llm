@@ -643,7 +643,7 @@ class MainEntryTests(unittest.TestCase):
         import hashlib
         from wave2c_evidence import DOC,CONTRACT,verified_sources,validate_domain
         lock=json.loads((DOCS/"physics_convention_lock.json").read_bytes())
-        self.assertEqual(lock["convention_version"],"0A-2C")
+        self.assertEqual(lock["wave2_2c"]["convention_version"],"0A-2C")
         for batch in ("wave2_2b","wave2_2c"):
             item=lock[batch]
             for kind in ("report","evidence","contract"):
@@ -652,7 +652,12 @@ class MainEntryTests(unittest.TestCase):
             self.assertEqual(DOCS.parent/item["contract"],CONTRACT)
             self.assertFalse(item["engineering_release"])
         data=json.loads(DOC.read_bytes())
-        self.assertEqual(data["implementation_sha256"],verified_sources())
+        # The sealed 2C working tree lives at the 2D base commit. Assert both
+        # that tree and every active replacement without editing either 2C report.
+        from wave2d_evidence import baseline_sources, DOC as CURRENT
+        self.assertEqual(data["implementation_sha256"],baseline_sources())
+        active=json.loads(CURRENT.read_bytes())["implementation_sha256"]
+        self.assertEqual(verified_sources(),{name:active[name] for name in data["implementation_sha256"]})
         self.assertEqual(data["domain"],validate_domain(list(data["cases"].values())))
         self.assertEqual(lock["wave2_2c"]["domain"],data["domain"])
         self.assertEqual(lock["wave2_2c"]["archive"],data["archive"])

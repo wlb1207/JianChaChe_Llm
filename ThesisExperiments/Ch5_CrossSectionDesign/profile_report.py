@@ -17,8 +17,12 @@ def table(head,rows,cls=''):
 def traces(geometry,selected):
     """Closed loops and polylines in the physical system (x right, y above P35)."""
     l,r=(geometry['sides'][k]for k in ('left','right'))
-    boundary=[(-x,y)for x,y in reversed(l['poly'])]+r['poly'][1:-1]
-    yield 'BRIDGE',boundary,True
+    if 'contours' in geometry:
+        for item in geometry['contours']:
+            yield 'BRIDGE',item['vertices_mm'],True
+    else:
+        boundary=[(-x,y)for x,y in reversed(l['poly'])]+r['poly'][1:-1]
+        yield 'BRIDGE',boundary,True
     for pts in geometry['obstacles']:yield 'OBSTACLE',pts,True
     car=selected['car']
     def lerp(a,b,t):return tuple(x+(y-x)*t for x,y in zip(a,b))
@@ -36,7 +40,7 @@ def traces(geometry,selected):
             yield 'WALK',mirror([x1,x2]),False
         rail=car['rail_s_mm']; y=car['lug_top_y_mm']
         yield 'HANGER',mirror([(rail-225,-650),(rail+225,-650),(rail+225,y),(rail-225,y)]),True
-        yield 'HANGER_AXIS',mirror([(rail,-800),(rail,geometry['datum_mm'])]),False
+        yield 'HANGER_AXIS',mirror([(rail,-800),(rail,g.get('rail_support',{}).get('y_mm',geometry['datum_mm']))]),False
         section=selected['sides'][side]
         yield 'GAP',mirror([section['car_pt'],section['bridge_pt']]),False
         yield 'BOARD',mirror([(selected['tower_s_mm'],selected['platform_y_mm']),section['landing_target_mm']]),False
@@ -90,17 +94,29 @@ def section_svg(geom,selected):
         items.append(f'<text x="{tx}" y="{ty+1}" font-size="16" text-anchor="middle" fill="#a74812">{SIDE_NAME[name]} {num(info["clearance_mm"])} mm</text>')
     return ''.join(items)+'</svg>'
 
-def dxf_text(geom,c):
+def dxf_text(geom,c=None):
     pairs=[]
-    def push(k,v):pairs.extend((str(k),str(v)))
+    from profile_exchange import encode_layer
+    def push(k,v):
+        pairs.extend((str(k),encode_layer(str(v)) if k in (2,8) else str(v)))
     push(0,'SECTION');push(2,'HEADER');push(9,'$ACADVER');push(1,'AC1015');push(9,'$INSUNITS');push(70,4);push(0,'ENDSEC')
-    contours=list(traces(geom,c))
-    layers=sorted(set(k for k,_,_ in contours)|{'0'})
+    ensure(c is not None or 'contours' in geom, '旧版断面需布轨结果')
+    contours=list(traces(geom,c)) if c is not None else []
+    extra={'0'}
+    if 'contours' in geom:
+        from profile_exchange import dxf_layers
+        contours=list(dxf_layers(geom))+[row for row in contours if row[0] not in ('BRIDGE','OBSTACLE')]
+        extra.add('DATUM_'+geom['kind'].upper())
+    layers=sorted(set(k for k,_,_ in contours)|extra)
+    ensure(len(layers)==len({s.casefold() for s in layers}), "DXF 图层名不能仅以大小写区分")
     push(0,'SECTION');push(2,'TABLES');push(0,'TABLE');push(2,'LAYER');push(70,len(layers))
     for k in layers:
         push(0,'LAYER');push(100,'AcDbSymbolTableRecord');push(100,'AcDbLayerTableRecord');push(2,k);push(70,0)
         push(62,{'GAP':1,'BOARD':30,'BODY':4,'BRIDGE':7,'REACH':6,'WALK':3,'HANGER':5}.get(k,8));push(6,'CONTINUOUS')
     push(0,'ENDTAB');push(0,'ENDSEC');push(0,'SECTION');push(2,'ENTITIES')
+    if 'contours' in geom:
+        push(0,'POINT');push(100,'AcDbEntity');push(8,'DATUM_'+geom['kind'].upper())
+        push(100,'AcDbPoint');push(10,0);push(20,'%.8f'%geom['datum_mm']);push(30,0)
     for layer,points,closed in contours:
         unique=[p for i,p in enumerate(points) if i==0 or math.dist(p,points[i-1])>1.e-7]
         if len(unique)<2:continue
@@ -162,8 +178,13 @@ def write_pack(initial,outcome,folder):
     for k,side in g['sides'].items():
         for i,(x,y) in enumerate(side['poly'][:-2]):
             pts.append([SIDE_NAME[k],i,round(x,6),round(y-g['datum_mm'],6),ZONES[side['zones'][i-1]] if i else '起点',side['deck']-g['datum_mm']])
-    data_table(folder/'断面测点.csv',['侧别','点号','向外距离_mm','相对梁底高度_mm','到达该点的段名','桥缘相对梁底高度_mm'],pts)
-    mode={'box':'普通箱梁','nose':'流线型箱梁','polyline':'左右独立折线'}[g['kind']]
+    if 'contours' in g:
+        from profile_exchange import HEADER,csv_rows
+        data_table(folder/'断面测点.csv',HEADER,csv_rows(g))
+    else:
+        data_table(folder/'断面测点.csv',['侧别','点号','向外距离_mm','相对梁底高度_mm','到达该点的段名','桥缘相对梁底高度_mm'],pts)
+    mode={'box':'普通箱梁','nose':'流线型箱梁','polyline':'左右独立折线',
+          'double_box':'双箱梁','streamlined':'实测流线型箱梁','t_girder':'T 梁'}[g['kind']]
     title=b['name']+' · 桥梁检查车断面设计'
     chunks=['<header><button onclick="window.print()">打印 / PDF</button><small>单层固定式检查车　/　研究设计记录</small><h1>'+esc(title)+'</h1>',
        f'<p>{mode}　 ·　桥宽 {num(b["deck_total_width_mm"])} mm　 ·　{"固定轨距" if b["rail_mode"]=="fixed" else "自由布轨"}　 ·　额定总载荷 {num(b["rated_load_kn"])} kN</p></header>']

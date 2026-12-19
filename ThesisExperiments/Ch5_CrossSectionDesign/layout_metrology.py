@@ -224,3 +224,29 @@ def readback(sw,folder,plan,*,bridge=None,outline=None,force_rebuild=False,measu
     finally:
         sw.CloseDoc(str(g._get(doc,'GetTitle')))
 
+
+
+def clearance_regions(bridge, walkway_top_y, axis_x):
+    """Preserve independent closed rings when changing from P35 to the global FEA frame."""
+    from bridge_outline import section_geometry
+    data = dict(bridge)
+    shape = data.pop("outline", None)
+    data["inspection_targets"] = data.get("inspection_targets") or []
+    geometry = section_geometry(data, shape)
+    bodies = geometry.get("contours")
+    if bodies is None:
+        right, left = (geometry["sides"][side]["poly"] for side in ("right", "left"))
+        bodies = [dict(id="bridge", vertices_mm=right+[(-x, y) for x, y in reversed(left[:-1])])]
+    regions = []
+    for body in bodies:
+        regions.append(("bridge", body["id"], body["vertices_mm"]))
+    for i, points in enumerate(geometry["obstacles"]):
+        ids = geometry.get("obstacle_ids")
+        regions.append(("obstacle", ids[i] if ids else f"obstacle_{i}", points))
+    result = []
+    for kind, label, points in regions:
+        xy = [[axis_x+x, walkway_top_y+y] for x,y in points]
+        if xy[0] != xy[-1]:
+            xy.append(xy[0])
+        result.append(dict(kind=kind, id=label, xy_mm=xy))
+    return result

@@ -344,9 +344,21 @@ def solve_cross_section_v2(
     fixed_rail_match_tol_mm: float = NOMINAL_RAIL_GAUGE_MATCH_TOL_MM,
     rail_edge_margin_mm: float = DEFAULT_RAIL_EDGE_MARGIN_MM,
     allow_compensation: bool = True,
-    *, search_options=None, arm_delta_mm=0.,
+    *, search_options=None, arm_delta_mm=0., outline=None, confirmation=None,
+    custom_outer_flat_mm=0., portal7_offset_mm=0.,
 ) -> Dict[str, Any]:
     """Strict 3-state deterministic v2 solver with provenance-tagged constraints & access advisories."""
+    if outline is not None or confirmation is not None or custom_outer_flat_mm or portal7_offset_mm:
+        from design_search import candidate_layouts
+        spec = dict(chord_h_mm=chord_h_mm, arm_delta_mm=arm_delta_mm,
+                    custom_outer_flat_mm=custom_outer_flat_mm, portal7_offset_mm=portal7_offset_mm)
+        if outline is not None:
+            spec["outline"] = outline
+        if confirmation is not None:
+            spec["confirmation"] = confirmation
+        return candidate_layouts(inp, spec, compensation=allow_compensation,
+                                 search_options=search_options, fixed_tolerance=fixed_rail_match_tol_mm,
+                                 rail_margin=rail_edge_margin_mm)
     # --- State 1: Input Completeness Check ---
     missing: List[Dict[str, str]] = []
     if inp.bottom_width_mm is None:

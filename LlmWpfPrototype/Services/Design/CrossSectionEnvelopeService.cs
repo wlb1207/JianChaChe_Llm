@@ -121,7 +121,7 @@ public sealed record CrossSectionPreset(
 /// ThesisExperiments/Ch5_CrossSectionDesign/envelope_solver.py, calibrated to <= 0.25 mm against 4 real
 /// 131-part SolidWorks 2018 assemblies). Zero external dependencies, sub-millisecond runtime.
 /// </summary>
-public static class CrossSectionEnvelopeService
+public static partial class CrossSectionEnvelopeService
 {
     public const int BaseN1 = 4;
     public const int BaseN2 = 5;

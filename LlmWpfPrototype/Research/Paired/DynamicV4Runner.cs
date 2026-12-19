@@ -9,7 +9,13 @@ using static LlmWpfPrototype.Research.Paired.PairedSource;
 namespace LlmWpfPrototype.Research.Paired;
 
 public sealed record DynamicV4Result(string Folder, string RegistrationSha256, string DesignSha256,
-    IReadOnlyDictionary<string, int> StepMap, JsonElement Summary, string Storage);
+    IReadOnlyDictionary<string, int> StepMap, JsonElement Summary, string Storage)
+{
+    public string? CadBackend { get; init; }
+    public string? FidelityTier { get; init; }
+    public JsonElement? LoadedClearance => Summary.TryGetProperty("clearance_3d", out var envelope)
+        ? envelope : Summary.TryGetProperty("clearance", out var legacy) ? legacy : null;
+}
 
 /// <summary>Local new-design entry. No historical desk, model call, CAD process or solver retry.</summary>
 public sealed class DynamicV4Runner
@@ -78,6 +84,10 @@ public sealed class DynamicV4Runner
               && S(r["study"]) == Directory.GetParent(folder)!.Name && (expectedDryRun is null || dry == expectedDryRun)
               && !B(r["registered_only_8_cars"]) && !B(r["engineering_release"]) && I(r["solves"]) == (dry ? 0 : 1),
               "单车身份、范围或求解次数不符。");
+        bool profileAudit = S(r["convention_version"]) == "0A-2D";
+        if (profileAudit)
+            Check(!B(r["cad_verified"]) && S(r["cad_backend"]) is "oem_native" or "apdl_concept"
+                  && !string.IsNullOrWhiteSpace(S(r["fidelity_tier"])), "缺少模型来源或混入未核验的原生证据。");
         var files = r["files_sha256"]!.AsObject();
         foreach (var (name, digest) in files)
             Check(Regex.IsMatch(name, @"\A[a-z0-9_]+\.[a-z0-9]+\z") && Hash(Path.Combine(folder, name)) == S(digest),
@@ -107,6 +117,25 @@ public sealed class DynamicV4Runner
                   && JsonNode.DeepEquals(audit["meta"]!["step_map"], r["step_map"])
                   && results.Count == steps.Count && steps.All(kv => I(results[kv.Key]!["index"]) == kv.Value),
                   "日志、独立审计或结果步不符合登记。");
+            if (profileAudit)
+            {
+                var clearance = post["clearance_3d"]!;
+                var minimum = clearance["minimum"]!;
+                var level = summary["level_c"]!;
+                Check(!B(level["engineering_release"]) && !B(clearance["engineering_release"])
+                      && S(clearance["model"]!["rotation_unit"]) == "rad"
+                      && JsonNode.DeepEquals(level["deficit_mm"], clearance["deficit_mm"])
+                      && JsonNode.DeepEquals(level["signed_clearance_mm"], minimum["clearance_mm"])
+                      && JsonNode.DeepEquals(level["required_mm"], clearance["required_mm"])
+                      && JsonNode.DeepEquals(clearance, summary["clearance_3d"])
+                      && JsonNode.DeepEquals(post["clearance"], summary["clearance"])
+                      && JsonNode.DeepEquals(level["control"], minimum)
+                      && steps.ContainsKey(S(minimum["step"])) && I(minimum["element"]) > 0
+                      && D(minimum["station"]) is >= 0 and <= 1 && S(minimum["side"]) is "L" or "R"
+                      && steps.All(s => clearance["by_step"]![s.Key]?["beam"]?["minimum"] != null &&
+                                        clearance["by_step"]![s.Key]?["shell"]?["minimum"] != null),
+                      "三维加载净空与独立结果审计不一致。");
+            }
             var receipt = ReadCase("archive_receipt.json");
             Check(JsonNode.DeepEquals(receipt, r["archive_receipt"]) && JsonNode.DeepEquals(receipt, summary["archive_receipt"]),
                   "归档回执与本次登记不对应。");
@@ -114,6 +143,10 @@ public sealed class DynamicV4Runner
         }
         else Check(S(r["status"]) == "DRY_RUN" && r["archive_receipt"] is null && !B(summary["solved"]),
                    "离线登记不能包含求解或归档回执。");
-        return new(folder, sha, S(r["design_sha256"]), steps, summary.Deserialize<JsonElement>(), storage);
+        return new(folder, sha, S(r["design_sha256"]), steps, summary.Deserialize<JsonElement>(), storage)
+        {
+            CadBackend = r["cad_backend"]?.GetValue<string>(),
+            FidelityTier = r["fidelity_tier"]?.GetValue<string>()
+        };
     }
 }

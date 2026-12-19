@@ -280,6 +280,15 @@ def mapping_review(d):
                 reason_codes=reasons)
 
 
+def fidelity(mapping):
+    """Identify a mapping route without promoting it to vehicle or CAD evidence."""
+    native = not mapping["native_blockers"] and not mapping["apdl_concept_passed"]
+    return dict(cad_backend="oem_native" if native else "apdl_concept",
+                fidelity_tier=mapping["mapping_layer"], cad_verified=False,
+                cad_parameter_witness=mapping["cad_parameter_witness"],
+                engineering_release=False)
+
+
 def from_spec(bridge, n1, n2, spec):
     """Preserve the same physical input for the catalogue and single-design gates."""
     from dataclasses import asdict

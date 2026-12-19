@@ -243,6 +243,10 @@ class ArchiveTests(unittest.TestCase):
         second = next(k for k in self.submit() if k != first)
         earlier = time.time() - 5
         os.utime(first, (earlier, earlier))
+        # Keep both fixture timestamps strictly before the retry. On Windows
+        # a fresh receipt and utime(now) can otherwise share one clock tick.
+        os.utime(second, (earlier+1, earlier+1))
+        self.assertLess(first.stat().st_mtime_ns, second.stat().st_mtime_ns)
         attempts = []
         def blocked(item):
             attempts.append(item)

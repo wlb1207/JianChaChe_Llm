@@ -1,5 +1,5 @@
 {
-  "convention_version": "0A-2C",
+  "convention_version": "0A-2D",
   "baseline_head": "fbb48581a42599041f390864b08af9443bedab1e",
   "models": {
     "ch3_historical": {
@@ -1423,6 +1423,390 @@
         38352,
         44652
       ]
+    }
+  },
+  "wave2_2d": {
+    "convention_version": "0A-2D",
+    "baseline_head": "3ef15835e5150aea5f35734afca14d56f5d158ad",
+    "study": "wave2_2d_20261219",
+    "whole_vehicle_verified": false,
+    "engineering_release": false,
+    "contract": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json",
+    "contract_sha256": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "evidence": "wave2_2d_complex_profiles.json",
+    "evidence_sha256": "588d4ef15df510e083c2df76192dfd527c6521bcc1950eb807792dbcf78b6ee8",
+    "report": "wave2_2d_complex_profiles.md",
+    "report_sha256": "cb7bc0cb4226f3866d36ef9e893eb22d279afb03f8c7dde27b77976fdaff88ed",
+    "figure": "wave2_2d_complex_profiles.svg",
+    "figure_sha256": "d872e11a405b9456b3a3a4cd34e148fe75fe5859e9aa9b34e75f305dbbf05d37",
+    "geometry": {
+      "profiles": [
+        "streamlined",
+        "polyline",
+        "double_box",
+        "t_girder"
+      ],
+      "support": "explicit contour_id and zero-based outgoing edge per rail",
+      "axis": "rail midpoint X, relative to soffit datum Y, Z extrusion",
+      "obstacles": "rectangles or simple polygons",
+      "drawing": "source_kind, confirmed=true, unit, scale, soffit_y, vertices, zones, obstacles, rail_supports and rail centres or gauge + midpoint",
+      "refusal": "INPUT_INCOMPLETE",
+      "cad_backends": [
+        "oem_native",
+        "apdl_concept"
+      ],
+      "new_native_points": 0
+    },
+    "loading": {
+      "rated_kn": 20,
+      "wind_q_pa": 125,
+      "wind_cx": 1.3,
+      "bearing_mesh_mm": 40,
+      "solver": "MAPDL 18.0",
+      "new_cases": 4,
+      "new_steps": 44,
+      "historical_steps": 22,
+      "failed_diagnostics": []
+    },
+    "clearance": {
+      "scope": "deformed traces against constant XY solids, not full-face contact",
+      "required_mm": 150,
+      "legacy": "clearance",
+      "control": "clearance_3d",
+      "angle_unit": "rad",
+      "dof": [
+        "UX",
+        "UY",
+        "UZ",
+        "ROTX",
+        "ROTY",
+        "ROTZ"
+      ],
+      "beam": "BEAM188 I,J,M,K KEYOPT(3)=2",
+      "stations_beam": 9,
+      "beam_traces": 8,
+      "shell": "SHELL181 two faces, 4 edges and 2 diagonals per face",
+      "stations_shell": 5,
+      "shell_traces": 12,
+      "trace_tolerance_mm": 1e-08,
+      "curvature_tolerance_per_mm": 1e-09,
+      "force_tolerance_n": 0.01,
+      "moment_tolerance_nmm": 2.0,
+      "ems_tolerance_mpa": 0.001,
+      "displacement_tolerance_mm": 0.001
+    },
+    "comparison": {
+      "c2": {
+        "node": 2224,
+        "node_step": "LC9",
+        "node_side": "R",
+        "node_mm": 148.08867972473854,
+        "rotated_mm": 148.05251571594457,
+        "at_control_without_rotation_mm": 148.07702427575387,
+        "at_control_rotation_delta_mm": -0.024508559809305552,
+        "domain": "G4_TOWER50",
+        "section": 14,
+        "contour_edge": 3,
+        "delta_mm": -0.036164008793974745,
+        "shell_mm": 1186.5402069736463,
+        "step": "LC9",
+        "side": "R",
+        "element": 2163,
+        "station": 0.281219482421875,
+        "corner": 2,
+        "contour": 0,
+        "contour_id": "bridge",
+        "deficit_mm": 1.9474842840554345,
+        "signed_margin_mm": -1.9474842840554345
+      },
+      "c3": {
+        "node": 2224,
+        "node_step": "LC9",
+        "node_side": "R",
+        "node_mm": 147.84982401783054,
+        "rotated_mm": 147.8048146134926,
+        "at_control_without_rotation_mm": 147.83791270406073,
+        "at_control_rotation_delta_mm": -0.03309809056813151,
+        "domain": "G4_TOWER50",
+        "section": 14,
+        "contour_edge": 3,
+        "delta_mm": -0.045009404337946535,
+        "shell_mm": 1186.1764620412375,
+        "step": "LC9",
+        "side": "R",
+        "element": 2163,
+        "station": 0.277069091796875,
+        "corner": 2,
+        "contour": 0,
+        "contour_id": "bridge",
+        "deficit_mm": 2.1951853865074042,
+        "signed_margin_mm": -2.1951853865074042
+      },
+      "streamlined": {
+        "node": 2224,
+        "node_step": "LC9",
+        "node_side": "R",
+        "node_mm": 267.3372102329584,
+        "rotated_mm": 263.62525476118327,
+        "at_control_without_rotation_mm": 263.6439154223313,
+        "at_control_rotation_delta_mm": -0.018660661148032887,
+        "domain": "G4_TOWER50",
+        "section": 14,
+        "contour_edge": 3,
+        "delta_mm": -3.711955471775127,
+        "shell_mm": 1292.3993345585568,
+        "step": "LC9",
+        "side": "R",
+        "element": 2162,
+        "station": 0.613677978515625,
+        "corner": 2,
+        "contour": 0,
+        "contour_id": "noseA",
+        "deficit_mm": 0.0,
+        "signed_margin_mm": 113.62525476118327
+      },
+      "double_box": {
+        "node": 147,
+        "node_step": "LC8",
+        "node_side": "R",
+        "node_mm": 200.45215242047448,
+        "rotated_mm": 200.3297385614675,
+        "at_control_without_rotation_mm": 200.3560396190328,
+        "at_control_rotation_delta_mm": -0.02630105756529133,
+        "domain": "G1_UPPER",
+        "section": 11,
+        "contour_edge": 0,
+        "delta_mm": -0.12241385900696855,
+        "shell_mm": 1234.0305906986107,
+        "step": "LC8",
+        "side": "R",
+        "element": 145,
+        "station": 0.06396484375,
+        "corner": 3,
+        "contour": 2,
+        "contour_id": "tray_R",
+        "deficit_mm": 0.0,
+        "signed_margin_mm": 50.32973856146751
+      },
+      "t_girder": {
+        "node": 66,
+        "node_step": "LC2",
+        "node_side": "L",
+        "node_mm": 262.6374868873687,
+        "rotated_mm": 262.6052328416206,
+        "at_control_without_rotation_mm": 262.6248128189,
+        "at_control_rotation_delta_mm": -0.01957997727942029,
+        "domain": "G1_UPPER",
+        "section": 11,
+        "contour_edge": 1,
+        "delta_mm": -0.03225404574811819,
+        "shell_mm": 1301.537637172396,
+        "step": "LC2",
+        "side": "L",
+        "element": 65,
+        "station": 0.026153564453125,
+        "corner": 3,
+        "contour": 1,
+        "contour_id": "tube_L",
+        "deficit_mm": 0.0,
+        "signed_margin_mm": 112.60523284162059
+      },
+      "lip_reject": {
+        "node": 2224,
+        "node_step": "LC9",
+        "node_side": "R",
+        "node_mm": 155.6960579013973,
+        "rotated_mm": 149.62526679980436,
+        "at_control_without_rotation_mm": 149.6439281208784,
+        "at_control_rotation_delta_mm": -0.01866132107403473,
+        "domain": "G4_TOWER50",
+        "section": 14,
+        "contour_edge": 0,
+        "delta_mm": -6.070791101592931,
+        "shell_mm": 1263.0144863408407,
+        "step": "LC9",
+        "side": "R",
+        "element": 2162,
+        "station": 0.613250732421875,
+        "corner": 2,
+        "contour": 3,
+        "contour_id": "lip_R",
+        "deficit_mm": 0.37473320019563516,
+        "signed_margin_mm": -0.37473320019563516
+      }
+    },
+    "archive": {
+      "archive": "F:\\ANSYS_Archive\\Auto",
+      "runs": "E:\\ANSYS_APDL_Workspace\\runs\\wave2_2d_20261219",
+      "minimum_mib": 16,
+      "formats": [
+        ".rst",
+        ".mode",
+        ".full",
+        ".esav",
+        ".emat",
+        ".r001"
+      ],
+      "wlb": true,
+      "pending": 0,
+      "completed_before": 68,
+      "completed_at_verification": 72,
+      "completed_receipt_ordinals": [
+        69,
+        70,
+        71,
+        72
+      ],
+      "case_archived": 4,
+      "bytes": 1371078656,
+      "original_path_link_readback": true
+    },
+    "nodal_binding": {
+      "ids": "sorted little-endian int64",
+      "fields": "per step row-major float64 LE",
+      "controls": "beam_dofs.nodes_ijm",
+      "rotation_delta": "same station, fixed controlling contour"
+    },
+    "registrations": {
+      "streamlined": "3b50d7b0771afa78fe5705bfe07aaed0714c26f51de697bec2646b411ede1aaf",
+      "double_box": "12a4d27bd72d7e827fe42f5b307f0807256714c2d078d780431d40fadd920450",
+      "t_girder": "7962881979fa89531f0af29aca729609f7664f1bb4d1529b2bbfd3591fd18804",
+      "lip_reject": "f2477098179fc9c1fe3750386430e650c40523ead98793199282fcb0f124f463"
+    },
+    "max_residual": {
+      "force_n": 3.0655006412416697e-05,
+      "moment_nmm": 0.6786693930625916
+    },
+    "loaded_rejection": [
+      "LOADED_CLEARANCE_DEFICIT"
+    ],
+    "historical_lock_sha256": {
+      "physics_convention_lock.json": "017a4aef12d787b215df0b90ddc9b5935a37320291db72781908dd57feb0c296",
+      "physics_convention_lock.md": "a75112c4796f0a5a559705a08578e1e26860bfa57b9c6287141a33af15c26ef8"
+    },
+    "validation": {
+      "date": "2026-12-19",
+      "build": {
+        "configuration": "Debug",
+        "target": "net8.0-windows",
+        "warnings": 0,
+        "errors": 0,
+        "host_sha256": "cb71a2e95e569ea7716dcd854aff0b769bc16b7df523815e6ddde70a2572ab38"
+      },
+      "rag_entry_passed": 68,
+      "paired_v3": {
+        "command": "--section-lab",
+        "passed": 302,
+        "http": 0,
+        "in_memory_mock": 10,
+        "actual": null,
+        "host_sha256": "cb71a2e95e569ea7716dcd854aff0b769bc16b7df523815e6ddde70a2572ab38",
+        "record": "E:\\ANSYS_APDL_Workspace\\research_checks\\wave2_2d_20261219\\section_lab\\281b2060f6de4b78a8e6c0297177ce86\\tested.json",
+        "record_sha256": "026c5b2fd4e79dd7a33fb021307955cbfe38530675039ff923105d3977732c9f",
+        "read_only_checks": [
+          "profile.readback.streamlined",
+          "profile.readback.double_box",
+          "profile.readback.t_girder",
+          "profile.readback.lip_reject"
+        ],
+        "enable_readback": "JC_WAVE2D_READBACK=1",
+        "concurrent_read_attempt": "streamlined/case.rst sharing violation during simultaneous Python RST replay",
+        "serial_recheck": "passed without new solve or archive submission"
+      },
+      "ch5": {
+        "recursive_modules": 27,
+        "passed": 356,
+        "wave2_2d_tests": 36,
+        "failures": 0,
+        "errors": 0
+      },
+      "v3_llm_decision_passed": 5,
+      "archive_checks_passed": 26,
+      "storage_entry_checks_passed": 10,
+      "archive_fixture": "Both test receipt mtimes explicitly ordered before retry. No change to archive logic.",
+      "replay": {
+        "offline": true,
+        "full": true,
+        "steps": 66,
+        "implementation_sha256_count": 95
+      },
+      "archive_status": {
+        "wlb": true,
+        "completed": 72,
+        "pending": 0
+      },
+      "worktree": {
+        "modified": 30,
+        "untracked": 16,
+        "staged": 0,
+        "monitor_clean": true,
+        "diff_check_exit": 0,
+        "lf_crlf_notices": 20
+      },
+      "caches": {
+        "repo": {
+          "directories": 8,
+          "pyc": 67
+        },
+        "ch5": {
+          "directories": 6,
+          "pyc": 59
+        },
+        "increase": 0
+      },
+      "protected_files_verified": 1598,
+      "protection_snapshot": {
+        "mother": {
+          "count": 290,
+          "sha256": "0545dbd944e1e772607ada1db511104cb95bbd3557fe9096d66b605a15e84de9"
+        },
+        "oem": {
+          "count": 143,
+          "sha256": "287bd15c8342ba6a7744b15db64876d7d9acec37ca4eea53c1ef0c5aacabbe50"
+        },
+        "readonly": {
+          "count": 3,
+          "sha256": "52d5cb4e78989e370383f206bd7cfcd7134c8eed1aa49ea1e2eb3c1a44fa344c"
+        },
+        "ch3": {
+          "count": 181,
+          "sha256": "1b03f002114100ae51aa42ac28fbac9f11321c5662cecf7dab2c99a4c34525f3"
+        },
+        "xaml": {
+          "count": 5,
+          "sha256": "ad991d4c3db80c8aa02b63621c2a02e2f9a41e35e2de6d26ba776f53651b7834"
+        },
+        "past_docs": {
+          "count": 12,
+          "sha256": "0a17d06e3faa16643ac6ea98c6b5351eb95408684ba046b9e35444a4ad8dab92"
+        },
+        "Storage": {
+          "count": 6,
+          "sha256": "d7e6d9d64ebba6c12be815ab09fae804050817b8315d103df2a7a921b837e98e"
+        },
+        "Paired/Evidence": {
+          "count": 7,
+          "sha256": "776fa80e7191783f84d29c5c1e79a51d540f4b813e9e55ae2890cee33f8c98a3"
+        },
+        "Paired/Preview": {
+          "count": 18,
+          "sha256": "0818cfc5a9d807be38a5323c9f441161e7fb28e400154a5857058ae790dc88b2"
+        },
+        "wave1_1c_loads_20261218": {
+          "count": 70,
+          "sha256": "bb2b09261d375822d459a941af2fde970212bac895bb416f57cbc632e5d127c8"
+        },
+        "wave2_2b_20261218": {
+          "count": 307,
+          "sha256": "c1cf256326de04e7acab1d842e46b8692414aed1ba3189e231769a37fc261049"
+        },
+        "wave2_2c_20261218": {
+          "count": 556,
+          "sha256": "65c1dd8e3b46d4ff592a41e88152cb3a2deb2fbd830a77a2f7e8d179f760fe17"
+        }
+      },
+      "protection_basis": "Sorted path, size, mtime_ns and SHA-256 (link target for symlinks)",
+      "new_native_solidworks_runs": 0
     }
   }
 }

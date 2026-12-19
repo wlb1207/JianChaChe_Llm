@@ -47,6 +47,8 @@ internal static partial class Probe
                 (string)source.GetProperty("RunsRoot")!.GetValue(null)! == dir &&
                 (string)source.GetProperty("Artifact")!.GetValue(null)! == Path.Combine(dir, @"no_history\artifacts\host_design_20261217"),
                 "v4.new-design.no-desk-or-replay");
+            var scripts = Path.GetDirectoryName((string)source.GetProperty("RegistryScript")!.GetValue(null)!)!;
+            await CheckBridgeProfiles(v4, Path.Combine(scripts, "examples", "wave2_2d"));
             var car = new JsonObject { ["n1"] = 6, ["n2"] = 5, ["rated_load_kn"] = 20.0, ["wind_q_pa"] = 125.0 };
             var dry = await v4.CalculateDynamicV4Async("offline", "n65", car, new JsonObject(), dryRun: true);
             var replay = await v4.VerifyRegistrationAsync("offline", "n65", dry.RegistrationSha256);
@@ -72,6 +74,81 @@ internal static partial class Probe
             Environment.SetEnvironmentVariable("JC_APDL_RUNS_ROOT", oldRoot);
         }
         CheckV4Choices();
+        if (Environment.GetEnvironmentVariable("JC_WAVE2D_READBACK") == "1")
+        {
+            // Optional mounted-disk check. No run, submission or retry operation.
+            string scripts = Path.GetDirectoryName((string)source.GetProperty("RegistryScript")!.GetValue(null)!)!;
+            var path = Path.Combine(scripts, "..", "..", "docs", "physics_convention_lock.json");
+            var locked = JsonNode.Parse(File.ReadAllBytes(path))!["wave2_2d"]!;
+            var runner = DynamicV4Runner.CreateNewDesign();
+            foreach (string name in new[] { "streamlined", "double_box", "t_girder", "lip_reject" })
+            {
+                var row = locked["comparison"]![name]!;
+                var actual = await runner.VerifyRegistrationAsync(locked["study"]!.GetValue<string>(), name,
+                    locked["registrations"]![name]!.GetValue<string>());
+                var loaded = actual.LoadedClearance!.Value;
+                var point = loaded.GetProperty("minimum");
+                Require(actual.StepMap.Count == 11 && actual.CadBackend == "oem_native" &&
+                        actual.FidelityTier == "CAD_PARAMETER_WITNESS" &&
+                        point.GetProperty("clearance_mm").GetDouble() == row["rotated_mm"]!.GetValue<double>() &&
+                        point.GetProperty("contour_id").GetString() == row["contour_id"]!.GetValue<string>() &&
+                        loaded.GetProperty("ok").GetBoolean() == (name != "lip_reject") &&
+                        actual.Summary.GetProperty("clearance").GetProperty("ok").GetBoolean() &&
+                        actual.Summary.GetProperty("archive_receipt").GetProperty("pending").GetInt32() == 0,
+                        "profile.readback." + name);
+            }
+        }
+    }
+
+    private static async Task CheckBridgeProfiles(DynamicV4Runner runner, string examples)
+    {
+        var drawing = JsonNode.Parse(File.ReadAllBytes(Path.Combine(examples, "streamlined.json")))!.AsObject();
+        var form = drawing["confirmation"]!.AsObject();
+        form["confirmed"] = false;
+        var incomplete = await CrossSectionEnvelopeService.SolveProfileAsync(drawing);
+        Require(incomplete.Status == "INPUT_INCOMPLETE" && incomplete.LevelCStatus == incomplete.Status &&
+                incomplete.MissingFields!.Any(k => k!.GetValue<string>() == "confirmed=True") &&
+                incomplete.Design == null, "profile.drawing.block");
+        form["confirmed"] = true;
+        form["rail_gauge"] = 419.0;
+        var conflict = await CrossSectionEnvelopeService.SolveProfileAsync(drawing);
+        Require(conflict.LevelCStatus == "INPUT_INCOMPLETE" &&
+                conflict.ConflictingFields!.Any(k => k!.GetValue<string>() == "rail_gauge") &&
+                conflict.Design == null, "profile.drawing.conflict");
+        form.Remove("rail_gauge");
+        var request = await CrossSectionEnvelopeService.ConfirmProfileAsync(drawing);
+        var result = await CrossSectionEnvelopeService.SolveProfileAsync(request);
+        Require(result.Status == "GEOMETRY_CANDIDATE" && result.CadBackend == "oem_native" &&
+                result.FidelityTier == "CAD_PARAMETER_WITNESS" &&
+                result.Design!["bridge"]!["rail_gauge_mm"]!.GetValue<double>() == 4200 &&
+                result.Design["confirmation"]!["confirmed"]!.GetValue<bool>(), "profile.confirm.scale");
+        async Task<JsonObject> Read(string name) => await CrossSectionEnvelopeService.ImportProfileAsync(
+            File.ReadAllText(Path.Combine(examples, name)), Path.GetExtension(name));
+        var box = await Read("double_box.csv");
+        Require(box["outline"]!["contours"]!.AsArray().Count == 2 &&
+                box["outline"]!["rail_supports"]!["left"]!["contour_id"]!.GetValue<string>() == "boxL" &&
+                box["outline"]!["rail_supports"]!["right"]!["contour_id"]!.GetValue<string>() == "boxR",
+                "profile.double-box.support");
+        var rib = await Read("t_girder.dxf");
+        Require(JsonNode.DeepEquals(rib["outline"], (await Read("t_girder.csv"))["outline"]),
+                "profile.tee.dxf-csv");
+        var bridge = drawing["bridge"]!.DeepClone().AsObject();
+        bridge["rail_gauge_mm"] = 4200;
+        var spec = new JsonObject {
+            ["bridge"] = bridge, ["outline"] = rib["outline"]!.DeepClone(),
+            ["options"] = new JsonObject { ["arm_mm"] = 0, ["n1"] = 4, ["n2"] = 5,
+                                           ["chord_mm"] = new JsonArray(80, 100, 6) }
+        };
+        var tee = await CrossSectionEnvelopeService.SolveProfileAsync(spec);
+        Require(tee.Status == "GEOMETRY_CANDIDATE" && tee.Sides!["left"]!["contour_id"]!.GetValue<string>() == "tube_L"
+                && tee.Sides["right"]!["contour_id"]!.GetValue<string>() == "T5", "profile.independent.sides");
+        var test = await runner.CalculateDynamicV4Async("offline", "tee", tee.Design!, new JsonObject());
+        Require(test.CadBackend == tee.CadBackend && test.FidelityTier == tee.FidelityTier &&
+                test.LoadedClearance == null && test.DesignSha256 == tee.Details["selected"]!["design_sha256"]!.GetValue<string>(),
+                "profile.hash.dry-run");
+        foreach (var name in new[] { "design.json", "analysis.json", "case.mac", "summary.json", "registration.json", "registration.sha256" })
+            File.Delete(Path.Combine(test.Folder, name));
+        Directory.Delete(test.Folder);
     }
 
     private static void CheckV4Choices()

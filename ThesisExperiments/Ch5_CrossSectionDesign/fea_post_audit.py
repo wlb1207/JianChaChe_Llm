@@ -57,13 +57,16 @@ def bridge_contours(bridge, walkway_top_y):
     outline = data.pop("outline")
     if not outline:
         return [bridge_profile(data, walkway_top_y)]
-    from bridge_outline import section_geometry
-    data["inspection_targets"] = data.get("inspection_targets") or []
-    shape = section_geometry(data, outline)
-    right, left = (shape["sides"][k]["poly"] for k in ("right", "left"))
-    deck = right + [(-x, y) for x, y in reversed(left[:-1])]
-    return [[[ORIGIN[0]+x, walkway_top_y+y] for x, y in loop]
-            for loop in [deck] + [rect + rect[:1] for rect in shape["obstacles"]]]
+    return [region["xy_mm"] for region in contour_records(bridge, walkway_top_y)]
+
+
+def contour_records(bridge, walkway_top_y):
+    if isinstance(bridge, dict) and bridge.get("outline"):
+        from layout_metrology import clearance_regions
+        return clearance_regions(bridge, walkway_top_y, ORIGIN[0])
+    if isinstance(bridge, dict) and "outline" in bridge:
+        bridge = {k:v for k,v in bridge.items() if k != "outline"}
+    return [dict(kind="bridge", id="bridge", xy_mm=bridge_profile(bridge, walkway_top_y))]
 
 
 def _clearance_envelope(contours, ids, xyz, sizes, disp):
@@ -363,10 +366,13 @@ def _applied(step, patches, ends, faces, mesh):
     return sum(parts.values(), np.zeros(6)), {k: v.tolist() for k, v in parts.items()}
 
 
-def _main_stress(rst, index, beams, expected):
+def _main_stress(rst, index, beams, expected, *, rotation=None, solution=None):
     import numpy as np
     primary = beams[np.isin(beams[:, 3], MAIN)]
     ids, fields, _ = rst.element_solution_data(index, "EMS")
+    if rotation is not None:
+        name, nodes, raw = solution
+        rotation.add_step(name, rst.result_dof(index), nodes, raw, ids, fields)
     rows = _indices(ids, primary[:, 8])
     values = np.asarray([fields[j][list(EMS)] for j in rows], float).reshape((-1, 2, 3))
     peaks = np.abs(values).sum(axis=2)
@@ -452,7 +458,7 @@ def _roof_nodes(folder, mesh):
     return count
 
 
-def _audit(rst, folder, meta, metrics, p, bridge):
+def _audit(rst, folder, meta, metrics, p, bridge, *, rotational=None):
     import numpy as np
     from load_cases import step_map
     from p16_roof_support import BEARING_MODES
@@ -482,6 +488,16 @@ def _audit(rst, folder, meta, metrics, p, bridge):
     gravity = wrench(ledger["centroid_mm"], [0., -9.80665*ledger["fea_kg"], 0.])
     records, disp, contrasts = {}, {}, {}
     residuals, failures = [], []
+    rotation = None
+    if bridge is not None:
+        top = patches["mid"]["xyz_mm"][1]+mesh["secs"][31][3]/2
+        limit = bridge.get("min_clearance_mm") if isinstance(bridge, dict) else None
+        # Old audit blobs remain byte-replayable. Explicitly opt in for historical pairs.
+        if rotational or meta.get("convention_version") == "0A-2D":
+            from rotated_clearance import RotationAudit
+            macro = folder/Path(meta["mac_path"]).name
+            rotation = RotationAudit(rst, mesh, contour_records(bridge, top),
+                                     macro.read_bytes(), meta["mac_sha256"])
     for name, index in order.items():
         load = plan["steps"][name]
         prefix = name.lower()+"_"
@@ -491,8 +507,9 @@ def _audit(rst, folder, meta, metrics, p, bridge):
         total = live+gravity if load["gravity"] else live
         residual = total+reaction
         residuals.extend((residual, actual+live))
-        stress = _main_stress(rst, index-1, mesh["beams"], metrics[prefix+"smain_mpa"])
         nodes, raw = rst.nodal_solution(index-1)
+        stress = _main_stress(rst, index-1, mesh["beams"], metrics[prefix+"smain_mpa"],
+                              rotation=rotation, solution=(name, nodes, raw))
         u = raw[_indices(nodes, ids), :3]
         _require(np.isfinite(u).all(), "Non-finite nodal displacement")
         points = _read_stations(ids, xyz, u, stations, meta)
@@ -534,9 +551,16 @@ def _audit(rst, folder, meta, metrics, p, bridge):
         failures.append(f"Equilibrium residual {errs.tolist()}")
     clearance = None
     if bridge is not None:
-        top = patches["mid"]["xyz_mm"][1]+mesh["secs"][31][3]/2
         clearance = _clearance_envelope(bridge_contours(bridge, top), ids[beam], xyz[beam], sizes, disp)
-        limit = bridge.get("min_clearance_mm") if isinstance(bridge, dict) else None
+        if rotation is not None:
+            properties["clearance_3d"] = rotation.finish(top, limit)
+            if isinstance(bridge, dict) and (bridge.get("outline") or {}).get("contours"):
+                regions = rotation.contours
+                clearance["bridges_xy_mm"] = [r["xy_mm"] for r in regions if r["kind"]=="bridge"]
+                clearance["obstacles_xy_mm"] = [r["xy_mm"] for r in regions if r["kind"]=="obstacle"]
+                for point in clearance["by_step"].values():
+                    region = regions[point.setdefault("contour", 0)]
+                    point.update(contour_id=region["id"], contour_kind=region["kind"])
         clearance.update(walkway_top_y_mm=float(top), required_mm=limit,
                          ok=None if limit is None else clearance["minimum"]["clearance_mm"] >= limit)
     return dict(ok=not failures, failures=failures, origin_mm=list(ORIGIN),
@@ -549,7 +573,7 @@ def _audit(rst, folder, meta, metrics, p, bridge):
         fixed_stations=_fixed_stations(records, ids[beam], disp), mass=ledger, clearance=clearance, **properties)
 
 
-def audit_rst(path, meta, metrics, params, bridge=None):
+def audit_rst(path, meta, metrics, params, bridge=None, *, rotational=None):
     """Static tributary run only. Import binary reader lazily for stdlib-only command generation."""
     from ansys.mapdl import reader
     _require(meta.get("wind_plan"), "Independent audit requires a tributary wind plan")
@@ -557,6 +581,6 @@ def audit_rst(path, meta, metrics, params, bridge=None):
     with ascii_result(path) as source:
         rst = reader.read_binary(str(source))
         try:
-            return _audit(rst, path.parent, meta, metrics, params.resolved(), bridge)
+            return _audit(rst, path.parent, meta, metrics, params.resolved(), bridge, rotational=rotational)
         finally:
             del rst

@@ -36,12 +36,16 @@ def digest(v):
     return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()).hexdigest()
 
 def norm_request(req):
+    from profile_confirmation import confirmed_request
+    req=confirmed_request(req)
     ensure(isinstance(req,dict) and isinstance(req.get('bridge'),dict),'请提供桥梁断面和设计要求')
-    ensure(not set(req)-{'bridge','outline','options'},'存在未识别的要求，请检查输入字段')
+    ensure(not set(req)-{'bridge','outline','options','confirmation'},'存在未识别的要求，请检查输入字段')
     raw=req['bridge'].copy()
-    ensure('is_streamlined_box' in raw or (isinstance(req.get('outline'),dict) and 'left' in req['outline']),'请明确箱梁、风嘴或自定义断面类型')
+    ensure('is_streamlined_box' in raw or (isinstance(req.get('outline'),dict) and
+           {'left','contours'}.intersection(req['outline'])),'请明确箱梁、风嘴或自定义断面类型')
     shape=outline_data(req.get('outline'),raw)
-    if 'left' in shape:
+    custom='left' in shape or 'contours' in shape
+    if custom:
         raw=custom_bridge(raw,shape)
         ensure(not set(raw)-set(BridgeCrossSectionInput.__dataclass_fields__),'自定义断面输入包含未知字段')
         raw.setdefault('name','实测断面')
@@ -53,11 +57,12 @@ def norm_request(req):
     ensure(isinstance(b.inspection_targets,list) and b.inspection_targets and all(isinstance(x,str) and x in ('soffit','web','wing_soffit')for x in b.inspection_targets),'请选择梁底、腹板或翼缘底作为检修目标')
     b.inspection_targets=sorted(set(b.inspection_targets))
     for key,label in (('bottom_width_mm','梁底宽'),('deck_total_width_mm','桥面宽'),('girder_height_mm','梁高'),('walkway_to_soffit_mm','梁底至走道高度'),('rated_load_kn','额定载荷'),('min_clearance_mm','最小净距'),('max_reach_mm','最大检修距离')):
-        scalar(getattr(b,key),label,positive=True)
+        if key!='bottom_width_mm' or 'contours' not in shape:
+            scalar(getattr(b,key),label,positive=True)
     ensure(b.rail_mode in ('fixed','free'),'请选择固定轨距或自由布轨')
     if b.rail_mode=='fixed':scalar(b.rail_gauge_mm,'固定轨距',positive=True)
     else:ensure(b.rail_gauge_mm is None,'自由布轨不能同时指定固定轨距')
-    if 'left' not in shape:
+    if not custom:
         if b.is_streamlined_box:
             ensure(0<scalar(b.nose_tip_height_mm,'风嘴高度')<=b.girder_height_mm and b.bottom_width_mm<b.deck_total_width_mm,'请检查风嘴高度及外伸宽度')
         else:
@@ -134,6 +139,7 @@ def norm_request(req):
             scalar(p[1])
     result=dict(bridge=asdict(b),options=opts)
     if shape:result['outline']=shape
+    if 'confirmation' in req:result['confirmation']=req['confirmation']
     return result
 
 def poly_gap(a,b):
@@ -169,29 +175,51 @@ def score_geometry(req,geom,car):
     platform=car['standing_segments'][2][0][1]
     if 'max_width_mm' in opts:fail('','width',car['true_width_mm']-opts['max_width_mm'])
     vehicle,portal=polygons(car)
-    same=geom['sides']['left']['poly']==geom['sides']['right']['poly'] and geom['sides']['left']['targets']==geom['sides']['right']['targets']
+    full='contours' in geom
+    same=(not full and geom['sides']['left']['poly']==geom['sides']['right']['poly']
+          and geom['sides']['left']['targets']==geom['sides']['right']['targets'])
     shared=None
     for name,side in geom['sides'].items():
         edge,deck=side['end'],side['deck']
-        limit=side['bottom']-(opts['rail_margin_mm'] if b['rail_mode']=='free' else 0.)
-        fail(name,'rail',car['rail_s_mm']-limit)
+        extra={}
+        margin_mm=opts['rail_margin_mm'] if b['rail_mode']=='free' else 0.
+        if full:
+            from profile_solids import collision,seat_check
+            seat=seat_check(side,car,margin_mm,geom)
+            extra['rail_support']=seat
+            fail(name,'rail',-seat['signed_margin_mm'])
+            if seat['vertical_span_mm']<=0 or seat['blocked_by']:
+                errors.append(dict(side=name,code='HANGER_PATH_BLOCKED',
+                                   excess_mm=max(0.,-seat['vertical_span_mm']),support=seat,
+                                   label=SIDE_NAME[name]+'挂轨竖向路径受阻'))
+        else:
+            fail(name,'rail',car['rail_s_mm']-side['bottom']+margin_mm)
         if 'rail_mounting_x_mm' in opts:
             pin=opts['rail_mounting_x_mm'][int(name=='right')]
             fail(name,'rail',abs(car['rail_s_mm']-abs(pin)))
         if not same or shared is None:
-            clear=min(poly_gap(v,side['poly'])for v in (vehicle,portal))
+            if full:
+                clear,label,source=collision(side,(vehicle,portal),geom)
+                extra.update(source)
+            else:
+                clear=min(poly_gap(v,side['poly'])for v in (vehicle,portal))
             zones=side['targets']
             access=check_inspection_reach(zones,list(zones),car['standing_segments']) if zones else (0.,None,None,{})
             shared=(clear,access)
         clear,access=shared
-        label='gap'
-        for shape in geom['obstacles']:
-            obs=[(side['sign']*x,y)for x,y in shape]
-            closest=min(poly_gap(v,obs)for v in (vehicle,portal))
-            if closest[0]<clear[0]:
-                clear=closest;label='obstacle'
+        if not full:
+            label='gap'
+            for i,shape in enumerate(geom['obstacles']):
+                obs=[(side['sign']*x,y)for x,y in shape]
+                closest=min(poly_gap(v,obs)for v in (vehicle,portal))
+                if closest[0]<clear[0]:
+                    clear=closest;label='obstacle'
+                    extra.update(contour=i+1,contour_id=geom['obstacle_ids'][i])
         gap,pt_car,pt_bridge=clear
         fail(name,label,target-gap)
+        if 'contour' in extra and target-gap>1.e-7:
+            errors[-1].update(contour=extra['contour'],contour_id=extra['contour_id'],
+                              signed_clearance_mm=gap,required_mm=target)
         reach,zone,witness,by_zone=access
         fail(name,'reach',reach-b['max_reach_mm'])
         fail(name,'tower',max(tower-edge-DEFAULT_TOWER_EDGE_MAX_GAP_MM,edge-tower))
@@ -207,7 +235,7 @@ def score_geometry(req,geom,car):
         dymax=math.sqrt(max(0.,RADIUS_UPPER_MM**2-signed**2))
         lower=None if abs(signed)>RADIUS_UPPER_MM else ty-HINGE_DY_MM-dymax
         upper=None if lower is None else ty-HINGE_DY_MM+dymax
-        sides[name]=dict(clearance_mm=gap,critical=label,car_pt=pt_car,bridge_pt=pt_bridge,
+        sides[name]=dict(**extra,clearance_mm=gap,critical=label,car_pt=pt_car,bridge_pt=pt_bridge,
              worst_reach_mm=reach,worst_zone=zone,worst_point=witness,zone_reach_mm=by_zone,
              tower_edge_mm=tower-edge,platform_deck_mm=platform-deck,
              radial_margin_mm=margin,landing_target_mm=[tx,ty],landing_source='input' if supplied else 'corner_proxy',
@@ -247,6 +275,7 @@ def design_for(req,c):
     if c.get('custom_outer_flat_mm'):
         d['custom_outer_flat_mm']=c['custom_outer_flat_mm']
     if req.get('outline'):d['outline']=req['outline']
+    if 'confirmation' in req:d['confirmation']=req['confirmation']
     return normalize_design(d)
 
 def car_for(c, *, chord_h_mm=None):
@@ -404,6 +433,14 @@ def _solve(req,*,trace=False):
         return dict(result,status='INPUT_REQUIRED',message=str(e) or '请核对断面和需求。')
 
 def solve(req,*,trace=False):
+    if isinstance(req,dict) and ('confirmation' in req or 'source_kind' in req):
+        from profile_confirmation import Incomplete, refusal
+        try:
+            req=norm_request(req)
+        except Incomplete as exc:
+            return refusal(exc)
+        except (KeyError,ValueError,TypeError,ArithmeticError) as exc:
+            return refusal(Incomplete(conflicts=[str(exc)]))
     result=_solve(req,trace=trace)
     record=result.get('request',{})
     opts=record.get('options',{})
@@ -418,7 +455,9 @@ def solve(req,*,trace=False):
         if 'rail_mounting_x_mm' in opts:
             mapping['reason_codes'].remove('FREE_RAIL_MOUNTING_REVIEW')
             mapping['rail_mounting_x_mm']=opts['rail_mounting_x_mm']
-        result.update(mapping=mapping,mapping_status=mapping['mapping_status'])
+        route=space.fidelity(mapping)
+        row.update(route)
+        result.update(mapping=mapping,mapping_status=mapping['mapping_status'],**route)
     elif row and result['status']=='NO_LAYOUT':
         # Distinguish an exact-gauge or generator gap from an exhausted geometry window.
         if (not result['tried'] or not space.apdl_arm(opts.get('arm_mm', 0.))

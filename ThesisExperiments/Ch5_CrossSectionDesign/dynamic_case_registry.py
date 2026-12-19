@@ -64,7 +64,8 @@ def _store(path, data):
 
 def _inputs(design, options):
     """Keep the canonical CAD design hash separate from the load hypothesis."""
-    data = dict(design)
+    from profile_confirmation import confirmed_request
+    data = dict(confirmed_request(design))
     _require({"n1", "n2"} <= data.keys(), "Missing topology")
     _require(not options.keys() - OPTION_KEYS, "Unknown analysis option")
     for key in OPTION_KEYS & data.keys():
@@ -101,10 +102,10 @@ def _inputs(design, options):
     data = {"schema": CONTRACT_VERSION, "material": "Q355B", "web_mm": 5., "col70_mm": 5.,
             "chord_mm": [70., 70., 5.], **data, "bridge": bridge}
     _require(not data.keys() - {"schema", "n1", "n2", "material", "material_profile", "chord_mm", "web_mm",
-                                "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline",
+                                "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline", "confirmation",
                                 "topology_tag", "custom_outer_flat_mm", "portal7_offset_mm"},
              "Unknown design field")
-    if (data.get("outline") or {}).get("left"):
+    if {"left","contours"}.intersection(data.get("outline") or {}):
         for key in ("wing_root_thick_mm", "wing_tip_thick_mm"):
             bridge.setdefault(key, None)
     content = design_bytes(data)
@@ -120,6 +121,23 @@ def _inputs(design, options):
         _require(source.is_absolute() and source.suffix.lower() == ".tsv", "Expected absolute CAD TSV path")
         settings["p16_extremes_tsv"] = TSV
     return content, normalized, settings, source
+
+
+def _check_supports(design):
+    """A direct registry request may bypass the catalogue. Recheck its actual rail interfaces."""
+    if not (design.get("outline") or {}).get("contours"):
+        return
+    from bridge_design import car_for, norm_request, score_geometry, section_geometry
+    req = norm_request({k:design[k] for k in ("bridge","outline","confirmation") if k in design})
+    shape = section_geometry(req["bridge"], req["outline"])
+    row = dict(n1=design["n1"], n2=design["n2"], arm_mm=design.get("arm_delta_mm",0.),
+               inner_delta_mm=design.get("fixed_span",{}).get("inner_delta_mm",0.),
+               portal7_offset_mm=design.get("portal7_offset_mm",0.),
+               custom_outer_flat_mm=design.get("custom_outer_flat_mm",0.))
+    review = score_geometry(req,shape,car_for(row,chord_h_mm=design["chord_mm"][1]))
+    for issue in review["errors"]:
+        _require(issue["code"] not in ("rail","HANGER_PATH_BLOCKED"),
+                 "Invalid rail interface: "+issue["label"])
 
 
 def _check_mesh(settings):
@@ -162,7 +180,7 @@ def _summary(result, steps, receipt):
     records = post["steps"]
     _require({name: v["index"] for name, v in records.items()} == steps, "Result set mismatch")
     minimum = min((pin["reactions"][1], name, pin["node"]) for name, v in records.items() for pin in v["supports"])
-    return dict(step_map=steps, engineering_release=False, archive_receipt=receipt,
+    summary = dict(step_map=steps, engineering_release=False, archive_receipt=receipt,
                 min_rfy_n=minimum[0], min_rfy_step=minimum[1], min_rfy_node=minimum[2],
                 **{k: result[k] for k in ("returncode", "ansys_errors", "ansys_warnings",
                                            "p16_support_verified", "p16_weld_verified", "p16")},
@@ -172,6 +190,19 @@ def _summary(result, steps, receipt):
                 **{k: post[k] for k in ("mass", "clearance", "max_abs_residual", "max_force_error_n",
                                           "max_moment_error_nmm", "max_ems_error_mpa", "fixed_stations",
                                           "wind_faces", "roof_pairs")})
+    if result["meta"]["convention_version"] == "0A-2D":
+        from design_status import loaded_verdict
+        envelope = post.get("clearance_3d")
+        _require(isinstance(envelope, dict) and list(envelope["by_step"]) == list(steps)
+                 and envelope["minimum"] == min((v["minimum"] for v in envelope["by_step"].values()),
+                                                 key=lambda point: point["clearance_mm"])
+                 and envelope["required_mm"] == post["clearance"]["required_mm"],
+                 "Missing or inconsistent 3D clearance")
+        static_ok = not set(audit["violations"])-{"FATIGUE_ESTIMATED", "MODAL_NOT_RUN"}
+        summary.update(clearance_3d=envelope, structural_criteria_pass=audit["overall_pass"],
+                       static_checks_pass=static_ok, overall_pass=bool(audit["overall_pass"] and envelope["ok"]),
+                       level_c=loaded_verdict(envelope, static_ok))
+    return summary
 
 
 def _files(folder, settings, real):
@@ -182,6 +213,8 @@ def _files(folder, settings, real):
         names.add("stair_saved.tsv")
     if (folder/"cad_mass.json").exists():
         names.add("cad_mass.json")
+    if (folder/"cad_source_design.json").exists():
+        names.add("cad_source_design.json")
     if real:
         names.update(OUTPUTS)
         if settings["end_load_mode"] != "plate":
@@ -213,7 +246,7 @@ def verify_registration(folder, expected_sha256=None):
              "Registration SHA-256 mismatch")
     reg = _read(path)
     _require(reg["schema"] == "dynamic_v4" and reg["jobname"] == JOB
-             and reg["convention_version"] in ("0A-1D", "0A-2A", "0A-2B", ap.CONVENTION_VERSION)
+             and reg["convention_version"] in ("0A-1D", "0A-2A", "0A-2B", "0A-2C", ap.CONVENTION_VERSION)
              and reg["case_id"] == folder.name and reg["study"] == folder.parent.name
              and reg["registered_only_8_cars"] is False and reg["engineering_release"] is False
              and type(reg["dry_run"]) is bool and reg["solves"] == int(not reg["dry_run"]),
@@ -221,7 +254,7 @@ def verify_registration(folder, expected_sha256=None):
     real = not reg["dry_run"]
     settings = _read(folder/"analysis.json")
     design = _read(folder/"design.json")
-    if design.get("custom_outer_flat_mm") and reg["convention_version"] == "0A-2C":
+    if design.get("custom_outer_flat_mm") and reg["convention_version"] in ("0A-2C","0A-2D"):
         _require(reg.get("concept_only") is True and reg.get("cad_verified") is False
                  and reg["cad_extremes_sha256"] is None and settings["p16_mode"]=="perimeter_control"
                  and reg["custom_outer_flat"]["concept_only"] is True, "Invalid concept status")
@@ -232,6 +265,12 @@ def verify_registration(folder, expected_sha256=None):
     _require(hashes == reg["files_sha256"] and hashes["case.mac"] == reg["macro_sha256"]
              and hashes["design.json"] == reg["design_sha256"] and hashes.get(TSV) == reg["cad_extremes_sha256"]
              and hashes["analysis.json"] == reg["analysis_sha256"], "Input or output SHA-256 mismatch")
+    if reg["convention_version"] == "0A-2D":
+        from design_space_contract import fidelity, mapping_review
+        _check_supports(design)
+        _require(design_bytes(design) == (folder/"design.json").read_bytes()
+                 and all(reg[k] == v for k,v in fidelity(mapping_review(design)).items()),
+                 "Inconsistent design or CAD mapping")
     steps = reg["step_map"]
     _require(steps == ap.step_map(settings["full_envelope"]), "Step map mismatch")
     summary = _read(folder/"summary.json")
@@ -242,6 +281,18 @@ def verify_registration(folder, expected_sha256=None):
         if "cad_mass.json" in hashes:
             _require(result["fea_post_audit"]["mass"]["cad_mass_sha256"]==hashes["cad_mass.json"],
                      "Ledger not bound to static RST")
+        if "cad_source_design.json" in hashes:
+            from mass_accounts import validate_vehicle_source
+            evidence = validate_vehicle_source((folder/"cad_mass.json").read_bytes(), design,
+                                               folder/TSV, (folder/"cad_source_design.json").read_bytes())
+            _require(result["fea_post_audit"]["mass"]["vehicle_witness"] == evidence,
+                     "Unverified vehicle transfer")
+        if reg["convention_version"] == "0A-2D":
+            from fea_post_audit import contour_records
+            envelope = result["fea_post_audit"]["clearance_3d"]
+            bridge = dict(design["bridge"], outline=design.get("outline"))
+            _require(envelope["contours"] == contour_records(bridge, envelope["walkway_top_y_mm"])
+                     and envelope["required_mm"] == bridge["min_clearance_mm"], "Clearance binding changed")
         state = _receipt_status(receipt)
         _require(state != "UNCONFIRMED" and state == reg["status"] and receipt == reg["archive_receipt"]
                  and receipt["case_registered"] == sum(Path(k).suffix in nt.FORMATS and
@@ -279,14 +330,16 @@ def _dry_summary(steps):
     return dict(step_map=steps, engineering_release=False, archive_receipt=None, solved=False)
 
 
-def register_case(design, study, case_id, *, runs_root=None, dry_run=True, research_concept=False, cad_mass_path=None, **options):
+def register_case(design, study, case_id, *, runs_root=None, dry_run=True, research_concept=False,
+                  cad_mass_path=None, cad_source_design_path=None, **options):
     """Freeze design, measured P16 data and load settings before one optional serial solve."""
     _require(type(dry_run) is bool, "Expected explicit dry_run flag")
     _require(all(isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,80}", name)
                  and not Path(name).is_reserved() for name in (study, case_id)), "Invalid study or case name")
     content, design, settings, source = _inputs(design, options)
-    from design_space_contract import mapping_review
+    from design_space_contract import mapping_review, fidelity
     from design_status import MappingRequired
+    _check_supports(design)
     mapping = mapping_review(design)
     concept = mapping["apdl_concept_passed"] and source is None
     _require(type(research_concept) is bool, "Expected explicit research flag")
@@ -300,13 +353,20 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
         _require(source and not concept and design["n2"]!=5 and settings["p16_mode"] in ap.BEARING_MODES,
                  "P18 side contact requires measured support data")
         ap.frozen_p18_contact(source,settings["p18_contact_sha256"])
-    mass_input=None
+    mass_input = original = None
+    if cad_source_design_path is not None:
+        _require(cad_mass_path and Path(cad_source_design_path).is_absolute(), "Missing vehicle source")
+        original = Path(cad_source_design_path).read_bytes()
     if cad_mass_path is not None:
         from mass_accounts import validate_cad
         _require(source and not concept and not dry_run and Path(cad_mass_path).is_absolute(),
                  "Mass ledger needs measured bearing evidence")
         mass_input=Path(cad_mass_path).read_bytes()
-        validate_cad(json.loads(mass_input), design, source)
+        if original is None:
+            validate_cad(json.loads(mass_input), design, source)
+        else:
+            from mass_accounts import validate_vehicle_source
+            validate_vehicle_source(mass_input, design, source, original)
     bridge = dict(design["bridge"], outline=design.get("outline"))
     if not dry_run:
         bridge_contours(bridge, 0.)  # refuse an incomplete clearance model before MAPDL
@@ -320,6 +380,8 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
             (folder/"stair_saved.tsv").write_bytes((source.parent/"stair_saved.tsv").read_bytes())
     if mass_input:
         (folder/"cad_mass.json").write_bytes(mass_input)
+        if original is not None:
+            (folder/"cad_source_design.json").write_bytes(original)
     (folder/"design.json").write_bytes(content)
     _store(folder/"analysis.json", settings)
     params = _params(design, settings, folder)
@@ -332,6 +394,7 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
                design_sha256=sha256(folder/"design.json"), analysis_sha256=sha256(folder/"analysis.json"),
                cad_extremes_sha256=meta["p16_roof"]["tsv_sha256"],
                macro_sha256=hashlib.sha256(macro).hexdigest(), step_map=steps, archive_receipt=None)
+    reg.update(fidelity(mapping))
     if concept:
         reg.update(concept_only=True, cad_verified=False, custom_outer_flat=meta["custom_outer_flat"])
     _store(folder/"registration.json", reg)
@@ -378,8 +441,12 @@ def main():
         _require(set(req) == {"study", "case_id", "design", "analysis"}, "Unexpected request fields")
         _require(isinstance(req["analysis"], dict) and req["analysis"].keys() <= OPTION_KEYS, "Bad options")
         from design_status import MappingRequired
+        from profile_confirmation import Incomplete, refusal
         try:
             folder = register_case(req["design"], req["study"], req["case_id"], dry_run=args.dry_run, **req["analysis"])
+        except Incomplete as exc:
+            print(json.dumps(dict(ok=False, **refusal(exc)), ensure_ascii=False))
+            raise SystemExit(2) from None
         except MappingRequired as exc:
             print(json.dumps(dict(ok=False, **exc.decision), ensure_ascii=False))
             raise SystemExit(2) from None

@@ -206,7 +206,10 @@ def adaptive_layout(request):
         mapping=None
         if result.get("design"):
             mapping=space.mapping_review(result["design"])
-            result.update(mapping=mapping,mapping_status=mapping["mapping_status"])
+            route=space.fidelity(mapping)
+            result.update(mapping=mapping,mapping_status=mapping["mapping_status"],**route)
+            if result["selected"]:
+                result["selected"].update(route)
         searched=level.scope(search_options, evaluated=result.get("tested_layout_heights",0),
                              hard_locks=result.get("hard_locks",[]), heights_mm=[r["h"] for r in result["by_height"]])
         codes=[v["code"] for v in result.get("global_violations",[])] or [k for k,_ in issues]
@@ -215,25 +218,48 @@ def adaptive_layout(request):
         return end("INPUT_INCOMPLETE","请提供参数对象和断面数据。")
     seed = dict(request.get("design") or {})
     raw = request.get("bridge",seed.get("bridge"))
-    for key in ("outline","arm_delta_mm","topology_tag","material_profile","custom_outer_flat_mm","portal7_offset_mm"):
+    from profile_confirmation import Incomplete, refusal
+    def incomplete(error):
+        problem=refusal(error)
+        result.update(problem,questions=[dict(field=k,prompt="请核对图纸确认表") for k in
+                                        error.missing+error.conflicts])
+        return result
+    drawing=any(k in request or k in seed for k in ("confirmation","source_kind"))
+    for key in ("outline","source_kind","confirmation","arm_delta_mm","topology_tag","material_profile",
+                "custom_outer_flat_mm","portal7_offset_mm"):
         if key in request:
             if key in seed and seed[key]!=request[key]:
+                if drawing and key in ("outline","source_kind","confirmation"):
+                    return incomplete(Incomplete(conflicts=[key]))
                 return end("INPUT_INCOMPLETE","当前条件与设计快照不一致。",[(key,"请核对输入")])
             seed[key]=request[key]
     shape=seed.get("outline")
-    if request.get("section_type","symmetric_box") not in ("symmetric_box","streamlined_box"):
-        if not isinstance(shape,dict) or not all(side in shape for side in ("left","right")):
-            return end("OUT_OF_SCOPE","请提供左右实测轮廓和安装基准，不能用对称箱梁代替。")
-    if shape:
+    if "bridge" in request and "bridge" in seed and raw!=seed["bridge"]:
+        if drawing:
+            return incomplete(Incomplete(conflicts=["bridge"]))
+        return end("INPUT_INCOMPLETE","断面与设计快照不一致，请刷新输入。")
+    if shape or drawing:
         from bridge_design import norm_request
         try:
-            normalized=norm_request(dict(bridge=raw,outline=shape))
-            seed["outline"]=shape=normalized["outline"]
+            profile={k:seed[k] for k in ("outline","source_kind","confirmation") if k in seed}
+            normalized=norm_request(dict(bridge=raw,**profile))
+            seed["outline"]=shape=normalized.get("outline")
+            seed.pop("source_kind",None)
             bridge=BridgeCrossSectionInput(**normalized["bridge"])
-        except (ValueError,KeyError,TypeError) as exc:
+        except Incomplete as exc:
+            return incomplete(exc)
+        except (ValueError,KeyError,TypeError,ArithmeticError) as exc:
+            if drawing:
+                return incomplete(Incomplete(conflicts=[str(exc)]))
             return end("INPUT_INCOMPLETE",str(exc))
-    if "bridge" in request and "bridge" in seed and raw!=seed["bridge"]:
-        return end("INPUT_INCOMPLETE","断面与设计快照不一致，请刷新输入。")
+    kind=request.get("section_type")
+    if shape and "contours" in shape:
+        if kind is not None and kind!=shape["kind"]:
+            return incomplete(Incomplete(conflicts=["section_type"])) if drawing else end(
+                "INPUT_INCOMPLETE","断面类型与闭合轮廓不一致。",[("section_type","请核对桥型")])
+    elif kind not in (None,"symmetric_box","streamlined_box"):
+        if not shape or "left" not in shape or kind in ("double_box","t_girder","streamlined"):
+            return end("OUT_OF_SCOPE","请提供与桥型相符的轮廓和安装基准。")
     if shape:
         if request.get("assumed_fields"):
             return end("INPUT_INCOMPLETE","请核对实测断面和假设输入。")
@@ -242,7 +268,7 @@ def adaptive_layout(request):
             result["geometry"]=section_geometry(bridge,shape)
         except ValueError as exc:
             return end("INPUT_INCOMPLETE",str(exc))
-        result["solver_version"]="bridge-profile-2"
+        result["solver_version"]="bridge-profile-3" if "contours" in shape else "bridge-profile-2"
         if not 1800<=bridge.walkway_to_soffit_mm<=2200 or bridge.rated_load_kn<15:
             return end("OUT_OF_SCOPE","请核对安装高度与额定载荷。")
     else:
@@ -265,7 +291,8 @@ def adaptive_layout(request):
         if result["global_violations"]:
             return end("INFEASIBLE_IN_TEMPLATE","；".join(x["detail"] for x in result["global_violations"]))
     result["bridge_input"]=asdict(bridge)
-    if bridge.rail_mode=="fixed" and bridge.rail_gauge_mm>bridge.bottom_width_mm:
+    if (bridge.rail_mode=="fixed" and "contours" not in (shape or {}) and
+            bridge.rail_gauge_mm>bridge.bottom_width_mm):
         return end("INPUT_INCOMPLETE","轨距大于底宽，需提供挑梁或外置轨道的安装依据。",[("rail_gauge_mm","请核实轨道安装方式")])
     if request.get("landing_required"):
         return end("CLARIFICATION_REQUIRED","实际登临待核，请提供驻车落点、开度、支承与障碍物资料。",[("landing","桥面角点仅为参考")])

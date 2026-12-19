@@ -4,7 +4,7 @@ import math
 
 X_SYM = 3277.50
 RAIL_Z = (50., 1300.)
-CONVENTION_VERSION = "0A-2C"
+CONVENTION_VERSION = "0A-2D"
 
 
 def _stringer_id(a, b, sec):

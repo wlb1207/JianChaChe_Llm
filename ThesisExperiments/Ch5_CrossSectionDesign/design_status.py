@@ -35,6 +35,7 @@ def witness(row):
                 min_clearance_mm=row.get("clearance_mm", row.get("min_clearance_mm")),
                 critical_side=side, critical_bridge_xy_mm=point,
                 critical_object=local.get("critical", "gap"),
+                **{k:local[k] for k in ("contour","contour_id","component","rail_support") if k in local},
                 axis="hanger_midpoint_P35_top_mm", worst_reach_mm=row.get("worst_reach_mm"),
                 errors=row.get("errors", row.get("violations", [])))
 
@@ -59,7 +60,13 @@ def suggestions(row, codes):
         elif code in ("gap", "obstacle"):
             action.update(action="REPOSITION_AND_RECHECK_CLEARANCE", minimum_gain_mm=amount)
         elif code == "rail":
-            action.update(action="CHECK_INBOARD_MOUNT", inward_mm=amount)
+            mount = row.get("sides",{}).get(side,{}).get("rail_support")
+            if mount:
+                left,right=mount["edge_distances_mm"]
+                action.update(action="CHECK_DECLARED_RAIL_FACE",support=mount,
+                              delta_x_mm=amount if left<right else -amount)
+            else:
+                action.update(action="CHECK_INBOARD_MOUNT", inward_mm=amount)
         else:
             action.update(action="REVIEW_CONSTRAINT")
         actions.append(action)
@@ -118,6 +125,27 @@ def geometry_verdict(phase, searched_scope, row=None, mapping=None, reasons=()):
     if phase == "OUT_OF_SCOPE":
         codes.append("TEMPLATE_SCOPE_REVIEW")
     return verdict(MAPPING_REVIEW_REQUIRED, codes or ["NATIVE_AND_MECHANICS_EVIDENCE_REQUIRED"], searched_scope, row)
+
+
+def loaded_verdict(envelope, structural_ok):
+    """Decide only for the frozen layout and load set, never a release."""
+    point = envelope["minimum"]
+    scope = dict(evaluated=1, steps=list(envelope["by_step"]), phase="loaded_3d")
+    if envelope["required_mm"] is None:
+        state, reason, action = INPUT_INCOMPLETE, "CLEARANCE_LIMIT_REQUIRED", "SPECIFY_CLEARANCE"
+    elif envelope["deficit_mm"] > 0:
+        state, reason = GEOMETRY_INFEASIBLE_WITHIN_SCOPE, "LOADED_CLEARANCE_DEFICIT"
+        action = "REVIEW_OBSTACLE_OR_REDESIGN_LAYOUT"
+    elif not envelope["ok"]:
+        state, reason, action = MAPPING_REVIEW_REQUIRED, "TRACE_TOLERANCE", "REFINE_CLEARANCE"
+    elif not structural_ok:
+        state, reason, action = MECHANICS_FAILED, "STATIC_CHECK_FAILED", "REVIEW_STATIC_CHECKS"
+    else:
+        state, reason, action = VERIFIED_PENDING_REVIEW, "STATIC_SCOPE_ONLY", "REVIEW_CONNECTIONS_AND_ACCESS"
+    decision = verdict(state, [reason], scope, actions=[dict(action=action)])
+    return dict(decision, control=point, required_mm=envelope["required_mm"],
+                signed_clearance_mm=point["clearance_mm"], signed_margin_mm=envelope["signed_margin_mm"],
+                deficit_mm=envelope["deficit_mm"], whole_vehicle_verified=False)
 
 
 def attach(result, decision):

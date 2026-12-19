@@ -159,7 +159,12 @@ class DynamicRegistration(unittest.TestCase):
     def test_simulated_receipt_and_audit_binding(self):
         # Replay a checked-in offline fixture to exercise evidence packaging only.
         doc = Path(__file__).resolve().parents[2]/"docs/wave1_1c_loads_audit.json"
-        example = registry._read(doc)["cases"][1]
+        # Keep the same c2 fixture and supply its independently reconstructed
+        # 3D paths and original bridge, required by the current registration.
+        original = registry._read(doc)
+        example = original["cases"][1]
+        replay = registry._read(doc.with_name("wave2_2d_complex_profiles.json"))["historical_1c"]["c2"]
+        example["fea_post_audit"]["clearance_3d"] = replay["fea_post_audit"]["clearance_3d"]
         receipt = dict(case_registered=0, case_archived=0, case_pending=0, case_unconfirmed=0)
         def fake(params, folder, jobname, np_cores, bridge, expected_macro_sha256):
             self.assertEqual((jobname, np_cores), ("case", 2))
@@ -177,12 +182,13 @@ class DynamicRegistration(unittest.TestCase):
             return dict(result, archive_receipt=receipt)
 
         self.solve.side_effect = fake
-        bridge = dict(bottom_width_mm=7400., web_top_width_mm=13500., deck_total_width_mm=18000.,
-                      girder_height_mm=4100., walkway_to_soffit_mm=2000., rated_load_kn=20., wind_q_pa=125.)
+        bridge = original["cad"]["bridge_geometry_source"]
         folder = registry.register_case(dict(n1=4, n2=5, bridge=bridge), "mock", "offline", dry_run=False,
                                         runs_root=self.root, end_load_mode="plate", task_limit_mm=48.)
         self.solve.assert_called_once()
         self.assertEqual(registry.verify_registration(folder)["archive_receipt"], receipt)
+        self.assertEqual(registry._read(folder/"summary.json")["level_c"]["reason_codes"],
+                         ["LOADED_CLEARANCE_DEFICIT"])
         for name in ("case.out", "apdl_audit.json", "case.rst", "wind_faces.csv", "roof.csv", "archive_receipt.json"):
             path = folder/name
             data = path.read_bytes()

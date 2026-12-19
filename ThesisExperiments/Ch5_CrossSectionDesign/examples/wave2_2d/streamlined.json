@@ -1,0 +1,151 @@
+{
+  "bridge": {
+    "name": "2D_streamlined",
+    "rail_mode": "fixed",
+    "walkway_to_soffit_mm": 2000,
+    "min_clearance_mm": 150,
+    "max_reach_mm": 3300,
+    "inspection_targets": [
+      "soffit",
+      "web",
+      "wing_soffit"
+    ],
+    "rated_load_kn": 20,
+    "wind_q_pa": 125
+  },
+  "options": {
+    "n1": 4,
+    "n2": 5,
+    "chord_mm": [
+      80,
+      85,
+      5
+    ],
+    "arm_mm": 0
+  },
+  "confirmation": {
+    "kind": "streamlined",
+    "contours": [
+      {
+        "id": "noseA",
+        "zones": [
+          "soffit",
+          "web",
+          "wing_soffit",
+          "wing_soffit",
+          "skip",
+          "skip",
+          "skip",
+          "wing_soffit",
+          "wing_soffit",
+          "web"
+        ],
+        "vertices": [
+          [
+            -260.0,
+            20.0
+          ],
+          [
+            465.0,
+            20.0
+          ],
+          [
+            636.0,
+            282.0
+          ],
+          [
+            812.0,
+            308.0
+          ],
+          [
+            910.0,
+            355.0
+          ],
+          [
+            845.0,
+            360.0
+          ],
+          [
+            -639.0,
+            360.0
+          ],
+          [
+            -701.0,
+            356.0
+          ],
+          [
+            -584.0,
+            303.0
+          ],
+          [
+            -441.0,
+            279.0
+          ]
+        ]
+      }
+    ],
+    "rail_supports": {
+      "left": {
+        "contour_id": "noseA",
+        "edge": 0
+      },
+      "right": {
+        "contour_id": "noseA",
+        "edge": 0
+      }
+    },
+    "obstacles": [
+      {
+        "id": "drain_L",
+        "vertices": [
+          [
+            -46.0,
+            20.0
+          ],
+          [
+            -39.0,
+            -30.0
+          ],
+          [
+            -19.0,
+            -34.0
+          ],
+          [
+            -9.0,
+            20.0
+          ]
+        ]
+      },
+      {
+        "id": "wire_R",
+        "vertices": [
+          [
+            345.0,
+            -4.5
+          ],
+          [
+            377.0,
+            -4.5
+          ],
+          [
+            377.0,
+            20.0
+          ],
+          [
+            345.0,
+            20.0
+          ]
+        ]
+      }
+    ],
+    "confirmed": true,
+    "unit": "mm",
+    "scale": 10,
+    "source_kind": "drawing",
+    "soffit_y": 20,
+    "rail_centers": [
+      -110,
+      310
+    ]
+  }
+}

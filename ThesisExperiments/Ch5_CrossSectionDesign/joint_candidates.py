@@ -3,7 +3,6 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-from envelope_solver_v2 import solve_cross_section
 from fixed_span import fixed_delta
 import design_space_contract as space
 import design_status as level
@@ -58,19 +57,31 @@ def attach_desktop_geometry_reviews(view, layouts, evaluated):
 
 
 def geometry_matrix(bridge, catalog, *, compensation=True, seed_only=False, search_options=None):
+    from design_search import bind_profile_catalogue
+    from profile_confirmation import Incomplete, refusal
+    try:
+        bridge,catalog,profile = bind_profile_catalogue(bridge, catalog)
+    except Incomplete as exc:
+        return dict(refusal(exc),candidates=[],evaluated_total=0,geometry_pair_count=0)
+    return _geometry_matrix(bridge,catalog,profile,compensation,seed_only,search_options)
+
+
+def _geometry_matrix(bridge, catalog, profile, compensation, seed_only, search_options):
     from design_search import candidate_layouts
     heights = {}
     nearest = []
     layouts = {}
     seed = None
     if seed_only:
-        seed = {(r["n1"],r["n2"]) for r in solve_cross_section(
-            bridge,70.,allow_compensation=compensation,search_options=search_options)["candidates"]}
+        base = candidate_layouts(bridge,dict(profile,chord_h_mm=70.),
+                                 compensation=compensation,search_options=search_options)
+        if base["status"]=="INPUT_INCOMPLETE":
+            return base
+        seed = {(r["n1"],r["n2"]) for r in base["candidates"]}
     for spec in catalog:
         h = spec["chord_h_mm"]
         key = (h, spec.get("arm_delta_mm", 0.), spec.get("custom_outer_flat_mm", 0.),
-               spec.get("portal7_offset_mm",0.),
-               json.dumps(spec.get("outline"), sort_keys=True))
+               spec.get("portal7_offset_mm",0.))
         if key not in heights:
             heights[key] = candidate_layouts(bridge, spec, compensation=compensation, search_options=search_options)
             if heights[key].get("nearest_miss"):
@@ -163,8 +174,13 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     if goal not in ("lighten","repair"):raise ValueError("Unsupported objective")
     turns=2*evaluation_budget+4 if decision_budget is None else decision_budget
     if type(turns)!=int or not 1<=turns<=204:raise ValueError("Invalid decision budget")
-    from design_search import (evaluate_candidate,resolve_mass_cap_mode,
+    from design_search import (bind_profile_catalogue,evaluate_candidate,resolve_mass_cap_mode,
                                _recompute_record_feasibility,normalize_action_decision)
+    from profile_confirmation import Incomplete, refusal
+    try:
+        bridge,candidate_catalog,profile=bind_profile_catalogue(bridge,candidate_catalog)
+    except Incomplete as exc:
+        return dict(refusal(exc),evaluations=[],candidate_evaluations=0,model_calls=0,new_solver_runs=0)
     specs={s["spec_id"]:s for s in candidate_catalog}
     initial=specs[initial_spec]
     if type(evaluation_budget)!=int or not 1<=evaluation_budget<=100:
@@ -180,7 +196,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         if type(mass_cap) not in (float,int) or not math.isfinite(mass_cap) or mass_cap<=0:
             raise ValueError("Invalid mass limit")
     search_options = {k:x for k,x,axis in zip(("n1","n2"),(n1,n2),space.window()) if x not in axis}
-    geom=geometry_matrix(bridge,candidate_catalog,search_options=search_options)
+    geom=_geometry_matrix(bridge,candidate_catalog,profile,True,False,search_options)
     searched=level.scope(search_options,catalogue=list(specs),budget=evaluation_budget,hard_locks=sorted(locks))
     rows=[]; errors=[]; decisions=[]
     result=dict(scope="JOINT_RESEARCH_SCREENING",geometry=geom,evaluations=rows,decisions=decisions,
@@ -201,9 +217,13 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             new_solver_runs=sum(r.get("new_solver_runs",0) for r in rows),
             cache_reads=sum(r.get("cache_reads",0) for r in rows),
             local_check_batches=sum(bool(r["local_checks"]) and not r.get("memory_reused") for r in rows),**kw)
+        record=result["best"] or next(reversed(rows),None)
+        if record and "cad_backend" in record:
+            result.update({k:record[k] for k in ("cad_backend","fidelity_tier","cad_verified","cad_parameter_witness")})
         return level.attach(result,level.joint_verdict(result,searched,specs,bridge))
     if geom["status"]=="INPUT_INCOMPLETE":
-        return end("CLARIFICATION_REQUIRED",clarification_prompt="；".join(m["prompt"] for m in geom["missing_fields"]))
+        prompt=geom.get("message") or "；".join(m["prompt"] for m in geom["missing_fields"])
+        return end("CLARIFICATION_REQUIRED",clarification_prompt=prompt)
     if space.outside_generator(n1,n2,initial):
         # The evidence cache resolves APDL parameters. Reject unmapped inputs before lookup.
         design=space.from_spec(bridge,n1,n2,initial)
@@ -325,6 +345,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         layout=next(c for c in geom["candidates"] if (c["n1"],c["n2"])==(a,b))
         row["geometry_review"]=layout.get("by_spec",{}).get(s,layout["by_height"][str(float(specs[s]["chord_h_mm"]))])
         item=profile_for(specs[s],allowed[p])
+        if profile:
+            row.update(space.fidelity(space.mapping_review(space.from_spec(bridge,a,b,item))))
         if item.get("material_profile"):
             row["cad_material_witness"]=space.material_witness(bridge,a,b,item)
         def fields(x,y,sid,pid):

@@ -24,7 +24,8 @@ def analysis_spec(design, figures=False):
                 portal7_offset_mm=design.get("portal7_offset_mm", 0.),
                 chord_b_mm=b, chord_h_mm=h, chord_t_mm=t, web_t_mm=design["web_mm"],
                 col70_t_mm=design["col70_mm"], export_figures=figures,
-                **({"material_profile": design["material_profile"]} if design.get("material_profile") else {}))
+                **{key: design[key] for key in ("material_profile", "confirmation",
+                    "custom_outer_flat_mm", "topology_tag") if key in design})
 
 
 def main():
@@ -40,24 +41,34 @@ def main():
         parser.error("Invalid run folder name")
     original = args.spec.read_bytes()
     request = json.loads(original)
-    if args.stage in ("apdl","cad"):
-        if isinstance(request.get("outline"), dict) and "left" in request["outline"]:
-            # Explicit polylines replace the scalar web and flange dimensions.
-            from bridge_design import norm_request
-            norm_request({"bridge": request["bridge"], "outline": request["outline"]})
-        else:
-            from adaptive_layout import strict_bridge
-            _, issues = strict_bridge(request.get("bridge"))
-            if issues:
-                raise ValueError("，".join(t for _, t in issues))
+    from profile_confirmation import Incomplete, refusal
+    drawing = "source_kind" in request or "confirmation" in request
+    shape = request.get("outline")
+    if drawing or (isinstance(shape, dict) and {"left", "contours"}.intersection(shape)):
+        from bridge_design import norm_request
+        profile = {k:request[k] for k in ("bridge","outline","source_kind","confirmation") if k in request}
+        try:
+            norm_request(profile)
+        except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
+            if not drawing:
+                raise
+            problem = exc if isinstance(exc, Incomplete) else Incomplete(conflicts=[str(exc)])
+            print(json.dumps(refusal(problem), ensure_ascii=False, allow_nan=False))
+            raise SystemExit(2) from None
+    elif args.stage in ("apdl","cad"):
+        from adaptive_layout import strict_bridge
+        _, issues = strict_bridge(request.get("bridge"))
+        if issues:
+            raise ValueError("，".join(t for _, t in issues))
     design = normalize_design(request)
     raw = design_bytes(design)
-    from design_space_contract import mapping_review, study_native
+    from design_space_contract import fidelity, mapping_review, study_native
     from design_status import MappingRequired, mapping_verdict
     mapping = mapping_review(design)
     if args.stage == "validate":
         print(json.dumps({"design_sha256": design_hash(design), "canonical_design": design,
-                          "mapping": mapping, "level_c": mapping_verdict(design, mapping)}, ensure_ascii=False))
+                          "mapping": mapping, "level_c": mapping_verdict(design, mapping),
+                          **fidelity(mapping)}, ensure_ascii=False, allow_nan=False))
         return
     if not mapping["apdl_geometry_passed"] or (args.stage == "cad" and mapping["native_blockers"]):
         raise MappingRequired(design, mapping)

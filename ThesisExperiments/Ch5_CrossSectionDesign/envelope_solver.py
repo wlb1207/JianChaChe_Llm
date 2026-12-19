@@ -321,12 +321,17 @@ def _check_inspection_reach(
 
 
 # --- 3. Strict 3-State Envelope Solver ---
-def solve_cross_section(inp: BridgeCrossSectionInput) -> Dict[str, Any]:
+def solve_cross_section(inp: BridgeCrossSectionInput, *, outline=None, confirmation=None,
+                        search_options=None) -> Dict[str, Any]:
     """Strict 3-state deterministic solver:
       1. INPUT_INCOMPLETE
       2. INFEASIBLE_IN_TEMPLATE
       3. CANDIDATES_FOUND
     """
+    if outline is not None or confirmation is not None or search_options is not None:
+        from envelope_solver_v2 import solve_cross_section_v2
+        return solve_cross_section_v2(inp, outline=outline, confirmation=confirmation,
+                                      search_options=search_options)
     # --- State 1: Input Completeness Check (NEVER misclassify missing data as infeasible!) ---
     missing: List[Dict[str, str]] = []
     if inp.bottom_width_mm is None:

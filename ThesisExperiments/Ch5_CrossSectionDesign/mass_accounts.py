@@ -312,6 +312,32 @@ def validate_cad(cad, design, extrema):
         raise ValueError("Plate proof missing")
 
 
+def validate_vehicle_source(mass_bytes, design, extrema, original_bytes):
+    """Reuse only an immutable, previously measured vehicle on a different bridge.
+
+    Keep the actual mass file and its original design hash. No rewritten evidence
+    or inference from a shared bay count, and no CAD claim for the new bridge.
+    """
+    import hashlib
+    import json
+    from design_space_contract import cad_record, parameters
+
+    source = json.loads(original_bytes)
+    n1,n2,dims,profile,delta,gauge,arm,tag,offset = parameters(design)
+    record = cad_record(n1,n2,delta,arm,dims,profile,tag,offset)
+    def vehicle(d):
+        return {k:v for k,v in d.items() if k not in ("bridge","outline","confirmation")}
+    if (not record or record.get("design_sha256") != hashlib.sha256(original_bytes).hexdigest()
+            or record.get("mass_sha256") != hashlib.sha256(mass_bytes).hexdigest()
+            or record.get("extremes_sha256") != hashlib.sha256(Path(extrema).read_bytes()).hexdigest()
+            or gauge is None or parameters(source) != parameters(design) or vehicle(source) != vehicle(design)
+            or abs(gauge-record["gauge_mm"]) > .01):
+        raise ValueError("Changed vehicle, gauge or unbound CAD source")
+    validate_cad(json.loads(mass_bytes), source, extrema)
+    return dict(copy=record["copy"], source_design_sha256=record["design_sha256"],
+                binding_sha256=record["binding_sha256"], cad_verified=False)
+
+
 def from_frozen(folder,p,fea):
     """Attach CAD only when the registered, measured geometry and ledger agree."""
     import hashlib
@@ -322,13 +348,19 @@ def from_frozen(folder,p,fea):
         return fea
     if not p.p16_extremes_tsv or Path(p.p16_extremes_tsv).parent!=folder:
         raise ValueError("CAD mass input requires the matching frozen bearing source")
-    cad=json.loads(path.read_bytes())
+    raw=path.read_bytes()
+    cad=json.loads(raw)
     design=json.loads((folder/"design.json").read_bytes())
-    validate_cad(cad,design,p.p16_extremes_tsv)
+    original=folder/"cad_source_design.json"
+    source={}
+    if original.is_file():
+        source["vehicle_witness"]=validate_vehicle_source(raw,design,p.p16_extremes_tsv,original.read_bytes())
+    else:
+        validate_cad(cad,design,p.p16_extremes_tsv)
     data=reconcile(cad,fea)
     return dict(fea,**{k:data[k] for k in ("cad_total_kg","suspended_net_kg","unmapped_residual_kg",
         "by_group","by_element_kg","excluded_kg","instance_count","max_closure_error_kg","residual_applied_to_fea")},
-        cad_mass_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),cad_source=data["source"])
+        cad_mass_sha256=hashlib.sha256(raw).hexdigest(),cad_source=data["source"],**source)
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ def nearest(p,a,b):
 
 def bridge_cells(half):
     if isinstance(half,dict):
-        require(half.get("axis")=="hanger_midpoint_P35_top_mm" and 0<len(half["cells"])<=160,"Invalid measured profile")
+        require(half.get("axis")=="hanger_midpoint_P35_top_mm" and 0<len(half["cells"])<=1024,"Invalid measured profile")
         for cell in half["cells"]:
             require(3<=len(cell)<=4 and all(len(pt)==2 and all(math.isfinite(x) for x in pt) for pt in cell),"Invalid cell")
             corners=[diff(b,a)for a,b in edges(cell)]

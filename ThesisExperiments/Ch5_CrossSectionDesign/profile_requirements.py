@@ -40,8 +40,8 @@ INTENTS={
  'require_corner':{'必须到达桥缘':True,'必须满足登临半径':True,'不要求登临':False,'要求登临':True,'登临只作提示':False},
 }
 REGIONS={'soffit':'梁底|(?<!翼缘)(?<!翼板)底板|(?<!翼缘)(?<!翼板)底面','web':'腹板|侧腹|斜面','wing_soffit':'翼板|翼缘|翼底'}
-# The current design contract applies one target list to both sides. Never
-# broaden a request for one side to the entire bridge without review.
+# Scalar extraction alone cannot identify labelled edges on a particular side.
+# Explicit side targets belong to the signed outline.
 SINGLE_SIDE=re.compile(r'单侧|一侧|(?:左|(?<!左)右)(?:侧|边|幅|(?=腹板|翼缘|翼板))')
 TARGET_ACTION=re.compile(r'检修(?!距离|车|优先|平台)|检查(?!车)|覆盖(?!优先)|仅避让|只避让')
 SYSTEM="""你是桥梁检查车需求抽取器。仅输出 JSON 对象，含 facts 数组和 unresolved 数组。每条 fact 仅含 key 和 quote 两个字段。
@@ -142,13 +142,17 @@ def extract(text,model=None):
     if 'rail_gauge_mm' in b:
         if b.get('rail_mode')=='free':conflicts.update(('rail_mode','rail_gauge_mm'));result['review'].append('同时要求自由布轨和指定轨距')
         else:b['rail_mode']='fixed'
-    if 'is_streamlined_box' not in b and '箱梁' in text and 'web_top_width_mm' in b and 'nose_tip_height_mm' not in b:
+    explicit=re.search(r'双箱梁|双幅箱梁|多肋|[TＴ]\s*[形型]?\s*梁|不对称(?:箱梁|断面|截面)|非对称(?:箱梁|断面|截面)',text,re.I)
+    if explicit:
+        b.pop("is_streamlined_box",None)
+        result["review"].append("请提供"+explicit.group()+"的逐边轮廓、轨道基准及左右挂轨面。图纸来源还须确认比例和障碍物。")
+    elif 'is_streamlined_box' not in b and '箱梁' in text and 'web_top_width_mm' in b and 'nose_tip_height_mm' not in b:
         add('is_streamlined_box',False,'箱梁')
     zones=set()
     side_specific=any(SINGLE_SIDE.search(part) and TARGET_ACTION.search(part)
                       for part in re.split(r'[，,。；;\n]',text))
     if side_specific:
-        result['review'].append('当前检修目标同时适用于左右两侧，单侧检修或两侧不同的要求需要单独核对')
+        result['review'].append('请在断面轮廓中分别指定左右检修目标，并逐侧核对段名')
     if re.search(r'(?:不|无需|不要|取消|不必|排除|不用|不要求|不需要)(?:再|做)?(?:梁底|底板|腹板|翼缘底面|翼缘|翼板)?(?:检修|检查|覆盖)|(?:翼缘|腹板|梁底|底板)(?:底面|底|面)?(?:无需|不要|不|不用)',text):
         result['review'].append('检修要求含排除项，请在表单中明确勾选需要检修的区域')
     for clause in re.split('[。；;\\n]',text):

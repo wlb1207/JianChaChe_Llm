@@ -39,6 +39,9 @@ def normalize_requirement_load(parsed, text):
 def normalize_design(payload):
     if payload.get("schema") not in (1, CONTRACT_VERSION):
         raise ValueError("Unsupported design schema")
+    if "confirmation" in payload or "source_kind" in payload:
+        from profile_confirmation import confirmed_request
+        payload = confirmed_request(payload)
     raw_bridge = payload["bridge"]
     bridge = {}
     for field in fields(BridgeCrossSectionInput):
@@ -50,6 +53,10 @@ def normalize_design(payload):
         if present:
             bridge[name] = raw_bridge[present[0]]
     bridge.setdefault("name", "CrossSectionDesign")
+    if isinstance(payload.get("outline"), dict) and "contours" in payload["outline"]:
+        # Keep an explicit conflict visible, but do not inject symmetric wing dimensions.
+        bridge.setdefault("wing_root_thick_mm", None)
+        bridge.setdefault("wing_tip_thick_mm", None)
     bridge = asdict(BridgeCrossSectionInput(**bridge))
     # JSON serializers may emit 4200 or 4200.0 for the same physical dimension.
     bridge = {key: float(value) if isinstance(value, (int, float)) and not isinstance(value, bool)
@@ -102,7 +109,7 @@ def normalize_design(payload):
         raise ValueError("Conflicting fixed midspan and locked bridge gauge")
     from bridge_outline import outline_data,custom_bridge
     shape=outline_data(payload.get("outline"),bridge)
-    if "left" in shape:
+    if "left" in shape or "contours" in shape:
         bridge=custom_bridge(bridge,shape)
     return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2,
             **({"topology_tag": tag} if tag != DEFAULT_TAG else {}),
@@ -110,6 +117,7 @@ def normalize_design(payload):
             **({"arm_delta_mm":float(arm)} if arm else {}),
             **({"portal7_offset_mm":float(offset)} if offset else {}),
             **({"outline":shape} if shape else {}),
+            **({"confirmation":payload["confirmation"]} if "confirmation" in payload else {}),
             **({"fixed_span":layout_spec(n1,n2,delta)} if delta else {}),
             "chord_mm": [float(b), float(h), float(t)], "web_mm": float(web),
             "col70_mm": float(col), "material": payload["material"], "bridge": bridge,

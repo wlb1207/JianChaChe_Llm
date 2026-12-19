@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1282" role="img">
+<title>多轮廓断面、未加载车体包络与三维加载净空控制点</title>
+<rect width="1100" height="1282" fill="#f6f8fa"/>
+<g font-family="Microsoft YaHei UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" fill="#133347">
+<text x="34" y="38" font-size="22" font-weight="bold">桥车断面与加载净空</text>
+<circle cx="485" cy="32" r="6" fill="#607d95"/>
+<text x="499" y="38" font-size="16">桥体</text>
+<circle cx="585" cy="32" r="6" fill="#007b74"/>
+<text x="599" y="38" font-size="16">未加载车体</text>
+<circle cx="740" cy="32" r="6" fill="#b47a05"/>
+<text x="754" y="38" font-size="16">障碍物</text>
+<circle cx="875" cy="32" r="6" fill="#b93431"/>
+<text x="889" y="38" font-size="16">加载后控制点</text>
+<rect x="22" y="64" width="1056" height="284" rx="12" fill="white"/>
+<path d="M 250.600,270.000 424.600,270.000 465.640,207.120 507.880,200.880 531.400,189.600 515.800,188.400 159.640,188.400 144.760,189.360 172.840,202.080 207.160,207.840 Z" stroke="#607d95" stroke-linejoin="round" fill="#d5e2ed" stroke-width="1.7" />
+<path d="M 301.960,270.000 303.640,282.000 308.440,282.960 310.840,270.000 Z" stroke="#ab6900" stroke-linejoin="round" fill="#f8ca76" stroke-width="1.7" />
+<path d="M 395.800,275.880 403.480,275.880 403.480,270.000 395.800,270.000 Z" stroke="#ab6900" stroke-linejoin="round" fill="#f8ca76" stroke-width="1.7" />
+<path d="M 337.000,330.432 258.100,330.432 241.154,319.342 110.104,236.363 112.139,207.556 112.139,126.676 136.139,126.676 136.139,207.556 139.205,208.515 261.470,284.591 269.070,289.997 337.000,289.997 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 296.200,334.032 277.000,334.032 277.000,283.848 296.200,283.848 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 286.600,283.848 286.600,270.000" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,330.432 415.900,330.432 432.846,319.342 563.896,236.363 561.861,207.556 561.861,126.676 537.861,126.676 537.861,207.556 534.795,208.515 412.530,284.591 404.930,289.997 337.000,289.997 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 377.800,334.032 397.000,334.032 397.000,283.848 377.800,283.848 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 387.400,283.848 387.400,270.000" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,334.800 337.000,90.000" stroke="#9babb9" stroke-linejoin="round" fill="none" stroke-width="1.7" stroke-dasharray="5 6"/>
+<path d="M 49.000,325.200 97.000,325.200" stroke="#485969" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<text x="55" y="314" font-size="16">2 m</text>
+<path d="M 537.727,189.597 531.400,189.600" stroke="#b93431" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<circle cx="537.727" cy="189.597" r="9" fill="none" stroke="#b93431" stroke-width="3"/>
+<text x="670" y="113" font-size="22" font-weight="bold">01   非对称风嘴箱梁</text>
+<text x="670" y="150" font-size="16">4 × 5   /   LC9   /   右侧   /   noseA</text>
+<text x="670" y="210" font-size="37" font-weight="bold" fill="#007b74">263.6253 mm</text>
+<text x="670" y="246" font-size="16">梁 2162   /   站位 0.61368   /   角点 2</text>
+<text x="670" y="303" font-size="16">相对 150 mm 余量    +113.6253 mm</text>
+<rect x="22" y="368" width="1056" height="284" rx="12" fill="white"/>
+<path d="M 248.200,574.000 314.920,574.000 324.040,474.400 324.520,460.960 93.400,460.960 93.400,469.840 166.360,477.760 Z" stroke="#607d95" stroke-linejoin="round" fill="#d5e2ed" stroke-width="1.7" />
+<path d="M 356.440,572.080 423.880,572.080 508.360,475.600 582.280,468.640 582.280,460.960 350.200,460.960 350.200,478.480 Z" stroke="#607d95" stroke-linejoin="round" fill="#d5e2ed" stroke-width="1.7" />
+<path d="M 361.480,572.080 362.440,589.168 367.720,589.120 368.920,572.080 Z" stroke="#ab6900" stroke-linejoin="round" fill="#f8ca76" stroke-width="1.7" />
+<path d="M 337.000,634.432 258.100,634.432 241.154,623.342 60.128,508.705 62.163,479.898 62.163,399.018 86.163,399.018 86.163,479.898 89.515,480.858 261.499,587.871 269.070,593.637 337.000,593.637 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 296.200,638.152 277.000,638.152 277.000,587.968 296.200,587.968 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 286.600,587.968 286.600,574.000" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,634.432 415.900,634.432 432.846,623.342 613.872,508.705 611.837,479.898 611.837,399.018 587.837,399.018 587.837,479.898 584.485,480.858 412.501,587.871 404.930,593.637 337.000,593.637 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 377.800,638.152 397.000,638.152 397.000,587.968 377.800,587.968 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 387.400,587.968 387.400,572.080" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,638.800 337.000,394.000" stroke="#9babb9" stroke-linejoin="round" fill="none" stroke-width="1.7" stroke-dasharray="5 6"/>
+<path d="M 49.000,629.200 97.000,629.200" stroke="#485969" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<text x="55" y="618" font-size="16">2 m</text>
+<path d="M 362.441,593.976 362.440,589.168" stroke="#b93431" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<circle cx="362.441" cy="593.976" r="9" fill="none" stroke="#b93431" stroke-width="3"/>
+<text x="670" y="417" font-size="22" font-weight="bold">02   双箱梁</text>
+<text x="670" y="454" font-size="16">4 × 7   /   LC8   /   右侧   /   tray_R</text>
+<text x="670" y="514" font-size="37" font-weight="bold" fill="#007b74">200.3297 mm</text>
+<text x="670" y="550" font-size="16">梁 145   /   站位 0.06396   /   角点 3</text>
+<text x="670" y="607" font-size="16">相对 150 mm 余量    +50.3297 mm</text>
+<rect x="22" y="672" width="1056" height="284" rx="12" fill="white"/>
+<path d="M 243.400,870.800 255.160,870.800 257.080,852.800 277.480,852.800 279.400,878.000 293.800,878.000 295.480,852.800 329.800,852.800 331.720,874.400 342.280,874.400 344.200,852.800 378.520,852.800 380.200,878.000 394.600,878.000 396.520,852.800 416.920,852.800 418.840,870.800 430.600,870.800 435.880,827.360 464.200,809.600 529.000,803.600 529.000,796.400 144.520,796.400 144.520,803.600 209.800,809.600 238.120,827.360 Z" stroke="#607d95" stroke-linejoin="round" fill="#d5e2ed" stroke-width="1.7" />
+<path d="M 308.200,852.800 307.480,890.480 311.800,891.680 313.720,852.800 Z" stroke="#ab6900" stroke-linejoin="round" fill="#f8ca76" stroke-width="1.7" />
+<path d="M 337.000,938.432 258.100,938.432 241.154,927.342 109.849,843.642 111.884,814.835 111.884,733.955 135.884,733.955 135.884,814.835 139.235,815.795 261.499,891.871 269.070,897.637 337.000,897.637 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 296.200,942.152 277.000,942.152 277.000,891.968 296.200,891.968 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 286.600,891.968 286.600,878.000" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,938.432 415.900,938.432 432.846,927.342 564.151,843.642 562.116,814.835 562.116,733.955 538.116,733.955 538.116,814.835 534.765,815.795 412.501,891.871 404.930,897.637 337.000,897.637 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 377.800,942.152 397.000,942.152 397.000,891.968 377.800,891.968 Z" stroke="#007b74" stroke-linejoin="round" fill="#c0e7dd" stroke-width="1.7" />
+<path d="M 387.400,891.968 387.400,878.000" stroke="#007b74" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<path d="M 337.000,942.800 337.000,698.000" stroke="#9babb9" stroke-linejoin="round" fill="none" stroke-width="1.7" stroke-dasharray="5 6"/>
+<path d="M 49.000,933.200 97.000,933.200" stroke="#485969" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<text x="55" y="922" font-size="16">2 m</text>
+<path d="M 311.799,897.983 311.800,891.680" stroke="#b93431" stroke-linejoin="round" fill="none" stroke-width="1.7" />
+<circle cx="311.799" cy="897.983" r="9" fill="none" stroke="#b93431" stroke-width="3"/>
+<text x="670" y="721" font-size="22" font-weight="bold">03   五肋 T 梁</text>
+<text x="670" y="758" font-size="16">4 × 5   /   LC2   /   左侧   /   tube_L</text>
+<text x="670" y="818" font-size="37" font-weight="bold" fill="#007b74">262.6052 mm</text>
+<text x="670" y="854" font-size="16">梁 65   /   站位 0.02615   /   角点 3</text>
+<text x="670" y="911" font-size="16">相对 150 mm 余量    +112.6052 mm</text>
+<rect x="22" y="976" width="1056" height="284" rx="12" fill="white"/>
+<path d="M 52.000,1155.358 131.980,1117.000 52.000,1110.848 Z" stroke="#607d95" fill="#d5e2ed" stroke-width="2"/>
+<path d="M 117.680,1125.580 295.000,1117.000 189.180,1088.400 89.080,1117.000 117.680,1125.580 Z" stroke="#ab6900" fill="#f8ca76" stroke-width="2"/>
+<circle cx="544.710" cy="1050.571" r="35.750" fill="#edf4fa" stroke="#4b6686" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M 509.013,1222.134 509.011,1219.453 509.010,1216.772 509.009,1214.090 509.008,1211.409 509.006,1208.728 509.005,1206.047 509.004,1203.365 509.003,1200.684 509.001,1198.003 509.000,1195.322 508.999,1192.640 508.998,1189.959 508.996,1187.278 508.995,1184.597 508.994,1181.916 508.993,1179.234 508.992,1176.553 508.990,1173.872 508.989,1171.191 508.988,1168.509 508.987,1165.828 508.985,1163.147 508.984,1160.466 508.983,1157.784 508.982,1155.103 508.980,1152.422 508.979,1149.741 508.978,1147.059 508.977,1144.378 508.976,1141.697 508.974,1139.016 508.973,1136.334 508.972,1133.653 508.971,1130.972 508.969,1128.291 508.968,1125.609 508.967,1122.928 508.966,1120.247 508.964,1117.566 508.963,1114.885 508.962,1112.203 508.961,1109.522 508.959,1106.841 508.958,1104.160 508.957,1101.478 508.956,1098.797 508.955,1096.116 508.953,1093.435 508.952,1090.753 508.951,1088.072 508.950,1085.391 508.948,1082.710 508.947,1080.028 508.946,1077.347 508.945,1074.666 508.943,1071.985 508.942,1069.304 508.941,1066.622 508.940,1063.941 508.939,1061.260 508.937,1058.579 508.936,1055.897 508.935,1053.216 508.934,1050.535" stroke="#007b74" fill="none" stroke-width="3"/>
+<path d="M 295.000,1117.000 510.162,1059.762" stroke="#4b6686" fill="none" stroke-width="2"/>
+<path d="M 295.000,1117.000 508.964,1116.901" stroke="#b93431" fill="none" stroke-width="3"/>
+<circle cx="544.710" cy="1050.571" r="4.5" fill="#4b6686"/>
+<circle cx="510.162" cy="1059.762" r="4.5" fill="#4b6686"/>
+<circle cx="295.000" cy="1117.000" r="4.5" fill="#b93431"/>
+<circle cx="508.964" cy="1116.901" r="4.5" fill="#b93431"/>
+<text x="300" y="1057" font-size="16" fill="#4b6686">2D   节点半宽</text>
+<text x="315" y="1145" font-size="16" fill="#b93431">3D   内部角点</text>
+<text x="148" y="1155" font-size="16">lip_R</text>
+<text x="418" y="1208" font-size="16" fill="#007b74">梁角轨迹</text>
+<path d="M55 1238h71.5" stroke="#485969" stroke-width="2"/>
+<text x="55" y="1224" font-size="16">50 mm</text>
+<text x="670" y="1025" font-size="22" font-weight="bold">04   风嘴凸缘反例 · 局部放大</text>
+<text x="670" y="1062" font-size="16">LC9   /   右侧   /   旧节点法 155.6961 mm</text>
+<text x="670" y="1122" font-size="37" font-weight="bold" fill="#b93431">149.6253 mm</text>
+<text x="670" y="1158" font-size="16">梁 2162   /   站位 0.61325   /   角点 2</text>
+<text x="670" y="1215" font-size="16">相对 150 mm 余量    -0.3747 mm</text>
+</g>
+</svg>

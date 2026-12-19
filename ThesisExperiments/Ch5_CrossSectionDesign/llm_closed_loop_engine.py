@@ -429,6 +429,7 @@ def freeze_design_json(bridge: BridgeCrossSectionInput, n1: int, n2: int, spec: 
     payload = {"schema": 2, "n1": n1, "n2": n2,
                **{k:spec[k] for k in ("topology_tag","custom_outer_flat_mm","portal7_offset_mm") if k in spec},
                "arm_delta_mm": spec.get("arm_delta_mm", 0.), "outline": spec.get("outline"),
+               **({"confirmation":spec["confirmation"]} if spec.get("confirmation") is not None else {}),
                "chord_mm": [spec["chord_b_mm"], spec["chord_h_mm"], spec["chord_t_mm"]],
                "web_mm": spec["web_t_mm"], "col70_mm": spec["col70_t_mm"],
                "material": spec.get("material_profile", {}).get("truss", "Q355B"), "bridge": asdict(bridge),

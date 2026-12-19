@@ -2,6 +2,10 @@
 Using stdin avoids persisting or putting natural language on the command line."""
 from pathlib import Path
 import json, sys
+
+if __name__ == "__main__":  # Desktop uses isolated Python (-I -B).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from bridge_design import solve, verified_selection
 from profile_requirements import extract, SYSTEM
 from bridge_outline import ensure
@@ -49,9 +53,21 @@ def respond(message):
             with solver_execution_lock(RUNS/'_bridge_native_serial'):
                 capture_many([tag],Path(tmp))
             return build(Path(tmp)/tag,base/'initial.json',dest/'三维查看.html')
-    if operation=='validate':
+    if operation in ('validate','confirm'):
         from bridge_design import norm_request
-        return norm_request(message['request'])
+        from profile_confirmation import Incomplete,refusal
+        request=message['request']
+        drawing=operation=='confirm' or 'source_kind' in request or 'confirmation' in request
+        if operation=='confirm' and 'confirmation' not in request:
+            request=dict(request,confirmation=None)
+        try:
+            return norm_request(request)
+        except Incomplete as exc:
+            return refusal(exc)
+        except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
+            if drawing:
+                return refusal(Incomplete(conflicts=[str(exc)]))
+            raise
     if operation=='solve':
         return solve(message['request'])
     if operation=='export':
@@ -75,9 +91,15 @@ def respond(message):
         return section_geometry(message['bridge'],message.get('outline'))
     raise ValueError('不支持的操作')
 
+def _unique(pairs):
+    obj=dict(pairs)
+    ensure(len(obj)==len(pairs),'JSON 字段重复，请消除输入冲突')
+    return obj
+
+
 def main():
     try:
-        body=json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
+        body=json.loads(sys.stdin.buffer.read().decode('utf-8-sig'),object_pairs_hook=_unique)
         data=respond(body)
         payload=json.dumps({'ok':True,'data':data},ensure_ascii=False,allow_nan=False)
     except Exception as exc:
