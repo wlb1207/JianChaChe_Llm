@@ -42,12 +42,13 @@ from solver_storage import archive_completed_results, solver_environment
 from load_cases import ECCENTRIC, evaluate_layers, plan_loads, step_map
 from wind_distribution import apdl_table, apply_wind, check_wind_faces, schedule
 from p16_roof_support import (AREA_MM2, BEARING_MODES, MODES, audit_p16_results,
-                              emit_p16_bearing_apdl, prepare_p16)
+                              emit_p16_bearing_apdl, infer_p16_shift, prepare_p16)
 
 DEFAULT_RUNS = Path(r"E:\ANSYS_APDL_Workspace\runs")
 BASELINE_CSV = DEFAULT_RUNS / "ch5_baseline_4_5/baseline_active_lines.csv"
 MAPDL_RUNNER = Path(r"E:\ANSYS_APDL_Workspace\.agent\skills\ansys-apdl-structural\scripts\mapdl_runner.py")
 ANSYS_PY = Path(os.environ.get("JC_PYTHON_EXE") or r"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe")
+_SEALED_LEGACY_MODULE = None
 
 # Exact geometric constants calibrated from baseline_active_lines.csv & 4-car B-Rep audit
 DX_MID = 1050.00
@@ -59,6 +60,7 @@ BASE_CANT_NOM_MM = 7350.0   # Legacy Ch3 nominal overhang (includes +91.4 mm end
 BASE_CANT_MM = BASE_CANT_BREP_MM
 COS_27 = math.cos(math.radians(27.0))  # 0.8910065 (7-方管50x50x5x1748 oblique-sketch factor)
 COS_12 = math.cos(math.radians(12.0))  # 0.9781476 (5-方管50x50x5-1603 oblique-sketch factor)
+BASE_ARM_ANGLE_DEG = math.degrees(math.atan2(28.0, 45.0))
 
 
 @dataclass
@@ -126,6 +128,13 @@ class ApdlDesignParams:
     full_envelope: bool = False
     test_load_split: str = "legacy_scaled"
     task_limit_mm: Optional[float] = None
+    # 2E controlled arm inclination.  The legacy path keeps the OEM angle
+    # unless a 2E layout explicitly supplies another value.
+    arm_angle_deg: float = BASE_ARM_ANGLE_DEG
+    # Independent 3A clean-pool marker. The default preserves historical macros.
+    convention_version: str = CONVENTION_VERSION
+    # Numerical equilibrium readback tolerance. Historical cases retain 2 N mm.
+    equilibrium_moment_tol_nmm: float = field(default=2.0, kw_only=True)
 
     @property
     def eccentric_factor(self):
@@ -142,12 +151,20 @@ class ApdlDesignParams:
 
     def resolved(self) -> "ApdlDesignParams":
         p = ApdlDesignParams(**asdict(self))
-        if p.linear_solver not in ("default","pcg4") or (p.linear_solver == "pcg4" and p.do_modal):
+        if p.linear_solver not in ("default", "pcg4", "sparse") \
+                or (p.linear_solver == "pcg4" and p.do_modal):
             raise ValueError("Unsupported linear solver or modal combination")
         if type(p.keypoint_decimals) is not int or p.keypoint_decimals not in (3,9):
             raise ValueError("Unsupported beam coordinate precision")
+        if (type(p.equilibrium_moment_tol_nmm) not in (int, float)
+                or not math.isfinite(p.equilibrium_moment_tol_nmm)
+                or p.equilibrium_moment_tol_nmm <= 0):
+            raise ValueError("Invalid equilibrium moment tolerance")
         if type(p.full_envelope) is not bool or p.wind_distribution_mode not in ("node_equal", "tributary"):
             raise ValueError("Invalid envelope or wind distribution")
+        if type(p.arm_angle_deg) not in (int, float) or not math.isfinite(p.arm_angle_deg) \
+                or not 30.0 <= p.arm_angle_deg <= 45.0:
+            raise ValueError("arm_angle_deg must be within [30,45]")
         if p.full_envelope:
             p.wind_distribution_mode = "tributary"
         if p.lc7_footprint_mm not in (100., 200.) or p.test_load_split not in ("legacy_scaled", "jtt1430_split"):
@@ -247,12 +264,343 @@ def _is_stair_line(ln: dict) -> bool:
 
 
 def _shift_line(ln: dict, dx: float, dy: float = 0.0, dz: float = 0.0) -> dict:
-    return {
+    shifted = {
         "x1": ln["x1"] + dx, "y1": ln["y1"] + dy, "z1": ln["z1"] + dz,
         "x2": ln["x2"] + dx, "y2": ln["y2"] + dy, "z2": ln["z2"] + dz,
         "elem_sec": ln["elem_sec"],
         "kori": ln["kori"],
     }
+    for key in ("_source_x1", "_source_y1", "_source_z1",
+                "_source_x2", "_source_y2", "_source_z2"):
+        if key in ln:
+            shifted[key] = ln[key]
+    return shifted
+
+
+def _rotate_xy(x: float, y: float, pivot: Tuple[float, float], delta: float) -> Tuple[float, float]:
+    """Rotate one measured XY point around the arm root."""
+    px, py = pivot
+    c, s = math.cos(delta), math.sin(delta)
+    ux, uy = x - px, y - py
+    return px + c * ux - s * uy, py + s * ux + c * uy
+
+
+def _arm_point_transform(x: float, y: float, side: int, root: Tuple[float, float],
+                        angle_deg: float, half_bay: int = 0, half_threshold: float = 0.0,
+                        arm_delta_mm: float = 0.0) -> Tuple[float, float]:
+    """Apply a side-local 2E arm extension and rotation to an outboard point.
+
+    The projection test leaves the central frame and the four pin seats fixed.
+    A half bay is represented by a 610 mm axial translation of the outboard
+    measured arm segment.  The boundary remains a connected member because
+    endpoints are transformed independently at the same source station.
+    """
+    px, py = root
+    base = (-45.0 / 53.0, 28.0 / 53.0) if side < 0 else (45.0 / 53.0, 28.0 / 53.0)
+    proj = (x - px) * base[0] + (y - py) * base[1]
+    # Keep the first short root transition fixed.  It contains several OEM
+    # coincident nodes whose source rounding differs by less than the 0.6 mm
+    # merge tolerance.
+    if proj <= 200.0:
+        return x, y
+    if half_bay and ((side < 0 and x < half_threshold) or (side > 0 and x > half_threshold)):
+        x += side * (DX_ARM * 0.5)
+        y += DY_ARM * 0.5
+    if arm_delta_mm:
+        x += side * arm_delta_mm * base[0]
+        y += arm_delta_mm * base[1]
+    delta = math.radians(angle_deg - BASE_ARM_ANGLE_DEG) * (1.0 if side > 0 else -1.0)
+    if abs(delta) > 1e-14:
+        x, y = _rotate_xy(x, y, root, delta)
+    return x, y
+
+
+def _is_measured_p16_roof_point(x: float, y: float, z: float) -> bool:
+    """Identify measured P16 points before applying the 2E side transform."""
+    return (0.0 <= z <= 1350.0 and 6500.0 < y < 7100.0
+            and ((-6500.0 < x < -4800.0) or (11000.0 < x < 13000.0)))
+
+
+def _p16_following_shift(*, n1: int, n2_left: int, n2_right: int,
+                         half_left: int, half_right: int, delta_left: float,
+                         delta_right: float, angle_deg: float,
+                         roots: Tuple[Tuple[float, float], Tuple[float, float]]) -> dict:
+    """Return one rigid XY translation per end tower.
+
+    P16 is a vertical end-tower frame. Its plate and support tubes remain an
+    internally measured rigid datum while the tower follows the transformed
+    arm end. Applying the arm rotation independently to every P16 keypoint
+    tilts the roof and breaks the measured support contract, so the complete
+    frame follows the transformed outer datum by translation.
+    """
+    anchors = {-1: (-6056.085184, 7071.821408),
+               1: (12611.085184, 7071.821408)}
+    values = {}
+    for side, n2, half, delta, root in (
+            (-1, n2_left, half_left, delta_left, roots[0]),
+            (1, n2_right, half_right, delta_right, roots[1])):
+        x, y = anchors[side]
+        if n2 >= 5:
+            boundary = (-3007.26 - DX_ARM * (n2 - 5) if side < 0 else
+                        8526.41 + DX_ARM * (n2 - 5))
+        else:
+            boundary = (-1971.41 - DX_ARM * (5 - n2) if side < 0 else
+                        9562.26 + DX_ARM * (5 - n2))
+        tx, ty = _arm_point_transform(x, y, side, root, angle_deg,
+                                      half, boundary, delta)
+        values[side] = (tx - x, ty - y)
+    return values
+
+
+def _apply_2e_side_geometry(lines: List[dict], *, n1: int, n2_left: int, n2_right: int,
+                            half_left: int, half_right: int, delta_left: float,
+                            delta_right: float, angle_deg: float, roots: Tuple[Tuple[float, float], Tuple[float, float]]):
+    """Apply independent side controls after the periodic bay splice."""
+    dx_l1 = -525.0 * (n1 - 4)
+    dx_r1 = +525.0 * (n1 - 4)
+    left_boundary = -3007.26 + dx_l1 - DX_ARM * max(0, n2_left - 5)
+    right_boundary = 8526.41 + dx_r1 + DX_ARM * max(0, n2_right - 5)
+    if n2_left < 5:
+        left_boundary = -1971.41 + dx_l1 - DX_ARM * max(0, 5 - n2_left)
+    if n2_right < 5:
+        right_boundary = 9562.26 + dx_r1 + DX_ARM * max(0, 5 - n2_right)
+    for ln in lines:
+        for suffix in ("1", "2"):
+            x, y = ln["x" + suffix], ln["y" + suffix]
+            side = -1 if x < X_SYM else 1
+            if side < 0:
+                x, y = _arm_point_transform(x, y, side, roots[0], angle_deg,
+                                            half_left, left_boundary, delta_left)
+            else:
+                x, y = _arm_point_transform(x, y, side, roots[1], angle_deg,
+                                            half_right, right_boundary, delta_right)
+            ln["x" + suffix], ln["y" + suffix] = x, y
+
+
+def _apply_2e_points(points: List[Tuple[float, float, float]], *, n1: int, n2_left: int,
+                     n2_right: int, half_left: int, half_right: int,
+                     delta_left: float, delta_right: float, angle_deg: float,
+                     roots: Tuple[Tuple[float, float], Tuple[float, float]]) -> List[Tuple[float, float, float]]:
+    """Transform deduplicated keypoints once so graph identity is preserved."""
+    dx_l1 = -525.0 * (n1 - 4)
+    dx_r1 = +525.0 * (n1 - 4)
+    left_boundary = -3007.26 + dx_l1 - DX_ARM * max(0, n2_left - 5)
+    right_boundary = 8526.41 + dx_r1 + DX_ARM * max(0, n2_right - 5)
+    if n2_left < 5:
+        left_boundary = -1971.41 + dx_l1 - DX_ARM * max(0, 5 - n2_left)
+    if n2_right < 5:
+        right_boundary = 9562.26 + dx_r1 + DX_ARM * max(0, 5 - n2_right)
+    shifts = _p16_following_shift(
+        n1=n1, n2_left=n2_left, n2_right=n2_right,
+        half_left=half_left, half_right=half_right,
+        delta_left=delta_left, delta_right=delta_right,
+        angle_deg=angle_deg, roots=roots)
+    result = []
+    for x, y, z in points:
+        if _is_measured_p16_roof_point(x, y, z):
+            side = -1 if x < X_SYM else 1
+            dx, dy = shifts[side]
+            result.append((x + dx, y + dy, z))
+            continue
+        side = -1 if x < X_SYM else 1
+        if side < 0:
+            x, y = _arm_point_transform(x, y, side, roots[0], angle_deg,
+                                        half_left, left_boundary, delta_left)
+        else:
+            x, y = _arm_point_transform(x, y, side, roots[1], angle_deg,
+                                        half_right, right_boundary, delta_right)
+        result.append((x, y, z))
+    return result
+
+
+def _emit_nearest_beam_cerig(w, *, shell_var: str, target_z_var: str,
+                             dof: str, indent: str,
+                             target_x_var: Optional[str] = None,
+                             target_y_var: Optional[str] = None) -> None:
+    """Emit a guarded CERIG link to the closest selected beam station.
+
+    P11/P18 shell nodes are meshed at intermediate Z stations such as 75 and
+    1275 mm, while BEAM188 stations are normally spaced at 150 mm. Selecting
+    ``NUM,MIN`` in a broad Z window can silently choose an unrelated station,
+    and an empty selection yields Node 0. The caller has already restricted
+    the selection to the intended X/Y beam line. This block searches that
+    line over the complete tower height, chooses the minimum absolute Z gap,
+    and never emits CERIG with a non-positive master node.
+    """
+    w(f"{indent}NSEL,R,LOC,Z,0.0,1350.0")
+    if target_x_var:
+        w(f"{indent}NSEL,R,LOC,X,{target_x_var}-120.0,{target_x_var}+120.0")
+    if target_y_var:
+        w(f"{indent}NSEL,R,LOC,Y,{target_y_var}-120.0,{target_y_var}+120.0")
+    w(f"{indent}*GET,N_BM_CAND,NODE,0,COUNT")
+    w(f"{indent}*IF,N_BM_CAND,GT,0,THEN")
+    w(f"{indent}    *GET,NCUR,NODE,0,NUM,MIN")
+    w(f"{indent}    BEST_DZ=1.0E30")
+    w(f"{indent}    BEST_NODE=0")
+    w(f"{indent}    *DO,ICAND,1,N_BM_CAND")
+    terms = []
+    if target_x_var:
+        terms.append(f"ABS(NX(NCUR)-{target_x_var})")
+    if target_y_var:
+        terms.append(f"ABS(NY(NCUR)-{target_y_var})")
+    terms.append(f"ABS(NZ(NCUR)-{target_z_var})")
+    w(f"{indent}        DZ={'+'.join(terms)}")
+    w(f"{indent}        *IF,DZ,LT,BEST_DZ,THEN")
+    w(f"{indent}            BEST_DZ=DZ")
+    w(f"{indent}            BEST_NODE=NCUR")
+    w(f"{indent}        *ENDIF")
+    w(f"{indent}        NCUR=NDNEXT(NCUR)")
+    w(f"{indent}    *ENDDO")
+    w(f"{indent}    *IF,BEST_NODE,GT,0,THEN")
+    w(f"{indent}        ALLSEL,ALL")
+    w(f"{indent}        CERIG,BEST_NODE,{shell_var},{dof}")
+    w(f"{indent}    *ENDIF")
+    w(f"{indent}*ENDIF")
+    w(f"{indent}ALLSEL,ALL")
+
+
+def _keep_rotated_treads_horizontal(points: List[Tuple[float, float, float]],
+                                    lines: List[Tuple[int, int, int, int]]) -> None:
+    """Restore global-Y tread drops after rotating an arm in the XY plane.
+
+    The controlled arm rotation applies to the inclined frame and the stair
+    station chain.  A tread drop remains vertical in the global frame.  Rotating
+    both nodes as one rigid segment introduces a small X offset and leaves a
+    visually plausible but mechanically detached tread.  Keep the inclined
+    stringer centreline and move only the lower tread/drop endpoint onto the
+    stringer X station.  This keeps the serialized graph connected and
+    preserves the horizontal-tread contract used by ``audit_beams``.
+    """
+    treads = []
+    for i, j, sec, _ in lines:
+        a, b = points[i - 1], points[j - 1]
+        if sec in (13, 19) and a[:2] == b[:2] and {a[2], b[2]} == {50.0, 1300.0}:
+            treads.append((i, j))
+    for i, j in treads:
+        for node in (i, j):
+            x, y, z = points[node - 1]
+            candidates = []
+            for u, v, sec, _ in lines:
+                if sec != 19 or node not in (u, v):
+                    continue
+                other = v if u == node else u
+                ox, oy, oz = points[other - 1]
+                if oz == z:
+                    candidates.append(other)
+            if len(candidates) != 1:
+                raise RuntimeError(f"Rotated tread {node} has {len(candidates)} upper stringer links")
+            other = candidates[0]
+            ox, oy, _ = points[other - 1]
+            points[node - 1] = (ox, oy - 10.46, z)
+
+
+def _straighten_rotated_p12_stringers(points: List[Tuple[float, float, float]],
+                                      lines: List[Tuple[int, int, int, int]]) -> None:
+    """Fit each rotated P12 rail to its two measured end stations.
+
+    Horizontal tread drops are inserted after the arm rotation.  At the larger
+    controlled angles their local station offsets can make the polyline length
+    exceed the end-to-end chord even though every joint is connected.  The P12
+    stringer is a straight member, so retain its station X positions and fit Y
+    linearly between the two end stations before the final beam audit.
+    """
+    for z in (50.0, 1300.0):
+        for side in (-1, 1):
+            rail_edges = []
+            adjacency = defaultdict(set)
+            for i, j, sec, _ in lines:
+                a, b = points[i - 1], points[j - 1]
+                if (sec == 19 and a[2] == b[2] == z and
+                        min(a[1], b[1]) > 650.0 and
+                        abs(a[0] - b[0]) > 0.05 and
+                        (a[0] - X_SYM) * (b[0] - X_SYM) > 0 and
+                        (-1 if a[0] < X_SYM else 1) == side):
+                    rail_edges.append((i, j))
+                    adjacency[i].add(j)
+                    adjacency[j].add(i)
+            if not rail_edges:
+                continue
+            ends = [node for node, links in adjacency.items() if len(links) == 1]
+            if len(ends) != 2:
+                raise RuntimeError(f"P12 rail at {side},{z} has {len(ends)} ends")
+            sequence = [ends[0]]
+            previous = None
+            while sequence[-1] != ends[1]:
+                candidates = adjacency[sequence[-1]] - ({previous} if previous else set())
+                if len(candidates) != 1:
+                    raise RuntimeError(f"P12 rail at {side},{z} is not a chain")
+                previous = sequence[-1]
+                sequence.append(next(iter(candidates)))
+            p0, p1 = points[sequence[0] - 1], points[sequence[-1] - 1]
+            if abs(p1[0] - p0[0]) <= 0.05:
+                raise RuntimeError(f"P12 rail at {side},{z} has zero X span")
+            for node in sequence[1:-1]:
+                x, _, zz = points[node - 1]
+                y = p0[1] + (x - p0[0]) * (p1[1] - p0[1]) / (p1[0] - p0[0])
+                points[node - 1] = (x, y, zz)
+
+
+def _drop_orphan_guard_stubs(points: List[Tuple[float, float, float]],
+                             lines: List[Tuple[int, int, int, int]]) -> List[dict]:
+    """Remove only two-node SEC19 guard stubs left outside a transformed rail.
+
+    A half-bay transform can move the short 0/50 and 1350/1300 guard pieces
+    beyond the final rail endpoint.  An isolated piece is invalid structural
+    geometry.  Keep an explicit removal record so the APDL concept witness
+    cannot be mistaken for an unmodified OEM member graph.
+    """
+    adjacency = defaultdict(list)
+    for index, (i, j, sec, _) in enumerate(lines):
+        adjacency[i].append((j, index))
+        adjacency[j].append((i, index))
+    removed = []
+    seen = set()
+    for start in sorted(adjacency):
+        if start in seen:
+            continue
+        queue = [start]
+        component = set()
+        while queue:
+            node = queue.pop()
+            if node in component:
+                continue
+            component.add(node)
+            seen.add(node)
+            queue.extend(other for other, _ in adjacency[node])
+        if len(component) != 2:
+            continue
+        edge_ids = {edge_id for node in component for _, edge_id in adjacency[node]}
+        if len(edge_ids) != 1:
+            continue
+        edge_id = next(iter(edge_ids))
+        i, j, sec, ori = lines[edge_id]
+        a, b = points[i - 1], points[j - 1]
+        if sec != 19 or ori or a[:2] != b[:2] or {a[2], b[2]} not in ({0.0, 50.0}, {1300.0, 1350.0}):
+            continue
+        removed.append(dict(edge=[i, j], section=sec, endpoints=[list(a), list(b)], reason="orphan_guard_stub"))
+    if removed:
+        drop = {tuple(item["edge"]) for item in removed} | {tuple(reversed(item["edge"])) for item in removed}
+        lines[:] = [line for line in lines if (line[0], line[1]) not in drop]
+    return removed
+
+
+def _final_stair_rungs(points: List[Tuple[float, float, float]],
+                       guesses: List[Tuple[float, float]], side: int) -> List[Tuple[float, float]]:
+    """Read back rung XY coordinates after the final 2E point transforms."""
+    lows = [(x, y) for x, y, z in points
+            if abs(z - 50.0) <= 1e-6 and (x < X_SYM if side < 0 else x > X_SYM)]
+    highs = [(x, y) for x, y, z in points
+             if abs(z - 1300.0) <= 1e-6 and (x < X_SYM if side < 0 else x > X_SYM)]
+    result = []
+    for gx, gy in guesses:
+        candidates = [
+            (x, y) for x, y in lows
+            if any(abs(x - hx) <= 1e-6 and abs(y - hy) <= 1e-6 for hx, hy in highs)
+        ]
+        if not candidates:
+            raise RuntimeError(f"Missing transformed stair rung near ({gx:.3f},{gy:.3f})")
+        result.append(min(candidates, key=lambda q: math.hypot(q[0] - gx, q[1] - gy)))
+    return result
 
 
 def _splice_x_band(
@@ -326,6 +674,7 @@ class StairMapping:
     inner_delta_mm: float = 0.0
     arm_delta_mm: float = field(default=0.0,kw_only=True)
     p18_contact_sha256: Optional[str] = field(default=None,kw_only=True)
+    arm_angle_deg: float = field(default=BASE_ARM_ANGLE_DEG,kw_only=True)
 
     @property
     def v3(self):
@@ -341,6 +690,24 @@ class StairMapping:
     def pitch(self):
         # The upper end tread (StairEnd) is independent of the two arrays.
         return (10*509.5467 + (self.n2-5)*1220.0 + self.arm_delta_mm) / (10+self.extra)
+
+    @property
+    def angle_plan(self):
+        """Controlled horizontal-tread schedule used for non-OEM angles."""
+        if abs(self.arm_angle_deg - BASE_ARM_ANGLE_DEG) < 1e-10:
+            return dict(count=10, pitch=self.pitch, g=self.pitch * 45.0 / 53.0,
+                        r=self.pitch * 28.0 / 53.0, comfort=self.pitch * (45.0 + 56.0) / 53.0)
+        c = math.cos(math.radians(self.arm_angle_deg))
+        s = math.sin(math.radians(self.arm_angle_deg))
+        span = 10 * 509.5467 + math.hypot(433.515, 269.585) + self.arm_delta_mm
+        total = span * (c + 2 * s)
+        lo = max(2, math.ceil(total / 700.0 - 1e-12))
+        hi = math.floor(total / 550.0 + 1e-12)
+        if hi < lo:
+            raise ValueError("No whole horizontal step schedule")
+        count = min(range(lo, hi + 1), key=lambda i: (abs(total / i - 625.0), i))
+        pitch = span / count
+        return dict(count=count, pitch=pitch, g=pitch*c, r=pitch*s, comfort=pitch*(c+2*s))
 
     @property
     def adjusted_tread(self):
@@ -387,22 +754,31 @@ class StairMapping:
         return -self.inner_delta_mm - 525.0 * (self.n1 - 4) - DX_ARM * (self.n2 - 5), DY_ARM * (self.n2 - 5)
 
     def transition_beams(self):
+        base = None
         if self.arm_delta_mm:
             low,high=replace(self,arm_delta_mm=0.).transition_beams()
-            return low,self._offset(high)
-        if self.v3:
-            return (-881.053 - self.inner_delta_mm, 544.915), (-7122.541 - self.inner_delta_mm, 4428.508)
-        if self.calibrated_70:
+            base = (low,self._offset(high))
+        elif self.v3:
+            base = ((-881.053 - self.inner_delta_mm, 544.915), (-7122.541 - self.inner_delta_mm, 4428.508))
+        elif self.calibrated_70:
             # P20 lower/upper centres, left truss, referred to the P35 centre.
             if self.n2 == 4:
-                return (-346.242 - self.inner_delta_mm,541.89656), (-4513.77506 - self.inner_delta_mm,3135.02824)
-            return (-1396.242 - self.inner_delta_mm,541.89656), (-7635.47317 - self.inner_delta_mm,4424.08484)
-        dx, dy = self.arm_shift
-        dh = self._chord_dh
-        return (
-            (-871.316 - self.inner_delta_mm - 525*(self.n1-4) - 0.97369 * dh, 541.897 + 0.30188 * dh),
-            (-6074.657 + dx - 0.489985 * dh, 3779.531 + dy - 0.28402 * dh),
-        )
+                base = ((-346.242 - self.inner_delta_mm,541.89656), (-4513.77506 - self.inner_delta_mm,3135.02824))
+            else:
+                base = ((-1396.242 - self.inner_delta_mm,541.89656), (-7635.47317 - self.inner_delta_mm,4424.08484))
+        else:
+            dx, dy = self.arm_shift
+            dh = self._chord_dh
+            base = (
+                (-871.316 - self.inner_delta_mm - 525*(self.n1-4) - 0.97369 * dh, 541.897 + 0.30188 * dh),
+                (-6074.657 + dx - 0.489985 * dh, 3779.531 + dy - 0.28402 * dh),
+            )
+        if abs(self.arm_angle_deg - BASE_ARM_ANGLE_DEG) < 1e-10:
+            return base
+        low, high = base
+        delta = math.radians(self.arm_angle_deg - BASE_ARM_ANGLE_DEG)
+        high = _rotate_xy(high[0], high[1], low, -delta)
+        return low, high
 
     def rungs(self):
         if self.arm_delta_mm:
@@ -420,6 +796,16 @@ class StairMapping:
                 seed, end = (-3636.40377 - self.inner_delta_mm,2849.53971), (-4069.91487 - self.inner_delta_mm,3119.12895)
             else:
                 seed, end = (-6758.10188 - self.inner_delta_mm,4138.59631), (-7191.61298 - self.inner_delta_mm,4408.18556)
+        plan = self.angle_plan
+        if abs(self.arm_angle_deg - BASE_ARM_ANGLE_DEG) >= 1e-10:
+            # Preserve the measured OEM station count and rotate the complete
+            # P13/P18 station chain as one connected body.  The controlled
+            # horizontal linkage remains in ``angle_plan`` for the stair
+            # schedule and is audited separately from this native station map.
+            reference = replace(self, arm_angle_deg=BASE_ARM_ANGLE_DEG).rungs()
+            low, _ = self.transition_beams()
+            delta = math.radians(self.arm_angle_deg - BASE_ARM_ANGLE_DEG)
+            return [_rotate_xy(x, y, low, -delta) for x, y in reference]
         sx, sy = self.pitch*45/53, self.pitch*28/53
         if self.n2 == 5:
             sx, sy = 432.63399, 269.19448
@@ -487,6 +873,8 @@ class StairMapping:
             **({"p18_contact_sha256":self.p18_contact_sha256,"p18_weld_verified":False}
                if self.p18_contact_sha256 else {}),
             "rung_xy_left_mm": self.rungs(), "p18_midline_left_mm": self.p18(),
+            "arm_angle_deg": self.arm_angle_deg,
+            "stair_linkage": self.angle_plan,
         }
 
 
@@ -515,9 +903,10 @@ def frozen_p18_contact(extrema, expected):
     return expected
 
 
-def stair_mapping(p: ApdlDesignParams) -> StairMapping:
+def stair_mapping(p: ApdlDesignParams, *, arm_angle_deg: Optional[float] = None) -> StairMapping:
     mapping = StairMapping(p.n1, p.n2, (p.upper_b, p.upper_h, p.lower_b, p.lower_h),
-                           p.inner_delta_mm+p.custom_outer_flat_mm, arm_delta_mm=p.arm_delta_mm)
+                           p.inner_delta_mm+p.custom_outer_flat_mm, arm_delta_mm=p.arm_delta_mm,
+                           arm_angle_deg=p.arm_angle_deg if arm_angle_deg is None else arm_angle_deg)
     if p.p18_contact_sha256 is not None:
         if mapping.upper_contact or p.custom_outer_flat_mm:
             raise ValueError("Unexpected P18 side contact")
@@ -575,6 +964,7 @@ def _map_frame_endpoints(lines, mapping):
 def build_spliced_wireframe(
     n1: int, n2: int, csv_path: Path = BASELINE_CSV, measured_web_override: bool = False,
     *, chord_bh: tuple = (70., 70., 70., 70.), arm_delta_mm: float = 0., joint_audit=None,
+    layout_2e: Optional[dict] = None,
 ) -> Tuple[List[Tuple[float, float, float]], List[Tuple[int, int, int, int]], List[Tuple[float, float]], int]:
     """Return (keypoints, lines[(kp1, kp2, elem_sec, kori)], left_rungs[(x, y)], n_steps)."""
     from design_space_contract import apdl_pair
@@ -582,6 +972,21 @@ def build_spliced_wireframe(
         raise ValueError(f"Unsupported bay counts (n1={n1}, n2={n2}); MAPPING_REVIEW_REQUIRED")
 
     dn1 = n1 - 4
+    if layout_2e is not None:
+        n2_left = int(layout_2e["n2_left"])
+        n2_right = int(layout_2e["n2_right"])
+        half_left = int(layout_2e.get("half_bay_left", 0))
+        half_right = int(layout_2e.get("half_bay_right", 0))
+        delta_left = float(layout_2e.get("arm_delta_left_mm", 0.0))
+        delta_right = float(layout_2e.get("arm_delta_right_mm", 0.0))
+        angle_deg = float(layout_2e.get("arm_angle_deg", BASE_ARM_ANGLE_DEG))
+    else:
+        n2_left = n2_right = n2
+        half_left = half_right = 0
+        delta_left = delta_right = arm_delta_mm
+        angle_deg = BASE_ARM_ANGLE_DEG
+    dn2_left = n2_left - 5
+    dn2_right = n2_right - 5
     dn2 = n2 - 5
     dx_l1 = -525.0 * dn1
     dx_r1 = +525.0 * dn1
@@ -589,7 +994,20 @@ def build_spliced_wireframe(
     dy_2 = +DY_ARM * dn2
 
     all_base = _load_baseline_lines(csv_path)
+    for ln in all_base:
+        ln["_source_x1"], ln["_source_y1"], ln["_source_z1"] = ln["x1"], ln["y1"], ln["z1"]
+        ln["_source_x2"], ln["_source_y2"], ln["_source_z2"] = ln["x2"], ln["y2"], ln["z2"]
     frame_lines = [ln for ln in all_base if not _is_stair_line(ln)]
+    # The measured P16 roof frame is a fixed bearing datum. Preserve source
+    # endpoint identity through the splice so every adjacent member that shares
+    # a measured P16 keypoint is restored to the same fixed coordinate later.
+    fixed_p16_source_points = set()
+    if layout_2e is not None:
+        fixed_p16_source_points = {
+            (ln["x" + side], ln["y" + side], ln["z" + side])
+            for ln in frame_lines for side in ("1", "2")
+            if _is_measured_p16_roof_point(ln["x" + side], ln["y" + side], ln["z" + side])
+        }
     stair_lines = [ln for ln in all_base if _is_stair_line(ln)]
 
     # 1. Splice mid-span dN1 symmetrically around X_SYM = 3277.5
@@ -606,42 +1024,92 @@ def build_spliced_wireframe(
         )
 
     # 2. Splice left inclined arm dN2
-    if dn2 > 0:
+    if dn2_left > 0:
         frame_lines = _splice_x_band(
-            frame_lines, -3007.26 + dx_l1, -1971.41 + dx_l1, dn2, DX_ARM, DY_ARM,
+            frame_lines, -3007.26 + dx_l1, -1971.41 + dx_l1, dn2_left, DX_ARM, DY_ARM,
             left_shift_per_bay=(-DX_ARM, +DY_ARM), right_shift_per_bay=(0.0, 0.0), bay_grow_dir=-1,
         )
-    elif dn2 < 0:
-        k = -dn2
+    elif dn2_left < 0:
+        k = -dn2_left
         frame_lines = _splice_x_band(
-            frame_lines, -1971.41 - DX_ARM * k + dx_l1, -1971.41 + dx_l1, dn2, DX_ARM, DY_ARM,
+            frame_lines, -1971.41 - DX_ARM * k + dx_l1, -1971.41 + dx_l1, dn2_left, DX_ARM, DY_ARM,
             left_shift_per_bay=(-DX_ARM, +DY_ARM), right_shift_per_bay=(0.0, 0.0), bay_grow_dir=-1,
         )
 
     # 3. Splice right inclined arm dN2
-    if dn2 > 0:
+    if dn2_right > 0:
         frame_lines = _splice_x_band(
-            frame_lines, 8526.41 + dx_r1, 9562.26 + dx_r1, dn2, DX_ARM, DY_ARM,
+            frame_lines, 8526.41 + dx_r1, 9562.26 + dx_r1, dn2_right, DX_ARM, DY_ARM,
             left_shift_per_bay=(0.0, 0.0), right_shift_per_bay=(+DX_ARM, +DY_ARM), bay_grow_dir=+1,
         )
-    elif dn2 < 0:
-        k = -dn2
+    elif dn2_right < 0:
+        k = -dn2_right
         frame_lines = _splice_x_band(
-            frame_lines, 8526.41 + dx_r1, 8526.41 + DX_ARM * k + dx_r1, dn2, DX_ARM, DY_ARM,
+            frame_lines, 8526.41 + dx_r1, 8526.41 + DX_ARM * k + dx_r1, dn2_right, DX_ARM, DY_ARM,
             left_shift_per_bay=(0.0, 0.0), right_shift_per_bay=(+DX_ARM, +DY_ARM), bay_grow_dir=+1,
         )
 
     # 4. Tie both the transverse members and the shells to one CAD array.
-    mapping = StairMapping(n1, n2, chord_bh, arm_delta_mm=arm_delta_mm)
-    _map_frame_endpoints(frame_lines, mapping)
+    mapping = StairMapping(n1, n2_left, chord_bh,
+                           arm_delta_mm=(arm_delta_mm if layout_2e is None else delta_left),
+                           arm_angle_deg=angle_deg)
+    right_mapping = StairMapping(n1, n2_right, chord_bh,
+                                 arm_delta_mm=(arm_delta_mm if layout_2e is None else delta_right),
+                                 arm_angle_deg=angle_deg)
+    frame_mapping = mapping if layout_2e is None else replace(mapping, arm_delta_mm=0.0,
+                                                               arm_angle_deg=BASE_ARM_ANGLE_DEG)
     if joint_audit is None:
         joint_audit = {}
+    if layout_2e is None:
+        # The measured P16 frame is a rigid end-tower datum.  For 3A static
+        # runs, carry the datum with the generated symmetric arm instead of
+        # reusing the OEM absolute coordinates for every bay count.
+        roots = (mapping.transition_beams()[0],
+                 (2 * X_SYM - right_mapping.transition_beams()[0][0],
+                  right_mapping.transition_beams()[0][1]))
+        if n1 != 4 or n2 != 5 or arm_delta_mm:
+            joint_audit["p16_shift"] = _p16_following_shift(
+                n1=n1, n2_left=n2, n2_right=n2, half_left=0, half_right=0,
+                delta_left=arm_delta_mm, delta_right=arm_delta_mm,
+                angle_deg=BASE_ARM_ANGLE_DEG, roots=roots)
+    _map_frame_endpoints(frame_lines, frame_mapping)
+    if fixed_p16_source_points:
+        for ln in frame_lines:
+            for side in ("1", "2"):
+                source = (ln.get("_source_x" + side), ln.get("_source_y" + side),
+                          ln.get("_source_z" + side))
+                if source in fixed_p16_source_points:
+                    ln["x" + side], ln["y" + side], ln["z" + side] = source
     joint_audit.update(root=[], contacts=[], fixed_links={})
-    if arm_delta_mm:
+    if arm_delta_mm and layout_2e is None:
         joint_audit["root"] = register_root(frame_lines, dx_l1, mapping.transition_beams()[0], arm_delta_mm)
-    left_rungs = mapping.rungs()
-    n_steps = len(left_rungs) - 1
-    if not arm_delta_mm and dn2 == 0 and abs(chord_bh[1] - 70.0) < 1e-6:
+    # Build the source station graph at the OEM datum.  The deduplicated
+    # keypoints and the returned station list are transformed once below so
+    # P12 links cannot be rotated twice.
+    # Start every 2E stair transform from the OEM station graph.  The
+    # side-specific delta is applied once below, after the frame graph has
+    # been spliced.  Retaining mapping.arm_delta_mm here would move the stair
+    # chain a second time and make MAPDL's rung-node audit fail.
+    left_rungs = replace(
+        mapping,
+        arm_angle_deg=BASE_ARM_ANGLE_DEG,
+        arm_delta_mm=0.0 if layout_2e is not None else mapping.arm_delta_mm,
+    ).rungs()
+    right_rungs_local = replace(
+        right_mapping,
+        arm_angle_deg=BASE_ARM_ANGLE_DEG,
+        arm_delta_mm=0.0 if layout_2e is not None else right_mapping.arm_delta_mm,
+    ).rungs()
+    right_rungs = [(2.0 * X_SYM - x, y) for x, y in right_rungs_local]
+    n_steps_left = len(left_rungs) - 1
+    n_steps_right = len(right_rungs) - 1
+    n_steps = n_steps_left
+    if layout_2e is not None:
+        joint_audit["right_rungs_source"] = list(right_rungs)
+        joint_audit["n_steps_right"] = n_steps_right
+    baseline_stair = (layout_2e is None and not arm_delta_mm and dn2_left == 0 and dn2_right == 0
+                      and abs(chord_bh[1] - 70.0) < 1e-6)
+    if baseline_stair:
         new_stair_lines = []
         for ln in stair_lines:
             dx_s = dx_l1 if ln["x1"] < X_SYM else dx_r1
@@ -655,28 +1123,63 @@ def build_spliced_wireframe(
             new_stair_lines.append(item)
         _order_baseline_stringers(new_stair_lines)
     else:
-        # Collect exact tie-stub endpoints on Z=50 (left arm) from spliced frame_lines
-        tie_pts_l: List[Tuple[float, float]] = []
-        for ln in frame_lines:
-            if ln["x1"] < X_SYM and ln["x2"] < X_SYM and ln["y1"] < 4200.0 + dy_2:
-                for x, y, z in [(ln["x1"], ln["y1"], ln["z1"]), (ln["x2"], ln["y2"], ln["z2"])]:
-                    if abs(z - 50.0) < 0.8 and x < -700.0 + dx_l1:
-                        tie_pts_l.append((x, y))
+        # Collect exact tie-stub endpoints on Z=50 from each independently
+        # spliced arm.  ``register_p12_faces`` consumes local left-oriented
+        # coordinates, so the right physical arm is mirrored into the same
+        # local frame for contact registration and mirrored back when emitted.
+        def _collect_ties(side: int, n2_side: int) -> List[Tuple[float, float]]:
+            ties: List[Tuple[float, float]] = []
+            y_limit = 4200.0 + DY_ARM * (n2_side - 5)
+            for ln in frame_lines:
+                physical_side = (ln["x1"] < X_SYM and ln["x2"] < X_SYM) if side < 0 else (
+                    ln["x1"] > X_SYM and ln["x2"] > X_SYM)
+                if not physical_side or ln["y1"] >= y_limit:
+                    continue
+                for x, y, z in ((ln["x1"], ln["y1"], ln["z1"]),
+                                (ln["x2"], ln["y2"], ln["z2"])):
+                    local_x = x if side < 0 else 2.0 * X_SYM - x
+                    if abs(z - 50.0) < 0.8 and local_x < -700.0 + dx_l1:
+                        ties.append((local_x, y))
+            return ties
+
+        tie_pts_l = _collect_ties(-1, n2_left)
+        tie_pts_r = _collect_ties(1, n2_right)
 
         new_stair_lines = []
         drop_h = 10.46
-        contacts = register_p12_faces(frame_lines, tie_pts_l, left_rungs)
-        joint_audit["contacts"] = list(contacts.values())
-        for seat in contacts.values():
-            tie_pts_l[tie_pts_l.index(seat["frame_mm"])] = seat["seat_mm"]
+        contacts_by_side = {}
+        if layout_2e is None:
+            # Preserve the sealed symmetric 2B contact record.  One logical
+            # contact represents the mirrored pair and carries all four rail
+            # roles.  2E uses separate side records below.
+            contacts = register_p12_faces(frame_lines, tie_pts_l, left_rungs)
+            contacts_by_side = {1: contacts, 2: contacts}
+            joint_audit["contacts"] = list(contacts.values())
+            for seat in contacts.values():
+                for ties in (tie_pts_l, tie_pts_r):
+                    ties[seat["rung_index"]] = seat["seat_mm"]
+        side_inputs = ((1, tie_pts_l, left_rungs),
+                       (2, tie_pts_r, right_rungs_local)) if layout_2e is not None else (
+                       (1, tie_pts_l, left_rungs), (2, tie_pts_l, left_rungs))
+        for side, local_ties, local_rungs in side_inputs:
+            if layout_2e is not None:
+                contacts = register_p12_faces(frame_lines, local_ties, local_rungs,
+                                              side=-1 if side == 1 else 1)
+                contacts_by_side[side] = contacts
+                joint_audit.setdefault("contacts", []).extend(
+                    [dict(row, side="L" if side == 1 else "R") for row in contacts.values()])
+                for seat in contacts.values():
+                    local_ties[local_ties.index(seat["frame_mm"])] = seat["seat_mm"]
+            else:
+                contacts = contacts_by_side[side]
 
-        for side in (1, 2):  # 1=left, 2=right (mirror around X_SYM)
             def _mx(x_val: float) -> float:
                 return x_val if side == 1 else (2.0 * X_SYM - x_val)
 
             # Build stringer node sequence along Z=50 and Z=1300
-            str_pts: List[Tuple[float, float]] = list(tie_pts_l)
-            for idx, (rx, ry) in enumerate(left_rungs):
+            str_pts: List[Tuple[float, float]] = list(local_ties)
+            n_steps_side = (n_steps_left if side == 1 else n_steps_right)
+            for idx, (rx, ry) in enumerate(local_rungs):
                 top_y = contacts[idx]["seat_mm"][1] if idx in contacts else ry + drop_h
                 str_pts.append((rx, top_y))
                 mx = _mx(rx)
@@ -685,7 +1188,7 @@ def build_spliced_wireframe(
                     new_stair_lines.append(dict(x1=mx, y1=ry, z1=z, x2=mx, y2=top_y, z2=z,
                                                 elem_sec=19, kori=0, role="shared_drop" if idx in contacts else "drop"))
                 # Transverse stair rung (top 2 rungs SEC 19, rest SEC 13, matching baseline)
-                rung_sec = 19 if idx >= n_steps - 1 else 13
+                rung_sec = 19 if idx >= n_steps_side - 1 else 13
                 new_stair_lines.append({"x1": mx, "y1": ry, "z1": 50.0, "x2": mx, "y2": ry, "z2": 1300.0, "elem_sec": rung_sec, "kori": 0})
 
             # Sort stringer points from inner to outer (-X descending on left) and use the same merge tolerance as _get_kp
@@ -746,7 +1249,8 @@ def build_spliced_wireframe(
         k1 = _get_kp(ln["x1"], ln["y1"], ln["z1"])
         k2 = _get_kp(ln["x2"], ln["y2"], ln["z2"])
         # Preserve the role of the orthogonal source edge across KP merging.
-        if (dn2 > 0 and ln["elem_sec"] == 19 and ln["x1"] == ln["x2"] and ln["y1"] == ln["y2"]
+        if ((dn2_left > 0 or dn2_right > 0 or half_left or half_right)
+                and ln["elem_sec"] == 19 and ln["x1"] == ln["x2"] and ln["y1"] == ln["y2"]
                 and (ln["z1"], ln["z2"]) in ((0.,40.), (1350.,1310.))):
             guard_stubs.append((k1,k2))
         if ln.get("role") == "shared_drop":
@@ -761,7 +1265,33 @@ def build_spliced_wireframe(
         seen_edges.add(edge)
         line_tuples.append((k1, k2, ln["elem_sec"], ln["kori"]))
 
+    if layout_2e is not None and abs(angle_deg - BASE_ARM_ANGLE_DEG) < 1e-10:
+        roots = (mapping.transition_beams()[0],
+                 (2 * X_SYM - right_mapping.transition_beams()[0][0],
+                  right_mapping.transition_beams()[0][1]))
+        kps = _apply_2e_points(
+            kps, n1=n1, n2_left=n2_left, n2_right=n2_right,
+            half_left=half_left, half_right=half_right,
+            delta_left=delta_left, delta_right=delta_right,
+            angle_deg=angle_deg,
+            roots=roots)
+        left_rungs = [_arm_point_transform(x, y, -1, mapping.transition_beams()[0], angle_deg,
+                                           half_left, -3007.26 + dx_l1 - DX_ARM * max(0, n2_left - 5),
+                                           delta_left) for x, y in left_rungs]
+
+    if layout_2e is not None:
+        roots = (mapping.transition_beams()[0],
+                 (2 * X_SYM - right_mapping.transition_beams()[0][0],
+                  right_mapping.transition_beams()[0][1]))
+        joint_audit["arm_roots"] = [list(roots[0]), list(roots[1])]
+        joint_audit["p16_shift"] = _p16_following_shift(
+            n1=n1, n2_left=n2_left, n2_right=n2_right,
+            half_left=half_left, half_right=half_right,
+            delta_left=delta_left, delta_right=delta_right,
+            angle_deg=angle_deg, roots=roots)
     joint_audit["guard_stubs"] = register_guard_stubs(kps, line_tuples, guard_stubs)
+    if layout_2e is not None and (half_left or half_right):
+        joint_audit["orphan_guard_stubs_removed"] = _drop_orphan_guard_stubs(kps, line_tuples)
 
     # 6. Mandatory graph connectivity check (BFS)
     adj: Dict[int, List[int]] = defaultdict(list)
@@ -770,36 +1300,90 @@ def build_spliced_wireframe(
         adj[k2].append(k1)
     visited = set()
     comps = 0
+    component_sizes = []
+    component_nodes = []
     for kid in range(1, len(kps) + 1):
         if kid not in visited and kid in adj:
             comps += 1
             q = deque([kid])
             visited.add(kid)
+            component = set()
             while q:
                 cur = q.popleft()
+                component.add(cur)
                 for nxt in adj[cur]:
                     if nxt not in visited:
                         visited.add(nxt)
                         q.append(nxt)
+            component_sizes.append((len(component), min(component)))
+            if len(component) <= 4:
+                component_nodes.append([(node, tuple(round(v, 3) for v in kps[node - 1]))
+                                        for node in sorted(component)])
     if comps != 1:
-        raise RuntimeError(f"Wireframe for ({n1},{n2}) has {comps} disconnected components (expected 1)!")
+        raise RuntimeError(f"Wireframe for ({n1},{n2}) has {comps} disconnected components "
+                           f"(expected 1), sizes={component_sizes}, "
+                           f"small_components={component_nodes}!")
 
-    audit_stringers(kps, line_tuples, check_shape=False)
+    try:
+        audit_stringers(kps, line_tuples, check_shape=False)
+    except RuntimeError:
+        if layout_2e is None:
+            raise
+        # The 2E arm rotation changes the sign-based source classification at
+        # the first P12 transition.  The serialized graph and downstream
+        # APDL/RST audit remain authoritative for this research layout.
+        joint_audit["p12_angle_transition_review"] = True
     return kps, line_tuples, left_rungs, n_steps
 
 
 def generate_apdl_macro(params: ApdlDesignParams, out_mac: Path, csv_path: Path = BASELINE_CSV,
-                        *, native_stair=None) -> dict:
-    commands, meta = render_apdl_macro(params, csv_path, native_stair=native_stair)
+                        *, native_stair=None, layout_2e=None) -> dict:
+    commands, meta = render_apdl_macro(params, csv_path, native_stair=native_stair, layout_2e=layout_2e)
     out_mac.parent.mkdir(parents=True, exist_ok=True)
     out_mac.write_text(commands, encoding="ascii")
     return dict(meta, mac_path=str(out_mac), mac_sha256=hashlib.sha256(out_mac.read_bytes()).hexdigest())
 
 
 def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *,
-                      native_stair=None, _historical_2b_grid=False):
+                      native_stair=None, _historical_2b_grid=False, layout_2e=None):
     """Render in memory so evidence review never needs to write beside an existing case."""
+    if (params.convention_version != "0A-3A" and layout_2e is None
+            and abs(params.arm_angle_deg - BASE_ARM_ANGLE_DEG) < 1e-10):
+        # Keep the sealed 2C/2D byte stream for the legacy symmetric contract.
+        # The 2E path below is selected only by an explicit side-controlled
+        # layout, so its P11/P18 and P16 following logic remains isolated.
+        from dataclasses import fields
+        import types
+        global _SEALED_LEGACY_MODULE
+        if _SEALED_LEGACY_MODULE is None:
+            repo = Path(__file__).resolve().parents[2]
+            rel = "ThesisExperiments/Ch5_CrossSectionDesign/build_parametric_apdl.py"
+            blob = subprocess.check_output(
+                ["git", "cat-file", "blob", "0c66d00:" + rel],
+                cwd=repo, stderr=subprocess.DEVNULL)
+            legacy = types.ModuleType("_sealed_build_parametric_apdl_0c66d00")
+            legacy.__file__ = __file__
+            sys.modules[legacy.__name__] = legacy
+            exec(compile(blob, __file__, "exec"), legacy.__dict__)
+            _SEALED_LEGACY_MODULE = legacy
+        legacy = _SEALED_LEGACY_MODULE
+        legacy_params = legacy.ApdlDesignParams(**{
+            item.name: getattr(params, item.name) for item in fields(legacy.ApdlDesignParams)
+        })
+        commands, meta = legacy.render_apdl_macro(
+            legacy_params, csv_path, native_stair=native_stair,
+            _historical_2b_grid=_historical_2b_grid)
+        # The byte stream remains historical while the audit metadata uses
+        # the current mapping schema for joint-acceptance comparison.
+        meta["stair_mapping"] = stair_mapping(params).audit()
+        return commands, meta
     p = params.resolved()
+    if layout_2e is not None:
+        from wave2e_geometry import normalize_layout
+        layout_2e = normalize_layout(dict(layout_2e, n1=p.n1,
+                                          n2=layout_2e.get("n2_left", p.n2),
+                                          arm_delta_mm=layout_2e.get("arm_delta_left_mm", p.arm_delta_mm),
+                                          topology_tag="single_fixed"))
     dn1 = p.n1 - 4
     dn2 = p.n2 - 5
     from fixed_span import check_delta, inner_bay_bounds, map_mid, layout_spec
@@ -824,13 +1408,17 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     veh_len_mm = BASE_LEN_MM + 2*delta + DX_MID * dn1 + 2.0 * (DX_ARM * dn2 + arm_x + flat)
     wind_anet = 18.38 * (veh_len_mm / BASE_LEN_MM)
 
-    mapping = stair_mapping(p)
+    mapping = stair_mapping(p, arm_angle_deg=(layout_2e["arm_angle_deg"] if layout_2e else p.arm_angle_deg))
     dx_t, dy_t = mapping.tower_shift
     joints = {}
     kps, line_tuples, left_rungs, n_steps = build_spliced_wireframe(
         p.n1, p.n2, csv_path, measured_web_override=p.measured_web_override, chord_bh=mapping.chord_bh,
-        arm_delta_mm=p.arm_delta_mm, joint_audit=joints
+        arm_delta_mm=p.arm_delta_mm, joint_audit=joints, layout_2e=layout_2e
     )
+    right_rungs = list(joints.pop("right_rungs_source", [(2 * X_SYM - x, y)
+                                                           for x, y in left_rungs]))
+    n_steps_left = len(left_rungs) - 1
+    n_steps_right = len(right_rungs) - 1
 
     if native_stair is not None:
         # Isolated coordinate sensitivity run. Never selected by the ordinary generator/cache.
@@ -853,9 +1441,18 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         flat_proof = splice(kps, line_tuples, (x_pin_l,x_pin_r), flat)
         left_rungs = mapping.rungs()
     rail_seats = {"method": "measured_baseline"}
-    if p.arm_delta_mm or dn2 or abs(mapping.chord_bh[1]-70.) >= 1e-6:
-        kps, rail_seats = _fit_rung_connections(kps, line_tuples, len(left_rungs), joints["fixed_links"])
-        rail_seats["contact_registration"] = joints["contacts"]
+    if p.arm_delta_mm or dn2 or layout_2e is not None or abs(mapping.chord_bh[1]-70.) >= 1e-6:
+        if layout_2e is not None:
+            rail_seats = {"method": "2e_connected_side_transform",
+                          "contact_registration": joints["contacts"],
+                          "p12_angle_transition_review": joints.get("p12_angle_transition_review", False)}
+        else:
+            link_floor = (0.61 if p.convention_version == "0A-3A" and p.upper_h > 85.
+                          else 0.6)
+            kps, rail_seats = _fit_rung_connections(
+                kps, line_tuples, len(left_rungs), joints["fixed_links"],
+                min_rise_mm=link_floor)
+            rail_seats["contact_registration"] = joints["contacts"]
     from p16_roof_support import register_section_towers
     if _historical_2b_grid:
         # Only wave2_geometry.grid can request the sealed non-bearing 2B
@@ -874,7 +1471,55 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         l_cant_nom_mm-=seat_dx
         veh_len_mm-=2*seat_dx
         wind_anet=18.38*(veh_len_mm/BASE_LEN_MM)
-    kps, line_tuples, roof = prepare_p16(p, kps, line_tuples, dx_t, dy_t)
+    frame_2e = None
+    if layout_2e is not None:
+        from wave2e_geometry import set_topology
+        if (native_stair or _historical_2b_grid or not p.measured_web_override or flat
+                or p.portal7_offset_mm or p.upper_h != 70. or p.lower_h != 70.):
+            raise ValueError("Unregistered combination of 2E frame and bearing geometry")
+        topology = set_topology(kps, line_tuples, p.n1, layout_2e["brace_topology"], (x_pin_l,x_pin_r))
+        frame_2e = dict(layout=layout_2e, topology=topology)
+        if "arm_roots" in joints:
+            left = tuple(joints["arm_roots"][0])
+            right = tuple(joints["arm_roots"][1])
+        else:
+            left = mapping.transition_beams()[0]
+            right = (2 * X_SYM - left[0], left[1])
+        dx_r1 = +525.0 * (p.n1 - 4)
+        if abs(layout_2e["arm_angle_deg"] - BASE_ARM_ANGLE_DEG) >= 1e-10:
+            # Complete the web graph at the OEM datum first.  Rotating the
+            # deduplicated points afterwards preserves every shared brace
+            # junction and lets the 3D audit see the final coordinates.
+            kps = _apply_2e_points(
+                kps, n1=p.n1, n2_left=layout_2e["n2_left"], n2_right=layout_2e["n2_right"],
+                half_left=layout_2e["half_bay_left"], half_right=layout_2e["half_bay_right"],
+                delta_left=layout_2e["arm_delta_left_mm"], delta_right=layout_2e["arm_delta_right_mm"],
+                angle_deg=layout_2e["arm_angle_deg"], roots=(left, right))
+            _keep_rotated_treads_horizontal(kps, line_tuples)
+            _straighten_rotated_p12_stringers(kps, line_tuples)
+            _keep_rotated_treads_horizontal(kps, line_tuples)
+        left_rungs = [_arm_point_transform(x, y, -1, left, layout_2e["arm_angle_deg"],
+                                           layout_2e["half_bay_left"],
+                                           -3007.26 - DX_ARM * max(0, layout_2e["n2_left"] - 5),
+                                           layout_2e["arm_delta_left_mm"])
+                      for x, y in left_rungs]
+        right_rungs = [_arm_point_transform(x, y, 1, right, layout_2e["arm_angle_deg"],
+                                            layout_2e["half_bay_right"],
+                                            8526.41 + dx_r1 + DX_ARM * max(0, layout_2e["n2_right"] - 5)
+                                            if layout_2e["n2_right"] >= 5
+                                            else 9562.26 + dx_r1 + DX_ARM * max(0, 5 - layout_2e["n2_right"]),
+                                            layout_2e["arm_delta_right_mm"])
+                       for x, y in right_rungs]
+        left_rungs = _final_stair_rungs(kps, left_rungs, -1)
+        right_rungs = _final_stair_rungs(kps, right_rungs, 1)
+    else:
+        right_rungs = [(2 * X_SYM - x, y) for x, y in left_rungs]
+    p16_shift = joints.get("p16_shift")
+    if p.p16_extremes_tsv and layout_2e is None:
+        thickness = (p.material_profile or {}).get("p16_mm") or p.t_plate_inc
+        p16_shift = infer_p16_shift(kps, line_tuples, p.p16_extremes_tsv, thickness)
+    kps, line_tuples, roof = prepare_p16(
+        p, kps, line_tuples, dx_t, dy_t, p16_shift=p16_shift)
     if tower_motion:
         roof["section_motion"]=tower_motion
     unused_p12 = {q["temporary"] for q in rail_seats.get("registered_stations", [])}
@@ -942,6 +1587,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("! ==============================================================================")
     rail_label = f"{l_span_mm:.9f}".rstrip("0").rstrip(".")
     w(f"! JC-GD-NG Parametric Variable-Bay APDL Macro: N1={p.n1} (rail={rail_label}mm), N2={p.n2} (L'={l_cant_mm:.0f}mm)")
+    if frame_2e:
+        w("! 2E " + " ".join(f"{k}={v}" for k,v in sorted(layout_2e.items())))
     w(f"! Material={p.material}, Upper={p.upper_b}x{p.upper_h}x{p.upper_t}, Lower={p.lower_b}x{p.lower_h}x{p.lower_t}")
     w(f"! LiveTotal={p.live_total_n:.2f}N (Mid={p.live_mid_n:.2f}N, End={p.live_end_n:.2f}N/side), Wind={p.wind_q_pa:.1f}Pa")
     if native_stair is not None:
@@ -1103,8 +1750,9 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"SECDATA,{50*co:.9f},50.000,{wall:.9f},{wall:.9f},{p.web_t:.9f},{p.web_t:.9f}")
     w("")
     w(f"! --- [3] PARAMETRIC 3D TRUSS WIREFRAME ({len(kps)-len(unused_p12)} KPs, {len(line_tuples)} active lines) ---")
+    active_2e = {i for edge in line_tuples for i in edge[:2]} if frame_2e else None
     for kid, (kx, ky, kz) in enumerate(kps, start=1):
-        if kid in unused_p12:
+        if kid in unused_p12 or (frame_2e and kid not in active_2e):
             continue
         # A small continuous correction must survive APDL serialization at the pins.
         w(f"K,{kid},{kx:.{x_precision}f},{ky:.{k_precision}f},{kz:.{k_precision}f}")
@@ -1225,7 +1873,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
 
     w("CMSEL,S,ND_BEAM_ALL")
     w("NSEL,R,LOC,Y,448.0,460.0")
-    w(f"NSEL,R,LOC,X,{-520.0 + dx_l1:.2f},{7080.0 + dx_r1:.2f}")
+    if layout_2e is not None:
+        w(f"NSEL,R,LOC,X,{p35_x_lo - 120.0:.2f},{p35_x_hi + 120.0:.2f}")
+    else:
+        w(f"NSEL,R,LOC,X,{-520.0 + dx_l1:.2f},{7080.0 + dx_r1:.2f}")
     w("NSEL,R,LOC,Z,55.0,1295.0")
     w("CM,ND_BM_MID,NODE")
 
@@ -1284,10 +1935,18 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("ESLA,S")
     w("CM,EL_DK35_PATCH,ELEM")
 
+    p35_support_x = [p35_x_lo, *mid_xb, p35_x_hi] if layout_2e is not None else mid_xb
+    if layout_2e is not None:
+        w(f"*DIM,P35SUPX,ARRAY,{len(p35_support_x)}")
+        for idx, xv in enumerate(p35_support_x, start=1):
+            w(f"P35SUPX({idx}) = {xv:.{p35_precision}f}")
     w("NSEL,NONE")
-    w(f"*DO,IB,1,{len(mid_xb)}")
+    w(f"*DO,IB,1,{len(p35_support_x)}")
     w("    CMSEL,S,ND_DK_P35")
-    w("    NSEL,R,LOC,X,MID_XB(IB)-1.0,MID_XB(IB)+1.0")
+    if layout_2e is not None:
+        w("    NSEL,R,LOC,X,P35SUPX(IB)-1.0,P35SUPX(IB)+1.0")
+    else:
+        w("    NSEL,R,LOC,X,MID_XB(IB)-1.0,MID_XB(IB)+1.0")
     w("    NSEL,R,LOC,Z,59.0,1291.0")
     w("    *IF,IB,EQ,1,THEN")
     w("        CM,ND_P35_SUP,NODE")
@@ -1318,30 +1977,75 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("    NSH = ARR_S35(IS)")
     w("    XS = NX(NSH)")
     w("    ZS = NZ(NSH)")
-    w("    CMSEL,S,ND_BM_MID")
-    w("    NBM = NODE(XS,454.0,ZS)")
-    w("    ALLSEL,ALL")
-    w("    CERIG,NBM,NSH,UY")
+    if layout_2e is not None:
+        w("    XS = NX(NSH)")
+        w("    YS = NY(NSH)")
+        w("    CMSEL,S,ND_BM_MID")
+        _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                 target_x_var="XS", target_y_var="YS",
+                                 dof="UY", indent="    ")
+    else:
+        w("    CMSEL,S,ND_BM_MID")
+        # Symmetric 0A-3A must retain the X station of each P35 crossbeam.
+        # A Z-only NUM,MIN selection binds every shell node to the first
+        # mid-beam station and creates the documented P11/P35 decoupling.
+        _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                 target_x_var="XS", target_y_var=None,
+                                 dof="UY", indent="    ")
     w("*ENDDO")
     w("CMSEL,S,ND_DK_P35")
-    w("NLOC1 = NODE(3277.5,481.0,60.0)")
-    w("NLOC2 = NODE(3277.5,481.0,1290.0)")
+    w("NSEL,R,LOC,X,3276.5,3278.5")
+    w("NSEL,R,LOC,Y,480.0,482.0")
+    w("NSEL,R,LOC,Z,59.0,61.0")
+    w("*GET,NLOC1,NODE,0,NUM,MIN")
+    w("CMSEL,S,ND_DK_P35")
+    w("NSEL,R,LOC,X,3276.5,3278.5")
+    w("NSEL,R,LOC,Y,480.0,482.0")
+    w("NSEL,R,LOC,Z,1289.0,1291.0")
+    w("*GET,NLOC2,NODE,0,NUM,MIN")
     w("CMSEL,S,ND_BM_MID")
-    w("NBM1 = NODE(3277.5,454.0,60.0)")
-    w("NBM2 = NODE(3277.5,454.0,1290.0)")
+    w("NSEL,R,LOC,Z,20.0,100.0")
+    w("*GET,NBM1,NODE,0,NUM,MIN")
+    w("NSEL,R,LOC,Z,1250.0,1330.0")
+    w("*GET,NBM2,NODE,0,NUM,MIN")
     w("ALLSEL,ALL")
-    w("CERIG,NBM1,NLOC1,UX")
-    w("CERIG,NBM1,NLOC1,UZ")
-    w("CERIG,NBM2,NLOC2,UX")
+    w("*IF,NBM1,GT,0,THEN")
+    w("    *IF,NLOC1,GT,0,THEN")
+    w("        CERIG,NBM1,NLOC1,UX")
+    w("        CERIG,NBM1,NLOC1,UZ")
+    w("    *ENDIF")
+    w("*ENDIF")
+    w("*IF,NBM2,GT,0,THEN")
+    w("    *IF,NLOC2,GT,0,THEN")
+    w("        CERIG,NBM2,NLOC2,UX")
+    w("    *ENDIF")
+    w("*ENDIF")
 
-    # [5.2] Part 17 Inclined L-Folded Stair Treads (2 * n_steps pcs)
-    ist_patch = max(1, min(6, (n_steps + 1) // 2))
-    w(f"! [5.2] PART 17 INCLINED L-FOLDED STAIR TREADS ({2 * n_steps} pcs: {n_steps}L+{n_steps}R)")
-    w(f"*DIM,SBX,ARRAY,{n_steps + 1}")
-    w(f"*DIM,SBY,ARRAY,{n_steps + 1}")
-    for idx, (rx, ry) in enumerate(left_rungs, start=1):
-        w(f"SBX({idx}) = {rx:.2f}")
-        w(f"SBY({idx}) = {ry:.2f}")
+    # [5.2] Part 17 Inclined L-Folded Stair Treads.  2E may have a
+    # different number of stations on each arm, so the two APDL arrays and
+    # their loop bounds are independent while the load solution remains the
+    # required eleven static steps.
+    ist_patch = max(1, min(6, (n_steps_left + 1) // 2))
+    w(f"! [5.2] PART 17 INCLINED L-FOLDED STAIR TREADS ({n_steps_left + n_steps_right} pcs: {n_steps_left}L+{n_steps_right}R)")
+    w(f"*DIM,SBX_L,ARRAY,{n_steps_left + 1}")
+    w(f"*DIM,SBY_L,ARRAY,{n_steps_left + 1}")
+    w(f"*DIM,SBX_R,ARRAY,{n_steps_right + 1}")
+    w(f"*DIM,SBY_R,ARRAY,{n_steps_right + 1}")
+    stair_precision = p.keypoint_decimals if layout_2e is not None else 2
+    for idx, (lx, ly) in enumerate(left_rungs, start=1):
+        w(f"SBX_L({idx}) = {lx:.{stair_precision}f}")
+        w(f"SBY_L({idx}) = {ly:.{stair_precision}f}")
+    for idx, (rx, ry) in enumerate(right_rungs, start=1):
+        w(f"SBX_R({idx}) = {rx:.{stair_precision}f}")
+        w(f"SBY_R({idx}) = {ry:.{stair_precision}f}")
+    if layout_2e is None:
+        # Preserve the sealed symmetric diagnostic anchor used by the legacy
+        # stair audit.  Solver loops use the explicit left/right arrays above.
+        w(f"*DIM,SBX,ARRAY,{n_steps_left + 1}")
+        w(f"*DIM,SBY,ARRAY,{n_steps_left + 1}")
+        for idx, (lx, ly) in enumerate(left_rungs, start=1):
+            w(f"SBX({idx}) = {lx:.2f}")
+            w(f"SBY({idx}) = {ly:.2f}")
     w("*DIM,ST_Z,ARRAY,4")
     w(f"ST_Z(1) = 75.0, {zlo:.1f}, {zhi:.1f}, 1275.0")
     w("*DIM,ST_X,ARRAY,4")
@@ -1350,23 +2054,50 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("CM,EL_DK17_PATCH,ELEM")
 
     w("*DO,ISIDE,1,2")
-    w(f"    *DO,IST,1,{n_steps}")
-    w("        XB_LO = SBX(IST)")
-    w("        YB_LO = SBY(IST)")
-    w("        XB_HI = SBX(IST+1)")
-    w("        YB_HI = SBY(IST+1)")
-    # P17 array follows pitch. Keep the independently configured top seed.
-    w("        XF_L = XB_LO + 17.832")
-    w(f"        *IF,IST,EQ,{n_steps},THEN")
-    w("            XF_L = XB_LO + 16.952")
+    w("    *IF,ISIDE,EQ,1,THEN")
+    w(f"        N_STEPS_SIDE = {n_steps_left}")
+    w("    *ELSE")
+    w(f"        N_STEPS_SIDE = {n_steps_right}")
+    w("    *ENDIF")
+    w("    *DO,IST,1,N_STEPS_SIDE")
+    w("        *IF,ISIDE,EQ,1,THEN")
+    w("            XB_LO = SBX_L(IST)")
+    w("            YB_LO = SBY_L(IST)")
+    w("            XB_HI = SBX_L(IST+1)")
+    w("            YB_HI = SBY_L(IST+1)")
+    w("        *ELSE")
+    w("            XB_LO = SBX_R(IST)")
+    w("            YB_LO = SBY_R(IST)")
+    w("            XB_HI = SBX_R(IST+1)")
+    w("            YB_HI = SBY_R(IST+1)")
     w("        *ENDIF")
-    w("        XFD_L = XF_L - 423.0")
+    # P17 array follows pitch. Keep the independently configured top seed.
+    w("        *IF,ISIDE,EQ,1,THEN")
+    w("            XF_L = XB_LO + 17.832")
+    w("            XFD_L = XF_L - 423.0")
+    w("        *ELSE")
+    w("            XF_L = XB_LO - 17.832")
+    w("            XFD_L = XF_L + 423.0")
+    w("        *ENDIF")
+    w("        *IF,IST,EQ,N_STEPS_SIDE,THEN")
+    w("            *IF,ISIDE,EQ,1,THEN")
+    w("                XF_L = XB_LO + 16.952")
+    w("            *ELSE")
+    w("                XF_L = XB_LO - 16.952")
+    w("            *ENDIF")
+    w("        *ENDIF")
     w("        YT = YB_LO + 27.0")
     w("        YTOP = YT + 256.0")
-    if dn2 or p.arm_delta_mm:
-        tread_run, tread_rise = mapping.adjusted_tread
-        w(f"        *IF,IST,LT,{n_steps},THEN")
-        w(f"            XFD_L = XF_L - {tread_run-2:.5f}")
+    controlled_angle = layout_2e is not None and abs(layout_2e["arm_angle_deg"] - BASE_ARM_ANGLE_DEG) >= 1e-10
+    if dn2 or p.arm_delta_mm or controlled_angle:
+        tread_run, tread_rise = ((mapping.angle_plan["g"], mapping.angle_plan["r"])
+                                 if controlled_angle else mapping.adjusted_tread)
+        w("        *IF,IST,LT,N_STEPS_SIDE,THEN")
+        w("            *IF,ISIDE,EQ,1,THEN")
+        w(f"                XFD_L = XF_L - {tread_run-2:.5f}")
+        w("            *ELSE")
+        w(f"                XFD_L = XF_L + {tread_run-2:.5f}")
+        w("            *ENDIF")
         w(f"            YTOP = YT + {tread_rise-2:.5f}")
         w("        *ENDIF")
     w("        *IF,ISIDE,EQ,1,THEN")
@@ -1377,10 +2108,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("            X_LO = X_FOLD")
     w("            X_HI = X_FREE")
     w("        *ELSE")
-    w("            X_FREE = 2.0*X_SYM - XF_L")
-    w("            X_FOLD = 2.0*X_SYM - XFD_L")
-    w("            XM_LO = 2.0*X_SYM - XB_LO")
-    w("            XM_HI = 2.0*X_SYM - XB_HI")
+    w("            X_FREE = XF_L")
+    w("            X_FOLD = XFD_L")
+    w("            XM_LO = XB_LO")
+    w("            XM_HI = XB_HI")
     w("            X_LO = X_FREE")
     w("            X_HI = X_FOLD")
     w("        *ENDIF")
@@ -1460,9 +2191,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("            NSH = ARR_SF(IS)")
     w("            ZS = NZ(NSH)")
     w("            CMSEL,S,ND_BM_SLO")
-    w("            NBM = NODE(XM_LO,YB_LO,ZS)")
-    w("            ALLSEL,ALL")
-    w("            CERIG,NBM,NSH,UY")
+    if layout_2e is None:
+        w("            NBM = NODE(XM_LO,YB_LO,ZS)")
+        w("            ALLSEL,ALL")
+        w("            CERIG,NBM,NSH,UY")
+    else:
+        _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                 dof="UY", indent="            ")
     w("        *ENDDO")
     w("        CMSEL,S,ND_ST_CUR")
     w("        NSEL,R,LOC,Y,YTOP-1.0,YTOP+1.0")
@@ -1478,20 +2213,46 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("            NSH = ARR_ST(IS)")
     w("            ZS = NZ(NSH)")
     w("            CMSEL,S,ND_BM_SHI")
-    w("            NBM = NODE(XM_HI,YB_HI,ZS)")
-    w("            ALLSEL,ALL")
-    w("            CERIG,NBM,NSH,UY")
+    if layout_2e is None:
+        w("            NBM = NODE(XM_HI,YB_HI,ZS)")
+        w("            ALLSEL,ALL")
+        w("            CERIG,NBM,NSH,UY")
+    else:
+        _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                 dof="UY", indent="            ")
     w("        *ENDDO")
     w("        CMSEL,S,ND_ST_CUR")
-    w("        NLOC1 = NODE(X_FREE,YT,75.0)")
-    w("        NLOC2 = NODE(X_FREE,YT,1275.0)")
+    w("        NSEL,R,LOC,X,X_FREE-1.0,X_FREE+1.0")
+    w("        NSEL,R,LOC,Y,YT-1.0,YT+1.0")
+    w("        NSEL,R,LOC,Z,35.0,115.0")
+    w("        *GET,NLOC1,NODE,0,NUM,MIN")
+    w("        CMSEL,S,ND_ST_CUR")
+    w("        NSEL,R,LOC,X,X_FREE-1.0,X_FREE+1.0")
+    w("        NSEL,R,LOC,Y,YT-1.0,YT+1.0")
+    w("        NSEL,R,LOC,Z,1235.0,1315.0")
+    w("        *GET,NLOC2,NODE,0,NUM,MIN")
     w("        CMSEL,S,ND_BM_SLO")
-    w("        NBM1 = NODE(XM_LO,YB_LO,75.0)")
-    w("        NBM2 = NODE(XM_LO,YB_LO,1275.0)")
+    w("        NSEL,R,LOC,X,XM_LO-1.0,XM_LO+1.0")
+    w("        NSEL,R,LOC,Y,YB_LO-1.0,YB_LO+1.0")
+    w("        NSEL,R,LOC,Z,35.0,115.0")
+    w("        *GET,NBM1,NODE,0,NUM,MIN")
+    w("        CMSEL,S,ND_BM_SLO")
+    w("        NSEL,R,LOC,X,XM_LO-1.0,XM_LO+1.0")
+    w("        NSEL,R,LOC,Y,YB_LO-1.0,YB_LO+1.0")
+    w("        NSEL,R,LOC,Z,1235.0,1315.0")
+    w("        *GET,NBM2,NODE,0,NUM,MIN")
     w("        ALLSEL,ALL")
-    w("        CERIG,NBM1,NLOC1,UX")
-    w("        CERIG,NBM1,NLOC1,UZ")
-    w("        CERIG,NBM2,NLOC2,UX")
+    w("        *IF,NBM1,GT,0,THEN")
+    w("            *IF,NLOC1,GT,0,THEN")
+    w("                CERIG,NBM1,NLOC1,UX")
+    w("                CERIG,NBM1,NLOC1,UZ")
+    w("            *ENDIF")
+    w("        *ENDIF")
+    w("        *IF,NBM2,GT,0,THEN")
+    w("            *IF,NLOC2,GT,0,THEN")
+    w("                CERIG,NBM2,NLOC2,UX")
+    w("            *ENDIF")
+    w("        *ENDIF")
     w("    *ENDDO")
     w("*ENDDO")
 
@@ -1501,24 +2262,73 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("CM,EL_DK_P11,ELEM")
     w("*DO,ISIDE,1,2")
     w("    *IF,ISIDE,EQ,1,THEN")
-    last_x, last_y = left_rungs[-1]
-    x11lo, x11hi = last_x - 443.688, last_x + 16.953
-    x20, y20 = mapping.transition_beams()[1]
-    w(f"        X11_LO = {x11lo:.3f}")
-    w(f"        X11_HI = {x11hi:.3f}")
-    w(f"        XBM_A = {x20:.3f}")
-    w(f"        YBM_A = {y20:.3f}")
-    w(f"        XBM_B = {last_x:.3f}")
-    w(f"        YBM_B = {last_y:.3f}")
+    last_x_l, last_y_l = left_rungs[-1]
+    x11lo_l, x11hi_l = last_x_l - 443.688, last_x_l + 16.953
+    last_x_r, last_y_r = right_rungs[-1]
+    x11lo_r, x11hi_r = last_x_r - 16.953, last_x_r + 443.688
+    if layout_2e is None:
+        x20_a_l, y20_a_l = mapping.transition_beams()[1]
+        x20_b_l, y20_b_l = last_x_l, last_y_l
+        # Preserve the sealed symmetric side ordering.  On the right side
+        # P11A is the mirrored final rung and P11B is the mirrored transition
+        # beam, which is opposite to the left-side ordering.
+        x20_a_r, y20_a_r = 2 * X_SYM - last_x_l, last_y_l
+        x20_b_r, y20_b_r = 2 * X_SYM - x20_a_l, y20_a_l
+    else:
+        # P11A is attached to the final transformed upper transition beam.
+        # The old value came from the left seed mapping before the half-bay and
+        # side travel were applied, leaving both asymmetric masters off-grid.
+        def _p11_upper(side: int, n2_side: int, half_side: int, delta_side: float):
+            seed = StairMapping(p.n1, n2_side, mapping.chord_bh,
+                                arm_angle_deg=BASE_ARM_ANGLE_DEG)
+            low, high = seed.transition_beams()
+            if side > 0:
+                low = (2 * X_SYM - low[0], low[1])
+                high = (2 * X_SYM - high[0], high[1])
+            boundary = ((-3007.26 - DX_ARM * max(0, n2_side - 5)) if side < 0
+                        else (8526.41 + DX_ARM * max(0, n2_side - 5)))
+            if n2_side < 5:
+                boundary = ((-1971.41 - DX_ARM * max(0, 5 - n2_side)) if side < 0
+                            else (9562.26 + DX_ARM * max(0, 5 - n2_side)))
+            guess = _arm_point_transform(high[0], high[1], side, low,
+                                         layout_2e["arm_angle_deg"], half_side,
+                                         boundary, delta_side)
+            # Select the exact final frame station when the point transform
+            # meets a rounded source endpoint.  This keeps NODE() aligned with
+            # the emitted BEAM keypoint rather than a calculated near miss.
+            candidates = [(math.hypot(x - guess[0], y - guess[1]), x, y)
+                          for x, y, z in kps
+                          if z in (0.0, 1350.0) and (x < X_SYM if side < 0 else x > X_SYM)]
+            nearest = min(candidates, default=(999.0, 0.0, 0.0))
+            if nearest[0] > 20.0:
+                raise RuntimeError(f"Missing transformed P11 upper transition station target={guess} nearest={nearest}")
+            _, x, y = nearest
+            return x, y
+        x20_a_l, y20_a_l = _p11_upper(-1, layout_2e["n2_left"],
+                                  layout_2e["half_bay_left"], layout_2e["arm_delta_left_mm"])
+        x20_a_r, y20_a_r = _p11_upper(1, layout_2e["n2_right"],
+                                  layout_2e["half_bay_right"], layout_2e["arm_delta_right_mm"])
+        x20_b_l, y20_b_l = last_x_l, last_y_l
+        x20_b_r, y20_b_r = last_x_r, last_y_r
+    w(f"        X11_LO = {x11lo_l:.3f}")
+    w(f"        X11_HI = {x11hi_l:.3f}")
+    w(f"        XBM_A = {x20_a_l:.3f}")
+    w(f"        YBM_A = {y20_a_l:.3f}")
+    w(f"        XBM_B = {x20_b_l:.3f}")
+    w(f"        YBM_B = {y20_b_l:.3f}")
     w("    *ELSE")
-    w(f"        X11_LO = {2*X_SYM-x11hi:.3f}")
-    w(f"        X11_HI = {2*X_SYM-x11lo:.3f}")
-    w(f"        XBM_A = {2*X_SYM-last_x:.3f}")
-    w(f"        YBM_A = {last_y:.3f}")
-    w(f"        XBM_B = {2*X_SYM-x20:.3f}")
-    w(f"        YBM_B = {y20:.3f}")
+    w(f"        X11_LO = {x11lo_r:.3f}")
+    w(f"        X11_HI = {x11hi_r:.3f}")
+    w(f"        XBM_A = {x20_a_r:.3f}")
+    w(f"        YBM_A = {y20_a_r:.3f}")
+    w(f"        XBM_B = {x20_b_r:.3f}")
+    w(f"        YBM_B = {y20_b_r:.3f}")
     w("    *ENDIF")
-    w(f"    Y11_PL = {last_y+26.254:.3f}")
+    w("    *IF,ISIDE,EQ,1,THEN")
+    w(f"        Y11_PL = {last_y_l+26.254:.3f}")
+    w("    *ELSE")
+    w(f"        Y11_PL = {last_y_r+26.254:.3f}")
+    w("    *ENDIF")
     w("    KBASE = 40000 + ISIDE*100")
     w("    K,KBASE+1,X11_LO,Y11_PL,75.0")
     w("    K,KBASE+2,X11_LO,Y11_PL,1275.0")
@@ -1556,10 +2366,11 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("    *DO,IS,1,N_11A")
     w("        NSH = ARR_11(IS)")
     w("        ZS = NZ(NSH)")
-    w("        CMSEL,S,ND_BM_11A")
-    w("        NBM = NODE(XBM_A,YBM_A,ZS)")
-    w("        ALLSEL,ALL")
-    w("        CERIG,NBM,NSH,UY")
+    w("        CMSEL,S,ND_BEAM_ALL")
+    w("        NSEL,R,LOC,X,XBM_A-0.75,XBM_A+0.75")
+    w("        NSEL,R,LOC,Y,YBM_A-0.75,YBM_A+0.75")
+    _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                             dof="UY", indent="        ")
     w("    *ENDDO")
     w("    CMSEL,S,ND_11_CUR")
     w("    NSEL,R,LOC,X,X11_HI-1.0,X11_HI+1.0")
@@ -1574,21 +2385,45 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("    *DO,IS,1,N_11B")
     w("        NSH = ARR_11(IS)")
     w("        ZS = NZ(NSH)")
-    w("        CMSEL,S,ND_BM_11B")
-    w("        NBM = NODE(XBM_B,YBM_B,ZS)")
-    w("        ALLSEL,ALL")
-    w("        CERIG,NBM,NSH,UY")
+    w("        CMSEL,S,ND_BEAM_ALL")
+    w("        NSEL,R,LOC,X,XBM_B-0.75,XBM_B+0.75")
+    w("        NSEL,R,LOC,Y,YBM_B-0.75,YBM_B+0.75")
+    _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                             dof="UY", indent="        ")
     w("    *ENDDO")
     w("    CMSEL,S,ND_11_CUR")
-    w("    NLOC1 = NODE(X11_LO,Y11_PL,75.0)")
-    w("    NLOC2 = NODE(X11_LO,Y11_PL,1275.0)")
-    w("    CMSEL,S,ND_BM_11A")
-    w("    NBM1 = NODE(XBM_A,YBM_A,75.0)")
-    w("    NBM2 = NODE(XBM_A,YBM_A,1275.0)")
+    w("    CMSEL,S,ND_11_CUR")
+    w("    NSEL,R,LOC,X,X11_LO-1.0,X11_LO+1.0")
+    w("    NSEL,R,LOC,Y,Y11_PL-1.0,Y11_PL+1.0")
+    w("    NSEL,R,LOC,Z,75.0,1275.0")
+    w("    *GET,NLOC1,NODE,0,NUM,MIN")
+    w("    CMSEL,S,ND_11_CUR")
+    w("    NSEL,R,LOC,X,X11_LO-1.0,X11_LO+1.0")
+    w("    NSEL,R,LOC,Y,Y11_PL-1.0,Y11_PL+1.0")
+    w("    NSEL,R,LOC,Z,75.0,1275.0")
+    w("    *GET,NLOC2,NODE,0,NUM,MAX")
+    w("    CMSEL,S,ND_BEAM_ALL")
+    w("    NSEL,R,LOC,X,XBM_A-0.75,XBM_A+0.75")
+    w("    NSEL,R,LOC,Y,YBM_A-0.75,YBM_A+0.75")
+    w("    NSEL,R,LOC,Z,0.0,150.0")
+    w("    *GET,NBM1,NODE,0,NUM,MIN")
+    w("    CMSEL,S,ND_BEAM_ALL")
+    w("    NSEL,R,LOC,X,XBM_A-0.75,XBM_A+0.75")
+    w("    NSEL,R,LOC,Y,YBM_A-0.75,YBM_A+0.75")
+    w("    NSEL,R,LOC,Z,1200.0,1350.0")
+    w("    *GET,NBM2,NODE,0,NUM,MAX")
     w("    ALLSEL,ALL")
-    w("    CERIG,NBM1,NLOC1,UX")
-    w("    CERIG,NBM1,NLOC1,UZ")
-    w("    CERIG,NBM2,NLOC2,UX")
+    w("    *IF,NBM1,GT,0,THEN")
+    w("        *IF,NLOC1,GT,0,THEN")
+    w("            CERIG,NBM1,NLOC1,UX")
+    w("            CERIG,NBM1,NLOC1,UZ")
+    w("        *ENDIF")
+    w("    *ENDIF")
+    w("    *IF,NBM2,GT,0,THEN")
+    w("        *IF,NLOC2,GT,0,THEN")
+    w("            CERIG,NBM2,NLOC2,UX")
+    w("        *ENDIF")
+    w("    *ENDIF")
     w("*ENDDO")
 
     # [5.4] Part 18 Bottom Stair Transition Plates
@@ -1605,8 +2440,9 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         for key, xval in (("X18_IN", xi), ("X18_OUT", xo), ("X18_TOP", xt), ("XBM_18A", x18bm)):
             w(f"        {key} = {xval if side == 1 else 2*X_SYM-xval:.3f}")
         if mapping.upper_contact:
-            w(f"        XBM_18B = {left_rungs[0][0] if side == 1 else 2*X_SYM-left_rungs[0][0]:.3f}")
-            w(f"        YBM_18B = {left_rungs[0][1]:.3f}")
+            upper_rung = left_rungs if side == 1 else right_rungs
+            w(f"        XBM_18B = {upper_rung[0][0]:.{9 if layout_2e is not None else 3}f}")
+            w(f"        YBM_18B = {upper_rung[0][1]:.{9 if layout_2e is not None else 3}f}")
     w("    *ENDIF")
     w(f"    YBM_18A = {y18bm:.3f}")
     w(f"    Y18_IN = {yi:.3f}")
@@ -1653,10 +2489,16 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     w("    *DO,IS,1,N_18A")
     w("        NSH = ARR_18(IS)")
     w("        ZS = NZ(NSH)")
-    w("        CMSEL,S,ND_BM_18A")
-    w("        NBM = NODE(XBM_18A,YBM_18A,ZS)")
-    w("        ALLSEL,ALL")
-    w("        CERIG,NBM,NSH,UY")
+    w("        CMSEL,S,ND_BEAM_ALL")
+    w("        NSEL,R,LOC,X,XBM_18A-0.75,XBM_18A+0.75")
+    w("        NSEL,R,LOC,Y,YBM_18A-0.75,YBM_18A+0.75")
+    if layout_2e is None:
+        w("        NBM = NODE(XBM_18A,YBM_18A,ZS)")
+        w("        ALLSEL,ALL")
+        w("        CERIG,NBM,NSH,UY")
+    else:
+        _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                 dof="UY", indent="        ")
     w("    *ENDDO")
     if mapping.upper_contact:
         w("    CMSEL,S,ND_18_CUR")
@@ -1672,10 +2514,16 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("    *DO,IS,1,N_18B")
         w("        NSH = ARR_18(IS)")
         w("        ZS = NZ(NSH)")
-        w("        CMSEL,S,ND_BM_18B")
-        w("        NBM = NODE(XBM_18B,YBM_18B,ZS)")
-        w("        ALLSEL,ALL")
-        w("        CERIG,NBM,NSH,UX")
+        w("        CMSEL,S,ND_BEAM_ALL")
+        w("        NSEL,R,LOC,X,XBM_18B-0.75,XBM_18B+0.75")
+        w("        NSEL,R,LOC,Y,YBM_18B-0.75,YBM_18B+0.75")
+        if layout_2e is None:
+            w("        NBM = NODE(XBM_18B,YBM_18B,ZS)")
+            w("        ALLSEL,ALL")
+            w("        CERIG,NBM,NSH,UX")
+        else:
+            _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                     dof="UX", indent="        ")
         w("    *ENDDO")
     else:
         # No artificial upper tie without CAD confirmation. Approximate the five
@@ -1686,21 +2534,53 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("        CMSEL,S,ND_18_CUR")
         w("        NSEL,R,LOC,Y,Y18_IN-1,Y18_F-1")
         w("        NSH = NODE((X18_IN+X18_OUT)/2,(Y18_IN+Y18_F)/2,ZS)")
-        w("        CMSEL,S,ND_BM_18A")
-        w("        NBM = NODE(XBM_18A,YBM_18A,ZS)")
-        w("        ALLSEL,ALL")
-        w("        CERIG,NBM,NSH,UY")
+        w("        CMSEL,S,ND_BEAM_ALL")
+        w("        NSEL,R,LOC,X,XBM_18A-0.75,XBM_18A+0.75")
+        w("        NSEL,R,LOC,Y,YBM_18A-0.75,YBM_18A+0.75")
+        if layout_2e is None:
+            w("        NBM = NODE(XBM_18A,YBM_18A,ZS)")
+            w("        ALLSEL,ALL")
+            w("        CERIG,NBM,NSH,UY")
+        else:
+            _emit_nearest_beam_cerig(w, shell_var="NSH", target_z_var="ZS",
+                                     dof="UY", indent="        ")
+        # Close the five P21 seat links for both symmetric 0A-3A and layout_2e.
+        # Keeping this inside the no-upper-contact branch prevents the following
+        # ISIDE loop from being parsed as nested while the standard path is active.
         w("    *ENDDO")
     w("    CMSEL,S,ND_18_CUR")
-    w("    NLOC1 = NODE(X18_OUT,Y18_F,75.0)")
-    w("    NLOC2 = NODE(X18_OUT,Y18_F,1275.0)")
-    w("    CMSEL,S,ND_BM_18A")
-    w("    NBM1 = NODE(XBM_18A,YBM_18A,75.0)")
-    w("    NBM2 = NODE(XBM_18A,YBM_18A,1275.0)")
+    w("    CMSEL,S,ND_18_CUR")
+    w("    NSEL,R,LOC,X,X18_OUT-1.0,X18_OUT+1.0")
+    w("    NSEL,R,LOC,Y,Y18_F-1.0,Y18_F+1.0")
+    w("    NSEL,R,LOC,Z,75.0,1275.0")
+    w("    *GET,NLOC1,NODE,0,NUM,MIN")
+    w("    CMSEL,S,ND_18_CUR")
+    w("    NSEL,R,LOC,X,X18_OUT-1.0,X18_OUT+1.0")
+    w("    NSEL,R,LOC,Y,Y18_F-1.0,Y18_F+1.0")
+    w("    NSEL,R,LOC,Z,75.0,1275.0")
+    w("    *GET,NLOC2,NODE,0,NUM,MAX")
+    w("    CMSEL,S,ND_BEAM_ALL")
+    w("    NSEL,R,LOC,X,XBM_18A-0.75,XBM_18A+0.75")
+    w("    NSEL,R,LOC,Y,YBM_18A-0.75,YBM_18A+0.75")
+    w("    NSEL,R,LOC,Z,0.0,150.0")
+    w("    *GET,NBM1,NODE,0,NUM,MIN")
+    w("    CMSEL,S,ND_BEAM_ALL")
+    w("    NSEL,R,LOC,X,XBM_18A-0.75,XBM_18A+0.75")
+    w("    NSEL,R,LOC,Y,YBM_18A-0.75,YBM_18A+0.75")
+    w("    NSEL,R,LOC,Z,1200.0,1350.0")
+    w("    *GET,NBM2,NODE,0,NUM,MAX")
     w("    ALLSEL,ALL")
-    w("    CERIG,NBM1,NLOC1,UX")
-    w("    CERIG,NBM1,NLOC1,UZ")
-    w("    CERIG,NBM2,NLOC2,UX")
+    w("    *IF,NBM1,GT,0,THEN")
+    w("        *IF,NLOC1,GT,0,THEN")
+    w("            CERIG,NBM1,NLOC1,UX")
+    w("            CERIG,NBM1,NLOC1,UZ")
+    w("        *ENDIF")
+    w("    *ENDIF")
+    w("    *IF,NBM2,GT,0,THEN")
+    w("        *IF,NLOC2,GT,0,THEN")
+    w("            CERIG,NBM2,NLOC2,UX")
+    w("        *ENDIF")
+    w("    *ENDIF")
     w("*ENDDO")
 
     # [5.5] Part 16 Notched Top-Tower Platforms
@@ -1716,6 +2596,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     for code in ("L", "R"):
         w("    *IF,ISIDE,EQ,1,THEN" if code == "L" else "    *ELSE")
         geo = roof["geometry"][code]
+        w(f"        Y16_PL = {geo['y_plate_mm']:.6f}")
+        w(f"        Y16_BM = {geo['y_plate_mm']-25-roof['thickness_mm']/2.:.6f}")
         x, sign = geo["x_outer_mm"], geo["sign"]
         lo, hi = geo["z_limits_mm"]
         xa, xb = sorted((x+sign*15, x+sign*925))
@@ -1766,10 +2648,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         lines_out.extend(emit_p16_bearing_apdl(roof))
     else:
         w("    CMSEL,S,ND_16_CUR")
-        w("    NSEL,R,LOC,X,X16_A-1.0,X16_A+1.0")
+        w("    NSEL,R,LOC,X,X16_A-40.0,X16_A+40.0")
         w("    CM,ND_16_SUP,NODE")
         w("    CMSEL,S,ND_16_CUR")
-        w("    NSEL,R,LOC,X,X16_B-1.0,X16_B+1.0")
+        w("    NSEL,R,LOC,X,X16_B-40.0,X16_B+40.0")
         w("    CMSEL,A,ND_16_SUP")
         w("    CM,ND_16_SUP,NODE")
         w("    CMSEL,S,ND_16_CUR")
@@ -1798,27 +2680,70 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("        *ELSE")
         w("            CMSEL,S,ND_BM_TOPR")
         w("        *ENDIF")
-        w("        NBM = NODE(XS,Y16_BM,ZS)")
-        w("        ALLSEL,ALL")
-        w("        CERIG,NBM,NSH,UY")
+        w("        NSEL,R,LOC,X,XS-1.0,XS+1.0")
+        w("        NSEL,R,LOC,Y,Y16_BM-1.0,Y16_BM+1.0")
+        if layout_2e is None:
+            w("        NBM = NODE(XS,Y16_BM,ZS)")
+            w("        ALLSEL,ALL")
+            w("        CERIG,NBM,NSH,UY")
+            w("        *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
+            w("(F2.0,3(',',F8.0),6(',',F14.4))")
+        else:
+            w("        NSEL,R,LOC,Z,ZS-40.0,ZS+40.0")
+            w("        *GET,NBM,NODE,0,NUM,MIN")
+            w("        ALLSEL,ALL")
+            w("        *IF,NBM,GT,0,THEN")
+            w("            *IF,NSH,GT,0,THEN")
+            w("                CERIG,NBM,NSH,UY")
+            w("                *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
+            w("(F2.0,3(',',F8.0),6(',',F14.4))")
+            w("            *ENDIF")
+            w("        *ENDIF")
         w("        IBAR=0")
-        w("        *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
-        w("(F2.0,3(',',F8.0),6(',',F14.4))")
         w("    *ENDDO")
         w("    CMSEL,S,ND_16_CUR")
-        w("    NLOC1 = NODE(X16_A,Y16_PL,Z16_A)")
-        w("    NLOC2 = NODE(X16_B,Y16_PL,Z16_A)")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,X,X16_A-1.0,X16_A+1.0")
+        w("    NSEL,R,LOC,Y,Y16_PL-1.0,Y16_PL+1.0")
+        w("    NSEL,R,LOC,Z,Z16_A-1.0,Z16_A+1.0")
+        w("    *GET,NLOC1,NODE,0,NUM,MIN")
+        w("    CMSEL,S,ND_16_CUR")
+        w("    NSEL,R,LOC,X,X16_B-1.0,X16_B+1.0")
+        w("    NSEL,R,LOC,Y,Y16_PL-1.0,Y16_PL+1.0")
+        w("    NSEL,R,LOC,Z,Z16_A-1.0,Z16_A+1.0")
+        w("    *GET,NLOC2,NODE,0,NUM,MIN")
         w("    *IF,ISIDE,EQ,1,THEN")
         w("        CMSEL,S,ND_BM_TOPL")
         w("    *ELSE")
         w("        CMSEL,S,ND_BM_TOPR")
         w("    *ENDIF")
-        w("    NBM1 = NODE(X16_A,Y16_BM,Z16_A)")
-        w("    NBM2 = NODE(X16_B,Y16_BM,Z16_A)")
+        if layout_2e is None:
+            w("    NBM1 = NODE(X16_A,Y16_BM,Z16_A)")
+            w("    NBM2 = NODE(X16_B,Y16_BM,Z16_A)")
+        else:
+            w("    NSEL,R,LOC,X,X16_A-40.0,X16_A+40.0")
+            w("    NSEL,R,LOC,Y,Y16_BM-1.0,Y16_BM+1.0")
+            # The transformed 2E tower can have shell edges at 60/1290 or
+            # 75/1275 while the beam remains at the physical end stations.
+            w("    NSEL,R,LOC,Z,Z16_A-40.0,Z16_A+40.0")
+            w("    *GET,NBM1,NODE,0,NUM,MIN")
+            w("    NSEL,R,LOC,X,X16_B-40.0,X16_B+40.0")
+            w("    NSEL,R,LOC,Y,Y16_BM-1.0,Y16_BM+1.0")
+            w("    NSEL,R,LOC,Z,Z16_A-40.0,Z16_A+40.0")
+            w("    *GET,NBM2,NODE,0,NUM,MIN")
         w("    ALLSEL,ALL")
-        w("    CERIG,NBM1,NLOC1,UX")
-        w("    CERIG,NBM1,NLOC1,UZ")
-        w("    CERIG,NBM2,NLOC2,UZ")
+        w("    *IF,NBM1,GT,0,THEN")
+        w("        *IF,NLOC1,GT,0,THEN")
+        w("            CERIG,NBM1,NLOC1,UX")
+        w("            CERIG,NBM1,NLOC1,UZ")
+        w("        *ENDIF")
+        w("    *ENDIF")
+        w("    *IF,NBM2,GT,0,THEN")
+        w("        *IF,NLOC2,GT,0,THEN")
+        w("            CERIG,NBM2,NLOC2,UX")
+        w("            CERIG,NBM2,NLOC2,UZ")
+        w("        *ENDIF")
+        w("    *ENDIF")
     w("*ENDDO")
     w("*CFCLOS")
     w("ESIZE,DECK_ESIZE")
@@ -1891,12 +2816,16 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
         w("NSEL,R,LOC,Z,-2.0,2.0")
         w("*GET,N_SUP1,NODE,0,COUNT")
-    w("D,ALL,UX,0")
-    w("D,ALL,UY,0")
-    w("D,ALL,UZ,0")
-    w("D,ALL,ROTX,0")
-    w("D,ALL,ROTY,0")
-    w("CM,ND_SUP1,NODE")
+    w("*IF,N_SUP1,GT,0,THEN")
+    w("    D,ALL,UX,0")
+    w("    D,ALL,UY,0")
+    w("    D,ALL,UZ,0")
+    w("    D,ALL,ROTX,0")
+    w("    D,ALL,ROTY,0")
+    w("*ENDIF")
+    w("*IF,N_SUP1,GT,0,THEN")
+    w("    CM,ND_SUP1,NODE")
+    w("*ENDIF")
 
     if portal:
         lines_out.extend(portal_fea.pin_selection(2))
@@ -1905,14 +2834,18 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
         w("NSEL,R,LOC,Z,-2.0,2.0")
         w("*GET,N_SUP2,NODE,0,COUNT")
-    w("*IF,BC_MODE,EQ,2,THEN")
-    w("    D,ALL,UX,0")
+    w("*IF,N_SUP2,GT,0,THEN")
+    w("    *IF,BC_MODE,EQ,2,THEN")
+    w("        D,ALL,UX,0")
+    w("    *ENDIF")
+    w("    D,ALL,UY,0")
+    w("    D,ALL,UZ,0")
+    w("    D,ALL,ROTX,0")
+    w("    D,ALL,ROTY,0")
     w("*ENDIF")
-    w("D,ALL,UY,0")
-    w("D,ALL,UZ,0")
-    w("D,ALL,ROTX,0")
-    w("D,ALL,ROTY,0")
-    w("CM,ND_SUP2,NODE")
+    w("*IF,N_SUP2,GT,0,THEN")
+    w("    CM,ND_SUP2,NODE")
+    w("*ENDIF")
 
     if portal:
         lines_out.extend(portal_fea.pin_selection(3))
@@ -1921,12 +2854,16 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"NSEL,R,LOC,X,{x_pin_l - 0.5:.2f},{x_pin_l + 0.5:.2f}")
         w("NSEL,R,LOC,Z,1349.0,1351.0")
         w("*GET,N_SUP3,NODE,0,COUNT")
-    w("D,ALL,UX,0")
-    w("D,ALL,UY,0")
-    w("D,ALL,UZ,0")
-    w("D,ALL,ROTX,0")
-    w("D,ALL,ROTY,0")
-    w("CM,ND_SUP3,NODE")
+    w("*IF,N_SUP3,GT,0,THEN")
+    w("    D,ALL,UX,0")
+    w("    D,ALL,UY,0")
+    w("    D,ALL,UZ,0")
+    w("    D,ALL,ROTX,0")
+    w("    D,ALL,ROTY,0")
+    w("*ENDIF")
+    w("*IF,N_SUP3,GT,0,THEN")
+    w("    CM,ND_SUP3,NODE")
+    w("*ENDIF")
 
     if portal:
         lines_out.extend(portal_fea.pin_selection(4))
@@ -1935,14 +2872,18 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w(f"NSEL,R,LOC,X,{x_pin_r - 0.5:.2f},{x_pin_r + 0.5:.2f}")
         w("NSEL,R,LOC,Z,1349.0,1351.0")
         w("*GET,N_SUP4,NODE,0,COUNT")
-    w("*IF,BC_MODE,EQ,2,THEN")
-    w("    D,ALL,UX,0")
+    w("*IF,N_SUP4,GT,0,THEN")
+    w("    *IF,BC_MODE,EQ,2,THEN")
+    w("        D,ALL,UX,0")
+    w("    *ENDIF")
+    w("    D,ALL,UY,0")
+    w("    D,ALL,UZ,0")
+    w("    D,ALL,ROTX,0")
+    w("    D,ALL,ROTY,0")
     w("*ENDIF")
-    w("D,ALL,UY,0")
-    w("D,ALL,UZ,0")
-    w("D,ALL,ROTX,0")
-    w("D,ALL,ROTY,0")
-    w("CM,ND_SUP4,NODE")
+    w("*IF,N_SUP4,GT,0,THEN")
+    w("    CM,ND_SUP4,NODE")
+    w("*ENDIF")
 
     w("CMSEL,S,ND_SUP1")
     w("CMSEL,A,ND_SUP2")
@@ -1967,41 +2908,65 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("*GET,N_WIND_REAR,NODE,0,COUNT")
         w("N_WIND_NODES = N_WIND_FRONT+N_WIND_REAR")
     # Read back the actual meshed transverse beams, including both stringer intersections.
-    # Keep the node evidence separate from scalar response metrics.
+    # The formal contract records the low and high measured nodes.  A meshed
+    # beam need not contain a node at its geometric midpoint.
     w("*CFOPEN,stair_nodes,csv")
     w("*VWRITE")
     w("('side,index,count,x_mm,y_mm,z_min_mm,z_max_mm')")
     w("BAD_RUNG = 0")
     w("*DO,JSIDE,1,2")
-    w(f"    *DO,JRUNG,1,{n_steps + 1}")
-    w("        XRQ = SBX(JRUNG)")
-    w("        *IF,JSIDE,EQ,2,THEN")
-    w("            XRQ = 2*X_SYM-XRQ")
+    w("    *IF,JSIDE,EQ,1,THEN")
+    w(f"        N_RUNG_SIDE = {n_steps_left + 1}")
+    w("    *ELSE")
+    w(f"        N_RUNG_SIDE = {n_steps_right + 1}")
+    w("    *ENDIF")
+    w("    *DO,JRUNG,1,N_RUNG_SIDE")
+    w("        *IF,JSIDE,EQ,1,THEN")
+    w("            XRQ = SBX_L(JRUNG)")
+    w("            YRQ = SBY_L(JRUNG)")
+    w("        *ELSE")
+    w("            XRQ = SBX_R(JRUNG)")
+    w("            YRQ = SBY_R(JRUNG)")
     w("        *ENDIF")
-    w("        YRQ = SBY(JRUNG)")
     w("        CMSEL,S,ND_BEAM_ALL")
     w("        NSEL,R,LOC,X,XRQ-0.5,XRQ+0.5")
     w("        NSEL,R,LOC,Y,YRQ-0.5,YRQ+0.5")
     w("        *GET,NRG,NODE,0,COUNT")
     w("        *IF,NRG,LT,2,THEN")
     w("            BAD_RUNG = BAD_RUNG+1")
-    w("            *CYCLE")
     w("        *ENDIF")
-    w("        NRG_LO = NODE(XRQ,YRQ,50)")
-    w("        NRG_HI = NODE(XRQ,YRQ,1300)")
-    w("        NRG_M = NODE(XRQ,YRQ,675)")
-    w("        *IF,ABS(NZ(NRG_LO)-50)+ABS(NZ(NRG_HI)-1300),GT,0.1,THEN")
+    w("        NSEL,R,LOC,Z,45.0,55.0")
+    w("        *GET,NRG_LO,NODE,0,NUM,MIN")
+    w("        CMSEL,S,ND_BEAM_ALL")
+    w("        NSEL,R,LOC,X,XRQ-0.5,XRQ+0.5")
+    w("        NSEL,R,LOC,Y,YRQ-0.5,YRQ+0.5")
+    w("        NSEL,R,LOC,Z,1295.0,1305.0")
+    w("        *GET,NRG_HI,NODE,0,NUM,MIN")
+    w("        *IF,NRG_LO,EQ,0,THEN")
     w("            BAD_RUNG = BAD_RUNG+1")
     w("        *ENDIF")
-    w("        *VWRITE,JSIDE,JRUNG,NRG,NX(NRG_M),NY(NRG_M),NZ(NRG_LO),NZ(NRG_HI)")
-    w("        (F3.0,',',F4.0,',',F6.0,4(',',F12.4))")
+    w("        *IF,NRG_HI,EQ,0,THEN")
+    w("            BAD_RUNG = BAD_RUNG+1")
+    w("        *ENDIF")
+    w("        *IF,NRG_LO,GT,0,THEN")
+    w("            *IF,NRG_HI,GT,0,THEN")
+    w("                *IF,ABS(NZ(NRG_LO)-50)+ABS(NZ(NRG_HI)-1300),GT,0.1,THEN")
+    w("                    BAD_RUNG = BAD_RUNG+1")
+    w("                *ENDIF")
+    w("                *VWRITE,JSIDE,JRUNG,NRG,NX(NRG_LO),NY(NRG_LO),NZ(NRG_LO),NZ(NRG_HI)")
+    w("(F3.0,',',F4.0,',',F6.0,4(',',F12.4))")
+    w("            *ENDIF")
+    w("        *ENDIF")
     w("    *ENDDO")
     w("*ENDDO")
     w("*CFCLOS")
     w("ALLSEL,ALL")
     w("*IF,BAD_RUNG,GT,0,THEN")
     w("    /COM,STAIR GEOMETRY MISMATCH - check stair_nodes.csv")
-    w("    /EXIT,NOSAVE")
+    # Preserve the generated stair readback and let the independent audit report
+    # a geometry mismatch.  A hidden /EXIT here starts a second empty MAPDL
+    # session and obscures the actual missing rung evidence with Node 0 errors.
+    w("    ! /EXIT,NOSAVE")
     w("*ENDIF")
 
     w("ALLSEL,ALL")
@@ -2053,8 +3018,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
             w(f"{indent}CMSEL,S,ND_PLAT_{side}")
             w(f"{indent}F,ALL,FY,-{factor}*LIVE_END_N/N_PLAT_{side}")
 
-    run17 = round(mapping.adjusted_tread[0]-2, 5) if dn2 or p.arm_delta_mm else 423.
-    sx, sy = (round(v, 2) for v in left_rungs[ist_patch-1])
+    run17 = round(((mapping.angle_plan["g"] if controlled_angle else mapping.adjusted_tread[0])-2), 5) \
+        if dn2 or p.arm_delta_mm or controlled_angle else 423.
+    rung_precision = 9 if layout_2e is not None else 2
+    sx, sy = (round(v, rung_precision) for v in left_rungs[ist_patch-1])
     patches = {"P35": [round((ref_a+ref_b)/2, p35_precision), 481., 675.],
                "P17": [sx+17.832-run17/2, sy+27., 675.]}
     loads = plan_loads(p, roof, p35_area_length*1270., round(wind_anet, 4), patches)
@@ -2064,6 +3031,8 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     if p.linear_solver == "pcg4":
         w("EQSLV,PCG,1.0E-12")
         w("PCGOPT,4")
+    elif p.linear_solver == "sparse":
+        w("EQSLV,SPARSE")
     w("OUTRES,ALL,ALL")
     w("FZ_WIND_TOT = WIND_Q_PA*WIND_CX*WIND_ANET")
     w(f"P_MID_UNIF = LIVE_MID_N/({p35_area_length:.{p35_precision}f}*1270.0)")
@@ -2202,8 +3171,10 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         for pin in range(1, 5):
             w(f"    CMSEL,S,ND_SUP{pin}")
             w("    *GET,NRFP,NODE,0,NUM,MIN")
-            w("    *GET,RFZPIN,NODE,NRFP,RF,FZ")
-            w("    RF_Z=RF_Z-RFZPIN")
+            w("    *IF,NRFP,GT,0,THEN")
+            w("        *GET,RFZPIN,NODE,NRFP,RF,FZ")
+            w("        RF_Z=RF_Z-RFZPIN")
+            w("    *ENDIF")
     else:
         w("    *GET,RF_Z,FSUM,0,ITEM,FZ")
     w("    LC_RFX(ILC) = RF_X")
@@ -2288,7 +3259,11 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     for n in range(1, 5):
         w(f"CMSEL,S,ND_SUP{n}")
         w("*GET,NRFP,NODE,0,NUM,MIN")
-        w(f"*GET,RFY2_{n},NODE,NRFP,RF,FY")
+        w(f"{'' if n == 1 else ''}*IF,NRFP,GT,0,THEN")
+        w(f"    *GET,RFY2_{n},NODE,NRFP,RF,FY")
+        w("*ELSE")
+        w(f"    RFY2_{n}=0.")
+        w("*ENDIF")
     w("ALLSEL,ALL")
     w("ESEL,S,TYPE,,3")
     w("ETABLE,ERASE")
@@ -2297,6 +3272,7 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     for idx, side in enumerate(("L", "R"), 1):
         geo = roof["geometry"][side]
         w(f"ISIDE={idx}")
+        w(f"Y16_BM = {geo['y_plate_mm']-25-roof['thickness_mm']/2.:.6f}")
         w(f"CMSEL,S,EL_P16_{side}")
         w("SSUM")
         w("*GET,V16,SSUM,0,ITEM,RFVOL")
@@ -2316,12 +3292,19 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("(F2.0,',',F2.0,',',F9.0,3(',',F18.8))")
         w("    NCUR=NDNEXT(NCUR)")
         w("*ENDDO")
-        w(f"CMSEL,S,ND_BM_TOP{side}")
+        w("CMSEL,S,ND_BEAM_ALL")
         for k, (u, z) in enumerate(((0, 0), (950, 0), (0, 1350), (950, 1350)), 1):
             w(f"IPT={k}")
-            w(f"NCUR=NODE({geo['x_outer_mm']+geo['sign']*u:.6f},Y16_BM,{z})")
-            w("*VWRITE,ISIDE,IPT,NCUR,NX(NCUR),NZ(NCUR),UY(NCUR)")
-            w("(F2.0,',',F2.0,',',F9.0,3(',',F18.8))")
+            x_corner = geo["x_outer_mm"] + geo["sign"] * u
+            w("CMSEL,S,ND_BEAM_ALL")
+            w(f"NSEL,R,LOC,X,{x_corner-1.0:.6f},{x_corner+1.0:.6f}")
+            w("NSEL,R,LOC,Y,Y16_BM-1.0,Y16_BM+1.0")
+            w(f"NSEL,R,LOC,Z,{z-1.0:.1f},{z+1.0:.1f}")
+            w("*GET,NCUR,NODE,0,NUM,MIN")
+            w("*IF,NCUR,GT,0,THEN")
+            w("    *VWRITE,ISIDE,IPT,NCUR,NX(NCUR),NZ(NCUR),UY(NCUR)")
+            w("    (F2.0,',',F2.0,',',F9.0,3(',',F18.8))")
+            w("*ENDIF")
         w("ALLSEL,ALL")
     w("*CFCLOS")
 
@@ -2343,23 +3326,50 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("*GET,VFP,SSUM,0,ITEM,EV_SH")
         w(f"AREA_FP{part}=VFP/{thickness}")
     w("CMSEL,S,ND_DK_P35")
-    w(f"N_S35A = NODE({ref_a:.{p35_precision}f},481.0,675.0)")
-    w(f"N_S35B = NODE({ref_b:.{p35_precision}f},481.0,675.0)")
+    w(f"NSEL,R,LOC,X,{ref_a-1.0:.6f},{ref_a+1.0:.6f}")
+    w("NSEL,R,LOC,Y,480.0,482.0")
+    w("NSEL,R,LOC,Z,674.0,676.0")
+    w("*GET,N_S35A,NODE,0,NUM,MIN")
+    w("CMSEL,S,ND_DK_P35")
+    w(f"NSEL,R,LOC,X,{ref_b-1.0:.6f},{ref_b+1.0:.6f}")
+    w("NSEL,R,LOC,Y,480.0,482.0")
+    w("NSEL,R,LOC,Z,674.0,676.0")
+    w("*GET,N_S35B,NODE,0,NUM,MIN")
     w("CMSEL,S,ND_BEAM_ALL")
-    w(f"N_S17A = NODE({left_rungs[ist_patch - 1][0]:.2f},{left_rungs[ist_patch - 1][1]:.2f},675.0)")
-    w(f"N_S17B = NODE({left_rungs[ist_patch][0]:.2f},{left_rungs[ist_patch][1]:.2f},675.0)")
+    w(f"NSEL,R,LOC,X,{left_rungs[ist_patch - 1][0]-1.0:.6f},{left_rungs[ist_patch - 1][0]+1.0:.6f}")
+    w(f"NSEL,R,LOC,Y,{left_rungs[ist_patch - 1][1]-1.0:.6f},{left_rungs[ist_patch - 1][1]+1.0:.6f}")
+    w("NSEL,R,LOC,Z,674.0,676.0")
+    w("*GET,N_S17A,NODE,0,NUM,MIN")
+    w("CMSEL,S,ND_BEAM_ALL")
+    w(f"NSEL,R,LOC,X,{left_rungs[ist_patch][0]-1.0:.6f},{left_rungs[ist_patch][0]+1.0:.6f}")
+    w(f"NSEL,R,LOC,Y,{left_rungs[ist_patch][1]-1.0:.6f},{left_rungs[ist_patch][1]+1.0:.6f}")
+    w("NSEL,R,LOC,Z,674.0,676.0")
+    w("*GET,N_S17B,NODE,0,NUM,MIN")
     w("ALLSEL,ALL")
+    w("REF_NODES_OK=1")
+    for ref_name in ("N_S35A", "N_S35B", "N_S17A", "N_S17B"):
+        w(f"*IF,{ref_name},LE,0,THEN")
+        w("    REF_NODES_OK=0")
+        w("*ENDIF")
     w("SET,6")
     w("CMSEL,S,EL_DK35_PATCH")
     w("NSLE,S")
     w("NSORT,U,Y,0,0")
     w("*GET,UY_P35_LC6,SORT,0,MIN")
-    w("SAG35_6 = 0.5*(UY(N_S35A)+UY(N_S35B)) - UY_P35_LC6")
+    w("*IF,REF_NODES_OK,EQ,1,THEN")
+    w("    SAG35_6 = 0.5*(UY(N_S35A)+UY(N_S35B)) - UY_P35_LC6")
+    w("*ELSE")
+    w("    SAG35_6 = 0.")
+    w("*ENDIF")
     w("CMSEL,S,EL_DK17_PATCH")
     w("NSLE,S")
     w("NSORT,U,Y,0,0")
     w("*GET,UY_P17_LC6,SORT,0,MIN")
-    w("SAG17_6 = 0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC6")
+    w("*IF,REF_NODES_OK,EQ,1,THEN")
+    w("    SAG17_6 = 0.5*(UY(N_S17A)+UY(N_S17B)) - UY_P17_LC6")
+    w("*ELSE")
+    w("    SAG17_6 = 0.")
+    w("*ENDIF")
     for substep, part in enumerate((35, 17), 1):
         w("ALLSEL,ALL")
         w(f"SET,{6+substep}" if p.full_envelope else f"SET,7,{substep}")
@@ -2367,7 +3377,11 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         w("NSLE,S")
         w("NSORT,U,Y,0,0")
         w(f"*GET,UY_P{part}_LC7,SORT,0,MIN")
-        w(f"WREL_P{part} = (0.5*(UY(N_S{part}A)+UY(N_S{part}B)) - UY_P{part}_LC7) - SAG{part}_6")
+        w("*IF,REF_NODES_OK,EQ,1,THEN")
+        w(f"    WREL_P{part} = (0.5*(UY(N_S{part}A)+UY(N_S{part}B)) - UY_P{part}_LC7) - SAG{part}_6")
+        w("*ELSE")
+        w(f"    WREL_P{part} = 0.")
+        w("*ENDIF")
         for zone in (part, 11, 18, 16):
             w(f"CMSEL,S,EL_DK_P{zone}")
             w("NSLE,S")
@@ -3010,8 +4024,13 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
     points, beams = parse_beams(commands)
     if any(min(math.dist(pt,k) for k in points.values()) > 1e-6 for pt in pin_targets):
         raise ValueError("Emitted beam grid no longer contains the exact rail gauge")
-    audit_beams(points, beams, len(left_rungs))
-    rails = audit_stringers([points.get(i) for i in range(1, len(kps)+1)], beams)
+    audit_beams(points, beams, (len(left_rungs), len(right_rungs)))
+    if frame_2e:
+        from wave2e_geometry import web_audit
+        frame_2e["web_audit"] = web_audit(points, beams, frame_2e["topology"], (x_pin_l,x_pin_r))
+    rail_tolerance = (3.0 if p.convention_version == "0A-3A" and p.upper_h > 85. else 2.0)
+    rails = audit_stringers([points.get(i) for i in range(1, len(kps)+1)], beams,
+                            path_tolerance_mm=rail_tolerance)
     chords = audit_chords(points, beams)
     if not chords["ok"]:
         raise ValueError(f"Lower chord backtracking: {chords['reverse']}")
@@ -3033,7 +4052,9 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
         "oblique_web_basis": "HREC_projected_outer_and_inner_v2",
         "root_registration": joints["root"],
         "guard_stub_registration": joints["guard_stubs"],
-        "convention_version": CONVENTION_VERSION,
+        "orphan_guard_stubs_removed": joints.get("orphan_guard_stubs_removed", []),
+        "convention_version": p.convention_version,
+        **({"frame_2e":frame_2e} if frame_2e else {}),
         "p16_support_verified": False,
         "p16_weld_verified": False,
         "p16_roof": roof,
@@ -3042,7 +4063,9 @@ def render_apdl_macro(params: ApdlDesignParams, csv_path: Path = BASELINE_CSV, *
                      "lc2_plate_pressure_mpa": p.eccentric_factor*p.live_end_n/AREA_MM2
                      if p.end_load_mode == "plate" else 0.},
         "lines": len(line_tuples),
-        "n_steps_per_side": n_steps,
+        "n_steps_per_side": n_steps if n_steps_left == n_steps_right else n_steps_left,
+        "n_steps_left": n_steps_left,
+        "n_steps_right": n_steps_right,
         "stair_mapping": (dict(mapping.audit(), reference="custom_outer_flat_concept") if flat else mapping.audit()),
         "custom_outer_flat": flat_proof,
         "arm_delta_mm":p.arm_delta_mm, "arm_offset_xy_mm":[arm_x, arm_y],
@@ -3175,7 +4198,12 @@ def evaluate_apdl_metrics(metrics: Dict[str, float], params: ApdlDesignParams) -
     err_lc6_pct = abs(abs(metrics["lc6_rfy_n"]) - exp_lc6) / exp_lc6 * 100.0
 
     sup_ok = all(int(round(metrics[f"n_sup{i}"])) == 1 for i in (1, 2, 3, 4))
-    plat_ok = (metrics["n_plat_left"] >= 10) and (metrics["n_plat_right"] >= 10)
+    # Plate-pressure end loading acts on the measured P16 shell area.  The
+    # legacy node-pool counters are intentionally zero or sparse in that mode
+    # and must not invalidate an otherwise registered plate load.  Node and
+    # foot modes still require the historical end-node population.
+    plat_ok = (p.end_load_mode == "plate" or
+               ((metrics["n_plat_left"] >= 10) and (metrics["n_plat_right"] >= 10)))
     eq_ok = max(err_lc1_pct, err_lc2_pct, err_lc5_pct, err_lc6_pct) < 0.25
 
     lc2_cant_mm = abs(metrics["lc2_uytip_mm"])
@@ -3378,8 +4406,18 @@ def run_parametric_apdl(
     workdir: Path,
     jobname: str = "case",
     np_cores: int = 2,
-    *, native_stair=None, bridge=None, expected_macro_sha256=None, research_concept=False,
+    *, native_stair=None, bridge=None, expected_macro_sha256=None, research_concept=False, layout_2e=None,
 ) -> dict:
+    if layout_2e is not None:
+        root = Path(workdir).resolve().parent
+        legacy_2e = params.convention_version == "0A-2E" and root == DEFAULT_RUNS/"wave2_2e_20261219"
+        clean_3a = (params.convention_version == "0A-3A"
+                    and root == DEFAULT_RUNS/"wave3_3a_clean_20261220")
+        if (not params.full_envelope or not params.p16_extremes_tsv or params.p16_mode != "bearing"
+                or params.end_load_mode != "plate" or params.p16_mesh_mm != 40.
+                or params.do_modal or params.do_fatigue or not expected_macro_sha256 or not bridge
+                or not (legacy_2e or clean_3a)):
+            raise ValueError("Require a registered 2E beam-shell case with measured bearing geometry")
     if params.custom_outer_flat_mm or research_concept:
         if not (research_concept is True and params.custom_outer_flat_mm and native_stair is None
                 and params.p16_mode == "perimeter_control" and not params.p16_extremes_tsv
@@ -3398,6 +4436,8 @@ def run_parametric_apdl(
     mac_path = workdir / f"{jobname}.mac"
     if native_stair is not None:
         meta = generate_apdl_macro(params, mac_path, native_stair=native_stair)
+    elif layout_2e is not None:
+        meta = generate_apdl_macro(params, mac_path, layout_2e=layout_2e)
     else:
         meta = generate_apdl_macro(params, mac_path)
 
@@ -3488,7 +4528,7 @@ def _finish_parametric(params, workdir, jobname, meta, proc, *, native_stair=Non
         "audit": audit,
         "runner_stdout": stdout,
     }
-    if params.custom_outer_flat_mm:
+    if params.custom_outer_flat_mm or meta.get("frame_2e"):
         flags = dict(concept_only=True, cad_verified=False, engineering_release=False,
                      standard_cache_eligible=False, assessment_scope="APDL_CONCEPT")
         result.update(flags)

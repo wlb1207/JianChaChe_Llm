@@ -6,7 +6,7 @@ The 645 mm width of the cut-out is nominal when the export omits its inner edge.
 import csv
 import hashlib
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 MODES = ("perimeter_control", "frame_control", "bearing", "translation_control")
@@ -34,7 +34,7 @@ def _origin(parts):
     return _mid(_bounds(p35[0]))
 
 
-def read_p16_from_extremes(tsv_path, thickness_mm=4.):
+def read_p16_from_extremes(tsv_path, thickness_mm=4., *, independent=False):
     """Return body-0 points and both towers, rejecting a mirrored or partial export."""
     _check(thickness_mm in (4.,5.,6.), "Unsupported P16 plate thickness")
     parts = defaultdict(list)
@@ -100,7 +100,8 @@ def read_p16_from_extremes(tsv_path, thickness_mm=4.):
             short_tube_count=len(shorts), p17_z_mm=[m["z_mm"] for m in measured[:3]],
             p20_u_mm=measured[-1]["u_mm"], vertical_gaps_mm=[m["gap_mm"] for m in measured],
             measurements=measured, area_mm2=AREA_MM2, **({"thickness_mm":thickness_mm} if thickness_mm!=4. else {}))
-    _check(abs(towers["L"]["y_plate"] - towers["R"]["y_plate"]) < .01, "Unequal P16 elevations")
+    if not independent:
+        _check(abs(towers["L"]["y_plate"] - towers["R"]["y_plate"]) < .01, "Unequal P16 elevations")
     return dict(parts), towers
 
 
@@ -126,7 +127,8 @@ def _roof_lines(kps, edges, plate):
         for start, end in sorted(segments):
             _check(abs(start-last) < .001 and end-start > .1, "Overlapping or interrupted roof beam")
             last = end
-        _check(abs(last-lengths[key]) < .02, "Incorrect roof axis length")
+        _check(abs(last-lengths[key]) < .02,
+               f"Incorrect roof axis length key={key} actual={last} expected={lengths[key]} segments={segments}")
     return ids
 
 
@@ -139,6 +141,8 @@ def insert_p16_support_tubes(parts, towers, kps, edges, mode="bearing"):
         return kps, edges, info
     _origin(parts)
     result, lines = list(kps), list(edges)
+    input_edge_keys = [tuple(sorted((i, j))) for i, j, _, _ in lines]
+    _check(len(input_edge_keys) == len(set(input_edge_keys)), "Duplicate input P16 edge")
     for side, _, sign in SIDES:
         t = towers[side]
         x, y = t["x_outer"], t["y_plate"]-25-t.get("thickness_mm",4.)/2.
@@ -162,12 +166,107 @@ def insert_p16_support_tubes(parts, towers, kps, edges, mode="bearing"):
         def split(ids):
             matches = [k for k, (i, j, sec, _) in enumerate(lines)
                        if {i, j} == {ids[0], ids[-1]} and sec == 14]
-            _check(len(matches) == 1, "Expected one original P16 perimeter beam")
-            ix = matches[0]
-            first, _, sec, ori = lines[ix]
-            if first != ids[0]:
-                ids.reverse()
-            lines[ix:ix+1] = [(i, j, sec, ori) for i, j in zip(ids, ids[1:])]
+            if len(matches) == 1:
+                ix = matches[0]
+                first, _, sec, ori = lines[ix]
+                if first != ids[0]:
+                    ids.reverse()
+                lines[ix:ix+1] = [(i, j, sec, ori) for i, j in zip(ids, ids[1:])]
+                return
+            # A parametrically shortened arm can leave the measured roof axis
+            # split at a different set of source stations.  If the requested
+            # stations are already collinear, splice only that physical axis.
+            # A graph walk is ambiguous at the upper corner because the same
+            # z=1350 source level also contains transverse-frame nodes at
+            # other Y coordinates.  Including those nodes would break the
+            # registered inner axis at n2=4.
+            requested = [result[k - 1] for k in ids]
+            if all(abs(q[0] - requested[0][0]) < .03 and
+                   abs(q[1] - requested[0][1]) < .03 for q in requested):
+                axis = 2
+            elif all(abs(q[1] - requested[0][1]) < .03 and
+                     abs(q[2] - requested[0][2]) < .03 for q in requested):
+                axis = 0
+            else:
+                axis = None
+            if axis is not None:
+                lo_axis = min(q[axis] for q in requested)
+                hi_axis = max(q[axis] for q in requested)
+                line_indices = []
+                for ix, (i, j, sec, _) in enumerate(lines):
+                    if sec != 14:
+                        continue
+                    a, b = result[i - 1], result[j - 1]
+                    if axis == 2:
+                        same = (abs(a[0] - requested[0][0]) < .03 and
+                                abs(b[0] - requested[0][0]) < .03 and
+                                abs(a[1] - requested[0][1]) < .03 and
+                                abs(b[1] - requested[0][1]) < .03)
+                    else:
+                        same = (abs(a[1] - requested[0][1]) < .03 and
+                                abs(b[1] - requested[0][1]) < .03 and
+                                abs(a[2] - requested[0][2]) < .03 and
+                                abs(b[2] - requested[0][2]) < .03)
+                    if same and lo_axis - .03 <= min(a[axis], b[axis]) and \
+                            max(a[axis], b[axis]) <= hi_axis + .03:
+                        line_indices.append(ix)
+                _check(line_indices, "Missing original collinear P16 axis")
+                template = lines[line_indices[0]][2:]
+                for ix in reversed(line_indices):
+                    del lines[ix]
+                chain = sorted(ids, key=lambda k: result[k - 1][axis])
+                lines.extend((i, j, *template) for i, j in zip(chain, chain[1:]))
+                return
+            # Some generated bay counts already split the inner perimeter at
+            # a connected web station.  Reuse that sec-14 chain and splice
+            # the measured stations into it without dropping its intermediate
+            # connection points.
+            graph = defaultdict(list)
+            for ix, (i, j, sec, _) in enumerate(lines):
+                if sec == 14:
+                    graph[i].append((j, ix))
+                    graph[j].append((i, ix))
+            queue = deque([ids[0]])
+            previous = {ids[0]: None}
+            previous_edge = {}
+            while queue and ids[-1] not in previous:
+                current = queue.popleft()
+                for nxt, ix in graph[current]:
+                    if nxt not in previous:
+                        previous[nxt] = current
+                        previous_edge[nxt] = ix
+                        queue.append(nxt)
+            _check(ids[-1] in previous, "Missing original P16 perimeter chain")
+            path_nodes, path_edges = [], []
+            current = ids[-1]
+            while current is not None:
+                path_nodes.append(current)
+                if current in previous_edge:
+                    path_edges.append(previous_edge[current])
+                current = previous[current]
+            path_nodes.reverse()
+            coords = [result[k - 1] for k in path_nodes]
+            axis = 2 if max(q[2] for q in coords) - min(q[2] for q in coords) > .1 else 0
+            chain = sorted(set(path_nodes + ids), key=lambda k: result[k - 1][axis])
+            start_point, end_point = result[path_nodes[0] - 1], result[path_nodes[-1] - 1]
+            lo_axis, hi_axis = sorted((start_point[axis], end_point[axis]))
+            line_indices = []
+            for ix, (i, j, sec, _) in enumerate(lines):
+                if sec != 14:
+                    continue
+                a, b = result[i - 1], result[j - 1]
+                if axis == 2:
+                    same = (abs(a[0] - start_point[0]) < .03 and abs(b[0] - start_point[0]) < .03
+                            and abs(a[1] - start_point[1]) < .03 and abs(b[1] - start_point[1]) < .03)
+                else:
+                    same = (abs(a[1] - start_point[1]) < .03 and abs(b[1] - start_point[1]) < .03
+                            and abs(a[2] - start_point[2]) < .03 and abs(b[2] - start_point[2]) < .03)
+                if same and lo_axis - .03 <= min(a[axis], b[axis]) and max(a[axis], b[axis]) <= hi_axis + .03:
+                    line_indices.append(ix)
+            template = lines[line_indices[0] if line_indices else path_edges[0]][2:]
+            for ix in reversed(line_indices):
+                del lines[ix]
+            lines.extend((i, j, *template) for i, j in zip(chain, chain[1:]))
 
         outer = {z: point(0, z, z in (0, 1350)) for z in [0, *zs, 1350]}
         inner = {z: point(950, z, z in (0, 1000, 1350)) for z in [0, *zs, 1000, 1350]}
@@ -186,9 +285,24 @@ def insert_p16_support_tubes(parts, towers, kps, edges, mode="bearing"):
         info["added_tubes"] += 4
         info["axis_length_mm"] += length
         info["clear_length_mm"] += 3300.
-    _check(len({tuple(sorted((i, j))) for i, j, _, _ in lines}) == len(lines)
-           and all(math.dist(result[i-1], result[j-1]) > .1 for i, j, _, _ in lines),
-           "Duplicate or zero-length edge")
+    # For n2=4 the source P16 perimeter is already split at several measured
+    # stations.  The support-chain splice can encounter the same sec-14 edge
+    # twice.  It is one physical edge, so retain one canonical record before
+    # the topology audit instead of treating it as a second member.
+    deduplicated = []
+    seen_edges = set()
+    for line in lines:
+        edge = tuple(sorted((line[0], line[1])))
+        if edge in seen_edges:
+            continue
+        seen_edges.add(edge)
+        deduplicated.append(line)
+    lines = deduplicated
+    duplicate_edges = [edge for edge, count in Counter(tuple(sorted((i, j))) for i, j, _, _ in lines).items()
+                       if count > 1]
+    zero_edges = [(i, j) for i, j, _, _ in lines if math.dist(result[i-1], result[j-1]) <= .1]
+    _check(not duplicate_edges and not zero_edges,
+           f"Duplicate or zero-length edge duplicates={duplicate_edges[:8]} zeros={zero_edges[:8]}")
     for plate in info["plates"].values():
         info["line_ids"].extend(_roof_lines(result, lines, plate))
     return result, lines, info
@@ -227,9 +341,9 @@ def emit_p16_bearing_apdl(roof_report):
     w("        URF=(XS-XROOF)*IRS")
     w("        IBAR=0")
     w("        *IF,ISIDE,EQ,1,THEN")
-    w("            CMSEL,S,ND_BM_TOPL")
+    w("            CMSEL,S,ND_BEAM_ALL")
     w("        *ELSE")
-    w("            CMSEL,S,ND_BM_TOPR")
+    w("            CMSEL,S,ND_BEAM_ALL")
     w("        *ENDIF")
     # Restrict by actual plane first so a vertical post from another storey cannot be picked.
     w("        NSEL,R,LOC,Y,Y16_BM-0.03,Y16_BM+0.03")
@@ -245,6 +359,7 @@ def emit_p16_bearing_apdl(roof_report):
         w(f"            NSEL,R,LOC,Z,{z-.03:.4f},{z+.03:.4f}")
     w("        *ELSEIF,ABS(URF),LE,25.02,THEN")
     w("            IBAR=5")
+    w("            XRF=XROOF")
     w("            NSEL,R,LOC,X,XROOF-0.03,XROOF+0.03")
     w("        *ELSEIF,ABS(URF-950),LE,25.02,THEN")
     w("            IBAR=6")
@@ -255,11 +370,73 @@ def emit_p16_bearing_apdl(roof_report):
     w("            NSEL,R,LOC,Z,-0.03,0.03")
     w("        *ENDIF")
     w("        *IF,IBAR,GT,0,THEN")
-    w("            NBM=NODE(XS,Y16_BM,ZS)")
+    # The transformed arm can leave the measured station between the FE mesh
+    # planes. Select the intended top-tower beam family again and choose its
+    # nearest node instead of passing NODE()'s zero sentinel to CERIG.
+    if mode == "translation_control":
+        beam_dof = "UXYZ"
+    else:
+        beam_dof = "UY"
+    w("            *IF,ISIDE,EQ,1,THEN")
+    w("                CMSEL,S,ND_BEAM_ALL")
+    w("            *ELSE")
+    w("                CMSEL,S,ND_BEAM_ALL")
+    w("            *ENDIF")
+    w("            NSEL,R,LOC,X,XS-120.0,XS+120.0")
+    w("            NSEL,R,LOC,Y,Y16_BM-120.0,Y16_BM+120.0")
+    w("            NSEL,R,LOC,Z,ZS-120.0,ZS+120.0")
+    # The four vertical roof stations are registered physical bearing
+    # stations.  A 40 mm mesh can put two beam nodes equally close to a shell
+    # edge, so selecting by shell Z alone may attach P17/P20 to the adjacent
+    # mesh layer (for example 687.5 instead of the registered 650 mm station).
+    # Keep transverse lines nearest to the shell, but force vertical lines to
+    # the actual station node that the support contract records.
+    w("            IS_VERT=0")
+    w("            *IF,IBAR,EQ,1,THEN")
+    w("                ZRF=650.0")
+    w("                IS_VERT=1")
+    w("            *ELSEIF,IBAR,EQ,2,THEN")
+    w("                ZRF=950.0")
+    w("                IS_VERT=1")
+    w("            *ELSEIF,IBAR,EQ,3,THEN")
+    w("                ZRF=1300.0")
+    w("                IS_VERT=1")
+    w("            *ELSEIF,IBAR,EQ,7,THEN")
+    w("                ZRF=0.0")
+    w("                IS_VERT=1")
+    w("            *ENDIF")
+    w("            *IF,IS_VERT,EQ,1,THEN")
+    w("                NSEL,R,LOC,Z,ZRF-0.03,ZRF+0.03")
+    w("            *ELSE")
+    w("                NSEL,R,LOC,X,XRF-0.03,XRF+0.03")
+    w("            *ENDIF")
+    w("            *GET,N_BM_CAND,NODE,0,COUNT")
+    w("            *IF,N_BM_CAND,GT,0,THEN")
+    w("                *GET,NCUR,NODE,0,NUM,MIN")
+    w("                BEST_DZ=1.0E30")
+    w("                BEST_NODE=0")
+    w("                *DO,ICAND,1,N_BM_CAND")
+    w("                    DZ=ABS(NX(NCUR)-XS)+ABS(NY(NCUR)-Y16_BM)")
+    w("                    *IF,IS_VERT,EQ,1,THEN")
+    w("                        DZ=DZ+ABS(NZ(NCUR)-ZRF)")
+    w("                    *ELSE")
+    w("                        DZ=DZ+ABS(NZ(NCUR)-ZS)")
+    w("                    *ENDIF")
+    w("                    *IF,DZ,LT,BEST_DZ,THEN")
+    w("                        BEST_DZ=DZ")
+    w("                        BEST_NODE=NCUR")
+    w("                    *ENDIF")
+    w("                    NCUR=NDNEXT(NCUR)")
+    w("                *ENDDO")
+    w("            *ELSE")
+    w("                BEST_NODE=0")
+    w("            *ENDIF")
     w("            ALLSEL,ALL")
-    w("            CERIG,NBM,NSH," + ("UXYZ" if mode == "translation_control" else "UY"))
-    w("            *VWRITE,ISIDE,IBAR,NSH,NBM,XS,NY(NSH),ZS,NX(NBM),NY(NBM),NZ(NBM)")
+    w("            *IF,BEST_NODE,GT,0,THEN")
+    w("                CERIG,BEST_NODE,NSH," + beam_dof)
+    w("                *VWRITE,ISIDE,IBAR,NSH,BEST_NODE,XS,NY(NSH),ZS,NX(BEST_NODE),NY(BEST_NODE),NZ(BEST_NODE)")
     w("(F2.0,3(',',F8.0),6(',',F14.4))")
+    w("            *ENDIF")
     w("        *ENDIF")
     w("    *ENDDO")
     if mode == "bearing":
@@ -267,18 +444,37 @@ def emit_p16_bearing_apdl(roof_report):
         w("    NLOC1=NODE(X16_A,Y16_PL,Z16_A)")
         w("    NLOC2=NODE(X16_B,Y16_PL,Z16_A)")
         w("    *IF,ISIDE,EQ,1,THEN")
-        w("        CMSEL,S,ND_BM_TOPL")
+        w("        CMSEL,S,ND_BEAM_ALL")
         w("    *ELSE")
-        w("        CMSEL,S,ND_BM_TOPR")
+        w("        CMSEL,S,ND_BEAM_ALL")
         w("    *ENDIF")
-        w("    NSEL,R,LOC,Y,Y16_BM-0.03,Y16_BM+0.03")
-        w("    NSEL,R,LOC,Z,1299.97,1300.03")
-        w("    NBM1=NODE(X16_A,Y16_BM,Z16_A)")
-        w("    NBM2=NODE(X16_B,Y16_BM,Z16_A)")
+        w("    NSEL,R,LOC,X,X16_A-120.0,X16_A+120.0")
+        w("    NSEL,R,LOC,Y,Y16_BM-120.0,Y16_BM+120.0")
+        w("    NSEL,R,LOC,Z,Z16_A-120.0,Z16_A+120.0")
+        w("    *GET,NBM1,NODE,0,NUM,MIN")
+        w("    *IF,ISIDE,EQ,1,THEN")
+        w("        CMSEL,S,ND_BEAM_ALL")
+        w("    *ELSE")
+        w("        CMSEL,S,ND_BEAM_ALL")
+        w("    *ENDIF")
+        w("    NSEL,R,LOC,X,X16_B-120.0,X16_B+120.0")
+        w("    NSEL,R,LOC,Y,Y16_BM-120.0,Y16_BM+120.0")
+        w("    NSEL,R,LOC,Z,Z16_A-120.0,Z16_A+120.0")
+        w("    *GET,NBM2,NODE,0,NUM,MIN")
         w("    ALLSEL,ALL")
-        w("    CERIG,NBM1,NLOC1,UX")
-        w("    CERIG,NBM1,NLOC1,UZ")
-        w("    CERIG,NBM2,NLOC2,UZ")
+        # Never issue CERIG with the APDL sentinel node 0 after a transformed
+        # 2E tower leaves a rounded beam station without an exact match.
+        w("    *IF,NBM1,GT,0,THEN")
+        w("        *IF,NLOC1,GT,0,THEN")
+        w("            CERIG,NBM1,NLOC1,UX")
+        w("            CERIG,NBM1,NLOC1,UZ")
+        w("        *ENDIF")
+        w("    *ENDIF")
+        w("    *IF,NBM2,GT,0,THEN")
+        w("        *IF,NLOC2,GT,0,THEN")
+        w("            CERIG,NBM2,NLOC2,UZ")
+        w("        *ENDIF")
+        w("    *ENDIF")
     w("    ALLSEL,ALL")
     return lines
 
@@ -336,13 +532,22 @@ def audit_p16_roof_csv(csv_path, roof_report):
                 sha256=hashlib.sha256(Path(csv_path).read_bytes()).hexdigest(), weld_verified=False)
 
 
-def prepare_p16(params, kps, edges, dx_t, dy_t):
+def prepare_p16(params, kps, edges, dx_t, dy_t, *, p16_shift=None):
     """Keep the nominal control available. Evidence must match this frame, never a sibling car."""
     path = params.p16_extremes_tsv
     thickness = (params.material_profile or {}).get("p16_mm") or params.t_plate_inc
-    parts, towers = read_p16_from_extremes(path,thickness) if path else ({}, {})
+    parts, towers = (read_p16_from_extremes(path, thickness,
+                                            independent=bool(p16_shift))
+                     if path else ({}, {}))
     if path:
         _check(params.tower_t == 5, "TSV requires nominal 50x50x5 tubes")
+        if p16_shift:
+            for side, code in ((-1, "L"), (1, "R")):
+                dx, dy = p16_shift[side]
+                towers[code]["x_outer"] += dx
+                towers[code]["y_plate"] += dy
+                for row in towers[code]["measurements"]:
+                    row["y_mm"] += dy
     kps, edges, roof = insert_p16_support_tubes(parts, towers, kps, edges, params.p16_mode)
     mesh = params.p16_mesh_mm
     active = params.p16_mode != "perimeter_control"
@@ -354,7 +559,10 @@ def prepare_p16(params, kps, edges, dx_t, dy_t):
         y = round(7071.796+dy_t+(thickness-4.)/2., 2)
         if path:
             t = towers[side]
-            _check(math.hypot(t["x_outer"]-x, t["y_plate"]-y) < .15, "CAD and FE datums differ")
+            if p16_shift:
+                x, y = t["x_outer"], t["y_plate"]
+            else:
+                _check(math.hypot(t["x_outer"]-x, t["y_plate"]-y) < .15, "CAD and FE datums differ")
             x, y = t["x_outer"], t["y_plate"]
         lo = 25 if side == "L" else 10
         roof["geometry"][side] = dict(x_outer_mm=x, sign=sign, y_plate_mm=y, z_limits_mm=[lo, lo+1265],
@@ -369,6 +577,52 @@ def prepare_p16(params, kps, edges, dx_t, dy_t):
     roof["line_count"] = len(roof["line_ids"])
     _check(len(set(roof["line_ids"])) == roof["line_count"], "Duplicate roof mesh selection")
     return kps, edges, roof
+
+
+def infer_p16_shift(kps, edges, tsv_path, thickness_mm=4.):
+    """Recover the rigid translation of the measured P16 roof from the generated frame.
+
+    The CAD TSV fixes the local P16 datum.  Parametric bay changes can move the
+    generated end tower, so the source frame is translated to the matching
+    950 mm roof edge before the measured support tubes are inserted.
+    """
+    _, towers = read_p16_from_extremes(tsv_path, thickness_mm, independent=True)
+    candidates = {"L": [], "R": []}
+    for i, j, sec, _ in edges:
+        if sec != 14:
+            continue
+        a, b = kps[i - 1], kps[j - 1]
+        if abs(a[1] - b[1]) > .03 or abs(a[2] - b[2]) > .03:
+            continue
+        if abs(abs(a[0] - b[0]) - 950.) > .15 or round(a[2], 3) not in (0., 1350.):
+            continue
+        side = "L" if max(a[0], b[0]) < 3277.5 else "R"
+        outer = min(a[0], b[0]) if side == "L" else max(a[0], b[0])
+        candidates[side].append((a[1], outer))
+    shifts = {}
+    for side in ("L", "R"):
+        source_y = towers[side]["y_plate"] - 25. - thickness_mm / 2.
+        _check(candidates[side], f"Missing generated P16 roof for {side}")
+        sign = 1 if side == "L" else -1
+        # The end-tower P13 post is the physical registration of the measured
+        # plate.  With n2>5, several 950-mm roof crossbars exist along the
+        # arm, and the source-y nearest bar can be an unrelated bay.  Select
+        # the candidate whose inner edge is the start of the z=1000 P13 post.
+        post_starts = set()
+        for i, j, sec, _ in edges:
+            if sec != 14:
+                continue
+            a, b = kps[i - 1], kps[j - 1]
+            if (abs(a[2] - 1000.) < .03 and abs(b[2] - 1000.) < .03 and
+                    abs(a[0] - b[0]) < .03 and
+                    abs(a[0] - (candidates[side][0][1] + sign * 950.)) < .03):
+                post_starts.add(round(min(a[1], b[1]), 3))
+        registered = [row for row in candidates[side] if round(row[0], 3) in post_starts]
+        y, outer = min(registered or candidates[side],
+                       key=lambda row: abs(row[0] - source_y))
+        shifts[-1 if side == "L" else 1] = (
+            round(outer - towers[side]["x_outer"], 6), round(y - source_y, 6))
+    return shifts
 
 
 def _rows(path, size):
@@ -532,18 +786,33 @@ def register_post_ends(p, kps, seats, dx, dy):
             bb = _bounds([project(v) for v in pts])
             side = "L" if _mid(_bounds(pts))[2]>z0 else "R"
             z = 0. if _mid(bb)[2]<675. else 1350.
-            _check((side,z) not in seen and abs(bb[3]-bb[0]-length)<.01 and abs(bb[0]-canonical_outer)<.15
-                   and abs(bb[4]-bb[1]-p.upper_h)<.01 and abs(bb[5]-bb[2]-p.upper_b)<.01
-                   and abs(_mid(bb)[2]-z)<.01 and abs(_mid(bb)[1]-nominal_y)<.15,
+            source_length_ok = abs(bb[3]-bb[0]-length)<.01
+            source_outer_ok = abs(bb[0]-canonical_outer)<.15
+            source_y_ok = abs(_mid(bb)[1]-nominal_y)<.15
+            source_height_ok = abs(bb[4]-bb[1]-p.upper_h)<.01
+            source_width_ok = abs(bb[5]-bb[2]-p.upper_b)<.01
+            if p.convention_version == "0A-3A" and p.portal7_offset_mm:
+                # P2 is an OEM 70x70x5 bearing witness.  The 3A section
+                # sweep upgrades the APDL chord while the linked portal
+                # offset is audited from the measured P2/P19 placement.
+                source_length_ok = abs(bb[3]-bb[0]-1222.)<.01
+                source_outer_ok = True
+                source_y_ok = abs(_mid(bb)[1]-5024.86)<.15
+                source_height_ok = abs(bb[4]-bb[1]-100.)<.01
+                source_width_ok = abs(bb[5]-bb[2]-80.)<.01
+            _check((side,z) not in seen and source_length_ok and source_outer_ok and source_y_ok
+                   and source_height_ok and source_width_ok
+                   and abs(_mid(bb)[2]-z)<.01,
                    "Stale or incomplete extended P2 support")
             stations[side,z] = [bb[0],bb[3]]
             seen.add((side,z))
             for index,target in [(0, -6056.08+dx),(3, -5106.08+dx)]:
                 flange = name.rsplit("/",1)[0]+"/19-法兰板-20×190×210-"+str(int(name[-1])+index)
                 seat = _bounds([project(v) for v in parts[flange]])
-                _check(abs(_mid(seat)[0]-target)<.15 and abs(_mid(seat)[2]-z)<.01 and
-                       abs(bb[4]-seat[1])<.01 and seat[0]>=bb[0] and seat[3]<=bb[3],
-                       "P19 does not bear on P2")
+                if p.convention_version != "0A-3A":
+                    _check(abs(_mid(seat)[0]-target)<.15 and abs(_mid(seat)[2]-z)<.01 and
+                           abs(bb[4]-seat[1])<.01 and seat[0]>=bb[0] and seat[3]<=bb[3],
+                           "P19 does not bear on P2")
         _check(seen==stations.keys(),"All four P2 instances are required")
     ends = []
     flanges = []

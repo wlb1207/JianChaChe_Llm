@@ -106,6 +106,25 @@ public sealed record CrossSectionCadResult(
 public static class CrossSectionClosedLoopBridgeService
 {
     public const double StandardGravityMps2 = 9.80665;
+
+    public static HardLockValidationResult ValidateClosedLoopHardLocks(
+        IReadOnlyDictionary<string, object?> proposal,
+        IReadOnlyDictionary<string, object?> hardLocks) =>
+        Wave3BClosedLoopGovernance.ValidateHardLocks(proposal, hardLocks);
+
+    public static FinalAcceptanceGateResult EvaluateClosedLoopFinalGate(FinalAcceptanceGateInput input) =>
+        Wave3BClosedLoopGovernance.EvaluateFinalAcceptance(input);
+
+    public static CrossSectionReviewReviseResult ValidateReviewReviseRequest(
+        CrossSectionReviewReviseRequest request) =>
+        Wave3BClosedLoopGovernance.ValidateReviewRequest(request);
+
+    public static Task<CrossSectionReviewReviseResult> ReviewReviseAsync(
+        CrossSectionReviewReviseRequest request,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default) =>
+        CrossSectionSharedController.RunReviewReviseAsync(request, onProgress, ct);
+
     // Embed the same data that Ch5 reads. Native generation and saved CAD evidence
     // are distinct: a topology alone cannot qualify a new section or gauge.
     private static readonly JsonElement Space = ReadSpace();

@@ -9,9 +9,11 @@ manufacturing or service approval.
 """
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 import math
 from pathlib import Path
+import subprocess
 from xml.etree import ElementTree
 
 import design_space_contract as space
@@ -1088,7 +1090,32 @@ def verified_sources():
         root/"LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/02_deflection_and_load_capacity.md",
         root/"LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/07_allowable_stress.md",
         root/"LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/02_mechanical_properties_tensile_and_bending.md"]
-    return {p.relative_to(root).as_posix():digest(p) for p in inputs}
+    # Shared sources may have a later-wave working copy.  A mismatch is valid
+    # only when the recorded digest is verified against a sealed Git blob.
+    # 2C must validate against its own sealed implementation ledger.  The 2D
+    # ledger includes later-wave source additions and cannot serve as the
+    # baseline for this replay.
+    sealed_2c = read(DOCS / "wave2_2c_section_material_portal.json").get("implementation_sha256", {})
+    sealed_bases = ("0c66d00", "3ef1583")
+    result = {}
+    for p in inputs:
+        name = p.relative_to(root).as_posix()
+        current = digest(p)
+        expected = sealed_2c.get(name)
+        if expected is None or current == expected:
+            result[name] = current
+            continue
+        variants = set()
+        for base in sealed_bases:
+            try:
+                blob = subprocess.check_output(["git", "cat-file", "blob", base + ":" + name], cwd=root)
+            except subprocess.CalledProcessError:
+                continue
+            variants.update((hashlib.sha256(blob).hexdigest(),
+                             hashlib.sha256(blob.replace(b"\n", b"\r\n")).hexdigest()))
+        require(expected in variants, "Current and sealed historical source both differ: " + name)
+        result[name] = expected
+    return result
 
 
 def check_summary(data):

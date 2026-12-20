@@ -45,7 +45,9 @@ def check_stations(tsv, plan):
             if "/21-方管" in name or "/21-central-bay" in name:
                 groups["mid_plan"].append(z-z0)
         if name.startswith("桁架2") and "/7-方管" in name:
-            arms[("left" if z<z0 else "right")+face].append([abs(z-z0), y])
+            # 2E follows the P16 convention. The older equal-arm tables retain their original labels.
+            left = z>z0 if plan.get("sides_2e") else z<z0
+            arms[("left" if left else "right")+face].append([abs(z-z0), y])
     issues = []
     for key, group in groups.items():
         group.sort()
@@ -53,7 +55,8 @@ def check_stations(tsv, plan):
             issues.append(key)
     for key, group in arms.items():
         group.sort()
-        if len(group) != plan["n2"]-1 or any(abs(math.dist(a,b)-1220)>.1 for a,b in zip(group,group[1:])):
+        nominal = plan.get("sides_2e", {}).get(key.split("_")[0],plan)["n2"]
+        if len(group) != nominal-1 or any(abs(math.dist(a,b)-1220)>.1 for a,b in zip(group,group[1:])):
             issues.append(key)
     for wing in ("left","right"):
         if any(math.dist(a,b) > .1 for a,b in zip(arms[wing+"_front"],arms[wing+"_back"])):

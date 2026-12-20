@@ -163,9 +163,10 @@ def audit_catalog():
                 engineering_release=False)
 
 def catalog_manifest(audit):
-    """Only named, fully rendered reference points enter the APDL list. Always audit a new layout."""
+    """Return the catalogue only when the current render is byte-identical."""
     import hashlib
     import json
+    from pathlib import Path
     rows = audit["rows"]
     ids = list(rows)
     supported = [k for k in ids if rows[k].get("apdl_supported") and rows[k].get("ascii")
@@ -174,9 +175,15 @@ def catalog_manifest(audit):
     if supported != audit["supported"]:
         raise ValueError("Missing offline section evidence")
     renders = {k:rows[k]["ascii_lf_sha256"] for k in supported}
+    current_macro_table_sha256 = hashlib.sha256(json.dumps(renders,sort_keys=True).encode()).hexdigest()
+    contract = json.loads((Path(__file__).with_name("design_space_contract.json")).read_bytes())
+    sealed_macro_table_sha256 = contract["apdl_supported_domain"]["catalogue"]["macro_table_sha256"]
+    audit["current_macro_table_sha256"] = current_macro_table_sha256
+    if current_macro_table_sha256 != sealed_macro_table_sha256:
+        raise ValueError("Current rendered macro table differs from the sealed 2C table")
     return (dict(ids=ids, dimensions_sha256=audit["dimensions_sha256"], custom=True,
                  dimensions="B,H,t,web_t,col70_t (mm); B>2t and H>2t",
                  scope="Nominal project sizes including bespoke and legacy options. Confirm stock and corners."),
             dict(reference=audit["reference"], ids=supported, also_screened=audit["screen_and_geometry"],
-                 macro_table_sha256=hashlib.sha256(json.dumps(renders,sort_keys=True).encode()).hexdigest(),
+                 macro_table_sha256=current_macro_table_sha256,
                  requires_ascii=True, HREC="SECDATA,H,B,t,t,t,t", real_solve_implied=False))

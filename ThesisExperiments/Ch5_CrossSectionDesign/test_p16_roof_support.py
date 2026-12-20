@@ -127,9 +127,11 @@ class RoofChecks(unittest.TestCase):
             self.assertEqual(roof["added_tubes"], 0 if mode == "perimeter_control" else 8)
             if mode in ("bearing", "translation_control"):
                 block = "\n".join(emit_p16_bearing_apdl(roof))
-                self.assertLess(block.index("Y16_BM-0.03,Y16_BM+0.03"), block.index("NBM=NODE"))
+                self.assertLess(block.index("Y16_BM-0.03,Y16_BM+0.03"), block.index("N_BM_CAND"))
+                self.assertIn("CERIG,BEST_NODE,NSH", block)
+                self.assertNotIn("CERIG,NBM,NSH", block)
                 self.assertEqual(block.count("CERIG,"), 4 if mode == "bearing" else 1)
-                self.assertEqual("CERIG,NBM,NSH,UXYZ" in block, mode == "translation_control")
+                self.assertEqual("CERIG,BEST_NODE,NSH,UXYZ" in block, mode == "translation_control")
         for bad in [dict(p16_mode="bearing"), dict(eccentric_ratio=.8), dict(end_load_mode="tower"),
                     dict(p16_mesh_mm=float("nan")), dict(p16_mode="bad"),
                     dict(eccentric_ratio=1., live_end_n=200)]:

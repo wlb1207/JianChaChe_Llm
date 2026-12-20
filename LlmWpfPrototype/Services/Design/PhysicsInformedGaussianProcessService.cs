@@ -55,7 +55,13 @@ public sealed record PiGpPredictionResult(
     double DeflectionFeasibilityProb,
     double LiveDeflectionFeasibilityProb,
     double ModalFeasibilityProb,
-    double JointFeasibilityProb);
+    double JointFeasibilityProb)
+{
+    public string ConventionVersion { get; init; } = "LEGACY";
+    public string OodStatus { get; init; } = "LEGACY_TEMPLATE_FLOW";
+    public bool AllowSurrogateDecision { get; init; }
+    public bool RequiresDirectAnsys { get; init; } = true;
+}
 
 /// <summary>
 /// Thesis Section 3.5 Algorithm Pillar (1):
@@ -80,6 +86,7 @@ public static class PhysicsInformedGaussianProcessService
     public const int FeatureDim = 11;
     public const double Z95OneSided = 1.6448536269514722;
     public const double Z95TwoSided = 1.959963984540054;
+    public const string CleanConventionVersion = CleanPiGpGateService.ConventionVersion;
     private const double Sqrt5 = 2.2360679774997896964;
     private const double BaselineMassKg = 5587.65;
     private const double BaselineArea70x5Cm2 = 12.23;
@@ -344,6 +351,35 @@ public static class PhysicsInformedGaussianProcessService
         {
             EnsembleCache.Clear();
         }
+    }
+
+    public static CleanPiGpGateDecision EvaluateCleanPiGpGate(CleanPiGpGateInput input)
+        => CleanPiGpGateService.Evaluate(input);
+
+    /// <summary>
+    /// Strict 0A-3A selector. Empty TemplateSha256 and the reviewed Ch3 template
+    /// are rejected instead of being interpreted as the current template.
+    /// </summary>
+    public static IReadOnlyList<FeaSampleRecord> SelectStrictCleanTrainingPool(
+        IReadOnlyList<FeaSampleRecord> allSamples,
+        int maxSamples = 400)
+    {
+        ArgumentNullException.ThrowIfNull(allSamples);
+        var legacyTemplate = Simulation.FiveDomainApdlVerificationService.ReviewedTemplateSha256;
+        return allSamples
+            .Where(s => s.CompliancePassed
+                && s.ShellElementCount >= 7000
+                && s.ModalF1Hz <= 0.1
+                && !string.IsNullOrWhiteSpace(s.TemplateSha256)
+                && !string.Equals(s.TemplateSha256.Trim(), legacyTemplate, StringComparison.OrdinalIgnoreCase)
+                && s.ScenarioTag.Contains(CleanConventionVersion, StringComparison.OrdinalIgnoreCase)
+                && s.SourceKind.Contains(CleanConventionVersion, StringComparison.OrdinalIgnoreCase))
+            .GroupBy(s => s.ParamFingerprint, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.OrderByDescending(s => s.Id).First())
+            .OrderByDescending(s => s.Id)
+            .Take(Math.Clamp(maxSamples, 4, 1000))
+            .OrderBy(s => s.Id)
+            .ToList();
     }
 
     /// <summary>

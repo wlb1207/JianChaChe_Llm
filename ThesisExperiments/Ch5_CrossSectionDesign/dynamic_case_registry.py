@@ -25,7 +25,8 @@ OPTIONS = dict(full_envelope=True, wind_distribution_mode="tributary", wind_cx=1
                p16_mode="perimeter_control", p16_mesh_mm=40., p16_extremes_tsv=None,
                end_load_mode="nodes", eccentric_ratio=1., lc7_footprint_mm=200.,
                test_load_split="legacy_scaled", task_limit_mm=None, measured_web_override=True,
-               do_modal=0, do_fatigue=0, do_png=0)
+               do_modal=0, do_fatigue=0, do_png=0, convention_version=None,
+               equilibrium_moment_tol_nmm=2.0)
 OPTION_KEYS = set(OPTIONS) | {"mesh_esize", "deck_esize", "linear_solver", "keypoint_decimals", "p18_contact_sha256"}
 OUTPUTS = {"case.out", "case.rst", "case.err", "metrics.csv", "apdl_audit.json",
            "roof.csv", "p16_uy.csv", "wind_faces.csv", "stair_nodes.csv", "archive_receipt.json"}
@@ -66,6 +67,10 @@ def _inputs(design, options):
     """Keep the canonical CAD design hash separate from the load hypothesis."""
     from profile_confirmation import confirmed_request
     data = dict(confirmed_request(design))
+    from wave2e_geometry import SIDE_FIELDS, layout_fields
+    layout = layout_fields(data)
+    if layout:
+        data.setdefault("n2", layout["n2_left"])
     _require({"n1", "n2"} <= data.keys(), "Missing topology")
     _require(not options.keys() - OPTION_KEYS, "Unknown analysis option")
     for key in OPTION_KEYS & data.keys():
@@ -103,7 +108,7 @@ def _inputs(design, options):
             "chord_mm": [70., 70., 5.], **data, "bridge": bridge}
     _require(not data.keys() - {"schema", "n1", "n2", "material", "material_profile", "chord_mm", "web_mm",
                                 "col70_mm", "bridge", "fixed_span", "inner_delta_mm", "arm_delta_mm", "outline", "confirmation",
-                                "topology_tag", "custom_outer_flat_mm", "portal7_offset_mm"},
+                                "topology_tag", "custom_outer_flat_mm", "portal7_offset_mm", *SIDE_FIELDS},
              "Unknown design field")
     if {"left","contours"}.intersection(data.get("outline") or {}):
         for key in ("wing_root_thick_mm", "wing_tip_thick_mm"):
@@ -143,7 +148,8 @@ def _check_supports(design):
 def _check_mesh(settings):
     digits = settings.get("keypoint_decimals",3)
     _require(type(digits) is int and digits in (3,9), "Unsupported keypoint precision")
-    _require(settings.get("linear_solver","default") in ("default","pcg4"), "Unknown static solver")
+    _require(settings.get("linear_solver", "default") in ("default", "pcg4", "sparse"),
+             "Unknown static solver")
     # Optional mesh refinement. Keep old 150/75 mm analysis files byte-compatible.
     for name,default in (("mesh_esize",150.),("deck_esize",75.)):
         size = settings.get(name,default)
@@ -155,6 +161,7 @@ def _params(design, settings, folder):
     b, h, t = design["chord_mm"]
     bridge = design["bridge"]
     settings = dict(settings)
+    settings["convention_version"] = settings.get("convention_version") or ap.CONVENTION_VERSION
     if settings["p16_extremes_tsv"]:
         _require(settings["p16_extremes_tsv"] == TSV, "Unexpected CAD input")
         settings["p16_extremes_tsv"] = str(folder/TSV)
@@ -165,7 +172,11 @@ def _params(design, settings, folder):
         inner_delta_mm=design.get("fixed_span", {}).get("inner_delta_mm", 0.),
         custom_outer_flat_mm=design.get("custom_outer_flat_mm", 0.),
         portal7_offset_mm=design.get("portal7_offset_mm", 0.),
-        arm_delta_mm=design.get("arm_delta_mm", 0.), wind_q_pa=bridge_wind(bridge),
+        # A 2E layout transforms the left and right arms independently.  Its
+        # canonical scalar is retained for conflict detection, while the
+        # baseline APDL parameter must remain at the measured P16 datum.
+        arm_delta_mm=(0. if "n2_left" in design else design.get("arm_delta_mm", 0.)),
+         wind_q_pa=bridge_wind(bridge),
         live_total_n=bridge["rated_load_kn"]*1000, **settings).resolved()
 
 
@@ -190,7 +201,7 @@ def _summary(result, steps, receipt):
                 **{k: post[k] for k in ("mass", "clearance", "max_abs_residual", "max_force_error_n",
                                           "max_moment_error_nmm", "max_ems_error_mpa", "fixed_stations",
                                           "wind_faces", "roof_pairs")})
-    if result["meta"]["convention_version"] == "0A-2D":
+    if result["meta"]["convention_version"] in ("0A-2D", "0A-2E"):
         from design_status import loaded_verdict
         envelope = post.get("clearance_3d")
         _require(isinstance(envelope, dict) and list(envelope["by_step"]) == list(steps)
@@ -246,7 +257,7 @@ def verify_registration(folder, expected_sha256=None):
              "Registration SHA-256 mismatch")
     reg = _read(path)
     _require(reg["schema"] == "dynamic_v4" and reg["jobname"] == JOB
-             and reg["convention_version"] in ("0A-1D", "0A-2A", "0A-2B", "0A-2C", ap.CONVENTION_VERSION)
+             and reg["convention_version"] in ("0A-1D", "0A-2A", "0A-2B", "0A-2C", "0A-2D", "0A-2E", "0A-3A", ap.CONVENTION_VERSION)
              and reg["case_id"] == folder.name and reg["study"] == folder.parent.name
              and reg["registered_only_8_cars"] is False and reg["engineering_release"] is False
              and type(reg["dry_run"]) is bool and reg["solves"] == int(not reg["dry_run"]),
@@ -254,7 +265,7 @@ def verify_registration(folder, expected_sha256=None):
     real = not reg["dry_run"]
     settings = _read(folder/"analysis.json")
     design = _read(folder/"design.json")
-    if design.get("custom_outer_flat_mm") and reg["convention_version"] in ("0A-2C","0A-2D"):
+    if design.get("custom_outer_flat_mm") and reg["convention_version"] in ("0A-2C","0A-2D","0A-2E"):
         _require(reg.get("concept_only") is True and reg.get("cad_verified") is False
                  and reg["cad_extremes_sha256"] is None and settings["p16_mode"]=="perimeter_control"
                  and reg["custom_outer_flat"]["concept_only"] is True, "Invalid concept status")
@@ -265,7 +276,7 @@ def verify_registration(folder, expected_sha256=None):
     _require(hashes == reg["files_sha256"] and hashes["case.mac"] == reg["macro_sha256"]
              and hashes["design.json"] == reg["design_sha256"] and hashes.get(TSV) == reg["cad_extremes_sha256"]
              and hashes["analysis.json"] == reg["analysis_sha256"], "Input or output SHA-256 mismatch")
-    if reg["convention_version"] == "0A-2D":
+    if reg["convention_version"] in ("0A-2D", "0A-2E", "0A-3A"):
         from design_space_contract import fidelity, mapping_review
         _check_supports(design)
         _require(design_bytes(design) == (folder/"design.json").read_bytes()
@@ -277,6 +288,12 @@ def verify_registration(folder, expected_sha256=None):
     if real:
         result = _read(folder/"apdl_audit.json")
         meta = result["meta"]
+        if "n2_left" in design:
+            from wave2e_geometry import layout_fields
+            _require(reg["layout_2e"] == layout_fields(design) == meta["frame_2e"]["layout"]
+                     and meta["frame_2e"]["web_audit"]["min_deg"] >= 30.
+                     and settings["p16_mode"]=="bearing" and settings["p16_mesh_mm"]==40.
+                     and reg["engineering_release"] is False, "Invalid 2E registration")
         receipt = _read(folder/"archive_receipt.json")
         if "cad_mass.json" in hashes:
             _require(result["fea_post_audit"]["mass"]["cad_mass_sha256"]==hashes["cad_mass.json"],
@@ -287,7 +304,7 @@ def verify_registration(folder, expected_sha256=None):
                                                folder/TSV, (folder/"cad_source_design.json").read_bytes())
             _require(result["fea_post_audit"]["mass"]["vehicle_witness"] == evidence,
                      "Unverified vehicle transfer")
-        if reg["convention_version"] == "0A-2D":
+        if reg["convention_version"] in ("0A-2D", "0A-2E"):
             from fea_post_audit import contour_records
             envelope = result["fea_post_audit"]["clearance_3d"]
             bridge = dict(design["bridge"], outline=design.get("outline"))
@@ -341,13 +358,25 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
     from design_status import MappingRequired
     _check_supports(design)
     mapping = mapping_review(design)
-    concept = mapping["apdl_concept_passed"] and source is None
+    from wave2e_geometry import layout_fields
+    layout = layout_fields(design)
+    concept = mapping["apdl_concept_passed"] and source is None and layout is None
     _require(type(research_concept) is bool, "Expected explicit research flag")
-    if research_concept:
+    if layout:
+        is_clean_3a = settings.get("convention_version") == "0A-3A" and study in {
+            "wave3_3a_20261220", "wave3_3a_clean_20261220"
+        }
+        is_legacy_2e = study == "wave2_2e_20261219" and research_concept
+        _require((is_clean_3a or is_legacy_2e) and not dry_run
+                 and mapping["apdl_concept_passed"] and source and settings["p16_mode"]=="bearing"
+                 and settings["full_envelope"] and settings["p16_mesh_mm"] == 40.
+                 and settings["end_load_mode"]=="plate" and settings["measured_web_override"],
+                 "2E research requires explicit registration, static envelope and measured P16 source")
+    elif research_concept:
         _require(concept and not dry_run and settings["p16_mode"] == "perimeter_control"
                  and settings["full_envelope"] is True and settings["end_load_mode"] == "plate",
                  "Research concept requires a custom flat, unmeasured perimeter and static envelope")
-    if not mapping["apdl_geometry_passed"] and not ((dry_run or research_concept) and concept):
+    if not mapping["apdl_geometry_passed"] and not ((dry_run or research_concept) and concept) and not layout:
         raise MappingRequired(design, mapping)
     if "p18_contact_sha256" in settings:
         _require(source and not concept and design["n2"]!=5 and settings["p16_mode"] in ap.BEARING_MODES,
@@ -385,7 +414,8 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
     (folder/"design.json").write_bytes(content)
     _store(folder/"analysis.json", settings)
     params = _params(design, settings, folder)
-    commands, meta = ap.render_apdl_macro(params)
+    layout_kw = dict(layout_2e=layout) if layout else {}
+    commands, meta = ap.render_apdl_macro(params, **layout_kw)
     macro = commands.replace("\n", os.linesep).encode("ascii")
     steps = meta["step_map"]
     reg = dict(schema="dynamic_v4", study=study, case_id=case_id, jobname=JOB,
@@ -395,6 +425,8 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
                cad_extremes_sha256=meta["p16_roof"]["tsv_sha256"],
                macro_sha256=hashlib.sha256(macro).hexdigest(), step_map=steps, archive_receipt=None)
     reg.update(fidelity(mapping))
+    if layout:
+        reg.update(layout_2e=layout, concept_only=True, mapping_status="MAPPING_REVIEW_REQUIRED")
     if concept:
         reg.update(concept_only=True, cad_verified=False, custom_outer_flat=meta["custom_outer_flat"])
     _store(folder/"registration.json", reg)
@@ -409,7 +441,7 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
             # Ch5 reads the static RST, roof, wind and log before its single parametric submission.
             result = ap.run_parametric_apdl(params, folder, jobname=JOB, np_cores=2,
                 bridge=bridge, expected_macro_sha256=reg["macro_sha256"],
-                **({"research_concept":True} if research_concept else {}))
+                **(layout_kw or ({"research_concept":True} if research_concept else {})))
         reg.update(solves=1, status="AUDIT_FAILED", returncode=result["returncode"],
                    ansys_errors=result["ansys_errors"], ansys_warnings=result["ansys_warnings"])
         if not result["ok"] or "archive_receipt" not in result:

@@ -52,7 +52,7 @@ def design_for(case):
                                  web_mm=6. if case == "Aminus" else 5.))
 
 
-def saved_trial(folder, design):
+def saved_trial(folder, design, *, batch=ROOT):
     """Revalidate a saved Level 1 copy before binding it to a separate analysis."""
     from design_contract import check_cad_evidence, native_datum_review
     from native_station_audit import check_stations
@@ -68,7 +68,7 @@ def saved_trial(folder, design):
     inputs = [folder/"design.json", folder/"component_schedule.json", folder/native.TOP,
               folder/"interference_diff.json", ev/"adaptive_body_extremes.tsv", ev/"projection.json",
               ev/"cad_audit.json", ev/"adaptive_metrology.json", ev/"level1.json"]
-    require(folder == native.folder_for(folder.name, ROOT)
+    require(folder == native.folder_for(folder.name, batch)
             and all(p.resolve() == p and p.is_file() for p in inputs)
             and (folder/"design.json").read_bytes() == design_bytes(d), "Unexpected native copy or design")
     audit = read(ev/"cad_audit.json")
@@ -113,18 +113,18 @@ def saved_trial(folder, design):
     return audit
 
 
-def run(d, tag, *, edit=None, save_floating=False, float_gauge=None):
-    if ROOT.resolve() != ROOT:
+def run(d, tag, *, edit=None, save_floating=False, float_gauge=None, batch=ROOT):
+    if batch not in [native.MODELS/name for name in native.MEASURED_BATCHES] or batch.resolve() != batch:
         raise ValueError("Redirected CAD batch")
-    ROOT.mkdir(exist_ok=True)
-    root = native.folder_for(tag, ROOT)
+    batch.mkdir(exist_ok=True)
+    root = native.folder_for(tag, batch)
     if d.get("topology_tag", "single_fixed") != "single_fixed":
         raise ValueError("Concept has no native CAD")
     native_trial(d["n1"], d["n2"], d.get("arm_delta_mm", 0.), d.get("fixed_span", {}).get("inner_delta_mm", 0.),
                  save_floating=save_floating)
     if (edit and save_floating) or (float_gauge is not None and (not edit or not d.get("fixed_span"))):
         raise ValueError("Unexpected edit options")
-    with solver_execution_lock(ROOT):
+    with solver_execution_lock(batch):
         if edit:
             if (not re.fullmatch(r"[A-Za-z0-9_-]{1,30}", edit)
                     or (root/"design.json").read_bytes() != design_bytes(d)):
@@ -133,9 +133,9 @@ def run(d, tag, *, edit=None, save_floating=False, float_gauge=None):
             if target.resolve() != target:
                 raise ValueError("External edit target")
             target.mkdir()
-        elif root.exists() or (ROOT/(tag+"_audit.json")).exists():
+        elif root.exists() or (batch/(tag+"_audit.json")).exists():
             raise FileExistsError(root)
-        g = native.adapter(ROOT)
+        g = native.adapter(batch)
         with native.owned(root, g) as sw:
             if edit:
                 from native_edit_audit import interactive
@@ -168,7 +168,7 @@ def run(d, tag, *, edit=None, save_floating=False, float_gauge=None):
                     from interference_diff import compare_files, DEFAULT_BASELINE
                     audit = root/"placement_evidence"/"cad_audit.json"
                     if not audit.exists():
-                        audit = ROOT/(tag+"_audit.json")
+                        audit = batch/(tag+"_audit.json")
                     if not audit.exists():
                         audit = raw
                     if audit.is_file():

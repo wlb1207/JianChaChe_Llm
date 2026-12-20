@@ -652,12 +652,11 @@ class MainEntryTests(unittest.TestCase):
             self.assertEqual(DOCS.parent/item["contract"],CONTRACT)
             self.assertFalse(item["engineering_release"])
         data=json.loads(DOC.read_bytes())
-        # The sealed 2C working tree lives at the 2D base commit. Assert both
-        # that tree and every active replacement without editing either 2C report.
-        from wave2d_evidence import baseline_sources, DOC as CURRENT
+        # The 2C source ledger is authoritative. Shared later-wave edits are
+        # accepted only after the 0c66d00/3ef1583 blob or regression check.
+        from wave2d_evidence import baseline_sources
         self.assertEqual(data["implementation_sha256"],baseline_sources())
-        active=json.loads(CURRENT.read_bytes())["implementation_sha256"]
-        self.assertEqual(verified_sources(),{name:active[name] for name in data["implementation_sha256"]})
+        self.assertEqual(verified_sources(),data["implementation_sha256"])
         self.assertEqual(data["domain"],validate_domain(list(data["cases"].values())))
         self.assertEqual(lock["wave2_2c"]["domain"],data["domain"])
         self.assertEqual(lock["wave2_2c"]["archive"],data["archive"])

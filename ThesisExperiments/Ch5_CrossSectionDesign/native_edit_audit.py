@@ -94,6 +94,13 @@ def interactive(sw, g, root, design, directory, record, gauge=None):
             or check_stations(evidence/"adaptive_body_extremes.tsv", schedule)["issues"]
             or level1["stations"]["issues"] or not data["brep_metrology"]["force_rebuild_all"]):
         raise RuntimeError("Incomplete saved static evidence")
+    return exercise(sw,g,root,design,directory,record,gauge=gauge)
+
+
+def exercise(sw, g, root, design, directory, record, *, gauge=None, other_arm=None):
+    """Shared P34 edit test after the caller has verified the appropriate Level 1 measurements."""
+    from native_feature_audit import feature_audit
+    from wave2_native import TOP, TRUSS1, TRUSS2
     before = cad_files(root)
     partfile = Path(g.TRUSS1_PARTS[0][0])
     if not partfile.name.startswith("34-方管70"):
@@ -107,6 +114,7 @@ def interactive(sw, g, root, design, directory, record, gauge=None):
         tube = _bind(sw, g, root/partfile)
         t1 = _bind(sw, g, root/TRUSS1)
         t2 = _bind(sw, g, root/TRUSS2)
+        extra = [("other_arm",_bind(sw,g,root/other_arm))] if other_arm else []
         top = _bind(sw, g, root/TOP)
         dim = tube.Parameter(driver)
         report["placements"] = dict(top=pose_status(g, top), truss1=pose_status(g,t1))
@@ -122,7 +130,7 @@ def interactive(sw, g, root, design, directory, record, gauge=None):
                 row["set_status"] = dim.SetSystemValue3(wall/1000, 1, None)
                 if row["set_status"] != 0:
                     raise RuntimeError(("P34 edit rejected", row["set_status"]))
-            for label, doc in (("tube",tube),("truss1",t1),("truss2",t2),("top",top)):
+            for label, doc in (("tube",tube),("truss1",t1),("truss2",t2),*extra,("top",top)):
                 _activate(sw,g,doc)
                 ok = doc.ForceRebuild3(False)
                 audit = feature_audit(sw,doc,directory,stage+"_"+label)

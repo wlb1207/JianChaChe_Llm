@@ -39,7 +39,11 @@ public sealed record LlmAutonomousOptimizationResult(
     string UserGoal,
     string ReceiptMarkdown,
     FiveDomainVerificationReport? FinalReport,
-    LlmOptimizationTrajectoryRecord Trajectory);
+    LlmOptimizationTrajectoryRecord Trajectory)
+{
+    public string? ClosedLoopStatus { get; init; }
+    public ClosedLoopBudgetState? BudgetState { get; init; }
+}
 
 /// <summary>
 /// Genuine LLM-Driven ReAct / Tool-Use Closed-Loop Structural Design Agent.
@@ -57,6 +61,28 @@ public static class LlmDesignAgentService
 {
     private const double BaselineMassKg = 5587.65;
     private const int MaxInnerSelfCorrectionRetries = 2;
+
+    /// <summary>Strict 3B entry point shared by autonomous and review-revise calls.</summary>
+    public static ClosedLoopEntryValidationResult ValidateClosedLoopEntry(
+        ClosedLoopBudget budget,
+        IReadOnlyDictionary<string, object?> proposal,
+        IReadOnlyDictionary<string, object?> hardLocks,
+        CleanPiGpGateInput oodInput)
+    {
+        var budgetResult = Wave3BClosedLoopGovernance.ValidateBudgets(budget);
+        var locks = Wave3BClosedLoopGovernance.ValidateHardLocks(proposal, hardLocks);
+        var finite = double.IsFinite(oodInput.MaxArdDistance) && oodInput.MaxArdDistance >= 0
+            && oodInput.MaxKernelCorrelation is >= 0 and <= 1
+            && double.IsFinite(oodInput.RelativePredictionUncertainty) && oodInput.RelativePredictionUncertainty >= 0;
+        var ood = CleanPiGpGateService.Evaluate(oodInput with { InDesignDomain = finite && oodInput.InDesignDomain });
+        var error = !budgetResult.IsValid ? budgetResult.ErrorCode
+            : !locks.IsValid ? locks.ErrorCode
+            : budget.DecisionBudget == 0 || budget.EvaluationBudget == 0
+                ? Wave3BClosedLoopGovernance.BudgetExhausted : string.Empty;
+        return new ClosedLoopEntryValidationResult(
+            string.IsNullOrEmpty(error), error, budget, locks, ood,
+            string.IsNullOrEmpty(error) && ood.AllowSurrogateDecision, ood.RequiresDirectAnsys);
+    }
 
     private static readonly string[] NegativePrefixes =
     [
@@ -608,7 +634,8 @@ public static class LlmDesignAgentService
         CancellationToken cancellationToken = default,
         EngineeringDatabaseService? experienceDb = null,
         bool enforceStandardCatalog = false,
-        bool enableSurrogatePreFlightGate = false)
+        bool enableSurrogatePreFlightGate = false,
+        ClosedLoopAgentPolicy? closedLoop = null)
     {
         ArgumentNullException.ThrowIfNull(llmService);
         ArgumentNullException.ThrowIfNull(solveRunner);
@@ -627,7 +654,25 @@ public static class LlmDesignAgentService
 
         // Loop 4: Cross-project positive & negative experience memory from SQLite DB
         // The historical GP has no layout inputs. Section-design snapshots use the joint FE path.
-        bool fixedTemplateGp = activeProject?.CrossSectionDesign is null;
+        bool fixedTemplateGp = activeProject?.CrossSectionDesign is null && closedLoop is null;
+        int decisions = 0, evaluations = 0, revisions = 0;
+        string? stopCode = null;
+        if (closedLoop is { IsValid: false })
+            stopCode = Wave3BClosedLoopGovernance.InputIncomplete;
+
+        bool CanContinue(bool deciding)
+        {
+            if (closedLoop is null) return true;
+            if (stopCode != null) return false;
+            var limits = closedLoop.Budget;
+            if ((deciding && decisions >= limits.DecisionBudget) || evaluations >= limits.EvaluationBudget
+                || (evaluations > 0 && revisions >= limits.RevisionBudget))
+            {
+                stopCode = Wave3BClosedLoopGovernance.BudgetExhausted;
+                return false;
+            }
+            return true;
+        }
         var activeDb = experienceDb ?? EngineeringDatabaseService.AmbientOverrideForTests;
         if (activeDb is null)
         {
@@ -665,7 +710,7 @@ public static class LlmDesignAgentService
         FiveDomainParameterTarget? carryNextTargetFromReflection = null;
         string? carryNextThoughtFromReflection = null;
 
-        for (var round = 1; round <= clampedMaxRounds; round++)
+        for (var round = 1; round <= clampedMaxRounds && CanContinue(true); round++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             onProgress?.Invoke($"🤖 第 {round}/{clampedMaxRounds} 轮 ReAct 闭环：大模型正在推理并拟定整车 8 域自定义参数...");
@@ -701,6 +746,8 @@ public static class LlmDesignAgentService
                 for (var attempt = 0; attempt <= MaxInnerSelfCorrectionRetries; attempt++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    if (!CanContinue(true)) break;
+                    decisions++;
                     var raw = await llmService.CompleteAgentPromptAsync(
                         systemPrompt,
                         proposePrompt,
@@ -770,6 +817,29 @@ public static class LlmDesignAgentService
                 break;
             }
 
+            Dictionary<string, object?>? guardedValues = null;
+            if (closedLoop is not null)
+            {
+                if (!CanContinue(false)) break;
+                guardedValues = new Dictionary<string, object?>(closedLoop.ProjectValues(acceptedTarget))
+                {
+                    ["chord_h_mm"] = Math.Max(acceptedTarget.UpperH, acceptedTarget.LowerH),
+                    ["truss_material"] = acceptedTarget.TrussMaterialCode,
+                    ["plate_material"] = acceptedTarget.EffectivePlateMaterialCode
+                };
+                var entry = ValidateClosedLoopEntry(closedLoop.Budget, guardedValues, closedLoop.HardLocks,
+                    closedLoop.GateForCandidate(acceptedTarget));
+                if (!entry.Allowed)
+                {
+                    stopCode = entry.ErrorCode;
+                    roundRecord.GuardrailFeedbackNotes.Add(stopCode);
+                    trajectory.Rounds.Add(roundRecord);
+                    break;
+                }
+                onProgress?.Invoke(entry.DirectAnsysRequired
+                    ? $"{entry.OodGate.OodStatus}，跳过代理预筛，进入实算。"
+                    : "Clean PI-GP 仅供候选排序，最终仍需实算。");
+            }
             roundRecord.Thought = thought;
             roundRecord.ProposedParameters = FiveDomainStateRecord.FromParameterTarget(acceptedTarget, $"LLM第{round}轮拟定");
 
@@ -803,6 +873,8 @@ public static class LlmDesignAgentService
                 RenderContours: true,
                 IncludeShellContours: true);
 
+            if (evaluations > 0) revisions++;
+            evaluations++;
             var report = await solveRunner(verifyReq, cancellationToken);
             lastReport = report;
             roundRecord.AnsysSucceeded = report.Succeeded;
@@ -825,6 +897,20 @@ public static class LlmDesignAgentService
             roundRecord.Lc4StressMpa = report.Lc4StressMpa;
             roundRecord.Lc5LiveDeflectionMm = report.Lc5LiveDeflectionMm;
             roundRecord.CompliancePassed = report.CompliancePassed;
+            if (closedLoop is not null && guardedValues is not null)
+            {
+                // A preflight estimate can never override a larger verified mass.
+                guardedValues["mass_kg"] = report.MassTotalKg;
+                var actual = Wave3BClosedLoopGovernance.ValidateHardLocks(guardedValues, closedLoop.HardLocks);
+                if (!actual.IsValid)
+                {
+                    stopCode = actual.ErrorCode;
+                    roundRecord.CompliancePassed = false;
+                    roundRecord.GuardrailFeedbackNotes.Add(stopCode);
+                    trajectory.Rounds.Add(roundRecord);
+                    break;
+                }
+            }
             if (report.CompliancePassed &&
                 (bestCompliantReport is null || IsBetterCompliantSolution(report, bestCompliantReport, userGoal)))
             {
@@ -832,6 +918,15 @@ public static class LlmDesignAgentService
             }
 
             onProgress?.Invoke($"🧠 第 {round}/{clampedMaxRounds} 轮：ANSYS 实算完成（{report.MassTotalKg:0.0} kg，LC2 {report.Lc2StressMpa:0.0} MPa / {report.Lc2DeflectionMm:0.00} mm），大模型正在结合 3D 云图反思...");
+            if (closedLoop is not null && (decisions >= closedLoop.Budget.DecisionBudget
+                || bestCompliantReport is null && (evaluations >= closedLoop.Budget.EvaluationBudget
+                                                   || revisions >= closedLoop.Budget.RevisionBudget)))
+            {
+                trajectory.Rounds.Add(roundRecord);
+                if (bestCompliantReport is null) stopCode = Wave3BClosedLoopGovernance.BudgetExhausted;
+                break;
+            }
+            decisions++;
             var reflection = await ReflectOnSimulationAsync(
                 llmService,
                 report,
@@ -912,6 +1007,16 @@ public static class LlmDesignAgentService
             trajectory.FinalVerdict = "本轮大模型闭环寻优未能完成有效 ANSYS 求解。";
         }
 
+        if (closedLoop is not null && bestCompliantReport is null && stopCode is null
+            && (evaluations >= closedLoop.Budget.EvaluationBudget || decisions >= closedLoop.Budget.DecisionBudget
+                || evaluations > 0 && revisions >= closedLoop.Budget.RevisionBudget))
+            stopCode = Wave3BClosedLoopGovernance.BudgetExhausted;
+        if (stopCode == Wave3BClosedLoopGovernance.BudgetExhausted && bestCompliantReport is not null)
+            stopCode = null;
+        if (closedLoop is not null && bestCompliantReport is null && stopCode is null)
+            stopCode = Wave3BClosedLoopGovernance.MappingReviewRequired;
+        if (stopCode is not null)
+            trajectory.FinalVerdict = $"{stopCode}，已实算 {evaluations} 个候选。";
         loopStopwatch.Stop();
         if (activeDb is not null)
         {
@@ -953,12 +1058,22 @@ public static class LlmDesignAgentService
 
         var receiptMarkdown = FormatAutonomousLoopMarkdown(trajectory, chosenFinal);
         return new LlmAutonomousOptimizationResult(
-            Succeeded: chosenFinal is { Succeeded: true },
+            Succeeded: stopCode is null && chosenFinal is { Succeeded: true },
             Converged: trajectory.Converged,
             UserGoal: userGoal,
             ReceiptMarkdown: receiptMarkdown,
             FinalReport: chosenFinal,
-            Trajectory: trajectory);
+            Trajectory: trajectory)
+        {
+            ClosedLoopStatus = stopCode,
+            BudgetState = closedLoop is null ? null : new ClosedLoopBudgetState(
+                closedLoop.Budget.DecisionBudget, closedLoop.Budget.EvaluationBudget, closedLoop.Budget.RevisionBudget,
+                decisions, evaluations, revisions, carryNextTargetFromReflection is null ? 0 : 1,
+                chosenFinal is null ? null : JsonSerializer.SerializeToElement(new
+                {
+                    chosenFinal.MassTotalKg, chosenFinal.CompliancePassed, chosenFinal.ScenarioTag
+                }))
+        };
     }
 
     private static string CombineWarmStartAndExperienceMemory(string? surrogateWarmStart, string? experienceBlock)

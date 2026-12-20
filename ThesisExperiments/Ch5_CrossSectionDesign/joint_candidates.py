@@ -161,7 +161,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                      require_local_check=False,required_local_zones=None,plate_options=None,evaluator=None,
                      local_check_evaluator=None,freeze=freeze_design_json,autonomous=False,
                      decision_budget=None,eligible_tuples=None,goal="repair",desktop_guard=False,
-                     evidence_store=None,objective="mass",fixed_min_mm=None,landing_required=False,replay_only=False,require_cad_copy=False):
+                     evidence_store=None,objective="mass",fixed_min_mm=None,landing_required=False,replay_only=False,
+                     require_cad_copy=False,revision_budget=None,hard_lock_values=None):
     from design_memory import (ZONES, choose, recheck, annotate_view, check_memory_action, numeric)
     guarded = autonomous and desktop_guard
     if evidence_store is not None and not guarded:
@@ -172,8 +173,14 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         raise ValueError("Invalid fixed portal clearance")
     from decision_v4 import build_view, interpret, decision_effect
     if goal not in ("lighten","repair"):raise ValueError("Unsupported objective")
+    from closed_loop_protocol import (BudgetLedger, budget_exhausted, clean_route, validate_hard_locks,
+                                      HARD_LOCK_FIELDS, INPUT_INCOMPLETE, BUDGET_EXHAUSTED)
+    if type(evaluation_budget) is not int:
+        raise ValueError("Invalid candidate budget")
     turns=2*evaluation_budget+4 if decision_budget is None else decision_budget
-    if type(turns)!=int or not 1<=turns<=204:raise ValueError("Invalid decision budget")
+    if revision_budget is None:
+        revision_budget=max(0, evaluation_budget-1)
+    ledger=BudgetLedger(turns,evaluation_budget,revision_budget)
     from design_search import (bind_profile_catalogue,evaluate_candidate,resolve_mass_cap_mode,
                                _recompute_record_feasibility,normalize_action_decision)
     from profile_confirmation import Incomplete, refusal
@@ -183,9 +190,46 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         return dict(refusal(exc),evaluations=[],candidate_evaluations=0,model_calls=0,new_solver_runs=0)
     specs={s["spec_id"]:s for s in candidate_catalog}
     initial=specs[initial_spec]
-    if type(evaluation_budget)!=int or not 1<=evaluation_budget<=100:
-        raise ValueError("Invalid candidate budget")
     locks=set(str(k).lower() for k in hard_locks or ())
+    explicit=hard_lock_values if hard_lock_values is not None else (hard_locks if isinstance(hard_locks,dict) else {})
+    if (not isinstance(explicit,dict) or not isinstance(explicit.get("locked_values",{}),dict)
+            or not isinstance(explicit.get("fields",[]),(list,tuple))
+            or not all(isinstance(x,str) for x in explicit.get("fields",[]))
+            or "locked_values" in explicit and set(explicit)-{"fields","locked_values"}):
+        return dict(status=INPUT_INCOMPLETE,outcome_state=INPUT_INCOMPLETE,error_code=INPUT_INCOMPLETE,
+                    layer="C",engineering_release=False,evaluations=[],candidate_evaluations=0,model_calls=0,new_solver_runs=0)
+    limits=dict(explicit.get("locked_values",explicit))
+    if "locked_values" in explicit and not set(explicit.get("fields",[])) <= limits.keys():
+        return dict(status=INPUT_INCOMPLETE,outcome_state=INPUT_INCOMPLETE,error_code=INPUT_INCOMPLETE,
+                    layer="C",engineering_release=False,evaluations=[],candidate_evaluations=0,model_calls=0,new_solver_runs=0)
+    profile0=initial.get("material_profile") or {}
+    inferred=dict(n1=n1,n2=n2,rail_gauge=bridge.rail_gauge_mm if bridge.rail_mode=="fixed" else 1050*n1,
+                  truss_material=profile0.get("truss","Q355B"),plate_material=profile0.get("plate","Q355B"),
+                  min_clearance_mm=bridge.min_clearance_mm,mass_cap_hard=mass_cap)
+    for field in set(HARD_LOCK_FIELDS) & (locks | set(explicit.get("fields",()))):
+        limits.setdefault(field,inferred.get(field))
+    if bridge.rail_mode=="fixed":
+        limits.setdefault("rail_gauge",bridge.rail_gauge_mm)
+    def checked_design(a,b,item):
+        d=space.from_spec(bridge,a,b,item)
+        material=item.get("material_profile") or {}
+        d.update(rail_gauge=1050*a+2*d["fixed_span"]["inner_delta_mm"],
+                 truss_material=material.get("truss","Q355B"),plate_material=material.get("plate","Q355B"),
+                 arm_angle_deg=item.get("arm_angle_deg",31.890791801845708))
+        if bridge.rail_mode!="fixed":
+            d["bridge"]["rail_gauge_mm"]=d["rail_gauge"]
+        if "mass_kg" in item:
+            d["mass_kg"]=item["mass_kg"]
+        return d
+    def lock_error(checked):
+        code=checked["error_code"]
+        return dict(status=code,outcome_state=code,layer="C",error_code=code,hard_lock=checked,
+                    level_c=dict(status=code,engineering_release=False),
+                    evaluations=[],candidate_evaluations=0,model_calls=0,new_solver_runs=0,
+                    budget=ledger.snapshot(remaining_candidates=0),engineering_release=False)
+    initial_check=validate_hard_locks(checked_design(n1,n2,initial),limits)
+    if not initial_check["ok"]:
+        return lock_error(initial_check)
     mode=resolve_mass_cap_mode(mass_cap,mass_waivable,mass_cap_mode)
     zones=list(dict.fromkeys(required_local_zones or (["P11","P16","P18"] if require_local_check else [])))
     if evidence_store is not None:
@@ -199,11 +243,22 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     geom=_geometry_matrix(bridge,candidate_catalog,profile,True,False,search_options)
     searched=level.scope(search_options,catalogue=list(specs),budget=evaluation_budget,hard_locks=sorted(locks))
     rows=[]; errors=[]; decisions=[]
+    keys=[]; tested=set(); rejected_locks={}
+    def in_flight():
+        if not rows:
+            return None
+        return result["best"] or min(rows,key=lambda r:(not r.get("mechanics_pass",False),
+                                                        len(r.get("review_issues",[])),r.get("mass_kg",float("inf"))))
+    def exhausted():
+        data=budget_exhausted(ledger,remaining_candidates=len(keys)-len(tested),best_in_flight=in_flight())
+        return end(BUDGET_EXHAUSTED,layer="C",error_code=BUDGET_EXHAUSTED,
+                   evaluated_count=data["evaluated_count"],budget=data["budget"])
     result=dict(scope="JOINT_RESEARCH_SCREENING",geometry=geom,evaluations=rows,decisions=decisions,
                 mass_cap_mode=mode,mass_cap_scope=mass_cap_scope,hard_locks=sorted(locks),
                 required_local_zones=zones,proposal_violations=errors,waived_constraints=[],
                 best=None,accepted_candidate_id=None,accepted_by_model=None,first_feasible_evaluation=None,
-                evaluation_budget=evaluation_budget,whole_vehicle_verified=False,decision_budget=turns,goal=goal,effects=[],autonomous=autonomous)
+                 evaluation_budget=evaluation_budget,whole_vehicle_verified=False,decision_budget=turns,
+                 revision_budget=revision_budget,goal=goal,effects=[],autonomous=autonomous)
     result["design_memory"]=dict(restored=0, discarded=0, objective=objective,
                                  fixed_min_mm=fixed_min_mm,landing_required=landing_required)
     def end(state,**kw):
@@ -220,7 +275,11 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         record=result["best"] or next(reversed(rows),None)
         if record and "cad_backend" in record:
             result.update({k:record[k] for k in ("cad_backend","fidelity_tier","cad_verified","cad_parameter_witness")})
-        return level.attach(result,level.joint_verdict(result,searched,specs,bridge))
+        result.setdefault("budget",ledger.snapshot(remaining_candidates=len(keys)-len(tested),best_in_flight=in_flight()))
+        decision=level.joint_verdict(result,searched,specs,bridge)
+        if state in (BUDGET_EXHAUSTED,INPUT_INCOMPLETE) or state.startswith("HARD_LOCK_VIOLATION:"):
+            decision.update(status=state,reason_codes=[state],engineering_release=False)
+        return level.attach(result,decision)
     if geom["status"]=="INPUT_INCOMPLETE":
         prompt=geom.get("message") or "；".join(m["prompt"] for m in geom["missing_fields"])
         return end("CLARIFICATION_REQUIRED",clarification_prompt=prompt)
@@ -241,7 +300,6 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     allowed={p["plate_id"]:p for p in plates
         if ("plate_material" not in locks or p["material"]==base["material"])
         and ("plate_thickness" not in locks or (p["plate_mm"]==base["plate_mm"] and p.get("p16_mm")==base.get("p16_mm")))}
-    keys=[]
     from section_library import section_screen
     from collections import Counter
     excluded_sections=Counter()
@@ -278,6 +336,12 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                         continue
                     if space.PORTAL_Y+offset-height < fixed_min_mm:
                         continue
+                proposal=checked_design(a,b,profile_for(specs[s],plate))
+                checked=validate_hard_locks(proposal,limits)
+                if not checked["ok"]:
+                    rejected_locks[a,b,s,p]=checked
+                    excluded_sections.update([checked["error_code"]])
+                    continue
                 keys.append((a,b,s,p))
     if screened_sections:
         result["section_screen"]=dict(exclusions=dict(excluded_sections),
@@ -325,8 +389,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                 known_rows[key]=found
         keys=list(distinct.values())
     result["eligible_count"]=len(keys)
+    if not keys and rejected_locks:
+        checked=next(iter(rejected_locks.values()))
+        return end(checked["error_code"],error_code=checked["error_code"],hard_lock=checked,layer="C")
     if not keys:return end("NO_GEOMETRY_WITHIN_LOCKS")
-    tested=set()
     current=n1,n2,initial_spec,base["plate_id"]
     pending=None
     fresh_count=0
@@ -370,6 +436,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         return end("CLARIFICATION_REQUIRED",clarification_prompt="基准方案已不符合当前几何或锁定条件，无法建立减重参照。请先修复基准。")
     def violation(code):
         errors.append(dict(turn=len(decisions),code=code))
+    if not turns or not evaluation_budget:
+        return exhausted()
     for _ in range(turns+1):
         if len(errors)>=4:break
         if pending:
@@ -378,9 +446,27 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             current=pending
             a,b,s,p=current
             item=profile_for(specs[s],allowed[p])
-            fresh_count+=1
+            proposal=checked_design(a,b,item)
+            lock=validate_hard_locks(proposal,limits)
+            if not lock["ok"]:
+                return end(lock["error_code"],error_code=lock["error_code"],hard_lock=lock,layer="C")
+            revision=current!=original
+            if ledger.exhausted("evaluation") or (revision and ledger.exhausted("revision")):
+                return exhausted()
+            if revision:
+                ledger.spend("revision")
+            ledger.spend("evaluation")
+            fresh_count=ledger.evaluations_used
+            route=clean_route(proposal)
             if progress:progress(f"联合校核 ({a},{b}) {s} {p}，{fresh_count}/{evaluation_budget}")
             row=(evaluator or evaluate_candidate)(bridge,a,b,item,run_root,f"{tag}_{a}_{b}_{s}_{p}")
+            row["ood_gate"]=route
+            if row.get("surrogate_only") or row.get("source_kind") in ("surrogate","prediction"):
+                return end(level.MAPPING_REVIEW_REQUIRED, error_code=level.MAPPING_REVIEW_REQUIRED, layer="C")
+            if "mass_cap_hard" in limits and row.get("status")!=level.MAPPING_REVIEW_REQUIRED:
+                final_lock=validate_hard_locks(dict(proposal,mass_kg=row.get("mass_kg")),limits)
+                if not final_lock["ok"]:
+                    return end(final_lock["error_code"],error_code=final_lock["error_code"],hard_lock=final_lock,layer="C")
             if row.get("status")==level.MAPPING_REVIEW_REQUIRED:
                 decision={k:row[k] for k in ("status","reason_codes","searched_scope","nearest_candidate",
                                              "physical_infeasibility_proved","relaxation_suggestions","engineering_release")}
@@ -419,6 +505,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         a,b,s,p=current
         remaining=[k for k in keys if k not in tested]
         result["fresh_evaluations"]=fresh_count
+        needs_local=not autonomous and zones and any(not row["local_checks"] for row in rows)
+        if not result["best"] and not needs_local and (ledger.exhausted("evaluation") or
+                                    (remaining and fresh_count and ledger.exhausted("revision"))):
+            return exhausted()
         if guarded and not remaining and result["best"] is None:
             return end("EXHAUSTED_FINITE_CATALOGUE",controller_stop="ALL_ALLOWED_CHECKED")
         context=dict(customer_requirements=dict(original_text=customer_text,bridge=asdict(bridge),
@@ -443,7 +533,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                 if can_accept:actions.append("ACCEPT")
                 if replay_only and remaining and not can_accept:
                     return end("EVIDENCE_INCOMPLETE",evidence_error="NO_EXACT_REPLAY_EVIDENCE")
-                if not replay_only and remaining and fresh_count<evaluation_budget and view["turns_left"]>1 and not (can_accept and goal=="repair"):
+                if (not replay_only and remaining and fresh_count<evaluation_budget and not ledger.exhausted("revision")
+                        and view["turns_left"]>1 and not (can_accept and goal=="repair")):
                     actions.append("TEST")
                 if not can_accept and "TEST" not in actions:
                     return end("STOPPED_WITHOUT_ACCEPTANCE",controller_stop="INSUFFICIENT_BUDGET_OR_NO_IMPROVEMENT")
@@ -453,6 +544,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                 if evidence_store is not None:
                     view["constraints"].update(fixed_min_mm=fixed_min_mm,landing_required=landing_required)
                     annotate_view(view,rows,best,objective)
+            if not ledger.spend("decision"):
+                return exhausted()
             raw,meta=decision_provider(candidate_catalog,json.loads(json.dumps(view,allow_nan=False)))
             fault=check_memory_action(raw,view) if evidence_store is not None else None
             d=dict(action="INVALID_RESPONSE",issue=fault) if fault else interpret(raw,view)
@@ -464,6 +557,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                 continue
             if d["action"]=="STOP":return end("STOPPED_WITHOUT_ACCEPTANCE")
         else:
+            if not ledger.spend("decision"):
+                return exhausted()
             raw,meta=decision_provider(candidate_catalog,prompt)
             d=normalize_action_decision(raw,current_n1=a,current_n2=b,current_spec_id=s)
             decisions.append(dict(decision=d,raw_decision=raw,meta=meta))
@@ -518,6 +613,18 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         x,y=d.get("n1"),d.get("n2")
         sid=d.get("spec_id") or s
         pid=d.get("plate_id") or p
+        if (limits and type(x)==int and type(y)==int and type(sid)==str and type(pid)==str
+                and sid in specs and (x,y,sid,pid) not in keys):
+            changed={"n1":x,"n2":y}
+            for field in ("n1","n2"):
+                if field in limits and limits[field]!=changed[field]:
+                    code="HARD_LOCK_VIOLATION:"+field
+                    return end(code,error_code=code,layer="C")
+            plate=next((option for option in plates if option["plate_id"]==pid),None)
+            if plate and any(c["n1"]==x and c["n2"]==y for c in geom["candidates"]):
+                checked=validate_hard_locks(checked_design(x,y,profile_for(specs[sid],plate)),limits)
+                if not checked["ok"]:
+                    return end(checked["error_code"],error_code=checked["error_code"],hard_lock=checked,layer="C")
         if type(x)!=int or type(y)!=int or type(sid)!=str or type(pid)!=str or (x,y,sid,pid) not in keys:
             violation("OUTSIDE_GEOMETRY_CATALOGUE_OR_LOCKS");continue
         if (x,y)!=(a,b) and action!="PROPOSE_LAYOUT":
@@ -525,5 +632,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         if (x,y,sid,pid) in tested:violation("REPEATED_CANDIDATE");continue
         if fresh_count>=evaluation_budget:violation("BUDGET_EXHAUSTED");continue
         pending=x,y,sid,pid
+    if not result["best"] and (ledger.exhausted("decision") or ledger.exhausted("evaluation")
+                               or fresh_count and ledger.exhausted("revision")):
+        return exhausted()
     return end("FOUND_FEASIBLE_NOT_ACCEPTED" if result["best"] else "SEARCH_LIMIT_REACHED")
-

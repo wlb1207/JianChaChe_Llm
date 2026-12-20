@@ -14,6 +14,7 @@ from native_station_audit import check_stations
 
 MODELS = Path(r"E:\SolidWorks_CAD_Workspace\models")
 ROOT = MODELS / "wave2_2b_20261218"
+MEASURED_BATCHES = ("wave2_2c_20261218", "wave2_2e_20261219")
 OEM = MODELS / "oem_span_v1"
 TOP = Path("总装配/总装配体.SLDASM")
 TRUSS1 = Path("桁架1/桁架1-2分之1.SLDASM")
@@ -63,7 +64,7 @@ def folder_for(tag, batch=ROOT):
 
 
 def adapter(batch=ROOT):
-    if batch not in (ROOT, MODELS/"wave2_2c_20261218") or batch.resolve() != batch or not batch.is_dir():
+    if batch not in (ROOT, *(MODELS/name for name in MEASURED_BATCHES)) or batch.resolve() != batch or not batch.is_dir():
         raise ValueError("Not a local Wave 2 CAD batch")
     sys.path.insert(0, str(MODELS))
     import generate_car as g
@@ -151,7 +152,7 @@ def build(sw, g, root, d, *, save_floating=False):
     audit = generate(sw, g, n1, n2, root.name, chord_bht=tuple(d["chord_mm"]),
                      web_t=d["web_mm"], col70_t=d["col70_mm"], inner_delta_mm=delta, arm_delta_mm=arm,
                      save_floating=save_floating, p16_mm=d.get("material_profile", {}).get("p16_mm"),
-                     study_design=d if root.parent.name=="wave2_2c_20261218" else None)
+                     study_design=d if root.parent.name in MEASURED_BATCHES else None)
     (root/"design.json").write_bytes(design_bytes(d))
     save(root/"component_schedule.json", plan)
     if audit["outside_sandbox"]:
@@ -162,7 +163,7 @@ def build(sw, g, root, d, *, save_floating=False):
     evidence = root/"placement_evidence"
     mass = None
     measure = None
-    if root.parent.name=="wave2_2c_20261218":
+    if root.parent.name in MEASURED_BATCHES:
         from native_mass import collect_open
         from native_edit_audit import cad_files
         before=cad_files(root)

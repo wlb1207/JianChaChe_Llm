@@ -10,6 +10,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LlmWpfPrototype;
+using LlmWpfPrototype.Services.Database;
+using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Simulation;
 
 internal sealed class Counter : EventListener
 {
@@ -74,6 +77,202 @@ internal static partial class Probe
         enc.Frames.Add(BitmapFrame.Create(bmp));
         using var file=File.Create(Path.Combine(Output,name+".png"));enc.Save(file);
     }
+    static void CleanPiGpRegression()
+    {
+        var high=CleanPiGpGateService.Evaluate(new CleanPiGpGateInput(
+            "0A-3A",42,true,true,true,2.0,.80,.20));
+        Require(high.OodStatus==CleanPiGpGateService.InDomainHighConfidence && high.AllowSurrogateDecision
+            && !high.RequiresDirectAnsys,"3a.gate.in-domain");
+        var borderline=CleanPiGpGateService.Evaluate(new CleanPiGpGateInput(
+            "0A-3A",42,true,true,true,4.0,.40,.20));
+        Require(borderline.OodStatus==CleanPiGpGateService.BorderlineActiveVerifyRequired
+            && !borderline.AllowSurrogateDecision && borderline.RequiresDirectAnsys,"3a.gate.borderline");
+        var ood=CleanPiGpGateService.Evaluate(new CleanPiGpGateInput(
+            "0A-3A",42,true,true,true,7.0,.80,.20));
+        Require(ood.OodStatus==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly
+            && !ood.AllowSurrogateDecision && ood.RequiresDirectAnsys,"3a.gate.ood");
+        var wrongConvention=CleanPiGpGateService.Evaluate(new CleanPiGpGateInput(
+            "0A-2E",42,true,true,true,2.0,.80,.20));
+        Require(wrongConvention.OodStatus==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly
+            && !wrongConvention.ConventionMatched,"3a.gate.convention-reject");
+        var isolated=CleanPiGpGateService.Evaluate(new CleanPiGpGateInput(
+            "0A-3A",42,false,false,true,2.0,.80,.20));
+        Require(isolated.OodStatus==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly
+            && !isolated.CleanPoolAccepted,"3a.gate.isolated-pool-reject");
+
+        var assemblyDir=Path.GetDirectoryName(typeof(CleanPiGpGateService).Assembly.Location)!;
+        var hyper=CleanPiGpGateService.LoadHyperparameters(
+            Path.Combine(assemblyDir,"Config","clean_pigp_v3_hyperparams.json"));
+        Require(hyper is not null && hyper.ConventionVersion=="0A-3A"
+            && hyper.TrainingPolicy.CleanOnly && hyper.TrainingPolicy.QuarantineNeverMixed,
+            "3a.hyperparameters.load");
+
+        var target=new FiveDomainParameterTarget(70m,70m,5m,70m,70m,5m,5m,5m,5m,4m,4m);
+        bool Throws(Action action){try{action();return false;}catch(ArgumentException){return true;}}
+        Require(Throws(()=>EngineeringDatabaseService.ComputeCleanPiGpParameterFingerprint(
+            target,CorrosionEnvironmentLevel.Moderate,"0A-3A","")),"3a.fingerprint.empty-template-reject");
+        Require(Throws(()=>EngineeringDatabaseService.ComputeCleanPiGpParameterFingerprint(
+            target,CorrosionEnvironmentLevel.Moderate,"0A-3A",FiveDomainApdlVerificationService.ReviewedTemplateSha256)),
+            "3a.fingerprint.legacy-template-reject");
+
+        FeaSampleRecord Sample(long id,string template,string tag="0A-3A")=>new(){
+            Id=id,ParamFingerprint=$"clean-{id}",SourceKind="ansys_live_0A-3A",ScenarioTag=tag,
+            TemplateSha256=template,CompliancePassed=true,ShellElementCount=7000,ModalF1Hz=0.0};
+        var validTemplate=new string('A',64);
+        var old=Sample(2,FiveDomainApdlVerificationService.ReviewedTemplateSha256);
+        var empty=Sample(3,"");
+        var wrongTag=Sample(4,validTemplate,"legacy");
+        var rejected=PhysicsInformedGaussianProcessService.SelectStrictCleanTrainingPool(
+            new[]{Sample(1,validTemplate),old,empty,wrongTag},20);
+        Require(rejected.Count==1 && rejected[0].Id==1,"3a.strict-clean-pool.filters");
+        var noImplicitDowngrade=PhysicsInformedGaussianProcessService.SelectStrictCleanTrainingPool(
+            new[]{old,empty,wrongTag},20);
+        Require(noImplicitDowngrade.Count==0,"3a.strict-clean-pool.no-fallback");
+    }
+    static async Task Wave3BClosedLoopRegression()
+    {
+        var budget=new ClosedLoopBudget(3,3,2);
+        var locks=new Dictionary<string,object?>{
+            ["rail_gauge"]=4200d,["n1"]=4,["n2"]=5,["truss_material"]="Q355B",["min_clearance_mm"]=150d,
+            ["mass_cap_hard"]=6500d,["plate_material"]="Q355B",["chord_h_max"]=100d,["arm_angle_range"]=new[]{30d,42d}};
+        var proposal=new Dictionary<string,object?>{
+            ["bridge"]=new {rail_gauge_mm=4200d,min_clearance_mm=150d},["n1"]=4,["n2"]=5,["material"]="Q355B",
+            ["mass_kg"]=6500d,["material_profile"]=new {plate="Q355B"},["chord_mm"]=new[]{70,70,5},["arm_angle_deg"]=36d};
+        var high=new CleanPiGpGateInput("0A-3A",42,true,true,true,2,.8,.2);
+        var entry=LlmDesignAgentService.ValidateClosedLoopEntry(budget,proposal,locks,high);
+        Require(entry.Allowed&&entry.SurrogateMayRank&&!entry.DirectAnsysRequired,"3b.entry.high-confidence");
+        var borderline=LlmDesignAgentService.ValidateClosedLoopEntry(budget,proposal,locks,high with {MaxArdDistance=4});
+        Require(borderline.DirectAnsysRequired&&!borderline.SurrogateMayRank
+            &&borderline.OodGate.OodStatus==CleanPiGpGateService.BorderlineActiveVerifyRequired,"3b.entry.borderline");
+        var ood=LlmDesignAgentService.ValidateClosedLoopEntry(budget,proposal,locks,high with {InDesignDomain=false});
+        Require(ood.DirectAnsysRequired&&!ood.SurrogateMayRank
+            &&ood.OodGate.OodStatus==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly,"3b.entry.ood");
+        Require(!LlmDesignAgentService.ValidateClosedLoopEntry(budget,proposal,locks,high with {MaxArdDistance=double.NaN})
+            .SurrogateMayRank,"3b.entry.nonfinite");
+        Require(!LlmDesignAgentService.ValidateClosedLoopEntry(budget,proposal,locks,high with {CleanOnly=false})
+            .SurrogateMayRank,"3b.entry.quarantine");
+        Require(CleanPiGpGateService.Evaluate(high with {MaxArdDistance=double.NaN}).OodStatus
+            ==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly,"3b.entry.service-nan");
+        Require(CleanPiGpGateService.Evaluate(high with {MaxKernelCorrelation=1.01}).OodStatus
+            ==CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly,"3b.entry.service-correlation");
+        Require(LlmDesignAgentService.ValidateClosedLoopEntry(budget with {DecisionBudget=0},proposal,locks,high)
+            .ErrorCode=="BUDGET_EXHAUSTED","3b.budget.decision");
+        Require(LlmDesignAgentService.ValidateClosedLoopEntry(budget with {EvaluationBudget=0},proposal,locks,high)
+            .ErrorCode=="BUDGET_EXHAUSTED","3b.budget.evaluation");
+        Require(!Wave3BClosedLoopGovernance.ValidateBudgets(new(205,3,1)).IsValid,"3b.budget.limit");
+        string Check(string field,object value)=>CrossSectionClosedLoopBridgeService.ValidateClosedLoopHardLocks(
+            new Dictionary<string,object?>(proposal){[field]=value},locks).ErrorCode;
+        Require(Check("rail_gauge_mm",4300d)=="HARD_LOCK_VIOLATION:rail_gauge","3b.lock.gauge");
+        Require(Check("n1",3)=="HARD_LOCK_VIOLATION:n1","3b.lock.n1");
+        Require(Check("n2",6)=="HARD_LOCK_VIOLATION:n2","3b.lock.n2");
+        Require(Check("n2_right",6)=="HARD_LOCK_VIOLATION:n2","3b.lock.asymmetric-side");
+        Require(Check("mass_total_kg",6600)=="HARD_LOCK_VIOLATION:mass_cap_hard","3b.lock.measured-mass");
+        Require(!CrossSectionClosedLoopBridgeService.ValidateClosedLoopHardLocks(proposal,
+            new Dictionary<string,object?> {["locked_values"]=new{rail_gauge=4200},["fields"]=new[]{"rail_gauge","n1"}})
+            .IsValid,"3b.lock.incomplete");
+        Require(Check("chord_mm",new[]{70,101,5})=="HARD_LOCK_VIOLATION:chord_h_max","3b.lock.height");
+        Require(Check("material","Q460C")=="HARD_LOCK_VIOLATION:truss_material","3b.lock.truss");
+        Require(Check("material_profile",new{plate="Q460C"})=="HARD_LOCK_VIOLATION:plate_material","3b.lock.plate");
+        Require(Check("mass_kg",6501)=="HARD_LOCK_VIOLATION:mass_cap_hard","3b.lock.mass");
+        Require(Check("clearance_3d_mm",149.99)=="HARD_LOCK_VIOLATION:min_clearance_mm","3b.lock.clearance");
+        Require(Check("arm_angle_deg",42.1)=="HARD_LOCK_VIOLATION:arm_angle_range","3b.lock.angle");
+
+        var gateInput=new FinalAcceptanceGateInput(true,false,true,0,0,11,.01,2,-15,-10,true,true,true,true,[1,2,3,4],150);
+        var pending=CrossSectionClosedLoopBridgeService.EvaluateClosedLoopFinalGate(gateInput);
+        Require(pending.Status==Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad
+            &&!pending.CadVerifiedDomain&&!pending.EngineeringRelease,"3b.gate.pending-cad");
+        bool Refused(FinalAcceptanceGateInput i)=>CrossSectionClosedLoopBridgeService.EvaluateClosedLoopFinalGate(i)
+            is {Status:"MAPPING_REVIEW_REQUIRED",CadVerifiedDomain:false,EngineeringRelease:false};
+        Require(Refused(gateInput with {CadMapped=true}),"3b.gate.unbound-flag");
+        Require(Refused(gateInput with {RequireCad=true}),"3b.gate.missing-cad");
+        Require(Refused(gateInput with {SurrogateOnly=true}),"3b.gate.proxy");
+        Require(Refused(gateInput with {IndependentRstAudit=false}),"3b.gate.no-rst");
+        Require(Refused(gateInput with {AnsysWarnings=1})&&Refused(gateInput with {AnsysErrors=1})
+            &&Refused(gateInput with {AnsysSteps=10}),"3b.gate.audit");
+        Require(Refused(gateInput with {MaxMomentErrorNmm=2.1})&&Refused(gateInput with {MaxForceErrorN=.011})
+            &&Refused(gateInput with {GlobalUyMinMm=-15.1}),"3b.gate.residuals");
+        Require(Refused(gateInput with {StressB=false})&&Refused(gateInput with {Lc5StaticStiffness=false})
+            &&Refused(gateInput with {SupportReactionsN=[1,1,1,0]})&&Refused(gateInput with {Clearance3dMm=149.999}),
+            "3b.gate.mechanics");
+        var lab=Path.GetDirectoryName(CrossSectionClosedLoopBridgeService.DefaultParametricApdlScript)!;
+        var docs=Path.GetFullPath(Path.Combine(lab,"..","..","docs"));
+        var evidencePath=Path.Combine(docs,"wave3b_evidence.json");
+        using var evidence=JsonDocument.Parse(File.ReadAllBytes(evidencePath));
+        using var report=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(docs,"wave3_3b_closed_loop_unification.json")));
+        var data=evidence.RootElement;
+        Require(report.RootElement.GetProperty("evidence_sha256").GetString()==Hash(evidencePath).ToLowerInvariant(),
+            "3b.evidence.digest");
+        bool Repair(string name,double previous,double q,double cx,double patch)
+        {
+            var trace=data.GetProperty("repairs").GetProperty(name);
+            var steps=trace.GetProperty("attempts");
+            var best=steps[1];
+            var p=best.GetProperty("project");
+            string folder=best.GetProperty("folder").GetString()!;
+            return Math.Abs(data.GetProperty("baseline").GetProperty(name).GetProperty("clearance_3d_mm").GetDouble()-previous)<.00005
+                &&steps.GetArrayLength()==2&&steps[0].GetProperty("minimum").GetProperty("clearance_mm").GetDouble()<150
+                &&best.GetProperty("minimum").GetProperty("clearance_mm").GetDouble()>=150
+                &&best.GetProperty("lc9").GetProperty("element").GetInt32()==2163
+                &&best.GetProperty("section").EnumerateArray().Select(x=>x.GetDouble()).SequenceEqual(new double[]{80,85,5})
+                &&p.GetProperty("wind_q_pa").GetDouble()==q&&p.GetProperty("wind_cx").GetDouble()==cx
+                &&p.GetProperty("lc7_footprint_mm").GetDouble()==patch&&p.GetProperty("rail_gauge_mm").GetDouble()==4200
+                &&trace.GetProperty("status").GetString()=="APDL_CONCEPT_VERIFIED_PENDING_CAD"
+                &&best.GetProperty("registration_sha256").GetString()==Hash(Path.Combine(folder,"registration.json")).ToLowerInvariant()
+                &&best.GetProperty("macro_sha256").GetString()==Hash(Path.Combine(folder,"case.mac")).ToLowerInvariant()
+                &&best.GetProperty("archive_receipt").GetProperty("case_pending").GetInt32()==0;
+        }
+        Require(Repair("c2",148.0525,125,1.30,200),"3b.repair.c2");
+        Require(Repair("c3",147.8048,150,1.70,100),"3b.repair.c3");
+        var narrow=data.GetProperty("guarded_rejections").GetProperty("budget");
+        Require(narrow.GetProperty("status").GetString()=="BUDGET_EXHAUSTED"&&narrow.GetProperty("evaluated_count").GetInt32()==1
+            &&narrow.GetProperty("budget").GetProperty("remaining_candidates").GetInt32()==2
+            &&narrow.GetProperty("budget").GetProperty("best_in_flight").GetProperty("clearance_3d_mm").GetDouble()<150,
+            "3b.budget.real-replay");
+        const string cad=@"E:\SolidWorks_CAD_Workspace\models\wave2_2e_20261219";
+        string Ir(string tag)=>Path.Combine(cad,tag,"placement_evidence","structure_ir.json");
+        using var snapshot=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(cad,"Base45","design.json")));
+        var reviewLocks=new Dictionary<string,object?>{
+            ["rail_gauge"]=4200d,["n1"]=4,["n2"]=5,["truss_material"]="Q355B",["min_clearance_mm"]=150d,["chord_h_max"]=100d};
+        var review=new CrossSectionReviewReviseRequest(snapshot.RootElement.Clone(),"",reviewLocks,1,
+            Ir("Base45"),Ir("Wall6"),BaselineCase:"wave3_3b_20261220/review_base45",RevisedCase:"review_wall6",
+            ExecuteSolver:false,RequireCad:true);
+        Require(CrossSectionClosedLoopBridgeService.ValidateReviewReviseRequest(review).Status=="REVERIFICATION_REQUIRED",
+            "3b.review.preflight");
+        var incomplete=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {BeforeReadback=null});
+        Require(incomplete.Status=="INPUT_INCOMPLETE","3b.review.incomplete");
+        var exhausted=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {RevisionsUsed=1});
+        Require(exhausted.Status=="BUDGET_EXHAUSTED"&&exhausted.Budget is {EvaluationsUsed:0,RemainingCandidates:1},
+            "3b.review.revision-budget");
+        var rejected=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {
+            ProposedDesign=JsonSerializer.SerializeToElement(new {bridge=new{rail_gauge_mm=4300}})});
+        Require(rejected.Status=="HARD_LOCK_VIOLATION:rail_gauge"&&rejected.NewSolverRuns==0,"3b.review.changed-gauge");
+        using var duplicate=JsonDocument.Parse("{\"n1\":5,\"n1\":4}");
+        var conflict=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {ProposedDesign=duplicate.RootElement});
+        Require(conflict.Status=="INPUT_INCOMPLETE"&&conflict.NewSolverRuns==0,"3b.review.duplicate-field");
+        var mass=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {
+            HardLocks=new Dictionary<string,object?>(reviewLocks){["mass_cap_hard"]=6400d}});
+        Require(mass.Status=="HARD_LOCK_VIOLATION:mass_cap_hard"&&mass.NewSolverRuns==0,"3b.review.native-mass");
+        var instruction=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {
+            BeforeReadback=null,AfterReadback=null,UserInstruction="轨距改为4300 mm"});
+        Require(instruction.Status=="HARD_LOCK_VIOLATION:rail_gauge"&&instruction.NewSolverRuns==0,"3b.review.instruction");
+        var partial=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {AfterReadback=Ir("Partial6")});
+        Require(partial.Status=="MAPPING_REVIEW_REQUIRED"&&partial.Mapping is { } rejectedMapping
+            &&rejectedMapping.GetProperty("diagnostics").EnumerateArray().Any(x=>x.GetProperty("reason").GetString()=="NONUNIFORM_CHORD_WALL")
+            &&partial.NewSolverRuns==0,"3b.review.partial6");
+        var wrongCase=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review with {RevisedCase="sealed_c2_80x85x5"});
+        Require(wrongCase.Status=="MAPPING_REVIEW_REQUIRED"&&!wrongCase.CadVerifiedDomain&&wrongCase.NewSolverRuns==0,
+            "3b.review.wrong-case");
+        var actual=await CrossSectionClosedLoopBridgeService.ReviewReviseAsync(review);
+        Require(actual.Status=="CAD_READBACK_MAPPED_ANSYS_VERIFIED"&&actual.LevelC=="VERIFIED_PENDING_REVIEW"
+            &&actual.CadVerifiedDomain&&!actual.EngineeringRelease&&actual.NewSolverRuns==0,"3b.review.wall6");
+        Require(actual.Mapping is { } mapped&&mapped.GetProperty("validate_interactive_edit").GetString()=="MAPPED"
+            &&actual.DesignHashBefore!=actual.DesignHashAfter&&actual.RevisionCount==1
+            &&actual.RevisionDiff!.Value.GetProperty("chord_mm").GetProperty("after")[2].GetDouble()==6,
+            "3b.review.mapped-diff");
+        Require(actual.FinalGate is {MechanicsPass:true,FourSupportReactionsPositive:true,StressAbcPass:true,
+            Lc5StaticStiffnessPass:true,GlobalBeamWithin5Mm:true,Clearance3dPass:true,EngineeringRelease:false}
+            &&actual.Budget is {EvaluationsUsed:1,RevisionsUsed:1},"3b.review.bound-rst");
+    }
     static string LegacyCheck()
     {
         // Exercise the compiled v3 assembly. No local inference engine or text prompts.
@@ -120,6 +319,8 @@ internal static partial class Probe
     }
     static async Task Verify(Counter meter)
     {
+        CleanPiGpRegression();
+        await Wave3BClosedLoopRegression();
         await Wait(()=>Application.Current.MainWindow is SectionLabWindow,"app.native.section");
         var lab=(SectionLabWindow)Application.Current.MainWindow;
         Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");

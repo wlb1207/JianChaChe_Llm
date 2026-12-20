@@ -8,15 +8,59 @@ namespace LlmWpfPrototype.Services.Design;
 /// <summary>Hosts the shared Python controller while retaining the desktop's configured LLM client.</summary>
 public static class CrossSectionSharedController
 {
+    public static async Task<CrossSectionReviewReviseResult> RunReviewReviseAsync(
+        CrossSectionReviewReviseRequest request,
+        Action<string>? onProgress = null,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var preflight = Wave3BClosedLoopGovernance.ValidateReviewRequest(request);
+        if (preflight.Status != Wave3BClosedLoopGovernance.AwaitingReverification) return preflight;
+        using var response = await RunAsync("review-revise", new
+        {
+            design_snapshot = request.DesignSnapshot,
+            user_instruction = request.UserInstruction,
+            hard_locks = request.HardLocks,
+            revision_budget = request.RevisionBudget,
+            before_ir = request.BeforeReadback,
+            after_ir = request.AfterReadback,
+            proposed_design = request.ProposedDesign,
+            decision_budget = request.DecisionBudget,
+            evaluation_budget = request.EvaluationBudget,
+            revisions_used = request.RevisionsUsed,
+            baseline_case = request.BaselineCase,
+            revised_case = request.RevisedCase,
+            execute_solver = request.ExecuteSolver,
+            require_cad = request.RequireCad,
+        }, onProgress: onProgress, ct: ct).ConfigureAwait(false);
+        return Wave3BClosedLoopGovernance.ReadReviewResult(response.RootElement, request);
+    }
+
     public static async Task<JsonDocument> RunAsync(string stage, object request,
         ILlmService? llmService = null, Action<string>? onProgress = null, CancellationToken ct = default)
     {
+        if (stage == "search")
+        {
+            var payload = JsonSerializer.SerializeToElement(request);
+            var fields = payload.EnumerateObject().ToDictionary(k => k.Name, k => k.Value);
+            int Limit(string key, int fallback) => !fields.TryGetValue(key, out var value) ? fallback
+                : value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var n) ? n : -1;
+            var evaluations = Limit("evaluation_budget", 7);
+            var budget = new ClosedLoopBudget(Limit("decision_budget", 2 * evaluations + 4),
+                evaluations, Limit("revision_budget", Math.Max(0, evaluations - 1)));
+            if (!budget.IsValid) throw new ArgumentException(Wave3BClosedLoopGovernance.InputIncomplete, nameof(request));
+            fields["evaluation_budget"] = JsonSerializer.SerializeToElement(budget.EvaluationBudget);
+            fields["decision_budget"] = JsonSerializer.SerializeToElement(budget.DecisionBudget);
+            fields["revision_budget"] = JsonSerializer.SerializeToElement(budget.RevisionBudget);
+            request = fields;
+        }
         var root = Path.Combine(CrossSectionClosedLoopBridgeService.DefaultApdlRunsRoot, "desktop_shared");
-        Directory.CreateDirectory(root);
+        bool review = stage == "review-revise";
+        if (!review) Directory.CreateDirectory(root);
         var id = Guid.NewGuid().ToString("N");
         var input = Path.Combine(root, id + ".request.json");
         var output = Path.Combine(root, id + ".result.json");
-        await File.WriteAllTextAsync(input, JsonSerializer.Serialize(request), new UTF8Encoding(false), ct);
+        if (!review) await File.WriteAllTextAsync(input, JsonSerializer.Serialize(request), new UTF8Encoding(false), ct);
         var script = Path.Combine(Path.GetDirectoryName(CrossSectionClosedLoopBridgeService.DefaultParametricApdlScript)!,
             "closed_loop_runner.py");
         var info = new ProcessStartInfo
@@ -32,14 +76,21 @@ public static class CrossSectionSharedController
             StandardErrorEncoding = Encoding.UTF8
         };
         info.Environment["PYTHONUTF8"] = "1";
-        if (stage == "search") CrossSectionClosedLoopBridgeService.ConfigureSolverEnvironment(info);
-        foreach (var value in new[] { "-B", script, stage, "--request", input, "--output", output })
+        if (stage is "search" or "review-revise") CrossSectionClosedLoopBridgeService.ConfigureSolverEnvironment(info);
+        foreach (var value in review ? new[] { "-B", "-X", "utf8", script, stage, "--stdio" }
+                                     : new[] { "-B", "-X", "utf8", script, stage, "--request", input, "--output", output })
             info.ArgumentList.Add(value);
         var process = Process.Start(info) ?? throw new IOException("无法启动共享设计控制器");
         var errorTask = process.StandardError.ReadToEndAsync();
         Task<string?>? pendingRead = null;
         try
         {
+            if (review)
+            {
+                await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(request).AsMemory(), ct);
+                await process.StandardInput.FlushAsync(ct);
+            }
+            JsonElement? inline = null;
             while (true)
             {
                 // A Windows pipe read may outlive cancellation. Stop waiting immediately
@@ -52,6 +103,9 @@ public static class CrossSectionSharedController
                 var node = message.RootElement;
                 switch (node.GetProperty("kind").GetString())
                 {
+                    case "review_result" when review:
+                        inline = node.GetProperty("result").Clone();
+                        break;
                     case "progress":
                         onProgress?.Invoke(node.GetProperty("message").GetString() ?? "正在校核候选方案");
                         break;
@@ -69,6 +123,7 @@ public static class CrossSectionSharedController
             }
             await process.WaitForExitAsync(ct);
             var error = await errorTask;
+            if (review && process.ExitCode == 0 && inline is { } result) return JsonDocument.Parse(result.GetRawText());
             if (process.ExitCode != 0 || !File.Exists(output))
                 throw new IOException($"共享设计控制器执行失败 ({process.ExitCode})：{error}");
             return JsonDocument.Parse(await File.ReadAllTextAsync(output, ct));

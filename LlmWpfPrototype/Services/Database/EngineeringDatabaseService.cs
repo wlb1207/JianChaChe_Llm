@@ -447,6 +447,38 @@ INSERT OR IGNORE INTO schema_meta(key, value) VALUES ('cache_hit_count', '0');
         return Convert.ToHexString(hash);
     }
 
+    /// <summary>
+    /// Strict 0A-3A fingerprint entry point. The template identity is mandatory
+    /// and the historical Ch3 template is rejected before any database access.
+    /// </summary>
+    public static string ComputeCleanPiGpParameterFingerprint(
+        FiveDomainParameterTarget target,
+        CorrosionEnvironmentLevel corrosion,
+        string conventionVersion,
+        string templateSha256)
+    {
+        if (!string.Equals(conventionVersion, "0A-3A", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Clean PI-GP requires convention 0A-3A", nameof(conventionVersion));
+        }
+        if (string.IsNullOrWhiteSpace(templateSha256))
+        {
+            throw new ArgumentException("Clean PI-GP requires an explicit template identity", nameof(templateSha256));
+        }
+        if (string.Equals(templateSha256.Trim(), FiveDomainApdlVerificationService.ReviewedTemplateSha256,
+                          StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("The legacy Ch3 template cannot enter clean PI-GP", nameof(templateSha256));
+        }
+        return ComputeParameterFingerprint(target, corrosion, templateSha256.Trim());
+    }
+
+    public IReadOnlyList<FeaSampleRecord> QueryStrictCleanPiGpSamples(int maxSamples = 400)
+    {
+        var candidates = QuerySamplesForGpTraining(Math.Max(maxSamples * 4, 400));
+        return PhysicsInformedGaussianProcessService.SelectStrictCleanTrainingPool(candidates, maxSamples);
+    }
+
     public void SeedFoundationalEngineeringTables()
     {
         lock (_sync)

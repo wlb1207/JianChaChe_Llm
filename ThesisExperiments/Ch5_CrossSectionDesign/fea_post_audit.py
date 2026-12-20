@@ -163,7 +163,7 @@ def mass_attachments(mesh):
     return report
 
 
-def beam_properties(mesh, p, *, enforce=True):
+def beam_properties(mesh, p, *, enforce=True, replacement=None):
     """Independent area and centroidal inertia check using the RST library.
 
     Slots 6, 11 and 13 are A, Iyy and Izz in the release-18 beam record.
@@ -180,10 +180,17 @@ def beam_properties(mesh, p, *, enforce=True):
         expected[sec]=hollow(h,b,h-2*t,b-2*t)
     _require({11,12}<=present, "Missing chord sections")
     if p.measured_web_override:
-        _require({21,22}<=present, "Missing oblique web sections")
+        if replacement is None:
+            _require({21,22}<=present, "Missing oblique web sections")
+        else:
+            _require(replacement in ("FRXFR","K_BRACE","X_BRACE") and {13,22}<=present
+                     and not {21,23}.intersection(present), "Incorrect replacement brace sections")
         if p.inner_delta_mm:
             _require(23 in present,"Missing interior diagonal section")
         factors={21:math.cos(math.radians(27)),22:math.cos(math.radians(12))}
+        if replacement:
+            del factors[21]
+            expected[13]=hollow(50.,50.,50.-2*p.web_t,50.-2*p.web_t)
         if 23 in present:
             slope=(.781771640551496/1.53431323465237)*(1+p.inner_delta_mm/1050.)
             factors[23]=1/math.hypot(1.,slope)
@@ -472,7 +479,14 @@ def _audit(rst, folder, meta, metrics, p, bridge, *, rotational=None):
     properties = {}
     if "oblique_web_basis" in meta:
         _require(meta["oblique_web_basis"]=="HREC_projected_outer_and_inner_v2","Unknown web basis")
-        properties = dict(beam_properties=beam_properties(mesh,p),mass_attachments=mass_attachments(mesh))
+        frame = meta.get("frame_2e")
+        tag = frame["layout"]["brace_topology"] if frame else "standard"
+        replacement = tag if tag!="standard" else None
+        properties = dict(beam_properties=beam_properties(mesh,p,replacement=replacement),
+                          mass_attachments=mass_attachments(mesh))
+        if replacement:
+            from wave2e_geometry import audit_meshed_webs
+            properties["brace_mesh"] = audit_meshed_webs(folder/"case.mac",mesh,frame,p.n1)
     from portal_fea import check_links, check_displacement
     offsets=check_links(mesh,meta,p)
     from mass_accounts import from_frozen
@@ -493,7 +507,7 @@ def _audit(rst, folder, meta, metrics, p, bridge, *, rotational=None):
         top = patches["mid"]["xyz_mm"][1]+mesh["secs"][31][3]/2
         limit = bridge.get("min_clearance_mm") if isinstance(bridge, dict) else None
         # Old audit blobs remain byte-replayable. Explicitly opt in for historical pairs.
-        if rotational or meta.get("convention_version") == "0A-2D":
+        if rotational or meta.get("convention_version") in ("0A-2D", "0A-2E"):
             from rotated_clearance import RotationAudit
             macro = folder/Path(meta["mac_path"]).name
             rotation = RotationAudit(rst, mesh, contour_records(bridge, top),
@@ -547,8 +561,9 @@ def _audit(rst, folder, meta, metrics, p, bridge, *, rotational=None):
         contrasts[first+"-"+second] = dict(load=applied.tolist(), reaction=measured.tolist(),
                                            residual=(applied+measured).tolist())
     errs = np.max(np.abs(residuals), axis=0)
-    if not (errs[:3].max() < FORCE_TOL_N and errs[3:].max() < MOMENT_TOL_NMM):
-        failures.append(f"Equilibrium residual {errs.tolist()}")
+    moment_tol_nmm = float(getattr(p, "equilibrium_moment_tol_nmm", MOMENT_TOL_NMM))
+    if not (errs[:3].max() < FORCE_TOL_N and errs[3:].max() < moment_tol_nmm):
+        failures.append(f"Equilibrium residual {errs.tolist()} (moment_tol_nmm={moment_tol_nmm:g})")
     clearance = None
     if bridge is not None:
         clearance = _clearance_envelope(bridge_contours(bridge, top), ids[beam], xyz[beam], sizes, disp)
@@ -566,7 +581,8 @@ def _audit(rst, folder, meta, metrics, p, bridge, *, rotational=None):
     return dict(ok=not failures, failures=failures, origin_mm=list(ORIGIN),
         component_order=["FX_N", "FY_N", "FZ_N", "MX_Nmm", "MY_Nmm", "MZ_Nmm"],
         max_abs_residual=errs.tolist(), max_force_error_n=float(errs[:3].max()),
-        max_moment_error_nmm=float(errs[3:].max()), gravity=gravity.tolist(),
+        max_moment_error_nmm=float(errs[3:].max()), moment_tolerance_nmm=moment_tol_nmm,
+        gravity=gravity.tolist(),
         max_ems_error_mpa=max(r["ems"]["abs_error_mpa"] for r in records.values()),
         ems_indices=list(EMS), main_sections=list(MAIN), steps=records, contrasts=contrasts,
         wind_faces=faces, roof_pairs=roof_count, patches=patches, end_nodes_center_mm=ends,

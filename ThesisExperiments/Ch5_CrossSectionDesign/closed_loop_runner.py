@@ -15,6 +15,7 @@ from joint_candidates import run_joint_search
 from decision_desktop import search_controls,summarize_decisions
 from envelope_solver import BridgeCrossSectionInput
 from llm_closed_loop_engine import RUNS_ROOT, build_parser_system_prompt, load_leak_free_catalog
+from closed_loop_protocol import INPUT_INCOMPLETE, refusal, run_review_revise_request
 
 
 answers = Queue()
@@ -112,14 +113,45 @@ def search_catalog(design, request):
     return catalog,current["spec_id"]
 
 
+def review_payload(blob):
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("Conflicting review fields")
+        return obj
+
+    def invalid_number(_):
+        raise ValueError("Non-finite review field")
+
+    try:
+        request = json.loads(blob, object_pairs_hook=unique, parse_constant=invalid_number)
+        json.dumps(request, allow_nan=False)
+    except (ValueError, UnicodeError):
+        return refusal(INPUT_INCOMPLETE, reason="Malformed or conflicting review fields")
+    return run_review_revise_request(request)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["search", "parser-prompt", "normalize-requirement", "adaptive-layout"])
-    parser.add_argument("--request", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("stage", choices=["search", "parser-prompt", "normalize-requirement", "adaptive-layout", "review-revise"])
+    parser.add_argument("--request", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--stdio", action="store_true")
     args = parser.parse_args()
-    request = json.loads(args.request.read_bytes())
-    if args.stage == "adaptive-layout":
+    if args.stdio:
+        if args.stage != "review-revise" or args.request or args.output:
+            parser.error("--stdio is exclusive to review-revise")
+        send({"kind": "review_result", "result": review_payload(sys.stdin.buffer.readline())})
+        return
+    if not args.request or not args.output:
+        parser.error("--request and --output are required for file transport")
+    blob = args.request.read_bytes()
+    request = {} if args.stage == "review-revise" else json.loads(blob)
+    if args.stage == "review-revise":
+        # Rebind and re-audit the revised case. Never accept caller-supplied solve flags.
+        result = review_payload(blob)
+        result["trace_path"] = str(args.output)
+    elif args.stage == "adaptive-layout":
         from adaptive_layout import adaptive_layout
         result = adaptive_layout(request)
         result["trace_path"] = str(args.output)
@@ -154,12 +186,18 @@ def main():
             autonomous=True, desktop_guard=True, require_cad_copy=request.get("require_cad_copy") is True,
             decision_budget=request.get("decision_budget"),
             evaluation_budget=request.get("evaluation_budget", 7), mass_cap=request.get("mass_cap"),
+            revision_budget=request.get("revision_budget"),
+            hard_lock_values=request.get("hard_lock_values", request["hard_locks"] if isinstance(request.get("hard_locks"),dict) else None),
             mass_waivable=request.get("mass_waivable", False), customer_text=request.get("customer_text", ""),
             progress=lambda text: send({"kind": "progress", "message": text}), candidate_catalog=catalog,
             mass_cap_mode=request.get("mass_cap_mode"), mass_cap_scope=request.get("mass_cap_scope"),
             evidence_store=store, replay_only=request.get("replay_only") is True,
             **search_controls(request,design),
             required_local_zones=request.get("required_local_zones"), require_local_check=bool(request.get("require_local_check", False)))
+        # Early lock refusals still carry the desktop's normal empty trace shape.
+        result.setdefault("design_memory", dict(restored=0, discarded=0, newly_evaluated=0, states=[]))
+        for key in ("effects", "proposal_violations", "decisions"):
+            result.setdefault(key, [])
         summarize_decisions(result)
         result["trace_path"]=str(args.output)
     check_cancelled()
@@ -173,4 +211,3 @@ if __name__ == "__main__":
         main()
     except SearchCancelled:
         sys.exit(2)
-

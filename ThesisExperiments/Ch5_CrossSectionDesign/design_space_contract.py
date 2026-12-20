@@ -232,6 +232,9 @@ def _geometry(n1, n2, dims, delta, arm, material, flat=0., offset=0.):
 
 def mapping_review(d):
     """Classify a normalized design on two axes, independently of geometry fit."""
+    from wave2e_geometry import layout_fields, review_layout
+    if layout_fields(d):
+        return review_layout(d)
     n1, n2, dims, profile, delta, gauge, arm, tag, offset = parameters(d)
     from section_library import section_screen
     section=section_screen(dims,profile,offset_mm=offset)

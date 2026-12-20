@@ -1,4 +1,4 @@
-# 桥梁检查车物理口径锁定 · 0A-2D
+# 桥梁检查车物理口径锁定 · 0A-2C
 
 [机器清单](physics_convention_lock.json)与本文同版，基线为 `fbb4858`。本机已验证规范指本机知识块或标准转写可追溯。研究约定用于对照与筛选。待核原件的条目不得作为合规结论。1A 已修正 Ch5 梯梁和输入链。1B、1C、1D 已完成限定范围的实算，波次 1 完成。整车、焊接和工程适用性仍待复核。
 
@@ -137,3 +137,157 @@ GB 50017—2017 §13.2.1（本机已验证规范）主支管夹角不宜小于 3
 - 新增 4 组 44 步，20 kN、125 Pa、Cx=1.30、P16 承压 40 mm。三种代表断面的三维净空依次为 263.6253、200.3297、262.6052 mm。右凸缘反例由节点筛查的 155.6961 mm 降至 149.6253 mm，缺 0.3747 mm，层级 C 在限定候选内拒绝。保持同一内点与控制轮廓并单独去掉转角仍只有 149.6439 mm。四例均 0E/0W，通过六分量、EMS、位移独立复核。WLB 新归档 4 份 RST，原路径重读一致，待归档 0。
 - 断面沿 Z 等截面延伸。仅验证悬挂结构线性静力及上述轨迹。复用 2C 已绑定车体的计量输入，未扩充原生 CAD 域。连续面内点、桥车耦合、焊接、登临、模态、疲劳、接触和全行程均待复核，整车与工程放行均为 false。
 - 本批构建 0 警告、0 错误。RagEntryChecks 68 项、PairedV3Checks 302 项（含 4 份真实登记只读回验）、Ch5 递归 356 项（含新增 36 项）、v3 决策 5 项、归档 26 项及存储入口 10 项通过。归档轮转测试显式错开两张临时回执时间，生产归档模块未改动。C# 实盘回验与 Python 整份 RST 重读应串行执行，同读一份结果时曾出现 Windows 文件占用，串行复查通过。只读快照、主程序及检查回执摘要见机器锁的 `wave2_2d.validation`。
+
+## 2E precise repair lock
+
+The `0A-2E` lock is the single authoritative 2E record. It covers the wave 2 batch 2E repair and keeps `engineering_release=false` and `whole_vehicle_verified=false`. There is no temporary `_2e.json` lock.
+
+The 2E screen evaluates independent `n2_left` and `n2_right` values, a 610 mm half-bay on either side, and controlled arm angles from 30 deg through 45 deg. Stair geometry uses `g = r / tan(theta)` with `r = 185 mm`. The sampled angles are 30, 31.890791802, 32, 34, 36, 38, 40, 42, and 45 deg.
+
+### 2E reassessment of 60 fixed-rail blind zones
+
+| layer | unlock count | detail IDs |
+|---|---:|---|
+| search_domain | 1 | G21_new |
+| apdl_concept_domain | 1 | G21_new |
+| cad_verified_domain | 0 | none |
+
+The reassessment covered 60 rows and 233280 candidate combinations. Fifty-nine sections remain unresolved. The primary reason distribution is `MAX_REACH=46` and `MIN_CLEARANCE=13`. The APDL concept representative for `G21_new` uses N2 7/7, a 610 mm half-bay on both sides, 45 deg, 184.640 mm minimum planar clearance, and 3266.147 mm maximum reach. Its mapping status is `MAPPING_REVIEW_REQUIRED`. No candidate is included in `cad_verified_domain`.
+
+### 2E four-topology comparison
+
+| topology | FEA mass kg | LC2 beam UY min mm | LC2 global UY min mm | LC2 peak stress MPa | 3D clearance mm |
+|---|---:|---:|---:|---:|---:|
+| standard | 5456.583 | -15.239 | -15.611 | 120.592 | 259.952 |
+| FRXFR | 5465.276 | -23.436 | -23.436 | 147.766 | 253.771 |
+| K_BRACE | 5506.330 | -13.624 | -14.129 | 100.884 | 259.954 |
+| X_BRACE | 5573.432 | -13.056 | -13.612 | 102.936 | 259.948 |
+
+### 2E repaired angle, asymmetry, half-bay, and collision control
+
+The three positive cases use the repaired P11/P18 support coupling and P16 end-tower following behavior. The wide-flat case is a collision control with a healthy structural response.
+
+| case | FEA mass kg | LC2 beam UY min mm | LC2 global UY min mm | LC2 peak stress MPa | minimum LC2 support RFY N | LC7 peak stress MPa | 3D clearance mm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| asymmetric_half_x | 5653.107 | -16.547 | -16.709 | 122.542 | 7623.106 | 157.939 | 757.034 |
+| angle_36 | 5262.401 | -13.718 | -13.902 | 115.116 | 5406.359 | 157.991 | 757.036 |
+| angle_42 | 5632.004 | -12.261 | -12.359 | 112.716 | 6943.497 | 115.193 | 757.800 |
+| wide_flat_36_control | 5262.401 | -13.718 | -13.902 | 115.116 | 5406.359 | 157.991 | -209.246 |
+
+The positive-case LC2 A/B/C stress values are 136.129 / 237.116 / 182.872 MPa for `asymmetric_half_x`, 72.240 / 118.753 / 82.169 MPa for `angle_36`, and 73.415 / 116.238 / 82.981 MPa for `angle_42`. The corresponding limits are 239.9 / 264.9 / 291.0 MPa.
+
+### Retained obsolete diagnostic records
+
+These three directories remain on E: unchanged. They document the original defect and are excluded from positive-case acceptance.
+
+| directory | status | LC2 beam UY min mm | LC2 global UY min mm | LC2 peak stress MPa | 3D clearance mm |
+|---|---|---:|---:|---:|---:|
+| `asym_half_x_36_p11beamnearest3_2e` | DEPRECATED_DIAGNOSTIC | -16.767 | -114.781 | 310.746 | 230.754 |
+| `angle_36_p11beamnearest3_2e` | DEPRECATED_DIAGNOSTIC | -14.969 | -115.243 | 308.515 | -28.477 |
+| `angle_42_p11beamnearest3_2e` | DEPRECATED_DIAGNOSTIC | -14.250 | -115.247 | 308.468 | -177.421 |
+
+### CAD, RST, and archive boundary
+
+The 11 SolidWorks saved-copy checks remain separate from APDL concept evidence. `cad_verified_domain` remains empty. The 2E result ledger contains 8 valid large-result records and `pending=0`. The three positive cases satisfy the LC2 beam/global displacement difference below 5 mm, positive support reactions, the A/B/C stress limits, and loaded 3D clearance of at least 150 mm. Engineering release remains false.
+
+## 3A Clean 0A-3A PI-GP 重校准
+
+- 证据版本 `0A-3A`，基线 HEAD `0c66d00f95a0aa518bd96455701c2b86536b468d`
+- Clean 唯一构型数 `42`，其中 3A 新增归档 `27`，主动学习已验证补点 `6`
+- 所有入池记录均满足 `status=ARCHIVED`、`case_pending=0`、`max_force_error_n <= 0.01 N`、`max_moment_error_nmm <= 2.0 N·mm`，并且 `abs(global-beam) <= 5.0 mm`
+- 历史 217 条样本全部 `QUARANTINED`，故障诊断目录和上轮失败目录保留在 E 盘原位，未进入 Clean 池
+- 训练只使用结构指纹去重后的 Clean 0A-3A 40 mm 记录，`modal_f1=MODAL_NOT_RUN`，边界与 OOD 状态强制转 ANSYS
+
+### plate100 局部 4 mm 壳网格敏感性
+
+| P16 局部网格 mm | 质量 kg | LC2 梁 UY 最小值 mm | LC2 全局 UY 最小值 mm | LC2 峰值应力 MPa | LC5 端部 UY mm | P16 局部峰值 MPa |
+|---:|---:|---:|---:|---:|---:|---:|
+| 40 | 5455.7821 | -25.9576 | -25.9576 | 157.1595 | -3.1410 | 42.6946 |
+| 25 | 5455.7821 | -25.9578 | -25.9578 | 157.1592 | -3.1410 | 38.0242 |
+| 15 | 5455.7821 | -25.9584 | -25.9584 | 157.1591 | -3.1405 | 34.5095 |
+
+P16 局部峰值由 40 mm 到 25 mm 变化 `-10.94%`，由 25 mm 到 15 mm 变化 `-9.24%`。全局响应与训练基线采用 40 mm 记录，25 mm 与 15 mm 作为独立网格敏感性证据。
+
+### Round-0 与 Round-1 五折交叉验证
+
+| 目标 | Round-0 RMSE | Round-1 RMSE | Round-0 MAPE | Round-1 MAPE | Round-0 PICP-95% | Round-1 PICP-95% |
+|---|---:|---:|---:|---:|---:|---:|
+| mass_kg | 376.3952 | 332.7931 | 3.41% | 2.91% | 91.67% | 92.86% |
+| lc2_beam_uymin_mm | 3.0574 | 3.6046 | 7.46% | 9.91% | 86.11% | 85.71% |
+| lc2_global_uymin_mm | 3.0060 | 3.5191 | 7.20% | 9.57% | 86.11% | 85.71% |
+| lc2_peak_stress_mpa | 13.2613 | 15.9122 | 5.63% | 7.05% | 94.44% | 90.48% |
+| lc5_uytip_mm | 0.2167 | 0.2065 | 3.95% | 4.37% | 100.00% | 100.00% |
+| governing_down_mm | 3.0060 | 3.5191 | 7.20% | 9.57% | 86.11% | 85.71% |
+| combo_b_peak_mpa | 13.2090 | 15.9130 | 5.62% | 7.06% | 94.44% | 90.48% |
+
+Round-0 留出集 False-Safe `0/32`，Round-1 留出集 `0/32`。五折 Round-0 `0/144`，Round-1 `0/168`。
+
+### 主动学习补点
+
+| case_id | 排序分数 | OOD 状态 |
+|---|---:|---|
+| active_topology_xbrace_42 | 2.1704 | OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY |
+| active_grid_3x4 | 2.0146 | BORDERLINE_ACTIVE_VERIFY_REQUIRED |
+| active_gauge_plus200 | 1.9359 | BORDERLINE_ACTIVE_VERIFY_REQUIRED |
+| active_topology_kbrace_36 | 1.7068 | BORDERLINE_ACTIVE_VERIFY_REQUIRED |
+| active_topology_standard_30 | 1.4258 | BORDERLINE_ACTIVE_VERIFY_REQUIRED |
+| active_topology_frxfr_30 | 1.3817 | BORDERLINE_ACTIVE_VERIFY_REQUIRED |
+
+### 复现边界
+
+- 证据 JSON SHA-256 `be8c8b0740c0b35771b8197c7a1bfbfa99234723434bca6ec5d3bf411749d1e0`
+- Clean 数据集 SHA-256 `90b428a550fecea827d89870667275f92c0b6b8f690387b08713c4fd1097579f`
+- 归档状态实测为 `wlb=true`、`pending=0`
+- `engineering_release=false`、`cad_verified_domain=false`
+
+## 3B 统一闭环、修订复核与加载净空修复
+
+基线 `0c66d00`，运行批次 `wave3_3b_20261220`。3B 控制协议沿用 0A-3A 静力求解口径。全部算例以毫米、牛顿和兆帕计量。未调用线上 LLM。
+
+### 1C 实算复核
+
+固定 4×5、轨距 4200 mm、Q355B、20 kN、bearing 40 mm、全板端载 plate100。桥面宽 16410 mm。复用 1C 的桥形与 P16 实测表，SHA-256 为 `f05df1c6f10c63b57b39e9040080635563e04e765e36a0b23cf52a85d91cb336`。1C 和 2D 封存文件记录了不同的风荷载、LC7 足印和试验载荷分配，plate100 表示端部偏载比例 1.0。
+
+- c2 采用 125 Pa、Cx 1.30、LC7 足印 200 mm、`legacy_scaled`。
+- c3 采用 150 Pa、Cx 1.70、LC7 足印 100 mm、`jtt1430_split`。
+
+两例均由 70×70×5 开始，在 LC9 右侧 G4 塔架单元 2163 控制。先试全局加厚至 6 mm，实测净空进一步下降。控制器随后改为 80×85×5，满足加载净空下限 150 mm。以下为旋转后截面外缘与桥形的最小距离，单位 mm。结论仅限本次候选集，未证明全局最轻或最优。
+
+| 工况 | 原净空 | 原裕量 | 70×70×6 | 80×85×5 | 修后裕量 | 控制单元 |
+|---|---:|---:|---:|---:|---:|---:|
+| c2 | 148.0525 | -1.9475 | 147.7430 | 158.6016 | +8.6016 | 2163 |
+| c3 | 147.8048 | -2.1952 | 147.5223 | 158.4090 | +8.4090 | 2163 |
+
+另设两组 200 mm 足印、`jtt1430_split` 的单独对照，各自实算 70×70×5 与 80×85×5。`c3_200` 保留 150 Pa、Cx 1.70。`c3_200_matched` 改为 125 Pa、Cx 1.30。两组都不替代封存 c3。
+
+- `c3_200` 从 147.7721 mm 提升到 158.4098 mm。
+- `c3_200_matched` 从 148.0190 mm 提升到 158.6016 mm。
+
+### 独立 RST 审计
+
+各行均为 11 步、0E/0W。力残差不高于 0.01 N，力矩残差不高于 2.0 N·mm，LC2 全局与梁位移差不超过 5.0 mm。A/B/C 限值为 239.9 / 264.9 / 291.0 MPa。LC5 跨中和悬臂限值为 5.25 / 18.1731 mm。支承列取 11 步共 44 个竖向反力的最小值。
+
+| 验收对象 | 3D 净空 mm | 力 N | 力矩 N·mm | LC2 全局 / 梁 mm | A / B / C MPa | LC5 跨中 / 悬臂 mm | 最小反力 N |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c2 | 158.6016 | 0.0025116 | 1.2157255 | -23.5023 / -23.5023 | 80.4102 / 138.7435 / 91.3469 | 0.1606 / 2.6727 | 4454.29 |
+| c3 | 158.4090 | 0.0033387 | 1.6205857 | -23.9169 / -23.9169 | 80.2774 / 143.8250 / 119.9821 | 0.1568 / 2.6722 | 3495.60 |
+| c3_200 | 158.4098 | 0.0036008 | 1.7466930 | -23.9172 / -23.9172 | 80.4102 / 144.1184 / 120.2338 | 0.1606 / 2.6727 | 3495.75 |
+| c3_200_matched | 158.6016 | 0.0018495 | 0.8747633 | -23.5023 / -23.5023 | 80.4102 / 138.7435 / 120.2338 | 0.1606 / 2.6727 | 4454.29 |
+| Base45 | 253.0367 | 0.0027502 | 1.3211314 | -25.9576 / -25.9576 | 90.7470 / 157.1595 / 103.5073 | 0.1725 / 3.1410 | 4447.46 |
+| Wall6 | 252.7652 | 0.0039643 | 1.8918288 | -24.5703 / -24.5703 | 88.9801 / 153.4203 / 101.1691 | 0.1808 / 2.8134 | 4447.69 |
+
+### 控制与最终验收边界
+
+- 每个修复工况的决策、评价、修订预算分别为 3、3、2，实际为 2、2、1。硬锁在求解前核对。Clean PI-GP 使用 3A 封存的 42 条去重样本。`IN_DOMAIN_HIGH_CONFIDENCE` 只参与排序。c2 先按尺寸改动量、再按预测质量排序。`BORDERLINE_ACTIVE_VERIFY_REQUIRED` 和 `OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY` 均绕过代理结论。c3 原工况直接实算。
+- c2、c3 和 200 mm 对照的修复状态均为 `APDL_CONCEPT_VERIFIED_PENDING_CAD`，`cad_verified_domain=false`。2C 的 H85a 提供截面参数见证，其桥面宽与 1C 不同，未将其提升为同构型 CAD 验收。
+- 原生 SW 2018 正例单独使用 2E 的 Base45 与 Wall6 流线型桥形。2E 原注册记录没有当前必需的口径版本与力矩容差字段，本批用原设计和原实测表重新求解 `review_base45`，再读取 `structure-readback-1`，检查保存重开、零件哈希、联动件、内外壁和实测表。全局壁厚 5→6 mm 共 12 项尺寸变化，`validate_interactive_edit` 与差异映射均为 `MAPPED`。本批生成新宏并重新求解 `review_wall6`。最终状态为 `CAD_READBACK_MAPPED_ANSYS_VERIFIED`，层级 C 为 `VERIFIED_PENDING_REVIEW`，`cad_verified_domain=true`。该验收只适用于这份回读与载荷组合。
+- 原生 IR 摘要为 `6f45a507634f40979c38ed581a097301a9d3c1ebae3c1e67c4652aa899770937`，修订设计文件摘要为 `285f971a7d4f7059ec45155f545a1517e4d0a6e9a907932a45220073e6412c21`，ASCII 宏摘要为 `afd5c201d4e65f251a904bae328d6ad4fef8200dc154d644b1acf31d1fb78ff6`，RST 摘要为 `1b0c83088022e09c3f6f51e569fa602123b9e640c16073b78aae83641019ae9d`。主弦强轴顺序为 `SECDATA,H,B`。
+- Partial6 检出 `NONUNIFORM_CHORD_WALL`，返回 `MAPPING_REVIEW_REQUIRED`。轨距改为 4300 mm 和实测 CAD 总质量超过 6400 kg 的请求分别返回 `HARD_LOCK_VIOLATION:rail_gauge` 与 `HARD_LOCK_VIOLATION:mass_cap_hard`。仅凭代理预测请求最终验收返回 `MAPPING_REVIEW_REQUIRED`。三类拒判均未发起求解。
+- 按 500 mm 目标重放同一实算序列，`evaluation_budget=1` 时返回层级 C `BUDGET_EXHAUSTED`。已评 1 个，剩余 2 个，保留首个未通过记录。没有复用修改前的通过状态。
+- 静力与加载净空通过不代表整车、模态、疲劳、局部峰值收敛或工程放行。所有状态均保持 `engineering_release=false` 和 `whole_vehicle_verified=false`。
+
+### 复现与归档
+
+通过 `dynamic_case_registry.py` 在 E 盘串行求解并由既有归档入口提交 WLB。本批归档 13 份 RST，其中 10 份用于正式链和对照，另有 3 份使用 2E 支承表的探索记录单独保留，未计入 1C 验收。`sealed_c2_80x85x5` 登记文件最后一次原子替换遇到文件占用。核对注册器临时文件与完整输出哈希、回执后续写完成，并通过 `verify_registration`，没有重复求解。WLB 待归档 0。新增 Python 测试 23 项，C# 断言 46 项。
+
+`wave3b_evidence.py --offline` 核对源文件、登记、原路径哈希、保存的审计和报告。无参数运行时另行重读正式 RST。两种模式校验同一份 `wave3b_evidence.json`，SHA-256 为 `fcf01c72730dab2f22f191fd6648f115712f4dbd18fa33aa0f9346d2c88ec388`。

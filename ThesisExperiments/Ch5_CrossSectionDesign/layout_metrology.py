@@ -80,14 +80,16 @@ def summarize(parts, schedule):
     gaps={k:gap0-beam(k,1)[1] for k in ("固定","活动")}
     y_bottom=min(beam(k,1)[0] for k in ("固定","活动"))-y0
     towers=[]
+    def side_plan(sign):
+        return schedule.get("sides_2e",{}).get("left" if sign>0 else "right",schedule)
     for sign in (-1,1):
         def by_side(n):return n.startswith('桁架3') and sign*(mid(bounds(lambda x:x==n,2))-s0)>0
         yy=bounds(lambda n:'/16-花' in n and by_side(n),1)
         ss=bounds(lambda n:'3370' in n and by_side(n),2)
         inside=min(abs(v-s0) for v in ss)
         towers.append(dict(sign=sign,platform_y_mm=yy[1]-y0,p16_mm=yy[1]-yy[0],tower_inner_s_mm=inside,
-            platform_error_mm=yy[1]-y0-schedule["platform_y_reference_mm"],
-            tower_error_mm=inside-schedule["tower_inner_s_mm"]))
+            platform_error_mm=yy[1]-y0-side_plan(sign)["platform_y_reference_mm"],
+            tower_error_mm=inside-side_plan(sign)["tower_inner_s_mm"]))
     # Compare support centres in the APDL P35 frame, both wings independently.
     from build_parametric_apdl import StairMapping
     b,h,_=schedule["chord_width_height_wall_mm"]
@@ -95,6 +97,10 @@ def summarize(parts, schedule):
     ym=mid(bounds(mid_plate,1))
     stair_data=[]
     for side in (-1,1):
+        if schedule.get("sides_2e"):
+            side_data=side_plan(side)
+            stair=StairMapping(schedule["n1"],side_data["n2"],(b,h,b,h),
+                               arm_delta_mm=side_data.get("arm_delta_mm",0.))
         def centers(fragment):
             answer=[]
             for name,pts in parts.items():
@@ -207,6 +213,9 @@ def readback(sw,folder,plan,*,bridge=None,outline=None,force_rebuild=False,measu
             from hashlib import sha256
             from bridge_outline import projection_source
             half=projection_source(bridge,outline)
+            if plan.get("sides_2e"):
+                # Native extrema use +SW Z, P16 and the FE frame use -SW Z.
+                half["cells"]=[[[-x,y] for x,y in reversed(cell)] for cell in half["cells"]]
             static=evaluate_saved(evidence/'adaptive_body_extremes.tsv',expected,data,half,
                                   bridge['min_clearance_mm'],evidence,sw=sw,doc=doc)
             static.update(design_sha256=plan['design_sha256'],source_bridge_half=half,

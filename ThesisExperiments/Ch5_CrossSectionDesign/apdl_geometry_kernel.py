@@ -4,7 +4,7 @@ import math
 
 X_SYM = 3277.50
 RAIL_Z = (50., 1300.)
-CONVENTION_VERSION = "0A-2D"
+CONVENTION_VERSION = "0A-2E"
 
 
 def _stringer_id(a, b, sec):
@@ -125,7 +125,7 @@ def register_guard_stubs(points, edges, stubs):
     return changes
 
 
-def register_p12_faces(frame, ties, rungs):
+def register_p12_faces(frame, ties, rungs, side=None):
     """Place a shared bearing point on the 50 mm tie face, never shift P13.
 
     The ties and rung axes are still distinct source records here. A sliver
@@ -137,6 +137,8 @@ def register_p12_faces(frame, ties, rungs):
     a, b = max(ties), min(ties)
     slope = (b[1]-a[1])/(b[0]-a[0])
     contacts = {}
+    if side not in (None, -1, 1):
+        raise ValueError("side must be -1, 1 or None")
     for idx, (x, y) in enumerate(rungs):
         projected = (x, a[1]+(x-a[0])*slope)
         for tie in ties:
@@ -153,14 +155,17 @@ def register_p12_faces(frame, ties, rungs):
                     z = e["z"+j]
                     if (z not in RAIL_Z or (z, e["z"+k]) not in ((50.,0.), (1300.,1350.))):
                         continue
-                    side = -1 if e["x"+j] < X_SYM else 1
+                    line_side = -1 if e["x"+j] < X_SYM else 1
+                    if side is not None and line_side != side:
+                        continue
                     def mx(u):
-                        return u if side < 0 else 2*X_SYM-u
+                        return u if line_side < 0 else 2*X_SYM-u
                     if any(math.dist((mx(e["x"+t]), e["y"+t]), tie) > .001 for t in (j,k)):
                         continue
                     e["x"+j], e["y"+j] = mx(x), projected[1]
-                    roles.add((side,z))
-            if len(roles) != 4:
+                    roles.add((line_side,z))
+            expected_roles = 2 if side is not None else 4
+            if len(roles) != expected_roles:
                 raise ValueError("Partial P12 tie seat")
             contacts[idx] = dict(source="frame_tie/P13_drop", rung_index=idx,
                                  frame_mm=tie, seat_mm=projected, tread_mm=(x,y),
@@ -257,7 +262,7 @@ def _collapse_stations(points, lines, clashes, drops):
     return witness
 
 
-def _fit_rung_connections(kps, lines, rung_count, fixed_links=None):
+def _fit_rung_connections(kps, lines, rung_count, fixed_links=None, *, min_rise_mm=0.6):
     """Keep each tread and every frame tie fixed, place only the top of its short vertical link.
     For regenerated rails a constant 10.46 mm offset would kink the two straight tubes when
     the chord height changes. Use the two extreme fixed frame ties as the reference line.
@@ -286,7 +291,10 @@ def _fit_rung_connections(kps, lines, rung_count, fixed_links=None):
                 continue
             x, _, z = kps[i-1]
             y = a[1]+(x-a[0]) * (b[1]-a[1])/(b[0]-a[0])
-            rise = y - kps[drops[i]-1][1]
+            tread_y = kps[drops[i]-1][1]
+            if y - tread_y <= min_rise_mm:
+                y = tread_y + min_rise_mm
+            rise = y - tread_y
             if rise <= .6:
                 raise RuntimeError(f"Collapsed P12 tread link at {key}")
             adjusted[i-1] = (x, y, z)
@@ -305,7 +313,7 @@ def _fit_rung_connections(kps, lines, rung_count, fixed_links=None):
     return adjusted, meta
 
 
-def audit_stringers(kps, line_tuples, *, check_shape=True):
+def audit_stringers(kps, line_tuples, *, check_shape=True, path_tolerance_mm=2.0):
     """A connected graph can still contain folded or duplicated ladder runs."""
     staged = _staged_p12(kps, line_tuples)[0] if not check_shape else {}
     by_rail = defaultdict(list)
@@ -326,7 +334,7 @@ def audit_stringers(kps, line_tuples, *, check_shape=True):
             raise RuntimeError(f"Folded P12 run at {direction}, {z}")
         length = sum(math.dist(a, b) for _, _, a, b in rows)
         chord = math.dist(rows[0][2], rows[-1][3])
-        if not math.isfinite(length) or (check_shape and length - chord > 2.0):
+        if not math.isfinite(length) or (check_shape and length - chord > path_tolerance_mm):
             raise RuntimeError(f"P12 path departs from centreline by {length-chord:.3f} mm in length")
         checks.append(dict(side="L" if direction < 0 else "R", z_mm=z, segments=len(rows),
                            length_mm=round(length, 6), chord_mm=round(chord, 6), reverse_count=reverse_count))
@@ -383,7 +391,13 @@ def audit_beams(points, lines, rung_count):
             stack.extend(adj[i] - seen)
     if seen != set(points):
         raise ValueError("Disconnected wireframe")
-    if len(treads) != 2*rung_count:
+    if isinstance(rung_count, dict):
+        expected_treads = sum(rung_count.values())
+    elif isinstance(rung_count, (tuple, list)):
+        expected_treads = sum(rung_count)
+    else:
+        expected_treads = 2 * rung_count
+    if len(treads) != expected_treads:
         raise ValueError("Incomplete transverse treads")
     for pair in treads:
         for i in pair:

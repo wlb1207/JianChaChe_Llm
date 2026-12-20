@@ -83,11 +83,14 @@ def normalize_design(payload):
             raise ValueError("Conflicting truss material codes")
     elif any(k in payload for k in ("plate_material", "plate_material_code", "plate_mm", "plateMaterialCode")):
         raise ValueError("Specify the plate in material_profile")
-    n1, n2 = payload["n1"], payload["n2"]
+    from wave2e_geometry import layout_fields
+    sides = layout_fields(payload)
+    n1 = payload["n1"]
+    n2 = sides["n2_left"] if sides else payload["n2"]
     b, h, t = payload["chord_mm"]
     web, col = payload["web_mm"], payload["col70_mm"]
     load = bridge["rated_load_kn"]
-    arm = payload.get("arm_delta_mm", 0.)
+    arm = sides["arm_delta_left_mm"] if sides else payload.get("arm_delta_mm", 0.)
     from design_space_contract import flat_topology
     flat = payload.get("custom_outer_flat_mm", 0.)
     tag = flat_topology(flat, payload.get("topology_tag", "custom_outer_flat" if flat else DEFAULT_TAG))
@@ -111,7 +114,7 @@ def normalize_design(payload):
     shape=outline_data(payload.get("outline"),bridge)
     if "left" in shape or "contours" in shape:
         bridge=custom_bridge(bridge,shape)
-    return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2,
+    return {"schema": CONTRACT_VERSION, "n1": n1, "n2": n2, **(sides or {}),
             **({"topology_tag": tag} if tag != DEFAULT_TAG else {}),
             **({"custom_outer_flat_mm":float(flat)} if flat else {}),
             **({"arm_delta_mm":float(arm)} if arm else {}),
@@ -277,7 +280,7 @@ def check_cad_evidence(design, audit):
 def isolated_model(root):
     """Permit only direct children of the approved local model stores."""
     store = Path(r"E:\SolidWorks_CAD_Workspace\models")
-    batches = ("wave2_2b_20261218", "wave2_2c_20261218")
+    batches = ("wave2_2b_20261218", "wave2_2c_20261218", "wave2_2e_20261219")
     return (root.name.lower() not in ("oem_span_v1", *batches)
             and root.parent in (store, *(store/name for name in batches)) and root.resolve() == root)
 

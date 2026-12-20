@@ -1,0 +1,354 @@
+{
+  "archive": {
+    "archived": 13,
+    "formal": 10,
+    "pending": 0,
+    "registered": 13
+  },
+  "baseline_head": "0c66d00f95a0aa518bd96455701c2b86536b468d",
+  "cad_review": {
+    "after_sha256": "285f971a7d4f7059ec45155f545a1517e4d0a6e9a907932a45220073e6412c21",
+    "before_sha256": "5a8f81386ee74752b3c639e1976381c374e743187f6b9bf7d5dd3893626e7309",
+    "binding": {
+      "audit_sha256": "136c909dc3bc2d7255c50f8d31e755759fb5c89b1b0705f88aa8ca5236eca70f",
+      "design_sha256": "285f971a7d4f7059ec45155f545a1517e4d0a6e9a907932a45220073e6412c21",
+      "ir_sha256": "6f45a507634f40979c38ed581a097301a9d3c1ebae3c1e67c4652aa899770937",
+      "macro_sha256": "afd5c201d4e65f251a904bae328d6ad4fef8200dc154d644b1acf31d1fb78ff6",
+      "rst_sha256": "1b0c83088022e09c3f6f51e569fa602123b9e640c16073b78aae83641019ae9d",
+      "support_sha256": "d337b421e00c19fdaebe9284b73fad3e3bd529242f744c007a3ad4eb5de14d8e"
+    },
+    "cad_verified_domain": true,
+    "case_id": "review_wall6",
+    "level_c": "VERIFIED_PENDING_REVIEW",
+    "mechanics": {
+      "case_id": "review_wall6",
+      "clearance_mm": 252.76524446758327,
+      "control_element": 2162,
+      "errors": 0,
+      "force_n": 0.003964339978665521,
+      "gap_mm": 0.0,
+      "lc2_beam_uymin_mm": -24.5703,
+      "lc2_global_uymin_mm": -24.5703,
+      "lc5_cant_mm": 2.8134,
+      "lc5_mid_mm": 0.1808,
+      "margin_mm": 102.76524446758327,
+      "min_rfy_n": 4447.690285528013,
+      "moment_nmm": 1.8918288312852383,
+      "registration_sha256": "c237825c51a44ba0d2c6a6f6cd077c02d51ed0026ee3c6ad0d9d725758568cbf",
+      "rst_sha256": "1b0c83088022e09c3f6f51e569fa602123b9e640c16073b78aae83641019ae9d",
+      "section_mm": [
+        70.0,
+        70.0,
+        6.0
+      ],
+      "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD",
+      "step": "LC9",
+      "steps": 11,
+      "stress_limits_mpa": [
+        239.9,
+        264.9,
+        291.0
+      ],
+      "stress_mpa": [
+        88.9801,
+        153.4203,
+        101.1691
+      ],
+      "support_minima_n": [
+        4447.690285528013,
+        4523.224117032182,
+        5088.860692324244,
+        5139.323253676298
+      ],
+      "warnings": 0
+    },
+    "partial6": "MAPPING_REVIEW_REQUIRED",
+    "status": "CAD_READBACK_MAPPED_ANSYS_VERIFIED"
+  },
+  "convention_version": "0A-3B",
+  "engineering_release": false,
+  "evidence": "wave3b_evidence.json",
+  "evidence_sha256": "fcf01c72730dab2f22f191fd6648f115712f4dbd18fa33aa0f9346d2c88ec388",
+  "hard_locks": {
+    "chord_h_max": 100.0,
+    "min_clearance_mm": 150.0,
+    "n1": 4,
+    "n2": 5,
+    "rail_gauge": 4200.0,
+    "truss_material": "Q355B"
+  },
+  "online_llm_called": false,
+  "ood_states": {
+    "borderline": "BORDERLINE_ACTIVE_VERIFY_REQUIRED",
+    "in_domain": "IN_DOMAIN_HIGH_CONFIDENCE",
+    "ood": "OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY"
+  },
+  "rejection_codes": {
+    "budget": "BUDGET_EXHAUSTED",
+    "mass_cap_hard": "HARD_LOCK_VIOLATION:mass_cap_hard",
+    "proxy": "MAPPING_REVIEW_REQUIRED",
+    "rail_gauge": "HARD_LOCK_VIOLATION:rail_gauge"
+  },
+  "repair_and_controls": {
+    "c2": {
+      "before_mm": 148.05251571594457,
+      "budget": {
+        "best_in_flight": {
+          "case_id": "sealed_c2_80x85x5",
+          "clearance_3d_mm": 158.60157984153682,
+          "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD"
+        },
+        "decision_budget": 3,
+        "decisions_used": 2,
+        "evaluation_budget": 3,
+        "evaluations_used": 2,
+        "remaining_candidates": 1,
+        "remaining_decisions": 1,
+        "remaining_evaluations": 1,
+        "remaining_revisions": 1,
+        "revision_budget": 2,
+        "revisions_used": 1
+      },
+      "final": {
+        "case_id": "sealed_c2_80x85x5",
+        "clearance_mm": 158.60157984153682,
+        "control_element": 2163,
+        "errors": 0,
+        "force_n": 0.002511635228529485,
+        "gap_mm": 0.0,
+        "lc2_beam_uymin_mm": -23.5023,
+        "lc2_global_uymin_mm": -23.5023,
+        "lc5_cant_mm": 2.6727,
+        "lc5_mid_mm": 0.1606,
+        "margin_mm": 8.601579841536818,
+        "min_rfy_n": 4454.291026509285,
+        "moment_nmm": 1.215725495480001,
+        "registration_sha256": "eb5aa3a7ba2276046cd5937651e63dd98e77f61652e03033b28f19092e592c0f",
+        "rst_sha256": "fb6f28016c42dc94dcd67d5062a686fd2b52a2ad4776e2e119d1f5f903382710",
+        "section_mm": [
+          80.0,
+          85.0,
+          5.0
+        ],
+        "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "step": "LC9",
+        "steps": 11,
+        "stress_limits_mpa": [
+          239.9,
+          264.9,
+          291.0
+        ],
+        "stress_mpa": [
+          80.4102,
+          138.7435,
+          91.3469
+        ],
+        "support_minima_n": [
+          4454.291026509285,
+          4524.042064338666,
+          5232.8933172982415,
+          5277.187046212359
+        ],
+        "warnings": 0
+      },
+      "first_mm": 147.7430087969061
+    },
+    "c3": {
+      "before_mm": 147.8048146134926,
+      "budget": {
+        "best_in_flight": {
+          "case_id": "sealed_c3_80x85x5",
+          "clearance_3d_mm": 158.40902266121648,
+          "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD"
+        },
+        "decision_budget": 3,
+        "decisions_used": 2,
+        "evaluation_budget": 3,
+        "evaluations_used": 2,
+        "remaining_candidates": 1,
+        "remaining_decisions": 1,
+        "remaining_evaluations": 1,
+        "remaining_revisions": 1,
+        "revision_budget": 2,
+        "revisions_used": 1
+      },
+      "final": {
+        "case_id": "sealed_c3_80x85x5",
+        "clearance_mm": 158.40902266121648,
+        "control_element": 2163,
+        "errors": 0,
+        "force_n": 0.0033386774694008636,
+        "gap_mm": 0.0,
+        "lc2_beam_uymin_mm": -23.9169,
+        "lc2_global_uymin_mm": -23.9169,
+        "lc5_cant_mm": 2.6722,
+        "lc5_mid_mm": 0.1568,
+        "margin_mm": 8.409022661216483,
+        "min_rfy_n": 3495.595356381593,
+        "moment_nmm": 1.6205856744199991,
+        "registration_sha256": "e0b11324bfaaeb06289f858dbe72a9f568f34310841d300bca6946723dff9da2",
+        "rst_sha256": "d0b57825df879a9b4c0dac372b9893ce206fcdbb65f2eefd37ccbbafe533d2f2",
+        "section_mm": [
+          80.0,
+          85.0,
+          5.0
+        ],
+        "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "step": "LC9",
+        "steps": 11,
+        "stress_limits_mpa": [
+          239.9,
+          264.9,
+          291.0
+        ],
+        "stress_mpa": [
+          80.2774,
+          143.825,
+          119.9821
+        ],
+        "support_minima_n": [
+          3794.506657617812,
+          3790.2083121992796,
+          3495.595356381593,
+          3548.2109587238947
+        ],
+        "warnings": 0
+      },
+      "first_mm": 147.52228929312264
+    },
+    "c3_200": {
+      "before_mm": 147.7721412273045,
+      "budget": {
+        "best_in_flight": {
+          "case_id": "c3_200_80x85x5",
+          "clearance_3d_mm": 158.4097674472466,
+          "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD"
+        },
+        "decision_budget": 2,
+        "decisions_used": 2,
+        "evaluation_budget": 2,
+        "evaluations_used": 2,
+        "remaining_candidates": 0,
+        "remaining_decisions": 0,
+        "remaining_evaluations": 0,
+        "remaining_revisions": 0,
+        "revision_budget": 1,
+        "revisions_used": 1
+      },
+      "final": {
+        "case_id": "c3_200_80x85x5",
+        "clearance_mm": 158.4097674472466,
+        "control_element": 2163,
+        "errors": 0,
+        "force_n": 0.003600776903113001,
+        "gap_mm": 0.0,
+        "lc2_beam_uymin_mm": -23.9172,
+        "lc2_global_uymin_mm": -23.9172,
+        "lc5_cant_mm": 2.6727,
+        "lc5_mid_mm": 0.1606,
+        "margin_mm": 8.409767447246594,
+        "min_rfy_n": 3495.7494946628744,
+        "moment_nmm": 1.746692981570959,
+        "registration_sha256": "66e8b480eea4e61f110c8a3c9117d31c5ecf75d82d70196fb1fb5366e4eaaa56",
+        "rst_sha256": "667bbbd66b5d690739337261abd9215005dd526b090fa21558db0be591a851be",
+        "section_mm": [
+          80.0,
+          85.0,
+          5.0
+        ],
+        "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "step": "LC9",
+        "steps": 11,
+        "stress_limits_mpa": [
+          239.9,
+          264.9,
+          291.0
+        ],
+        "stress_mpa": [
+          80.4102,
+          144.1184,
+          120.2338
+        ],
+        "support_minima_n": [
+          3794.7512829072107,
+          3790.58392816842,
+          3495.7494946628744,
+          3548.207510396517
+        ],
+        "warnings": 0
+      },
+      "first_mm": 147.7721412273045
+    },
+    "c3_200_matched": {
+      "before_mm": 148.01899869388654,
+      "budget": {
+        "best_in_flight": {
+          "case_id": "c3_200_matched_80x85x5",
+          "clearance_3d_mm": 158.6015799561156,
+          "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD"
+        },
+        "decision_budget": 2,
+        "decisions_used": 2,
+        "evaluation_budget": 2,
+        "evaluations_used": 2,
+        "remaining_candidates": 0,
+        "remaining_decisions": 0,
+        "remaining_evaluations": 0,
+        "remaining_revisions": 0,
+        "revision_budget": 1,
+        "revisions_used": 1
+      },
+      "final": {
+        "case_id": "c3_200_matched_80x85x5",
+        "clearance_mm": 158.6015799561156,
+        "control_element": 2163,
+        "errors": 0,
+        "force_n": 0.0018494529117560887,
+        "gap_mm": 0.0,
+        "lc2_beam_uymin_mm": -23.5023,
+        "lc2_global_uymin_mm": -23.5023,
+        "lc5_cant_mm": 2.6727,
+        "lc5_mid_mm": 0.1606,
+        "margin_mm": 8.601579956115586,
+        "min_rfy_n": 4454.290950616192,
+        "moment_nmm": 0.8747632652521133,
+        "registration_sha256": "a33303dbbadee42c9d2167edd3be35904d283577367a772ab4d8f62cde60205b",
+        "rst_sha256": "ad9fb53db7bea03f65b6713a27b7e4f5ecab9ece6656b106c0bfac1be9b7ba96",
+        "section_mm": [
+          80.0,
+          85.0,
+          5.0
+        ],
+        "status": "APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "step": "LC9",
+        "steps": 11,
+        "stress_limits_mpa": [
+          239.9,
+          264.9,
+          291.0
+        ],
+        "stress_mpa": [
+          80.4102,
+          138.7435,
+          120.2338
+        ],
+        "support_minima_n": [
+          4454.290950616192,
+          4524.0420626559735,
+          5232.893381517636,
+          5277.186426974491
+        ],
+        "warnings": 0
+      },
+      "first_mm": 148.01899869388654
+    }
+  },
+  "report": "wave3_3b_closed_loop_unification.md",
+  "schema": "wave3b-unification-1",
+  "study": "wave3_3b_20261220",
+  "tests": {
+    "csharp_assertions": 46,
+    "python_tests": 23
+  },
+  "whole_vehicle_verified": false
+}
