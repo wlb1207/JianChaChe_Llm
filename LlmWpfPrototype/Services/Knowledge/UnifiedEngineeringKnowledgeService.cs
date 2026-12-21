@@ -34,16 +34,27 @@ public sealed class UnifiedEngineeringKnowledgeService
     private const string Lock = "docs/physics_convention_lock.json";
     private const string Report = "docs/wave3_3b_closed_loop_unification.json";
     private const string Catalog = "LlmWpfPrototype/Config/material-catalog.json";
+    private const string EngineeringCatalog = "LlmWpfPrototype/Config/engineering-knowledge-catalog.json";
+    private const string AuditSha256 = "05189bc9576d3a75f0640868a597ee4a429409c599a11d3458390d711c5f7d70";
+    public const string CatalogSha256 = "52c7548aec010a0846663147243602b70c72cd289c0cae74bb3ff3f1eda15337";
+    private static readonly HashSet<string> StopWords = new(
+        "规范 标准 工程 设计 如何 什么 要求 条文 查询 规定 依据 是否 哪些 多少 相关 怎么 关于 解释 请问 检索 资料 定义 参考 说明 技术 gb jt jtg jb nb yb mm mpa kn".Split(' '),
+        StringComparer.OrdinalIgnoreCase);
+    internal static bool IsSearchTerm(string t) => t.Length >= 2 && !StopWords.Contains(t) &&
+        t.Any(char.IsLetterOrDigit) && !t.Equals("GB/T", StringComparison.OrdinalIgnoreCase) &&
+        !t.Equals("JT/T", StringComparison.OrdinalIgnoreCase);
+    private readonly bool _includeUserData;
     private readonly LocalKnowledgeSearchService _standards;
     private readonly string _root;
     private readonly string? _databasePath;
 
     public UnifiedEngineeringKnowledgeService(string? root = null, LocalKnowledgeSearchService? standards = null,
-        string? databasePath = null)
+        string? databasePath = null, bool includeUserData = true)
     {
         _root = Path.GetFullPath(root ?? Path.Combine(Path.GetDirectoryName(
             CrossSectionClosedLoopBridgeService.DefaultParametricApdlScript)!, "..", ".."));
         _databasePath = databasePath;
+        _includeUserData = includeUserData;
         _standards = standards ?? new(new KnowledgeBaseLoader(Path.Combine(_root, "LlmWpfPrototype")));
     }
 
@@ -59,39 +70,82 @@ public sealed class UnifiedEngineeringKnowledgeService
             .Select(m => m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var word in tokens.Where(t => t[0] >= '\u4e00').ToArray())
             for (int i = 0; i < word.Length - 1; i++) tokens.Add(word.Substring(i, 2));
-        int Score(UnifiedEngineeringKnowledgeHit h) => tokens.Sum(t =>
-            (h.Title.Contains(t, StringComparison.OrdinalIgnoreCase) ? 3 : 0) +
-            (h.Snippet.Contains(t, StringComparison.OrdinalIgnoreCase) || h.SourceId.Contains(t, StringComparison.OrdinalIgnoreCase) ? 1 : 0));
+        tokens.RemoveWhere(t => !IsSearchTerm(t));
 
+        static bool Contains(string text, string term) => term.All(char.IsAsciiDigit)
+            ? Regex.IsMatch(text, @"(?<![0-9.])" + term + @"(?![0-9])", RegexOptions.CultureInvariant)
+            : text.Contains(term, StringComparison.OrdinalIgnoreCase);
+        int Score(UnifiedEngineeringKnowledgeHit h) => tokens.Sum(t =>
+            (Contains(h.Title, t) ? 3 : 0) + (Contains(h.Snippet, t) || Contains(h.SourceId, t) ? 1 : 0));
+
+        foreach (var (store, rows) in ReadStores(selected))
+        {
+            if (rows.Length == 0) unavailable.Add(store);
+            // The old topK included zero-score rows, so a true miss was impossible.
+            var matches = rows.Select(row => (row, score: Score(row))).Where(r => r.score > 0)
+                .OrderByDescending(r => r.score).Take(limit).Select(r => r.row).ToArray();
+            hits.AddRange(matches);
+            counts[store] = matches.Length;
+        }
+        return new(question, selected, limit, hits, counts) { UnavailableStores = unavailable };
+    }
+
+    /// <summary>Uncapped source inventory. Use includeUserData:false for the release snapshot.</summary>
+    public IReadOnlyDictionary<string, UnifiedEngineeringKnowledgeHit[]> Inventory()
+    {
+        var rows = ReadStores(StoreIds);
+        if (rows.Any(pair => pair.Value.Length == 0)) throw new InvalidDataException("工程知识源不完整。");
+        return rows;
+    }
+
+    private Dictionary<string, UnifiedEngineeringKnowledgeHit[]> ReadStores(IEnumerable<string> selected)
+    {
+        var result = new Dictionary<string, UnifiedEngineeringKnowledgeHit[]>(StringComparer.Ordinal);
         var physics = new Lazy<JsonElement>(() => JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(_root, Lock))));
         var space = new Lazy<JsonElement>(() => JsonSerializer.Deserialize<JsonElement>(Verified(Space,
             physics.Value.GetProperty("wave2_2d").GetProperty("contract_sha256"))));
+        var quarantine = new Lazy<HashSet<string>>(() => Quarantine(physics.Value));
+        var catalog = new Lazy<ILookup<string, UnifiedEngineeringKnowledgeHit>>(ReadCatalog);
         foreach (var store in selected)
         {
             try
             {
                 var rows = store switch
                 {
-                    "standards" => Standards(question),
-                    "cases" => Cases(physics.Value),
-                    "mother_vehicle" => Mother(space.Value, physics.Value),
+                    "standards" => Standards(),
+                    "cases" => Cases(physics.Value, quarantine.Value),
+                    "mother_vehicle" => Mother(space.Value, physics.Value, quarantine.Value),
                     "parameter_constraints" => Parameters(space.Value, physics.Value),
                     "functional_modules" => Modules(physics.Value),
                     "simulation_knowledge" => Simulation(physics.Value),
-                    _ => throw new ArgumentException(nameof(stores))
+                    _ => throw new ArgumentException(nameof(selected))
                 };
-                var selectedHits = (store == "standards" ? rows : rows.OrderByDescending(Score)).Take(limit).ToArray();
-                hits.AddRange(selectedHits);
-                counts[store] = selectedHits.Length;
-                if (selectedHits.Length == 0 && store != "standards") unavailable.Add(store);
+                if (store is not ("standards" or "cases")) rows = rows.Concat(catalog.Value[store]);
+                result[store] = rows.ToArray();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
                 or JsonException or KeyNotFoundException or InvalidOperationException or FormatException or MalformedLineException)
             {
-                unavailable.Add(store); // An unavailable source is not a hit.
+                result[store] = []; // Unavailable is distinct from a valid search that matched nothing.
             }
         }
-        return new(question, selected, limit, hits, counts) { UnavailableStores = unavailable };
+        return result;
+    }
+
+    private ILookup<string, UnifiedEngineeringKnowledgeHit> ReadCatalog()
+    {
+        var bytes = File.ReadAllBytes(Path.Combine(_root, EngineeringCatalog));
+        if (!Convert.ToHexString(SHA256.HashData(bytes)).Equals(CatalogSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("共享知识目录校验失败。");
+        using var doc = JsonDocument.Parse(bytes);
+        var rows = doc.RootElement.GetProperty("entries").Deserialize<UnifiedEngineeringKnowledgeHit[]>();
+        if (doc.RootElement.GetProperty("schemaVersion").GetInt32() != 1 || rows is null ||
+            rows.Select(h => h.SourceId).Distinct(StringComparer.Ordinal).Count() != rows.Length ||
+            rows.Any(h => !StoreIds.Skip(2).Contains(h.StoreId) ||
+                new[] { h.SourceId, h.Title, h.Snippet, h.Provenance }.Any(v =>
+                    string.IsNullOrWhiteSpace(v) || v.Contains("QUARANTINED", StringComparison.OrdinalIgnoreCase))))
+            throw new InvalidDataException("共享知识目录条目无效。");
+        return rows.ToLookup(h => h.StoreId, StringComparer.Ordinal);
     }
 
     private byte[] Verified(string path, JsonElement digest)
@@ -102,16 +156,17 @@ public sealed class UnifiedEngineeringKnowledgeService
         return bytes;
     }
 
-    private IEnumerable<UnifiedEngineeringKnowledgeHit> Standards(string question)
+    private IEnumerable<UnifiedEngineeringKnowledgeHit> Standards()
     {
-        var result = _standards.Search(question);
-        if (result.HasError) throw new InvalidDataException("规范来源不可用");
-        foreach (var hit in result.Hits)
+        foreach (var doc in _standards.VerifiedDocuments())
         {
-            var text = Regex.Replace(hit.FullText, @"\s+", " ").Trim();
-            if (text.Length == 0 || string.IsNullOrWhiteSpace(hit.SourceDocument)) continue;
-            yield return new("standards", hit.SourceDocument, $"{hit.Standard} · {hit.Title}",
-                text[..Math.Min(text.Length, 420)], $"LocalKnowledgeSearchService / {hit.ChunkId} / {hit.Clause}");
+            var lines = doc.Markdown.Split('\n').Where(line => !Regex.IsMatch(line, @"^(#|Source:|Topic:|Clause:|Keywords:)"));
+            var text = Regex.Replace(string.Join(" ", lines), @"\s+", " ").Trim();
+            var name = doc.SourceDocument.StartsWith("verified/", StringComparison.Ordinal)
+                ? doc.PackId + "/" + doc.SourceDocument : doc.SourceDocument;
+            yield return new("standards", "LlmWpfPrototype/KnowledgeBase/" + name,
+                $"{doc.Standard} · {doc.Rule.Topic}", text[..Math.Min(text.Length, 420)],
+                $"{doc.ChunkId} · {doc.Rule.Clause} · SHA-256 {doc.ContentSha256.ToLowerInvariant()}");
         }
     }
 
@@ -129,14 +184,25 @@ public sealed class UnifiedEngineeringKnowledgeService
         }
     }
 
-    private IEnumerable<UnifiedEngineeringKnowledgeHit> Cases(JsonElement physics)
+    private HashSet<string> Quarantine(JsonElement physics)
+    {
+        var raw = File.ReadAllBytes(Path.Combine(_root, Lab + "pigp_legacy_217_audit.csv"));
+        if (!Convert.ToHexString(SHA256.HashData(raw)).Equals(AuditSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("旧样本隔离清单校验失败");
+        var audit = Csv(raw).ToList();
+        var tags = audit.Select(r => r["run_tag"].Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (tags.Count != 217 || tags.Count != audit.Count ||
+            tags.Count != physics.GetProperty("wave3_3a").GetProperty("legacy_217").GetProperty("quarantined").GetInt32() ||
+            audit.Any(r => r["classification"] != "QUARANTINED" || r["hard_isolation"] != "True" ||
+                r["train_eligible_clean_0a_3a"] != "False"))
+            throw new InvalidDataException("旧样本未隔离");
+        return tags;
+    }
+
+    private IEnumerable<UnifiedEngineeringKnowledgeHit> Cases(JsonElement physics, HashSet<string> quarantine)
     {
         const string dataset = Lab + "clean_pigp_v3_dataset.csv";
         var a = physics.GetProperty("wave3_3a");
-        var audit = Csv(File.ReadAllBytes(Path.Combine(_root, Lab + "pigp_legacy_217_audit.csv"))).ToList();
-        if (audit.Count != 217 || audit.Count != a.GetProperty("legacy_217").GetProperty("quarantined").GetInt32()
-            || audit.Any(r => r["classification"] != "QUARANTINED" || r["train_eligible_clean_0a_3a"] != "False"))
-            throw new InvalidDataException("旧样本未隔离");
         var pool = a.GetProperty("clean_pool");
         var allowed = pool.GetProperty("archived_case_ids").EnumerateArray().Select(x => x.GetString()).ToHashSet();
         var rows = Csv(Verified(dataset, a.GetProperty("dataset_sha256"))).ToList();
@@ -144,19 +210,21 @@ public sealed class UnifiedEngineeringKnowledgeService
             throw new InvalidDataException("Clean 清单不一致");
         foreach (var r in rows)
         {
-            if (r["classification"] != "CLEAN_0A_3A" || r["archive_status"] != "ARCHIVED" ||
+            if (quarantine.Contains(r["case_id"].Trim()) || r["classification"] != "CLEAN_0A_3A" || r["archive_status"] != "ARCHIVED" ||
                 JsonSerializer.Deserialize<JsonElement>(r["archive_receipt"]).GetProperty("case_pending").GetInt32() != 0)
                 throw new InvalidDataException("非 Clean 样本");
             var id = r["case_id"];
             yield return new("cases", dataset + "#" + id, "Clean 案例 · " + id,
                 $"{r["material"]} · {r["brace_topology"]} · 倾角 {double.Parse(r["arm_angle_deg"], CultureInfo.InvariantCulture):F4}° · " +
                 $"{r["n1"]}×{r["n2"]} · {double.Parse(r["mass_kg"], CultureInfo.InvariantCulture):F2} kg",
-                $"CLEAN_0A_3A / ARCHIVED / {audit.Count} QUARANTINED excluded / RST {r["rst_sha256"]}");
+                $"CLEAN_0A_3A / ARCHIVED / {quarantine.Count} QUARANTINED excluded / RST {r["rst_sha256"]}");
         }
         var report = JsonSerializer.Deserialize<JsonElement>(Verified(Report, physics.GetProperty("wave3_3b").GetProperty("report_sha256")));
         foreach (var group in report.GetProperty("repair_and_controls").EnumerateObject())
         {
             var row = group.Value.GetProperty("final");
+            if (quarantine.Contains(row.GetProperty("case_id").GetString()!.Trim()))
+                throw new InvalidDataException("修复记录与隔离清单重合");
             var status = row.GetProperty("status").GetString();
             if (row.GetProperty("steps").GetInt32() != 11 || row.GetProperty("errors").GetInt32() != 0 ||
                 row.GetProperty("warnings").GetInt32() != 0 || status != Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad)
@@ -166,7 +234,9 @@ public sealed class UnifiedEngineeringKnowledgeService
                 $"3D 旋转净空 {row.GetProperty("clearance_mm").GetDouble():F4} mm · {status}",
                 $"wave3_3b / RST {row.GetProperty("rst_sha256")} / excluded from 3A training");
         }
-        foreach (var item in DatabaseCases()) yield return item;
+        if (_includeUserData)
+            foreach (var item in DatabaseCases())
+                if (!quarantine.Contains(item.SourceId["design_cases#".Length..].Trim())) yield return item;
     }
 
     private List<UnifiedEngineeringKnowledgeHit> DatabaseCases()
@@ -196,15 +266,16 @@ public sealed class UnifiedEngineeringKnowledgeService
         return rows;
     }
 
-    private static IEnumerable<UnifiedEngineeringKnowledgeHit> Mother(JsonElement space, JsonElement physics)
+    private static IEnumerable<UnifiedEngineeringKnowledgeHit> Mother(JsonElement space, JsonElement physics, HashSet<string> quarantine)
     {
-        var points = space.GetProperty("cad_verified_domain").GetProperty("verified");
+        var points = space.GetProperty("cad_verified_domain").GetProperty("verified").EnumerateArray()
+            .Where(p => !quarantine.Contains(p.GetProperty("copy").GetString()!.Trim())).ToArray();
         var angle = physics.GetProperty("wave2_2b").GetProperty("angle_lock");
         yield return new("mother_vehicle", Space + "#cad_verified_domain", "结构母型 · 倾角与 CAD 绑定域",
-            $"{points.GetArrayLength()} 个绑定点。名义设计倾角 {angle.GetProperty("tread_feature_deg").GetDouble()}°，原生实测弦杆轴线 " +
+            $"{points.Length} 个绑定点。名义设计倾角 {angle.GetProperty("tread_feature_deg").GetDouble()}°，原生实测弦杆轴线 " +
             $"atan2(28,45)={angle.GetProperty("structural_chord_deg").GetDouble():F4}°。只认逐项绑定。",
             $"{Space} / {Lock}#wave2_2b.angle_lock");
-        foreach (var point in points.EnumerateArray())
+        foreach (var point in points)
         {
             var name = point.GetProperty("copy").GetString()!;
             yield return new("mother_vehicle", Space + "#" + name, name,
@@ -220,7 +291,10 @@ public sealed class UnifiedEngineeringKnowledgeService
         var start = native.GetProperty("portal7_y_mm").GetInt32();
         var gap = native.GetProperty("portal7_linked_gap_mm").GetInt32();
         var range = physics.GetProperty("wave2_2e").GetProperty("angle").GetProperty("range_deg");
-        var cards = VehicleMaterialCatalogService.ReadForKnowledge(Path.Combine(_root, Catalog)).Materials;
+        var path = Path.Combine(_root, Catalog);
+        var cards = _includeUserData ? VehicleMaterialCatalogService.ReadForKnowledge(path).Materials
+            : JsonSerializer.Deserialize<VehicleMaterialCatalogDocument>(File.ReadAllBytes(path),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Materials;
         var custom = cards.Count(c => c.CustomMaterialSource);
         yield return new("parameter_constraints", Space + "#search_domain.catalogue", "规格、材料与踏步倾角约束",
             $"{specs.GetArrayLength()} 规格 · {cards.Count - custom} 种内置材料 + {custom} 种自定义。h>{start} mm 时门架 7 偏移 " +

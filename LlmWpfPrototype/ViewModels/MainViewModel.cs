@@ -273,6 +273,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitializeProjectManagement(projectStore);
         InitializeDatabaseCenterCommands();
         InitializeCrossSectionCommands();
+        InitializeDesignCanvas();
     }
 
     public Func<string, string, string?>? SelectLogExportPathHandler { get; set; }
@@ -745,10 +746,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         AddUserMessage(input, attachedImages);
-        if (!hasImages)
-        {
-            RouteCrossSectionIntentToDrawer(input);
-        }
         var autoTitleSeed = !string.IsNullOrWhiteSpace(quoteTitleSeed)
             ? quoteTitleSeed
             : (!string.IsNullOrWhiteSpace(input)
@@ -828,6 +825,15 @@ public sealed partial class MainViewModel : ObservableObject
             _lastDispatchSuppressDefaultReply = false;
             _lastDispatchSucceeded = false;
             _lastExecutableActionSucceeded = false;
+            if (quoteTitleSeed is null && HasCurrentSectionConversation && _lastSelectedCandidate?.IsFeasible == true &&
+                Regex.IsMatch(input, @"(?:ANSYS|有限元|APDL).{0,18}(?:当前方案|这个新桥|新桥方案|算一下|实算|复核)|(?:当前方案|这个新桥|新桥方案).{0,18}(?:ANSYS|有限元|APDL).{0,18}(?:算|实算|复核)", RegexOptions.IgnoreCase))
+            {
+                ShowDesignStep(3);
+                await RunCrossSectionApdlCommand.ExecuteAsync();
+                return;
+            }
+            if (quoteTitleSeed is null && await TryHandleSectionConversationAsync(input, task)) return;
+            if (quoteTitleSeed is null) RouteCrossSectionIntentToDrawer(input);
             var normalizedInput = NormalizeIntentText(input);
             var isNegativeOrCancel = IsNegativeActionIntent(input);
             var isQuestionOnlyInput = IsQuestionOnlyInput(input);

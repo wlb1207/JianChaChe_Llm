@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using LlmWpfPrototype.Services.Rag;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.Models;
 
@@ -57,6 +58,13 @@ public sealed class ChatMessage : INotifyPropertyChanged
             OnPropertyChanged();
         }
     }
+
+    public string KnowledgeSourceKind { get; init; } = string.Empty;
+    public string KnowledgeSourceBadge { get; init; } = string.Empty;
+    public IReadOnlyList<WebKnowledgeHit> WebSources { get; init; } = [];
+    public bool HasKnowledgeSourceBadge => !IsUser && !IsSystemWelcomeAnchor &&
+        KnowledgeSourceKind is KnowledgeOrigin.Local or KnowledgeOrigin.Web &&
+        !string.IsNullOrWhiteSpace(KnowledgeSourceBadge);
 
     public bool HasSourceBadge => !IsUser && !IsSystemWelcomeAnchor && !string.IsNullOrWhiteSpace(SourceBadgeText);
 

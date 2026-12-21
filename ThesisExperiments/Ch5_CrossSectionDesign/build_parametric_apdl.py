@@ -4413,10 +4413,16 @@ def run_parametric_apdl(
         legacy_2e = params.convention_version == "0A-2E" and root == DEFAULT_RUNS/"wave2_2e_20261219"
         clean_3a = (params.convention_version == "0A-3A"
                     and root == DEFAULT_RUNS/"wave3_3a_clean_20261220")
+        from wave4b_layout import STUDY
+        desktop = (params.convention_version == "0A-3A" and root == DEFAULT_RUNS/STUDY
+                   and params.measured_web_override and not params.do_png
+                   and layout_2e["n2_left"] == layout_2e["n2_right"] == params.n2
+                   and not any(layout_2e[k] for k in ("half_bay_left", "half_bay_right",
+                                                       "arm_delta_left_mm", "arm_delta_right_mm")))
         if (not params.full_envelope or not params.p16_extremes_tsv or params.p16_mode != "bearing"
                 or params.end_load_mode != "plate" or params.p16_mesh_mm != 40.
                 or params.do_modal or params.do_fatigue or not expected_macro_sha256 or not bridge
-                or not (legacy_2e or clean_3a)):
+                or not (legacy_2e or clean_3a or desktop)):
             raise ValueError("Require a registered 2E beam-shell case with measured bearing geometry")
     if params.custom_outer_flat_mm or research_concept:
         if not (research_concept is True and params.custom_outer_flat_mm and native_stair is None
@@ -4572,6 +4578,9 @@ def _finish_parametric(params, workdir, jobname, meta, proc, *, native_stair=Non
 
 
 def main() -> None:
+    if "--spec" in sys.argv[1:]:
+        from wave4b_layout import run_desktop
+        return run_desktop(sys.argv[1:])
     parser = argparse.ArgumentParser(description="Build and optionally run parametric (N1, N2) JC-GD-NG APDL.")
     parser.add_argument("--n1", type=int, default=4)
     parser.add_argument("--n2", type=int, default=5)

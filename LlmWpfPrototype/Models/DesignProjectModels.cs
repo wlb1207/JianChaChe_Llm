@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.Models;
 
@@ -201,6 +202,9 @@ public sealed class PersistedChatMessage
     public string SourceBadgeText { get; set; } = string.Empty;
 
     public string SourceKind { get; set; } = string.Empty;
+    public string KnowledgeSourceKind { get; set; } = string.Empty;
+    public string KnowledgeSourceBadge { get; set; } = string.Empty;
+    public List<WebKnowledgeHit> WebSources { get; set; } = [];
 
     public string Text { get; set; } = string.Empty;
 
@@ -228,6 +232,10 @@ public sealed class PersistedChatMessage
         RoleDisplay = RoleDisplay,
         SourceBadgeText = SourceBadgeText ?? string.Empty,
         SourceKind = SourceKind ?? string.Empty,
+        KnowledgeSourceKind = KnowledgeSourceKind ?? string.Empty,
+        KnowledgeSourceBadge = KnowledgeSourceBadge ?? string.Empty,
+        WebSources = KnowledgeSourceKind == KnowledgeOrigin.Web
+            ? WebKnowledgeFallbackService.FilterHits(WebSources ?? []) : [],
         Text = Text,
         IsLocalKnowledgeReply = IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = IsSystemWelcomeAnchor || IsLegacySystemWelcomeText(IsUser, IsLocalKnowledgeReply, Text),
@@ -258,6 +266,9 @@ public sealed class PersistedChatMessage
         RoleDisplay = message.RoleDisplay,
         SourceBadgeText = message.SourceBadgeText,
         SourceKind = message.SourceKind,
+        KnowledgeSourceKind = message.KnowledgeSourceKind,
+        KnowledgeSourceBadge = message.KnowledgeSourceBadge,
+        WebSources = message.WebSources.ToList(),
         Text = message.Text,
         IsLocalKnowledgeReply = message.IsLocalKnowledgeReply,
         IsSystemWelcomeAnchor = message.IsSystemWelcomeAnchor,

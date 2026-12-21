@@ -50,6 +50,7 @@
     <None Update="Config\cad-tier1-five-domain-whitelist.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Config\engineering-knowledge-catalog.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Config\material-catalog.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

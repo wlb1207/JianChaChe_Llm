@@ -367,7 +367,12 @@ def register_case(design, study, case_id, *, runs_root=None, dry_run=True, resea
             "wave3_3a_20261220", "wave3_3a_clean_20261220"
         }
         is_legacy_2e = study == "wave2_2e_20261219" and research_concept
-        _require((is_clean_3a or is_legacy_2e) and not dry_run
+        from wave4b_layout import STUDY
+        desktop = (study == STUDY and research_concept and settings.get("convention_version") == "0A-3A"
+                   and layout["n2_left"] == layout["n2_right"] == design["n2"]
+                   and not any(layout[k] for k in ("half_bay_left", "half_bay_right",
+                                                    "arm_delta_left_mm", "arm_delta_right_mm")))
+        _require((is_clean_3a or is_legacy_2e or desktop) and not dry_run
                  and mapping["apdl_concept_passed"] and source and settings["p16_mode"]=="bearing"
                  and settings["full_envelope"] and settings["p16_mesh_mm"] == 40.
                  and settings["end_load_mode"]=="plate" and settings["measured_web_override"],

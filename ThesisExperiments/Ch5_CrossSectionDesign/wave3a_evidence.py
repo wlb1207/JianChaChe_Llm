@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import os
@@ -318,14 +319,30 @@ def audit_legacy_dataset() -> tuple[list[dict[str, Any]], dict[str, int]]:
     return rows, counts
 
 
-def write_legacy_audit(rows: list[dict[str, Any]], counts: dict[str, int]) -> None:
+def _artifact(path: Path, text: str, *, publish: bool, csv_rows: bool = False) -> None:
+    """Rebuild exact original Windows bytes. Ordinary replays must never reseal data."""
+    expected = (text if csv_rows else text.replace("\n", "\r\n")).encode("utf-8")
+    if path.is_file() and path.read_bytes() == expected:
+        return
+    if not publish:
+        raise ValueError(f"3A artifact differs in read-only replay: {path}")
+    path.write_bytes(expected)
+
+
+def _csv_artifact(path: Path, rows: list[dict[str, Any]], *, publish: bool) -> None:
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["record_index"])
+    writer.writeheader()
+    writer.writerows(rows)
+    _artifact(path, stream.getvalue(), publish=publish, csv_rows=True)
+
+
+def write_legacy_audit(rows: list[dict[str, Any]], counts: dict[str, int], *, publish: bool = False) -> None:
     payload = {"schema": "pigp_legacy_217_audit_v1", "source": str(DATASET), "counts": counts,
                "hard_rule": "QUARANTINED rows are permanently excluded from clean_0A_3A training", "rows": rows}
-    (OUT / "pigp_legacy_217_audit.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    with (OUT / "pigp_legacy_217_audit.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["record_index"])
-        writer.writeheader()
-        writer.writerows(rows)
+    _artifact(OUT / "pigp_legacy_217_audit.json",
+              json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", publish=publish)
+    _csv_artifact(OUT / "pigp_legacy_217_audit.csv", rows, publish=publish)
 
 
 def _candidate_pool(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -359,9 +376,15 @@ def _holdout(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [row for index, row in enumerate(rows) if index % 5 == 0]
 
 
-def build_evidence() -> dict[str, Any]:
+def build_evidence(*, publish: bool = False) -> dict[str, Any]:
+    # All historical paths are sealed by later waves. Never silently recreate
+    # a missing artifact or touch an existing one during a verification.
+    if publish and "wave3_3c" in read_json(DOCS / "physics_convention_lock.json"):
+        raise ValueError("3A is sealed under 3C and cannot be republished")
+    if not publish and not all((DOCS / f"physics_convention_lock.{suffix}").is_file() for suffix in ("md", "json")):
+        raise ValueError("3A convention lock is missing")
     legacy_rows, legacy_counts = audit_legacy_dataset()
-    write_legacy_audit(legacy_rows, legacy_counts)
+    write_legacy_audit(legacy_rows, legacy_counts, publish=publish)
     clean_rows = discover_clean_cases()
     wave3_archive = discover_wave3_archive_summary()
     from wave3a_cases import active_specs
@@ -434,11 +457,7 @@ def build_evidence() -> dict[str, Any]:
     round1_model = CleanPiGpModel.fit(round1_validation_train)
     round1_validation = aggregate_validation(round1_model, validation)
     dataset_path = OUT / "clean_pigp_v3_dataset.csv"
-    fieldnames = list(clean_rows[0])
-    with dataset_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(clean_rows)
+    _csv_artifact(dataset_path, clean_rows, publish=publish)
     hyper = round1_doc
     hyper["round_comparison"] = {"round0": {"sample_count": len(seed_rows), "validation": round0_validation},
                                  "round1": {"sample_count": len(round1_rows), "validation": round1_validation},
@@ -447,9 +466,9 @@ def build_evidence() -> dict[str, Any]:
     hyper["zero_shot"] = zero_shot
     hyper["document_sha256"] = ""
     config = ROOT / "LlmWpfPrototype" / "Config" / "clean_pigp_v3_hyperparams.json"
-    config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text(json.dumps(hyper, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (OUT / "clean_pigp_v3_hyperparams.json").write_text(json.dumps(hyper, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    hyper_text = json.dumps(hyper, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    _artifact(config, hyper_text, publish=publish)
+    _artifact(OUT / "clean_pigp_v3_hyperparams.json", hyper_text, publish=publish)
     def _archived_case_folder(*names: str) -> Path:
         for name in names:
             candidate = WAVE3_ROOT / name
@@ -523,7 +542,7 @@ def build_evidence() -> dict[str, Any]:
         "legacy_template_sha256_is_training_source": False,
     }
     evidence_bytes = json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    (DOCS / "wave3a_evidence.json").write_text(evidence_bytes, encoding="utf-8")
+    _artifact(DOCS / "wave3a_evidence.json", evidence_bytes, publish=publish)
     report = {
         "schema": "wave3a_pigp_recalibration_v1",
         "convention_version": CONVENTION,
@@ -544,8 +563,8 @@ def build_evidence() -> dict[str, Any]:
         "training_policy": {"clean_only": True, "quarantine_never_mixed": True,
                             "modal_f1": "MODAL_NOT_RUN", "direct_ansys_required_for_borderline_or_ood": True},
     }
-    (DOCS / "wave3_3a_pigp_recalibration.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _artifact(DOCS / "wave3_3a_pigp_recalibration.json",
+              json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", publish=publish)
     targets = ("mass_kg", "lc2_beam_uymin_mm", "lc2_global_uymin_mm", "lc2_peak_stress_mpa", "lc5_uytip_mm", "governing_down_mm", "combo_b_peak_mpa")
     mesh_rows = plate["global_response_by_mesh"]
     active_lines = "\n".join(
@@ -696,7 +715,7 @@ Round-0 留出集 False-Safe `{round0_validation['false_safe']['count']}/{round0
 - `engineering_release=false`、`cad_verified_domain=false`
 """
     markdown = "# 波次 3A Clean 0A-3A PI-GP 重校准报告\n\n" + common_3a_section
-    (DOCS / "wave3_3a_pigp_recalibration.md").write_text(markdown, encoding="utf-8")
+    _artifact(DOCS / "wave3_3a_pigp_recalibration.md", markdown, publish=publish)
     lock_path = DOCS / "physics_convention_lock.md"
     if lock_path.is_file():
         lock_text = lock_path.read_text(encoding="utf-8")
@@ -709,7 +728,7 @@ Round-0 留出集 False-Safe `{round0_validation['false_safe']['count']}/{round0
         # After 3C, verify the regenerated 3A section without round-tripping
         # the sealed CRLF boundary through read_text's newline normalization.
         if lock_text != updated:
-            if "## 3C " in lock_text:
+            if not publish or "## 3C " in lock_text:
                 raise ValueError("3A Markdown differs from the sealed convention lock")
             lock_path.write_text(updated, encoding="utf-8")
     lock_json_path = DOCS / "physics_convention_lock.json"
@@ -759,15 +778,19 @@ Round-0 留出集 False-Safe `{round0_validation['false_safe']['count']}/{round0
         else:
             updated_bytes = (json.dumps(lock_json, ensure_ascii=False, indent=2, allow_nan=False) + "\n").replace("\n", "\r\n").encode("utf-8")
             if current_bytes != updated_bytes:
+                if not publish:
+                    raise ValueError("3A JSON differs in read-only replay")
                 lock_json_path.write_bytes(updated_bytes)
     return evidence
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--offline", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true")
+    mode.add_argument("--write", action="store_true", help="Publish only an unsealed original baseline")
     args = parser.parse_args()
-    evidence = build_evidence()
+    evidence = build_evidence(publish=args.write)
     print(json.dumps({"ok": True, "mode": "offline" if args.offline else "online",
                       "clean_count": evidence["clean_pool"]["count"], "legacy": evidence["legacy_217"]}, ensure_ascii=False))
     return 0

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.Services.Rag;
 
@@ -66,6 +67,10 @@ public sealed record LocalChatEvidenceRequest(string Prompt, IReadOnlyList<Local
 public sealed record LocalKnowledgeChatResult(string Answer, string CitationStatus,
     IReadOnlyList<LocalChatEvidence> Sources, IReadOnlyList<string> CitedIds, IReadOnlyList<string> InvalidIds)
 {
+    public string KnowledgeSourceKind { get; init; } = "";
+    public string KnowledgeSourceBadge { get; init; } = "";
+    public IReadOnlyList<WebKnowledgeHit> WebSources { get; init; } = [];
+    public bool ModelInvoked { get; init; }
     public KnowledgeHistoryProvenance? UserProvenance { get; init; }
     public KnowledgeHistoryProvenance? AnswerProvenance { get; init; }
 }
@@ -129,11 +134,35 @@ public sealed class LocalKnowledgeChatService
         var request = BuildRequest(question, result.Hits);
         if (request.Sources.Count == 0)
             return new("当前本地资料未找到相关内容", "候选未提供相关技术依据或无法完整装入预算；未调用模型、未回退普通聊天。", [], [], []);
+        if (LocalOnlyExtracts(request) is { } extracts) return extracts;
         KnowledgeDisclosureGuard.Register(request.Prompt, request.Sources, []);
         KnowledgeDisclosureGuard.Validate(request.Prompt);
         var answer = await _model.AnswerFromLocalKnowledgeAsync(request.Prompt, cancellationToken);
         if (string.IsNullOrWhiteSpace(answer)) throw new InvalidOperationException("模型未返回文字回答。");
-        return CompleteAnswer(request, answer);
+        var verified = request.Sources.All(s => s.Source.FromVerifiedMarkdown);
+        return CompleteAnswer(request, answer) with
+        {
+            ModelInvoked = true,
+            KnowledgeSourceKind = verified ? KnowledgeOrigin.Local : "",
+            KnowledgeSourceBadge = verified ? KnowledgeOrigin.LocalBadge : ""
+        };
+    }
+
+    // Integrity verification of the new ladder pack does not confer permission
+    // for cloud disclosure. Show the selected text in the existing citation UI.
+    internal static LocalKnowledgeChatResult? LocalOnlyExtracts(LocalChatEvidenceRequest request)
+    {
+        if (!request.Sources.Any(s => s.Source.SourceDocument.StartsWith("GB_4053_2_2009/verified/",
+                StringComparison.Ordinal))) return null;
+        var verified = request.Sources.Where(s => s.Source.FromVerifiedMarkdown).ToArray();
+        if (verified.Length == 0) return null;
+        var extracts = verified.Take(3).Select(s =>
+            $"**{s.Source.Standard} · {s.Source.Clause}** [{s.Id}]\n\n{s.SentText}");
+        return CompleteAnswer(request with { Sources = verified }, string.Join("\n\n", extracts)) with
+        {
+            KnowledgeSourceKind = KnowledgeOrigin.Local, KnowledgeSourceBadge = KnowledgeOrigin.LocalBadge,
+            CitationStatus = "本地条文整理，仅供核对适用条件及原文，未请求模型。"
+        };
     }
 
     // Shared by the application and read-only request-preflight host; text only.

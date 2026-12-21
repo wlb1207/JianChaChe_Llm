@@ -1,3 +1,5 @@
+using TextBox = System.Windows.Controls.TextBox;
+using RadioButton = System.Windows.Controls.RadioButton;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
@@ -9,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Presentation;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Project;
@@ -29,13 +32,227 @@ public partial class MainWindow : Window
     private GridLength _savedSidebarWidth = new(288);
     private string _floatingSelectedText = string.Empty;
 
-    private void OpenSectionLab(object sender, RoutedEventArgs e)
+    private bool _autoHiddenSidebar;
+    private Vehicle3DZoomWindow? _vehicleZoom;
+
+    private void PreviewCamera_Click(object sender, RoutedEventArgs e)
     {
-        var lab = new SectionLabWindow(_viewModel?.SectionModel) { Owner = this };
-        lab.Show();
+        if (sender is FrameworkElement { Tag: VehicleView view }) CsVehicle3D.SetView(view);
     }
 
-    internal async Task RenderVerification(string directory)
+    private void OpenVehicleZoom_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not { CsCanShowVehicle: true }) return;
+        if (_vehicleZoom is not null)
+        {
+            if (_vehicleZoom.WindowState == WindowState.Minimized) _vehicleZoom.WindowState = WindowState.Normal;
+            _vehicleZoom.Activate();
+            return;
+        }
+        _vehicleZoom = new Vehicle3DZoomWindow { Owner = this, DataContext = _viewModel };
+        _vehicleZoom.Closed += (_, _) => _vehicleZoom = null;
+        _vehicleZoom.Show();
+    }
+
+    private void SectionDrawing_DimensionChosen(string key)
+    {
+        SectionFineTuning.IsExpanded = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            static TextBox? FindEditor(DependencyObject node, string key)
+            {
+                if (node is TextBox box && Equals(box.Tag, key)) return box;
+                foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
+                    if (FindEditor(child, key) is { } found) return found;
+                return null;
+            }
+            FrameworkElement? target = key == "rail_mode" ? CsFixedRailOption : FindEditor(SectionFineTuning, key);
+            if (target is null || !target.IsEnabled) return;
+            target.BringIntoView();
+            target.Focus();
+            if (target is TextBox editor) editor.SelectAll();
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void SectionField_Focus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (_viewModel != null)
+            _viewModel.CsFocusedFieldKey = e.OriginalSource is RadioButton ? "rail_mode" :
+                (e.OriginalSource as FrameworkElement)?.Tag as string;
+    }
+
+    private void SectionField_Blur(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (_viewModel != null) _viewModel.CsFocusedFieldKey = null;
+    }
+
+    private async void ImportSection_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is null || _viewModel.IsAssistantBusy || _viewModel.IsCrossSectionBusy) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "导入桥梁断面轮廓（毫米）", Filter = "断面图或测点表|*.dxf;*.csv",
+            Multiselect = false, CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        await ImportSectionFileAsync(dialog.FileName);
+    }
+
+    private async Task ImportSectionFileAsync(string path)
+    {
+        if (_viewModel is null || _viewModel.IsAssistantBusy || _viewModel.IsCrossSectionBusy) return;
+        try
+        {
+            var file = new FileInfo(path);
+            var format = file.Extension.ToLowerInvariant();
+            if (format is not (".dxf" or ".csv") || file.Length > 16_000_000)
+                throw new InvalidDataException("请选择不大于 16 MB 的 DXF 或 CSV 文件。");
+            await _viewModel.ImportSectionDrawingAsync(await File.ReadAllTextAsync(file.FullName), format);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            System.Windows.MessageBox.Show(this, ex.Message, "断面图未导入", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ParameterDetails_Expanded(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource == sender && _viewModel is { IsParameterWorkbenchExpanded: false } vm)
+            vm.PrepareSectionDraft();
+    }
+
+    private void DatabaseDetails_Expanded(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource == sender && _viewModel is { IsDatabaseCenterPanelExpanded: false } vm)
+            vm.RefreshDatabaseCenterData();
+    }
+
+    private void WorkspaceLayout_SizeChanged(object sender, SizeChangedEventArgs e) => FitDesignCanvas();
+
+    private void ChatWorkspace_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.NewSize.Width < 1) return;
+        var stacked = e.NewSize.Width < 845;
+        Grid.SetColumnSpan(ChatHeader, stacked ? 2 : 1);
+        Grid.SetColumn(HeaderActions, stacked ? 0 : 2);
+        Grid.SetColumnSpan(HeaderActions, stacked ? 3 : 1);
+        Grid.SetRow(HeaderActions, stacked ? 1 : 0);
+        HeaderActions.Margin = stacked ? new Thickness(0, 5, 0, 0) : new Thickness(0);
+        SchemeSummary.MaxWidth = Math.Max(180, e.NewSize.Width - 110);
+    }
+
+    private void FitDesignCanvas()
+    {
+        if (_viewModel is null) return;
+        var width = WorkspaceLayout.ActualWidth > 0 ? WorkspaceLayout.ActualWidth + 28 : ActualWidth;
+        if (width < 1) return;
+        var open = _viewModel.IsDesignCanvasOpen;
+        var single = open && width < 1150;
+        CrossSectionDrawerRoot.Width = Math.Clamp(width * .271, 500, 540);
+        // A narrow window shows the same canvas with a direct return to chat.
+        // Do not squeeze the only composer into an unusable sliver.
+        ChatWorkspace.Visibility = single ? Visibility.Collapsed : Visibility.Visible;
+        NarrowCanvasBack.Visibility = single ? Visibility.Visible : Visibility.Collapsed;
+        Grid.SetColumn(CrossSectionDrawerRoot, single ? 2 : 3);
+        CrossSectionDrawerRoot.Margin = new Thickness(single ? 0 : 10, 0, 0, 0);
+        if (open && width < 1580 || width < 1030)
+        {
+            if (_viewModel.IsProjectSidebarVisible)
+            {
+                _autoHiddenSidebar = true;
+                _viewModel.ToggleSidebarCommand.Execute(null);
+            }
+        }
+        else if (_autoHiddenSidebar)
+        {
+            _autoHiddenSidebar = false;
+            if (!_viewModel.IsProjectSidebarVisible) _viewModel.ToggleSidebarCommand.Execute(null);
+        }
+    }
+
+    // The same WPF surfaces used interactively are measured while detached from the desktop.
+    // Extra samples keep subpixel steel members visible under the WPF software rasterizer.
+    private static void SavePreviewPng(Visual visual, string file, double scale, int samples)
+    {
+        const int width = 1920, height = 1200;
+        var dpi = 96 * scale * samples;
+        var bmp = new RenderTargetBitmap(width * samples, height * samples, dpi, dpi, PixelFormats.Pbgra32);
+        bmp.Render(visual);
+        BitmapSource result = samples == 1 ? bmp : new TransformedBitmap(bmp, new ScaleTransform(1d / samples, 1d / samples));
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(result));
+        using var stream = File.Create(file);
+        encoder.Save(stream);
+    }
+
+    private async Task<IReadOnlyList<object>> RenderVehicleAngles(string directory, FrameworkElement content)
+    {
+        var vm = _viewModel!;
+        var folder = Directory.CreateDirectory(Path.Combine(directory, "angles")).FullName;
+        var rows = new List<object>();
+        var zoom = new Vehicle3DZoomWindow { DataContext = vm };
+        var size = new System.Windows.Size(1200, 750);
+        try
+        {
+            foreach (var (angle, mode, topology, file) in new[]
+            {
+                (30, 1, "standard", "30deg"), (32, 0, "standard", "32deg_mother"),
+                (38, 1, "K_BRACE", "38deg_kbrace"), (45, 1, "standard", "45deg")
+            })
+            {
+                vm.CsAngleMode = vm.CsAngleModes[mode];
+                vm.CsArmAngleDeg = angle;
+                vm.CsBraceTopology = topology;
+                vm.CsUse2D = true;
+                content.UpdateLayout();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                content.UpdateLayout();
+                if (CsEnvelopePanel.Visibility != Visibility.Visible || CsEnvelopeCanvas.ActualWidth == 0)
+                    throw new InvalidOperationException("未能显示刚体包络。");
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                {
+                    var bounds = new Rect(CsPreviewSurface.RenderSize);
+                    var k = Math.Min(1880 / (bounds.Width + 28), 1160 / (bounds.Height + 22));
+                    var rect = new Rect((1920 - bounds.Width * k) / 2, (1200 - bounds.Height * k) / 2,
+                        bounds.Width * k, bounds.Height * k);
+                    dc.DrawRectangle(Background, null, new Rect(0, 0, 1920, 1200));
+                    dc.DrawRoundedRectangle(System.Windows.Media.Brushes.White, null, Rect.Inflate(rect, 14 * k, 11 * k), 34, 34);
+                    dc.DrawRectangle(new VisualBrush(CsPreviewSurface) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = bounds }, null, rect);
+                }
+                SavePreviewPng(visual, Path.Combine(folder, $"2d_{file}.png"), 1, 1);
+
+                vm.CsUse3D = true;
+                zoom.ReviewRoot.Measure(size);
+                zoom.ReviewRoot.Arrange(new Rect(size));
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                zoom.ReviewRoot.UpdateLayout();
+                var g = vm.CsPreviewGeometry!;
+                if (!ReferenceEquals(zoom.ZoomVehicle3D.Preview, g) || !ReferenceEquals(CsVehicle3D.Preview, g) ||
+                    zoom.ZoomVehicle3D.Parts.Count == 0 || !vm.CsShowPreview3D)
+                    throw new InvalidOperationException("三维放大视图与断面不一致。");
+                SavePreviewPng(zoom.ReviewRoot, Path.Combine(folder, $"3d_{file}.png"), 1.6, 2);
+                rows.Add(new
+                {
+                    file, angle, topology, mother = mode == 0, g.Car.N1, g.Car.N2, g.Car.RailGaugeMm,
+                    g.Clearance.SignedMm, g.Clearance.CarPoint, g.Clearance.BridgePoint, g.DeltaHMm,
+                    g.Car.FixedPlatformYMm, g.DeckTopY, g.Interferes, vm.CsHasConflictMarker, vm.CsFaultLayerBadge,
+                    parts = zoom.ZoomVehicle3D.Parts.ToDictionary(x => x.Key.ToString(),
+                        x => ((System.Windows.Media.Media3D.MeshGeometry3D)x.Value.Geometry).TriangleIndices.Count / 3)
+                });
+            }
+        }
+        finally
+        {
+            zoom.Close();
+            vm.CsArmAngleDeg = 38;
+            vm.CsBraceTopology = "K_BRACE";
+            vm.CsUse3D = true;
+        }
+        return rows;
+    }
+
+    internal async Task<IReadOnlyList<object>> RenderVerification(string directory, bool designCanvas = false)
     {
         if (_viewModel is null || Content is not FrameworkElement content)
             throw new InvalidOperationException("主窗口尚未完成数据上下文初始化。");
@@ -55,14 +272,46 @@ public partial class MainWindow : Window
             content.UpdateLayout();
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             content.UpdateLayout();
-            var bitmap = new RenderTargetBitmap((int)Width, (int)Height, 96, 96, PixelFormats.Pbgra32);
+            var samples = designCanvas && _viewModel.IsCanvasLayout ? 2 : 1;
+            var bitmap = new RenderTargetBitmap((int)Width * samples, (int)Height * samples, 96 * samples, 96 * samples, PixelFormats.Pbgra32);
+            // Render the same opaque background used by the Window. The content
+            // root's exterior Margin is transparent when detached from a source.
+            var backdrop = new DrawingVisual();
+            using (var dc = backdrop.RenderOpen()) dc.DrawRectangle(Background, null, new Rect(size));
+            bitmap.Render(backdrop);
             bitmap.Render(content);
             var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            BitmapSource result = samples == 1 ? bitmap : new TransformedBitmap(bitmap, new ScaleTransform(.5, .5));
+            encoder.Frames.Add(BitmapFrame.Create(result));
             using var stream = File.Create(Path.Combine(directory, name));
             encoder.Save(stream);
         }
         _viewModel.IsCrossSectionPanelExpanded = false;
+        if (designCanvas)
+        {
+            if (!_offlinePreview || Environment.GetEnvironmentVariable("JC_DISABLE_WEB_FALLBACK") != "1")
+                throw new InvalidOperationException("画布预览必须使用独立离线会话。");
+            await Capture("01_home_minimal.png");
+            _viewModel.UserInput = _viewModel.SectionExamples[4].Prompt;
+            await _viewModel.PrimaryActionCommand.ExecuteAsync();
+            await Capture("02_step1_missing_guidance.png");
+            if (!_viewModel.IsDesignCanvasOpen || !_viewModel.IsCanvasDefinition || _viewModel.CsMissingFieldKeys.Count != 4)
+                throw new InvalidOperationException("缺参对话未进入断面定义。");
+            _viewModel.UserInput = "底板宽 7.4 米，腹板顶宽 11 米，梁高 3.4 米，踏板净高 2 米，翼缘根厚 450 毫米，端厚 250 毫米，全断面检修。";
+            await _viewModel.PrimaryActionCommand.ExecuteAsync();
+            _viewModel.CsAngleMode = _viewModel.CsAngleModes[1];
+            _viewModel.CsArmAngleDeg = 38;
+            _viewModel.CsBraceTopology = "K_BRACE";
+            await Capture("03_step2_concept_preview.png");
+            if (!_viewModel.IsCanvasLayout || _viewModel.CrossSectionCandidates.Count == 0 || !_viewModel.CsShowPreview3D)
+                throw new InvalidOperationException("完整断面未生成三维候选。");
+            await _viewModel.ShowDesignStepCommand.ExecuteAsync("3");
+            await Capture("04_step3_simulation_honest.png");
+            await _viewModel.ShowDesignStepCommand.ExecuteAsync("4");
+            await Capture("05_step4_knowledge_delivery.png");
+            await _viewModel.ShowDesignStepCommand.ExecuteAsync("2");
+            return await RenderVehicleAngles(directory, content);
+        }
         await Capture("01_main_home.png");
         _viewModel.IsCrossSectionPanelExpanded = true;
         CrossSectionDrawerScrollViewer.ScrollToTop();
@@ -74,6 +323,7 @@ public partial class MainWindow : Window
         await Capture("03_main_cross_section_3c_card.png");
         if (CrossSectionDrawerScrollViewer.ScrollableHeight - CrossSectionDrawerScrollViewer.VerticalOffset > 1)
             throw new InvalidOperationException("断面抽屉未滚动至底部。");
+        return [];
     }
 
     public MainWindow() : this((string?)null) { }
@@ -98,6 +348,10 @@ public partial class MainWindow : Window
         {
             _offlinePreview = true;
             appSettings.Llm.Mode = "Mock";
+            appSettings.SolidWorksWorkspace.WorkingModelFolder = Path.Combine(previewRoot, "working");
+            // An absent folder would cause generic workspace discovery to scan for installed CAD.
+            appSettings.SolidWorksWorkspace.ModelRootPath = previewRoot;
+            appSettings.SolidWorksWorkspace.InitialModelFolder = Directory.CreateDirectory(Path.Combine(previewRoot, "unused")).FullName;
         }
         var trussChordSectionConfigService = new TrussChordSectionConfigService();
         var editableTrussMemberCatalogService = new EditableTrussMemberCatalogService();
@@ -107,7 +361,7 @@ public partial class MainWindow : Window
         var apdlReplacementService = new ApdlReplacementService();
         var solidWorksService = new SolidWorksService(appSettings.SolidWorksWorkspace);
         var trussParameterSetupStateService = new TrussParameterSetupStateService(solidWorksService, dimensionScanCatalogService, editableTrussMemberCatalogService);
-        var workspaceManager = new ModelWorkspaceManager(appSettings.SolidWorksWorkspace, solidWorksService);
+        var workspaceManager = new ModelWorkspaceManager(appSettings.SolidWorksWorkspace, _offlinePreview ? null : solidWorksService);
         var trussMemberCommandParser = new TrussMemberCommandParser(editableTrussMemberCatalogService);
         var commandDispatcher = new CommandDispatcher(solidWorksService, workspaceManager, editableTrussMemberCatalogService, trussMemberCommandParser, dimensionScanCatalogService, trussParameterMappingRecommendationService, trussParameterSetupStateService);
         var llmService = new LlmService(appSettings.Llm, parameterDictionaryService);
@@ -254,6 +508,36 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (e.PropertyName == nameof(MainViewModel.CsCanShowVehicle) && !_viewModel.CsCanShowVehicle)
+            _vehicleZoom?.Close();
+        if (e.PropertyName == nameof(MainViewModel.CsProfileSolution))
+            ProfileMatchFigure.Display(_viewModel.CsProfileSolution);
+
+        if (e.PropertyName is nameof(MainViewModel.DesignCanvasStep) or nameof(MainViewModel.IsDesignCanvasOpen))
+        {
+            FitDesignCanvas();
+            if (_viewModel.IsDesignCanvasOpen)
+                Dispatcher.InvokeAsync(CrossSectionDrawerScrollViewer.ScrollToTop, DispatcherPriority.Loaded);
+        }
+        if (e.PropertyName == nameof(MainViewModel.IsParameterWorkbenchExpanded) && _viewModel.IsParameterWorkbenchExpanded)
+        {
+            ParameterDetails.IsExpanded = true;
+            // The legacy property refreshes the project draft after notification.
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_viewModel.IsParameterWorkbenchExpanded) _viewModel.PrepareSectionDraft(force: true);
+            }, DispatcherPriority.Loaded);
+        }
+        if (e.PropertyName == nameof(MainViewModel.ActiveProject) && !_viewModel.IsDesignCanvasOpen)
+        {
+            ParameterDetails.IsExpanded = false;
+            SectionFineTuning.IsExpanded = false;
+        }
+        if (e.PropertyName == nameof(MainViewModel.IsDatabaseCenterPanelExpanded) && _viewModel.IsDatabaseCenterPanelExpanded)
+            DatabaseDetails.IsExpanded = true;
+        if (e.PropertyName == nameof(MainViewModel.IsReleasePanelExpanded) && _viewModel.IsReleasePanelExpanded)
+            ReleaseDetails.IsExpanded = true;
+
         if (string.Equals(e.PropertyName, nameof(MainViewModel.ShowWelcomeDashboard), StringComparison.Ordinal) &&
             _viewModel.ShowWelcomeDashboard)
         {
@@ -312,6 +596,18 @@ public partial class MainWindow : Window
         {
             _viewModel.PrimaryActionCommand.Execute(null);
         }
+    }
+
+    private void CsArmAngleInput_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        _viewModel?.CommitCsArmAngleInput();
+    }
+
+    private void CsArmAngleInput_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _viewModel?.CommitCsArmAngleInput();
     }
 
     private bool TryPasteImageFromClipboard()
@@ -373,14 +669,16 @@ public partial class MainWindow : Window
     {
         if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop) &&
             e.Data.GetData(System.Windows.DataFormats.FileDrop) is string[] files &&
-            files.Any(ChatImageAttachmentService.IsSupportedImageFile))
+            (files.Any(ChatImageAttachmentService.IsSupportedImageFile) ||
+             files.Any(file => string.Equals(Path.GetExtension(file), ".dxf", StringComparison.OrdinalIgnoreCase) ||
+                               string.Equals(Path.GetExtension(file), ".csv", StringComparison.OrdinalIgnoreCase))))
         {
             e.Effects = System.Windows.DragDropEffects.Copy;
             e.Handled = true;
         }
     }
 
-    private void Composer_Drop(object sender, System.Windows.DragEventArgs e)
+    private async void Composer_Drop(object sender, System.Windows.DragEventArgs e)
     {
         if (_viewModel is null ||
             !e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop) ||
@@ -389,12 +687,19 @@ public partial class MainWindow : Window
             return;
         }
 
-        var imageFiles = files.Where(ChatImageAttachmentService.IsSupportedImageFile).ToArray();
-        if (imageFiles.Length == 0)
+        var sectionFile = files.FirstOrDefault(file =>
+            string.Equals(Path.GetExtension(file), ".dxf", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Path.GetExtension(file), ".csv", StringComparison.OrdinalIgnoreCase));
+        if (sectionFile is not null)
         {
+            e.Handled = true;
+            await ImportSectionFileAsync(sectionFile);
+            UserInputTextBox.Focus();
             return;
         }
 
+        var imageFiles = files.Where(ChatImageAttachmentService.IsSupportedImageFile).ToArray();
+        if (imageFiles.Length == 0) return;
         e.Handled = true;
         _viewModel.TryAddImageFiles(imageFiles);
         UserInputTextBox.Focus();
@@ -540,6 +845,7 @@ public partial class MainWindow : Window
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        FitDesignCanvas();
         UpdateAdvancedDebugTabHeight();
     }
 

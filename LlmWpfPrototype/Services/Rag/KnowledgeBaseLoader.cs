@@ -17,6 +17,7 @@ public sealed class KnowledgeBaseLoader
     public KnowledgeBaseLoader() { }
     internal KnowledgeBaseLoader(string readOnlyProject) => _readOnlyProject = Path.GetFullPath(readOnlyProject);
 
+    internal const string ManifestSha256 = "8b858f24ff8dfdcfe9fdf90dede6e8125b8b3de97f7241f8d684a93ced7566cf";
     private const string KnowledgeBaseRootRelativeDirectory = @"KnowledgeBase";
     private const string LegacyGbt3811PackId = "GB_T_3811_2008";
     private const string KnowledgeBaseTextRelativePath = @"KnowledgeBase\GB_T_3811_2008\gb_t_3811_2008.txt";
@@ -71,6 +72,14 @@ public sealed class KnowledgeBaseLoader
             return false;
         }
 
+        var manifestPath = Path.Combine(kbRoot, "knowledge_base_manifest.json");
+        var manifestBytes = File.ReadAllBytes(manifestPath);
+        if (!ComputeSha256Hex(manifestBytes).Equals(ManifestSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("知识库清单校验失败，请检查本地知识包。");
+        using var manifest = JsonDocument.Parse(manifestBytes);
+        var registered = manifest.RootElement.GetProperty("packs").EnumerateArray()
+            .ToDictionary(pack => pack.GetProperty("packId").GetString()!, StringComparer.Ordinal);
+
         var discoveredDirs = Directory.GetDirectories(kbRoot)
             .Select(path => new DirectoryInfo(path))
             .Where(dir => !dir.Name.StartsWith('.'))
@@ -86,6 +95,7 @@ public sealed class KnowledgeBaseLoader
         foreach (var packDir in discoveredDirs)
         {
             var packId = packDir.Name;
+            var isRegistered = registered.TryGetValue(packId, out var pack);
             var isLegacy3811 = string.Equals(packId, LegacyGbt3811PackId, StringComparison.OrdinalIgnoreCase);
             var keyRulesPath = FindPackKeyRulesFile(packDir.FullName);
             var referencedRelFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -100,6 +110,9 @@ public sealed class KnowledgeBaseLoader
                 try
                 {
                     var rulesBytes = File.ReadAllBytes(keyRulesPath);
+                    if (isRegistered && pack.TryGetProperty("rulesSha256", out var expectedRules) &&
+                        !ComputeSha256Hex(rulesBytes).Equals(expectedRules.GetString(), StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("规则索引与清单不一致。");
                     fingerprintLines.Add($"RULES|{packId}/{Path.GetFileName(keyRulesPath)}|{ComputeSha256Hex(rulesBytes)}");
                     var rulesJson = Encoding.UTF8.GetString(rulesBytes).TrimStart('\uFEFF');
                     var ruleDoc = JsonSerializer.Deserialize<KnowledgeRuleDocument>(rulesJson, _serializerOptions)
@@ -118,15 +131,19 @@ public sealed class KnowledgeBaseLoader
                             continue;
                         }
 
+                        if (Path.IsPathRooted(relFile) || relFile.Split('/').Contains(".."))
+                            throw new InvalidDataException("规则路径超出知识包。");
                         ruleOrdinal++;
                         referencedRelFiles.Add(relFile);
                         var fullMdPath = Path.Combine(packDir.FullName, relFile.Replace('/', Path.DirectorySeparatorChar));
                         var markdown = string.Empty;
+                        var sha256 = string.Empty;
                         var loaded = false;
                         if (File.Exists(fullMdPath))
                         {
                             var mdBytes = File.ReadAllBytes(fullMdPath);
-                            fingerprintLines.Add($"MD|{packId}/{relFile}|{ComputeSha256Hex(mdBytes)}");
+                            sha256 = ComputeSha256Hex(mdBytes);
+                            fingerprintLines.Add($"MD|{packId}/{relFile}|{sha256}");
                             markdown = Encoding.UTF8.GetString(mdBytes).TrimStart('\uFEFF');
                             loaded = !string.IsNullOrWhiteSpace(markdown);
                         }
@@ -146,6 +163,7 @@ public sealed class KnowledgeBaseLoader
                             Rule = rule,
                             Markdown = markdown,
                             MarkdownLoaded = loaded,
+                            ContentSha256 = sha256,
                             IsLooseMarkdown = false
                         });
 
@@ -237,6 +255,27 @@ public sealed class KnowledgeBaseLoader
                     RulesFilePath = keyRulesPath ?? string.Empty,
                     Topics = packTopics
                 });
+            }
+        }
+
+        // Loose Markdown remains discoverable, but only the exact registered bytes
+        // can contribute to the unified verified inventory.
+        var documentsById = loadedDocs.ToDictionary(d => d.ChunkId, StringComparer.Ordinal);
+        var ordinal = 0;
+        foreach (var (packId, pack) in registered)
+        {
+            foreach (var row in pack.GetProperty("rules").EnumerateArray())
+            {
+                var chunk = row.GetProperty("chunkId").GetString()!;
+                if (!documentsById.TryGetValue(chunk, out var doc) || !doc.MarkdownLoaded ||
+                    doc.PackId != packId || doc.Standard != pack.GetProperty("standard").GetString() ||
+                    doc.SourceDocument != row.GetProperty("sourceDocument").GetString() ||
+                    doc.Rule.Id != row.GetProperty("id").GetString() ||
+                    doc.Rule.Topic != row.GetProperty("topic").GetString() ||
+                    doc.Rule.Clause != row.GetProperty("clause").GetString() ||
+                    !doc.ContentSha256.Equals(row.GetProperty("sha256").GetString(), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"规范条目缺失或与清单不一致：{chunk}。");
+                doc.ManifestOrder = ++ordinal;
             }
         }
 
@@ -704,6 +743,9 @@ public sealed class KnowledgeBaseLoader
         public bool MarkdownLoaded { get; set; }
 
         public bool IsLooseMarkdown { get; set; }
+
+        internal string ContentSha256 { get; init; } = string.Empty;
+        internal int ManifestOrder { get; set; }
     }
 
     public sealed class KnowledgePackSummary

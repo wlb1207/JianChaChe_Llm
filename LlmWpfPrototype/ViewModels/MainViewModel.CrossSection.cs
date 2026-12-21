@@ -1,26 +1,46 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.ViewModels;
 
-public sealed class CrossSectionCandidateRowViewModel
+public sealed class CrossSectionCandidateRowViewModel : ObservableObject
 {
     public CrossSectionCandidateResult Candidate { get; init; } = null!;
     public string ConfigLabel => Candidate.ConfigLabel;
+    public string DisplayConfigLabel => $"中跨{Candidate.N1}节·斜臂{Candidate.N2}节";
     public string RailGaugeText => $"轨距 {Candidate.RailGaugeMm / 1000.0:0.00} m";
-    public string ClearanceText => $"净距 {Candidate.MinClearanceMm:+0.0;-0.0;0.0} mm";
+    private VehiclePreviewGeometry? _concept;
+    internal void ShowConcept(VehiclePreviewGeometry? preview)
+    {
+        if (ReferenceEquals(_concept, preview)) return;
+        _concept = preview;
+        OnPropertyChanged(nameof(ClearanceText));
+        OnPropertyChanged(nameof(BadgeBgHex));
+        OnPropertyChanged(nameof(BadgeFgHex));
+        OnPropertyChanged(nameof(DetailNote));
+        OnPropertyChanged(nameof(VerdictBadge));
+    }
+    public string ClearanceText => $"净距 {_concept?.Clearance.SignedMm ?? Candidate.MinClearanceMm:+0.0;-0.0;0.0} mm";
     public string ReachText => $"覆盖 {Candidate.WorstReachMm:0} mm";
     public bool IsAdaptive { get; init; }
     public string MassText => IsAdaptive ? $"覆盖 {Candidate.WorstReachMm:0} mm" : $"预估 {Candidate.EstMassKg:0} kg";
-    public string VerdictBadge => Candidate.IsFeasible ? "几何通过" : Candidate.VerdictBadge;
-    public string BadgeBgHex => Candidate.IsFeasible ? "#FFDCFCE7" : "#FFFEE2E2";
-    public string BadgeFgHex => Candidate.IsFeasible ? "#FF15803D" : "#FFB91C1C";
-    public string DetailNote => Candidate.IsFeasible
+    public string VerdictBadge => _concept is not null ? (_concept.Interferes ? "概念干涉" : "概念预览") :
+        Candidate.IsFeasible ? "几何通过" : Candidate.VerdictBadge;
+    public string BadgeBgHex => _concept is not null ? (_concept.Interferes ? "#FFFEE2E2" : "#FFFEF3C7") :
+        Candidate.IsFeasible ? "#FFDCFCE7" : "#FFFEE2E2";
+    public string BadgeFgHex => _concept is not null ? (_concept.Interferes ? "#FFB91C1C" : "#FF92400E") :
+        Candidate.IsFeasible ? "#FF15803D" : "#FFB91C1C";
+    public string DetailNote => _concept is { } g
+        ? $"{g.ArmAngleDeg:0.##}° 概念构型 · 示意{ClearanceText} · ΔH {g.DeltaHMm:+0.0;-0.0;0.0} mm"
+        : Candidate.IsFeasible
         ? (IsAdaptive ? "几何初选" : $"几何参考 L'/400={Candidate.Jt1430CantDeflLimitMm:0.00} mm") +
             $" · 端塔隙 {Candidate.TowerEdgeGapMm:0} mm · 平台-桥面 {Candidate.PlatformMinusDeckYMm:+0;-0;0} mm"
         : string.Join("；", Candidate.Violations.Select(v => v.Detail));
@@ -28,6 +48,7 @@ public sealed class CrossSectionCandidateRowViewModel
 
 public sealed partial class MainViewModel
 {
+    public sealed record BraceTopologyOption(string Code, string Label);
     private const double CsCanvasWidth = 392.0;
     private const double CsCanvasHeight = 204.0;
 
@@ -67,11 +88,12 @@ public sealed partial class MainViewModel
     private string _csApdlStatusText = "尚未运行变节数 ANSYS 18.0 实算复核";
     private string _csCadStatusText = "尚未生成并校核当前方案的三维装配";
     private string _csRepairStatusText = string.Empty;
-    private const string DefaultArmAngleMode = "母型默认 32°（实测弦杆轴线 31.89°）";
+    private const string DefaultArmAngleMode = "母型默认 32°";
     private string _csAngleMode = DefaultArmAngleMode;
     private double _csArmAngleDeg = 32.0;
+    private string _csArmAngleInputText = "32";
     private string _csBraceTopology = "standard";
-    private string _csOodGateStatus = "Clean 0A-3A · 三态 OOD 门控待预筛";
+    private string _csOodGateStatus = "代理模型可信度门控：待控制器预筛";
     private string _csBudgetLockStatus = "预算守卫：待检 · 硬锁：保持";
     private string _csAcceptanceTier = "待验收 · 尚无 APDL/CAD 证据";
     private string _csUnifiedKnowledgeSummary = "统一知识库：尚未检索";
@@ -127,9 +149,29 @@ public sealed partial class MainViewModel
     public AsyncRelayCommand RunCrossSectionCadRebuildCommand { get; private set; } = null!;
     public RelayCommand SyncCrossSectionToWorkbenchCommand { get; private set; } = null!;
     public RelayCommand SyncCrossSectionToChatCommand { get; private set; } = null!;
+    public RelayCommand ExportCrossSectionSummaryCommand { get; private set; } = null!;
+    public RelayCommand<string> StepArmAngleCommand { get; private set; } = null!;
+    private string _csLastSummaryExportPath = string.Empty;
+    public string CsLastSummaryExportPath { get => _csLastSummaryExportPath; private set => SetProperty(ref _csLastSummaryExportPath, value); }
 
     public IReadOnlyList<string> CsAngleModes { get; } = [DefaultArmAngleMode, "概念变倾角（30°–45° 连续可调）"];
+    // The code list remains available for existing callers. The canvas binds to
+    // the display list so persisted topology values stay unchanged.
     public IReadOnlyList<string> CsBraceTopologies { get; } = ["standard", "FRXFR", "K_BRACE", "X_BRACE"];
+    public IReadOnlyList<BraceTopologyOption> CsBraceTopologyOptions { get; } =
+    [
+        new("standard", "标准斜腹杆 (standard)"),
+        new("FRXFR", "交叉加强腹杆 (FRXFR)"),
+        new("K_BRACE", "K 型撑 (K_BRACE)"),
+        new("X_BRACE", "X 型撑 (X_BRACE)")
+    ];
+    private string CsBraceShortName => CsBraceTopologyOptions.First(x => x.Code == CsBraceTopology).Label
+        .Split(" (", StringSplitOptions.None)[0].Replace(" ", string.Empty, StringComparison.Ordinal);
+    private string CsConceptPreviewDetails => $"{CsArmAngleDeg:0.##}° · {CsBraceShortName}（仅静力复核）";
+
+    public string CsConceptPreviewBadgeText => CsShowBoxEnvelope && CsFrozenLayout.IsConcept
+        ? $"概念预览 · {CsConceptPreviewDetails}" : string.Empty;
+
     public string CsAngleMode
     {
         get => _csAngleMode;
@@ -153,17 +195,39 @@ public sealed partial class MainViewModel
         set
         {
             if (!double.IsFinite(value)) return;
-            if (SetProperty(ref _csArmAngleDeg, CsIsCustomAngleMode ? Math.Clamp(value, 30.0, 45.0) : 32.0))
+            var angle = Math.Clamp(value, 30.0, 45.0);
+            if (!CsIsCustomAngleMode && angle != 32.0)
+                CsAngleMode = CsAngleModes[1];
+            if (SetProperty(ref _csArmAngleDeg, angle))
             {
                 if (CsIsCustomAngleMode) InvalidateCrossSectionVerification("概念倾角已变化");
                 OnPropertyChanged(nameof(CsAngleSemanticText));
+                SyncArmAngleInputText();
             }
         }
     }
 
-    public string CsAngleSemanticText => !CsIsCustomAngleMode
-        ? "名义设计倾角 32° · 原生实测弦杆轴线 atan2(28,45)=31.8908°"
-        : $"概念倾角 {CsArmAngleDeg:0.##}° · 仅 APDL_CONCEPT，未进入 cad_verified_domain";
+    public string CsArmAngleInputText
+    {
+        get => _csArmAngleInputText;
+        set => SetProperty(ref _csArmAngleInputText, value);
+    }
+
+    private void SyncArmAngleInputText() =>
+        CsArmAngleInputText = CsArmAngleDeg.ToString("G", CultureInfo.InvariantCulture);
+
+    public void CommitCsArmAngleInput()
+    {
+        if (double.TryParse(CsArmAngleInputText, NumberStyles.Float, CultureInfo.InvariantCulture, out var angle) ||
+            double.TryParse(CsArmAngleInputText, NumberStyles.Float, CultureInfo.CurrentCulture, out angle))
+            CsArmAngleDeg = angle;
+        // Also restore the current value for invalid, non-finite or unchanged input.
+        SyncArmAngleInputText();
+    }
+
+    public string CsAngleSemanticText => !CsFrozenLayout.IsConcept
+        ? "标准母型倾角 32° · 支持完整仿真与 SolidWorks 原生三维重建"
+        : $"概念倾角 {CsArmAngleDeg:0.##}° · 仅支持概念静力复核，暂不开放原生三维重建";
 
     public string CsBraceTopology
     {
@@ -174,6 +238,7 @@ public sealed partial class MainViewModel
                 SetProperty(ref _csBraceTopology, value))
             {
                 InvalidateCrossSectionVerification("腹杆拓扑已变化");
+                OnPropertyChanged(nameof(CsAngleSemanticText));
                 UpdateUnifiedEngineeringStatus();
             }
         }
@@ -239,6 +304,7 @@ public sealed partial class MainViewModel
         if (status.Contains("BORDERLINE", StringComparison.OrdinalIgnoreCase) ||
             status.Contains(Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad, StringComparison.OrdinalIgnoreCase) ||
             status.Contains("警告", StringComparison.Ordinal) ||
+            status.StartsWith("APDL_CONCEPT", StringComparison.Ordinal) ||
             status.Contains("待 CAD", StringComparison.Ordinal) ||
             status.Contains("占用中", StringComparison.Ordinal) ||
             status.Contains("边界", StringComparison.Ordinal))
@@ -247,6 +313,7 @@ public sealed partial class MainViewModel
         if (status.Contains(CleanPiGpGateService.InDomainHighConfidence, StringComparison.OrdinalIgnoreCase) ||
             status.Contains(Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified, StringComparison.OrdinalIgnoreCase) ||
             status.StartsWith("预算守卫：可用", StringComparison.Ordinal) ||
+            status.StartsWith("域内高置信", StringComparison.Ordinal) ||
             status is "正常" or "可用" or "高置信" or "已验证")
             return ("#FFECFDF5", "#FF86EFAC", "#FF166534");
 
@@ -267,7 +334,7 @@ public sealed partial class MainViewModel
                 if (IsParameterWorkbenchExpanded) IsParameterWorkbenchExpanded = false;
                 if (IsSideChatPanelExpanded) IsSideChatPanelExpanded = false;
                 if (IsDatabaseCenterPanelExpanded) IsDatabaseCenterPanelExpanded = false;
-                if (_lastCrossSectionSolve is null)
+                if (_lastCrossSectionSolve is null && !IsCrossSectionBusy && !CsNeedsProfile)
                 {
                     SolveCrossSectionCore();
                 }
@@ -290,11 +357,24 @@ public sealed partial class MainViewModel
         {
             if (!SetProperty(ref _isCrossSectionBusy, value)) return;
             OnPropertyChanged(nameof(IsCrossSectionIdle));
+            OnPropertyChanged(nameof(CsBusyStatusText));
             UpdateCrossSectionBudgetStatus();
         }
     }
 
     public bool IsCrossSectionIdle => !_isCrossSectionBusy;
+    public bool CsCanRunCrossLayerRepair => !CsNeedsProfile && !CsFrozenLayout.IsConcept;
+    public bool CsCanRunCadRebuild => !CsNeedsProfile && !CsFrozenLayout.IsConcept;
+    public string CsStep3ActionHint => CsNeedsProfile
+        ? "当前为异形图纸断面：可做独立轮廓初筛，跨层母型修正与原生三维重建暂不开放。"
+        : CsFrozenLayout.IsConcept
+            ? "当前为概念倾角/腹杆方案：支持 ANSYS 概念静力复核；跨层母型修正与原生三维重建仅开放给 32° 标准母型。"
+            : "当前为 32° 标准母型：完成 APDL 复核后可继续跨层分析和三维副本重建。";
+    public string CsBusyStatusText => IsCrossSectionBusy
+        ? (CsApdlStatusText.StartsWith("正在", StringComparison.Ordinal) ? CsApdlStatusText :
+            CsCadStatusText.StartsWith("正在", StringComparison.Ordinal) ? CsCadStatusText :
+            CsRepairStatusText.StartsWith("正在", StringComparison.Ordinal) ? CsRepairStatusText : "正在处理当前断面方案…")
+        : string.Empty;
 
     public string CsPromptText { get => _csPromptText; set => SetProperty(ref _csPromptText, value); }
     public string CsBottomWidthText { get => _csBottomWidthText; set => SetProperty(ref _csBottomWidthText, value); }
@@ -338,22 +418,23 @@ public sealed partial class MainViewModel
     public IReadOnlyDictionary<string, CrossSectionFieldState> CsFieldStates => _csFieldStates;
     public bool CsHasFieldStateSummary => !string.IsNullOrWhiteSpace(CsFieldStateSummary);
 
+    private static string FieldLabel(string key) => key switch
+    {
+        "rail_gauge" or "rail_gauge_mm" => "轨距", "inspection_coverage" or "inspection_targets" => "检修范围",
+        "n1" => "中跨节数", "n2" => "斜臂节数", "layout" => "总体布置", "plate_material" => "板材",
+        "plate_thickness" => "板厚", "chord_section" => "弦杆截面", "hard_mass_cap" => "质量上限",
+        "rated_load_kn" => "额定载荷", "walkway_to_soffit_mm" => "踏板净高", "nose_tip_height_mm" => "风嘴高",
+        "rail_mode" => "轨道模式", "deck_total_width_mm" => "桥面总宽", "girder_height_mm" => "梁高",
+        "bottom_width_mm" => "底板宽", "web_top_width_mm" => "腹板顶宽", "mass_cap_kg" => "质量上限",
+        _ => key
+    };
+
     public string CsFieldStateSummary
     {
         get
         {
             var parts = new List<string>();
-            static string Label(string key) => key switch
-            {
-                "rail_gauge" or "rail_gauge_mm" => "轨距", "inspection_coverage" or "inspection_targets" => "检修范围",
-                "n1" => "中跨节数", "n2" => "斜臂节数", "layout" => "总体布置", "plate_material" => "板材",
-                "plate_thickness" => "板厚", "chord_section" => "弦杆截面", "hard_mass_cap" => "质量上限",
-                "rated_load_kn" => "额定载荷", "walkway_to_soffit_mm" => "踏板净高", "nose_tip_height_mm" => "风嘴高",
-                "rail_mode" => "轨道模式", "deck_total_width_mm" => "桥面总宽", "girder_height_mm" => "梁高",
-                "bottom_width_mm" => "底板宽", "web_top_width_mm" => "腹板顶宽", "mass_cap_kg" => "质量上限",
-                _ => key
-            };
-            if (_csHardLocks.Count > 0) parts.Add($"锁定 {string.Join("、", _csHardLocks.Select(Label))}");
+            if (_csHardLocks.Count > 0) parts.Add($"锁定 {string.Join("、", _csHardLocks.Select(FieldLabel))}");
             if (_csSoftMassCapKg.HasValue)
             {
                 var modeLabel = _csMassCapMode switch
@@ -366,7 +447,7 @@ public sealed partial class MainViewModel
                 parts.Add($"质量上限 {_csSoftMassCapKg.Value:0} kg（{modeLabel}）");
             }
             var pending = _csFieldStates.Where(kv => kv.Value == CrossSectionFieldState.PendingClarification).Select(kv => kv.Key).ToList();
-            if (pending.Count > 0) parts.Add($"待补 {string.Join("、", pending.Select(Label))}");
+            if (pending.Count > 0) parts.Add($"待补 {string.Join("、", pending.Select(FieldLabel))}");
             if (_csRequiresLocalZoneCheck) parts.Add("需核局部踩踏(P16)");
             return string.Join(" · ", parts);
         }
@@ -453,9 +534,9 @@ public sealed partial class MainViewModel
     public decimal CsWebT { get => _csWebT; set { if (SetProperty(ref _csWebT, value)) OnPropertyChanged(nameof(CsSectionSpecLine)); } }
     public decimal CsCol70T { get => _csCol70T; set { if (SetProperty(ref _csCol70T, value)) OnPropertyChanged(nameof(CsSectionSpecLine)); } }
 
-    public string CsSectionSpecLine => _lastSelectedCandidate is null
+    public string CsSectionSpecLine => CsNeedsProfile ? CsProfileSelection : _lastSelectedCandidate is null
         ? "当前没有候选方案"
-        : $"{(_lastSelectedCandidate.IsFeasible ? "当前方案" : "待修正组合")}：({CsSelectedN1},{CsSelectedN2}) · 主弦 {CsChordB:0}×{CsChordH:0}×{CsChordT:0} · 腹杆 {CsWebT:0}mm · 端柱 {CsCol70T:0}mm";
+        : $"{(_lastSelectedCandidate.IsFeasible ? "当前方案" : "待修正组合")}：中跨{CsSelectedN1}节·斜臂{CsSelectedN2}节 · 主弦 {CsChordB:0}×{CsChordH:0}×{CsChordT:0} · 腹杆 {CsWebT:0}mm · 端柱 {CsCol70T:0}mm";
 
     public string CsVerdictTitle { get => _csVerdictTitle; set => SetProperty(ref _csVerdictTitle, value); }
     public string CsVerdictDetail
@@ -470,9 +551,24 @@ public sealed partial class MainViewModel
     }
     public string CsVerdictBgHex { get => _csVerdictBgHex; set => SetProperty(ref _csVerdictBgHex, value); }
     public string CsVerdictFgHex { get => _csVerdictFgHex; set => SetProperty(ref _csVerdictFgHex, value); }
-    public string CsFaultLayerBadge { get => _csFaultLayerBadge; set => SetProperty(ref _csFaultLayerBadge, value); }
-    public string CsFaultLayerBgHex { get => _csFaultLayerBgHex; set => SetProperty(ref _csFaultLayerBgHex, value); }
-    public string CsFaultLayerFgHex { get => _csFaultLayerFgHex; set => SetProperty(ref _csFaultLayerFgHex, value); }
+    // Overlay the concept status without losing a mother-specific "登临待核" or "仅供分析".
+    private bool ShowsConceptGeometry => CsShowBoxEnvelope && CsPreviewGeometry is { IsConcept: true };
+    public string CsFaultLayerBadge
+    {
+        get => !ShowsConceptGeometry ? _csFaultLayerBadge : CsPreviewGeometry!.Interferes
+            ? "概念倾角干涉 · 请调小倾角或增节数" : "概念构型预览 · 仅静力复核";
+        set => SetProperty(ref _csFaultLayerBadge, value);
+    }
+    public string CsFaultLayerBgHex
+    {
+        get => !ShowsConceptGeometry ? _csFaultLayerBgHex : CsPreviewGeometry!.Interferes ? "#FFFEE2E2" : "#FFFEF3C7";
+        set => SetProperty(ref _csFaultLayerBgHex, value);
+    }
+    public string CsFaultLayerFgHex
+    {
+        get => !ShowsConceptGeometry ? _csFaultLayerFgHex : CsPreviewGeometry!.Interferes ? "#FFB91C1C" : "#FF92400E";
+        set => SetProperty(ref _csFaultLayerFgHex, value);
+    }
     public string CsClarificationText
     {
         get => _csClarificationText;
@@ -485,9 +581,9 @@ public sealed partial class MainViewModel
     }
     public bool CsShowClarification => CsHasClarification && CsClarificationText != CsVerdictDetail;
     public bool CsHasClarification => !string.IsNullOrWhiteSpace(_csClarificationText);
-    public string CsApdlStatusText { get => _csApdlStatusText; set => SetProperty(ref _csApdlStatusText, value); }
-    public string CsCadStatusText { get => _csCadStatusText; set => SetProperty(ref _csCadStatusText, value); }
-    public string CsRepairStatusText { get => _csRepairStatusText; set { if (SetProperty(ref _csRepairStatusText, value)) OnPropertyChanged(nameof(CsHasRepairStatus)); } }
+    public string CsApdlStatusText { get => _csApdlStatusText; set { if (SetProperty(ref _csApdlStatusText, value)) OnPropertyChanged(nameof(CsBusyStatusText)); } }
+    public string CsCadStatusText { get => _csCadStatusText; set { if (SetProperty(ref _csCadStatusText, value)) OnPropertyChanged(nameof(CsBusyStatusText)); } }
+    public string CsRepairStatusText { get => _csRepairStatusText; set { if (SetProperty(ref _csRepairStatusText, value)) { OnPropertyChanged(nameof(CsHasRepairStatus)); OnPropertyChanged(nameof(CsBusyStatusText)); } } }
     public bool CsHasRepairStatus => !string.IsNullOrWhiteSpace(_csRepairStatusText);
 
     public PointCollection CsBridgePolyPoints
@@ -521,13 +617,18 @@ public sealed partial class MainViewModel
     private void InitializeCrossSectionCommands()
     {
         InitializeAdaptiveLayout();
-        ToggleCrossSectionPanelCommand = new RelayCommand(() => IsCrossSectionPanelExpanded = !IsCrossSectionPanelExpanded);
+        ToggleCrossSectionPanelCommand = new RelayCommand(() =>
+        {
+            if (IsCrossSectionPanelExpanded && IsCanvasDefinition) CloseDesignCanvas();
+            else ShowDesignStep(1);
+        });
 
         LoadCrossSectionPresetCommand = new RelayCommand<string>(key =>
         {
             var preset = CrossSectionPresets.FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase));
             if (preset is null) return;
             ClearAdaptiveVerdict();
+            ResetSectionDialogue();
             CsPromptText = _csLastParsedText = preset.SamplePrompt;
             _csDecisionMemory = new DesignRequirementMemory();
             _csDecisionMemory.Merge(ActiveProject?.Id, CsPromptText, [], CsSelectedN1, CsSelectedN2,
@@ -571,6 +672,8 @@ public sealed partial class MainViewModel
         SelectCrossSectionCandidateCommand = new RelayCommand<CrossSectionCandidateRowViewModel>(row =>
         {
             if (row?.Candidate is null) return;
+            if (CsSelectedN1 != row.Candidate.N1 || CsSelectedN2 != row.Candidate.N2)
+                InvalidateCrossSectionVerification("已切换构型");
             if (!IsCrossSectionBusy && CsAdaptiveState.Length > 0 &&
                 (CsSelectedN1 != row.Candidate.N1 || CsSelectedN2 != row.Candidate.N2))
             {
@@ -599,6 +702,12 @@ public sealed partial class MainViewModel
         RunCrossSectionCadRebuildCommand = new AsyncRelayCommand(RunCrossSectionCadRebuildAsync);
         SyncCrossSectionToWorkbenchCommand = new RelayCommand(SyncCrossSectionToWorkbench);
         SyncCrossSectionToChatCommand = new RelayCommand(SyncCrossSectionSummaryToChat);
+        ExportCrossSectionSummaryCommand = new RelayCommand(ExportCrossSectionSummary);
+        StepArmAngleCommand = new RelayCommand<string>(token =>
+        {
+            if (!double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var step)) return;
+            CsArmAngleDeg += step;
+        });
 
         // Pre-populate Test-1A prompt without blocking startup
         CsPromptText = _csLastParsedText = CrossSectionPresets[1].SamplePrompt;
@@ -611,30 +720,33 @@ public sealed partial class MainViewModel
         _lastCrossSectionCad = null;
         CsApdlStatusText = $"参数已变化（{reason}），须重新复核";
         CsCadStatusText = "当前方案尚未完成 CAD 读回";
-        CsOodGateStatus = "Clean 0A-3A · 三态 OOD 门控：待控制器预筛";
+        CsOodGateStatus = "代理模型可信度门控：待控制器预筛";
         CsAcceptanceTier = "待验收 · 尚无 APDL/CAD 证据";
     }
 
     private void UpdateUnifiedEngineeringStatus()
     {
-        var query = new UnifiedEngineeringKnowledgeService().Query(
-            string.IsNullOrWhiteSpace(CsPromptText) ? "桥梁断面 拓扑 倾角" : CsPromptText, topK: 1);
+        var query = new UnifiedEngineeringKnowledgeService().Query(CurrentSectionQuery(), topK: 1);
         var counts = string.Join(" / ", UnifiedEngineeringKnowledgeService.StoreIds.Select(id =>
             $"{id}={query.StoreCounts.GetValueOrDefault(id)}"));
         CsUnifiedKnowledgeSummary = $"统一知识库命中：{counts}";
-        CsOodGateStatus = "Clean 0A-3A · 三态 OOD 门控：待控制器预筛，未替代 ANSYS";
+        ShowKnowledgeHits(query);
+        CsOodGateStatus = "代理模型可信度门控：待控制器预筛，未替代 ANSYS";
         if (_lastCrossSectionApdl?.Succeeded == true)
             CsOodGateStatus += " · APDL 实算已完成，门控状态仍需独立记录";
         UpdateCrossSectionBudgetStatus();
-        CsAcceptanceTier = _lastCrossSectionCad?.Succeeded == true && _lastCrossSectionApdl?.Succeeded == true
+        CsAcceptanceTier = CsFrozenLayout.IsConcept && _lastCrossSectionApdl?.Succeeded == true
+            ? "APDL_CONCEPT · 仅静力包络，未做 CAD 回读"
+            : _lastCrossSectionCad?.Succeeded == true && _lastCrossSectionApdl?.OverallPass == true
             ? Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified
             : _lastCrossSectionApdl?.Succeeded == true
                 ? Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad
                 : "待验收 · 尚无 APDL/CAD 证据";
     }
 
+    private const int SectionEvaluationBudget = 7;
     private void UpdateCrossSectionBudgetStatus() =>
-        CsBudgetLockStatus = $"预算守卫：{(IsCrossSectionBusy ? "占用中" : "可用")} · 硬锁：{(_csHardLocks.Count == 0 ? "保持默认" : string.Join("、", _csHardLocks))}";
+        CsBudgetLockStatus = $"预算守卫：{(IsCrossSectionBusy ? "占用中" : "可用")} · 每轮最多 {SectionEvaluationBudget} 次评估 · 硬锁：{(_csHardLocks.Count == 0 ? "保持默认" : string.Join("、", _csHardLocks.Select(FieldLabel)))}";
 
     private void SyncCrossSectionSummaryToChat()
     {
@@ -643,11 +755,67 @@ public sealed partial class MainViewModel
             $"腹杆拓扑：{CsBraceTopology}\n" +
             $"OOD：{CsOodGateStatus}\n" +
             $"预算/硬锁：{CsBudgetLockStatus}\n" +
-            $"验收层级：{CsAcceptanceTier}\n" +
+            $"验收层级：{CsAcceptanceDisplay}\n" +
             $"{CsUnifiedKnowledgeSummary}";
         AddAssistantMessageForTask(null, summary, roleDisplay: "智能设计助手", isLocalKnowledge: true,
             sourceBadgeText: "⚙️ 统一工程知识库", sourceKind: "LocalEngine");
         PersistActiveConversationSnapshot();
+    }
+
+    private void AppendCrossSectionActionConclusion(string action, string status)
+    {
+        if (!HasCurrentSectionConversation || ChatMessages.Count == 0 || string.IsNullOrWhiteSpace(status)) return;
+        AddAssistantMessage($"**{action}**\n{SectionStatusForDisplay(status)}", sourceBadgeText: "断面闭环状态", sourceKind: "LocalEngine");
+        PersistActiveConversationSnapshot();
+    }
+
+    private void ExportCrossSectionSummary()
+    {
+        var fileName = $"cross_section_summary_{DateTime.Now:yyyyMMdd_HHmmss}.md";
+        var path = Path.Combine(AppPaths.ReportsDirectory, fileName);
+        Directory.CreateDirectory(AppPaths.ReportsDirectory);
+        var selected = CsHasProfilePreview && _profileSolution!["selected"] is { } profile
+            ? $"中跨{profile["n1"]}节·斜臂{profile["n2"]}节"
+            : $"中跨{CsSelectedN1}节·斜臂{CsSelectedN2}节";
+        // Preserve the technical scope in the exported record independently of the canvas wording.
+        var evidence = !CsNeedsProfile && CsFrozenLayout.IsConcept
+            ? "APDL_CONCEPT · 概念净距仅供初筛，未进入 cad_verified_domain。"
+            : CsEvidenceScope.Replace("\n", " ", StringComparison.Ordinal);
+        var sb = new StringBuilder();
+        sb.AppendLine("# 当前桥梁断面方案摘要");
+        sb.AppendLine();
+        sb.AppendLine($"- 导出时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine($"- 桥梁类型：{CsBridgeKind}");
+        sb.AppendLine($"- 断面条件：桥面总宽 {CsDeckTotalWidthText} mm，底板宽 {CsBottomWidthText} mm，梁高 {CsGirderHeightText} mm，既有轨距 {CsRailGaugeText} mm，踏板净高 {CsWalkwayClearanceText} mm，额定载重 {CsRatedLoadKnText} kN");
+        sb.AppendLine($"- 推荐构型：{selected}");
+        sb.AppendLine($"- 主弦规格：{CsChordB:0.#}×{CsChordH:0.#}×{CsChordT:0.#} mm");
+        sb.AppendLine($"- 腹杆拓扑：{CsBraceTopologyOptions.First(x => x.Code == CsBraceTopology).Label}");
+        sb.AppendLine($"- 倾角：{CsArmAngleDeg:0.##}°");
+        sb.AppendLine($"- 材料：{ActiveProjectMaterialSummary}");
+        sb.AppendLine();
+        sb.AppendLine("## 知识库命中");
+        foreach (var row in CsKnowledgeRows.Where(x => x.Hits > 0))
+            sb.AppendLine($"- {row.Label} · {row.Title} · 命中 {row.Hits} 条");
+        if (!CsKnowledgeRows.Any(x => x.Hits > 0)) sb.AppendLine("- 本轮未记录命中条文，需在交付前补充核对。");
+        sb.AppendLine();
+        sb.AppendLine("## APDL / CAD 状态");
+        sb.AppendLine($"- APDL：{CsApdlStatusText}");
+        sb.AppendLine($"- CAD：{CsCadStatusText}");
+        sb.AppendLine($"- 适用边界：{evidence}");
+        sb.AppendLine();
+        sb.AppendLine("## 工程边界声明");
+        sb.AppendLine("- engineering_release: false");
+        sb.AppendLine("- whole_vehicle_verified: false");
+        sb.AppendLine("- 本摘要用于当前断面条件、构型和证据边界的沟通记录，不代表整车工程放行、原生 CAD 验收或全车验证。");
+        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+        CsLastSummaryExportPath = path;
+        StatusMessage = $"已导出当前方案摘要：{fileName}（位于 reports 目录）";
+        AppendLog($"[CrossSection] 已导出当前方案摘要：{path}");
+        if (HasCurrentSectionConversation && ChatMessages.Count > 0)
+        {
+            AddAssistantMessage($"已导出当前断面方案摘要：`{fileName}`。摘要保留了断面条件、构型、知识命中和边界声明。");
+            PersistActiveConversationSnapshot();
+        }
     }
 
     private void ApplyBridgeInputToFields(BridgeCrossSectionInput inp)
@@ -700,6 +868,11 @@ public sealed partial class MainViewModel
 
     public void SolveCrossSectionCore()
     {
+        if (CsNeedsProfile)
+        {
+            ClearProfileCandidates();
+            return;
+        }
         var inp = BuildBridgeInputFromFields();
         var res = CrossSectionEnvelopeService.Solve(inp, (double)CsChordH);
         _lastCrossSectionApdl = null;
@@ -824,6 +997,18 @@ public sealed partial class MainViewModel
 
     private void RefreshCrossSectionCanvas(IReadOnlyList<Point2D> bridgeHalf, CrossSectionCandidateResult? cand)
     {
+        VehiclePreviewGeometry BuildPreview(CrossSectionCandidateResult candidate)
+        {
+            var delta = CrossSectionEnvelopeService.FixedInnerDeltaMm(candidate.N1, "fixed", candidate.RailGaugeMm);
+            var basis = CrossSectionEnvelopeService.BuildCarHalfGeometry(candidate.N1, candidate.N2, (double)CsChordH, delta);
+            return VehiclePreviewGeometryBuilder.Build(basis, bridgeHalf, CsArmAngleDeg, CsIsCustomAngleMode, CsBraceTopology, candidate);
+        }
+
+        var preview = cand is not null && bridgeHalf.Count > 0 ? BuildPreview(cand) : null;
+        CsPreviewGeometry = preview;
+        foreach (var row in CrossSectionCandidates)
+            row.ShowConcept(preview?.IsConcept != true ? null : ReferenceEquals(row.Candidate, cand) ? preview : BuildPreview(row.Candidate));
+        NotifyVehiclePreview();
         if (bridgeHalf.Count == 0)
         {
             CsBridgePolyPoints = [];
@@ -847,26 +1032,9 @@ public sealed partial class MainViewModel
             return;
         }
 
-        // Mirror right-half bridge polygon into full symmetric cross-section
-        var fullBridge = new List<Point2D>(bridgeHalf.Count * 2);
-        for (var i = bridgeHalf.Count - 1; i >= 0; i--)
-            fullBridge.Add(new(-bridgeHalf[i].S, bridgeHalf[i].Y));
-        fullBridge.AddRange(bridgeHalf);
-
-        var fullCarOuter = new List<Point2D>();
-        var fullCarInner = new List<Point2D>();
-        CarHalfGeometry? geom = null;
-        if (cand is not null)
-        {
-            geom = CrossSectionEnvelopeService.BuildCarHalfGeometry(cand.N1, cand.N2, (double)CsChordH, CrossSectionEnvelopeService.FixedInnerDeltaMm(cand.N1, "fixed", cand.RailGaugeMm));
-            for (var i = geom.OuterSteelPolyline.Count - 1; i >= 0; i--)
-                fullCarOuter.Add(new(-geom.OuterSteelPolyline[i].S, geom.OuterSteelPolyline[i].Y));
-            fullCarOuter.AddRange(geom.OuterSteelPolyline);
-
-            for (var i = geom.InnerSteelPolyline.Count - 1; i >= 0; i--)
-                fullCarInner.Add(new(-geom.InnerSteelPolyline[i].S, geom.InnerSteelPolyline[i].Y));
-            fullCarInner.AddRange(geom.InnerSteelPolyline);
-        }
+        var fullBridge = preview?.FullBridge ?? VehiclePreviewGeometryBuilder.MirrorFull(bridgeHalf);
+        var fullCarOuter = preview?.FullOuter ?? [];
+        var fullCarInner = preview?.FullInner ?? [];
 
         // Compute uniform isotropic bounding box (keeps true 32-deg aspect ratio)
         var allPts = fullBridge.Concat(fullCarOuter).Concat(fullCarInner).ToList();
@@ -890,92 +1058,33 @@ public sealed partial class MainViewModel
             sg.Freeze();
             return sg;
         }
-        static Point2D Lerp(Point2D a, Point2D b, double t) => new(a.S + (b.S - a.S) * t, a.Y + (b.Y - a.Y) * t);
 
         CsBridgePolyPoints = new PointCollection(fullBridge.Select(Map));
         CsCarOuterPoints = new PointCollection(fullCarOuter.Select(Map));
         CsCarInnerPoints = new PointCollection(fullCarInner.Select(Map));
 
-        if (geom is not null)
+        if (preview is not null)
         {
-            var inner = geom.InnerSteelPolyline; // [0]=(0,midTopY), [1]=(midTopS,midTopY), [2]=armTopIn, [3]=armTopOut, [4]=(towInS,towYLo), [5]=(towInS,towYHi)
-            var outer = geom.OuterSteelPolyline; // [0]=(0,-518), [1]=(midBotS,-518), [2]=armBotIn, [3]=armBotOut, [4]=(towOutS,towYLo), [5]=(towOutS,towYHi), [6]=(towInS,towYHi)
-            var midTopS = inner[1].S;
-            var midTopY = inner[1].Y;
-            var midBotS = outer[1].S;
-            var midBotY = outer[1].Y;
-            var armTopIn = inner[2];
-            var armTopOut = inner[3];
-            var armBotIn = outer[2];
-            var armBotOut = outer[3];
+            var geom = preview.Car;
+            var inner = geom.InnerSteelPolyline;
             var towInS = inner[4].S;
-            var towOutS = outer[4].S;
-            var towYLo = inner[4].Y;
+            var towOutS = geom.OuterSteelPolyline[4].S;
             var platY = geom.FixedPlatformYMm;
             var towYHi = inner[5].Y;
-
-            // 1. Closed structural steel truss band (stops at 16# fixed platform, separate from upper guardrail)
-            Point2D[] trussOutline =
-            [
-                new(-towOutS, platY), new(-towOutS, towYLo), new(-armBotOut.S, armBotOut.Y), new(-armBotIn.S, armBotIn.Y),
-                new(-midBotS, midBotY), new(midBotS, midBotY),
-                armBotIn, armBotOut, new(towOutS, towYLo), new(towOutS, platY),
-                new(towInS, platY), new(towInS, towYLo), armTopOut, armTopIn, new(midTopS, midTopY),
-                new(-midTopS, midTopY), new(-armTopIn.S, armTopIn.Y), new(-armTopOut.S, armTopOut.Y),
-                new(-towInS, towYLo), new(-towInS, platY)
-            ];
+            var trussOutline = preview.TrussOutline;
             CsCarTrussFillGeometry = BuildGeometry(ctx =>
             {
                 ctx.BeginFigure(Map(trussOutline[0]), isFilled: true, isClosed: true);
-                for (var i = 1; i < trussOutline.Length; i++) ctx.LineTo(Map(trussOutline[i]), true, false);
+                for (var i = 1; i < trussOutline.Count; i++) ctx.LineTo(Map(trussOutline[i]), true, false);
             });
 
             // 2. Truss web members (midspan bays + exact N2 inclined-arm bays + lower tower bracings)
             CsCarTrussWebGeometry = BuildGeometry(ctx =>
             {
-                void Seg(Point2D a, Point2D b) { ctx.BeginFigure(Map(a), false, false); ctx.LineTo(Map(b), true, false); }
-
-                var midXs = new List<double> { -midTopS };
-                for (var k = -cand!.N1; k <= cand.N1; k++)
+                foreach (var member in preview.EnvelopeMembers)
                 {
-                    var x = k * CrossSectionEnvelopeService.StepN1Mm;
-                    if (Math.Abs(x) < midTopS - 180.0) midXs.Add(x);
-                }
-                midXs.Add(midTopS);
-                midXs.Sort();
-                for (var i = 0; i < midXs.Count; i++)
-                {
-                    Seg(new(midXs[i], midBotY), new(midXs[i], midTopY));
-                    if (i < midXs.Count - 1)
-                    {
-                        var diagUp = (i % 2) == 0;
-                        Seg(new(midXs[i], diagUp ? midBotY : midTopY), new(midXs[i + 1], diagUp ? midTopY : midBotY));
-                    }
-                }
-
-                foreach (var sign in new[] { -1.0, 1.0 })
-                {
-                    Point2D S(Point2D p) => new(sign * p.S, p.Y);
-                    for (var i = 0; i <= cand.N2; i++)
-                    {
-                        var t = i / (double)cand.N2;
-                        var topP = Lerp(armTopIn, armTopOut, t);
-                        var botP = Lerp(armBotIn, armBotOut, t);
-                        Seg(S(botP), S(topP));
-                        if (i < cand.N2)
-                        {
-                            var tNext = (i + 1) / (double)cand.N2;
-                            var topN = Lerp(armTopIn, armTopOut, tNext);
-                            var botN = Lerp(armBotIn, armBotOut, tNext);
-                            Seg(S(i % 2 == 0 ? botP : topP), S(i % 2 == 0 ? topN : botN));
-                        }
-                    }
-                    // End-tower lower shaft bracing below fixed platform
-                    for (var k = 1; k <= 2; k++)
-                    {
-                        var ry = towYLo + (platY - towYLo) * (k / 3.0);
-                        Seg(new(sign * towInS, ry), new(sign * towOutS, ry));
-                    }
+                    ctx.BeginFigure(Map(member.A), false, false);
+                    ctx.LineTo(Map(member.B), true, false);
                 }
             });
 
@@ -998,7 +1107,7 @@ public sealed partial class MainViewModel
                 }
             });
 
-            // 4. Complete internal walkway path: midspan walkway + 32-deg arm stairs + end-tower vertical ladder
+            // 4. Complete internal walkway path: midspan walkway + parallel arm stairs + end-tower vertical ladder
             CsWalkwayGeometry = BuildGeometry(ctx =>
             {
                 void Seg(Point2D a, Point2D b) { ctx.BeginFigure(Map(a), false, false); ctx.LineTo(Map(b), true, false); }
@@ -1117,10 +1226,10 @@ public sealed partial class MainViewModel
             });
 
             // 8. Explicit elevation-gap indicator when fixed platform differs from bridge deck by > 1000 mm
-            var deckTopY = bridgeHalf.Max(p => p.Y);
+            var deckTopY = preview.DeckTopY;
             var deckOuterS = bridgeHalf.Max(p => p.S);
-            var deltaY = platY - deckTopY;
-            if (Math.Abs(deltaY) > CrossSectionEnvelopeService.AccessElevationAdvisoryMm)
+            var deltaY = preview.DeltaHMm;
+            if (preview.IsCustomAngleMode || Math.Abs(deltaY) > CrossSectionEnvelopeService.AccessElevationAdvisoryMm)
             {
                 var dimS = Math.Min(deckOuterS - 180.0, geom.EntryPlateInwardTipSMm + 220.0);
                 CsAccessGapGeometry = BuildGeometry(ctx =>
@@ -1164,31 +1273,37 @@ public sealed partial class MainViewModel
             CsHasAccessGapWarning = false;
         }
 
-        var conflictPt = cand?.Violations.FirstOrDefault(v => v.ConflictPointMm is not null)?.ConflictPointMm;
+        var conflictPt = preview is { IsCustomAngleMode: true }
+            ? preview.Interferes ? preview.Clearance.CarPoint : null
+            : cand?.Violations.FirstOrDefault(v => v.ConflictPointMm is not null)?.ConflictPointMm;
+        var configLabel = cand is null ? string.Empty : $"中跨{cand.N1}节·斜臂{cand.N2}节";
         if (conflictPt is not null)
         {
             var mp = Map(conflictPt);
             CsConflictX = mp.X - 5.0;
             CsConflictY = mp.Y - 5.0;
             CsHasConflictMarker = true;
-            CsCanvasCaption = $"预览 ({cand!.N1},{cand.N2}) · 红点为最险冲突 ({conflictPt.S / 1000.0:0.0}m, {conflictPt.Y / 1000.0:0.0}m)";
+            CsCanvasCaption = preview is { Interferes: true }
+                ? $"全宽 {preview.Car.TrueWidthMm / 1000:0.00} m · 红点为最大干涉 {Math.Abs(preview.Clearance.SignedMm):0.0} mm · 请调小倾角或增节数"
+                : $"预览 {configLabel} · 红点为最险冲突 ({conflictPt.S / 1000.0:0.0}m, {conflictPt.Y / 1000.0:0.0}m)";
         }
         else
         {
             CsHasConflictMarker = false;
-            CsCanvasCaption = cand is not null
-                ? $"预览 ({cand.N1},{cand.N2}) · 全宽 {cand.TrueWidthMm / 1000.0:0.00}m · 净距 +{cand.MinClearanceMm:0}mm · 平台-桥面 {cand.PlatformMinusDeckYMm:+0;-0;0}mm"
+            CsCanvasCaption = preview is not null
+                ? $"全宽 {preview.Car.TrueWidthMm / 1000:0.00} m · {(preview.IsConcept ? "示意" : "")}净距 {preview.Clearance.SignedMm:+0.0;-0.0;0.0} mm · 平台-桥面 {preview.DeltaHMm:+0;-0;0} mm" : cand is not null
+                ? $"预览 {configLabel} · 全宽 {cand.TrueWidthMm / 1000.0:0.00}m · 净距 +{cand.MinClearanceMm:0}mm · 平台-桥面 {cand.PlatformMinusDeckYMm:+0;-0;0}mm"
                 : "2D 对称全断面实时包络图";
         }
     }
 
-    private async Task ParseCrossSectionNlAsync(bool updateCurrent)
+    private async Task ParseCrossSectionNlAsync(bool updateCurrent, ActiveConversationTask? chat = null)
     {
         if (IsCrossSectionBusy || string.IsNullOrWhiteSpace(CsPromptText)) return;
         IsCrossSectionBusy = true;
         try
         {
-            CsRepairStatusText = "正在调用大模型结合 JT/T 1430-2022 知识库解析自然语言需求...";
+            CsRepairStatusText = "正在核对桥梁尺寸、载重与检修条件…";
             var taskText = CsPromptText;
             var taskProject = ActiveProject;
             if (updateCurrent && _csDecisionMemory.LastText is not null && _csDecisionMemory.Project != taskProject?.Id)
@@ -1197,7 +1312,9 @@ public sealed partial class MainViewModel
                 return;
             }
             var outcome = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(
-                _llmService, taskText, current: updateCurrent ? BuildBridgeInputFromFields() : null);
+                _llmService, taskText, chat?.Cancellation.Token ?? default,
+                current: updateCurrent ? BuildBridgeInputFromFields() : null);
+            if (chat is not null && (!IsTaskActiveOnUi(chat) || chat.Cancellation.IsCancellationRequested)) return;
             if (!ReferenceEquals(taskProject, ActiveProject) || taskText != CsPromptText)
             {
                 CsRepairStatusText = "项目或原文已变化，请重新解析。";
@@ -1240,6 +1357,8 @@ public sealed partial class MainViewModel
             CsApdlStatusText = "需求已更新，待按当前条件重新核验。";
             CsCadStatusText = "当前条件的装配状态待复核。";
             _csFieldStates = outcome.FieldStates ?? new Dictionary<string, CrossSectionFieldState>();
+            if (chat is not null)
+                outcome = PrepareSectionTurn(outcome, taskText, updateCurrent);
             // Audit the original text for explicit units. Never silently adopt predicted flange dimensions.
             var flange = CrossSectionClosedLoopBridgeService.ReadWingThickness(taskText);
             var prevRoot = updateCurrent && CsUsesWings ? CsWingRootText : "";
@@ -1269,10 +1388,19 @@ public sealed partial class MainViewModel
             var srcTag = outcome.UsedLiveLlm ? "实机大模型" : "离线确定性规则回退";
             var locks = outcome.HardLocks.Count > 0 ? string.Join(", ", outcome.HardLocks) : "无";
             var prefs = outcome.SoftPreferences.Count > 0 ? string.Join(", ", outcome.SoftPreferences) : "无";
-            CsRepairStatusText = $"[{srcTag}] 硬约束=[{locks}] · 软偏好=[{prefs}] · {outcome.Note}";
+            CsRepairStatusText = chat is null
+                ? $"[{srcTag}] 硬约束=[{locks}] · 软偏好=[{prefs}] · {outcome.Note}"
+                : (outcome.UsedLiveLlm ? "大模型提取" : "本地解析") + " · " +
+                    (CsNeedsProfile || CsMissingFieldKeys.Count > 0 ? CsReviewHint :
+                    $"初筛 {_lastCrossSectionSolve?.EvaluatedTotal} 组，{_lastCrossSectionSolve?.FeasibleCount} 组满足几何条件。");
             if (outcome.ClarificationQuestions.Count > 0 && !CsHasClarification)
             {
                 CsClarificationText = "追问建议：\n• " + string.Join("\n• ", outcome.ClarificationQuestions);
+            }
+            if (chat is not null)
+            {
+                ApplySectionLayoutIntent(taskText);
+                await ReplyToSectionTurnAsync(chat, taskText, outcome);
             }
             AppendLog($"跨断面需求解析完成 ({srcTag})：状态={_lastCrossSectionSolve?.Status}", source: "CrossSection");
         }
@@ -1302,9 +1430,12 @@ public sealed partial class MainViewModel
         return false;
     }
 
+    public CrossSectionLayout CsFrozenLayout => new(
+        CsIsCustomAngleMode ? CsArmAngleDeg : CrossSectionLayout.MeasuredAngle, CsBraceTopology, CsIsCustomAngleMode);
+
     private string FreezeCurrentDesign(BridgeCrossSectionInput input) =>
         CrossSectionClosedLoopBridgeService.FreezeDesign(input, CsSelectedN1, CsSelectedN2,
-            CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T, ActiveProject?.FiveDomainState);
+            CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T, SectionMaterials(), CsFrozenLayout);
 
     private async Task RunCrossSectionApdlAsync()
     {
@@ -1317,7 +1448,9 @@ public sealed partial class MainViewModel
                 CsApdlStatusText = CsHasClarification ? CsClarificationText : "请先选择当前条件下通过几何校核的方案。";
                 return;
             }
+            var layout = CsFrozenLayout;
             var snapshot = JsonSerializer.Serialize(AdaptiveRequest());
+            var frozenRequest = CurrentGateRequest();
             var project = ActiveProject;
             var liveKn = input.RatedLoadKn!.Value;
             CsApdlStatusText = $"正在启动 ANSYS 18.0 实算 ({CsSelectedN1},{CsSelectedN2}) {CsChordB:0}×{CsChordH:0}×{CsChordT:0} @ {liveKn:0.##} kN ...";
@@ -1326,8 +1459,11 @@ public sealed partial class MainViewModel
                 CsChordB, CsChordH, CsChordT,
                 CsChordB, CsChordH, CsChordT,
                 CsWebT, CsCol70T, liveKn, runModal: true,
-                onProgress: msg => CsApdlStatusText = msg, designFile: FreezeCurrentDesign(input), footprint: _csRequiresLocalZoneCheck);
-            if (!ReferenceEquals(project, ActiveProject) || snapshot != JsonSerializer.Serialize(AdaptiveRequest()) || DesignScopeIssue(false) is not null)
+                onProgress: msg => CsApdlStatusText = msg, designFile: FreezeCurrentDesign(input),
+                footprint: _csRequiresLocalZoneCheck, layout: layout);
+            if (layout != CsFrozenLayout || !ReferenceEquals(project, ActiveProject) ||
+                snapshot != JsonSerializer.Serialize(AdaptiveRequest()) || DesignScopeIssue(false) is not null ||
+                !frozenRequest.AsSpan().SequenceEqual(CurrentGateRequest()))
             {
                 CsApdlStatusText = "计算过程中输入已变化，结果只保存在原任务中。";
                 return;
@@ -1336,6 +1472,11 @@ public sealed partial class MainViewModel
             if (!res.Succeeded)
             {
                 CsApdlStatusText = $"ANSYS 实算失败：{res.ErrorMessage}";
+            }
+            else if (layout.IsConcept)
+            {
+                CsApdlStatusText = $"APDL_CONCEPT · 静力包络已计算，{layout.ArmAngleDeg:0.###}° / {layout.BraceTopology}。" +
+                    $"LC2 应力 {res.Lc2SmainMpa:0.0} MPa，LC5 悬臂 {res.Lc5UyTipMm:0.0} mm。模态、疲劳和独立踩踏未核，不作整车验收。";
             }
             else
             {
@@ -1346,18 +1487,26 @@ public sealed partial class MainViewModel
                     $"主应力 {res.Lc2SmainMpa:0.0}/{res.SAllowLc2Mpa:0.0} MPa | F1={res.FMode1Hz:0.00}Hz · nf_K4={res.NfK4:0.00}";
             }
             UpdateFaultLayerBadge();
+            UpdateUnifiedEngineeringStatus();
             SyncCrossSectionSnapshotToActiveProject();
             AppendLog($"跨断面 APDL 复核：({CsSelectedN1},{CsSelectedN2}) -> {CsApdlStatusText}", source: "CrossSection");
         }
         finally
         {
             IsCrossSectionBusy = false;
+            AppendCrossSectionActionConclusion("ANSYS 复核结论", CsApdlStatusText);
         }
     }
 
     private async Task RunCrossLayerRepairAsync()
     {
         if (IsCrossSectionBusy) return;
+        if (CsFrozenLayout.IsConcept)
+        {
+            CsRepairStatusText = "APDL_CONCEPT 仅支持受控静力包络。母型联合修正会改变当前拓扑或倾角，已停止。";
+            AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
+            return;
+        }
         if (DesignScopeIssue(true) is string issue)
         {
             CsRepairStatusText = issue;
@@ -1377,7 +1526,7 @@ public sealed partial class MainViewModel
             if (_csDecisionMemory.LastText is not null &&
                 (_csDecisionMemory.Project != ActiveProject?.Id || _csDecisionMemory.LastText != CsPromptText))
             {
-                CsRepairStatusText = "项目或需求原文已改变，请先解析新任务或点击「更新当前需求」。";
+                CsRepairStatusText = "项目或需求原文已改变，请在主对话中补充或重新说明需求。";
                 return;
             }
             if (_csDecisionMemory.PendingPortal || _csDecisionMemory.ConfirmLanding)
@@ -1409,7 +1558,7 @@ public sealed partial class MainViewModel
                     _ => "none"
                 };
                 using var search = await CrossSectionSharedController.RunAsync("search",
-                    new { design = design.RootElement.Clone(), customer_text = CsPromptText, evaluation_budget = 7,
+                    new { design = design.RootElement.Clone(), customer_text = CsPromptText, evaluation_budget = SectionEvaluationBudget,
                           require_cad_copy = _csAdaptiveSelection && CsAdaptiveState == "MODEL_CANDIDATE",
                           mass_cap = _csSoftMassCapKg, mass_waivable = _csSoftMassWaivable,
                           mass_cap_mode = massModeName, mass_cap_scope = _csMassCapScope,
@@ -1545,12 +1694,19 @@ public sealed partial class MainViewModel
         finally
         {
             IsCrossSectionBusy = false;
+            AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
         }
     }
 
     private async Task RunCrossSectionCadRebuildAsync()
     {
         if (IsCrossSectionBusy) return;
+        if (CsFrozenLayout.IsConcept)
+        {
+            CsCadStatusText = CrossSectionLayout.CadBlock;
+            AppendCrossSectionActionConclusion("三维副本重建结论", CsCadStatusText);
+            return;
+        }
         IsCrossSectionBusy = true;
         try
         {
@@ -1565,12 +1721,16 @@ public sealed partial class MainViewModel
                 return;
             }
             var project = ActiveProject;
+            var layout = CsFrozenLayout;
             var snapshot = JsonSerializer.Serialize(AdaptiveRequest());
+            var frozenRequest = CurrentGateRequest();
             CsCadStatusText = $"正在启动 SolidWorks 2018 沙箱重建 ({CsSelectedN1},{CsSelectedN2}) ...";
             var res = await CrossSectionClosedLoopBridgeService.RunSolidWorksRebuildAsync(
                 CsSelectedN1, CsSelectedN2, CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T,
                 onProgress: msg => CsCadStatusText = msg, designFile: FreezeCurrentDesign(input));
-            if (!ReferenceEquals(project, ActiveProject) || snapshot != JsonSerializer.Serialize(AdaptiveRequest()) || DesignScopeIssue(false) is not null)
+            if (layout != CsFrozenLayout || !ReferenceEquals(project, ActiveProject) ||
+                snapshot != JsonSerializer.Serialize(AdaptiveRequest()) || DesignScopeIssue(false) is not null ||
+                !frozenRequest.AsSpan().SequenceEqual(CurrentGateRequest()))
             {
                 CsCadStatusText = "建模过程中输入已变化，保留原任务副本，未关联到当前方案。";
                 return;
@@ -1588,6 +1748,7 @@ public sealed partial class MainViewModel
             }
             if (res.Succeeded)
             {
+                UpdateUnifiedEngineeringStatus();
                 CsCadStatusText += PortalReferenceNotice();
                 SyncCrossSectionSnapshotToActiveProject();
             }
@@ -1596,11 +1757,17 @@ public sealed partial class MainViewModel
         finally
         {
             IsCrossSectionBusy = false;
+            AppendCrossSectionActionConclusion("三维副本重建结论", CsCadStatusText);
         }
     }
 
     private void SyncCrossSectionToWorkbench()
     {
+        if (!CsCanUseNativeTemplate)
+        {
+            CsRepairStatusText = CsReportScope;
+            return;
+        }
         if (!TryGetCurrentFeasibleDesign(out _)) return;
         // Open workbench first because its setter resets drafts from the active project
         IsParameterWorkbenchExpanded = true;
@@ -1633,7 +1800,9 @@ public sealed partial class MainViewModel
 
     private void SyncCrossSectionSnapshotToActiveProject()
     {
-        if (ActiveProject is not { } proj) return;
+        // Legacy project reports use a symmetric, measured CAD template. Never
+        // attach a concept envelope or imported contour to that native record.
+        if (!CsCanUseNativeTemplate || ActiveProject is not { } proj) return;
         var inp = BuildBridgeInputFromFields();
         if (!inp.BottomWidthMm.HasValue || !inp.DeckTotalWidthMm.HasValue || !inp.GirderHeightMm.HasValue || !inp.WalkwayToSoffitMm.HasValue)
             return;

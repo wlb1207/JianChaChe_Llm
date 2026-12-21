@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.reference",
+      "Title": "JC-GD-NG 单层母型与对照工况",
+      "Snippet": "对照车采用 4×5 标准节、4200 mm 轨距、Q355B、70×70×5 mm 上下弦。BC3 四吊点约束与 P16 支承模型一起定义边界。引用质量、挠度前核对额定载荷、端载位置、偏载比例和风向。",
+      "Provenance": "docs/wave1_1c_loads_audit.md · 试验边界 / design_space_contract.json · apdl_supported_domain.catalogue.reference"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.domain",
+      "Title": "母型 CAD 绑定域与概念方案",
+      "Snippet": "search_domain 仅给出几何候选。进入 apdl_supported_domain 还要查截面、轨距和几何审计。cad_verified_domain 逐点绑定副本、设计及回读哈希，不能把邻点、插值点或新桥形自动认定为原生已验证。",
+      "Provenance": "design_space_contract.json · cad_verified_domain / docs/wave2_2d_complex_profiles.md · CAD_PARAMETER_WITNESS"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.portal",
+      "Title": "门架 7 接触与支座偏心见证",
+      "Snippet": "固定侧和活动侧的投影余量分别为 85−h+o 和 105−h+o（mm）。80×85×5 时原位余量 0/20 mm，80×100×6 下移 20 mm 时为 5/25 mm。检查销孔、连接板、轨距和传力偏心，逐项复核装配公差。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §2 · H85a / H100c"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.witness",
+      "Title": "母型 P18 侧接触与干涉审查",
+      "Snippet": "4×7 对照的 P18 七处侧接触与保存后回读有独立记录。确认侧接触仅能说明测得的几何关系，不能推导焊缝已验算。H100 联动消除了四处局部干涉，整车仍有 182 处需判别。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §1–3 · N47H100c"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.gauge-edit",
+      "Title": "连续轨距的二次编辑证据",
+      "Snippet": "G4200p5a 以单侧 0.25 mm 补偿获得 4200.5 mm 轨距，复测 4200.5→4202.5→4200.5 mm。G4450a 保存重开后保持无锁，可二次定位。两者为补充 CAD 见证，不能推定所有尺寸可以独立驱动总装。",
+      "Provenance": "docs/wave2_2b_sw_blindzone.md §4 · G4200p5a / G4450a"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.negative-arm",
+      "Title": "斜臂缩短与斜腹杆壁厚复核",
+      "Snippet": "4×5、4200 mm 对照中，arm_delta=−150 mm 使 P5 从 6000 缩至 5850 mm。另将腹杆增厚至 6 mm 后，既有 5 mm 弦杆触发 CHORD_THINNER_THAN_WEB。须单独核管节点，不能用下挠改善代替连接审查。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §3 · BI_AminusS0C / AminusB"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.cavity",
+      "Title": "空心弦杆外廓与实测内腔",
+      "Snippet": "矩形管 80×85×5 对应内腔 70×75 mm，80×100×6 对应 68×88 mm。H100 副本中 P3 仍为外廓 70×70、内腔 58×58 mm。将有限元分区等效梁映射回零件时要逐件核对截面。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §3 · H85 / H100"
+    },
+    {
+      "StoreId": "mother_vehicle",
+      "SourceId": "mother.seat",
+      "Title": "端座法兰承托与负余量修复",
+      "Snippet": "H100b 的 P2 原长 1202 mm，P19 法兰最小座面余量 −7.865 mm。自由端延长至 1222 mm 后，余量变为 +12.135 mm。H100c 与 N47H100c 均复查 8 处法兰，重新映射梁端点与塔脚。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §2 · both_end_flange_mounting_regions"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.gauge",
+      "Title": "固定轨距与中跨内节补偿",
+      "Snippet": "总轨距 W = 1050 n1 + 2 inner_delta（mm）。n1≥3 才可启用连续内节调节，|inner_delta|≤262.5 mm。以 n1=4、W=4350 mm 为例，每侧补偿 75 mm。调整后重审腹杆连接与障碍物净距。",
+      "Provenance": "fixed_span.py / design_space_contract.json · apdl_supported_domain / docs/wave2_2b_sw_blindzone.md §3"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.section",
+      "Title": "方矩管内腔联动与截面方向",
+      "Snippet": "外宽 B、外高 H、壁厚 t 必须同时满足 B>2t、H>2t。内腔 D2@草图2=B−2t、D4@草图2=H−2t。G1/G2 扩廓联动横向红管，G7 扩廓复核护栏端距。矩形强轴按 H、B 顺序复查，不用外包络代替空心截面。",
+      "Provenance": "design_space_contract.json · search_domain.catalogue / apdl_supported_domain.catalogue.HREC / AGENTS.md §6"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.arm",
+      "Title": "斜臂调长与倾角筛查边界",
+      "Snippet": "arm_delta 的 APDL 研究区间为 −200 至 +300 mm，母型常规副本调长限幅 100 mm。扩展试验点须另查绑定。30°–45° 只限受控概念筛查，32° 为名义设计角。人员通行按踏步与频率复核，不能把 45° 当成双向通行建议上限。",
+      "Provenance": "design_space_contract.json · native_copy / apdl_supported_domain / GB 4053.2-2009 §4.2"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.portal",
+      "Title": "门架 7 已验证的联动量",
+      "Snippet": "以 P35 上表面为基准，h≤85 mm 时 o=0，等值处须复查贴边接触。h>85 mm 时 o=h-85+5 mm。5 mm 是研究预留间隙，h=100 mm 才得到 20 mm 联动量。新方案须同步核对支承偏心与法兰座面。",
+      "Provenance": "portal_interface.py · offset_for / design_space_contract.json · native_copy.portal7_linked_gap_mm / docs/wave2_2c_section_material_portal.md §2"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.plate",
+      "Title": "踩踏区与踢脚板分区限厚",
+      "Snippet": "G6 中跨板和斜段板分开校核。项目通用筛查下限为钢板 3.5 mm、铝板 5.0 mm，材料卡、局部弯曲与适用标准可收紧。固定钢斜梯花纹钢板另核 ≥4 mm。踢脚板和端塔 P16 不得套用同一跨距或边界。",
+      "Provenance": "WalkwayPlateMechanicsService.cs / Config/material-catalog.json / GB 4053.2-2009 §5.3.4"
+    },
+    {
+      "StoreId": "parameter_constraints",
+      "SourceId": "constraint.lock",
+      "Title": "硬约束、预算与确认",
+      "Snippet": "净距、材料、质量口径或轨距被锁定时先核对锁值。RELAX_CONSTRAINT 只能提出待确认的变更，返回 CLARIFICATION_REQUIRED。预算耗尽不证明设计域无解，未确认时保持原约束并停止自动求解。",
+      "Provenance": "docs/wave3_3c_kb_multimodel_ui.md · 决策动作 / closed_loop_protocol.py"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.h150",
+      "Title": "吊轨行走门架与 H150 支座",
+      "Snippet": "由轨道、吊板销轴、H150 支座和 P17 连接板传力。门架 7 在 h>85 mm 时执行 h-85+5 mm，h=100 mm 的实测联动量为 20 mm。另提的 h-85+20 mm 属待复核预留方案，未进入已验证契约。更改后重查固定与活动侧、孔轴和偏心。",
+      "Provenance": "docs/wave2_2c_section_material_portal.md §2 / portal_interface.py · offset_for / v2_2/original_geometry.py · H150"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.midspan",
+      "Title": "中跨桁架标准节与连续轨距",
+      "Snippet": "n1 为中跨标准节数。按 1050 mm 步长选节，再用 inner_delta 对称调节两内节以适配固定轨距。复算 1050×n1+2×inner_delta，核查吊点、腹杆连接和走道连续性。",
+      "Provenance": "fixed_span.py · 内节补偿 / design_space_contract.json · apdl_supported_domain"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.arm",
+      "Title": "斜臂标准节、踏步与伸缩",
+      "Snippet": "n2 控制斜臂标准节数，arm_delta 调节端部长度。踏步名义倾角 32°，实测弦杆轴线 atan2(28,45)=31.8908°。调长后重定位端塔、踏板和支承，分别核查人员落脚与桥下净空。",
+      "Provenance": "docs/wave3_3c_kb_multimodel_ui.md · 倾角口径 / design_space_contract.json · native_copy"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.half-bay",
+      "Title": "左右独立非对称斜臂与 610 mm 端部半节",
+      "Snippet": "n2_left/n2_right 分侧选节，half_bay_left/right 分别控制 610 mm 半节。对非对称障碍逐侧核查检修距离、塔高、支承与全载净空。2E 重评 60 行有 1 行进入 APDL_CONCEPT，未新增 CAD 验证点。",
+      "Provenance": "wave2e_geometry.py / docs/wave2_2e_asymmetric_topology_angle.md §1、§3"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.standard",
+      "Title": "母型 standard 腹杆与原生绑定",
+      "Snippet": "保留原腹杆布置，逐项匹配 cad_verified_domain 中的节数、截面、轨距、材料、偏移和副本哈希。2E 同口径对照 LC2 全局 UY 最低 −15.611 mm、质量 5456.583 kg。拓扑相同仅是原生映射的必要条件。",
+      "Provenance": "design_space_contract.json · cad_verified_domain / docs/wave2_2e_asymmetric_topology_angle.md §2"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.frxfr",
+      "Title": "FRXFR 受控腹杆重组",
+      "Snippet": "APDL_CONCEPT。n1≥3，保留两端框与内跨重组空间。对照例 LC2 全局 UY 最低 −23.436 mm、峰值 147.766 MPa，较 standard 下挠增大。先查传力与构件连通，再查节点焊接和 CAD 可实现性。",
+      "Provenance": "wave2e_geometry.py · FRXFR / docs/wave2_2e_asymmetric_topology_angle.md §2"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.k-brace",
+      "Title": "K_BRACE 刚度增强与节点复核",
+      "Snippet": "APDL_CONCEPT。K 形斜杆汇入立柱，复核汇交节点、立柱局部弯曲和偏心。2E 对照质量 5506.330 kg、LC2 全局 UY 最低 −14.129 mm、峰值 100.884 MPa。刚度收益需与新增质量和节点制造难度并列比较。",
+      "Provenance": "wave2e_geometry.py · K_BRACE / docs/wave2_2e_asymmetric_topology_angle.md §2"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.x-brace",
+      "Title": "X_BRACE 交叉撑杆",
+      "Snippet": "APDL_CONCEPT。X 形交叉撑先确定交点是否连接，再检查压杆长细比、避让和焊接空间。2E 对照 LC2 全局 UY 最低 −13.612 mm、质量 5573.432 kg。不得据单工况挠度自动晋级原生 CAD 或宣称最轻。",
+      "Provenance": "wave2e_geometry.py · X_BRACE / docs/wave2_2e_asymmetric_topology_angle.md §2"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.p16",
+      "Title": "端塔固定平台与 P16 支承框",
+      "Snippet": "端塔带动 P16 顶板和支承框。核实板面到承压管的传力、边缘支承和足印位置，单独校核 3.5 kN 踩踏，提取壳顶底峰值与相对顶框下挠。只把端载加在塔脚或节点会漏掉板面局部响应。",
+      "Provenance": "docs/wave1_1b_p16_sensitivity.md · m1b/m2b/m3b / v3_llm_decision · V3-D07"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.deck",
+      "Title": "防滑花纹走道板与轻量化铝板",
+      "Snippet": "分开配置平铺板、踏步板、踢脚板。项目踩踏区钢板筛查下限 3.5 mm，5052-H32 铝板 5.0 mm 起查，按牌号和跨距收紧。钢斜梯花纹板另核 4 mm 下限。换用铝板须验局部脚感、3.5 kN 强度、连接绝缘和整车挠度。",
+      "Provenance": "WalkwayPlateMechanicsService.cs / GB 4053.2-2009 §5.3.4 / v3_llm_decision · V3-D04"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.access",
+      "Title": "安全护栏、踢脚板与人机作业净空",
+      "Snippet": "JT/T 1430 平台护栏 ≥1200 mm，踢脚板一般 ≥150 mm、进出口 ≥100 mm，中横梁上下间距均 <550 mm。斜梯另查 GB 4053.2 的扶手、踏步与通行空间。从落脚点连续检查手扶、头顶和转身净空，端点可达不能证明全程可通行。",
+      "Provenance": "JT/T 1430-2022 §6.2 / GB 4053.2-2009 §5.3、§5.5、§5.6"
+    },
+    {
+      "StoreId": "functional_modules",
+      "SourceId": "module.profile",
+      "Title": "多类桥梁断面与障碍物适配",
+      "Snippet": "普通箱梁、扁平风嘴箱梁、分离双箱梁、五肋 T 梁按独立闭合轮廓建模。任意 DXF/CSV 折线先核单位、坐标、闭合、自交和障碍物分组，保留箱间空隙和局部凸缘。逐轮廓取有符号最小净距，记录控制点与侧别。",
+      "Provenance": "docs/wave2_2d_complex_profiles.md · 多轮廓和旋转轨迹 / wave2d_cases.py"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.spectrum",
+      "Title": "0A-3B 多工况载荷谱与 11 步结果",
+      "Snippet": "20 kN 活载、125 Pa 风压、Cx=1.30、P16 支承接触采用 40 mm 承压网格。LC1–LC7 依次为均衡、左偏正风、动载倍率、静载倍率、纯活载、空载自重、互斥的 P35/P17 踩踏。再取 LC8 右偏正风、LC9 左偏反风、LC10 右偏反风，共 11 步。c3 的 150 Pa、Cx=1.70 须单列。",
+      "Provenance": "docs/wave1_1c_loads_audit.md · 试验边界 / docs/wave3_3b_closed_loop_unification.md · c2/c3"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.deflection",
+      "Title": "悬臂静挠度 L'/400 与跨层归因",
+      "Snippet": "大悬臂钢桁架可能由刚度控制。按 LC5 纯额定活载在固定端部测点检查 f′≤L′/400，勿用含风合位移代替。先查未加载碰撞与检修距离，失败则调整总体布置。几何通过后分解梁挠度、局部板变形及加载净空，再比较构件规格、偏心与自重。",
+      "Provenance": "JT/T 1430-2022 §5.1 表3 / docs/wave1_1c_loads_audit.md · 三层挠度"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.dead-load",
+      "Title": "厚钢板自重悖论与铝走道板减重减挠",
+      "Snippet": "V3-D04 锁定 60×60×5 主弦。5 mm 钢板虽改善局部刚度，自重却使 LC2 达 21.367 mm 而失效。5052-H32 6 mm 为 4901.62 kg、20.286 mm，相对 4 mm 钢板 5415.24 kg 减重 513.62 kg。对照基准是 4 mm 钢板，换材后仍须独立核脚感与强度。",
+      "Provenance": "v3_llm_decision/V3_LLM_DECISION_BENCHMARK_REPORT.md · V3-D04 / P_ST5p0、P_AL6p0"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.p16",
+      "Title": "P16 假安全陷阱、独立踩踏与网格收敛",
+      "Snippet": "联合步未覆盖端塔最不利足印时须单独验 3.5 kN 踩踏。另在 plate100 网格对照中，40/25/15 mm 的 P16 局部峰值依次为 42.6946/38.0242/34.5095 MPa。末次仍变化约 9.24%，局部峰值未证收敛。只用 40 mm 全局记录入池，不把三行当独立训练样本。",
+      "Provenance": "v3_llm_decision · V3-D07 / docs/wave3_3a_pigp_recalibration.md · plate100"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.balance",
+      "Title": "6-DOF 支反力平衡与梁壳一致性门禁",
+      "Snippet": "逐步统一坐标原点、正负号和单位，对四吊点反力及外载求和，力矩计入力臂叉乘与约束矩。力残差 ≤0.01 N、力矩残差 ≤2.0 N·mm。LC2 的 |global-beam| ≤5.0 mm。超限先排查漏载、偏心、板壳脱接或选集错误，再讨论强度。",
+      "Provenance": "docs/wave3_3b_closed_loop_unification.md · 独立 RST 审计 / fea_post_audit.py"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.clearance",
+      "Title": "三维旋转加载净空与 1C c2/c3 修补",
+      "Snippet": "变形后叠加转角，取截面外缘轨迹到桥体的最小有符号距离。LC9 右侧 G4 控制，c2/c3 约 148 mm（148.0525/147.8048），低于 150 mm。70×70×6 加厚反降，80×85×5 修补至 158.6016/158.4090 mm。仅对这两组成立，仍待 CAD 复核。",
+      "Provenance": "docs/wave2_2d_complex_profiles.md · 旋转轨迹 / docs/wave3_3b_closed_loop_unification.md · 2163"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.ood",
+      "Title": "Clean 0A-3A PI-GP 三态 OOD 与 95% UCB",
+      "Snippet": "只用 42 条去重且已归档的 Clean 记录，217 条旧样本全部隔离。域内高置信用 95% UCB 保守检查并排序，临界态须主动验证，域外拒绝代理并直连 ANSYS。先核口径、距离、相关性与不确定度，代理通过不能代替实算或整车放行。",
+      "Provenance": "docs/wave3_3a_pigp_recalibration.md / docs/wave4_4a_offline_ablation.md · A3 / CleanPiGpGateService.cs"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.material",
+      "Title": "自定义材料物理先验与直连 ANSYS",
+      "Snippet": "使用经验证的 E、密度、屈服强度和允许区域建立物理先验。自定义牌号不得覆盖内置材料，也不得静默改用 Q355B。域外返回 OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY，保留 native_sw_material_review_required，须原生材质复核和直接求解。",
+      "Provenance": "section_materials.py / closed_loop_protocol.py · clean_route / docs/wave3_3c_kb_multimodel_ui.md"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.mapping",
+      "Title": "SolidWorks B-Rep 回读与映射门禁",
+      "Snippet": "以实体几何回读核对目标壁厚、构件身份与传力路径。Wall6 完整映射为 MAPPED，须再看同候选实算与回执。Partial6 局部变更未覆盖全部映射，返回 MAPPING_REVIEW_REQUIRED，先补齐缺口，禁止借用母型结果。",
+      "Provenance": "docs/wave3_3b_closed_loop_unification.md · review_revise / docs/wave4_4a_offline_ablation.md · W06、D14"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.fatigue",
+      "Title": "8 角点有符号循环疲劳与 Goodman",
+      "Snippet": "跟踪同一构件同一角点的有符号应力历程，按 8 角点分别提取 σmax、σmin。应力幅取极差的一半。修正 Goodman 需明确 Su 与 Se，平均应力负值按零处理。不得用不同点等效应力拼循环。另查 12 阶预应力模态和 6 级抗风稳定。",
+      "Provenance": "FatigueAndModalEvaluationService.cs · ComputeModifiedGoodmanSafetyFactor / JT/T 1430-2022 §5.1.4"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.blind-zone",
+      "Title": "Tier-C 超扁平桥梁与盲区定量拒判",
+      "Snippet": "Flat-28 固定轨距 4200 mm，扩展窗 4×9 的净距为 0，离 150 mm 下限仍缺 150 mm，单侧水平缺 1582.906 mm、端塔高度差 1597.050 mm。4×9 超出现有生成域，应返回 GEOMETRY_INFEASIBLE_WITHIN_SCOPE。先改构型，不能靠加厚解除碰撞。",
+      "Provenance": "docs/wave2_2a_212_reclass.md · Flat-28 / Test-2A"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.dfm",
+      "Title": "方矩管 DFM 圆整、管节点焊缝与电偶腐蚀",
+      "Snippet": "按 GB/T 6728-2025 对照方矩管规格、圆角与公差，另查现货。圆整后复算质量、截面特性与净空。按 GB 50661 核实管节点有效焊缝、可达性和检验等级。铝/钢连接须作绝缘隔离、防积水并检查紧固件处的电偶腐蚀风险。",
+      "Provenance": "GB/T 6728-2025 / GB 50661-2011 §5.3.6 / GbT6728SectionCatalogService.cs / VehicleMaterialCatalogService.cs"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.modal",
+      "Title": "12 阶预应力模态与结果缺失",
+      "Snippet": "确认预应力基态的支承、载荷、接触和质量与目标候选一致，再按阶次核对 12 阶频率与振型。先排除刚体模态和局部脱接，再分析作业激励。Clean 静力样本的 MODAL_NOT_RUN 表示未算，不能据此判断避振通过。",
+      "Provenance": "FatigueAndModalEvaluationService.cs / docs/wave3_3a_pigp_recalibration.md · modal_f1"
+    },
+    {
+      "StoreId": "simulation_knowledge",
+      "SourceId": "sim.wind",
+      "Title": "6 级抗风稳定与驻车工况",
+      "Snippet": "作业抗风能力按不小于 13.8 m/s 复核，驻车对照桥址设计基准风速。分别比较正反风、左右偏载下的最小支反力、抗滑、抗倾覆与变形净空。研究用 125 Pa 和 Cx=1.30 不能单独作为抗风合格证据。",
+      "Provenance": "JT/T 1430-2022 §5.1.4 / docs/wave1_1c_loads_audit.md · LC2、LC8–LC10"
+    }
+  ]
+}

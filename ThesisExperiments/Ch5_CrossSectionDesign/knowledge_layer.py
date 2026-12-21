@@ -19,6 +19,14 @@ LAB = "ThesisExperiments/Ch5_CrossSectionDesign/"
 LOCK = "docs/physics_convention_lock.json"
 SPACE = LAB + "design_space_contract.json"
 CATALOG = "LlmWpfPrototype/Config/material-catalog.json"
+ENGINEERING_CATALOG = "LlmWpfPrototype/Config/engineering-knowledge-catalog.json"
+AUDIT_SHA256 = "05189bc9576d3a75f0640868a597ee4a429409c599a11d3458390d711c5f7d70"
+CATALOG_SHA256 = "52c7548aec010a0846663147243602b70c72cd289c0cae74bb3ff3f1eda15337"
+MANIFEST = "LlmWpfPrototype/KnowledgeBase/knowledge_base_manifest.json"
+MANIFEST_SHA256 = "8b858f24ff8dfdcfe9fdf90dede6e8125b8b3de97f7241f8d684a93ced7566cf"
+FIELDS = ("StoreId", "SourceId", "Title", "Snippet", "Provenance")
+# A request word, a drive, a unit or a standard prefix alone is not a match.
+STOP_WORDS = frozenset("规范 标准 工程 设计 如何 什么 要求 条文 查询 规定 依据 是否 哪些 多少 相关 怎么 关于 解释 请问 检索 资料 定义 参考 说明 技术 gb jt jtg jb nb yb mm mpa kn".split())
 REPORT = "docs/wave3_3b_closed_loop_unification.json"
 TOPOLOGIES = ("standard", "FRXFR", "K_BRACE", "X_BRACE")
 
@@ -43,10 +51,52 @@ def _hit(store, source, title, snippet, provenance):
 class UnifiedEngineeringKnowledgeService:
     """topK applies per requested store. Empty subsets stay empty for ablations."""
 
-    def __init__(self, root=None, database_path=None):
+    def __init__(self, root=None, database_path=None, *, include_user_data=True):
         self.root = Path(root or ROOT).resolve()
+        self.include_user_data = include_user_data
+        self._sealed_manifest = None
         database = database_path or os.environ.get("JC_ENGINEERING_DATABASE_PATH")
         self.database = Path(database) if database else self.root / "LlmWpfPrototype/data/engineering_experience.db"
+
+    def _shared_catalog(self):
+        data = json.loads(_verified(self.root / ENGINEERING_CATALOG, CATALOG_SHA256))
+        if data["schemaVersion"] != 1:
+            raise ValueError("Unknown catalog version")
+        rows = data["entries"]
+        seen = set()
+        for row in rows:
+            if (set(row) != set(FIELDS) or not all(isinstance(s, str) and s.strip() for s in row.values())
+                    or row["StoreId"] not in STORE_IDS[2:] or row["SourceId"] in seen
+                    or "QUARANTINED" in " ".join(row.values()).upper()):
+                raise ValueError("Invalid catalog entry")
+            seen.add(row["SourceId"])
+        return rows
+
+    def _read(self, selected, terms):
+        # An inventory requests every row, independently of the per-query topK.
+        lock, catalog = {}, None
+        if any(s != "standards" for s in selected):
+            try:
+                lock = json.loads((self.root / LOCK).read_bytes())
+            except (OSError, ValueError):
+                pass
+        for store in selected:
+            try:
+                rows = list(getattr(self, "_" + store)(lock, terms))
+                if self._sealed_manifest is None and store in STORE_IDS[2:]:
+                    if catalog is None:
+                        catalog = self._shared_catalog()
+                    rows.extend(row for row in catalog if row["StoreId"] == store)
+                yield store, rows
+            except (KeyError, IndexError, TypeError, ValueError, OSError, csv.Error):
+                yield store, []
+
+    def inventory(self):
+        """Full verified rows. Disable user data for a reproducible release inventory."""
+        rows = dict(self._read(STORE_IDS, None))
+        if missing := [store for store in STORE_IDS if not rows[store]]:
+            raise ValueError(f"Unavailable engineering sources: {missing}")
+        return rows
 
     def Query(self, question, stores=None, topK=3):
         selected = list(dict.fromkeys(STORE_IDS if stores is None else [stores] if isinstance(stores, str) else stores))
@@ -54,27 +104,27 @@ class UnifiedEngineeringKnowledgeService:
             raise ValueError("Unknown engineering knowledge store")
         limit = max(1, min(int(topK), 20))
         terms = _terms(question or "")
+        historical = self._sealed_manifest is not None
+        if not historical:
+            terms = {t for t in terms - STOP_WORDS if len(t) >= 2 and any(c.isalnum() for c in t)}
         hits, counts, unavailable = [], dict.fromkeys(STORE_IDS, 0), []
-        lock = {}
-        if any(s != "standards" for s in selected):
-            try:
-                lock = json.loads((self.root / LOCK).read_bytes())
-            except (ValueError, OSError):
-                pass
-        for store in selected:
-            try:
-                rows = list(getattr(self, "_" + store)(lock, terms))
-                def score(item):
-                    title = item["Title"].lower()
-                    text = (item["SourceId"] + " " + item["Snippet"]).lower()
-                    return sum(3 * (t in title) + (t in text) for t in terms)
-                rows.sort(key=score, reverse=True)
-                if not rows and store != "standards":
-                    unavailable.append(store)
-                hits.extend(rows[:limit])
-                counts[store] = min(limit, len(rows))
-            except (KeyError, IndexError, TypeError, ValueError, OSError, csv.Error):
+
+        def score(item):
+            title = item["Title"].lower()
+            text = (item["SourceId"] + " " + item["Snippet"]).lower()
+            def contains(t, value):
+                if not historical and t.isdecimal():
+                    return bool(re.search(r"(?<![0-9.])" + t + r"(?![0-9])", value))
+                return t in value
+            return sum(3 * contains(t, title) + contains(t, text) for t in terms)
+
+        for store, rows in self._read(selected, terms):
+            if not rows and (store != "standards" or not historical):
                 unavailable.append(store)
+            ranked = sorted(((score(row), row) for row in rows), key=lambda pair: pair[0], reverse=True)
+            matches = [row for weight, row in ranked if historical or weight > 0][:limit]
+            counts[store] = len(matches)
+            hits.extend(matches)
         return dict(question=question or "", stores=selected, topK=limit, hits=hits,
                     store_counts=counts, hit_count=len(hits), unavailable_stores=unavailable)
 
@@ -83,26 +133,26 @@ class UnifiedEngineeringKnowledgeService:
 
     def _standards(self, _, terms):
         root = (self.root / "LlmWpfPrototype/KnowledgeBase").resolve()
-        manifest = json.loads((root / "knowledge_base_manifest.json").read_bytes())
+        manifest = self._sealed_manifest or json.loads(_verified(self.root / MANIFEST, MANIFEST_SHA256))
         for pack in manifest["packs"]:
+            if "rulesSha256" in pack:
+                _verified(root / pack["rulesFile"], pack["rulesSha256"])
             for rule in pack["rules"]:
                 path = root / rule["sourceDocument"]
                 if not path.is_file():
                     path = root / pack["packId"] / rule["sourceDocument"]
                 path = path.resolve()
                 if not path.is_relative_to(root) or path.suffix.lower() != ".md":
-                    continue
-                try:
-                    text = _verified(path, rule["sha256"]).decode("utf-8-sig")
-                except (OSError, ValueError):
-                    continue
+                    raise ValueError("Invalid rule path")
+                text = _verified(path, rule["sha256"]).decode("utf-8-sig")
                 title = f"{pack['standard']} · {rule['topic']}"
-                if not any(t in (title + " " + text).lower() for t in terms):
+                if self._sealed_manifest is not None and terms is not None and not any(t in (title + " " + text).lower() for t in terms):
                     continue
                 lines = [line.strip() for line in text.splitlines() if line.strip()
                          and not line.startswith(("#", "Source:", "Topic:", "Clause:", "Keywords:"))]
                 if lines:
-                    start = max(range(len(lines)), key=lambda i: sum(t in lines[i].lower() for t in terms))
+                    start = (max(range(len(lines)), key=lambda i: sum(t in lines[i].lower() for t in terms))
+                             if self._sealed_manifest is not None and terms else 0)
                     yield _hit("standards", path.relative_to(self.root).as_posix(), title, " ".join(lines[start:]),
                                f"{rule['chunkId']} · {rule['clause']} · SHA-256 {rule['sha256'].lower()}")
 
@@ -124,21 +174,27 @@ class UnifiedEngineeringKnowledgeService:
         except sqlite3.Error:
             return
 
+    def _quarantine(self, lock):
+        raw = _verified(self.root / LAB / "pigp_legacy_217_audit.csv", AUDIT_SHA256)
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        tags = {row["run_tag"].strip().casefold() for row in rows}
+        if (len(tags) != len(rows) or len(tags) != 217 or len(tags) != lock["wave3_3a"]["legacy_217"]["quarantined"]
+                or any(r["classification"] != "QUARANTINED" or r["hard_isolation"] != "True" or
+                       r["train_eligible_clean_0a_3a"] != "False" for r in rows)):
+            raise ValueError("Invalid quarantine audit")
+        return tags
+
     def _cases(self, lock, _):
         a, b = lock["wave3_3a"], lock["wave3_3b"]
         path = LAB + "clean_pigp_v3_dataset.csv"
-        with (self.root / LAB / "pigp_legacy_217_audit.csv").open(encoding="utf-8-sig", newline="") as stream:
-            legacy = list(csv.DictReader(stream))
-        if (len(legacy) != a["legacy_217"]["quarantined"] or len(legacy) != 217 or
-                any(r["classification"] != "QUARANTINED" or r["train_eligible_clean_0a_3a"] != "False" for r in legacy)):
-            raise ValueError("Invalid quarantine audit")
+        legacy = self._quarantine(lock)
         evidence = _verified(self.root / path, a["dataset_sha256"])
         rows = list(csv.DictReader(io.StringIO(evidence.decode("utf-8-sig"))))
         allowed = set(a["clean_pool"]["archived_case_ids"])
         if len(rows) != a["clean_pool"]["count"] or {r["case_id"] for r in rows} != allowed:
             raise ValueError("Clean index mismatch")
         for r in rows:
-            if (r["classification"] != "CLEAN_0A_3A" or r["archive_status"] != "ARCHIVED" or
+            if (r["case_id"].strip().casefold() in legacy or r["classification"] != "CLEAN_0A_3A" or r["archive_status"] != "ARCHIVED" or
                     json.loads(r["archive_receipt"])["case_pending"] != 0):
                 raise ValueError("Unclean case")
             key = r["case_id"]
@@ -149,17 +205,26 @@ class UnifiedEngineeringKnowledgeService:
         report = json.loads(_verified(self.root / REPORT, b["report_sha256"]))
         for group in report["repair_and_controls"].values():
             row = group["final"]
+            if row["case_id"].strip().casefold() in legacy:
+                raise ValueError("Quarantined repair case")
             if row["steps"] == 11 and row["errors"] == row["warnings"] == 0 and row["status"] == "APDL_CONCEPT_VERIFIED_PENDING_CAD":
                 yield _hit("cases", REPORT + "#" + row["case_id"], "3B 断面修复 · " + row["case_id"],
                            f"3D 旋转净空 {row['clearance_mm']:.4f} mm · {row['status']}",
                            f"wave3_3b / RST {row['rst_sha256']} / excluded from 3A training")
-        yield from self._database_cases()
+        if self.include_user_data:
+            for hit in self._database_cases():
+                if hit["SourceId"].split("#", 1)[-1].strip().casefold() not in legacy:
+                    yield hit
 
     def _space(self, lock):
         return json.loads(_verified(self.root / SPACE, lock["wave2_2d"]["contract_sha256"]))
 
     def _mother_vehicle(self, lock, _):
         points = self._space(lock)["cad_verified_domain"]["verified"]
+        if self._sealed_manifest is None:
+            # Four historical copy names collide with isolated legacy simulation IDs.
+            forbidden = self._quarantine(lock)
+            points = [p for p in points if p["copy"].strip().casefold() not in forbidden]
         angle = lock["wave2_2b"]["angle_lock"]
         yield _hit("mother_vehicle", SPACE + "#cad_verified_domain", "结构母型 · 倾角与 CAD 绑定域",
                    f"{len(points)} 个绑定点。名义设计倾角 {angle['tread_feature_deg']:g}°，原生实测弦杆轴线 "
@@ -176,7 +241,8 @@ class UnifiedEngineeringKnowledgeService:
         native = space["native_copy"]
         start, gap = native["portal7_y_mm"], native["portal7_linked_gap_mm"]
         lo, hi = lock["wave2_2e"]["angle"]["range_deg"]
-        cards = material_cards(self.root / CATALOG)
+        cards = (material_cards(self.root / CATALOG) if self.include_user_data else
+                 {card["code"]: card for card in json.loads((self.root / CATALOG).read_bytes())["materials"]})
         builtins = sum(code != "Q460D" and not c.get("custom_material_source") for code,c in cards.items())
         custom = sum(bool(c.get("custom_material_source")) for c in cards.values())
         yield _hit("parameter_constraints", SPACE + "#search_domain.catalogue", "规格、材料与踏步倾角约束",

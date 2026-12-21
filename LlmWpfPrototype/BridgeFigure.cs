@@ -181,7 +181,12 @@ public sealed class BridgeFigure : FrameworkElement
         // 1. Bridge box girder section (light drafting gray + crisp dark inspection edges)
         var leftPoly = left["poly"]!.AsArray().Select(n => Pt(n!, -1)).ToList();
         var rightPoly = right["poly"]!.AsArray().Select(n => Pt(n!)).ToList();
-        DrawPoly(leftPoly.AsEnumerable().Reverse().Concat(rightPoly), bridgeFill, penBridge);
+        if (bridge["contours"] is JsonArray contours)
+        {
+            foreach (var loop in contours)
+                DrawPoly(loop!["vertices_mm"]!.AsArray().Select(n => Pt(n!)), bridgeFill, penBridge);
+        }
+        else DrawPoly(leftPoly.AsEnumerable().Reverse().Concat(rightPoly), bridgeFill, penBridge);
         foreach (var (side, sgn) in new[] { ("left", -1.0), ("right", 1.0) })
         {
             foreach (var target in bridge["sides"]![side]!["targets"]!.AsObject())

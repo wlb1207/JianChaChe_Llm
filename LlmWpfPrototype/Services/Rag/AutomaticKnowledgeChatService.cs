@@ -10,7 +10,10 @@ namespace LlmWpfPrototype.Services.Rag;
 public sealed record AutomaticChatPlan(bool NeedsEvidence, string RetrievalQuery,
     IReadOnlyList<ConversationMessage> Context, string? Topic);
 public sealed record AutomaticChatPreparation(AutomaticChatPlan Plan,
-    LocalChatEvidenceRequest Request, string EvidenceStatus);
+    LocalChatEvidenceRequest Request, string EvidenceStatus)
+{
+    public int LocalHitCount { get; init; }
+}
 
 // A single text-generation path for normal conversation, including automatic evidence.
 // No command dispatcher, business parser, COM, APDL or filesystem-writing service is available here.
@@ -25,18 +28,29 @@ public sealed class AutomaticKnowledgeChatService
          "Q355", "Q390", "Q420", "碳当量", "CEV", "抗拉强度", "伸长率", "交货状态", "夏比", "镀锌",
          "坡口", "全焊透", "部分焊透", "计算厚度", "两面角", "咬边", "未焊满", "外观质量", "超声波", "焊接检验", "搭接",
          "焊接", "规范图", "附图", "插图", "示意图", "构造图", "节点图", "断面图", "详图", "图集",
+         "斜梯", "踏步", "踏板", "扶手", "倾角", "4053", "制图", "图幅", "剖视图", "尺寸链",
+         "仿真", "支承", "偏心", "腹杆", "P16", "PI-GP", "网格", "门架", "防滑", "走道板", "净空",
          "铝合金", "铝桁架", "铝花纹板", "热影响区", "HAZ", "折减系数", "电偶腐蚀", "6061", "6082", "5052", "5083", "3003", "50429", "压杆稳定", "整体屈曲", "屈曲", "踩踏", "L'/250"];
     private static readonly string[] FollowupTerms = ["这个", "那个", "该", "它", "这些", "那么", "为什么", "依据呢", "参数呢", "继续", "呢", "how about", "what about"];
-    private static readonly string[] FocusTerms = ["许用应力", "安全系数", "强度", "刚度", "挠度", "疲劳", "稳定性", "载荷", "荷载", "材料", "壁厚", "截面", "宽厚比", "长细比", "焊缝", "节点", "抗风", "护栏", "轮压", "试验", "防脆断", "净距", "预拱", "方管", "矩管", "截面特性", "惯性矩", "圆角", "壁厚偏差", "碳当量", "冲击功", "屈服强度", "镀锌", "坡口", "焊脚", "计算厚度", "外观质量", "焊接检验", "规范图", "附图", "插图", "示意图", "构造图", "断面图", "铝合金", "热影响区", "HAZ", "折减系数", "电偶腐蚀", "压杆稳定", "屈曲", "踩踏"];
+    private static readonly string[] FocusTerms = ["斜梯", "踏步", "踏板", "扶手", "倾角", "4053", "制图", "图幅", "剖视图", "尺寸链", "许用应力", "安全系数", "强度", "刚度", "挠度", "疲劳", "稳定性", "载荷", "荷载", "材料", "壁厚", "截面", "宽厚比", "长细比", "焊缝", "节点", "抗风", "护栏", "轮压", "试验", "防脆断", "净距", "预拱", "方管", "矩管", "截面特性", "惯性矩", "圆角", "壁厚偏差", "碳当量", "冲击功", "屈服强度", "镀锌", "坡口", "焊脚", "计算厚度", "外观质量", "焊接检验", "规范图", "附图", "插图", "示意图", "构造图", "断面图", "铝合金", "热影响区", "HAZ", "折减系数", "电偶腐蚀", "压杆稳定", "屈曲", "踩踏"];
     private readonly Func<string, LocalKnowledgeSearchResponse> _search;
     private readonly ILlmService _model;
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly UnifiedEngineeringKnowledgePackage? _engineeringIndex;
+    private readonly IWebKnowledgeFallbackService? _webFallback;
+    private readonly bool _enableWebFallback;
 
     public AutomaticKnowledgeChatService(Func<string, LocalKnowledgeSearchResponse> search, ILlmService model,
-        UnifiedEngineeringKnowledgePackage? engineeringIndex = null)
-    { _search = search; _model = model; _engineeringIndex = engineeringIndex; }
+        UnifiedEngineeringKnowledgePackage? engineeringIndex = null,
+        IWebKnowledgeFallbackService? webFallback = null, bool enableWebFallback = false)
+    {
+        _search = search;
+        _model = model;
+        _engineeringIndex = engineeringIndex;
+        _webFallback = webFallback;
+        _enableWebFallback = enableWebFallback;
+    }
 
     public static AutomaticChatPlan Plan(string question, IReadOnlyList<ConversationMessage> history, string? previousTopic = null)
     {
@@ -111,7 +125,7 @@ public sealed class AutomaticKnowledgeChatService
         if (prompt.Length > LocalKnowledgeChatService.MaxPromptCharacters)
             throw new InvalidOperationException("本轮上下文超过长度预算；未发送。");
         KnowledgeDisclosureGuard.Register(prompt, selected.Sources, plan.Context);
-        return new(plan, new(prompt, selected.Sources), status);
+        return new(plan, new(prompt, selected.Sources), status) { LocalHitCount = hits.Count };
     }
 
     public async Task<LocalKnowledgeChatResult> AnswerAsync(string question,
@@ -119,22 +133,58 @@ public sealed class AutomaticKnowledgeChatService
     {
         var prepared = await PrepareAsync(question, history, cancellationToken, previousTopic);
         cancellationToken.ThrowIfCancellationRequested();
+        if (LocalKnowledgeChatService.LocalOnlyExtracts(prepared.Request) is { } extracts) return extracts;
+
+        KnowledgeDisclosureGuard.Validate(prepared.Request.Prompt);
         if (prepared.Plan.NeedsEvidence && prepared.Request.Sources.Count == 0)
         {
-            KnowledgeDisclosureGuard.Validate(prepared.Request.Prompt);
+            var index = _engineeringIndex;
+            var canSearch = _enableWebFallback && _webFallback is not null &&
+                !WebKnowledgeFallbackService.IsDisabled && prepared.LocalHitCount == 0;
+            if (canSearch && index is null)
+                index = await Task.Run(() => new UnifiedEngineeringKnowledgeService()
+                    .Query(prepared.Plan.RetrievalQuery, topK: 1), cancellationToken);
+            if (index is { HitCount: > 0 })
+            {
+                var facts = index.Hits.Where(h => h.StoreId != "standards")
+                    .OrderByDescending(h => h.StoreId is "functional_modules" or "simulation_knowledge")
+                    .DistinctBy(h => h.StoreId).Take(3)
+                    .Select(h => $"**{h.Title}**\n{h.Snippet}\n来源 · {h.Provenance}").ToArray();
+                if (facts.Length > 0)
+                    return new LocalKnowledgeChatResult(string.Join("\n\n", facts),
+                        "本地工程记录仅适用于所列条件，尚无可直接引用的规范结论。", [], [], [])
+                    { KnowledgeSourceKind = KnowledgeOrigin.Local, KnowledgeSourceBadge = KnowledgeOrigin.LocalBadge };
+            }
+            // A retrieval error, a disabled store, and a candidate filtered by the
+            // evidence budget are not proof that every local source missed.
+            if (canSearch && index is { HitCount: 0, UnavailableStores.Count: 0 } &&
+                UnifiedEngineeringKnowledgeService.StoreIds.All(id => index.Stores.Contains(id) &&
+                    index.StoreCounts.TryGetValue(id, out var count) && count == 0))
+            {
+                var web = await TryWebAnswerAsync(question, cancellationToken);
+                if (web is not null) return web;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
             const string insufficiencyAnswer = "现有资料不足，暂不能给出可靠的设计判断或推荐数值。请先说明要设计或校核的构件，以及已知的使用工况；不需要先知道规范编号。";
             return new LocalKnowledgeChatResult(insufficiencyAnswer,
                 "未找到可引用的本地依据，本轮未调用模型。", [], [], [])
             {
+                KnowledgeSourceKind = index?.HitCount > 0 ? KnowledgeOrigin.Local : "",
+                KnowledgeSourceBadge = index?.HitCount > 0 ? KnowledgeOrigin.LocalBadge : "",
                 UserProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, question),
                 AnswerProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, insufficiencyAnswer)
             };
         }
 
-        KnowledgeDisclosureGuard.Validate(prepared.Request.Prompt);
         var answer = await _model.AnswerFromLocalKnowledgeAsync(prepared.Request.Prompt, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        var mapped = LocalKnowledgeChatService.CompleteAnswer(prepared.Request, answer);
+        var local = prepared.Request.Sources.Count > 0 && prepared.Request.Sources.All(s => s.Source.FromVerifiedMarkdown);
+        var mapped = LocalKnowledgeChatService.CompleteAnswer(prepared.Request, answer) with
+        {
+            ModelInvoked = true,
+            KnowledgeSourceKind = local ? KnowledgeOrigin.Local : "",
+            KnowledgeSourceBadge = local ? KnowledgeOrigin.LocalBadge : ""
+        };
         if (prepared.Plan.NeedsEvidence && (mapped.CitedIds.Count == 0 || mapped.InvalidIds.Count > 0))
             return mapped with
             {
@@ -147,5 +197,35 @@ public sealed class AutomaticKnowledgeChatService
             UserProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, question),
             AnswerProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, answer)
         };
+    }
+
+    private async Task<LocalKnowledgeChatResult?> TryWebAnswerAsync(string question, CancellationToken cancellationToken)
+    {
+        // Only the current public terms may travel. Never send the plan, prompt, history or hits.
+        var query = WebKnowledgeFallbackService.SanitizeQuery(question);
+        if (query.Length == 0 || WebKnowledgeFallbackService.IsDisabled) return null;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            var found = await _webFallback!.SearchAsync(query, deadline.Token).WaitAsync(deadline.Token);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!found.Success || deadline.IsCancellationRequested || WebKnowledgeFallbackService.IsDisabled) return null;
+            var sources = WebKnowledgeFallbackService.FilterHits(found.Hits);
+            if (sources.Count == 0) return null;
+            var references = sources.Select((h, i) => $"**{i + 1}. {h.Title}**（{h.Domain}）\n{h.Snippet}\n{h.Url}");
+            var answer = $"本地知识库未收录可引用的依据。以下是“{query}”的公开资料摘要，请核对原文的版本和适用工况。\n\n" +
+                string.Join("\n\n", references) + "\n\n" + KnowledgeOrigin.WebNotice;
+            return new LocalKnowledgeChatResult(answer, "未调用模型，公开资料待工程师复核。", [], [], [])
+            {
+                KnowledgeSourceKind = KnowledgeOrigin.Web, KnowledgeSourceBadge = KnowledgeOrigin.WebBadge,
+                WebSources = sources
+            };
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
+        {
+            // Provider failures are not evidence. Avoid propagating provider text to UI or model history.
+            return null;
+        }
     }
 }

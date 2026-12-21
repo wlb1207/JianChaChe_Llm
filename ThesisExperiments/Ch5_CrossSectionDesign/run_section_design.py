@@ -28,7 +28,7 @@ def analysis_spec(design, figures=False):
                     "custom_outer_flat_mm", "topology_tag") if key in design})
 
 
-def main():
+def main(argv=None, *, original=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["cad", "apdl", "validate"])
     parser.add_argument("--footprint", action="store_true")
@@ -36,10 +36,11 @@ def main():
     parser.add_argument("--spec", type=Path, required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--modal", action="store_true", help="Calibrated evaluation includes modal analysis")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", args.tag):
         parser.error("Invalid run folder name")
-    original = args.spec.read_bytes()
+    if original is None:
+        original = args.spec.read_bytes()
     request = json.loads(original)
     from profile_confirmation import Incomplete, refusal
     drawing = "source_kind" in request or "confirmation" in request

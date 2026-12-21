@@ -702,8 +702,30 @@ if (args.Contains("--live-shared-crosssection", StringComparer.Ordinal))
     return;
 }
 
+await Wave4BKnowledgeChecks.RunAsync();
+if (args.SequenceEqual(new[] { "--wave4b-kb" })) return;
+
 var workspaceRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks", Guid.NewGuid().ToString("N"));
+// Keep the full workspace, portability and whitelist checks on isolated files
+// when production CAD paths may not even be probed. Only the disposable test
+// output's own appsettings copy is configured, before auto-discovery can run.
+var isolatedCad = Environment.GetEnvironmentVariable("JC_RAG_ISOLATED_CAD") == "1";
+if (isolatedCad)
+{
+    var seed = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(AppConfigLoader.GetConfigPath()))!.AsObject();
+    seed["SolidWorksWorkspace"] = JsonSerializer.SerializeToNode(new SolidWorksWorkspaceOptions
+    {
+        ModelRootPath = workspaceRoot,
+        InitialModelFolder = Directory.CreateDirectory(Path.Combine(workspaceRoot, "initial")).FullName,
+        WorkingModelFolder = Path.Combine(workspaceRoot, "working"),
+        AssemblyFileName = "test.SLDASM"
+    });
+    File.WriteAllText(AppConfigLoader.GetConfigPath(), seed.ToJsonString());
+}
 var settings = AppConfigLoader.LoadSettings();
+if (isolatedCad)
+    Require(settings.SolidWorksWorkspace.InitialModelFolder == Path.Combine(workspaceRoot, "initial"),
+        "The isolated CAD workspace was not resolved exactly.");
 var configuredLlmOptions = JsonSerializer.Deserialize<LlmOptions>(JsonSerializer.Serialize(settings.Llm))!;
 var configuredInitialModelFolder = settings.SolidWorksWorkspace?.InitialModelFolder ?? string.Empty;
 settings.Llm.Mode = "Mock";
@@ -1705,7 +1727,7 @@ try
     var dynamicSearch = kbSearch.Search("Q/SL-2026 超长悬臂检查车 折线法兰 磁粉复检");
     Require(!dynamicSearch.HasError &&
         dynamicSearch.Hits.Any(h => h.SourceDocument == "Dynamic_Test_Pack/custom_boundary_note.md" &&
-                                    h.Standard == "Q/SL-2026"),
+                                    h.Standard == "Q/SL-2026" && !h.FromVerifiedMarkdown),
         "Dynamically dropped Markdown pack was not auto-discovered and indexed at runtime.");
 }
 finally
@@ -1889,7 +1911,7 @@ Require(dashV0.ModelCodeBadge.Contains("不可伸缩单层桥梁检查车", Stri
     dashV0.LowerChord.SpecText == "70×70×5 mm" &&
     !dashV0.UpperChord.HasWarning &&
     dashV0.RedlineItems.Any(r => r.Contains("18.4 mm", StringComparison.Ordinal)) &&
-    dashV0.KbStatusText == "8 本规范已挂载（51 项）" &&
+    dashV0.KbStatusText == "9 本规范已挂载（54 项）" &&
     dashV0.ScenarioCards.Count == 4 &&
     vm3.PreviewVehicleLinkageDiagramCommand.CanExecute(null) &&
     vm3.PreviewVehicleDeflectionDiagramCommand.CanExecute(null),
@@ -1912,23 +1934,18 @@ Require(vm3.ChatMessages[0].IsSystemWelcomeAnchor &&
     vm3.ChatMessages[0].Text.Contains("JC-GD-NG", StringComparison.Ordinal),
     "Welcome anchor message missing IsSystemWelcomeAnchor flag or clear vehicle naming: " + vm3.ChatMessages[0].Text);
 
-// Clicking/sending Scenario Card 1 on fresh V0 switches to chat stream + compact context bar + collapsible briefing
-// AND MUST invoke the LLM (never hijacked by local static material catalog!)
+// Clicking/sending Scenario Card 1 on fresh V0 enters the new-bridge section
+// workflow and keeps the four-step canvas visible.
 var llmRequestsBeforeCard1 = llm.DesignRequests.Count;
 var card1Reply = await SendAsync(vm3, cardConsult.Prompt);
-Require(llm.DesignRequests.Count == llmRequestsBeforeCard1 + 1 &&
+Require(llm.DesignRequests.Count == llmRequestsBeforeCard1 &&
     !card1Reply.Text.Contains("整车分部位可选材料配置与预设方案", StringComparison.Ordinal) &&
     !vm3.ShowWelcomeDashboard && vm3.ShowChatMessageStream &&
-    vm3.ShowCompactChatContextBar && !vm3.ShowExpandedInlineBriefing &&
-    vm3.CompactChatContextText.Contains("不可伸缩单层桥梁检查车", StringComparison.Ordinal) &&
-    vm3.CompactChatContextText.Contains("上/下弦 70×70×5 mm", StringComparison.Ordinal) &&
-    !vm3.CompactChatContextText.Contains("本规范已挂载", StringComparison.Ordinal) &&
-    vm3.CompactChatContextTooltip.Contains("本规范已挂载", StringComparison.Ordinal) &&
-    (llm.LastOptions?.RuntimeContextSummary?.Contains("表34", StringComparison.Ordinal) ?? false) &&
-    (llm.LastOptions?.RuntimeContextSummary?.Contains("JT/T 1430-2022", StringComparison.Ordinal) ?? false) &&
+    vm3.IsDesignCanvasOpen && vm3.IsCanvasDefinition &&
+    card1Reply.SourceKind == "LocalEngine" &&
     dashV0.ScenarioCards[1].Tag == "SolidWorks 建模与材质" &&
     dashV0.ScenarioCards[3].Tag == "ANSYS 四维仿真",
-    $"Scenario Card 1 was hijacked or failed to invoke LLM cleanly (llmDelta={llm.DesignRequests.Count - llmRequestsBeforeCard1}): {card1Reply.Text}");
+    $"Scenario Card 1 did not enter the section workflow (llmDelta={llm.DesignRequests.Count - llmRequestsBeforeCard1}): {card1Reply.Text}");
 
 vm3.ToggleChatBriefingCommand.Execute(null);
 Require(vm3.ShowExpandedInlineBriefing && vm3.BriefingToggleButtonText.Contains("收起", StringComparison.Ordinal),
@@ -2727,7 +2744,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             "WorkspacePathResolver failed to discover out-of-tree sibling repo 初始模型 folder: " + discoveredOutOfTree);
 
         // Verify real official build output path on this PC resolves real InitialModelFolder!
-        var realOfficialBase = @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows";
+        var realOfficialBase = isolatedCad ? outOfTreeBin : @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows";
         if (Directory.Exists(realOfficialBase))
         {
             var discoveredReal = (string?)discoverInitialMethod.Invoke(null, [@"总装配\总装配体.SLDASM", new[] { realOfficialBase }]);
@@ -3336,7 +3353,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             uiVm.QuickPrompts.Any(p => p.Contains("载重", StringComparison.Ordinal)) &&
             uiVm.QuickPrompts.Any(p => p.Contains("ANSYS", StringComparison.Ordinal)) &&
             uiVm.QuickPrompts.All(p => !p.Contains("5 域", StringComparison.Ordinal)) &&
-            uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("整车", StringComparison.Ordinal) &&
+            uiVm.WelcomeDashboard.ScenarioCards[0].Title.Contains("新桥梁断面", StringComparison.Ordinal) &&
+            uiVm.WelcomeDashboard.ScenarioCards[0].Tag == "跨断面智能设计" &&
             !uiVm.WelcomeDashboard.ScenarioCards[1].Description.Contains("22 件", StringComparison.Ordinal) &&
             !uiVm.WelcomeDashboard.ScenarioCards[3].Description.Contains("哈希校验", StringComparison.Ordinal),
         "Module D workbench UI QuickPrompts or ScenarioCards still contain developer jargon or missed full-vehicle upgrade.");
@@ -3559,6 +3577,12 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 {
     var wlDoc = FiveDomainCadWhitelistLoader.Load();
     var realMasterDir = configuredInitialModelFolder;
+    if (isolatedCad)
+    {
+        Require(realMasterDir == workspaceOptions.InitialModelFolder && Directory.Exists(realMasterDir),
+            "The isolated whitelist must have a fixture root.");
+        Console.WriteLine("CAD path audit uses the isolated whitelist fixtures and sibling installation layout.");
+    }
     if (!string.IsNullOrWhiteSpace(realMasterDir) && Directory.Exists(realMasterDir))
     {
         var missingMaster = new List<string>();
@@ -3684,7 +3708,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Stage 1E S07 ANSYS portal/guardrail coupling verification failed: " + s07SimReply.Text);
 
     try { Directory.Delete(eTempRoot, recursive: true); } catch { }
-    Console.WriteLine("PASS Stage 1E: Real 初始模型 71-part path audit, G5 Portal stiffener linkage, G7 guardrail & G8 flange actuators, double-linkage S07 & ANSYS portal coupling");
+    Console.WriteLine("PASS Stage 1E: " + (isolatedCad ? "isolated CAD whitelist fixture audit" : "Real 初始模型 71-part path audit") +
+        ", G5 Portal stiffener linkage, G7 guardrail & G8 flange actuators, double-linkage S07 & ANSYS portal coupling");
 }
 
 // =========================================================================
@@ -7099,7 +7124,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var s18Vm = new MainViewModel(s18VmLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
             new LlmOptions { Mode = "Cloud", Model = "gpt-6.1-sol", TimeoutSeconds = 180 }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s18Store);
 
-        var s18Card1Reply = await SendAsync(s18Vm, s18Vm.WelcomeDashboard.ScenarioCards[0].Prompt);
+        var s18MainPrompt = s18Vm.QuickPrompts[0];
+        var s18Card1Reply = await SendAsync(s18Vm, s18MainPrompt);
         Require(capturedRuntimeCtx18 is not null &&
                 capturedRuntimeCtx18.Contains("6061-T6", StringComparison.Ordinal) &&
                 capturedRuntimeCtx18.Contains("走道花纹板：3003", StringComparison.Ordinal) &&
@@ -7113,7 +7139,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             $"Stage 18.5a ReplyOnlyMode completion left stale StatusMessage='{s18Vm.StatusMessage}'.");
 
         s18VmLlm.AsyncDesignWithOptionsHandler = (_, _, _) => throw new TimeoutException("云端请求超时");
-        var s18TimeoutReply = await SendAsync(s18Vm, s18Vm.WelcomeDashboard.ScenarioCards[0].Prompt);
+        var s18TimeoutReply = await SendAsync(s18Vm, s18MainPrompt);
         Require(s18TimeoutReply.SourceKind == "LocalEngine" &&
                 s18TimeoutReply.SourceBadgeText == "⚙️ 云端超时兜底" &&
                 s18TimeoutReply.Text.Contains("响应超时", StringComparison.Ordinal) &&
@@ -7416,14 +7442,16 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 //           GB 50429-2007 Aluminum KB Pack, 4 Intelligent Loops, LHS DOE & UI
 // =========================================================================
 {
-    // 20.1 Multi-Standard KB Packs including GB 50429-2007 & GB_T_DRAWING_SPEC (8 packs / 51 rules) + DisclosureGuard E2E
+    // 20.1 Multi-Standard KB Packs including GB 50429-2007 & GB_T_DRAWING_SPEC (9 packs / 54 rules) + DisclosureGuard E2E
     var kbLoader20 = new KnowledgeBaseLoader();
     Require(kbLoader20.TryLoadAllKnowledgeDocuments(out var allDocs20, out var packs20, out _, out var kbErr20),
         "Stage 20.1 KnowledgeBaseLoader failed: " + kbErr20);
-    Require(packs20.Count == 8 && packs20.Sum(p => p.RuleCount) == 51 &&
+    Require(packs20.Count == 9 && packs20.Sum(p => p.RuleCount) == 54 &&
+            allDocs20.Count(d => d.MarkdownLoaded && !d.IsLooseMarkdown) == 54 &&
+            packs20.Any(p => p.PackId == "GB_4053_2_2009" && p.RuleCount == 3) &&
             packs20.Any(p => p.PackId == "GB_50429_2007" && p.RuleCount == 4) &&
             packs20.Any(p => p.PackId == "GB_T_DRAWING_SPEC" && p.RuleCount == 4),
-        $"Stage 20.1 expected 8 packs / 51 rules including GB_50429_2007 (4) & GB_T_DRAWING_SPEC (4), got {packs20.Count} packs / {packs20.Sum(p => p.RuleCount)} rules.");
+        $"Stage 20.1 expected 9 packs / 54 rules including GB_50429_2007 (4) & GB_T_DRAWING_SPEC (4), got {packs20.Count} packs / {packs20.Sum(p => p.RuleCount)} rules.");
 
     var alKbReply = await SendAsync(vm3, "按 GB 50429-2007，6061-T6 铝合金焊接热影响区 HAZ 折减系数是多少？");
     Require(alKbReply.LocalSources.Any(s =>
@@ -7436,6 +7464,12 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             s.Source.SourceDocument == "GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md" ||
             s.Source.SourceDocument == "GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md"),
         "Stage 20.1c GB_T_DRAWING_SPEC engineering drawing query failed RAG retrieval or DisclosureGuard: " + drawKbReply.Text);
+
+    var ladderReply = await SendAsync(vm3, "GB 4053.2-2009 钢斜梯优选倾角和踏步公式有什么要求？");
+    Require(ladderReply.KnowledgeSourceKind == "LocalVerified" && ladderReply.KnowledgeSourceBadge == "本地已校验知识库" &&
+            ladderReply.LocalSources.Any(s => s.Source.ChunkId == "gb_4053_2_2009-rule-0001") &&
+            ladderReply.Text.Contains("30°–35°") && ladderReply.WebSources.Count == 0,
+        "Stage 20.1d local-only ladder standard, citation and badge");
 
     // 20.2 Isolated SQLite 10-table creation, foundational auto-seeding, calibration & local run backfill
     var s20Temp = Path.Combine(Path.GetTempPath(), "sanliu-s20-db-" + Guid.NewGuid().ToString("N")[..8]);
@@ -7839,7 +7873,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         try { Directory.Delete(s20Temp, recursive: true); } catch { }
     }
 
-    Console.WriteLine("PASS Stage 20 Tier-A SQLite 10-Table Experience DB, GB 50429-2007 (7 Packs/47 Rules), Fingerprint Cache, IDW Surrogate Calibration, CBR Retrieval, ReAct Memory, CSV Export, LHS DOE & Database Center UI");
+    Console.WriteLine("PASS Stage 20 Tier-A SQLite 10-Table Experience DB, GB 4053.2-2009 (9 Packs/54 Rules), Fingerprint Cache, IDW Surrogate Calibration, CBR Retrieval, ReAct Memory, CSV Export, LHS DOE & Database Center UI");
 }
 
 // =========================================================================
@@ -9323,7 +9357,8 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
                 var app = new LlmWpfPrototype.App();
                 app.InitializeComponent();
             }
-            var win = new LlmWpfPrototype.MainWindow();
+            var win = LlmWpfPrototype.MainWindow.CreateOfflinePreview(
+                Path.Combine(Path.GetTempPath(), "sanliu-stage25-" + Guid.NewGuid().ToString("N")));
             var mvm = (MainViewModel)win.DataContext;
 
             mvm.ToggleCrossSectionPanelCommand.Execute(null);
@@ -9335,9 +9370,20 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
                     mvm.CsBridgePolyPoints.Count >= 6 && mvm.CsCarOuterPoints.Count >= 6,
                 $"Stage 25.2 Test-1A preset canvas/selection failed: N1={mvm.CsSelectedN1}, N2={mvm.CsSelectedN2}, bridgePts={mvm.CsBridgePolyPoints.Count}");
 
+            var selectedRow = mvm.CrossSectionCandidates.Single(row => row.Candidate.N1 == 4 && row.Candidate.N2 == 6);
+            Require(selectedRow.ConfigLabel == "(4, 6)" && selectedRow.DisplayConfigLabel == "中跨4节·斜臂6节" &&
+                    mvm.CsSectionSpecLine.StartsWith("当前方案：中跨4节·斜臂6节 · 主弦") &&
+                    mvm.CsCanvasCaption.StartsWith("全宽") && mvm.CsCanvasCaption.Contains("净距") &&
+                    !mvm.CsCanvasCaption.Contains("概念预览") && mvm.CsConceptPreviewBadgeText.Length == 0,
+                "Stage 25.2 candidate display, shared specification, or mother preview label failed.");
+
             mvm.LoadCrossSectionPresetCommand.Execute("Test-2");
             Require(mvm.CsVerdictTitle.Contains("INFEASIBLE_IN_TEMPLATE", StringComparison.Ordinal) && mvm.CsHasConflictMarker,
                 "Stage 25.3 Test-2 template rejection or conflict marker failed: " + mvm.CsVerdictTitle);
+            var rejectedLayout = $"中跨{mvm.CsSelectedN1}节·斜臂{mvm.CsSelectedN2}节";
+            Require(mvm.CsSectionSpecLine.StartsWith($"待修正组合：{rejectedLayout} · 主弦") &&
+                    mvm.CsCanvasCaption.StartsWith("全宽") && mvm.CsCanvasCaption.Contains("红点为最大干涉"),
+                "Stage 25.3 rejected candidates must keep the readable layout and conflict marker.");
 
             mvm.LoadCrossSectionPresetCommand.Execute("Test-1B");
             mvm.CsChordB = 80m;
@@ -9402,7 +9448,7 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
             var analyticGap = Math.Abs((8800 - 3148.3) * armDy - (5150 - 1302.6) * armDx) / double.Hypot(armDx, armDy);
             Require(Math.Abs(scopeVm.CrossSectionCandidates[0].Candidate.MinClearanceMm - analyticGap) < 1e-6 &&
                     scopeVm.CsVerdictDetail.Contains(analyticGap.ToString("0.0") + "mm") &&
-                    scopeVm.CsCanvasCaption.Contains(20.96.ToString("0.00") + "m"),
+                    scopeVm.CsCanvasCaption.Contains(20.96.ToString("0.00") + " m"),
                 "Stage 25 numeric units/precision in clearance and overall width are incorrect.");
             CaptureDrawer("01-full-4200");
 

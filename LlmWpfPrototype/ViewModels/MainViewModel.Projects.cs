@@ -1072,7 +1072,7 @@ public sealed partial class MainViewModel
             if (ApplyMaterialSwitchToProject(target, parsed, out var reply, out var actions))
             {
                 SyncMaterialDraftFromActiveProject();
-                IsMaterialConfigPanelExpanded = false;
+                if (IsMaterialConfigPanelExpanded) ShowDesignStep(2);
                 if (stayedOnWelcome)
                 {
                     StatusMessage = $"已更新整车用材方案：{preset.Name}（首页三维模型、指标与红线已同步更新）";
@@ -1146,7 +1146,7 @@ public sealed partial class MainViewModel
             if (ApplyMaterialSwitchToProject(target, parsed, out var reply, out var actions))
             {
                 SyncMaterialDraftFromActiveProject();
-                IsMaterialConfigPanelExpanded = false;
+                if (IsMaterialConfigPanelExpanded) ShowDesignStep(2);
                 if (stayedOnWelcome)
                 {
                     StatusMessage = $"已应用分部位自定义材料：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(target.FiveDomainState)}（首页三维模型、指标与红线已同步更新）";
@@ -1959,7 +1959,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CurrentProjectWorkspaceSummary));
         OnPropertyChanged(nameof(CurrentLogScopeSummary));
         RefreshReleaseDeliveryHud();
-        if (!IsParameterWorkbenchExpanded)
+        if (!IsParameterWorkbenchExpanded && !_draftPrepared)
         {
             SyncParameterDraftFromActiveProject();
         }

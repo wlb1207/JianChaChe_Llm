@@ -223,7 +223,7 @@ def audit_case(plan: dict, *, submit=False, reread=False) -> dict:
         raise ValueError("Rectangular section ordering")
     saved = folder / "wave3b_rotational_audit.json"
     if fresh or reread or submit and not saved.is_file():
-        with solver_execution_lock(RUNS_ROOT):
+        with solver_execution_lock(RUNS_ROOT, read_only=not submit):
             rotation = rotational_rst_audit(folder, plan["design"])
         if saved.is_file():
             if record_hash(read_json(saved)) != record_hash(json.loads(json.dumps(rotation, allow_nan=False))):
@@ -395,7 +395,7 @@ def verify_revision(snapshot, candidate, before, after, baseline_case, revised_c
                 or read_json(folder / "analysis.json") != plan["settings"]):
             raise ValueError("Revised case is not bound to mapped geometry, supports and loads")
     # First exclude stale revised cases. Then verify the baseline from its own binary, never a caller verdict.
-    with solver_execution_lock(RUNS_ROOT):
+    with solver_execution_lock(RUNS_ROOT, read_only=not execute_solver):
         rotation = rotational_rst_audit(base, snapshot)
     if base.parent.name == STUDY and record_hash(read_json(base / "wave3b_rotational_audit.json")) != record_hash(
             json.loads(json.dumps(rotation, allow_nan=False))):

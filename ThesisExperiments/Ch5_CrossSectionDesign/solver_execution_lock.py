@@ -19,11 +19,18 @@ def check_cancelled():
 
 
 @contextmanager
-def solver_execution_lock(root):
+def solver_execution_lock(root, *, read_only=False):
     root = Path(root)
-    root.mkdir(parents=True, exist_ok=True)
-    with (root / ".shared_mapdl_execution.lock").open("a+b") as handle:
-        if handle.tell() == 0:
+    path = root / ".shared_mapdl_execution.lock"
+    # A sealed RST readback takes the same exclusive byte lock as a solver
+    # without requesting write access, creating a directory or seeding a file.
+    if read_only:
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError("Missing established solver lock for read-only replay")
+    else:
+        root.mkdir(parents=True, exist_ok=True)
+    with path.open("rb" if read_only else "a+b") as handle:
+        if not read_only and handle.tell() == 0:
             handle.write(b"0")
             handle.flush()
         start = time.monotonic()

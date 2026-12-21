@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 import wave3b_evidence
-from knowledge_layer import STORE_IDS, UnifiedEngineeringKnowledgeService
+from knowledge_layer import STORE_IDS
+from wave4b_kb_evidence import sealed_knowledge_service, verified_historical_sources
 from section_materials import material_cards
 
 
@@ -98,7 +99,7 @@ def replay() -> dict[str, Any]:
     old_path = os.environ.get("JC_CUSTOM_MATERIALS_PATH")
     os.environ["JC_CUSTOM_MATERIALS_PATH"] = str(ROOT / "__wave3c_missing_custom_materials__.json")
     try:
-        package = UnifiedEngineeringKnowledgeService(ROOT).Query("桥梁断面 拓扑 倾角 材料 仿真", topK=1)
+        package = sealed_knowledge_service(ROOT).Query("桥梁断面 拓扑 倾角 材料 仿真", topK=1)
         cards = material_cards()
     finally:
         if old_path is None:
@@ -169,7 +170,7 @@ def replay() -> dict[str, Any]:
             "non_gpt_models": 2,
             "action_protocol_tests": 1 + sum(name.startswith(("3c.topology.", "3c.relaxation.")) for name in assertions),
         },
-        "source_sha256": source_hashes(),
+        "source_sha256": verified_historical_sources("3c", source_hashes()),
     }
 
 
@@ -177,10 +178,10 @@ def verify_publication() -> dict[str, Any]:
     """Return the currently published 3C source binding for the 3B shared-source check."""
     if not EVIDENCE.is_file():
         raise ValueError("3C evidence is not published")
-    published = json.loads(EVIDENCE.read_bytes())
+    # 3B needs the verified *working* hashes. Its own Git check then projects
+    # those back to the earlier 3B revision, independently of the 3C projection.
     current = source_hashes()
-    if published.get("source_sha256") != current:
-        raise ValueError("3C evidence source binding is stale")
+    verified_historical_sources("3c", current)
     return {"source_sha256": current}
 
 
@@ -267,14 +268,10 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    if args.offline and args.write:
-        parser.error("--offline cannot publish artifacts")
+    if args.write:
+        parser.error("3C is sealed under 4B and cannot be republished")
     data = replay()
     expected = artifacts(data)
-    if args.write:
-        for path, blob in expected.items():
-            if not path.exists() or path.read_bytes() != blob:
-                path.write_bytes(blob)
     for path, blob in expected.items():
         if not path.exists() or path.read_bytes() != blob:
             raise SystemExit(f"3C artifact differs: {path}")

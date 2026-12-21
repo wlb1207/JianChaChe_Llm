@@ -12,6 +12,14 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args is ["--render-wave4b", var directory])
+        {
+            base.OnStartup(e);
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Environment.SetEnvironmentVariable("JC_DISABLE_WEB_FALLBACK", "1");
+            _ = RenderMainWindowAsync(directory, designCanvas: true);
+            return;
+        }
         Directory.CreateDirectory(LogDirectory);
         WriteStartupInfo("应用启动开始。");
 
@@ -108,18 +116,39 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private async Task RenderMainWindowAsync(string directory)
+    private sealed class PreviewNetworkMeter : System.Diagnostics.Tracing.EventListener
+    {
+        internal int Requests;
+        protected override void OnEventSourceCreated(System.Diagnostics.Tracing.EventSource source)
+        {
+            if (source.Name == "System.Net.Http") EnableEvents(source, System.Diagnostics.Tracing.EventLevel.Informational);
+        }
+        protected override void OnEventWritten(System.Diagnostics.Tracing.EventWrittenEventArgs e)
+        {
+            if (e.EventName == "RequestStart") Interlocked.Increment(ref Requests);
+        }
+    }
+
+    private async Task RenderMainWindowAsync(string directory, bool designCanvas = false)
     {
         try
         {
+            using var meter = new PreviewNetworkMeter();
             var isolated = Path.Combine(directory, "preview", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(isolated);
             Environment.SetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH", Path.Combine(isolated, "custom-materials.json"));
             Services.Database.EngineeringDatabaseService.AmbientOverrideForTests =
                 new(Path.Combine(isolated, "engineering.db"), autoSeedOnInit: false);
             var window = LlmWpfPrototype.MainWindow.CreateOfflinePreview(isolated);
-            await window.RenderVerification(directory);
+            var angles = await window.RenderVerification(directory, designCanvas);
             window.Close();
+            if (meter.Requests != 0) throw new InvalidOperationException("离屏绘制出现网络请求。");
+            if (designCanvas)
+                File.WriteAllText(Path.Combine(directory, "render.json"), System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    http = meter.Requests, mode = "Mock", width = 1920, height = 1200, pages = 5, angle_views = 2 * angles.Count, angles,
+                    web_fallback_disabled = true, engineering_release = false, whole_vehicle_verified = false
+                }));
             Shutdown(0);
         }
         catch (Exception ex)

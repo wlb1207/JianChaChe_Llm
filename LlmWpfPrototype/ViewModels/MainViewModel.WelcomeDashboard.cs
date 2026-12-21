@@ -613,16 +613,10 @@ public sealed partial class MainViewModel
         bool isApdlConfigured,
         bool isApdlRunning)
     {
-        var isIterated = active is not null && active.CurrentVersionNumber > 0;
-
-        // 左上：设计方案评估（整车多目标结构设计，覆盖提载/提刚/减重/严寒耐蚀，用户无需记零件名或毫米数）
-        var consultTitle = isIterated ? "延续当前版本开展整车多目标优化" : "整车多目标结构方案设计";
-        var consultDesc = isIterated
-            ? $"结合当前 {active!.VersionTag} 实时截面（上 {upper.SpecText} / 下 {lower.SpecText}），输出提载/提刚/减重梯度方案与边界分析"
-            : "直接提工程目标（提载升级 / 提刚抗风 / 轻量化减重 / 严寒沿海耐蚀），自动匹配规范红线与整车零干涉优化方案";
-        var consultPrompt = isIterated
-            ? $"结合我当前模型 {active!.VersionTag}（上弦杆 {upper.SpecText} mm、下弦杆 {lower.SpecText} mm），下一步兼顾刚度、强度与重量的整车优化怎么改更稳妥？有哪些结构边界与反事实排除建议？"
-            : "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？";
+        // 左上：从新桥梁断面进入检查车智能设计主线。
+        var consultTitle = "按新桥梁断面智能设计检查车";
+        var consultDesc = "直接说桥宽、底板、梁高、既有轨距和载重。缺参数会先追问，条件齐全后给出断面初筛与候选构型。";
+        var consultPrompt = "有一座新桥箱梁，桥面总宽 18 米，底板宽 7.4 米，梁高 3.4 米，既有轨距 4.2 米，额定载重 2 吨，帮我设计检查车。若参数不足请先追问，并给出断面初筛方案。";
 
         // 右上：SolidWorks 三维协同（整车 8 大结构域联动改模 + 全车材质与总重/质心回写）
         var cadTitle = isModelOpened ? "执行三维联动改模与材质总重同步" : "打开当前 SolidWorks 工作模型";
@@ -646,7 +640,7 @@ public sealed partial class MainViewModel
         return
         [
             new WelcomeScenarioCardItem(
-                Tag: "多目标结构设计",
+                Tag: "跨断面智能设计",
                 TagBackgroundHex: "#FFE0F2FE",
                 TagForegroundHex: "#FF0369A1",
                 Title: consultTitle,

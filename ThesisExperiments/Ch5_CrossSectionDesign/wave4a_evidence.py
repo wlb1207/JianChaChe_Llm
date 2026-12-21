@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import wave4a_ablation_runner as runner
+from wave4b_kb_evidence import verified_historical_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
@@ -39,7 +40,8 @@ def path_sha256(path: Path) -> str:
 
 
 def source_hashes() -> dict[str, str]:
-    return {relative: path_sha256(ROOT / relative) for relative in NEW_SOURCES if (ROOT / relative).is_file()}
+    current = {relative: path_sha256(ROOT / relative) for relative in NEW_SOURCES}
+    return verified_historical_sources("4a", current)
 
 
 def artifact_info(paths: list[str] | tuple[str, ...], overrides: dict[str, bytes] | None = None) -> list[dict[str, Any]]:
@@ -252,6 +254,8 @@ if (-not (Test-Path -LiteralPath $part2 -PathType Leaf)) {{
 
 
 def build_artifacts(*, write: bool = False) -> dict[Path, bytes]:
+    if write:
+        raise ValueError("4A is sealed under 4B and cannot be republished")
     ledger = runner.run_all(generate_plot=False)
     figure_blobs = runner.render_figures(ledger["A1"], ledger["A2"], ledger["A3"], ledger["A4"])
     ledger["figures"] = {name: {"bytes": len(blob), "sha256": digest(blob)}
@@ -280,10 +284,6 @@ def build_artifacts(*, write: bool = False) -> dict[Path, bytes]:
     evidence_blob = canonical(evidence)
     artifacts: dict[Path, bytes] = {EVIDENCE: evidence_blob, LEDGER: ledger_blob, REPORT: report_blob}
     artifacts.update({path: overrides[str(path)] for path in figure_paths})
-    if write:
-        for path, blob in artifacts.items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(blob)
     return artifacts
 
 

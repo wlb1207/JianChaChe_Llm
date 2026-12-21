@@ -356,7 +356,8 @@ public sealed partial class MainViewModel
         string? sourceUserInput = null,
         IReadOnlyList<LocalKnowledgeFigureItem>? contextualFigures = null,
         string? sourceBadgeText = null,
-        string? sourceKind = null)
+        string? sourceKind = null,
+        LocalKnowledgeChatResult? knowledge = null)
     {
         if (string.IsNullOrWhiteSpace(text) || task is { SuppressCancelNotice: true })
         {
@@ -402,6 +403,9 @@ public sealed partial class MainViewModel
                 RoleDisplay = roleDisplay,
                 SourceBadgeText = resolvedBadgeText,
                 SourceKind = resolvedSourceKind,
+                KnowledgeSourceKind = knowledge?.KnowledgeSourceKind ?? string.Empty,
+                KnowledgeSourceBadge = knowledge?.KnowledgeSourceBadge ?? string.Empty,
+                WebSources = knowledge?.WebSources.ToList() ?? [],
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalSources = localSources ?? [],
@@ -421,6 +425,9 @@ public sealed partial class MainViewModel
                 RoleDisplay = roleDisplay,
                 SourceBadgeText = resolvedBadgeText,
                 SourceKind = resolvedSourceKind,
+                KnowledgeSourceKind = knowledge?.KnowledgeSourceKind ?? string.Empty,
+                KnowledgeSourceBadge = knowledge?.KnowledgeSourceBadge ?? string.Empty,
+                WebSources = knowledge?.WebSources.ToList() ?? [],
                 Text = text,
                 IsLocalKnowledgeReply = isLocalKnowledge,
                 LocalCitationStatus = localCitationStatus ?? string.Empty,

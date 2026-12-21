@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LlmWpfPrototype;
+using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
@@ -276,6 +277,112 @@ internal static partial class Probe
             &&actual.Budget is {EvaluationsUsed:1,RevisionsUsed:1},"3b.review.bound-rst");
     }
 
+    static async Task Wave4BKnowledgeRegression()
+    {
+        var root = Path.GetFullPath(Path.Combine(
+            Path.GetDirectoryName(CrossSectionClosedLoopBridgeService.DefaultParametricApdlScript)!, "..", ".."));
+        var service = new UnifiedEngineeringKnowledgeService(root, includeUserData: false);
+        var rows = service.Inventory();
+        Require(rows.Keys.SequenceEqual(UnifiedEngineeringKnowledgeService.StoreIds) && rows.Count == 6 &&
+            rows["standards"].Length == 54 && rows["cases"].Length == 46 &&
+            rows["functional_modules"].Length >= 12 && rows["simulation_knowledge"].Length >= 12,
+            "4b.knowledge.six-stores");
+        Require(rows["cases"].Count(h => h.Provenance.StartsWith("CLEAN_0A_3A")) == 42 &&
+            rows["cases"].All(h => !h.SourceId.Contains("legacy") && !h.Title.Contains("QUARANTINED") &&
+                !h.Snippet.Contains("QUARANTINED")), "4b.knowledge.quarantine");
+        var isolatedNames = new[] { "Phase2_G4000_N45", "Phase2_G4400_N45", "Phase2_G5000_N55", "Phase2_P0_G2900_N34" };
+        Require(rows["mother_vehicle"].Count(h => h.Provenance.StartsWith("cad_verified_domain / design SHA-256")) == 14 &&
+            !rows.Values.SelectMany(group => group).Any(h => isolatedNames.Contains(h.SourceId.Split('#')[^1],
+                StringComparer.OrdinalIgnoreCase)), "4b.knowledge.no-legacy-copy-ids");
+        Require(rows["standards"].Count(h => h.SourceId.Contains("GB_T_DRAWING_SPEC/")) == 4 &&
+            rows["standards"].Count(h => h.SourceId.Contains("GB_4053_2_2009/")) == 3,
+            "4b.knowledge.new-packs");
+        var queries = new[] { "门架 H150 轨距", "610 mm 非对称斜臂", "K_BRACE", "FRXFR", "X_BRACE",
+            "钢斜梯倾角", "扶手载荷", "踏步", "制图 剖视图", "P16 踩踏 40/25/15 mm", "PI-GP OOD 95% UCB",
+            "Wall6 Partial6", "5052-H32 铝板", "三维旋转净空", "Goodman 角点", "气凝胶隔热规范" };
+        // Use the actual Python service in a fresh -B process, with no desktop DB or custom cards.
+        var info = new ProcessStartInfo
+        {
+            FileName = Environment.GetEnvironmentVariable("JC_ANSYS_PYTHON") ??
+                @"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe",
+            WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardInput = true, RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8, StandardInputEncoding = new System.Text.UTF8Encoding(false),
+            StandardErrorEncoding = System.Text.Encoding.UTF8
+        };
+        foreach (var arg in new[] { "-B", "-X", "utf8", "-c",
+            "import sys,json;sys.path.insert(0,'ThesisExperiments/Ch5_CrossSectionDesign');" +
+            "from knowledge_layer import UnifiedEngineeringKnowledgeService;" +
+            "s=UnifiedEngineeringKnowledgeService(include_user_data=False);" +
+            "print(json.dumps(dict(rows=s.inventory(),hits=[s.Query(q,topK=3)['hits'] for q in json.load(sys.stdin)])))" })
+            info.ArgumentList.Add(arg);
+        using var probe = Process.Start(info) ?? throw new InvalidOperationException("Python probe unavailable");
+        var stdout = probe.StandardOutput.ReadToEndAsync();
+        var stderr = probe.StandardError.ReadToEndAsync();
+        await probe.StandardInput.WriteAsync(JsonSerializer.Serialize(queries));
+        probe.StandardInput.Close();
+        await probe.WaitForExitAsync();
+        Require(probe.ExitCode == 0 && string.IsNullOrWhiteSpace(await stderr), "4b.knowledge.python-offline");
+        using var py = JsonDocument.Parse(await stdout);
+        var inventory = py.RootElement.GetProperty("rows");
+        foreach (var (store, actual) in rows)
+        {
+            var expected = inventory.GetProperty(store).Deserialize<UnifiedEngineeringKnowledgeHit[]>()!;
+            var unequal = actual.Zip(expected).FirstOrDefault(pair => pair.First != pair.Second);
+            Require(actual.SequenceEqual(expected), $"4b.inventory.{store}.{actual.Length}.{unequal.First?.SourceId}");
+        }
+        var answers = py.RootElement.GetProperty("hits");
+        for (var i = 0; i < queries.Length; i++)
+        {
+            var actual = service.Query(queries[i]);
+            var expected = answers[i].Deserialize<UnifiedEngineeringKnowledgeHit[]>()!;
+            Require(actual.UnavailableStores.Count == 0 && actual.Hits.SequenceEqual(expected), $"4b.query.parity.{i}");
+        }
+        Require(service.Query(queries[^1]).HitCount == 0, "4b.knowledge.true-miss");
+    }
+
+    static void RenderKnowledgeBadges(MainWindow main)
+    {
+        // Instantiate the real chat template without modifying anyone's active conversation.
+        var chat = (ItemsControl)main.FindName("ChatItemsControl");
+        var local = new ChatMessage { RoleDisplay = "AI", SourceKind = "LocalEngine", SourceBadgeText = "⚙️ 本地规范知识库",
+            KnowledgeSourceKind = KnowledgeOrigin.Local, KnowledgeSourceBadge = KnowledgeOrigin.LocalBadge,
+            Text = "钢斜梯优选倾角为 30°–35°。同一梯段踏步高和踏步宽应保持一致，出图前请核签原文。",
+            LocalCitationStatus = "GB 4053.2-2009 第 4.2.1–4.2.3 条", IsLocalKnowledgeReply = true };
+        var web = new ChatMessage { RoleDisplay = "AI", SourceKind = "LocalEngine", SourceBadgeText = "⚙️ 公开资料检索",
+            KnowledgeSourceKind = KnowledgeOrigin.Web, KnowledgeSourceBadge = KnowledgeOrigin.WebBadge,
+            Text = "以下为离线演示来源，实际使用时请核对原文的版本和适用工况。\n\n" +
+                "**1. 隔热材料测试方法**（example.org）\nhttps://example.org/reference\n\n" + KnowledgeOrigin.WebNotice,
+            LocalCitationStatus = "未调用模型，公开资料待工程师复核。", IsLocalKnowledgeReply = true,
+            WebSources = [new("隔热材料测试方法", "https://example.org/reference", "离线演示", "example.org")] };
+        foreach (var width in new[] { 960, 620 })
+        {
+            var items = new ItemsControl { ItemTemplate = chat.ItemTemplate, ItemsSource = new[] { local, web } };
+            var frame = new Border { Width = width, Padding = new Thickness(18), Background = Brushes.White, Child = items };
+            frame.Measure(new Size(width, double.PositiveInfinity));
+            frame.Arrange(new Rect(frame.DesiredSize));
+            frame.UpdateLayout();
+            for (var i = 0; i < 2; i++)
+            {
+                var container = items.ItemContainerGenerator.ContainerFromIndex(i);
+                var pill = Field<Border>(container, "KnowledgeSourcePill");
+                var text = (TextBlock)pill.Child;
+                var bubble = Field<Border>(container, "Bubble");
+                var bounds = pill.TransformToAncestor(bubble).TransformBounds(new Rect(pill.RenderSize));
+                Require(pill.Visibility == Visibility.Visible && text.Text == (i == 0 ? KnowledgeOrigin.LocalBadge : KnowledgeOrigin.WebBadge)
+                    && pill.Background.ToString() == (i == 0 ? "#FFECFDF5" : "#FFFFFBEB")
+                    && bounds.Left >= 0 && bounds.Right <= bubble.ActualWidth && bounds.Bottom <= bubble.ActualHeight
+                    && text.ActualWidth > 0 && text.ActualHeight >= text.FontSize, $"4b.pill.{width}.{i}");
+            }
+            var bitmap = new RenderTargetBitmap(width * 2, (int)Math.Ceiling(frame.ActualHeight * 2), 192, 192, PixelFormats.Pbgra32);
+            bitmap.Render(frame);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var output = File.Create(Path.Combine(Output, $"wave4b-knowledge-{width}.png"));
+            encoder.Save(output);
+        }
+    }
+
     static async Task Wave3CRegression()
     {
         var package = new UnifiedEngineeringKnowledgeService().Query("桥梁断面 拓扑 倾角 材料 仿真", topK: 1);
@@ -367,9 +474,10 @@ internal static partial class Probe
             VehicleMaterialCatalogService.ResetCache();
         }
 
-        var main = new MainWindow();
+        var main = MainWindow.CreateOfflinePreview(Path.Combine(Output, "main-window-3c"));
         try
         {
+            RenderKnowledgeBadges(main);
             var viewModel = (MainViewModel)main.DataContext!;
             Require(viewModel.WelcomeDashboard.ScenarioCards.Count == 4, "3c.welcome.scenario-card-count");
             Require(viewModel.ChatMessages.All(message =>
@@ -386,20 +494,22 @@ internal static partial class Probe
             // Check the untouched initial selection before exercising either mode.
             Require(viewModel.CsAngleModes.Contains(viewModel.CsAngleMode) &&
                 viewModel.CsAngleMode == viewModel.CsAngleModes[0] && selector.SelectedIndex == 0 &&
-                !viewModel.CsIsCustomAngleMode && !slider.IsEnabled && slider.Value == 32,
+                !viewModel.CsIsCustomAngleMode && slider.IsEnabled && slider.Value == 32 &&
+                slider.TickFrequency == .5 && slider.IsSnapToTickEnabled,
                 "3c.angle-mode.selected-item");
             selector.SetCurrentValue(ComboBox.SelectedIndexProperty, 1);
             await Dispatcher.Yield(DispatcherPriority.DataBind);
             slider.SetCurrentValue(Slider.ValueProperty, 37.5);
-            var continuous = viewModel.CsIsCustomAngleMode && slider.IsEnabled && !slider.IsSnapToTickEnabled &&
+            var continuous = viewModel.CsIsCustomAngleMode && slider.IsEnabled && slider.IsSnapToTickEnabled &&
                 slider.Minimum == 30 && slider.Maximum == 45 && viewModel.CsArmAngleDeg == 37.5;
             selector.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
             await Dispatcher.Yield(DispatcherPriority.DataBind);
+            Require(continuous && slider.IsEnabled && slider.Value == 32 && viewModel.CsArmAngleDeg == 32 &&
+                viewModel.CsAngleSemanticText == "标准母型倾角 32° · 支持完整仿真与 SolidWorks 原生三维重建",
+                "3c.angle.standard-mother-copy");
             viewModel.CsBraceTopology = "X_BRACE";
-            Require(continuous && !slider.IsEnabled && slider.Value == 32 && viewModel.CsArmAngleDeg == 32 &&
-                viewModel.CsAngleSemanticText.Contains("32°", StringComparison.Ordinal) &&
-                viewModel.CsAngleSemanticText.Contains("31.8908°", StringComparison.Ordinal),
-                "3c.angle.32-vs-31.8908");
+            Require(viewModel.CsAngleSemanticText.StartsWith("概念倾角 32°") && !viewModel.CsCanRunCadRebuild,
+                "4b.ui.angle.nonstandard-brace-stays-concept");
             viewModel.IsCrossSectionBusy = true;
             var busy = viewModel.CsBudgetLockBgHex == "#FFFFFBEB";
             viewModel.IsCrossSectionBusy = false;
@@ -461,7 +571,9 @@ internal static partial class Probe
     {
         CleanPiGpRegression();
         await Wave3BClosedLoopRegression();
+        await Wave4BKnowledgeRegression();
         await Wave3CRegression();
+        await Wave4BDesignCanvasRegression();
         await Wait(()=>Application.Current.MainWindow is SectionLabWindow,"app.native.section");
         var lab=(SectionLabWindow)Application.Current.MainWindow;
         Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");
@@ -771,7 +883,8 @@ internal static partial class Probe
         var target=Path.Combine(expected,"LlmWpfPrototype.dll");
         Require(Hash(product)==Hash(target),"app.hash");
         Require(SolveOne==(actual!=null),"solver.opt.in.only");
-        File.WriteAllText(Path.Combine(Output,SolveOne?"real_test.json":"tested.json"),JsonSerializer.Serialize(new{tests=Tests,host=Hash(target),http=offlineRequests,inMemoryMock=mockCount,httpEvents=meter.Http,saved,regressionFixture,actual,
+        File.WriteAllText(Path.Combine(Output,SolveOne?"real_test.json":"tested.json"),JsonSerializer.Serialize(new{tests=Tests,stage2Assertions=Tests.Count(n=>n.StartsWith("4b.ui.", StringComparison.Ordinal)),
+            engineering_release=false,whole_vehicle_verified=false,host=Hash(target),http=offlineRequests,inMemoryMock=mockCount,httpEvents=meter.Http,saved,regressionFixture,actual,
             command="--section-lab",loaded="App / SectionLabWindow / BridgeFigure",originalMainWindowLoaded=true,release=false}));
     }
     private static async Task VerifyArchiveStartup(Counter meter)
@@ -844,6 +957,8 @@ internal static partial class Probe
     [STAThread] static int Main(string[] args)
     {
         Directory.CreateDirectory(Output);
+        Environment.SetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH", Path.Combine(Output, "materials.json"));
+        EngineeringDatabaseService.AmbientOverrideForTests = new(Path.Combine(Output, "ui.db"), autoSeedOnInit: false);
         void Fail(Exception ex)=>File.WriteAllText(Path.Combine(Output,"error.txt"),ex.ToString());
         try{
             bool lookup=CheckWlb && args.SequenceEqual(new[]{"--archive-results"});

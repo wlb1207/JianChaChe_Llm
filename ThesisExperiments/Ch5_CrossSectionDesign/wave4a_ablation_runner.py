@@ -16,7 +16,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable
@@ -92,18 +91,20 @@ def _custom_material_card():
             "allowableComboCMpa": round(500.0 / 1.22, 1),
             "allowedZones": ["Truss", "Portal", "Guardrail", "WalkwayPlate"],
             "isWeldable": True}
+    # Preserve W09's actual file-based material load without mutating TEMP.
+    # Compare the fixture with the deterministic original card on every use.
+    path = LAB / "fixtures/wave4a/custom-materials.json"
+    if path.read_bytes() != json.dumps({"materials": [card]}, ensure_ascii=False).encode("utf-8"):
+        raise ValueError("Wave 4A W09 material fixture changed")
     old = os.environ.get("JC_CUSTOM_MATERIALS_PATH")
-    with tempfile.TemporaryDirectory(prefix="wave4a_custom_") as directory:
-        path = Path(directory) / "custom-materials.json"
-        path.write_text(json.dumps({"materials": [card]}, ensure_ascii=False), encoding="utf-8")
-        os.environ["JC_CUSTOM_MATERIALS_PATH"] = str(path)
-        try:
-            yield card, path
-        finally:
-            if old is None:
-                os.environ.pop("JC_CUSTOM_MATERIALS_PATH", None)
-            else:
-                os.environ["JC_CUSTOM_MATERIALS_PATH"] = old
+    os.environ["JC_CUSTOM_MATERIALS_PATH"] = str(path)
+    try:
+        yield card, path
+    finally:
+        if old is None:
+            os.environ.pop("JC_CUSTOM_MATERIALS_PATH", None)
+        else:
+            os.environ["JC_CUSTOM_MATERIALS_PATH"] = old
 
 
 def _custom_sample(clean: list[dict[str, str]]) -> dict[str, Any]:
@@ -289,9 +290,9 @@ def _controller_summary(tasks: list[dict[str, Any]], controller: str, clean: lis
 
 
 def run_a1(tasks: list[dict[str, Any]], clean: list[dict[str, str]]) -> dict[str, Any]:
-    from knowledge_layer import UnifiedEngineeringKnowledgeService
+    from wave4b_kb_evidence import sealed_knowledge_service
     archive = _archive_status()
-    service = UnifiedEngineeringKnowledgeService(ROOT)
+    service = sealed_knowledge_service(ROOT)
     controllers = [_controller_summary(tasks, name, clean, archive, service)
                    for name in ("protocol_gated", "no_gate_greedy", "no_kb_rule")]
     gated = controllers[0]
@@ -364,8 +365,8 @@ def _knowledge_variant(tasks: list[dict[str, Any]], variant: str, service: Any,
 
 
 def run_a2(tasks: list[dict[str, Any]]) -> dict[str, Any]:
-    from knowledge_layer import UnifiedEngineeringKnowledgeService
-    service = UnifiedEngineeringKnowledgeService(ROOT)
+    from wave4b_kb_evidence import sealed_knowledge_service
+    service = sealed_knowledge_service(ROOT)
     variants = [_knowledge_variant(tasks, "full_6_stores", service),
                 _knowledge_variant(tasks, "no_kb", service)]
     variants.extend(_knowledge_variant(tasks, "leave_one_out", service, store) for store in STORE_IDS)

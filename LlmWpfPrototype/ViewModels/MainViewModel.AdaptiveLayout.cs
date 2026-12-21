@@ -9,6 +9,7 @@ public sealed partial class MainViewModel
     private string _csWingRootText = "450";
     private string _csWingTipText = "250";
     private string _csAdaptiveText = string.Empty;
+    private string _csDefinitionFeedback = string.Empty;
     private string _csAdaptiveState = string.Empty;
     private string _csAdaptiveTrace = string.Empty;
     private bool _csAdaptiveSelection;
@@ -39,6 +40,8 @@ public sealed partial class MainViewModel
     public bool CsHasAdaptiveText => !string.IsNullOrWhiteSpace(CsAdaptiveText) && CsAdaptiveText != CsVerdictDetail;
     public string CsAdaptiveState { get => _csAdaptiveState; private set => SetProperty(ref _csAdaptiveState, value); }
     public string CsAdaptiveTrace { get => _csAdaptiveTrace; private set => SetProperty(ref _csAdaptiveTrace, value); }
+    public string CsDefinitionFeedback { get => _csDefinitionFeedback; private set => SetProperty(ref _csDefinitionFeedback, value); }
+    public bool HasCsDefinitionFeedback => !string.IsNullOrWhiteSpace(CsDefinitionFeedback);
     public AsyncRelayCommand AdaptCrossSectionCommand { get; private set; } = null!;
     public AsyncRelayCommand AdaptAndBuildCrossSectionCommand { get; private set; } = null!;
 
@@ -47,6 +50,7 @@ public sealed partial class MainViewModel
         NewCrossSectionCommand = new RelayCommand(() =>
         {
             if (IsCrossSectionBusy) return;
+            ResetSectionDialogue();
             _csDecisionMemory = new DesignRequirementMemory();
             _csHardLocks = [];
             _csFieldStates = new Dictionary<string, CrossSectionFieldState>();
@@ -67,6 +71,8 @@ public sealed partial class MainViewModel
             ClearAdaptiveVerdict();
             NotifyCrossSectionProvenanceChanged();
             CsRepairStatusText = "";
+            CsDefinitionFeedback = "已清空为新断面，请在左侧对话描述桥梁条件或展开下方手动填写。";
+            OnPropertyChanged(nameof(HasCsDefinitionFeedback));
             SolveCrossSectionCore();
         });
         AdaptCrossSectionCommand = new AsyncRelayCommand(() => AdaptCrossSectionAsync(false));
@@ -124,12 +130,14 @@ public sealed partial class MainViewModel
 
     private string? DesignScopeIssue(bool choosing)
     {
+        if (CsNeedsProfile) return "须核对多实体或折线断面的图纸、挂轨边和坐标，已拦截单箱母型。";
+        if (_scopeReference) return "请在主对话中确认检修范围，例如“全断面检修”。";
         if (_csDecisionMemory.SectionOutsideScope)
             return "目前仅支持单层不可伸缩式检查车的对称断面，不能将此任务自动换成对称模板。";
         if (_csDecisionMemory.LayoutAmbiguous)
             return "同一需求给出了互相冲突的节数，请明确中跨和斜臂各自的节数。";
         if (_csDecisionMemory.LastText is null && CsPromptText.Trim() != _csLastParsedText.Trim())
-            return "自然语言内容已改变，请点击解析新需求，再按任务条件选型。";
+            return "自然语言内容已改变，请在主对话中重新说明断面需求。";
         if (ReadDimension(CsMinGapText) is null || ReadDimension(CsMaxReachText) is null)
             return "请用 mm 填写正数的净距下限与检修距离上限。";
         if (MissingSectionDimensions() is string missing)
@@ -140,7 +148,7 @@ public sealed partial class MainViewModel
         }
         if (_csDecisionMemory.LastText is not null &&
             (_csDecisionMemory.Project != ActiveProject?.Id || _csDecisionMemory.LastText != CsPromptText))
-            return "项目或原文已切换，请重新解析需求，或更新当前需求。";
+            return "项目或原文已切换，请在主对话中重新说明断面需求。";
         if (_csDecisionMemory.ConfirmLanding) return "请补充实际驻车落点、翻板开度与支承记录。";
         if (_csDecisionMemory.PendingPortal) return "请补充固定侧门架最小安装余量与单位。";
         if (_csLockedSpec is not null && SectionLockKey() != _csLockedSpec) return "截面已锁定，请恢复原规格或修改锁定条件。";
@@ -161,7 +169,7 @@ public sealed partial class MainViewModel
     private object AdaptiveRequest() => new
     {
         design = CrossSectionClosedLoopBridgeService.DesignPayload(BuildBridgeInputFromFields(),
-            CsSelectedN1, CsSelectedN2, CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T, ActiveProject?.FiveDomainState),
+            CsSelectedN1, CsSelectedN2, CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T, SectionMaterials()),
         hard_locks = _csHardLocks,
         locked_n1 = _csDecisionMemory.LockedN1, locked_n2 = _csDecisionMemory.LockedN2,
         objective = _csDecisionMemory.Objective, fixed_min_mm = _csDecisionMemory.PortalMinimum,
@@ -289,6 +297,9 @@ public sealed partial class MainViewModel
             CrossSectionCandidates.Add(chosen);
             foreach (var candidate in other) CrossSectionCandidates.Add(candidate);
             SelectCrossSectionCandidateCommand.Execute(chosen);
+            CsDefinitionFeedback = "已完成断面选型，已切换到第 ② 步构型与选材。";
+            OnPropertyChanged(nameof(HasCsDefinitionFeedback));
+            ShowDesignStep(2);
             var count = root.GetProperty("geometry_pairs").GetInt32();
             var eligible = root.GetProperty("auto_pairs").GetInt32();
             var heights = root.GetProperty("by_height").GetArrayLength();

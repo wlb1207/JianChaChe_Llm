@@ -1,0 +1,358 @@
+{
+  "additional_baseline_bindings": {
+    "LlmWpfPrototype/BridgeFigure.cs": {
+      "git_blob_sha256": "d92fab958212aa7b7f5fb3036d737169e3c56c1a74f680561eef2b40c7d2a01a",
+      "working_sha256": "81f0dce813925585fffdca6ebefd0647eec0dfbbbf2208c8e4a0595be45c726c"
+    },
+    "LlmWpfPrototype/KnowledgeBase/knowledge_base_manifest.json": {
+      "git_blob_sha256": "9c0f9114e2ed40f557db07757444eccc2283657a2647e607e8f4bbaf92f47bf6",
+      "working_sha256": "8b858f24ff8dfdcfe9fdf90dede6e8125b8b3de97f7241f8d684a93ced7566cf"
+    },
+    "LlmWpfPrototype/Services/Rag/KnowledgeBaseLoader.cs": {
+      "git_blob_sha256": "b6419c1c4658f65bac99f6c2944a21dfc7ec87757ad888f4954a4557af600985",
+      "working_sha256": "c55d16f8f0c5f113892218cdc25fd1fd5c5d786bd14ae05403afe4adef449832"
+    },
+    "LlmWpfPrototype/ViewModels/MainViewModel.AdaptiveLayout.cs": {
+      "git_blob_sha256": "27a38b13999260732e2cf3c00be1dbfeca62df10cc618aa92b1ce8bc4a9332df",
+      "working_sha256": "f925c1a11c66ae4c13a155b0f770bd07fddb1365db6d5a1bb937c5609cb744b9"
+    },
+    "LlmWpfPrototype/ViewModels/MainViewModel.Projects.cs": {
+      "git_blob_sha256": "c65bba4e4db79b6ae56a94109fa9fe21c70a835418890f28740e7c85859a6728",
+      "working_sha256": "a4ee0d06bb5cd4b4b932f3ceddd1429eb52f911f2877139be50af8e38b19eccf"
+    },
+    "Tests/RagEntryChecks/Program.cs": {
+      "git_blob_sha256": "9caac56d6c2f027ed116a1b8f065cd961ee74b2167d8ebbce06f8a7cb67e9e65",
+      "working_sha256": "39035218ed936e2277f3ed4cb56d0ff2fcceeb7c7ac619e33f7ba68aac023a38"
+    },
+    "ThesisExperiments/Ch5_CrossSectionDesign/design_contract.py": {
+      "git_blob_sha256": "baad28b1ed8588a8272abdbe39026deaf39d4aa623e7d67bf6a9935b37a970bf",
+      "working_sha256": "f9ca3d6395d14e604dfb0ec218aa6bd58cb6aa1ba3580fc6f4da52e554b0ace3"
+    },
+    "ThesisExperiments/Ch5_CrossSectionDesign/run_section_design.py": {
+      "git_blob_sha256": "ff30ddecdab969fd51c68e5a8ae16efe2f2752f8ce5cc2ba0e5a3a6f19847b88",
+      "working_sha256": "9a981484d4cfff780136bec590d6a44ef1e334a079f981d8da2d92cbe324f0e2"
+    },
+    "ThesisExperiments/Ch5_CrossSectionDesign/solver_execution_lock.py": {
+      "git_blob_sha256": "9e7569d59fbce087e77ab62cb9ada3d3d555ca8e540f8998f32a46bd18d24ad2",
+      "working_sha256": "817fb8f4cc2dee654363fe2e5f1f346042ff85dee1026c32bcc0b77832d846a0"
+    }
+  },
+  "baseline_3c_evidence_sha256": "8a5acddbb20154cf0128cf7ebe6e96b21d7dcb8dfcbfc5f5ce3264899fd11008",
+  "baseline_4a_evidence_sha256": "f84a7253e5735a2ec2c5f020ee1ae324a1ce593ca8572c11ea42f4be23d318d1",
+  "baseline_bindings": {
+    "3c": {
+      "evidence_sha256": "8a5acddbb20154cf0128cf7ebe6e96b21d7dcb8dfcbfc5f5ce3264899fd11008",
+      "original_source_map_sha256": "73e102d4ad85b5aaa8d34b350cec2df3ab204370202753aefe3480a66c3eac9f",
+      "shared_files": {
+        "LlmWpfPrototype/App.xaml.cs": {
+          "historical_sha256": "b166191b3c95a2e86b80c2350409850f967f0d13fa721d2dd117c512ab031f1b",
+          "working_sha256": "c7b12177270ce4677d5acb0b677fbc8f57b8334efdad9e479a8019472f8254e6"
+        },
+        "LlmWpfPrototype/MainWindow.xaml": {
+          "historical_sha256": "c6b7f5057981dc8976219ba4c36f8141f0daccf43f9dac53f5f240cca9ecf0d5",
+          "working_sha256": "ff07c98a60a6508bdfbce7b422a290408c0cf07c7968e19c22b10a75e6e3d5eb"
+        },
+        "LlmWpfPrototype/MainWindow.xaml.cs": {
+          "historical_sha256": "e4607a40394ac474afda8b903681ebfc282888c5f22bb5b068e5c43dce78fd8c",
+          "working_sha256": "f258b607abf3eea6c4bb505eb5f6bd52dbb08ccc7644d6468a860fe5325c8940"
+        },
+        "LlmWpfPrototype/Services/Design/CrossSectionClosedLoopBridgeService.cs": {
+          "historical_sha256": "583147484182839a9b6cf6f5ae2caf71ecc470fc7ad7335b1d97c2782b22814b",
+          "working_sha256": "593eda5091a96f63dd715eca30e6d84d30755a0f45cdb9e8125ab76da1fb3d44"
+        },
+        "LlmWpfPrototype/Services/Knowledge/UnifiedEngineeringKnowledgeService.cs": {
+          "historical_sha256": "4b6328efaa223d18ab0338364e505d9f19496f1c089169af981b7bccbb76bf61",
+          "working_sha256": "7c6f924075d57e6b21f1c2eacc74782decaca70f41ec8636d40377c1b6f60ca4"
+        },
+        "LlmWpfPrototype/Services/Rag/AutomaticKnowledgeChatService.cs": {
+          "historical_sha256": "16dc61465bd084bf6521a522cf11966205f181015e60311d79b3ece15e3dabb6",
+          "working_sha256": "83e9bb003ad7db1bf600a92b36dd0339566fce01d45b36e684b0036a28ccf06c"
+        },
+        "LlmWpfPrototype/ViewModels/MainViewModel.CrossSection.cs": {
+          "historical_sha256": "eb3048b4d782c565516207e68a8ed53cdb13cbbc511631e43e50ab36c4567b84",
+          "working_sha256": "703c44c275e71acfa74a6492ac31a0be96c0448116d59afd9254830a8f9fcaeb"
+        },
+        "LlmWpfPrototype/ViewModels/MainViewModel.LocalKnowledge.cs": {
+          "historical_sha256": "c1aad2de557a0481292d0b7bbb0da7dbfc60da06f928cdb36cb509075aa74fe4",
+          "working_sha256": "356e96d2f48a16402b77695e119c1a04bcf1641509deb7c409da2f9cdbfa0d80"
+        },
+        "LlmWpfPrototype/ViewModels/MainViewModel.UnifiedKnowledge.cs": {
+          "historical_sha256": "c6099a6e240bf4ff1705120e971e72748a55f9e552120f0aef50074a86b582db",
+          "working_sha256": "de7d16b5b409d6d612db8ed362702c86eebbea59bec173745e4a8b248493a399"
+        },
+        "LlmWpfPrototype/ViewModels/MainViewModel.cs": {
+          "historical_sha256": "17fe1c34c2257b703cf472263df52e48ee90276888d4e05219e591362b9a9ef6",
+          "working_sha256": "c56194d0e23888d7aa80f3ac829346b65359bd7973839cc8c63cabb30fb59297"
+        },
+        "Tests/PairedV3Checks/Check.cs": {
+          "historical_sha256": "f291d16e7c04acd8dd413127fd05d42d315b6083fcad9ddb83478378e5bdd14d",
+          "working_sha256": "7fc9ffc3d20e4340c6a62db3a208021fb1bf90a0daad38a17b5084530e8fb5d0"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/build_parametric_apdl.py": {
+          "historical_sha256": "3e57d69c784675471ab0680ddf9e18e354d1b4d837743f334afb8f430592f551",
+          "working_sha256": "e400861a7562a970516f862e64d063a9ac4243e1a594bbc3b3e933c891b5812a"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/dynamic_case_registry.py": {
+          "historical_sha256": "2cd7e35b812442e725b3ffff72da2f405ac357c52b5524ca4c1c1623360701b1",
+          "working_sha256": "0407c0391e34249ddd6f5849f07bbf4a45d2bd1d8ddd972650c985a37557fc05"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/knowledge_layer.py": {
+          "historical_sha256": "a2efd7fe95b6cb595d5de77064e4b7a0167e92595d10596f6e5e694bb220ea0f",
+          "working_sha256": "6ee1dd2ca3942aab719c55caa847f4ae9bc07feebd4a21b96c1416f188ffaf6a"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_evidence.py": {
+          "historical_sha256": "56f721a7f9201fa964dd7cc597c38337c79357d5dd5b7ec02f868e398cffe0cd",
+          "working_sha256": "4763ea1167c5e9833f8a14350f034c566f5602a4ac367d3b2c3b37fb9af392f4"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/wave3b_closed_loop.py": {
+          "historical_sha256": "19ec1f023f36bdeca87cc9850c40c507433fd8a6bb3fda2e2384857bf6e3cff1",
+          "working_sha256": "2aa23caa82fed25bfee1718caf4d0a51900560454ecfa8b4a3b6bba121f6e668"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/wave3c_evidence.py": {
+          "historical_sha256": "ae2ef5f1fff284e1a64469b0eb84f4ba3d5bfbc719df92f0b604beeb14714b1d",
+          "working_sha256": "3a657cdab06f00bba9ecbafb297e6f549bb9ace0c8c78c0f3d095360068ec5b6"
+        }
+      },
+      "source_count": 45
+    },
+    "4a": {
+      "evidence_sha256": "f84a7253e5735a2ec2c5f020ee1ae324a1ce593ca8572c11ea42f4be23d318d1",
+      "original_source_map_sha256": "f0c0ef8bcfbf35a6f2e8032f1ad46141b162f27eebb0e93b213dd0c7c59dfa2b",
+      "shared_files": {
+        "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_ablation_runner.py": {
+          "historical_sha256": "9b078a03cac62b6794dff4d054279be7e36ae8927448992e9a45fd931d273bac",
+          "working_sha256": "8f9a8d7aae2bd68af510473c1e40120b564b17f1e69f0db2688a52f635d9fce7"
+        },
+        "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_evidence.py": {
+          "historical_sha256": "8fb87e24bc795faeeb7adaca3a0692e9753ab67b4f6c1f4df2dc260dcca23762",
+          "working_sha256": "05623a88d3f5a15a85d4cf69248cb4d891df875787ff073b56380ba97f898f75"
+        }
+      },
+      "source_count": 6
+    }
+  },
+  "baseline_head": "0baa6bf03b29ad371df08e081ce5df0258dbee03",
+  "catalog_counts": {
+    "functional_modules": 12,
+    "mother_vehicle": 8,
+    "parameter_constraints": 6,
+    "simulation_knowledge": 14
+  },
+  "catalog_sha256": "52c7548aec010a0846663147243602b70c72cd289c0cae74bb3ff3f1eda15337",
+  "design_canvas": {
+    "engineering_release": false,
+    "macro_generation_only": true,
+    "paired_checks": "Tests/PairedV3Checks/Wave4BDesignCanvasChecks.cs",
+    "python_tests": [
+      "test_4a_material_replay_uses_original_bytes_without_temp_files",
+      "test_clean_gate_routes_the_same_frozen_request_without_solving",
+      "test_cli_requires_sha_exact_angle_mode_and_brace",
+      "test_custom_32_is_not_locked_or_native",
+      "test_mother_keeps_original_normalization_and_macro",
+      "test_prior_replay_rejects_stale_bytes_and_never_seeds_a_lock",
+      "test_real_frames_differ_for_all_four_brace_families",
+      "test_reject_uncontrolled_or_ambiguous_geometry"
+    ],
+    "whole_vehicle_verified": false
+  },
+  "engineering_release": false,
+  "heavy_ansys_or_solidworks_started": false,
+  "http_requests": 0,
+  "inventory_scope": "bundled and sealed sources only, excluding desktop SQLite and custom materials",
+  "isolation": {
+    "clean": 42,
+    "quarantined": 217,
+    "quarantined_leak_count": 0,
+    "repair_controls": 4
+  },
+  "knowledge_stores": [
+    "standards",
+    "cases",
+    "mother_vehicle",
+    "parameter_constraints",
+    "functional_modules",
+    "simulation_knowledge"
+  ],
+  "manifest_sha256": "8b858f24ff8dfdcfe9fdf90dede6e8125b8b3de97f7241f8d684a93ced7566cf",
+  "online_llm_called": false,
+  "pack_count": 9,
+  "physics_lock_sha256": {
+    "docs/physics_convention_lock.json": "b152010cac4c20a4a1a2f7c9c03ef48548431c9c281042cb38eda20ac0b8488c",
+    "docs/physics_convention_lock.md": "5dae4d305f34a00d983b76e2684618f017d13e447e063b89ff1e2db7d2b319a7"
+  },
+  "python_tests": [
+    "test_case_audit_and_negative_leak_probe",
+    "test_catalog_digest_mismatch_fails_closed_without_disk_changes",
+    "test_drawing_search_and_version_warning",
+    "test_full_inventory_is_independent_of_top_k",
+    "test_git_loader_and_physics_locks_must_match_their_independent_baselines",
+    "test_h150_contact_vs_proposed_gap_are_explicit",
+    "test_historical_knowledge_is_replayed_not_returned_by_default",
+    "test_ladder_pitch_formula_and_table",
+    "test_ladder_treads_and_handrails_are_distinct",
+    "test_legacy_ids_are_filtered_from_cad_and_unmarked_database_cases",
+    "test_manifest_includes_original_47_and_7_new_rules_with_real_digests",
+    "test_no_filler_rows_for_missing_topics_or_empty_subsets",
+    "test_query_ranking_topologies_and_diagnostics",
+    "test_read_only_replay_and_unpublished_edit_detection",
+    "test_shared_catalog_all_entries_are_retrievable",
+    "test_shared_sources_require_both_versions_and_exact_inventory"
+  ],
+  "quarantined_leak_count": 0,
+  "rule_count": 54,
+  "rules_per_pack": {
+    "GB_4053_2_2009": 3,
+    "GB_50017_2017": 10,
+    "GB_50429_2007": 4,
+    "GB_50661_2011": 4,
+    "GB_T_1591_2018": 3,
+    "GB_T_3811_2008": 16,
+    "GB_T_6728_2025": 4,
+    "GB_T_DRAWING_SPEC": 4,
+    "JT_T_1430_2022": 6
+  },
+  "schema": "wave4b-kb-evidence-1",
+  "source_sha256": {
+    "LlmWpfPrototype/App.xaml.cs": "c7b12177270ce4677d5acb0b677fbc8f57b8334efdad9e479a8019472f8254e6",
+    "LlmWpfPrototype/BridgeFigure.cs": "81f0dce813925585fffdca6ebefd0647eec0dfbbbf2208c8e4a0595be45c726c",
+    "LlmWpfPrototype/Config/engineering-knowledge-catalog.json": "52c7548aec010a0846663147243602b70c72cd289c0cae74bb3ff3f1eda15337",
+    "LlmWpfPrototype/Config/material-catalog.json": "d88fee3d95795f81372b8d7ff2386a6f813066ada182676c8e501c8001788fe3",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/gb_4053_2_key_rules.json": "d4dfefb212af07632d865a0d636b9bf33d0e7cd073cfbe389c175b9138215454",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/01_inclination_and_step_formula.md": "411abefc6434fbda07daa0c5af30b9c459c0a71b8b3eea41c7b9ff71ccd479d7",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/02_treads_and_slip_resistance.md": "8979311501a961fc30b8f64fec449f84a90d1cfff74d0492b957594cc575bc9a",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/03_handrails_and_loads.md": "97cb083d559752bb947bab503a6e52d9bec3b8b9871722c830efe02f4430cdf3",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/gb_50017_key_rules.json": "cdc65a24167de37b0e5d0e89a3dd236fa7c8b606efd4b8c4e74b63b21c31d053",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/01_materials_and_design_values.md": "1a15365d4582e81ba9a6dbcd98dd1d8bd03f32c72c4a9428f137f3857b57a6e0",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/02_section_width_thickness_class.md": "a8a5c9164b6416f1e59fc0603e352e8e2fd41fa0766eb47f4ae92ea3004fcc0f",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/03_deflection_and_deformation.md": "286340e455d1a214e215eb80b6ea34b960729bf1656ee5ee314f8e2510d07d7a",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/04_bending_members.md": "5c7d1599b2d008fe85f56bcd61018af77c016e6614a24e4b70cd5f200238b71d",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/05_axial_members_and_slenderness.md": "976f3dcebbbd485e109d7b20a33746bab20df7cde32579c52cd0f17b2829bfa4",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/06_beam_column_and_truss_secondary_moment.md": "416785f3f31c56f7cf4b1304e24dd42cf83407401afb51387b7ea32337dd8263",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/07_welded_connections.md": "863ef78edd9a51e78d55d52ad66cc512e3a7bbcef2d326daf5f859ea4b7d27fd",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/08_bolted_pin_flange_connections.md": "a910f2614eee3bb8bb28e7c54d97e42b21088edd73093bc5c2007ec1322c9f73",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/09_hollow_section_tube_joints.md": "cef4b596286ba7121bc9dc2aaa93db2fa5d5a34d275a8496206deb2a1c4d7c35",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/10_fatigue_brittle_and_corrosion.md": "72cbd24e8c7fee96c04dc3d399827b76c08714e7240426394b64e407bb8c3f44",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/gb_50429_key_rules.json": "1218b6fcb08606d10935cb8e19f03dfe5e3fc2ca38c5acd1b6baedf81b593072",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md": "3342c14db46f852173823ac43afe2dd59299e331d091de554f658db65b2a15c7",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/02_axial_compression_buckling_and_slenderness.md": "fd7cd8095b86338ce67eed5ce300d9353cccba79fdc7829a751e674a69c28867",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/03_bending_deflection_and_walkway_plates.md": "a76b4654c7c65e28b0cf03ba803c74f2903c978a461ef667065eded0595d8987",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md": "66ca07b53084c5e06f1461b5b0994846377b3f09bb9118087f10174ee564d4aa",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/gb_50661_key_rules.json": "22e5640167c91d6c761c6379b66ff61a6b5ddb8670e9f68871110277fc6dbf8f",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/01_weld_quality_grades_and_designations.md": "ec584f29a1b5f7a2671e7c1ef1a11116b34ed07c2ad82127699b71a98b51f061",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/02_weld_effective_throat_calculation.md": "ce9566db9c27fc39ebe314256979b8dfcd524b37da546a87aa025ee34c38e867",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/03_hollow_section_tube_joint_welds.md": "207a20904fd406c2f8444b422d573df37d49ff8a8ddaf7bc337de66bf7a67b85",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/04_fillet_size_lap_transition_and_inspection.md": "879217cd8edff1f8ac96ecfceeb6bd966c7436e4d26d1e8dffb4e22a51b2132b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/gb_t_1591_key_rules.json": "d696576c59bab94321b2f73b7dbe042f13fe76d1188717f7fb696b7810c5d9b6",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/01_grade_designation_and_chemical_composition.md": "0d6fc6f83cae6490d4e78409a04d1baa93216f9242b95434f57de2de126253c7",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/02_mechanical_properties_tensile_and_bending.md": "5e70e98c691c268b4739a963c7e8c6b0a59b8858ca0ccddc64cc13237178a1d9",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/03_impact_toughness_surface_and_inspection.md": "2a9b220887cd0b8b2325e786cd7e6a390df64ee3cdd845eab199cee477db904e",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/gb_t_3811_key_rules.json": "7cc93f0321b9dc6e55e9f65c5f113ef153eb26393472115a014104fae9c9c802",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/01_main_girder_strength.md": "3690a4a52fa78f08968947a25ccad6f833790b6767be3bb152ae738095aaaf4b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/02_main_girder_stiffness.md": "a7b8ad557bb0c9e536daa8d5bf926f1da49074e53b63af6190e3785fe97c6edb",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/03_stability_check.md": "59347bf0529f90ab51ac1ceb2e401b97516d9817c35a661547f5dc2aef06c7d4",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/04_fatigue_check.md": "366cb1149bd3169de247f436d1ea632b10e7abcdbf9be9b527e4c6083b4207f6",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/05_load_combination.md": "4ebfb64b82f771612758a4d7810e9741be637bca895e893c52619325ea4b6d5b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/06_working_class.md": "1dcebcf2d100649246aeb045a4ddf43aab177c5c662a26ee46a3efec92a2a173",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/07_allowable_stress.md": "b1d2d8a3a5bb535c1e57e10f990a6d9e69394a0cdd1036eaa276e28219cf3a0b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/08_safety_factor.md": "e5723157abf13a830c42a6784d1ccc62942802a412f76933259ddc6f893e45b3",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/09_deflection_requirement.md": "35efde5da8b4fe2393c26262183420be406b3dace99381d7160f66a64464f5fb",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/10_connection_check.md": "2aacbd2684f7c03272f055945a5b5957d3ffa0f9031533ea91af8cd4ab0fa627",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/11_overturning_wind.md": "4a09754bf0264cce6376d37387b2ab1c65022a77458b44c617397cc8c409ca4a",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/12_test_condition.md": "bfbb389a2ce492314fa0969027dbb9bfff7df24f200c1aa947f0861a586ec4f0",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/13_structural_detailing_and_minimum_thickness.md": "cd3cfae4b1c8f62faa8eb6a05fe0f199727a95ae381ae1e134fe69689dbcc197",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/14_brittle_fracture_and_steel_grade.md": "6a14e6437838032c486e67de352f8dcbb1486808fcc2ba22d525c040bc3cac82",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/15_wheel_rail_and_mechanical_parts.md": "d3b9a071e2d11d9c4edc70e2c1ff526822d038a8411a03d1b2cb6cd0a4b09842",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/16_structural_safety_clearance_and_guardrails.md": "80adb935952ce65eaa98be169a5952e415e31f763dabdf4d0baf62da97bb5469",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/gb_t_6728_key_rules.json": "21e7cbaaba46d2880807a2617a8a05bb412effdefb44dc4f0492a3feab54c48a",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/01_square_hollow_sections.md": "b4ce60f237203e1acf74245fe2a177c4b110f66fcb96a567f46db4fe3ac7e3dd",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/02_rectangular_hollow_sections.md": "232c528c8e31df37495907d1b3879ffe05e034cee942f959238b98bc7d5ad1e9",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/03_tolerances_corner_radius_and_formulas.md": "537890e96f91cce24365f2f698270128f60d8c6bd227291a141cc24505359619",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/04_material_mechanical_and_weld_quality.md": "14ee57790f4a0cf52d31f044cd7d1f243932e93694b34619f4ee136086d47f66",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/gb_t_drawing_spec_key_rules.json": "d571da8304053ef88468b867d20afb47e1db0babbb9e1cf3efa5e189dbc455ad",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/01_sheet_scale_and_lineweights.md": "8911c774340a26807a0789d9f775fa00fed3d675f46f696e68216d9fda79ab9a",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md": "e1854f5beec62af7822cc1746988d338cfbceedb6377d65a1fb32146e9abd4e3",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md": "b58efa20521ef424e3e9efd2a0c7d68ba0047d540a5a7dd15f98963b7b0f97ea",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/04_welding_tolerance_and_bom.md": "8d38b6de4c6b914427ed656a9abff628cd6fde10b8f7ebd7d59e376c45e6a40d",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/jt_t_1430_key_rules.json": "daa4f3e7af5314630f9f0c8ec229b952d7eedbd9780b1b7762f6f8d0333d32fa",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/01_classification_dimensions.md": "ac34f8e8356825784e74b983c3979ee3d3b923d5d325dc00ef3ba81e62735ea4",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/02_deflection_and_load_capacity.md": "0732207e9a0bb4e7639788b3d58b6425e44482683f76300f5ac48547f5fade29",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/03_materials_and_fasteners.md": "d1c131d22f9751dcfe1ac862abf1aeb1e1e9c9e532c53466f8782594849a70b7",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/04_electrical_and_manufacturing.md": "970d5eb200c118d5bce2f66b22e32272ca48c248e8815b48fd7b070fcda63a85",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/05_safety_requirements.md": "fcb5205e64be09bf5ffc9280135176e876a40009b96ab658a7e37933fd4c3406",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/06_test_methods_and_wind_test.md": "f977437c4042549a923a44877740458a4af2cf69f7f572eed4c4eefe803fe4a1",
+    "LlmWpfPrototype/KnowledgeBase/knowledge_base_manifest.json": "8b858f24ff8dfdcfe9fdf90dede6e8125b8b3de97f7241f8d684a93ced7566cf",
+    "LlmWpfPrototype/LlmWpfPrototype.csproj": "63046ccc0188619e33c3e37472b2e8b1e003028150fe8dc96252a925af87b2d1",
+    "LlmWpfPrototype/MainWindow.xaml": "ff07c98a60a6508bdfbce7b422a290408c0cf07c7968e19c22b10a75e6e3d5eb",
+    "LlmWpfPrototype/MainWindow.xaml.cs": "f258b607abf3eea6c4bb505eb5f6bd52dbb08ccc7644d6468a860fe5325c8940",
+    "LlmWpfPrototype/Models/ChatMessage.cs": "e711c198698d17947b849d3d32fe03c4f5b4be35f5afa7768cae917fa7d5bf6d",
+    "LlmWpfPrototype/Models/DesignProjectModels.cs": "2d10e321591fd5cba90dd7941e0cc5368d4c4eb6f6db1f606d7ca505afa32d16",
+    "LlmWpfPrototype/Presentation/BridgeSectionSchematic.cs": "a3a8229b2b025f39321c7f78e701e7a23d25a22656c3480511103991d81ab895",
+    "LlmWpfPrototype/Presentation/Vehicle3DPreviewControl.cs": "698ce9ce404494ba2f2885c932308523398b0e653cdb09af493d4beb9b87a703",
+    "LlmWpfPrototype/Presentation/Vehicle3DSceneBuilder.cs": "1968cea4ccd897f3701ce9ae9cd783bec8dff61922b63e78c88bd466b773c4e4",
+    "LlmWpfPrototype/Presentation/Vehicle3DZoomWindow.xaml": "4d8b22b30ac6021dcdf22933316cd5d2c56b4886e7f5c6b6297e4f847294c074",
+    "LlmWpfPrototype/Presentation/Vehicle3DZoomWindow.xaml.cs": "0c7254f89ce66d7b4fac393ae90e62ca987554b544b7accb010c2a8b1430d569",
+    "LlmWpfPrototype/Services/Chat/ChatTurnRouter.cs": "88154dfa6a27dbcd3f35ddb6796675909defbfd6041fa092cea5cb55c479c5a7",
+    "LlmWpfPrototype/Services/Design/CrossSectionClosedLoopBridgeService.cs": "593eda5091a96f63dd715eca30e6d84d30755a0f45cdb9e8125ab76da1fb3d44",
+    "LlmWpfPrototype/Services/Design/VehiclePreviewGeometryBuilder.cs": "f546865bbd9b053dc11ecedf0c8314ee46604a3991ea4f1356f27a16902d5a8d",
+    "LlmWpfPrototype/Services/Knowledge/IWebKnowledgeFallbackService.cs": "ed01a3639616c3fe6f7d87ef1c98b0817156ad657aacf34e4afab127b9aabe80",
+    "LlmWpfPrototype/Services/Knowledge/UnifiedEngineeringKnowledgeService.cs": "7c6f924075d57e6b21f1c2eacc74782decaca70f41ec8636d40377c1b6f60ca4",
+    "LlmWpfPrototype/Services/Knowledge/WebKnowledgeFallbackService.cs": "07996061e6207630c0f3fa76883e01e5d86280bde7ca68883e116245881861d7",
+    "LlmWpfPrototype/Services/Rag/AutomaticKnowledgeChatService.cs": "83e9bb003ad7db1bf600a92b36dd0339566fce01d45b36e684b0036a28ccf06c",
+    "LlmWpfPrototype/Services/Rag/KnowledgeBaseLoader.cs": "c55d16f8f0c5f113892218cdc25fd1fd5c5d786bd14ae05403afe4adef449832",
+    "LlmWpfPrototype/Services/Rag/LocalKnowledgeChatService.cs": "38bfc26782baf8a31c8a0fddd6eb9e9678d8f320f3efcb391059d4359a558b72",
+    "LlmWpfPrototype/Services/Rag/LocalKnowledgeSearchService.cs": "8f87884ba0215b6971c3c0bcf182262f65d37ad9a6474de36481ca370a87117b",
+    "LlmWpfPrototype/ViewModels/MainViewModel.AdaptiveLayout.cs": "f925c1a11c66ae4c13a155b0f770bd07fddb1365db6d5a1bb937c5609cb744b9",
+    "LlmWpfPrototype/ViewModels/MainViewModel.CrossSection.cs": "703c44c275e71acfa74a6492ac31a0be96c0448116d59afd9254830a8f9fcaeb",
+    "LlmWpfPrototype/ViewModels/MainViewModel.DesignCanvas.cs": "782d41af8c5a5f047ff5a87efbab1c3efdbbe30cd46eb3476791b8c444a5dada",
+    "LlmWpfPrototype/ViewModels/MainViewModel.LocalKnowledge.cs": "356e96d2f48a16402b77695e119c1a04bcf1641509deb7c409da2f9cdbfa0d80",
+    "LlmWpfPrototype/ViewModels/MainViewModel.Projects.cs": "a4ee0d06bb5cd4b4b932f3ceddd1429eb52f911f2877139be50af8e38b19eccf",
+    "LlmWpfPrototype/ViewModels/MainViewModel.SectionConversation.cs": "3de1029397bca53c526dd4c67d40ffb8f3233ec72ab9e6ef3b6da6550b2ce60a",
+    "LlmWpfPrototype/ViewModels/MainViewModel.TaskIsolation.cs": "eb5a2f3534ad3bff4e9bbdd2c57ac6be1d42e5fe44ad62ce041efe7c66cea6c1",
+    "LlmWpfPrototype/ViewModels/MainViewModel.UnifiedKnowledge.cs": "de7d16b5b409d6d612db8ed362702c86eebbea59bec173745e4a8b248493a399",
+    "LlmWpfPrototype/ViewModels/MainViewModel.cs": "c56194d0e23888d7aa80f3ac829346b65359bd7973839cc8c63cabb30fb59297",
+    "Tests/PairedV3Checks/Check.cs": "7fc9ffc3d20e4340c6a62db3a208021fb1bf90a0daad38a17b5084530e8fb5d0",
+    "Tests/PairedV3Checks/Wave4BDesignCanvasChecks.cs": "c450f3f5bb6d7a9d6f9ff45171037822486ef72730d2a7a4cad2ec3e2e7ada2a",
+    "Tests/RagEntryChecks/Program.cs": "39035218ed936e2277f3ed4cb56d0ff2fcceeb7c7ac619e33f7ba68aac023a38",
+    "Tests/RagEntryChecks/Wave4BKnowledgeChecks.cs": "5421dd1826b32566aa00f279476fdd3071ff66c92e28a75cf9e361c356cbb109",
+    "ThesisExperiments/Ch5_CrossSectionDesign/build_parametric_apdl.py": "e400861a7562a970516f862e64d063a9ac4243e1a594bbc3b3e933c891b5812a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv": "90b428a550fecea827d89870667275f92c0b6b8f690387b08713c4fd1097579f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/design_contract.py": "f9ca3d6395d14e604dfb0ec218aa6bd58cb6aa1ba3580fc6f4da52e554b0ace3",
+    "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/dynamic_case_registry.py": "0407c0391e34249ddd6f5849f07bbf4a45d2bd1d8ddd972650c985a37557fc05",
+    "ThesisExperiments/Ch5_CrossSectionDesign/fixtures/wave4a/custom-materials.json": "ad9614a5803681d2594096c40cb731e8be70e475b8f730dabd0121301265133b",
+    "ThesisExperiments/Ch5_CrossSectionDesign/knowledge_layer.py": "6ee1dd2ca3942aab719c55caa847f4ae9bc07feebd4a21b96c1416f188ffaf6a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/pigp_legacy_217_audit.csv": "05189bc9576d3a75f0640868a597ee4a429409c599a11d3458390d711c5f7d70",
+    "ThesisExperiments/Ch5_CrossSectionDesign/run_section_design.py": "9a981484d4cfff780136bec590d6a44ef1e334a079f981d8da2d92cbe324f0e2",
+    "ThesisExperiments/Ch5_CrossSectionDesign/solver_execution_lock.py": "817fb8f4cc2dee654363fe2e5f1f346042ff85dee1026c32bcc0b77832d846a0",
+    "ThesisExperiments/Ch5_CrossSectionDesign/test_wave4b_kb.py": "7ac4407f395e46fd50d68637426f62503e1796e0f2f114023b53206260274411",
+    "ThesisExperiments/Ch5_CrossSectionDesign/test_wave4b_layout.py": "cb3395718c1038af929173b2323512fa5f3f590092cccf68ec382aa3e24c89d5",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_evidence.py": "4763ea1167c5e9833f8a14350f034c566f5602a4ac367d3b2c3b37fb9af392f4",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3b_closed_loop.py": "2aa23caa82fed25bfee1718caf4d0a51900560454ecfa8b4a3b6bba121f6e668",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3c_evidence.py": "3a657cdab06f00bba9ecbafb297e6f549bb9ace0c8c78c0f3d095360068ec5b6",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_ablation_runner.py": "8f9a8d7aae2bd68af510473c1e40120b564b17f1e69f0db2688a52f635d9fce7",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_evidence.py": "05623a88d3f5a15a85d4cf69248cb4d891df875787ff073b56380ba97f898f75",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4b_kb_evidence.py": "afb606b7c9e495e42f1ed0a9729a07443116f719d752f2ec321a0d622885e6e4",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4b_layout.py": "9823d250463404d304af674c656c47b828de1eb26ecc557dbf403aa2b72aa60e",
+    "docs/physics_convention_lock.json": "b152010cac4c20a4a1a2f7c9c03ef48548431c9c281042cb38eda20ac0b8488c",
+    "docs/physics_convention_lock.md": "5dae4d305f34a00d983b76e2684618f017d13e447e063b89ff1e2db7d2b319a7",
+    "docs/wave3_3b_closed_loop_unification.json": "3200723724629af84db9d4d130707aeef1144c49097104eb8f95c7c2d4948551"
+  },
+  "store_counts": {
+    "cases": 46,
+    "functional_modules": 13,
+    "mother_vehicle": 23,
+    "parameter_constraints": 121,
+    "simulation_knowledge": 15,
+    "standards": 54
+  },
+  "store_sha256": {
+    "cases": "a3c4f3fddb06be436522d7f48d829f98f29338704c9fefeed8b960c2b8dbed32",
+    "functional_modules": "f4733a04c56bbc2f02af58b2937d1f6f9f3b257b5cb73525c190f287c7f2c439",
+    "mother_vehicle": "af28e835176ed0472c1bccdceb5ef438d9aacd47d284462af4f1e0ced28f0995",
+    "parameter_constraints": "7274ce8e6e2e96acace6d148ba6c1098482673f96ccf51c88a931b9544d6eaa4",
+    "simulation_knowledge": "b7006d2221bf1a3633886544a7f066430f1baeab0d49b6af920125fe70c3ec06",
+    "standards": "99c69c84f806de7d04c984492119dc28fdd23a0ac88c3beb852a7cc6815b17e2"
+  },
+  "total_count": 272,
+  "whole_vehicle_verified": false
+}

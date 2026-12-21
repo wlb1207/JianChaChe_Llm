@@ -67,6 +67,14 @@ public sealed partial class MainViewModel
             previousRetrievalTopic: _chatRetrievalTopic);
     }
 
+    // Only the foreground desktop host can enable public search. Renderers, probes
+    // and ViewModels instantiated by tests remain offline even if WPF is initialized.
+    private static bool CanUseDesktopWebSearch() =>
+        !WebKnowledgeFallbackService.IsDisabled && Environment.UserInteractive &&
+        System.Reflection.Assembly.GetEntryAssembly() == typeof(App).Assembly &&
+        System.Windows.Application.Current?.MainWindow is MainWindow { IsVisible: true } &&
+        !Environment.GetCommandLineArgs().Skip(1).Any(arg => arg.StartsWith("--", StringComparison.Ordinal));
+
     private async Task SendAutomaticChatMessageAsync(string question, ActiveConversationTask? existingTask = null)
     {
         if (IsCadExclusiveOperationRunning) return;
@@ -95,14 +103,19 @@ public sealed partial class MainViewModel
                     cancellation.Token)
                 : null;
             var search = LocalKnowledgeSearchService.CreateForApplication();
-            var service = new AutomaticKnowledgeChatService(search.Search, _llmService, unified);
+            var enableWeb = CanUseDesktopWebSearch();
+            var service = new AutomaticKnowledgeChatService(search.Search, _llmService, unified,
+                webFallback: enableWeb ? new WebKnowledgeFallbackService() : null, enableWebFallback: enableWeb);
             var result = await service.AnswerAsync(question, history, cancellation.Token, topicBefore);
             cancellation.Token.ThrowIfCancellationRequested();
+            var fromWeb = result.KnowledgeSourceKind == KnowledgeOrigin.Web;
             if (IsTaskActiveOnUi(task))
             {
-                _chatRetrievalTopic = AutomaticKnowledgeChatService.Plan(question, history, topicBefore).Topic ?? _chatRetrievalTopic;
+                // A later follow-up can include its topic in a model prompt.
+                _chatRetrievalTopic = fromWeb ? null : plan.Topic ?? _chatRetrievalTopic;
             }
-            var answer = unified is null ? result.Answer : result.Answer.TrimEnd() + Environment.NewLine + Environment.NewLine +
+            var liveModel = result.ModelInvoked && _llmService.IsLiveLlmAvailable;
+            var answer = unified is not { HitCount: > 0 } || fromWeb ? result.Answer : result.Answer.TrimEnd() + Environment.NewLine + Environment.NewLine +
                          BuildUnifiedEngineeringSourceSummary(unified);
             AddAssistantMessageForTask(
                 task,
@@ -110,16 +123,22 @@ public sealed partial class MainViewModel
                 isLocalKnowledge: true,
                 localSources: result.Sources,
                 localCitationStatus: result.CitationStatus,
-                sourceBadgeText: _llmService.IsLiveLlmAvailable ? "🧠 大模型 + 多规范证据" : "⚙️ 本地规范知识库",
-                sourceKind: _llmService.IsLiveLlmAvailable ? "Llm" : "LocalEngine");
-            RecordConversationTurnForTask(
-                task,
-                question,
-                result.Answer,
-                isKnowledgeTurn: true,
-                userProvenance: result.UserProvenance,
-                answerProvenance: result.AnswerProvenance);
-            if (result.CitedIds.Count > 0 && result.InvalidIds.Count == 0)
+                sourceBadgeText: liveModel ? "🧠 大模型 + 多规范证据" : fromWeb ? "⚙️ 公开资料检索" : "⚙️ 本地规范知识库",
+                sourceKind: liveModel ? "Llm" : "LocalEngine",
+                knowledge: result);
+            // UI messages are persisted separately. Do not feed web excerpts, user
+            // paths or local-only engineering records back into either model history.
+            if (!fromWeb && result.UserProvenance is not null && result.AnswerProvenance is not null)
+            {
+                RecordConversationTurnForTask(
+                    task,
+                    question,
+                    result.Answer,
+                    isKnowledgeTurn: true,
+                    userProvenance: result.UserProvenance,
+                    answerProvenance: result.AnswerProvenance);
+            }
+            if (liveModel && result.CitedIds.Count > 0 && result.InvalidIds.Count == 0)
             {
                 SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
                 ChatStatus = "回答完成，可展开本轮引用的资料片段。";

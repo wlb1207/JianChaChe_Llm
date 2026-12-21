@@ -16,7 +16,7 @@ public sealed record LocalKnowledgeHit(
     public string ScoreLabel => $"BM25 相关性评分：{Score:0.##}（结合逆文档频率 IDF 与字段加权排序）";
     public string VerificationLabel => FromVerifiedMarkdown
         ? "来源状态：已结构化校核规范条文库（精确标注标准号与条款号，SHA-256 完整性校验通过；工程应用须结合具体项目工况复核）。"
-        : "页码：未确认；TXT 回退分段未经逐条人工核验，命中片段不等于规范结论已核验。";
+        : "页码：未确认；扩展文档或 TXT 回退分段未经逐条人工核验，命中片段不等于规范结论已核验。";
 }
 
 public sealed record LocalKnowledgeSearchResponse(
@@ -41,9 +41,24 @@ public sealed class LocalKnowledgeSearchService
 
     public static LocalKnowledgeSearchService CreateForApplication() => new(new KnowledgeBaseLoader());
 
+    // Dashboard and gallery are optional. A broken pack cannot authorize a
+    // legacy index, a model request or public search in the actual query path.
+    private bool TryDisplayCatalog(out IReadOnlyList<KnowledgeBaseLoader.MultiStandardRuleDocument> docs,
+        out IReadOnlyList<KnowledgeBaseLoader.KnowledgePackSummary> packs)
+    {
+        try { return _loader.TryLoadAllKnowledgeDocuments(out docs, out packs, out _, out _); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
+            or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            docs = [];
+            packs = [];
+            return false;
+        }
+    }
+
     public string BuildKnowledgeBaseCatalogSummary()
     {
-        if (!_loader.TryLoadAllKnowledgeDocuments(out var allDocs, out var packs, out _, out _) || packs.Count == 0)
+        if (!TryDisplayCatalog(out var allDocs, out var packs) || packs.Count == 0)
         {
             return "未检测到可用的本地工程规范知识库。";
         }
@@ -94,7 +109,7 @@ public sealed class LocalKnowledgeSearchService
         }
 
         // 2) All figures embedded in loaded verified knowledge documents
-        if (_loader.TryLoadAllKnowledgeDocuments(out var allDocs, out _, out _, out _))
+        if (TryDisplayCatalog(out var allDocs, out _))
         {
             foreach (var doc in allDocs)
             {
@@ -115,6 +130,13 @@ public sealed class LocalKnowledgeSearchService
         }
 
         return results;
+    }
+
+    internal IEnumerable<KnowledgeBaseLoader.MultiStandardRuleDocument> VerifiedDocuments()
+    {
+        if (!_loader.TryLoadAllKnowledgeDocuments(out var docs, out _, out _, out var error))
+            throw new InvalidDataException(error);
+        return docs.Where(d => d.ManifestOrder > 0).OrderBy(d => d.ManifestOrder);
     }
 
     public LocalKnowledgeSearchResponse Search(string question)
@@ -169,13 +191,24 @@ public sealed class LocalKnowledgeSearchService
             coverage += $" 本次索引：{index.Chunks.Count} 个片段；内容指纹已参与缓存校验。";
             if (_rag.LastFallbackToKnowledgeBaseText)
                 coverage += " 本次实际使用 TXT 回退；不是全文与规则的联合检索。";
+            // A matching cache fingerprint alone does not verify the cached text.
+            // Check every candidate against the just-loaded source before exposing it.
+            var docsById = allDocs.ToDictionary(d => d.ChunkId, StringComparer.Ordinal);
+            if (docsById.Count > 0 && results.Any(r =>
+                !docsById.TryGetValue(r.Chunk.Id, out var d) || d.SourceDocument != r.Chunk.SourceDocument ||
+                d.Standard != r.Chunk.Standard || d.Rule.Clause != r.Chunk.Clause ||
+                d.Markdown.Trim() != r.Chunk.Text || d.Rule.Id != r.Chunk.RuleId))
+                return new("检索缓存与当前资料不一致，已停止引用。", coverage, [], true);
             var evidenceTerms = LocalKnowledgeEvidenceSelector.QueryTerms(question, evidenceVocabulary);
-            var hits = results.Select((r, i) => new LocalKnowledgeHit(i + 1, r.Chunk.Title,
+            // A standard prefix or request word on its own cannot substantiate a hit.
+            var hits = results.Where(r => r.MatchedKeywords.Any(Knowledge.UnifiedEngineeringKnowledgeService.IsSearchTerm))
+                .Select((r, i) => new LocalKnowledgeHit(i + 1, r.Chunk.Title,
                 r.Chunk.SourceDocument, r.Chunk.Clause, r.Chunk.Id, r.Score,
                 r.Chunk.Text, string.Join("、", r.MatchedKeywords))
             {
                 Standard = string.IsNullOrWhiteSpace(r.Chunk.Standard) ? "GB/T 3811-2008" : r.Chunk.Standard,
-                FromVerifiedMarkdown = r.FromVerifiedMarkdown,
+                FromVerifiedMarkdown = r.FromVerifiedMarkdown &&
+                    docsById.TryGetValue(r.Chunk.Id, out var doc) && doc.ManifestOrder > 0,
                 EvidenceTerms = evidenceTerms
             }).ToList();
             return new(hits.Count == 0
@@ -183,7 +216,7 @@ public sealed class LocalKnowledgeSearchService
                 : $"实际检索命中 {hits.Count} 个片段。仅展示本地资料，不生成答案或执行操作。",
                 coverage, hits, false);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
         {
             return new($"本地资料检索失败：{ex.Message}", "", [], true);
         }

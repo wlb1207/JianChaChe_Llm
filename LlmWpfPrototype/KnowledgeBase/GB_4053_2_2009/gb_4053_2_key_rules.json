@@ -1,0 +1,86 @@
+{
+  "standard": "GB 4053.2-2009",
+  "name": "固定式钢梯及平台安全要求 第2部分：钢斜梯",
+  "language": "zh-CN",
+  "verified": true,
+  "source_type": "rule_index",
+  "description": "基于 GB 4053.2-2009 公开现行国标条文整理，正式工程出图前仍须对照原厂正版纸质/PDF 标准逐条核签。仅作固定式钢斜梯的设计参考。用于移动检查车时须另核适用范围。GB 4053.2-2025 自 2027-01-01 实施，届时须复核换版要求。",
+  "standardUrl": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B7F718E146FD63BA10C30637AB0E2686",
+  "successorUrl": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4A3B82AE4645EADC666E02F6909CD95C",
+  "knowledge_base_path": "KnowledgeBase/GB_4053_2_2009/verified",
+  "rules": [
+    {
+      "id": "GB4053-2-01",
+      "file": "verified/01_inclination_and_step_formula.md",
+      "topic": "钢斜梯倾角、踏步高与踏步宽组合",
+      "clause": "4.2.1–4.2.3，表1",
+      "keywords": [
+        "GB 4053.2-2009",
+        "GB 4053.2",
+        "4053",
+        "钢斜梯",
+        "斜梯",
+        "倾角",
+        "优选倾角",
+        "踏步",
+        "踏步高",
+        "踏步宽",
+        "坡度",
+        "双向通行",
+        "线性插值",
+        "g+2r",
+        "斜臂"
+      ],
+      "summary": "按通行频率选倾角，再按同梯段统一的踏步组合校核。"
+    },
+    {
+      "id": "GB4053-2-02",
+      "file": "verified/02_treads_and_slip_resistance.md",
+      "topic": "钢斜梯踏板深度、相邻踏板重叠与防滑",
+      "clause": "3.3，第5章 5.3.1–5.3.4、5.5",
+      "keywords": [
+        "GB 4053.2-2009",
+        "GB 4053.2",
+        "4053",
+        "钢斜梯",
+        "斜梯",
+        "踏板",
+        "踏步",
+        "踏板深度",
+        "防滑",
+        "花纹钢板",
+        "格子板",
+        "防滑突缘",
+        "重叠",
+        "防踩空",
+        "通行空间"
+      ],
+      "summary": "分别核对板深、重叠、防滑和梯顶过渡，按两个方向验证头部净空。"
+    },
+    {
+      "id": "GB4053-2-03",
+      "file": "verified/03_handrails_and_loads.md",
+      "topic": "钢斜梯扶手配置、栏杆高度与集中载荷",
+      "clause": "4.3.4，5.6.1–5.6.6、5.6.7",
+      "keywords": [
+        "GB 4053.2-2009",
+        "GB 4053.2",
+        "4053",
+        "钢斜梯",
+        "斜梯",
+        "扶手",
+        "扶手高度",
+        "扶手载荷",
+        "梯宽",
+        "敞开边",
+        "封闭边",
+        "中间栏杆",
+        "立柱",
+        "集中载荷",
+        "890 N",
+        "L/250"
+      ],
+      "summary": "按净宽和开敞侧配置扶手，分项核对高度、荷载方向与跨间挠度。"
+    }
+  ]
+}

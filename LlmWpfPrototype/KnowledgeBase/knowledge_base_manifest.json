@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAtUtc": "2026-12-02T16:32:06Z",
-  "packCount": 7,
-  "totalRuleCount": 47,
+  "generatedAtUtc": "2026-12-21T04:03:16Z",
+  "packCount": 9,
+  "totalRuleCount": 54,
   "packs": [
     {
       "packId": "GB_T_3811_2008",
@@ -464,6 +464,88 @@
           "topic": "检查车试验工况、1.25倍动载、1.5倍静载与抗风试验",
           "clause": "7, 附录A, 附录B",
           "sha256": "F977437C4042549A923A44877740458A4AF2CF69F7F572EED4C4EEFE803FE4A1"
+        }
+      ],
+      "looseMarkdownFiles": []
+    },
+    {
+      "packId": "GB_T_DRAWING_SPEC",
+      "standard": "GB/T 制图规范与原厂14页套图",
+      "name": "桥梁检查车工程制图与出图规范知识包",
+      "description": "整合机械/钢结构工程制图通用国标（GB/T 14689、14690、4457.4、4458.1、4458.4、50105、324、10609）与武桥原厂单层检查车14页生产图实证规则，覆盖图幅比例、桥车合一视图与A-A/B-B组合断面、功能基准与S01必标12项尺寸链、焊缝公差与三处重量一致性。",
+      "rulesFile": "GB_T_DRAWING_SPEC/gb_t_drawing_spec_key_rules.json",
+      "rulesSha256": "D571DA8304053EF88468B867D20AFB47E1DB0BABBB9E1CF3EFA5E189DBC455AD",
+      "ruleCount": 4,
+      "looseMarkdownCount": 0,
+      "rules": [
+        {
+          "id": "DRAW-01",
+          "chunkId": "gb_t_drawing_spec-rule-0001",
+          "sourceDocument": "GB_T_DRAWING_SPEC/verified/01_sheet_scale_and_lineweights.md",
+          "topic": "工程图图幅、四区版式、优先比例与纯黑白线型规范",
+          "clause": "GB/T 14689, GB/T 14690, GB/T 4457.4, 原厂S01-S14实证",
+          "sha256": "8911C774340A26807A0789D9F775FA00FED3D675F46F696E68216D9FDA79AB9A"
+        },
+        {
+          "id": "DRAW-02",
+          "chunkId": "gb_t_drawing_spec-rule-0002",
+          "sourceDocument": "GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md",
+          "topic": "桥车合一总布置、A-A/B-B门架组合断面与国标剖切符号规范",
+          "clause": "GB/T 4458.1, 原厂S01-S14视图体系实证",
+          "sha256": "E1854F5BEEC62AF7822CC1746988D338CFBCEEDB6377D65A1FB32146E9ABD4E3"
+        },
+        {
+          "id": "DRAW-03",
+          "chunkId": "gb_t_drawing_spec-rule-0003",
+          "sourceDocument": "GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md",
+          "topic": "功能基准选择、S01必标12项尺寸链与45度斜线注法规范",
+          "clause": "GB/T 4458.4, GB/T 50105, JT/T 1430-2022 表2, 原厂S01实证",
+          "sha256": "B58EFA20521EF424E3E9EFD2A0C7D68BA0047D540A5A7DD15F98963B7B0F97EA"
+        },
+        {
+          "id": "DRAW-04",
+          "chunkId": "gb_t_drawing_spec-rule-0004",
+          "sourceDocument": "GB_T_DRAWING_SPEC/verified/04_welding_tolerance_and_bom.md",
+          "topic": "焊缝坡口、止口配合公差、自底向上明细栏与重量口径闭环规范",
+          "clause": "GB/T 324, GB/T 10609, GB 50661-2011 5.1.2-5.1.4, 原厂S01-S14实证",
+          "sha256": "8D38B6DE4C6B914427ED656A9ABFF628CD6FDE10B8F7EBD7D59E376C45E6A40D"
+        }
+      ],
+      "looseMarkdownFiles": []
+    },
+    {
+      "packId": "GB_4053_2_2009",
+      "standard": "GB 4053.2-2009",
+      "name": "固定式钢梯及平台安全要求 第2部分：钢斜梯",
+      "description": "基于 GB 4053.2-2009 公开现行国标条文整理，正式工程出图前仍须对照原厂正版纸质/PDF 标准逐条核签。仅作固定式钢斜梯的设计参考。用于移动检查车时须另核适用范围。GB 4053.2-2025 自 2027-01-01 实施，届时须复核换版要求。",
+      "rulesFile": "GB_4053_2_2009/gb_4053_2_key_rules.json",
+      "rulesSha256": "D4DFEFB212AF07632D865A0D636B9BF33D0E7CD073CFBE389C175B9138215454",
+      "ruleCount": 3,
+      "looseMarkdownCount": 0,
+      "rules": [
+        {
+          "id": "GB4053-2-01",
+          "chunkId": "gb_4053_2_2009-rule-0001",
+          "sourceDocument": "GB_4053_2_2009/verified/01_inclination_and_step_formula.md",
+          "topic": "钢斜梯倾角、踏步高与踏步宽组合",
+          "clause": "4.2.1–4.2.3，表1",
+          "sha256": "411ABEFC6434FBDA07DAA0C5AF30B9C459C0A71B8B3EEA41C7B9FF71CCD479D7"
+        },
+        {
+          "id": "GB4053-2-02",
+          "chunkId": "gb_4053_2_2009-rule-0002",
+          "sourceDocument": "GB_4053_2_2009/verified/02_treads_and_slip_resistance.md",
+          "topic": "钢斜梯踏板深度、相邻踏板重叠与防滑",
+          "clause": "3.3，第5章 5.3.1–5.3.4、5.5",
+          "sha256": "8979311501A961FC30B8F64FEC449F84A90D1CFFF74D0492B957594CC575BC9A"
+        },
+        {
+          "id": "GB4053-2-03",
+          "chunkId": "gb_4053_2_2009-rule-0003",
+          "sourceDocument": "GB_4053_2_2009/verified/03_handrails_and_loads.md",
+          "topic": "钢斜梯扶手配置、栏杆高度与集中载荷",
+          "clause": "4.3.4，5.6.1–5.6.6、5.6.7",
+          "sha256": "97CB083D559752BB947BAB503A6E52D9BEC3B8B9871722C830EFE02F4430CDF3"
         }
       ],
       "looseMarkdownFiles": []

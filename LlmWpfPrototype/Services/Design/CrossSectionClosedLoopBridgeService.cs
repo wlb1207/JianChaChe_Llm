@@ -7,6 +7,37 @@ using System.Text.RegularExpressions;
 
 namespace LlmWpfPrototype.Services.Design;
 
+/// <summary>The UI lock is nominally 32°. The frozen model uses the measured chord axis.</summary>
+public sealed record CrossSectionLayout(double ArmAngleDeg, string BraceTopology, bool CustomAngleMode)
+{
+    public const double MeasuredAngle = 31.890791801845708;
+    public static CrossSectionLayout Mother { get; } = new(MeasuredAngle, "standard", false);
+    public bool IsConcept => CustomAngleMode || BraceTopology != "standard";
+    public const string CadBlock = "APDL_CONCEPT · 概念倾角或非标准腹杆未进入 cad_verified_domain，不能重建原生 SolidWorks 母型。请恢复母型默认 32° 和 standard 拓扑。";
+
+    public void Validate()
+    {
+        if (!Wave2EContract.IsControlledAngle(ArmAngleDeg) || !Wave2EContract.BraceTopologies.Contains(BraceTopology) ||
+            (!CustomAngleMode && ArmAngleDeg != MeasuredAngle))
+            throw new InvalidDataException("倾角、母型锁定状态或腹杆拓扑不符合受控范围。");
+    }
+
+    internal static CrossSectionLayout Read(JsonElement data)
+    {
+        if (!data.TryGetProperty("custom_angle_mode", out var mode))
+        {
+            if (data.TryGetProperty("arm_angle_deg", out _) || data.TryGetProperty("brace_topology", out _) ||
+                data.TryGetProperty("n2_left", out _) || data.TryGetProperty("n2_right", out _))
+                throw new InvalidDataException("APDL_CONCEPT · 侧别参数缺少明确的桌面倾角模式，不能按母型执行。");
+            return Mother; // Pre-4B canonical symmetric requests.
+        }
+        var layout = new CrossSectionLayout(data.GetProperty("arm_angle_deg").GetDouble(),
+            data.GetProperty("brace_topology").GetString() ?? "", mode.GetBoolean());
+        layout.Validate();
+        return layout;
+    }
+}
+
 public enum MassCapMode
 {
     None,
@@ -255,12 +286,14 @@ public static class CrossSectionClosedLoopBridgeService
                     new { parsed = parsedDocument.RootElement.Clone(), text = userText, current_state = prevState }, ct: ct);
                 return ParseLlmJsonOutcomeCore(normalized.RootElement.GetRawText(), userText, current);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch
             {
                 // Fall back to deterministic rule parser cleanly if API fails/times out
             }
         }
 
+        ct.ThrowIfCancellationRequested();
         return RuleParseNaturalLanguage(userText, current);
     }
 
@@ -365,10 +398,70 @@ public static class CrossSectionClosedLoopBridgeService
     }
 
     public static string FreezeDesign(BridgeCrossSectionInput bridge, int n1, int n2,
-        decimal b, decimal h, decimal t, decimal web, decimal col, Models.FiveDomainStateRecord? state = null)
+        decimal b, decimal h, decimal t, decimal web, decimal col, Models.FiveDomainStateRecord? state = null,
+        CrossSectionLayout? layout = null)
     {
-        var spec = DesignPayload(bridge, n1, n2, b, h, t, web, col, state);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(spec, new JsonSerializerOptions { WriteIndented = true });
+        var bytes = DesktopRequest(bridge, n1, n2, b, h, t, web, col, state, layout ?? CrossSectionLayout.Mother);
+        return StoreFrozenDesign(bytes);
+    }
+
+    internal static byte[] DesktopRequest(BridgeCrossSectionInput bridge, int n1, int n2,
+        decimal b, decimal h, decimal t, decimal web, decimal col, Models.FiveDomainStateRecord? state,
+        CrossSectionLayout layout)
+    {
+        layout.Validate();
+        var spec = JsonSerializer.SerializeToNode(DesignPayload(bridge, n1, n2, b, h, t, web, col, state))!.AsObject();
+        spec["arm_angle_deg"] = layout.ArmAngleDeg;
+        spec["brace_topology"] = layout.BraceTopology;
+        spec["custom_angle_mode"] = layout.CustomAngleMode;
+        if (state is not null && state.WindPressurePa != 125.0)
+            spec["bridge"]!["wind_q_pa"] = state.WindPressurePa;
+        return JsonSerializer.SerializeToUtf8Bytes(spec, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    internal static async Task<string> ReadCleanGateAsync(byte[] payload)
+    {
+        // No solver command, files, secrets or generated run folders in this code path.
+        var start = new ProcessStartInfo(DefaultAnsysPythonExe)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8
+        };
+        start.ArgumentList.Add("-B");
+        start.ArgumentList.Add("-X");
+        start.ArgumentList.Add("utf8");
+        start.ArgumentList.Add(Path.Combine(Path.GetDirectoryName(DefaultParametricApdlScript)!, "wave4b_layout.py"));
+        start.ArgumentList.Add("--gate");
+        using var process = Process.Start(start) ?? throw new IOException("无法执行本地预筛。");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var errors = process.StandardError.ReadToEndAsync();
+        await process.StandardInput.BaseStream.WriteAsync(payload);
+        process.StandardInput.Close();
+        await process.WaitForExitAsync();
+        await errors;
+        if (process.ExitCode != 0) throw new InvalidDataException("未取得有效的 Clean 预筛结果。");
+        using var doc = JsonDocument.Parse(await output);
+        var r = doc.RootElement;
+        var status = r.GetProperty("status").GetString();
+        if (!r.GetProperty("final_ansys_required").GetBoolean() ||
+            r.GetProperty("allow_surrogate_sort").GetBoolean() != (status == CleanPiGpGateService.InDomainHighConfidence) ||
+            r.GetProperty("direct_ansys_required").GetBoolean() == (status == CleanPiGpGateService.InDomainHighConfidence))
+            throw new InvalidDataException("门控的判定与允许动作不符。");
+        if (status == CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly)
+            return "域外或证据不足 · 代理拒判，须独立实算";
+        if (r.GetProperty("clean_training_sample_count").GetInt32() < 4 || !r.GetProperty("clean_only").GetBoolean() ||
+            !r.GetProperty("quarantine_excluded").GetBoolean())
+            throw new InvalidDataException("训练池来源不完整。");
+        var check = CleanPiGpGateService.Evaluate(new("0A-3A", r.GetProperty("clean_training_sample_count").GetInt32(),
+            true, true, true, r.GetProperty("max_ard_distance").GetDouble(), r.GetProperty("max_kernel_correlation").GetDouble(),
+            r.GetProperty("relative_prediction_uncertainty").GetDouble()));
+        if (check.OodStatus != status) throw new InvalidDataException("门控双端复核不一致。");
+        return check.AllowSurrogateDecision ? "域内高置信 · 可用于候选排序，仍须实算" : "边界样本 · 请主动复核，须独立实算";
+    }
+
+    private static string StoreFrozenDesign(byte[] bytes)
+    {
         var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
         var root = Path.Combine(DefaultApdlRunsRoot, "section_designs");
         Directory.CreateDirectory(root);
@@ -399,6 +492,26 @@ public static class CrossSectionClosedLoopBridgeService
         return $"\"{runner}\" {stage} --spec \"{file}\" --tag {tag}";
     }
 
+    // Shared by the live runner and the solver-free, in-memory CLI regression.
+    public static string BuildFrozenApdlArguments(string file, string tag, CrossSectionLayout layout,
+        bool run, bool modal = false, bool footprint = false)
+    {
+        layout.Validate();
+        if (!Regex.IsMatch(tag, @"\A[A-Za-z0-9_-]{1,64}\z") || file.Contains('"'))
+            throw new ArgumentException("无效的任务标识或冻结文件路径。");
+        var bytes = File.ReadAllBytes(file);
+        using var doc = JsonDocument.Parse(bytes);
+        if (CrossSectionLayout.Read(doc.RootElement) != layout)
+            throw new InvalidDataException("当前倾角或拓扑与冻结参数不一致。");
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+        if (!string.Equals(Path.GetFileNameWithoutExtension(file), hash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("冻结文件名与内容摘要不匹配。");
+        var flags = layout.IsConcept ? "" : " --figures" + (modal ? " --modal" : "") + (footprint ? " --footprint" : "");
+        return $"\"{DefaultParametricApdlScript}\" --spec \"{file}\" --tag {tag} --request-sha256 {hash} " +
+            $"--arm-angle-deg {layout.ArmAngleDeg.ToString("R", CultureInfo.InvariantCulture)} --brace-topology {layout.BraceTopology}" +
+            (layout.CustomAngleMode ? " --custom-angle" : "") + flags + (run ? " --run" : "");
+    }
+
     public static async Task<CrossSectionApdlResult> RunParametricApdlAsync(
         int n1,
         int n2,
@@ -414,7 +527,7 @@ public static class CrossSectionClosedLoopBridgeService
         bool runModal = false,
         Action<string>? onProgress = null,
         CancellationToken ct = default,
-        string? designFile = null, bool footprint = false)
+        string? designFile = null, bool footprint = false, CrossSectionLayout? layout = null)
     {
         if (!IsApdlTopologySupported(n1, n2))
             return FailedApdl(n1, n2, $"MAPPING_REVIEW_REQUIRED · ({n1},{n2}) 的 APDL 节数映射待复核。");
@@ -435,10 +548,31 @@ public static class CrossSectionClosedLoopBridgeService
             $"--live-kn {liveKn.ToString("0.###", CultureInfo.InvariantCulture)} " +
             $"--workdir \"{workdir}\" --jobname wpf{n1}{n2}{modalFlag} --run";
 
-        if (designFile is not null) args = JointArguments("apdl", designFile, tag) + modalFlag + " --figures" + (footprint ? " --footprint" : "");
+        if (designFile is null && layout is not null)
+            return FailedApdl(n1, n2, "倾角与拓扑必须和桥梁参数一起冻结。");
+        if (designFile is not null)
+        {
+            using var frozen = JsonDocument.Parse(File.ReadAllBytes(designFile));
+            var data = frozen.RootElement;
+            if (data.GetProperty("n1").GetInt32() != n1 || data.GetProperty("n2").GetInt32() != n2)
+                return FailedApdl(n1, n2, "冻结节数与当前选择不一致。");
+            if (layout is not null || data.TryGetProperty("custom_angle_mode", out _))
+            {
+                layout ??= CrossSectionLayout.Read(data);
+                args = BuildFrozenApdlArguments(designFile, tag, layout, run: true, modal: runModal, footprint: footprint);
+                if (layout.IsConcept) workdir = Path.Combine(DefaultApdlRunsRoot, "wave4b_ui_concept", tag);
+            }
+            else
+            {
+                // Historical calibrated controller output has no side fields.
+                _ = CrossSectionLayout.Read(data);
+                args = JointArguments("apdl", designFile, tag) + modalFlag + " --figures" + (footprint ? " --footprint" : "");
+            }
+        }
+        var concept = layout?.IsConcept == true;
         onProgress?.Invoke($"正在调用 ANSYS 18.0 实算 ({n1},{n2}) {upperB:0}×{upperH:0}×{upperT:0} / 腹杆 {webT:0}mm @ {liveKn:0.##} kN ...");
         var (exitCode, stdout, stderr) = await RunProcessAsync(pyExe, args, ct);
-        var auditFile = Path.Combine(workdir, "apdl_audit.json");
+        var auditFile = Path.Combine(workdir, concept ? "wpf_result.json" : "apdl_audit.json");
         if (exitCode != 0 || !File.Exists(auditFile))
         {
             var errDetail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
@@ -451,6 +585,15 @@ public static class CrossSectionClosedLoopBridgeService
         var root = doc.RootElement;
         if (!MatchesFrozenDesign(root, designFile))
             return FailedApdl(n1, n2, $"求解记录与当前设计参数不匹配：{auditFile}");
+        if (concept)
+        {
+            var frame = root.GetProperty("meta").GetProperty("frame_2e").GetProperty("layout");
+            if (!root.GetProperty("concept_only").GetBoolean() || root.GetProperty("engineering_release").GetBoolean() ||
+                root.GetProperty("whole_vehicle_verified").GetBoolean() ||
+                frame.GetProperty("arm_angle_deg").GetDouble() != layout!.ArmAngleDeg ||
+                frame.GetProperty("brace_topology").GetString() != layout.BraceTopology)
+                return FailedApdl(n1, n2, "APDL_CONCEPT 回读与冻结拓扑、倾角或验收域不符。");
+        }
         var audit = root.GetProperty("audit");
         if (audit.TryGetProperty("evidence_status", out var status) && status.GetString() == "MISSING_RESULT")
             return FailedApdl(n1, n2, "缺少有限元结果，须补算：" + audit.GetProperty("violations").ToString());
@@ -472,7 +615,7 @@ public static class CrossSectionClosedLoopBridgeService
 
         return new CrossSectionApdlResult(
             Succeeded: root.GetProperty("ok").GetBoolean(),
-            OverallPass: patchesOk && audit.GetProperty("overall_pass").GetBoolean(),
+            OverallPass: !concept && patchesOk && audit.GetProperty("overall_pass").GetBoolean(),
             AnsysErrors: root.GetProperty("ansys_errors").GetInt32(),
             AnsysWarnings: root.GetProperty("ansys_warnings").GetInt32(),
             N1: n1,
@@ -505,6 +648,20 @@ public static class CrossSectionClosedLoopBridgeService
         string? designFile = null,
         bool allowExtendedTopology = false)
     {
+        if (designFile is not null)
+        {
+            try
+            {
+                using var frozen = JsonDocument.Parse(File.ReadAllBytes(designFile));
+                if (CrossSectionLayout.Read(frozen.RootElement).IsConcept)
+                    return new(false, n1, n2, "", 0, 0, -1, 0, "", CrossSectionLayout.CadBlock);
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or
+                InvalidOperationException or FormatException or KeyNotFoundException or UnauthorizedAccessException)
+            {
+                return new(false, n1, n2, "", 0, 0, -1, 0, "", $"冻结设计无法核对，已阻止原生重建。{ex.Message}");
+            }
+        }
         // The legacy explicit override applies only to isolated generator trials.
         // Canonical designs must pass the Ch5 mapping check before native execution.
         var explicitTrial = allowExtendedTopology && designFile is null && IsApdlTopologySupported(n1, n2);
@@ -752,8 +909,19 @@ public static class CrossSectionClosedLoopBridgeService
 
     // Missing dimensions stay blank in the editable form. The historical single-height preview
     // may display an explicitly labelled estimate, which is never submitted for generation.
+    // Accept the symbols shown on the drawing in terse follow-up turns.
+    private static string ExpandSectionSymbols(string text) =>
+        Regex.Replace(text, @"(?<![A-Za-z_])(?:W_web|Wb|Wt|Hg|G|h|H_nose|t_root|t_tip)(?=\s*(?:=|:|：|为|改为|\d))",
+            m => m.Value switch
+            {
+                "W_web" => "腹板顶宽", "Wb" => "底板宽", "Wt" => "桥面总宽", "Hg" => "梁高",
+                "G" => "轨距", "h" => "踏板净高", "H_nose" => "风嘴高",
+                "t_root" => "翼缘根厚", "t_tip" => "翼缘端厚", _ => m.Value
+            });
+
     internal static (double? Root, double? Tip) ReadWingThickness(string text)
     {
+        text = ExpandSectionSymbols(text);
         const string unit = @"\s*(mm|cm|m|毫米|厘米|米)(?![a-z])";
         double? Read(string field)
         {
@@ -786,15 +954,17 @@ public static class CrossSectionClosedLoopBridgeService
             return null;
         }
 
+        text = ExpandSectionSymbols(text);
         var bottomW = FindLen(@"(?:箱梁|平)?底(?:板)?(?:全)?宽[^\d]{0,4}" + numU, numU + @"\s*平底");
         var webW = FindLen(@"(?:斜)?腹板顶(?:部)?(?:全)?宽[^\d]{0,4}" + numU);
-        var deckW = FindLen(@"(?:桥面(?:带风嘴)?(?:总)?宽|总宽)[^\d]{0,4}" + numU, numU + @"\s*宽");
+        var deckW = FindLen(@"(?:桥面(?:带风嘴)?(?:总)?宽|桥宽|总宽)[^\d]{0,4}" + numU, numU + @"\s*宽");
         var girderH = FindLen(@"梁高[^\d]{0,4}" + numU, numU + @"\s*高");
         var walkwayH = FindLen(@"(?:踏板(?:距|到)梁底(?:净高|只能留|留)?|净高)[^\d]{0,4}" + numU);
-        var railGauge = FindLen(@"(?:既有)?(?:轨距|轨道(?:中心距)?)[^\d]{0,4}" + numU);
+        var railGauge = FindLen(@"(?:既有)?(?:轨距|轨道(?:中心距)?)[^\d，,。；;]{0,4}" + numU,
+            numU + @"\s*(?:的)?(?:既有|固定|老|旧)?轨(?:道|距)");
 
-        var freeKw = Regex.IsMatch(text, @"没(?:有)?装轨道|还没装|推荐轨距|自由布轨|自己选轨距");
-        var fixedKw = Regex.IsMatch(text, @"既有|老轨道|不能动|不能改|严禁改动|固定不变");
+        var freeKw = Regex.IsMatch(text, @"没(?:有)?装轨道|还没装|推荐轨距|自由布轨|自己选轨距|新建自由轨");
+        var fixedKw = Regex.IsMatch(text, @"既有|老轨道|固定轨(?:道|距)?|不能动|不能改|严禁改动|固定不变");
         string? railMode = (freeKw && !fixedKw) ? "free" : (railGauge.HasValue || fixedKw ? "fixed" : null);
         if (railMode == "free") railGauge = null;
 
@@ -898,7 +1068,7 @@ public static class CrossSectionClosedLoopBridgeService
             if (railMode == "fixed") railGauge ??= current.RailGaugeMm;
             if (!loadMarkedUnknown)
                 ratedLoad ??= current.RatedLoadKn;
-            if (!isStreamlined && !Regex.IsMatch(text, @"常规箱梁|斜腹板箱梁"))
+            if (!isStreamlined && !Regex.IsMatch(text, @"常规箱梁|普通箱梁|斜腹板箱梁"))
                 isStreamlined = current.IsStreamlinedBox;
             if (isStreamlined && !noseUnknown)
                 noseTipH ??= current.NoseTipHeightMm;
@@ -976,7 +1146,7 @@ public static class CrossSectionClosedLoopBridgeService
             DesignLocks: designLocks);
     }
 
-    private static List<string> ParseInspectionTargets(string text, IReadOnlyList<string>? previous)
+    internal static List<string> ParseInspectionTargets(string text, IReadOnlyList<string>? previous)
     {
         var targets = previous?.ToList() ?? [];
         var hasScope = false;

@@ -42,6 +42,9 @@ def normalize_design(payload):
     if "confirmation" in payload or "source_kind" in payload:
         from profile_confirmation import confirmed_request
         payload = confirmed_request(payload)
+    if "custom_angle_mode" in payload:
+        from wave4b_layout import desktop_design
+        payload = desktop_design(payload)
     raw_bridge = payload["bridge"]
     bridge = {}
     for field in fields(BridgeCrossSectionInput):
