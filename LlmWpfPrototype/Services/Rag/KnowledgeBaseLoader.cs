@@ -10,6 +10,13 @@ namespace LlmWpfPrototype.Services.Rag;
 
 public sealed class KnowledgeBaseLoader
 {
+    // The unified query reads source packs directly and keeps its BM25 index in memory.
+    private readonly string? _readOnlyProject;
+    private RagIndexDocument? _memoryIndex;
+
+    public KnowledgeBaseLoader() { }
+    internal KnowledgeBaseLoader(string readOnlyProject) => _readOnlyProject = Path.GetFullPath(readOnlyProject);
+
     private const string KnowledgeBaseRootRelativeDirectory = @"KnowledgeBase";
     private const string LegacyGbt3811PackId = "GB_T_3811_2008";
     private const string KnowledgeBaseTextRelativePath = @"KnowledgeBase\GB_T_3811_2008\gb_t_3811_2008.txt";
@@ -469,6 +476,7 @@ public sealed class KnowledgeBaseLoader
     public string EnsureRagIndexFile()
     {
         var indexPath = ResolveRagIndexPath();
+        if (_readOnlyProject is not null) return indexPath;
         var directory = Path.GetDirectoryName(indexPath) ?? AppContext.BaseDirectory;
         Directory.CreateDirectory(directory);
 
@@ -483,6 +491,7 @@ public sealed class KnowledgeBaseLoader
 
     public RagIndexDocument LoadIndexOrEmpty()
     {
+        if (_readOnlyProject is not null) return _memoryIndex ?? new RagIndexDocument();
         var indexPath = EnsureRagIndexFile();
         try
         {
@@ -497,6 +506,11 @@ public sealed class KnowledgeBaseLoader
 
     public void SaveIndex(RagIndexDocument indexDocument)
     {
+        if (_readOnlyProject is not null)
+        {
+            _memoryIndex = indexDocument;
+            return;
+        }
         var indexPath = EnsureRagIndexFile();
         File.WriteAllText(indexPath, JsonSerializer.Serialize(indexDocument, _serializerOptions));
     }
@@ -524,6 +538,7 @@ public sealed class KnowledgeBaseLoader
 
     private string ResolveFilePath(string relativePath)
     {
+        if (_readOnlyProject is not null) return Path.Combine(_readOnlyProject, relativePath);
         var directBasePath = Path.Combine(AppContext.BaseDirectory, relativePath);
         if (File.Exists(directBasePath))
         {
@@ -545,6 +560,7 @@ public sealed class KnowledgeBaseLoader
 
     private string ResolveDirectoryPath(string relativePath)
     {
+        if (_readOnlyProject is not null) return Path.Combine(_readOnlyProject, relativePath);
         var directBasePath = Path.Combine(AppContext.BaseDirectory, relativePath);
         if (Directory.Exists(directBasePath))
         {

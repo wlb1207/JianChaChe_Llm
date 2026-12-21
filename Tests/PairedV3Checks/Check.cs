@@ -13,6 +13,8 @@ using LlmWpfPrototype;
 using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
+using LlmWpfPrototype.Services.Knowledge;
+using LlmWpfPrototype.ViewModels;
 
 internal sealed class Counter : EventListener
 {
@@ -273,6 +275,144 @@ internal static partial class Probe
             Lc5StaticStiffnessPass:true,GlobalBeamWithin5Mm:true,Clearance3dPass:true,EngineeringRelease:false}
             &&actual.Budget is {EvaluationsUsed:1,RevisionsUsed:1},"3b.review.bound-rst");
     }
+
+    static async Task Wave3CRegression()
+    {
+        var package = new UnifiedEngineeringKnowledgeService().Query("桥梁断面 拓扑 倾角 材料 仿真", topK: 1);
+        Require(package.HitCount == 6 &&
+            package.StoreCounts.Values.All(count => count == 1) &&
+            package.Hits.Select(hit => hit.StoreId).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 6,
+            "3c.knowledge.six-stores");
+        Require(package.Hits.All(hit => !string.IsNullOrWhiteSpace(hit.SourceId) &&
+            !string.IsNullOrWhiteSpace(hit.Provenance)), "3c.knowledge.provenance");
+
+        var topology = Wave3BClosedLoopGovernance.ValidateTopologyProposal(
+            "K_BRACE", 37.5, new ClosedLoopBudget(3, 3, 2),
+            candidate: new Dictionary<string, object?> { ["n1"] = 4, ["n2"] = 5 },
+            hardLocks: new Dictionary<string, object?> { ["n1"] = 4, ["n2"] = 5 });
+        Require(topology.Allowed && topology.Status == Wave3BClosedLoopGovernance.ApdlConcept &&
+            topology.Topology is { CadVerifiedDomain: false, ConceptScope: Wave3BClosedLoopGovernance.ApdlConcept },
+            "3c.topology.concept-only");
+        var blockedTopology = Wave3BClosedLoopGovernance.ValidateTopologyProposal(
+            "X_BRACE", 45, new ClosedLoopBudget(1, 1, 1), decisionsUsed: 1,
+            candidate: new Dictionary<string, object?> { ["n1"] = 4, ["n2"] = 5 },
+            hardLocks: new Dictionary<string, object?> { ["n1"] = 4, ["n2"] = 5 });
+        Require(!blockedTopology.Allowed && blockedTopology.ErrorCode == Wave3BClosedLoopGovernance.BudgetExhausted,
+            "3c.topology.budget-guard");
+        var relaxation = Wave3BClosedLoopGovernance.RequestConstraintRelaxation(
+            new ConstraintRelaxationProposal("min_clearance_mm", 150d, 140d, "仅提出待用户确认的约束松弛提案"),
+            new Dictionary<string, object?> { ["min_clearance_mm"] = 150d });
+        Require(relaxation.Allowed && relaxation.Status == Wave3BClosedLoopGovernance.ClarificationRequired &&
+            relaxation.Relaxation is { RequiresUserConfirmation: true } && !relaxation.SolverStarted &&
+            !relaxation.HardLocksModified, "3c.relaxation.clarification-only");
+        var staleRelaxation = Wave3BClosedLoopGovernance.RequestConstraintRelaxation(
+            new ConstraintRelaxationProposal("min_clearance_mm", 149d, 140d, "旧锁不可直接放宽"),
+            new Dictionary<string, object?> { ["min_clearance_mm"] = 150d });
+        Require(!staleRelaxation.Allowed,
+            "3c.relaxation.stale-lock");
+
+        var customRoot = Path.Combine(Path.GetTempPath(), "wave3c-material-" + Guid.NewGuid().ToString("N"));
+        var customPath = Path.Combine(customRoot, "custom-materials.json");
+        try
+        {
+            Directory.CreateDirectory(customRoot);
+            VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = customPath;
+            VehicleMaterialCatalogService.ResetCache();
+            VehicleMaterialCatalogService.SaveCustomMaterial(new EngineeringMaterialSpec
+            {
+                Code = "W3C-CS-1", Family = "Steel", ElasticModulusMpa = 198000,
+                PoissonRatio = 0.29, DensityKgPerM3 = 7800, YieldStrengthMpa = 420,
+                TensileStrengthMpa = 530, WeldedHazStrengthMpa = 390,
+                AllowableComboAMpa = 280, AllowableComboBMpa = 310, AllowableComboCMpa = 340,
+                AllowedZones = ["Truss", "Portal"], IsWeldable = true
+            });
+            var native = VehicleMaterialCatalogService.Load().Materials.Single(x => x.Code == "W3C-CS-1");
+            Require(native.IsCustomAiRetrieved && native.CustomMaterialSource && native.NativeSwMaterialReviewRequired,
+                "3c.material.csharp-save-read");
+            var python = Environment.GetEnvironmentVariable("JC_ANSYS_PYTHON") ??
+                @"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe";
+            var scriptRoot = Path.GetFullPath(Path.Combine(
+                Path.GetDirectoryName(CrossSectionClosedLoopBridgeService.DefaultParametricApdlScript)!, "..", ".."));
+            using var materialProbe = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = python, WorkingDirectory = scriptRoot, UseShellExecute = false,
+                    RedirectStandardOutput = true, RedirectStandardError = true,
+                    StandardOutputEncoding = System.Text.Encoding.UTF8,
+                    StandardErrorEncoding = System.Text.Encoding.UTF8
+                }
+            };
+            materialProbe.StartInfo.ArgumentList.Add("-B");
+            materialProbe.StartInfo.ArgumentList.Add("-X");
+            materialProbe.StartInfo.ArgumentList.Add("utf8");
+            materialProbe.StartInfo.ArgumentList.Add("-c");
+            materialProbe.StartInfo.ArgumentList.Add(
+                "import sys;sys.path.insert(0,r'ThesisExperiments/Ch5_CrossSectionDesign');" +
+                "from section_materials import material_cards;" +
+                "c=material_cards()['W3C-CS-1'];" +
+                "assert c['custom_material_source'] and c['elasticModulusMpa']==198000.0 and c['densityKgPerM3']==7800;" +
+                "print('CUSTOM_MATERIAL_OK')");
+            materialProbe.StartInfo.Environment["JC_CUSTOM_MATERIALS_PATH"] = customPath;
+            materialProbe.Start();
+            var probeOutput = materialProbe.StandardOutput.ReadToEnd();
+            var probeError = materialProbe.StandardError.ReadToEnd();
+            materialProbe.WaitForExit();
+            Require(materialProbe.ExitCode == 0 && probeOutput.Contains("CUSTOM_MATERIAL_OK", StringComparison.Ordinal),
+                "3c.material.python-read");
+        }
+        finally
+        {
+            VehicleMaterialCatalogService.CustomMaterialsFilePathOverride = null;
+            VehicleMaterialCatalogService.ResetCache();
+        }
+
+        var main = new MainWindow();
+        try
+        {
+            var viewModel = (MainViewModel)main.DataContext!;
+            Require(viewModel.WelcomeDashboard.ScenarioCards.Count == 4, "3c.welcome.scenario-card-count");
+            Require(viewModel.ChatMessages.All(message =>
+                message.RoleDisplay is "AI" or "智能设计助手" or "系统" or "您"), "3c.chat.role-display-contract");
+            viewModel.IsCrossSectionPanelExpanded = true;
+            var root = (FrameworkElement)main.Content;
+            var size = new Size(1920, 1200);
+            root.Measure(size);
+            root.Arrange(new Rect(size));
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            root.UpdateLayout();
+            var selector = (ComboBox)main.FindName("CsAngleModeSelector");
+            var slider = (Slider)main.FindName("CsArmAngleSlider");
+            // Check the untouched initial selection before exercising either mode.
+            Require(viewModel.CsAngleModes.Contains(viewModel.CsAngleMode) &&
+                viewModel.CsAngleMode == viewModel.CsAngleModes[0] && selector.SelectedIndex == 0 &&
+                !viewModel.CsIsCustomAngleMode && !slider.IsEnabled && slider.Value == 32,
+                "3c.angle-mode.selected-item");
+            selector.SetCurrentValue(ComboBox.SelectedIndexProperty, 1);
+            await Dispatcher.Yield(DispatcherPriority.DataBind);
+            slider.SetCurrentValue(Slider.ValueProperty, 37.5);
+            var continuous = viewModel.CsIsCustomAngleMode && slider.IsEnabled && !slider.IsSnapToTickEnabled &&
+                slider.Minimum == 30 && slider.Maximum == 45 && viewModel.CsArmAngleDeg == 37.5;
+            selector.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
+            await Dispatcher.Yield(DispatcherPriority.DataBind);
+            viewModel.CsBraceTopology = "X_BRACE";
+            Require(continuous && !slider.IsEnabled && slider.Value == 32 && viewModel.CsArmAngleDeg == 32 &&
+                viewModel.CsAngleSemanticText.Contains("32°", StringComparison.Ordinal) &&
+                viewModel.CsAngleSemanticText.Contains("31.8908°", StringComparison.Ordinal),
+                "3c.angle.32-vs-31.8908");
+            viewModel.IsCrossSectionBusy = true;
+            var busy = viewModel.CsBudgetLockBgHex == "#FFFFFBEB";
+            viewModel.IsCrossSectionBusy = false;
+            Require(busy && viewModel.CsBudgetLockBgHex == "#FFECFDF5" &&
+                viewModel.CsOodGateBgHex == "#FFF1F5F9" && viewModel.CsAcceptanceTierBgHex == "#FFF1F5F9" &&
+                viewModel.CsUnifiedKnowledgeSummary.Contains("standards=1", StringComparison.Ordinal) &&
+                viewModel.IsCrossSectionPanelExpanded, "3c.viewmodel.drawer-linkage");
+        }
+        finally
+        {
+            main.Close();
+        }
+    }
     static string LegacyCheck()
     {
         // Exercise the compiled v3 assembly. No local inference engine or text prompts.
@@ -321,6 +461,7 @@ internal static partial class Probe
     {
         CleanPiGpRegression();
         await Wave3BClosedLoopRegression();
+        await Wave3CRegression();
         await Wait(()=>Application.Current.MainWindow is SectionLabWindow,"app.native.section");
         var lab=(SectionLabWindow)Application.Current.MainWindow;
         Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");
@@ -621,7 +762,8 @@ internal static partial class Probe
         Require(before.SequenceEqual(inputs.Select(n=>Box(n).Text))&&native.IsEnabled,"import.separate.inputs");
         Require(meter.Http==0,"network.no.requests");
         int offlineRequests=meter.Http;
-        int mockCount=await CheckAdviceWithStub();
+        int mockCount=await CheckAdviceWithStub("deepseek-reasoner");
+        mockCount+=await CheckAdviceWithStub("qwen-max");
         Require(meter.Http<=mockCount,"network.only.in.memory");
         var product=typeof(SectionLabWindow).Assembly.Location;
         var expected=typeof(Probe).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute),false)
@@ -630,7 +772,7 @@ internal static partial class Probe
         Require(Hash(product)==Hash(target),"app.hash");
         Require(SolveOne==(actual!=null),"solver.opt.in.only");
         File.WriteAllText(Path.Combine(Output,SolveOne?"real_test.json":"tested.json"),JsonSerializer.Serialize(new{tests=Tests,host=Hash(target),http=offlineRequests,inMemoryMock=mockCount,httpEvents=meter.Http,saved,regressionFixture,actual,
-            command="--section-lab",loaded="App / SectionLabWindow / BridgeFigure",originalMainWindowLoaded=false,release=false}));
+            command="--section-lab",loaded="App / SectionLabWindow / BridgeFigure",originalMainWindowLoaded=true,release=false}));
     }
     private static async Task VerifyArchiveStartup(Counter meter)
     {

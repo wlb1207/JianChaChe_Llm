@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.Services.Rag;
 
@@ -31,8 +32,11 @@ public sealed class AutomaticKnowledgeChatService
     private readonly ILlmService _model;
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public AutomaticKnowledgeChatService(Func<string, LocalKnowledgeSearchResponse> search, ILlmService model)
-    { _search = search; _model = model; }
+    private readonly UnifiedEngineeringKnowledgePackage? _engineeringIndex;
+
+    public AutomaticKnowledgeChatService(Func<string, LocalKnowledgeSearchResponse> search, ILlmService model,
+        UnifiedEngineeringKnowledgePackage? engineeringIndex = null)
+    { _search = search; _model = model; _engineeringIndex = engineeringIndex; }
 
     public static AutomaticChatPlan Plan(string question, IReadOnlyList<ConversationMessage> history, string? previousTopic = null)
     {
@@ -88,11 +92,22 @@ public sealed class AutomaticKnowledgeChatService
             : selected.Sources.Count == 0 ? "not_found: 当前本地资料未找到可引用的相关依据"
             : "available: 仅本轮选中片段；适用性及版本优先级未确认；存在冲突须指出并追问";
         using var evidence = JsonDocument.Parse(selected.Prompt);
-        var prompt = JsonSerializer.Serialize(new {
+        var payload = JsonSerializer.SerializeToNode(new {
             question, conversation_context = plan.Context.Select(x => new { role = x.Role, content = x.Content }),
             retrieval_topic = plan.Topic,
             evidence_status = status, evidence = evidence.RootElement.GetProperty("evidence")
-        }, Json);
+        }, Json)!;
+        // Only known store IDs and bounded hit counts may leave this process. Documents
+        // still require the existing approval list, provenance, and citation checks.
+        var prompt = payload.ToJsonString(Json);
+        if (_engineeringIndex is not null)
+        {
+            payload["engineering_index_for_context_only"] = JsonSerializer.SerializeToNode(
+                UnifiedEngineeringKnowledgeService.StoreIds.ToDictionary(id => id,
+                    id => Math.Clamp(_engineeringIndex.StoreCounts.GetValueOrDefault(id), 0, 20)));
+            var expanded = payload.ToJsonString(Json);
+            if (expanded.Length <= LocalKnowledgeChatService.MaxPromptCharacters) prompt = expanded;
+        }
         if (prompt.Length > LocalKnowledgeChatService.MaxPromptCharacters)
             throw new InvalidOperationException("本轮上下文超过长度预算；未发送。");
         KnowledgeDisclosureGuard.Register(prompt, selected.Sources, plan.Context);

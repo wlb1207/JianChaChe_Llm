@@ -59,6 +59,12 @@ public partial class App : System.Windows.Application
                 _ = RenderLabAsync(e.Args[1]);
                 return;
             }
+            if (e.Args.Length == 2 && e.Args[0] == "--render-main-window")
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                _ = RenderMainWindowAsync(e.Args[1]);
+                return;
+            }
             if (e.Args.Contains("--section-lab") || Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "桥车断面设计")
             {
                 var lab = new SectionLabWindow();
@@ -98,6 +104,28 @@ public partial class App : System.Windows.Application
         {
             WriteStartupLog("断面工作台离屏绘制失败", ex);
             File.WriteAllText(Path.Combine(directory, "error.txt"), ex.ToString());
+            Shutdown(2);
+        }
+    }
+
+    private async Task RenderMainWindowAsync(string directory)
+    {
+        try
+        {
+            var isolated = Path.Combine(directory, "preview", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(isolated);
+            Environment.SetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH", Path.Combine(isolated, "custom-materials.json"));
+            Services.Database.EngineeringDatabaseService.AmbientOverrideForTests =
+                new(Path.Combine(isolated, "engineering.db"), autoSeedOnInit: false);
+            var window = LlmWpfPrototype.MainWindow.CreateOfflinePreview(isolated);
+            await window.RenderVerification(directory);
+            window.Close();
+            Shutdown(0);
+        }
+        catch (Exception ex)
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, "error.txt"), ex.GetType().Name + "\n" + ex.StackTrace);
             Shutdown(2);
         }
     }

@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.ViewModels;
 
@@ -66,6 +67,14 @@ public sealed partial class MainViewModel
     private string _csApdlStatusText = "尚未运行变节数 ANSYS 18.0 实算复核";
     private string _csCadStatusText = "尚未生成并校核当前方案的三维装配";
     private string _csRepairStatusText = string.Empty;
+    private const string DefaultArmAngleMode = "母型默认 32°（实测弦杆轴线 31.89°）";
+    private string _csAngleMode = DefaultArmAngleMode;
+    private double _csArmAngleDeg = 32.0;
+    private string _csBraceTopology = "standard";
+    private string _csOodGateStatus = "Clean 0A-3A · 三态 OOD 门控待预筛";
+    private string _csBudgetLockStatus = "预算守卫：待检 · 硬锁：保持";
+    private string _csAcceptanceTier = "待验收 · 尚无 APDL/CAD 证据";
+    private string _csUnifiedKnowledgeSummary = "统一知识库：尚未检索";
 
     private PointCollection _csBridgePolyPoints = [];
     private PointCollection _csCarOuterPoints = [];
@@ -117,6 +126,134 @@ public sealed partial class MainViewModel
     public AsyncRelayCommand RunCrossLayerRepairCommand { get; private set; } = null!;
     public AsyncRelayCommand RunCrossSectionCadRebuildCommand { get; private set; } = null!;
     public RelayCommand SyncCrossSectionToWorkbenchCommand { get; private set; } = null!;
+    public RelayCommand SyncCrossSectionToChatCommand { get; private set; } = null!;
+
+    public IReadOnlyList<string> CsAngleModes { get; } = [DefaultArmAngleMode, "概念变倾角（30°–45° 连续可调）"];
+    public IReadOnlyList<string> CsBraceTopologies { get; } = ["standard", "FRXFR", "K_BRACE", "X_BRACE"];
+    public string CsAngleMode
+    {
+        get => _csAngleMode;
+        set
+        {
+            if (!CsAngleModes.Contains(value, StringComparer.Ordinal)) return;
+            if (!SetProperty(ref _csAngleMode, value)) return;
+            if (!CsIsCustomAngleMode) CsArmAngleDeg = 32.0;
+            InvalidateCrossSectionVerification("倾角模式已变化");
+            OnPropertyChanged(nameof(CsIsCustomAngleMode));
+            OnPropertyChanged(nameof(CsAngleSemanticText));
+            UpdateUnifiedEngineeringStatus();
+        }
+    }
+
+    public bool CsIsCustomAngleMode => CsAngleMode == CsAngleModes[1];
+
+    public double CsArmAngleDeg
+    {
+        get => _csArmAngleDeg;
+        set
+        {
+            if (!double.IsFinite(value)) return;
+            if (SetProperty(ref _csArmAngleDeg, CsIsCustomAngleMode ? Math.Clamp(value, 30.0, 45.0) : 32.0))
+            {
+                if (CsIsCustomAngleMode) InvalidateCrossSectionVerification("概念倾角已变化");
+                OnPropertyChanged(nameof(CsAngleSemanticText));
+            }
+        }
+    }
+
+    public string CsAngleSemanticText => !CsIsCustomAngleMode
+        ? "名义设计倾角 32° · 原生实测弦杆轴线 atan2(28,45)=31.8908°"
+        : $"概念倾角 {CsArmAngleDeg:0.##}° · 仅 APDL_CONCEPT，未进入 cad_verified_domain";
+
+    public string CsBraceTopology
+    {
+        get => _csBraceTopology;
+        set
+        {
+            if (CsBraceTopologies.Contains(value, StringComparer.Ordinal) &&
+                SetProperty(ref _csBraceTopology, value))
+            {
+                InvalidateCrossSectionVerification("腹杆拓扑已变化");
+                UpdateUnifiedEngineeringStatus();
+            }
+        }
+    }
+
+    public string CsOodGateStatus
+    {
+        get => _csOodGateStatus;
+        private set
+        {
+            if (!SetProperty(ref _csOodGateStatus, value)) return;
+            OnPropertyChanged(nameof(CsOodGateBgHex));
+            OnPropertyChanged(nameof(CsOodGateBorderHex));
+            OnPropertyChanged(nameof(CsOodGateFgHex));
+        }
+    }
+
+    public string CsBudgetLockStatus
+    {
+        get => _csBudgetLockStatus;
+        private set
+        {
+            if (!SetProperty(ref _csBudgetLockStatus, value)) return;
+            OnPropertyChanged(nameof(CsBudgetLockBgHex));
+            OnPropertyChanged(nameof(CsBudgetLockBorderHex));
+            OnPropertyChanged(nameof(CsBudgetLockFgHex));
+        }
+    }
+
+    public string CsAcceptanceTier
+    {
+        get => _csAcceptanceTier;
+        private set
+        {
+            if (!SetProperty(ref _csAcceptanceTier, value)) return;
+            OnPropertyChanged(nameof(CsAcceptanceTierBgHex));
+            OnPropertyChanged(nameof(CsAcceptanceTierBorderHex));
+            OnPropertyChanged(nameof(CsAcceptanceTierFgHex));
+        }
+    }
+
+    public string CsOodGateBgHex => StatusBadgeColors(CsOodGateStatus).Background;
+    public string CsOodGateBorderHex => StatusBadgeColors(CsOodGateStatus).Border;
+    public string CsOodGateFgHex => StatusBadgeColors(CsOodGateStatus).Foreground;
+    public string CsBudgetLockBgHex => StatusBadgeColors(CsBudgetLockStatus).Background;
+    public string CsBudgetLockBorderHex => StatusBadgeColors(CsBudgetLockStatus).Border;
+    public string CsBudgetLockFgHex => StatusBadgeColors(CsBudgetLockStatus).Foreground;
+    public string CsAcceptanceTierBgHex => StatusBadgeColors(CsAcceptanceTier).Background;
+    public string CsAcceptanceTierBorderHex => StatusBadgeColors(CsAcceptanceTier).Border;
+    public string CsAcceptanceTierFgHex => StatusBadgeColors(CsAcceptanceTier).Foreground;
+
+    private static (string Background, string Border, string Foreground) StatusBadgeColors(string status)
+    {
+        if (status.Contains("OOD_REJECT", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains(Wave3BClosedLoopGovernance.BudgetExhausted, StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("HARD_LOCK_VIOLATION", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("直算", StringComparison.Ordinal) ||
+            status.Contains("拒判", StringComparison.Ordinal) ||
+            status.Contains("超限", StringComparison.Ordinal) ||
+            status.Contains("耗尽", StringComparison.Ordinal))
+            return ("#FFFEF2F2", "#FFFCA5A5", "#FF991B1B");
+
+        if (status.Contains("BORDERLINE", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains(Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad, StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("警告", StringComparison.Ordinal) ||
+            status.Contains("待 CAD", StringComparison.Ordinal) ||
+            status.Contains("占用中", StringComparison.Ordinal) ||
+            status.Contains("边界", StringComparison.Ordinal))
+            return ("#FFFFFBEB", "#FFFCD34D", "#FF92400E");
+
+        if (status.Contains(CleanPiGpGateService.InDomainHighConfidence, StringComparison.OrdinalIgnoreCase) ||
+            status.Contains(Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified, StringComparison.OrdinalIgnoreCase) ||
+            status.StartsWith("预算守卫：可用", StringComparison.Ordinal) ||
+            status is "正常" or "可用" or "高置信" or "已验证")
+            return ("#FFECFDF5", "#FF86EFAC", "#FF166534");
+
+        return ("#FFF1F5F9", "#FFCBD5E1", "#FF334155");
+    }
+
+    public string CsUnifiedKnowledgeSummary { get => _csUnifiedKnowledgeSummary; private set => SetProperty(ref _csUnifiedKnowledgeSummary, value); }
 
     public bool IsCrossSectionPanelExpanded
     {
@@ -151,8 +288,9 @@ public sealed partial class MainViewModel
         get => _isCrossSectionBusy;
         set
         {
-            if (SetProperty(ref _isCrossSectionBusy, value))
-                OnPropertyChanged(nameof(IsCrossSectionIdle));
+            if (!SetProperty(ref _isCrossSectionBusy, value)) return;
+            OnPropertyChanged(nameof(IsCrossSectionIdle));
+            UpdateCrossSectionBudgetStatus();
         }
     }
 
@@ -460,9 +598,56 @@ public sealed partial class MainViewModel
         RunCrossLayerRepairCommand = new AsyncRelayCommand(RunCrossLayerRepairAsync);
         RunCrossSectionCadRebuildCommand = new AsyncRelayCommand(RunCrossSectionCadRebuildAsync);
         SyncCrossSectionToWorkbenchCommand = new RelayCommand(SyncCrossSectionToWorkbench);
+        SyncCrossSectionToChatCommand = new RelayCommand(SyncCrossSectionSummaryToChat);
 
         // Pre-populate Test-1A prompt without blocking startup
         CsPromptText = _csLastParsedText = CrossSectionPresets[1].SamplePrompt;
+        UpdateUnifiedEngineeringStatus();
+    }
+
+    private void InvalidateCrossSectionVerification(string reason)
+    {
+        _lastCrossSectionApdl = null;
+        _lastCrossSectionCad = null;
+        CsApdlStatusText = $"参数已变化（{reason}），须重新复核";
+        CsCadStatusText = "当前方案尚未完成 CAD 读回";
+        CsOodGateStatus = "Clean 0A-3A · 三态 OOD 门控：待控制器预筛";
+        CsAcceptanceTier = "待验收 · 尚无 APDL/CAD 证据";
+    }
+
+    private void UpdateUnifiedEngineeringStatus()
+    {
+        var query = new UnifiedEngineeringKnowledgeService().Query(
+            string.IsNullOrWhiteSpace(CsPromptText) ? "桥梁断面 拓扑 倾角" : CsPromptText, topK: 1);
+        var counts = string.Join(" / ", UnifiedEngineeringKnowledgeService.StoreIds.Select(id =>
+            $"{id}={query.StoreCounts.GetValueOrDefault(id)}"));
+        CsUnifiedKnowledgeSummary = $"统一知识库命中：{counts}";
+        CsOodGateStatus = "Clean 0A-3A · 三态 OOD 门控：待控制器预筛，未替代 ANSYS";
+        if (_lastCrossSectionApdl?.Succeeded == true)
+            CsOodGateStatus += " · APDL 实算已完成，门控状态仍需独立记录";
+        UpdateCrossSectionBudgetStatus();
+        CsAcceptanceTier = _lastCrossSectionCad?.Succeeded == true && _lastCrossSectionApdl?.Succeeded == true
+            ? Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified
+            : _lastCrossSectionApdl?.Succeeded == true
+                ? Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad
+                : "待验收 · 尚无 APDL/CAD 证据";
+    }
+
+    private void UpdateCrossSectionBudgetStatus() =>
+        CsBudgetLockStatus = $"预算守卫：{(IsCrossSectionBusy ? "占用中" : "可用")} · 硬锁：{(_csHardLocks.Count == 0 ? "保持默认" : string.Join("、", _csHardLocks))}";
+
+    private void SyncCrossSectionSummaryToChat()
+    {
+        var summary = $"断面闭环摘要\n" +
+            $"倾角模式：{CsAngleSemanticText}\n" +
+            $"腹杆拓扑：{CsBraceTopology}\n" +
+            $"OOD：{CsOodGateStatus}\n" +
+            $"预算/硬锁：{CsBudgetLockStatus}\n" +
+            $"验收层级：{CsAcceptanceTier}\n" +
+            $"{CsUnifiedKnowledgeSummary}";
+        AddAssistantMessageForTask(null, summary, roleDisplay: "智能设计助手", isLocalKnowledge: true,
+            sourceBadgeText: "⚙️ 统一工程知识库", sourceKind: "LocalEngine");
+        PersistActiveConversationSnapshot();
     }
 
     private void ApplyBridgeInputToFields(BridgeCrossSectionInput inp)
@@ -611,6 +796,7 @@ public sealed partial class MainViewModel
         }
         OnPropertyChanged(nameof(CrossSectionShortBadge));
         OnPropertyChanged(nameof(CsSectionSpecLine));
+        UpdateUnifiedEngineeringStatus();
     }
 
     private string PortalReferenceNotice() =>

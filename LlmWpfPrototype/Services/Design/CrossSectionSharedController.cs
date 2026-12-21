@@ -55,7 +55,7 @@ public static class CrossSectionSharedController
             request = fields;
         }
         var root = Path.Combine(CrossSectionClosedLoopBridgeService.DefaultApdlRunsRoot, "desktop_shared");
-        bool review = stage == "review-revise";
+        bool review = stage is "review-revise" or "preflight";
         if (!review) Directory.CreateDirectory(root);
         var id = Guid.NewGuid().ToString("N");
         var input = Path.Combine(root, id + ".request.json");
@@ -76,6 +76,10 @@ public static class CrossSectionSharedController
             StandardErrorEncoding = Encoding.UTF8
         };
         info.Environment["PYTHONUTF8"] = "1";
+        if (stage == "search")
+            info.Environment["JC_ENGINEERING_DATABASE_PATH"] = Database.EngineeringDatabaseService.AmbientOverrideForTests?.DatabasePath
+                ?? Environment.GetEnvironmentVariable("JC_ENGINEERING_DATABASE_PATH")
+                ?? Database.EngineeringDatabaseService.ResolveDefaultDatabasePath();
         if (stage is "search" or "review-revise") CrossSectionClosedLoopBridgeService.ConfigureSolverEnvironment(info);
         foreach (var value in review ? new[] { "-B", "-X", "utf8", script, stage, "--stdio" }
                                      : new[] { "-B", "-X", "utf8", script, stage, "--request", input, "--output", output })

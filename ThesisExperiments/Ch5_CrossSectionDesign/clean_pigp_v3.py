@@ -90,17 +90,41 @@ def validate_clean_rows(rows: Sequence[dict[str, Any]]) -> None:
         fingerprints.add(fingerprint)
 
 
+# Preserve the original 0A-3A feature calculation for every training row.
+_TRAINING_MATERIALS = {"Q355B", "Q460C", "6061-T6"}
+
+
+def _grade(sample):
+    return str((sample.get("material_profile") or {}).get("truss", sample.get("material", "Q355B"))).strip().upper()
+
+
+def _unseen_material(sample):
+    profile = sample.get("material_profile") or {}
+    return (_grade(sample) not in _TRAINING_MATERIALS or
+            str(sample.get("material", _grade(sample))).strip().upper() != _grade(sample) or
+            any(str(profile.get(zone, "Q355B")).strip().upper() != "Q355B" for zone in ("portal", "plate", "guard")))
+
+
 def _base_prior(sample: dict[str, Any]) -> tuple[dict[str, float], np.ndarray]:
     """Use the sealed cross-layout mechanics prior and extend its feature vector."""
     from cross_layout_pigp import compute_cross_layout_physics_and_features
 
-    q = dict(sample)
-    q["material"] = "Q355B"
-    base, old_features = compute_cross_layout_physics_and_features(q)
-    material = str(sample.get("material", "Q355B")).upper()
-    e_ratio, rho_ratio = {
-        "Q355B": (1.0, 1.0), "Q460C": (1.0, 1.0), "6061-T6": (69000.0 / 206000.0, 2700.0 / 7850.0),
-    }.get(material, (1.0, 1.0))
+    material = _grade(sample)
+    card = None
+    if material in _TRAINING_MATERIALS:
+        base, old_features = compute_cross_layout_physics_and_features(dict(sample, material="Q355B"))
+        e_ratio, rho_ratio = ((69000.0 / 206000.0, 2700.0 / 7850.0) if material == "6061-T6" else (1.0, 1.0))
+    else:
+        from section_materials import material_cards
+        card = material_cards().get(material)
+        if card is None:
+            raise ValueError("Unknown or rejected material card")
+        # E and rho enter the stiffness and self-weight model once. Yield governs
+        # utilization, not elastic stress at a fixed load.
+        props = (card["elasticModulusMpa"], card["densityKgPerM3"], card["allowableComboBMpa"],
+                 card["family"] == "Aluminum")
+        base, old_features = compute_cross_layout_physics_and_features(sample, material_properties=props)
+        e_ratio = rho_ratio = 1.0
     n2_left = _finite(sample.get("n2_left", sample.get("n2", 5)), 5.0)
     n2_right = _finite(sample.get("n2_right", sample.get("n2", 5)), 5.0)
     angle = _finite(sample.get("arm_angle_deg", BASE_ANGLE_DEG), BASE_ANGLE_DEG)
@@ -119,6 +143,9 @@ def _base_prior(sample: dict[str, Any]) -> tuple[dict[str, float], np.ndarray]:
         "governing_down_mm": max(lc2_defl * 1.03, lc5_defl), "combo_b_peak_mpa": stress * 1.05,
         "modal_f1": f1,
     }
+    if card:
+        prior.update(elastic_modulus_mpa=card["elasticModulusMpa"], density_kg_m3=card["densityKgPerM3"],
+                     yield_strength_mpa=card["yieldStrengthMpa"], yield_utilization=stress / card["yieldStrengthMpa"])
     extra = np.array([
         math.sin(math.radians(angle - BASE_ANGLE_DEG)),
         math.cos(math.radians(angle - BASE_ANGLE_DEG)),
@@ -186,9 +213,12 @@ class CleanPiGpModel:
         return z, chol, alpha
 
     def predict(self, row: dict[str, Any]) -> dict[str, Any]:
-        x = np.asarray(physics_prior(row)["features"], dtype=float)
+        if _unseen_material(row):
+            raise ValueError("Uncalibrated material: direct ANSYS only")
+        physics = physics_prior(row)
+        x = np.asarray(physics["features"], dtype=float)
         znew = (x - self.feature_mean) / self.feature_std
-        prior = physics_prior(row)["responses"]
+        prior = physics["responses"]
         out = {"features": x.tolist(), "responses": {}, "relative_uncertainty": 0.0}
         all_z = (self.features - self.feature_mean) / self.feature_std
         distances = np.sqrt(np.sum((all_z - znew) ** 2, axis=1))
@@ -235,6 +265,15 @@ class CleanPiGpModel:
         return out
 
     def gate(self, row: dict[str, Any]) -> dict[str, Any]:
+        if _unseen_material(row):
+            try:
+                prior = physics_prior(row)
+            except (ValueError, ArithmeticError, TypeError, KeyError):
+                prior = None
+            return dict(status="OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY", allow_surrogate_decision=False,
+                        requires_direct_ansys=True, max_ard_distance=None, max_kernel_correlation=None,
+                        relative_prediction_uncertainty=None, prediction=None, physics_prior=prior,
+                        reason="UNCALIBRATED_MATERIAL" if prior else "MISSING_MATERIAL_OR_INPUT")
         pred = self.predict(row)
         z = (np.asarray(pred["features"]) - self.feature_mean) / self.feature_std
         train_z = (self.features - self.feature_mean) / self.feature_std
@@ -268,6 +307,8 @@ class CleanPiGpModel:
         ranked = []
         for row in candidates:
             gate = self.gate(row)
+            if gate["prediction"] is None:
+                continue  # No surrogate ranking for a new grade.
             proximity = 0.0
             for target, limit in CONSTRAINTS.items():
                 p = gate["prediction"]["responses"].get(target)

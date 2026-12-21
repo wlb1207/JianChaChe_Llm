@@ -9,6 +9,7 @@ import ast
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from closed_loop_protocol import (
@@ -58,6 +59,43 @@ def inventory():
     return dict(python_tests=len(python), csharp_assertions=len(csharp), python_names=python, csharp_names=csharp)
 
 
+# 3B recorded Windows working bytes, including CRLF in some sources. Check
+# both revisions of each shared source. Never replace a hash by a saved value.
+SEALED_COMMIT = "e96cf5feea0be9630110ee268074ffa1abd7fdc5"
+SEALED_EVIDENCE = "fcf01c72730dab2f22f191fd6648f115712f4dbd18fa33aa0f9346d2c88ec388"
+SEALED_LOCK_SHA = {LOCK_MD: "3dc20b8249ec7e14638b910308c95438f70a37a1b0be2b35b9263afa38c8386d",
+                   LOCK: "8e57f1e1c26326a0d6734caae67641ce0f2c6e4760c2069cdd41074171e28dfa"}
+
+
+def sealed_bytes(path):
+    blob = path.read_bytes()
+    if path == LOCK_MD:
+        blob = blob.partition(b"## 3C ")[0]
+    if path == LOCK and b',\r\n  "wave3_3c":' in blob:
+        blob = blob.partition(b',\r\n  "wave3_3c":')[0] + b"\r\n}\r\n"
+    if path in SEALED_LOCK_SHA:
+        require(digest(blob) == SEALED_LOCK_SHA[path], "3B lock changed: " + path.name)
+    if path == OUTPUT:
+        require(digest(blob) == SEALED_EVIDENCE, "3B evidence changed")
+    return blob
+
+
+def verify_shared_sources(current, published, revised):
+    require(current.keys() == published.keys(), "3B source inventory changed")
+    result = {}
+    for name, actual in current.items():
+        if actual != published[name]:
+            require(revised.get(name) == actual, "Unsealed working source: " + name)
+            original = subprocess.check_output(["git", "cat-file", "blob", SEALED_COMMIT + ":" + name], cwd=ROOT)
+            historical = digest(original)
+            if historical != published[name]:
+                historical = digest(original.replace(b"\n", b"\r\n"))
+            require(historical == published[name], "3B original source mismatch: " + name)
+            actual = historical
+        result[name] = actual
+    return result
+
+
 def source_hashes():
     lab = Path(__file__).parent
     sources = [lab / name for name in ("closed_loop_protocol.py", "closed_loop_runner.py", "joint_candidates.py",
@@ -69,7 +107,14 @@ def source_hashes():
         "LlmDesignAgentService.cs", "CleanPiGpGateService.cs")]
     sources += [LOADS, PROFILES, DOCS / "wave2_2e_asymmetric_topology_angle.json", DOCS / "wave3a_evidence.json",
                 ROOT / "Tests/PairedV3Checks/Check.cs"]
-    return {p.relative_to(ROOT).as_posix(): sha256(p) for p in sources}
+    current = {p.relative_to(ROOT).as_posix(): sha256(p) for p in sources}
+    published = json.loads(sealed_bytes(OUTPUT))["source_sha256"]
+    if current == published:
+        return current
+    # Check the full later receipt, including the binding to both lock files.
+    from wave3c_evidence import verify_publication
+    revised = verify_publication()["source_sha256"]
+    return verify_shared_sources(current, published, revised)
 
 
 def check_result(row):
@@ -332,12 +377,14 @@ def main():
     args = parser.parse_args()
     if args.offline and args.write:
         parser.error("Publication requires live RST replay")
+    if args.write and "wave3_3c" in read_json(LOCK):
+        parser.error("3B is sealed under 3C and cannot be republished")
     data = build_evidence(offline=args.offline)
     outputs = artifacts(data)
     for path, content in outputs.items():
         if args.write and (not path.exists() or path.read_bytes() != content):
             path.write_bytes(content)
-        require(path.read_bytes() == content, f"3B artifact differs: {path}")
+        require(sealed_bytes(path) == content, f"3B artifact differs: {path}")
     print(json.dumps(dict(ok=True, offline=args.offline, evidence_sha256=sha256(OUTPUT), tests=report(data)["tests"],
                           archive=report(data)["archive"]), ensure_ascii=False))
 

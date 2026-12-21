@@ -54,7 +54,7 @@ internal sealed partial class Desk
         panel.Children.Add(bar);
         panel.Children.Add(adviceLine);
         panel.Children.Add(adviceAnswer);
-        tabs.Items.Add(new TabItem{Header="  ChatGPT 建议  ",Content=new ScrollViewer{
+        tabs.Items.Add(new TabItem{Header="  配置模型建议  ",Content=new ScrollViewer{
             Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
         void Refresh(){if(!quiet && !busy)UpdateButtons();}
         objective.SelectionChanged+=(_,_)=>Refresh();
@@ -82,7 +82,7 @@ internal sealed partial class Desk
             acceptedKey=null;
             adviceAnswer.Foreground=Color("#40566A");
             adviceAnswer.Text=input==null?"":model?.DesignTarget()==null?
-                "离线预览。需从主程序进入并选择已配置的 ChatGPT 服务才能手动发送。":
+                "离线预览。需从主程序进入并选择已配置的模型服务才能手动发送。":
                 "仅预览不会发送。模型提出候选，程序另行检查状态、改型动作和适用范围。";
         }
         adviceLine.Text=input==null?reason:input.Title+"。\n"+input.Scope+"。";
@@ -99,7 +99,7 @@ internal sealed partial class Desk
         var dialog=new Window{
             Name="PairedConsent",Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,
             Width=Math.Min(810,SystemParameters.WorkArea.Width),Height=Math.Min(640,SystemParameters.WorkArea.Height),
-            Title="预览本轮 ChatGPT 选车请求",FontFamily=lab.FontFamily,FontSize=13,Resources=lab.Resources,
+            Title="预览本轮模型选车请求",FontFamily=lab.FontFamily,FontSize=13,Resources=lab.Resources,
             ShowInTaskbar=false,UseLayoutRounding=true
         };
         if(owner.Opacity==0){dialog.Opacity=0;dialog.ShowActivated=false;}
@@ -111,7 +111,7 @@ internal sealed partial class Desk
             " mm。可核对完整的数值和指令。候选编号仅在本断面有效，不传原始对话、文件、图片或路径。");
         DockPanel.SetDock(explain,Dock.Top);body.Children.Add(explain);
         var footer=new StackPanel();
-        var route=Label(target==null?"离线预览，未连接主程序的 ChatGPT 服务。":
+        var route=Label(target==null?"离线预览，未连接主程序的模型服务。":
             $"将通过现有配置发送给 {target.Model}（{target.Host}）。本次最多一次请求，可能计费。不自动切换方案或启动求解。");
         route.Name="PairedTarget";
         var buttons=new WrapPanel{Margin=new Thickness(0,8,0,0)};
@@ -164,7 +164,7 @@ internal sealed partial class Desk
         try{
             Check(PrepareAdvice().Key==input.Key && host.DesignTarget()==route,
                 "预览已失效。");
-            Set("Status","正在向主程序配置的 ChatGPT 请求一次选车建议。不会自动重试或启动求解。");
+            Set("Status",$"正在向主程序配置的 {route.Model} 请求一次选车建议。不会自动重试或启动求解。");
             adviceAnswer.Foreground=Color("#205D65");
             adviceAnswer.Text="等待本次模型回复…";
             int deltas=0;
@@ -182,7 +182,7 @@ internal sealed partial class Desk
                 "有本桥实算，可另选单组复算":"该车历史筛选有超限项，仅可查看和复核";
             acceptedKey=input.Key;
             suggestion=action;
-            adviceAnswer.Text=$"ChatGPT · {item}　{action.why}\n程序复核 · {scope}。模型文字仅供参考。";
+            adviceAnswer.Text=$"{route.Model} · {item}　{action.why}\n程序复核 · {scope}。模型文字仅供参考。";
             Set("Status","已核对候选编号、指标状态与动作。未自动改型、建模或求解。");
         }
         catch(Exception){
@@ -208,7 +208,7 @@ internal sealed partial class Desk
         if(index<0 || active==options[index])return;
         Choose(index,true);
         Element<TabControl>("Details").SelectedIndex=0;
-        Set("Status",$"按 ChatGPT 建议查看 {pick.id} 号。可撤回，未启动新求解。"+
+        Set("Status",$"按 {model?.DesignTarget()?.Model ?? "当前模型"} 建议查看 {pick.id} 号。可撤回，未启动新求解。"+
             (active!.Computed==null?"此项尚无整车受力结果。":"上方显示已登记的历史数据。"));
     }
 }

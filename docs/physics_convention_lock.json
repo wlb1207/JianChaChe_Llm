@@ -6345,5 +6345,150 @@
     "whole_vehicle_verified": false,
     "report_sha256": "3200723724629af84db9d4d130707aeef1144c49097104eb8f95c7c2d4948551",
     "section_sha256": "847f02e84a396f4bedf7916ffef319a78512cc3b4f4d767c2b7dea698fa102dc"
-  }
+  },
+  "wave3_3c": {
+  "baseline_head": "e96cf5feea0be9630110ee268074ffa1abd7fdc5",
+  "convention_version": "0A-3C",
+  "custom_material": {
+    "builtin_material_count": 17,
+    "invalid_entry_policy": "fail-closed, no built-in grade shadowing",
+    "ood_route": "OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY",
+    "path_precedence": [
+      "JC_CUSTOM_MATERIALS_PATH",
+      "%LOCALAPPDATA%/SanliuIntelligentDesign/custom-materials.json"
+    ],
+    "q460d_fallback_present": true,
+    "required_flags": [
+      "isCustomAiRetrieved",
+      "custom_material_source",
+      "native_sw_material_review_required"
+    ]
+  },
+  "decision_actions": {
+    "angle_range_deg": [
+      30.0,
+      45.0
+    ],
+    "controlled_topologies": [
+      "standard",
+      "FRXFR",
+      "K_BRACE",
+      "X_BRACE"
+    ],
+    "relaxation_requires_user_confirmation": true,
+    "relaxation_status": "CLARIFICATION_REQUIRED",
+    "solver_started_without_confirmation": false,
+    "topology_scope": "APDL_CONCEPT"
+  },
+  "engineering_release": false,
+  "evidence": "wave3c_evidence.json",
+  "evidence_sha256": "8a5acddbb20154cf0128cf7ebe6e96b21d7dcb8dfcbfc5f5ce3264899fd11008",
+  "knowledge_hit_counts": {
+    "cases": 1,
+    "functional_modules": 1,
+    "mother_vehicle": 1,
+    "parameter_constraints": 1,
+    "simulation_knowledge": 1,
+    "standards": 1
+  },
+  "multimodel": {
+    "accepted_models": [
+      "deepseek-reasoner",
+      "qwen-max",
+      "gpt-*",
+      "claude-*",
+      "gemini-*",
+      "glm-*",
+      "doubao-*",
+      "org/model:tag"
+    ],
+    "invalid_models": [
+      "",
+      "bad model!",
+      "bad\\nmodel"
+    ],
+    "model_id_rule": "\\A[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}\\z"
+  },
+  "online_llm_called": false,
+  "report_sha256": "359b7c86b04ff1ee0fdb3a98e9c22653851d1dc41f7f8ba273886ffc3c2435cf",
+  "schema": "wave3c-kb-multimodel-ui-1",
+  "section_sha256": "be20f8503e86f61bd5e704aab7e46556ca298b5d0682975391992861e15638de",
+  "source_sha256": {
+    "LlmWpfPrototype/App.xaml.cs": "b166191b3c95a2e86b80c2350409850f967f0d13fa721d2dd117c512ab031f1b",
+    "LlmWpfPrototype/Config/clean_pigp_v3_hyperparams.json": "a0025e4328dbff1e6a160cb2edfd72d4e65a0a928c02c517c74874dbbd564bd3",
+    "LlmWpfPrototype/Config/editable-truss-members.json": "ceacf5c95db7a6585009f3681decebf8728d4e4567642836bbc7797c905a723c",
+    "LlmWpfPrototype/MainWindow.xaml": "c6b7f5057981dc8976219ba4c36f8141f0daccf43f9dac53f5f240cca9ecf0d5",
+    "LlmWpfPrototype/MainWindow.xaml.cs": "e4607a40394ac474afda8b903681ebfc282888c5f22bb5b068e5c43dce78fd8c",
+    "LlmWpfPrototype/Research/Paired/Advice.cs": "2888407d178996eab5e8f69bcdfcbb7aef99973c04a6b86d919eed3a5562e098",
+    "LlmWpfPrototype/Research/Paired/LlmService.Paired.cs": "f86729bbae205c1dadbcaf400976493156da207dcae78ab53baec8750009ee95",
+    "LlmWpfPrototype/Services/Design/CleanPiGpGateService.cs": "b34e9a045d82e3df265748b34445fcca3c6d77c16a39e0661b0305ff8962b367",
+    "LlmWpfPrototype/Services/Design/CrossSectionClosedLoopBridgeService.cs": "583147484182839a9b6cf6f5ae2caf71ecc470fc7ad7335b1d97c2782b22814b",
+    "LlmWpfPrototype/Services/Design/CrossSectionSharedController.cs": "5e0cad41b989d82bcfe091fa5d728f74ba1c319396702511d3e30e367c90ec20",
+    "LlmWpfPrototype/Services/Design/LlmDesignAgentService.cs": "70490302a183d77414e576fb3021a77432288fa8f9564613f2d49acfc5310bda",
+    "LlmWpfPrototype/Services/Design/VehicleMaterialCatalogService.cs": "9e684c33e495ebf69a81ba4edb4e38ac1309f034791e6d21c13179a3a3726f75",
+    "LlmWpfPrototype/Services/Design/Wave3BClosedLoopContract.cs": "bd2cf9d1adb7b122a144d385839340f7e379117a0c0903248363ef67b30017f6",
+    "LlmWpfPrototype/Services/Knowledge/UnifiedEngineeringKnowledgeService.cs": "4b6328efaa223d18ab0338364e505d9f19496f1c089169af981b7bccbb76bf61",
+    "LlmWpfPrototype/Services/Rag/AutomaticKnowledgeChatService.cs": "16dc61465bd084bf6521a522cf11966205f181015e60311d79b3ece15e3dabb6",
+    "LlmWpfPrototype/ViewModels/MainViewModel.CrossSection.cs": "eb3048b4d782c565516207e68a8ed53cdb13cbbc511631e43e50ab36c4567b84",
+    "LlmWpfPrototype/ViewModels/MainViewModel.LocalKnowledge.cs": "c1aad2de557a0481292d0b7bbb0da7dbfc60da06f928cdb36cb509075aa74fe4",
+    "LlmWpfPrototype/ViewModels/MainViewModel.UnifiedKnowledge.cs": "c6099a6e240bf4ff1705120e971e72748a55f9e552120f0aef50074a86b582db",
+    "LlmWpfPrototype/ViewModels/MainViewModel.cs": "17fe1c34c2257b703cf472263df52e48ee90276888d4e05219e591362b9a9ef6",
+    "Tests/PairedV3Checks/AdviceChecks.cs": "a22991af9bcf65328bd6d1467d9f02ea3d8d87ea67d798a6b1433a3a18bd924d",
+    "Tests/PairedV3Checks/Check.cs": "f291d16e7c04acd8dd413127fd05d42d315b6083fcad9ddb83478378e5bdd14d",
+    "Tests/PairedV3Checks/PairedV3Checks.csproj": "39e494df8b03323e79489ade1d18344f300a44fe0dea124770a6a485fc6177dc",
+    "ThesisExperiments/Ch5_CrossSectionDesign/build_parametric_apdl.py": "3e57d69c784675471ab0680ddf9e18e354d1b4d837743f334afb8f430592f551",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3.py": "e6f9b3ea88016562f0ac1795b8e8138a5a757e7c777579357d47559ac04344ab",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv": "90b428a550fecea827d89870667275f92c0b6b8f690387b08713c4fd1097579f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/closed_loop_protocol.py": "483187c6f4403df766b06548a52de40d2652a496f7ff4f22c0be8a13136b3c9e",
+    "ThesisExperiments/Ch5_CrossSectionDesign/closed_loop_runner.py": "921716ebe41a3c438f7ebb3f92bf088e46482b532f7d8d63ded1f7543824069f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/decision_v4.py": "8cb59a331c07432c2bfe18c58dcc2c3df95dbc425501e7f2dc26d5373cc7d65e",
+    "ThesisExperiments/Ch5_CrossSectionDesign/dynamic_case_registry.py": "2cd7e35b812442e725b3ffff72da2f405ac357c52b5524ca4c1c1623360701b1",
+    "ThesisExperiments/Ch5_CrossSectionDesign/fea_post_audit.py": "46148bcf953ecfba6bd7010dd306d3559a4395d9fadfba161856ef2268c2f513",
+    "ThesisExperiments/Ch5_CrossSectionDesign/joint_candidates.py": "484d5b26e40be52835fbb5b8a24f9ecc5e4a2921e0d9e54cf55f7273e64ba27e",
+    "ThesisExperiments/Ch5_CrossSectionDesign/knowledge_layer.py": "a2efd7fe95b6cb595d5de77064e4b7a0167e92595d10596f6e5e694bb220ea0f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/section_materials.py": "e3381e9d100a81c0fab1fe378d49bccdd01cfaa2fbb6cde998cc243b3786a685",
+    "ThesisExperiments/Ch5_CrossSectionDesign/sw_interactive_readback.py": "c2768b53131d0c8a71bef42d5b5631448103dd0329d1258ae77af38498d72aa8",
+    "ThesisExperiments/Ch5_CrossSectionDesign/test_wave3_3b.py": "889e655c3d7dbfe09c14e823b5c2b78ae29fa3e8e6f658a2a842bb3c31d648ff",
+    "ThesisExperiments/Ch5_CrossSectionDesign/test_wave3_3c.py": "59d69db3fe167a1c8f2eee5bbb52ef7fbca0fc2531adb43021a2e888bbcfdf1e",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_evidence.py": "56f721a7f9201fa964dd7cc597c38337c79357d5dd5b7ec02f868e398cffe0cd",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3b_closed_loop.py": "19ec1f023f36bdeca87cc9850c40c507433fd8a6bb3fda2e2384857bf6e3cff1",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3b_evidence.py": "b7044df33958932084984a239353e8a67a297c6fb425660f33f4d94fb487fd67",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3c_evidence.py": "ae2ef5f1fff284e1a64469b0eb84f4ba3d5bfbc719df92f0b604beeb14714b1d",
+    "docs/wave1_1c_loads_audit.json": "9db409eaeca7d5700b2071bc5060659f74ee3802feea0d743958bc681affe4fd",
+    "docs/wave2_2d_complex_profiles.json": "588d4ef15df510e083c2df76192dfd527c6521bcc1950eb807792dbcf78b6ee8",
+    "docs/wave2_2e_asymmetric_topology_angle.json": "3b58344a1f46b27968aa510fcbf22e0d289592898ec0f8ae90d127b191101e10",
+    "docs/wave3_3b_closed_loop_unification.json": "3200723724629af84db9d4d130707aeef1144c49097104eb8f95c7c2d4948551",
+    "docs/wave3a_evidence.json": "be8c8b0740c0b35771b8197c7a1bfbfa99234723434bca6ec5d3bf411749d1e0"
+  },
+  "tests": {
+    "action_protocol_tests": 5,
+    "csharp_wave3c_assertions": 13,
+    "non_gpt_models": 2,
+    "python_wave3c_tests": 5
+  },
+  "ui_contract": {
+    "angle_semantics": "32° nominal design angle vs atan2(28,45)=31.8908° native measured chord axis",
+    "render_files": [
+      "E:/ANSYS_APDL_Workspace/runs/wave3_3c_ui_qa/01_main_home.png",
+      "E:/ANSYS_APDL_Workspace/runs/wave3_3c_ui_qa/02_main_cross_section_drawer.png",
+      "E:/ANSYS_APDL_Workspace/runs/wave3_3c_ui_qa/03_main_cross_section_3c_card.png"
+    ],
+    "render_size": [
+      1920,
+      1200
+    ],
+    "role_display_values": [
+      "AI",
+      "智能设计助手",
+      "系统"
+    ],
+    "scenario_cards": 4,
+    "source_kinds": [
+      "Llm",
+      "LlmAgent",
+      "LocalEngine"
+    ]
+  },
+  "whole_vehicle_verified": false
+}
 }

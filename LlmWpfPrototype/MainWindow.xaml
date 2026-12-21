@@ -7143,7 +7143,7 @@
                 </Border>
 
                 <!-- 主体滚动工作区 -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10">
+                <ScrollViewer x:Name="CrossSectionDrawerScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10">
                     <StackPanel>
                         <Button Height="36" Margin="0,0,0,8" Padding="11,5" HorizontalContentAlignment="Center"
                                 Background="#FF1E293B" Foreground="#FFFFFFFF" BorderThickness="0" FontSize="12.5"
@@ -7167,7 +7167,7 @@
                                 <TextBox Text="{Binding CsPromptText, UpdateSourceTrigger=PropertyChanged}"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
-                                         Height="58"
+                                         Height="76"
                                          VerticalScrollBarVisibility="Auto"
                                          FontSize="11"
                                          Padding="6,4"
@@ -7247,9 +7247,11 @@
                                 <WrapPanel Margin="0,0,0,6">
                                     <RadioButton Content="固定既有轨道" IsChecked="{Binding CsIsFixedRail}" GroupName="CsRailMode" FontSize="10.5" Margin="0,0,10,0" VerticalAlignment="Center" />
                                     <RadioButton Content="新建自由布轨" IsChecked="{Binding CsIsFreeRail}" GroupName="CsRailMode" FontSize="10.5" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <CheckBox Content="扁平风嘴箱梁" IsChecked="{Binding CsIsStreamlinedBox}" FontSize="10.5" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="风嘴高" FontSize="9.8" Foreground="#FF64748B" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                    <TextBox Text="{Binding CsNoseTipHeightText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CsIsStreamlinedBox}" Width="58" FontSize="10.5" Padding="4,1" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <CheckBox Content="扁平风嘴箱梁" IsChecked="{Binding CsIsStreamlinedBox}" FontSize="10.5" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="风嘴高" FontSize="9.8" Foreground="#FF64748B" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                        <TextBox Text="{Binding CsNoseTipHeightText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CsIsStreamlinedBox}" Width="58" FontSize="10.5" Padding="4,1" VerticalAlignment="Center" />
+                                    </StackPanel>
                                 </WrapPanel>
                                 <WrapPanel Margin="0,0,0,6">
                                     <TextBlock Text="检修区域" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" />
@@ -7299,29 +7301,31 @@
                                 <Border Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,0,0,4"
                                         Visibility="{Binding CsHasBridgePreview, Converter={StaticResource BoolToVis}}">
                                     <StackPanel>
-                                        <Canvas Width="392" Height="204" ClipToBounds="True" Background="#FFFFFFFF">
-                                            <Polygon Points="{Binding CsBridgePolyPoints}" Fill="#FFE5E7EB" Stroke="#FF374151" StrokeThickness="1.35" />
-                                            <Path Data="{Binding CsCarTrussFillGeometry}" Fill="#FFF8FAFC" Stroke="#FF111827" StrokeThickness="1.5" />
-                                            <Path Data="{Binding CsCarTrussWebGeometry}" Stroke="#FF9CA3AF" StrokeThickness="0.65" />
-                                            <Path Data="{Binding CsCarGuardrailGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" />
-                                            <Path Data="{Binding CsWalkwayGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" StrokeDashArray="3 2" />
-                                            <Path Data="{Binding CsPortalGeometry}" Fill="#FFD1D5DB" Stroke="#FF1F2937" StrokeThickness="1.1" />
-                                            <Path Data="{Binding CsPortalBaseGeometry}" Fill="#FF374151" Stroke="#FF111827" StrokeThickness="1.0" />
-                                            <Path Data="{Binding CsRailGeometry}" Fill="#FF111827" Stroke="#FF111827" StrokeThickness="0.6" />
-                                            <Polyline Points="{Binding CsCarInnerPoints}" Stroke="#FF111827" StrokeThickness="1.15" StrokeDashArray="5 2 1.5 2" />
-                                            <Path Data="{Binding CsPlatformGeometry}" Stroke="#FF111827" StrokeThickness="2.4" />
-                                            <Path Data="{Binding CsEntryCableGeometry}" Stroke="#FF6B7280" StrokeThickness="0.8" StrokeDashArray="2 2" />
-                                            <Path Data="{Binding CsEntryPlateGeometry}" Stroke="#FF1F2937" StrokeThickness="2.0" />
-                                            <Path Data="{Binding CsAccessGapGeometry}" Stroke="#FF111827" StrokeThickness="1.0" StrokeDashArray="2 2" />
-                                            <Border Background="#FFFFFFFF" BorderBrush="#FF374151" BorderThickness="0.8" CornerRadius="2" Padding="3,0.5"
-                                                    Canvas.Left="{Binding CsAccessGapLabelX}" Canvas.Top="{Binding CsAccessGapLabelY}"
-                                                    Visibility="{Binding CsHasAccessGapWarning, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="{Binding CsAccessGapLabel}" FontSize="8.6" FontWeight="SemiBold" Foreground="#FF111827" />
-                                            </Border>
-                                            <Ellipse Width="10" Height="10" Fill="#FFB91C1C" Stroke="#FFFFFFFF" StrokeThickness="1.2"
-                                                     Canvas.Left="{Binding CsConflictX}" Canvas.Top="{Binding CsConflictY}"
-                                                     Visibility="{Binding CsHasConflictMarker, Converter={StaticResource BoolToVis}}" />
-                                        </Canvas>
+                                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                                            <Canvas Width="392" Height="204" ClipToBounds="True" Background="#FFFFFFFF">
+                                                <Polygon Points="{Binding CsBridgePolyPoints}" Fill="#FFE5E7EB" Stroke="#FF374151" StrokeThickness="1.35" />
+                                                <Path Data="{Binding CsCarTrussFillGeometry}" Fill="#FFF8FAFC" Stroke="#FF111827" StrokeThickness="1.5" />
+                                                <Path Data="{Binding CsCarTrussWebGeometry}" Stroke="#FF9CA3AF" StrokeThickness="0.65" />
+                                                <Path Data="{Binding CsCarGuardrailGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" />
+                                                <Path Data="{Binding CsWalkwayGeometry}" Stroke="#FF6B7280" StrokeThickness="0.9" StrokeDashArray="3 2" />
+                                                <Path Data="{Binding CsPortalGeometry}" Fill="#FFD1D5DB" Stroke="#FF1F2937" StrokeThickness="1.1" />
+                                                <Path Data="{Binding CsPortalBaseGeometry}" Fill="#FF374151" Stroke="#FF111827" StrokeThickness="1.0" />
+                                                <Path Data="{Binding CsRailGeometry}" Fill="#FF111827" Stroke="#FF111827" StrokeThickness="0.6" />
+                                                <Polyline Points="{Binding CsCarInnerPoints}" Stroke="#FF111827" StrokeThickness="1.15" StrokeDashArray="5 2 1.5 2" />
+                                                <Path Data="{Binding CsPlatformGeometry}" Stroke="#FF111827" StrokeThickness="2.4" />
+                                                <Path Data="{Binding CsEntryCableGeometry}" Stroke="#FF6B7280" StrokeThickness="0.8" StrokeDashArray="2 2" />
+                                                <Path Data="{Binding CsEntryPlateGeometry}" Stroke="#FF1F2937" StrokeThickness="2.0" />
+                                                <Path Data="{Binding CsAccessGapGeometry}" Stroke="#FF111827" StrokeThickness="1.0" StrokeDashArray="2 2" />
+                                                <Border Background="#FFFFFFFF" BorderBrush="#FF374151" BorderThickness="0.8" CornerRadius="2" Padding="3,0.5"
+                                                        Canvas.Left="{Binding CsAccessGapLabelX}" Canvas.Top="{Binding CsAccessGapLabelY}"
+                                                        Visibility="{Binding CsHasAccessGapWarning, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding CsAccessGapLabel}" FontSize="8.6" FontWeight="SemiBold" Foreground="#FF111827" />
+                                                </Border>
+                                                <Ellipse Width="10" Height="10" Fill="#FFB91C1C" Stroke="#FFFFFFFF" StrokeThickness="1.2"
+                                                         Canvas.Left="{Binding CsConflictX}" Canvas.Top="{Binding CsConflictY}"
+                                                         Visibility="{Binding CsHasConflictMarker, Converter={StaticResource BoolToVis}}" />
+                                            </Canvas>
+                                        </Viewbox>
                                         <TextBlock Text="浅灰=箱梁 · 粗黑=桁架/16#平台/28b吊轨 · 中灰=H150门架 · 点划线=防撞内缘 · 虚线=走道"
                                                    FontSize="8.3" Foreground="#FF4B5563" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                         <TextBlock Text="{Binding CsCanvasCaption}" FontSize="9.5" FontWeight="SemiBold" Foreground="#FF111827" HorizontalAlignment="Center" Margin="0,1,0,0" />
@@ -7361,7 +7365,7 @@
                         </Border>
 
                         <!-- 卡片 4：跨层闭环验证与修复（ANSYS 18.0 + 跨层纠错 + SolidWorks + 同步参数台） -->
-                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,4">
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="4. 仿真复核与方案修正" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" Margin="0,0,0,4" />
                                 <TextBlock Text="{Binding CsComponentSummary}" TextWrapping="Wrap" FontSize="10.3" Foreground="#FF334155" LineHeight="16"
@@ -7394,6 +7398,41 @@
                                 <Border Background="#FFF8FAFC" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="6" Padding="7,5">
                                     <TextBlock Text="{Binding CsCadStatusText}" FontSize="10.1" Foreground="#FF334155" TextWrapping="Wrap" />
                                 </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 卡片 5：统一知识与闭环控制 -->
+                        <Border Background="#FFFFFFFF" BorderBrush="#FFE2E8F0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,4">
+                            <StackPanel>
+                                <TextBlock Text="5. 统一知识与闭环控制（倾角 / 拓扑 / OOD）" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF0F172A" Margin="0,0,0,7" />
+                                <TextBlock Text="斜臂倾角模式" FontSize="9.8" Foreground="#FF64748B" />
+                                <ComboBox x:Name="CsAngleModeSelector" ItemsSource="{Binding CsAngleModes}"
+                                          SelectedItem="{Binding CsAngleMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          FontSize="10.8" Padding="4,2" Margin="0,2,0,5" />
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="48" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="CsArmAngleSlider" Grid.Column="0" Minimum="30" Maximum="45" TickFrequency="1"
+                                            IsSnapToTickEnabled="False" IsEnabled="{Binding CsIsCustomAngleMode}"
+                                            Value="{Binding CsArmAngleDeg, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding CsArmAngleDeg, StringFormat={}{0:0.##}°}" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF0F4C81" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Text="{Binding CsAngleSemanticText}" FontSize="9.8" Foreground="#FF475569" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Text="受控腹杆拓扑" FontSize="9.8" Foreground="#FF64748B" />
+                                <ComboBox ItemsSource="{Binding CsBraceTopologies}" SelectedItem="{Binding CsBraceTopology, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="10.8" Padding="4,2" Margin="0,2,0,6" />
+                                <Border Background="{Binding CsOodGateBgHex}" BorderBrush="{Binding CsOodGateBorderHex}" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding CsOodGateStatus}" FontSize="9.7" Foreground="{Binding CsOodGateFgHex}" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Background="{Binding CsBudgetLockBgHex}" BorderBrush="{Binding CsBudgetLockBorderHex}" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding CsBudgetLockStatus}" FontSize="9.7" Foreground="{Binding CsBudgetLockFgHex}" TextWrapping="Wrap" />
+                                </Border>
+                                <Border Background="{Binding CsAcceptanceTierBgHex}" BorderBrush="{Binding CsAcceptanceTierBorderHex}" BorderThickness="1" CornerRadius="6" Padding="7,5" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding CsAcceptanceTier}" FontSize="9.7" Foreground="{Binding CsAcceptanceTierFgHex}" TextWrapping="Wrap" />
+                                </Border>
+                                <TextBlock Text="{Binding CsUnifiedKnowledgeSummary}" FontSize="9.7" Foreground="#FF334155" TextWrapping="Wrap" Margin="0,2,0,6" />
+                                <Button Content="将断面摘要同步到主聊天" Command="{Binding SyncCrossSectionToChatCommand}" Height="28" FontSize="10.5" Background="#FF1E293B" Foreground="#FFFFFFFF" BorderThickness="0" Cursor="Hand" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

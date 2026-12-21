@@ -2,14 +2,16 @@
 import hashlib
 import json
 import math
+import os
+import unicodedata
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Config/material-catalog.json"
 ZONES = {"truss": "Truss", "portal": "Portal", "guard": "Guardrail", "plate": "WalkwayPlate"}
 
 
-def material_cards():
-    cards = {m["code"].upper(): m for m in json.loads(CATALOG.read_bytes())["materials"]}
+def material_cards(catalog=CATALOG):
+    cards = {m["code"].upper(): m for m in json.loads(catalog.read_bytes())["materials"]}
     # Legacy Q460D is a separate research hypothesis. GB/T 1591-2018
     # distinguishes N/M delivery states. Do not silently relabel a Q460C.
     cards.setdefault("Q460D", dict(code="Q460D", family="Steel",
@@ -19,7 +21,102 @@ def material_cards():
         minWallModerateMm=4., allowedZones=["Truss","Portal","Flange"],
         isWeldable=True, delivery_state_review_required=True, engineering_release=False,
         **{"allowableCombo"+k+"Mpa":round(460./n,1) for k,n in zip("ABC",(1.48,1.34,1.22))}))
+    # The desktop catalog is authoritative for the built-in cards.  Custom cards
+    # are an append-only extension and can never replace a standard grade.
+    path = custom_materials_path()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        return cards
+    entries = payload.get("materials", payload.get("Materials")) if isinstance(payload, dict) else payload
+    if isinstance(entries, list):
+        for raw in entries:
+            try:
+                card = _validated_custom_material(raw, cards)
+            except (ValueError, OverflowError, TypeError):
+                continue
+            if card is not None:
+                cards[card["code"].upper()] = card
     return cards
+
+
+def custom_materials_path():
+    override = os.environ.get("JC_CUSTOM_MATERIALS_PATH", "").strip()
+    if override:
+        return Path(override)
+    base = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local"
+    return Path(base) / "SanliuIntelligentDesign" / "custom-materials.json"
+
+
+_CUSTOM_REQUIRED = (
+    "code", "family", "elasticModulusMpa", "poissonRatio", "densityKgPerM3",
+    "yieldStrengthMpa", "tensileStrengthMpa", "weldedHazStrengthMpa",
+    "allowableComboAMpa", "allowableComboBMpa", "allowableComboCMpa",
+    "allowedZones", "isWeldable",
+)
+
+
+def _positive_number(value):
+    return type(value) in (int, float) and math.isfinite(float(value)) and float(value) > 0
+
+
+def _validated_custom_material(raw, built_in_codes):
+    if not isinstance(raw, dict):
+        return None
+    # C# writes camelCase, while older user files may contain PascalCase.
+    # Normalize only field names, leaving values untouched and deterministic.
+    if any(not key for key in raw):
+        return None
+    fields = {key[0].lower() + key[1:]: value for key, value in raw.items()}
+    if len(fields) != len(raw):
+        return None
+    raw = fields
+    if any(key not in raw for key in _CUSTOM_REQUIRED):
+        return None
+    code = raw.get("code")
+    family = raw.get("family")
+    if not isinstance(code, str) or not 1 <= len(code.strip()) <= 64:
+        return None
+    if any(unicodedata.category(ch) == "Cc" for ch in code):
+        return None
+    code = code.strip()
+    if code.upper() in built_in_codes:
+        return None
+    if not isinstance(family, str) or not family.strip():
+        return None
+    if not _positive_number(raw["elasticModulusMpa"]) or not _positive_number(raw["densityKgPerM3"]):
+        return None
+    nu = raw["poissonRatio"]
+    if type(nu) not in (int, float) or not math.isfinite(float(nu)) or not 0 <= float(nu) < .5:
+        return None
+    fy, fu = raw["yieldStrengthMpa"], raw["tensileStrengthMpa"]
+    if not _positive_number(fy) or not _positive_number(fu) or float(fu) < float(fy):
+        return None
+    for key in ("weldedHazStrengthMpa", "allowableComboAMpa", "allowableComboBMpa", "allowableComboCMpa"):
+        if not _positive_number(raw[key]):
+            return None
+    zones = raw["allowedZones"]
+    if not isinstance(zones, list) or not zones or any(not isinstance(z, str) or not z.strip() for z in zones):
+        return None
+    if type(raw["isWeldable"]) is not bool:
+        return None
+    for key in ("minWallMildMm", "minWallModerateMm", "minWallSevereMm", "minWalkwayPlateMm"):
+        if key in raw and not _positive_number(raw[key]):
+            return None
+    result = dict(raw)
+    result["engineering_release"] = False
+    result["code"] = code
+    result["family"] = family.strip()
+    result["allowedZones"] = [z.strip() for z in zones]
+    result["isCustomAiRetrieved"] = True
+    result["custom_material_source"] = True
+    result["native_sw_material_review_required"] = True
+    result.setdefault("standardRef", "用户确认材料卡，需工程师复核")
+    result.setdefault("minWallModerateMm", 4.0)
+    result.setdefault("minWallMildMm", result["minWallModerateMm"])
+    result.setdefault("minWallSevereMm", max(float(result["minWallModerateMm"]), 6.0))
+    result.setdefault("minWalkwayPlateMm", 3.5)
+    return result
 
 
 def resolve_profile(profile):

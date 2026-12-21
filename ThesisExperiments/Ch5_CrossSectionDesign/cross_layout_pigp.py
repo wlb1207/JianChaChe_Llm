@@ -90,7 +90,8 @@ def box_section_props_cm(b_mm: float, h_mm: float, t_mm: float) -> Tuple[float, 
     return max(1.5, a_mm2 / 100.0), max(5.0, ix_cm4), max(5.0, iy_cm4), max(2.0, wx_cm3)
 
 
-def compute_cross_layout_physics_and_features(sample: Dict[str, Any]) -> Tuple[Dict[str, float], np.ndarray]:
+def compute_cross_layout_physics_and_features(sample: Dict[str, Any], *,
+        material_properties: Optional[Tuple[float, float, float, bool]] = None) -> Tuple[Dict[str, float], np.ndarray]:
     """First-principles Steiner + Euler-Bernoulli cantilever mechanics prior & 15-D dimensionless features."""
     n1 = int(sample.get("n1", 4))
     n2 = int(sample.get("n2", 5))
@@ -115,7 +116,7 @@ def compute_cross_layout_physics_and_features(sample: Dict[str, Any]) -> Tuple[D
     mat_code = str(sample.get("material", "Q355B")).upper()
     measured_web = 1.0 if bool(sample.get("measured_web_override", False)) else 0.0
 
-    e_mpa, rho_kgm3, s_allow, is_al = MATERIAL_PROPS.get(mat_code, MATERIAL_PROPS["Q355B"])
+    e_mpa, rho_kgm3, s_allow, is_al = material_properties or MATERIAL_PROPS.get(mat_code, MATERIAL_PROPS["Q355B"])
     r_e = e_mpa / 206000.0
     r_rho = rho_kgm3 / 7850.0
 

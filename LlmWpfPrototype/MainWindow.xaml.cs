@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
@@ -17,6 +18,7 @@ namespace LlmWpfPrototype;
 
 public partial class MainWindow : Window
 {
+    private readonly bool _offlinePreview;
     private INotifyCollectionChanged? _chatMessagesCollection;
     private MainViewModel? _viewModel;
     private readonly object _chatMessagesSyncRoot = new();
@@ -33,21 +35,70 @@ public partial class MainWindow : Window
         lab.Show();
     }
 
-    public MainWindow()
+    internal async Task RenderVerification(string directory)
+    {
+        if (_viewModel is null || Content is not FrameworkElement content)
+            throw new InvalidOperationException("主窗口尚未完成数据上下文初始化。");
+        Directory.CreateDirectory(directory);
+        Width = 1920;
+        Height = 1200;
+        ShowInTaskbar = false;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+
+        async Task Capture(string name)
+        {
+            // Keep the real template disconnected from the desktop and allow bindings
+            // and item generators to settle before rasterizing the content root.
+            var size = new System.Windows.Size(Width, Height);
+            content.Measure(size);
+            content.Arrange(new Rect(size));
+            content.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            content.UpdateLayout();
+            var bitmap = new RenderTargetBitmap((int)Width, (int)Height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(content);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var stream = File.Create(Path.Combine(directory, name));
+            encoder.Save(stream);
+        }
+        _viewModel.IsCrossSectionPanelExpanded = false;
+        await Capture("01_main_home.png");
+        _viewModel.IsCrossSectionPanelExpanded = true;
+        CrossSectionDrawerScrollViewer.ScrollToTop();
+        await Capture("02_main_cross_section_drawer.png");
+        if (CrossSectionDrawerScrollViewer.VerticalOffset != 0)
+            throw new InvalidOperationException("断面抽屉未回到首屏。");
+        CrossSectionDrawerScrollViewer.ScrollToBottom();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        await Capture("03_main_cross_section_3c_card.png");
+        if (CrossSectionDrawerScrollViewer.ScrollableHeight - CrossSectionDrawerScrollViewer.VerticalOffset > 1)
+            throw new InvalidOperationException("断面抽屉未滚动至底部。");
+    }
+
+    public MainWindow() : this((string?)null) { }
+
+    public static MainWindow CreateOfflinePreview(string directory) =>
+        new(Path.GetFullPath(directory ?? throw new ArgumentNullException(nameof(directory))));
+
+    private MainWindow(string? previewRoot)
     {
         InitializeComponent();
-
-        var validation = StartupValidator.Validate();
-        if (!validation.IsValid)
+        var appSettings = new AppSettings();
+        if (previewRoot is null)
         {
-            App.WriteStartupLog("启动自检失败", new InvalidOperationException(validation.Message));
+            var validation = StartupValidator.Validate();
+            if (!validation.IsValid)
+                App.WriteStartupLog("启动自检失败", new InvalidOperationException(validation.Message));
+            else if (!string.Equals(validation.Message, "启动自检通过。", StringComparison.Ordinal))
+                App.WriteStartupLog("启动自检提示", new InvalidOperationException(validation.Message));
+            appSettings = AppConfigLoader.LoadSettings();
         }
-        else if (!string.Equals(validation.Message, "启动自检通过。", StringComparison.Ordinal))
+        else
         {
-            App.WriteStartupLog("启动自检提示", new InvalidOperationException(validation.Message));
+            _offlinePreview = true;
+            appSettings.Llm.Mode = "Mock";
         }
-
-        var appSettings = AppConfigLoader.LoadSettings();
         var trussChordSectionConfigService = new TrussChordSectionConfigService();
         var editableTrussMemberCatalogService = new EditableTrussMemberCatalogService();
         var dimensionScanCatalogService = new DimensionScanCatalogService();
@@ -61,7 +112,7 @@ public partial class MainWindow : Window
         var commandDispatcher = new CommandDispatcher(solidWorksService, workspaceManager, editableTrussMemberCatalogService, trussMemberCommandParser, dimensionScanCatalogService, trussParameterMappingRecommendationService, trussParameterSetupStateService);
         var llmService = new LlmService(appSettings.Llm, parameterDictionaryService);
         var projectStore = new DesignProjectStoreService(
-            Path.Combine(AppPaths.DataDirectory, "projects"),
+            Path.Combine(previewRoot ?? AppPaths.DataDirectory, "projects"),
             appSettings.SolidWorksWorkspace);
 
         DataContext = new MainViewModel(
@@ -101,6 +152,7 @@ public partial class MainWindow : Window
 
     public MainWindow(MainViewModel customViewModel)
     {
+        _offlinePreview = false;
         InitializeComponent();
         DataContext = customViewModel;
         _viewModel = customViewModel;
@@ -473,7 +525,7 @@ public partial class MainWindow : Window
         UpdateAdvancedDebugTabHeight();
         RequestScrollChatToBottom(force: true);
         RequestScrollLogToBottom(force: true);
-        _ = _viewModel?.ProbeLlmConnectionAsync(isStartupProbe: true);
+        if (!_offlinePreview) _ = _viewModel?.ProbeLlmConnectionAsync(isStartupProbe: true);
     }
 
     private void MainWindow_Closed(object? sender, EventArgs e)

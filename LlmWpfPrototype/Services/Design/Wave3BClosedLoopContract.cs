@@ -57,6 +57,31 @@ public sealed record ClosedLoopAgentPolicy(
         && GateForCandidate is not null && ProjectValues is not null;
 }
 
+public sealed record TopologyProposalAction(
+    string Topology,
+    double ArmAngleDeg,
+    string ConceptScope = "APDL_CONCEPT",
+    bool CadVerifiedDomain = false,
+    bool RequiresHardLockValidation = true,
+    bool BudgetGuard = true);
+
+public sealed record ConstraintRelaxationProposal(
+    string Field,
+    object? CurrentValue,
+    object? ProposedValue,
+    string Reason,
+    bool RequiresUserConfirmation = true);
+
+public sealed record ClosedLoopActionGuardResult(
+    bool Allowed,
+    string Status,
+    bool SolverStarted,
+    bool HardLocksModified,
+    bool EngineeringRelease,
+    string ErrorCode = "",
+    TopologyProposalAction? Topology = null,
+    ConstraintRelaxationProposal? Relaxation = null);
+
 public static class Wave3BClosedLoopGovernance
 {
     public const string InputIncomplete = "INPUT_INCOMPLETE";
@@ -65,6 +90,9 @@ public static class Wave3BClosedLoopGovernance
     public const string ApdlConceptVerifiedPendingCad = "APDL_CONCEPT_VERIFIED_PENDING_CAD";
     public const string CadReadbackMappedAnsysVerified = "CAD_READBACK_MAPPED_ANSYS_VERIFIED";
     public const string AwaitingReverification = "REVERIFICATION_REQUIRED";
+    public const string ClarificationRequired = "CLARIFICATION_REQUIRED";
+    public const string ApdlConcept = "APDL_CONCEPT";
+    public static readonly IReadOnlySet<string> ControlledTopologies = Wave2EContract.BraceTopologies;
     private static readonly string[] LockOrder =
     [
         "rail_gauge", "n1", "n2", "chord_h_max", "truss_material",
@@ -74,6 +102,80 @@ public static class Wave3BClosedLoopGovernance
     public static HardLockValidationResult ValidateBudgets(ClosedLoopBudget budget) =>
         budget.IsValid ? HardLockValidationResult.Valid()
             : new(false, InputIncomplete, [], ["decision_budget", "evaluation_budget", "revision_budget"]);
+
+    public static ClosedLoopActionGuardResult ValidateTopologyProposal(
+        string? topology, double armAngleDeg, ClosedLoopBudget budget, bool solverStarted = false,
+        IReadOnlyDictionary<string, object?>? candidate = null, IReadOnlyDictionary<string, object?>? hardLocks = null,
+        int decisionsUsed = 0, int evaluationsUsed = 0, int revisionsUsed = 0)
+    {
+        if (solverStarted)
+            return new(false, InputIncomplete, true, false, false, "SOLVER_ALREADY_STARTED");
+        if (budget is not { IsValid: true } || decisionsUsed < 0 || evaluationsUsed < 0 || revisionsUsed < 0
+            || decisionsUsed > budget.DecisionBudget || evaluationsUsed > budget.EvaluationBudget
+            || revisionsUsed > budget.RevisionBudget)
+            return new(false, InputIncomplete, false, false, false, InputIncomplete);
+        if (string.IsNullOrWhiteSpace(topology) || !ControlledTopologies.Contains(topology) ||
+            !Wave2EContract.IsControlledAngle(armAngleDeg))
+            return new(false, InputIncomplete, false, false, false, "UNCONTROLLED_TOPOLOGY_OR_ANGLE");
+        if (decisionsUsed == budget.DecisionBudget || evaluationsUsed == budget.EvaluationBudget
+            || revisionsUsed == budget.RevisionBudget)
+            return new(false, BudgetExhausted, false, false, false, BudgetExhausted);
+        var design = candidate is null ? new Dictionary<string, object?>() : new(candidate);
+        design["brace_topology"] = topology;
+        design["arm_angle_deg"] = armAngleDeg;
+        var result = ValidateHardLocks(design, hardLocks ?? new Dictionary<string, object?>());
+        if (!result.IsValid)
+            return new(false, result.ErrorCode, false, false, false, result.ErrorCode);
+        return new(true, ApdlConcept, false, false, false,
+            Topology: new TopologyProposalAction(topology, armAngleDeg, RequiresHardLockValidation: candidate is null));
+    }
+
+    public static ClosedLoopActionGuardResult RequestConstraintRelaxation(ConstraintRelaxationProposal? proposal,
+        IReadOnlyDictionary<string, object?>? hardLocks = null)
+    {
+        static ClosedLoopActionGuardResult Reject() =>
+            new(false, InputIncomplete, false, false, false, "RELAXATION_REQUIRES_USER_CONFIRMATION");
+        if (proposal is null || !LockOrder.Contains(proposal.Field) || string.IsNullOrWhiteSpace(proposal.Reason)
+            || !proposal.RequiresUserConfirmation)
+            return Reject();
+        bool Valid(JsonElement value) => proposal.Field switch
+        {
+            "arm_angle_range" => value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 2
+                && Number(value[0], out var lo) && Number(value[1], out var hi) && lo >= 30 && lo <= hi && hi <= 45,
+            "truss_material" or "plate_material" => value.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(value.GetString()),
+            _ => Number(value, out var v) && (proposal.Field == "min_clearance_mm" ? v >= 0 : v > 0)
+                && (proposal.Field is not ("n1" or "n2") || Math.Truncate(v) == v)
+        };
+        static bool Equal(JsonElement a, JsonElement b) => a.ValueKind == b.ValueKind && a.ValueKind switch
+        {
+            JsonValueKind.Array => a[0].GetDouble() == b[0].GetDouble() && a[1].GetDouble() == b[1].GetDouble(),
+            JsonValueKind.Number => a.GetDouble() == b.GetDouble(),
+            _ => a.GetString() == b.GetString()
+        };
+        try
+        {
+            var current = JsonSerializer.SerializeToElement(proposal.CurrentValue);
+            var proposed = JsonSerializer.SerializeToElement(proposal.ProposedValue);
+            if (!Valid(current) || !Valid(proposed) || Equal(current, proposed)) return Reject();
+            if (hardLocks is not null)
+            {
+                var locks = JsonSerializer.SerializeToElement(hardLocks);
+                if (locks.TryGetProperty("locked_values", out var nested))
+                {
+                    if (locks.EnumerateObject().Any(p => p.Name is not ("fields" or "locked_values"))) return Reject();
+                    locks = nested;
+                }
+                if (locks.ValueKind != JsonValueKind.Object || !locks.TryGetProperty(proposal.Field, out var actual)
+                    || !Valid(actual) || !Equal(current, actual)) return Reject();
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or NotSupportedException or InvalidOperationException)
+        {
+            return Reject();
+        }
+        return new(true, ClarificationRequired, false, false, false, Relaxation: proposal);
+    }
 
     private static bool Number(JsonElement v, out double n)
     {

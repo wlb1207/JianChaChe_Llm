@@ -131,18 +131,43 @@ def review_payload(blob):
     return run_review_revise_request(request)
 
 
+def preflight(request):
+    """Read-only WPF preview. No model, solver, project database or CAD write."""
+    from closed_loop_protocol import BudgetLedger, clean_route, validate_topology_proposal
+    from wave2e_geometry import stair_linkage
+    try:
+        design = normalize_design(request["design"])
+        budget = BudgetLedger(**request["budget"])
+        proposal = validate_topology_proposal(request["proposal"], request["hard_locks"],
+                                              candidate=design, ledger=budget)
+        if not proposal["ok"]:
+            return refusal(proposal["error_code"], budget=budget.snapshot(), lock=proposal.get("hard_lock"))
+        candidate = normalize_design(proposal["design"])
+        route = clean_route(candidate)
+        return dict(status="PREFLIGHT_ONLY", concept_scope="APDL_CONCEPT",
+                    budget=budget.snapshot(), hard_lock=proposal["hard_lock"], ood_gate=route,
+                    stairs=stair_linkage(candidate["arm_angle_deg"]), design=candidate,
+                    cad_verified_domain=False, engineering_release=False, new_solver_runs=0)
+    except (KeyError, ValueError, TypeError, IndexError, ArithmeticError, OSError, AttributeError):
+        return refusal(INPUT_INCOMPLETE)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["search", "parser-prompt", "normalize-requirement", "adaptive-layout", "review-revise"])
+    parser.add_argument("stage", choices=["search", "parser-prompt", "normalize-requirement", "adaptive-layout", "review-revise", "preflight"])
     parser.add_argument("--request", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--stdio", action="store_true")
     args = parser.parse_args()
     if args.stdio:
-        if args.stage != "review-revise" or args.request or args.output:
-            parser.error("--stdio is exclusive to review-revise")
-        send({"kind": "review_result", "result": review_payload(sys.stdin.buffer.readline())})
+        if args.stage not in ("review-revise", "preflight") or args.request or args.output:
+            parser.error("--stdio requires review-revise or preflight")
+        raw = sys.stdin.buffer.readline()
+        result = review_payload(raw) if args.stage == "review-revise" else preflight(json.loads(raw))
+        send({"kind": "review_result", "result": result})
         return
+    if args.stage == "preflight":
+        parser.error("preflight requires --stdio")
     if not args.request or not args.output:
         parser.error("--request and --output are required for file transport")
     blob = args.request.read_bytes()
@@ -183,6 +208,7 @@ def main():
         store = ProjectEvidence(args.output.parent.parent,request.get("memory_scope") or args.output.stem,bridge)
         result = run_joint_search(bridge, design["n1"], design["n2"],
             current_id, RUNS_ROOT / "shared_closed_loop", args.output.stem, desktop_decision,
+            knowledge_stores=request.get("knowledge_stores"),
             autonomous=True, desktop_guard=True, require_cad_copy=request.get("require_cad_copy") is True,
             decision_budget=request.get("decision_budget"),
             evaluation_budget=request.get("evaluation_budget", 7), mass_cap=request.get("mass_cap"),

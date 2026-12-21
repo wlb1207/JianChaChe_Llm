@@ -10,6 +10,11 @@
     <None Update="legacy_cases.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\LlmWpfPrototype\Config\clean_pigp_v3_hyperparams.json"
              Link="Config\clean_pigp_v3_hyperparams.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LlmWpfPrototype\Config\editable-truss-members.json"
+             Link="Config\editable-truss-members.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LlmWpfPrototype\Config\material-catalog.json;..\..\LlmWpfPrototype\Config\truss_chord_section_config.json;..\..\LlmWpfPrototype\Config\parameter_dictionary.json"
+             Link="Config\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
     <AssemblyMetadata Include="V3ProductDir" Value="$(AppOutput)" />
     <Content Include="$(AppOutput)\Research\Paired\**\*" CopyToOutputDirectory="PreserveNewest" Link="Research\Paired\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="$(AppOutput)\Research\Storage\*.py" CopyToOutputDirectory="PreserveNewest" Link="Research\Storage\%(Filename)%(Extension)" />

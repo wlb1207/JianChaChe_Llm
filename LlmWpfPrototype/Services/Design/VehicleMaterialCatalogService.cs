@@ -33,6 +33,10 @@ public sealed class EngineeringMaterialSpec
     public string SolidWorksMaterialName { get; set; } = "Q355B";
     public bool IsWeldable { get; set; } = true;
     public bool IsCustomAiRetrieved { get; set; }
+    [JsonPropertyName("custom_material_source")]
+    public bool CustomMaterialSource { get; set; }
+    [JsonPropertyName("native_sw_material_review_required")]
+    public bool NativeSwMaterialReviewRequired { get; set; }
     public string SourceCitation { get; set; } = string.Empty;
     public List<string> AllowedZones { get; set; } = [];
     public string ProcessNote { get; set; } = string.Empty;
@@ -144,6 +148,7 @@ public static class VehicleMaterialCatalogService
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true
     };
 
@@ -165,6 +170,8 @@ public static class VehicleMaterialCatalogService
             return CustomMaterialsFilePathOverride;
         }
 
+        var path = Environment.GetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH");
+        if (!string.IsNullOrWhiteSpace(path)) return path.Trim();
         var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         return Path.Combine(localApp, "SanliuIntelligentDesign", "custom-materials.json");
     }
@@ -188,6 +195,15 @@ public static class VehicleMaterialCatalogService
     public static void SaveCustomMaterial(EngineeringMaterialSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
+        var builtInCodes = LoadBuiltInCatalog().Materials.Select(m => m.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!IsValidCustomMaterial(spec, builtInCodes))
+        {
+            throw new ArgumentException("自定义材料字段不完整或数值不满足工程约束。", nameof(spec));
+        }
+        spec.Code = spec.Code.Trim();
+        spec.IsCustomAiRetrieved = true;
+        spec.CustomMaterialSource = true;
+        spec.NativeSwMaterialReviewRequired = true;
         var path = ResolveCustomMaterialsFilePath();
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrWhiteSpace(dir))
@@ -195,7 +211,9 @@ public static class VehicleMaterialCatalogService
             Directory.CreateDirectory(dir);
         }
 
-        var existing = LoadCustomMaterialsList(path);
+        var existing = LoadCustomMaterialsList(path)
+            .Where(item => IsValidCustomMaterial(item, builtInCodes))
+            .ToList();
         existing.RemoveAll(m => string.Equals(m.Code, spec.Code, StringComparison.OrdinalIgnoreCase));
         existing.Add(spec);
         var temp = path + ".tmp";
@@ -214,6 +232,13 @@ public static class VehicleMaterialCatalogService
         catch { }
     }
 
+    private static readonly string[] RequiredCustomFields =
+    [
+        "code", "family", "elasticModulusMpa", "poissonRatio", "densityKgPerM3",
+        "yieldStrengthMpa", "tensileStrengthMpa", "weldedHazStrengthMpa",
+        "allowableComboAMpa", "allowableComboBMpa", "allowableComboCMpa", "allowedZones", "isWeldable"
+    ];
+
     private static List<EngineeringMaterialSpec> LoadCustomMaterialsList(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -223,7 +248,34 @@ public static class VehicleMaterialCatalogService
 
         try
         {
-            return JsonSerializer.Deserialize<List<EngineeringMaterialSpec>>(File.ReadAllText(path, Encoding.UTF8), JsonOptions) ?? [];
+            using var document = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
+            var element = document.RootElement;
+            if (element.ValueKind == JsonValueKind.Object &&
+                (element.TryGetProperty("materials", out var materials) || element.TryGetProperty("Materials", out materials)))
+                element = materials;
+            if (element.ValueKind != JsonValueKind.Array) return [];
+            var valid = new List<EngineeringMaterialSpec>();
+            foreach (var row in element.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Object) continue;
+                // Missing input must not inherit EngineeringMaterialSpec's Q355B defaults.
+                var keys = row.EnumerateObject().Select(property => property.Name).ToArray();
+                var names = keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                if (names.Count != keys.Length || names.Contains("") || !RequiredCustomFields.All(names.Contains)) continue;
+                try
+                {
+                    var item = row.Deserialize<EngineeringMaterialSpec>(JsonOptions);
+                    if (item is not null && IsValidCustomMaterial(item, []))
+                    {
+                        item.Code = item.Code.Trim();
+                        item.Family = item.Family.Trim();
+                        item.AllowedZones = item.AllowedZones.Select(z => z.Trim()).ToList();
+                        valid.Add(item);
+                    }
+                }
+                catch (JsonException) { /* A malformed row cannot hide other valid cards. */ }
+            }
+            return valid;
         }
         catch
         {
@@ -231,13 +283,8 @@ public static class VehicleMaterialCatalogService
         }
     }
 
-    public static VehicleMaterialCatalogDocument Load()
+    private static VehicleMaterialCatalogDocument LoadBuiltInCatalog()
     {
-        if (_cached is not null)
-        {
-            return _cached;
-        }
-
         var candidates = new[]
         {
             Path.Combine(AppPaths.BundledConfigDirectory, "material-catalog.json"),
@@ -264,20 +311,55 @@ public static class VehicleMaterialCatalogService
             }
         }
 
-        doc ??= CreateFallbackCatalog();
+        return doc ?? CreateFallbackCatalog();
+    }
 
+    public static VehicleMaterialCatalogDocument Load()
+    {
+        if (_cached is not null) return _cached;
+        return _cached = WithCustomMaterials(LoadBuiltInCatalog());
+    }
+
+    internal static VehicleMaterialCatalogDocument ReadForKnowledge(string path)
+    {
+        var catalog = JsonSerializer.Deserialize<VehicleMaterialCatalogDocument>(File.ReadAllText(path), JsonOptions);
+        if (catalog is not { Materials.Count: > 0 }) throw new InvalidDataException("空材料目录");
+        return WithCustomMaterials(catalog);
+    }
+
+    private static VehicleMaterialCatalogDocument WithCustomMaterials(VehicleMaterialCatalogDocument doc)
+    {
         // Merge user-confirmed custom AI-retrieved materials from persistent custom-materials.json
         var customList = LoadCustomMaterialsList(ResolveCustomMaterialsFilePath());
         foreach (var cm in customList)
         {
-            if (string.IsNullOrWhiteSpace(cm.Code)) continue;
-            var idx = doc.Materials.FindIndex(m => string.Equals(m.Code, cm.Code, StringComparison.OrdinalIgnoreCase));
-            if (idx >= 0) doc.Materials[idx] = cm;
-            else doc.Materials.Add(cm);
+            if (!IsValidCustomMaterial(cm, doc.Materials.Select(m => m.Code))) continue;
+            cm.IsCustomAiRetrieved = true;
+            cm.CustomMaterialSource = true;
+            cm.NativeSwMaterialReviewRequired = true;
+            doc.Materials.Add(cm);
         }
 
-        _cached = doc;
-        return _cached;
+        return doc;
+    }
+
+    private static bool IsValidCustomMaterial(EngineeringMaterialSpec material, IEnumerable<string> builtInCodes)
+    {
+        if (material is null || string.IsNullOrWhiteSpace(material.Code) || material.Code.Trim().Length > 64 ||
+            material.Code.Any(char.IsControl) || string.IsNullOrWhiteSpace(material.Family)) return false;
+        if (material.Code.Trim().Equals("Q460D", StringComparison.OrdinalIgnoreCase) ||
+            material.MinWallMildMm <= 0 || material.MinWallModerateMm <= 0 ||
+            material.MinWallSevereMm <= 0 || material.MinWalkwayPlateMm <= 0) return false;
+        if (builtInCodes.Any(code => string.Equals(code, material.Code.Trim(), StringComparison.OrdinalIgnoreCase))) return false;
+        if (material.ElasticModulusMpa <= 0 || material.DensityKgPerM3 <= 0 || material.YieldStrengthMpa <= 0 ||
+            material.TensileStrengthMpa < material.YieldStrengthMpa || material.WeldedHazStrengthMpa <= 0 ||
+            material.AllowableComboAMpa <= 0 || material.AllowableComboBMpa <= 0 || material.AllowableComboCMpa <= 0 ||
+            material.PoissonRatio < 0 || material.PoissonRatio >= 0.5 || !double.IsFinite(material.PoissonRatio) ||
+            !double.IsFinite(material.ElasticModulusMpa) || !double.IsFinite(material.DensityKgPerM3) ||
+            !double.IsFinite(material.YieldStrengthMpa) || !double.IsFinite(material.TensileStrengthMpa) ||
+            !double.IsFinite(material.WeldedHazStrengthMpa) || !double.IsFinite(material.AllowableComboAMpa) ||
+            !double.IsFinite(material.AllowableComboBMpa) || !double.IsFinite(material.AllowableComboCMpa)) return false;
+        return material.AllowedZones is { Count: > 0 } && material.AllowedZones.All(z => !string.IsNullOrWhiteSpace(z));
     }
 
     /// <summary>Use the supplied grade and temper for catalog lookup and cache identity.</summary>

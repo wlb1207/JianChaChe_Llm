@@ -14,7 +14,7 @@ public sealed partial class LlmService
     {
         var mode=NormalizeMode(_options.Mode);
         if(mode is not (CloudMode or LocalMode) || string.IsNullOrWhiteSpace(_options.Model)
-            || !Regex.IsMatch(_options.Model,@"\A(?:chatgpt|gpt)-[a-z0-9._-]{1,48}\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant)
+            || !Regex.IsMatch(_options.Model,@"\A[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}\z",RegexOptions.CultureInvariant)
             || string.IsNullOrWhiteSpace(_options.ApiBaseUrl)
             || !Uri.TryCreate(BuildChatCompletionsUrl(_options.ApiBaseUrl),UriKind.Absolute,out var uri)
             || uri.UserInfo.Length>0 || uri.Query.Length>0 || uri.Fragment.Length>0

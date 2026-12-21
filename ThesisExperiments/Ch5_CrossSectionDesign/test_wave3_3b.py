@@ -252,8 +252,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_lock_and_report_are_identical(self):
         for file, blob in evidence.artifacts(self.data).items():
-            self.assertEqual(wave.sha256(file), evidence.digest(blob), file.name)
-        self.assertTrue(evidence.LOCK_MD.read_bytes().endswith(evidence.MARKDOWN.read_bytes()))
+            self.assertEqual(evidence.sealed_bytes(file), blob, file.name)
+        self.assertTrue(evidence.sealed_bytes(evidence.LOCK_MD).endswith(evidence.MARKDOWN.read_bytes()))
         lock = wave.read_json(evidence.LOCK)
         self.assertEqual(lock["convention_version"], "0A-2E")
         self.assertEqual(lock["wave3_3b"]["evidence_sha256"], wave.sha256(evidence.OUTPUT))

@@ -27,15 +27,97 @@ HARD_LOCK_VIOLATION = "HARD_LOCK_VIOLATION"
 BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
 APDL_CONCEPT_VERIFIED_PENDING_CAD = "APDL_CONCEPT_VERIFIED_PENDING_CAD"
 CAD_READBACK_MAPPED_ANSYS_VERIFIED = "CAD_READBACK_MAPPED_ANSYS_VERIFIED"
+CLARIFICATION_REQUIRED = "CLARIFICATION_REQUIRED"
 
 HARD_LOCK_FIELDS = (
     "rail_gauge", "n1", "n2", "chord_h_max", "truss_material",
     "plate_material", "mass_cap_hard", "min_clearance_mm", "arm_angle_range",
 )
 
+CONTROLLED_TOPOLOGIES = ("standard", "FRXFR", "K_BRACE", "X_BRACE")
+
+
+def validate_topology_proposal(proposal, hard_locks=None, *, candidate=None, ledger=None,
+                               decision_charged=False):
+    """Build an unverified concept from the controller's candidate, never the model's design."""
+    if not isinstance(proposal, dict) or candidate is not None and not isinstance(candidate, dict):
+        return {"ok": False, "error_code": INPUT_INCOMPLETE}
+    topology, angle = proposal.get("topology"), proposal.get("arm_angle_deg")
+    if topology not in CONTROLLED_TOPOLOGIES or not _finite(angle) or not 30.0 <= angle <= 45.0:
+        return {"ok": False, "error_code": "UNCONTROLLED_TOPOLOGY_OR_ANGLE"}
+    if ledger is not None:
+        if not isinstance(ledger, BudgetLedger):
+            return {"ok": False, "error_code": INPUT_INCOMPLETE}
+        # In joint search the decision has just been charged. A preview only checks
+        # capacity and must never consume a revision or an evaluation.
+        no_turn = ledger.decisions_used < 1 if decision_charged else ledger.exhausted("decision")
+        if no_turn or ledger.exhausted("evaluation") or ledger.exhausted("revision"):
+            return {"ok": False, "error_code": BUDGET_EXHAUSTED, "budget": ledger.snapshot()}
+    design = dict(candidate or {}, brace_topology=topology, arm_angle_deg=float(angle))
+    if "n2" in design:
+        from wave2e_geometry import normalize_layout
+        for side in ("left", "right"):
+            design.setdefault("n2_" + side, design["n2"])
+            design.setdefault("arm_delta_" + side + "_mm", design.get("arm_delta_mm", 0.))
+        try:
+            design.update(normalize_layout(design))
+        except (KeyError, TypeError, ValueError):
+            return dict(ok=False, error_code=INPUT_INCOMPLETE)
+    lock = validate_hard_locks(design, {} if hard_locks is None else hard_locks)
+    if not lock["ok"]:
+        return {"ok": False, "error_code": lock["error_code"], "hard_lock": lock}
+    # Do not carry across a previous design's digest, CAD witness or FE verdict.
+    keep = ("schema", "n1", "n2", "n2_left", "n2_right", "half_bay_left", "half_bay_right",
+            "arm_delta_mm", "arm_delta_left_mm", "arm_delta_right_mm", "bridge", "outline",
+            "fixed_span", "chord_mm", "web_mm", "col70_mm", "material",
+            "material_profile", "portal7_offset_mm", "arm_angle_deg", "brace_topology")
+    return dict(ok=True, error_code="", topology=topology, arm_angle_deg=float(angle),
+                concept_scope="APDL_CONCEPT", cad_verified_domain=False, engineering_release=False,
+                solver_started=False, hard_lock=lock, budget_guard=ledger is not None,
+                requires_hard_lock_validation=candidate is None or ledger is None,
+                design={k: design[k] for k in keep if k in design})
+
+
+def validate_constraint_relaxation(proposal, hard_locks=None):
+    """Validate a request to the user. Neither a solver call nor a lock edit is permitted."""
+    reject = dict(ok=False, error_code="RELAXATION_REQUIRES_USER_CONFIRMATION")
+    if not isinstance(proposal, dict):
+        return reject
+    field, reason = proposal.get("field"), proposal.get("reason")
+    current, proposed = proposal.get("current_value"), proposal.get("proposed_value")
+    if (field not in HARD_LOCK_FIELDS or not isinstance(reason, str) or not reason.strip()
+            or proposal.get("requires_user_confirmation") is not True or current == proposed):
+        return reject
+
+    def valid(value):
+        if field == "arm_angle_range":
+            return (isinstance(value, (tuple, list)) and len(value) == 2 and all(map(_finite, value))
+                    and 30 <= value[0] <= value[1] <= 45)
+        if field in ("truss_material", "plate_material"):
+            return isinstance(value, str) and bool(value.strip())
+        return (_finite(value) and (value >= 0 if field == "min_clearance_mm" else value > 0)
+                and (field not in ("n1", "n2") or int(value) == value))
+
+    if not valid(current) or not valid(proposed):
+        return reject
+    if hard_locks is not None:
+        if not isinstance(hard_locks, dict):
+            return reject
+        limits = hard_locks.get("locked_values", hard_locks)
+        if (not isinstance(limits, dict) or not valid(limits.get(field)) or limits[field] != current
+                or "locked_values" in hard_locks and set(hard_locks) - {"fields", "locked_values"}):
+            return dict(ok=False, error_code="RELAXATION_STALE_OR_UNLOCKED_FIELD")
+    return dict(ok=True, status=CLARIFICATION_REQUIRED, controller_status=CLARIFICATION_REQUIRED,
+                field=field, current_value=current, proposed_value=proposed, reason=reason.strip(),
+                requires_user_confirmation=True, solver_started=False, hard_locks_modified=False,
+                engineering_release=False)
+
 
 def _finite(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _canonical(value: Any) -> bytes:
@@ -268,13 +350,18 @@ def clean_route(design: dict, analysis: dict | None = None) -> dict:
         return dict(status=OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY, allow_surrogate_sort=False,
                     direct_ansys_required=True, final_ansys_required=True, reason=type(exc).__name__, ranking_mass_kg=None)
     status = gate["status"]
+    if gate.get("prediction") is None and status == OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY:
+        return dict(status=status, allow_surrogate_sort=False, direct_ansys_required=True,
+                    final_ansys_required=True, ranking_mass_kg=None, reason=gate.get("reason"),
+                    in_design_domain=False, physics_prior=gate.get("physics_prior"))
     if (analysis.get("convention_version", "0A-3A") != "0A-3A"
             or analysis.get("full_envelope", True) is not True or analysis.get("p16_mode", "bearing") != "bearing"
             or analysis.get("p16_mesh_mm", 40.) != 40. or analysis.get("wind_distribution_mode", "tributary") != "tributary"
             or analysis.get("end_load_mode", "plate") != "plate" or analysis.get("eccentric_ratio", 1.) != 1.
             or analysis.get("measured_web_override", True) is not True
             or analysis.get("wind_cx", 1.30) != 1.30 or analysis.get("test_load_split", "legacy_scaled") != "legacy_scaled"
-            or analysis.get("lc7_footprint_mm", 200.) != 200. or row["material"] not in ("Q355B", "Q460C", "6061-T6")
+            or analysis.get("lc7_footprint_mm", 200.) != 200. or profile.get("portal", "Q355B") != "Q355B"
+            or row["material"] not in ("Q355B", "Q460C", "6061-T6")
             or not _finite(row["wind_q_pa"]) or profile.get("plate", "Q355B") != "Q355B"
             or profile.get("p16_mm", 4.) != 4. or profile.get("guard", "Q355B") != "Q355B"):
         status = OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY

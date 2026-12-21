@@ -2,6 +2,7 @@ using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services.Rag;
+using LlmWpfPrototype.Services.Knowledge;
 using System.Text.RegularExpressions;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -88,17 +89,24 @@ public sealed partial class MainViewModel
         NotifyTaskIsolationStateChanged();
         try
         {
+            var plan = AutomaticKnowledgeChatService.Plan(question, history, topicBefore);
+            var unified = NeedsEngineeringKnowledge(question) || plan.NeedsEvidence
+                ? await Task.Run(() => new UnifiedEngineeringKnowledgeService().Query(plan.RetrievalQuery, topK: 1),
+                    cancellation.Token)
+                : null;
             var search = LocalKnowledgeSearchService.CreateForApplication();
-            var service = new AutomaticKnowledgeChatService(search.Search, _llmService);
+            var service = new AutomaticKnowledgeChatService(search.Search, _llmService, unified);
             var result = await service.AnswerAsync(question, history, cancellation.Token, topicBefore);
             cancellation.Token.ThrowIfCancellationRequested();
             if (IsTaskActiveOnUi(task))
             {
                 _chatRetrievalTopic = AutomaticKnowledgeChatService.Plan(question, history, topicBefore).Topic ?? _chatRetrievalTopic;
             }
+            var answer = unified is null ? result.Answer : result.Answer.TrimEnd() + Environment.NewLine + Environment.NewLine +
+                         BuildUnifiedEngineeringSourceSummary(unified);
             AddAssistantMessageForTask(
                 task,
-                result.Answer,
+                answer,
                 isLocalKnowledge: true,
                 localSources: result.Sources,
                 localCitationStatus: result.CitationStatus,

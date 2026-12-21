@@ -162,7 +162,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                      local_check_evaluator=None,freeze=freeze_design_json,autonomous=False,
                      decision_budget=None,eligible_tuples=None,goal="repair",desktop_guard=False,
                      evidence_store=None,objective="mass",fixed_min_mm=None,landing_required=False,replay_only=False,
-                     require_cad_copy=False,revision_budget=None,hard_lock_values=None):
+                     require_cad_copy=False,revision_budget=None,hard_lock_values=None,knowledge_stores=()):
     from design_memory import (ZONES, choose, recheck, annotate_view, check_memory_action, numeric)
     guarded = autonomous and desktop_guard
     if evidence_store is not None and not guarded:
@@ -174,6 +174,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     from decision_v4 import build_view, interpret, decision_effect
     if goal not in ("lighten","repair"):raise ValueError("Unsupported objective")
     from closed_loop_protocol import (BudgetLedger, budget_exhausted, clean_route, validate_hard_locks,
+                                      validate_topology_proposal, validate_constraint_relaxation,
                                       HARD_LOCK_FIELDS, INPUT_INCOMPLETE, BUDGET_EXHAUSTED)
     if type(evaluation_budget) is not int:
         raise ValueError("Invalid candidate budget")
@@ -273,11 +274,16 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             cache_reads=sum(r.get("cache_reads",0) for r in rows),
             local_check_batches=sum(bool(r["local_checks"]) and not r.get("memory_reused") for r in rows),**kw)
         record=result["best"] or next(reversed(rows),None)
-        if record and "cad_backend" in record:
+        if state in ("APDL_CONCEPT_PROPOSAL", "CLARIFICATION_REQUIRED") and (
+                "concept_result" in result or "constraint_relaxation_proposal" in result):
+            result.update(cad_verified=False, cad_verified_domain=False, engineering_release=False,
+                          best=None, accepted_candidate_id=None, accepted_by_model=None)
+        elif record and "cad_backend" in record:
             result.update({k:record[k] for k in ("cad_backend","fidelity_tier","cad_verified","cad_parameter_witness")})
         result.setdefault("budget",ledger.snapshot(remaining_candidates=len(keys)-len(tested),best_in_flight=in_flight()))
         decision=level.joint_verdict(result,searched,specs,bridge)
-        if state in (BUDGET_EXHAUSTED,INPUT_INCOMPLETE) or state.startswith("HARD_LOCK_VIOLATION:"):
+        if (state in (BUDGET_EXHAUSTED,INPUT_INCOMPLETE,"APDL_CONCEPT_PROPOSAL")
+                or "constraint_relaxation_proposal" in result or state.startswith("HARD_LOCK_VIOLATION:")):
             decision.update(status=state,reason_codes=[state],engineering_release=False)
         return level.attach(result,decision)
     if geom["status"]=="INPUT_INCOMPLETE":
@@ -438,6 +444,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         errors.append(dict(turn=len(decisions),code=code))
     if not turns or not evaluation_budget:
         return exhausted()
+    knowledge = []
+    if knowledge_stores is None or knowledge_stores:
+        from knowledge_layer import decision_context
+        knowledge = decision_context(customer_text or "桥梁断面 拓扑 倾角 材料 仿真", knowledge_stores)
     for _ in range(turns+1):
         if len(errors)>=4:break
         if pending:
@@ -518,6 +528,9 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             remaining_tuples_n1_n2_spec_plate=remaining,available_plate_options=list(allowed.values()),
             evaluated_history=rows,remaining_evaluation_budget=evaluation_budget-fresh_count,
             rejected_actions=errors,objective="在已评价且符合硬约束的方案中最小化悬挂结构质量。")
+        context["locked_values"] = limits
+        if knowledge:
+            context["engineering_knowledge"] = knowledge
         # Keep local file paths in the audit, outside the LLM prompt.
         prompt=json.loads(json.dumps(context,allow_nan=False),object_hook=lambda obj:
             {key:value for key,value in obj.items() if key not in ("audit_path","report","mac_path")})
@@ -528,6 +541,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             if guarded:
                 attach_desktop_geometry_reviews(view, geom["candidates"], rows)
                 actions=["STOP","ASK"]
+                if limits:
+                    actions.append("RELAX_CONSTRAINT")
+                if not replay_only and not ledger.exhausted("evaluation") and not ledger.exhausted("revision"):
+                    actions.append("PROPOSE_TOPOLOGY")
                 best=result["best"]
                 can_accept=best is not None and (evidence_store is not None or goal!="lighten" or best["mass_kg"]<rows[0]["mass_kg"]-1e-6)
                 if can_accept:actions.append("ACCEPT")
@@ -565,6 +582,32 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         action=d["action"]
         if action=="ASK_CLARIFICATION":
             return end("CLARIFICATION_REQUIRED",clarification_prompt=d.get("reasoning") or "请明确设计约束。")
+        if action=="PROPOSE_TOPOLOGY":
+            candidate=checked_design(a,b,profile_for(specs[s],allowed[p]))
+            proposal=validate_topology_proposal(d,limits,candidate=candidate,ledger=ledger,decision_charged=True)
+            if not proposal["ok"]:
+                code=proposal["error_code"]
+                if code==BUDGET_EXHAUSTED:
+                    return exhausted()
+                if "hard_lock" in proposal:
+                    return end(code,error_code=code,layer="C",hard_lock=proposal["hard_lock"])
+                violation(code);continue
+            proposal["ood_gate"]=clean_route(proposal["design"])
+            return end("APDL_CONCEPT_PROPOSAL",concept_result=proposal,concept_scope="APDL_CONCEPT",
+                       cad_verified_domain=False,engineering_release=False,solver_started=False,
+                       controller_stop="TOPOLOGY_PROPOSAL_ONLY")
+        if action=="RELAX_CONSTRAINT":
+            proposal=validate_constraint_relaxation(d,limits)
+            if not proposal["ok"]:
+                violation(proposal["error_code"]);continue
+            return end("CLARIFICATION_REQUIRED",controller_status="CLARIFICATION_REQUIRED",
+                       clarification_prompt=(f"请确认是否将 {proposal['field']} 从 {proposal['current_value']} "
+                                             f"调整为 {proposal['proposed_value']}。{proposal['reason']}"),
+                       constraint_relaxation_proposal={k: proposal[k] for k in
+                                                       ("field", "current_value", "proposed_value", "reason",
+                                                        "requires_user_confirmation")},
+                       requires_user_confirmation=True, solver_started=False, hard_locks_modified=False,
+                       engineering_release=False, controller_stop="WAITING_USER_CONFIRMATION")
         if action=="DECLARE_INFEASIBLE":
             if remaining or result["best"] or any(r["mechanics_pass"] and r["mass_requirement_pass"]
                     and not all(r["local_checks"].get(z,{}).get("evidence_valid") for z in zones) for r in rows):

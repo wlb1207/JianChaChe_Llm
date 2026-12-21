@@ -745,6 +745,10 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         AddUserMessage(input, attachedImages);
+        if (!hasImages)
+        {
+            RouteCrossSectionIntentToDrawer(input);
+        }
         var autoTitleSeed = !string.IsNullOrWhiteSpace(quoteTitleSeed)
             ? quoteTitleSeed
             : (!string.IsNullOrWhiteSpace(input)

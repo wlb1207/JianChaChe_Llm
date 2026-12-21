@@ -17,24 +17,41 @@ internal static partial class Probe
     // No sockets or real service configuration. Test the actual stream decoder and UI.
     private sealed class ResponseStub:HttpMessageHandler
     {
+        internal string ExpectedModel = string.Empty;
         internal string? Next;
         internal readonly List<(string System,string Body)> Received=[];
+        internal string LastRequest = string.Empty;
+        internal string LastError = string.Empty;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken ct)
         {
-            if(req.Headers.Authorization!=null || req.RequestUri?.Host!="design.invalid" || req.Method!=HttpMethod.Post)
-                throw new InvalidOperationException("Unexpected request.");
-            using var json=JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
-            var root=json.RootElement;
-            var messages=root.GetProperty("messages");
-            if(messages.GetArrayLength()!=2 || messages[0].GetProperty("role").GetString()!="system" ||
-                messages[1].GetProperty("role").GetString()!="user" || root.GetProperty("model").GetString()!="gpt-6.1-sol" ||
-                !root.GetProperty("stream").GetBoolean())throw new InvalidOperationException("Unexpected messages.");
-            Received.Add((messages[0].GetProperty("content").GetString()!,messages[1].GetProperty("content").GetString()!));
-            await Task.Delay(40,ct);
-            if(Next==null)return new HttpResponseMessage(HttpStatusCode.BadGateway){Content=new StringContent("DO-NOT-PRINT")};
-            string Event(string s)=>"data: "+JsonSerializer.Serialize(new{choices=new[]{new{delta=new{content=s}}}})+"\n\n";
-            return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(
-                Event(Next[..4])+Event(Next[4..])+"data: [DONE]\n\n",Encoding.UTF8,"text/event-stream")};
+            LastRequest=req.RequestUri?.ToString()??string.Empty;
+            try
+            {
+                if(req.Headers.Authorization!=null || req.RequestUri?.Host!="design.invalid" || req.Method!=HttpMethod.Post)
+                    throw new InvalidOperationException("Unexpected request.");
+                using var json=JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+                var root=json.RootElement;
+                var messages=root.GetProperty("messages");
+                if(messages.GetArrayLength()!=2 || messages[0].GetProperty("role").GetString()!="system" ||
+                    messages[1].GetProperty("role").GetString()!="user" || root.GetProperty("model").GetString()!=ExpectedModel)
+                    throw new InvalidOperationException("Unexpected messages.");
+                var stream=root.TryGetProperty("stream",out var streamValue) && streamValue.ValueKind==JsonValueKind.True;
+                Received.Add((messages[0].GetProperty("content").GetString()!,messages[1].GetProperty("content").GetString()!));
+                await Task.Delay(40,ct);
+                if(Next==null)return new HttpResponseMessage(HttpStatusCode.BadGateway){Content=new StringContent("DO-NOT-PRINT")};
+                string Event(string s)=>"data: "+JsonSerializer.Serialize(new{choices=new[]{new{delta=new{content=s}}}})+"\n\n";
+                if(stream)
+                    return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(
+                        Event(Next[..4])+Event(Next[4..])+"data: [DONE]\n\n",Encoding.UTF8,"text/event-stream")};
+                return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(
+                    JsonSerializer.Serialize(new{choices=new[]{new{message=new{content=Next}}}}),
+                    Encoding.UTF8,"application/json")};
+            }
+            catch(Exception ex)
+            {
+                LastError=ex.GetType().Name+":"+ex.Message;
+                throw;
+            }
         }
     }
 
@@ -102,11 +119,13 @@ internal static partial class Probe
         win.UpdateLayout();
     }
 
-    private static async Task<int> CheckAdviceWithStub()
+    private static async Task<int> CheckAdviceWithStub(string model)
     {
-        var cfg=new LlmOptions{Mode="Local",Provider="OpenAI",ApiBaseUrl="https://design.invalid/v1",Model="gpt-6.1-sol"};
+        var cfg=new LlmOptions{Mode="Local",Provider="OpenAI",ApiBaseUrl="https://design.invalid/v1",Model=model,
+            ApiKeyEnvName="__PAIRED_V3_TEST_NO_KEY__"};
         using var service=new LlmService(cfg,new ParameterDictionaryService(new TrussChordSectionConfigService()));
         var stub=new ResponseStub();
+        stub.ExpectedModel=model;
         using var client=new HttpClient(stub);
         // Pin both transports before allowing a test click. The UI does not include a test mode.
         foreach(string name in new[]{"_localKnowledgeHttpClient","_httpClient"}){
@@ -136,19 +155,30 @@ internal static partial class Probe
         var (preview,_)=await ReadDialog(win,true,false);
         Require(stub.Received.Count==0&&ChatGptVehicleChoice.Read(Encoding.UTF8.GetBytes(preview)).candidates.Length==6,
             "stub.cancel.no.request");
-        cfg.Model="unrelated-model";
-        await ReadDialog(win,false,false);
-        cfg.Model="gpt-6.1-sol";
+        foreach(var invalid in new[]{" ","bad model!","bad\nmodel"})
+        {
+            cfg.Model=invalid;
+            await ReadDialog(win,false,false);
+        }
+        cfg.Model=model;
         await ReadDialog(win,true,true,during:()=>cfg.Model="gpt-changed");
         Require(stub.Received.Count==0&&!accept.IsEnabled&&choices.SelectedIndex==before,"stub.route.changed");
-        cfg.Model="gpt-6.1-sol";
+        cfg.Model=model;
         async Task Submit(string? raw,bool ok,string name){
             int calls=stub.Received.Count;
             stub.Next=raw;
             var (data,instructions)=await ReadDialog(win,true,true);
-            await Wait(()=>kind.IsEnabled,"stub.return."+name);
+            try
+            {
+                await Wait(()=>stub.Received.Count==calls+1 &&
+                    !response.Text.Contains("\u7B49\u5F85\u672C\u6B21\u6A21\u578B\u56DE\u590D",StringComparison.Ordinal),"stub.return."+name);
+            }
+            catch(Exception ex)
+            {
+                throw new InvalidOperationException($"stub.return.{name}; calls={stub.Received.Count}; answer={response.Text}; request={stub.LastRequest}; handler={stub.LastError}",ex);
+            }
             Require(stub.Received.Count==calls+1&&stub.Received[^1]==(instructions,data)&&
-                accept.IsEnabled==ok&&response.Text.Contains(ok?"ChatGPT":"未获得"),"stub.validate."+name);
+                accept.IsEnabled==ok&&response.Text.Contains(ok?model:"未获得"),"stub.validate."+name);
         }
         string Reply(int id,int state,int action,int prediction=0)=>JsonSerializer.Serialize(
             new VehicleAnswer(id,0,state,action,prediction,"仅作为界面回归的模拟建议。"));

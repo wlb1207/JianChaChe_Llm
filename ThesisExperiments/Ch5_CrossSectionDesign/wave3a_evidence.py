@@ -705,12 +705,17 @@ Round-0 留出集 False-Safe `{round0_validation['false_safe']['count']}/{round0
         lock_prefix = lock_text[:marker_index].rstrip() + "\n\n" if marker_index >= 0 else lock_text.rstrip() + "\n\n"
         # A replay of the preceding wave must not truncate the appended 3B contract.
         suffix = lock_text.find("\n## 3B", max(marker_index, 0))
-        lock_path.write_text(lock_prefix + common_3a_section + (lock_text[suffix:] if suffix >= 0 else ""),
-                             encoding="utf-8")
+        updated = lock_prefix + common_3a_section + (lock_text[suffix:] if suffix >= 0 else "")
+        # After 3C, verify the regenerated 3A section without round-tripping
+        # the sealed CRLF boundary through read_text's newline normalization.
+        if lock_text != updated:
+            if "## 3C " in lock_text:
+                raise ValueError("3A Markdown differs from the sealed convention lock")
+            lock_path.write_text(updated, encoding="utf-8")
     lock_json_path = DOCS / "physics_convention_lock.json"
     if lock_json_path.is_file():
         lock_json = read_json(lock_json_path)
-        later = {k: lock_json[k] for k in ("wave3_3b",) if k in lock_json}
+        later = {k: lock_json[k] for k in ("wave3_3b", "wave3_3c") if k in lock_json}
         try:
             sealed_lock = json.loads(subprocess.check_output(
                 ["git", "show", "HEAD:docs/physics_convention_lock.json"],
@@ -744,9 +749,17 @@ Round-0 留出集 False-Safe `{round0_validation['false_safe']['count']}/{round0
             "equilibrium_moment_tol_nmm": 2.0,
         }
         lock_json.update(later)
-        # Keep the sealed HEAD key order so the 0A-2C/0A-2D historical prefix
-        # remains byte-stable for wave2d_evidence's lock replay.
-        lock_json_path.write_text(json.dumps(lock_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # The 3C node has its own formatting. Comparing the regenerated 3A
+        # value leaves both the 3B closing bytes and the 3C suffix intact.
+        current_bytes = lock_json_path.read_bytes()
+        if "wave3_3c" in later:
+            replayed = json.loads(json.dumps(lock_json["wave3_3a"], allow_nan=False))
+            if json.loads(current_bytes)["wave3_3a"] != replayed:
+                raise ValueError("3A JSON differs from the sealed convention lock")
+        else:
+            updated_bytes = (json.dumps(lock_json, ensure_ascii=False, indent=2, allow_nan=False) + "\n").replace("\n", "\r\n").encode("utf-8")
+            if current_bytes != updated_bytes:
+                lock_json_path.write_bytes(updated_bytes)
     return evidence
 
 
