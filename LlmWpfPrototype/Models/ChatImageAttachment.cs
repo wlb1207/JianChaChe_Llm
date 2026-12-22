@@ -28,6 +28,11 @@ public sealed class ChatImageAttachment
     public int Height { get; set; }
 
     public long ByteSize { get; set; }
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? CapturedAt { get; set; }
+    public DateTimeOffset? OriginalRunTimestamp { get; set; }
+    public bool IsFromCache { get; set; }
 
     [JsonIgnore]
     public string? ExplicitFullPath { get; set; }
@@ -53,9 +58,32 @@ public sealed class ChatImageAttachment
     }
 
     [JsonIgnore]
-    public string TooltipText => string.IsNullOrWhiteSpace(FileName)
+    public string CapturedAtDisplay =>
+        (CapturedAt ?? OriginalRunTimestamp ?? CompletedAt) is { } stamp
+            ? $"{(IsFromCache ? "历史云图" : "本机出图")} · {stamp.ToLocalTime():yyyy-MM-dd HH:mm:ss}"
+            : IsFromCache ? "历史云图 · 时间未记录" : string.Empty;
+
+    [JsonIgnore]
+    public string CardCaption
+    {
+        get
+        {
+            var split = FileName.IndexOf('（');
+            if (CapturedAtDisplay.Length == 0 || split < 0 || !FileName.EndsWith("）.png", StringComparison.Ordinal))
+                return FileName;
+            var title = FileName[..split].Replace("_", " · ", StringComparison.Ordinal);
+            var values = FileName[(split + 1)..^5].Replace("·", "  ·  ", StringComparison.Ordinal);
+            return $"{title}\n{values}";
+        }
+    }
+
+    [JsonIgnore]
+    public string PreviewTitle => CapturedAtDisplay.Length == 0 ? FileName : $"{FileName}  ·  {CapturedAtDisplay}";
+
+    [JsonIgnore]
+    public string TooltipText => string.IsNullOrWhiteSpace(PreviewTitle)
         ? $"点击放大预览（{SizeDisplay}）"
-        : $"{FileName}（{SizeDisplay}）· 点击放大预览";
+        : $"{PreviewTitle}（{SizeDisplay}）· 点击放大预览";
 
     [JsonIgnore]
     public BitmapSource? ThumbnailBitmap =>
@@ -71,6 +99,11 @@ public sealed class ChatImageAttachment
         MimeType = MimeType,
         Width = Width,
         Height = Height,
+        StartedAt = StartedAt,
+        CompletedAt = CompletedAt,
+        CapturedAt = CapturedAt,
+        OriginalRunTimestamp = OriginalRunTimestamp,
+        IsFromCache = IsFromCache,
         ByteSize = ByteSize,
         ExplicitFullPath = ExplicitFullPath
     };

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -8,8 +9,8 @@ public sealed partial class MainViewModel
 {
     private static readonly IReadOnlyDictionary<string, string> KnowledgeLabels = new Dictionary<string, string>
     {
-        ["standards"] = "规范", ["cases"] = "案例", ["mother_vehicle"] = "母型",
-        ["parameter_constraints"] = "约束", ["functional_modules"] = "模块", ["simulation_knowledge"] = "仿真"
+        ["standards"] = "规范条文", ["cases"] = "Clean 实算案例", ["mother_vehicle"] = "母型工程边界",
+        ["parameter_constraints"] = "设计约束规则", ["functional_modules"] = "功能模块说明", ["simulation_knowledge"] = "仿真校验规范"
     };
 
     // An arm count or a bridge dimension must not be read as an angle.
@@ -17,8 +18,9 @@ public sealed partial class MainViewModel
     private const string AngleNumber = @"(?<degrees>[+-]?\d+(?:\.\d+)?)";
     private static readonly Regex ArmAngleRequest = new(
         @"(?:斜臂\s*(?:的?\s*(?:倾角|角度))?|倾角|角度)\s*" + LayoutVerb + @"?\s*" + AngleNumber +
-        @"(?:\s*[°度]|(?=\s*(?:$|[，,。；;、]|和|并)))|(?:想要|希望|要)\s*" + AngleNumber + @"\s*[°度]",
-        RegexOptions.CultureInvariant);
+        @"(?:\s*[°度]|(?=\s*(?:$|[，,。；;、]|和|并)))|(?:想要|希望|要)\s*" + AngleNumber + @"\s*[°度]|" +
+        @"(?<![\d.])" + AngleNumber + @"\s*[°度](?=\s*[，,、]?\s*(?:换成|改用|用)?\s*(?:[XK]\s*型?\s*撑|交叉加强|标准腹杆))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BraceRequest = new(
         @"(?<![a-z0-9_])(?:(?<fr>FRXFR|交叉\s*加强(?:腹杆)?)|(?<k>K_BRACE|K\s*型?\s*撑)|" +
         @"(?<x>X_BRACE|X\s*型?\s*撑)|(?<standard>standard|标准\s*斜?腹杆))(?![a-z0-9_])",
@@ -37,8 +39,9 @@ public sealed partial class MainViewModel
 
     private static string BuildUnifiedEngineeringSourceSummary(UnifiedEngineeringKnowledgePackage package)
     {
-        var rows = package.Hits.Select(hit => $"• {KnowledgeLabels[hit.StoreId]} · {hit.Title}  [{hit.SourceId}]");
-        return $"本地检索来源（每库最多 1 条）\n{Counts(package)}\n" + string.Join("\n", rows);
+        var rows = package.Hits.Select(hit =>
+            KnowledgeDisclosureGuard.UserFacingStoreLabel(hit.StoreId, hit.Title)).Distinct();
+        return "本地检索范围　" + string.Join("、", rows);
     }
 
     private void RouteCrossSectionIntentToDrawer(string input)

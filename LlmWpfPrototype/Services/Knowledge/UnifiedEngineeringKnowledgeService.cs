@@ -40,6 +40,18 @@ public sealed class UnifiedEngineeringKnowledgeService
     private static readonly HashSet<string> StopWords = new(
         "规范 标准 工程 设计 如何 什么 要求 条文 查询 规定 依据 是否 哪些 多少 相关 怎么 关于 解释 请问 检索 资料 定义 参考 说明 技术 gb jt jtg jb nb yb mm mpa kn".Split(' '),
         StringComparer.OrdinalIgnoreCase);
+    private static readonly IReadOnlyDictionary<string, string[]> OralSynonyms =
+        new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["发软"] = ["挠度", "刚度"], ["下垂"] = ["挠度", "刚度"], ["太晃"] = ["挠度", "刚度"],
+            ["生锈"] = ["腐蚀", "Q355NH", "铝合金"], ["海边"] = ["腐蚀", "Q355NH", "铝合金"],
+            ["耐蚀"] = ["腐蚀", "Q355NH", "铝合金"],
+            ["脚踩板"] = ["走道板", "踏板", "P11", "P16", "P18"], ["踩踏板"] = ["走道板", "踏板", "P11", "P16", "P18"],
+            ["减重"] = ["轻量化", "质量", "铝合金"], ["太重"] = ["轻量化", "质量", "铝合金"],
+            ["轻一点"] = ["轻量化", "质量", "铝合金"],
+            ["防撞"] = ["净距", "防撞", "包络"], ["卡住"] = ["净距", "防撞", "包络"],
+            ["碰梁"] = ["净距", "防撞", "包络"]
+        };
     internal static bool IsSearchTerm(string t) => t.Length >= 2 && !StopWords.Contains(t) &&
         t.Any(char.IsLetterOrDigit) && !t.Equals("GB/T", StringComparison.OrdinalIgnoreCase) &&
         !t.Equals("JT/T", StringComparison.OrdinalIgnoreCase);
@@ -66,24 +78,51 @@ public sealed class UnifiedEngineeringKnowledgeService
         var hits = new List<UnifiedEngineeringKnowledgeHit>();
         var counts = StoreIds.ToDictionary(id => id, _ => 0);
         var unavailable = new List<string>();
+        question ??= string.Empty;
         var tokens = Regex.Matches(question, @"[a-zA-Z0-9_.-]+|[\u4e00-\u9fff]{2,}")
             .Select(m => m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var word in tokens.Where(t => t[0] >= '\u4e00').ToArray())
+        foreach (var word in tokens.Where(t => t.Length > 0 && t[0] >= '\u4e00').ToArray())
             for (int i = 0; i < word.Length - 1; i++) tokens.Add(word.Substring(i, 2));
+        var expansions = OralSynonyms.Where(pair => question.Contains(pair.Key, StringComparison.Ordinal))
+            .SelectMany(pair => pair.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // A grade or component explicitly requested by the user outranks an
+        // associated material introduced through a colloquial synonym.
+        expansions.ExceptWith(tokens);
+        tokens.UnionWith(expansions);
         tokens.RemoveWhere(t => !IsSearchTerm(t));
 
         static bool Contains(string text, string term) => term.All(char.IsAsciiDigit)
             ? Regex.IsMatch(text, @"(?<![0-9.])" + term + @"(?![0-9])", RegexOptions.CultureInvariant)
             : text.Contains(term, StringComparison.OrdinalIgnoreCase);
-        int Score(UnifiedEngineeringKnowledgeHit h) => tokens.Sum(t =>
-            (Contains(h.Title, t) ? 3 : 0) + (Contains(h.Snippet, t) || Contains(h.SourceId, t) ? 1 : 0));
+        var rowsByStore = ReadStores(selected);
+        var corpus = rowsByStore.Values.SelectMany(rows => rows).ToArray();
+        // Cap the bonus for rare literal terms. This keeps an isolated number or a
+        // file-name fragment from outranking an exact domain term in short lookups.
+        // In colloquial queries IDF also disambiguates the expanded vocabulary.
+        var weights = tokens.Select(term =>
+        {
+            int frequency = corpus.Count(row => Contains(row.Title, term) ||
+                Contains(row.Snippet, term) || Contains(row.SourceId, term));
+            double idf = 1 + Math.Log((corpus.Length + 1d) / (frequency + 1d));
+            if (expansions.Count == 0) return (term, weight: Math.Min(2.5, idf));
+            return (term, weight: idf * (expansions.Contains(term) ? 0.7 : 1));
+        }).ToArray();
+        // Literal-only lookups retain the published title/snippet balance. With
+        // synonyms, prefer exact identifiers over indirect matches first.
+        var identifiers = tokens.Where(t => expansions.Count > 0 && !expansions.Contains(t) &&
+                t.Any(char.IsAsciiLetter) && t.Any(char.IsAsciiDigit))
+            .ToArray();
+        int IdentifierMatches(UnifiedEngineeringKnowledgeHit hit) => identifiers.Count(code =>
+            Contains(hit.Title, code) || Contains(hit.Snippet, code));
+        double Score(UnifiedEngineeringKnowledgeHit h) => weights.Sum(t =>
+            ((Contains(h.Title, t.term) ? 3 : 0) + (Contains(h.Snippet, t.term) || Contains(h.SourceId, t.term) ? 1 : 0)) * t.weight);
 
-        foreach (var (store, rows) in ReadStores(selected))
+        foreach (var (store, rows) in rowsByStore)
         {
             if (rows.Length == 0) unavailable.Add(store);
             // The old topK included zero-score rows, so a true miss was impossible.
             var matches = rows.Select(row => (row, score: Score(row))).Where(r => r.score > 0)
-                .OrderByDescending(r => r.score).Take(limit).Select(r => r.row).ToArray();
+                .OrderByDescending(r => IdentifierMatches(r.row)).ThenByDescending(r => r.score).Take(limit).Select(r => r.row).ToArray();
             hits.AddRange(matches);
             counts[store] = matches.Length;
         }
@@ -94,7 +133,8 @@ public sealed class UnifiedEngineeringKnowledgeService
     public IReadOnlyDictionary<string, UnifiedEngineeringKnowledgeHit[]> Inventory()
     {
         var rows = ReadStores(StoreIds);
-        if (rows.Any(pair => pair.Value.Length == 0)) throw new InvalidDataException("工程知识源不完整。");
+        if (rows.Any(pair => pair.Value.Length == 0))
+            throw new InvalidDataException("工程知识源不完整：" + string.Join(",", rows.Where(pair => pair.Value.Length == 0).Select(pair => pair.Key)));
         return rows;
     }
 

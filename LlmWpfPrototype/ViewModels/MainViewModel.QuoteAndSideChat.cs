@@ -812,7 +812,7 @@ public sealed partial class MainViewModel
         sb.AppendLine("3. 不编造未提供的实测数值或标准条款号。");
         sb.AppendLine();
         sb.AppendLine("【当前检查车实时上下文】");
-        sb.AppendLine($"- 方案：{dash.ProjectName}（{dash.VersionTag}），车型 JC-GD-NG（U型32°斜桁架，总跨 18.90 m，两侧 7.35 m 悬臂，门架轨距 4.20 m）");
+        sb.AppendLine($"- 方案：{dash.ProjectName}（{dash.VersionTag}），车型 JC-GD-NG（U型32°斜桁架，总跨 18.896 m，两侧 7.348 m 悬臂，门架轨距 4.20 m）");
         sb.AppendLine($"- 额定载重：{five.RatedLiveLoadKg:0} kg（中部 50% + 左右悬臂端各 25%）");
         sb.AppendLine($"- 四部位用材：主桁架 {five.TrussMaterialCode} · 门架 {five.PortalMaterialCode} · 护栏 {five.GuardrailMaterialCode} · 走道板 {five.EffectivePlateMaterialCode}");
         sb.AppendLine($"- 主弦截面：上弦杆 {dash.UpperChord.SpecText}，下弦杆 {dash.LowerChord.SpecText}");

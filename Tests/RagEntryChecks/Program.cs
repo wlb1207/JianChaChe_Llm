@@ -702,8 +702,12 @@ if (args.Contains("--live-shared-crosssection", StringComparer.Ordinal))
     return;
 }
 
+await Wave4D1CChecks.RunAsync();
+if (args.SequenceEqual(new[] { "--wave4d1c" })) return;
 await Wave4BKnowledgeChecks.RunAsync();
 if (args.SequenceEqual(new[] { "--wave4b-kb" })) return;
+await Wave4D1KnowledgeChecks.RunAsync();
+if (args.SequenceEqual(new[] { "--wave4d-kb" })) return;
 
 var workspaceRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks", Guid.NewGuid().ToString("N"));
 // Keep the full workspace, portability and whitelist checks on isolated files
@@ -757,6 +761,43 @@ File.WriteAllText(simulation.LauncherPath, "Launcher stand-in. The test injects 
 var launcherStarts = new List<string>();
 var vm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
     settings.Llm, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add);
+
+{
+    var chatModel = new FakeLlm
+    {
+        AgentPromptHandler = (_, _, _, _) => throw new InvalidOperationException("unexpected action"),
+        KnowledgeAnswer = "静力学研究静载下的平衡。强度校核要按适用材料和荷载组合核对应力 [E1] [E2]。" +
+            "\nFatigueAndModalEvaluationService.cs docs/wave3_3a_pigp_recalibration.md [mother.reference] [constraint.limits] " +
+            "[sim.modal] MODAL_NOT_RUN RELAX_CONSTRAINT CLARIFICATION_REQUIRED closed_loop_protocol.py " +
+            "[LlmWpfPrototype/KnowledgeBase/abc/04_fatigue_check.md] APDL_CONCEPT"
+    };
+    var chatVm = new MainViewModel(chatModel, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
+        settings.Llm, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add);
+    var actual = await SendAsync(chatVm, "静力学是什么？应力这里有什么具体的约束吗");
+    Require(actual.SourceKind == "Llm" && chatModel.KnowledgeRequests.Count == 1 && actual.Text.Contains("静力学") &&
+        actual.Text.Contains("3811") && actual.Text.Contains("50017") && !System.Text.RegularExpressions.Regex.IsMatch(
+        actual.Text, @"\.cs|\.py|\.json|\.md|docs/|LlmWpfPrototype/|\[(sim|mother|constraint)\.|MODAL_NOT_RUN|RELAX_CONSTRAINT|CLARIFICATION_REQUIRED|APDL_CONCEPT|12 阶预应力模态"),
+        "4dB.rag.chat-bubble.filtered-and-routed " + actual.Text);
+    chatVm.QuoteMessageToMainInputCommand.Execute(new ChatMessage { Text = "打开 ANSYS APDL，打开当前模型，把上弦杆改成80×80×6，同步材料并执行实算。" });
+    await SendAsync(chatVm, "我没有");
+    Require(!chatVm.HasPendingQuote && launcherStarts.Count == 0 && cad.MutatingCalls == 0 &&
+        chatModel.DesignRequests.All(d => !d.Item1.Contains("ANSYS") && !d.Item1.Contains("80×80")),
+        "4dB.quoted.non-section.no-legacy-execution");
+    await chatVm.RetryMessageCommand.ExecuteAsync(chatVm.ChatMessages.Last(m => m.IsUser));
+    Require(launcherStarts.Count == 0 && cad.MutatingCalls == 0 &&
+        chatModel.DesignRequests.All(d => !d.Item1.Contains("ANSYS") && !d.Item1.Contains("80×80")),
+        "4dB.quoted.non-section.retry-no-legacy-execution");
+    chatModel.AgentPromptHandler = (_, prompt, _, _) => Task.FromResult(
+        prompt.Contains("客户需求原文") ? "{}" : "按当前断面优先比较净距与材料投入。");
+    await SendAsync(chatVm, "新建断面，桥宽16米，底板宽7.4米，梁高3.4米，腹板顶宽11米，轨距4.2米，踏板净高2米，翼缘根厚450毫米，端厚250毫米，额定载荷20 kN，全断面检修。");
+    var priorCount = chatModel.KnowledgeRequests.Count;
+    var whileDesigning = await SendAsync(chatVm, "静力学是什么？应力这里有什么具体的约束吗");
+    Require(chatVm.IsCanvasLayout && whileDesigning.IsLocalKnowledgeReply && whileDesigning.SourceKind == "Llm" &&
+        chatModel.KnowledgeRequests.Count == priorCount + 1 && whileDesigning.Text.Contains("3811") &&
+        whileDesigning.Text.Contains("50017") && !whileDesigning.Text.Contains("sim.modal") &&
+        launcherStarts.Count == 0 && cad.MutatingCalls == 0, "4dB.rag.definition-while-designing");
+    Console.WriteLine("PASS Wave 4D-1B desktop knowledge answer and quoted command isolation");
+}
 
 const string engineeringQuestion = "主梁的安全系数该怎么选？";
 var reply = await SendAsync(vm, engineeringQuestion);
@@ -1663,7 +1704,7 @@ var staThread = new Thread(() =>
             "说明正文\n\n![图 5.3.6-1 分区](GB_50661_2011/assets/fig_5_3_6_1_rhs_joint_zones.png)\n\n![图 5.3.6-5 角焊缝](GB_50661_2011/assets/fig_5_3_6_5_rhs_fillet_details.png)");
         Require(figEvidence.HasFigures && figEvidence.FigureCount == 2 &&
             figEvidence.FigureBadgeText == "含 2 张高清图" &&
-            figEvidence.FooterSummary.Contains("含高清矢量附图", StringComparison.Ordinal),
+            figEvidence.FooterSummary == "含高清矢量附图（点击图片可放大）",
             $"LocalChatEvidence figure badge mismatch: count={figEvidence.FigureCount}, badge={figEvidence.FigureBadgeText}");
 
         // Verify unsafe or external image paths are strictly rejected (zero BlockUIContainer loaded)
@@ -1756,7 +1797,12 @@ var boundaryProfilePath = DesignBoundaryProfileLoader.ResolveProfilePath();
 Require(!string.IsNullOrWhiteSpace(boundaryProfilePath) && File.Exists(boundaryProfilePath),
     "Externalized Config/design-boundary-profile.json was not copied/resolved.");
 var loadedProfile = DesignBoundaryProfileLoader.Load();
-Require(loadedProfile.Vehicle.CantileverLengthMm == 7350m &&
+Require(loadedProfile.Vehicle.CantileverLengthMm == 7348m &&
+    loadedProfile.Vehicle.OverallWidthAlongBridgeMm == 2330m &&
+    loadedProfile.Vehicle.TrussSectionHeightMm == 2460m &&
+    loadedProfile.Vehicle.DrawingDocNo == "JC4.2.0" &&
+    loadedProfile.Vehicle.GantryRailCenterSpacingMm + 2 * loadedProfile.Vehicle.CantileverLengthMm == loadedProfile.Vehicle.TotalSpanMm &&
+    loadedProfile.Vehicle.CantileverLengthMm / loadedProfile.JtT1430.SteelCantileverDeflectionDivisor == 18.37m &&
     loadedProfile.Vehicle.MaterialGrade == "Q355B" &&
     loadedProfile.GbT3811.ClosedSectionMinWallModerateMm == 4.0m &&
     loadedProfile.JtT1430.SteelCantileverDeflectionDivisor == 400 &&
@@ -1781,7 +1827,7 @@ Require(thinLowerEval.HasBoundaryWarning &&
     thinLowerEval.CorrosionWallSummary.Contains("表34", StringComparison.Ordinal) &&
     thinLowerEval.ModelLinkageSummary.Contains("13.2.1", StringComparison.Ordinal) &&
     thinLowerEval.SimulationChecklistSummary.Contains("150", StringComparison.Ordinal) &&
-    thinLowerEval.SimulationChecklistSummary.Contains("18.4 mm", StringComparison.Ordinal),
+    thinLowerEval.SimulationChecklistSummary.Contains("18.37 mm", StringComparison.Ordinal),
     "60x60x3 LowerChord boundary evaluation missed table-34 corrosion warning or lower-chord compression checklist.");
 
 var slenderEval = DesignBoundaryEvaluationService.EvaluateMemberSection(
@@ -1844,7 +1890,7 @@ Require(llm.LastOptions?.ReplyOnlyMode == true &&
     modelBoundSummary.Contains("1270 mm", StringComparison.Ordinal) &&
     modelBoundSummary.Contains("表34", StringComparison.Ordinal) &&
     modelBoundSummary.Contains("表3.5.1", StringComparison.Ordinal) &&
-    modelBoundSummary.Contains("18.4 mm", StringComparison.Ordinal) &&
+    modelBoundSummary.Contains("18.37 mm", StringComparison.Ordinal) &&
     !modelBoundSummary.Contains("减重 -6.5%", StringComparison.Ordinal),
     "Model-anchored design advisor missed live model dimensions or concrete three-standard boundaries: " + modelBoundSummary);
 rejectLegacy.Invoke(null, new object?[] { llm.DesignRequests.Last().History, modelBoundSummary });
@@ -1867,7 +1913,7 @@ Require(thinUpperPending.Text.Contains("待确认修改", StringComparison.Ordin
     thinUpperPending.Text.Contains("仅调整壁厚", StringComparison.Ordinal) &&
     thinUpperPending.Text.Contains("表34", StringComparison.Ordinal) &&
     thinUpperPending.Text.Contains("1290 mm", StringComparison.Ordinal) &&
-    thinUpperPending.Text.Contains("18.4 mm", StringComparison.Ordinal) &&
+    thinUpperPending.Text.Contains("18.37 mm", StringComparison.Ordinal) &&
     cad.Updates.Count == cadUpdatesBeforePhase2 &&
     vm.ConfirmBusinessCommand.CanExecute(null),
     "Pre-confirmation CAD edit did not surface model-anchored three-standard advisory or blocked confirmation: " + thinUpperPending.Text);
@@ -1910,7 +1956,7 @@ Require(dashV0.ModelCodeBadge.Contains("不可伸缩单层桥梁检查车", Stri
     dashV0.UpperChord.SpecText == "70×70×5 mm" &&
     dashV0.LowerChord.SpecText == "70×70×5 mm" &&
     !dashV0.UpperChord.HasWarning &&
-    dashV0.RedlineItems.Any(r => r.Contains("18.4 mm", StringComparison.Ordinal)) &&
+    dashV0.RedlineItems.Any(r => r.Contains("18.37 mm", StringComparison.Ordinal)) &&
     dashV0.KbStatusText == "9 本规范已挂载（54 项）" &&
     dashV0.ScenarioCards.Count == 4 &&
     vm3.PreviewVehicleLinkageDiagramCommand.CanExecute(null) &&
@@ -2492,7 +2538,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Require(sampleEvidence.StandardLabel == "GB/T 3811-2008" &&
         sampleEvidence.ClauseLabel == "条款 表22~表27" &&
         sampleEvidence.Heading.Contains("[GB/T 3811-2008]", StringComparison.Ordinal) &&
-        sampleEvidence.FooterSummary.Contains("GB/T 3811-2008", StringComparison.Ordinal),
+        sampleEvidence.FooterSummary.Length == 0,
         "LocalChatEvidence did not expose StandardLabel / ClauseLabel / FooterSummary for evidence headers.");
 
     Console.WriteLine("PASS UI clarity: truthful unopened SW/APDL badges, explicit standard codes on all dashboard cards/redlines, and standard-prefixed evidence metadata");
@@ -2949,7 +2995,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             lwPlan.RecommendedOptions.Any(o => o.ScenarioTag == "S03_OURS_MOD_LW_T4_P35" && o.DeltaMassKg < -750) &&
             lwPlan.RecommendedOptions.Any(o => o.ScenarioTag == "S02_OURS_TIP_G4T4_P35") &&
             lwPlan.CounterfactualExclusions.Any(c => c.QuantitativeEvidence.Contains("-0.276", StringComparison.Ordinal)) &&
-            lwPlan.CounterfactualExclusions.Any(c => c.QuantitativeEvidence.Contains("311 MPa", StringComparison.Ordinal)),
+            lwPlan.CounterfactualExclusions.All(c => !c.ToString().Contains("311 MPa", StringComparison.Ordinal) &&
+                !c.ToString().Contains("60×60×4", StringComparison.Ordinal) && !c.ToString().Contains("历史实算", StringComparison.Ordinal)),
         "Lightweighting demand plan did not generate expected 5-domain Pareto options and counterfactual exclusions.");
 
     // Perspective 2: Stiffness & coastal wind without weight gain
@@ -3175,7 +3222,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var callsBeforeGuards = cad.MutatingCalls;
     var blockPlate = await SendAsync(modCVm, "把走道花纹板厚度改成 3 mm");
     Require(blockPlate.Text.Contains("局部踩踏硬拦截", StringComparison.Ordinal) &&
-            blockPlate.Text.Contains("214~311 MPa", StringComparison.Ordinal) &&
+            blockPlate.Text.Contains("局部板弯曲预检", StringComparison.Ordinal) &&
+            blockPlate.Text.Contains("3.5 kN", StringComparison.Ordinal) &&
+            !blockPlate.Text.Contains("历史实算", StringComparison.Ordinal) &&
             !modCVm.HasPendingCadConfirmation && cad.MutatingCalls == callsBeforeGuards,
         "3mm steel plate was not hard-blocked: " + blockPlate.Text);
 
@@ -3539,7 +3588,12 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var greetVm = new MainViewModel(greetLlm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
         new LlmOptions { Mode = "Mock" }, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: greetStore);
 
-    var greetMsg = await SendAsync(greetVm, "你好");
+    var greetMsg = await SendAsync(greetVm, "你好好");
+    var cleanGreeting = greetLlm.LastOptions?.RuntimeContextSummary ?? string.Empty;
+    Require(greetLlm.LastOptions?.IntentLabel == "Greeting" && greetLlm.DesignRequests.Last().History.Count == 0 &&
+            !string.IsNullOrWhiteSpace(cleanGreeting) && !cleanGreeting.Contains("检查车设计方案1") &&
+            !cleanGreeting.Contains("70×70×5") && v3GreetPrompt.Contains("2–3 句"),
+        "Greeting leaked project memory or did not request a short response.");
     Require(greetMsg.HasSuggestedActions &&
             greetMsg.SuggestedActions.Count >= 5 &&
             greetMsg.SuggestedActions.Any(a => a.Kind == "Explore") &&
@@ -3800,6 +3854,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Require(exportedMacs.Length == 1 &&
             exportReply.Text.Contains("独立可运行 APDL 命令流", StringComparison.Ordinal) &&
             exportReply.Text.Contains("三重一致性校验", StringComparison.Ordinal) &&
+            exportReply.Text.Contains("已包含整车几何、支座边界、静力/疲劳工况与 3D 云图输出", StringComparison.Ordinal) &&
+            !exportReply.Text.Contains("纯 ASCII 编码", StringComparison.Ordinal) &&
             !exportReply.Text.Contains(":\\", StringComparison.Ordinal),
         "Standalone APDL export command failed or leaked drive paths: " + exportReply.Text);
 
@@ -3818,6 +3874,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "***** PARTICIPATION FACTOR CALCULATION *****  Y  DIRECTION\n  sum  3.12000  0.558000\n" +
         "***** PARTICIPATION FACTOR CALCULATION *****  Z  DIRECTION\n  sum  3.20343  0.573308\n");
 
+    File.WriteAllText(Path.Combine(fakeCaseDir, "plot_legend_summary.txt"),
+        "PLOT_LC2_USUM_MAX=0.2481E+02\nPLOT_LC2_SEQV_MAX=128.679\nPLOT_FATIGUE_SEQV_MAX=21.65\n");
+    var solveStarted = DateTimeOffset.Now.AddSeconds(-52.1);
     ApdlBatchRequest? capturedModalReq = null;
     sVm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
     {
@@ -3845,7 +3904,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             new("shell_lc7_p17_mpa", 162.6, "MPa"), new("shell_lc7_p17_wrel_mm", 1.94, "mm"),
             new("shell_lc7_p11_mpa", 112.4, "MPa"), new("shell_lc7_p18_mpa", 108.7, "MPa"), new("shell_lc7_p16_mpa", 94.2, "MPa")
         ];
-        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, fakeCaseDir, 0, modalMetrics, "ok"));
+        return Task.FromResult(new ApdlBatchRunResult(true, ApdlBatchRunStage.Completed, fakeCaseDir, 0, modalMetrics, "ok")
+        {
+            StartedAt = solveStarted, CompletedAt = solveStarted.AddSeconds(52.1)
+        });
     };
 
     var guiLaunchedCases = new List<(string Solver, string CaseDir, bool IsModal)>();
@@ -3865,6 +3927,15 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             !modalReply.Text.Contains(":\\", StringComparison.Ordinal),
         "Modal + 3D contour + auto-diagnosis verification failed: " + modalReply.Text);
 
+    var roundTripImage = PersistedChatImageAttachment.FromRuntimeAttachment(modalReply.AttachedImages[0].Clone()).ToRuntimeAttachment();
+    Require(!sVm.AutoOpenAnsysGuiAfterSolve && guiLaunchedCases.Count == 0 &&
+            modalReply.Text.Contains("实时本机新算") && modalReply.Text.Contains("耗时 52.1 s") &&
+            roundTripImage.FileName.Contains("USUM=24.81mm·竖向挠度15.84mm") &&
+            roundTripImage.StartedAt == solveStarted && roundTripImage.CompletedAt == solveStarted.AddSeconds(52.1) &&
+            roundTripImage.CapturedAtDisplay.Length > 0 && roundTripImage.TooltipText.Contains(roundTripImage.CapturedAtDisplay) &&
+            roundTripImage.PreviewTitle.Contains(roundTripImage.CapturedAtDisplay) &&
+            modalReply.AttachedImages[1].FileName.Contains("峰值128.68MPa·主控113.00MPa"),
+        "Plot SMX, image timestamp persistence or default GUI opt-out mismatch.");
     // One-click ANSYS GUI .db open
     var guiReply = await SendAsync(sVm, "在 ANSYS GUI 中打开结果");
     Require(guiLaunchedCases.Count == 1 && guiLaunchedCases[0].CaseDir == fakeCaseDir && guiLaunchedCases[0].IsModal &&
@@ -4728,7 +4799,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
     var validAlTruss = VehicleMaterialCatalogService.ValidateAndResolveLimits("6061-T6", "Q355B", "6061-T6", "3003");
     Require(validAlTruss.IsValid &&
-            Math.Abs(validAlTruss.CantileverLiveDeflectionLimitMm - 29.40) < 0.01 &&
+            Math.Abs(validAlTruss.CantileverLiveDeflectionLimitMm - 29.392) < 0.000001 &&
             validAlTruss.RequiresGalvanicIsolation,
         $"Aluminum truss validation mismatch: valid={validAlTruss.IsValid}, lim={validAlTruss.CantileverLiveDeflectionLimitMm}, galv={validAlTruss.RequiresGalvanicIsolation}");
 
@@ -4760,16 +4831,16 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             string.Equals(s8Proj.FiveDomainState.GuardrailMaterialCode, "6061-T6", StringComparison.OrdinalIgnoreCase) &&
             string.Equals(s8Proj.FiveDomainState.PlateMaterialCode, "3003", StringComparison.OrdinalIgnoreCase) &&
             (s8Proj.FiveDomainState.PlateMidT, s8Proj.FiveDomainState.PlateIncT) == plateBeforeSwitch &&
-            switchAlReply.Text.Contains("29.40 mm", StringComparison.Ordinal) &&
+            switchAlReply.Text.Contains("29.39 mm", StringComparison.Ordinal) &&
             Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
         "Aluminum preset switch or exploration-silence failed: " + switchAlReply.Text);
 
     // 2B. Verify WelcomeDashboard & compact header badge dynamically synchronize to 6061-T6 (zero stale Q355B / 18.4 mm conflict!)
     Require(s8Vm.ActiveProjectMaterialShortBadge == "选材：6061铝架+钢门架" &&
             s8Vm.WelcomeDashboard.VehicleSubtitle.Contains("6061-T6架 / Q355B门 / 3003板", StringComparison.Ordinal) &&
-            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("29.4 mm", StringComparison.Ordinal) && r.Contains("JT/T 1430", StringComparison.Ordinal)) &&
+            s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("29.39 mm", StringComparison.Ordinal) && r.Contains("JT/T 1430", StringComparison.Ordinal)) &&
             s8Vm.WelcomeDashboard.RedlineBadges is not null &&
-            s8Vm.WelcomeDashboard.RedlineBadges.Any(b => b.Text.Contains("29.4 mm", StringComparison.Ordinal) && b.Tooltip.Contains("L'/250", StringComparison.Ordinal)) &&
+            s8Vm.WelcomeDashboard.RedlineBadges.Any(b => b.Text.Contains("29.39 mm", StringComparison.Ordinal) && b.Tooltip.Contains("L'/250", StringComparison.Ordinal)) &&
             s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("6061-T6", StringComparison.Ordinal) && r.Contains("81.1 MPa", StringComparison.Ordinal)) &&
             !s8Vm.WelcomeDashboard.RedlineItems.Any(r => r.Contains("231.1 MPa", StringComparison.Ordinal)),
         $"WelcomeDashboard still showed stale Q355B after switching to 6061-T6: badge={s8Vm.ActiveProjectMaterialShortBadge}; sub={s8Vm.WelcomeDashboard.VehicleSubtitle}; redlines={string.Join(" | ", s8Vm.WelcomeDashboard.RedlineItems)}");
@@ -4793,7 +4864,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     s8Vm.FiveDomainApdlBatchRunnerOverride = (req, _) =>
     {
         capturedAlReq = req;
-        // Return realistic aluminum-truss values (LC2 deflection 24.50 mm > 21.0 steel limit, but < 29.40 aluminum L'/250 limit!)
+        // Return realistic aluminum-truss values (LC2 deflection 24.50 mm > 21.0 steel limit, but < 29.392 aluminum L'/250 limit!)
         IReadOnlyList<ApdlMetric> alMetrics =
         [
             new("mass_total", 2037.68, "kg"), new("mass_steel", 1538.72, "kg"), new("mass_plate", 498.95, "kg"),
@@ -4831,10 +4902,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             Math.Abs(capturedAlReq.NumericBindings["PORTAL_RHO"] - 7.85e-9) < 1e-12 &&
             alSimReply.Text.Contains("6061-T6", StringComparison.Ordinal) &&
             alSimReply.Text.Contains("L'/250", StringComparison.Ordinal) &&
-            alSimReply.Text.Contains("29.40 mm", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains("29.39 mm", StringComparison.Ordinal) &&
             alSimReply.Text.Contains("GB 50429", StringComparison.Ordinal) &&
             alSimReply.Text.Contains("全部通过", StringComparison.Ordinal) &&
-            alSimReply.Text.Contains("悬臂挠度余量 16.7%", StringComparison.Ordinal) &&
+            alSimReply.Text.Contains($"悬臂挠度余量 {(1 - 24.50 / (7348.0 / 250)) * 100:0.0}%", StringComparison.Ordinal) &&
             Directory.GetFiles(s8ReleaseDir, "*.docx", SearchOption.AllDirectories).Length == 0,
         $"Multi-material aluminum 4D simulation failed: {alSimReply.Text}");
 
@@ -4875,7 +4946,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Require(relDocXml.Contains("6061-T6", StringComparison.Ordinal) &&
                 relDocXml.Contains("3003", StringComparison.Ordinal) &&
                 relDocXml.Contains("L'/250", StringComparison.Ordinal) &&
-                relDocXml.Contains("29.40", StringComparison.Ordinal) &&
+                relDocXml.Contains("29.39", StringComparison.Ordinal) &&
                 relDocXml.Contains("ER4043", StringComparison.Ordinal) &&
                 relDocXml.Contains("测试桥梁管养集团", StringComparison.Ordinal) &&
                 relDocXml.Contains("长江某特大桥梁底固定轨道检查车工程", StringComparison.Ordinal) &&
@@ -5010,7 +5081,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         VehicleMaterialCatalogService.ResetCache();
         try { Directory.Delete(s8Temp, recursive: true); } catch { }
     }
-    Console.WriteLine("PASS Stage 8 Phase-1 Material-Presets, AI-Lookup & Release-Gate: 16 built-in materials + 3 presets, dynamic WelcomeDashboard (zero Q355B hardcoding), multi-part NLP + UI drawer, AI custom material lookup/verify/persist (S355J2 + 7075-T6 non-weldable block), 6061-T6 APDL & L'/250=29.40mm, exploration-silence & 4-gate freeze/release");
+    Console.WriteLine("PASS Stage 8 Phase-1 Material-Presets, AI-Lookup & Release-Gate: 16 built-in materials + 3 presets, dynamic WelcomeDashboard (zero Q355B hardcoding), multi-part NLP + UI drawer, AI custom material lookup/verify/persist (S355J2 + 7075-T6 non-weldable block), 6061-T6 APDL & L'/250=29.392mm, exploration-silence & 4-gate freeze/release");
 }
 
 // Stage 9: Task 1 — SolidWorks 3D Material Library Builder, 131-Part Zone Classifier, Chat Sync, Release Gate 5 & Word Report Integration
@@ -5272,7 +5343,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var dashBase = s10Vm.WelcomeDashboard;
         Require(!dashBase.IsAluminumHeroVisual &&
                 dashBase.VehicleKpis is { Count: 4 } &&
-                dashBase.VehicleKpis.Any(k => k.Label == "总体尺度" && k.Value.Contains("18.90 m", StringComparison.Ordinal)) &&
+                dashBase.VehicleKpis.Any(k => k.Label == "总体尺度" && k.Value.Contains("18.896 m", StringComparison.Ordinal)) &&
                 dashBase.VehicleKpis.Any(k => k.Label == "额定载重" && k.Value.Contains("1600 kg", StringComparison.Ordinal) && k.SubText.Contains("800", StringComparison.Ordinal)) &&
                 dashBase.VehicleKpis.Any(k => k.Label == "当前用材" && k.Value.Contains("Q355B", StringComparison.Ordinal)) &&
                 dashBase.VehicleKpis.Any(k => k.Label == "结构主体重" && k.Value.Contains("6535", StringComparison.Ordinal) && k.SubText.Contains("不含机电", StringComparison.Ordinal)),
@@ -5346,7 +5417,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var errorFigs = ContextualDiagramAdvisorService.SelectRelevantFigures("上弦杆加宽和红管怎么联动", "智能理解服务调用失败，请检查网络配置。");
         var matSwitchReceiptFigs = ContextualDiagramAdvisorService.SelectRelevantFigures(
             string.Empty,
-            "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- 自动切换挠度红线：纯活载悬臂 ≤ 18.38 mm（JT/T 1430 表 3 钢桁架 L'/400）");
+            "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- 自动切换挠度红线：纯活载悬臂 ≤ 18.37 mm（JT/T 1430 表 3 钢桁架 L'/400）");
         Require(greetingFigs.Count == 0 && errorFigs.Count == 0 && matSwitchReceiptFigs.Count == 0,
             "ContextualDiagramAdvisorService leaked figures on greeting, failure, or material-switch receipt.");
 
@@ -6350,7 +6421,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             portalS2: 38.0, massTotalKg: 2032.5, massPlateKg: 480.0);
         Require(alDiag.SuggestedNextTarget is { UpperB: 80m, LowerB: 80m } &&
                 alDiag.SummaryMarkdown.Contains("6061-T6", StringComparison.Ordinal) &&
-                alDiag.SummaryMarkdown.Contains("29.40 mm", StringComparison.Ordinal) &&
+                alDiag.SummaryMarkdown.Contains("29.39 mm", StringComparison.Ordinal) &&
                 !alDiag.SummaryMarkdown.Contains("压回 21.0 mm 以内", StringComparison.Ordinal),
             "Stage 15.3a aluminum deflection prescription still contained legacy Q355B 21.0 mm hardcoding: " + alDiag.SummaryMarkdown);
 
@@ -7129,7 +7200,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Require(capturedRuntimeCtx18 is not null &&
                 capturedRuntimeCtx18.Contains("6061-T6", StringComparison.Ordinal) &&
                 capturedRuntimeCtx18.Contains("走道花纹板：3003", StringComparison.Ordinal) &&
-                capturedRuntimeCtx18.Contains("29.40 mm", StringComparison.Ordinal) &&
+                capturedRuntimeCtx18.Contains("29.39 mm", StringComparison.Ordinal) &&
                 capturedRuntimeCtx18.Contains("195 Pa", StringComparison.Ordinal) &&
                 capturedRuntimeCtx18.Contains("异材一致性硬约束", StringComparison.Ordinal),
             "Stage 18.4 Main chat RuntimeContextSummary did not dynamically inject active 6061-T6 / 3003 / V5 material state.");
@@ -7560,6 +7631,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var hitRep = await FiveDomainApdlVerificationService.VerifyAsync(
             cacheHitReq, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true);
         Require(hitRep.Succeeded && fakeSolverCalls20 == 0 && hitRep.ElapsedMs <= 5 &&
+                hitRep.IsFromCache && hitRep.OriginalRunTimestamp is not null &&
+                hitRep.ToPersistedRecord().IsFromCache &&
+                hitRep.ToChatReceiptMarkdown().Contains("命中经验库历史实算缓存") &&
+                !hitRep.ToChatReceiptMarkdown().Contains("实时本机新算") &&
                 hitRep.ScenarioMappingNote.Contains("命中 SQLite 参数指纹缓存", StringComparison.Ordinal) &&
                 db20.GetSummary().CacheHitCount == 1,
             $"Stage 20.3b fingerprint cache did not hit cleanly: calls={fakeSolverCalls20}, note={hitRep.ScenarioMappingNote}, hits={db20.GetSummary().CacheHitCount}");
@@ -7571,6 +7646,22 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             missReq, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true);
         Require(missRep.Succeeded && fakeSolverCalls20 == 1 && db20.GetSummary().CalibrationLogCount == logsBefore20 + 1,
             $"Stage 20.3c cache miss / auto-ingest failed: calls={fakeSolverCalls20}, logsBefore={logsBefore20}, logsAfter={db20.GetSummary().CalibrationLogCount}");
+
+        // Force recomputation of an existing fingerprint and re-read the updated receipt, with no live process.
+        var replacementEnd = new DateTimeOffset(2026, 12, 22, 17, 4, 26, TimeSpan.FromHours(8));
+        var forced = await FiveDomainApdlVerificationService.VerifyAsync(
+            cacheHitReq with { ForceRecompute = true, CaseLabel = "force_same_parameters" }, "", [],
+            customRunner: async (req, ct) => (await FakeSolver20(req, ct)) with
+            {
+                StartedAt = replacementEnd.AddSeconds(-52.1), CompletedAt = replacementEnd
+            }, experienceDb: db20, allowFingerprintCache: true);
+        var secondHit = await FiveDomainApdlVerificationService.VerifyAsync(
+            cacheHitReq, "", [], customRunner: FakeSolver20, experienceDb: db20, allowFingerprintCache: true);
+        Require(fakeSolverCalls20 == 2 && forced.Succeeded && !forced.IsFromCache &&
+                secondHit.IsFromCache && secondHit.OriginalRunTimestamp == replacementEnd &&
+                secondHit.CaseLabel == forced.CaseLabel && secondHit.ElapsedMs == 52100 &&
+                db20.RecordVerificationReport(secondHit) == 0,
+            "Force recompute did not refresh the original solve timestamp or reused a cached receipt as a new solve.");
 
         // 20.4 Loop 2: IDW multi-sample surrogate residual calibration measurably reduces local bias
         var alTarget20 = new FiveDomainParameterTarget(
@@ -8488,7 +8579,7 @@ if (renderLlmProofIdx >= 0 && renderLlmProofIdx + 1 < args.Length)
                     RoleDisplay = "AI",
                     SourceBadgeText = "⚙️ 本机工程引擎",
                     SourceKind = "LocalEngine",
-                    Text = "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- **生效配置**：【全钢 Q355B】主桁架/法兰 Q355B · 门架 Q355B · 护栏 Q355B · 走道板 Q355B\n- **自动切换挠度红线**：纯活载悬臂 ≤ **18.38 mm**（JT/T 1430 表 3 钢桁架 L'/400）",
+                    Text = "### 🧪 已更新整车分部位材料配置 · 检查车设计方案 1（V0）\n- **生效配置**：【全钢 Q355B】主桁架/法兰 Q355B · 门架 Q355B · 护栏 Q355B · 走道板 Q355B\n- **自动切换挠度红线**：纯活载悬臂 ≤ **18.37 mm**（JT/T 1430 表 3 钢桁架 L'/400）",
                     SuggestedActions =
                     [
                         new ChatSuggestedAction("🧠 让大模型分析当前材料的最优结构方案", "结合当前选定的材料和结构，帮我从提载升级、提刚抗风和减重三个角度分析这台检查车有哪些稳妥的优化方案？", "Explore"),
@@ -10298,10 +10389,12 @@ sealed class FakeLlm : ILlmService
         return Task.FromResult(answer);
     }
 
-    public Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default)
+    public Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default, Action<string>? onStreamingDelta = null)
     {
         KnowledgeDisclosureGuard.Validate(evidencePrompt);
         KnowledgeRequests.Add(evidencePrompt);
+        onStreamingDelta?.Invoke(KnowledgeAnswer[..(KnowledgeAnswer.Length / 2)]);
+        onStreamingDelta?.Invoke(KnowledgeAnswer[(KnowledgeAnswer.Length / 2)..]);
         return Task.FromResult(KnowledgeAnswer);
     }
 

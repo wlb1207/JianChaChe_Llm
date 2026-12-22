@@ -208,7 +208,7 @@ public sealed record IntelligentDesignPlanResult(
         sb.AppendLine("     - `### 一、需求拆解与工程约束`：把用户口语翻译为量化目标权重 + 强度/刚度/腐蚀壁厚/走道踩踏/总装零干涉硬约束；");
         sb.AppendLine("     - `### 二、整车结构受力诊断与优化机理`：结合下方各结构部位健康画像，用 2~3 条精准洞察讲清“主桁架弦杆、腹杆、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及拼接法兰的受力瓶颈与高杠杆冗余区在哪、为什么优先动这些部位”；");
         sb.AppendLine("     - `### 三、为您生成的 3 套整车梯度方案横向对比`：必须先用 Markdown 表格并列展示全部 3 套候选方案（统一按 `方案1` / `方案2` / `方案3` 顺序命名，并在最优项标出 `★ 首选推荐`），每行必须包含：方案定位、核心改动部位（含上部H150门架/法兰/护栏协同说明）、总重/减重、满载应力/挠度、偏载+6级风挠度/侧摆、核心取舍；表格后再用 1~2 句话说明推荐理由；");
-        sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：用定量实算证据说明为什么排除其他改法，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演三维联动改模，或直接说出新的权重偏好。");
+        sb.AppendLine("     - `### 四、为什么不采用常见误区（反事实排除）与下一步`：根据本轮约束与参数解释方案取舍，未进行实算时只说明预检结果，并告知用户可直接点击回复下方的快捷按钮一键执行本机 ANSYS 实算复核或预演三维联动改模，或直接说出新的权重偏好。");
         sb.AppendLine("  2) 回复中的所有方案编号请统一称呼为 `方案1`、`方案2`、`方案3`（不要混用未交代过的“方案A/方案B”内部代号），数值严格引用下方实算数据，严禁编造新数值；下方实算方案为物理参考锚点（Reference Anchors），若用户提出了非标定制活载或特殊组合权重（如 2.0 吨 / 2.2 吨等），请充分结合 8 域力学机理给出针对性定制推理，并提示用户可一键启动「大模型 ReAct 自主多轮实算寻优」让大模型直接定制参数并闭环调用 ANSYS 18.0 求解验证。");
         sb.AppendLine($"- 已识别用户工程需求视角：主视角={FormatPerspective(Demand.PrimaryPerspective)}" +
                       (Demand.ActivePerspectives.Count > 1
@@ -221,12 +221,12 @@ public sealed record IntelligentDesignPlanResult(
                       (Demand.PreferNoStiffnessLoss ? "；重点偏好不牺牲悬臂刚度" : string.Empty) +
                       "。");
 
-        sb.AppendLine($"- 本车5域基准健康画像（ANSYS 18.0 BC3简支滚动约束，ESIZE=150mm 误差<0.12%，一阶模态 {Calibration.ModalFrequenciesHz.F1:0.000} Hz，悬挂总重 {b.MassTotalKg:0.0} kg，较SW标定误差 {m.CalibrationDeltaPct:+0.00;-0.00}%；基准 LC1={b.Lc1StressMpa:0.00} MPa/{b.Lc1DeflectionMm:0.00} mm，LC2偏载+6级风={b.Lc2StressMpa:0.00} MPa/{b.Lc2DeflectionMm:0.00} mm/侧摆 {b.Lc2WindSwayMm:0.00} mm，LC5纯活载挠度={b.Lc5LiveDeflectionMm:0.00} mm << L'/400={b.CantileverLiveDeflectionLimitJtt1430Mm:0.0} mm）：");
+        sb.AppendLine($"- 母型校准参考（仅用于比较，不能表述为当前项目已实算）：本车5域基准健康画像（ANSYS 18.0 BC3简支滚动约束，ESIZE=150mm 误差<0.12%，一阶模态 {Calibration.ModalFrequenciesHz.F1:0.000} Hz，悬挂总重 {b.MassTotalKg:0.0} kg，较SW标定误差 {m.CalibrationDeltaPct:+0.00;-0.00}%；基准 LC1={b.Lc1StressMpa:0.00} MPa/{b.Lc1DeflectionMm:0.00} mm，LC2偏载+6级风={b.Lc2StressMpa:0.00} MPa/{b.Lc2DeflectionMm:0.00} mm/侧摆 {b.Lc2WindSwayMm:0.00} mm，LC5纯活载挠度={b.Lc5LiveDeflectionMm:0.00} mm << L'/400={b.CantileverLiveDeflectionLimitJtt1430Mm:0.00} mm）：");
         foreach (var d in DomainHealthProfile)
         {
             if (string.Equals(d.DomainId, "G6_PLATE", StringComparison.OrdinalIgnoreCase))
             {
-                sb.AppendLine($"  * {d.DomainId} {d.Name}（{d.BaselineSpec}）：{d.ApdlMassKg:0.0} kg（占 {d.MassSharePct:0.0}%），非主承力悬臂铺板；钢板需满足 JT/T 1430 3.5 kN 局部踩踏校核（t≥3.5 mm）。");
+                sb.AppendLine($"  * {d.DomainId} {d.Name}（{d.BaselineSpec}）：{d.ApdlMassKg:0.0} kg（占 {d.MassSharePct:0.0}%），走道铺板，局部踩踏单独校核。");
             }
             else
             {
@@ -252,14 +252,9 @@ public sealed record IntelligentDesignPlanResult(
                 sb.AppendLine(
                     $"  * 【{opt.OptionCode}】{StripLegacyLetterPrefix(opt.Title)}（{opt.CadTierBadge}）" +
                     $"\n    - 5域规格：{opt.SpecSummary}" +
-                    $"\n    - 实算性能：总重 {opt.MassTotalKg:0.0} kg（{dmSign}{opt.DeltaMassKg:0.0} kg / {dmSign}{opt.DeltaMassPct:0.00}%）；LC1满载 {opt.Lc1StressMpa:0.0} MPa（η={opt.Lc1EtaPct:0.0}%）/ 悬臂挠度 {opt.Lc1DeflectionMm:0.00} mm；LC2偏载+6级风 {opt.Lc2StressMpa:0.0} MPa（η={opt.Lc2EtaPct:0.0}%）/ 挠度 {opt.Lc2DeflectionMm:0.00} mm / 侧摆 {opt.Lc2WindSwayMm:0.00} mm；LC4 1.5倍静载 {opt.Lc4StaticStressMpa:0.0} MPa（η={opt.Lc4EtaPct:0.0}%）。" +
+                    $"\n    - 方案校准参考：总重 {opt.MassTotalKg:0.0} kg（{dmSign}{opt.DeltaMassKg:0.0} kg / {dmSign}{opt.DeltaMassPct:0.00}%）；LC1满载 {opt.Lc1StressMpa:0.0} MPa（η={opt.Lc1EtaPct:0.0}%）/ 悬臂挠度 {opt.Lc1DeflectionMm:0.00} mm；LC2偏载+6级风 {opt.Lc2StressMpa:0.0} MPa（η={opt.Lc2EtaPct:0.0}%）/ 挠度 {opt.Lc2DeflectionMm:0.00} mm / 侧摆 {opt.Lc2WindSwayMm:0.00} mm；LC4 1.5倍静载 {opt.Lc4StaticStressMpa:0.0} MPa（η={opt.Lc4EtaPct:0.0}%）。" +
                     $"\n    - 推荐依据：{opt.RationaleSummary}");
             }
-        }
-
-        if (TraditionalV2Comparison is { } trad)
-        {
-            sb.AppendLine($"- 【与传统单域弦杆优化对照】：传统仅缩小上/下弦杆至 60×60×4 仅减重 {Math.Abs(trad.DeltaMassKg):0.0} kg（{trad.DeltaMassPct:0.00}%），却使 LC1 挠度恶化 +27.7% 至 {trad.Lc1DeflectionMm:0.00} mm、LC2 偏载+风载挠度升至 {trad.Lc2DeflectionMm:0.00} mm（逼近 GB/T 3811 限值 21.0 mm）、风摆增至 {trad.Lc2WindSwayMm:0.00} mm。");
         }
 
         if (CounterfactualExclusions.Count > 0)
@@ -267,7 +262,7 @@ public sealed record IntelligentDesignPlanResult(
             sb.AppendLine("- 【定量反事实排除解释（在第四节用精炼条目向用户讲清“为什么不改其他部位/不采用常见误区”）】");
             foreach (var cf in CounterfactualExclusions)
             {
-                sb.AppendLine($"  * 排除项「{cf.RejectedAlternative}」：实算证据={cf.QuantitativeEvidence}；工程机理={cf.EngineeringReason}");
+                sb.AppendLine($"  * 排除项「{cf.RejectedAlternative}」：参数依据={cf.QuantitativeEvidence}；工程机理={cf.EngineeringReason}");
             }
         }
 
@@ -418,9 +413,14 @@ public static class IntelligentDesignPlannerService
         @"(?<v>\d{4})\s*(?:kg|公斤|千克)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    private const string PlateNoun = @"(?:钢|铝(?:合金)?)?(?:走道(?:花纹)?板|花纹板|踏板|铺板|钢板|铝(?:合金)?板)";
     private static readonly Regex PlateThicknessProbeRegex = new(
-        @"(?:走道板|花纹板|踏板|铺板|铝板)[^0-9\r\n]{0,14}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
+        PlateNoun + @"[^\d，。；,;\r\n载荷力宽长跨弦杆]{0,12}(?<t>\d+(?:\.\d+)?)\s*(?:mm|毫米|(?=$|[，。；,;?!？！厚]))\s*(?:厚的?)?(?:钢板|铝(?:合金)?板)?" +
+        @"|(?<![\d.])(?<t>\d+(?:\.\d+)?)\s*(?:mm|毫米)\s*(?:厚的?|的)?\s*" + PlateNoun,
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    internal static bool ExcludesProposal(string input, int position) =>
+        Regex.IsMatch(input[..position], @"(?:不要|不采用|不用|不选|不考虑|别用|别改|禁止|排除|放弃)[^，。；,;\r\n]{0,16}$");
 
     private static readonly Regex TubeWallProbeRegex = new(
         @"(?:壁厚|管壁|方管厚度)[^0-9\r\n]{0,10}(?<t>\d(?:\.\d+)?)\s*(?:mm|毫米)?",
@@ -583,19 +583,22 @@ public static class IntelligentDesignPlannerService
                                   input.Contains("HW175", StringComparison.OrdinalIgnoreCase) ||
                                   input.Contains("HW150", StringComparison.OrdinalIgnoreCase);
 
-        // Probe thin steel walkway plate (< 3.5 mm)
+        // Warn below the 4 mm nominal deck. The material floor remains a separate blocking check.
         decimal? probedPlateT = null;
         var probesThinSteelPlate = false;
-        var plateMatch = PlateThicknessProbeRegex.Match(input);
-        if (plateMatch.Success &&
-            decimal.TryParse(plateMatch.Groups["t"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pt))
+        foreach (Match plateMatch in PlateThicknessProbeRegex.Matches(input))
         {
+            var number = plateMatch.Groups["t"];
+            if (ExcludesProposal(input, number.Index) ||
+                !decimal.TryParse(number.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pt)) continue;
             probedPlateT = pt;
-            var isAlMatch = plateMatch.Value.Contains("铝", StringComparison.Ordinal);
-            if (!isAlMatch && pt < 3.5m && pt > 0m)
+            var isAlMatch = plateMatch.Value.Contains('铝') ||
+                (!plateMatch.Value.Contains('钢') && activeProject?.FiveDomainState?.IsAluminumDeck == true);
+            if (!isAlMatch && pt is > 0m and < 4m)
             {
                 probesThinSteelPlate = true;
                 scores[DesignDemandPerspective.MaterialSynergy] += 2;
+                break;
             }
         }
 
@@ -707,7 +710,7 @@ public static class IntelligentDesignPlannerService
         var demand = ParseDemand(userInput, activeProject);
         var smap = profile.CalibratedScenarios.ToDictionary(s => s.Tag, StringComparer.OrdinalIgnoreCase);
 
-        var alerts = BuildGuardrailAlerts(demand, profile);
+        var alerts = BuildGuardrailAlerts(demand, profile, activeProject?.FiveDomainState);
         var options = ShouldUseDynamicSurrogatePareto(userInput, demand, activeProject)
             ? FiveDomainSurrogateModelService.GenerateCustomParetoOptions(demand, activeProject).ToList()
             : BuildRecommendedOptions(demand, smap);
@@ -716,24 +719,28 @@ public static class IntelligentDesignPlannerService
             options = BuildRecommendedOptions(demand, smap);
         }
         var counterfactuals = BuildCounterfactualExclusions(demand, profile);
-        smap.TryGetValue("S01_TRAD_V2_CHORD_60x4", out var tradComparison);
+        var requestedComparison = Regex.IsMatch(userInput ?? "", @"历史|经验库|对照样本|传统方案|相似案例");
+        var tradComparison = requestedComparison ? smap.GetValueOrDefault("S01_TRAD_V2_CHORD_60x4") : null;
 
         IReadOnlyList<CbrCaseMatch>? similarCases = null;
-        try
+        if (requestedComparison || activeProject?.FiveDomainSimulations.Count > 0)
         {
-            var db = EngineeringDatabaseService.AmbientOverrideForTests;
-            if (db is null && System.IO.File.Exists(EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+            try
             {
-                db = EngineeringDatabaseService.Default;
+                var db = EngineeringDatabaseService.AmbientOverrideForTests;
+                if (db is null && System.IO.File.Exists(EngineeringDatabaseService.ResolveDefaultDatabasePath()))
+                {
+                    db = EngineeringDatabaseService.Default;
+                }
+                if (db is not null)
+                {
+                    similarCases = db.RetrieveSimilarCases(demand, activeProject?.FiveDomainState, topK: 3, compliantOnly: true);
+                }
             }
-            if (db is not null)
+            catch
             {
-                similarCases = db.RetrieveSimilarCases(demand, activeProject?.FiveDomainState, topK: 3, compliantOnly: true);
+                similarCases = null;
             }
-        }
-        catch
-        {
-            similarCases = null;
         }
 
         return new IntelligentDesignPlanResult(
@@ -760,19 +767,21 @@ public static class IntelligentDesignPlannerService
 
     private static List<GuardrailAlertItem> BuildGuardrailAlerts(
         ParsedEngineeringDemand demand,
-        FiveDomainCalibrationProfile profile)
+        FiveDomainCalibrationProfile profile, FiveDomainStateRecord? current)
     {
         var alerts = new List<GuardrailAlertItem>();
-        var pg = profile.LocalPlateGuard;
-
-        if (demand.ProbesThinSteelWalkwayPlate)
+        if (demand.ProbesThinSteelWalkwayPlate && demand.ProbedPlateThicknessMm is { } thickness)
         {
-            var tText = demand.ProbedPlateThicknessMm.HasValue ? $"{demand.ProbedPlateThicknessMm.Value:0.#} mm" : "<3.5 mm";
+            var code = current is { IsAluminumDeck: false } ? current.EffectivePlateMaterialCode : "Q355B";
+            var material = VehicleMaterialCatalogService.GetMaterial(code, "Q355B");
+            var minimum = Math.Max((decimal)profile.LocalPlateGuard.SteelMinSafeThicknessMm, material.MinWalkwayPlateMm);
+            var blocked = thickness < minimum;
             alerts.Add(new GuardrailAlertItem(
-                "LOCAL_PLATE_BENDING_BLOCK",
-                "硬拦截",
-                $"中跨钢走道花纹板减薄至 {tText} 无法通过局部踩踏校核",
-                $"按 {pg.StandardRef}，3.0 mm 钢花纹板局部弯曲应力达 {pg.Steel3p0mmStressRangeMpa}，存在超许用应力与踩踏鼓包发软风险；纯钢方案须保持 t≥{pg.SteelMinSafeThicknessMm:0.#} mm（局部应力 {pg.Steel3p5mmStressRangeMpa} MPa），或改用 5.0 mm 5052 铝花纹板（局部应力 {pg.Al5052_5p0mmStressRangeMpa}，且整车净减重 620 kg）。"));
+                blocked ? "LOCAL_PLATE_BENDING_BLOCK" : "LOCAL_PLATE_BENDING_REVIEW",
+                blocked ? "硬拦截" : "预检提示",
+                $"{code} 走道板 {thickness:0.##} mm 局部板弯曲预检",
+                (blocked ? $"低于当前材料承人区厚度下限 {minimum:0.##} mm。" : "") +
+                WalkwayPlateMechanicsService.DescribeBendingPrecheck(code, thickness, thickness, current?.StandingLoadN ?? 3500)));
         }
 
         if (demand.ProbesThinClosedTubeWall)
@@ -841,7 +850,7 @@ public static class IntelligentDesignPlannerService
         {
             tags.Add(("方案1（+50% 载重 2400kg 高效协同推荐）", "S07_OURS_LOAD_2400KG_OPT"));
             tags.Add(("方案2（常规 1600kg 下高强度+高刚度净减重）", "S05_OURS_STIFF_LIGHT"));
-            tags.Add(("对照（原车不改直接承载 2400kg 风险对比）", "S06_BASE_LOAD_2400KG"));
+            tags.Add(("对照（钢制基准车不改直接承载 2400kg 风险对比）", "S06_BASE_LOAD_2400KG"));
         }
         else if (demand.PrimaryPerspective == DesignDemandPerspective.StiffnessAndWind)
         {
@@ -870,7 +879,7 @@ public static class IntelligentDesignPlannerService
             if (demand.PreferNoStiffnessLoss)
             {
                 tags.Add(("方案1（严格 Pareto 占优：越轻越刚纯钢零干涉）", "S02_OURS_TIP_G4T4_P35"));
-                tags.Add(("方案2（跨材极限减重且反超原车刚度：5域+5mm铝走道）", "S04_OURS_MOD_LW_AL5MM"));
+                tags.Add(("方案2（跨材极限减重且反超钢制基准车刚度：5域+5mm铝走道）", "S04_OURS_MOD_LW_AL5MM"));
                 tags.Add(("方案3（纯钢中腐蚀 5 域均衡零干涉减重）", "S03_OURS_MOD_LW_T4_P35"));
             }
             else
@@ -951,7 +960,7 @@ public static class IntelligentDesignPlannerService
                 items.Add(new CounterfactualExclusionItem(
                     "不采用加厚主桁架 50 腹杆（G3）来提刚度",
                     $"G3 增厚至 6mm 需多耗 {g3Up.DeltaMassKg:+0.0;-0.0} kg 钢材，降挠效率比 Ef 仅 {g3Up.EfLc1MmPer100Kg:+0.000;-0.000} mm/100kg；而上弦扩外廓 80×80×5 仅增重 {g1Out.DeltaMassKg:+0.0;-0.0} kg，Ef 高达 {g1Out.EfLc1MmPer100Kg:+0.000;-0.000} mm/100kg（效率差 30 倍）",
-                    "腹杆主要承担剪力，对 7.35 m 大悬臂整体弯曲惯性矩贡献极微，盲目加厚反而增加悬臂自重弯矩。"));
+                    "腹杆主要承担剪力，对 7.348 m 大悬臂整体弯曲惯性矩贡献极微，盲目加厚反而增加悬臂自重弯矩。"));
             }
 
             if (emap.TryGetValue("P01_G1_T6", out var g1Wall) && emap.TryGetValue("P03_G1_80x80x5", out var g1Env))
@@ -962,24 +971,12 @@ public static class IntelligentDesignPlannerService
                     "方管抗弯惯性矩与外轮廓尺寸呈三次方增长关系，在通道净宽充裕（1270→1260 mm >> 800 mm）时扩外廓收益远大于堆壁厚。"));
             }
         }
-        else
+        else if (emap.TryGetValue("P14_G4_T4", out var tower))
         {
             items.Add(new CounterfactualExclusionItem(
-                "不优先靠缩减上/下主弦杆外廓（如 60×60×4）来减重",
-                "传统单域缩小弦杆仅减重 348.3 kg（-6.23%），却使 LC1 挠度暴增 +27.7%（11.05→14.11 mm）、LC2 风载挠度飙至 19.16 mm；而本文优先减薄端部塔架 G4（Ef=-0.276）与走道板 G6（Ef=-0.190），仅改此二域就能零干涉减重 282.8 kg 且反降挠度 -6.0%",
-                "G4 端部塔架（805 kg）位于 7.35 m 悬臂最远端但强度利用率仅 8.8%，属于典型的“悬臂端高杠杆低利用死重”，先削端部死重可同时减轻主结构根部弯矩。"));
-        }
-
-        // Always include local plate 3.0mm exclusion when lightweighting / material / diagnosis
-        if (demand.PrimaryPerspective is DesignDemandPerspective.Lightweighting
-            or DesignDemandPerspective.MaterialSynergy
-            or DesignDemandPerspective.FailureOrRedundancyDiagnosis
-            or DesignDemandPerspective.None)
-        {
-            items.Add(new CounterfactualExclusionItem(
-                "不直接把中跨钢走道花纹板减薄至 3.0 mm",
-                "中跨横肋实测间距 358~558 mm，在 JT/T 1430 3.5 kN 局部集中荷载下，3.0 mm 钢板简支弯曲应力达 311 MPa（超 Q355B 许用 239.9 MPa）且局部挠度达 5.5~11.3 mm",
-                "整体有限元将走道板简化为质量块，必须叠加局部板壳抗弯硬约束：纯钢板守住 3.5 mm 安全底线，若要进一步减重 620 kg 须走 5.0 mm 铝花纹板跨材路线。"));
+                "避免按构件自重占比直接分配减重目标",
+                $"端塔方案的母型校准系数 Ef={tower.EfLc1MmPer100Kg:0.000} mm/100 kg",
+                "端塔位于悬臂末端，减重时需同时比较根部弯矩、端部挠度和局部稳定性。"));
         }
 
         // Always include CAD zero-interference exclusion for outer-locked domains & portal outer envelope

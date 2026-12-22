@@ -294,7 +294,7 @@ public sealed partial class MainViewModel
 
         var isAlTruss = activeTrussMat.IsAluminum;
         var cantDivisor = isAlTruss ? 250m : jtt.SteelCantileverDeflectionDivisor;
-        var cantileverLimit = Math.Round((decimal)activeMatVal.CantileverLiveDeflectionLimitMm, 1, MidpointRounding.AwayFromZero);
+        var cantileverLimit = activeMatVal.CantileverLiveDeflectionLimitMm;
         var allowableComboA = (decimal)activeTrussMat.ConservativeComboAMpa;
         var epsKRaw = (decimal)Math.Sqrt((double)(g50017.EpsilonKReferenceFyMpa / Math.Max(1m, (decimal)activeTrussMat.YieldStrengthMpa)));
         var axialRatioLimit = Math.Round(g50017.AxialCompressionLocalStabilityFactor * epsKRaw, 1, MidpointRounding.AwayFromZero);
@@ -302,8 +302,8 @@ public sealed partial class MainViewModel
         var redlineBadges = new WelcomeRedlineBadge[]
         {
             new(
-                Text: $"悬臂静挠度 ≤ {cantileverLimit:0.#} mm（JT/T 1430）",
-                Tooltip: $"依据《桥梁检测车》{jtt.StandardCode} 表 3：两侧悬臂长 L' = {v.CantileverLengthMm:0} mm，{(isAlTruss ? "铝合金主结构按 L'/250" : "钢结构按 L'/400")} 控制满载静挠度限值 ≤ {cantileverLimit:0.#} mm。"),
+                Text: $"悬臂静挠度 ≤ {cantileverLimit:0.00} mm（JT/T 1430）",
+                Tooltip: $"依据《桥梁检测车》{jtt.StandardCode} 表 3：两侧悬臂长 L' = {v.CantileverLengthMm:0} mm，{(isAlTruss ? "铝合金主结构按 L'/250" : "钢结构按 L'/400")} 控制满载静挠度限值 ≤ {cantileverLimit:0.00} mm。"),
             new(
                 Text: isAlTruss
                     ? $"{activeTrussMat.Code} 焊态许用 ≤ {allowableComboA:0.#} MPa（GB 50429）"
@@ -398,9 +398,9 @@ public sealed partial class MainViewModel
         {
             new(
                 Label: "总体尺度",
-                Value: $"{v.TotalSpanMm / 1000m:0.00} m",
-                SubText: $"两侧 {v.CantileverLengthMm / 1000m:0.00} m 悬臂",
-                Tooltip: $"依据总图 JC4.2.0：U 型 32° 斜桁架总跨 {v.TotalSpanMm / 1000m:0.00} m、总高 {v.TotalHeightMm / 1000m:0.00} m，门架轨距 {v.GantryRailCenterSpacingMm / 1000m:0.00} m，两侧对称悬臂各 {v.CantileverLengthMm / 1000m:0.00} m；作业通道净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；当前主桁架上弦 {upper.SpecText} mm / 下弦 {lower.SpecText} mm。",
+                Value: $"{v.TotalSpanMm / 1000m:0.000} m",
+                SubText: $"两侧 {v.CantileverLengthMm / 1000m:0.000} m 悬臂",
+                Tooltip: $"依据总图 {v.DrawingDocNo}，U 型 {v.InclinedTrussAngleDeg:0.##}° 斜桁架总跨 {v.TotalSpanMm / 1000m:0.000} m、总高 {v.TotalHeightMm / 1000m:0.000} m，门架轨距 {v.GantryRailCenterSpacingMm / 1000m:0.00} m，两侧对称悬臂各 {v.CantileverLengthMm / 1000m:0.000} m，顺桥向总宽 {v.OverallWidthAlongBridgeMm:0} mm，桁架截面高 {v.TrussSectionHeightMm:0} mm。{v.DrawingBasisNote} 作业通道净宽 {upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm；当前主桁架上弦 {upper.SpecText} mm / 下弦 {lower.SpecText} mm。",
                 AccentHex: "#FF0284C7"),
             new(
                 Label: "额定载重",
@@ -512,7 +512,7 @@ public sealed partial class MainViewModel
             ProjectName: projectName,
             VersionTag: versionTag,
             ModelCodeBadge: v.VehicleName,
-            VehicleSubtitle: $"行业标准分类（{jtt.StandardCode}）：{v.StandardModelCode}（{v.StandardModelDescription}） · 总跨 {v.TotalSpanMm / 1000m:0.00} m · 两侧 {v.CantileverLengthMm / 1000m:0.00} m 大悬臂 · {subtitleMaterialTag}",
+            VehicleSubtitle: $"行业标准分类（{jtt.StandardCode}）：{v.StandardModelCode}（{v.StandardModelDescription}） · 总跨 {v.TotalSpanMm / 1000m:0.000} m · 两侧 {v.CantileverLengthMm / 1000m:0.000} m 大悬臂 · {subtitleMaterialTag}",
             FollowUpNote: followUpNote,
             HasFollowUpNote: hasFollowUpNote,
             KbStatusText: kbBadgeText,

@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services.Rag;
 
@@ -37,6 +38,59 @@ public static class KnowledgeDisclosureGuard
     // Weak keys avoid retaining historical prompts indefinitely. Imported/re-created payloads with
     // evidence or history do not acquire approval by asserting filenames or hashes in JSON.
     private static readonly ConditionalWeakTable<string, Proof> Prepared = new();
+
+    // This boundary is intentionally applied after the approved prompt/evidence
+    // path.  It keeps internal provenance useful for audit while ensuring that
+    // chat bubbles expose engineering names instead of implementation details.
+    public static string SanitizeUserFacingText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return string.Empty;
+        var value = Regex.Replace(text, @"(?i)\[?(?:[A-Za-z]:[\\/]|(?:LlmWpfPrototype|docs|Research|ThesisExperiments)[\\/])[^\s\])}>,，。；;、」]+(?:\])?", "本地工程资料");
+        value = Regex.Replace(value, @"(?i)\[?(?:[\w.-]+[\\/])*[a-z0-9_.-]+\.(?:cs|py|json|md)(?![a-z0-9])\]?", "本地工程资料");
+        value = Regex.Replace(value, @"(?i)\[?(sim|mother|constraint|module|case)\.[a-z0-9_.-]+\]?", m =>
+            UserFacingStoreLabel(m.Groups[1].Value.ToLowerInvariant() switch
+            {
+                "sim" => "simulation_knowledge", "mother" => "mother_vehicle",
+                "constraint" => "parameter_constraints", "module" => "functional_modules", _ => "cases"
+            }));
+        foreach (var (from, to) in new[]
+        {
+            ("MODAL_NOT_RUN", "模态尚未实算"),
+            ("RELAX_CONSTRAINT", "约束放宽建议"),
+            ("CLARIFICATION_REQUIRED", "需要补充确认"),
+            ("APDL_CONCEPT_PROPOSAL", "概念构型提案"),
+            ("APDL_CONCEPT", "概念静力方案"),
+            ("PROPOSE_TOPOLOGY", "提议调整构型"),
+            ("OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY", "代理拒判，须直算 ANSYS"),
+            ("BORDERLINE_ACTIVE_VERIFY_REQUIRED", "边界（须直算复核）"),
+            ("IN_DOMAIN_HIGH_CONFIDENCE", "代理域内"),
+            ("cad_verified_domain", "CAD 验证域"),
+            ("whole_vehicle_verified", "整车验证状态"),
+            ("engineering_release", "工程发布状态")
+        }) value = value.Replace(from, to, StringComparison.OrdinalIgnoreCase);
+        value = Regex.Replace(value, @"(?i)(?:来源|source)\s*[·:]\s*(?:[^\r\n]*\.(?:cs|py|json|md)|[^\r\n]*[/\\]docs[/\\][^\r\n]*)", "", RegexOptions.CultureInvariant);
+        return value.Trim();
+    }
+
+    public static string UserFacingStoreLabel(string? storeId, string? title = null)
+    {
+        if (!string.IsNullOrWhiteSpace(title))
+        {
+            if (title.Contains("3811", StringComparison.OrdinalIgnoreCase)) return "《GB/T 3811-2008 起重机设计规范》";
+            if (title.Contains("50017", StringComparison.OrdinalIgnoreCase)) return "《GB 50017 钢结构设计标准》";
+            if (title.Contains("6728", StringComparison.OrdinalIgnoreCase)) return "《GB/T 6728 冷弯型钢》";
+        }
+        return storeId?.ToLowerInvariant() switch
+        {
+            "mother_vehicle" => "母型工程边界",
+            "parameter_constraints" => "设计约束规则",
+            "simulation_knowledge" => "仿真校验规范",
+            "functional_modules" => "功能模块说明",
+            "cases" => "Clean 实算案例",
+            "standards" => "规范条文",
+            _ => "本地工程知识"
+        };
+    }
     private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
     private static bool SafeName(string name) => System.Text.RegularExpressions.Regex.IsMatch(
         name, @"^(?:verified/[a-zA-Z0-9_]+\.md|[a-zA-Z0-9_-]+/(?:verified/)?[a-zA-Z0-9_]+\.md)$",

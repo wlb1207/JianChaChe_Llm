@@ -46,7 +46,7 @@ public sealed record WholeVehicleSafetyAuditResult(
 public static class WholeVehicleSafetyAuditService
 {
     public const double RailGaugeM = 4.20;
-    public const double CantileverLengthM = 7.35;
+    public const double CantileverLengthM = VehicleModelBaselineProfile.NominalCantileverMm / 1000.0;
     public const double TrussDepthM = 1.60; // Exact verified APDL main-truss upper/lower chord center height (0..1600 mm)
     public const double WindCentroidHeightM = 2.60;
     public const double WindDragFactorCx = 1.30;

@@ -6,6 +6,8 @@ using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Rag;
+using LlmWpfPrototype.Services.Knowledge;
+using System.Text.RegularExpressions;
 using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -14,8 +16,26 @@ public sealed partial class MainViewModel
 {
     private AssistantRuntimeContextSnapshot BuildRuntimeContextSnapshot(
         string? currentUserInput = null,
-        bool isConversationalGuideTurn = false)
+        bool isConversationalGuideTurn = false,
+        ChatContextTier? tier = null)
     {
+        _pendingTurnSuggestedActions = [];
+        tier ??= currentUserInput is null ? ChatContextTier.Engineering : ChatTurnRouter.ClassifyContext(currentUserInput);
+        if (tier != ChatContextTier.Engineering)
+        {
+            if (tier == ChatContextTier.GeneralChat && currentUserInput is not null &&
+                (IsGreetingIntent(currentUserInput) || IsCapabilityQuestionIntent(currentUserInput)))
+            {
+                var launcher = IsConfiguredAnsysLauncherAvailable() ? "已配置且本机可用" : "本机未检测到可用启动器";
+                return AssistantRuntimeContextSnapshot.ForConversation($"本地 ANSYS APDL 启动器：{launcher}");
+            }
+
+            var summary = tier == ChatContextTier.MetaQuestion && !ChatTurnRouter.IsModelIdentityQuestion(currentUserInput ?? "")
+                ? $"当前桌面公开检索入口{(CanUseDesktopWebSearch() ? "已启用" : "未启用")}。云端 ChatGPT 和实时检索需要网络。本地资料检索和已安装的本机工具可按各自配置离线使用。"
+                : string.Empty;
+            return AssistantRuntimeContextSnapshot.ForConversation(summary);
+        }
+
         var swDiag = _solidWorksService.GetSessionDiagnostics();
         var isModelOpened = swDiag.IsWorkingModelReady;
         var activeDocumentName = !string.IsNullOrWhiteSpace(swDiag.ActiveDocumentName)
@@ -56,7 +76,6 @@ public sealed partial class MainViewModel
             : null;
 
         var activeProj = _projectStore?.ActiveProject;
-        _pendingTurnSuggestedActions = [];
         if (!string.IsNullOrWhiteSpace(currentUserInput))
         {
             var probedPlan = IntelligentDesignPlannerService.GeneratePlan(currentUserInput, activeProj);
@@ -77,7 +96,7 @@ public sealed partial class MainViewModel
         string? engineeringKnowledgeBlock;
         if (isConversationalGuideTurn)
         {
-            // Keep pure Greeting / CapabilityQuestion / NextStepQuery turns lean & focused:
+            // Keep CapabilityQuestion / NextStepQuery turns lean & focused:
             // avoid flooding ~7k chars of Pareto tables or unsolicited chord dimensions into simple onboarding prompts.
             var state = activeProj?.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline();
             liveDimensionsBlock = $"【当前默认整车状态概览】主桁架材质 {state.TrussMaterialCode}，走道板 {state.EffectivePlateMaterialCode}，额定活载 {state.RatedLiveLoadKg:0} kg（详细截面尺寸见顶部设计简报或规格工作台）。";
@@ -130,6 +149,130 @@ public sealed partial class MainViewModel
                 isLocalKnowledgeAvailable ? kbCatalogSummary : null));
     }
 
+    private const string WebChatBadge = "🌐 ChatGPT + 实时联网";
+
+    private bool IsEngineeringFollowUp(string input)
+    {
+        // Preserve elliptical follow-ups without carrying CAD state into e.g. “为什么天空是蓝色的？”.
+        if (!Regex.IsMatch(input.Trim(), @"^(?:刚才|上面|前面|之前|按你说的|照你说的|继续分析|再详细|" +
+            @"(?:那|这|它|哪个|前者|后者|第一|第二|第三)(?:么|个|种|样|一|两|三|个方案)?(?:呢|行不行|怎么样|更好|更合适|比较好|可以吗|能否|如何|为什么|怎么|改|是不是)|" +
+            @"(?:为什么|继续|怎么改|还有呢|具体呢|哪个|哪一个|再说说|展开说说|给个建议|给个例子)[。？?！!\s]*$)"))
+            return false;
+        var last = _memoryStore.GetMainChatHistory().LastOrDefault(m => m.Role == "user");
+        return last is not null && ChatTurnRouter.ClassifyContext(last.Content) == ChatContextTier.Engineering;
+    }
+
+    // No executable actions, CAD bindings or engineering provenance may be inferred from web text.
+    private async Task SendConversationalReplyAsync(string input, ChatContextTier tier,
+        ActiveConversationTask task, StringBuilder stream, WebKnowledgeFallbackService? search = null)
+    {
+        var token = task.Cancellation.Token;
+        var web = tier == ChatContextTier.WebSearch;
+        var identity = tier == ChatContextTier.MetaQuestion && ChatTurnRouter.IsModelIdentityQuestion(input);
+        var summary = BuildRuntimeContextSnapshot(input, tier: tier).ToPromptBlock();
+        var prompt = input;
+        IReadOnlyList<WebKnowledgeHit> sources = [];
+        var live = (!web || search is not null) && _llmService.IsLiveLlmAvailable;
+        var (badge, kind) = live ? ("ChatGPT", "Llm") : ("⚙️ 离线模拟回复", "LocalEngine");
+        void LocalNotice(string text)
+        {
+            AddAssistantMessageForTask(task, text, roleDisplay: "系统", sourceBadgeText: "本机提示", sourceKind: "LocalEngine");
+            if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot();
+        }
+
+        if (web)
+        {
+            if (search is null || !live || WebKnowledgeFallbackService.IsDisabled)
+            {
+                LocalNotice("本轮未联网。实时检索需要在桌面端启用联网并连接 ChatGPT，当前无法核实最新资讯。");
+                return;
+            }
+            foreach (var value in new[] { ActiveProject?.Id, ActiveProject?.Name })
+                if (!string.IsNullOrWhiteSpace(value))
+                    prompt = prompt.Replace(value, " ", StringComparison.OrdinalIgnoreCase);
+            UpdateTaskProgress(task, "🌐 正在实时联网检索公开资讯...");
+            var found = await search.SearchGeneralAsync(prompt, token);
+            token.ThrowIfCancellationRequested();
+            if (task.SuppressCancelNotice) return;
+            if (!found.Success || WebKnowledgeFallbackService.IsDisabled)
+            {
+                LocalNotice(found.ErrorMessage ?? "本轮没有可核对的实时检索结果。");
+                return;
+            }
+            sources = found.Hits;
+            prompt = found.Query == WebKnowledgeFallbackService.NewsDigest ? "请概括今日新闻。" : found.Query;
+            badge = WebChatBadge;
+            UpdateTaskProgress(task, $"🌐 已获取 {sources.Count} 条实时结果，ChatGPT 正在流式整合回答...");
+        }
+        else UpdateTaskProgress(task, "ChatGPT 正在准备回复...");
+
+        IReadOnlyList<ConversationMessage> history = tier == ChatContextTier.GeneralChat
+            ? _memoryStore.GetMainChatHistory().Reverse()
+                .TakeWhile(m => ChatTurnRouter.ClassifyContext(m.Content) == ChatContextTier.GeneralChat)
+                .Take(8).Reverse().SkipWhile(m => m.Role != "user").ToArray()
+            : [];
+        var options = new LlmChatRequestOptions(ReplyOnlyMode: true, IntentLabel: tier.ToString(),
+            // Validate a model identity answer before displaying any part of it.
+            RuntimeContextSummary: summary, OnStreamingDelta: identity ? null : CreateStreamingCallback(task, stream, web))
+            { WebSources = sources };
+        string answer;
+        try
+        {
+            var json = await _llmService.ParseDesignRequirementAsync(prompt, history, options, token);
+            token.ThrowIfCancellationRequested();
+            if (task.SuppressCancelNotice) return;
+            var parsed = DeserializeParseResult(json);
+            answer = KnowledgeDisclosureGuard.SanitizeUserFacingText(
+                LlmService.SanitizeExternalWebCitations(ResolveAssistantReply(parsed, json))).Trim();
+            if (answer.Length == 0 || (parsed?.Actions?.Count ?? 0) > 0 || (parsed?.Commands?.Count ?? 0) > 0)
+                throw new LlmResponseParseException("未收到可显示的对话正文。", "");
+            if (live) SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && ex is not OutOfMemoryException)
+        {
+            token.ThrowIfCancellationRequested();
+            SetLlmRuntimeStatus("异常", "ChatGPT 回答未完成，点击可重新检测");
+            if (identity && !string.IsNullOrWhiteSpace(_options.Model))
+            {
+                // The configured version is still knowable when the cloud is unavailable.
+                answer = string.Empty;
+            }
+            else if (web)
+            {
+                // Keep retrieved article links available if synthesis failed.
+                answer = "已检索到下列公开资料。ChatGPT 暂未完成整合，可点击标题查看原文。";
+                (badge, kind) = ("🌐 公开资料检索", "LocalEngine");
+            }
+            else
+            {
+                LocalNotice("ChatGPT 暂时无法回答，请稍后重试。");
+                return;
+            }
+        }
+        finally { ClearStreamingPreview(task); }
+
+        // Display the configured ID transparently when the provider omits it or suggests inspecting headers.
+        if (identity && !string.IsNullOrWhiteSpace(_options.Model) &&
+            (!live || !answer.Contains(_options.Model, StringComparison.Ordinal) ||
+             !answer.Contains("ChatGPT", StringComparison.OrdinalIgnoreCase) ||
+             Regex.IsMatch(answer, @"请求头|原始请求|JSON|检查车设计方案|弦杆|HRESULT|SolidWorks", RegexOptions.IgnoreCase)))
+        {
+            answer = $"本应用配置的助手是 ChatGPT，模型版本为 {_options.Model}。";
+            (badge, kind) = ("本机模型配置", "LocalEngine");
+        }
+
+        var knowledge = web ? new LocalKnowledgeChatResult(answer, "", [], [], [])
+        {
+            KnowledgeSourceKind = KnowledgeOrigin.Web, WebSources = sources, ModelInvoked = kind == "Llm"
+        } : null;
+        AddAssistantMessageForTask(task, answer, roleDisplay: "智能设计助手", sourceUserInput: input,
+            sourceBadgeText: badge, sourceKind: kind, knowledge: knowledge);
+        // Persist links for this conversation, but never replay web content as trusted design history.
+        if (!web) RecordConversationTurnForTask(task, input, answer);
+        else if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot();
+        if (IsTaskActiveOnUi(task)) StatusMessage = "回答完成。";
+    }
+
     private string BuildWelcomeMessage()
     {
         var profile = DesignBoundaryProfileLoader.Load();
@@ -149,45 +292,9 @@ public sealed partial class MainViewModel
         return $"车型：{v.VehicleName}（JT/T 1430 分类 {v.StandardModelCode}，{v.MaterialGrade}，母型 `{v.BaselineWidthMm:0.#}×{v.BaselineHeightMm:0.#}×{v.BaselineThicknessMm:0.#} mm`），已挂载多标准工程规范知识库。";
     }
 
-    private string BuildDynamicGreetingReply()
-    {
-        var snapshot = BuildRuntimeContextSnapshot();
-        var active = ActiveProject;
-
-        var statusHints = new List<string>();
-        if (!string.IsNullOrWhiteSpace(snapshot.PendingCadEditSummary))
-        {
-            statusHints.Add($"当前有一项待确认改模计划（{snapshot.PendingCadEditSummary}），可直接回复“确认修改”或“取消修改”");
-        }
-        if (active is { CurrentVersionNumber: > 0 })
-        {
-            statusHints.Add($"已定位到 **{active.Name} · {active.VersionTag}**");
-        }
-        if (!snapshot.IsSolidWorksModelOpened)
-        {
-            statusHints.Add("SolidWorks 工作模型当前未连接，发送“打开当前模型”即可加载");
-        }
-        if (snapshot.IsFiveDomainApdlVerificationReady)
-        {
-            statusHints.Add("本机 ANSYS 多工况实算复核已就绪");
-        }
-
-        var runtimeNoteLine = statusHints.Count > 0
-            ? $"\n\n**当前运行态**：{string.Join("；", statusHints)}。"
-            : string.Empty;
-
-        return $"""
-您好！欢迎使用**桥梁检查车智能设计平台**，当前已为您载入**不可伸缩单层桥梁检查车（JC-GD-NG）**的三维模型与结构校核上下文。我可以协助您完成以下工作：
-
-- **多目标整车方案设计与 PI-GP 快速预演**：直接说出提载升级（如 1.6→2.4 吨）、提刚抗风、轻量化减重、严寒/沿海防腐蚀或钢铝分部位选材等需求，结合本地经验库与 PI-GP 代理模型评估 95% 机会约束通过率、生成 **3 套梯度方案横向对比**，也可发起 **大模型 ReAct 自主多轮闭环寻优**；
-- **SolidWorks 参数化改模与材质同源**：在隔离工作副本中，经您确认后一次性安全联动修改主桁架、端部塔架与爬梯、上部固定/活动门架、走道板、安全护栏及对接法兰尺寸，并支持一键回写全车国标材质库、BOM 属性及总重质心实测；
-- **ANSYS APDL 仿真协同与经验沉淀**：直接调用本机 ANSYS 执行满载、偏载抗风、动静载、显式走道壳板踩踏、12 阶预应力模态与双国标疲劳全套实算，结果自动沉淀至工程经验数据库并支持同参数 0 秒缓存复用，也可随时启动本地 APDL 界面；
-- **工程规范与附图查证**：随时检索桥梁检查车、起重机、钢结构、铝合金及焊接相关国家及行业标准的核心条文、计算公式与节点构造图；
-- **工程识图与定型交付**：支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 重定型闸门校验、一键生成企业送审级 Word 计算说明书与配套 AutoCAD 2D DWG/PDF 工程图合订本。{runtimeNoteLine}
-
-您可以直接告诉我您想解决的工程问题，或点击上方「展开设计简报」与右侧工作区抽屉开始体验。
-""".Trim();
-    }
+    private string BuildDynamicGreetingReply() =>
+        "您好，欢迎使用**桥梁检查车智能设计平台**！可以从多目标整车方案设计聊起，也可以具体到上部固定/活动门架。"
+        + "需要工程规范与附图查证、SolidWorks 参数化改模、ANSYS APDL 仿真协同或工程识图与定型交付时，直接告诉我就好。";
 
     private static IReadOnlyList<ChatSuggestedAction> BuildStarterSuggestedActions(bool isModelOpened)
     {
@@ -195,7 +302,7 @@ public sealed partial class MainViewModel
         [
             new ChatSuggestedAction(
                 Label: "🤖 大模型 ReAct 自主多轮寻优（最多3轮）",
-                Prompt: "请针对中腐蚀环境下兼顾减重与7.35m悬臂抗风刚度，让大模型自主多轮实算寻优（最多3轮）",
+                Prompt: "请针对中腐蚀环境下兼顾减重与7.348m悬臂抗风刚度，让大模型自主多轮实算寻优（最多3轮）",
                 Kind: "Sim"),
             new ChatSuggestedAction(
                 Label: "🔬 四维全套实算（强度+刚度+12阶模态+疲劳）",

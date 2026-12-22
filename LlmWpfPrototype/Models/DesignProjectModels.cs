@@ -143,6 +143,11 @@ public sealed class PersistedChatImageAttachment
     public int Width { get; set; }
     public int Height { get; set; }
     public long ByteSize { get; set; }
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? CapturedAt { get; set; }
+    public DateTimeOffset? OriginalRunTimestamp { get; set; }
+    public bool IsFromCache { get; set; }
 
     public ChatImageAttachment ToRuntimeAttachment() => new()
     {
@@ -152,6 +157,11 @@ public sealed class PersistedChatImageAttachment
         MimeType = string.IsNullOrWhiteSpace(MimeType) ? "image/png" : MimeType,
         Width = Width,
         Height = Height,
+        StartedAt = StartedAt,
+        CompletedAt = CompletedAt,
+        CapturedAt = CapturedAt,
+        OriginalRunTimestamp = OriginalRunTimestamp,
+        IsFromCache = IsFromCache,
         ByteSize = ByteSize
     };
 
@@ -163,6 +173,11 @@ public sealed class PersistedChatImageAttachment
         MimeType = attachment.MimeType,
         Width = attachment.Width,
         Height = attachment.Height,
+        StartedAt = attachment.StartedAt,
+        CompletedAt = attachment.CompletedAt,
+        CapturedAt = attachment.CapturedAt,
+        OriginalRunTimestamp = attachment.OriginalRunTimestamp,
+        IsFromCache = attachment.IsFromCache,
         ByteSize = attachment.ByteSize
     };
 }
@@ -615,6 +630,15 @@ public sealed class PersistedFatigueDomainRow
 
 public sealed class FiveDomainSimulationRecord
 {
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? OriginalRunTimestamp { get; set; }
+    public bool IsFromCache { get; set; }
+    public string CacheReceiptId { get; set; } = string.Empty;
+    public double? PlotLc2UsumMaxMm { get; set; }
+    public double? PlotLc2SeqvMaxMpa { get; set; }
+    public double? PlotFatigueSeqvMaxMpa { get; set; }
+    public double? PlotLc7SeqvMaxMpa { get; set; }
     public string CaseLabel { get; set; } = string.Empty;
     public string SchemeLabel { get; set; } = string.Empty;
     public string ScenarioTag { get; set; } = string.Empty;
@@ -1022,7 +1046,7 @@ public sealed class CrossSectionDesignSnapshotRecord
     public double CarRailGaugeMm { get; set; } = 4200.0;
     public double CarTrueWidthMm { get; set; } = 18886.7;
     public double CarTrueHeightMm { get; set; } = 8644.8;
-    public double CarCantileverLenMm { get; set; } = 7350.0;
+    public double CarCantileverLenMm { get; set; } = VehicleModelBaselineProfile.NominalCantileverMm;
     public double MinClearanceMm { get; set; }
     public double WorstReachMm { get; set; }
     public string WorstReachZone { get; set; } = string.Empty;

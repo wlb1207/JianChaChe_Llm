@@ -162,7 +162,8 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                      local_check_evaluator=None,freeze=freeze_design_json,autonomous=False,
                      decision_budget=None,eligible_tuples=None,goal="repair",desktop_guard=False,
                      evidence_store=None,objective="mass",fixed_min_mm=None,landing_required=False,replay_only=False,
-                     require_cad_copy=False,revision_budget=None,hard_lock_values=None,knowledge_stores=()):
+                     require_cad_copy=False,revision_budget=None,hard_lock_values=None,knowledge_stores=(),
+                     surrogate_hints=None):
     from design_memory import (ZONES, choose, recheck, annotate_view, check_memory_action, numeric)
     guarded = autonomous and desktop_guard
     if evidence_store is not None and not guarded:
@@ -171,10 +172,10 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
         raise ValueError("Unknown preference")
     if fixed_min_mm is not None and (not numeric(fixed_min_mm) or fixed_min_mm < 0):
         raise ValueError("Invalid fixed portal clearance")
-    from decision_v4 import build_view, interpret, decision_effect
+    from decision_v4 import build_view, interpret, decision_effect, checked_relaxation
     if goal not in ("lighten","repair"):raise ValueError("Unsupported objective")
     from closed_loop_protocol import (BudgetLedger, budget_exhausted, clean_route, validate_hard_locks,
-                                      validate_topology_proposal, validate_constraint_relaxation,
+                                      validate_topology_proposal,
                                       HARD_LOCK_FIELDS, INPUT_INCOMPLETE, BUDGET_EXHAUSTED)
     if type(evaluation_budget) is not int:
         raise ValueError("Invalid candidate budget")
@@ -448,6 +449,48 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
     if knowledge_stores is None or knowledge_stores:
         from knowledge_layer import decision_context
         knowledge = decision_context(customer_text or "桥梁断面 拓扑 倾角 材料 仿真", knowledge_stores)
+    # Desktop only by default. The ablation/benchmark callers keep their
+    # original views. Fit once and reuse option-bound hints within this run.
+    screening = surrogate_hints is True or (surrogate_hints is None and guarded and evidence_store is not None)
+    # Proposal values are not feasibility observations. In particular an unknown
+    # mass must never be replaced by either the ceiling or the GP prediction.
+    proposal_values = dict(limits)
+    if guarded and mass_cap is not None and mode in ("hard", "soft_waivable"):
+        key = "mass_cap_hard" if mode == "hard" else "soft_mass_cap_kg"
+        proposal_values.setdefault(key, mass_cap)
+    if guarded and bridge.min_clearance_mm > 150:
+        proposal_values.setdefault("min_clearance_mm", bridge.min_clearance_mm)
+    if guarded and "layout" in locks:
+        proposal_values.setdefault("n1", n1)
+        proposal_values.setdefault("n2", n2)
+    screening_cache = {}
+    screening_model = None
+
+    def option_hints(remaining):
+        nonlocal screening_model, screening
+        from decision_v4 import option_id
+        from wave4d_screening import load_model, model_row, _prediction
+        try:
+            if screening_model is None:
+                screening_model, _ = load_model()
+            # Avoid unbounded numerical work and prompt growth on large menus.
+            # Unannotated options remain eligible for real tests.
+            subset = remaining[:64]
+            for key in subset:
+                oid = option_id(key)
+                if oid in screening_cache:
+                    continue
+                x, y, spec_id, plate_id = key
+                candidate = checked_design(x, y, profile_for(specs[spec_id], allowed[plate_id]))
+                preview = _prediction(screening_model, model_row(candidate))
+                screening_cache[oid] = dict(preview, training_pool_size=len(screening_model.features))
+            return {option_id(k): screening_cache[option_id(k)] for k in subset}
+        except (OSError, ValueError, ArithmeticError, ImportError, TypeError, KeyError):
+            screening = False
+            if progress:
+                progress("预筛不可用，按原实算护栏继续。")
+            return {}
+
     for _ in range(turns+1):
         if len(errors)>=4:break
         if pending:
@@ -528,9 +571,14 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             remaining_tuples_n1_n2_spec_plate=remaining,available_plate_options=list(allowed.values()),
             evaluated_history=rows,remaining_evaluation_budget=evaluation_budget-fresh_count,
             rejected_actions=errors,objective="在已评价且符合硬约束的方案中最小化悬挂结构质量。")
-        context["locked_values"] = limits
+        context["locked_values"] = proposal_values
         if knowledge:
             context["engineering_knowledge"] = knowledge
+        if autonomous and remaining and screening:
+            context["surrogate_hints"] = option_hints(remaining)
+        elif autonomous and isinstance(surrogate_hints, (dict, list)):
+            from decision_v4 import option_id, _screening_hints
+            context["surrogate_hints"] = _screening_hints({option_id(k): k for k in remaining}, surrogate_hints)
         # Keep local file paths in the audit, outside the LLM prompt.
         prompt=json.loads(json.dumps(context,allow_nan=False),object_hook=lambda obj:
             {key:value for key,value in obj.items() if key not in ("audit_path","report","mac_path")})
@@ -541,7 +589,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
             if guarded:
                 attach_desktop_geometry_reviews(view, geom["candidates"], rows)
                 actions=["STOP","ASK"]
-                if limits:
+                if proposal_values:
                     actions.append("RELAX_CONSTRAINT")
                 if not replay_only and not ledger.exhausted("evaluation") and not ledger.exhausted("revision"):
                     actions.append("PROPOSE_TOPOLOGY")
@@ -557,7 +605,9 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                     return end("STOPPED_WITHOUT_ACCEPTANCE",controller_stop="INSUFFICIENT_BUDGET_OR_NO_IMPROVEMENT")
                 view["permitted_actions"]=actions
                 view["remaining_option_count"]=len(remaining)
-                if "TEST" not in actions:view["options"]={}
+                if "TEST" not in actions:
+                    view["options"]={}
+                    view.pop("surrogate_hints", None)
                 if evidence_store is not None:
                     view["constraints"].update(fixed_min_mm=fixed_min_mm,landing_required=landing_required)
                     annotate_view(view,rows,best,objective)
@@ -597,7 +647,7 @@ def run_joint_search(bridge,n1,n2,initial_spec,run_root,tag,decision_provider,
                        cad_verified_domain=False,engineering_release=False,solver_started=False,
                        controller_stop="TOPOLOGY_PROPOSAL_ONLY")
         if action=="RELAX_CONSTRAINT":
-            proposal=validate_constraint_relaxation(d,limits)
+            proposal=checked_relaxation(d,proposal_values)
             if not proposal["ok"]:
                 violation(proposal["error_code"]);continue
             return end("CLARIFICATION_REQUIRED",controller_status="CLARIFICATION_REQUIRED",

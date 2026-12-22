@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using LlmWpfPrototype.Services.Knowledge;
 
 namespace LlmWpfPrototype.Services.Design;
 
@@ -51,6 +52,7 @@ public enum CrossSectionFieldState
     DefaultPreset,
     UserSpecified,
     CarriedOver,
+    EstimatedReference,
     PendingClarification,
     UserAdjustable
 }
@@ -126,6 +128,30 @@ public sealed record CrossSectionCadResult(
     double? BRepPlatformYMm = null,
     IReadOnlyList<string>? ModifiedPartNames = null,
     string StaticClearanceText = "");
+
+public sealed record CleanPiGpScalarPrediction(double Mean, double Std, double Ucb95, double Lower95, double Upper95);
+
+public sealed record CleanPiGpPredictionSummary(
+    CleanPiGpScalarPrediction MassKg,
+    CleanPiGpScalarPrediction Lc2GlobalUyminMm,
+    CleanPiGpScalarPrediction ComboBPeakMpa);
+
+public sealed record CleanPiGpGateReadback(
+    CleanPiGpGateDecision Decision,
+    int TrainingPoolSize,
+    string TrainingPoolSource,
+    CleanPiGpPredictionSummary? Prediction,
+    bool SurrogateRejected,
+    string Advisory,
+    string RawStatus)
+{
+    public string StatusText => RawStatus switch
+    {
+        CleanPiGpGateService.InDomainHighConfidence => "域内高置信 · 可用于候选排序，仍须实算",
+        CleanPiGpGateService.BorderlineActiveVerifyRequired => "边界样本 · 请主动复核，须独立实算",
+        _ => "域外或证据不足 · 代理拒判，须独立实算"
+    };
+}
 
 /// <summary>
 /// Connects the WPF desktop app to:
@@ -215,7 +241,8 @@ public static class CrossSectionClosedLoopBridgeService
         return Within(n1, domain.GetProperty("n1")) && Within(n2, domain.GetProperty("n2"));
     }
 
-    private static string ResolvePath(string envVar, string fallback, string? repoRelative = null)
+    private static string ResolvePath(string envVar, string fallback, string? repoRelative = null,
+        [System.Runtime.CompilerServices.CallerFilePath] string sourceFile = "")
     {
         var env = Environment.GetEnvironmentVariable(envVar);
         if (!string.IsNullOrWhiteSpace(env)) return env.Trim();
@@ -226,6 +253,14 @@ public static class CrossSectionClosedLoopBridgeService
             {
                 var cand = Path.Combine(dir.FullName, repoRelative);
                 if (File.Exists(cand) || Directory.Exists(cand)) return cand;
+            }
+            // Debug and Release outputs can be redirected outside the checkout. Prefer the
+            // sources of the running assembly over a different checkout on the same machine.
+            if (Path.IsPathFullyQualified(sourceFile) && File.Exists(sourceFile) &&
+                new FileInfo(sourceFile).Directory?.Parent?.Parent?.Parent is { } checkout)
+            {
+                var fromBuild = Path.Combine(checkout.FullName, repoRelative);
+                if (File.Exists(fromBuild)) return fromBuild;
             }
         }
         return fallback;
@@ -258,11 +293,12 @@ public static class CrossSectionClosedLoopBridgeService
         {
             try
             {
-                var kbExcerpt = LoadJt1430KbExcerpt();
+                var kbExcerpt = LoadUnifiedKnowledgeExcerpt(userText + " 断面 轨距 净距 额定载荷");
                 using var promptDocument = await CrossSectionSharedController.RunAsync("parser-prompt", new { }, ct: ct);
                 var sysPrompt = promptDocument.RootElement.GetProperty("system").GetString()!;
                 var context = current is null ? string.Empty :
                     $"当前表单（长度 mm，载荷 kN）：{JsonSerializer.Serialize(current)}\n这是对该任务的补充。保留未改条件；追加部位取并集，只检修某部位则替换范围，取消的部位移除；明确待定的值留空。\n";
+                context += "\n本地六库命中条文（只作约束依据，不得用默认值补填客户条件）：\n" + kbExcerpt + "\n";
                 var raw = await llmService.CompleteAgentPromptAsync(
                     sysPrompt,
                     $"{context}客户需求原文：\n{userText}\n\n请仅输出严格合法的单个 JSON 对象。",
@@ -284,7 +320,8 @@ public static class CrossSectionClosedLoopBridgeService
                 };
                 using var normalized = await CrossSectionSharedController.RunAsync("normalize-requirement",
                     new { parsed = parsedDocument.RootElement.Clone(), text = userText, current_state = prevState }, ct: ct);
-                return ParseLlmJsonOutcomeCore(normalized.RootElement.GetRawText(), userText, current);
+                return PreserveExplicitLayoutFacts(
+                    ParseLlmJsonOutcomeCore(normalized.RootElement.GetRawText(), userText, current), userText, current);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch
@@ -318,6 +355,7 @@ public static class CrossSectionClosedLoopBridgeService
                 var payload = JsonSerializer.Serialize(new
                 {
                     customer_text = customerText,
+                    knowledge_excerpt = LoadUnifiedKnowledgeExcerpt(customerText + " 挠度 刚度 断面 轨距 净距 走道板"),
                     bridge_constraints = new
                     {
                         bridge.BottomWidthMm,
@@ -364,12 +402,14 @@ public static class CrossSectionClosedLoopBridgeService
                     cancellationToken: ct);
                 return ParseRepairJson(raw, currentGeom.N1, currentGeom.N2, curB, curH, curT, curWebT, curCol70T);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch
             {
                 // Fall back cleanly to deterministic cross-layer repair rule
             }
         }
 
+        ct.ThrowIfCancellationRequested();
         return DeterministicCrossLayerRepair(customerText, bridge, currentGeom, latestApdl, curB, curH, curT, curWebT, curCol70T);
     }
 
@@ -419,9 +459,49 @@ public static class CrossSectionClosedLoopBridgeService
         return JsonSerializer.SerializeToUtf8Bytes(spec, new JsonSerializerOptions { WriteIndented = true });
     }
 
+    // Keep the original, sealed 3A routing decision available to legacy callers.
     internal static async Task<string> ReadCleanGateAsync(byte[] payload)
     {
-        // No solver command, files, secrets or generated run folders in this code path.
+        using var doc = await RunScreenAsync("--gate", payload, CancellationToken.None);
+        return ValidateLegacyGate(doc.RootElement);
+    }
+
+    internal static async Task<CleanPiGpGateReadback> ReadCleanGateResultAsync(byte[] payload, CancellationToken ct = default)
+    {
+        using var doc = await RunScreenAsync("--gate", payload, ct);
+        ValidateLegacyGate(doc.RootElement);
+        return ParseScreen(doc.RootElement, doc.RootElement.GetProperty("screening_metrics"));
+    }
+
+    internal static async Task<IReadOnlyList<CleanPiGpGateReadback>> ScreenCandidatesAsync(
+        IReadOnlyList<byte[]> requests, CancellationToken ct = default)
+    {
+        if (requests.Count == 0) return [];
+        var candidates = requests.Select((bytes, index) =>
+        {
+            var spec = System.Text.Json.Nodes.JsonNode.Parse(bytes)!.AsObject();
+            spec["candidate_id"] = index;
+            return spec;
+        }).ToArray();
+        using var doc = await RunScreenAsync("--screen-candidates", JsonSerializer.SerializeToUtf8Bytes(candidates), ct);
+        var root = doc.RootElement;
+        var rows = root.GetProperty("candidates");
+        if (rows.GetArrayLength() != candidates.Length) throw new InvalidDataException("预筛返回数量不一致。");
+        var results = new List<CleanPiGpGateReadback>(candidates.Length);
+        foreach (var row in rows.EnumerateArray())
+        {
+            if (row.GetProperty("candidate_id").GetInt32() != results.Count ||
+                root.GetProperty("training_pool_size").GetInt32() != row.GetProperty("training_pool_size").GetInt32() ||
+                root.GetProperty("training_pool_source").GetString() != row.GetProperty("training_pool_source").GetString())
+                throw new InvalidDataException("候选顺序或预筛训练池不一致。");
+            results.Add(ParseScreen(row, row));
+        }
+        return results;
+    }
+
+    private static async Task<JsonDocument> RunScreenAsync(string mode, byte[] payload, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
         var start = new ProcessStartInfo(DefaultAnsysPythonExe)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
@@ -432,17 +512,34 @@ public static class CrossSectionClosedLoopBridgeService
         start.ArgumentList.Add("-X");
         start.ArgumentList.Add("utf8");
         start.ArgumentList.Add(Path.Combine(Path.GetDirectoryName(DefaultParametricApdlScript)!, "wave4b_layout.py"));
-        start.ArgumentList.Add("--gate");
+        start.ArgumentList.Add(mode);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(25));
         using var process = Process.Start(start) ?? throw new IOException("无法执行本地预筛。");
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();
-        await process.StandardInput.BaseStream.WriteAsync(payload);
-        process.StandardInput.Close();
-        await process.WaitForExitAsync();
-        await errors;
-        if (process.ExitCode != 0) throw new InvalidDataException("未取得有效的 Clean 预筛结果。");
-        using var doc = JsonDocument.Parse(await output);
-        var r = doc.RootElement;
+        try
+        {
+            await process.StandardInput.BaseStream.WriteAsync(payload, timeout.Token).ConfigureAwait(false);
+            process.StandardInput.Close();
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            await errors.ConfigureAwait(false);
+            if (process.ExitCode != 0) throw new InvalidDataException("未取得有效的 Clean 预筛结果。");
+            return JsonDocument.Parse(await output.ConfigureAwait(false));
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new TimeoutException("本地只读预筛超时。");
+        }
+        finally
+        {
+            // Only this invocation of the read-only Python child belongs to us.
+            try { if (!process.HasExited) process.Kill(); } catch (InvalidOperationException) { }
+        }
+    }
+
+    private static string ValidateLegacyGate(JsonElement r)
+    {
         var status = r.GetProperty("status").GetString();
         if (!r.GetProperty("final_ansys_required").GetBoolean() ||
             r.GetProperty("allow_surrogate_sort").GetBoolean() != (status == CleanPiGpGateService.InDomainHighConfidence) ||
@@ -458,6 +555,45 @@ public static class CrossSectionClosedLoopBridgeService
             r.GetProperty("relative_prediction_uncertainty").GetDouble()));
         if (check.OodStatus != status) throw new InvalidDataException("门控双端复核不一致。");
         return check.AllowSurrogateDecision ? "域内高置信 · 可用于候选排序，仍须实算" : "边界样本 · 请主动复核，须独立实算";
+    }
+
+    internal static CleanPiGpGateReadback ParseScreen(JsonElement item, JsonElement metrics)
+    {
+        var status = item.GetProperty("ood_status").GetString();
+        int size = item.GetProperty("training_pool_size").GetInt32();
+        var source = item.GetProperty("training_pool_source").GetString();
+        if ((size, source) is not ((56, "wave4c_clean_dataset.csv") or (42, "clean_pigp_v3_dataset.csv")))
+            throw new InvalidDataException("Clean 训练池来源与样本数不匹配。");
+        bool rejected = item.GetProperty("surrogate_rejected").GetBoolean();
+        var pred = item.GetProperty("prediction");
+        if (rejected != (status == CleanPiGpGateService.OodRejectSurrogateDirectAnsysOnly) ||
+            rejected != (pred.ValueKind == JsonValueKind.Null) ||
+            (rejected && item.TryGetProperty("intervals95", out _)))
+            throw new InvalidDataException("预筛拒判标记与预测值冲突。");
+
+        double Metric(string key) => metrics.GetProperty(key).ValueKind == JsonValueKind.Null && rejected
+            ? double.NaN : metrics.GetProperty(key).GetDouble();
+        var decision = CleanPiGpGateService.Evaluate(new(CleanPiGpGateService.ConventionVersion, size, true, true,
+            !rejected, Metric("max_ard_distance"), Metric("max_kernel_correlation"), Metric("relative_prediction_uncertainty")));
+        if (status != decision.OodStatus) throw new InvalidDataException("预筛结果与本地门控不一致。");
+
+        CleanPiGpScalarPrediction Read(string key)
+        {
+            var row = pred.GetProperty(key);
+            var interval = item.GetProperty("intervals95").GetProperty(key);
+            var value = new CleanPiGpScalarPrediction(row.GetProperty("mean").GetDouble(),
+                row.GetProperty("std").GetDouble(), row.GetProperty("ucb95").GetDouble(),
+                interval[0].GetDouble(), interval[1].GetDouble());
+            if (!new[] { value.Mean, value.Std, value.Ucb95, value.Lower95, value.Upper95 }.All(double.IsFinite)
+                || value.Std < 0 || value.Mean < 0 || value.Ucb95 < value.Mean ||
+                value.Lower95 > value.Mean || value.Upper95 < value.Mean)
+                throw new InvalidDataException("预筛统计量或区间无效。");
+            return value;
+        }
+        var prediction = rejected ? null : new CleanPiGpPredictionSummary(
+            Read("mass_kg"), Read("lc2_global_uymin_mm"), Read("combo_b_peak_mpa"));
+        return new(decision, size, source!, prediction, rejected,
+            item.GetProperty("surrogate_advisory").GetString()!, status!);
     }
 
     private static string StoreFrozenDesign(byte[] bytes)
@@ -955,17 +1091,20 @@ public static class CrossSectionClosedLoopBridgeService
         }
 
         text = ExpandSectionSymbols(text);
-        var bottomW = FindLen(@"(?:箱梁|平)?底(?:板)?(?:全)?宽[^\d]{0,4}" + numU, numU + @"\s*平底");
+        var bottomW = FindLen(@"(?:箱梁|平)?底(?:板)?(?:全)?宽[^\d，,。；;]{0,4}" + numU, @"底板\s*" + numU, numU + @"\s*平底");
         var webW = FindLen(@"(?:斜)?腹板顶(?:部)?(?:全)?宽[^\d]{0,4}" + numU);
-        var deckW = FindLen(@"(?:桥面(?:带风嘴)?(?:总)?宽|桥宽|总宽)[^\d]{0,4}" + numU, numU + @"\s*宽");
+        var deckW = FindLen(@"(?:桥面(?:带风嘴)?(?:总)?宽|桥宽|总宽)[^\d，,。；;]{0,4}" + numU,
+            numU + @"\s*宽(?!\s*(?:的)?(?:底板|腹板|踏板|走道板))",
+            @"(?:^|[，,、。；;\s]|箱梁桥?|桥梁?|有个)宽\s*(?:为|是|约|[:：=])?\s*" + numU);
         var girderH = FindLen(@"梁高[^\d]{0,4}" + numU, numU + @"\s*高");
         var walkwayH = FindLen(@"(?:踏板(?:距|到)梁底(?:净高|只能留|留)?|净高)[^\d]{0,4}" + numU);
-        var railGauge = FindLen(@"(?:既有)?(?:轨距|轨道(?:中心距)?)[^\d，,。；;]{0,4}" + numU,
+        var railGauge = FindLen(@"(?:既有)?(?:轨距|轨道(?:中心距)?)[^\d，,。；;、\-]{0,4}" + numU,
             numU + @"\s*(?:的)?(?:既有|固定|老|旧)?轨(?:道|距)");
 
-        var freeKw = Regex.IsMatch(text, @"没(?:有)?装轨道|还没装|推荐轨距|自由布轨|自己选轨距|新建自由轨");
-        var fixedKw = Regex.IsMatch(text, @"既有|老轨道|固定轨(?:道|距)?|不能动|不能改|严禁改动|固定不变");
-        string? railMode = (freeKw && !fixedKw) ? "free" : (railGauge.HasValue || fixedKw ? "fixed" : null);
+        var freeKw = Regex.IsMatch(text, @"没(?:有)?装轨道|还没装|推荐轨距|自己选轨距|新建自由轨");
+        var fixedKw = Regex.IsMatch(text, @"(?:既有|已有|原有|老|旧|固定)轨(?:道|距)?|轨(?:距|道)[^，,。；;、]{0,12}(?:不能动|不能改|严禁改动|固定不变)");
+        var explicitFree = Regex.IsMatch(text, @"(?<!不允许)(?<!禁止)(?<!不)(?<!不能)(?:自由布轨|自由选轨|允许自由推荐轨距)");
+        string? railMode = explicitFree || freeKw && !fixedKw && railGauge is null ? "free" : railGauge is > 0 || fixedKw ? "fixed" : null;
         if (railMode == "free") railGauge = null;
 
         // v2.1 role-aware load vs mass-cap separation: never let "桥梁荷载有限，总重封顶 6.2 吨" hijack rated_load_kn!
@@ -1007,7 +1146,9 @@ public static class CrossSectionClosedLoopBridgeService
         }
 
         var hasHardMassLock = Regex.IsMatch(text, @"绝不允许(?:适当)?超重|不允许(?:适当)?超重|严禁超重|不得超重|不能超重|不可豁免|不可突破|绝对不能突破|严格封顶|硬封顶|硬性|硬上限");
-        var hasMassWaiver = !hasHardMassLock && Regex.IsMatch(text, @"允许(?:适当)?超重|可以适当超重|放弃(?:轻量化|减重)|减重.{0,6}(?:可以)?让步");
+        var refusesWaiver = Regex.IsMatch(text, @"(?:减重|轻量化).{0,6}(?:不|没|禁止|严禁|拒绝).{0,3}让步|(?:不|禁止|严禁).{0,3}放弃(?:轻量化|减重)|是否允许(?:适当)?超重");
+        var hasMassWaiver = !hasHardMassLock && !refusesWaiver && Regex.IsMatch(text,
+            @"允许(?:适当)?超重|可以适当超重|放弃(?:轻量化|减重)|(?:减重|轻量化)(?:目标|要求)?(?:可(?:以)?|允许|能够)?让步");
 
         var isStreamlined = Regex.IsMatch(text, @"扁平(?:流线型)?钢箱梁|流线型(?:扁平)?钢箱梁|风嘴");
         var noseTipH = FindLen(@"风嘴(?:外尖)?(?:距梁底)?(?:高度|高)[^\d]{0,4}" + numU);
@@ -1104,7 +1245,9 @@ public static class CrossSectionClosedLoopBridgeService
             designLocks.Add("chord_section");
 
         var softPrefs = new List<string>();
-        if (massCapMode == MassCapMode.SoftWaivable)
+        // A preference can be relaxed even when the user specified no numerical cap.
+        // That must never synthesize a cap or authorize a hard-limit waiver.
+        if (massCapMode == MassCapMode.SoftWaivable || massCapMode == MassCapMode.None && hasMassWaiver)
             softPrefs.Add("waive_lightweight");
         else if (Regex.IsMatch(text, @"尽量轻|控制自重|越轻越好|减重"))
             softPrefs.Add("lightweight");
@@ -1210,7 +1353,11 @@ public static class CrossSectionClosedLoopBridgeService
                 "定位至总体布置层：当前模板范围内未找到可行解，尝试扩展斜臂或更换桥型模板。");
         }
 
-        if (apdl is not null && !apdl.OverallPass)
+        if (apdl is not { Succeeded: true })
+            return new CrossSectionRepairSuggestion(false, CrossLayerFaultTarget.None, cur.N1, cur.N2,
+                curB, curH, curT, curWebT, curCol70T, false,
+                "缺少同一构型的有效实算，暂不能判断力学是否合格。请先完成当前方案的 ANSYS 复核。");
+        if (!apdl.OverallPass)
         {
             // Candidate sections require subsequent CAD and APDL verification.
             var deficitPct = (Math.Abs(apdl.Lc5UyTipMm) - apdl.LimCantMm) / Math.Max(1.0, apdl.LimCantMm) * 100.0;
@@ -1233,6 +1380,33 @@ public static class CrossSectionClosedLoopBridgeService
             false, CrossLayerFaultTarget.None,
             cur.N1, cur.N2, curB, curH, curT, curWebT, curCol70T, waive,
             "当前几何与力学均已合格，无需修正。");
+    }
+
+    internal static string LoadUnifiedKnowledgeExcerpt(string question)
+    {
+        try
+        {
+            var package = new UnifiedEngineeringKnowledgeService(includeUserData: false).Query(question, topK: 2);
+            return FormatKnowledgeExcerpt(package);
+        }
+        catch
+        {
+            return "本地六库暂不可读，以下 JT/T 1430 摘要仅作补充：\n" + LoadJt1430KbExcerpt();
+        }
+    }
+
+    internal static string Clause(UnifiedEngineeringKnowledgeHit hit)
+    {
+        if (hit.StoreId != "standards") return "";
+        var parts = hit.Provenance.Split('·', StringSplitOptions.TrimEntries);
+        return parts.Length >= 2 ? parts[1] : "";
+    }
+
+    internal static string FormatKnowledgeExcerpt(UnifiedEngineeringKnowledgePackage package)
+    {
+        if (package.Hits.Count == 0) return "本地六库无直接命中，禁止推测条款编号。";
+        return string.Join("\n", package.Hits.Select(hit =>
+            $"[{hit.StoreId}] 来源编号：{(hit.StoreId == "standards" ? hit.Provenance.Split('·')[0].Trim() : hit.SourceId)} | {hit.Title} {Clause(hit)} | {hit.Snippet}"));
     }
 
     private static string LoadJt1430KbExcerpt()
@@ -1258,7 +1432,7 @@ public static class CrossSectionClosedLoopBridgeService
         "本地行业标准知识库 JT/T 1430-2022：\n" + kbExcerpt + "\n\n" +
         "严格字段语义定义：\n" +
         "1. 长度统一换算为 mm（1m=1000mm, 1cm=10mm），载重统一按标准重力加速度 g=9.80665 m/s² 换算为 kN（1吨=1000kg=9.80665 kN，如 1.6吨/1600kg=15.69 kN）。\n" +
-        "2. rail_mode：\"fixed\"=桥底已有既有/老轨道不可改动（必须读取 rail_gauge_mm）；\"free\"=新建桥尚未装轨道、允许自由推荐轨距（rail_gauge_mm=null 且不算缺失）；未提及时填 null。\n" +
+        "2. rail_mode：\"fixed\"=用户给出任何明确正数轨距，或说明桥底已有/老轨道不可改动（必须读取 rail_gauge_mm）；\"free\"=新建桥尚未装轨道、允许自由推荐轨距（rail_gauge_mm=null 且不算缺失）；只有明确说自由布轨时才能清空正数轨距，未提及时填 null。\n" +
         "3. 严禁臆造缺失值！未提及踏板净高或载重时对应字段填 null，并在 clarification_questions 中给出精准中文追问。\n" +
         "4. 扁平流线型钢箱梁（带风嘴）将 is_streamlined_box 设为 true，web_top_width_mm 设为 null。\n" +
         "5. hard_locks 从 [\"rail_gauge\", \"inspection_coverage\"] 选；soft_preferences 区分 \"lightweight\" 与 \"waive_lightweight\"（明确说减重可让步时用 waive_lightweight）。\n" +
@@ -1378,6 +1552,91 @@ public static class CrossSectionClosedLoopBridgeService
             RequiresLocalZoneCheck: requiresLocalCheck,
             FieldStates: fieldStates,
             DesignLocks: designLocks.OrderBy(x => x, StringComparer.Ordinal).ToList());
+    }
+
+    private static CrossSectionNlParseOutcome PreserveExplicitLayoutFacts(
+        CrossSectionNlParseOutcome outcome, string userText, BridgeCrossSectionInput? current)
+    {
+        // The live parser is allowed to summarize a request, but it cannot
+        // discard explicit positive dimensions supplied by the customer.
+        var explicitFacts = RuleParseNaturalLanguage(userText);
+        var parsed = outcome.ParsedInput;
+        var states = (outcome.FieldStates ?? new Dictionary<string, CrossSectionFieldState>())
+            .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
+        var locks = outcome.HardLocks.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var designLocks = (outcome.DesignLocks ?? outcome.HardLocks).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var clarifications = outcome.ClarificationQuestions.ToList();
+        var stated = explicitFacts.ParsedInput;
+        var mentionsRail = Regex.IsMatch(userText, "轨距|布轨|轨道|选轨|固定轨|自由轨");
+        var inherited = stated.RailMode is null && current?.RailMode == "fixed" && !mentionsRail;
+        var measured = stated.RailGaugeMm ?? (inherited ? current?.RailGaugeMm : null);
+        if (stated.RailMode == "free")
+        {
+            parsed = parsed with { RailMode = "free", RailGaugeMm = null };
+            states["rail_mode"] = CrossSectionFieldState.UserSpecified;
+            states["rail_gauge_mm"] = CrossSectionFieldState.UserAdjustable;
+            locks.Remove("rail_gauge");
+            designLocks.Remove("rail_gauge");
+            clarifications.RemoveAll(x => x.Contains("轨距", StringComparison.Ordinal));
+        }
+        else if (measured is double gauge && gauge > 0)
+        {
+            parsed = parsed with { RailMode = "fixed", RailGaugeMm = gauge };
+            states["rail_mode"] = states["rail_gauge_mm"] = inherited
+                ? CrossSectionFieldState.CarriedOver : CrossSectionFieldState.UserSpecified;
+            locks.Add("rail_gauge");
+            designLocks.Add("rail_gauge");
+            clarifications.RemoveAll(x => x.Contains("轨距", StringComparison.Ordinal));
+        }
+        else if (stated.RailMode == "fixed" || inherited)
+        {
+            // A fixed track without a dimension always requires clarification.
+            // Never let a model's default "free" override an existing rail.
+            parsed = parsed with { RailMode = "fixed", RailGaugeMm = current?.RailMode == "fixed" ? current.RailGaugeMm : null };
+            states["rail_mode"] = inherited ? CrossSectionFieldState.CarriedOver : CrossSectionFieldState.UserSpecified;
+            states["rail_gauge_mm"] = parsed.RailGaugeMm.HasValue ? CrossSectionFieldState.CarriedOver : CrossSectionFieldState.PendingClarification;
+            locks.Add("rail_gauge");
+            designLocks.Add("rail_gauge");
+        }
+        else if (!mentionsRail && parsed.RailGaugeMm is not > 0)
+        {
+            // Discard an unsupported mode-only default. A complete structured
+            // requirement may already include an explicit positive gauge.
+            parsed = parsed with { RailMode = current?.RailMode, RailGaugeMm = null };
+            states["rail_mode"] = current?.RailMode is null ? CrossSectionFieldState.PendingClarification : CrossSectionFieldState.CarriedOver;
+            states["rail_gauge_mm"] = CrossSectionFieldState.UserAdjustable;
+            locks.Remove("rail_gauge");
+            designLocks.Remove("rail_gauge");
+        }
+        if (stated.DeckTotalWidthMm is double deck && deck > 0)
+        {
+            parsed = parsed with { DeckTotalWidthMm = deck };
+            states["deck_total_width_mm"] = CrossSectionFieldState.UserSpecified;
+            clarifications.RemoveAll(x => x.Contains("桥面总宽", StringComparison.Ordinal) || x.Contains("桥宽", StringComparison.Ordinal));
+        }
+        if (parsed.DeckTotalWidthMm is null && current?.DeckTotalWidthMm is double oldWidth)
+        {
+            parsed = parsed with { DeckTotalWidthMm = oldWidth };
+            states["deck_total_width_mm"] = CrossSectionFieldState.CarriedOver;
+        }
+        var scope = ParseInspectionTargets(userText, current?.InspectionTargets);
+        if (scope.Count > 0)
+        {
+            parsed = parsed with { InspectionTargets = scope };
+            states["inspection_targets"] = ParseInspectionTargets(userText, null).Count > 0
+                ? CrossSectionFieldState.UserSpecified : CrossSectionFieldState.CarriedOver;
+            locks.Add("inspection_coverage");
+            designLocks.Add("inspection_coverage");
+            clarifications.RemoveAll(x => x.Contains("检修范围", StringComparison.Ordinal));
+        }
+        return outcome with
+        {
+            ParsedInput = parsed,
+            HardLocks = locks.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+            DesignLocks = designLocks.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+            FieldStates = states,
+            ClarificationQuestions = clarifications
+        };
     }
 
     private static CrossSectionRepairSuggestion ParseRepairJson(

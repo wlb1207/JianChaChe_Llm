@@ -40,7 +40,11 @@ public sealed record LlmChatRequestOptions(
     bool AllowApdlLauncherAction = false,
     string? RuntimeContextSummary = null,
     IReadOnlyList<LlmImagePayload>? UserImages = null,
-    Action<string>? OnStreamingDelta = null);
+    Action<string>? OnStreamingDelta = null)
+{
+    internal string? ModelId { get; init; }
+    public IReadOnlyList<Knowledge.WebKnowledgeHit> WebSources { get; init; } = [];
+}
 
 public interface ILlmService
 {
@@ -61,7 +65,7 @@ public interface ILlmService
         Action<string>? onStreamingDelta = null,
         CancellationToken cancellationToken = default);
 
-    Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default);
+    Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default, Action<string>? onStreamingDelta = null);
 
     Task<LlmConnectionTestResult> TestConnectionAsync(string userInput, CancellationToken cancellationToken = default);
 }

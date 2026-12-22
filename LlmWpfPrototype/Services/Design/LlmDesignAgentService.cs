@@ -303,7 +303,8 @@ public static class LlmDesignAgentService
             var steelPlateMin = Math.Max(3.5m, plateMat.MinWalkwayPlateMm);
             if (target.PlateMidT < steelPlateMin || target.PlateIncT < steelPlateMin)
             {
-                violations.Add($"G6 {plateMat.Code} 钢走道花纹板厚度({target.PlateMidT:0.#}/{target.PlateIncT:0.#} mm)低于 {steelPlateMin:0.#} mm：在 JT/T 1430 3.5 kN 局部踩踏集中荷载下会超许用应力（3.0 mm 钢板局部弯曲应力达 214~311 MPa > 239.9 MPa）。");
+                violations.Add($"G6 {plateMat.Code} 钢走道花纹板厚度({target.PlateMidT:0.#}/{target.PlateIncT:0.#} mm)低于 {steelPlateMin:0.#} mm。" +
+                    WalkwayPlateMechanicsService.DescribeBendingPrecheck(plateMat.Code, target.PlateMidT, target.PlateIncT, target.StandingLoadN));
             }
             if (target.PlateMidT > 8.0m || target.PlateIncT > 8.0m)
             {
@@ -1092,7 +1093,7 @@ public static class LlmDesignAgentService
         var materialSummary = VehicleMaterialCatalogService.FormatMaterialProfileCompact(current);
         var plateMat = VehicleMaterialCatalogService.GetMaterial(current.EffectivePlateMaterialCode, current.PlateMatRatio < 0.6 ? "5052-H32" : "Q355B");
         return
-            $"你是桥梁检查车（JC-GD-NG，7.35 m 双侧大悬臂；当前已选材料配置：{materialSummary}）的智能结构设计大模型 Agent（ReAct 决策大脑）。" +
+            $"你是桥梁检查车（JC-GD-NG，7.348 m 双侧大悬臂；当前已选材料配置：{materialSummary}）的智能结构设计大模型 Agent（ReAct 决策大脑）。" +
             "你的职责是根据用户自然语言工程目标、当前整车 8 域参数与实时选材配置以及历史 ANSYS 18.0 真实仿真反馈，自主推理并生成任意合法的 8 域自定义数值参数组合（不要机械照搬固定预设，要针对当前材料特性及用户的活载、刚度、风载、减重或防腐需求做工程权衡）。" +
             $"当前腐蚀环境约束：{FormatCorrosionLabel(corrosion)}。" +
             "注意：默认继承项目当前材料卡，若用户明确要求换材（如改用 6061-T6/6082-T6 铝桁架或 Q390B/5083-H116 等已入库牌号）可通过 truss_material/portal_material/guardrail_material/plate_material 同步调整；支持正方管或矩形强轴截面 upper_b/upper_h∈[60,100]，护栏外廓 guardrail_b∈[30,40]。" +
@@ -1147,11 +1148,11 @@ public static class LlmDesignAgentService
         var sb = new StringBuilder();
         sb.AppendLine("【JC-GD-NG 桥梁检查车完整 8 域可调参数空间与物理约束】");
         sb.AppendLine($"- 当前分部位材料配置：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(current)}（主桁架 E={trussMat.ElasticModulusMpa:0} MPa, ρ={trussMat.DensityKgPerM3:0} kg/m³；走道板当前牌号={plateMat.Code}）");
-        sb.AppendLine("- 原厂全钢 Q355B 母型参考锚点（70×70×5，1600 kg 活载，ANSYS 18.0 BC3 + 29板 SHELL181 实算）：悬挂总重 5587.7 kg，LC1 满载 85.4 MPa / 挠度 10.42 mm，LC2 偏载+6级风 111.5 MPa / 挠度 15.20 mm / 侧摆 14.44 mm，LC5 纯活载 2.34 mm，一阶预应力自振频率 1.271 Hz。" +
+        sb.AppendLine("- 平台全钢 Q355B 母型参考锚点（70×70×5，1600 kg 活载，ANSYS 18.0 BC3 + 29板 SHELL181 实算）：悬挂总重 5587.7 kg，LC1 满载 85.4 MPa / 挠度 10.42 mm，LC2 偏载+6级风 111.5 MPa / 挠度 15.20 mm / 侧摆 14.44 mm，LC5 纯活载 2.34 mm，一阶预应力自振频率 1.271 Hz。" +
                       (!string.Equals(trussMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase)
-                          ? $"（注：当前项目主桁架已切换为 {trussMat.Code}，上述数据仅为原厂全钢对照锚点，请严格按下方 {trussMat.Code} 限值与本轮实算数据决策！）"
+                          ? $"（注：当前项目主桁架已切换为 {trussMat.Code}，上述数据仅为平台全钢对照锚点，请严格按下方 {trussMat.Code} 限值与本轮实算数据决策！）"
                           : string.Empty));
-        sb.AppendLine($"- 当前材质许用限值（{trussMat.Code}）：LC1 ≤ {trussMat.AllowableComboAMpa:0.0} MPa、LC2 ≤ {trussMat.AllowableComboBMpa:0.0} MPa、LC4(1.5×静载) ≤ {trussMat.AllowableComboCMpa:0.0} MPa；悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.0} mm，纯活载挠度 LC5 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（JT/T 1430 {(trussMat.IsAluminum ? "L'/250" : "L'/400")}）。");
+        sb.AppendLine($"- 当前材质许用限值（{trussMat.Code}）：LC1 ≤ {trussMat.AllowableComboAMpa:0.0} MPa、LC2 ≤ {trussMat.AllowableComboBMpa:0.0} MPa、LC4(1.5×静载) ≤ {trussMat.AllowableComboCMpa:0.0} MPa；悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.00} mm，纯活载挠度 LC5 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（JT/T 1430 {(trussMat.IsAluminum ? "L'/250" : "L'/400")}）。");
         sb.AppendLine("- 8 域零干涉参数范围（SolidWorks 714 实例总装实测白名单，可在合法区间内自由组合）：");
         sb.AppendLine("  1. G1 主桁架上弦杆 (upper_b, upper_h, upper_t)：仅推荐 GB/T 6728-2025 现货方矩管（方管 60/70/75/80/90/100，强轴矩管 60×80 / 60×100 / 80×100，严禁拟定 90×100 等市场无现货断面；常规壁厚 4.0/4.5/5.0/6.0/8.0 mm）；提升外高 H 降挠度效率比最高。");
         sb.AppendLine("  2. G2 主桁架下弦杆 (lower_b, lower_h, lower_t)：同 GB/T 6728-2025 现货方矩管（60~100 mm，常规壁厚 4.0/4.5/5.0/6.0/8.0 mm）。");
@@ -1224,7 +1225,7 @@ public static class LlmDesignAgentService
         sb.AppendLine($"【实算质量统计（APDL 精确恒等式：悬挂总重 = 主桁架及护栏管件 + 走道板；整车结构总重 = 悬挂总重 + 上部 H150 门架 + 法兰差量；护栏已包含在主桁架及护栏管件分项内，请勿重复相加）】：悬挂总重 {report.MassTotalKg:0.0} kg（= 主桁架及护栏管件 {report.MassSteelKg:0.0} kg [其中护栏占 {report.MassGuardrailKg:0.0} kg] + 走道板 {report.MassPlateKg:0.0} kg；较全钢母型基准 {BaselineMassKg:0.0} kg 变化 {report.DeltaMassKg:+0.0;-0.0} kg / {report.DeltaMassPct:+0.00;-0.00}%）；" +
                       (report.MassVehicleKg > 0.1 ? $"整车结构总重 = {report.MassVehicleKg:0.0} kg（其中上部 H150 门架 {report.MassPortalKg:0.0} kg）。" : string.Empty));
         sb.AppendLine("【实算五工况力学指标】：");
-        sb.AppendLine($"- LC1 额定满载：主结构最大应力 {report.Lc1StressMpa:0.0} MPa（{trussMat.Code} 许用 {trussMat.AllowableComboAMpa:0.0}，η={report.Lc1EtaPct:0.0}%），悬臂挠度 {report.Lc1DeflectionMm:0.00} mm（限值 {matVal.CantileverTotalDeflectionLimitMm:0.0} mm）");
+        sb.AppendLine($"- LC1 额定满载：主结构最大应力 {report.Lc1StressMpa:0.0} MPa（{trussMat.Code} 许用 {trussMat.AllowableComboAMpa:0.0}，η={report.Lc1EtaPct:0.0}%），悬臂挠度 {report.Lc1DeflectionMm:0.00} mm（限值 {matVal.CantileverTotalDeflectionLimitMm:0.00} mm）");
         sb.AppendLine($"- {FormatWindLc2Tag(report.TargetParameters.WindPressurePa)}：主结构最大应力 {report.Lc2StressMpa:0.0} MPa（许用 {trussMat.AllowableComboBMpa:0.0}，η={report.Lc2EtaPct:0.0}%），悬臂挠度 {report.Lc2DeflectionMm:0.00} mm，侧摆 {report.Lc2WindSwayMm:0.00} mm");
         sb.AppendLine($"- LC3 1.25×动载：{report.Lc3StressMpa:0.0} MPa / {report.Lc3DeflectionMm:0.00} mm");
         sb.AppendLine($"- LC4 1.50×静载：{report.Lc4StressMpa:0.0} MPa（许用 {trussMat.AllowableComboCMpa:0.0}，η={report.Lc4EtaPct:0.0}%）/ {report.Lc4DeflectionMm:0.00} mm");
@@ -1896,17 +1897,17 @@ public static class LlmDesignAgentService
             var stressMarginPct = Math.Max(0.0, 100.0 - finalReport.Lc2StressMpa / Math.Max(1.0, fTrussMat.AllowableComboBMpa) * 100.0);
             var deflMarginPct = Math.Max(0.0, (fMatVal.CantileverTotalDeflectionLimitMm - finalReport.Lc2DeflectionMm) / Math.Max(1.0, fMatVal.CantileverTotalDeflectionLimitMm) * 100.0);
             var wtWord = finalReport.DeltaMassKg < -0.5
-                ? $"较原车母型净减重 **{Math.Abs(finalReport.DeltaMassKg):0.0} kg**（{Math.Abs(finalReport.DeltaMassPct):0.0}%）"
+                ? $"较平台钢制母型净减重 **{Math.Abs(finalReport.DeltaMassKg):0.0} kg**（{Math.Abs(finalReport.DeltaMassPct):0.0}%）"
                 : finalReport.DeltaMassKg > 0.5
-                    ? $"较原车母型增重 **{finalReport.DeltaMassKg:0.0} kg**（+{finalReport.DeltaMassPct:0.0}%）"
-                    : "与原车母型重量持平";
+                    ? $"较平台钢制母型增重 **{finalReport.DeltaMassKg:0.0} kg**（+{finalReport.DeltaMassPct:0.0}%）"
+                    : "与平台钢制母型重量持平";
             sb.AppendLine($"- 📌 **白话决策速读**：最优方案下挂总重 **{finalReport.MassTotalKg:0.0} kg**（{wtWord}）；在最严酷的「偏载+{windGradeShort}」考验下，主结构还剩 **{stressMarginPct:0}% 强度安全余量** 与 **{deflMarginPct:0}% 抗下垂刚度余量**。");
         }
         sb.AppendLine();
 
-        sb.AppendLine($"#### 一、多轮自主寻优演进对比（对照原车基准 {BaselineMassKg:0.0} kg）");
+        sb.AppendLine($"#### 一、多轮自主寻优演进对比（对照平台钢制基准 {BaselineMassKg:0.0} kg）");
         sb.AppendLine();
-        sb.AppendLine($"| 寻优轮次 | 规范红线与防干涉预审 | 悬挂车体重（较原车增减） | 常规满载作业（LC1·组合A） | 偏载+{windGradeShort}（LC2·组合B） | 安全余量与合规判定 | 求解耗时 |");
+        sb.AppendLine($"| 寻优轮次 | 规范红线与防干涉预审 | 悬挂车体重（较平台钢制基准增减） | 常规满载作业（LC1·组合A） | 偏载+{windGradeShort}（LC2·组合B） | 安全余量与合规判定 | 求解耗时 |");
         sb.AppendLine("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
         foreach (var r in trajectory.Rounds)
         {

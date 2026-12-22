@@ -238,8 +238,10 @@ internal static class Wave4BKnowledgeChecks
                 ? Json("""{"Heading":"不可信","AbstractText":"不可信","AbstractURL":"http://bad.example"}""")
                 : Json("""{"query":{"search":[{"title":"磁流体","snippet":"<span>公开</span>资料 &amp; 来源"}]}}"""));
             var result = await new WebKnowledgeFallbackService(memory).SearchAsync(privateQuery);
-            Require(result.Success && memory.Requests.Count == 2 &&
-                memory.Requests.All(u => Uri.UnescapeDataString(u.Query).EndsWith("GB/T 999999-2099 磁流体")) &&
+            Require(result.Success && memory.Requests.Select(u => u.Host).SequenceEqual(
+                    ["www.bing.com", "api.openalex.org", "api.duckduckgo.com", "zh.wikipedia.org"]) &&
+                memory.Requests.All(u => u.Query.TrimStart('?').Split('&')
+                    .Any(p => Uri.UnescapeDataString(p).Split('=', 2) is ["q" or "search" or "srsearch", "GB/T 999999-2099 磁流体"])) &&
                 result.Hits.Single() is { Domain: "zh.wikipedia.org", Snippet: "公开 资料 & 来源" }, "4b.web.wiki");
             using var duck = new MemoryHandler(_ => Json("""
                 {"Heading":"公开资料","AbstractText":"来源摘要","AbstractURL":"https://example.org/a",
@@ -248,7 +250,9 @@ internal static class Wave4BKnowledgeChecks
             var provider = new WebKnowledgeFallbackService(duck);
             var first = await provider.SearchAsync("气凝胶隔热规范");
             var withheld = await provider.SearchAsync(@"E:\私有\焊接.docx API_KEY=hidden 代号=测试");
-            Require(first.Success && first.Hits.Count == 2 && duck.Requests.Count == 1 && !withheld.Success &&
+            Require(first.Success && first.Provider == "DuckDuckGo" && first.Hits.Count == 2 &&
+                duck.Requests.Select(u => u.Host).SequenceEqual(["www.bing.com", "api.openalex.org", "api.duckduckgo.com"]) &&
+                !withheld.Success &&
                 withheld.Query == "", "4b.web.duck-and-private-only");
             foreach (var input in new[] {
                 @"气凝胶，项目名称：桥梁 GB 12345 高强钢",

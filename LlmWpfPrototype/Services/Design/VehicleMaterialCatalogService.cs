@@ -430,7 +430,7 @@ public static class VehicleMaterialCatalogService
 
     /// <summary>
     /// Validates per-domain material assignments against JT/T 1430-2022 5.3.1/5.3.2 &amp; weldability rules,
-    /// and computes exact JT/T 1430 Table 3 deflection limits (Steel L'/400=18.375mm vs Aluminum L'/250=29.40mm).
+    /// and computes exact JT/T 1430 Table 3 deflection limits (Steel L'/400 vs Aluminum L'/250).
     /// </summary>
     public static MaterialValidationResult ValidateAndResolveLimits(
         string? trussCode,
@@ -510,23 +510,24 @@ public static class VehicleMaterialCatalogService
             advisories.Add("检测到钢/铝异材贴合界面（如铝走道板与钢桁架、或铝桁架与钢门架支座）：制造装配须全覆盖绝缘防电偶腐蚀垫片并采用 A4-70 不锈钢螺栓（JT/T 1430 5.3.3.1）。");
         }
 
+        var boundary = DesignBoundaryProfileLoader.Load();
+        var nominal = boundary.Vehicle;
+        var liveCantileverLimit = (double)nominal.CantileverLengthMm / (truss.IsAluminum ? 250 : boundary.JtT1430.SteelCantileverDeflectionDivisor);
+        var totalCantileverLimit = truss.IsAluminum ? liveCantileverLimit : (double)nominal.CantileverLengthMm / boundary.GbT3811.CantileverDeflectionDivisor;
+        var midspanLimit = (double)nominal.GantryRailCenterSpacingMm / (truss.IsAluminum ? 500 : boundary.JtT1430.SteelMidspanDeflectionDivisor);
+
         if (truss.IsAluminum)
         {
-            advisories.Add($"主桁架采用 {truss.Code} 铝合金：已按 JT/T 1430—2022 表 3 自动切换挠度限值为悬臂 L'/250 = 29.40 mm、跨中 L/500 = 8.40 mm；焊接节点已计入热影响区 HAZ 强度折减（焊态许用 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa）。");
+            advisories.Add($"主桁架采用 {truss.Code} 铝合金：已按 JT/T 1430—2022 表 3 自动切换挠度限值为悬臂 L'/250 = {liveCantileverLimit:0.00} mm、跨中 L/500 = {midspanLimit:0.00} mm；焊接节点已计入热影响区 HAZ 强度折减（焊态许用 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa）。");
         }
-
-        // JT/T 1430-2022 Table 3 (L' = 7350 mm, L = 4200 mm)
-        var liveCantileverLimit = truss.IsAluminum ? 7350.0 / 250.0 : 7350.0 / 400.0; // 29.40 mm vs 18.375 mm
-        var totalCantileverLimit = truss.IsAluminum ? 29.40 : 21.0;                    // Aluminum L'/250 vs Steel GB/T 3811 L1/350
-        var midspanLimit = truss.IsAluminum ? 4200.0 / 500.0 : 4200.0 / 800.0;         // 8.40 mm vs 5.25 mm
 
         return new MaterialValidationResult(
             IsValid: errors.Count == 0,
             Errors: errors,
             EngineeringAdvisories: advisories,
-            CantileverLiveDeflectionLimitMm: Math.Round(liveCantileverLimit, 3),
-            CantileverTotalDeflectionLimitMm: Math.Round(totalCantileverLimit, 2),
-            MidspanLiveDeflectionLimitMm: Math.Round(midspanLimit, 2),
+            CantileverLiveDeflectionLimitMm: liveCantileverLimit,
+            CantileverTotalDeflectionLimitMm: totalCantileverLimit,
+            MidspanLiveDeflectionLimitMm: midspanLimit,
             RequiresGalvanicIsolation: galvanic);
     }
 
@@ -587,7 +588,7 @@ public static class VehicleMaterialCatalogService
         sb.AppendLine("### 🧪 整车分部位可选材料配置与预设方案");
         sb.AppendLine();
         sb.AppendLine($"- **当前生效配置**：{FormatMaterialProfileCompact(state)}");
-        sb.AppendLine($"- **当前自动匹配挠度限值（JT/T 1430—2022 表 3）**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**，满载总悬臂 ≤ **{val.CantileverTotalDeflectionLimitMm:0.0} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**。");
+        sb.AppendLine($"- **当前自动匹配挠度限值（JT/T 1430—2022 表 3）**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**，满载总悬臂 ≤ **{val.CantileverTotalDeflectionLimitMm:0.00} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**。");
         sb.AppendLine();
         sb.AppendLine("#### 1. 三套一键整车材料预设");
         sb.AppendLine("| 预设名称 | 主桁架/端塔/护栏/法兰 | 上部 H150 门架 | 走道花纹板 | 工程定位 |");

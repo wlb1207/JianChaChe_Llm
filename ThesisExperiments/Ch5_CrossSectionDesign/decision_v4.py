@@ -6,6 +6,7 @@ part of the model input. The controller owns admissibility and verification.
 from __future__ import annotations
 import hashlib
 import json
+import math
 from section_materials import material_cards
 from closed_loop_protocol import CONTROLLED_TOPOLOGIES, validate_constraint_relaxation, validate_topology_proposal
 
@@ -15,6 +16,11 @@ SYSTEM = """你负责单层不可伸缩式桥梁检查车的方案决策。只�
 动作 ACCEPT 给 candidate_id（history 中合格且最轻的序号），仅获授权的软质量超限需要 waive_soft_mass_cap=true。已穷尽且均不合格才可 NO_SOLUTION。信息缺失用 ASK。预算不足且尚未找到可接收解用 STOP，不等同无解。每个动作给 basis（60字内可核查的简短设计依据）。每次输出消耗一次决策机会，接收也占一次；最后一次不能靠 TEST 自动接收。禁止伪造工具结果。
 PROPOSE_TOPOLOGY 只提概念方案，给 topology（standard、FRXFR、K_BRACE 或 X_BRACE）和 arm_angle_deg（30 至 45 度连续值）。须通过预算与全部硬锁校验，不能声称 CAD 已验证。
 RELAX_CONSTRAINT 只提待确认的变更，给 field、current_value（须匹配 locked_values）、proposed_value、reason、requires_user_confirmation=true。提案会立即暂停并要求用户确认，不能自行改锁。知识提示仅供参考，不能作为已验算结果。"""
+
+
+# PI-GP hints affect only the order of the next physical verification. They can
+# never authorize ACCEPT and can never replace the independent ANSYS run.
+SYSTEM += "\n代理提示仅供挑选待测顺序，绝不可作为 ACCEPT 依据或替代实算。"
 
 
 def option_id(key):
@@ -48,6 +54,68 @@ def observed(row):
                 global_check={k:a[k] for k in ("lc2_uytip_mm","lc5_cant_mm","lim_cant_brep_mm","cant_margin_mm","lc2_smain_mpa",
                     "lc7_max_mpa","f_mode1_hz","fat_nf_k4","violations") if k in a},
                 direct_load=local)
+
+
+def checked_relaxation(answer, limits):
+    """A user-confirmed soft ceiling has the same units, never the force of a hard lock."""
+    if answer.get("field") != "soft_mass_cap_kg":
+        return validate_constraint_relaxation(answer, limits)
+    if not isinstance(limits, dict) or "soft_mass_cap_kg" not in limits:
+        return dict(ok=False, error_code="RELAXATION_STALE_OR_UNLOCKED_FIELD")
+    validated = validate_constraint_relaxation(dict(answer, field="mass_cap_hard"),
+                                               {"mass_cap_hard": limits["soft_mass_cap_kg"]})
+    if validated["ok"]:
+        validated["field"] = "soft_mass_cap_kg"
+    return validated
+
+
+def _screening_hints(options, raw):
+    """Join only on current option IDs. No observations, paths or free-form directives."""
+    from wave4d_screening import INSIDE, BORDERLINE, OOD, ADVISORY, REJECTION, TARGETS
+
+    if isinstance(raw, list):
+        raw = {str(item.get("candidate_id", item.get("option", ""))): item
+               for item in raw if isinstance(item, dict)}
+    if not isinstance(raw, dict):
+        return {}
+
+    def valid(number):
+        return type(number) in (float, int) and math.isfinite(number) and number >= 0
+
+    hints = {}
+    for oid, key in options.items():
+        item = raw.get(oid) or raw.get(str(key)) or raw.get(key)
+        if not isinstance(item, dict):
+            continue
+        status = item.get("ood_status")
+        if status not in (INSIDE, BORDERLINE, OOD):
+            continue
+        if status == OOD or item.get("surrogate_rejected"):
+            hints[oid] = dict(ood_status=OOD, surrogate_rejected=True, advisory=REJECTION)
+            continue
+        hint = dict(ood_status=status, surrogate_rejected=False, advisory=ADVISORY)
+        fields = item.get("prediction") or item
+        if not isinstance(fields, dict):
+            continue
+        for target in TARGETS:
+            value = fields.get(target)
+            if isinstance(value, dict):
+                mean, upper = value.get("mean"), value.get("ucb95")
+                if valid(mean) and valid(upper) and upper >= mean:
+                    hint[target] = dict(mean=round(mean, 3), ucb95=round(upper, 3))
+            elif valid(value):
+                hint[target] = value
+        risk = item.get("ucb95_risk")
+        if valid(risk):
+            hint["ucb95_risk"] = risk
+        elif isinstance(risk, dict):
+            hint["ucb95_risk"] = {k: v for k, v in risk.items() if k in TARGETS and valid(v)}
+        else:
+            hint["ucb95_risk"] = {k: hint[k]["ucb95"] for k in TARGETS if isinstance(hint.get(k), dict)}
+        if item.get("training_pool_size") in (42, 56):
+            hint["training_pool_size"] = item["training_pool_size"]
+        hints[oid] = hint
+    return hints
 
 
 def build_view(catalog,ctx):
@@ -94,6 +162,8 @@ def build_view(catalog,ctx):
         view["constraints"]["locked_values"] = ctx["locked_values"]
     if ctx.get("engineering_knowledge"):
         view["engineering_knowledge"] = ctx["engineering_knowledge"]
+    if ctx.get("surrogate_hints") is not None:
+        view["surrogate_hints"] = _screening_hints(opts, ctx["surrogate_hints"])
     return view
 
 
@@ -135,7 +205,7 @@ def interpret(answer,view):
                     concept_scope="APDL_CONCEPT", cad_verified_domain=False,
                     requires_hard_lock_validation=True, reasoning=answer["basis"])
     if a == "RELAX_CONSTRAINT":
-        check = validate_constraint_relaxation(answer, view.get("constraints", {}).get("locked_values"))
+        check = checked_relaxation(answer, view.get("constraints", {}).get("locked_values"))
         if not check["ok"]:
             return bad(check["error_code"])
         return dict(answer, controller_status="CLARIFICATION_REQUIRED", engineering_release=False,

@@ -22,12 +22,17 @@ public sealed class VehicleModelBaselineProfile
     public string StandardModelCode { get; set; } = "JC-GD-NG";
     public string StandardModelDescription { get; set; } = "梁底固定轨道·固定桁架不过墩式（JT/T 1430—2022 分类）";
     public string TopologySummary { get; set; } = "U型对称空间格构桁架（梁底 28b 工字钢固定双轨悬挂、固定桁架不过墩）";
+    public const int NominalCantileverMm = 7348;
+    public string DrawingDocNo { get; set; } = "JC4.2.0";
+    public string DrawingBasisNote { get; set; } = "名义尺寸按二维生产图 JC4.2.0（S01–S07），三维装配可能有毫米级偏差。总跨按 S01 标注 18896 mm，外形表记为 18895×2330×2460 mm，斜段详图为 31.98°。原图为 6061-T6 铝合金桁架、3003 铝走道板，标称整机自重 4500 kg。平台默认采用 Q355B 钢制基准，需按当前配置另计质量。";
+    public decimal OverallWidthAlongBridgeMm { get; set; } = 2330m;
+    public decimal TrussSectionHeightMm { get; set; } = 2460m;
     public decimal TotalSpanMm { get; set; } = 18896m;
     public decimal TotalHeightMm { get; set; } = 8632m;
     public decimal GantryRailCenterSpacingMm { get; set; } = 4200m;
     public decimal HorizontalLowerChordLengthMm { get; set; } = 7991m;
     public decimal InclinedTrussAngleDeg { get; set; } = 32m;
-    public decimal CantileverLengthMm { get; set; } = 7350m;
+    public decimal CantileverLengthMm { get; set; } = NominalCantileverMm;
     public decimal MainTrussCenterSpacingMm { get; set; } = 1350m;
     public decimal NominalHorizontalWalkwayWidthMm { get; set; } = 1270m;
     public decimal NominalInclinedWalkwayWidthMm { get; set; } = 1200m;
@@ -50,9 +55,9 @@ public sealed class VehicleModelBaselineProfile
     public decimal TemplateMinWallMm { get; set; } = 2m;
     public decimal TemplateMaxWallMm { get; set; } = 12m;
     public string UpperChordModelNote { get; set; } =
-        "在 7.35 m 大悬臂受弯下斜桁架段以受拉为主（门架支座与折线法兰处兼受弯矩）；修改外宽 b 时上弦横向联动红管按 L=1280+(70-b) 自动补偿，且同步影响车内通行净宽 W_net=1270-(b-70)。";
+        "在 7.348 m 大悬臂受弯下斜桁架段以受拉为主（门架支座与折线法兰处兼受弯矩）；修改外宽 b 时上弦横向联动红管按 L=1280+(70-b) 自动补偿，且同步影响车内通行净宽 W_net=1270-(b-70)。";
     public string LowerChordModelNote { get; set; } =
-        "在 7.35 m 大悬臂受弯下斜桁架段以受压为主（含 6.575 m / 6.375 m 主弦杆及折线过渡段，对外统一称“下弦杆”）；减薄壁厚或缩减外廓时首要风险为受压局部屈曲（宽厚比 b0/t）与压弯整体稳定（长细比 λ）。";
+        "在 7.348 m 大悬臂受弯下斜桁架段以受压为主（含 6.575 m / 6.375 m 主弦杆及折线过渡段，对外统一称“下弦杆”）；减薄壁厚或缩减外廓时首要风险为受压局部屈曲（宽厚比 b0/t）与压弯整体稳定（长细比 λ）。";
 }
 
 public sealed class GbT3811BoundaryProfile

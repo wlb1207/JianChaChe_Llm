@@ -1142,10 +1142,10 @@ public static class FiveDomainSolidWorksPlanService
 
             if (!isAl && minPlate < 3.5m)
             {
+                var steelCode = current.IsAluminumDeck ? "Q355B" : current.EffectivePlateMaterialCode;
                 plan = CreateBlockedPlan(
-                    $"已触发 **JT/T 1430 局部踩踏硬拦截**：禁止将 Q355B 钢走道花纹板减薄至 **{minPlate:0.#} mm**。\n" +
-                    "- **实测校核证据**：中跨横肋间距 `570 mm` 与斜坡踏步在 JT/T 1430 `3.5 kN` 局部集中荷载下，`3.0 mm` 钢板弯曲应力达 **280+ MPa**（Roark/壳单元对照 `214~311 MPa`，超 Q355B 许用 `239.9 MPa`）。\n" +
-                    "- **安全替代指令**：纯钢方案请发送 `把走道花纹板厚度改成 3.5 mm`（或 `把踢脚板减薄到 3 mm` 单独轻量化非承重踢脚板），或跨材方案发送 `把走道花纹板换成 5 mm 铝花纹板`。");
+                    $"已触发 **JT/T 1430 局部踩踏硬拦截**，{steelCode} 钢走道板目标厚度 **{minPlate:0.##} mm** 低于承人区最低厚度 3.5 mm。\n" +
+                    WalkwayPlateMechanicsService.DescribeBendingPrecheck(steelCode, targetMidT, targetIncT, current.StandingLoadN));
                 return true;
             }
 

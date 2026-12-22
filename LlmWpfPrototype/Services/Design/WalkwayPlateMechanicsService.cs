@@ -121,6 +121,16 @@ public static class WalkwayPlateMechanicsService
         return plateMaterial.IsAluminum ? 3.5m : 3.0m;
     }
 
+    internal static string DescribeBendingPrecheck(string material, decimal mid, decimal inclined, double loadN)
+    {
+        if (Math.Min(mid, inclined) < 1.5m)
+            return "板厚超出局部弯曲预估范围，需重新选取承人区板厚。";
+        var check = Evaluate(material, 1, mid, inclined, 0, loadN);
+        return $"按 {check.StandingLoadN / 1000:0.##} kN 集中荷载进行局部板弯曲预检，" +
+            $"中跨与斜段估算应力分别为 {check.P35EstStressMpa:0.0}、{check.P17EstStressMpa:0.0} MPa，" +
+            $"{check.MaterialCode} 许用应力 {check.AllowableStressMpa:0.0} MPa。请结合实际支承间距复核板壳强度与挠度。";
+    }
+
     public static WalkwayPlateEvaluationResult Evaluate(
         string? plateMaterialCode,
         double plateMatRatio,

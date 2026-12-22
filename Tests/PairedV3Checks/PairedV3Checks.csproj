@@ -12,7 +12,7 @@
              Link="Config\clean_pigp_v3_hyperparams.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\LlmWpfPrototype\Config\editable-truss-members.json"
              Link="Config\editable-truss-members.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\LlmWpfPrototype\Config\material-catalog.json;..\..\LlmWpfPrototype\Config\truss_chord_section_config.json;..\..\LlmWpfPrototype\Config\parameter_dictionary.json"
+    <Content Include="..\..\LlmWpfPrototype\Config\dfm-manufacturing-rules.json;..\..\LlmWpfPrototype\Config\material-catalog.json;..\..\LlmWpfPrototype\Config\truss_chord_section_config.json;..\..\LlmWpfPrototype\Config\parameter_dictionary.json"
              Link="Config\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
     <AssemblyMetadata Include="V3ProductDir" Value="$(AppOutput)" />

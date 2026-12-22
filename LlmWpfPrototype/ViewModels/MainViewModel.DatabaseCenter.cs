@@ -509,7 +509,8 @@ public sealed partial class MainViewModel
                         failHint = $"（LC7 {lc7AuditDb.VerdictSummary}）";
                     else if (!string.IsNullOrWhiteSpace(verdict) && verdict.Length <= 26)
                         failHint = $"（{verdict}）";
-                    else if (s.Lc2DeflectionMm > (VehicleMaterialCatalogService.GetMaterial(s.TrussMaterialCode, "Q355B").IsAluminum ? 29.4 : 18.4))
+                    else if (s.Lc2DeflectionMm > VehicleMaterialCatalogService.ValidateAndResolveLimits(
+                        s.TrussMaterialCode, s.PortalMaterialCode, s.GuardrailMaterialCode, s.PlateMaterialCode).CantileverTotalDeflectionLimitMm)
                         failHint = "（LC2悬臂挠度超限）";
                     else
                         failHint = "（触发规范红线）";

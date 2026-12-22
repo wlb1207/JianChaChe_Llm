@@ -117,6 +117,17 @@ public static class SystemCapabilityIntrospectionService
             .ToArray();
     }
 
+    // A greeting only needs a short inventory. No database, CAD, or solver probes.
+    internal static string BuildGreetingCapabilitySummary()
+    {
+        var modules = DiscoverRegisteredCapabilities();
+        var names = string.Join("、", modules.Select(c => c.Name));
+        var coverage = modules.FirstOrDefault(c => c.ProviderTypeName == nameof(FiveDomainSolidWorksPlanService))?.Summary;
+        var standards = new KnowledgeBaseLoader().TryLoadAllKnowledgeDocuments(out _, out var packs, out _, out _)
+            ? string.Join("、", packs.Select(p => p.Standard).Distinct()) : string.Empty;
+        return $"{names}\n{coverage}\n{standards}";
+    }
+
     /// <summary>
     /// Builds a live, non-hardcoded system capability manifest combining reflected C# modules
     /// with live runtime probes of the experience database, PI-GP surrogate, material catalog,
@@ -144,6 +155,8 @@ public static class SystemCapabilityIntrospectionService
             AppendMaterialCatalogProbe(sb);
             AppendKnowledgeBaseProbe(sb, localKnowledgeCatalogSummary);
             AppendAutoCadProbe(sb);
+            sb.AppendLine("   - **跨断面智能设计**：四步画布支持断面几何初筛、材料与截面对比、概念变倾角 3D 预览、ANSYS 校核和跨层闭环寻优。" +
+                "Clean PI-GP 按实际返回的训练池和 OOD 状态显示预测及 UCB95，只作待测排序。域外须直算 ANSYS，改锁需明确确认，概念构型未获 CAD 验证。");
             sb.AppendLine("   - **交互式界面工作区**：支持顶部「展开设计简报」、右侧「规格工作台（实时 PI-GP 95% 机会约束推演）」、「工程数据库中心」、「分部位材质配置」、「正式定型发布」与「侧边追问抽屉」，并支持粘贴/上传图片进行工程识图。");
         }
 

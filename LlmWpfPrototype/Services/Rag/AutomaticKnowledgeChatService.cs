@@ -20,7 +20,7 @@ public sealed record AutomaticChatPreparation(AutomaticChatPlan Plan,
 public sealed class AutomaticKnowledgeChatService
 {
     private static readonly string[] EngineeringTerms =
-        ["工程", "设计", "规范", "标准", "校核", "计算", "许用", "应力", "安全系数", "强度", "刚度", "挠度", "疲劳",
+        ["工程", "设计", "规范", "标准", "校核", "计算", "许用", "应力", "安全系数", "强度", "刚度", "挠度", "疲劳", "静力", "静力学", "约束",
          "主梁", "桁架", "弦杆", "截面", "载荷", "荷载", "材料", "边界", "参数", "尺寸", "壁厚", "反力架", "桥梁", "屈服", "稳定性",
          "宽厚比", "长细比", "焊缝", "焊脚", "螺栓", "法兰", "节点", "护栏", "踢脚板", "抗风", "防腐蚀", "残余变形", "检查车",
          "轮压", "车轮", "打滑", "黏着", "试验", "静载", "动载", "最小壁厚", "最小厚度", "脆性", "防脆断", "质量组别", "冲击功", "预拱", "预翘", "限界", "净距",
@@ -129,29 +129,66 @@ public sealed class AutomaticKnowledgeChatService
     }
 
     public async Task<LocalKnowledgeChatResult> AnswerAsync(string question,
-        IReadOnlyList<ConversationMessage> history, CancellationToken cancellationToken = default, string? previousTopic = null)
+        IReadOnlyList<ConversationMessage> history, CancellationToken cancellationToken = default, string? previousTopic = null,
+        Action<string>? onStreamingDelta = null, Action<string>? onProgress = null)
     {
+        onProgress?.Invoke("① 正在检索本地多规范知识库...");
         var prepared = await PrepareAsync(question, history, cancellationToken, previousTopic);
         cancellationToken.ThrowIfCancellationRequested();
-        if (LocalKnowledgeChatService.LocalOnlyExtracts(prepared.Request) is { } extracts) return extracts;
+        if (LocalKnowledgeChatService.LocalOnlyExtracts(prepared.Request) is { } extracts)
+            return extracts with { Answer = KnowledgeDisclosureGuard.SanitizeUserFacingText(extracts.Answer) };
 
         KnowledgeDisclosureGuard.Validate(prepared.Request.Prompt);
+        Task<string> GenerateAsync()
+        {
+            onProgress?.Invoke(prepared.Request.Sources.Count is > 0
+                ? $"② 已命中 {prepared.Request.Sources.Count} 条规范依据，ChatGPT 正在流式生成回答..."
+                : "② 正在由 ChatGPT 实时生成工程解答...");
+            return _model.AnswerFromLocalKnowledgeAsync(prepared.Request.Prompt, cancellationToken, onStreamingDelta);
+        }
         if (prepared.Plan.NeedsEvidence && prepared.Request.Sources.Count == 0)
         {
+            var concept = LocalKnowledgeEvidenceSelector.ExpandEngineeringQuery(question) != question;
+            const string standardCode = @"(?:GB|JTG?|JGJ?|JB|NB|YB|DB|ISO|ASTM|EN)\s*(?:[/／]\s*T)?\s*[A-Z]?\s*\d";
+            var specifiesStandard = Regex.IsMatch(prepared.Plan.RetrievalQuery, standardCode, RegexOptions.IgnoreCase);
+            var needsClause = specifiesStandard || Regex.IsMatch(prepared.Plan.RetrievalQuery,
+                @"规范|标准|条文|条款|依据|限值|上限|下限|允许值|许用值|不得|不超过|不能超过|最大允许|最小允许|校核|验算|合规|合格|达标|超限|满足|符合|能否通过|具体的?约束|安全[吗么]|是否安全|能否使用|应取|取多少|限多少|能承受|够不够");
+            if (_model.IsLiveLlmAvailable && !specifiesStandard)
+            {
+                var generalAnswer = await GenerateAsync();
+                cancellationToken.ThrowIfCancellationRequested();
+                var checkedAnswer = LocalKnowledgeChatService.CompleteAnswer(prepared.Request, generalAnswer);
+                var invalid = checkedAnswer.InvalidIds.Count > 0 ||
+                    Regex.IsMatch(generalAnswer, standardCode + @"|https?://|第\s*\d+(?:\.\d+)*\s*条", RegexOptions.IgnoreCase);
+                var visible = invalid ? "本轮没有可核对的条文，无法确认这项规范要求。"
+                    : KnowledgeDisclosureGuard.SanitizeUserFacingText(generalAnswer);
+                if (needsClause && !invalid && !visible.Contains("本地未命中可引用的条文", StringComparison.Ordinal))
+                    visible += "\n\n本地未命中可引用的条文。具体限值还需结合材料、荷载组合和适用标准核对。";
+                var general = checkedAnswer with
+                {
+                    Answer = visible,
+                    ModelInvoked = true,
+                    CitationStatus = needsClause ? "本轮未命中可引用的规范条文。" : string.Empty,
+                    UserProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, question),
+                    AnswerProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, visible)
+                };
+                return general;
+            }
             var index = _engineeringIndex;
             var canSearch = _enableWebFallback && _webFallback is not null &&
                 !WebKnowledgeFallbackService.IsDisabled && prepared.LocalHitCount == 0;
             if (canSearch && index is null)
                 index = await Task.Run(() => new UnifiedEngineeringKnowledgeService()
                     .Query(prepared.Plan.RetrievalQuery, topK: 1), cancellationToken);
-            if (index is { HitCount: > 0 })
+            if (!concept && index is { HitCount: > 0 })
             {
                 var facts = index.Hits.Where(h => h.StoreId != "standards")
                     .OrderByDescending(h => h.StoreId is "functional_modules" or "simulation_knowledge")
                     .DistinctBy(h => h.StoreId).Take(3)
-                    .Select(h => $"**{h.Title}**\n{h.Snippet}\n来源 · {h.Provenance}").ToArray();
+                    .Select(h => $"**{KnowledgeDisclosureGuard.UserFacingStoreLabel(h.StoreId, h.Title)}**\n" +
+                        $"{KnowledgeDisclosureGuard.SanitizeUserFacingText(h.Snippet)}").ToArray();
                 if (facts.Length > 0)
-                    return new LocalKnowledgeChatResult(string.Join("\n\n", facts),
+                    return new LocalKnowledgeChatResult(KnowledgeDisclosureGuard.SanitizeUserFacingText(string.Join("\n\n", facts)),
                         "本地工程记录仅适用于所列条件，尚无可直接引用的规范结论。", [], [], [])
                     { KnowledgeSourceKind = KnowledgeOrigin.Local, KnowledgeSourceBadge = KnowledgeOrigin.LocalBadge };
             }
@@ -165,6 +202,8 @@ public sealed class AutomaticKnowledgeChatService
                 if (web is not null) return web;
             }
             cancellationToken.ThrowIfCancellationRequested();
+            if (!needsClause && !_model.IsLiveLlmAvailable && Regex.IsMatch(question, "什么是|是什么|什么意思|怎么理解|基本概念"))
+                return new LocalKnowledgeChatResult("当前未连接 ChatGPT，暂时无法生成概念解答。", "", [], [], []);
             const string insufficiencyAnswer = "现有资料不足，暂不能给出可靠的设计判断或推荐数值。请先说明要设计或校核的构件，以及已知的使用工况；不需要先知道规范编号。";
             return new LocalKnowledgeChatResult(insufficiencyAnswer,
                 "未找到可引用的本地依据，本轮未调用模型。", [], [], [])
@@ -176,26 +215,26 @@ public sealed class AutomaticKnowledgeChatService
             };
         }
 
-        var answer = await _model.AnswerFromLocalKnowledgeAsync(prepared.Request.Prompt, cancellationToken);
+        var answer = await GenerateAsync();
         cancellationToken.ThrowIfCancellationRequested();
         var local = prepared.Request.Sources.Count > 0 && prepared.Request.Sources.All(s => s.Source.FromVerifiedMarkdown);
         var mapped = LocalKnowledgeChatService.CompleteAnswer(prepared.Request, answer) with
         {
+            Answer = KnowledgeDisclosureGuard.SanitizeUserFacingText(answer),
             ModelInvoked = true,
             KnowledgeSourceKind = local ? KnowledgeOrigin.Local : "",
             KnowledgeSourceBadge = local ? KnowledgeOrigin.LocalBadge : ""
         };
-        if (prepared.Plan.NeedsEvidence && (mapped.CitedIds.Count == 0 || mapped.InvalidIds.Count > 0))
+        if (mapped.InvalidIds.Count > 0 || (prepared.Plan.NeedsEvidence && mapped.CitedIds.Count == 0))
             return mapped with
             {
                 Answer = "本轮模型回答未提供可核对的引用，暂不展示工程结论。可展开下方资料核对原文。"
             };
         if (mapped.Sources.Count == 0 && mapped.InvalidIds.Count == 0)
-            mapped = mapped with { CitationStatus = prepared.Plan.NeedsEvidence
-                ? "本轮未提供可引用资料；一般性解释不等于已核验的项目规范结论。" : "" };
+            mapped = mapped with { CitationStatus = string.Empty };
         return mapped with {
             UserProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, question),
-            AnswerProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, answer)
+            AnswerProvenance = KnowledgeDisclosureGuard.HistoryFor(prepared.Request.Prompt, mapped.Answer)
         };
     }
 

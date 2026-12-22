@@ -53,8 +53,8 @@ public sealed class BaselinePerformanceProfile
     public double Lc4StaticStressMpa { get; set; } = 94.68;
     public double Lc4EtaPct { get; set; } = 32.54;
     public double Lc5LiveDeflectionMm { get; set; } = 2.343;
-    public double CantileverDeflectionLimitGbt3811Mm { get; set; } = 21.0;
-    public double CantileverLiveDeflectionLimitJtt1430Mm { get; set; } = 18.375;
+    public double CantileverDeflectionLimitGbt3811Mm { get; set; } = VehicleModelBaselineProfile.NominalCantileverMm / 350.0;
+    public double CantileverLiveDeflectionLimitJtt1430Mm { get; set; } = VehicleModelBaselineProfile.NominalCantileverMm / 400.0;
     public double AllowableComboAMpa { get; set; } = 239.9;
     public double AllowableComboBMpa { get; set; } = 264.9;
     public double AllowableComboCMpa { get; set; } = 291.0;

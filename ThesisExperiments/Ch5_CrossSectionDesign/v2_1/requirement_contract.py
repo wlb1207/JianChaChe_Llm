@@ -11,6 +11,7 @@ import re
 GRAVITY = Decimal("9.80665")
 NUMBER = r"([+-]?\d+(?:\.\d+)?)"
 UNIT = r"(千牛|千克|公斤|吨|kN|kg|N|t)(?![A-Za-z])"
+LENGTH_UNIT = r"(mm|cm|m|毫米|厘米|米)(?![A-Za-z])"
 LOAD_LABEL = r"(?:(?:总)?额定(?:总)?(?:载荷|载重|荷载|载)|(?:设计|总)?(?:载荷|载重|荷载)|总载)"
 ASSIGN = r"\s*(?:(?:提高|提升|调整|增加|降低|改|增|降)(?:为|到|至|成)|设计为|核定为|定为|先按|按|为|是|取|达到|至少|不低于|不得低于|约|[:：=])?\s*"
 LOAD_RE = re.compile(LOAD_LABEL + ASSIGN + NUMBER + r"\s*" + UNIT, re.I)
@@ -53,6 +54,82 @@ def mass_to_kg(value, unit):
     return float(_number(value) * factor)
 
 
+def _length_to_mm(value, unit):
+    factors = {"mm": Decimal(1), "毫米": Decimal(1), "cm": Decimal(10), "厘米": Decimal(10),
+               "m": Decimal(1000), "米": Decimal(1000)}
+    factor = factors.get(str(unit).strip().lower())
+    if factor is None:
+        raise ValueError("Unsupported section length unit")
+    return float(_number(value) * factor)
+
+
+def _layout_facts(result, text, current, provenance, issues):
+    """Treat a number as a dimension only when tied to its own field."""
+    def read(field, *patterns):
+        for pattern in patterns:
+            match = re.search(pattern, text, re.I)
+            if match:
+                try:
+                    value = _length_to_mm(*match.groups())
+                except ValueError:
+                    issues.append("INVALID_EXPLICIT_LENGTH:" + field)
+                    result[field] = None
+                    return None
+                provenance.append({"field": field, "source": "explicit_layout", "text": match.group(0)})
+                result[field] = value
+                return value
+        return None
+
+    length = NUMBER + r"\s*" + LENGTH_UNIT
+    free = re.search(r"(?<!不允许)(?<!禁止)(?<!不)(?<!不能)(?:自由布轨|自由选轨|允许自由推荐轨距)", text)
+    if free:
+        result.update(rail_mode="free", rail_gauge_mm=None)
+        provenance.append({"field": "rail_mode", "source": "explicit_layout", "text": free.group(0)})
+    else:
+        gauge = read("rail_gauge_mm", r"(?:轨距|轨道中心距)" + ASSIGN + length,
+                     length + r"\s*(?:的)?(?:既有|固定|老|旧)?轨(?:道|距)")
+        if gauge is not None:
+            result["rail_mode"] = "fixed"
+        elif current.get("rail_mode") == "fixed" and not re.search("轨距|轨道|布轨", text):
+            result.update(rail_mode="fixed", rail_gauge_mm=current.get("rail_gauge_mm"))
+    if free or result.get("rail_mode") == "fixed" and result.get("rail_gauge_mm"):
+        for field in ("hard_locks", "design_locks"):
+            locks = [x for x in result.get(field) or [] if x != "rail_gauge"]
+            if not free:
+                locks.append("rail_gauge")
+            result[field] = locks
+
+    width = read("deck_total_width_mm",
+                 r"(?:桥面(?:带风嘴)?(?:总)?宽|桥宽|总宽)" + ASSIGN + length,
+                 length + r"\s*宽(?!\s*(?:的)?(?:底板|腹板|踏板|走道板))",
+                 r"(?:^|[，,、。；;\s]|箱梁桥?|桥梁?|有个)宽" + ASSIGN + length)
+    if width is None and current.get("deck_total_width_mm") and not result.get("deck_total_width_mm") and not issues:
+        result["deck_total_width_mm"] = current["deck_total_width_mm"]
+    # A partial model response must not erase another measurement from the
+    # same brief. Match named dimensions only; plate thickness is not a width.
+    resolved = []
+    for field, label, aliases in (
+            ("bottom_width_mm", r"(?:平?底(?:板)?(?:全)?宽|底板)", ("底板宽",)),
+            ("girder_height_mm", r"梁高", ("梁高",)),
+            ("web_top_width_mm", r"腹板顶(?:部)?(?:全)?宽", ("腹板顶宽",)),
+            ("walkway_to_soffit_mm", r"(?:踏板(?:距|到)梁底(?:净高)?|踏板净高)", ("踏板净高",))):
+        if field == "web_top_width_mm" and result.get("is_streamlined_box"):
+            continue
+        value = read(field, label + ASSIGN + length)
+        if (value is None and result.get(field) is None and current.get(field)
+                and "INVALID_EXPLICIT_LENGTH:" + field not in issues):
+            result[field] = current[field]
+        if result.get(field):
+            resolved.extend((field, *aliases))
+    if result.get("deck_total_width_mm"):
+        resolved.extend(("deck_total_width_mm", "桥面总宽", "桥宽"))
+    if free or result.get("rail_mode") == "fixed" and result.get("rail_gauge_mm"):
+        resolved.extend(("rail_gauge_mm", "rail_mode", "轨距", "轨道模式"))
+    for key in ("missing_fields", "clarification_questions"):
+        if isinstance(result.get(key), list):
+            result[key] = [entry for entry in result[key] if not any(x in str(entry) for x in resolved)]
+
+
 def normalize_requirement(parsed, text, current_state=None):
     """Return a new requirement plus provenance/issues; never mutate inputs.
 
@@ -64,6 +141,7 @@ def normalize_requirement(parsed, text, current_state=None):
     result = deepcopy(parsed)
     current = current_state or {}
     issues, provenance, warnings = [], [], []
+    _layout_facts(result, text, current, provenance, issues)
     payload_role_present = any(not re.search(r"(?:桥梁|箱梁|桥面|轨道|吊点)$", text[max(0, m.start()-4):m.start()])
                                for m in re.finditer(LOAD_LABEL + r"|承载(?:能力)?|承重|提载", text))
     load_mentions = []

@@ -8,6 +8,7 @@ using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -21,6 +22,14 @@ public sealed partial class MainViewModel
     private IReadOnlyList<ChatSuggestedAction> _pendingTurnSuggestedActions = [];
     private FiveDomainVerificationReport? _lastVerifiedFiveDomainReport;
     private CustomMaterialLookupDraft? _pendingCustomMaterialDraft;
+    private bool _autoOpenAnsysGuiAfterSolve;
+    public bool AutoOpenAnsysGuiAfterSolve
+    {
+        get => _autoOpenAnsysGuiAfterSolve;
+        set => SetProperty(ref _autoOpenAnsysGuiAfterSolve, value);
+    }
+
+    private const string ForceRunPrompt = "强制本机重新实算（跳过缓存）";
 
     /// <summary>
     /// Optional test seam for deterministic in-loop ANSYS 5-domain verification checks without launching MAPDL.
@@ -392,6 +401,41 @@ public sealed partial class MainViewModel
         }
     }
 
+    private bool TryOpenSolvedDatabase(string? caseDir, bool isModal, out string message)
+    {
+        if (string.IsNullOrWhiteSpace(caseDir))
+        {
+            message = "当前还没有可供查看的本机 ANSYS 实算数据库（.db）。请先执行一次本机 ANSYS 实算复核。";
+            return false;
+        }
+        try
+        {
+            var solver = ResolveEffectiveAnsysSolverPath();
+            if (AnsysGuiDbLauncherOverride is not null)
+            {
+                AnsysGuiDbLauncherOverride(string.IsNullOrWhiteSpace(solver) ? "TEST_SOLVER" : solver, caseDir, isModal);
+                message = "已拉起本机 ANSYS Mechanical APDL 交互界面，并自动加载最近一次实算的 `truss_case.db` 三维有限元数据库与云图脚本（`resume_view.mac`）。";
+                return true;
+            }
+            return FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase(solver, caseDir, isModal, out message);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            message = "未能启动 APDL 界面，请检查程序路径和本轮数据库。";
+            return false;
+        }
+    }
+
+    private string OpenGuiAfterSolve(bool requested, FiveDomainVerificationReport? report, ActiveConversationTask task)
+    {
+        if (!requested || report is not { Succeeded: true, IsFromCache: false } ||
+            task.Cancellation.IsCancellationRequested ||
+            (FiveDomainApdlBatchRunnerOverride is not null && AnsysGuiDbLauncherOverride is null)) return string.Empty;
+        UpdateTaskProgress(task, "本机实算完成，正在打开本轮 APDL 数据库…");
+        TryOpenSolvedDatabase(report.CaseDirectory, report.ModalFrequenciesHz is { Count: > 0 }, out var status);
+        return "\n\n" + status;
+    }
+
     private async Task<bool> TryHandleApdlSyncAndPostActionsAsync(string input, ActiveConversationTask task)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -438,7 +482,7 @@ public sealed partial class MainViewModel
             var reply = new StringBuilder();
             reply.AppendLine($"### 📄 已导出当前方案独立可运行 APDL 命令流（版本 **{audit.VersionTag}**）");
             reply.AppendLine();
-            reply.AppendLine($"- **导出脚本文件名**：`{audit.SyncedFileName}`（纯 ASCII 编码，已包含实车几何、BC3 支座、4+1 国标静力工况、LC6⇄LC1 疲劳循环应力幅提取、白底全彩 3D 云图输出{(includeModal ? "及前 12 阶满载预应力模态分析" : string.Empty)}）");
+            reply.AppendLine($"- **导出脚本文件名**：`{audit.SyncedFileName}`（已包含整车几何、支座边界、静力/疲劳工况与 3D 云图输出{(includeModal ? "，含前 12 阶预应力模态" : string.Empty)}）");
             reply.AppendLine($"- **对应整车规格**：`{audit.CompactParameterSpec}`");
             reply.AppendLine($"- **CAD/CAE 三重一致性校验**：{(audit.TripleCheckPassed ? "✅ 全部通过" : "⚠️ 存在偏差")}（{audit.AuditSummary}）");
             reply.AppendLine("- **使用方式**：可在 ANSYS Mechanical APDL 中直接通过 `File -> Read Input from...` 或命令行 `/INPUT` 导入运行；也可直接点击下方按钮由系统在后台本机实算。");
@@ -460,7 +504,8 @@ public sealed partial class MainViewModel
         }
 
         // 2. Open ANSYS Mechanical APDL GUI with latest solved .db database
-        if ((text.Contains("ANSYS GUI", StringComparison.OrdinalIgnoreCase) ||
+        if (!FiveDomainApdlVerificationService.RequestsGuiAfterSolve(text) &&
+            (text.Contains("ANSYS GUI", StringComparison.OrdinalIgnoreCase) ||
              text.Contains("查看云图", StringComparison.Ordinal) ||
              text.Contains("打开结果", StringComparison.Ordinal) ||
              text.Contains("打开实算结果", StringComparison.Ordinal) ||
@@ -482,29 +527,7 @@ public sealed partial class MainViewModel
                 }
             }
 
-            bool launched;
-            string guiMsg;
-            if (AnsysGuiDbLauncherOverride is not null)
-            {
-                if (string.IsNullOrWhiteSpace(caseDir))
-                {
-                    launched = false;
-                    guiMsg = "当前还没有可供查看的本机 ANSYS 实算数据库（.db）。请先执行一次本机 ANSYS 实算复核。";
-                }
-                else
-                {
-                    var solverPath = ResolveEffectiveAnsysSolverPath();
-                    AnsysGuiDbLauncherOverride(string.IsNullOrWhiteSpace(solverPath) ? "TEST_SOLVER" : solverPath, caseDir, isModal);
-                    launched = true;
-                    guiMsg = "已拉起本机 ANSYS Mechanical APDL 交互界面，并自动加载最近一次实算的 `truss_case.db` 三维有限元数据库与云图脚本（`resume_view.mac`）。";
-                }
-            }
-            else
-            {
-                var solverPath = ResolveEffectiveAnsysSolverPath();
-                launched = FiveDomainApdlVerificationService.LaunchAnsysGuiWithDatabase(solverPath, caseDir ?? string.Empty, isModal, out guiMsg);
-            }
-
+            var launched = TryOpenSolvedDatabase(caseDir, isModal, out var guiMsg);
             AddAssistantMessageForTask(task, guiMsg);
             _memoryStore.RecordActionTurn(input, guiMsg, "open_ansys_gui_with_db", launched ? "带 .db 数据库启动 ANSYS GUI 查看 3D 结果" : "未能带 .db 打开 ANSYS GUI", launched, ConversationTurnKind.SimulationAction);
             if (IsTaskActiveOnUi(task))
@@ -587,6 +610,7 @@ public sealed partial class MainViewModel
         AppendLogForTask(task, $"[LLM ReAct Loop] Started; MaxRounds={requestedMaxRounds}; Corrosion={corrosion}");
         UpdateTaskProgress(task, $"🤖 正在启动大模型 ReAct 自主闭环寻优（最多 {requestedMaxRounds} 轮真实 ANSYS 18.0 求解）...");
 
+        var showResult = AutoOpenAnsysGuiAfterSolve || FiveDomainApdlVerificationService.RequestsGuiAfterSolve(input);
         var loopResult = await LlmDesignAgentService.RunAutonomousOptimizationLoopAsync(
             _llmService,
             effectiveGoal,
@@ -599,7 +623,8 @@ public sealed partial class MainViewModel
                 protectedPaths,
                 customRunner: FiveDomainApdlBatchRunnerOverride,
                 cancellationToken: ct,
-                includeDeterministicPostDiagnosis: false),
+                includeDeterministicPostDiagnosis: false,
+                onProgress: msg => UpdateSolverProgress(task, msg)),
             onProgress: msg => UpdateTaskProgress(task, msg),
             cancellationToken: task.Cancellation.Token,
             enforceStandardCatalog: IsStandardCatalogLocked && FiveDomainApdlBatchRunnerOverride is null,
@@ -608,6 +633,7 @@ public sealed partial class MainViewModel
         SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
 
         var finalReport = loopResult.FinalReport;
+        var loopReceipt = loopResult.ReceiptMarkdown + OpenGuiAfterSolve(showResult, finalReport, task);
         List<ChatImageAttachment> contourAttachments = [];
         string? dispRel = null, stressRel = null, modalRel = null, fatigueRel = null, modal2Rel = null, modal3Rel = null, shellArchRel = null, walkwayLc7Rel = null;
         if (finalReport is { Succeeded: true })
@@ -647,14 +673,14 @@ public sealed partial class MainViewModel
 
         AddAssistantMessageForTask(
             task,
-            loopResult.ReceiptMarkdown,
+            loopReceipt,
             suggestedActions: loopActions.Count > 0 ? loopActions : null,
             attachedImages: contourAttachments.Count > 0 ? contourAttachments : null,
             sourceBadgeText: "🤖 大模型多轮自主寻优 · ReAct",
             sourceKind: "LlmAgent");
         _memoryStore.RecordActionTurn(
             input,
-            loopResult.ReceiptMarkdown,
+            loopReceipt,
             "llm_autonomous_optimization",
             loopResult.Trajectory.FinalVerdict,
             loopResult.Succeeded,
@@ -669,6 +695,27 @@ public sealed partial class MainViewModel
 
     private async Task<bool> TryHandleFiveDomainApdlVerificationAsync(string input, ActiveConversationTask task)
     {
+        if (input.StartsWith(ForceRunPrompt, StringComparison.Ordinal))
+        {
+            // Bind a replay to the original cached receipt, even if the active design has since changed.
+            var record = ActiveProject?.FiveDomainSimulations.LastOrDefault(s =>
+                s.IsFromCache && (input == ForceRunPrompt || input == $"{ForceRunPrompt} · 回执 #{s.CacheReceiptId}"));
+            if (record is null || !record.Succeeded ||
+                !string.Equals(record.TemplateSha256, FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(record.ParamFingerprint, EngineeringDatabaseService.ComputeParameterFingerprint(
+                    record.Parameters.ToParameterTarget(), record.Parameters.CorrosionLevelEnum, record.TemplateSha256), StringComparison.OrdinalIgnoreCase))
+            {
+                AddAssistantMessageForTask(task, "找不到对应的缓存回执或其参数已变更。本次未启动求解，请明确指定要复核的方案。");
+                return true;
+            }
+            var replay = new FiveDomainVerificationRequest("verify_recompute", record.SchemeLabel, record.ScenarioTag,
+                record.Parameters.ToParameterTarget(), record.Parameters.CorrosionLevelEnum, "cached_receipt",
+                IncludeModal: record.ModalFrequenciesHz.Length > 0, ModalPrestressed: record.ModalPrestressed,
+                FatigueWorkClass: record.FatigueWorkClass, ForceRecompute: true, BypassFingerprintCache: true);
+            await ExecuteFiveDomainVerificationRequestAsync(input, replay, task);
+            return true;
+        }
+
         if (!FiveDomainApdlVerificationService.TryParseVerificationRequest(
                 input,
                 ActiveProject,
@@ -681,6 +728,7 @@ public sealed partial class MainViewModel
 
         string? llmSynthesisHeader = null;
         var explicitlyTargetsCurrentModel =
+            (request.AutoOpenAnsysGuiAfterSolve && FiveDomainApdlVerificationService.IsSimpleSolveAndOpenCommand(input)) ||
             input.Contains("当前模型", StringComparison.Ordinal) ||
             input.Contains("当前材料", StringComparison.Ordinal) ||
             input.Contains("当前方案", StringComparison.Ordinal) ||
@@ -743,6 +791,9 @@ public sealed partial class MainViewModel
         ActiveConversationTask task,
         string? llmSynthesisHeader = null)
     {
+        var owner = ActiveProject;
+        if (AutoOpenAnsysGuiAfterSolve || request.AutoOpenAnsysGuiAfterSolve)
+            request = request with { AutoOpenAnsysGuiAfterSolve = true, ForceRecompute = true };
         AppendLogForTask(task, $"[APDL 5-Domain] Matched={request.ScenarioTag}; Source={request.ResolutionSource}; Case={request.CaseLabel}; Modal={request.IncludeModal}; Png={request.RenderContours}");
         var solverPath = FiveDomainApdlBatchRunnerOverride is null ? ResolveEffectiveAnsysSolverPath() : "TEST_OVERRIDE";
         if (FiveDomainApdlBatchRunnerOverride is null && string.IsNullOrWhiteSpace(solverPath))
@@ -774,7 +825,13 @@ public sealed partial class MainViewModel
             protectedPaths,
             customRunner: FiveDomainApdlBatchRunnerOverride,
             cancellationToken: task.Cancellation.Token,
-            includeDeterministicPostDiagnosis: useDeterministicMockDiagnosis);
+            includeDeterministicPostDiagnosis: useDeterministicMockDiagnosis,
+            experienceDb: _engineeringDatabaseOverride,
+            // SQLite retains only the first three modes, never substitute these for a 12-mode solve.
+            allowFingerprintCache: !request.IncludeModal,
+            projectId: owner?.Id ?? string.Empty,
+            onProgress: msg => UpdateSolverProgress(task, msg));
+        var guiNote = OpenGuiAfterSolve(request.AutoOpenAnsysGuiAfterSolve, report, task);
 
         var (contourAttachments, dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath, shellArchRelPath, walkwayLc7RelPath) = ArchiveVerificationContours(report);
 
@@ -782,7 +839,9 @@ public sealed partial class MainViewModel
         {
             if (_llmService.IsLiveLlmAvailable)
             {
-                UpdateTaskProgress(task, $"本机 ANSYS 实算已完成（{report.ElapsedMs / 1000.0:0.0} s），正在由大模型结合多工况数据与 3D 云图深度反思...");
+                UpdateTaskProgress(task, report.IsFromCache
+                    ? "已读取历史实算，正在由 ChatGPT 复核云图与工况数据…"
+                    : $"本机 ANSYS 实算已完成（{report.ElapsedMs / 1000.0:0.0} s），正在由大模型结合多工况数据与 3D 云图深度反思...");
                 var reflection = await LlmDesignAgentService.ReflectOnSimulationAsync(
                     _llmService,
                     report,
@@ -818,7 +877,8 @@ public sealed partial class MainViewModel
             }
         }
 
-        var receiptMarkdown = report.ToChatReceiptMarkdown();
+        var receiptMarkdown = report.ToChatReceiptMarkdown() + guiNote;
+        string? replayPrompt = null;
         if (!string.IsNullOrWhiteSpace(llmSynthesisHeader) && report.Succeeded)
         {
             var firstNewline = receiptMarkdown.IndexOf('\n');
@@ -828,12 +888,17 @@ public sealed partial class MainViewModel
         }
         if (report.Succeeded)
         {
-            _lastVerifiedFiveDomainReport = report;
-            if (ActiveProject is { } activeProj)
+            if (ActiveProject?.Id == owner?.Id) _lastVerifiedFiveDomainReport = report;
+            if (owner is { } activeProj)
             {
                 var record = report.ToPersistedRecord(dispRelPath, stressRelPath, modalRelPath, fatigueRelPath, modal2RelPath, modal3RelPath, shellArchRelPath, walkwayLc7RelPath);
                 activeProj.FiveDomainSimulations.Add(record);
-                activeProj.Metrics.VerifiedApdlRuns++;
+                if (report.IsFromCache)
+                {
+                    record.CacheReceiptId = Guid.NewGuid().ToString("N")[..12];
+                    replayPrompt = $"{ForceRunPrompt} · 回执 #{record.CacheReceiptId}";
+                }
+                else activeProj.Metrics.VerifiedApdlRuns++;
                 if (!string.IsNullOrWhiteSpace(report.ScenarioTag) && report.ScenarioTag.StartsWith("S0", StringComparison.OrdinalIgnoreCase))
                 {
                     activeProj.LastRecommendedScenarioTag = report.ScenarioTag;
@@ -851,6 +916,8 @@ public sealed partial class MainViewModel
         }
 
         var simActionsList = new List<ChatSuggestedAction>();
+        if (replayPrompt is not null)
+            simActionsList.Add(new ChatSuggestedAction("🔄 " + ForceRunPrompt, replayPrompt, "Sim"));
         if (report.Succeeded)
         {
             if (report.CompliancePassed)
@@ -901,6 +968,9 @@ public sealed partial class MainViewModel
             _ => ("⚙️ 本机 ANSYS 求解引擎", "LocalEngine")
         };
 
+        if (report.IsFromCache)
+            simBadgeText = simSourceKind == "LlmAgent" ? "ChatGPT · 历史实算复核" : "ANSYS · 历史实算缓存";
+
         AddAssistantMessageForTask(
             task,
             receiptMarkdown,
@@ -913,13 +983,15 @@ public sealed partial class MainViewModel
             receiptMarkdown,
             "verify_five_domain_apdl",
             report.Succeeded
-                ? $"完成 {report.SchemeLabel} 本地 ANSYS 实算复核（总重 {report.MassTotalKg:0.0} kg，LC1 {report.Lc1StressMpa:0.0} MPa / {report.Lc1DeflectionMm:0.00} mm，{(report.CompliancePassed ? "合规通过" : "存在红线告警")}）"
+                ? $"{(report.IsFromCache ? "复用历史" : "完成")} {report.SchemeLabel} 本地 ANSYS 实算复核（总重 {report.MassTotalKg:0.0} kg，LC1 {report.Lc1StressMpa:0.0} MPa / {report.Lc1DeflectionMm:0.00} mm，{(report.CompliancePassed ? "合规通过" : "存在红线告警")}）"
                 : $"本地 ANSYS 实算复核未完成：{report.SchemeLabel}",
             report.Succeeded && report.CompliancePassed,
             ConversationTurnKind.SimulationAction);
         if (IsTaskActiveOnUi(task))
         {
-            StatusMessage = report.Succeeded
+            StatusMessage = report.IsFromCache
+                ? $"已复用 {report.SchemeLabel} 的历史实算结果，本轮未启动求解器。"
+                : report.Succeeded
                 ? $"已完成 {report.SchemeLabel} 的本地 ANSYS 实算复核（{report.ElapsedMs / 1000.0:0.0} s）。{report.ArchiveNote}"
                 : "本地 ANSYS 实算复核未完成。";
             PersistActiveConversationSnapshot(input);
@@ -958,6 +1030,18 @@ public sealed partial class MainViewModel
             {
                 var att = ChatImageAttachmentService.SaveFromFile(sourcePath, scopeFolder: scope);
                 att.FileName = friendlyTitle;
+                att.StartedAt = report.StartedAt;
+                att.CompletedAt = report.CompletedAt;
+                att.IsFromCache = report.IsFromCache;
+                att.OriginalRunTimestamp = report.OriginalRunTimestamp;
+                // MAPDL opens the PNG at plot time and may finish writing it several seconds later.
+                // A copied historical file can have a new creation date, so bound it to the original run.
+                var created = File.GetCreationTimeUtc(sourcePath);
+                var stamp = report.CompletedAt is { } end && created > end.UtcDateTime
+                    ? File.GetLastWriteTimeUtc(sourcePath) : created;
+                att.CapturedAt = (report.CompletedAt is null || stamp <= report.CompletedAt.Value.UtcDateTime) &&
+                                 (report.StartedAt is null || stamp >= report.StartedAt.Value.UtcDateTime)
+                    ? stamp : report.OriginalRunTimestamp ?? report.CompletedAt;
                 return att;
             }
             catch
@@ -966,17 +1050,17 @@ public sealed partial class MainViewModel
             }
         }
 
-        var dispAtt = TryArchiveOne(report.ContourDisplacementSourcePath, $"LC2_3D总位移云图（挠度{report.Lc2DeflectionMm:0.00}mm）.png");
+        var dispAtt = TryArchiveOne(report.ContourDisplacementSourcePath, report.DisplacementCaption());
         if (dispAtt is not null) { list.Add(dispAtt); dispRel = dispAtt.RelativePath; }
 
-        var stressAtt = TryArchiveOne(report.ContourStressSourcePath, $"LC2_3D等效应力云图（{report.Lc2StressMpa:0.0}MPa）.png");
+        var stressAtt = TryArchiveOne(report.ContourStressSourcePath, report.StressCaption());
         if (stressAtt is not null) { list.Add(stressAtt); stressRel = stressAtt.RelativePath; }
 
         if (!string.IsNullOrWhiteSpace(report.ContourFatigueSourcePath))
         {
-            var fatTitle = report.FatigueReport is not null
-                ? $"疲劳循环应力幅3D云图（Δσ_max={report.FatigueReport.MaxDeltaSigmaMpa:0.0}MPa）.png"
-                : "疲劳循环应力幅3D云图（LC6⇄LC1）.png";
+            var fatTitle = report.PlotFatigueSeqvMaxMpa is { } peak
+                ? $"LC5_疲劳工况3D等效应力云图（峰值{peak:0.00}MPa）.png"
+                : "LC5_疲劳工况3D等效应力云图.png";
             var fatAtt = TryArchiveOne(report.ContourFatigueSourcePath, fatTitle);
             if (fatAtt is not null) { list.Add(fatAtt); fatigueRel = fatAtt.RelativePath; }
         }
@@ -1019,14 +1103,9 @@ public sealed partial class MainViewModel
 
         if (!string.IsNullOrWhiteSpace(report.ContourWalkwayLc7SourcePath))
         {
-            var lc7Audit = FiveDomainApdlVerificationService.EvaluateShellLc7(
-                report.ShellElementCount,
-                report.ShellLc7P35StressMpa, report.ShellLc7P17StressMpa, report.ShellLc7P11StressMpa,
-                report.ShellLc7P18StressMpa, report.ShellLc7P16StressMpa,
-                report.ShellAllowableMpa, report.ShellLc7P35WrelMm, report.ShellLc7P17WrelMm);
             var standKn = (report.TargetParameters.StandingLoadN > 100.0 ? report.TargetParameters.StandingLoadN : 3500.0) / 1000.0;
-            var lc7Title = lc7Audit.MaxStressMpa > 0.1
-                ? $"LC7_走道板{standKn:0.#}kN踩踏3D应力云图（{lc7Audit.MaxStressMpa:0.0}MPa）.png"
+            var lc7Title = report.PlotLc7SeqvMaxMpa is { } peak
+                ? $"LC7_走道板{standKn:0.#}kN踩踏3D应力云图（峰值{peak:0.00}MPa）.png"
                 : $"LC7_走道板{standKn:0.#}kN踩踏3D应力云图.png";
             var lc7Att = TryArchiveOne(report.ContourWalkwayLc7SourcePath, lc7Title);
             if (lc7Att is not null) { list.Add(lc7Att); walkwayLc7Rel = lc7Att.RelativePath; }
@@ -1327,6 +1406,22 @@ public sealed partial class MainViewModel
         var nextPortal = parsed.PortalMaterialCode ?? state.PortalMaterialCode;
         var nextGuard = parsed.GuardrailMaterialCode ?? state.GuardrailMaterialCode;
         var nextPlate = parsed.PlateMaterialCode ?? state.EffectivePlateMaterialCode;
+        if (HasCurrentSectionConversation && ReferenceEquals(project, ActiveProject))
+        {
+            var section = SectionMaterials();
+            if (_csHardLocks.Contains("plate_material") && nextPlate != section.EffectivePlateMaterialCode ||
+                _csHardLocks.Contains("truss_material") && nextTruss != section.TrussMaterialCode ||
+                _csHardLocks.Contains("portal_material") && nextPortal != section.PortalMaterialCode ||
+                _csHardLocks.Contains("guardrail_material") && nextGuard != section.GuardrailMaterialCode ||
+                _csDecisionMemory.PermittedPlates is { Length: > 0 } allowed && !allowed.Contains(nextPlate, StringComparer.OrdinalIgnoreCase) ||
+                _csHardLocks.Contains("plate_thickness") && VehicleMaterialCatalogService.TryGetMaterial(nextPlate, out var lockedPlate) &&
+                    lockedPlate is not null && Math.Min(section.PlateMidT, section.PlateIncT) < lockedPlate.MinWalkwayPlateMm)
+            {
+                replyMarkdown = StatusMessage = "材料选择与当前断面的锁定条件冲突，已保留原方案。";
+                actions = [];
+                return false;
+            }
+        }
 
         var val = VehicleMaterialCatalogService.ValidateAndResolveLimits(nextTruss, nextPortal, nextGuard, nextPlate);
         if (!val.IsValid)
@@ -1387,7 +1482,7 @@ public sealed partial class MainViewModel
         sb.AppendLine();
         sb.AppendLine($"- **生效配置**：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
         sb.AppendLine($"- **主桁架材料卡（APDL MAT,1）**：`{trussSpec.Code}`（E = {trussSpec.ElasticModulusMpa:0} MPa，ρ = {trussSpec.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 **{trussSpec.AllowableComboAMpa:0.0} / {trussSpec.AllowableComboBMpa:0.0} / {trussSpec.AllowableComboCMpa:0.0} MPa**）");
-        sb.AppendLine($"- **自动切换挠度红线**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**（{deflRule}），满载总挠度 ≤ **{val.CantileverTotalDeflectionLimitMm:0.0} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**");
+        sb.AppendLine($"- **自动切换挠度红线**：纯活载悬臂 ≤ **{val.CantileverLiveDeflectionLimitMm:0.00} mm**（{deflRule}），满载总挠度 ≤ **{val.CantileverTotalDeflectionLimitMm:0.00} mm**，跨中 ≤ **{val.MidspanLiveDeflectionLimitMm:0.00} mm**");
         if (thicknessReview)
             sb.AppendLine($"- 当前中跨板 {state.PlateMidT:0.##} mm、踏步板 {state.PlateIncT:0.##} mm。材料与预设建议厚度为 {recommendedPlate:0.##} mm，请核对板厚并进行局部踩踏校核。");
         foreach (var adv in val.EngineeringAdvisories)

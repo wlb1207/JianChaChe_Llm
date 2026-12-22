@@ -908,11 +908,16 @@
                                                 CornerRadius="14,14,14,4"
                                                 HorizontalAlignment="Left">
                                             <StackPanel>
-                                                <DockPanel Margin="0,0,0,6">
-                                                    <StackPanel x:Name="BubbleActionsPanel"
-                                                                DockPanel.Dock="Right"
-                                                                Orientation="Horizontal"
-                                                                Opacity="0">
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" MaxWidth="246" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <WrapPanel x:Name="BubbleActionsPanel"
+                                                               Grid.Column="1"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center"
+                                                               Opacity="0">
                                                         <Button x:Name="WithdrawBubbleButton"
                                                                 Style="{StaticResource BubbleCopyButtonStyle}"
                                                                 Margin="4,0,0,0"
@@ -947,7 +952,7 @@
                                                                 Content="复制"
                                                                 ToolTip="复制此条回复内容"
                                                                 Click="CopyBubbleButton_Click" />
-                                                    </StackPanel>
+                                                    </WrapPanel>
 
                                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Border x:Name="RoleAvatar"
@@ -1000,6 +1005,7 @@
                                                             <TextBlock FontSize="10.5"
                                                                        FontWeight="SemiBold"
                                                                        VerticalAlignment="Center"
+                                                                       TextWrapping="Wrap" TextAlignment="Center"
                                                                        Text="{Binding SourceBadgeText}">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
@@ -1046,7 +1052,7 @@
                                                                    VerticalAlignment="Center"
                                                                    Text="{Binding TimeDisplay}" />
                                                     </WrapPanel>
-                                                </DockPanel>
+                                                </Grid>
 
                                                 <!-- 普通 AI 回复：接入格式化富文本排版（支持加粗/列表/代码/公式） -->
                                                 <ui:RagFormattedText x:Name="FormattedAiReply"
@@ -1092,8 +1098,21 @@
                                                                                    FontSize="11"
                                                                                    FontWeight="Medium"
                                                                                    Foreground="#FF334155"
-                                                                                   TextTrimming="CharacterEllipsis"
-                                                                                   Text="{Binding FileName}" />
+                                                                                   TextWrapping="Wrap" LineHeight="16"
+                                                                                   Text="{Binding CardCaption}" />
+                                                                        <TextBlock Margin="2,0" MaxWidth="232" FontSize="11"
+                                                                                   Foreground="#FF52677D" TextWrapping="Wrap"
+                                                                                   Text="{Binding CapturedAtDisplay}">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock">
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding CapturedAtDisplay}" Value="">
+                                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
                                                                     </StackPanel>
                                                                 </Border>
                                                             </Button>
@@ -1204,6 +1223,34 @@
                                                     </ContentControl.ContentTemplate>
                                                 </ContentControl>
 
+                                                <!-- Only the search service's validated sources are interactive. -->
+                                                <ItemsControl x:Name="WebSourceLinks" ItemsSource="{Binding WebSources}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Margin="0,8,0,0" Padding="0,7,0,0"
+                                                                    BorderBrush="#FFE2E8F0" BorderThickness="0,1,0,0">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="22" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Foreground="#FF0369A1" FontSize="15" Text="↗" />
+                                                                    <StackPanel Grid.Column="1">
+                                                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20">
+                                                                            <Hyperlink NavigateUri="{Binding Url}"
+                                                                                       RequestNavigate="WebSource_RequestNavigate"
+                                                                                       ToolTip="{Binding Snippet}"
+                                                                                       Foreground="#FF0369A1"><Run Text="{Binding Title, Mode=OneWay}" /></Hyperlink>
+                                                                        </TextBlock>
+                                                                        <TextBlock Margin="0,2,0,0" TextWrapping="Wrap"
+                                                                                   FontSize="11.5" Foreground="#FF52647D"><Run Text="{Binding Domain, Mode=OneWay}" />　<Run Text="{Binding Published, Mode=OneWay}" /></TextBlock>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
                                                 <!-- 智能设计交互决策条：一键复核方案 / 预演改模 / 切换视角 -->
                                                 <Border Margin="0,10,0,0"
                                                         Padding="10,8"
@@ -1213,7 +1260,7 @@
                                                         CornerRadius="10"
                                                         Visibility="{Binding HasSuggestedActions, Converter={StaticResource BoolToVis}}">
                                                     <StackPanel>
-                                                        <TextBlock Text="下一步智能决策（点击直接执行，或直接打字调整偏好）"
+                                                        <TextBlock Text="可执行操作"
                                                                    FontSize="11.5"
                                                                    FontWeight="SemiBold"
                                                                    Foreground="#FF64748B"
@@ -1234,6 +1281,42 @@
                                                                             Command="{Binding DataContext.SendQuickPromptCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                             CommandParameter="{Binding Prompt}" />
                                                                     <DataTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionEstimate">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF1D4ED8" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionAdopt">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF1D4ED8" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionRepair">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF1D4ED8" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionSolve">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF1D4ED8" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionConcept">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFEFF6FF" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF1D4ED8" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="SectionConfirm">
+                                                                            <Setter TargetName="DecisionPillButton" Property="Command" Value="{Binding DataContext.SectionChatActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="CommandParameter" Value="{Binding}" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFFFF7ED" />
+                                                                            <Setter TargetName="DecisionPillButton" Property="Foreground" Value="#FF9A3412" />
+                                                                        </DataTrigger>
                                                                         <DataTrigger Binding="{Binding Kind}" Value="Cad">
                                                                             <Setter TargetName="DecisionPillButton" Property="Background" Value="#FFECFDF5" />
                                                                             <Setter TargetName="DecisionPillButton" Property="BorderBrush" Value="#FFA7F3D0" />
@@ -1341,15 +1424,23 @@
                                     Content="停止等待"
                                     Command="{Binding CancelChatCommand}"
                                     Visibility="{Binding CanCancelActiveTask, Converter={StaticResource BoolToVis}}" />
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <DockPanel VerticalAlignment="Center" Margin="0,0,8,0">
                                 <Ellipse Width="8" Height="8" Fill="#FF0284C7" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <TextBlock FontSize="12.5"
                                            Foreground="#FF0369A1"
                                            FontWeight="Medium"
-                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="Wrap"
                                            Text="{Binding BusyBannerText}" />
-                            </StackPanel>
+                            </DockPanel>
                         </DockPanel>
+                        <Expander Header="ANSYS 实时求解记录" Margin="0,6,0,0" FontSize="12"
+                                  Foreground="#FF12496D" IsExpanded="False"
+                                  Visibility="{Binding HasSolverProgress, Converter={StaticResource BoolToVis}}">
+                            <ScrollViewer MaxHeight="95" Margin="0,4,0,0" VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding SolverMonitorText}" Foreground="#FF334155" Margin="6,0"
+                                           TextWrapping="Wrap" LineHeight="19" LineStackingStrategy="BlockLineHeight" />
+                            </ScrollViewer>
+                        </Expander>
                         <ProgressBar Margin="0,7,0,0"
                                      Height="3"
                                      IsIndeterminate="True"
@@ -2466,6 +2557,70 @@
                     <Setter Property="Foreground" Value="#52677E" />
                     <Setter Property="TextWrapping" Value="Wrap" />
                 </Style>
+                <DataTemplate x:Key="CleanScreenTemplate">
+                    <StackPanel>
+                        <DockPanel LastChildFill="True">
+                            <TextBlock Text="{Binding CsPiGpTrainingPoolText}" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                       Foreground="#47647B" FontSize="12" />
+                            <TextBlock Text="PI-GP 代理预筛" Style="{StaticResource CardTitle}" Margin="0" />
+                        </DockPanel>
+                        <Border Background="{Binding CsOodGateBgHex}" Padding="8,3" CornerRadius="5" Margin="0,6,0,5">
+                            <TextBlock Text="{Binding CsPiGpStatusText}" Foreground="{Binding CsOodGateFgHex}"
+                                       FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </Border>
+                        <Grid>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="12.5" />
+                                    <Setter Property="LineHeight" Value="20" />
+                                    <Setter Property="Margin" Value="0,2" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="#253E57" />
+                                    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CsPiGpHasPrediction}" Value="False">
+                                            <Setter Property="Foreground" Value="#718397" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Resources>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.35*" />
+                                <ColumnDefinition Width="0.85*" />
+                                <ColumnDefinition Width="1.12*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="指标" Foreground="#61788F" />
+                            <TextBlock Grid.Column="1" Text="预测均值" Foreground="#61788F" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="UCB95 上界" Foreground="#075C8F" FontWeight="SemiBold" TextAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="95% 区间与标准差" Foreground="#61788F" Margin="14,2,0,2" TextAlignment="Right"
+                                       Visibility="{Binding CsShowPiGpExpertDetails, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Grid.Row="1" Text="悬挂质量 kg" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CsPiGpMass}" TextAlignment="Right" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding CsPiGpMassUcb}" FontWeight="SemiBold" TextAlignment="Right" />
+                            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding CsPiGpMassInterval}" TextAlignment="Right" Margin="14,2,0,2" FontSize="11.5"
+                                       Visibility="{Binding CsShowPiGpExpertDetails, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Grid.Row="2" Text="LC2 挠度 mm" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CsPiGpDeflection}" TextAlignment="Right" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding CsPiGpDeflectionUcb}" FontWeight="SemiBold" TextAlignment="Right" />
+                            <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding CsPiGpDeflectionInterval}" TextAlignment="Right" Margin="14,2,0,2" FontSize="11.5"
+                                       Visibility="{Binding CsShowPiGpExpertDetails, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Grid.Row="3" Text="组合应力 MPa" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CsPiGpStress}" TextAlignment="Right" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding CsPiGpStressUcb}" FontWeight="SemiBold" TextAlignment="Right" />
+                            <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding CsPiGpStressInterval}" TextAlignment="Right" Margin="14,2,0,2" FontSize="11.5"
+                                       Visibility="{Binding CsShowPiGpExpertDetails, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+                        <TextBlock x:Name="CleanExpertMetrics" Text="{Binding CsPiGpExpertDetails}" TextWrapping="Wrap" FontSize="11.5"
+                                   Foreground="#385575" Margin="0,5,0,0" LineHeight="19"
+                                   Visibility="{Binding CsShowPiGpExpertDetails, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="仅供预筛排序参考，未替代 ANSYS 实算。" Foreground="#536C84" FontSize="11.5" Margin="0,5,0,0" />
+                    </StackPanel>
+                </DataTemplate>
                 <Style x:Key="Editor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                     <Setter Property="Padding" Value="7,4" />
                     <Setter Property="Margin" Value="0,4,0,0" />
@@ -2489,8 +2644,38 @@
                         <DockPanel Margin="4,0,4,14">
                             <Button DockPanel.Dock="Right" x:Name="NarrowCanvasBack" Visibility="Collapsed"
                                     Content="◂ 返回对话" Command="{Binding ToggleDesignCanvasCommand}" Margin="10,0,0,0" Padding="10,5" />
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding DesignCanvasStep, StringFormat='进度  0{0} / 04'}"
-                                       VerticalAlignment="Center" FontSize="12.5" Foreground="#61788F" />
+                            <StackPanel x:Name="CanvasViewModeSwitch" DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="简明" Command="{Binding SetConciseDecisionModeCommand}" Padding="12,4" Margin="4,0,0,0" FontSize="12.5">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="#F3F7FA" />
+                                            <Setter Property="Foreground" Value="#47647B" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsConciseDecisionMode}" Value="True">
+                                                    <Setter Property="Background" Value="#135E91" />
+                                                    <Setter Property="Foreground" Value="White" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="专家" Command="{Binding SetExpertReviewModeCommand}" Padding="12,4" Margin="4,0,0,0" FontSize="12.5">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="#F3F7FA" />
+                                            <Setter Property="Foreground" Value="#47647B" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsExpertReviewMode}" Value="True">
+                                                    <Setter Property="Background" Value="#135E91" />
+                                                    <Setter Property="Foreground" Value="White" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
                             <TextBlock Text="智能设计画布" FontSize="18" FontWeight="Bold" Foreground="#122C4A" />
                         </DockPanel>
                         <UniformGrid x:Name="DesignStepper" Columns="4">
@@ -2582,20 +2767,32 @@
                                     <Viewbox Stretch="Uniform" Margin="0,0,0,4">
                                         <ui:BridgeSectionSchematic x:Name="SectionDrawing" DimensionChosen="SectionDrawing_DimensionChosen" />
                                     </Viewbox>
-                                    <TextBlock Text="点击尺寸标签，可以直接定位到对应的微调项。" HorizontalAlignment="Center" Style="{StaticResource CardNote}" />
+                                    <TextBlock Text="点击尺寸标签，在左侧对话中补充实测值。" HorizontalAlignment="Center" Style="{StaticResource CardNote}"
+                                               Visibility="{Binding IsConciseDecisionMode, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="点击尺寸标签，可以直接定位到对应的微调项。" HorizontalAlignment="Center" Style="{StaticResource CardNote}"
+                                               Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource PanelCard}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,8">
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                             <TextBlock Text="● 对话提取" Foreground="#06765E" FontSize="11.5" />
                                             <TextBlock Text="● 默认参考" Foreground="#52647D" FontSize="11.5" Margin="9,0" />
                                             <TextBlock Text="● 待补充" Foreground="#DC2626" FontSize="11.5" />
                                         </StackPanel>
-                                        <TextBlock Text="提取参数摘要" Style="{StaticResource CardTitle}" Margin="0" />
+                                        <TextBlock Text="这座桥的设计条件" Style="{StaticResource CardTitle}" Margin="0" />
                                     </DockPanel>
-                                    <ItemsControl ItemsSource="{Binding CsDimensions}" x:Name="SectionChips">
+                                    <Border x:Name="CsConciseDefinitionCard" Background="#F3F7FB" BorderBrush="#D8E5F0" BorderThickness="1" CornerRadius="7" Padding="9,7" Margin="0,0,0,8"
+                                            Visibility="{Binding IsConciseDecisionMode, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding CsConciseDefinitionSummary}" FontWeight="SemiBold" Foreground="#24455F" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CsConciseDefinitionHint}" Style="{StaticResource CardNote}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CsEstimatedWarning}" Foreground="#A15C12" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding CsEstimatedReference, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding CsDimensions}" x:Name="SectionChips" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
@@ -2607,12 +2804,13 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="{Binding CsReviewHint}" Style="{StaticResource CardNote}" Margin="0,3,0,0" />
+                                    <TextBlock Text="{Binding CsReviewHint}" Style="{StaticResource CardNote}" Margin="0,3,0,0" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource PanelCard}" IsEnabled="{Binding IsCrossSectionIdle}">
                                 <StackPanel>
                                     <Expander x:Name="SectionFineTuning" Header="展开精细参数微调（12 项）" IsExpanded="False"
+                                              Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}"
                                               Style="{StaticResource Disclosure}" GotKeyboardFocus="SectionField_Focus" LostKeyboardFocus="SectionField_Blur">
                                         <StackPanel Margin="0,9,0,0">
                                             <UniformGrid Columns="3">
@@ -2676,9 +2874,12 @@
                                                 <CheckBox Content="腹板" IsChecked="{Binding CsInspectWeb}" Margin="0,0,12,0" />
                                                 <CheckBox Content="翼缘底面" IsChecked="{Binding CsInspectWing}" />
                                             </WrapPanel>
-                                            <TextBlock Text="{Binding CsFieldStateSummary}" Style="{StaticResource CardNote}" Visibility="{Binding CsHasFieldStateSummary, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
                                     </Expander>
+                                    <StackPanel Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock x:Name="CsDefinitionAudit" Text="{Binding CsFieldStateSummary}" Style="{StaticResource CardNote}" />
+                                        <TextBlock Text="{Binding CsGuardDetails}" Style="{StaticResource CardNote}" />
+                                    </StackPanel>
                                     <Grid Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="1.35*" /></Grid.ColumnDefinitions>
                                         <Button x:Name="ClearCrossSectionButton" Grid.Column="0" Content="清空重填" Command="{Binding NewCrossSectionCommand}" />
@@ -2694,6 +2895,10 @@
                         </StackPanel>
 
                         <StackPanel x:Name="LayoutStep" Visibility="{Binding IsCanvasLayout, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsCrossSectionIdle}">
+                            <Border x:Name="CsEstimateStep2" CornerRadius="8" Background="#FFF6E5" Padding="12,8" Margin="0,0,0,8"
+                                    Visibility="{Binding CsEstimatedReference, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding CsEstimatedWarning}" TextWrapping="Wrap" Foreground="#884512" FontWeight="SemiBold" />
+                            </Border>
                             <Border Style="{StaticResource PanelCard}" Padding="14,8" Margin="0,0,0,7">
                                 <StackPanel>
                                     <StackPanel x:Name="CsPreviewSurface" Background="White">
@@ -2858,7 +3063,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Expander Header="{Binding CsEvidenceScope}" Style="{StaticResource Disclosure}" Margin="0,0,0,0">
+                                    <Expander Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" Header="{Binding CsEvidenceScope}" Style="{StaticResource Disclosure}" Margin="0,0,0,0">
                                         <Expander.HeaderTemplate>
                                             <DataTemplate><TextBlock Text="{Binding}" MaxWidth="406" TextWrapping="Wrap" FontSize="12" /></DataTemplate>
                                         </Expander.HeaderTemplate>
@@ -2883,6 +3088,9 @@
                                         </StackPanel>
                                     </Expander>
                                 </StackPanel>
+                            </Border>
+                            <Border x:Name="PiGpStep2Card" Style="{StaticResource PanelCard}" Padding="14,9" Margin="0,0,0,7">
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CleanScreenTemplate}" HorizontalContentAlignment="Stretch" />
                             </Border>
                             <Border Style="{StaticResource PanelCard}" Padding="14,8" Margin="0,0,0,7">
                                 <StackPanel>
@@ -2909,7 +3117,7 @@
                                         <Slider x:Name="CsArmAngleSlider" Minimum="30" Maximum="45" SmallChange="0.5" TickFrequency="0.5" IsSnapToTickEnabled="True" FocusVisualStyle="{x:Null}"
                                                 Value="{Binding CsArmAngleDeg, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                     </DockPanel>
-                                    <TextBlock Text="{Binding CsAngleSemanticText}" Style="{StaticResource CardNote}" />
+                                    <TextBlock Text="{Binding CsAngleSemanticText}" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" Style="{StaticResource CardNote}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource PanelCard}" Padding="14,8" Margin="0,0,0,7">
@@ -2924,7 +3132,7 @@
                                                     <Setter Property="BorderBrush" Value="#DFE7F0" />
                                                     <Setter Property="FontSize" Value="12" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsAllSteelPresetActive}" Value="True">
+                                                        <DataTrigger Binding="{Binding CsSteelPreset}" Value="True">
                                                             <Setter Property="Background" Value="#E0F0FF" />
                                                             <Setter Property="Foreground" Value="#07568E" />
                                                             <Setter Property="BorderBrush" Value="#73ACD7" />
@@ -2942,7 +3150,7 @@
                                                     <Setter Property="BorderBrush" Value="#DFE7F0" />
                                                     <Setter Property="FontSize" Value="12" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsSteelTrussAlDeckPresetActive}" Value="True">
+                                                        <DataTrigger Binding="{Binding CsMixedPreset}" Value="True">
                                                             <Setter Property="Background" Value="#E0F0FF" />
                                                             <Setter Property="Foreground" Value="#07568E" />
                                                             <Setter Property="BorderBrush" Value="#73ACD7" />
@@ -2960,7 +3168,7 @@
                                                     <Setter Property="BorderBrush" Value="#DFE7F0" />
                                                     <Setter Property="FontSize" Value="12" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsAlTrussSteelPortalPresetActive}" Value="True">
+                                                        <DataTrigger Binding="{Binding CsAluminiumTrussPreset}" Value="True">
                                                             <Setter Property="Background" Value="#E0F0FF" />
                                                             <Setter Property="Foreground" Value="#07568E" />
                                                             <Setter Property="BorderBrush" Value="#73ACD7" />
@@ -2971,7 +3179,8 @@
                                             </Button.Style>
                                         </Button>
                                     </UniformGrid>
-                                    <UniformGrid Columns="2">
+                                    <TextBlock Text="{Binding CsMaterialSummary}" Style="{StaticResource CardNote}" Visibility="{Binding IsConciseDecisionMode, Converter={StaticResource BoolToVis}}" />
+                                    <UniformGrid Columns="2" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                         <StackPanel Margin="2,3,4,4">
                                             <TextBlock Text="主桁架与端塔" Style="{StaticResource CardNote}" Margin="0,0,0,3" />
                                             <ComboBox Style="{StaticResource ModernComboBoxStyle}" ItemsSource="{Binding TrussMaterialOptions}" DisplayMemberPath="Code" SelectedValuePath="Code"
@@ -2997,7 +3206,7 @@
                                                       ToolTip="{Binding SelectedItem.DisplayName, RelativeSource={RelativeSource Self}}" />
                                         </StackPanel>
                                     </UniformGrid>
-                                    <DockPanel Margin="0,3,0,0">
+                                    <DockPanel Margin="0,3,0,0" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                         <Button DockPanel.Dock="Right" Command="{Binding ApplyCustomZoneMaterialsCommand}" Content="应用四部位" Padding="9,5" Margin="6,0,0,0" />
                                         <Expander Header="自定义材料与校验" Style="{StaticResource Disclosure}" x:Name="CustomMaterialsDetails" />
                                     </DockPanel>
@@ -3197,12 +3406,12 @@
                             </Border>
                             <Border Style="{StaticResource PanelCard}" Padding="14,8" Margin="0,0,0,7">
                                 <StackPanel>
-                                    <DockPanel Margin="0,0,0,8">
+                                    <DockPanel Margin="0,0,0,8" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                         <Button DockPanel.Dock="Right" Content="GB/T 6728 现货圆整" FontSize="12" Padding="8,5"
                                                 Command="{Binding SnapSectionToStockCommand}" Foreground="#075C8F" Background="#EEF8FF" BorderBrush="#C2DFF3" />
                                         <TextBlock Style="{StaticResource CardTitle}" Text="规格微调 · mm" VerticalAlignment="Center" Margin="0" />
                                     </DockPanel>
-                                    <UniformGrid Columns="5">
+                                    <UniformGrid Columns="5" x:Name="CsExpertSectionFields" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}">
                                         <StackPanel Margin="0,0,6,6">
                                             <TextBlock Text="主弦 B" Style="{StaticResource CardNote}" />
                                             <TextBox Text="{Binding CsChordB, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}" Style="{StaticResource Editor}" />
@@ -4908,6 +5117,12 @@
                                                     <Button Content="应用到当前断面" Command="{Binding ApplySectionDraftCommand}"
                                                             Style="{StaticResource PrimaryButtonStyle}" />
                                                     <TextBlock Text="{Binding CsDraftMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#174F75" Margin="3,6,3,2" />
+                                                    <CheckBox Margin="3,7,3,3" VerticalContentAlignment="Center"
+                                                              IsChecked="{Binding AutoOpenAnsysGuiAfterSolve, Mode=TwoWay}"
+                                                              ToolTip="启用后跳过缓存，整车求解成功时用 ANSYS 打开本轮 truss_case.db。">
+                                                        <TextBlock Text="整车实算后自动打开 APDL 界面" TextWrapping="Wrap"
+                                                                   Foreground="#174F75" FontSize="12" />
+                                                    </CheckBox>
                                                     <TextBlock Text="以下操作仅用于原整车母型草稿，变节数复核请进入第 ③ 步。"
                                                                TextWrapping="Wrap" FontSize="12" Foreground="#78400B" Margin="3,4" />
                                                 </StackPanel>
@@ -4974,6 +5189,22 @@
                         </StackPanel>
 
                         <StackPanel x:Name="SimulationStep" Visibility="{Binding IsCanvasSimulation, Converter={StaticResource BoolToVis}}">
+                            <Border x:Name="CsEstimateStep3" CornerRadius="8" Background="#FFF6E5" Padding="12,8" Margin="0,0,0,8"
+                                    Visibility="{Binding CsEstimatedReference, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding CsEstimatedWarning}" TextWrapping="Wrap" Foreground="#884512" FontWeight="SemiBold" />
+                            </Border>
+                            <Border x:Name="PiGpStep3Card" Style="{StaticResource PanelCard}" Padding="14,9" Margin="0,0,0,7">
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CleanScreenTemplate}" HorizontalContentAlignment="Stretch" />
+                            </Border>
+                            <Border x:Name="CsExpertGuard" Style="{StaticResource PanelCard}" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" Padding="14,10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="预算与锁定条件" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                                    <Border Background="{Binding CsBudgetLockBgHex}" BorderBrush="{Binding CsBudgetLockBorderHex}" BorderThickness="1" CornerRadius="6" Padding="10,7">
+                                        <TextBlock Text="{Binding CsBudgetLockStatus}" FontSize="12.5" Foreground="{Binding CsBudgetLockFgHex}" TextWrapping="Wrap" />
+                                    </Border>
+                                    <TextBlock Text="{Binding CsGuardDetails}" Style="{StaticResource CardNote}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
                             <Border Background="#FFF1F7FC" BorderBrush="#FFC5DCEC" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,9"
                                     Visibility="{Binding IsCrossSectionBusy, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
@@ -4987,7 +5218,7 @@
                                     <TextBlock Text="{Binding CsSectionSpecLine}" Style="{StaticResource CardNote}" />
                                     <TextBlock Text="{Binding CsEvidenceScope}" Style="{StaticResource CardNote}" Margin="0,4,0,12" />
                                     <StackPanel IsEnabled="{Binding IsCrossSectionIdle}">
-                                        <Button Content="ANSYS 变节数实算" Command="{Binding RunCrossSectionApdlCommand}" Style="{StaticResource PrimaryButtonStyle}" Height="38" />
+                                        <Button Content="ANSYS 变节数实算" Command="{Binding RunCrossSectionApdlCommand}" IsEnabled="{Binding CsCanRunSectionAnalysis}" Style="{StaticResource PrimaryButtonStyle}" Height="38" />
                                         <UniformGrid Columns="2" Margin="0,8,0,0">
                                             <Button x:Name="CrossLayerRepairButton" Content="跨层归因与修正" Command="{Binding RunCrossLayerRepairCommand}" IsEnabled="{Binding CsCanRunCrossLayerRepair}" Height="36" Margin="0,0,4,0" />
                                             <Button x:Name="CadRebuildButton" Content="重建当前三维副本" Command="{Binding RunCrossSectionCadRebuildCommand}" IsEnabled="{Binding CsCanRunCadRebuild}" Height="36" Margin="4,0,0,0" />
@@ -5017,28 +5248,11 @@
                             </Border>
                             <Border Style="{StaticResource PanelCard}">
                                 <StackPanel>
-                                    <TextBlock Text="代理模型可信度门控（基于已校验实算库）" Style="{StaticResource CardTitle}" />
-                                    <UniformGrid Columns="3" Margin="0,0,0,9">
-                                        <Border Padding="5,7" CornerRadius="7" Background="#E6F8F0" Margin="0,0,4,0">
-                                            <TextBlock Text="域内 · 高置信" Foreground="#087154" FontSize="12" HorizontalAlignment="Center" />
-                                        </Border>
-                                        <Border Padding="5,7" CornerRadius="7" Background="#FFF6DC" Margin="3,0">
-                                            <TextBlock Text="边界 · 主动复核" Foreground="#92500E" FontSize="12" HorizontalAlignment="Center" />
-                                        </Border>
-                                        <Border Padding="5,7" CornerRadius="7" Background="#FFF0EE" Margin="4,0,0,0">
-                                            <TextBlock Text="域外 · 拒绝代理" Foreground="#B42318" FontSize="12" HorizontalAlignment="Center" />
-                                        </Border>
-                                    </UniformGrid>
-                                    <Border Background="{Binding CsOodGateBgHex}" BorderBrush="{Binding CsOodGateBorderHex}" BorderThickness="1" CornerRadius="6" Padding="11,10" Margin="0,0,0,7">
-                                        <TextBlock Text="{Binding CsOodGateStatus}" FontSize="12.5" Foreground="{Binding CsOodGateFgHex}" TextWrapping="Wrap" />
-                                    </Border>
-                                    <Border Background="{Binding CsBudgetLockBgHex}" BorderBrush="{Binding CsBudgetLockBorderHex}" BorderThickness="1" CornerRadius="6" Padding="11,10" Margin="0,0,0,7">
-                                        <TextBlock Text="{Binding CsBudgetLockStatus}" FontSize="12.5" Foreground="{Binding CsBudgetLockFgHex}" TextWrapping="Wrap" />
-                                    </Border>
+                                    <TextBlock Text="当前验证范围" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{Binding CsOodGateStatus}" Visibility="{Binding IsExpertReviewMode, Converter={StaticResource BoolToVis}}" FontSize="12.5" Foreground="{Binding CsOodGateFgHex}" TextWrapping="Wrap" Margin="0,0,0,7" />
                                     <Border Background="{Binding CsAcceptanceTierBgHex}" BorderBrush="{Binding CsAcceptanceTierBorderHex}" BorderThickness="1" CornerRadius="6" Padding="11,10" Margin="0,0,0,7">
                                         <TextBlock Text="{Binding CsAcceptanceDisplay}" FontSize="12.5" Foreground="{Binding CsAcceptanceTierFgHex}" TextWrapping="Wrap" />
                                     </Border>
-                                    <TextBlock Text="代理预测仅供预筛。没有独立证据时，不判定为已验证。" Style="{StaticResource CardNote}" Margin="0,5,0,0" />
                                 </StackPanel>
                             </Border>
                             <UniformGrid Columns="2">
@@ -5052,7 +5266,7 @@
                                 <StackPanel>
                                     <TextBlock Text="六类工程知识库" Style="{StaticResource CardTitle}" />
                                     <TextBlock Text="{Binding CsKnowledgeStock}" Foreground="#095D82" FontWeight="SemiBold" FontSize="16" />
-                                    <TextBlock Text="内置存量与本轮命中分列。展开首条命中可查看摘要和来源。" Style="{StaticResource CardNote}" Margin="0,6,0,10" />
+                                    <TextBlock Text="展开查看首条命中摘要，切换专家模式可核对来源。" Style="{StaticResource CardNote}" Margin="0,6,0,10" />
                                     <ItemsControl ItemsSource="{Binding CsKnowledgeRows}" x:Name="KnowledgeHits">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -5078,7 +5292,7 @@
                                                             </Border.Style>
                                                             <TextBlock Text="{Binding Hits, StringFormat='命中 {0}'}" HorizontalAlignment="Center" FontSize="11.5" />
                                                         </Border>
-                                                        <Expander Grid.Column="2" Header="{Binding Title}"
+                                                        <Expander x:Name="CsKnowledgeEvidence" Grid.Column="2" Header="{Binding Title}"
                                                           IsEnabled="{Binding HasEvidence}" VerticalAlignment="Center"
                                                           Style="{StaticResource Disclosure}">
                                                     <Expander.HeaderTemplate>
@@ -5086,7 +5300,11 @@
                                                             <TextBlock Text="{Binding}" Foreground="#345675" FontSize="12.5" MaxWidth="260" TextWrapping="Wrap" />
                                                         </DataTemplate>
                                                     </Expander.HeaderTemplate>
-                                                    <TextBlock Text="{Binding Evidence}" Style="{StaticResource CardNote}" FontSize="12" Margin="4,6,0,2" />
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Excerpt}" Style="{StaticResource CardNote}" FontSize="12" Margin="4,6,0,2" />
+                                                        <TextBlock x:Name="CsKnowledgeProvenance" Text="{Binding Provenance}" Style="{StaticResource CardNote}" FontSize="11.5" Margin="4,4,0,2"
+                                                            Visibility="{Binding DataContext.IsExpertReviewMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
                                                 </Expander>
                                                     </Grid>
                                                 </Border>
@@ -5096,7 +5314,7 @@
                                     <Border Padding="10,9" Background="#FFF8E9" CornerRadius="9" Margin="0,8,0,0">
                                         <StackPanel>
                                             <TextBlock Text="{Binding CsWebStatus}" Foreground="#96520E" FontWeight="SemiBold" FontSize="12.5" />
-                                            <TextBlock Text="本地优先，未命中自动联网并标橙提示。公开资料须另行核实。" Style="{StaticResource CardNote}" Foreground="#88470D" FontSize="12" Margin="0,3,0,0" />
+                                            <TextBlock Text="优先查本地资料。联网补充会单独标注，请核对原文。" Style="{StaticResource CardNote}" Foreground="#88470D" FontSize="12" Margin="0,3,0,0" />
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>

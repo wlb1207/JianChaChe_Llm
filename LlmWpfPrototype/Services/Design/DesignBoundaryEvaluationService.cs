@@ -266,11 +266,11 @@ public static class DesignBoundaryEvaluationService
 
         var modelLinkageSummary = string.Join("；", linkageParts);
 
-        // 4. Simulation verification redlines anchored to THIS 7.35 m cantilever vehicle (steel or aluminum adaptive)
+        // 4. Simulation verification redlines anchored to THIS 7.348 m cantilever vehicle (steel or aluminum adaptive)
         var cantDivisor = isAluminum ? 250m : jtt1430.SteelCantileverDeflectionDivisor;
         var midDivisor = isAluminum ? 500m : jtt1430.SteelMidspanDeflectionDivisor;
-        var cantileverLimitJtt = Math.Round(vehicle.CantileverLengthMm / cantDivisor, 1, MidpointRounding.AwayFromZero);
-        var cantileverLimit3811 = Math.Round(vehicle.CantileverLengthMm / gb3811.CantileverDeflectionDivisor, 1, MidpointRounding.AwayFromZero);
+        var cantileverLimitJtt = vehicle.CantileverLengthMm / cantDivisor;
+        var cantileverLimit3811 = vehicle.CantileverLengthMm / gb3811.CantileverDeflectionDivisor;
         var midspanLimitJtt = Math.Round(vehicle.GantryRailCenterSpacingMm / midDivisor, 1, MidpointRounding.AwayFromZero);
         var allowableComboA = activeMaterial is not null
             ? (decimal)activeMaterial.ConservativeComboAMpa
@@ -288,9 +288,9 @@ public static class DesignBoundaryEvaluationService
         var roleFocus = memberRole switch
         {
             DesignBoundaryMemberRole.UpperChord =>
-                $"上弦杆在 {vehicle.CantileverLengthMm / 1000m:0.00} m 斜桁架悬臂段以受拉为主（门架支座与折线法兰处兼受弯），重点核对受拉长细比 ≤{gb3811.ChordTensionMaxSlenderness}（受压区 ≤{gb3811.ChordCompressionMaxSlenderness}，{gb3811.StandardCode} 表28）与节点焊缝疲劳",
+                $"上弦杆在 {vehicle.CantileverLengthMm / 1000m:0.000} m 斜桁架悬臂段以受拉为主（门架支座与折线法兰处兼受弯），重点核对受拉长细比 ≤{gb3811.ChordTensionMaxSlenderness}（受压区 ≤{gb3811.ChordCompressionMaxSlenderness}，{gb3811.StandardCode} 表28）与节点焊缝疲劳",
             DesignBoundaryMemberRole.LowerChord =>
-                $"下弦杆在 {vehicle.CantileverLengthMm / 1000m:0.00} m 斜桁架悬臂段以受压为主，重点核对受压长细比 ≤{gb3811.ChordCompressionMaxSlenderness}（{gb3811.StandardCode} 表28 / {gb50017.StandardCode} 表7.4.6）与压弯整体/局部屈曲稳定",
+                $"下弦杆在 {vehicle.CantileverLengthMm / 1000m:0.000} m 斜桁架悬臂段以受压为主，重点核对受压长细比 ≤{gb3811.ChordCompressionMaxSlenderness}（{gb3811.StandardCode} 表28 / {gb50017.StandardCode} 表7.4.6）与压弯整体/局部屈曲稳定",
             _ =>
                 $"主弦杆须按 {gb3811.StandardCode} 表28 复核受压长细比 ≤{gb3811.ChordCompressionMaxSlenderness}、受拉 ≤{gb3811.ChordTensionMaxSlenderness}（斜桁架上弦受拉、下弦受压）"
         };
@@ -299,7 +299,7 @@ public static class DesignBoundaryEvaluationService
             ? $"{matCode} 焊态热影响区 HAZ 许用应力（GB 50429—2007：组合A {nominalComboA:0.#} MPa / 组合B {nominalComboB:0.#} MPa）"
             : $"{matCode} 静强度许用应力（{gb3811.StandardCode} 表22 屈服比值：组合A {nominalComboA:0.#} MPa / 组合B {nominalComboB:0.#} MPa；按式28高强钢屈强比保守修正值：组合A {allowableComboA:0.#} MPa / 组合B {allowableComboB:0.#} MPa）";
         var simulationChecklistSummary =
-            $"{roleFocus}；后续 ANSYS APDL 仿真必复核：① {vehicle.CantileverLengthMm / 1000m:0.00} m 悬臂端静挠度 ≤{cantileverLimitJtt:0.#} mm（{jtt1430.StandardCode} 表3 L'/{cantDivisor:0}，{(isAluminum ? "铝合金悬臂口径" : $"严于 {gb3811.StandardCode} L₁/350≈{cantileverLimit3811:0.#} mm")}）及 {vehicle.GantryRailCenterSpacingMm / 1000m:0.00} m 跨中挠度 ≤{midspanLimitJtt:0.#} mm（L/{midDivisor:0}）；② {strengthCheckPhrase}；③ {jtt1430.StandardCode} 附录A {jtt1430.DynamicTestLoadFactor:0.##} 倍动载与 {jtt1430.StaticCapacityTestLoadFactor:0.##} 倍静载承载工况（卸载无残余变形）。";
+            $"{roleFocus}；后续 ANSYS APDL 仿真必复核：① {vehicle.CantileverLengthMm / 1000m:0.000} m 悬臂端静挠度 ≤{cantileverLimitJtt:0.00} mm（{jtt1430.StandardCode} 表3 L'/{cantDivisor:0}，{(isAluminum ? "铝合金悬臂口径" : $"严于 {gb3811.StandardCode} L₁/350≈{cantileverLimit3811:0.00} mm")}）及 {vehicle.GantryRailCenterSpacingMm / 1000m:0.00} m 跨中挠度 ≤{midspanLimitJtt:0.#} mm（L/{midDivisor:0}）；② {strengthCheckPhrase}；③ {jtt1430.StandardCode} 附录A {jtt1430.DynamicTestLoadFactor:0.##} 倍动载与 {jtt1430.StaticCapacityTestLoadFactor:0.##} 倍静载承载工况（卸载无残余变形）。";
 
         // 5. GB/T 6728-2025 standard hollow section catalog + rounded-corner mechanics + Table B.1 wall tolerance
         var rounded = GbT6728SectionCatalogService.Evaluate(widthMm, heightMm, thicknessMm);

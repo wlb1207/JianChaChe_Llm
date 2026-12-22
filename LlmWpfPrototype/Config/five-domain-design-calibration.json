@@ -37,8 +37,8 @@
     "lc4StaticStressMpa": 94.68,
     "lc4EtaPct": 32.53,
     "lc5LiveDeflectionMm": 2.343,
-    "cantileverDeflectionLimitGbt3811Mm": 21.0,
-    "cantileverLiveDeflectionLimitJtt1430Mm": 18.375,
+    "cantileverDeflectionLimitGbt3811Mm": 20.994285714285713,
+    "cantileverLiveDeflectionLimitJtt1430Mm": 18.37,
     "allowableComboAMpa": 239.9,
     "allowableComboBMpa": 264.9,
     "allowableComboCMpa": 291.0
@@ -147,7 +147,7 @@
     "steelBlockedThicknessMm": 3.0,
     "steel4p0mmStressRangeMpa": "120~175",
     "steel3p5mmStressRangeMpa": "157~229",
-    "steel3p0mmStressRangeMpa": "214~311（简支超239.9 MPa许用值且局部挠度达5.5~11.3 mm）",
+    "steel3p0mmStressRangeMpa": "214~311",
     "al5052_5p0mmStressRangeMpa": "77~112（满足铝板许用120 MPa且较钢板减重620 kg）"
   },
   "efficiencyMatrix": [
@@ -397,7 +397,7 @@
       "lc4StaticStressMpa": 113.3,
       "lc4EtaPct": 38.94,
       "lc5LiveDeflectionMm": 3.148,
-      "engineeringNotes": "仅减重348.3 kg（-6.23%），但LC1挠度恶化+27.7%至14.11 mm，LC2风载挠度升至19.16 mm逼近21 mm限值。"
+      "engineeringNotes": "弦杆缩截面对照样本，仅用于同条件对比。当前方案须单独核对截面惯性矩、受压稳定和悬臂挠度。"
     },
     {
       "tag": "S02_OURS_TIP_G4T4_P35",
@@ -487,7 +487,7 @@
       "lc4StaticStressMpa": 96.13,
       "lc4EtaPct": 33.04,
       "lc5LiveDeflectionMm": 2.801,
-      "engineeringNotes": "减重高达 1,244.4 kg（-22.27%，传统方案的 3.57 倍），满载应力（84.9 MPa）与挠度（10.76 mm）反而全面优于原厂 5.59 吨基准车！"
+      "engineeringNotes": "减重高达 1,244.4 kg（-22.27%，传统方案的 3.57 倍），满载应力（84.9 MPa）与挠度（10.76 mm）反而全面优于平台 5.59 吨钢制基准车！"
     },
     {
       "tag": "S05_OURS_STIFF_LIGHT",
@@ -522,7 +522,7 @@
     {
       "tag": "S06_BASE_LOAD_2400KG",
       "title": "基准车直接承载 2400 kg (+50%活载) 对比",
-      "specSummary": "原厂结构不改，仅将额定分散活载由 1600 kg 提升至 2400 kg（1.5倍静载 3600 kg）",
+      "specSummary": "平台钢制基准结构不改，仅将额定分散活载由 1600 kg 提升至 2400 kg（1.5倍静载 3600 kg）",
       "domainSpecs": {
         "G1": "70×70×5",
         "G2": "70×70×5",
@@ -577,7 +577,7 @@
       "lc4StaticStressMpa": 94.8,
       "lc4EtaPct": 32.58,
       "lc5LiveDeflectionMm": 2.903,
-      "engineeringNotes": "仅净增重 44.6 kg（+0.80%）即换取 +800 kg 额定承载升级（18:1 载荷质量增益），2400 kg 满载挠度（9.94 mm）与应力（82.6 MPa）均优于原车 1600 kg 基准。"
+      "engineeringNotes": "仅净增重 44.6 kg（+0.80%）即换取 +800 kg 额定承载升级（18:1 载荷质量增益），2400 kg 满载挠度（9.94 mm）与应力（82.6 MPa）均优于平台钢制母型 1600 kg 基准。"
     },
     {
       "tag": "S08_OURS_SEVERE_CORR_T6",

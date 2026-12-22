@@ -24,7 +24,9 @@ public sealed record FiveDomainVerificationRequest(
     string FatigueWorkClass = "E4",
     string ScenarioMappingNote = "",
     bool IncludeShellContours = true,
-    bool BypassFingerprintCache = false);
+    bool BypassFingerprintCache = false,
+    bool ForceRecompute = false,
+    bool AutoOpenAnsysGuiAfterSolve = false);
 
 public sealed record ShellLc7ZoneAuditResult(
     bool HasShellModel,
@@ -133,6 +135,30 @@ public sealed record FiveDomainVerificationReport(
     // Local operational status only. Never include paths or storage metadata
     // in the persisted mechanical data or the model's engineering context.
     internal string ArchiveNote { get; init; } = "";
+    internal const string CacheTrace = "命中 SQLite 参数指纹缓存";
+    public DateTimeOffset? StartedAt { get; init; }
+    public DateTimeOffset? CompletedAt { get; init; }
+    public bool IsFromCache { get; init; }
+    public DateTimeOffset? OriginalRunTimestamp { get; init; }
+    public double? PlotLc2UsumMaxMm { get; init; }
+    public double? PlotLc2SeqvMaxMpa { get; init; }
+    public double? PlotFatigueSeqvMaxMpa { get; init; }
+    public double? PlotLc7SeqvMaxMpa { get; init; }
+
+    // PLNSOL SMX and the engineering check can use different result sets and components.
+    // For old cases without a plot readback avoid presenting a check value as the legend peak.
+    public string DisplacementCaption() => PlotLc2UsumMaxMm is { } u
+        ? $"LC2_3D合位移云图（USUM={u:0.00}mm·竖向挠度{Lc2DeflectionMm:0.00}mm）.png"
+        : $"LC2_3D合位移云图（USUM·竖向挠度{Lc2DeflectionMm:0.00}mm）.png";
+
+    public string StressCaption()
+    {
+        const string title = "LC2_3D主桁架等效应力云图";
+        if (PlotLc2SeqvMaxMpa is not { } peak) return title + ".png";
+        return $"{peak:0.00}" == $"{Lc2StressMpa:0.00}"
+            ? $"{title}（{peak:0.00}MPa）.png"
+            : $"{title}（峰值{peak:0.00}MPa·主控{Lc2StressMpa:0.00}MPa）.png";
+    }
 
     public FiveDomainSimulationRecord ToPersistedRecord(
         string? contourDisplacementRelPath = null,
@@ -176,7 +202,11 @@ public sealed record FiveDomainVerificationReport(
             ScenarioTag = ScenarioTag,
             ParamFingerprint = effectiveFp,
             TemplateSha256 = effectiveTpl,
-            ExecutedAt = DateTime.Now,
+            StartedAt = StartedAt, CompletedAt = CompletedAt, IsFromCache = IsFromCache,
+            OriginalRunTimestamp = OriginalRunTimestamp,
+            ExecutedAt = (OriginalRunTimestamp ?? CompletedAt)?.LocalDateTime ?? DateTime.Now,
+            PlotLc2UsumMaxMm = PlotLc2UsumMaxMm, PlotLc2SeqvMaxMpa = PlotLc2SeqvMaxMpa,
+            PlotFatigueSeqvMaxMpa = PlotFatigueSeqvMaxMpa, PlotLc7SeqvMaxMpa = PlotLc7SeqvMaxMpa,
             ElapsedMs = ElapsedMs,
             Succeeded = Succeeded,
             Parameters = FiveDomainStateRecord.FromParameterTarget(
@@ -308,17 +338,28 @@ public sealed record FiveDomainVerificationReport(
 
         sb.AppendLine($"### {verdictIcon} 本地 ANSYS 18.0 整车多工况实算复核回执 · {SchemeLabel}");
         sb.AppendLine();
-        if (!string.IsNullOrWhiteSpace(ScenarioMappingNote))
+        if (IsFromCache)
         {
-            sb.AppendLine($"- {ScenarioMappingNote}");
+            var original = OriginalRunTimestamp?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "未记录";
+            sb.AppendLine($"**命中经验库历史实算缓存 · 原实算时间 {original}**（本轮未启动求解器）");
         }
+        else if (StartedAt is { } start && CompletedAt is { } end)
+        {
+            var finish = end.ToLocalTime().ToString(start.LocalDateTime.Date == end.LocalDateTime.Date ? "HH:mm:ss" : "yyyy-MM-dd HH:mm:ss");
+            sb.AppendLine($"**实时本机新算 · {start.ToLocalTime():yyyy-MM-dd HH:mm:ss} → {finish}（耗时 {ElapsedMs / 1000.0:0.0} s）**");
+        }
+        sb.AppendLine();
+        var scenarioNote = IsFromCache && ScenarioMappingNote.StartsWith(CacheTrace, StringComparison.Ordinal)
+            ? ScenarioMappingNote[CacheTrace.Length..].TrimStart() : ScenarioMappingNote;
+        if (!string.IsNullOrWhiteSpace(scenarioNote))
+            sb.AppendLine($"- {scenarioNote}");
         var stressMarginB = Math.Max(0.0, 100.0 - Lc2EtaPct);
         var deflMarginB = Math.Max(0.0, (matVal.CantileverTotalDeflectionLimitMm - Lc2DeflectionMm) / Math.Max(1.0, matVal.CantileverTotalDeflectionLimitMm) * 100.0);
         var weightPlain = DeltaMassKg < -0.5
-            ? $"较原车母型净减重 **{Math.Abs(DeltaMassKg):0.0} kg**（轻了 {Math.Abs(DeltaMassPct):0.0}%）"
+            ? $"较平台钢制母型净减重 **{Math.Abs(DeltaMassKg):0.0} kg**（轻了 {Math.Abs(DeltaMassPct):0.0}%）"
             : DeltaMassKg > 0.5
-                ? $"较原车母型增重 **{DeltaMassKg:0.0} kg**（重了 {DeltaMassPct:0.0}%）"
-                : "与原车母型重量一致";
+                ? $"较平台钢制母型增重 **{DeltaMassKg:0.0} kg**（重了 {DeltaMassPct:0.0}%）"
+                : "与平台钢制母型重量一致";
         var domainPairs = new (string Name, double Stress)[]
         {
             ("G1 上弦主梁", Lc2G1StressMpa),
@@ -335,7 +376,7 @@ public sealed record FiveDomainVerificationReport(
                 ? $"7级强风（{t.WindPressurePa:0} Pa）"
                 : $"6级风（{t.WindPressurePa:0} Pa）";
         sb.AppendLine($"- 📌 **白话决策速读**：下挂车体重 **{MassTotalKg:0.0} kg**（{weightPlain}）；在最严酷的「单侧偏载+{windLabel}」考验下，主结构{(CompliancePassed ? $"**全部过关**（还剩 **{stressMarginB:0}%** 强度安全余量、**{deflMarginB:0}%** 抗下垂刚度余量）" : "**存在超限项需调整**")}；受力最紧部位为 **{tightestDom.Name}**（{tightestDom.Stress:0.0} MPa），最富余部位为 **{slackestDom.Name}**（仅 {slackestDom.Stress:0.0} MPa）。");
-        sb.AppendLine($"- **算例编号**：`{CaseLabel}`（独立隔离求解，0 报错，实算耗时 **{ElapsedMs / 1000.0:0.0} s**，BC3 左固定铰支+右滚动铰支，ESIZE=150 mm）");
+        sb.AppendLine($"- **算例编号**：`{CaseLabel}`（BC3 左固定铰支+右滚动铰支，ESIZE=150 mm）");
         sb.AppendLine($"- **整车实算规格**：{state.CompactSummary} · 额定活载 **{t.RatedLiveLoadKg:0} kg** · 工作风压 **{windLabel}**");
         sb.AppendLine($"- **分部位材料配置**：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(state)}");
         sb.AppendLine($"- **实算悬挂总重**：**{MassTotalKg:0.0} kg**（{(trussMat.IsAluminum ? "铝桁架本体" : "钢结构")} {MassSteelKg:0.0} kg + 走道板 {MassPlateKg:0.0} kg，相对基准 5587.6 kg 变化 **{dmSign}{DeltaMassKg:0.0} kg / {dmSign}{DeltaMassPct:0.00}%**）");
@@ -350,7 +391,7 @@ public sealed record FiveDomainVerificationReport(
         var totalLimitTag = trussMat.IsAluminum ? "JT/T 1430 铝桁架" : "GB/T 3811";
         sb.AppendLine($"| 受力场景（通俗说明 · 国标工况代号） | 主结构最大应力 (MPa) | 许用上限与已用比例 | 悬臂下垂挠度 (mm) | {windLabel}横向侧摆 / 红线校核 |");
         sb.AppendLine("| :--- | :---: | :---: | :---: | :---: |");
-        sb.AppendLine($"| **常规对称满载（LC1 组合A 额定满载）** | {Lc1StressMpa:0.0} | {trussMat.AllowableComboAMpa:0.0} MPa（η={Lc1EtaPct:0.0}%） | **{Lc1DeflectionMm:0.00}** | ≤ {matVal.CantileverTotalDeflectionLimitMm:0.0} mm（{totalLimitTag}） |");
+        sb.AppendLine($"| **常规对称满载（LC1 组合A 额定满载）** | {Lc1StressMpa:0.0} | {trussMat.AllowableComboAMpa:0.0} MPa（η={Lc1EtaPct:0.0}%） | **{Lc1DeflectionMm:0.00}** | ≤ {matVal.CantileverTotalDeflectionLimitMm:0.00} mm（{totalLimitTag}） |");
         sb.AppendLine($"| **偏载+横风最不利（LC2 组合B 偏载+{windLabel}）** | {Lc2StressMpa:0.0} | {trussMat.AllowableComboBMpa:0.0} MPa（η={Lc2EtaPct:0.0}%） | **{Lc2DeflectionMm:0.00}** | 侧摆 **{Lc2WindSwayMm:0.00} mm** |");
         sb.AppendLine($"| **超载行走验收（LC3 1.25× 动载试验）** | {Lc3StressMpa:0.0} | {trussMat.AllowableComboBMpa:0.0} MPa | {Lc3DeflectionMm:0.00} | 动载响应平稳 |");
         sb.AppendLine($"| **超载静压验收（LC4 1.50× 静载试验）** | {Lc4StressMpa:0.0} | {trussMat.AllowableComboCMpa:0.0} MPa（η={Lc4EtaPct:0.0}%） | {Lc4DeflectionMm:0.00} | 无屈服失稳 |");
@@ -442,16 +483,16 @@ public sealed record FiveDomainVerificationReport(
             if (!string.IsNullOrWhiteSpace(ContourDisplacementSourcePath) || !string.IsNullOrWhiteSpace(ContourStressSourcePath))
                 contourKinds.Add("LC2 全彩 3D 位移与等效应力云图");
             if (!string.IsNullOrWhiteSpace(ContourFatigueSourcePath))
-                contourKinds.Add("LC6⇄LC1 疲劳循环应力幅 3D 云图");
+                contourKinds.Add("LC5 疲劳工况等效应力云图（LC1−LC6）");
             if (!string.IsNullOrWhiteSpace(ContourModalSourcePath))
                 contourKinds.Add(!string.IsNullOrWhiteSpace(ContourModal2SourcePath) ? "前 1~3 阶 3D 模态振型云图" : "第 1 阶 3D 模态振型云图");
             sb.AppendLine();
-            sb.AppendLine($"- **真实 3D 有限元云图**：已由本机 ANSYS 18.0 渲染本轮 {string.Join("、", contourKinds)}（附于下方，点击可高清缩放预览，导出 Word 计算书时将自动嵌入）。");
+            sb.AppendLine($"- **真实 3D 有限元云图**：{(IsFromCache ? "复用历史 ANSYS 18.0 云图" : "本机 ANSYS 18.0 已渲染")} · {string.Join("、", contourKinds)}（附于下方，点击可高清缩放预览，导出 Word 计算书时将自动嵌入）。");
         }
         sb.AppendLine();
         if (CompliancePassed)
         {
-            sb.Append("本轮实算尚未修改三维模型。您可以直接点击下方按钮一键同步写入 SolidWorks、在 ANSYS GUI 中交互查看 `.db` 云图，或导出当前方案完整 APDL 命令流。");
+            sb.Append("本次未修改三维模型。可通过下方按钮同步到 SolidWorks、在 ANSYS GUI 中查看云图，或导出完整 APDL 命令流。");
         }
         else if (AutoDiagnosis?.SuggestedNextTarget is not null)
         {
@@ -498,8 +539,6 @@ public static class FiveDomainApdlVerificationService
     private const double AllowableComboAMpa = 239.9;
     private const double AllowableComboBMpa = 264.9;
     private const double AllowableComboCMpa = 291.0;
-    private const double LimitGbt3811DeflectionMm = 21.0;
-    private const double LimitJtt1430LiveDeflectionMm = 18.375;
 
     public static readonly IReadOnlyDictionary<string, string> RequiredMetricUnits =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -687,7 +726,12 @@ public static class FiveDomainApdlVerificationService
         @"@@PARAM:[A-Z][A-Z0-9_]{0,63}@@",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    private static readonly Lazy<(string ExactLine, Regex? TokenLineRegex)[]?> CachedReviewedTemplateSkeleton = new(() =>
+    private static readonly Lazy<(string ExactLine, Regex? TokenLineRegex)[]?> CachedReviewedTemplateSkeleton =
+        new(() => BuildReviewedSkeleton(false));
+    private static readonly Lazy<(string ExactLine, Regex? TokenLineRegex)[]?> CachedRuntimeSkeleton =
+        new(() => BuildReviewedSkeleton(true));
+
+    private static (string ExactLine, Regex? TokenLineRegex)[]? BuildReviewedSkeleton(bool runtime)
     {
         try
         {
@@ -700,7 +744,9 @@ public static class FiveDomainApdlVerificationService
                 return null;
             }
 
-            var lines = Encoding.Latin1.GetString(bytes).Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+            var source = Encoding.Latin1.GetString(bytes);
+            if (runtime) source = FiveDomainRuntimeDeck.Apply(source);
+            var lines = source.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
             var skeleton = new (string ExactLine, Regex? TokenLineRegex)[lines.Length];
             for (var i = 0; i < lines.Length; i++)
             {
@@ -736,11 +782,11 @@ public static class FiveDomainApdlVerificationService
         {
             return null;
         }
-    });
+    }
 
     /// <summary>
-    /// Cryptographically verifies whether a historical case directory's materialized model.dat
-    /// was generated strictly from the current ReviewedTemplateSha256 (with only numeric @@PARAM:...@@ bindings).
+    /// Accept either the historical or current complete skeleton of the sealed template.
+    /// Only numeric parameter bindings can vary within either version.
     /// </summary>
     public static bool TryVerifyCaseDirectoryMatchesReviewedTemplate(
         string? caseDirectory,
@@ -777,7 +823,8 @@ public static class FiveDomainApdlVerificationService
                 .Split('\n');
             if (actualLines.Length != skeleton.Length)
             {
-                return false;
+                skeleton = CachedRuntimeSkeleton.Value;
+                if (skeleton is null || actualLines.Length != skeleton.Length) return false;
             }
 
             for (var i = 0; i < skeleton.Length; i++)
@@ -839,6 +886,17 @@ public static class FiveDomainApdlVerificationService
         !string.IsNullOrWhiteSpace(userInput) &&
         ForceLiveAnsysMarkers.Any(m => userInput.Contains(m, StringComparison.OrdinalIgnoreCase));
 
+    private const string SolveAndOpenPattern =
+        @"(?:实算|求解|重算|仿真)(?:完成)?[\s，,、]*(?:并且?|后|再|然后|并在完成后|结束后)?\s*(?:自动)?(?:打开|启动|拉起)\s*(?:ANSYS\s*)?(?:APDL|ANSYS|GUI)(?:\s*(?:GUI|界面))?";
+
+    public static bool RequestsGuiAfterSolve(string text) =>
+        !Regex.IsMatch(text, @"不要|不必|不需要|不用打开|别打开|取消|如何|怎么|能否|[?？]|吗\s*$") &&
+        Regex.IsMatch(text, SolveAndOpenPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    internal static bool IsSimpleSolveAndOpenCommand(string text) =>
+        Regex.IsMatch(text, @"^(?:请|帮我|直接|本机|本地|\s)*" + SolveAndOpenPattern + @"[。！!\s]*$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     public static bool TryParseVerificationRequest(
         string? userInput,
         DesignProjectRecord? activeProject,
@@ -893,7 +951,8 @@ public static class FiveDomainApdlVerificationService
                    : FatigueAndModalEvaluationService.NormalizeWorkClass(projectSavedState.FatigueWorkClass)));
         var wantsColloquialSceneSim = colloquialScene.HasColloquialOverride &&
                                       (hasExecuteVerb || text.Contains("实算", StringComparison.Ordinal) || text.Contains("仿真", StringComparison.Ordinal) || text.Contains("校核", StringComparison.Ordinal) || text.Contains("复核", StringComparison.Ordinal));
-        var bypassFingerprintCache = ShouldBypassFingerprintCache(text);
+        var autoOpen = RequestsGuiAfterSolve(text);
+        var bypassFingerprintCache = autoOpen || ShouldBypassFingerprintCache(text);
         FiveDomainVerificationRequest ApplyFourDimFlags(FiveDomainVerificationRequest r) =>
             r with
             {
@@ -901,7 +960,9 @@ public static class FiveDomainApdlVerificationService
                 IncludeFatigue = true,
                 FatigueWorkClass = fatigueWorkClass,
                 ScenarioMappingNote = colloquialScene.MappingNoteMarkdown,
-                BypassFingerprintCache = bypassFingerprintCache
+                BypassFingerprintCache = bypassFingerprintCache,
+                ForceRecompute = bypassFingerprintCache,
+                AutoOpenAnsysGuiAfterSolve = autoOpen
             };
 
         var hasSchemeRef = SchemeLetterRegex.IsMatch(text) || SchemeIndexRegex.IsMatch(text) || ScenarioCodeRegex.IsMatch(text) ||
@@ -913,7 +974,7 @@ public static class FiveDomainApdlVerificationService
                            text.Contains("当前5域", StringComparison.OrdinalIgnoreCase) ||
                            text.Contains("基准车", StringComparison.Ordinal);
 
-        if (!(hasSolverCue && hasExecuteVerb) &&
+        if (!autoOpen && !(hasSolverCue && hasExecuteVerb) &&
             !wantsColloquialSceneSim &&
             !(wantsModal && (hasExecuteVerb || text.Contains("分析", StringComparison.Ordinal) || text.Contains("计算", StringComparison.Ordinal) || text.Contains("当前", StringComparison.Ordinal))) &&
             !(wantsFatigue && (hasExecuteVerb || text.Contains("分析", StringComparison.Ordinal) || text.Contains("计算", StringComparison.Ordinal) || text.Contains("校核", StringComparison.Ordinal) || text.Contains("当前", StringComparison.Ordinal))) &&
@@ -924,7 +985,7 @@ public static class FiveDomainApdlVerificationService
 
         // Do not hijack standalone APDL export / open GUI / auto-diagnosis chip commands
         if (text.Contains("导出", StringComparison.Ordinal) ||
-            text.Contains("GUI", StringComparison.OrdinalIgnoreCase) ||
+            (!autoOpen && text.Contains("GUI", StringComparison.OrdinalIgnoreCase)) ||
             text.Contains("自动修正", StringComparison.Ordinal) ||
             text.Contains("下一轮减重", StringComparison.Ordinal) ||
             text.Contains("智能调参建议", StringComparison.Ordinal))
@@ -1033,7 +1094,7 @@ public static class FiveDomainApdlVerificationService
             var baseTarget = new FiveDomainParameterTarget(70, 70, 5, 70, 70, 5, 5, 5, 5, 4.0m, 4.0m, 1.0, load);
             request = ApplyFourDimFlags(new FiveDomainVerificationRequest(
                 CaseLabel: load > 1650 ? "verify_base_2400kg" : "verify_baseline",
-                SchemeLabel: load > 1650 ? $"原车基准（{load:0} kg 活载）" : "原车母型基准（70×70×5）",
+                SchemeLabel: load > 1650 ? $"平台钢制基准（{load:0} kg 活载）" : "平台钢制母型基准（70×70×5）",
                 ScenarioTag: load > 1650 ? "S06_BASE_LOAD_2400KG" : "S00_BASELINE",
                 TargetParameters: baseTarget,
                 CorrosionLevel: corrosion,
@@ -1118,7 +1179,8 @@ public static class FiveDomainApdlVerificationService
         EngineeringDatabaseService? experienceDb = null,
         bool allowFingerprintCache = false,
         string databaseSourceKind = "ansys_live",
-        string projectId = "")
+        string projectId = "",
+        Action<string>? onProgress = null)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -1188,7 +1250,7 @@ public static class FiveDomainApdlVerificationService
 
         // Loop 1 (Fast Path): Optional deterministic SHA-256 parameter-fingerprint cache hit
         // Enforces 5-zone SHELL181 LC7 completeness AND exact/re-evaluated FatigueWorkClass parity!
-        if (allowFingerprintCache && !request.BypassFingerprintCache && activeDb is not null)
+        if (allowFingerprintCache && !request.BypassFingerprintCache && !request.ForceRecompute && !request.AutoOpenAnsysGuiAfterSolve && activeDb is not null)
         {
             var cached = activeDb.TryFindCachedSample(
                 request.TargetParameters,
@@ -1197,7 +1259,11 @@ public static class FiveDomainApdlVerificationService
                 requireModal: request.IncludeModal,
                 requireShellLc7: true,
                 recordHitIfFound: false);
+            // Recheck the current drawing limits even for a sample evaluated with the old rounded span.
             if (cached is not null &&
+                (!cached.CompliancePassed ||
+                    (Math.Max(cached.Lc1DeflectionMm, cached.Lc2DeflectionMm) <= preMatCheck.CantileverTotalDeflectionLimitMm &&
+                     cached.Lc5LiveDeflectionMm <= preMatCheck.CantileverLiveDeflectionLimitMm)) &&
                 (!request.RenderContours || Lc2ContourSet.Complete(cached.CaseDirectory, expectedPngCount)))
             {
                 var cachedLc7 = EvaluateShellLc7(cached, normPlate.AllowableComboAMpa, requireShellModel: true);
@@ -1235,6 +1301,7 @@ public static class FiveDomainApdlVerificationService
                         requireModal: request.IncludeModal,
                         requireShellLc7: true,
                         recordHitIfFound: true);
+                    onProgress?.Invoke("命中经验库历史实算缓存，正在核对云图与原实算时间。");
                     return BuildReportFromCachedSample(request, cached, cachedFatigue);
                 }
             }
@@ -1296,15 +1363,19 @@ public static class FiveDomainApdlVerificationService
                 ProtectedPaths = protectedPaths
             });
 
-            runResult = await runner.RunAsync(batchRequest, cancellationToken);
+            runResult = await runner.RunAsync(batchRequest, cancellationToken, onProgress);
         }
 
         stopwatch.Stop();
-        var verificationMs = Math.Max(0L, stopwatch.ElapsedMilliseconds - runResult.ArchiveElapsedMs);
+        var verificationMs = runResult.StartedAt is { } start && runResult.CompletedAt is { } end
+            ? Math.Max(0L, (long)(end - start).TotalMilliseconds)
+            : Math.Max(0L, stopwatch.ElapsedMilliseconds - runResult.ArchiveElapsedMs);
+        FiveDomainVerificationReport Failure(string message) => CreateFailedReport(request, verificationMs, message)
+            with { StartedAt = runResult.StartedAt, CompletedAt = runResult.CompletedAt };
 
         if (!runResult.Succeeded)
         {
-            return CreateFailedReport(request, verificationMs, runResult.Message);
+            return Failure(runResult.Message);
         }
 
         var map = runResult.Metrics.ToDictionary(m => m.Name, m => m.Value, StringComparer.OrdinalIgnoreCase);
@@ -1427,7 +1498,7 @@ public static class FiveDomainApdlVerificationService
         if (request.RenderContours && Lc2ContourSet.IsCurrent(caseDir))
         {
             if (!Lc2ContourSet.Complete(caseDir, expectedPngCount))
-                return CreateFailedReport(request, verificationMs, "云图序列缺失或数量异常，已阻止图片错位。");
+                return Failure("云图序列缺失或数量异常，已阻止图片错位。");
             int index = Lc2ContourSet.Names.Length;
             if (request.IncludeFatigue) fatiguePng = ProbePng(index++);
             if (request.IncludeShellContours)
@@ -1445,7 +1516,7 @@ public static class FiveDomainApdlVerificationService
             }
         }
         else if (request.RenderContours && customRunner is null)
-            return CreateFailedReport(request, verificationMs, "当前求解未写入云图版本标识，已阻止混用历史图片。");
+            return Failure("当前求解未写入云图版本标识，已阻止混用历史图片。");
         // Legacy test fixtures and imported runs only.
         // Dynamic deterministic PNG indexing:
         // - Unified 29-plate runs (shell_elems > 0 & IncludeShellContours):
@@ -1624,8 +1695,12 @@ public static class FiveDomainApdlVerificationService
             ContourShellMidZoomSourcePath: shellMidZoomPng,
             ContourShellHatchZoomSourcePath: shellHatchZoomPng)
         {
+            StartedAt = runResult.StartedAt,
+            CompletedAt = runResult.CompletedAt,
             ArchiveNote = runResult.ArchiveNote
         };
+
+        if (request.RenderContours) report = FiveDomainRuntimeDeck.WithPlotPeaks(report);
 
         // Loop 1 + 2: Automatically ingest real solve into SQLite experience bank + surrogate MAPE log
         if (activeDb is not null)
@@ -1691,9 +1766,12 @@ public static class FiveDomainApdlVerificationService
             s.Lc2G3StressMpa > 1 ? s.Lc2G3StressMpa : s.Lc2StressMpa);
 
         var modals = new List<double>();
-        if (s.ModalF1Hz > 0.01) modals.Add(s.ModalF1Hz);
-        if (s.ModalF2Hz > 0.01) modals.Add(s.ModalF2Hz);
-        if (s.ModalF3Hz > 0.01) modals.Add(s.ModalF3Hz);
+        if (request.IncludeModal)
+        {
+            if (s.ModalF1Hz > 0.01) modals.Add(s.ModalF1Hz);
+            if (s.ModalF2Hz > 0.01) modals.Add(s.ModalF2Hz);
+            if (s.ModalF3Hz > 0.01) modals.Add(s.ModalF3Hz);
+        }
         var modalAudit = FatigueAndModalEvaluationService.EvaluateModalResonance(modals, request.ModalPrestressed);
         var effectiveTpl = string.IsNullOrWhiteSpace(s.TemplateSha256) ? ReviewedTemplateSha256 : s.TemplateSha256.Trim();
         var effectiveFp = string.IsNullOrWhiteSpace(s.ParamFingerprint)
@@ -1708,17 +1786,25 @@ public static class FiveDomainApdlVerificationService
         var fatigueNote = reevaluatedFatigue is not null
             ? $"（已按目标疲劳等级 {reevaluatedFatigue.WorkClass} 重新执行疲劳后处理）"
             : string.Empty;
-        var cacheNote = $"⚡ **命中 SQLite 参数指纹缓存**（直接复用历史 ANSYS 18.0 实算样本 `#{s.Id}` · `{s.CaseLabel}`，省去约 45 s 重复求解{fatigueNote}）。" +
+        var cacheNote = $"{FiveDomainVerificationReport.CacheTrace}\n历史样本 `#{s.Id}`{fatigueNote}。" +
                         (string.IsNullOrWhiteSpace(request.ScenarioMappingNote) ? string.Empty : " " + request.ScenarioMappingNote);
 
-        return new FiveDomainVerificationReport(
+        var completed = s.CreatedAtUtc == default ? (DateTimeOffset?)null :
+            new DateTimeOffset(DateTime.SpecifyKind(s.CreatedAtUtc, DateTimeKind.Utc)).ToLocalTime();
+        // Complete() above verified the current gallery version and exact frame count.
+        string Png(int index) => request.RenderContours ? Lc2ContourSet.Original(s.CaseDirectory, index) : string.Empty;
+        int fatigueIndex = Lc2ContourSet.Names.Length;
+        int shellIndex = fatigueIndex + (request.IncludeFatigue ? 1 : 0);
+        int modalIndex = shellIndex + (request.IncludeShellContours ? 4 : 0);
+        var dbPath = Path.Combine(s.CaseDirectory, "truss_case.db");
+        var cachedReport = new FiveDomainVerificationReport(
             Succeeded: true,
             CaseLabel: string.IsNullOrWhiteSpace(s.CaseLabel) ? request.CaseLabel : s.CaseLabel,
             SchemeLabel: request.SchemeLabel,
             ScenarioTag: request.ScenarioTag,
             TargetParameters: request.TargetParameters,
             CorrosionLevel: request.CorrosionLevel,
-            ElapsedMs: 1,
+            ElapsedMs: s.ElapsedMs,
             MassTotalKg: s.MassTotalKg,
             DeltaMassKg: s.DeltaMassKg,
             DeltaMassPct: s.DeltaMassPct,
@@ -1758,14 +1844,22 @@ public static class FiveDomainApdlVerificationService
             PortalStressLc2Mpa: s.PortalStressLc2Mpa,
             PortalStressLc4Mpa: s.PortalStressLc4Mpa,
             CaseDirectory: s.CaseDirectory,
-            ContourDisplacementSourcePath: s.ContourDispPath,
-            ContourStressSourcePath: s.ContourStressPath,
+            DbFilePath: File.Exists(dbPath) ? dbPath : string.Empty,
+            ContourDisplacementSourcePath: Png(0),
+            ContourStressSourcePath: Png(1),
+            ContourFatigueSourcePath: request.IncludeFatigue ? Png(fatigueIndex) : string.Empty,
+            ContourShellArchSourcePath: request.IncludeShellContours ? Png(shellIndex) : string.Empty,
+            ContourShellMidZoomSourcePath: request.IncludeShellContours ? Png(shellIndex + 1) : string.Empty,
+            ContourShellHatchZoomSourcePath: request.IncludeShellContours ? Png(shellIndex + 2) : string.Empty,
+            ContourModalSourcePath: request.IncludeModal ? Png(modalIndex) : string.Empty,
+            ContourModal2SourcePath: request.IncludeModal ? Png(modalIndex + 1) : string.Empty,
+            ContourModal3SourcePath: request.IncludeModal ? Png(modalIndex + 2) : string.Empty,
             ModalFrequenciesHz: modals,
             ModalPrestressed: request.ModalPrestressed,
             ModalResonanceSummary: modalAudit.Summary,
             FatigueReport: reevaluatedFatigue,
             ScenarioMappingNote: cacheNote,
-            ContourWalkwayLc7SourcePath: s.ContourWalkwayLc7Path,
+            ContourWalkwayLc7SourcePath: request.IncludeShellContours ? Png(shellIndex + 3) : string.Empty,
             ShellElementCount: s.ShellElementCount,
             ShellMassKg: s.ShellMassKg,
             ShellAllowableMpa: s.ShellAllowableMpa,
@@ -1784,7 +1878,14 @@ public static class FiveDomainApdlVerificationService
             ParamFingerprint: effectiveFp,
             RequestedFatigueWorkClass: FatigueAndModalEvaluationService.NormalizeWorkClass(request.FatigueWorkClass),
             ModalDataComplete: modalAudit.HasModalData,
-            ModalResonancePassed: modalAudit.ResonancePassed);
+            ModalResonancePassed: modalAudit.ResonancePassed)
+        {
+            IsFromCache = true,
+            OriginalRunTimestamp = completed,
+            StartedAt = s.ElapsedMs > 0 ? completed?.AddMilliseconds(-s.ElapsedMs) : null,
+            CompletedAt = completed
+        };
+        return request.RenderContours ? FiveDomainRuntimeDeck.WithPlotPeaks(cachedReport) : cachedReport;
     }
 
     /// <summary>
@@ -1855,7 +1956,7 @@ public static class FiveDomainApdlVerificationService
                     UpperB = targetB, UpperH = targetB, UpperT = targetT,
                     LowerB = targetB, LowerH = targetB, LowerT = Math.Max(targetT, next.LowerT)
                 };
-                fixReasons.Add($"悬臂下垂超出 {diagTrussMat.Code} 限值（总下垂限 {activeTotalDeflLim:0.0} mm / 活载下垂限 {activeLiveDeflLim:0.00} mm），按最高降挠效率比将上/下弦主梁扩至 {targetB:0.#}×{targetB:0.#}×{targetT:0.#} mm");
+                fixReasons.Add($"悬臂下垂超出 {diagTrussMat.Code} 限值（总下垂限 {activeTotalDeflLim:0.00} mm / 活载下垂限 {activeLiveDeflLim:0.00} mm），按最高降挠效率比将上/下弦主梁扩至 {targetB:0.#}×{targetB:0.#}×{targetT:0.#} mm");
             }
 
             if (lc1S > activeAllowA || lc2S > activeAllowB || lc4S > activeAllowC)
@@ -2093,10 +2194,12 @@ public static class FiveDomainApdlVerificationService
                 "FILE,truss_case,rst",
                 setLine,
                 "/GRAPHICS,POWER",
-                "/ESHAPE,2.2",
+                "/ESHAPE,1",
+                "/PLOPTS,DATE,1",
+                "/PLOPTS,DATE,2",
                 "/TYPE,1,3",
                 "/SHADE,1,1",
-                "/GLINE,1,-1",
+                "/GLINE,1,0",
                 "/RGB,INDEX,100,100,100,0",
                 "/RGB,INDEX,80,80,80,13",
                 "/RGB,INDEX,60,60,60,14",
@@ -2120,6 +2223,8 @@ public static class FiveDomainApdlVerificationService
                 "ALLSEL,ALL",
                 "/GRAPHICS,POWER",
                 "/ESHAPE,1",
+                "/PLOPTS,DATE,1",
+                "/PLOPTS,DATE,2",
                 "/TYPE,1,3",
                 "/SHADE,1,1",
                 "/PNUM,TYPE,0",
@@ -2149,9 +2254,11 @@ public static class FiveDomainApdlVerificationService
                 "SHELL,BOT",
                 "/GRAPHICS,POWER",
                 "/ESHAPE,1",
+                "/PLOPTS,DATE,1",
+                "/PLOPTS,DATE,2",
                 "/TYPE,1,3",
                 "/SHADE,1,1",
-                "/GLINE,1,-1",
+                "/GLINE,1,0",
                 "/RGB,INDEX,100,100,100,0",
                 "/RGB,INDEX,80,80,80,13",
                 "/RGB,INDEX,60,60,60,14",
@@ -2885,12 +2992,12 @@ public static class FiveDomainApdlVerificationService
         var totalRuleTag = trussMat.IsAluminum ? "JT/T 1430 铝桁架" : "GB/T 3811";
         if (lc1U <= totalDeflLim && lc2U <= totalDeflLim && lc5U <= liveDeflLim)
         {
-            notes.Add($"刚度校核通过：满载总挠度 {lc1U:0.00} mm、偏载+风载 {lc2U:0.00} mm（≤ {totalDeflLim:0.0} mm，{totalRuleTag}），纯活载挠度 {lc5U:0.00} mm（≤ {liveDeflLim:0.00} mm，{liveRuleTag}）。");
+            notes.Add($"刚度校核通过：满载总挠度 {lc1U:0.00} mm、偏载+风载 {lc2U:0.00} mm（≤ {totalDeflLim:0.00} mm，{totalRuleTag}），纯活载挠度 {lc5U:0.00} mm（≤ {liveDeflLim:0.00} mm，{liveRuleTag}）。");
         }
         else
         {
             hardFail = true;
-            notes.Add($"[不通过] 刚度超限（{trussMat.Code}）：LC1={lc1U:0.00} mm / LC2={lc2U:0.00} mm（限 {totalDeflLim:0.0} mm），LC5={lc5U:0.00} mm（限 {liveDeflLim:0.00} mm，{liveRuleTag}）。");
+            notes.Add($"[不通过] 刚度超限（{trussMat.Code}）：LC1={lc1U:0.00} mm / LC2={lc2U:0.00} mm（限 {totalDeflLim:0.00} mm），LC5={lc5U:0.00} mm（限 {liveDeflLim:0.00} mm，{liveRuleTag}）。");
         }
 
         var minTubeWall = new[] { t.UpperT, t.LowerT, t.Col70T, t.WebT, t.TowerT }.Min();

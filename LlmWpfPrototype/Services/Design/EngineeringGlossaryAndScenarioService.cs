@@ -60,7 +60,7 @@ public static class EngineeringGlossaryAndScenarioService
             MatchTokens: ["LC5", "L'/400", "L'/250"],
             DisplayTitle: "LC5 · 纯站人活载新增下垂校核",
             PlainSummary: "扣掉空车挂上去原本就有的自重微弯，单看站上 1600 kg 作业人员后悬臂端新往下沉了多少毫米，直接关系到桥底作业人员的脚下踏实感。",
-            StandardReference: "JT/T 1430—2022 表 3 悬臂端纯活载静挠度限值（钢结构 ≤ L'/400=18.38 mm；铝合金 ≤ L'/250=29.40 mm）",
+            StandardReference: "JT/T 1430—2022 表 3 悬臂端纯活载静挠度限值（钢结构 ≤ L'/400=18.37 mm；铝合金 ≤ L'/250=29.39 mm）",
             AskSideChatPrompt: "请解释「LC5 纯活载挠度」与总挠度有什么区别？为什么钢结构和铝合金的限值不一样？"),
         new(
             Key: "LC6",

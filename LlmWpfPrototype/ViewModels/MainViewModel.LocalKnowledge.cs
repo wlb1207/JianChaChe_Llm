@@ -92,7 +92,7 @@ public sealed partial class MainViewModel
         _chatCancellation = cancellation;
         var history = _memoryStore.GetKnowledgeHistory();
         var topicBefore = _chatRetrievalTopic;
-        ChatStatus = "正在理解问题、按需检索并请求模型回答；问答不会执行工程操作。";
+        ChatStatus = "① 正在检索本地多规范知识库...";
         UpdateTaskProgress(task, ChatStatus);
         NotifyTaskIsolationStateChanged();
         try
@@ -103,10 +103,20 @@ public sealed partial class MainViewModel
                     cancellation.Token)
                 : null;
             var search = LocalKnowledgeSearchService.CreateForApplication();
-            var enableWeb = CanUseDesktopWebSearch();
+            var enableWeb = CanUseDesktopWebSearch() && !ChatTurnRouter.RequiresLocalSources(question);
             var service = new AutomaticKnowledgeChatService(search.Search, _llmService, unified,
                 webFallback: enableWeb ? new WebKnowledgeFallbackService() : null, enableWebFallback: enableWeb);
-            var result = await service.AnswerAsync(question, history, cancellation.Token, topicBefore);
+            LocalKnowledgeChatResult result;
+            try
+            {
+                result = await service.AnswerAsync(question, history, cancellation.Token, topicBefore,
+                    onStreamingDelta: CreateStreamingCallback(task, new System.Text.StringBuilder()),
+                    onProgress: message => UpdateTaskProgress(task, message));
+            }
+            finally
+            {
+                ClearStreamingPreview(task);
+            }
             cancellation.Token.ThrowIfCancellationRequested();
             var fromWeb = result.KnowledgeSourceKind == KnowledgeOrigin.Web;
             if (IsTaskActiveOnUi(task))
@@ -115,15 +125,25 @@ public sealed partial class MainViewModel
                 _chatRetrievalTopic = fromWeb ? null : plan.Topic ?? _chatRetrievalTopic;
             }
             var liveModel = result.ModelInvoked && _llmService.IsLiveLlmAvailable;
-            var answer = unified is not { HitCount: > 0 } || fromWeb ? result.Answer : result.Answer.TrimEnd() + Environment.NewLine + Environment.NewLine +
-                         BuildUnifiedEngineeringSourceSummary(unified);
+            var answer = result.Answer;
+            if (!fromWeb && result.Sources.Count > 0 && result.CitedIds.Count > 0)
+            {
+                var cited = result.Sources.Where(s => result.CitedIds.Contains(s.Id))
+                    .Select(s => KnowledgeDisclosureGuard.UserFacingStoreLabel("standards", s.StandardLabel) is var label &&
+                        label != "规范条文" ? label : KnowledgeDisclosureGuard.SanitizeUserFacingText(s.StandardLabel))
+                    .Distinct();
+                answer += "\n\n本轮引用依据　" + string.Join("、", cited);
+            }
+            else if (!fromWeb && !result.ModelInvoked && unified is { HitCount: > 0 } &&
+                     result.KnowledgeSourceKind == KnowledgeOrigin.Local && result.AnswerProvenance is null)
+                answer += "\n\n" + BuildUnifiedEngineeringSourceSummary(unified);
             AddAssistantMessageForTask(
                 task,
                 answer,
                 isLocalKnowledge: true,
                 localSources: result.Sources,
                 localCitationStatus: result.CitationStatus,
-                sourceBadgeText: liveModel ? "🧠 大模型 + 多规范证据" : fromWeb ? "⚙️ 公开资料检索" : "⚙️ 本地规范知识库",
+                sourceBadgeText: liveModel ? result.Sources.Count == 0 ? "ChatGPT 工程解答" : "🧠 大模型 + 多规范证据" : fromWeb ? "⚙️ 公开资料检索" : "⚙️ 本地规范知识库",
                 sourceKind: liveModel ? "Llm" : "LocalEngine",
                 knowledge: result);
             // UI messages are persisted separately. Do not feed web excerpts, user
@@ -138,10 +158,10 @@ public sealed partial class MainViewModel
                     userProvenance: result.UserProvenance,
                     answerProvenance: result.AnswerProvenance);
             }
-            if (liveModel && result.CitedIds.Count > 0 && result.InvalidIds.Count == 0)
+            if (liveModel && result.InvalidIds.Count == 0 && (result.CitedIds.Count > 0 || result.Sources.Count == 0))
             {
                 SetLlmRuntimeStatus("在线", "ChatGPT 服务已连接，点击可重新检测");
-                ChatStatus = "回答完成，可展开本轮引用的资料片段。";
+                ChatStatus = result.CitedIds.Count > 0 ? "回答完成，可展开本轮引用的资料片段。" : "回答完成。";
             }
             else
             {
@@ -152,7 +172,7 @@ public sealed partial class MainViewModel
         {
             SetLlmRuntimeStatus("异常", $"资料披露校验异常：{ex.Message}");
             ChatStatus = ex.Message;
-            AddAssistantMessageForTask(task, ChatStatus, roleDisplay: "系统");
+            AddAssistantMessageForTask(task, KnowledgeDisclosureGuard.SanitizeUserFacingText(ChatStatus), roleDisplay: "系统");
         }
         catch (OperationCanceledException)
         {

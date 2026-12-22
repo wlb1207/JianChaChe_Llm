@@ -51,10 +51,7 @@ public sealed record LocalChatEvidence(string Id, LocalKnowledgeHit Source, stri
         return items;
     }
     public string Heading => $"[{Id}] [{StandardLabel}] {Source.Title}";
-    public string FooterSummary => (string.IsNullOrWhiteSpace(Source.Clause)
-        ? $"来源标准：{StandardLabel} · 片段 {SentText.Length} 字（可拖动右侧滚动条或点击展开全文）"
-        : $"来源标准：{StandardLabel} · 标注条款：{Source.Clause.Trim()} · 片段 {SentText.Length} 字")
-        + (HasFigures ? " · 含高清矢量附图（点击图片可放大）" : string.Empty);
+    public string FooterSummary => HasFigures ? "含高清矢量附图（点击图片可放大）" : string.Empty;
     public string Metadata => Source.Metadata + (Ranges is null ? "" : " | 原文位置（0起始字符）：" + string.Join("；", Ranges.Select(r => $"{r.Section} [{r.StartCharacter}, {r.StartCharacter + r.Length})")));
     public string FullText => Source.FullText;
     public string VerificationLabel => Source.VerificationLabel;

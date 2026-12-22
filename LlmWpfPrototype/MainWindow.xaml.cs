@@ -15,6 +15,7 @@ using LlmWpfPrototype.Presentation;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Project;
+using LlmWpfPrototype.Services.Knowledge;
 using LlmWpfPrototype.ViewModels;
 
 namespace LlmWpfPrototype;
@@ -34,6 +35,22 @@ public partial class MainWindow : Window
 
     private bool _autoHiddenSidebar;
     private Vehicle3DZoomWindow? _vehicleZoom;
+
+    private void WebSource_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        e.Handled = true;
+        if (_offlinePreview || sender is not System.Windows.Documents.Hyperlink { DataContext: WebKnowledgeHit hit } ||
+            WebKnowledgeFallbackService.FilterHits([hit]).FirstOrDefault() is not { } validated ||
+            !e.Uri.IsAbsoluteUri || validated.Url != e.Uri.AbsoluteUri) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(validated.Url) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            System.Windows.MessageBox.Show(this, "无法在默认浏览器中打开该来源。", "打开原文", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     private void PreviewCamera_Click(object sender, RoutedEventArgs e)
     {
@@ -57,6 +74,17 @@ public partial class MainWindow : Window
     private void SectionDrawing_DimensionChosen(string key)
     {
         SectionFineTuning.IsExpanded = true;
+        if (_viewModel?.IsConciseDecisionMode == true)
+        {
+            var item = _viewModel.CsDimensions.FirstOrDefault(d => d.Key == key);
+            if (item is not null && string.IsNullOrWhiteSpace(_viewModel.UserInput))
+            {
+                _viewModel.UserInput = item.Key == "rail_mode" ? "轨距 " : item.Name + " ";
+                UserInputTextBox.CaretIndex = UserInputTextBox.Text.Length;
+            }
+            UserInputTextBox.Focus();
+            return;
+        }
         Dispatcher.InvokeAsync(() =>
         {
             static TextBox? FindEditor(DependencyObject node, string key)

@@ -262,6 +262,7 @@ public sealed partial class MainViewModel
         private set
         {
             if (!SetProperty(ref _csBudgetLockStatus, value)) return;
+            OnPropertyChanged(nameof(CsGuardDetails));
             OnPropertyChanged(nameof(CsBudgetLockBgHex));
             OnPropertyChanged(nameof(CsBudgetLockBorderHex));
             OnPropertyChanged(nameof(CsBudgetLockFgHex));
@@ -357,15 +358,17 @@ public sealed partial class MainViewModel
         {
             if (!SetProperty(ref _isCrossSectionBusy, value)) return;
             OnPropertyChanged(nameof(IsCrossSectionIdle));
+            OnPropertyChanged(nameof(CsApdlStatusDisplay));
             OnPropertyChanged(nameof(CsBusyStatusText));
             UpdateCrossSectionBudgetStatus();
         }
     }
 
     public bool IsCrossSectionIdle => !_isCrossSectionBusy;
-    public bool CsCanRunCrossLayerRepair => !CsNeedsProfile && !CsFrozenLayout.IsConcept;
-    public bool CsCanRunCadRebuild => !CsNeedsProfile && !CsFrozenLayout.IsConcept;
-    public string CsStep3ActionHint => CsNeedsProfile
+    public bool CsCanRunCrossLayerRepair => CsCanUseNativeTemplate;
+    public bool CsCanRunCadRebuild => CsCanUseNativeTemplate;
+    public bool CsCanRunSectionAnalysis => !CsEstimatedReference && !CsNeedsProfile;
+    public string CsStep3ActionHint => CsEstimatedReference ? "请在对话中补齐上方暂估项的实测值，再进行仿真与三维重建。" : CsNeedsProfile
         ? "当前为异形图纸断面：可做独立轮廓初筛，跨层母型修正与原生三维重建暂不开放。"
         : CsFrozenLayout.IsConcept
             ? "当前为概念倾角/腹杆方案：支持 ANSYS 概念静力复核；跨层母型修正与原生三维重建仅开放给 32° 标准母型。"
@@ -448,6 +451,8 @@ public sealed partial class MainViewModel
             }
             var pending = _csFieldStates.Where(kv => kv.Value == CrossSectionFieldState.PendingClarification).Select(kv => kv.Key).ToList();
             if (pending.Count > 0) parts.Add($"待补 {string.Join("、", pending.Select(FieldLabel))}");
+            if (_csFieldStates.Values.Contains(CrossSectionFieldState.EstimatedReference))
+                parts.Add("常规箱梁暂估参考，实算前核对图纸");
             if (_csRequiresLocalZoneCheck) parts.Add("需核局部踩踏(P16)");
             return string.Join(" · ", parts);
         }
@@ -461,6 +466,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CsHardLocks));
         OnPropertyChanged(nameof(CsFieldStates));
         OnPropertyChanged(nameof(CsFieldStateSummary));
+        SelectCrossSectionCandidateCommand?.RaiseCanExecuteChanged();
         OnPropertyChanged(nameof(CsHasFieldStateSummary));
     }
 
@@ -693,7 +699,9 @@ public sealed partial class MainViewModel
             {
                 RefreshCrossSectionCanvas(_lastCrossSectionSolve.BridgeHalfPolygon, row.Candidate);
             }
-        });
+        }, row => row is not null &&
+            (_csDecisionMemory.LockedN1 is not int fixedMid || fixedMid == row.Candidate.N1) &&
+            (_csDecisionMemory.LockedN2 is not int fixedArm || fixedArm == row.Candidate.N2));
 
         ParseCrossSectionNlCommand = new AsyncRelayCommand(() => ParseCrossSectionNlAsync(false));
         UpdateCrossSectionNlCommand = new AsyncRelayCommand(() => ParseCrossSectionNlAsync(true));
@@ -721,6 +729,9 @@ public sealed partial class MainViewModel
         CsApdlStatusText = $"参数已变化（{reason}），须重新复核";
         CsCadStatusText = "当前方案尚未完成 CAD 读回";
         CsOodGateStatus = "代理模型可信度门控：待控制器预筛";
+        ApplyCleanGateReadback(null);
+        if (!IsCrossSectionBusy && IsDesignCanvasOpen && DesignCanvasStep is 2 or 3)
+            _ = QueueSectionScreeningAsync();
         CsAcceptanceTier = "待验收 · 尚无 APDL/CAD 证据";
     }
 
@@ -731,11 +742,13 @@ public sealed partial class MainViewModel
             $"{id}={query.StoreCounts.GetValueOrDefault(id)}"));
         CsUnifiedKnowledgeSummary = $"统一知识库命中：{counts}";
         ShowKnowledgeHits(query);
-        CsOodGateStatus = "代理模型可信度门控：待控制器预筛，未替代 ANSYS";
+        CsOodGateStatus = _csCleanGate?.StatusText ?? "代理模型可信度门控：待控制器预筛，未替代 ANSYS";
         if (_lastCrossSectionApdl?.Succeeded == true)
             CsOodGateStatus += " · APDL 实算已完成，门控状态仍需独立记录";
         UpdateCrossSectionBudgetStatus();
-        CsAcceptanceTier = CsFrozenLayout.IsConcept && _lastCrossSectionApdl?.Succeeded == true
+        CsAcceptanceTier = _lastCrossSectionApdl is { Succeeded: true, OverallPass: false }
+            ? "初筛未通过 · 待确认超限与缺项"
+            : CsFrozenLayout.IsConcept && _lastCrossSectionApdl?.Succeeded == true
             ? "APDL_CONCEPT · 仅静力包络，未做 CAD 回读"
             : _lastCrossSectionCad?.Succeeded == true && _lastCrossSectionApdl?.OverallPass == true
             ? Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified
@@ -1356,7 +1369,7 @@ public sealed partial class MainViewModel
             _lastCrossSectionCad = null;
             CsApdlStatusText = "需求已更新，待按当前条件重新核验。";
             CsCadStatusText = "当前条件的装配状态待复核。";
-            _csFieldStates = outcome.FieldStates ?? new Dictionary<string, CrossSectionFieldState>();
+            MergeSectionFieldStates(outcome, taskText, updateCurrent);
             if (chat is not null)
                 outcome = PrepareSectionTurn(outcome, taskText, updateCurrent);
             // Audit the original text for explicit units. Never silently adopt predicted flange dimensions.
@@ -1376,14 +1389,7 @@ public sealed partial class MainViewModel
                 ? (updateCurrent ? _csLockedSpec : null) ?? SectionLockKey() : null;
             NotifyCrossSectionProvenanceChanged();
             SolveCrossSectionCore();
-            if (_csDecisionMemory.LockedN1.HasValue || _csDecisionMemory.LockedN2.HasValue)
-            {
-                var locked = CrossSectionCandidates.FirstOrDefault(row =>
-                    (!_csDecisionMemory.LockedN1.HasValue || row.Candidate.N1 == _csDecisionMemory.LockedN1) &&
-                    (!_csDecisionMemory.LockedN2.HasValue || row.Candidate.N2 == _csDecisionMemory.LockedN2));
-                if (locked is not null)
-                    SelectCrossSectionCandidateCommand.Execute(locked);
-            }
+            SelectLockedSectionCandidate();
 
             var srcTag = outcome.UsedLiveLlm ? "实机大模型" : "离线确定性规则回退";
             var locks = outcome.HardLocks.Count > 0 ? string.Join(", ", outcome.HardLocks) : "无";
@@ -1410,9 +1416,23 @@ public sealed partial class MainViewModel
         }
     }
 
+    private void SelectLockedSectionCandidate()
+    {
+        if (!_csDecisionMemory.LockedN1.HasValue && !_csDecisionMemory.LockedN2.HasValue) return;
+        var locked = _lastCrossSectionSolve?.Candidates.FirstOrDefault(row => row.IsFeasible &&
+            (!_csDecisionMemory.LockedN1.HasValue || row.N1 == _csDecisionMemory.LockedN1) &&
+            (!_csDecisionMemory.LockedN2.HasValue || row.N2 == _csDecisionMemory.LockedN2));
+        if (locked is not null) SelectSectionPair(locked.N1, locked.N2);
+    }
+
     private bool TryGetCurrentFeasibleDesign(out BridgeCrossSectionInput input)
     {
         input = BuildBridgeInputFromFields();
+        if (CsEstimatedReference)
+        {
+            CsClarificationText = CsEstimatedWarning;
+            return false;
+        }
         if (DesignScopeIssue(false) is string blocked)
         {
             CsClarificationText = blocked;
@@ -1440,6 +1460,8 @@ public sealed partial class MainViewModel
     private async Task RunCrossSectionApdlAsync()
     {
         if (IsCrossSectionBusy) return;
+        var owner = CurrentConversationTaskKey;
+        bool diagnosed = false;
         IsCrossSectionBusy = true;
         try
         {
@@ -1454,7 +1476,8 @@ public sealed partial class MainViewModel
             var project = ActiveProject;
             var liveKn = input.RatedLoadKn!.Value;
             CsApdlStatusText = $"正在启动 ANSYS 18.0 实算 ({CsSelectedN1},{CsSelectedN2}) {CsChordB:0}×{CsChordH:0}×{CsChordT:0} @ {liveKn:0.##} kN ...";
-            var res = await CrossSectionClosedLoopBridgeService.RunParametricApdlAsync(
+            var res = SectionApdlRunner is { } evaluator ? await evaluator(frozenRequest) :
+                await CrossSectionClosedLoopBridgeService.RunParametricApdlAsync(
                 CsSelectedN1, CsSelectedN2,
                 CsChordB, CsChordH, CsChordT,
                 CsChordB, CsChordH, CsChordT,
@@ -1490,34 +1513,51 @@ public sealed partial class MainViewModel
             UpdateUnifiedEngineeringStatus();
             SyncCrossSectionSnapshotToActiveProject();
             AppendLog($"跨断面 APDL 复核：({CsSelectedN1},{CsSelectedN2}) -> {CsApdlStatusText}", source: "CrossSection");
+            if (res.Succeeded && !res.OverallPass && (!layout.IsConcept || res.Violations.Count > 0))
+            {
+                await DiagnoseSectionAsync(res, SectionSnapshot());
+                diagnosed = true;
+            }
         }
         finally
         {
             IsCrossSectionBusy = false;
-            AppendCrossSectionActionConclusion("ANSYS 复核结论", CsApdlStatusText);
+            if (!diagnosed && owner == CurrentConversationTaskKey) AppendCrossSectionActionConclusion("ANSYS 复核结论", CsApdlStatusText);
         }
     }
 
     private async Task RunCrossLayerRepairAsync()
     {
         if (IsCrossSectionBusy) return;
+        if (CsEstimatedReference)
+        {
+            CsRepairStatusText = CsEstimatedWarning;
+            PostSectionMessage(CsEstimatedWarning);
+            return;
+        }
         if (CsFrozenLayout.IsConcept)
         {
-            CsRepairStatusText = "APDL_CONCEPT 仅支持受控静力包络。母型联合修正会改变当前拓扑或倾角，已停止。";
+            CsRepairStatusText = "概念静力方案仅支持受控静力包络。母型联合修正会改变当前拓扑或倾角，已停止。";
             AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
             return;
         }
         if (DesignScopeIssue(true) is string issue)
         {
             CsRepairStatusText = issue;
+            AppendCrossSectionActionConclusion("跨层归因与修正结论", issue);
             return;
         }
         if (_lastCrossSectionSolve is null) SolveCrossSectionCore();
         if (_lastSelectedCandidate is null)
         {
             CsRepairStatusText = "当前缺少基准候选方案，请先完善输入或点击「执行断面选型」。";
+            AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
             return;
         }
+        var owner = CurrentConversationTaskKey;
+        bool proposalPosted = false;
+        _pendingRelaxation = _pendingConcept = null;
+        _diagnosticAction = null;
         IsCrossSectionBusy = true;
         try
         {
@@ -1544,12 +1584,14 @@ public sealed partial class MainViewModel
                 CsRepairStatusText = "当前基准与已锁定的节数或最初板材不符，请恢复原基准或明确更新锁定条件。";
                 return;
             }
-            if (_llmService.IsLiveLlmAvailable)
+            if (_llmService.IsLiveLlmAvailable || SectionSearchRunner is not null)
             {
                 var searchProject = ActiveProject;
-                var searchText = CsPromptText;
-                var file = FreezeCurrentDesign(bridge);
-                using var design = System.Text.Json.JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(file));
+                var snapshot = SectionSnapshot();
+                using var design = JsonDocument.Parse(CurrentGateRequest());
+                var lighten = _repairGoalText.Contains("最轻") || _repairGoalText.Contains("减重");
+                var reason = _lastCrossSectionApdl is { Succeeded: true } failure
+                    ? "\n最近同构型实算 " + JsonSerializer.Serialize(SectionDesignAdvisorService.Observations(failure)) : "";
                 var massModeName = _csMassCapMode switch
                 {
                     MassCapMode.Hard => "hard",
@@ -1557,8 +1599,9 @@ public sealed partial class MainViewModel
                     MassCapMode.PendingClarification => "pending",
                     _ => "none"
                 };
-                using var search = await CrossSectionSharedController.RunAsync("search",
-                    new { design = design.RootElement.Clone(), customer_text = CsPromptText, evaluation_budget = SectionEvaluationBudget,
+                var searchRequest = new { design = design.RootElement.Clone(),
+                          customer_text = CsPromptText + "\n" + _repairGoalText + reason,
+                          goal = lighten ? "lighten" : "repair", evaluation_budget = SectionEvaluationBudget,
                           require_cad_copy = _csAdaptiveSelection && CsAdaptiveState == "MODEL_CANDIDATE",
                           mass_cap = _csSoftMassCapKg, mass_waivable = _csSoftMassWaivable,
                           mass_cap_mode = massModeName, mass_cap_scope = _csMassCapScope,
@@ -1567,24 +1610,26 @@ public sealed partial class MainViewModel
                           allowed_plate_materials = _csDecisionMemory.PermittedPlates,
                           locked_original_plate = _csDecisionMemory.OriginalPlateRequired ? _csDecisionMemory.InitialPlate : null,
                           fixed_min_mm = _csDecisionMemory.PortalMinimum, objective = _csDecisionMemory.Objective,
-                          landing_required = _csDecisionMemory.ConfirmLanding },
-                    _llmService, msg => CsRepairStatusText = msg);
-                var root = search.RootElement;
-                var memory = root.GetProperty("design_memory");
-                var recalled = memory.GetProperty("restored").GetInt32();
-                AppendLog($"按当前需求重审 {recalled} 个历史候选，证据失效 {memory.GetProperty("discarded")} 个。"
-                    + $" 当前筛查记录 {memory.GetProperty("states")}", source: "CrossSection");
-                if (root.TryGetProperty("decision_summary", out var reasoning))
+                          landing_required = _csDecisionMemory.ConfirmLanding };
+                using var search = SectionSearchRunner is { } runner ? await runner(searchRequest) :
+                    await CrossSectionSharedController.RunAsync("search", searchRequest, _llmService, msg =>
+                    {
+                        if (owner == CurrentConversationTaskKey) CsRepairStatusText = msg;
+                    });
+                if (!ReferenceEquals(searchProject, ActiveProject) || snapshot != SectionSnapshot())
                 {
-                    foreach (var step in reasoning.EnumerateArray())
-                        AppendLog($"大模型提出 · {step.GetString()}", source: "CrossSection");
+                    CsRepairStatusText = "项目、输入或锁定条件已经改变，未采用本轮结果。";
+                    return;
                 }
-                foreach (var effect in root.GetProperty("effects").EnumerateArray())
-                    AppendLog($"工具反馈 · 候选 {effect.GetProperty("candidate_id")} · 目标 {effect.GetProperty("target")} · " +
-                        $"该项目标已解决 {effect.GetProperty("resolved")} · 尚存问题 {effect.GetProperty("remaining")} · 质量变化 {effect.GetProperty("delta_kg")} kg", source: "CrossSection");
-                AppendLog($"大模型决策 {root.GetProperty("model_calls")} 次，候选评价 {root.GetProperty("candidate_evaluations")} 次，" +
-                    $"拦截 {root.GetProperty("proposal_violations").GetArrayLength()} 次。本轮记录 {search.RootElement.GetProperty("trace_path").GetString()}", source: "CrossSection");
-                var outcomeState = root.TryGetProperty("outcome_state", out var osEl) ? osEl.GetString() : null;
+                var root = search.RootElement;
+                int recalled = root.TryGetProperty("design_memory", out var memory) &&
+                    memory.TryGetProperty("restored", out var restored) ? restored.GetInt32() : 0;
+                AppendLog($"重审历史候选 {recalled} 个，决策 {Note(root, "model_calls")} 次，候选评价 {Note(root, "candidate_evaluations")} 次。", source: "CrossSection");
+                var outcomeState = Note(root, "outcome_state");
+                var trace = SectionTraceText(root);
+                if (trace.Length > 0) AppendLog(trace, source: "CrossSection");
+                proposalPosted = PublishSectionTrace(root, outcomeState);
+                if (proposalPosted) return;
                 if (string.Equals(outcomeState, "CLARIFICATION_REQUIRED", StringComparison.Ordinal))
                 {
                     var q = root.TryGetProperty("clarification_prompt", out var qp) ? qp.GetString() : "质量口径或约束权限待确认，请先澄清。";
@@ -1612,31 +1657,36 @@ public sealed partial class MainViewModel
                     return;
                 }
                 var contract = root.GetProperty("frozen_design");
-                using var selected = System.Text.Json.JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(
-                    contract.GetProperty("design_json_path").GetString()!));
+                var content = await ReadFrozenSelectionAsync(contract);
+                using var selected = JsonDocument.Parse(content);
                 var values = selected.RootElement;
+                if (!ReferenceEquals(searchProject, ActiveProject) || snapshot != SectionSnapshot() ||
+                    !MatchesSelection(values, best) || Note(root, "accepted_by_model") != Note(best, "spec_id"))
+                    throw new InvalidDataException("候选、当前断面或硬锁与待复核构型不匹配。");
                 var selectedN1 = values.GetProperty("n1").GetInt32();
                 var selectedN2 = values.GetProperty("n2").GetInt32();
                 var chord = values.GetProperty("chord_mm").EnumerateArray().Select(x => x.GetDecimal()).ToArray();
                 var web = values.GetProperty("web_mm").GetDecimal();
                 var col = values.GetProperty("col70_mm").GetDecimal();
-                var verified = await CrossSectionClosedLoopBridgeService.RunParametricApdlAsync(
+                if (SectionSearchRunner is not null && SectionApdlRunner is null)
+                    throw new InvalidDataException("离线控制器不得触发真实复核。");
+                var verified = SectionApdlRunner is { } check ? await check(content) :
+                    await CrossSectionClosedLoopBridgeService.RunParametricApdlAsync(
                     selectedN1, selectedN2, chord[0], chord[1], chord[2], chord[0], chord[1], chord[2],
                     web, col, bridge.RatedLoadKn!.Value, runModal: true,
                     designFile: contract.GetProperty("design_json_path").GetString(), footprint: true);
-                if (!verified.Succeeded || !verified.OverallPass)
+                if (!verified.Succeeded || !verified.OverallPass || verified.N1 != selectedN1 || verified.N2 != selectedN2)
                     throw new System.IO.IOException("当前方案的实测截面复核未通过：" + verified.ErrorMessage);
                 var finalGeometry = CrossSectionEnvelopeService.EvaluateSingleCandidate(bridge, selectedN1, selectedN2, (double)chord[1]);
                 if (!finalGeometry.IsFeasible || !double.IsFinite(verified.MassTotKg) || verified.MassTotKg <= 0 ||
                     _csMassCapMode == MassCapMode.Hard && _csSoftMassCapKg is double limit && verified.MassTotKg > limit ||
                     Math.Abs(verified.MassTotKg - best.GetProperty("mass_kg").GetDouble()) > 0.01)
                     throw new System.IO.IOException("最终几何或质量与控制器要求不符，保留原方案。");
-                if (!ReferenceEquals(searchProject, ActiveProject) || searchText != CsPromptText ||
-                    !string.Equals(file, FreezeCurrentDesign(BuildBridgeInputFromFields()), StringComparison.OrdinalIgnoreCase))
+                if (!ReferenceEquals(searchProject, ActiveProject) || snapshot != SectionSnapshot())
                     throw new System.IO.IOException("搜索中途项目或输入已变更，不采用旧评价。");
                 if (selected.RootElement.TryGetProperty("material_profile", out var profile))
                 {
-                    var state = ActiveProject?.FiveDomainState ?? throw new System.IO.IOException("项目材料状态缺失");
+                    var state = SectionMaterials();
                     if (!string.Equals(state.EffectivePlateMaterialCode, profile.GetProperty("plate").GetString(), StringComparison.OrdinalIgnoreCase))
                     {
                         var code = profile.GetProperty("plate").GetString();
@@ -1653,7 +1703,13 @@ public sealed partial class MainViewModel
                     state.PlateIncT = sizes[1].GetDecimal();
                     state.PlateKickT = sizes[2].GetDecimal();
                     state.CrossSectionPlatformT = profile.TryGetProperty("p16_mm", out var pt) ? pt.GetDecimal() : null;
+                    _sectionPlateDraft = (state.EffectivePlateMaterialCode, state.PlateMatRatio, state.CrossSectionPlatformT);
+                    _sectionPlateOverride = (state.PlateMidT, state.PlateIncT, state.EffectivePlateKickT);
+                    SelectedPlateMaterialCode = state.EffectivePlateMaterialCode;
+                    OnPropertyChanged(nameof(CsWalkwayThickness));
                 }
+                ApplyCleanGateReadback(null);
+                ForgetSectionActions();
                 _lastCrossSectionCad = null;
                 _csRequiresLocalZoneCheck = true;
                 CsCadStatusText = "联合搜索结果尚未完成三维装配核验";
@@ -1682,19 +1738,32 @@ public sealed partial class MainViewModel
                 UpdateFaultLayerBadge();
                 SyncCrossSectionSnapshotToActiveProject();
                 AppendLog(CsRepairStatusText, source: "CrossSection");
+                _ = QueueSectionScreeningAsync();
                 return;
             }
             var sug = await CrossSectionClosedLoopBridgeService.ProposeCrossLayerRepairAsync(
                 _llmService, CsPromptText, bridge, _lastSelectedCandidate, _lastCrossSectionApdl,
                 CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T);
-            CsRepairStatusText = $"[离线预览，未采用] ({sug.N1},{sug.N2}) {sug.ChordB:0}×{sug.ChordH:0}×{sug.ChordT:0}。"
-                + "未执行联合搜索与三处踩踏复核。" + sug.Reasoning;
+            var blocked = _csDecisionMemory.LockedN1 is int mid && mid != sug.N1 ||
+                _csDecisionMemory.LockedN2 is int arm && arm != sug.N2 ||
+                _csHardLocks.Contains("chord_section") &&
+                    (sug.ChordB, sug.ChordH, sug.ChordT, sug.WebT, sug.Col70T) != (CsChordB, CsChordH, CsChordT, CsWebT, CsCol70T);
+            CsRepairStatusText = blocked
+                ? "离线预览的修改方向与节数或截面硬锁冲突，已拦截。未启动实算或更改约束。"
+                : $"[离线预览，未采用] ({sug.N1},{sug.N2}) {sug.ChordB:0}×{sug.ChordH:0}×{sug.ChordT:0}。" +
+                  "未执行联合搜索与三处踩踏复核。" + sug.Reasoning;
             AppendLog(CsRepairStatusText, source: "CrossSection");
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or KeyNotFoundException
+            or InvalidDataException or ArgumentException or TimeoutException or FormatException)
+        {
+            CsRepairStatusText = "联合搜索未取得有效的校核记录。未采用新方案，请核对输入与本轮记录。";
+            AppendLog($"跨层修正未完成（{ex.GetType().Name}）", source: "CrossSection");
         }
         finally
         {
             IsCrossSectionBusy = false;
-            AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
+            if (!proposalPosted && owner == CurrentConversationTaskKey) AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
         }
     }
 

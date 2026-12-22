@@ -67,7 +67,9 @@ public sealed class BridgeSectionSchematic : FrameworkElement
         var key = Hit(e.GetPosition(this));
         Cursor = key is null ? Cursors.Arrow : Cursors.Hand;
         if (DataContext is MainViewModel vm && vm.CsDimensions.FirstOrDefault(d => d.Key == key) is { } d)
-            ToolTip = $"{d.Name} {d.Symbol} · {(d.Missing ? d.State : d.Value + d.Unit + " · " + d.State)} · 点击微调";
+            ToolTip = vm.IsExpertReviewMode
+                ? $"{d.Name} {d.Symbol} · {(d.Missing ? d.State : d.Value + d.Unit + " · " + d.State)} · 点击微调"
+                : $"{d.Name} · {d.State} · 点击后在对话中补充";
         else ToolTip = null;
     }
 
@@ -129,13 +131,15 @@ public sealed class BridgeSectionSchematic : FrameworkElement
             var d = fields[sym];
             var ink = Tone(sym);
             var value = d.Missing ? "待补充" : d.Value;
-            var text = $"{(full ? d.Name + " " : "")}{sym}  {value}";
+            var label = vm.IsExpertReviewMode ? (full ? d.Name + " " : "") + sym
+                : sym == "G" ? "轨距" : d.Name;
+            var text = $"{label}  {value}";
             var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                 Font, 13, ink, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             // Measurements stay exact in the form and hover text; a long pasted
             // number never overflows the lane allocated to the symbol.
             if (ft.Width > maxWidth - 16 && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var num))
-                ft = new FormattedText($"{sym}  {num:G5}", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                ft = new FormattedText($"{(vm.IsExpertReviewMode ? sym : label)}  {num:G5}", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                     Font, 12.5, ink, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             var scale = Math.Min(1, (maxWidth - 16) / ft.Width);
             var w = ft.Width * scale + 16;

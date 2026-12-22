@@ -5,6 +5,8 @@ using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.Services.Chat;
 
+public enum ChatContextTier { Engineering, GeneralChat, MetaQuestion, WebSearch }
+
 /// <summary>
 /// Pure routing & safety classification helpers separating:
 /// - Engineering normative/calculation RAG questions
@@ -16,7 +18,7 @@ public static class ChatTurnRouter
     private static readonly string[] StrongNormativeTerms =
     [
         "斜梯", "踏步", "踏板", "扶手", "倾角", "4053", "制图", "图幅", "剖视图", "尺寸链",
-        "规范", "标准", "校核", "许用", "应力", "安全系数", "强度", "刚度", "挠度",
+        "规范", "标准", "校核", "许用", "应力", "安全系数", "强度", "刚度", "挠度", "静力学", "静力", "约束",
         "疲劳", "主梁", "屈服", "稳定性", "倾覆", "风载", "抗风", "载荷组合", "荷载组合",
         "工作级别", "金属结构", "符合要求", "合不合规", "合规", "计算书", "连接校核", "工况",
         "宽厚比", "长细比", "焊缝", "焊脚", "护栏", "踢脚板", "残余变形", "防腐蚀", "防脆断",
@@ -68,6 +70,76 @@ public static class ChatTurnRouter
     private static readonly Regex CommandPrefixRegex = new(
         @"^(?:请|帮我|麻烦|我要|我想|给我)*(?:把|将|打开|加载|启动|开启|关闭|修改|改|调整|加厚|保存|查询|读取|查看|扫描|配置|重置|恢复|还原|生成|导出|执行|运行|确认|取消)",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    private static readonly Regex VehicleModel = new(
+        @"(?:三维|3D|CAD|SolidWorks|装配|检查车|初始|工作|母型|工程|有限元|代理|PI-?GP)模型|当前模型(?:的)?(?:版本|名称|参数|尺寸|规格|状态)|模型(?:尺寸|打开|改动|参数|文件|装配|状态|截面|图纸|材质|修改|预览|回写|重置)|(?:打开|修改|查看|加载|重置|保存|导出).{0,6}模型",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ModelIdentity = new(
+        @"(?:AI|API|ChatGPT|底层|云端).{0,12}(?:模型|GPT|版本)|(?:你|助手)(?:当前|现在|是|的|用|使用|调用|接入|基于|哪个|什么|哪一款|哪款|大|语言){1,8}(?:模型|GPT|版本)|什么模型|哪个模型|哪款模型|模型(?:版本|名称|型号|ID)|(?:what|which).{0,24}(?:model|gptversion)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex LocalResources = new(
+        @"(?:本地|本机)(?:知识库|规范|标准|条文|资料|文档|文件|数据库|设计记录)", RegexOptions.CultureInvariant);
+    private static readonly Regex LocalOnly = new(
+        @"(?:不要|不能|不用|无需|禁止|不得|不允许|不许|别|不|未|没法|没有|没)(?:再|去)?(?:联网|上网|搜网|网络|在线搜|搜|查网)|离线|断网|无网|" +
+        @"(?:只|仅)(?:查|搜|用|看|允许|从)?.{0,4}(?:本地|本机)|offline|localonly|donotsearch|don'tsearch",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex WebIntent = new(
+        @"(?:联网|上网|网上|在线)(?:帮我|给我|实时)?(?:查|搜|检索|找|看)|(?:帮我|帮忙|请|给我)(?:搜|上网|检索)|搜索一下|查(?:询|一下|一查)?(?:最近|最新|今日|今天)|" +
+        @"(?:今天|今日|最近|最新|实时|热点|热门|近期|当前|本周|昨日|昨天).{0,12}(?:新闻|资讯|动态|进展|行情|报价|价格|发生|热点|头条|消息|要闻|报道)|市场行情|港口动态|钢材价格|航运动[态向]|钢材行情|钢价行情|" +
+        @"^(?:国内|国际|中国)?(?:新闻|热点|头条|要闻)(?:有哪些|是什么|呢)?[?？。！!]*$|查(?:一下|查)?新闻|(?:websearch|searchtheweb|latestnews|latestprices?|today.?snews)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex EngineeringTerms = new(
+        @"检查车|桥检车|桥梁|本车|这台车|整车|母型|弦杆|上弦|下弦|腹杆|主梁|桁架|方管|钢管|型钢|法兰|门架|塔架|爬梯|红管|栏杆|踏板|走道|横梁|轨距|" +
+        @"截面|断面|箱梁|壁厚|厚度|尺寸|材质|材料|选材|结构|荷载|载荷|载重|承载|负载|提载|增载|减重|轻量|提刚|刚性|侧摆|风荷|风压|耐蚀|防腐|腐蚀|悬臂|模态|抗震|变形|力学|钢材|铝板|钢板|铝合金|Q[234]\d\d|" +
+        @"(?:当前|这个|我的|本)项目|当前模型|模型|装配体|建模|改模|初始状态|工作副本|参数|求解|CAD|SolidWorks|ANSYS|APDL|仿真|实算|云图|应变|复核|有限元|设计流程|工作台|工作区|设计简报|设计方案|方案|寻优|拓扑|PI-?GP|ReAct|代理预测|计算书|定型|出图|图纸|工程图|回写|回滚|启动器|修改记录|刚才改|可编辑|按(?:刚才|上面|之前|你的|所提)?(?:建议|推荐|刚才).{0,10}(?:改|调整|调一下|执行)|" +
+        @"[0-9]\s*(?:mm|毫米|厘米|kg|吨|kN|MPa)|(?:^|[^a-z])(?:load|stress|truss|chord|dimensions?|guardrail|material|bridge inspection|simulation|structural)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    public static bool RequiresLocalSources(string input)
+    {
+        var text = Regex.Replace(input, @"\s+", "");
+        return LocalOnly.IsMatch(text) || LocalResources.IsMatch(text);
+    }
+
+    public static bool IsModelIdentityQuestion(string input)
+    {
+        var text = Regex.Replace(input, @"\s+", "");
+        return !VehicleModel.IsMatch(text) &&
+            !Regex.IsMatch(text, @"检查车|桥检车|图纸|三维|装配体|有限元|当前方案|弦杆|桁架|SolidWorks|CAD|ANSYS|APDL", RegexOptions.IgnoreCase) &&
+            ModelIdentity.IsMatch(text);
+    }
+
+    // Only the newly typed body chooses the route. Never inspect an assistant's reply,
+    // a quote, a project name or a retrieved document to decide to send a public query.
+    public static ChatContextTier ClassifyContext(string input)
+    {
+        var text = Regex.Replace(input, @"\s+", "");
+        if (text.Length == 0) return ChatContextTier.GeneralChat;
+        if (VehicleModel.IsMatch(text) || Regex.IsMatch(text,
+            @"CAD|SolidWorks|ANSYS|APDL|实算|仿真软件|打开装配|改模|修改(?:当前|上弦|下弦|桁架|护栏)|改成|改为|确认修改|回写|回滚|导出|求解器|本机运行",
+            RegexOptions.IgnoreCase)) return ChatContextTier.Engineering;
+
+        // Asking whether a lookup works offline is different from requesting a particular clause.
+        var standardCode = StandardCodeRegex.IsMatch(text);
+        if (!standardCode && !EngineeringTerms.IsMatch(input) && Regex.IsMatch(text,
+            @"(?:离线|断网|无网|不联网|联网|上网).{0,6}(?:能否|能|可以|支持)(?:搜索?|查(?:询)?|检索|使用)(?:本地|本机)?(?:知识库|规范|标准|资料|新闻)(?:吗|么|嘛)?[?？!！。]*$"))
+            return ChatContextTier.MetaQuestion;
+        if (LocalResources.IsMatch(text)) return ChatContextTier.Engineering;
+        var localOnly = LocalOnly.IsMatch(text);
+        var standards = standardCode || ExplicitNormativeLookupTerms.Any(t => text.Contains(t, StringComparison.Ordinal));
+        var asksSearchCapability = Regex.IsMatch(text,
+            @"(?:能|会|可以|支持|能否)(?:实时)?(?:上网|联网)(?:搜索?|查(?:询)?|检索)?(?:一下|功能|能力)?(?:吗|么|嘛)?[?？!！。]*$");
+        if (!localOnly && !standards && !asksSearchCapability && WebIntent.IsMatch(text))
+            return ChatContextTier.WebSearch;
+        if (IsModelIdentityQuestion(text) && !standards) return ChatContextTier.MetaQuestion;
+        if (HasStrongNormativeEngineeringSignal(input) || EngineeringTerms.IsMatch(input) ||
+            CandidateSectionMentionRegex.IsMatch(input) || IsPoliteEditableParameterQuery(input, text))
+            return ChatContextTier.Engineering;
+        if (localOnly || asksSearchCapability || Regex.IsMatch(text,
+            @"联网|上网|网络连接|在线吗|可以操作吗|你是谁|你叫什么|能否操作|有网络|能搜索吗|能查新闻吗|offline|internetaccess", RegexOptions.IgnoreCase))
+            return ChatContextTier.MetaQuestion;
+        return ChatContextTier.GeneralChat;
+    }
 
     public static bool HasStrongNormativeEngineeringSignal(string input)
     {

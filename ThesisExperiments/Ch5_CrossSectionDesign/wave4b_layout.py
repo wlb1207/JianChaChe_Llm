@@ -6,6 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 
 from wave2e_geometry import BASE_ANGLE, SIDE_FIELDS, TOPOLOGIES, layout_fields, normalize_layout
 
@@ -132,23 +136,31 @@ def run_desktop(argv):
 
 
 def desktop_gate(request):
-    """Route only. Read the locked clean pool without writing a case or a prediction."""
+    """Keep all eleven 3A routing fields (including its 42-row diagnostics) intact."""
     from closed_loop_protocol import clean_route
     from design_contract import normalize_design
     from project_loads import bridge_wind
+    from wave4d_screening import METRICS, screen_candidates
 
     design = normalize_design(request)
-    # Use the identical working pressure used to compose the APDL candidate.
     design["bridge"]["wind_q_pa"] = bridge_wind(design["bridge"])
     route = clean_route(design)
-    return {key: route.get(key) for key in (
+    result = {key: route.get(key) for key in (
         "status", "allow_surrogate_sort", "direct_ansys_required", "final_ansys_required",
-        "clean_training_sample_count", "clean_only", "quarantine_excluded", "reason",
-        "max_ard_distance", "max_kernel_correlation", "relative_prediction_uncertainty")}
+        "clean_training_sample_count", "clean_only", "quarantine_excluded", "reason", *METRICS)}
+    # The expanded pool has its own distances. Never overwrite the old gate's
+    # thresholds, diagnostics or decision with a prediction from another pool.
+    preview = screen_candidates([request])["candidates"][0]
+    result["screening_metrics"] = {key: preview.pop(key) for key in METRICS}
+    return {**result, **preview}
 
 
 if __name__ == "__main__":
-    import sys
-    if sys.argv[1:] != ["--gate"]:
-        raise SystemExit("The data-only entry accepts --gate on stdin")
-    print(json.dumps(desktop_gate(json.load(sys.stdin)), allow_nan=False))
+    from wave4d_screening import screen_candidates
+    if sys.argv[1:] == ["--gate"]:
+        output = desktop_gate(json.load(sys.stdin))
+    elif sys.argv[1:] == ["--screen-candidates"]:
+        output = screen_candidates(json.load(sys.stdin))
+    else:
+        raise SystemExit("Use --gate or --screen-candidates with JSON on stdin")
+    print(json.dumps(output, allow_nan=False, ensure_ascii=False))

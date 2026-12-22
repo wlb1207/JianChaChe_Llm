@@ -184,7 +184,19 @@ public sealed class LocalKnowledgeSearchService
                 coverage = "规则文件缺失，使用现有 TXT 回退分段检索；条款可能未提供，未确认页码。";
             }
 
-            var results = _rag.Search(question, 5);
+            var query = LocalKnowledgeEvidenceSelector.ExpandEngineeringQuery(question);
+            var results = _rag.Search(query, query == question ? 5 : 24);
+            if (query != question)
+            {
+                // Reserve space for both design approaches before applying the
+                // normal evidence budget. Fatigue and modal hits are irrelevant
+                // to an introductory static-strength question.
+                results = results.Where(r => !r.Chunk.Title.Contains("疲劳") && !r.Chunk.Title.Contains("模态") &&
+                        (r.Chunk.Standard.Contains("3811") || r.Chunk.Standard.Contains("50017")))
+                    .OrderByDescending(r => r.Chunk.Title.Contains("许用应力") ||
+                        r.Chunk.Standard.Contains("50017") && r.Chunk.Title.Contains("强度设计"))
+                    .Take(5).ToArray();
+            }
             if (!string.IsNullOrWhiteSpace(_rag.LastErrorMessage))
                 return new(_rag.LastErrorMessage, coverage, [], true);
             var index = _loader.LoadIndexOrEmpty();

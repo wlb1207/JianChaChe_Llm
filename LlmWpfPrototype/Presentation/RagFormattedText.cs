@@ -88,6 +88,9 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
     private static readonly Brush QuoteBorderBrush = BrushFromRgb(56, 189, 248);
     private static readonly Brush QuoteBackground = BrushFromRgb(240, 249, 255);
     private static readonly Brush QuoteForeground = BrushFromRgb(12, 74, 110);
+    private static readonly Brush WarningBorder = BrushFromRgb(221, 119, 31);
+    private static readonly Brush WarningFill = BrushFromRgb(255, 247, 232);
+    private static readonly Brush WarningText = BrushFromRgb(145, 65, 16);
     private static readonly Brush RuleBrush = BrushFromRgb(226, 232, 240);
 
     public string Markup
@@ -311,17 +314,20 @@ public sealed class RagFormattedText : System.Windows.Controls.RichTextBox
             var quote = BlockQuoteLine.Match(line);
             if (quote.Success)
             {
+                var body = quote.Groups["body"].Value.Trim();
+                var caution = body.StartsWith("**护栏拦截**", StringComparison.Ordinal) ||
+                              body.StartsWith("**建议放宽一项约束**", StringComparison.Ordinal);
                 var quoteParagraph = new Paragraph
                 {
                     Margin = new Thickness(0, afterBlank && document.Blocks.Count > 0 ? 6 : 3, 0, 6),
                     Padding = new Thickness(10, 5, 10, 5),
-                    Background = QuoteBackground,
-                    BorderBrush = QuoteBorderBrush,
+                    Background = caution ? WarningFill : QuoteBackground,
+                    BorderBrush = caution ? WarningBorder : QuoteBorderBrush,
                     BorderThickness = new Thickness(3, 0, 0, 0),
-                    Foreground = QuoteForeground
+                    Foreground = caution ? WarningText : QuoteForeground
                 };
                 afterBlank = false;
-                AddInlines(quoteParagraph.Inlines, quote.Groups["body"].Value.Trim(), sources);
+                AddInlines(quoteParagraph.Inlines, body, sources);
                 while (i + 1 < lines.Length)
                 {
                     var nextQuote = BlockQuoteLine.Match(lines[i + 1]);

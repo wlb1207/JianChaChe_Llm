@@ -2,16 +2,18 @@ using System.Globalization;
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Design;
 
 namespace LlmWpfPrototype.ViewModels;
 
 public sealed record SectionExample(string Label, string Prompt);
 public sealed record SectionDimension(string Key, string Symbol, string Name, string Value, string Unit,
-    bool Missing, bool Reference, string Example)
+    bool Missing, bool Reference, string Example, bool Estimated = false, bool ExpertMode = false)
 {
-    public string State => Missing ? "待补充" : Reference ? "默认参考" : "对话提取";
-    public string Text => $"{Symbol}  {(Missing ? "待补充" : Value + Unit)}";
+    public string State => Missing ? "待补充" : Estimated ? "常规暂估参考" : Reference ? "默认参考" : "对话提取";
+    public string Text => $"{(ExpertMode ? Symbol : Name)}  {(Missing ? "待补充" : Value + Unit)}";
     public string Foreground => Missing ? "#DC2626" : Reference ? "#52647D" : "#06765E";
     public string Background => Missing ? "#FEF2F2" : Reference ? "#EFF3F8" : "#E7F8F1";
 }
@@ -70,6 +72,7 @@ public sealed partial class MainViewModel
     }
     public IReadOnlySet<string> CsMissingFieldKeys => CsDimensions.Where(d => d.Missing).Select(d => d.Key).ToHashSet();
     public string CsReviewHint => CsNeedsProfile ? CsProfileNote :
+        CsEstimatedReference ? CsEstimatedWarning :
         CsMissingFieldKeys.Count > 0 ? $"还需补充 {CsMissingFieldKeys.Count} 项，请在主对话中继续说明。" :
         MissingSectionDimensions() is not null || _scopeReference ? "尺寸可供初筛。实算前请核实参考厚度和检修范围。" :
         "输入已就绪。调整尺寸后可重新执行断面初筛。";
@@ -84,10 +87,13 @@ public sealed partial class MainViewModel
             {
                 var number = ReadDimension(text);
                 var missing = number is null && fallback is null;
-                var reference = !specified && (!_csFieldStates.TryGetValue(key, out var state) ||
+                var estimated = _csFieldStates.GetValueOrDefault(key) == CrossSectionFieldState.EstimatedReference;
+                var reference = estimated || !specified && (!_csFieldStates.TryGetValue(key, out var state) ||
                     state is CrossSectionFieldState.DefaultPreset or CrossSectionFieldState.UserAdjustable);
                 var value = number?.ToString("0.###", CultureInfo.InvariantCulture) ?? fallback ?? "";
-                items.Add(new(key, symbol, name, value, unit, missing, reference, example));
+                items.Add(new(key, symbol, name, value, unit, missing, reference, example,
+                    estimated,
+                    IsExpertReviewMode));
             }
             Add("deck_total_width_mm", "Wt", "桥面总宽", CsDeckTotalWidthText, "桥面总宽 17.6 米");
             if (!CsNeedsProfile)
@@ -96,7 +102,7 @@ public sealed partial class MainViewModel
                 if (!CsIsStreamlinedBox) Add("web_top_width_mm", "W_web", "腹板顶宽", CsWebTopWidthText, "腹板顶宽 11 米");
             }
             Add("girder_height_mm", "Hg", "梁高", CsGirderHeightText, "梁高 3.4 米");
-            if (CsIsFreeRail) items.Add(new("rail_mode", "G", "轨道模式", "自由布轨", "", false, false, ""));
+            if (CsIsFreeRail) items.Add(new("rail_mode", "G", "轨道模式", "自由布轨", "", false, IsEstimated("rail_mode"), "", IsEstimated("rail_mode"), IsExpertReviewMode));
             else if (CsIsFixedRail) Add("rail_gauge_mm", "G", "既有轨距", CsRailGaugeText, "既有轨距 4.2 米");
             else items.Add(new("rail_mode", "G", "固定轨距或自由布轨", "", "", true, false, "既有轨距 4.2 米"));
             Add("walkway_to_soffit_mm", "h", "踏板净高", CsWalkwayClearanceText, "踏板净高 2 米");
@@ -115,10 +121,29 @@ public sealed partial class MainViewModel
             var targets = new[] { CsInspectSoffit ? "梁底" : "", CsInspectWeb ? "腹板" : "", CsInspectWing ? "翼缘" : "" };
             var selected = string.Join("、", targets.Where(t => t.Length > 0));
             items.Add(new("inspection_targets", "检修", "检修区域", selected, "", selected.Length == 0,
-                _scopeReference || !HasCurrentSectionConversation, "全断面检修"));
+                _scopeReference || !HasCurrentSectionConversation || IsEstimated("inspection_targets"), "全断面检修", IsEstimated("inspection_targets"), IsExpertReviewMode));
             return items;
         }
     }
+
+    public string CsConciseDefinitionSummary
+    {
+        get
+        {
+            string Value(string value, string unit = " mm") =>
+                ReadDimension(value) is double d ? d.ToString("0.###", CultureInfo.InvariantCulture) + unit : "待补充";
+            var label = HasCurrentSectionConversation ? "当前断面" :
+                ReadDimension(CsDeckTotalWidthText) is null ? "等待新桥条件" : "示例参考断面（输入新桥条件后自动替换）";
+            var rail = CsIsFreeRail ? "自由布轨" : Value(CsRailGaugeText);
+            var targets = string.Join("、", new[] { CsInspectSoffit ? "梁底" : "", CsInspectWeb ? "腹板" : "", CsInspectWing ? "翼缘" : "" }.Where(x => x.Length > 0));
+            if (targets.Length == 0) targets = "待补充";
+            return $"{label}\n桥面总宽 {Value(CsDeckTotalWidthText)}　底板宽 {Value(CsBottomWidthText)}　梁高 {Value(CsGirderHeightText)}\n" +
+                $"轨距 {rail}　额定载重 {Value(CsRatedLoadKnText, " kN")}　检修范围 {targets}";
+        }
+    }
+
+    public string CsConciseDefinitionHint =>
+        "直接在左侧用自然语言描述或调整，无需手填表格。切换右上角「专家」可展开 12 项精细参数微调。";
 
     private void NotifySectionDrawing()
     {
@@ -129,6 +154,15 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CsDimensions));
         OnPropertyChanged(nameof(CsMissingFieldKeys));
         OnPropertyChanged(nameof(CsReviewHint));
+        OnPropertyChanged(nameof(CsEstimatedReference));
+        OnPropertyChanged(nameof(CsEstimatedWarning));
+        OnPropertyChanged(nameof(CsCanUseNativeTemplate));
+        OnPropertyChanged(nameof(CsCanRunCrossLayerRepair));
+        OnPropertyChanged(nameof(CsCanRunCadRebuild));
+        OnPropertyChanged(nameof(CsCanRunSectionAnalysis));
+        OnPropertyChanged(nameof(CsStep3ActionHint));
+        OnPropertyChanged(nameof(CsConciseDefinitionSummary));
+        OnPropertyChanged(nameof(CsConciseDefinitionHint));
     }
 
     private void ResetSectionDialogue()
@@ -136,6 +170,14 @@ public sealed partial class MainViewModel
         CsUse3D = true;
         CsAngleMode = CsAngleModes[0];
         CsBraceTopology = "standard";
+        ForgetSectionActions();
+        ApplyCleanGateReadback(null);
+        if (_sectionPlateDraft is not null)
+            SelectedPlateMaterialCode = ActiveProject?.FiveDomainState?.EffectivePlateMaterialCode ?? "Q355B";
+        if (_sectionTrussDraft is not null)
+            SelectedTrussMaterialCode = ActiveProject?.FiveDomainState?.TrussMaterialCode ?? "Q355B";
+        _sectionTrussDraft = null;
+        _sectionPlateDraft = null;
         _sectionPlateOverride = null;
         _sectionWindOverride = null;
         _draftPrepared = false;
@@ -146,6 +188,9 @@ public sealed partial class MainViewModel
         _drawing = null;
         SetProfileSolution(null);
         _scopeReference = false;
+        _sectionConcerns = "";
+        // The old dimensions are still on screen until the replacement is
+        // parsed. Cancelling it must never turn estimated inputs into readings.
         _profileNote = "";
         CsFocusedFieldKey = null;
         NotifySectionDrawing();
@@ -160,7 +205,7 @@ public sealed partial class MainViewModel
         // Consume at most one of each. Other dimensions, questions and commands keep their own route.
         var rest = BraceRequest.Replace(ArmAngleRequest.Replace(input, "", 1), "", 1);
         return rest.Length < input.Length && Regex.IsMatch(rest,
-            @"\A(?:[\s，,、。！!；;]|请|麻烦|帮我|我想|我|把|将|一下|吧|改用|换成|切换到|采用|用|和|并|同时|再|改|腹杆|拓扑|概念|变|" +
+            @"\A(?:[\s，,、。！!；;？?]|请|麻烦|帮我|我想|我|把|将|一下|吧|呢|啊|呀|吗|看看|看下|看一眼|试试|试一下|试一试|预览|预览一下|效果|如何|怎么样|行不行|好不好|改用|换成|切换到|采用|用|和|并|同时|再|改|腹杆|拓扑|概念|变|" +
             LayoutVerb + @")*\z", RegexOptions.NonBacktracking);
     }
 
@@ -182,6 +227,10 @@ public sealed partial class MainViewModel
 
     private async Task<bool> TryHandleSectionConversationAsync(string input, ActiveConversationTask task)
     {
+        // Keep a written acknowledgement (including pasted dimensions or N2=...)
+        // out of the requirement parser. Only the original proposal button can resume.
+        if (HasCurrentSectionConversation && SectionButtonIntent(input) &&
+            await TryHandleWave4D1SectionConversationAsync(input, task)) return true;
         if (!CsNeedsProfile && (HasCurrentSectionConversation || _sectionDialogueKey is null) &&
             (_lastSelectedCandidate is not null || _lastCrossSectionSolve is null) && IsAngleTopologyOnlyTurn(input))
         {
@@ -192,12 +241,25 @@ public sealed partial class MainViewModel
             PersistActiveConversationSnapshot();
             return true;
         }
-        var section = Regex.IsMatch(input, @"箱梁|[TＴt]\s*[型形]?\s*梁|桥梁?断面|桥梁?横截面|桥面(?:带风嘴)?(?:总)?宽|桥宽|腹板顶宽|风嘴|底板宽|既有轨距|踏板净高|W_web|Wb|Wt|H_nose");
-        var dimension = Regex.IsMatch(input, @"\d+(?:\.\d+)?\s*(?:毫米|厘米|米|mm|cm|m|吨|kN|kg|千牛)", RegexOptions.IgnoreCase);
+        var section = Regex.IsMatch(input, @"箱梁|[TＴt]\s*[型形]?\s*梁|桥梁?断面|桥梁?横截面|桥面(?:带风嘴)?(?:总)?宽|桥宽|腹板顶宽|风嘴|底板宽|既有轨距|踏板净高|W_web|Wb|Wt|H_nose|^宽\s*\d+(?:\.\d+)?\s*(?:米|m)");
+        var dimensions = Regex.Matches(input, @"\d+(?:\.\d+)?\s*(?:毫米|厘米|米|mm|cm|m|吨|kN|kg|千牛)", RegexOptions.IgnoreCase);
+        var dimension = dimensions.Count != 0;
+        // A hypothetical load or dimension is an engineering question. The user
+        // must explicitly change the brief before it can become solver input.
+        if (HasCurrentSectionConversation && _lastSelectedCandidate is not null && dimension &&
+            !Regex.IsMatch(input, @"另(?:一座|一条|一个)|新(?:建)?断面|换(?:一座|桥)|有一座|重新设计|新项目|新任务|确认修改|确定改为") &&
+            (Regex.IsMatch(input, @"如果|假如|假设|假定|若是|要是|是否可|会怎样|会如何|能否承受|能承受|相比|差多少|为什么") ||
+                SectionContextQuestion(input) && (!section || dimensions.Count == 1)) &&
+            await TryHandleWave4D1SectionConversationAsync(input, task, hypothetical: true)) return true;
         var start = section && (dimension || Regex.IsMatch(input, @"设计检查车|断面选型|设计一?辆|帮我设计|布置检查车"));
         var continuation = HasCurrentSectionConversation &&
             (Regex.IsMatch(input, @"(?:底宽|梁高|腹板|翼缘|轨道|轨距|布轨|净高|风嘴|额定|载重|载荷|净距|检修距离|Wb|Wt|W_web|Hg|H_nose|t_root|t_tip|(?<![A-Za-z_])[Gh])") && dimension ||
              Regex.IsMatch(input, @"(?:换成|改为|改成)(?:普通箱梁|扁平流线|分离双箱|五肋)|自由布轨|全断面检修|(?:仅|只|也要|还要|取消).*检修|检修(?:梁底|腹板|翼缘)|(?:载重|风嘴高|额定载荷).{0,4}待定"));
+        bool updateLocks = HasCurrentSectionConversation &&
+            Regex.IsMatch(input, @"(?:锁定|解除|固定|不变|不能改|仅允许).{0,6}(?:板材|板厚|布置|弦杆|斜臂|中跨)|(?:板材|板厚|布置|弦杆|斜臂|中跨).{0,6}(?:锁定|固定|不变|不能改)|\bN[12]\s*[=:：]\s*\d", RegexOptions.IgnoreCase)
+            && !Regex.IsMatch(input, "为什么|[？?]|是否|假如|如果");
+        continuation |= updateLocks;
+        if (!start && !continuation && await TryHandleWave4D1SectionConversationAsync(input, task)) return true;
         // A new bridge contract owns the turn even when it also asks about
         // optimization, wind or weight. Pure knowledge questions remain in RAG.
         var pureKnowledgeOrLegacy = Regex.IsMatch(input,
@@ -213,7 +275,7 @@ public sealed partial class MainViewModel
             return true;
         }
         var fresh = !HasCurrentSectionConversation || SectionExamples.Any(e => e.Prompt == input) ||
-            Regex.IsMatch(input, @"另(?:一座|一条|一个)|新(?:建)?断面|换(?:一座|桥)|有一座|重新设计|新项目|新任务");
+            Regex.IsMatch(input, @"另(?:一座|一条|一个)|新(?:建)?断面|换(?:一座|桥)|有(?:一座|个|一个).{0,24}(?:箱梁|桥)|重新设计|新项目|新任务");
         if (fresh) ResetSectionDialogue();
         CsPromptText = input;
         UpdateTaskProgress(task, "正在提取桥梁尺寸并检查断面条件…");
@@ -224,6 +286,8 @@ public sealed partial class MainViewModel
     private CrossSectionNlParseOutcome PrepareSectionTurn(CrossSectionNlParseOutcome outcome, string input, bool update)
     {
         _sectionDialogueKey = CurrentConversationTaskKey;
+        _pendingEstimate = null;
+        _sectionConcerns = SectionConcerns(_sectionConcerns + " " + input);
         var kind = ComplexProfile(input);
         if (kind != null && kind != _profileKind ||
             kind == null && Regex.IsMatch(input, @"(?:换成|改为|改成)(?:普通箱梁|扁平流线|常规箱梁)"))
@@ -254,6 +318,7 @@ public sealed partial class MainViewModel
         var summary = string.Join("，", recognized);
         if (summary.Length == 0) summary = "请补充实测尺寸";
         string reply;
+        IReadOnlyList<ChatSuggestedAction>? replyActions = null;
         if (CsNeedsProfile)
         {
             reply = await ReviewDrawingAsync();
@@ -268,10 +333,20 @@ public sealed partial class MainViewModel
             var names = string.Join("、", missing.Select(d => d.Name == d.Symbol ? d.Name : $"{d.Name} {d.Symbol}"));
             var sample = string.Join("，", missing.Select(d => d.Example));
             if (_scopeReference) sample += "，全断面检修";
-            reply = $"**✅ 已识别参数**\n{CsBridgeKind}，{summary}。\n\n" +
+            var intentNote = _sectionConcerns.Length == 0 ? "" : "\n\n" + _sectionConcerns;
+            if (CanEstimateSection && (!CsIsFixedRail || ReadDimension(CsRailGaugeText) is not null))
+            {
+                var estimateAction = new ChatSuggestedAction("按常规箱梁暂估并预览方案", "按常规箱梁暂估并预览方案", "SectionEstimate");
+                replyActions = [estimateAction];
+                _pendingEstimate = (estimateAction, SectionSnapshot());
+            }
+            reply = $"**✅ 已识别参数**\n{CsBridgeKind}，{summary}。{intentNote}\n\n" +
                 $"**❓ 还需补充的关键参数**\n{names}。可对照右侧红色高亮示意图查看位置。\n\n" +
                 $"**💬 一句话补充示范**\n“{sample}。”\n\n" +
-                "也可以上传 DXF 断面图或 CSV 折线测点表。灰色参考值只用于初筛，实算前请核实。";
+                "也可以上传 DXF 断面图或 CSV 折线测点表。" + (replyActions is not null
+                    ? "暂时没有腹板顶宽或翼缘厚度等细部图纸时，回复“按常规估算”或点击下方按钮，就能先看初步方案和 3D 预览。暂估项会单独标出。"
+                    : CsIsStreamlinedBox ? "风嘴外形需按实测图纸核对。" :
+                        CsIsFixedRail && ReadDimension(CsRailGaugeText) is null ? "请先提供锁定轨距。" : "请先补充桥面总宽，或提供底板宽和梁高。");
         }
         else if (_lastCrossSectionSolve is { Status: CrossSectionSolveStatus.InputIncomplete } incomplete)
         {
@@ -285,16 +360,34 @@ public sealed partial class MainViewModel
             CsDefinitionFeedback = "断面条件已齐备，正在进入构型与选材。";
             OnPropertyChanged(nameof(HasCsDefinitionFeedback));
             var c = _lastSelectedCandidate;
-            reply = c?.IsFeasible == true
+            if (c?.IsFeasible == true && DesignScopeIssue(false) is null && !CsClarificationText.StartsWith("倾角须在", StringComparison.Ordinal))
+            {
+                await ReplyWithAdvisorAsync(task, input, initial: true);
+                return;
+            }
+            reply = c?.IsFeasible == true && DesignScopeIssue(false) is string issue &&
+                (_csDecisionMemory.LayoutAmbiguous || _csDecisionMemory.LockedN1 is int locked1 && c.N1 != locked1 ||
+                    _csDecisionMemory.LockedN2 is int locked2 && c.N2 != locked2 || _csDecisionMemory.PortalMinimum.HasValue)
+                ? $"**断面候选待确认**\n{issue} 保留锁定条件，暂不推荐或采用候选。"
+                : c?.IsFeasible == true
                 ? $"**✅ 断面初筛推荐 · 中跨{c.N1}节·斜臂{c.N2}节**\n{CsBridgeKind} · 桥面总宽 {CsDeckTotalWidthText} mm · 额定载重 {CsRatedLoadKnText} kN。\n\n" +
                   $"在 {_lastCrossSectionSolve?.EvaluatedTotal} 组布置中，{_lastCrossSectionSolve?.FeasibleCount} 组满足母型几何条件。32° 母型轨距 {c.RailGaugeMm:0.#} mm，最小防撞净距 {c.MinClearanceMm:0.0} mm，最远检修距离 {c.WorstReachMm:0} mm。\n\n" +
                   "可以在右侧比较候选构型、调整材料和规格。当前仅完成几何初筛，尚未验证强度、刚度与登临条件。"
                 : $"当前断面未找到通过预筛的组合。\n{CsVerdictDetail}\n请核实净距和检修范围。固定轨道条件仍保留。";
             if (MissingSectionDimensions() is not null || _scopeReference) reply += "\n\n" + CsReviewHint;
+            if (CanEstimateSection && (MissingSectionDimensions() is not null || _scopeReference))
+            {
+                var action = new ChatSuggestedAction("按常规箱梁暂估并预览方案", "按常规箱梁暂估并预览方案", "SectionEstimate");
+                _pendingEstimate = (action, SectionSnapshot());
+                replyActions = [action];
+                reply += "\n暂时缺少细部图纸时，可回复“按常规估算”或点击按钮，先用参考值比较初步方案。";
+            }
             if (CsFrozenLayout.IsConcept) reply += $"\n\n{CsArmAngleDeg:0.###}° · {CsBraceShortName} · {CsPreviewMetrics} · {CsFaultLayerBadge}。{CsEvidenceScope}";
         }
         if (CsClarificationText.StartsWith("倾角须在", StringComparison.Ordinal)) reply += "\n\n" + CsClarificationText;
+        reply = KnowledgeDisclosureGuard.SanitizeUserFacingText(reply);
         AddAssistantMessageForTask(task, reply, roleDisplay: "智能设计助手", sourceUserInput: input,
+            suggestedActions: replyActions,
             sourceBadgeText: outcome.UsedLiveLlm ? "大模型提取 · 本地初筛" : "本地解析 · 断面初筛",
             sourceKind: outcome.UsedLiveLlm ? "Llm" : "LocalEngine");
         RecordConversationTurnForTask(task, input, reply);

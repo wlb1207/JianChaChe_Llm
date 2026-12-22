@@ -243,7 +243,8 @@
                                             <TextBlock VerticalAlignment="Center"
                                                        FontSize="11.5"
                                                        Foreground="#FF64748B"
-                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,8,0"
+                                                       TextWrapping="Wrap"
                                                        Text="{Binding FooterSummary}" />
                                         </DockPanel>
                                     </StackPanel>

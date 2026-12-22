@@ -368,7 +368,10 @@ static class Program
         await Test("CrossSectionClosedLoopBridgeService NL rule parser and cross-layer fault attribution", async () =>
         {
             var p2 = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage("箱梁底宽 680 cm，腹板顶部宽 9000 mm，桥面宽 15 m，梁高 2600 mm；桥底老轨道 420 cm 不能改；踏板到梁底留 2.0 m；额定总载 1.5 吨，全截面检修。");
-            Assert(p2.ParsedInput.BottomWidthMm == 6800 && p2.ParsedInput.RailGaugeMm == 4200 && p2.ParsedInput.RatedLoadKn == 15.0, "NL-02 unit parse failed");
+            Assert(p2.ParsedInput.BottomWidthMm == 6800 && p2.ParsedInput.RailGaugeMm == 4200 && p2.ParsedInput.RatedLoadKn == 14.71, "NL-02 unit parse failed");
+            var lowLoad = CrossSectionEnvelopeService.Solve(p2.ParsedInput);
+            Assert(lowLoad.Status == CrossSectionSolveStatus.InfeasibleInTemplate && lowLoad.FeasibleCount == 0 &&
+                lowLoad.GlobalViolations.Any(v => v.Code == "RATED_LOAD_BELOW_JT1430"), "NL-02 must not round 1.5 t up to 15 kN");
 
             var p10 = CrossSectionClosedLoopBridgeService.RuleParseNaturalLanguage("底宽 7.4 m，腹板顶宽 11 m，桥面总宽 17.6 m，梁高 3.4 m，既有轨道 4.2 m 绝对不能改，净高 2.0 m，载荷 25 kN，两侧腹板和翼缘必须可检修，但减重目标可以让步。");
             Assert(p10.SoftPreferences.Contains("waive_lightweight") && p10.HardLocks.Contains("rail_gauge"), "NL-10 polarity parse failed");
@@ -378,6 +381,66 @@ static class Program
             var failApdl = new CrossSectionApdlResult(true, false, 0, 0, 4, 6, 5863.8, 24.90, 20.97, 0.66, 5.25, 142.97, 239.9, 4.70, 0, 0, 0, ["CANTILEVER_DEFLECTION_EXCEEDED"], "");
             var rep = await CrossSectionClosedLoopBridgeService.ProposeCrossLayerRepairAsync(null, "重载 25 kN 挠度超限", t1b, geom46, failApdl, 70m, 70m, 5m, 5m, 5m);
             Assert(rep.FaultLayer == CrossLayerFaultTarget.MemberSectionLayer && rep.N1 == 4 && rep.N2 == 6 && rep.ChordB >= 80m && rep.WebT >= 6m, "must lock (4,6) and upgrade member section");
+        });
+        await Test("Wave 4D-1 standard gravity below minimum must block template selection", async () =>
+        {
+            var p = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null, "额定总载 1.5 吨");
+            var basis = CrossSectionEnvelopeService.GetBenchmarkPresets().Single(x => x.Key == "Test-1A").Input;
+            var blocked = CrossSectionEnvelopeService.Solve(basis with { RatedLoadKn = p.ParsedInput.RatedLoadKn });
+            Assert(p.ParsedInput.RatedLoadKn == 14.71 && blocked.FeasibleCount == 0 &&
+                blocked.GlobalViolations.Any(v => v.Code == "RATED_LOAD_BELOW_JT1430"), "below-minimum load promoted");
+            var explicitLoad = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null, "额定总载 15 kN");
+            Assert(explicitLoad.ParsedInput.RatedLoadKn == 15.0 &&
+                CrossSectionEnvelopeService.Solve(basis with { RatedLoadKn = explicitLoad.ParsedInput.RatedLoadKn }).FeasibleCount > 0,
+                "explicit 15 kN threshold rejected");
+        });
+        await Test("Wave 4D-1B plain track gauge survives dimension updates without unlocking", async () =>
+        {
+            var first = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null,
+                "我们有个16米宽的箱梁桥，底板7.4米、梁高3.4米、轨距4.2米、载重2吨。");
+            var updated = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null,
+                "补充腹板顶宽11米，踏板净高2米。", current: first.ParsedInput);
+            Assert(updated.ParsedInput is { DeckTotalWidthMm: 16000, RailGaugeMm: 4200, RailMode: "fixed",
+                BottomWidthMm: 7400, GirderHeightMm: 3400, RatedLoadKn: 19.61 } &&
+                updated.HardLocks.Contains("rail_gauge"), "partial update silently discarded the track or load");
+            var free = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null,
+                "原轨距4200 mm，现在可以自由布轨。", current: updated.ParsedInput);
+            Assert(free.ParsedInput is { RailMode: "free", RailGaugeMm: null } && !free.HardLocks.Contains("rail_gauge"),
+                "explicit free-track instruction retained the obsolete gauge");
+        });
+        await Test("Wave 4D-1 legacy and structured clean gates with no CAD transaction", async () =>
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var service = typeof(CrossSectionClosedLoopBridgeService);
+            var basis = CrossSectionEnvelopeService.GetBenchmarkPresets().Single(x => x.Key == "Test-1A").Input;
+            byte[] Request(double load) => (byte[])service.GetMethod("DesktopRequest", flags)!.Invoke(null,
+                [basis with { RatedLoadKn = load }, 4, 5, 70m, 70m, 5m, 5m, 5m, FiveDomainStateRecord.CreateBaseline(), CrossSectionLayout.Mother])!;
+            Task<CleanPiGpGateReadback> Gate(double load) => (Task<CleanPiGpGateReadback>)service.GetMethod("ReadCleanGateResultAsync", flags)!
+                .Invoke(null, [Request(load), CancellationToken.None])!;
+            var legacy = await (Task<string>)service.GetMethod("ReadCleanGateAsync", flags)!.Invoke(null, [Request(20)])!;
+            var inside = await Gate(20);
+            var outside = await Gate(15);
+            Assert(legacy.Contains("域内") && inside.TrainingPoolSize == 56 && inside.Prediction is { } p &&
+                p.MassKg.Ucb95 > p.MassKg.Mean && p.ComboBPeakMpa.Std >= 0 && p.Lc2GlobalUyminMm.Mean > 0, "posterior lost");
+            Assert(outside.SurrogateRejected && outside.Prediction is null && outside.Decision.RequiresDirectAnsys,
+                "out-of-domain decision escaped the gate");
+        });
+        await Test("Wave 4D-1 offline repair preserves bays and does not perform a CAD update", async () =>
+        {
+            var p10 = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null,
+                "既有轨道 4.2 m 绝对不能改，净高 2.0 m，载荷 25 kN，两侧腹板和翼缘必须可检修，但减重目标可以让步。");
+            Assert(p10.SoftPreferences.Contains("waive_lightweight") && p10.HardLocks.Contains("rail_gauge"), "NL-10 polarity");
+            var refused = await CrossSectionClosedLoopBridgeService.ParseNaturalLanguageAsync(null, "减重目标不可以让步，禁止放弃减重。");
+            Assert(!p10.SoftMassWaivable && p10.MassCapMode == MassCapMode.None && !refused.SoftMassWaivable &&
+                !refused.SoftPreferences.Contains("waive_lightweight"), "preference became permission to exceed a ceiling");
+            var bridge = CrossSectionEnvelopeService.GetBenchmarkPresets().Single(p => p.Key == "Test-1B").Input;
+            var row = CrossSectionEnvelopeService.EvaluateSingleCandidate(bridge, 4, 6);
+            var failed = new CrossSectionApdlResult(true, false, 0, 0, 4, 6, 5863.8, 24.90, 20.97, 0.66, 5.25, 142.97,
+                239.9, 23.74, 0, 0, 0, ["CANTILEVER_DEFLECTION_EXCEEDED"], "");
+            var fix = await CrossSectionClosedLoopBridgeService.ProposeCrossLayerRepairAsync(null, "挠度超限", bridge, row,
+                failed, 70m, 70m, 5m, 5m, 5m);
+            Assert(!fix.UsedLiveLlm && fix.FaultLayer == CrossLayerFaultTarget.MemberSectionLayer && fix.N1 == 4 && fix.N2 == 6 &&
+                fix.ChordB >= 80m && fix.WebT >= 6m, "lost bay or section constraints");
         });
         Console.WriteLine($"RESULT Passed={Pass} Failed={Fail}; fake files and CAD delegates only; no network or SolidWorks started");
         return Fail==0?0:1;

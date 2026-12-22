@@ -1095,6 +1095,8 @@ ON CONFLICT(param_fingerprint) DO UPDATE SET
     compliance_passed = excluded.compliance_passed,
     compliance_verdict = excluded.compliance_verdict,
     elapsed_ms = CASE WHEN excluded.elapsed_ms > 0 THEN excluded.elapsed_ms ELSE fea_samples.elapsed_ms END,
+    case_label = CASE WHEN excluded.case_dir <> '' THEN excluded.case_label ELSE fea_samples.case_label END,
+    created_at_utc = CASE WHEN excluded.case_dir <> '' THEN excluded.created_at_utc ELSE fea_samples.created_at_utc END,
     case_dir = CASE WHEN excluded.case_dir <> '' THEN excluded.case_dir ELSE fea_samples.case_dir END,
     contour_disp_path = CASE WHEN excluded.contour_disp_path <> '' THEN excluded.contour_disp_path ELSE fea_samples.contour_disp_path END,
     contour_stress_path = CASE WHEN excluded.contour_stress_path <> '' THEN excluded.contour_stress_path ELSE fea_samples.contour_stress_path END,
@@ -1167,7 +1169,7 @@ INSERT INTO fea_fatigue_hotspots(
         int trainingSampleCountBefore = 0)
     {
         ArgumentNullException.ThrowIfNull(report);
-        if (!report.Succeeded || report.MassTotalKg <= 100.0)
+        if (!report.Succeeded || report.IsFromCache || report.MassTotalKg <= 100.0)
         {
             return 0;
         }
@@ -1277,7 +1279,7 @@ INSERT INTO fea_fatigue_hotspots(
             ContourDispPath = report.ContourDisplacementSourcePath,
             ContourStressPath = report.ContourStressSourcePath,
             ContourWalkwayLc7Path = report.ContourWalkwayLc7SourcePath,
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = report.CompletedAt?.UtcDateTime ?? DateTime.UtcNow
         };
 
         var hotspots = report.FatigueReport?.Domains.Select(d => new FeaFatigueHotspotRecord

@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Forms = System.Windows.Forms;
 using LlmWpfPrototype.Models;
 
@@ -175,6 +176,52 @@ public sealed partial class SolidWorksService : ISolidWorksService
         }
     }
 
+    // Only run these read-only, bounded service queries on failure. Missing services are
+    // common on standalone installations and do not establish a licence fault.
+    private static string QueryLicensingService(string name, bool configuration = false)
+    {
+        try
+        {
+            var info = new ProcessStartInfo(Path.Combine(System.Environment.SystemDirectory, "sc.exe"))
+            {
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            info.ArgumentList.Add(configuration ? "qc" : "query");
+            info.ArgumentList.Add(name);
+            using var process = Process.Start(info);
+            if (process is null) return string.Empty;
+            var output = process.StandardOutput.ReadToEndAsync();
+            _ = process.StandardError.ReadToEndAsync();
+            return process.WaitForExit(800) && process.ExitCode == 0 && output.Wait(200)
+                ? output.Result : string.Empty;
+        }
+        catch { return string.Empty; }
+    }
+
+    internal static string FlexNetTroubleshootingHint(string status, string config)
+    {
+        var stopped = Regex.IsMatch(status, @"(?im)^\s*(?:STATE|状态)\s*:\s*1\b|:\s*1\s+STOPPED\b");
+        var disabled = Regex.IsMatch(config, @"(?im)^\s*(?:START_TYPE|启动类型)\s*:\s*4\b|:\s*4\s+DISABLED\b");
+        if (!stopped && !disabled) return string.Empty;
+        return $"检测到 FlexNet Licensing Service 64 已{(disabled ? "禁用" : "停止")}，这可能导致 SolidWorks 许可错误 (A100,72)。" +
+            "请由有权限的管理员在 services.msc 中找到该服务，将已禁用的启动类型改为“手动”或“自动”，点击“启动”后再试。";
+    }
+
+    private static string CheckLicensingServices(Action<string>? logWriter)
+    {
+        const string flex = "FlexNet Licensing Service 64";
+        var hint = FlexNetTroubleshootingHint(QueryLicensingService(flex), QueryLicensingService(flex, configuration: true));
+        foreach (var name in new[] { "SolidWorks Licensing Service", "SolidWorks Flexnet Server" })
+        {
+            var state = QueryLicensingService(name);
+            if (state.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
+                WriteLog(logWriter, $"只读诊断：{name} 已停止。");
+        }
+        if (hint.Length > 0) WriteLog(logWriter, hint);
+        return hint;
+    }
+
     public Task<bool> EnsureSolidWorksAsync(Action<string>? logWriter = null, CancellationToken cancellationToken = default)
     {
         if (!IsCadThread)
@@ -183,8 +230,12 @@ public sealed partial class SolidWorksService : ISolidWorksService
 
         try
         {
-            var success = TryGetOrCreateApplication(allowCreate: true, logWriter, out _, cancellationToken);
-            return Task.FromResult(success);
+            Volatile.Write(ref _lastOpenFailureMessage, string.Empty);
+            if (TryGetOrCreateApplication(allowCreate: true, logWriter, out _, cancellationToken))
+            {
+                Volatile.Write(ref _lastOpenFailureMessage, string.Empty);
+                return Task.FromResult(true);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -193,8 +244,11 @@ public sealed partial class SolidWorksService : ISolidWorksService
         catch (Exception ex)
         {
             WriteException(logWriter, "确保 SolidWorks 可用时发生异常。", ex);
-            return Task.FromResult(false);
         }
+        var hint = LastOpenFailureMessage;
+        if (hint.Length == 0) hint = CheckLicensingServices(logWriter);
+        Volatile.Write(ref _lastOpenFailureMessage, hint);
+        return Task.FromResult(false);
     }
 
     public async Task<bool> OpenInitialInspectionCarModelAsync(Action<string>? logWriter = null, CancellationToken cancellationToken = default)
@@ -236,9 +290,9 @@ public sealed partial class SolidWorksService : ISolidWorksService
                 var diag = ReadSessionDiagnosticsCore();
                 Volatile.Write(
                     ref _lastOpenFailureMessage,
-                    diag.State == SolidWorksSessionState.ProcessRunningComUnavailable
-                        ? $"{diag.DetailMessage}请先关闭旧的 SolidWorks 窗口后，再发送“打开当前模型”。"
-                        : "启动或连接 SolidWorks 失败，请确认本机 SolidWorks 可正常启动且与当前程序权限一致。");
+                    (diag.State == SolidWorksSessionState.ProcessRunningComUnavailable
+                        ? diag.DetailMessage
+                        : "启动或连接 SolidWorks 失败，请确认本机 SolidWorks 可正常启动且与当前程序权限一致。") + LastOpenFailureMessage);
                 return false;
             }
 
@@ -476,7 +530,7 @@ public sealed partial class SolidWorksService : ISolidWorksService
 
         if (!await EnsureSolidWorksAsync(logWriter, cancellationToken))
         {
-            result.Message = "无法连接或启动 SolidWorks。";
+            result.Message = "无法连接或启动 SolidWorks。" + LastOpenFailureMessage;
             return result;
         }
 
@@ -624,7 +678,7 @@ public sealed partial class SolidWorksService : ISolidWorksService
         {
             if (!await EnsureSolidWorksAsync(logWriter, cancellationToken))
             {
-                result.Errors.Add("无法连接或启动 SolidWorks。");
+                result.Errors.Add("无法连接或启动 SolidWorks。" + LastOpenFailureMessage);
                 WriteScanOutputs(result);
                 return result;
             }

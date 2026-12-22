@@ -73,7 +73,8 @@ def build_parser_system_prompt() -> str:
         f"{kb}\n\n"
         "严格解析规范：\n"
         "1. 长度统一换算为 mm，质量软上限统一换算为 kg。额定载荷同时输出 rated_load_value 和 rated_load_unit，保留客户原始数值及单位（kg、吨、kN 或 N），程序按 g=9.80665 精确换算，禁止提前把重力加速度近似成 9.81。\n"
-        "2. rail_mode 语义：\"fixed\"=桥底已有既有/老轨道不可改动（必须读取 rail_gauge_mm）；\"free\"=新建桥尚未装轨道或允许推荐轨距（rail_gauge_mm 置 null 且不算缺失）；未明确轨道状态时置 null 并追问。\n"
+        "2. rail_mode 语义：用户给出任何明确正数轨距时均为 \"fixed\" 并保留 rail_gauge_mm，除非明确说自由布轨/允许自由推荐；已有既有/老轨道同样为 fixed。未提轨距且未说明自由布轨时才置 null 并追问。\n"
+        "“16米宽的箱梁桥”“16m宽箱梁”“宽16米”均表示 deck_total_width_mm=16000。底板宽、腹板顶宽不可作桥面总宽。\n"
         "3. 严禁编造缺失参数！若客户未提供底宽、桥面总宽、梁高、踏板距梁底净高、额定载荷、检修目标区域或固定轨距值，对应字段必须填 null（列表为空数组），并在 missing_fields 与 clarification_questions 中列出具体中文追问，绝对不要瞎填默认值。\n"
         "4. 多轮补充对话时，以给定 current_state 为基础合并更新：保留未改字段；若客户说“追加/还要检修某部位”则取并集，“只/仅检修某部位”则替换，“取消/不检修某部位”则移除。\n"
         "5. 扁平流线型钢箱梁（带风嘴）将 is_streamlined_box 设为 true，web_top_width_mm 置 null，若给出风嘴高度则填 nose_tip_height_mm（否则置 null）。\n"
@@ -202,9 +203,12 @@ def llm_parse_requirement(
             "请在 current_state 基础上准确合并更新并重新检查是否仍有缺失字段。"
         )
     parsed, meta = call_openai_compatible_json(sys_prompt, u_prompt, model_override=model_override, max_tokens=1100)
-    from design_contract import normalize_requirement_load
-    normalized = normalize_requirement_load(parsed, user_text)
-    if normalized != parsed:
+    from v2_1.requirement_contract import normalize_requirement
+    audit = normalize_requirement(parsed, user_text, prev_state)
+    normalized = audit["requirement"]
+    if audit["blocking_issues"]:
+        meta["contract_blocking_issues"] = audit["blocking_issues"]
+    if normalized.get("rated_load_kn") != parsed.get("rated_load_kn"):
         meta["unit_normalization"] = {"model_value_kn": parsed.get("rated_load_kn"),
                                       "computed_value_kn": normalized.get("rated_load_kn")}
     return normalized, meta

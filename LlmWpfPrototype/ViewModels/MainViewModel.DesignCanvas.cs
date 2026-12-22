@@ -11,6 +11,8 @@ namespace LlmWpfPrototype.ViewModels;
 public sealed record CanvasKnowledgeRow(string Label, int Stock, int Hits, string Title, string Evidence)
 {
     public bool HasEvidence => Hits > 0 && !string.IsNullOrWhiteSpace(Evidence);
+    public string Excerpt => Evidence.Split('\n')[0];
+    public string Provenance => string.Join("\n", Evidence.Split('\n').Skip(1));
 }
 
 public sealed partial class MainViewModel
@@ -23,7 +25,7 @@ public sealed partial class MainViewModel
     private bool _draftPrepared;
     private string _draftMessage = "";
     public string CsDraftMessage { get => _draftMessage; private set => SetProperty(ref _draftMessage, value); }
-    public bool CsCanUseNativeTemplate => !CsNeedsProfile && !CsFrozenLayout.IsConcept;
+    public bool CsCanUseNativeTemplate => !CsEstimatedReference && !CsNeedsProfile && !CsFrozenLayout.IsConcept;
     public string CsReportScope => CsFrozenLayout.IsConcept
         ? "概念静力方案未写入母型项目。仅可查看已存项目记录，不能将其作为当前构型的验收依据。"
         : CsNeedsProfile ? "图纸轮廓独立审查，未写入母型项目。"
@@ -108,6 +110,11 @@ public sealed partial class MainViewModel
             var material = IsSteelTrussAlDeckPresetActive ? "钢桁架 · 铝板" :
                 IsAlTrussSteelPortalPresetActive ? "铝桁架 · 钢门架" :
                 IsAllSteelPresetActive || ActiveProject is null ? "全钢Q355B" : ActiveProjectMaterialShortBadge;
+            if (_sectionPlateDraft is not null || _sectionTrussDraft is not null)
+            {
+                var draft = SectionMaterials();
+                material = CsSteelPreset ? "全钢 Q355B" : $"{draft.TrussMaterialCode} 桁架 · {draft.EffectivePlateMaterialCode} 板";
+            }
             if (CsHasProfilePreview && _profileSolution!["selected"] is { } profile)
                 return $"图纸断面初筛 · 中跨{profile["n1"]}节·斜臂{profile["n2"]}节";
             if (CsNeedsProfile || _lastCrossSectionSolve is not null && _lastSelectedCandidate is null)
@@ -132,6 +139,7 @@ public sealed partial class MainViewModel
     public bool CsCanShowVehicle => CsShowBoxEnvelope && !CsHasProfilePreview && CsPreviewGeometry != null;
     public bool CsShowPreview3D => CsCanShowVehicle && CsUse3D;
     public bool CsShowEnvelope2D => CsShowBoxEnvelope && !CsHasProfilePreview && (CsUse2D || CsPreviewGeometry == null);
+    public string CsMaterialSummary => $"桁架 {SelectedTrussMaterialCode} · 走道板 {SelectedPlateMaterialCode} · 中跨板厚 {CsWalkwayThickness:0.#} mm";
     public VehiclePreviewMaterials CsPreviewMaterials => new(SelectedTrussMaterialCode, SelectedPortalMaterialCode,
         SelectedGuardrailMaterialCode, SelectedPlateMaterialCode);
     public string CsPreview3DBadge => ShowsConceptGeometry
@@ -147,8 +155,8 @@ public sealed partial class MainViewModel
     {
         get
         {
-            var state = ActiveProject?.FiveDomainState;
-            if (state != null && CsPreviewMaterials != new VehiclePreviewMaterials(state.TrussMaterialCode,
+            var state = SectionMaterials();
+            if (CsPreviewMaterials != new VehiclePreviewMaterials(state.TrussMaterialCode,
                 state.PortalMaterialCode, state.GuardrailMaterialCode, state.EffectivePlateMaterialCode))
                 return "材料草稿预览 · 点击“应用四部位”后生效";
             if (CsPreviewGeometry is { IsConcept: true } g &&
@@ -190,12 +198,19 @@ public sealed partial class MainViewModel
         _ => status.Replace("APDL_CONCEPT", "概念静力方案", StringComparison.Ordinal)
                    .Replace("cad_verified_domain", "原生三维复核域", StringComparison.Ordinal)
     };
-    public string CsApdlStatusDisplay => SectionStatusForDisplay(CsApdlStatusText);
+    public string CsApdlStatusDisplay => !IsExpertReviewMode && !IsCrossSectionBusy && _lastCrossSectionApdl is { Succeeded: true } r
+        ? (SectionApdlRunner is null ? "" : "离线演示 · ") + (CsFrozenLayout.IsConcept ? "概念静力 · " : "") +
+            (r.OverallPass ? "通过本轮初筛，仍需工程复核" : "初筛未通过，详见对话中的诊断") + $" · 悬挂质量 {r.MassTotKg:0.#} kg"
+        : SectionStatusForDisplay(CsApdlStatusText);
     public string CsCadStatusDisplay => SectionStatusForDisplay(CsCadStatusText);
     public string CsRepairStatusDisplay => SectionStatusForDisplay(CsRepairStatusText);
     public string CsAcceptanceDisplay => SectionStatusForDisplay(CsAcceptanceTier);
 
-    public string CsLoadCaseSummary => _lastCrossSectionApdl is { Succeeded: true } r
+    public string CsLoadCaseSummary => !IsExpertReviewMode
+        ? _lastCrossSectionApdl is { Succeeded: true } result
+            ? $"主应力 {result.Lc2SmainMpa:0.#} MPa  ·  悬臂挠度 {Math.Abs(result.Lc5UyTipMm):0.##} mm（限值 {result.LimCantMm:0.##} mm）"
+            : CsFrozenLayout.IsConcept ? "仅核对概念静力包络" : "待核对强度、挠度、模态与疲劳"
+        : _lastCrossSectionApdl is { Succeeded: true } r
         ? $"满载强度 (LC2) {r.Lc2SmainMpa:0.0} MPa  ·  极限偏载挠度 (LC5) {r.Lc5UyTipMm:0.00} / {r.LimCantMm:0.00} mm\n" +
             (CsFrozenLayout.IsConcept ? "仅静力包络，模态与疲劳寿命系数 (nf_K4) 未计算" : $"一阶频率 {r.FMode1Hz:0.00} Hz  ·  疲劳寿命系数 (nf_K4) {r.NfK4:0.00}")
         : "满载强度 (LC2)、极限偏载挠度 (LC5)、模态与疲劳寿命系数 (nf_K4) 均待核验";
@@ -228,29 +243,44 @@ public sealed partial class MainViewModel
         if (CsNeedsProfile || _lastSelectedCandidate?.IsFeasible != true || CsMissingFieldKeys.Count != 0 ||
             DesignScopeIssue(false) is not null)
         {
+            ApplyCleanGateReadback(null);
             CsOodGateStatus = "请先确认断面、参考尺寸、检修区域与可行构型。";
             return;
         }
         var key = CurrentConversationTaskKey;
         var request = CurrentGateRequest();
+        if (_csCleanGate is not null && request.AsSpan().SequenceEqual(_screenedDesign))
+        {
+            CsOodGateStatus = _csCleanGate.StatusText;
+            return;
+        }
+        ApplyCleanGateReadback(null);
+        int revision = _gateRevision;
         CsOodGateStatus = "正在用当前构型、材料与载荷核对 Clean 样本域…";
         string status;
+        CleanPiGpGateReadback? structured = null;
         try
         {
-            status = await CrossSectionClosedLoopBridgeService.ReadCleanGateAsync(request);
+            structured = await CrossSectionClosedLoopBridgeService.ReadCleanGateResultAsync(request);
+            status = structured.StatusText;
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException
+        catch (Exception ex) when (ex is IOException or InvalidDataException or TimeoutException or System.Text.Json.JsonException
             or InvalidOperationException or KeyNotFoundException or System.ComponentModel.Win32Exception or FormatException)
         {
             status = "本地预筛不可用 · 代理拒判，须独立实算";
         }
-        if (key == CurrentConversationTaskKey && !IsCrossSectionBusy && !CsNeedsProfile &&
+        if (revision == _gateRevision && key == CurrentConversationTaskKey && !IsCrossSectionBusy && !CsNeedsProfile &&
             request.AsSpan().SequenceEqual(CurrentGateRequest()))
+        {
+            if (structured is not null) ApplyCleanGateReadback(structured);
             CsOodGateStatus = status;
+            OnPropertyChanged(nameof(CsPiGpStatusText));
+        }
     }
 
     private void InitializeDesignCanvas()
     {
+        SectionChatActionCommand = new AsyncRelayCommand<ChatSuggestedAction>(HandleSectionActionAsync);
         _canvasConversation = CurrentConversationTaskKey;
         _lastSectionMaterial = ActiveProjectMaterialSummary;
         ToggleDesignCanvasCommand = new AsyncRelayCommand(async () =>
@@ -258,14 +288,14 @@ public sealed partial class MainViewModel
             if (IsDesignCanvasOpen) { CloseDesignCanvas(); return; }
             await EnsureActiveProjectForIncomingMessageAsync();
             ShowDesignStep(DesignCanvasStep);
-            if (IsCanvasSimulation) await RefreshCleanGateAsync();
+            if (DesignCanvasStep is 2 or 3) await RefreshCleanGateAsync();
         });
         ShowDesignStepCommand = new AsyncRelayCommand<string>(async key =>
         {
             if (!int.TryParse(key, out var step) || step is < 1 or > 4) return;
             await EnsureActiveProjectForIncomingMessageAsync();
             ShowDesignStep(step);
-            if (step == 3) await RefreshCleanGateAsync();
+            if (step is 2 or 3) await RefreshCleanGateAsync();
         });
         ReviewSectionCommand = new AsyncRelayCommand(async () =>
         {
@@ -298,6 +328,8 @@ public sealed partial class MainViewModel
                     CsDefinitionFeedback = "已完成断面选型，已切换到第 ② 步构型与选材。";
                     OnPropertyChanged(nameof(HasCsDefinitionFeedback));
                     ShowDesignStep(2);
+                    _sectionDialogueKey = CurrentConversationTaskKey;
+                    await ReplyWithAdvisorAsync(null, "请比较当前断面的可行方案。", initial: true);
                 }
             }
         });
@@ -306,6 +338,24 @@ public sealed partial class MainViewModel
         PropertyChanged += (_, e) =>
         {
             var name = e.PropertyName;
+            if (name == nameof(IsExpertReviewMode))
+            {
+                OnPropertyChanged(nameof(CsShowPiGpExpertDetails));
+                OnPropertyChanged(nameof(CsLoadCaseSummary));
+                OnPropertyChanged(nameof(CsApdlStatusDisplay));
+                OnPropertyChanged(nameof(CsDimensions));
+                OnPropertyChanged(nameof(CsConciseDefinitionSummary));
+            }
+            if (name is nameof(CsFieldStateSummary) or nameof(CsDimensions) or nameof(CsSectionSpecLine) or nameof(CsWalkwayThickness)
+                or nameof(CsSelectedN1) or nameof(CsSelectedN2) or nameof(ActiveProjectMaterialSummary) or nameof(CsPreviewMaterials))
+            {
+                OnPropertyChanged(nameof(CsGuardDetails));
+                OnPropertyChanged(nameof(CsSteelPreset));
+                OnPropertyChanged(nameof(CsMixedPreset));
+                OnPropertyChanged(nameof(CsAluminiumTrussPreset));
+                OnPropertyChanged(nameof(CurrentSchemeSummary));
+            }
+            if (name is nameof(CsPreviewMaterials) or nameof(CsWalkwayThickness)) OnPropertyChanged(nameof(CsMaterialSummary));
             if (name is nameof(IsCrossSectionPanelExpanded) or nameof(IsParameterWorkbenchExpanded) or
                 nameof(IsMaterialConfigPanelExpanded) or nameof(IsReleasePanelExpanded) or nameof(IsDatabaseCenterPanelExpanded))
             {
@@ -391,6 +441,8 @@ public sealed partial class MainViewModel
             {
                 _draftPrepared = false;
                 _lastSectionMaterial = ActiveProjectMaterialSummary;
+                _sectionTrussDraft = null;
+                _sectionPlateDraft = null;
                 InvalidateCrossSectionVerification("材料已变更");
             }
             if ((name is nameof(CsChordB) or nameof(CsChordH) or nameof(CsChordT) or nameof(CsWebT) or
@@ -430,10 +482,40 @@ public sealed partial class MainViewModel
     {
         var state = ActiveProject?.FiveDomainState?.Clone() ?? FiveDomainStateRecord.CreateBaseline();
         state.CrossSectionPlatformT = ActiveProject?.FiveDomainState?.CrossSectionPlatformT;
+        if (_sectionTrussDraft is not null) state.TrussMaterialCode = _sectionTrussDraft;
+        if (_sectionPlateDraft is { } draft)
+        {
+            state.PlateMaterialCode = draft.Code;
+            state.PlateMatRatio = draft.Ratio;
+            state.CrossSectionPlatformT = draft.Platform;
+        }
         if (_sectionPlateOverride is { } plate)
             (state.PlateMidT, state.PlateIncT, state.PlateKickT) = plate;
         if (_sectionWindOverride.HasValue) state.WindPressurePa = _sectionWindOverride.Value;
         return state;
+    }
+
+    public bool CsSteelPreset => _sectionPlateDraft is null && _sectionTrussDraft is null ? IsAllSteelPresetActive :
+        SectionMaterials() is { TrussMaterialCode: "Q355B", PortalMaterialCode: "Q355B", GuardrailMaterialCode: "Q355B", EffectivePlateMaterialCode: "Q355B" };
+    public bool CsMixedPreset => _sectionPlateDraft is null && _sectionTrussDraft is null ? IsSteelTrussAlDeckPresetActive :
+        SectionMaterials() is { IsAluminumDeck: true, TrussMaterialCode: "Q355B" };
+    public bool CsAluminiumTrussPreset => _sectionPlateDraft is null && _sectionTrussDraft is null ? IsAlTrussSteelPortalPresetActive :
+        VehicleMaterialCatalogService.GetMaterial(SectionMaterials().TrussMaterialCode).IsAluminum;
+    public string CsGuardDetails
+    {
+        get
+        {
+            var memory = _csDecisionMemory;
+            var geometry = CsIsFixedRail ? $"轨距 {CsRailGaugeText} mm" : "自由布轨";
+            var values = new List<string> { geometry, $"防撞净距 ≥ {CsMinGapText} mm", $"检修距离 ≤ {CsMaxReachText} mm" };
+            if (memory.LockedN1 is int mid) values.Add($"中跨固定 {mid} 节");
+            if (memory.LockedN2 is int arm) values.Add($"斜臂固定 {arm} 节");
+            if (memory.PortalMinimum is double gap) values.Add($"安装余量 ≥ {gap:0.##} mm");
+            if (_csHardLocks.Contains("chord_section")) values.Add($"弦杆 {CsChordB}×{CsChordH}×{CsChordT} mm");
+            if (_csHardLocks.Contains("plate_material") || _csHardLocks.Contains("plate_thickness")) values.Add(SectionMaterials().PlateSpecText);
+            if (_csSoftMassCapKg is double cap) values.Add($"质量目标 {cap:0.##} kg（{_csMassCapMode} / {_csMassCapScope ?? "口径待定"}）");
+            return string.Join(" · ", values);
+        }
     }
 
     private void SnapSectionToStock()

@@ -197,7 +197,7 @@ public static class EngineeringDatabaseBackfillService
             baseTarget,
             CorrosionEnvironmentLevel.Moderate,
             caseLabel: "BASE_Q355B_70x70x5",
-            schemeLabel: "原厂全钢母型基准（Q355B · 70×70×5 / 50×50×5 / 钢4mm）",
+            schemeLabel: "平台全钢母型基准（Q355B · 70×70×5 / 50×50×5 / 钢4mm）",
             scenarioTag: "BASELINE_Q355B",
             massTotal: profile.Baseline.MassTotalKg,
             massSteel: profile.Baseline.MassSteelKg,
@@ -215,7 +215,7 @@ public static class EngineeringDatabaseBackfillService
         var baseCase = new DesignCaseRecord
         {
             CaseCode = "CASE_BASE_Q355B",
-            Title = "原厂全钢基准车型（JC-GD-NG · 1600 kg / 6级风）",
+            Title = "平台全钢基准车型（JC-GD-NG · 1600 kg / 6级风）",
             SceneTags = "全钢,Q355B,基准,1600kg,6级风",
             IsOfficialRelease = true,
             GatesPassedCount = 5,

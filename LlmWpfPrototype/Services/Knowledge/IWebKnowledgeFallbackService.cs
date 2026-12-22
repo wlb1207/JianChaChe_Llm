@@ -1,6 +1,10 @@
 namespace LlmWpfPrototype.Services.Knowledge;
 
-public sealed record WebKnowledgeHit(string Title, string Url, string Snippet, string Domain);
+public sealed record WebKnowledgeHit(string Title, string Url, string Snippet, string Domain)
+{
+    // An RSS publication date or an academic publication year. Missing dates stay unknown.
+    public string Published { get; init; } = "";
+}
 
 public sealed record WebKnowledgeSearchResult(bool Success, string Query, string Provider,
     IReadOnlyList<WebKnowledgeHit> Hits, string? ErrorMessage);

@@ -206,7 +206,7 @@ public static partial class DesignReportWordExporter
         double qRootMaxKn,
         string windLabel,
         ReportBuildContext ctx,
-        double totalSpanM = 18.90,
+        double totalSpanM = 18.896,
         double railGaugeM = RailGaugeM,
         double cantileverLenM = CantileverLengthM,
         string? spanTag = null)

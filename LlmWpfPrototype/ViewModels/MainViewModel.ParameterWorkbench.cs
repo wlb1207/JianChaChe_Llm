@@ -1018,7 +1018,7 @@ public sealed partial class MainViewModel
             return $"【当前工作台草稿 {pred.SurrogateBackend} 实时初筛（终审以本机 ANSYS 18.0 四维实算为准）】\n" +
                    $"• 结构估价（¥{pred.CostEstimate.TotalEstimatedCostRmb / 10000.0:0.00}万）：仅含主体金属结构材料 + 下料焊接涂装估算（不含驱动机电/PLC/安装运输），母型基准随材质单价库实时联动；\n" +
                    $"• 质量口径：悬吊桁架+走道板+护栏 {pred.MassTotalKg:0} kg" + (isPiGp ? $"（±{1.96 * pred.MassStdKg:0} kg）" : string.Empty) + $"，计入上部 H150 轨道门架后主体结构重 {pred.MassVehicleKg:0} kg；\n" +
-                   $"• 抗倾覆 K2（{pred.SafetyAudit.KOverturningCase2:0.00}）：按 GB/T 3811 表 54 工况Ⅱ（4.20 m 轨距、单端 25% 额定活载 @ 7.35 m 悬臂端 + {target.WindPressurePa:0} Pa 工作风压，计入门架自重）；\n" +
+                   $"• 抗倾覆 K2（{pred.SafetyAudit.KOverturningCase2:0.00}）：按 GB/T 3811 表 54 工况Ⅱ（4.20 m 轨距、单端 25% 额定活载 @ 7.348 m 悬臂端 + {target.WindPressurePa:0} Pa 工作风压，计入门架自重）；\n" +
                    $"• 压杆屈曲（下弦 {pred.SafetyAudit.LowerChordBucklingEtaPct:0.0}% / 腹杆 {pred.SafetyAudit.WebBucklingEtaPct:0.0}%）：按 {pred.SafetyAudit.BucklingStandardRef} 与 H=1.60 m 平衡轴力包络校核；\n" +
                    $"• 一阶频率（f1≈{pred.ModalF1Hz:0.00} Hz" + (isPiGp ? $" ± {1.96 * pred.ModalF1StdHz:0.00} Hz" : string.Empty) + $"）：{(isPiGp ? "基于 PI-GP 预应力模态残差后验预测" : "基于空间桁架移轴刚度物理先验初估")}；\n" +
                    uqLine;

@@ -47,6 +47,8 @@ public sealed record ApdlBatchRunResult(
     string Message)
 {
     // Keep post-solve USB transfer time out of research timing and model inputs.
+    public DateTimeOffset? StartedAt { get; init; }
+    public DateTimeOffset? CompletedAt { get; init; }
     internal long ArchiveElapsedMs { get; init; }
     internal string ArchiveNote { get; init; } = "";
 }
@@ -80,9 +82,11 @@ public sealed class ApdlBatchRunner
 
     public async Task<ApdlBatchRunResult> RunAsync(
         ApdlBatchRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<string>? onProgress = null)
     {
         ArgumentNullException.ThrowIfNull(request);
+        DateTimeOffset? startedAt = null;
         string caseDirectory = string.Empty;
         int? exitCode = null;
         var stage = ApdlBatchRunStage.Validation;
@@ -98,12 +102,12 @@ public sealed class ApdlBatchRunner
                 throw new InvalidOperationException("APDL 模板指纹与已审阅版本不符；未运行求解器。");
 
             var sourceText = Encoding.Latin1.GetString(templateBytes);
-            var materializedInput = BindNumericParameters(sourceText, request.NumericBindings);
             stage = ApdlBatchRunStage.WorkspaceCreation;
             caseDirectory = CreateUniqueCaseDirectory(request.CaseLabel);
 
             stage = ApdlBatchRunStage.InputPreparation;
             var inputPath = Path.Combine(caseDirectory, InputFileName);
+            var materializedInput = MaterializeInput(sourceText, actualHash, request.NumericBindings);
             await File.WriteAllBytesAsync(inputPath, Encoding.Latin1.GetBytes(materializedInput), cancellationToken);
 
             stage = ApdlBatchRunStage.SolverExecution;
@@ -111,11 +115,16 @@ public sealed class ApdlBatchRunner
             if (!process.Start())
                 throw new InvalidOperationException("Mechanical APDL 启动失败，未能创建求解进程。");
 
+            startedAt = DateTimeOffset.Now;
+            var outputPath = Path.Combine(caseDirectory, SolverOutputFileName);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(_options.Timeout);
             try
             {
-                await process.WaitForExitAsync(timeout.Token);
+                var exit = process.WaitForExitAsync(timeout.Token);
+                if (onProgress is not null)
+                    await MonitorSolverAsync(exit, outputPath, process.Id, onProgress).ConfigureAwait(false);
+                await exit.ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -127,8 +136,8 @@ public sealed class ApdlBatchRunner
                 throw new TimeoutException($"APDL 求解超过时限 {_options.Timeout.TotalMinutes:0.#} 分钟，已终止求解进程。");
             }
 
+            var completedAt = DateTimeOffset.Now;
             exitCode = process.ExitCode;
-            var outputPath = Path.Combine(caseDirectory, SolverOutputFileName);
             if (exitCode == unchecked((int)0xC0000135))
                 throw new InvalidOperationException("Mechanical APDL 启动时找不到运行库（0xC0000135）。请核对 ANSYS 安装和批处理启动程序。");
             if (exitCode != 0)
@@ -157,6 +166,8 @@ public sealed class ApdlBatchRunner
             return new(true, stage, caseDirectory, exitCode, metrics,
                 $"APDL 求解及结果读取完成。{storage} 本次算例保存在 {caseDirectory}")
             {
+                StartedAt = startedAt,
+                CompletedAt = completedAt,
                 ArchiveElapsedMs = transfer.ElapsedMilliseconds,
                 ArchiveNote = storage
             };
@@ -164,15 +175,76 @@ public sealed class ApdlBatchRunner
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             return new(false, stage, caseDirectory, exitCode, [],
-                "APDL 求解已由用户取消；本次算例文件保留，未自动删除。");
+                "APDL 求解已由用户取消；本次算例文件保留，未自动删除。")
+            { StartedAt = startedAt, CompletedAt = startedAt.HasValue ? DateTimeOffset.Now : null };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
             or InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception)
         {
             return new(false, stage, caseDirectory, exitCode, [],
                 $"{StageLabel(stage)}失败：{ex.Message}" +
-                (caseDirectory.Length == 0 ? string.Empty : $" 算例文件保留在：{caseDirectory}"));
+                (caseDirectory.Length == 0 ? string.Empty : $" 算例文件保留在：{caseDirectory}"))
+            { StartedAt = startedAt, CompletedAt = startedAt.HasValue ? DateTimeOffset.Now : null };
         }
+    }
+
+    private static async Task MonitorSolverAsync(Task exit, string path, int pid, Action<string> onProgress)
+    {
+        var watch = Stopwatch.StartNew();
+        long offset = 0;
+        string pending = "", stage = "启动本机 ANSYS", previous = "";
+        void Publish(string next)
+        {
+            stage = next;
+            var message = $"进程 PID={pid} · {stage} · 已耗时 {(int)watch.Elapsed.TotalSeconds} s";
+            if (message == previous) return;
+            previous = message;
+            try { onProgress(message); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* UI observers do not control the solver. */ }
+        }
+
+        Publish(stage);
+        do
+        {
+            await Task.WhenAny(exit, Task.Delay(500)).ConfigureAwait(false);
+            try
+            {
+                if (!File.Exists(path)) continue;
+                RejectReparsePoints(path);
+                using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                if (file.Length < offset) { offset = 0; pending = ""; }
+                file.Position = offset;
+                using var reader = new StreamReader(file, Encoding.ASCII);
+                var lines = (pending + await reader.ReadToEndAsync().ConfigureAwait(false)).Split('\n');
+                offset = file.Position;
+                pending = lines[^1];
+                foreach (var raw in lines[..^1])
+                {
+                    // Ignore the initial numbered input echo, which lists *all* future steps.
+                    var line = raw.Trim();
+                    var next = line switch
+                    {
+                        "JC_STAGE_MESH" => "构建梁壳网格",
+                        "JC_STAGE_FATIGUE" => "提取疲劳幅值",
+                        "JC_STAGE_PLOT" => "渲染 3D 云图",
+                        "JC_STAGE_MODAL" => "求解模态",
+                        "JC_STAGE_METRICS" => "汇总工况指标",
+                        _ when line.StartsWith("JC_STAGE_LC", StringComparison.Ordinal) &&
+                            line.Length == 12 && line[^1] is >= '1' and <= '7' => $"求解 LC{line[^1]}",
+                        _ => null
+                    };
+                    if (next is not null) Publish(next);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                // A temporary sharing violation is not a failed solve. The full log is verified after exit.
+            }
+            finally
+            {
+                if (!exit.IsCompleted) Publish(stage);
+            }
+        } while (!exit.IsCompleted);
     }
 
     private string ValidateOptionsAndRequest(ApdlBatchRequest request)
@@ -335,6 +407,13 @@ public sealed class ApdlBatchRunner
         {
             return null;
         }
+    }
+
+    internal static string MaterializeInput(string source, string verifiedHash, IReadOnlyDictionary<string, double> bindings)
+    {
+        var input = BindNumericParameters(source, bindings);
+        return verifiedHash == FiveDomainApdlVerificationService.ReviewedTemplateSha256
+            ? FiveDomainRuntimeDeck.Apply(input) : input;
     }
 
     private static string BindNumericParameters(string template, IReadOnlyDictionary<string, double> bindings)

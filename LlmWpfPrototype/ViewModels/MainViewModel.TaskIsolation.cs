@@ -20,9 +20,11 @@ public sealed partial class MainViewModel
         public required CancellationTokenSource Cancellation { get; init; }
         public DateTime StartedUtc { get; init; } = DateTime.UtcNow;
         public bool IsRag { get; set; }
+        public ChatMessage? StreamingPreview { get; set; }
         public bool IsCadExclusive { get; set; }
         public bool SuppressCancelNotice { get; set; }
         public string ProgressText { get; set; } = "正在处理，请稍候...";
+        public List<string> SolverStages { get; } = [];
         public List<LogEntryItem> BackgroundLogs { get; } = [];
     }
 
@@ -75,9 +77,7 @@ public sealed partial class MainViewModel
             var currentTask = TryGetActiveTaskForCurrentView();
             if (currentTask is not null)
             {
-                var baseText = currentTask.IsRag && !string.IsNullOrWhiteSpace(ChatStatus)
-                    ? ChatStatus
-                    : (string.IsNullOrWhiteSpace(currentTask.ProgressText) ? "正在处理，请稍候..." : currentTask.ProgressText);
+                var baseText = string.IsNullOrWhiteSpace(currentTask.ProgressText) ? "正在处理，请稍候..." : currentTask.ProgressText;
                 return FormatProgressWithElapsed(baseText, currentTask.StartedUtc);
             }
 
@@ -99,9 +99,32 @@ public sealed partial class MainViewModel
         }
     }
 
+    public bool HasSolverProgress => TryGetActiveTaskForCurrentView()?.SolverStages.Count > 0;
+    public string SolverMonitorText => string.Join(Environment.NewLine,
+        TryGetActiveTaskForCurrentView()?.SolverStages.AsEnumerable().Reverse() ?? []);
+
+    private void UpdateSolverProgress(ActiveConversationTask task, string message)
+    {
+        ExecuteOnUiThread(() =>
+        {
+            if (task.Cancellation.IsCancellationRequested) return;
+            UpdateTaskProgress(task, message);
+            if (!message.StartsWith("进程 PID=", StringComparison.Ordinal)) return;
+            var history = task.SolverStages;
+            var stage = message.Split(" · 已耗时", 2)[0];
+            if (history.Count > 0 && history[^1].StartsWith(stage + " ·", StringComparison.Ordinal))
+                history[^1] = message;
+            else
+                history.Add(message);
+            if (history.Count > 32) history.RemoveAt(0);
+            OnPropertyChanged(nameof(HasSolverProgress));
+            OnPropertyChanged(nameof(SolverMonitorText));
+        });
+    }
+
     private static string FormatProgressWithElapsed(string baseText, DateTime startedUtc)
     {
-        if (baseText.Contains("正在停止", StringComparison.Ordinal))
+        if (baseText.Contains("正在停止", StringComparison.Ordinal) || baseText.Contains("已耗时", StringComparison.Ordinal))
         {
             return baseText;
         }
@@ -606,6 +629,8 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(CanCancelActiveTask));
             OnPropertyChanged(nameof(ShowSendPrimaryButton));
             OnPropertyChanged(nameof(CanSwitchProjectOrConversation));
+            OnPropertyChanged(nameof(HasSolverProgress));
+            OnPropertyChanged(nameof(SolverMonitorText));
             OnPropertyChanged(nameof(BusyBannerText));
             NotifyUiBusyAndConfirmationChanged();
             RefreshActionState();

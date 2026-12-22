@@ -13,7 +13,10 @@ public static class LocalKnowledgeEvidenceSelector
     private static readonly HashSet<string> ObjectTerms = new(StringComparer.OrdinalIgnoreCase)
         { "主梁", "反力架", "构件", "结构", "起重机", "桥式起重机", "门式起重机", "板件", "材料", "资料" };
     private static readonly (string From,string To)[] Synonyms =
-        { ("允许应力","许用应力"), ("容许应力","许用应力"), ("安全因子","安全系数"), ("刚性","刚度"), ("挠曲","挠度") };
+        {
+            ("允许应力","许用应力"), ("容许应力","许用应力"),
+            ("安全因子","安全系数"), ("刚性","刚度"), ("挠曲","挠度")
+        };
     private static readonly Regex Headings = new(@"(?m)^#{1,6}[ \t]+[^\r\n]+",RegexOptions.CultureInvariant);
     private static readonly Regex FigureLookupPattern = new(
         @"规范图|附图|插图|示意图|构造图|节点图|断面图|详图|图集|图样|图示|矢量图|配图|哪些图|什么图|看看图|看图|图\s*\d",
@@ -34,9 +37,18 @@ public static class LocalKnowledgeEvidenceSelector
         foreach(var (from,to) in Synonyms) text=text.Replace(from,to,StringComparison.OrdinalIgnoreCase);
         return text;
     }
+    // Expand only the retrieval query, never the verified paragraphs. Replacing
+    // substrings in both would turn 许用应力 into 许用许用应力 and invalidate matches.
+    internal static string ExpandEngineeringQuery(string text)
+    {
+        if (Regex.IsMatch(text, @"静力(?:学|分析)?|^(?:应力|约束|强度)(?:[，、？?。 ]|是什么|$)|应力.{0,12}约束") &&
+            !Regex.IsMatch(text, @"(?:GB|JT|JG|JB)\s*(?:/T)?\s*\d|铝合金|疲劳|焊缝", RegexOptions.IgnoreCase))
+            return text + " 静载 许用应力 强度 强度校核 设计约束 钢材 强度设计值";
+        return text;
+    }
     public static IReadOnlyList<string> QueryTerms(string question,IEnumerable<string> vocabulary)
     {
-        var query=Normalize(question);
+        var query=Normalize(ExpandEngineeringQuery(question));
         var matched=vocabulary.Select(Normalize).Select(x=>x.Trim())
             .Where(x=>x.Length>=2 && !ObjectTerms.Contains(x) && query.Contains(x,StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -162,7 +174,10 @@ public static class LocalKnowledgeEvidenceSelector
                 var separator=selected.Count==0?0:2;
                 if(used+c.Length+separator>limit) continue;
                 selected.Add(c);used+=c.Length+separator;
-                foreach(var term in newlyCovered) coveredTerms.Add(term);
+                // An applicability paragraph is context, never a substitute for
+                // the actual strength rule containing the same terms.
+                if (!c.Scope)
+                    foreach(var term in newlyCovered) coveredTerms.Add(term);
             }
             if(selected.Count==0 || !selected.Any(x=>!x.Scope)) continue;
             selected=selected.OrderBy(x=>x.Start).ToList();

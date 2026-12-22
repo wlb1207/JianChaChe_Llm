@@ -1,4 +1,5 @@
 using System.IO;
+using LlmWpfPrototype.Services.Chat;
 
 namespace LlmWpfPrototype.Services.Rag;
 
@@ -46,7 +47,7 @@ public static class ContextualDiagramAdvisorService
             ]),
         new(
             RelativeAssetPath: "JT_T_1430_2022/assets/fig_jc_gd_ng_deflection_and_test.png",
-            Title: "本车 JC-GD-NG 总体构型、7.35 m 悬臂静挠度与静动载试验示意图",
+            Title: "本车 JC4.2.0 总体构型、7.348 m 悬臂静挠度与静动载试验示意图",
             StandardLabel: "JT/T 1430—2022",
             DirectSignals:
             [
@@ -66,11 +67,14 @@ public static class ContextualDiagramAdvisorService
             PairSignals:
             [
                 ("悬臂", "挠度", 5),
+                ("7.348", "挠度", 4),
                 ("7.35", "挠度", 4),
                 ("提刚", "抗风", 4),
                 ("6级风", "悬臂", 4),
                 ("抗风", "刚度", 4),
+                ("18.37", "挠度", 4),
                 ("18.4", "挠度", 4),
+                ("29.39", "挠度", 4),
                 ("29.4", "挠度", 4)
             ]),
         new(
@@ -139,6 +143,9 @@ public static class ContextualDiagramAdvisorService
             [
                 ("9.3.4", 5),
                 ("栏杆高度", 5),
+                ("护栏高度", 5),
+                ("护栏示意图", 5),
+                ("护栏规范", 5),
                 ("踢脚板", 5),
                 ("护栏载荷", 5),
                 ("护栏水平力", 5)
@@ -403,7 +410,7 @@ public static class ContextualDiagramAdvisorService
 
     private static readonly string[] GreetingOnlyInputs =
     [
-        "你好", "您好", "嗨", "hi", "hello", "在吗", "测试", "谢谢", "好的", "明白了", "知道了", "ok"
+        "你好", "您好", "早上好", "下午好", "晚上好", "嗨", "hi", "hello", "在吗", "测试", "谢谢", "好的", "明白了", "知道了", "ok"
     ];
 
     private static readonly string[] CapabilityInquiryMarkers =
@@ -430,12 +437,15 @@ public static class ContextualDiagramAdvisorService
 
     private static bool IsCapabilityOrGreetingOnlyInput(string trimmedUser)
     {
-        if (string.IsNullOrWhiteSpace(trimmedUser))
-        {
-            return false;
-        }
+        if (string.IsNullOrWhiteSpace(trimmedUser) ||
+            ChatTurnRouter.ClassifyContext(trimmedUser) is ChatContextTier.MetaQuestion or ChatContextTier.WebSearch ||
+            System.Text.RegularExpressions.Regex.IsMatch(trimmedUser,
+                @"联网|离线|断网|新闻|可以操作吗|什么模型|模型版本|底层模型|API\s*模型",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            return true;
 
-        if (GreetingOnlyInputs.Any(g => string.Equals(trimmedUser, g, StringComparison.OrdinalIgnoreCase)))
+        var greeting = trimmedUser.TrimEnd('。', '！', '!', '？', '?', '~', '～', '呀', '啊').TrimEnd();
+        if (GreetingOnlyInputs.Any(g => string.Equals(greeting, g, StringComparison.OrdinalIgnoreCase)))
         {
             return true;
         }
@@ -513,6 +523,8 @@ public static class ContextualDiagramAdvisorService
 
         foreach (var rule in Rules)
         {
+            // A reply can strengthen a topic raised by the user, never introduce one.
+            if (!HasUserTopic(rule, trimmedUser)) continue;
             var score = ComputeRuleScore(rule, trimmedUser, trimmedReply);
             if (score < 5)
             {
@@ -542,6 +554,16 @@ public static class ContextualDiagramAdvisorService
                 StandardLabel: x.Rule.StandardLabel,
                 EvidenceId: "CTX"))
             .ToList();
+    }
+
+    private static bool HasUserTopic(FigureMatchRule rule, string user)
+    {
+        bool Mentions(string token) => user.Contains(token, StringComparison.OrdinalIgnoreCase);
+        // Generic qualifiers shared by unrelated subjects are not structural topics.
+        bool Topic(string token) => token is not ("规范" or "校核" or "高度" or "水平" or "载荷" or
+            "局部" or "部分" or "宽度" or "刚度" or "安全系数" or "循环" or "选材" or "干涉") && Mentions(token);
+        return rule.DirectSignals.Any(s => Mentions(s.Token)) ||
+               rule.PairSignals.Any(s => Topic(s.Primary) || Topic(s.Secondary));
     }
 
     private static int ComputeRuleScore(FigureMatchRule rule, string userInput, string assistantReply)

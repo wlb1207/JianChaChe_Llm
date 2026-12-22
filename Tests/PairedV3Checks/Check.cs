@@ -574,6 +574,7 @@ internal static partial class Probe
         await Wave4BKnowledgeRegression();
         await Wave3CRegression();
         await Wave4BDesignCanvasRegression();
+        await Wave4D1Regression(meter);
         await Wait(()=>Application.Current.MainWindow is SectionLabWindow,"app.native.section");
         var lab=(SectionLabWindow)Application.Current.MainWindow;
         Require(lab.Opacity==0 && lab.Owner==null && lab.GetType().Assembly==typeof(App).Assembly,"isolated.v3");
@@ -962,7 +963,8 @@ internal static partial class Probe
         void Fail(Exception ex)=>File.WriteAllText(Path.Combine(Output,"error.txt"),ex.ToString());
         try{
             bool lookup=CheckWlb && args.SequenceEqual(new[]{"--archive-results"});
-            if(!lookup && !args.SequenceEqual(new[]{"--section-lab"}))throw new InvalidOperationException("Use an offline window.");
+            bool wave4dOnly=args.SequenceEqual(new[]{"--section-lab","--wave4d-ui"});
+            if(!lookup && !wave4dOnly && !args.SequenceEqual(new[]{"--section-lab"}))throw new InvalidOperationException("Use an offline window.");
             if(lookup){
                 var t=typeof(App).Assembly.GetType("LlmWpfPrototype.Research.Paired.ArchiveWindow",true)!;
                 Window.OpacityProperty.OverrideMetadata(t,new UIPropertyMetadata(0d));
@@ -976,7 +978,12 @@ internal static partial class Probe
             using var meter=new Counter();
             var app=new App();app.InitializeComponent();
             app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(async ()=>{
-                try{if(lookup)await VerifyArchiveStartup(meter);else await Verify(meter);app.Shutdown(0);}
+                try{
+                    if(lookup) await VerifyArchiveStartup(meter);
+                    else if(wave4dOnly) await Wave4D1Regression(meter);
+                    else await Verify(meter);
+                    app.Shutdown(0);
+                }
                 catch(Exception ex){Fail(ex);app.Shutdown(1);}
             }));
             return app.Run();

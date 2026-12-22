@@ -141,7 +141,7 @@ public sealed partial class MainViewModel
     public IReadOnlyList<string> QuickPrompts { get; } =
     [
         "把额定载重从 1.6 吨升级到 2.4 吨，结构需要怎么加强最稳妥？",
-        "想降低 7.35 m 悬臂挠度和 6 级风摆幅，截面和材料怎么优化最划算？",
+        "想降低 7.348 m 悬臂挠度和 6 级风摆幅，截面和材料怎么优化最划算？",
         "中腐蚀环境下如何稳妥减重且不牺牲悬臂刚度？",
         "用本地 ANSYS 对当前方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算"
     ];
@@ -424,8 +424,8 @@ public sealed partial class MainViewModel
 
             var truss = VehicleMaterialCatalogService.GetMaterial(SelectedTrussMaterialCode, "Q355B");
             var deflRule = truss.IsAluminum
-                ? $"铝结构 L'/250（≤ {val.CantileverLiveDeflectionLimitMm:0.0} mm）"
-                : $"钢结构 L'/400（≤ {val.CantileverLiveDeflectionLimitMm:0.0} mm）";
+                ? $"铝结构 L'/250（≤ {val.CantileverLiveDeflectionLimitMm:0.00} mm）"
+                : $"钢结构 L'/400（≤ {val.CantileverLiveDeflectionLimitMm:0.00} mm）";
             var strengthDesc = truss.IsAluminum
                 ? $"{truss.Code} 焊态有效强度 {truss.WeldedHazStrengthMpa:0} MPa（GB 50429）"
                 : $"{truss.Code} 屈服强度 {truss.YieldStrengthMpa:0} MPa（国标许用上限将在仿真校核时自动套用）";
@@ -441,10 +441,10 @@ public sealed partial class MainViewModel
             var truss = VehicleMaterialCatalogService.GetMaterial(SelectedTrussMaterialCode, "Q355B");
             if (truss.IsAluminum)
             {
-                return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 铝结构悬臂限值 L'/250 = 29.40 mm；GB 50429—2007 焊态热影响区（HAZ）有效强度 {truss.WeldedHazStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得许用上限 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa。";
+                return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 铝结构悬臂限值 L'/250 = 29.39 mm；GB 50429—2007 焊态热影响区（HAZ）有效强度 {truss.WeldedHazStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得许用上限 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa。";
             }
 
-            return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 钢结构悬臂限值 L'/400 = 18.38 mm；GB/T 3811—2008 表22 按屈服强度 {truss.YieldStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得表22许用 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa（式28高强钢保守值 {truss.ConservativeComboAMpa:0.0} / {truss.ConservativeComboBMpa:0.0} / {truss.ConservativeComboCMpa:0.0} MPa）。";
+            return $"规范依据（非仿真结果）：JT/T 1430—2022 表3 钢结构悬臂限值 L'/400 = 18.37 mm；GB/T 3811—2008 表22 按屈服强度 {truss.YieldStrengthMpa:0} MPa ÷ 安全系数 n（组合A 1.48 / 组合B 1.34 / 组合C 1.22）得表22许用 {truss.AllowableComboAMpa:0.0} / {truss.AllowableComboBMpa:0.0} / {truss.AllowableComboCMpa:0.0} MPa（式28高强钢保守值 {truss.ConservativeComboAMpa:0.0} / {truss.ConservativeComboBMpa:0.0} / {truss.ConservativeComboCMpa:0.0} MPa）。";
         }
     }
 
@@ -1464,7 +1464,10 @@ public sealed partial class MainViewModel
         }
 
         _activeConversation.DraftInput = _userInput ?? string.Empty;
-        _activeConversation.Messages = ChatMessages.Select(PersistedChatMessage.FromRuntimeChatMessage).ToList();
+        // A stream is provisional until parsing and citation checks have completed.
+        var preview = TryGetActiveTaskForCurrentView()?.StreamingPreview;
+        _activeConversation.Messages = ChatMessages.Where(m => !ReferenceEquals(m, preview))
+            .Select(PersistedChatMessage.FromRuntimeChatMessage).ToList();
         _activeConversation.Turns = _memoryStore.ExportPersistedTurns();
         _activeConversation.Actions = _memoryStore.ExportPersistedActions();
 
@@ -1900,14 +1903,14 @@ public sealed partial class MainViewModel
         sb.AppendLine($"- 当前分部位实时选材（回答方案优化或分析当前材料时必须以本项为最高事实依据）：{VehicleMaterialCatalogService.FormatMaterialProfileCompact(fiveState)}");
         sb.AppendLine($"  * 主桁架/法兰：{trussMat.Code}（{trussMat.DisplayName}，E={trussMat.ElasticModulusMpa:0} MPa，ρ={trussMat.DensityKgPerM3:0} kg/m³，组合 A/B/C 许用 {trussMat.AllowableComboAMpa:0.0}/{trussMat.AllowableComboBMpa:0.0}/{trussMat.AllowableComboCMpa:0.0} MPa）");
         sb.AppendLine($"  * 顶部轨道门架：{portalMat.Code}；安全防护栏杆：{guardMat.Code}；走道花纹板：{plateMat.Code}（3.5 kN 局部踩踏最小板厚 ≥ {plateMat.MinWalkwayPlateMm:0.#} mm）");
-        sb.AppendLine($"  * 当前材质对应挠度红线（JT/T 1430 表 3）：悬臂纯活载 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（{(trussMat.IsAluminum ? "铝桁架 L'/250" : "钢桁架 L'/400")}），悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.0} mm，跨中 ≤ {matVal.MidspanLiveDeflectionLimitMm:0.00} mm。");
+        sb.AppendLine($"  * 当前材质对应挠度红线（JT/T 1430 表 3）：悬臂纯活载 ≤ {matVal.CantileverLiveDeflectionLimitMm:0.00} mm（{(trussMat.IsAluminum ? "铝桁架 L'/250" : "钢桁架 L'/400")}），悬臂总挠度 ≤ {matVal.CantileverTotalDeflectionLimitMm:0.00} mm，跨中 ≤ {matVal.MidspanLiveDeflectionLimitMm:0.00} mm。");
         sb.AppendLine($"- 当前整车 8 域完整参数与 V5 工况边界：{fiveState.CompactSummary}；额定活载 {fiveState.RatedLiveLoadKg:0} kg；工作风压 {fiveState.WindPressurePa:0} Pa（{fiveState.WindLevelLabel}）；护栏外廓 {fiveState.GuardrailB:0.#}×{fiveState.GuardrailB:0.#}×{fiveState.GuardrailT:0.#} mm；疲劳级别 {fiveState.FatigueWorkClass}；腐蚀环境 {fiveState.CorrosionLevel}。");
         if (!string.Equals(trussMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(plateMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(portalMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(guardMat.Code, "Q355B", StringComparison.OrdinalIgnoreCase))
         {
-            sb.AppendLine($"- 【异材一致性硬约束】当前项目已切换为非全钢基线配置（主桁架 {trussMat.Code} / 门架 {portalMat.Code} / 护栏 {guardMat.Code} / 走道板 {plateMat.Code}）；下文若出现原厂全钢 Q355B 或 5052 铝板实算参考表，仅作历史钢车对照，严禁直接套用为当前配置的实算结论，也不得将当前选定的走道板牌号 {plateMat.Code} 误称为其他牌号。");
+            sb.AppendLine($"- 【异材一致性硬约束】当前项目已切换为非全钢基线配置（主桁架 {trussMat.Code} / 门架 {portalMat.Code} / 护栏 {guardMat.Code} / 走道板 {plateMat.Code}）；下文若出现平台全钢 Q355B 或 5052 铝板实算参考表，仅作历史钢车对照，严禁直接套用为当前配置的实算结论，也不得将当前选定的走道板牌号 {plateMat.Code} 误称为其他牌号。");
         }
         return sb.ToString().TrimEnd();
     }

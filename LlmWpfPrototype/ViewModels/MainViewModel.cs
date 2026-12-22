@@ -14,6 +14,7 @@ using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Project;
+using LlmWpfPrototype.Services.Knowledge;
 using LlmWpfPrototype.Services.Simulation;
 
 namespace LlmWpfPrototype.ViewModels;
@@ -710,6 +711,26 @@ public sealed partial class MainViewModel : ObservableObject
 
     private Task SendUserMessageAsync() => SendUserMessageCoreAsync();
 
+    private static string MainChatBody(string message)
+    {
+        // Withdraw and retry restore the rendered user message without a
+        // pending quote chip. Accept only the body after the quoted lines.
+        var body = message.AsSpan().Trim();
+        while (body.StartsWith("> **引用内容**", StringComparison.Ordinal))
+        {
+            do
+            {
+                var end = body.IndexOf('\n');
+                if (end < 0) return "请解释引用内容对当前方案的含义。";
+                body = body[(end + 1)..];
+            }
+            while (body.StartsWith(">", StringComparison.Ordinal));
+            body = body.TrimStart();
+            if (body.IsEmpty) return "请解释引用内容对当前方案的含义。";
+        }
+        return body.ToString();
+    }
+
     private async Task SendUserMessageCoreAsync(
         string? overrideUserDisplayText = null,
         string? overrideLlmPrompt = null,
@@ -734,7 +755,14 @@ public sealed partial class MainViewModel : ObservableObject
             input = rawTypedInput;
         }
 
-        if (!hasImages && string.IsNullOrWhiteSpace(input))
+        // Quoted text is display context only. Executable routes inspect only
+        // the newly typed body so quoted words cannot launch local engines.
+        var effectiveUserText = !string.IsNullOrWhiteSpace(quoteTitleSeed) ? rawTypedInput : input;
+        effectiveUserText = MainChatBody(effectiveUserText);
+
+        if (!string.IsNullOrWhiteSpace(quoteTitleSeed) && effectiveUserText.Length == 0)
+            effectiveUserText = "请解释引用内容对当前方案的含义。";
+        if (!hasImages && string.IsNullOrWhiteSpace(effectiveUserText))
         {
             return;
         }
@@ -752,17 +780,17 @@ public sealed partial class MainViewModel : ObservableObject
                 ? input
                 : (hasImages ? $"[图片识别] {attachedImages[0].FileName}" : string.Empty));
         PersistActiveConversationSnapshot(autoTitleSeed);
-        if (!hasImages && IsSimulationChatCommand(input))
+        if (!hasImages && IsSimulationChatCommand(effectiveUserText))
         {
             UserInput = string.Empty;
-            await HandleSimulationChatAsync(input);
+            await HandleSimulationChatAsync(effectiveUserText);
             return;
         }
 
-        _lastSubmittedInput = input;
+        _lastSubmittedInput = effectiveUserText;
         UserInput = string.Empty;
 
-        if (!hasImages && IsBusinessConfirmationText(input))
+        if (!hasImages && IsBusinessConfirmationText(effectiveUserText))
         {
             if (_pendingFiveDomainCadPlan is not null)
             {
@@ -775,7 +803,7 @@ public sealed partial class MainViewModel : ObservableObject
                 await ExecuteConfirmedBusinessPlanAsync();
             }
             else if (FiveDomainSolidWorksPlanService.TryBuildPlan(
-                         input,
+                         effectiveUserText,
                          ActiveProject,
                          _lastRecommendedFiveDomainOption,
                          _lastVerifiedFiveDomainReport,
@@ -786,18 +814,18 @@ public sealed partial class MainViewModel : ObservableObject
                 if (colloquialPlan.IsBlockedByGuardrail)
                 {
                     AddAssistantMessage(colloquialPlan.GuardrailBlockMessage);
-                    AppendConversationHistory(input, colloquialPlan.GuardrailBlockMessage);
+                    AppendConversationHistory(effectiveUserText, colloquialPlan.GuardrailBlockMessage);
                 }
                 else
                 {
-                    QueueFiveDomainCadPlanForConfirmation(colloquialPlan, input);
+                    QueueFiveDomainCadPlanForConfirmation(colloquialPlan, effectiveUserText);
                 }
             }
             else
             {
                 const string noPendingReply = "当前没有待确认的尺寸修改。请先提交需要修改的构件和目标尺寸。";
                 AddAssistantMessage(noPendingReply);
-                AppendConversationHistory(input, noPendingReply);
+                AppendConversationHistory(effectiveUserText, noPendingReply);
             }
             return;
         }
@@ -805,8 +833,8 @@ public sealed partial class MainViewModel : ObservableObject
         if (hasImages)
         {
             await HandleMultimodalVisionTurnAsync(
-                rawTypedInput,
-                input,
+                MainChatBody(rawTypedInput),
+                effectiveUserText,
                 overrideLlmPrompt,
                 attachedImages,
                 forceVisionReplyOnly);
@@ -815,34 +843,34 @@ public sealed partial class MainViewModel : ObservableObject
 
         var task = BeginConversationTask("正在分析设计意图并准备上下文...");
         ReplyOnlyIntentContext? replyOnlyIntent = null;
-        ChatMessage? streamingBubble = null;
         var streamingBuffer = new StringBuilder();
-        var streamingLock = new object();
-        var streamSuppressedAsJson = false;
         try
         {
             _lastDispatchHandled = false;
             _lastDispatchSuppressDefaultReply = false;
             _lastDispatchSucceeded = false;
             _lastExecutableActionSucceeded = false;
-            if (quoteTitleSeed is null && HasCurrentSectionConversation && _lastSelectedCandidate?.IsFeasible == true &&
-                Regex.IsMatch(input, @"(?:ANSYS|有限元|APDL).{0,18}(?:当前方案|这个新桥|新桥方案|算一下|实算|复核)|(?:当前方案|这个新桥|新桥方案).{0,18}(?:ANSYS|有限元|APDL).{0,18}(?:算|实算|复核)", RegexOptions.IgnoreCase))
+            // An explicit market/news question can mention steel or a bridge while a design
+            // is open. It must not update that design, run the section advisor or consume a CAD slot.
+            var tier = ChatTurnRouter.ClassifyContext(effectiveUserText);
+            if (tier is ChatContextTier.MetaQuestion or ChatContextTier.WebSearch)
             {
-                ShowDesignStep(3);
-                await RunCrossSectionApdlCommand.ExecuteAsync();
+                var search = tier == ChatContextTier.WebSearch && CanUseDesktopWebSearch() && _llmService.IsLiveLlmAvailable
+                    ? new WebKnowledgeFallbackService() : null;
+                await SendConversationalReplyAsync(effectiveUserText, tier, task, streamingBuffer, search);
                 return;
             }
-            if (quoteTitleSeed is null && await TryHandleSectionConversationAsync(input, task)) return;
-            if (quoteTitleSeed is null) RouteCrossSectionIntentToDrawer(input);
-            var normalizedInput = NormalizeIntentText(input);
-            var isNegativeOrCancel = IsNegativeActionIntent(input);
-            var isQuestionOnlyInput = IsQuestionOnlyInput(input);
-            var apdlLaunchCandidate = ApdlLaunchIntentPolicy.IsCandidate(input);
+            if (await TryHandleSectionConversationAsync(effectiveUserText, task)) return;
+            if (quoteTitleSeed is null) RouteCrossSectionIntentToDrawer(effectiveUserText);
+            var normalizedInput = NormalizeIntentText(effectiveUserText);
+            var isNegativeOrCancel = IsNegativeActionIntent(effectiveUserText);
+            var isQuestionOnlyInput = IsQuestionOnlyInput(effectiveUserText);
+            var apdlLaunchCandidate = ApdlLaunchIntentPolicy.IsCandidate(effectiveUserText);
             AppendLogForTask(task, $"[APDL Intent] LlmClassificationCandidate={apdlLaunchCandidate}");
-            var hasExplicitModificationCommand = !isQuestionOnlyInput && !isNegativeOrCancel && HasExplicitModificationCommand(input, normalizedInput);
-            var isResetRequest = IsExplicitResetAndOpenRequest(input) ||
-                                 IsPossibleResetWorkspaceRequest(input) ||
-                                 (_pendingResetWorkspaceConfirmation && IsResetConfirmationCommand(input));
+            var hasExplicitModificationCommand = !isQuestionOnlyInput && !isNegativeOrCancel && HasExplicitModificationCommand(effectiveUserText, normalizedInput);
+            var isResetRequest = IsExplicitResetAndOpenRequest(effectiveUserText) ||
+                                 IsPossibleResetWorkspaceRequest(effectiveUserText) ||
+                                 (_pendingResetWorkspaceConfirmation && IsResetConfirmationCommand(effectiveUserText));
 
             if (HasAnyPendingCadPlan)
             {
@@ -852,12 +880,12 @@ public sealed partial class MainViewModel : ObservableObject
                     AppendLogForTask(task, "[Confirmation] DimensionPlanCancelledByUser; Dispatched=False");
                     const string cancellationReply = "已取消这项待确认的尺寸修改，未执行 CAD 写入。";
                     AddAssistantMessageForTask(task, cancellationReply);
-                    RecordConversationTurnForTask(task, input, cancellationReply);
+                    RecordConversationTurnForTask(task, effectiveUserText, cancellationReply);
                     return;
                 }
 
                 if (!ChatTurnRouter.ShouldPreservePendingCadPlan(
-                        input,
+                        effectiveUserText,
                         normalizedInput,
                         isNegativeOrCancel,
                         hasExplicitModificationCommand,
@@ -873,36 +901,36 @@ public sealed partial class MainViewModel : ObservableObject
                 }
             }
 
-            AppendOpenModelIntentDiagnostics(input, normalizedInput);
-            AppendResetIntentDiagnostics(input);
+            AppendOpenModelIntentDiagnostics(effectiveUserText, normalizedInput);
+            AppendResetIntentDiagnostics(effectiveUserText);
 
             if (isNegativeOrCancel)
             {
-                AppendLogForTask(task, $"[IntentGuard] NegativeOrCancelDetected=True InputCategory=negative_or_cancel InputLength={input.Length}");
+                AppendLogForTask(task, $"[IntentGuard] NegativeOrCancelDetected=True InputCategory=negative_or_cancel InputLength={effectiveUserText.Length}");
                 AppendLogForTask(task, "[IntentGuard] BlockedModificationBecauseNegativeOrCancel=True");
                 ClearPendingModificationIntent();
             }
 
-            if (!isNegativeOrCancel && IsExplicitResetAndOpenRequest(input))
+            if (!isNegativeOrCancel && IsExplicitResetAndOpenRequest(effectiveUserText))
             {
                 _pendingResetWorkspaceConfirmation = false;
                 AppendLogForTask(task, "[IntentGuard] ExplicitResetAndOpenRequest=True");
                 var resetParseResult = BuildResetAndOpenParseResult();
-                await HandleParsedResultAsync(resetParseResult, string.Empty, input, isConfirmedCadPlan: true, task: task);
+                await HandleParsedResultAsync(resetParseResult, string.Empty, effectiveUserText, isConfirmedCadPlan: true, task: task);
                 return;
             }
 
-            if (!isNegativeOrCancel && _pendingResetWorkspaceConfirmation && IsResetConfirmationCommand(input))
+            if (!isNegativeOrCancel && _pendingResetWorkspaceConfirmation && IsResetConfirmationCommand(effectiveUserText))
             {
                 _pendingResetWorkspaceConfirmation = false;
                 AppendLogForTask(task, "[IntentGuard] ExplicitResetAndOpenRequest=True");
                 var resetParseResult = BuildResetAndOpenParseResult();
-                await HandleParsedResultAsync(resetParseResult, string.Empty, input, isConfirmedCadPlan: true, task: task);
+                await HandleParsedResultAsync(resetParseResult, string.Empty, effectiveUserText, isConfirmedCadPlan: true, task: task);
                 return;
             }
 
             var hasExistingProjectModifications = (ActiveProject?.CurrentVersionNumber ?? 0) > 0 || _hasUnsavedModelChanges;
-            if (!isNegativeOrCancel && hasExistingProjectModifications && IsPossibleResetWorkspaceRequest(input))
+            if (!isNegativeOrCancel && hasExistingProjectModifications && IsPossibleResetWorkspaceRequest(effectiveUserText))
             {
                 _pendingResetWorkspaceConfirmation = true;
                 AppendLog("[IntentGuard] PossibleResetWorkspaceRequest=True");
@@ -914,38 +942,38 @@ public sealed partial class MainViewModel : ObservableObject
                     "你是想打开一份全新的、未修改过的初始模型吗？如果是，请发送：确认重置并打开初始模型。");
             }
 
-            if (!isNegativeOrCancel && await TryHandleMaterialAndReleaseCommandsAsync(input, task))
+            if (!isNegativeOrCancel && await TryHandleMaterialAndReleaseCommandsAsync(effectiveUserText, task))
             {
                 return;
             }
 
-            if (!isNegativeOrCancel && await TryHandleApdlSyncAndPostActionsAsync(input, task))
+            if (!isNegativeOrCancel && await TryHandleApdlSyncAndPostActionsAsync(effectiveUserText, task))
             {
                 return;
             }
 
-            if (!isNegativeOrCancel && await TryHandleFiveDomainApdlVerificationAsync(input, task))
+            if (!isNegativeOrCancel && await TryHandleFiveDomainApdlVerificationAsync(effectiveUserText, task))
             {
                 return;
             }
 
-            var hasNormativeSignal = ChatTurnRouter.HasStrongNormativeEngineeringSignal(input);
+            var hasNormativeSignal = ChatTurnRouter.HasStrongNormativeEngineeringSignal(effectiveUserText);
             var canTryDeterministicCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasNormativeSignal;
             var hasExplicitStandardOrCheckQuery =
-                Regex.IsMatch(input, @"(?:GB|JT|JTG|JB|NB|YB)\s*[/／]?\s*T?\s*[A-Z]?\d", RegexOptions.IgnoreCase) ||
-                input.Contains("规范", StringComparison.Ordinal) ||
-                input.Contains("标准", StringComparison.Ordinal) ||
-                input.Contains("条文", StringComparison.Ordinal) ||
-                input.Contains("条款", StringComparison.Ordinal) ||
-                input.Contains("校核", StringComparison.Ordinal) ||
-                input.Contains("计算书", StringComparison.Ordinal) ||
-                input.Contains("许用", StringComparison.Ordinal) ||
-                input.Contains("安全系数", StringComparison.Ordinal);
+                Regex.IsMatch(effectiveUserText, @"(?:GB|JT|JTG|JB|NB|YB)\s*[/／]?\s*T?\s*[A-Z]?\d", RegexOptions.IgnoreCase) ||
+                effectiveUserText.Contains("规范", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("标准", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("条文", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("条款", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("校核", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("计算书", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("许用", StringComparison.Ordinal) ||
+                effectiveUserText.Contains("安全系数", StringComparison.Ordinal);
             var canTryMultiDomainCadEdit = !isNegativeOrCancel && !isQuestionOnlyInput && !hasExplicitStandardOrCheckQuery;
 
             if (canTryMultiDomainCadEdit &&
                 FiveDomainSolidWorksPlanService.TryBuildPlan(
-                    input,
+                    effectiveUserText,
                     ActiveProject,
                     _lastRecommendedFiveDomainOption,
                     _lastVerifiedFiveDomainReport,
@@ -963,16 +991,16 @@ public sealed partial class MainViewModel : ObservableObject
                     }
                     AppendLogForTask(task, "[FiveDomainCAD] BlockedByGuardrail=True; Dispatched=False");
                     AddAssistantMessageForTask(task, fiveDomainCadPlan.GuardrailBlockMessage, sourceBadgeText: "⚙️ 本机工程护栏", sourceKind: "LocalEngine");
-                    RecordConversationTurnForTask(task, input, fiveDomainCadPlan.GuardrailBlockMessage);
+                    RecordConversationTurnForTask(task, effectiveUserText, fiveDomainCadPlan.GuardrailBlockMessage);
                     return;
                 }
 
-                QueueFiveDomainCadPlanForConfirmation(fiveDomainCadPlan, input);
+                QueueFiveDomainCadPlanForConfirmation(fiveDomainCadPlan, effectiveUserText);
                 return;
             }
 
             var shouldBypassPendingForClarification = isNegativeOrCancel || apdlLaunchCandidate || ShouldBypassPendingModificationForClarification(
-                    input,
+                    effectiveUserText,
                     normalizedInput,
                     hasExplicitModificationCommand);
             ExpirePendingModificationContextIfNeeded();
@@ -980,17 +1008,17 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 AppendLog("[PendingModification] BypassedBecauseClarificationOnly=True");
             }
-            else if (await TryHandlePendingModificationContextAsync(input))
+            else if (await TryHandlePendingModificationContextAsync(effectiveUserText))
             {
                 return;
             }
 
             StatusMessage = "正在思考并分析您的问题，请稍候...";
             AppendLog("开始分析用户输入。");
-            AppendLog($"[System] UserInput=<redacted> Length={input.Length}");
+            AppendLog($"[System] UserInput=<redacted> Length={effectiveUserText.Length}");
             if (canTryDeterministicCadEdit)
             {
-                var deterministicRouteNormalized = NormalizeIntentText(input);
+                var deterministicRouteNormalized = NormalizeIntentText(effectiveUserText);
                 var inputContainsLowerTrussKeyword =
                     deterministicRouteNormalized.Contains("下桁架", StringComparison.OrdinalIgnoreCase) ||
                     deterministicRouteNormalized.Contains("下部桁架", StringComparison.OrdinalIgnoreCase) ||
@@ -1008,7 +1036,7 @@ public sealed partial class MainViewModel : ObservableObject
                 AppendLog($"[DeterministicRouteProbe] InputContainsLowerChordKeyword={inputContainsLowerChordKeyword}");
                 AppendLog("[DeterministicRouteProbe] TryLowerTrussBeforeLowerChord=True");
 
-                if (TryBuildDeterministicLowerTrussParseResult(input, out var lowerTrussParseResult))
+                if (TryBuildDeterministicLowerTrussParseResult(effectiveUserText, out var lowerTrussParseResult))
                 {
                     if (TryGetMatchedLowerTrussKeyword(deterministicRouteNormalized, out var lowerTrussKeyword))
                     {
@@ -1018,26 +1046,26 @@ public sealed partial class MainViewModel : ObservableObject
                     AppendLog("[DeterministicRouteProbe] TryLowerTrussResult=True");
                     AppendLog("[Intent] DeterministicLowerTrussParse=True");
                     AppendLog("[Intent] DeterministicLowerTrussLinkedUpdate=True");
-                    await RouteLocallyParsedChordEditAsync(lowerTrussParseResult, input);
+                    await RouteLocallyParsedChordEditAsync(lowerTrussParseResult, effectiveUserText);
                     return;
                 }
 
                 AppendLog("[DeterministicRouteProbe] TryLowerTrussResult=False");
 
-                if (TryBuildDeterministicLowerChordParseResult(input, out var lowerChordParseResult))
+                if (TryBuildDeterministicLowerChordParseResult(effectiveUserText, out var lowerChordParseResult))
                 {
                     AppendLog(IsDeterministicLowerTrussParse(lowerChordParseResult)
                         ? "[Intent] DeterministicLowerTrussParse=True"
                         : "[Intent] DeterministicLowerChordParse=True");
-                    await RouteLocallyParsedChordEditAsync(lowerChordParseResult, input);
+                    await RouteLocallyParsedChordEditAsync(lowerChordParseResult, effectiveUserText);
                     return;
                 }
 
                 var deterministicReply = string.Empty;
-                if (TryBuildDeterministicUpperChordParseResult(input, out var deterministicParseResult, out deterministicReply))
+                if (TryBuildDeterministicUpperChordParseResult(effectiveUserText, out var deterministicParseResult, out deterministicReply))
                 {
                     AppendLog("[Intent] DeterministicUpperChordParse=True");
-                    await RouteLocallyParsedChordEditAsync(deterministicParseResult, input);
+                    await RouteLocallyParsedChordEditAsync(deterministicParseResult, effectiveUserText);
                     return;
                 }
 
@@ -1046,21 +1074,21 @@ public sealed partial class MainViewModel : ObservableObject
                     AppendLog("[Intent] DeterministicUpperChordParse=ClarificationRequired");
                     AppendLog($"[AI Reply] {deterministicReply}");
                     AddAssistantMessage(deterministicReply);
-                    AppendConversationHistory(input, deterministicReply);
+                    AppendConversationHistory(effectiveUserText, deterministicReply);
                     return;
                 }
             }
 
-            var classifiedIntent = ClassifyUserIntent(input);
+            var classifiedIntent = ClassifyUserIntent(effectiveUserText);
             var isAppCapabilityOrStatusQuestion =
                 classifiedIntent is UserIntentKind.Greeting or UserIntentKind.CapabilityQuestion or UserIntentKind.NextStepQuery ||
-                IsModelStatusQuestion(input) ||
-                IsModificationStatusQueryText(input) ||
-                IsResetCapabilityQuestion(input) ||
-                IsOpenModelCapabilityQuestion(input, normalizedInput);
+                IsModelStatusQuestion(effectiveUserText) ||
+                IsModificationStatusQueryText(effectiveUserText) ||
+                IsResetCapabilityQuestion(effectiveUserText) ||
+                IsOpenModelCapabilityQuestion(effectiveUserText, normalizedInput);
 
             if (replyOnlyIntent is null && ShouldUseKnowledgeChat(
-                    input,
+                    effectiveUserText,
                     normalizedInput,
                     isNegativeOrCancel,
                     isAppCapabilityOrStatusQuestion,
@@ -1068,12 +1096,21 @@ public sealed partial class MainViewModel : ObservableObject
                     apdlLaunchCandidate))
             {
                 AppendLogForTask(task, "[Intent] EngineeringQuestionRoutedTo=RAG");
-                await SendAutomaticChatMessageAsync(input, task);
+                await SendAutomaticChatMessageAsync(effectiveUserText, task);
+                return;
+            }
+
+            if (tier == ChatContextTier.GeneralChat && classifiedIntent == UserIntentKind.Unknown &&
+                !isAppCapabilityOrStatusQuestion && !apdlLaunchCandidate && !hasExplicitModificationCommand &&
+                !isNegativeOrCancel && !isResetRequest && !IsEngineeringFollowUp(effectiveUserText) &&
+                !ChatTurnRouter.IsDemandDrivenIntelligentDesignRequest(effectiveUserText, normalizedInput))
+            {
+                await SendConversationalReplyAsync(effectiveUserText, tier, task, streamingBuffer);
                 return;
             }
 
             replyOnlyIntent ??= BuildReplyOnlyIntentIfNeeded(
-                input,
+                effectiveUserText,
                 normalizedInput,
                 isNegativeOrCancel,
                 isQuestionOnlyInput,
@@ -1089,93 +1126,23 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             AppendLogForTask(task, "[Intent] OrdinaryInputRoutedTo=LLM");
-            AppendLogForTask(task, BuildCurrentSessionStateLog(input));
+            var introductory = classifiedIntent == UserIntentKind.Greeting ||
+                (classifiedIntent == UserIntentKind.CapabilityQuestion && tier == ChatContextTier.GeneralChat);
+            if (!introductory) AppendLogForTask(task, BuildCurrentSessionStateLog(effectiveUserText));
 
-            if (ChatTurnRouter.IsCurrentStructureDimensionQuestion(input, normalizedInput))
+            if (!introductory && ChatTurnRouter.IsCurrentStructureDimensionQuestion(effectiveUserText, normalizedInput))
             {
                 await RefreshLiveCadDimensionsSilentlyAsync();
             }
 
-            var mainHistory = _memoryStore.GetMainChatHistory();
-            var isGuideTurn = classifiedIntent is UserIntentKind.Greeting or UserIntentKind.CapabilityQuestion or UserIntentKind.NextStepQuery;
-            var runtimeContextSummary = BuildRuntimeContextSnapshot(input, isConversationalGuideTurn: isGuideTurn).ToPromptBlock();
+            IReadOnlyList<ConversationMessage> mainHistory = classifiedIntent == UserIntentKind.Greeting
+                ? [] : _memoryStore.GetMainChatHistory();
+            var runtimeContextSummary = BuildRuntimeContextSnapshot(effectiveUserText,
+                isConversationalGuideTurn: classifiedIntent == UserIntentKind.NextStepQuery && tier == ChatContextTier.GeneralChat,
+                tier: introductory ? ChatContextTier.GeneralChat : ChatContextTier.Engineering).ToPromptBlock();
             AppendLogForTask(task, $"[ConversationHistory] BeforeRequest HistoryCount={mainHistory.Count}");
             AppendLogForTask(task, $"[ConversationHistory] RequestMessages.Count={mainHistory.Count + 2}");
-            var canStreamPlainReply = replyOnlyIntent is not null && !apdlLaunchCandidate;
-            var lastStreamFlushTick = 0L;
-            var minFlushIntervalTicks = (long)(Stopwatch.Frequency * 0.065);
-            Action<string>? streamingCallback = canStreamPlainReply
-                ? delta =>
-                {
-                    if (string.IsNullOrEmpty(delta) || task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested)
-                    {
-                        return;
-                    }
-
-                    string? textToDisplay = null;
-                    bool firstChunk = false;
-                    lock (streamingLock)
-                    {
-                        if (streamSuppressedAsJson)
-                        {
-                            return;
-                        }
-
-                        streamingBuffer.Append(delta);
-                        var current = streamingBuffer.ToString();
-                        var trimmedStart = current.TrimStart();
-                        if (trimmedStart.Length > 0 && (trimmedStart[0] == '{' || trimmedStart.StartsWith("```json", StringComparison.OrdinalIgnoreCase)))
-                        {
-                            streamSuppressedAsJson = true;
-                            return;
-                        }
-
-                        var nowTicks = Stopwatch.GetTimestamp();
-                        if (streamingBubble is null || nowTicks - lastStreamFlushTick >= minFlushIntervalTicks)
-                        {
-                            firstChunk = streamingBubble is null;
-                            lastStreamFlushTick = nowTicks;
-                            textToDisplay = current;
-                        }
-                    }
-
-                    if (textToDisplay is null)
-                    {
-                        return;
-                    }
-
-                    ExecuteOnUiThread(() =>
-                    {
-                        if (task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested || !IsTaskActiveOnUi(task))
-                        {
-                            return;
-                        }
-
-                        if (streamingBubble is null)
-                        {
-                            var (streamBadge, streamKind) = ResolveLlmReplySourceBadge();
-                            streamingBubble = new ChatMessage
-                            {
-                                IsUser = false,
-                                RoleDisplay = "智能设计助手",
-                                SourceBadgeText = streamBadge,
-                                SourceKind = streamKind,
-                                Text = textToDisplay
-                            };
-                            ChatMessages.Add(streamingBubble);
-                            if (firstChunk)
-                            {
-                                UpdateTaskProgress(task, "正在实时生成回复（可随时点「■ 停止」暂停并保留已生成正文）...");
-                            }
-                        }
-                        else
-                        {
-                            streamingBubble.Text = textToDisplay;
-                        }
-                    });
-                }
-                : null;
-
+            var streamingCallback = CreateStreamingCallback(task, streamingBuffer);
             var requestOptions = apdlLaunchCandidate
                 ? new LlmChatRequestOptions(
                     ReplyOnlyMode: replyOnlyIntent is not null,
@@ -1193,9 +1160,18 @@ public sealed partial class MainViewModel : ObservableObject
                         ReplyOnlyMode: false,
                         IntentLabel: null,
                         AllowApdlLauncherAction: false,
-                        RuntimeContextSummary: runtimeContextSummary);
-            UpdateTaskProgress(task, "正在结合本车模型与规范边界生成回复...");
-            var json = await _llmService.ParseDesignRequirementAsync(input, mainHistory, requestOptions, task.Cancellation.Token);
+                        RuntimeContextSummary: runtimeContextSummary,
+                        OnStreamingDelta: streamingCallback);
+            UpdateTaskProgress(task, "ChatGPT 正在准备回复...");
+            string json;
+            try
+            {
+                json = await _llmService.ParseDesignRequirementAsync(effectiveUserText, mainHistory, requestOptions, task.Cancellation.Token);
+            }
+            finally
+            {
+                ClearStreamingPreview(task);
+            }
             task.Cancellation.Token.ThrowIfCancellationRequested();
             if (task.SuppressCancelNotice)
             {
@@ -1207,11 +1183,6 @@ public sealed partial class MainViewModel : ObservableObject
             if (IsTaskActiveOnUi(task))
             {
                 JsonOutput = BuildDebugJsonDisplay(json, requestOptions, parseResult);
-                if (streamingBubble is not null)
-                {
-                    ChatMessages.Remove(streamingBubble);
-                    streamingBubble = null;
-                }
             }
             if (parseResult is null)
             {
@@ -1222,50 +1193,31 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (apdlLaunchCandidate)
             {
-                await HandleApdlLauncherActionAsync(parseResult, input, json);
+                await HandleApdlLauncherActionAsync(parseResult, effectiveUserText, json);
             }
             else
             {
-                await HandleParsedResultAsync(parseResult, json, input, replyOnlyIntent, task: task);
+                await HandleParsedResultAsync(parseResult, json, effectiveUserText, replyOnlyIntent, task: task);
             }
         }
         catch (OperationCanceledException)
         {
             if (task.SuppressCancelNotice)
             {
-                if (streamingBubble is not null && IsTaskActiveOnUi(task))
-                {
-                    ChatMessages.Remove(streamingBubble);
-                    streamingBubble = null;
-                }
                 AppendLogForTask(task, "[Task] 用户在思考期间撤回或重发，已静默中止旧任务。");
                 return;
             }
 
-            string partialStreamed;
-            lock (streamingLock)
-            {
-                partialStreamed = streamSuppressedAsJson ? string.Empty : streamingBuffer.ToString().TrimEnd();
-            }
-
+            var partialStreamed = StreamingPreviewText(streamingBuffer.ToString());
             if (!string.IsNullOrWhiteSpace(partialStreamed) && IsTaskActiveOnUi(task))
             {
                 var pausedText = $"{partialStreamed}\n\n> *（已手动停止生成，已取消等待；可点击下方「立即重试」重新生成或「撤回并重新编辑」修改提问）*";
-                if (streamingBubble is not null && ChatMessages.Contains(streamingBubble))
+                var (badge, kind) = ResolveLlmReplySourceBadge();
+                ChatMessages.Add(new ChatMessage
                 {
-                    streamingBubble.Text = pausedText;
-                    streamingBubble.IsFailureOrCancelled = true;
-                }
-                else
-                {
-                    ChatMessages.Add(new ChatMessage
-                    {
-                        IsUser = false,
-                        RoleDisplay = "智能设计助手",
-                        Text = pausedText,
-                        IsFailureOrCancelled = true
-                    });
-                }
+                    RoleDisplay = "智能设计助手", SourceBadgeText = badge, SourceKind = kind,
+                    Text = pausedText, IsFailureOrCancelled = true
+                });
 
                 AppendLogForTask(task, $"[Task] 用户手动暂停流式生成，保留已输出正文（chars={partialStreamed.Length}）。");
                 if (_pendingBusinessPlan is null)
@@ -1294,11 +1246,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (LlmResponseParseException ex)
         {
-            if (streamingBubble is not null && IsTaskActiveOnUi(task))
-            {
-                ChatMessages.Remove(streamingBubble);
-                streamingBubble = null;
-            }
             if (replyOnlyIntent is not null)
             {
                 SetLlmRuntimeStatus("异常", "ChatGPT 返回格式解析失败，点击可重新检测");
@@ -1320,10 +1267,10 @@ public sealed partial class MainViewModel : ObservableObject
                 AppendLogForTask(task, "[IntentGuard] LocalReplyMode=Template");
                 var fallbackReply = !string.IsNullOrWhiteSpace(replyOnlyIntent.FallbackReply)
                     ? replyOnlyIntent.FallbackReply
-                    : BuildQuestionOnlySafetyReply(input);
+                    : BuildQuestionOnlySafetyReply(effectiveUserText);
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
                 AddAssistantMessageForTask(task, fallbackReply, sourceBadgeText: "⚙️ 本地安全兜底", sourceKind: "LocalEngine");
-                RecordConversationTurnForTask(task, input, fallbackReply);
+                RecordConversationTurnForTask(task, effectiveUserText, fallbackReply);
                 if (IsTaskActiveOnUi(task))
                 {
                     RefreshSummaryProperties();
@@ -1352,11 +1299,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            if (streamingBubble is not null && IsTaskActiveOnUi(task))
-            {
-                ChatMessages.Remove(streamingBubble);
-                streamingBubble = null;
-            }
 
             if (task.SuppressCancelNotice)
             {
@@ -1397,7 +1339,7 @@ public sealed partial class MainViewModel : ObservableObject
                         "- 请点击下方 **「🔄 立即重试」** 重新发送，或直接选择下方本机 ANSYS 实算 / 自主寻优入口。";
                     var retryList = new List<ChatSuggestedAction>
                     {
-                        new("🔄 立即重试刚才的提问", input, "Explore")
+                        new("🔄 立即重试刚才的提问", effectiveUserText, "Explore")
                     };
                     if (_pendingTurnSuggestedActions.Count > 0)
                     {
@@ -1410,17 +1352,17 @@ public sealed partial class MainViewModel : ObservableObject
                 {
                     fallbackReply = !string.IsNullOrWhiteSpace(replyOnlyIntent.FallbackReply)
                         ? replyOnlyIntent.FallbackReply
-                        : BuildQuestionOnlySafetyReply(input);
+                        : BuildQuestionOnlySafetyReply(effectiveUserText);
                 }
                 AppendLogForTask(task, $"[AI Reply] {fallbackReply}");
                 AddAssistantMessageForTask(
                     task,
                     fallbackReply,
                     suggestedActions: fallbackActions,
-                    sourceUserInput: input,
+                    sourceUserInput: effectiveUserText,
                     sourceBadgeText: isTimeout ? "⚙️ 云端超时兜底" : "⚙️ 本地安全兜底",
                     sourceKind: "LocalEngine");
-                RecordConversationTurnForTask(task, input, fallbackReply);
+                RecordConversationTurnForTask(task, effectiveUserText, fallbackReply);
                 if (IsTaskActiveOnUi(task))
                 {
                     RefreshSummaryProperties();
@@ -1450,6 +1392,57 @@ public sealed partial class MainViewModel : ObservableObject
         {
             EndConversationTask(task);
         }
+    }
+
+    private static string StreamingPreviewText(string text)
+    {
+        var start = text.TrimStart().TrimStart('\uFEFF').TrimStart();
+        // A fenced JSON header can itself arrive as several independent SSE events.
+        const string fence = "```json";
+        if (start.StartsWith('{') || fence.StartsWith(start, StringComparison.OrdinalIgnoreCase) ||
+            start.StartsWith(fence, StringComparison.OrdinalIgnoreCase))
+            return string.Empty;
+        return KnowledgeDisclosureGuard.SanitizeUserFacingText(LlmService.SanitizeExternalWebCitations(text));
+    }
+
+    private Action<string> CreateStreamingCallback(ActiveConversationTask task, StringBuilder buffer, bool withWebSources = false)
+    {
+        long lastFlush = 0;
+        return delta =>
+        {
+            if (string.IsNullOrEmpty(delta) || task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested)
+                return;
+            // The SSE reader delivers deltas serially. Only the throttled preview touches WPF.
+            buffer.Append(delta);
+            var now = Stopwatch.GetTimestamp();
+            if (lastFlush != 0 && Stopwatch.GetElapsedTime(lastFlush, now).TotalMilliseconds < 65) return;
+            lastFlush = now;
+            var visible = StreamingPreviewText(buffer.ToString());
+            if (string.IsNullOrWhiteSpace(visible)) return;
+            ExecuteOnUiThread(() =>
+            {
+                if (task.SuppressCancelNotice || task.Cancellation.IsCancellationRequested || !IsTaskActiveOnUi(task)) return;
+                if (task.StreamingPreview is null || !ChatMessages.Contains(task.StreamingPreview))
+                {
+                    var (badge, kind) = ResolveLlmReplySourceBadge();
+                    task.StreamingPreview = new ChatMessage
+                    {
+                        RoleDisplay = "智能设计助手", SourceBadgeText = withWebSources ? WebChatBadge : task.IsRag ? "ChatGPT · 生成中" : badge,
+                        SourceKind = kind, Text = visible
+                    };
+                    ChatMessages.Add(task.StreamingPreview);
+                    if (!task.IsRag && !withWebSources) UpdateTaskProgress(task, "ChatGPT 正在实时生成回复...");
+                }
+                else task.StreamingPreview.Text = visible;
+            });
+        };
+    }
+
+    private void ClearStreamingPreview(ActiveConversationTask task)
+    {
+        if (task.StreamingPreview is not { } preview) return;
+        ChatMessages.Remove(preview);
+        task.StreamingPreview = null;
     }
 
     private async Task HandleOpenInitialModelAsync()
@@ -1498,13 +1491,13 @@ public sealed partial class MainViewModel : ObservableObject
             }
 
             StatusMessage = "打开 SolidWorks 失败，请确认本机已安装 SolidWorks，并且许可证可用。";
-            AddAssistantMessage("打开 SolidWorks 失败，请确认本机已安装 SolidWorks，并且许可证可用。");
+            AddAssistantMessage(StatusMessage + _solidWorksService.GetLastOpenFailureMessage());
         }
         catch (Exception ex)
         {
             StatusMessage = "打开 SolidWorks 失败，请确认本机已安装 SolidWorks，并且许可证可用。";
             AppendLog($"打开 SolidWorks 失败：{ex.Message}");
-            AddAssistantMessage("打开 SolidWorks 失败，请确认本机已安装 SolidWorks，并且许可证可用。");
+            AddAssistantMessage(StatusMessage + _solidWorksService.GetLastOpenFailureMessage());
         }
     }
 
@@ -3099,6 +3092,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static bool IsModelStatusQuestion(string text)
     {
+        if (ChatTurnRouter.IsModelIdentityQuestion(text)) return false;
         var normalized = NormalizeIntentText(text);
         var hasModelKeyword = normalized.Contains("模型", StringComparison.Ordinal) ||
                               normalized.Contains("装配体", StringComparison.Ordinal) ||
@@ -4851,7 +4845,7 @@ public sealed partial class MainViewModel : ObservableObject
         var lastActionName = lastAction is null ? "n/a" : lastAction.ActionName;
         var lastActionSuccess = lastAction is null ? "n/a" : lastAction.Succeeded.ToString();
 
-        return $"[Session] 当前状态：WorkspaceLoaded={_workspaceManager.IsWorkspaceInitialized}, IsModelOpened={isModelOpened}, ActiveDocumentName={FormatSessionLogValue(activeDocumentName)}, WorkingModelPath={FormatSessionLogValue(_workspaceManager.WorkingModelPath)}, CurrentAssemblyPath={FormatSessionLogValue(_workspaceManager.CurrentAssemblyPath)}, LastOpenedModelPath={FormatSessionLogValue(_workspaceManager.LastOpenedModelPath)}, LastOpenedDocument={FormatSessionLogValue(_workspaceManager.LastOpenedDocumentPath)}, CurrentInput={FormatSessionLogValue(currentInput)}, LastAction={lastActionName}, LastActionSuccess={lastActionSuccess}";
+        return $"[Session] 当前状态：WorkspaceLoaded={_workspaceManager.IsWorkspaceInitialized}, IsModelOpened={isModelOpened}, ActiveDocumentName={FormatSessionLogValue(activeDocumentName)}, WorkingModelPath={FormatSessionLogValue(_workspaceManager.WorkingModelPath)}, CurrentAssemblyPath={FormatSessionLogValue(_workspaceManager.CurrentAssemblyPath)}, LastOpenedModelPath={FormatSessionLogValue(_workspaceManager.LastOpenedModelPath)}, LastOpenedDocument={FormatSessionLogValue(_workspaceManager.LastOpenedDocumentPath)}, CurrentInputLength={currentInput.Length}, LastAction={lastActionName}, LastActionSuccess={lastActionSuccess}";
     }
 
     private static string FormatSessionLogValue(string? value)
@@ -5316,8 +5310,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static bool IsGreetingIntent(string input)
     {
-        var normalized = NormalizeIntentText(input);
-        return normalized is "你好" or "您好" or "hi" or "hello" or "在吗" or "哈喽";
+        // Match the entire turn. A greeting followed by a design question or command must still be routed.
+        return Regex.IsMatch(input.Trim(),
+            @"^(?:(?:你|您)好好?|大家好|在吗|在不在|在么|哈[喽啰罗]|嗨|嘿|早安|早上好|上午好|中午好|下午好|晚上好|晚安|hi|hello|hey|good\s+(?:morning|afternoon|evening))[呀啊哇啦哦嘛呢~～]?[\s\p{P}~～]*$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private static bool IsCapabilityQuestionIntent(string input)

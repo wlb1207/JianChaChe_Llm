@@ -1,22 +1,29 @@
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace LlmWpfPrototype.Services.Knowledge;
 
-/// <summary>Search two public JSON endpoints. No generated conclusions, arbitrary URLs or credentials.</summary>
+/// <summary>Only query fixed public endpoints. Article URLs are never fetched by the search service.</summary>
 public sealed class WebKnowledgeFallbackService : IWebKnowledgeFallbackService
 {
     private const int BodyLimit = 256 * 1024;
+    internal const string NewsDigest = "中国 热点 经济 科技 交通 新闻";
+    private const string BingNewsEndpoint = "https://www.bing.com/news/search?q=";
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(8);
     private static readonly HttpMessageInvoker PublicTransport = new(new SocketsHttpHandler
     {
         AllowAutoRedirect = false,
         UseCookies = false,
-        UseProxy = false,
+        UseProxy = true,
+        Proxy = WebRequest.DefaultWebProxy,
+        AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
         ActivityHeadersPropagator = null,
         ConnectTimeout = TimeSpan.FromSeconds(3),
         PooledConnectionLifetime = TimeSpan.FromMinutes(5)
@@ -75,49 +82,131 @@ public sealed class WebKnowledgeFallbackService : IWebKnowledgeFallbackService
         return string.Join(" ", codes.Distinct().Take(2).Concat(topics.Distinct().Take(6)));
     }
 
-    public async Task<WebKnowledgeSearchResult> SearchAsync(string query, CancellationToken cancellationToken = default)
+    // Public topics can be arbitrary text. Drop entire private fields, including spaces,
+    // before splitting terms. Normalize full-width punctuation and remove invisible separators first.
+    private static readonly Regex GeneralPrivateField = new(
+        @"(?i)(?:项目(?:名称|名字|编号|标识|编码|代号|名|ID|号)?|工程(?:编号|代号|名称|名|ID)|客户|工单|文件名?|路径|邮箱|电子邮件|手机(?:号)?|电话|" +
+        @"project(?:[\s_-]*(?:name|id|number|code))?|client|customer|e-?mail|phone|file[\s_-]*name|path|" +
+        @"api[\s_-]*key|authorization|bearer|(?:access|refresh|auth|id)?[\s_-]*token|secret|password|pwd|access[\s_-]*key|密钥|口令|令牌|密码)" +
+        @"[ ""'“”]*(?:[:=是为#]|\s)+[^\r\n,，;；。！？!?]*",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    private static readonly Regex PrivateIdentifier = new(
+        @"(?i)(?:项目(?:名称|名字|编号|标识|编码|代号|名|ID|号)|工程(?:编号|代号|名称|名|ID)|密钥|口令|令牌|密码)[^\r\n,，;；。！？!?]*|" +
+        @"检查车设计方案\s*[\d一二三四五六七八九十]+|(?:proj(?:ect)?|JC-GD-NG)[_-][a-z0-9_-]+|JC-GD-NG|LlmWpfPrototype|" +
+        @"(?:[a-z]:[\\/]|[\\/]{2}|file:|https?://|(?:^|[\s,，;；。！？!?""'“(])(?:\.{1,2}|~)?[\\/])[^\r\n,，;；。！？!?]*|" +
+        @"[\w.+-]+@[\w.-]+|[a-z0-9_-]{20,}|\+?\d[\d -]{9,}\d|[a-z0-9_-]+\s*[:=]\s*\S+",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    public static string SanitizeGeneralWebQuery(string? question)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(question) || question.Length > 2000) return "";
+        try
+        {
+            var normalized = Uri.UnescapeDataString(question).Normalize(NormalizationForm.FormKC);
+            var clean = Regex.Replace(normalized, @"\p{Cf}", "");
+            clean = GeneralPrivateField.Replace(clean, " ");
+            clean = PrivateIdentifier.Replace(clean, " ");
+            // NFKC folds field delimiters. Preserve their boundaries for the existing filename filter.
+            clean = clean.Replace(',', '，').Replace(';', '；');
+            clean = Sensitive.Replace(PrivateField.Replace(clean, " "), " ");
+            clean = Regex.Replace(clean, @"[^\p{IsCJKUnifiedIdeographs}A-Za-z0-9+#%-]+", " ").Trim();
+            clean = Regex.Replace(clean,
+                @"^(?:(?:麻烦|请你?|帮我|给我|能否|能不能|可以|联网|上网|在线|在网上|搜(?:索|一下)?|查(?:询|一下)?|检索|找一下|看一下|看看|一下)\s*)+", "",
+                RegexOptions.NonBacktracking);
+            clean = Regex.Replace(clean, @"(?:有哪些呢|有哪些|有什么|是什么|吗|呢|吧|谢谢)$", "").Trim();
+            if (Regex.IsMatch(clean, @"^(?:今天|今日)(?:都)?发生(?:了?什么(?:大事)?|了?哪些大事)?$")) return NewsDigest;
+            if (Regex.IsMatch(clean,
+                @"^(?:(?:今日|今天|本日|最新|最近|当前|实时|国内|中国|热点|热门|头条|发生了什么|的|都有|有|哪些|什么|新闻|资讯|要闻)\s*)+$") &&
+                Regex.IsMatch(clean, "新闻|资讯|头条|要闻|热点|发生了什么"))
+                return NewsDigest;
+            return clean.Length > 128 ? clean[..128].TrimEnd() : clean;
+        }
+        catch (ArgumentException) { return ""; }
+    }
+
+    public Task<WebKnowledgeSearchResult> SearchAsync(string query, CancellationToken cancellationToken = default) =>
+        SearchCoreAsync(query, general: false, cancellationToken);
+
+    public Task<WebKnowledgeSearchResult> SearchGeneralAsync(string query, CancellationToken cancellationToken = default) =>
+        SearchCoreAsync(query, general: true, cancellationToken);
+
+    private async Task<WebKnowledgeSearchResult> SearchCoreAsync(string query, bool general, CancellationToken cancellationToken)
+    {
         if (IsDisabled) return new(false, "", "", [], "联网检索已禁用。");
-        var terms = SanitizeQuery(query);
-        if (terms.Length == 0) return new(false, "", "", [], "缺少可公开检索的工程关键词。");
+        cancellationToken.ThrowIfCancellationRequested();
+        var terms = general ? SanitizeGeneralWebQuery(query) : SanitizeQuery(query);
+        if (terms.Length == 0) return new(false, "", "", [], general
+            ? "缺少可公开检索的关键词。" : "缺少可公开检索的工程关键词。");
 
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         budget.CancelAfter(Deadline);
+        // Bing sometimes returns a single old item for the combined query. For a daily
+        // digest, retry narrower public topics within the same deadline. A paper or an
+        // undated encyclopedia entry cannot stand in for today's news.
+        if (general && terms == NewsDigest)
+        {
+            var today = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var headlines = new List<WebKnowledgeHit>();
+            foreach (var topic in new[] { terms, "中国 经济 科技 新闻", "中国 交通 新闻", "中国 新闻" })
+            {
+                if (IsDisabled || budget.IsCancellationRequested) break;
+                var items = await TryFetchAsync("Bing News", BingNewsUrl(topic), budget.Token).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                headlines.AddRange(items.Where(h => h.Published == today));
+                if (headlines.DistinctBy(h => h.Url).Count() >= 5) break;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            var hits = FilterHits(headlines);
+            if (!IsDisabled && hits.Count > 0) return new(true, terms, "Bing News", hits, null);
+            return new(false, terms, "", [], "未找到可核对发布日期的当日新闻。");
+        }
+
         var encoded = Uri.EscapeDataString(terms);
         var providers = new[]
         {
+            ("Bing News", BingNewsUrl(terms)),
+            ("OpenAlex", "https://api.openalex.org/works?search=" + encoded + "&per-page=5&select=title,publication_year,doi,primary_location"),
             ("DuckDuckGo", "https://api.duckduckgo.com/?format=json&no_html=1&no_redirect=1&skip_disambig=1&q=" + encoded),
             ("中文维基百科", "https://zh.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=5&srprop=snippet&srsearch=" + encoded)
         };
         foreach (var (name, url) in providers)
         {
             if (IsDisabled || budget.IsCancellationRequested) break;
-            using var attempt = CancellationTokenSource.CreateLinkedTokenSource(budget.Token);
-            if (name == "DuckDuckGo") attempt.CancelAfter(TimeSpan.FromSeconds(4));
-            try
-            {
-                var hits = await FetchAsync(name, url, attempt.Token).WaitAsync(attempt.Token).ConfigureAwait(false);
-                cancellationToken.ThrowIfCancellationRequested();
-                if (!budget.IsCancellationRequested && !IsDisabled && hits.Count > 0)
-                    return new(true, terms, name, hits, null);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or
-                InvalidOperationException or ArgumentException or TimeoutException or RegexMatchTimeoutException)
-            {
-                // Never echo transport exceptions, URLs or malformed response bodies.
-            }
+            var hits = await TryFetchAsync(name, url, budget.Token).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!budget.IsCancellationRequested && !IsDisabled && hits.Count > 0)
+                return new(true, terms, name, general ? hits : hits.Take(3).ToArray(), null);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new(false, terms, "", [], "联网检索超时、不可用或未找到可核对的公开来源。");
+    }
+
+    private static string BingNewsUrl(string terms) => BingNewsEndpoint + Uri.EscapeDataString(terms) + "&format=rss";
+
+    private async Task<IReadOnlyList<WebKnowledgeHit>> TryFetchAsync(string name, string url, CancellationToken budget)
+    {
+        if (IsDisabled || budget.IsCancellationRequested) return [];
+        using var attempt = CancellationTokenSource.CreateLinkedTokenSource(budget);
+        if (name is "Bing News" or "OpenAlex") attempt.CancelAfter(TimeSpan.FromSeconds(4));
+        else if (name == "DuckDuckGo") attempt.CancelAfter(TimeSpan.FromSeconds(2));
+        try
+        {
+            return await FetchAsync(name, url, attempt.Token).WaitAsync(attempt.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or
+            JsonException or XmlException or InvalidOperationException or ArgumentException or FormatException or TimeoutException)
+        {
+            // The caller checks its own cancellation token. Never echo provider errors or bodies.
+            return [];
+        }
     }
 
     private async Task<IReadOnlyList<WebKnowledgeHit>> FetchAsync(string provider, string url, CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.UserAgent.ParseAdd("EngineeringKnowledgeLookup/1.0");
-        request.Headers.Accept.ParseAdd("application/json");
+        request.Headers.Accept.ParseAdd(provider == "Bing News" ? "application/rss+xml, application/xml" : "application/json");
         using var response = await _transport.SendAsync(request, token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > BodyLimit) return [];
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
@@ -130,9 +219,66 @@ public sealed class WebKnowledgeFallbackService : IWebKnowledgeFallbackService
             size += read;
         }
         if (size == 0 || size > BodyLimit) return [];
+        if (provider == "Bing News") return FilterHits(BingNews(buffer, size)
+            .OrderByDescending(hit => hit.Published, StringComparer.Ordinal));
         using var document = JsonDocument.Parse(buffer.AsMemory(0, size), new() { MaxDepth = 16 });
         var root = document.RootElement;
-        return FilterHits(provider == "DuckDuckGo" ? DuckDuckGo(root) : Wikipedia(root));
+        return FilterHits(provider switch
+        {
+            "OpenAlex" => OpenAlex(root),
+            "DuckDuckGo" => DuckDuckGo(root),
+            _ => Wikipedia(root)
+        });
+    }
+
+    private static IEnumerable<WebKnowledgeHit> BingNews(byte[] buffer, int size)
+    {
+        using var stream = new MemoryStream(buffer, 0, size, writable: false);
+        using var reader = XmlReader.Create(stream, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = BodyLimit
+        });
+        var feed = XDocument.Load(reader, LoadOptions.None);
+        foreach (var item in feed.Descendants().Where(e => e.Name.LocalName == "item").Take(48))
+        {
+            string Value(string key) => item.Elements().FirstOrDefault(e => e.Name.LocalName == key)?.Value.Trim() ?? "";
+            var link = Value("link");
+            if (Uri.TryCreate(link, UriKind.Absolute, out var uri) &&
+                (uri.IdnHost.Equals("bing.com", StringComparison.OrdinalIgnoreCase) ||
+                 uri.IdnHost.EndsWith(".bing.com", StringComparison.OrdinalIgnoreCase)))
+            {
+                var target = uri.Query.TrimStart('?').Split('&')
+                    .FirstOrDefault(x => x.StartsWith("url=", StringComparison.OrdinalIgnoreCase));
+                if (target is null) continue;
+                link = WebUtility.UrlDecode(target[4..]);
+            }
+            var published = DateTimeOffset.TryParse(Value("pubDate"), CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal, out var date)
+                ? date.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "";
+            yield return new(Value("title"), link, Value("description"), "") { Published = published };
+        }
+    }
+
+    private static IEnumerable<WebKnowledgeHit> OpenAlex(JsonElement root)
+    {
+        if (!root.TryGetProperty("results", out var works) || works.ValueKind != JsonValueKind.Array) yield break;
+        foreach (var work in works.EnumerateArray().Take(5))
+        {
+            if (work.ValueKind != JsonValueKind.Object) continue;
+            var year = work.TryGetProperty("publication_year", out var y) && y.ValueKind == JsonValueKind.Number &&
+                y.TryGetInt32(out var n) && n is >= 1000 and <= 9999 ? n.ToString(CultureInfo.InvariantCulture) : "";
+            var url = Field(work, "doi");
+            var journal = "";
+            if (work.TryGetProperty("primary_location", out var location) && location.ValueKind == JsonValueKind.Object)
+            {
+                if (url.Length == 0) url = Field(location, "landing_page_url");
+                if (location.TryGetProperty("source", out var source) && source.ValueKind == JsonValueKind.Object)
+                    journal = Field(source, "display_name");
+            }
+            if (url.StartsWith("10.", StringComparison.Ordinal)) url = "https://doi.org/" + url;
+            yield return new(Field(work, "title"), url,
+                journal.Length == 0 ? "学术文献题录" : "学术文献题录 · " + journal, "") { Published = year };
+        }
     }
 
     private static string Field(JsonElement element, string name) =>
@@ -173,7 +319,7 @@ public sealed class WebKnowledgeFallbackService : IWebKnowledgeFallbackService
         }
     }
 
-    // Apply the same trust boundary to an injected service as to either JSON provider.
+    // Apply the same trust boundary to an injected service as to all public providers.
     internal static IReadOnlyList<WebKnowledgeHit> FilterHits(IEnumerable<WebKnowledgeHit> candidates)
     {
         var hits = new List<WebKnowledgeHit>();
@@ -185,12 +331,17 @@ public sealed class WebKnowledgeFallbackService : IWebKnowledgeFallbackService
                 !Uri.TryCreate(hit.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
                 !uri.IsDefaultPort || uri.UserInfo.Length != 0 || uri.IsLoopback || uri.HostNameType != UriHostNameType.Dns ||
                 !uri.IdnHost.Contains('.') || Regex.IsMatch(uri.IdnHost, @"(?:\.local|\.lan|\.internal|\.localhost|\.)$", RegexOptions.IgnoreCase) ||
+                Regex.IsMatch(Uri.UnescapeDataString(uri.Query), @"[?&](?:api[_-]?key|token|access[_-]?token|authorization|password|secret)=",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
                 hits.Any(h => h.Url == uri.AbsoluteUri)) continue;
             var title = PlainText(hit.Title, 120);
             var snippet = PlainText(hit.Snippet, 300);
             if (title.Length == 0 || snippet.Length == 0) continue;
-            hits.Add(new(title, uri.AbsoluteUri, snippet, uri.IdnHost));
-            if (hits.Count == 3) break;
+            var published = hit.Published is { Length: 4 or 10 } date &&
+                DateTime.TryParseExact(date, ["yyyy-MM-dd", "yyyy"], CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _) ? date : "";
+            hits.Add(new(title, uri.AbsoluteUri, snippet, uri.IdnHost) { Published = published });
+            if (hits.Count == 5) break;
         }
         return hits;
     }

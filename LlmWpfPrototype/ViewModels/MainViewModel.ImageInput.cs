@@ -80,7 +80,7 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            RagFormattedText.OpenImageZoomWindow(item.FileName, path);
+            RagFormattedText.OpenImageZoomWindow(item.PreviewTitle, path);
         });
     }
 
@@ -338,7 +338,7 @@ public sealed partial class MainViewModel
             AppendLogForTask(task, $"[Vision] MultimodalTurnStarted Images={imagePayloads.Count} ReplyOnly={visionReplyOnly}");
 
             var mainHistory = _memoryStore.GetMainChatHistory();
-            var runtimeContextSummary = BuildRuntimeContextSnapshot(effectivePrompt).ToPromptBlock();
+            var runtimeContextSummary = BuildRuntimeContextSnapshot(effectivePrompt, tier: Services.Chat.ChatContextTier.Engineering).ToPromptBlock();
             var requestOptions = new LlmChatRequestOptions(
                 ReplyOnlyMode: visionReplyOnly,
                 IntentLabel: replyOnlyIntent?.IntentLabel,

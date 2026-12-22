@@ -40,6 +40,7 @@ public sealed partial class LlmService : IDisposable
     private const string LocalKnowledgeSystemPrompt =
         "你是桥梁检查车智能设计平台。这条通道只回答工程问题，不调用工具，不输出业务命令。"
         + "用用户熟悉的语言直接回答设计问题，先说现有依据能支持的判断，再解释关键术语、条件和下一步。"
+        + "纯概念问题只需通俗解释原理，不附加项目合规或检索提示。没有可引用条文时，不给具体限值、条款或虚构的证据编号，涉及合规判断时说明缺少什么依据。不得展示文件名、内部路径、程序标识符或枚举。"
         + "用户无需知道规范名称。只有在资料确实支持且适用时才用 GB/T 3811-2008、JT/T 1430-2022、GB 50017-2017、GB/T 6728-2025、GB/T 1591-2018、GB 50661-2011 等本轮资料说明依据和约束；"
         + "在所支持的判断后使用 [E1] 这种格式引用，并可准确标明本轮证据中明确写出的条款号、表号或附录号；不得编造未出现在证据中的页码或内部资料字段。"
         + "若本轮证据中出现 ![图题](包目录/assets/文件名.png) 格式的本地矢量工程图，这些高清图纸已真实内置且界面会直接渲染展示，绝对禁止声称“没有提供规范插图或图像”；当用户查看规范图或问题涉及构造图示时，先用中文清晰讲解图面构造、符号和关键尺寸要求，并可直接单独成行原样贴出证据中已出现的 ![图题](包目录/assets/文件名.png)（仅允许原样复用证据中已有的图片行，禁止自造路径）。"
@@ -58,7 +59,7 @@ public sealed partial class LlmService : IDisposable
         { _options.Mode, _options.Provider, _options.ApiBaseUrl, _options.Model,
           _options.TimeoutSeconds, _options.ApiKeyEnvName });
 
-    public FrozenLocalKnowledgeRequest PrepareLocalKnowledgeRequest(string evidencePrompt)
+    public FrozenLocalKnowledgeRequest PrepareLocalKnowledgeRequest(string evidencePrompt, bool requestStreaming = false)
     {
         if(string.IsNullOrWhiteSpace(evidencePrompt)||evidencePrompt.Length>16000)
             throw new ArgumentException("本地资料上下文为空或超过 16000 字符限制。");
@@ -72,25 +73,26 @@ public sealed partial class LlmService : IDisposable
             throw new InvalidOperationException("请求 URL 含用户信息、查询参数或片段，已停止。");
         if(mode==CloudMode && uri.Scheme!=Uri.UriSchemeHttps)
             throw new InvalidOperationException("Cloud 资料问答只允许 HTTPS。");
-        var stream=ShouldUseStreaming(TryGetRequestPath(url));
+        var stream=ShouldUseStreaming(TryGetRequestPath(url), requestStreaming);
         var body=JsonSerializer.Serialize(BuildPayload(evidencePrompt,null,
             ResponseFormatMode.None,LocalKnowledgeSystemPrompt,stream),JsonOptions);
         return new(url,_options.Model,body,evidencePrompt,stream,LocalKnowledgePolicyIdentity());
     }
     public async Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt,
-        CancellationToken cancellationToken=default)
+        CancellationToken cancellationToken=default, Action<string>? onStreamingDelta = null)
     {
         if(string.IsNullOrWhiteSpace(evidencePrompt)||evidencePrompt.Length>16000)
             throw new ArgumentException("本地资料上下文为空或超过 16000 字符限制。");
         if(NormalizeMode(_options.Mode)==MockMode)
             throw new InvalidOperationException("当前为离线 Mock 模式，未调用大模型；不使用模板冒充模型回答。");
-        return (await SendFrozenLocalKnowledgeAsync(PrepareLocalKnowledgeRequest(evidencePrompt),cancellationToken)).Answer;
+        var frozen = PrepareLocalKnowledgeRequest(evidencePrompt, onStreamingDelta is not null);
+        return (await SendFrozenLocalKnowledgeAsync(frozen, cancellationToken, onStreamingDelta)).Answer;
     }
     public async Task<LocalKnowledgeGenerationReceipt> SendFrozenLocalKnowledgeAsync(
-        FrozenLocalKnowledgeRequest frozen,CancellationToken cancellationToken=default)
+        FrozenLocalKnowledgeRequest frozen,CancellationToken cancellationToken=default, Action<string>? onStreamingDelta = null)
     {
         ArgumentNullException.ThrowIfNull(frozen);
-        var current=PrepareLocalKnowledgeRequest(frozen.Prompt);
+        var current=PrepareLocalKnowledgeRequest(frozen.Prompt, frozen.Stream);
         if(current.Body!=frozen.Body||current.Url!=frozen.Url||current.PolicyIdentity!=frozen.PolicyIdentity)
             throw new InvalidOperationException("配置或请求已变化；未发送未经核对的内容。");
         cancellationToken.ThrowIfCancellationRequested();
@@ -115,7 +117,7 @@ public sealed partial class LlmService : IDisposable
             string answer; string? usage=null,responseModel=null;
             if(frozen.Stream)
             {
-                var parsed=await ReadStreamingChatCompletionAsync(response,requestTimeout.Token);
+                var parsed=await ReadStreamingChatCompletionAsync(response, requestTimeout.Token, onStreamingDelta);
                 answer=parsed.Content;
             }
             else

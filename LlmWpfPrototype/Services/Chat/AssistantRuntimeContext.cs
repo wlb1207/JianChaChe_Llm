@@ -34,8 +34,17 @@ public sealed record AssistantRuntimeContextSnapshot(
     bool IsFiveDomainApdlVerificationReady = false,
     string? DynamicCapabilityManifestBlock = null)
 {
+    // A conversational turn has no vehicle state. Never format missing data as a
+    // disconnected CAD session, a missing solver or an empty knowledge base.
+    private string? ConversationSummary { get; init; }
+
+    public static AssistantRuntimeContextSnapshot ForConversation(string summary) =>
+        new(false, "", false, [], false, false, false, false, false, false,
+            null, false, null, null, 0, null, []) { ConversationSummary = summary };
+
     public string ToPromptBlock()
     {
+        if (ConversationSummary is not null) return ConversationSummary;
         var sb = new StringBuilder();
         sb.AppendLine("【当前程序实时能力与运行状态（事实依据，禁止编造未配置能力或隐瞒已配置能力）】");
 

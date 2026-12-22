@@ -121,6 +121,15 @@ internal sealed class DesignRequirementMemory
         return set.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    internal void ConfirmLayoutChange(string field, int n1, int n2)
+    {
+        if (field == "n1" && LockedN1.HasValue) LockedN1 = n1;
+        else if (field == "n2" && LockedN2.HasValue) LockedN2 = n2;
+        else throw new InvalidOperationException("未找到对应的节数锁。");
+    }
+
+    internal void ConfirmPlateChange() => OriginalPlateRequired = false;
+
     public static bool ValidPatches(JsonElement root)
     {
         if (!root.TryGetProperty("independent_patches_pass", out var ok) || ok.ValueKind != JsonValueKind.True ||

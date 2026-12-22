@@ -111,7 +111,7 @@ public static partial class DesignReportWordExporter
             Id = "TEMPLATE-JC-GD-NG",
             Name = "【请填写：工程/桥梁项目名称】桥梁检查车结构设计",
             CurrentVersionNumber = 0,
-            DesignGoalSummary = "【请填写：例如 18.90 m 总跨 / 7.35 m 双侧悬臂 Q355B 桥梁检查车施工图送审校核，额定活载 1600 kg，中腐蚀环境，6 级工作风】",
+            DesignGoalSummary = "【请填写：例如 18.896 m 总跨 / 7.348 m 双侧悬臂 Q355B 桥梁检查车施工图送审校核，额定活载 1600 kg，中腐蚀环境，6 级工作风】",
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
             FiveDomainState = FiveDomainStateRecord.CreateBaseline()
@@ -289,6 +289,11 @@ public static partial class DesignReportWordExporter
         var activeTotalSpanM = csSnap is { CarTrueWidthMm: > 5000.0 }
             ? csSnap.CarTrueWidthMm / 1000.0
             : (double)(profile.Vehicle.TotalSpanMm / 1000m);
+        // Keep the established display precision for generated spans. The production drawing
+        // gives the baseline span and cantilever to the millimetre.
+        var lengthFormat = isVariableSpan ? "0.00" : "0.000";
+        var spanText = activeTotalSpanM.ToString(lengthFormat);
+        var cantileverText = activeCantileverM.ToString(lengthFormat);
         var spanLabelTag = csSnap is not null ? $"({csSnap.N1},{csSnap.N2})" : string.Empty;
 
         var deflRatioLabel = isAluminumTruss ? "L'/250" : "L'/400";
@@ -395,7 +400,7 @@ public static partial class DesignReportWordExporter
         body.Add(CreateParagraph(string.Empty, spaceBefore: 600, spaceAfter: 120));
         body.Add(CreateParagraph("桥梁检查车结构设计计算说明书",
             fontSizeHalfPt: 44, bold: true, colorHex: "000000", align: "center", spaceAfter: 140, useHeiTi: true));
-        body.Add(CreateParagraph($"（{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型不可伸缩单层梁底轨道式 · 总跨 {activeTotalSpanM:0.00} m / 轨距 {activeRailGaugeM:0.00} m / 双侧 {activeCantileverM:0.00} m 悬臂）",
+        body.Add(CreateParagraph($"（{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型不可伸缩单层梁底轨道式 · 总跨 {spanText} m / 轨距 {activeRailGaugeM:0.00} m / 双侧 {cantileverText} m 悬臂）",
             fontSizeHalfPt: 22, bold: false, colorHex: "000000", align: "center", spaceAfter: 260));
 
         body.Add(CreateTable(
@@ -481,7 +486,7 @@ public static partial class DesignReportWordExporter
         body.Add(CreateHeading1("第一章  工程概况、设计依据与材料许用指标"));
         body.Add(CreateHeading2("1.1 车型总体概况与核心技术参数"));
         body.Add(CreateParagraph(
-            $"本计算说明书校核对象为 {profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型{profile.Vehicle.VehicleName}，采用梁底双轨道悬挂支承，整车桁架总跨度 {activeTotalSpanM:0.00} m，双轨道支座中心距 {activeRailGaugeM:0.00} m，左右两侧各设 {activeCantileverM:0.00} m 对称大悬臂作业桁架及端部爬梯塔架。当前分部位选材方案：{materialProfileSummary}（主桁架 {trussMat.Code} 闭口方矩管，上部固定/活动门架 {portalMat.Code} H150 型钢，走道花纹板 {plateMat.Code}）。",
+            $"本计算说明书校核对象为 {profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型{profile.Vehicle.VehicleName}，采用梁底双轨道悬挂支承，整车桁架总跨度 {spanText} m，双轨道支座中心距 {activeRailGaugeM:0.00} m，左右两侧各设 {cantileverText} m 对称大悬臂作业桁架及端部爬梯塔架。当前分部位选材方案：{materialProfileSummary}（主桁架 {trussMat.Code} 闭口方矩管，上部固定/活动门架 {portalMat.Code} H150 型钢，走道花纹板 {plateMat.Code}）。",
             fontSizeHalfPt: 19, colorHex: "1E293B", spaceAfter: 60));
         body.Add(CreateParagraph(
             "【口径与适用边界声明】① 质量口径：有限元 APDL 模型质量仅计主承重桁架及显式走道板/配重（母型基准约 6.64 t，不含行走小车、连接螺栓及全部细部附件），与 SolidWorks 全装配三维实体估算总重（母型约 7.73 t）口径不同，不得直接混同为整机悬吊总重验收；② 规范适用边界：本结构母型源于盘龙柳江特大桥双线铁路梁检查车（JC4.2.0），面向公路箱梁变型研究时参照推荐行标 JT/T 1430—2022 开展条件校核。",
@@ -497,8 +502,9 @@ public static partial class DesignReportWordExporter
         body.Add(CreateTable(
             ["技术参数项", "设计取值", "技术参数项", "设计取值"],
             [
-                ["行业标准车型代号", $"{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")}（JT/T 1430—2022）", "桁架总跨 / 支座轨距", $"{activeTotalSpanM:0.00} m / {activeRailGaugeM:0.00} m"],
-                ["单侧最大悬臂长度 L'", $"{activeCantileverM:0.00} m（双侧对称）", "工作通道有效净宽", $"{upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm（≥ 800 mm）"],
+                ["行业标准车型代号", $"{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")}（JT/T 1430—2022）", "桁架总跨 / 支座轨距", $"{spanText} m / {activeRailGaugeM:0.00} m"],
+                ["母型图号 / 整车总高", $"{profile.Vehicle.DrawingDocNo} / {profile.Vehicle.TotalHeightMm:0} mm", "母型顺桥向总宽 / 桁架截面高", $"{profile.Vehicle.OverallWidthAlongBridgeMm:0} / {profile.Vehicle.TrussSectionHeightMm:0} mm"],
+                ["单侧最大悬臂长度 L'", $"{cantileverText} m（双侧对称）", "工作通道有效净宽", $"{upperEval.Mechanics.EffectiveHorizontalWalkwayWidthMm:0.#} mm（≥ 800 mm）"],
                 ["额定工作活载荷 P_Q", $"{ratedLiveKg:0} kg（{ratedLiveKg * GravityMs2 / 1000.0:0.00} kN）", "工作风级 / 计算风压", $"{windGradeLabel}（约 {windSpeedMs:0.0} m/s）"],
                 ["APDL 悬挂结构质量", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massSuspKg:0.0} kg（有限元口径）", "含门架结构估算质量", unverifiedCurrentScheme ? "待计算（未引用旧方案实算）" : $"{massVehKg:0.0} kg（不含行走/附件）"],
                 ["分部位主体材质配置", $"{trussMat.Code}桁架 / {portalMat.Code}门架 / {plateMat.Code}板", "悬臂纯活载挠度限值", $"≤ {liveDeflLimitMm:0.00} mm（JT/T 1430 {deflRatioLabel}）"],
@@ -929,7 +935,7 @@ public static partial class DesignReportWordExporter
             MOp("="), MNum($"{massVehKg:0.0} × 9.80665 × 10⁻³ = {deadVehKn:0.00} kN")));
         body.Add(CreateFormulaWhereBlock(
             ("G_悬 / m_悬", $"悬挂主桁架与 {plateCount} 块走道花纹板自重（{massSuspKg:0.0} kg，折合 {deadSuspKn:0.00} kN）；"),
-            ("G_整 / m_整", $"整车含上部固定/活动 H150 门架与护栏总自重（{massVehKg:0.0} kg，等效均布线载 q_G = G_整 / {activeTotalSpanM:0.00} = {qDeadKnPerM:0.00} kN/m）。")));
+            ("G_整 / m_整", $"整车含上部固定/活动 H150 门架与护栏总自重（{massVehKg:0.0} kg，等效均布线载 q_G = G_整 / {spanText} = {qDeadKnPerM:0.00} kN/m）。")));
         ctx.RegisterIndexEntry("载荷工况", "整车计算总自重 G_整", $"{massVehKg:0.0} kg ({deadVehKn:0.00} kN)", "G_VEH_TOTAL", bmDeadLoad, "3.1 节");
 
         if (!isBlankTemplate && project.LastSolidWorksMaterialSync is { } swSync && swSync.MatchesState(fiveState) && swSync.AssemblyMassKg > 10.0)
@@ -1037,7 +1043,7 @@ public static partial class DesignReportWordExporter
         body.Add(CreateHeading2("4.1 有限元离散模型、网格无关性验证与 CAD/CAE 同源审计"));
         body.Add(CreateParagraph(
             isVariableSpan
-                ? $"采用 ANSYS 18.0 Mechanical APDL 参数化宏生成器建立当前变节数 ({csSnap!.N1},{csSnap.N2}) 空间三维桁架模型（轨距 {activeRailGaugeM:0.00} m、双侧悬臂 {activeCantileverM:0.00} m、总宽 {activeTotalSpanM:0.00} m）：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，同步执行名义腹杆与 CAD 实测斜腹杆双工况校核），材料 {trussMat.Code}（E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³）。边界条件采用保守静定悬挂简支边界 BC3；主桁架网格经三级网格无关性 GCI 验证采用 ESIZE = 150 mm。参数化模型共计 {plateCount} 块承载板，采用 SHELL181 单元。LC7 在中跨和踏步同时加载，读取五区响应。"
+                ? $"采用 ANSYS 18.0 Mechanical APDL 参数化宏生成器建立当前变节数 ({csSnap!.N1},{csSnap.N2}) 空间三维桁架模型（轨距 {activeRailGaugeM:0.00} m、双侧悬臂 {cantileverText} m、总宽 {spanText} m）：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，同步执行名义腹杆与 CAD 实测斜腹杆双工况校核），材料 {trussMat.Code}（E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³）。边界条件采用保守静定悬挂简支边界 BC3；主桁架网格经三级网格无关性 GCI 验证采用 ESIZE = 150 mm。参数化模型共计 {plateCount} 块承载板，采用 SHELL181 单元。LC7 在中跨和踏步同时加载，读取五区响应。"
                 : $"采用 ANSYS 18.0 Mechanical APDL 建立全车三维空间有限元模型：主承重桁架采用 BEAM188 二次形函数三维梁单元（KEYOPT(3)=2，准确计入剪切变形与弯扭耦合），29 块在位承力走道与踏步花纹板（中跨 35#、斜段 22 块 17# 折弯踏步、11#/18#/16# 平台板）采用显式 SHELL181 四节点壳单元（KEYOPT(3)=2，ESIZE=75 mm，共 7021 壳单元，通过 CERIG 与桁架承重横梁耦合），非承力侧边踢脚板（APDL 简化质点 95.44 kg）与端部翻盖板（26.03 kg）采用 MASS21 守恒配重。模型按分部位材料卡独立赋值（主桁架/法兰 MAT,1 = {trussMat.Code}：E={trussMat.ElasticModulusMpa:0} MPa、ν={trussMat.PoissonRatio:0.00}、ρ={trussMat.DensityKgPerM3:0} kg/m³；安全护栏 MAT,2 = {guardMat.Code}；走道板 MAT,3 = {plateMat.Code}；上部 H150 门架 {portalMat.Code} 按支座反力解析耦合校核）。主桁架网格经三级网格无关性 GCI 收敛验证，采用 ESIZE = 150 mm（相对 75/40 mm 加密网格 LC2 应力误差 0.02%、挠度误差 0.21%）。边界条件采用保守静定悬挂简支边界 BC3：左侧两轨道吊点约束 UX/UY/UZ/ROTX/ROTY，右侧两轨道吊点释放 UX 消除虚假拱效应，全部 4 支座释放 ROTZ 模拟真实销轴铰接。",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 80));
 
@@ -1090,12 +1096,12 @@ public static partial class DesignReportWordExporter
         var steinerPriorWord = PhysicsInformedGaussianProcessService.ComputeSteinerPhysicsPrior(targetWord);
         var bmHandCalc = ctx.ReserveBookmarkName("计算_悬臂解析手算互校");
         body.Add(CreateParagraph(
-            $"为防止有限元边界误设或量纲失真，按经典悬臂空间双桁架结构力学手算悬臂根部控制截面（L' = {activeCantileverM:0.00} m，有效桁架计算高度 H_桁 = {trussDepthM:0.00} m，前后双片主桁架对称分担）并与本机 ANSYS 18.0 实算结果互校：",
+            $"为防止有限元边界误设或量纲失真，按经典悬臂空间双桁架结构力学手算悬臂根部控制截面（L' = {cantileverText} m，有效桁架计算高度 H_桁 = {trussDepthM:0.00} m，前后双片主桁架对称分担）并与本机 ANSYS 18.0 实算结果互校：",
             fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 40));
         body.Add(CreateFormulaParagraph("4-1", ctx, bmHandCalc,
             MSub("M", "max"), MOp("="), MSub("P", "端"), MR("·", true), MSup("L", "'"), MOp("+"),
             MFrac(MNum("1"), MNum("2")), MSub("q", "G"), MSup(MDelims("(", ")", MSup("L", "'")), MNum("2")),
-            MOp("="), MNum($"{liveEndKn:0.00}×{activeCantileverM:0.00} + 0.5×{qDeadKnPerM:0.00}×{activeCantileverM:0.00}²"),
+            MOp("="), MNum($"{liveEndKn:0.00}×{cantileverText} + 0.5×{qDeadKnPerM:0.00}×{cantileverText}²"),
             MOp("="), MNum($"{mRootMaxKnm:0.00} kN·m")));
         body.Add(CreateFormulaParagraph("4-2", ctx, null,
             MSub("N", "弦"), MOp("="), MFrac(MSub("M", "max"), [MNum("2"), MSub("H", "桁")]),
@@ -1222,7 +1228,7 @@ public static partial class DesignReportWordExporter
         {
             var b = fiveCal.Baseline;
             body.Add(CreateParagraph(
-                $"【模板说明：在软件中运行一次“四维全套实算”后，本节将自动替换为当前项目的真实 ANSYS 求解明细表；下表当前预填原车母型基准（70×70×5 mm）0 报错实算参考数据】",
+                $"【模板说明：在软件中运行一次“四维全套实算”后，本节将自动替换为当前项目的真实 ANSYS 求解明细表；下表当前预填平台钢制母型基准（70×70×5 mm）0 报错实算参考数据】",
                 fontSizeHalfPt: 18, colorHex: "475569", spaceAfter: 60));
             body.Add(CreateTable(
                 ["校核工况", "主结构最大等效应力 (MPa)", isAluminumTruss ? "焊态 HAZ 许用上限" : "许用上限 (表22 / 式28)", "悬臂端垂向挠度 (mm)", "侧摆 / 限值校核结论"],
@@ -1389,7 +1395,7 @@ public static partial class DesignReportWordExporter
                 CreateRun(
                     unverifiedCurrentScheme
                         ? $"【当前方案待计算】当前方案尚未完成本机 ANSYS 实算（包括 12 阶满载预应力模态）；系统已严格隔离历史其他方案数据，请先对当前方案执行「四维全套实算」。"
-                        : $"【本方案缺少模态实算】当前绑定算例（{boundCaseId}）仅完成静力工况，尚未对本方案执行 12 阶满载预应力模态实算；为杜绝跨方案串数，系统已拦截其他历史方案的模态数据。下表仅列原车 Q355B 母型基准参考值（非本方案实算），正式送审前请对本方案补跑一次「四维全套实算」。",
+                        : $"【本方案缺少模态实算】当前绑定算例（{boundCaseId}）仅完成静力工况，尚未对本方案执行 12 阶满载预应力模态实算；为杜绝跨方案串数，系统已拦截其他历史方案的模态数据。下表仅列平台 Q355B 母型基准参考值（非本方案实算），正式送审前请对本方案补跑一次「四维全套实算」。",
                     19, bold: true, colorHex: "000000"));
             var bmMId = int.Parse(bmMissingModal.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
             bmMissingModal.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmMId)));
@@ -1445,8 +1451,8 @@ public static partial class DesignReportWordExporter
         {
             body.Add(CreateParagraph(
                 isBlankTemplate
-                    ? "【模板说明：运行“四维全套实算”后本节自动写入 12 阶满载预应力模态（PSTRES,ON）频率与三向有效质量参与比；下表为原车基准 12 阶预应力模态参考值（基频 f1=1.271 Hz）】"
-                    : "参考对照：原车 Q355B 母型满载预应力模态（PSTRES,ON）基准数据（非当前绑定方案实算）：",
+                    ? "【模板说明：运行“四维全套实算”后本节自动写入 12 阶满载预应力模态（PSTRES,ON）频率与三向有效质量参与比；下表为平台钢制基准 12 阶预应力模态参考值（基频 f1=1.271 Hz）】"
+                    : "参考对照：平台 Q355B 母型满载预应力模态（PSTRES,ON）基准数据（非当前绑定方案实算）：",
                 fontSizeHalfPt: 18, colorHex: "475569", spaceAfter: 60));
             body.Add(CreateTable(
                 ["模态阶次", "固有频率 (母型参考)", "自振周期", "模态阶次", "固有频率 (母型参考)", "自振周期"],
@@ -1516,7 +1522,7 @@ public static partial class DesignReportWordExporter
                 CreateRun(
                     unverifiedCurrentScheme
                         ? $"【当前方案待计算】当前方案尚未完成本机 ANSYS 实算（含 {activeFatigueClass} 级双国标 8 角点带符号疲劳校核）；系统已严格隔离历史其他方案数据，请先对当前方案执行「四维全套实算」。"
-                        : $"【本方案缺少疲劳实算】当前绑定算例（{boundCaseId}）尚未执行 {activeFatigueClass} 级双国标 8 角点带符号疲劳实算；系统已严格禁止借用其他历史方案或不同疲劳级别的疲劳结果。下表仅列原车 Q355B 母型基准参考值（非本方案实算），请对本方案补跑四维全套实算。",
+                        : $"【本方案缺少疲劳实算】当前绑定算例（{boundCaseId}）尚未执行 {activeFatigueClass} 级双国标 8 角点带符号疲劳实算；系统已严格禁止借用其他历史方案或不同疲劳级别的疲劳结果。下表仅列平台 Q355B 母型基准参考值（非本方案实算），请对本方案补跑四维全套实算。",
                     19, bold: true, colorHex: "000000"));
             var bmFId = int.Parse(bmMissingFat.Element(W + "bookmarkStart")!.Attribute(W + "id")!.Value, CultureInfo.InvariantCulture);
             bmMissingFat.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", bmFId)));
@@ -1578,7 +1584,7 @@ public static partial class DesignReportWordExporter
             body.Add(CreateParagraph(
                 isBlankTemplate
                     ? "【模板说明：运行“四维全套实算”后，本节将自动写入全模型主结构单元（含 G3 固定斜腹杆）8 角点带符号循环对齐提取的 GB/T 3811（K3/K4）与 GB 50017 寿命明细表；下表当前预填母型 E4 级参考基线】"
-                    : "参考对照：原车 Q355B 母型基准（E4 级，LC6 空载 ⇄ LC1 满载）疲劳参考值（非当前绑定方案实算）：",
+                    : "参考对照：平台 Q355B 母型基准（E4 级，LC6 空载 ⇄ LC1 满载）疲劳参考值（非当前绑定方案实算）：",
                 fontSizeHalfPt: 18, colorHex: "475569", spaceAfter: 60));
             body.Add(CreateTable(
                 ["校核循环工况", "利用等级", "疲劳控制部位", "循环应力 σmin/σmax", "循环应力幅 Δσ / r", "GB/T 3811 K3 / K4", "状态"],
@@ -1622,7 +1628,7 @@ public static partial class DesignReportWordExporter
             Math.Abs(activeWindPa - 125.0) < 2.0;
         body.Add(CreateHeading2("4.5 关键节点焊趾 SOLID186 三维实体局部放大子模型参考验证（Q355B 母型基准）"));
         body.Add(CreateParagraph(
-            $"说明（参考算例与适用范围）：本节展示针对 Q355B 原车母型基准（主弦 70×70×5 mm、斜腹杆 50×50×5 mm、额定活载 1600 kg、6 级风 125 Pa）最不利相贯节点预先完成的 20 节点高阶三维实体子模型（SOLID186）独立研究成果，完整保留真实壁厚、外圆角与 6 mm 全周角焊缝几何，经三级网格无关性 GCI 收敛验证（最密级 535,480 节点，离散误差 GCI = 1.44%），用于论证整车 BEAM188 梁单元建模口径的工程保守度。" +
+            $"说明（参考算例与适用范围）：本节展示针对 平台 Q355B 母型基准（主弦 70×70×5 mm、斜腹杆 50×50×5 mm、额定活载 1600 kg、6 级风 125 Pa）最不利相贯节点预先完成的 20 节点高阶三维实体子模型（SOLID186）独立研究成果，完整保留真实壁厚、外圆角与 6 mm 全周角焊缝几何，经三级网格无关性 GCI 收敛验证（最密级 535,480 节点，离散误差 GCI = 1.44%），用于论证整车 BEAM188 梁单元建模口径的工程保守度。" +
             (isExactSolid186Baseline
                 ? "当前设计方案与该母型基准工况一致，可直接引用作为梁-实体互校佐证。"
                 : $"【适用范围提示】当前方案已相对 Q355B 母型基准变更材料、截面或载荷工况（当前：{trussMat.Code}，上弦 {fiveState.UpperB:0.#}×{fiveState.UpperH:0.#}×{fiveState.UpperT:0.#}，活载 {ratedLiveKg:0} kg，风压 {activeWindPa:0} Pa），本节实体子模型仅作 BEAM188 梁-实体保守度机理参考，不替代当前变更方案关键焊趾的专项三维实体复核。"),
@@ -1684,7 +1690,7 @@ public static partial class DesignReportWordExporter
             MSub("P", "端"), MR("·", true), MFrac(MSup("L", "'"), MSub("L", "s")),
             MOp("="), MNum($"{rLightRailKn:0.00} kN")));
         body.Add(CreateFormulaWhereBlock(
-            ("L_s / L'", $"梁底双轨道中心距 L_s = {activeRailGaugeM:0.00} m，单侧对称悬臂长度 L' = {activeCantileverM:0.00} m；"),
+            ("L_s / L'", $"梁底双轨道中心距 L_s = {activeRailGaugeM:0.00} m，单侧对称悬臂长度 L' = {cantileverText} m；"),
             ("R_max / R_min", $"LC2 最不利偏载下重载侧总反力 {rHeavyRailKn:0.00} kN（单吊点最大轮压 ≈ {rHeavyWheelKn:0.00} kN）、轻载侧反力 {rLightRailKn:0.00} kN {(safetyAuditWord.AntiLiftPassed ? "> 0（无抬轮失稳）" : "≤ 0（存在抬轮风险）")}；对称满载 LC1 单轨 R_L=R_R={rSymRailKn:0.00} kN（单吊点 {rSymWheelKn:0.00} kN）。")));
         ctx.RegisterIndexEntry("稳定安全", "最不利单侧轨道支座反力 R_max", $"{rHeavyRailKn:0.00} kN (单轮 {rHeavyWheelKn:0.00} kN)", "REACTION_R_MAX", bmReaction, "5.1 节");
 
@@ -1705,8 +1711,8 @@ public static partial class DesignReportWordExporter
         body.Add(CreateTable(
             ["抗倾覆校验工况（GB/T 3811 表 54）", "稳定力矩 M_稳 (kN·m)", "倾覆力矩算式与数值 (kN·m)", "稳定比 K = M_稳/M_倾", "判定结论"],
             [
-                ["工况 Ⅰ · 基本稳定性（1.5 P_端 单侧偏载无风）", $"{mStabKnm:0.00}", $"1.5 × {liveEndKn:0.00} × {activeCantileverM:0.00} = {mOvCase1Knm:0.00}", $"{kOvCase1:0.00}", kOvCase1 > 1.0 ? "满足 (> 1.0)" : "需复核"],
-                [$"工况 Ⅱ · 动态稳定性（1.3 P_端 + {windGradeLabel}）", $"{mStabKnm:0.00}", $"1.3×{liveEndKn:0.00}×{activeCantileverM:0.00} + {windTotalKn:0.00}×{WindCentroidHeightM:0.00} = {mOvCase2Knm:0.00}", $"{kOvCase2:0.00}", kOvCase2 > 1.0 ? "满足 (> 1.0)" : "需复核"]
+                ["工况 Ⅰ · 基本稳定性（1.5 P_端 单侧偏载无风）", $"{mStabKnm:0.00}", $"1.5 × {liveEndKn:0.00} × {cantileverText} = {mOvCase1Knm:0.00}", $"{kOvCase1:0.00}", kOvCase1 > 1.0 ? "满足 (> 1.0)" : "需复核"],
+                [$"工况 Ⅱ · 动态稳定性（1.3 P_端 + {windGradeLabel}）", $"{mStabKnm:0.00}", $"1.3×{liveEndKn:0.00}×{cantileverText} + {windTotalKn:0.00}×{WindCentroidHeightM:0.00} = {mOvCase2Knm:0.00}", $"{kOvCase2:0.00}", kOvCase2 > 1.0 ? "满足 (> 1.0)" : "需复核"]
             ],
             colWidthsDxa: [2800, 1500, 2600, 1300, 1000]));
 
@@ -1934,7 +1940,7 @@ public static partial class DesignReportWordExporter
         // =====================================================================
         body.Add(CreateHeading1("第七章  五域零干涉协同设计与多方案 Pareto 对比矩阵"));
         body.Add(CreateParagraph(
-            $"当前项目整车参数：{fiveState.CompactSummary}；额定活载 {ratedLiveKg:0} kg。整车 714 实例总装零干涉白名单已覆盖 8 大结构域（71 个独立零件 / 435 个总装实例，占原车母型主体结构质量 88.66%）。下表汇总本机 ANSYS 18.0（BC3 支座、ESIZE=150 mm）标定的多目标候选方案对照，供业主及总师比选：",
+            $"当前项目整车参数：{fiveState.CompactSummary}；额定活载 {ratedLiveKg:0} kg。整车 714 实例总装零干涉白名单已覆盖 8 大结构域（71 个独立零件 / 435 个总装实例，占平台钢制母型主体结构质量 88.66%）。下表汇总本机 ANSYS 18.0（BC3 支座、ESIZE=150 mm）标定的多目标候选方案对照，供业主及总师比选：",
             fontSizeHalfPt: 18, colorHex: "334155", spaceAfter: 80));
 
         if (fiveCal.CalibratedScenarios.Count > 0)
@@ -2252,7 +2258,7 @@ public static partial class DesignReportWordExporter
                 "本车 JC-GD-NG 主桁架弦杆截面与横向红管补偿联动断面机理图",
                 "图谱_弦杆横向红管联动图"),
             ("JT_T_1430_2022/assets/fig_jc_gd_ng_deflection_and_test.png",
-                "本车 JC-GD-NG 总体构型、7.35 m 悬臂静挠度限值与静动载试验总图（JT/T 1430—2022）",
+                "本车 JC-GD-NG 总体构型、7.348 m 悬臂静挠度限值与静动载试验总图（JT/T 1430—2022）",
                 "图谱_JTT1430悬臂挠度试验总图"),
             ("GB_T_6728_2025/assets/fig_rhs_section_and_tolerances.png",
                 "冷弯闭口方矩管截面符号、公称外圆弧 R 与壁厚负偏差对比图（GB/T 6728—2025）",

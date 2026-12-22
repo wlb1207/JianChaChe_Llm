@@ -525,6 +525,7 @@ public sealed partial class SolidWorksService
             }
 
             WriteLog(logWriter, "交互启动 SolidWorks 后等待 ROT 注册超时，将回退至 COM CreateObject。");
+            Volatile.Write(ref _lastOpenFailureMessage, CheckLicensingServices(logWriter));
             return null;
         }
         catch (OperationCanceledException)

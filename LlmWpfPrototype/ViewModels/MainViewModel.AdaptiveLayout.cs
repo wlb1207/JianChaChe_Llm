@@ -71,7 +71,7 @@ public sealed partial class MainViewModel
             ClearAdaptiveVerdict();
             NotifyCrossSectionProvenanceChanged();
             CsRepairStatusText = "";
-            CsDefinitionFeedback = "已清空为新断面，请在左侧对话描述桥梁条件或展开下方手动填写。";
+            CsDefinitionFeedback = "已清空为新断面，请在左侧对话描述桥梁条件。";
             OnPropertyChanged(nameof(HasCsDefinitionFeedback));
             SolveCrossSectionCore();
         });
@@ -225,6 +225,12 @@ public sealed partial class MainViewModel
     private async Task AdaptCrossSectionAsync(bool build)
     {
         if (IsCrossSectionBusy) return;
+        if (build && CsEstimatedReference)
+        {
+            CsClarificationText = CsEstimatedWarning;
+            PostSectionMessage(CsEstimatedWarning);
+            return;
+        }
         IsCrossSectionBusy = true;
         var generate = false;
         try

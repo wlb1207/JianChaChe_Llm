@@ -15,6 +15,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from wave4d_source_binding import CURRENT, REVISION, replay_sources, verify_versions
 from knowledge_layer import (
     CATALOG, CATALOG_SHA256, ENGINEERING_CATALOG, FIELDS, LAB, MANIFEST, MANIFEST_SHA256,
     REPORT, ROOT, SPACE, STORE_IDS, UnifiedEngineeringKnowledgeService,
@@ -158,7 +159,8 @@ def verify_shared_sources(current, published, revised):
 def verified_historical_sources(wave, current):
     # Verify the entire published 4B payload, not only a self-reported hash map.
     revised = verify_publication()["source_sha256"]
-    return verify_shared_sources(current, sealed_document(wave)["source_sha256"], revised)
+    versions = verify_versions(ROOT, sealed_document("3c")["source_sha256"])
+    return verify_shared_sources(replay_sources(current, versions), sealed_document(wave)["source_sha256"], revised)
 
 
 def standards():
@@ -222,7 +224,10 @@ def validate_inventory(rows):
 
 def build_evidence():
     packs, rule_hashes = standards()
-    source_hashes = {name: sha256(name) for name in SOURCES}
+    # Verify the 4D-1 checkout and obtain Git-verified historical input bytes.
+    # The resulting 4B receipt remains byte-for-byte reproducible.
+    versions = verify_versions(ROOT, sealed_document("3c")["source_sha256"])
+    source_hashes = replay_sources({name: sha256(name) for name in SOURCES}, versions)
     source_hashes.update(rule_hashes)
     for name, expected in PHYSICS.items():
         blob = (ROOT / name).read_bytes()
@@ -237,7 +242,7 @@ def build_evidence():
     snapshots = {}
     for wave, expected in BASELINES.items():
         published = sealed_document(wave)["source_sha256"]
-        current = {name: sha256(name) for name in published}
+        current = replay_sources({name: sha256(name) for name in published}, versions)
         original = verify_shared_sources(current, published, source_hashes)
         snapshots[wave] = dict(evidence_sha256=expected, source_count=len(published),
                                original_source_map_sha256=digest(encode(original)),
@@ -308,7 +313,8 @@ def main():
     print(json.dumps(dict(ok=True, offline=args.offline, write=args.write, evidence_sha256=digest(encode(data)),
                           pack_count=data["pack_count"], rule_count=data["rule_count"], store_counts=data["store_counts"],
                           catalog_sha256=data["catalog_sha256"], quarantined_leak_count=data["quarantined_leak_count"],
-                          http_requests=0), ensure_ascii=False))
+                          historical_revision=REVISION, wave4d_1_current_files=len(CURRENT),
+                          wave4d_1_current_sha256=digest(encode(CURRENT)), http_requests=0), ensure_ascii=False))
 
 
 if __name__ == "__main__":
