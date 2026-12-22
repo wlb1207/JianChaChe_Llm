@@ -1,0 +1,371 @@
+{
+  "artifacts": {
+    "docs/fig_wave4_4c_a2_kb_attribution.svg": {
+      "base": "repository",
+      "bytes": 39914,
+      "sha256": "9816cbd473ef6969d002b87507099284476830ea7af82c9881de80dac7508eed"
+    },
+    "docs/fig_wave4_4c_a3_pigp_upgrade.svg": {
+      "base": "repository",
+      "bytes": 32397,
+      "sha256": "b1547361f56f5ad794684294654100dd0949dea1342eddf87d1802ecec1a065b"
+    },
+    "docs/wave4_4c_upgraded_ablation.json": {
+      "base": "repository",
+      "bytes": 836602,
+      "sha256": "117f67f6a1f4f56b2a8d28c1210a909d6a03c292b00a9581e053f76198e57303"
+    },
+    "docs/wave4_4c_upgraded_ablation.md": {
+      "base": "repository",
+      "bytes": 18213,
+      "sha256": "0870112450f93301368e7eda2164ff70ab7ece1134e88ae7669bf39db765e128"
+    },
+    "wave4_4c_fig_qa/fig_wave4_4c_a2_kb_attribution.png": {
+      "base": "ansys_runs",
+      "bytes": 452298,
+      "sha256": "de9e6092c5dd778f9875260f88a06a4478a2c45a5f56b6df6f9a503f55bfa9db"
+    },
+    "wave4_4c_fig_qa/fig_wave4_4c_a3_pigp_upgrade.png": {
+      "base": "ansys_runs",
+      "bytes": 400866,
+      "sha256": "fcd87eb9475a907cf8be6d7755b94d01603712c2aa68987a9882985ca240333c"
+    }
+  },
+  "engineering_release": false,
+  "figures": {
+    "fig_wave4_4c_a2_kb_attribution": {
+      "clipped_boxes": 0,
+      "dpi": 300,
+      "font": "Noto Sans SC",
+      "height_px": 1920,
+      "overlapping_boxes": 0,
+      "svg_image_count": 0,
+      "svg_text_count": 93,
+      "text_boxes": 77,
+      "width_px": 4200
+    },
+    "fig_wave4_4c_a3_pigp_upgrade": {
+      "clipped_boxes": 0,
+      "dpi": 300,
+      "font": "Noto Sans SC",
+      "height_px": 1920,
+      "overlapping_boxes": 0,
+      "svg_image_count": 0,
+      "svg_text_count": 68,
+      "text_boxes": 64,
+      "width_px": 4200
+    }
+  },
+  "full_evidence_pass": {
+    "drop_cases": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "drop_functional_modules": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "drop_mother_vehicle": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "drop_parameter_constraints": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "drop_simulation_knowledge": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "drop_standards": {
+      "N": 36,
+      "k": 27,
+      "rate": 0.75,
+      "wilson95": {
+        "high": 0.8624952233700517,
+        "low": 0.5892954623327166
+      }
+    },
+    "full_6_stores": {
+      "N": 36,
+      "k": 36,
+      "rate": 1.0,
+      "wilson95": {
+        "high": 1.0,
+        "low": 0.9035813714055363
+      }
+    },
+    "no_kb": {
+      "N": 36,
+      "k": 0,
+      "rate": 0.0,
+      "wilson95": {
+        "high": 0.09641862859446367,
+        "low": 0.0
+      }
+    }
+  },
+  "heavy_ansys_or_solidworks_started": false,
+  "historical_prefix_equal": true,
+  "http_requests": 0,
+  "online_llm_called": false,
+  "ood": {
+    "both": 0,
+    "first_only": 6,
+    "fisher_p_two_sided": 0.0021645021645021645,
+    "fisher_table": [
+      [
+        6,
+        0
+      ],
+      [
+        0,
+        6
+      ]
+    ],
+    "mcnemar_p_two_sided": 0.03125,
+    "neither": 0,
+    "second_only": 0
+  },
+  "pools": {
+    "baseline_42": {
+      "false_safe": {
+        "raw_mean_proxy": {
+          "N": 168,
+          "k": 0,
+          "rate": 0.0,
+          "wilson95": {
+            "high": 0.022354668349868052,
+            "low": 0.0
+          }
+        },
+        "tests": {
+          "both": 0,
+          "first_only": 0,
+          "fisher_p_two_sided": 1.0,
+          "fisher_table": [
+            [
+              0,
+              168
+            ],
+            [
+              0,
+              168
+            ]
+          ],
+          "mcnemar_p_two_sided": 1.0,
+          "neither": 168,
+          "second_only": 0
+        },
+        "three_state_ucb95": {
+          "N": 168,
+          "k": 0,
+          "rate": 0.0,
+          "wilson95": {
+            "high": 0.022354668349868052,
+            "low": 0.0
+          }
+        },
+        "ucb95_only": {
+          "N": 168,
+          "k": 0,
+          "rate": 0.0,
+          "wilson95": {
+            "high": 0.022354668349868052,
+            "low": 0.0
+          }
+        }
+      },
+      "n": 42,
+      "search_saving_vs_random": 0.5319148936170213
+    },
+    "wave4c_56": {
+      "false_safe": {
+        "raw_mean_proxy": {
+          "N": 224,
+          "k": 2,
+          "rate": 0.008928571428571428,
+          "wilson95": {
+            "high": 0.03196433380007298,
+            "low": 0.0024519610273981245
+          }
+        },
+        "tests": {
+          "both": 0,
+          "first_only": 0,
+          "fisher_p_two_sided": 0.4988814317673378,
+          "fisher_table": [
+            [
+              0,
+              224
+            ],
+            [
+              2,
+              222
+            ]
+          ],
+          "mcnemar_p_two_sided": 0.5,
+          "neither": 222,
+          "second_only": 2
+        },
+        "three_state_ucb95": {
+          "N": 224,
+          "k": 0,
+          "rate": 0.0,
+          "wilson95": {
+            "high": 0.016860227460697846,
+            "low": 1.734723475976807e-18
+          }
+        },
+        "ucb95_only": {
+          "N": 224,
+          "k": 0,
+          "rate": 0.0,
+          "wilson95": {
+            "high": 0.016860227460697846,
+            "low": 1.734723475976807e-18
+          }
+        }
+      },
+      "n": 56,
+      "search_saving_vs_random": 0.540983606557377
+    }
+  },
+  "quarantined_leak_count": 0,
+  "query_count": 288,
+  "schema": "wave4c-evidence-1",
+  "source_bytes": "CRLF to LF only",
+  "source_sha256": {
+    "LlmWpfPrototype/Config/engineering-knowledge-catalog.json": "a3bb308d5abda2040a076afd67dbc4006176b677c0a61e88aa698941ef211222",
+    "LlmWpfPrototype/Config/material-catalog.json": "d88fee3d95795f81372b8d7ff2386a6f813066ada182676c8e501c8001788fe3",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/gb_4053_2_key_rules.json": "2a5b2989453abc886f6d5627d157f7ae2f53f4d7755281ef89b266ee0e55ac14",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/01_inclination_and_step_formula.md": "bf1597c6d8afb65bfd2f1b9187f8b5c59db2ebe762da6ba4b8ae94bd955eef65",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/02_treads_and_slip_resistance.md": "bc16398555b31469c946f32d54717c6af010a5edbd8964b0d392ce638fa63aed",
+    "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/03_handrails_and_loads.md": "35a2ceb77da38dd0051b846d9d304588702b325f97229610797e9ce3eb2e6c11",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/gb_50017_key_rules.json": "206b1d4c08309f6e5ce2ac1c1f30f99e9380956ce062183f5d732570280b4b0b",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/01_materials_and_design_values.md": "969dd25d08c7d715fbfc964ce2de70285947960b9b82c8e7eb10c58491c22d66",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/02_section_width_thickness_class.md": "fd60dbd61cf37cc2011a50f3633fa6a06994b7fe6ecb87883fa4ad9abdfe2e11",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/03_deflection_and_deformation.md": "bc1bd528fd913dd9ece1839c316a813d4187062322d3d3d1fcd4bac2b4c62893",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/04_bending_members.md": "f2f48de5bd8dee867d78e7c03fd1e96abba3639b34ee689a931bbdc58e8b12f6",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/05_axial_members_and_slenderness.md": "893287a5687fac8e9a5538279f5b9cd5787b3cd71d3573c9bc118f6947cf9296",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/06_beam_column_and_truss_secondary_moment.md": "80d594a67e2dc0d887584835f37f9f9e6fb228e9c33c3d9a5e352a4981aa5b13",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/07_welded_connections.md": "b91f02e2a0b8f1d4d5b554c74cbd2e7c1030be88f7fe9cf40660fe931cb6bbb1",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/08_bolted_pin_flange_connections.md": "b1da07ee42fd9684cd6c715ee7b7c95eff50395eee5d1c9b06f3e0f996b31a45",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/09_hollow_section_tube_joints.md": "08a9123eac7070a3a8c5fd94691c3b26aabb25029e9646644d197ba9a3fdeda2",
+    "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/10_fatigue_brittle_and_corrosion.md": "cbacc3986f5361ed34ad927bba0d6daeafc0a5dd7584f10c8135981a0a41fd7e",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/gb_50429_key_rules.json": "1218b6fcb08606d10935cb8e19f03dfe5e3fc2ca38c5acd1b6baedf81b593072",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md": "3342c14db46f852173823ac43afe2dd59299e331d091de554f658db65b2a15c7",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/02_axial_compression_buckling_and_slenderness.md": "fd7cd8095b86338ce67eed5ce300d9353cccba79fdc7829a751e674a69c28867",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/03_bending_deflection_and_walkway_plates.md": "a76b4654c7c65e28b0cf03ba803c74f2903c978a461ef667065eded0595d8987",
+    "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md": "66ca07b53084c5e06f1461b5b0994846377b3f09bb9118087f10174ee564d4aa",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/gb_50661_key_rules.json": "340fa76433c322190136d4b21a345f3482d5b3cebcbef25051af47d2237880b2",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/01_weld_quality_grades_and_designations.md": "ec584f29a1b5f7a2671e7c1ef1a11116b34ed07c2ad82127699b71a98b51f061",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/02_weld_effective_throat_calculation.md": "ce9566db9c27fc39ebe314256979b8dfcd524b37da546a87aa025ee34c38e867",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/03_hollow_section_tube_joint_welds.md": "207a20904fd406c2f8444b422d573df37d49ff8a8ddaf7bc337de66bf7a67b85",
+    "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/04_fillet_size_lap_transition_and_inspection.md": "879217cd8edff1f8ac96ecfceeb6bd966c7436e4d26d1e8dffb4e22a51b2132b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/gb_t_1591_key_rules.json": "bf3ac96ac5403a6099dfd9ba5f794b383c11e5e7656b81c0eaf6801a26ddab60",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/01_grade_designation_and_chemical_composition.md": "0d6fc6f83cae6490d4e78409a04d1baa93216f9242b95434f57de2de126253c7",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/02_mechanical_properties_tensile_and_bending.md": "5e70e98c691c268b4739a963c7e8c6b0a59b8858ca0ccddc64cc13237178a1d9",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/03_impact_toughness_surface_and_inspection.md": "2a9b220887cd0b8b2325e786cd7e6a390df64ee3cdd845eab199cee477db904e",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/gb_t_3811_key_rules.json": "838d29bace02ee36bede1178f4df7aa8a8f3576109b862d92e5521767adcbb90",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/01_main_girder_strength.md": "3690a4a52fa78f08968947a25ccad6f833790b6767be3bb152ae738095aaaf4b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/02_main_girder_stiffness.md": "a7b8ad557bb0c9e536daa8d5bf926f1da49074e53b63af6190e3785fe97c6edb",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/03_stability_check.md": "59347bf0529f90ab51ac1ceb2e401b97516d9817c35a661547f5dc2aef06c7d4",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/04_fatigue_check.md": "366cb1149bd3169de247f436d1ea632b10e7abcdbf9be9b527e4c6083b4207f6",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/05_load_combination.md": "4ebfb64b82f771612758a4d7810e9741be637bca895e893c52619325ea4b6d5b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/06_working_class.md": "1dcebcf2d100649246aeb045a4ddf43aab177c5c662a26ee46a3efec92a2a173",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/07_allowable_stress.md": "b1d2d8a3a5bb535c1e57e10f990a6d9e69394a0cdd1036eaa276e28219cf3a0b",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/08_safety_factor.md": "e5723157abf13a830c42a6784d1ccc62942802a412f76933259ddc6f893e45b3",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/09_deflection_requirement.md": "35efde5da8b4fe2393c26262183420be406b3dace99381d7160f66a64464f5fb",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/10_connection_check.md": "2aacbd2684f7c03272f055945a5b5957d3ffa0f9031533ea91af8cd4ab0fa627",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/11_overturning_wind.md": "4a09754bf0264cce6376d37387b2ab1c65022a77458b44c617397cc8c409ca4a",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/12_test_condition.md": "bfbb389a2ce492314fa0969027dbb9bfff7df24f200c1aa947f0861a586ec4f0",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/13_structural_detailing_and_minimum_thickness.md": "cd3cfae4b1c8f62faa8eb6a05fe0f199727a95ae381ae1e134fe69689dbcc197",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/14_brittle_fracture_and_steel_grade.md": "6a14e6437838032c486e67de352f8dcbb1486808fcc2ba22d525c040bc3cac82",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/15_wheel_rail_and_mechanical_parts.md": "d3b9a071e2d11d9c4edc70e2c1ff526822d038a8411a03d1b2cb6cd0a4b09842",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/16_structural_safety_clearance_and_guardrails.md": "80adb935952ce65eaa98be169a5952e415e31f763dabdf4d0baf62da97bb5469",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/gb_t_6728_key_rules.json": "5b214da82fd771bc5068912280bc2b0b8e45aaab365d038cfd0f7286027e3528",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/01_square_hollow_sections.md": "b4ce60f237203e1acf74245fe2a177c4b110f66fcb96a567f46db4fe3ac7e3dd",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/02_rectangular_hollow_sections.md": "232c528c8e31df37495907d1b3879ffe05e034cee942f959238b98bc7d5ad1e9",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/03_tolerances_corner_radius_and_formulas.md": "537890e96f91cce24365f2f698270128f60d8c6bd227291a141cc24505359619",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/04_material_mechanical_and_weld_quality.md": "14ee57790f4a0cf52d31f044cd7d1f243932e93694b34619f4ee136086d47f66",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/gb_t_drawing_spec_key_rules.json": "d571da8304053ef88468b867d20afb47e1db0babbb9e1cf3efa5e189dbc455ad",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/01_sheet_scale_and_lineweights.md": "8911c774340a26807a0789d9f775fa00fed3d675f46f696e68216d9fda79ab9a",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md": "e1854f5beec62af7822cc1746988d338cfbceedb6377d65a1fb32146e9abd4e3",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md": "b58efa20521ef424e3e9efd2a0c7d68ba0047d540a5a7dd15f98963b7b0f97ea",
+    "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/04_welding_tolerance_and_bom.md": "8d38b6de4c6b914427ed656a9abff628cd6fde10b8f7ebd7d59e376c45e6a40d",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/jt_t_1430_key_rules.json": "3ba76719293bfa54e7917079690d757b84f188d81a4bed577b0268f42edaaa92",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/01_classification_dimensions.md": "4234cf67cf4a58680c04d58c1b3fce2e628b37a3f37b6c13421c11a568ed14fa",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/02_deflection_and_load_capacity.md": "b22430d0ae672fb35beec6ba76810dad8b7a6e72313e559f2d0e44bc9e7fdb04",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/03_materials_and_fasteners.md": "3ba45d5d5e2decb3237e766682428f115a622b8c3ec6622fb2df7f4493ea711b",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/04_electrical_and_manufacturing.md": "429af098e7e876d05d7bbdc23a306364f6cbd0923f2ff298ba00a71183cdcce6",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/05_safety_requirements.md": "89582030a3a72087cac396d5c447d5155fcd1b7914e6906c34acadc884b54626",
+    "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/06_test_methods_and_wind_test.md": "4d53fc7ad8b3f7b077de78428156b4b75b23f566a70f7ea08cc3944c06b1549a",
+    "LlmWpfPrototype/KnowledgeBase/knowledge_base_manifest.json": "aa5b2066a3d140b2dd764d27c5607ad121002f61267e3ba08b9f8b191b9d9fd0",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3.py": "e6f9b3ea88016562f0ac1795b8e8138a5a757e7c777579357d47559ac04344ab",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv": "0f356031c0a3431e3479014623cbc06fea0e6ecbdb313c63043a29b416dd497a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/cross_layout_pigp.py": "87d517a8564ed1a5bb12853df21cd94696f8841381bb93c34a80396831ba7237",
+    "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/fixtures/wave4a/custom-materials.json": "ad9614a5803681d2594096c40cb731e8be70e475b8f730dabd0121301265133b",
+    "ThesisExperiments/Ch5_CrossSectionDesign/knowledge_layer.py": "1e67c365aa99ffd1033676fe0852cdff8d2184b0c3122938a49bd1868166dfd0",
+    "ThesisExperiments/Ch5_CrossSectionDesign/pigp_legacy_217_audit.csv": "151cc84908a54dee0b95a6ce8112350a8260e9997dd4e2639f56421a9741baac",
+    "ThesisExperiments/Ch5_CrossSectionDesign/section_materials.py": "01274e903ed3e3607eecc475c7ce54555b91a875418d81b7ad7f6fa2373465f0",
+    "ThesisExperiments/Ch5_CrossSectionDesign/test_wave4c.py": "90e283e0a11e60fb8b53f2fcd05742fb4102ec69672e603045bc356f18e9fde8",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_cases.py": "15b8b6d00e6b8e98bbd89b21f6a096c23dc924975ec47b73a88ce3e175e3b4b3",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_ablation_runner.py": "8f9a8d7aae2bd68af510473c1e40120b564b17f1e69f0db2688a52f635d9fce7",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_benchmark_suite.py": "3dfb41c3110993f57284ee5cba1104a1c8511b2199795a943fcf0630989da1a5",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4a_stats.py": "2878e7c2e057cdd8c3b9f54562d6d3dccb8321c040973e139c507ceafc1ceca7",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_ablation_runner.py": "cba0e381234c71ec5ec8eccaa1b8bb56e1472820fe4db129ffcaf949f5a80eb9",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_cases.py": "c6f0089bd26d92c036a9aaf29289ecffd60c9cb48b60fe79b6b4bb09289aa32a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_clean_dataset.csv": "1e6ca5c5f4203120ec4f38301312fa59f7bf8c619cb5b0b089472fc7e9b6e8c8",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_dataset_builder.py": "ddf09494fa8690e7a2d1dcc329e97750bb3473fe206298fc1253b79cad2ee910",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_evidence.py": "37e0e38b75e0db7a28efb6b0edecd7db4781377b4f8d0d55794e6fe2bf0967f6",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_kb_benchmark.py": "0bf418292c83712ebc7de045e6511e8772ae6747cccff099ad5fcf09911d9b6a",
+    "docs/physics_convention_lock.json": "aa85df1aefa467222ccf27e5d3fd0ec2191de98a60573851f309be8fa0295658",
+    "docs/wave3_3b_closed_loop_unification.json": "3200723724629af84db9d4d130707aeef1144c49097104eb8f95c7c2d4948551",
+    "docs/wave4b_kb_evidence.json": "7f0ef692869aaa7be1eddd3507e61749d2748568386e269fc9b6783bfebd3de2"
+  },
+  "store_counts": {
+    "cases": 46,
+    "functional_modules": 13,
+    "mother_vehicle": 23,
+    "parameter_constraints": 121,
+    "simulation_knowledge": 15,
+    "standards": 54
+  },
+  "store_sha256": {
+    "cases": "a3c4f3fddb06be436522d7f48d829f98f29338704c9fefeed8b960c2b8dbed32",
+    "functional_modules": "f4733a04c56bbc2f02af58b2937d1f6f9f3b257b5cb73525c190f287c7f2c439",
+    "mother_vehicle": "af28e835176ed0472c1bccdceb5ef438d9aacd47d284462af4f1e0ced28f0995",
+    "parameter_constraints": "7274ce8e6e2e96acace6d148ba6c1098482673f96ccf51c88a931b9544d6eaa4",
+    "simulation_knowledge": "b7006d2221bf1a3633886544a7f066430f1baeab0d49b6af920125fe70c3ec06",
+    "standards": "99c69c84f806de7d04c984492119dc28fdd23a0ac88c3beb852a7cc6815b17e2"
+  },
+  "task_sha256": "c395bf673a90c71463fec5c226cd7e028804ce844e4f06adc5567195ce010150",
+  "whole_vehicle_verified": false
+}
