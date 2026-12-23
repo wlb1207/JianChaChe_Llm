@@ -1,0 +1,1643 @@
+{
+  "engineering_release": false,
+  "origin": "Wave 4B --offline / six canonical JSON arrays matched by SHA-256. Catalog rows are joined at read time. Standard excerpts retain original provenance.",
+  "wave4b_evidence_sha256": "7f0ef692869aaa7be1eddd3507e61749d2748568386e269fc9b6783bfebd3de2",
+  "stores": {
+    "cases": [
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 08ae296595e79b3b6729bcd10c332337c42beac430ba885e239c6379b78d3375",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×6 · 6090.50 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave1_1d_unregistered_20261218/h18_s1_n46_plate100",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave1_1d_unregistered_20261218/h18_s1_n46_plate100"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 47d7c30f97db4b9c51d2bf1e285d0df545ace13add2460a93d2421724e496d9a",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5493.99 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2b_20261218/a150_pcg",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2b_20261218/a150_pcg"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST c463fcbbbe76fd7270cb5ecf6af8f678f55627cfa8f86ad52cbef9061415f217",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5472.83 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2b_20261218/g4350",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2b_20261218/g4350"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST e5fe67965682259e0642fafc23d1970d08af2ac4cad9453ab4c84782c100e872",
+        "Snippet": "6061-T6 · standard · 倾角 31.8908° · 4×5 · 2692.38 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2c_20261218/alh85_a",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2c_20261218/alh85_a"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 738a5e8873ddb5af99238dd40b0edc67fc79cf1d82cae8b9a8f67ce03299812d",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5637.19 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2c_20261218/aminus_axes",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2c_20261218/aminus_axes"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 382c0f42021c2997818e27068feae4f8c5c2878c37158865e21a6afbe57af516",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5673.45 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2c_20261218/h85_axes",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2c_20261218/h85_axes"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST ee5e6e9fb1a44ea16c027b5ca022ce8123ddeaf49e04800277209ec0664a8bb6",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×7 · 7086.04 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2c_20261218/n47h100_axes",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2c_20261218/n47h100_axes"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST f81dacc63225edc4f6ced402dcb8ee9111505f85e77e115393a0e35098296a2b",
+        "Snippet": "Q460C · standard · 倾角 31.8908° · 4×5 · 5685.62 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2c_20261218/q460ch85_a",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2c_20261218/q460ch85_a"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST e35ab5659fa33664a35b838262a0429a769990a662e672062ca537ae4cc8b203",
+        "Snippet": "Q355B · standard · 倾角 36.0000° · 4×5 · 5262.40 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/angle_36_steep_2e",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/angle_36_steep_2e"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 6f87d5b78458ff3054d2cb413b7668ad77c17ab85084d25e13c51a0958439926",
+        "Snippet": "Q355B · standard · 倾角 42.0000° · 4×5 · 5212.57 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/angle_42_steep_2e",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/angle_42_steep_2e"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 1fb5425d2076be47b33f4343e13ca68cfc5ea8206ef8109350e07432d8d85067",
+        "Snippet": "Q355B · standard · 倾角 42.0000° · 4×5 · 5632.00 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/angle_42_steep_p17_6mm_r4_2e",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/angle_42_steep_p17_6mm_r4_2e"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST e42b272bbee076fcec07d8f6cfeee3f943d13c98bacbff9032792277eb1b55d0",
+        "Snippet": "Q355B · X_BRACE · 倾角 36.0000° · 4×5 · 5653.11 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/asym_half_x_36_clean_r11_2e",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/asym_half_x_36_clean_r11_2e"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST d39f706bb2855ab5738a1717d61e4a471271765bf23912d7fddcd202c3d145e0",
+        "Snippet": "Q355B · FRXFR · 倾角 31.8908° · 4×5 · 5465.28 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/verified_frxfr",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/verified_frxfr"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 8417977e7f3702c349e70f667f90df3aa402bac1dc2cec166297cc0565793094",
+        "Snippet": "Q355B · K_BRACE · 倾角 31.8908° · 4×5 · 5506.33 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/verified_k_brace",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/verified_k_brace"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 2fa06f40f5e77953e12fe1e5a6445f4b5e71b24068157e79ac602ba334adeac6",
+        "Snippet": "Q355B · X_BRACE · 倾角 31.8908° · 4×5 · 5573.43 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave2_2e_20261219/verified_x_brace",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave2_2e_20261219/verified_x_brace"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 2b0e5a87ef1c1db25a8836c814e8e792411b212c8b1d917bd4ca32e0c598db65",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5499.05 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_gauge_plus200_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_gauge_plus200_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 192ad921525d4c784577776c1d6fa967935efe7e7d98ac35769e669b291b51ad",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 3×4 · 4812.65 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_grid_3x4",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_grid_3x4"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 344f436560ded578bba1d7c6a92c4c55296529428b8dd217ad65b305fdf30fe3",
+        "Snippet": "Q355B · FRXFR · 倾角 30.0000° · 4×5 · 5267.36 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_topology_frxfr_30_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_topology_frxfr_30_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 4c10e5dd3f2b9fee391652c18a10f54914b8bfa34a18927ee27f3869fcb08fce",
+        "Snippet": "Q355B · K_BRACE · 倾角 36.0000° · 4×5 · 5312.15 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_topology_kbrace_36_retry2",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_topology_kbrace_36_retry2"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 009e70f57a69e4fdd31e1462da1ca0f85cf9f2cfefcf06ad4bcf45acb251819e",
+        "Snippet": "Q355B · standard · 倾角 30.0000° · 4×5 · 5258.67 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_topology_standard_30_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_topology_standard_30_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 808298da905fb408a586efe41d795031bab3bd73ea75f60f860d63b95060d75f",
+        "Snippet": "Q355B · X_BRACE · 倾角 42.0000° · 4×5 · 5628.12 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/active_topology_xbrace_42_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/active_topology_xbrace_42_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 7250e11f10a05bfb0da0016d5742b34a3cb9827928dbae4b55ab084909cd2ff6",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5418.33 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_arm_minus150",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_arm_minus150"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 6ebf577c511eb28e00724aa47d787b4bd2a3d08eba8ff32cee101466cd4819a8",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5480.76 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_arm_plus100",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_arm_plus100"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST c489c7659602d8e545c6e3cd206bfc8e054e96a3734239bc39907a2acf3796e8",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5505.72 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_arm_plus200",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_arm_plus200"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 4528bb4ed06c91117d118f6297041b470c3296a3abdcdf1e636506556c4bf679",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5428.82 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_gauge_minus125_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_gauge_minus125_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 89801869af0239441d162d7623ae1cefe6eea20bb1181f76722cc3bfca24fe60",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5439.60 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_gauge_minus75",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_gauge_minus75"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST c076b2ff3dbd28aa41e1dea53db4c61958624af5b7617201b2c9fe66b3aeb149",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5482.81 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_gauge_plus125",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_gauge_plus125"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 073f89f7e16b2251c9e04bd61072a7d36b71e29821cf93bd2eff9e18f609d7aa",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 2×4 · 4614.54 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_2x4_retry2",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_2x4_retry2"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 364d81f4f6794e93b2fbe77100c0ab65199e1566d0ada636e1e87368975028fd",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 3×5 · 5257.66 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_3x5",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_3x5"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 37549918e5aa7b0a71b4f9f515891e6b0a38c098c7f16f3d2139e1d6d77873fd",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5455.78 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_4x5_retry3",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_4x5_retry3"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 3450c9253a6795c5546ed9a57d455b16a659e6e7b85a814ff99e485da1758cfe",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×6 · 5898.69 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_4x6_retry2",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_4x6_retry2"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST d96749948dd1f0efb765c0032fbb34f356e676c2bfe5184ef48f8c52d2ca534f",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×7 · 6341.62 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_4x7_retry2",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_4x7_retry2"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 6b508900080b00a1802ced0eaaa43580ede56cb56a1d0c35a53de43be35943c8",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 5×5 · 5653.90 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_5x5",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_5x5"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST ca37dc5357950d0415ca52984ce20b30de9b3a020e93cde72bd24837551a2879",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 5×6 · 6096.80 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_5x6_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_5x6_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST e43f25c0da78f3cd672442515302333ba2003c6cef5b65b32c7d02f457f4d546",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 6×5 · 5852.03 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_6x5",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_6x5"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST e27f37810eb5f7b03e10bb23825d8fe8c9f122467b96f445def43a58a07003a4",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 7×5 · 6050.15 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_grid_7x5_retry3",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_grid_7x5_retry3"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST a0e70acfc5ae88827f4c515018992fdf758247825265e675bc8cfdc34b857a06",
+        "Snippet": "Q460C · standard · 倾角 31.8908° · 4×5 · 6298.05 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_100x100x6_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_100x100x6_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 72c04cd54b0e00c9d4f461ab0364974caa078b59691da8d73da1839cc8f00ff1",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5457.04 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_60x80x5",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_60x80x5"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 48063de8b0ec2bf4bf5d4cfa91e3bbdabf1625e1af3ae6e45f95aaa2c60ed7cb",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5731.44 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_70x100x5_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_70x100x5_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 8a5c8c7676a9f5899347267a6aedd87f7e77baae691c563222c1651838f018b7",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5659.22 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_70x70x6",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_70x70x6"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST 98dd1fcc53a7450721526e5d5761162440102b9c197ba819dfe45c2f93dcfe5e",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 6090.76 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_80x100x6_retry1",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_80x100x6_retry1"
+      },
+      {
+        "Provenance": "CLEAN_0A_3A / ARCHIVED / 217 QUARANTINED excluded / RST bc7292bb2022a0954d5f5e91bef2d5d16905385bdb51180f35d15532b076d750",
+        "Snippet": "Q355B · standard · 倾角 31.8908° · 4×5 · 5867.61 kg",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv#wave3_3a_clean_20261220/clean40_sec_80x80x6",
+        "StoreId": "cases",
+        "Title": "Clean 案例 · wave3_3a_clean_20261220/clean40_sec_80x80x6"
+      },
+      {
+        "Provenance": "wave3_3b / RST fb6f28016c42dc94dcd67d5062a686fd2b52a2ad4776e2e119d1f5f903382710 / excluded from 3A training",
+        "Snippet": "3D 旋转净空 158.6016 mm · APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "SourceId": "docs/wave3_3b_closed_loop_unification.json#sealed_c2_80x85x5",
+        "StoreId": "cases",
+        "Title": "3B 断面修复 · sealed_c2_80x85x5"
+      },
+      {
+        "Provenance": "wave3_3b / RST d0b57825df879a9b4c0dac372b9893ce206fcdbb65f2eefd37ccbbafe533d2f2 / excluded from 3A training",
+        "Snippet": "3D 旋转净空 158.4090 mm · APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "SourceId": "docs/wave3_3b_closed_loop_unification.json#sealed_c3_80x85x5",
+        "StoreId": "cases",
+        "Title": "3B 断面修复 · sealed_c3_80x85x5"
+      },
+      {
+        "Provenance": "wave3_3b / RST 667bbbd66b5d690739337261abd9215005dd526b090fa21558db0be591a851be / excluded from 3A training",
+        "Snippet": "3D 旋转净空 158.4098 mm · APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "SourceId": "docs/wave3_3b_closed_loop_unification.json#c3_200_80x85x5",
+        "StoreId": "cases",
+        "Title": "3B 断面修复 · c3_200_80x85x5"
+      },
+      {
+        "Provenance": "wave3_3b / RST ad9fb53db7bea03f65b6713a27b7e4f5ecab9ece6656b106c0bfac1be9b7ba96 / excluded from 3A training",
+        "Snippet": "3D 旋转净空 158.6016 mm · APDL_CONCEPT_VERIFIED_PENDING_CAD",
+        "SourceId": "docs/wave3_3b_closed_loop_unification.json#c3_200_matched_80x85x5",
+        "StoreId": "cases",
+        "Title": "3B 断面修复 · c3_200_matched_80x85x5"
+      }
+    ],
+    "functional_modules": [
+      {
+        "Provenance": "Wave2EContract / docs/physics_convention_lock.json#wave2_2d.geometry",
+        "Snippet": "standard / FRXFR / K_BRACE / X_BRACE · 半节 610 mm · 左右非对称斜臂 · 2D 多轮廓 streamlined, polyline, double_box, t_girder。拓扑重组限 APDL_CONCEPT。",
+        "SourceId": "docs/physics_convention_lock.json#wave2_2e",
+        "StoreId": "functional_modules",
+        "Title": "受控拓扑与桥梁断面模块"
+      }
+    ],
+    "mother_vehicle": [
+      {
+        "Provenance": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json / docs/physics_convention_lock.json#wave2_2b.angle_lock",
+        "Snippet": "14 个绑定点。名义设计倾角 32°，原生实测弦杆轴线 atan2(28,45)=31.8908°。只认逐项绑定。",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#cad_verified_domain",
+        "StoreId": "mother_vehicle",
+        "Title": "结构母型 · 倾角与 CAD 绑定域"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 cfb984f68870af69071745502e630b638b5e3d66a0e7db211128dce30f6e8b15",
+        "Snippet": "绑定参数 4, 5, 200, 0, 80, 80, 5, 6, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#Phase2_P0_G4600_N45_80x80",
+        "StoreId": "mother_vehicle",
+        "Title": "Phase2_P0_G4600_N45_80x80"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 08a271014a925b347845063f80908d04f9901e8d0e96e5a288c3458aef31cec8",
+        "Snippet": "绑定参数 6, 5, 0, 0, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/N65b",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/N65b"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 7a0bf676fb0891b1cc7627ea01c5f333234b3d39fe699a1f7c7f91c6ef2d3cd5",
+        "Snippet": "绑定参数 4, 7, 0, 0, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/N47b",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/N47b"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 f71ed3e383f261b011ffaeb2b5a0ed0ee085f683d5c528aed12b47c7bb50cf92",
+        "Snippet": "绑定参数 4, 5, 75, 0, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/G4350a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/G4350a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 cbca4d92417ac9e09fb0a9554a14636455a4304d0c2e90a120c39fd96d759b0e",
+        "Snippet": "绑定参数 4, 5, 0, 150, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/A150a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/A150a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 8f2f1284d034f740e6647a7e19e9de95257c59c1c1e90829e8263c8de77470a8",
+        "Snippet": "绑定参数 4, 5, 0.25, 0, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/G4200p5a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/G4200p5a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 7a619837d5b16117af745b725c30e4c5c7838531128eff3d50b7b89f2bc833e3",
+        "Snippet": "绑定参数 4, 5, 125, 0, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2b_20261218/G4450a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2b_20261218/G4450a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 917b40df568f617c9765d7c855653812f19d66f98eaa6fb595a6608dadc395dc",
+        "Snippet": "绑定参数 4, 5, 0, -150, 70, 70, 5, 6, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/AminusB",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/AminusB"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 79942d04be4a3c4d8d5633728d2f51ea71a3d18e8091bb0ffd3110ae200e324d",
+        "Snippet": "绑定参数 4, 5, 0, 0, 80, 85, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/H85a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/H85a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 9c5c78aed6123641697ba7d8a30a91b8750c83388a1c8ce26b616ecaa381c78f",
+        "Snippet": "绑定参数 4, 5, 0, 0, 80, 100, 6, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/H100c",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/H100c"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 3390fc0c4fbad6d3cc79fd3fa75e95579077014933368b700f758416ab963415",
+        "Snippet": "绑定参数 4, 5, 0, 0, 80, 85, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/Q460CH85a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/Q460CH85a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 db00b8b89d44bfb9c212fb7ad49552b813f25a803bb1483041eb2aed6d805854",
+        "Snippet": "绑定参数 4, 7, 0, 0, 80, 100, 6, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/N47H100c",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/N47H100c"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 a93f2c702e2af133c426da4bb0ee100b736a8aa48ac788eae1c3d5c45e272c1a",
+        "Snippet": "绑定参数 4, 5, 0, 0, 80, 85, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/AlH85a",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/AlH85a"
+      },
+      {
+        "Provenance": "cad_verified_domain / design SHA-256 ecb041d2e40edc8043aa908c7bf1932652925eae2b36152fa3f9d5ce4f0cd536",
+        "Snippet": "绑定参数 4, 5, 0, -150, 70, 70, 5, 5, 5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#wave2_2c_20261218/BI_AminusS0C",
+        "StoreId": "mother_vehicle",
+        "Title": "wave2_2c_20261218/BI_AminusS0C"
+      }
+    ],
+    "parameter_constraints": [
+      {
+        "Provenance": "portal_interface.offset_for / docs/physics_convention_lock.json#wave2_2c.portal7 / LlmWpfPrototype/Config/material-catalog.json",
+        "Snippet": "98 规格 · 16 种内置材料 + 0 种自定义。h>85 mm 时门架 7 偏移 h−85+5 mm，等值须复核接触。踏步舒适度筛查 30°–45°。",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#search_domain.catalogue",
+        "StoreId": "parameter_constraints",
+        "Title": "规格、材料与踏步倾角约束"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 355 MPa · Truss, Portal, Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q355B",
+        "StoreId": "parameter_constraints",
+        "Title": "Q355B"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 355 MPa · Truss, Portal, Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q355C",
+        "StoreId": "parameter_constraints",
+        "Title": "Q355C"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 355 MPa · Truss, Portal, Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q355D",
+        "StoreId": "parameter_constraints",
+        "Title": "Q355D"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 355 MPa · Truss, Portal, Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q355GNH",
+        "StoreId": "parameter_constraints",
+        "Title": "Q355GNH"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 235 MPa · Truss, Portal, Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q235B",
+        "StoreId": "parameter_constraints",
+        "Title": "Q235B"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 390 MPa · Truss, Portal, Guardrail, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q390B",
+        "StoreId": "parameter_constraints",
+        "Title": "Q390B"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 420 MPa · Truss, Portal, Guardrail, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q420B",
+        "StoreId": "parameter_constraints",
+        "Title": "Q420B"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 420 MPa · Truss, Portal, Guardrail, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q420D",
+        "StoreId": "parameter_constraints",
+        "Title": "Q420D"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=206000 MPa · ρ=7850 kg/m³ · 屈服 460 MPa · Truss, Portal, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#Q460C",
+        "StoreId": "parameter_constraints",
+        "Title": "Q460C"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=69000 MPa · ρ=2700 kg/m³ · 屈服 240 MPa · Truss, Guardrail, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#6061-T6",
+        "StoreId": "parameter_constraints",
+        "Title": "6061-T6"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=70000 MPa · ρ=2700 kg/m³ · 屈服 260 MPa · Truss, Guardrail, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#6082-T6",
+        "StoreId": "parameter_constraints",
+        "Title": "6082-T6"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=70000 MPa · ρ=2700 kg/m³ · 屈服 160 MPa · WalkwayPlate",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#5052-H32",
+        "StoreId": "parameter_constraints",
+        "Title": "5052-H32"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=69000 MPa · ρ=2730 kg/m³ · 屈服 115 MPa · WalkwayPlate",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#3003",
+        "StoreId": "parameter_constraints",
+        "Title": "3003"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=71000 MPa · ρ=2660 kg/m³ · 屈服 215 MPa · WalkwayPlate",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#5083-H116",
+        "StoreId": "parameter_constraints",
+        "Title": "5083-H116"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=193000 MPa · ρ=7930 kg/m³ · 屈服 205 MPa · Guardrail, WalkwayPlate, Flange",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#304",
+        "StoreId": "parameter_constraints",
+        "Title": "304"
+      },
+      {
+        "Provenance": "VehicleMaterialCatalogService",
+        "Snippet": "E=193000 MPa · ρ=7980 kg/m³ · 屈服 170 MPa · Guardrail, WalkwayPlate",
+        "SourceId": "LlmWpfPrototype/Config/material-catalog.json#316L",
+        "StoreId": "parameter_constraints",
+        "Title": "316L"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S0",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S0",
+        "StoreId": "parameter_constraints",
+        "Title": "S0"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S1",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S1",
+        "StoreId": "parameter_constraints",
+        "Title": "S1"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S2",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S2",
+        "StoreId": "parameter_constraints",
+        "Title": "S2"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S3",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S3",
+        "StoreId": "parameter_constraints",
+        "Title": "S3"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S4",
+        "StoreId": "parameter_constraints",
+        "Title": "S4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S5",
+        "StoreId": "parameter_constraints",
+        "Title": "S5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 S6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#S6",
+        "StoreId": "parameter_constraints",
+        "Title": "S6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-40x40x3",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-40x40x3",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-40x40x3"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-40x40x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-40x40x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-40x40x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-50x50x3",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-50x50x3",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-50x50x3"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-50x50x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-50x50x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-50x50x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-50x50x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-50x50x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-50x50x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-60x60x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-60x60x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-60x60x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-60x60x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-60x60x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-60x60x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-70x70x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-70x70x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-70x70x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-70x70x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-70x70x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-70x70x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-70x70x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-70x70x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-70x70x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-80x80x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-80x80x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-80x80x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-80x80x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-80x80x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-80x80x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-80x80x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-80x80x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-80x80x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-90x90x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-90x90x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-90x90x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-90x90x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-90x90x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-90x90x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-100x100x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-100x100x4",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-100x100x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-100x100x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-100x100x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-100x100x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-100x100x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-100x100x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-100x100x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-100x100x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-100x100x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-100x100x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-120x120x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-120x120x5",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-120x120x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-120x120x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-120x120x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-120x120x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-120x120x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-120x120x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-120x120x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-140x140x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-140x140x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-140x140x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-140x140x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-140x140x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-140x140x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-150x150x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-150x150x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-150x150x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-150x150x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-150x150x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-150x150x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-150x150x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-150x150x10",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-150x150x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-160x160x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-160x160x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-160x160x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-160x160x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-160x160x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-160x160x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-160x160x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-160x160x10",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-160x160x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-180x180x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-180x180x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-180x180x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-180x180x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-180x180x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-180x180x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-180x180x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-180x180x10",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-180x180x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-200x200x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-200x200x6",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-200x200x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-200x200x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-200x200x8",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-200x200x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-200x200x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-200x200x10",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-200x200x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 SHS-200x200x12",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#SHS-200x200x12",
+        "StoreId": "parameter_constraints",
+        "Title": "SHS-200x200x12"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-40x60x3",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-40x60x3",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-40x60x3"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-40x60x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-40x60x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-40x60x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-40x80x3",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-40x80x3",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-40x80x3"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-40x80x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-40x80x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-40x80x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-40x80x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-40x80x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-40x80x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-50x80x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-50x80x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-50x80x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-50x80x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-50x80x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-50x80x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-50x100x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-50x100x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-50x100x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-50x100x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-50x100x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-50x100x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-50x100x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-50x100x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-50x100x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x80x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x80x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x80x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x80x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x80x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x80x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x100x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x100x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x100x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x100x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x100x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x100x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x100x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x100x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x100x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x120x4",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x120x4",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x120x4"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x120x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x120x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x120x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-60x120x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-60x120x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-60x120x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-70x100x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-70x100x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-70x100x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-70x100x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-70x100x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-70x100x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x100x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x100x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x100x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x100x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x100x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x100x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x100x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x100x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x100x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x120x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x120x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x120x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x120x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x120x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x120x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x120x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x120x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x120x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x140x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x140x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x140x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x140x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x140x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x140x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x140x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x140x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x140x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x160x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x160x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x160x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-80x160x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-80x160x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-80x160x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x120x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x120x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x120x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x120x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x120x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x120x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x120x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x120x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x120x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x150x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x150x5",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x150x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x150x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x150x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x150x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x150x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x150x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x150x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x160x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x160x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x160x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x160x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x160x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x160x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x200x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x200x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x200x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x200x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x200x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x200x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-100x200x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-100x200x10",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-100x200x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x160x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x160x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x160x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x160x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x160x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x160x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x180x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x180x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x180x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x180x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x180x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x180x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x200x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x200x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x200x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x200x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x200x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x200x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-120x200x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-120x200x10",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-120x200x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-150x200x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-150x200x6",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-150x200x6"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-150x200x8",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-150x200x8",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-150x200x8"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 RHS-150x200x10",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#RHS-150x200x10",
+        "StoreId": "parameter_constraints",
+        "Title": "RHS-150x200x10"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 ENG-80x85x5",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#ENG-80x85x5",
+        "StoreId": "parameter_constraints",
+        "Title": "ENG-80x85x5"
+      },
+      {
+        "Provenance": "search_domain.catalogue.ids",
+        "Snippet": "规格目录 ENG-80x85x6",
+        "SourceId": "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json#ENG-80x85x6",
+        "StoreId": "parameter_constraints",
+        "Title": "ENG-80x85x6"
+      }
+    ],
+    "simulation_knowledge": [
+      {
+        "Provenance": "docs/physics_convention_lock.json#wave3_3a.plate100 / docs/physics_convention_lock.json#wave3_3b.ood_states",
+        "Snippet": "0A-3B · 11 步工况 · 6-DOF 平衡 · 3D 旋转净空。Clean PI-GP 三态 OOD BORDERLINE_ACTIVE_VERIFY_REQUIRED / IN_DOMAIN_HIGH_CONFIDENCE / OOD_REJECT_SURROGATE_DIRECT_ANSYS_ONLY。plate100 局部 P16 40 mm → 42.6946 MPa / 25 mm → 38.0242 MPa / 15 mm → 34.5095 MPa，仅 40 mm 入池，局部峰值未证收敛。",
+        "SourceId": "docs/physics_convention_lock.json#wave3_3b",
+        "StoreId": "simulation_knowledge",
+        "Title": "仿真口径与闭环验收"
+      }
+    ],
+    "standards": [
+      {
+        "Provenance": "verified-rule-0001 · 5.1, 5.2, 5.3.1, 5.4.1 · SHA-256 3690a4a52fa78f08968947a25ccad6f833790b6767be3bb152ae738095aaaf4b",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第33-39页 本知识块依据 GB/T 3811—2008 第 5.1、5.2、5.3.1、5.4.1 节，适用于起重机金属结构（主梁、端梁、桁架弦杆、腹杆、支腿、小车架及箱形梁等）在弹性工作阶段的静强度计算与有限元仿真应力评定。 - 第 5 章规定均限于钢材弹性范围内的计算（5.2.2.2.1）。 - 当外载荷使结构产生较大变形、内力与载荷呈非线性关系时，宜采用极限状态设计法或非线性有限元分析（5.2.1、5.6.3.2）。 - 强度计算应取载荷组合（4.3.3、表 20、附录 G）中最不利的作用位置、作用方向及机构运动组合（5.4.1.1）。 - 主要承载结构构件宜采用力学性能不低于 GB/T 700 中的 Q235 钢和 GB/T 699 中的 20 钢；采用高强度钢时，宜采用力学性能不低于 GB/T 1591 中的 Q345、Q390、Q",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/01_main_girder_strength.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 主梁与结构构件强度校核"
+      },
+      {
+        "Provenance": "verified-rule-0002 · 5.5, 表28 · SHA-256 a7b8ad557bb0c9e536daa8d5bf926f1da49074e53b63af6190e3785fe97c6edb",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第42-44页 本知识块依据 GB/T 3811—2008 第 5.5 节（5.5.1、5.5.2、5.5.3 及表 28），适用于起重机金属结构轴心受力杆件的容许长细比控制、桥架主梁跨中与悬臂端静态刚性（挠度）控制、大变形非线性分析提示及动态刚性原则。 - 刚性验算采用正常使用状态下的标准载荷；若按极限状态设计法，分项载荷系数取 γ_pi = 1（5.2.2.2.2）。 - 刚度合格不能替代强度、整体稳定、局部屈曲与疲劳校核；反之亦然。 轴心受力构件（如空间桁架上弦杆、下弦杆、斜腹杆、立柱及撑杆）必须满足式(42)： - λ ≤ [λ] 实腹式构件对强轴 x 和弱轴 y 的长细比按式(43)计算： - λ_x = l_cx / r_x，λ_y = l_cy / r_y，其中 r_x = sqrt(I_x / A)，r_y = sqrt(I_y ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/02_main_girder_stiffness.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 结构刚性、容许长细比与主梁静挠度校核"
+      },
+      {
+        "Provenance": "verified-rule-0003 · 5.6, 5.7, 表29, 表30, 附录J, 附录K, 附录L, 附录M, 附录N · SHA-256 59347bf0529f90ab51ac1ceb2e401b97516d9817c35a661547f5dc2aef06c7d4",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第44-53页，附录J-N第177-200页 本知识块依据 GB/T 3811—2008 第 5.6 节、第 5.7 节及附录 J、K、L、M、N，适用于起重机及桁架/箱形金属结构的轴心受压稳定、受弯整体稳定、压弯构件稳定、格构构件稳定、薄板与加劲板局部屈曲以及圆柱壳局部屈曲校核。 当钢材屈服点 σ_s > 235 N/mm² 时（如 Q345 / Q355），需换算为假想长细比后查稳定系数 φ： - 实腹式构件：λ_F = λ · sqrt(σ_s / 235) - 格构式构件：λ_hF = λ_h · sqrt(σ_s / 235) - N / (φ · A) ≤ [σ] 其中 φ 根据假想长细比 λ_F（或 λ_hF）和表 29 截面类别，查附录 K 表 K.1~K.4（或按表 K.5 解析公式计算）： - 正则长细比 λ_n = (λ /",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/03_stability_check.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 整体稳定与板件壳体局部屈曲校核"
+      },
+      {
+        "Provenance": "verified-rule-0004 · 5.8, 表31, 表32, 表33, 附录O, 表O.1, 表O.2 · SHA-256 366cb1149bd3169de247f436d1ea632b10e7abcdbf9be9b527e4c6083b4207f6",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第53-56页，附录O第201-212页 本知识块依据 GB/T 3811—2008 第 5.8 节及规范性**附录 O**（注意：附录 O 为疲劳应力集中等级与接头型式；附录 P 为电动机初选，与疲劳无关），适用于承受反复循环载荷的起重机金属结构构件与连接件的疲劳强度校核。 - GB/T 3811—2008 明确说明结构疲劳计算有应力比法和应力幅法两种，**本标准采用应力比法**（5.8）。 - 疲劳计算一律采用许用应力设计法（5.2.2.2.3），最大应力按**载荷组合 A（A1~A4，无风常规工作载荷）**中最不利工况确定（5.8.1、4.3.4.2.6）。 - **需校核边界（5.8.4）**：通常结构件工作级别为 **E4 级（含）以上** 应校核疲劳强度；E1~E3 级且为轻微/中等应力集中等级、或计算出的疲劳许用应力 [σ_r] 已",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/04_fatigue_check.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 结构疲劳强度校核（应力比法与附录O）"
+      },
+      {
+        "Provenance": "verified-rule-0005 · 4.1, 4.2, 4.3, 表10-表20, 附录D, 附录E, 附录G.4, 附录H · SHA-256 4ebfb64b82f771612758a4d7810e9741be637bca895e893c52619325ea4b6d5b",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第9-30页，附录D-H第133-172页 本知识块依据 GB/T 3811—2008 第 4.1~4.3 节、表 10~表 20 以及附录 D、E、G.4、H，用于确定起重机及类桥门式金属结构静力计算与有限元仿真（ANSYS APDL）的加载边界条件、动载系数、风载荷与工况组合。 GB/T 3811—2008 明确将金属结构计算分为三类基本载荷情况： | 载荷情况 | 含义 | 包含子组合 | 许用应力法安全系数 n | 是否含风载荷 | |---|---|---|---|---| | **载荷组合 A** | **无风工作情况**（常规载荷） | A1（起升离地）、A2（空中突然卸载）、A3（悬吊运动加减速）、A4（不平轨/路运行） | **1.48** | **不含风载荷** | | **载荷组合 B** | **有风工作情况**（常规 +",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/05_load_combination.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 计算载荷、动力系数、风载荷与载荷组合"
+      },
+      {
+        "Provenance": "verified-rule-0006 · 3.1, 3.2, 3.3, 3.4, 表1-表9, 附录A, 附录B · SHA-256 1dcebcf2d100649246aeb045a4ddf43aab177c5c662a26ee46a3efec92a2a173",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第2-9页，附录A-B第122-131页 本知识块依据 GB/T 3811—2008 第 3 章（表 1~表 9、式 1~式 6），用于确定起重机整机工作级别（A1~A8）、机构工作级别（M1~M8）以及结构件或机械零件工作级别（E1~E8）。结构件工作级别 E1~E8 直接决定第 5.8 节疲劳校核是否需要开展及表 33 疲劳基本许用应力 [σ_-1] 的取值。 整机工作级别由**使用等级（U0~U9，总工作循环数 C_T）**和**起升载荷状态级别（Q1~Q4，载荷谱系数 K_P）**共同确定： - 载荷谱系数（式 1、式 2，约定幂指数 m = 3）： K_P = Σ (C_i / C_T) · (P_Qi / P_Qmax)³ | 使用等级 | 总工作循环数 C_T | 频繁程度 | 载荷状态 | 载荷谱系数 K_P | |---|---",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/06_working_class.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 起重机整机、机构与结构件工作级别"
+      },
+      {
+        "Provenance": "verified-rule-0007 · 5.3.1.2, 5.3.2.3, 5.4.2.2.2, 表22, 表23, 表24, 表25, 表26, 表27 · SHA-256 b1d2d8a3a5bb535c1e57e10f990a6d9e69394a0cdd1036eaa276e28219cf3a0b",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第35-42页 本知识块依据 GB/T 3811—2008 第 5.3.1.2、5.3.2.3、5.4.2.2.2 节及表 22~表 27，给出许用应力设计法下结构钢材母材、焊缝、铆钉、普通螺栓、销轴及摩擦型高强度螺栓的许用应力与核心设计参数。 - **屈强比 σ_s / σ_b < 0.7 的钢材（表 22）**：[σ] = σ_s / n - **屈强比 σ_s / σ_b ≥ 0.7 的高强度钢材（式 28）**：[σ] = (0.5 σ_s + 0.35 σ_b) / n | 载荷组合 | 强度安全系数 n（高危险度 γ_n = 1） | 基本许用应力 [σ]（σ_s/σ_b < 0.7） | 剪切许用应力 [τ] = [σ]/√3 | 端面承压 [σ_cd] = 1.4[σ] | |---|---:|---|---|---| | **载",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/07_allowable_stress.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 钢材与连接许用应力（表22至表27）"
+      },
+      {
+        "Provenance": "verified-rule-0008 · 4.3.4, 5.2, 5.3.1.2, 表22, 附录F, 附录H, 表H.1 · SHA-256 e5723157abf13a830c42a6784d1ccc62942802a412f76933259ddc6f893e45b3",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第29-35页，附录F第138-139页，附录H第172页 本知识块依据 GB/T 3811—2008 第 4.3.4、5.2、5.3.1.2 节、表 22 以及规范性附录 F、附录 H（表 H.1），明确起重机金属结构在**许用应力设计法**下的安全系数 n，以及在**极限状态设计法**下的分项载荷系数 γ_pi、抗力系数 γ_m 与高危险度系数 γ_n。 许用应力设计法中，基本许用应力 [σ] = σ_s / n（当 σ_s/σ_b ≥ 0.7 时，[σ] = (0.5 σ_s + 0.35 σ_b) / n），安全系数 n 由载荷组合强度系数 γ_fi 与高危险度系数 γ_n 共同确定： - 一般非高危险正常场合（γ_n = 1）：n = γ_fi - 特殊高危险场合（如吊运熔融金属的铸造起重机、核工业起重机，4.3.4.2.7）：n = ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/08_safety_factor.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 安全系数与极限状态分项系数"
+      },
+      {
+        "Provenance": "verified-rule-0009 · 5.5.2, 5.5.3, 5.2.2.2.2, 5.9.1.5 · SHA-256 35efde5da8b4fe2393c26262183420be406b3dace99381d7160f66a64464f5fb",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第34、43-44、57页 本知识块依据 GB/T 3811—2008 第 5.5.2、5.5.3、5.2.2.2.2 及 5.9.1.5 节，专门用于桥架主梁跨中静挠度、有效悬臂端静挠度、大变形非线性位移与预拱度的工程判定。 由**额定起升载荷**及**小车（或葫芦）自重载荷**共同作用在最不利位置产生的垂直静挠度推荐限值： - **手动小车或手动葫芦**：f ≤ S / 400 - **自行式小车或电动葫芦——低定位精度，或具有无级调速控制特性，或采用低起升速度和低加速度达可接受定位精度**：f ≤ S / 500 - **自行式小车或电动葫芦——使用简单控制系统达到中等定位精度**：f ≤ S / 750 - **自行式小车或电动葫芦——高定位精度要求**：f ≤ S / 1000 - **自行式小车或电动葫芦位于有效悬臂位置**：f_1 ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/09_deflection_requirement.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 主梁与悬臂垂直静挠度要求"
+      },
+      {
+        "Provenance": "verified-rule-0010 · 5.3.2, 5.4.1.4, 5.4.2, 表23, 表24, 表25, 表26, 表27, 式35-式41 · SHA-256 2aacbd2684f7c03272f055945a5b5957d3ffa0f9031533ea91af8cd4ab0fa627",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第36-42页 本知识块依据 GB/T 3811—2008 第 5.3.2、5.4.1.4、5.4.2 节（表 23~表 27、式 35~式 41），用于起重机及桁架金属结构的对接焊缝、角焊缝、普通螺栓、摩擦型高强度螺栓、承压型高强度螺栓及销轴连接的静强度校核。 > 注意：主要承载结构在同一连接处不宜混合使用不同的连接方式（5.9.1.7）；承受反复循环载荷（E4 级及以上）的连接还须按第 5.8 节表 32 与附录 O 进行疲劳校核。 - 焊条/焊丝/焊剂须与母材综合机械性能匹配（GB/T 5117、GB/T 5118、GB/T 5293、GB/T 8110）；坡口符合 GB/T 985、GB/T 986；质量分级按 GB/T 19418。 - 表 23 焊缝静强度许用应力（[σ] 为母材基本许用应力）： - **对接焊缝 B 级、C 级**：",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/10_connection_check.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 金属结构连接强度校核（焊缝、螺栓与销轴）"
+      },
+      {
+        "Provenance": "verified-rule-0011 · 8.1, 8.2, 表51-表55, 式142-式145 · SHA-256 4a09754bf0264cce6376d37387b2ab1c65022a77458b44c617397cc8c409ca4a",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第102-110页 本知识块依据 GB/T 3811—2008 第 8 章（8.1 整体抗倾覆稳定性、8.2 抗风防滑安全性，表 51~表 55，式 142~式 145），适用于室外及轨道运行起重机（含门式、桥式、悬臂式、悬挂轨道检修车类参考校核）在工作状态与非工作状态下的抗倾覆与抗风防滑移安全验算。 - 判定准则：**稳定力矩代数和 > 倾覆力矩代数和**（均对最不利特定倾覆线计算；由自重载荷产生稳定力矩，由其余载荷产生倾覆力矩，**不另计动力系数 φ_i**）。 - 假定基础/轨道坚实水平；在斜面上工作时须计入轨道坡度影响；有地震要求时须按抗震设防等级叠加外部激励。 - **大变形影响（8.1.3.8、8.1.4.5）**：对因载荷、风载产生显著弹性变形的结构（如大悬臂桁架或细长塔身，二阶变形使弯矩增加 ≥ 10% 或 N/N_E ≥ 0.1",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/11_overturning_wind.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 整机抗倾覆稳定性与轨道抗风防滑安全性"
+      },
+      {
+        "Provenance": "verified-rule-0012 · 4.2.3.4, 4.3.3.3, 表20, 附录G.4, 表G.11, 表G.12, 式16 · SHA-256 bfbb389a2ce492314fa0969027dbb9bfff7df24f200c1aa947f0861a586ec4f0",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第24、26-29页，附录G第163-170页 本知识块依据 GB/T 3811—2008 第 4.2.3.4 节、第 4.3.3.3 节（载荷组合 C3）、表 20 以及附录 G.4（表 G.11、表 G.12），用于起重机及桥梁检查车类金属结构在静载试验、动载试验及结构有限元复核中的载荷取值与边界约束。 - 起重机投入使用前应进行静载试验和动载试验。 - 试验场地应坚实、平整。 - **试验时风速不应大于 8.3 m/s**（对应表 E.1 约 4 级风、计算风压 43 N/m²）。 - 加载方式：整机静止不动，静载试验载荷作用于起重机**最不利位置**，且应**平稳无冲击**地加载。 - 载荷标准值（除订货合同或专用产品标准另有更高要求外）：**1.25 P** - 对流动式起重机：P 为有效起重量与可分及固定吊具质量总和的重力； - 对其",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/12_test_condition.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 试验载荷工况与结构验收复核"
+      },
+      {
+        "Provenance": "verified-rule-0013 · 5.9, 表34, 表35, 表36 · SHA-256 cd3cfae4b1c8f62faa8eb6a05fe0f199727a95ae381ae1e134fe69689dbcc197",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第56-59页 本知识块依据 GB/T 3811—2008 第 5.9 节（5.9.1 一般原则、5.9.2 焊缝连接构造、5.9.3 铆钉与螺栓连接构造，表 34~表 36），为金属结构轻量化壁厚下限、防腐蚀厚度、焊接过渡与焊脚尺寸、螺栓布置提供直接设计边界条件。 露天工作的起重机结构应避免积水（5.9.1.2）。除结构有可靠防腐措施或属短暂性使用设备外，主要承载结构的钢板和型钢最小厚度不应小于表 34： | 环境对钢材腐蚀的影响 | 开口截面（mm） | 闭口截面（如方管、箱形梁）（mm） | |---|---:|---:| | 微弱（注 a：≤3 mm 时外露表面应有牢靠防锈涂漆） | 3（流动式 2.5） | **2.5**（流动式 2） | | 中等 | 5（流动式 4） | **4**（流动式 3） | | 严重 | 6（流动式 6）",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/13_structural_detailing_and_minimum_thickness.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 金属结构构造要求与最小壁厚限值（表34至表36）"
+      },
+      {
+        "Provenance": "verified-rule-0014 · 5.3.1.1, 附录I, 表I.1, 表I.2, 式I.1-式I.7 · SHA-256 6a14e6437838032c486e67de352f8dcbb1486808fcc2ba22d525c040bc3cac82",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第34-35页，附录I第173-176页 本知识块依据 GB/T 3811—2008 第 5.3.1.1 节与附录 I（表 I.1、表 I.2、式 I.1~式 I.7），用于评价起重机与桥梁检查车钢结构在低温、厚板及焊缝残余拉应力联合作用下的脆性破坏风险，并确定所需钢材质量等级（A、B、C、D 级与冲击功要求）。 > 规范强调（附录 I 引言）：仅完成抗屈服、抗失稳、抗疲劳计算，仍不足以证明钢材具备足够的抗脆性破坏安全性；须按残余应力、板厚与最低工作环境温度综合评价选择钢材质量组别。 下列承载结构与构件**不应采用沸腾钢**： - 焊接结构： 1. 直接承受动载荷且需要计算疲劳的结构； 2. 虽可不计算疲劳，但工作环境温度 **< -20 ℃** 时直接承受动载荷的结构，以及受拉、受弯的重要承载结构； 3. 工作环境温度 **≤ -30 ℃** ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/14_brittle_fracture_and_steel_grade.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 钢材抗脆性破坏评价与质量组别选择（附录I）"
+      },
+      {
+        "Provenance": "verified-rule-0015 · 6.1.2.7, 6.2.1-6.2.4, 6.3.4, 表21, 表42, 表46-表49, 式97-式99, 式130-式133 · SHA-256 d3b9a071e2d11d9c4edc70e2c1ff526822d038a8411a03d1b2cb6cd0a4b09842",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第30、68、71-73、85-89页 本知识块依据 GB/T 3811—2008 第 6.1.2.7、6.2.1~6.2.4 及 6.3.4 节（剔除第 7 章电气及电动机相关条款），重点覆盖与金属结构支承反力及行走轮轨界面直接耦合的**车轮与轨道允许轮压校核（含工字钢梁下翼缘运行轨道）**、**运行防打滑黏着系数**及**通用机械零件静强度/稳定安全系数**。 适用于直径 D ≤ 1000 mm 的车轮和滚轮；**既要按等效工作轮压校验踏面疲劳强度，也要按最大轮压（含静/动载试验工况）校验静强度**（6.3.4.2.1）。 - **等效工作轮压（式 130）**：P_mean,Ⅰ/Ⅱ = (P_min,Ⅰ/Ⅱ + 2 · P_max,Ⅰ/Ⅱ) / 3（分别按无风载荷情况Ⅰ、有风载荷情况Ⅱ取空载最小轮压与满载最大轮压计算，取两者较大值；注意机械",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/15_wheel_rail_and_mechanical_parts.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 车轮轨道轮压、防打滑黏着系数与通用机械零件强度"
+      },
+      {
+        "Provenance": "verified-rule-0016 · 9.2.2, 9.3.2, 9.3.3, 9.3.4, 表56, 式146 · SHA-256 80adb935952ce65eaa98be169a5952e415e31f763dabdf4d0baf62da97bb5469",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第111-114页 本知识块依据 GB/T 3811—2008 第 9.2.2 节与第 9.3 节（仅保留结构限界、走台平台结构荷载、梯子及护栏刚度条款，不含电气安全条款），为检修平台、走台铺板、安全栏杆及运动净空提供直接的结构设计与有限元加载边界。 在最不利位置与最不利装载条件下，所有运动部分（吊具除外）与周围建筑物或固定结构的最小净距： - 距固定部分：**≥ 0.05 m**； - 距任何栏杆或扶手：**≥ 0.10 m**； - 距允许人员进出的出入区（工作平台除外）：**≥ 0.50 m**； - 水平滚轮或轮缘导向桥架类沿轨运行偏斜考虑：侧方与外部固定部分间隙 **≥ 0.08 m**； - 运动部分下界限线与下方一般出入区垂直距离 **≥ 1.7 m**，与非人行固定/活动部分及栏杆顶部垂直距离 **≥ 0.5 m**； - 运动部",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/verified/16_structural_safety_clearance_and_guardrails.md",
+        "StoreId": "standards",
+        "Title": "GB/T 3811-2008 · 结构安全要求、限界净距、平台荷载与栏杆刚度"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0001 · 4.1, 4.2, 4.3, 4.4, 表4.4.1, 表4.4.3, 表4.4.5, 表4.4.6, 表4.4.8 · SHA-256 1a15365d4582e81ba9a6dbcd98dd1d8bd03f32c72c4a9428f137f3857b57a6e0",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第18-28页 本知识块依据《钢结构设计标准》（GB 50017—2017）第 4 章，规定承重钢结构常用牌号、质量等级选用边界、钢材与无缝钢管强度设计值、焊缝与螺栓强度设计值及物理性能指标。 - 常用牌号包括 `Q235`、`Q345`、`Q390`、`Q420`、`Q460` 和 `Q345GJ`（符合 GB/T 700、GB/T 1591 等）；耐候钢可选 `Q235NH`、`Q355NH`、`Q415NH`（GB/T 4171）。注：现行 GB/T 1591—2018 中 `Q355` 替代原 `Q345` 牌号，具体强度设计值取值须注明标准衔接。 - **直接承受动力荷载或需验算疲劳的焊接结构质量等级（4.3.3）**： - 工作温度 `> 0 ℃`：不应低于 `B` 级； - 工作温度 `-20 ℃ < T ≤ 0 ℃`：Q235、Q",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/01_materials_and_design_values.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 钢材牌号选用、强度设计值与物理参数"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0002 · 3.5, 表3.5.1, 表3.5.2, 7.3.1, 7.3.4 · SHA-256 a8a5c9164b6416f1e59fc0603e352e8e2fd41fa0766eb47f4ae92ea3004fcc0f",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第15-17页、第68-70页 本知识块依据 GB 50017—2017 第 3.5 节与第 7.3 节，规定受弯、压弯及轴心受压构件（特别是闭口箱形/方矩形管截面）的板件宽厚比等级划分与局部不失稳边界条件。 \\[ \\varepsilon_k = \\sqrt{\\frac{235}{f_y}} \\] 其中 \\(f_y\\) 为钢材牌号对应的屈服点数值（例如 Q235 取 `1.00`，Q345 约 `0.825`，Q355 约 `0.814`）。 对箱形截面，\\(b_0\\) 为两壁板间的净距离，\\(t\\) 为壁板厚度： - **压弯构件（箱形截面壁板间翼缘 \\(b_0 / t\\)）**： - `S1` 级：\\(\\le 30\\varepsilon_k\\) - `S2` 级：\\(\\le 35\\varepsilon_k\\) - `S3` 级：\\(\\le 4",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/02_section_width_thickness_class.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 截面板件宽厚比等级与箱形截面局部稳定限值"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0003 · 3.4, 附录B, 表B.1.1, 表B.2.4-1 · SHA-256 286340e455d1a214e215eb80b6ea34b960729bf1656ee5ee314f8e2510d07d7a",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第15页、第238-242页 本知识块依据 GB 50017—2017 第 3.4 节与附录 B，规定钢结构受弯构件、吊车桁架、工作平台梁及大跨度桁架/悬挑结构的正常使用变形容许值与预起拱原则。 - 计算结构或构件变形时，**可不考虑螺栓或铆钉孔引起的截面削弱**（3.4.2）。 - 横向受力构件可预先起拱，起拱值可取恒载标准值加 `1/2` 活载标准值产生的挠度；仅改善外观时，挠度取恒载+活载标准值挠度减去起拱值（3.4.3）。 - 竖向和水平荷载引起的振动应满足正常使用或舒适度要求（3.4.4）。 表中 \\(l\\) 为跨度；**对悬臂梁和伸臂梁，\\(l\\) 取悬臂长度的 2 倍**（表 B.1.1 注 1）： - **吊车梁和吊车桁架**（仅按可变荷载 \\([v_Q]\\)）： - 手动起重机和单梁起重机（含悬挂起重机）：`l / 500` -",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/03_deflection_and_deformation.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 钢结构受弯构件与大跨度桁架变形容许值"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0004 · 6.1, 6.2, 6.3 · SHA-256 5c7d1599b2d008fe85f56bcd61018af77c016e6614a24e4b70cd5f200238b71d",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第37-48页 本知识块依据 GB 50017—2017 第 6 章，规定实腹式受弯构件（含箱形截面与工字形截面）的抗弯、抗剪、局部承压、折算应力强度校核及整体/局部稳定边界。 双向受弯强度验算公式： \\[ \\frac{M_x}{\\gamma_x W_{nx}} + \\frac{M_y}{\\gamma_y W_{ny}} \\le f \\] 截面塑性发展系数取值规定（6.1.2）： - 截面板件宽厚比等级为 `S4` 或 `S5` 级时：**取 \\(\\gamma_x = \\gamma_y = 1.0\\)**； - 截面板件宽厚比等级为 `S1`、`S2`、`S3` 级时： - 工字形截面：\\(\\gamma_x = 1.05\\)，\\(\\gamma_y = 1.20\\)； - **箱形截面**：\\(\\gamma_x = \\gamma_y = 1.05\\",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/04_bending_members.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 受弯构件强度、整体稳定与腹板局部稳定"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0005 · 7.1, 7.2, 7.3, 7.4, 表7.2.1-1, 表7.4.1-2, 表7.4.6, 表7.4.7 · SHA-256 976f3dcebbbd485e109d7b20a33746bab20df7cde32579c52cd0f17b2829bfa4",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第55-76页 本知识块依据 GB 50017—2017 第 7 章，规定桁架弦杆和腹杆等轴心拉、压构件的截面强度、整体稳定性、钢管桁架计算长度及容许长细比控制边界。 - 轴心受拉/受压毛截面屈服： \\[ \\sigma = \\frac{N}{A} \\le f \\] - 轴心受拉净截面断裂（或含虚孔受压构件孔心截面）： \\[ \\sigma = \\frac{N}{A_n} \\le 0.7 f_u \\] \\[ \\frac{N}{\\varphi A f} \\le 1.0 \\] 其中稳定系数 \\(\\varphi\\) 按长细比 \\(\\lambda = l_0 / i\\)、钢材屈服强度及截面分类确定： - **板厚 `t < 40 mm` 的箱形/方管截面（表7.2.1-1）**： - 轧制无缝/焊接且板件宽厚比 `> 20`：对 x、y 轴均为 **`b` ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/05_axial_members_and_slenderness.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 轴心受力构件稳定、钢管桁架计算长度与容许长细比"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0006 · 5.1.5, 8.1, 8.2, 8.4, 8.5, 表8.1.1, 表8.5.2 · SHA-256 416785f3f31c56f7cf4b1304e24dd42cf83407401afb51387b7ea32337dd8263",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第29页、第81-88页、第94-97页 本知识块依据 GB 50017—2017 第 5.1.5 条与第 8 章，规定同时承受轴力与弯矩的箱形/方管构件（如大悬臂桁架弦杆、受局部轮压/集中力作用的弦杆及刚接方管桁架杆件）的强度、稳定与次弯矩验算边界。 \\[ \\frac{N}{A_n} \\pm \\frac{M_x}{\\gamma_x W_{nx}} \\pm \\frac{M_y}{\\gamma_y W_{ny}} \\le f \\] - 截面板件宽厚比不满足 `S3` 级要求或需要验算疲劳时，塑性发展系数 \\(\\gamma_x = \\gamma_y = 1.0\\)； - 满足 `S3` 级且不需疲劳验算时，箱形截面可取 \\(\\gamma_x = \\gamma_y = 1.05\\)（表 8.1.1）。 - 单向压弯平面内稳定： \\[ \\frac{N}{",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/06_beam_column_and_truss_secondary_moment.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 拉弯压弯构件计算与承受次弯矩的方箱形桁架杆件"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0007 · 11.1, 11.2, 11.3, 表11.3.5 · SHA-256 863ef78edd9a51e78d55d52ad66cc512e3a7bbcef2d326daf5f859ea4b7d27fd",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第107-116页 本知识块依据 GB 50017—2017 第 11.1~11.3 节，规定钢结构焊接连接布置原则、焊缝质量等级、对接与角焊缝强度计算公式以及动载焊接构造红线。 - 布置原则：尽量减少焊缝数量与尺寸、对称于截面形心轴、留足施焊与检测空间、避免焊缝密集及双向/三向相交、避开最大应力区、异种钢匹配低强度钢材焊材。 - **承受动荷载且需疲劳验算的等强焊缝（11.1.6-1）**：横向对接或 T 形组合焊缝**受拉应为一级、受压不应低于二级**；纵向对接焊缝不应低于二级。 - 工作温度 `≤ -20 ℃` 地区，构件对接焊缝质量不得低于二级（11.1.6-2）。 - 同一连接部位不得采用普通螺栓或承压型高强螺栓与焊接共用连接（11.1.2）。 - **全熔透对接焊缝**：正应力 \\(\\sigma = N / (l_w h_e) \\le",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/07_welded_connections.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 焊缝质量等级、角焊缝与对接焊缝计算及构造"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0008 · 11.4, 11.5, 11.6, 11.7, 表11.4.2-1, 表11.4.2-2, 表11.5.1, 表11.5.2 · SHA-256 a910f2614eee3bb8bb28e7c54d97e42b21088edd73093bc5c2007ec1322c9f73",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第117-127页 本知识块依据 GB 50017—2017 第 11.4~11.7 节，规定普通螺栓、高强度螺栓（摩擦型/承压型）、销轴连接以及钢管法兰连接的承载力与构造边界条件。 - **摩擦型高强度螺栓受剪承载力设计值（11.4.2-1）**： \\[ N_v^b = 0.9 k n_f \\mu P \\] - 孔型系数 \\(k\\)：标准孔 `1.0`，大圆孔 `0.85`，槽孔垂直内力 `0.7`、平行内力 `0.6`； - 抗滑移系数 \\(\\mu\\)（表 11.4.2-1，Q345）：喷硬质石英砂/铸钢棱角砂 `0.45`，抛丸/喷砂 `0.40`，钢丝刷除浮锈 `0.35`； - 预拉力设计值 \\(P\\)（表 11.4.2-2）：`8.8` 级 M16/M20/M22/M24/M27/M30 分别为 `80 / 125 / 150 / 1",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/08_bolted_pin_flange_connections.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 高强度螺栓、销轴连接与钢管法兰连接构造"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0009 · 13.1, 13.2, 13.4, 表13.4.1 · SHA-256 cef4b596286ba7121bc9dc2aaa93db2fa5d5a34d275a8496206deb2a1c4d7c35",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第145-149页、第167-176页 本知识块依据 GB 50017—2017 第 13.1、13.2 与 13.4 节，专门规定方形/矩形钢管桁架直接焊接相贯节点与局部加劲节点的几何适用范围、构造边界和承载力校核原则（直接对应方管格构桁架主管-支管节点）。 - **管件宽厚比总限值（13.1.2）**： - 圆钢管外径与壁厚比 `D / t ≤ 100 εk²`； - **方（矩）形管最大外缘尺寸与壁厚之比不应超过 `40 εk`**（例如 Q345/Q355 约为 `32.5~33`）。 - **主支管匹配硬性构造要求（13.2.1）**： - **主管外部尺寸不应小于支管外部尺寸，主管壁厚不应小于支管壁厚**；不得将支管插入主管内； - 主管与支管或支管轴线间夹角**不宜小于 `30°`**； - 节点偏心宜避免；不可避免时应满足：`-0",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/09_hollow_section_tube_joints.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 矩形钢管与方管桁架直接焊接节点构造及计算"
+      },
+      {
+        "Provenance": "gb_50017_2017-rule-0010 · 16.1, 16.2, 16.3, 16.4, 18.2, 表16.2.1-1, 表16.2.4 · SHA-256 72cbd24e8c7fee96c04dc3d399827b76c08714e7240426394b64e407bb8c3f44",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第196-206页、第231-233页 本知识块依据 GB 50017—2017 第 16 章与第 18.2 节，规定直接承受重复动力荷载构件的疲劳验算条件、低温防脆断构造以及钢结构（含闭口方管构件）防腐蚀设计边界。 - **触发条件（16.1.1）**：直接承受动力荷载重复作用的钢结构构件及其连接，当应力循环次数 **`n ≥ 5 × 10⁴` 次**时应进行疲劳计算。 - 采用基于名义应力的容许应力幅法（弹性状态计算，非焊接部位循环中无拉应力可不计算疲劳，16.1.3）： - 焊接部位正应力幅：\\(\\Delta\\sigma = \\sigma_{\\max} - \\sigma_{\\min}\\)；非焊接部位：\\(\\Delta\\sigma = \\sigma_{\\max} - 0.7\\sigma_{\\min}\\)； - 满足 \\(\\Delta\\sigm",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/verified/10_fatigue_brittle_and_corrosion.md",
+        "StoreId": "standards",
+        "Title": "GB 50017-2017 · 疲劳容许应力幅、低温防脆断与闭口截面防腐蚀设计"
+      },
+      {
+        "Provenance": "gb_50429_2007-rule-0001 · 3.1, 4.1, 4.2, 表4.1.1, 表4.2.1, 表4.2.2, 表4.2.3 · SHA-256 3342c14db46f852173823ac43afe2dd59299e331d091de554f658db65b2a15c7",
+        "Snippet": "SourceType: rule Verified: true Page: 规范第4-16页 本知识块依据《铝合金结构设计规范》（GB 50429—2007），整理悬挂式桥梁检查车主桁架、走道花纹板及附属构件采用结构铝合金（6061-T6、6082-T6、5083-H111、5052-H32、3003-H24 等）时的材料物理参数、强度设计值及焊接热影响区（HAZ）强度折减边界。 与 Q355B 结构钢相比，结构铝合金密度约为钢材的 34.4%，但弹性模量约为钢材的 34.0%： - **弹性模量 $E$**：`70 000 MPa`（钢材为 `206 000 MPa`，比值约 `0.340`）； - **剪切模量 $G$**：`26 500 MPa`； - **泊松比 $\\nu$**：`0.33`； - **质量密度 $\\rho$**：`2 700 kg/m³`（钢材为 `7 850 kg/m³`，密度比 `0.34395`）",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/01_aluminum_alloys_and_haz_reduction.md",
+        "StoreId": "standards",
+        "Title": "GB 50429-2007 · 铝合金牌号选用、力学设计值与焊接热影响区（HAZ）折减系数"
+      },
+      {
+        "Provenance": "gb_50429_2007-rule-0002 · 5.1.2, 5.2.1, 5.2.2, 5.3.1, 表5.1.2, 表5.2.1, 附录C · SHA-256 fd7cd8095b86338ce67eed5ce300d9353cccba79fdc7829a751e674a69c28867",
+        "Snippet": "SourceType: rule Verified: true Page: 规范第19-34页, 第94-98页 本知识块依据《铝合金结构设计规范》（GB 50429—2007）第 5 章及附录 C，规定铝合金闭口方矩管受压弦杆（G2 下弦）与受压腹杆（G3 斜腹杆）的整体屈曲稳定校核、长细比限值及薄壁局部稳定控制边界。 铝合金轴心受压杆件应按式（5.1.2-1）验算整体稳定性： $$\\frac{N}{\\varphi A_e} \\le f$$ 其中正则化长细比 $\\bar{\\lambda}$ 与柱子稳定系数 $\\varphi$ 按 Perry-Robertson 形式由合金硬化类型确定： $$\\bar{\\lambda} = \\frac{\\lambda}{\\pi}\\sqrt{\\frac{f_{0.2,\\text{eff}}}{E}}, \\quad \\phi_0 = 0.5\\left[1 + \\eta_0 + \\bar{\\lambd",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/02_axial_compression_buckling_and_slenderness.md",
+        "StoreId": "standards",
+        "Title": "GB 50429-2007 · 铝合金轴心受压构件整体屈曲稳定系数 φ、容许长细比与宽厚比局部稳定"
+      },
+      {
+        "Provenance": "gb_50429_2007-rule-0003 · 3.3.1, 6.1.1, 6.2.1, 表3.3.1（协同 JT/T 1430-2022 表3） · SHA-256 a76b4654c7c65e28b0cf03ba803c74f2903c978a461ef667065eded0595d8987",
+        "Snippet": "SourceType: rule Verified: true Page: 规范第7-8页, 第35-42页 本知识块依据《铝合金结构设计规范》（GB 50429—2007）正常使用极限状态变形规定，并结合《悬挂式桥梁检查车技术条件》（JT/T 1430—2022）表 3，明确全铝/混材桥梁检查车的悬臂刚度红线与铝合金花纹走道板 3.5 kN 局部踩踏（LC7）厚板选型规律。 1. 铝合金弹性模量 $E_{\\text{Al}} = 70\\,000\\text{ MPa}$ 仅为结构钢 $E_{\\text{St}} = 206\\,000\\text{ MPa}$ 的 **34%**。当直接把 70×70×5 钢方管等尺寸替换为 6061-T6 铝方管时，虽然自重可锐减约 60%，但悬臂端静挠度会增大至约 **2.0~2.6 倍**，且在 7~8 级强风下侧向风摆显著放大； 2. **应对机理（强轴矩形截面优先）**：在零干涉外廓窗口 ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/03_bending_deflection_and_walkway_plates.md",
+        "StoreId": "standards",
+        "Title": "GB 50429-2007 · 铝合金低弹模刚度主导特征、悬臂挠度限值与铝花纹板 3.5 kN 踩踏承载边界"
+      },
+      {
+        "Provenance": "gb_50429_2007-rule-0004 · 9.1, 9.2, 9.3, 10.1, 10.2, 10.3 · SHA-256 66ca07b53084c5e06f1461b5b0994846377b3f09bb9118087f10174ee564d4aa",
+        "Snippet": "SourceType: rule Verified: true Page: 规范第68-82页 本知识块依据《铝合金结构设计规范》（GB 50429—2007）第 9 章（连接计算）与第 10 章（构造与防护），并衔接 Eurocode 9 铝合金焊接疲劳规范，规定铝桁架焊接、铝走道板与钢桁架混材装配、铝桁架与钢门架异材连接的工艺红线与防腐强制措施。 1. **焊接方法**：主承力铝合金方矩管桁架节点应采用惰性气体保护焊（**TIG 钨极氩弧焊**或 **MIG 熔化极氩弧焊**），严禁使用普通焊条电弧焊； 2. **焊丝匹配准则**： - `6061-T6` / `6082-T6` 同材焊接优先选用 **`ER4043`**（Al-Si 系，抗热裂纹极佳）或 **`ER5356`**（Al-Mg 系，焊缝抗剪与耐蚀更高）； - `5083` / `5052` 铝镁防锈铝焊接选用 **`ER5356`** 或 **`ER5183",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/verified/04_aluminum_welding_fatigue_and_galvanic_isolation.md",
+        "StoreId": "standards",
+        "Title": "GB 50429-2007 · 铝合金 TIG/MIG 焊接工艺、焊接节点疲劳与铝-钢异种金属防电偶腐蚀构造"
+      },
+      {
+        "Provenance": "gb_50661_2011-rule-0001 · 5.1.1-5.1.5, 5.2.1-5.2.2, 表5.2.1-1至表5.2.1-5, 图5.2.1 · SHA-256 ec584f29a1b5f7a2671e7c1ef1a11116b34ed07c2ad82127699b71a98b51f061",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第11-15页 本知识块依据《钢结构焊接规范》（GB 50661—2011）第 5.1、5.2 节，规定桥梁检查车钢桁架焊接节点构造基本原则、图面技术要求、质量分级选用依据以及焊接位置、接头、坡口和管结构节点代号。 - **构造设计六项原则（5.1.1）**： 1. 宜减少焊缝的数量和尺寸； 2. 焊缝的布置宜对称于构件截面的中性轴； 3. 节点区的空间应便于焊接操作和焊后检测； 4. 宜采用刚度较小的节点形式，宜避免焊缝密集和双向、三向相交； 5. 焊缝位置应避开高应力区； 6. 应根据不同焊接工艺方法选用坡口形式和尺寸。 - **焊缝符号（5.1.2）**：设计施工图与制作详图标识的焊缝符号应符合 `GB/T 324` 和 `GB/T 50105`。 - **设计施工图必须明确的内容（5.1.3）**：钢材牌号与焊材型号性能、相交节点焊接部位",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/01_weld_quality_grades_and_designations.md",
+        "StoreId": "standards",
+        "Title": "GB 50661-2011 · 焊接连接构造一般规定、焊缝质量等级选用与管节点坡口代号"
+      },
+      {
+        "Provenance": "gb_50661_2011-rule-0002 · 5.3.1, 5.3.2, 5.3.3, 5.3.4, 表5.3.2, 表5.3.4, 图5.3.1至图5.3.4 · SHA-256 ce9566db9c27fc39ebe314256979b8dfcd524b37da546a87aa025ee34c38e867",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第15-19页 本知识块依据《钢结构焊接规范》（GB 50661—2011）第 5.3.1~5.3.4 节，规定全焊透、部分焊透、直角/搭接角焊缝以及斜角角焊缝的有效计算厚度 `h_e` 确定方法与锐角折减值。 - **全焊透焊缝（5.3.1）**：双面焊反面应清根后焊接；对接焊缝 `h_e` 为较薄板厚；对接与角接组合焊缝 `h_e` 为坡口根部至焊缝两侧表面（不计余高）的最短距离之和；加衬垫单面焊满足表 A.0.2~A.0.4 时为坡口根部至焊缝表面（不计余高）的最短距离。 ![图 5.3.1 全焊透的对接与角接组合焊缝计算厚度 he](GB_50661_2011/assets/fig_5_3_1_full_pen_throat.png) - **部分焊透焊缝（5.3.2, 表5.3.2）**：`V` 形坡口 `α ≥ 60°` 及 `U`、",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/02_weld_effective_throat_calculation.md",
+        "StoreId": "standards",
+        "Title": "GB 50661-2011 · 对接、组合、直角与斜角角焊缝计算厚度及锐角折减值z"
+      },
+      {
+        "Provenance": "gb_50661_2011-rule-0003 · 5.3.6, 续表5.3.6-1, 表5.3.6-2, 图5.3.6-1, 图5.3.6-3, 图5.3.6-5 · SHA-256 207a20904fd406c2f8444b422d573df37d49ff8a8ddaf7bc337de66bf7a67b85",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第20-21页, 第23页, 第26页 本知识块依据《钢结构焊接规范》（GB 50661—2011）第 5.3.6 节，整理与桥梁检查车方管/矩形管焊接桁架相贯节点直接相关的分区规则、全焊透计算厚度以及角焊缝最小焊脚取值。 圆管、矩形管 T、Y、K 形相贯节点的焊缝计算厚度 `h_e` 应根据局部两面角 `Ψ` 大小，按**趾部区（细节 A）、侧部区（细节 B）、转角部过渡区（细节 B 与细节 C）、跟部区（细节 D）**分区取值，并区分两种常见方矩管构造： - **台阶状矩形管节点**（支管宽度小于主管平面宽，图 5.3.6-1(b)、(d)）：侧部按细节 B，转角过渡区按细节 B/C。 - **相配的方管节点**（等宽方管相交，图 5.3.6-1(a)、(e)）：侧部区因落于主管外圆弧角部，须按**补充细节 B** 加工钝边 `0 ~ 2.5",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/03_hollow_section_tube_joint_welds.md",
+        "StoreId": "standards",
+        "Title": "GB 50661-2011 · 矩形管与方管T、Y、K形相贯节点焊缝分区、全焊透与角焊缝计算厚度"
+      },
+      {
+        "Provenance": "gb_50661_2011-rule-0004 · 5.4.2-5.4.4, 8.1.1-8.1.9, 8.2.1, 表5.4.2, 表5.4.4, 表8.2.1, 图5.4.3, 图5.4.4 · SHA-256 879217cd8edff1f8ac96ecfceeb6bd966c7436e4d26d1e8dffb4e22a51b2132b",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第27-30页, 第88-92页 本知识块依据《钢结构焊接规范》（GB 50661—2011）第 5.4.2~5.4.4、8.1 及 8.2.1 节，整理桥梁检查车组焊节点角焊脚上下限、搭接构造、不等厚平缓过渡以及焊后外观与抽样检验判定要求。 - **角焊缝基本尺寸（5.4.2）**：最小计算长度应为 `8 h_f` 且不应小于 `40 mm`（扣除引弧、收弧长度）；较薄板厚 `≥ 25 mm` 宜开局部坡口；不宜将厚板焊到较薄板上。 - **表 5.4.2 角焊缝最小焊脚尺寸 `h_f`（mm）**： | 母材厚度 t（mm，见注①） | 角焊缝最小焊脚尺寸 h_f（mm，见注②） | |---|---| | **`t ≤ 6`** | **`3`（注③：承受动荷载的角焊缝最小焊脚尺寸为 `5 mm`）** | | `6 < t ≤ 12` |",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/verified/04_fillet_size_lap_transition_and_inspection.md",
+        "StoreId": "standards",
+        "Title": "GB 50661-2011 · 角焊缝最小焊脚尺寸、搭接与不等厚对接过渡、焊接检验与外观质量（表8.2.1）"
+      },
+      {
+        "Provenance": "gb_t_1591_2018-rule-0001 · 前言, 3.1-3.4, 4.1-4.2, 7.1, 7.3, 表1, 表2, 表3, 表4, 表5, 表6, 附录A · SHA-256 0d6fc6f83cae6490d4e78409a04d1baa93216f9242b95434f57de2de126253c7",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第Ⅰ页, 第2-10页, 第18-19页 本知识块依据《低合金高强度结构钢》（GB/T 1591—2018，代替 GB/T 1591—2008，2019-02-01 实施），整理与悬挂式桥梁检查车钢桁架及门架主体钢材直接相关的牌号规则、交货方式、熔炼成分及可焊性评估边界。 - **Q355 替代 Q345**：GB/T 1591—2018 以 `Q355` 钢级替代原 GB/T 1591—2008 的 `Q345` 钢级，并将下屈服强度修改为**上屈服强度 `R_eH`**，屈服强度指标相应提高了 `10 MPa ~ 15 MPa`。 - **牌号组成（4.1）**：由 `Q`（屈服强度）+ 规定的最小上屈服强度数值（MPa）+ 交货状态代号 + 质量等级符号（`B、C、D、E、F`）四部分组成。要求厚度方向（Z 向）性能时在末尾加 Z 向级别（",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/01_grade_designation_and_chemical_composition.md",
+        "StoreId": "standards",
+        "Title": "GB/T 1591-2018 · 牌号表示方法、Q355替代Q345变更、化学成分与碳当量（CEV与Pcm）"
+      },
+      {
+        "Provenance": "gb_t_1591_2018-rule-0002 · 7.4.1, 7.4.3, 表7, 表8, 表9, 表10, 表12 · SHA-256 5e70e98c691c268b4739a963c7e8c6b0a59b8858ca0ccddc64cc13237178a1d9",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第10-15页 本知识块依据《低合金高强度结构钢》（GB/T 1591—2018）第 7.4.1、7.4.3 节及表 7~表 10、表 12，提供桥梁检查车常用低合金高强度结构钢在不同厚度组别与交货方式下的拉伸与冷弯工艺性能指标。 | 钢级 | 质量等级 | 上屈服强度 R_eH（MPa，不小于）≤16 mm | >16~40 mm | >40~63 mm | >63~80 mm | >80~100 mm | >100~150 mm | 抗拉强度 R_m（MPa，≤100 mm） | 断后伸长率 A（%，≤40 mm，纵/横） | |---|---|---:|---:|---:|---:|---:|---:|---|---| | **Q355** | **B、C、D** | **355** | **345** | 335 | 325 | 315 ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/02_mechanical_properties_tensile_and_bending.md",
+        "StoreId": "standards",
+        "Title": "GB/T 1591-2018 · Q355、Q390、Q420拉伸力学性能（屈服强度、抗拉强度、伸长率）与弯曲试验"
+      },
+      {
+        "Provenance": "gb_t_1591_2018-rule-0003 · 7.4.2, 7.5, 7.6, 8.1-8.3, 9.2-9.5, 表11, 表13 · SHA-256 2a9b220887cd0b8b2325e786cd7e6a390df64ee3cdd845eab199cee477db904e",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第10-11页, 第14-17页 本知识块依据《低合金高强度结构钢》（GB/T 1591—2018）第 7.4.2、7.5、7.6、8、9 章及表 11、表 13，规定桥梁检查车结构钢材在不同温度条件下的韧性指标、缺陷修磨补焊边界及检验验收规则。 | 钢级与交货状态 | 质量等级 | 20 ℃（纵/横） | 0 ℃（纵/横） | -20 ℃（纵/横） | -40 ℃（纵/横） | -60 ℃（纵/横） | |---|---|---|---|---|---|---| | Q355、Q390、Q420（热轧） | **B** | **34 / 27** | — | — | — | — | | Q355、Q390、Q420、Q460（热轧） | **C** | — | **34 / 27** | — | — | — | | Q355、Q390（热轧） ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/verified/03_impact_toughness_surface_and_inspection.md",
+        "StoreId": "standards",
+        "Title": "GB/T 1591-2018 · 夏比V型缺口低温冲击吸收能量（表11）、表面质量与检验验收规则"
+      },
+      {
+        "Provenance": "gb_t_6728_2025-rule-0001 · 5.1, 6.1.1.1, 表1 · SHA-256 b4ce60f237203e1acf74245fe2a177c4b110f66fcb96a567f46db4fe3ac7e3dd",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第1-14页 本知识块依据《结构用冷弯型钢》（GB/T 6728—2025，代替 GB/T 6728—2017 与 GB/T 6723—2017，2025-08-29 发布，2026-03-01 实施）第 5.1、6.1.1.1 条及表 1，提取桥梁检查车常用冷弯方形闭口型钢（代号 `F`，简称方管）标准规格、边长允许偏差 `±Δ`、理论重量 `M` 及含公称圆角截面特性（截面面积、截面特性及每米表面积仅供参考）。 | 规格 B（±Δ mm） | t（mm） | M（kg/m） | A（cm²） | I_x=I_y（cm⁴） | r_x（cm） | W_x（cm³） | I_t（cm⁴） | C_t（cm³） | R/r（mm） | A_s（mm²/m） | |---|---:|---:|---:|---:|---:|---:|---:|---:",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/01_square_hollow_sections.md",
+        "StoreId": "standards",
+        "Title": "GB/T 6728-2025 · 冷弯方形闭口型钢（方管）常用规格、尺寸允许偏差与截面特性"
+      },
+      {
+        "Provenance": "gb_t_6728_2025-rule-0002 · 5.1, 6.1.1.2, 表2 · SHA-256 232c528c8e31df37495907d1b3879ffe05e034cee942f959238b98bc7d5ad1e9",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第2-35页 本知识块依据《结构用冷弯型钢》（GB/T 6728—2025）第 5.1、6.1.1.2 条及表 2，提取适用于桥梁检查车桁架弦杆、横梁、吊臂及门架立柱比选的冷弯矩形闭口型钢（代号 `J`，简称矩管）常用规格、允许偏差及主/次轴截面特性（`H` 为长边、`B_1` 为短边；`I_x、r_x、W_x` 对应强轴，`I_y、r_y、W_y` 对应弱轴）。 | 规格 H×B_1（±Δ mm） | t（mm） | M（kg/m） | A（cm²） | I_x/I_y（cm⁴） | r_x/r_y（cm） | W_x/W_y（cm³） | I_t（cm⁴） | R/r（mm） | |---|---:|---:|---:|---|---|---|---:|---| | 60×40（±0.60） | 3.0 | 4.245 | 5.408 | 2",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/02_rectangular_hollow_sections.md",
+        "StoreId": "standards",
+        "Title": "GB/T 6728-2025 · 冷弯矩形闭口型钢（矩管）常用规格、尺寸允许偏差与截面特性"
+      },
+      {
+        "Provenance": "gb_t_6728_2025-rule-0003 · 6.1.1.4-6.1.1.9, 6.2.1, 6.3.1, 6.4, 表4, 表5, 表21, 表23, 附录A(表A.2), 附录B(表B.1) · SHA-256 537890e96f91cce24365f2f698270128f60d8c6bd227291a141cc24505359619",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第60-61页, 第83-87页, 第93-97页 本知识块依据《结构用冷弯型钢》（GB/T 6728—2025）第 6.1.1、6.2.1、6.3.1、6.4 节及附录 A、附录 B，规定方形与矩形冷弯闭口型钢的几何公差边界、交货长度重量规则及非标尺寸计算方法。 闭口型钢的弯角外圆弧半径 `R`（或弯角区域长度 `C_1、C_2`）按图 4 或圆角规测量，产生争议时以外圆弧半径 `R` 值为准： | 公称壁厚 t（mm） | 碳素钢（R_eH ≤ 320 MPa） | 低合金钢（R_eH > 320 MPa，如 Q355B） | |---|---|---| | `t ≤ 3` | `(1.0 ~ 2.5)t` | `(1.5 ~ 2.5)t` | | `3 < t ≤ 6` | `(1.5 ~ 2.5)t` | **`(2.0 ~ 3.0)t`",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/03_tolerances_corner_radius_and_formulas.md",
+        "StoreId": "standards",
+        "Title": "GB/T 6728-2025 · 方矩管外圆弧半径、壁厚与外形公差及截面特性计算公式"
+      },
+      {
+        "Provenance": "gb_t_6728_2025-rule-0004 · 1, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 7.3, 8.2, 表25, 表26 · SHA-256 14ee57790f4a0cf52d31f044cd7d1f243932e93694b34619f4ee136086d47f66",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第1页, 第87-90页 本知识块依据《结构用冷弯型钢》（GB/T 6728—2025）第 1、6.5~6.11、7.3、8.2 节及表 25、表 26，规定结构用冷弯闭口方矩管的原料牌号、制造工艺、成品验收指标及检验规则。 - **原料与牌号（6.5.1, 6.6）**：原料和型钢牌号及化学成分（熔炼分析）应符合 `GB/T 1591`（低合金高强度结构钢，如 `Q355B`）、`GB/T 700`、`GB/T 714`、`GB/T 4171`、`GB/T 33162` 等规定；原料钢带尺寸偏差未明确时按 `GB/T 709` 执行。 - **镀锌板冷弯焊接排除（第1章）**：本文件适用于热轧/冷轧板带冷弯成型后连续热浸镀锌的型钢，**不适用于采用镀锌钢板及钢带冷弯并焊接成型的型钢**。 - **成型与焊接工艺（6.7）**：闭口型钢通常采用连",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/verified/04_material_mechanical_and_weld_quality.md",
+        "StoreId": "standards",
+        "Title": "GB/T 6728-2025 · 冷弯闭口型钢牌号、力学性能、焊缝与热浸镀锌质量要求"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0001 · 3, 4.1, 4.2, 4.3, 表1, 表2 · SHA-256 ac34f8e8356825784e74b983c3979ee3d3b923d5d325dc00ef3ba81e62735ea4",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第2-5页 本知识块依据《悬挂式桥梁检查车技术条件》（JT/T 1430—2022）第 3、4 章，规定公路桥梁悬挂式检查车的术语定义、分类代号、结构组成及桁架净宽与净高尺寸边界条件。 按悬挂方式分为（4.1.1）： - **固定轨道式检查车**：分为梁底固定轨道式（代号 `GD`）和梁侧固定轨道式（代号 `GC`）； - **移动轨道式检查车**：代号 `YD`。 按功能与过墩方式分为（4.1.2）： - **不过墩式检查车**：固定桁架式（代号 `NG`）、升降桁架式（代号 `NJ`）； - **过墩式检查车**：端部伸缩式（代号 `YS`）、回转式（代号 `YH`）、分离旋转式（代号 `YF`）。 型号表示方法（4.3.1）：`JC-[悬挂方式]-[功能形式]`。例如布置在梁底固定轨道的固定桁架不过墩式检查车对应 `JC-GD-NG`。 -",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/01_classification_dimensions.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车分类、结构与桁架尺寸规格"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0002 · 5.1.1, 5.1.2, 5.1.3, 5.1.4, 表3 · SHA-256 0732207e9a0bb4e7639788b3d58b6425e44482683f76300f5ac48547f5fade29",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第5-6页 本知识块依据 JT/T 1430—2022 第 5.1 节，规定悬挂式桥梁检查车的工作性能、桁架竖向挠度限值（表 3）、额定承载能力及作业/驻车抗风能力，是检查车结构刚度与载荷设计的核心边界条件。 检查车桁架在额定载荷作用下的竖向挠度应满足表 3 限值要求： - **跨中最大挠度（简支）**： \\[ f \\le \\frac{L}{800} \\] - **悬臂端最大挠度（悬臂）**： \\[ f' \\le \\frac{L'}{400} \\] - **跨中最大挠度（简支）**： \\[ f \\le \\frac{L}{500} \\] - **悬臂端最大挠度（悬臂）**： \\[ f' \\le \\frac{L'}{250} \\] 其中： - \\(L\\) 为简支式桁架两个吊点间距； - \\(L'\\) 为悬臂式桁架悬臂长度。 ![图 JT/T 1430",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/02_deflection_and_load_capacity.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车竖向挠度限值、承载能力与抗风能力"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0003 · 5.2, 5.3.1, 5.3.2, 5.3.3, 5.3.4 · SHA-256 d1c131d22f9751dcfe1ac862abf1aeb1e1e9c9e532c53466f8782594849a70b7",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第6-7页 本知识块依据 JT/T 1430—2022 第 5.2 与 5.3 节，规定悬挂式桥梁检查车轨道、门架、桁架、行走系统、紧固件及焊接材料的选材与防腐边界要求。 - **固定轨道（5.3.1.1）**：宜采用 `Q355` 或以上牌号的工字钢或 H 型钢等型钢，性能符合 GB/T 1591 并防腐；若采用耐候钢，宜用 `Q355GNH` 或以上牌号耐候结构钢（GB/T 4171）。 - **门架（5.3.1.2）**：宜采用低合金高强度结构钢（GB/T 1591），并应进行防腐处理。 - **桁架（5.3.1.3）**：若采用低合金高强度结构钢（如 Q355B），性能应符合 GB/T 1591，且**应进行重防腐处理**。 - **行走系统钢板构件（5.3.1.4）**：宜采用低合金高强度结构钢（GB/T 1591）并防腐。 - **行",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/03_materials_and_fasteners.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车材料、紧固件与焊接材料选用"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0004 · 5.4, 5.5 · SHA-256 970d5eb200c118d5bce2f66b22e32272ca48c248e8815b48fd7b070fcda63a85",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第7-8页 本知识块依据 JT/T 1430—2022 第 5.4 与 5.5 节，规定悬挂式桥梁检查车电气系统防护等级以及机加工、焊接、装配、轨道安装偏差和防腐涂装要求。 - **驱动电机（5.4.1）**：宜采用伺服电机（GB/T 14817、GB/T 30549）或变频电机（GB/T 30844.1）。 - **电源（5.4.2）**：可选用锂离子蓄电池（GB/Z 18333.1）、市电滑触线（JB/T 6391.1）、柴油发电机组（GB/T 2820）或汽油发电机组（JB/T 10304）。 - **电缆（5.4.3）**：宜用统包型交联聚乙烯或聚氯乙烯绝缘护套软电缆，按环境采用铠装或防水外护套，接头加橡胶密封圈防尘防水。 - **防护等级（5.4.4，依据 GB/T 4208）**： - 电气控制柜（箱）：不低于 `IP54`； - 按",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/04_electrical_and_manufacturing.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车电气防护等级与制造焊接装配公差"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0005 · 6.1, 6.2, 6.3, 6.4 · SHA-256 fcb5205e64be09bf5ffc9280135176e876a40009b96ab658a7e37933fd4c3406",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第8-9页 本知识块依据 JT/T 1430—2022 第 6 章，规定悬挂式桥梁检查车整车、桁架平台、轨道系统及电气系统的强制性安全构造边界。 - 应设应急逃生装置、应急固定装置或备用驱动系统，保证主动力失效时作业人员可安全到达桥面，检查车可当场与轨道锁紧或返回驻车位置（6.1.1）。 - 应提供除电机制动外的机械制动或电磁（液压）制动方式，使检查车停止并保持静止（6.1.2）。 - 驻车位置应设作业人员出入通道及驻车锁定装置（6.1.3）。 - 行走机构应设置防脱轨装置和轨道制动器（6.1.4）。 - 作业平台边缘应设置与桁架主体牢固连接的护栏和踢脚板（6.2.1）。 - **护栏与踢脚板关键尺寸（6.2.2）**： - 护栏高度：不应小于 **`1200 mm`**，并应设中间横梁； - 踢脚板高度：不应小于 **`150 mm`**；人员",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/05_safety_requirements.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车安全装置、护栏尺寸与防风联锁要求"
+      },
+      {
+        "Provenance": "jt_t_1430_2022-rule-0006 · 7, 附录A, 附录B · SHA-256 f977437c4042549a923a44877740458a4af2cf69f7f572eed4c4eefe803fe4a1",
+        "Snippet": "SourceType: rule Verified: true Page: 标准正文第9-13页 本知识块依据 JT/T 1430—2022 第 7 章、规范性附录 A 与规范性附录 B，规定悬挂式桥梁检查车出厂/型式验收的整体性能试验、动载试验、1.5 倍承载能力试验及横向抗风模拟试验边界条件。 - 整体性能、竖向挠度、承载能力按附录 A 进行；抗风性能按附录 B 进行。 - 制作与加工公差按 GB 50205、GB/T 1804、GB/T 1184 检验。 - **焊缝无损检测（7.5.2）**：按 NB/T 47013.3（超声检测）、NB/T 47013.5（渗透检测）执行。 - **试验温度范围（A.1.1）**：`-30 ℃ ~ 50 ℃`。 - **工作性能试验（A.4.2）**：加载额定载荷，持荷 `15 min`，以最大设计速度进行 5 次全功能循环，测桁架挠度、左右同步偏差、制动距离等；停放轨道 `1 h` ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/verified/06_test_methods_and_wind_test.md",
+        "StoreId": "standards",
+        "Title": "JT/T 1430-2022 · 检查车试验工况、1.25倍动载、1.5倍静载与抗风试验"
+      },
+      {
+        "Provenance": "gb_t_drawing_spec-rule-0001 · GB/T 14689, GB/T 14690, GB/T 4457.4, 原厂S01-S14实证 · SHA-256 8911c774340a26807a0789d9f775fa00fed3d675f46f696e68216d9fda79ab9a",
+        "Snippet": "SourceType: rule Verified: true Page: 企业工程图出图规范第1节 本知识块整合机械制图国家标准通用准则（`GB/T 14689` 图纸幅面和格式、`GB/T 14690` 比例、`GB/T 4457.4` 图线）与武桥工业装备原厂单层不伸缩桥梁检查车全套 14 页施工图（`JC4.2.0` 至 `JC4.2.3`，`S01–S14`）实证规范。本地知识库不含上述国标全文 PDF，仅固化通用既定原则及经原厂图纸逐页核验的工程做法；超出范围的特殊细则标注【待工艺确认】。 - **标准幅面**： - **S01 总布置图**：推荐采用 **A1 横装（841 mm × 594 mm，左装订边 25 mm，其余 10 mm）**，主视图与正下方对齐俯视图按 `1:50` 表达，避免 19 m 级大跨度桁架在 A3 上拥挤糊线； - **S02–S14 部件/零件加工图**：按部件尺度采用 A3/A2 ",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/01_sheet_scale_and_lineweights.md",
+        "StoreId": "standards",
+        "Title": "GB/T 制图规范与原厂14页套图 · 工程图图幅、四区版式、优先比例与纯黑白线型规范"
+      },
+      {
+        "Provenance": "gb_t_drawing_spec-rule-0002 · GB/T 4458.1, 原厂S01-S14视图体系实证 · SHA-256 e1854f5beec62af7822cc1746988d338cfbceedb6377d65a1fb32146e9abd4e3",
+        "Snippet": "SourceType: rule Verified: true Page: 企业工程图出图规范第2节 桥梁检查车属于大型空间桁架钢/铝结构特种装备，工程施工图**严禁**套用普通机械零件的“裸三视图 + 3D 轴测图”模式，必须按功能装配与制造放样逻辑组织视图： 1. **主视图（桥车合一横断面总布置，1:50）**： - 将**目标桥梁箱梁横断面**（细双点画线相邻件）与**三维 `I28b` 工字钢行走轨道 + 梁底预埋吊挂支座**及**三维检查车整机**按真实毫米坐标同框投影，明确整车悬挂传力路径，严禁轨道缺失导致整车“悬空”； - 桥梁参考件与轨道参考件在三维包装总装中均设为 `ExcludeFromBOM=True`，既保真关联投影与防碰/安装定位标注，又不污染检查车钢结构自重与 BOM。 2. **对齐俯视图（整车平面布置，1:50）**： - 置于主视图正下方并保持长对正投影关系，仅投检查车本体（避免箱梁顶板遮挡）",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/02_views_sections_and_details.md",
+        "StoreId": "standards",
+        "Title": "GB/T 制图规范与原厂14页套图 · 桥车合一总布置、A-A/B-B门架组合断面与国标剖切符号规范"
+      },
+      {
+        "Provenance": "gb_t_drawing_spec-rule-0003 · GB/T 4458.4, GB/T 50105, JT/T 1430-2022 表2, 原厂S01实证 · SHA-256 b58efa20521ef424e3e9efd2a0c7d68ba0047d540a5a7dd15f98963b7b0f97ea",
+        "Snippet": "SourceType: rule Verified: true Page: 企业工程图出图规范第3节 1. **功能基准优先（严禁盲抓随机零件边角）**： - 走道净高基准必须是 **中跨走道花纹板（`35-花纹板`）上踏面** 至 **桥梁箱梁底面**（如精确 `2000 mm`），**严禁抓到花纹板下底面标成 `2004 mm`**； - 轨道中心距（轨距）基准必须是 **固定门架与活动门架的吊板销轴中心轴线（对称中心）**（精确 `4600 mm` 或 `4200 mm`），严禁抓单侧型钢翼缘外边产生 `±70~150 mm` 偏差； - 箱梁梁高基准必须是 **梁底面至桥面顶缘（翼缘顶面）**（如 `3400 mm`），严禁误抓防撞护栏顶（`4300 mm`）或翼缘尖端底面（`3150 mm`）； - 门架高度基准必须是 **吊板销轴孔中心至门架下底面**（固定门架 `2026±1 mm`、活动门架 `2046±1 mm",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/03_dimensioning_datums_and_chains.md",
+        "StoreId": "standards",
+        "Title": "GB/T 制图规范与原厂14页套图 · 功能基准选择、S01必标12项尺寸链与45度斜线注法规范"
+      },
+      {
+        "Provenance": "gb_t_drawing_spec-rule-0004 · GB/T 324, GB/T 10609, GB 50661-2011 5.1.2-5.1.4, 原厂S01-S14实证 · SHA-256 8d38b6de4c6b914427ed656a9abff628cd6fde10b8f7ebd7d59e376c45e6a40d",
+        "Snippet": "SourceType: rule Verified: true Page: 企业工程图出图规范第4节 - **通用未注焊缝**：`图中未示意焊缝均为 5 mm 角焊缝`（钢桁架采用 E50/ER50-6 焊材；铝合金 6061-T6 采用 TIG/MIG ER4043/ER5356 并 100% PT 渗透检测；**钢铝异材严禁熔焊**，须采用 A4-70 不锈钢螺栓 + 绝缘防电偶垫片机械连接）； - **主弦杆对接坡口焊**：主弦杆对接须标“对接焊透”、50° 单面坡口全熔透焊，上下焊缝错开 `≥ 500 mm`，焊缝磨平后加焊贴板（原厂 S03 实证：`10×50×200` 贴板）； - **走道花纹板焊缝**：采用间断焊（焊段长 `50 mm`，间距 `300 mm`），其余结构杆件连续满焊；所有外露方管端头必须加封堵板封口防进水锈蚀； - **防腐与热浸镀锌工艺孔**（原厂 S10 固定门架实证）：门架筋板与槽钢转角处",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/verified/04_welding_tolerance_and_bom.md",
+        "StoreId": "standards",
+        "Title": "GB/T 制图规范与原厂14页套图 · 焊缝坡口、止口配合公差、自底向上明细栏与重量口径闭环规范"
+      },
+      {
+        "Provenance": "gb_4053_2_2009-rule-0001 · 4.2.1–4.2.3，表1 · SHA-256 411abefc6434fbda07daa0c5af30b9c459c0a71b8b3eea41c7b9ff71ccd479d7",
+        "Snippet": "钢斜梯相对水平面的倾角范围为 30°–75°，优选倾角 30°–35°。经常性双向通行的最大倾角宜为 38°，偶尔性进入宜以 42° 为上限。选型时先确认通行频率和方向。 同一梯段采用一致的踏步高 r 和踏步宽 g。r 为相邻板面高差，g 为相邻突缘水平间距。两者以毫米计，满足 550 ≤ g + 2r ≤ 700 mm。 表 1 中 g+2r=600 mm 的常用组合如下。括号内依次为 r、g，单位 mm。 | 倾角 | r | g | | --- | ---: | ---: | | 30° | 160 | 280 | | 35° | 175 | 250 | | 40° | 185 | 230 | | 45° | 200 | 200 | 中间倾角可用相邻行线性插值。以 32° 为例，比例为 (32−30)/(35−30)=0.4，得到 r=166 mm、g=268 mm，复算 268+2×166=600 mm。另核梯段高差、级",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/01_inclination_and_step_formula.md",
+        "StoreId": "standards",
+        "Title": "GB 4053.2-2009 · 钢斜梯倾角、踏步高与踏步宽组合"
+      },
+      {
+        "Provenance": "gb_4053_2_2009-rule-0002 · 3.3，第5章 5.3.1–5.3.4、5.5 · SHA-256 8979311501a961fc30b8f64fec449f84a90d1cfff74d0492b957594cc575bc9a",
+        "Snippet": "踏板前后深度 ≥ 80 mm。为防踩空，相邻踏板在前后方向重叠 10–35 mm。放样时分别测量板深、重叠和踏步宽 g。同梯段间距一致，宜取 225–255 mm。最上一级与平台齐平，接口不得留缝。 踏板使用防滑材料，或设置宽度 ≥ 25 mm 的防滑突缘。可选厚度 ≥ 4 mm 的花纹钢板、作防滑处理的普通钢板、由 25 mm×4 mm 扁钢与小角钢组焊的格子板或等效构造。板材与支承方案还要单独验算承载力。 从踏板突缘前端量至上方障碍物，垂直于梯梁中心线的净距 ≥ 1200 mm，竖直净距 ≥ 2000 mm。两项应分别检查。 基于 GB 4053.2-2009 公开现行国标条文整理，正式工程出图前仍须对照原厂正版纸质/PDF 标准逐条核签。仅作固定式钢斜梯的设计参考。用于移动检查车时须另核适用范围。GB 4053.2-2025 自 2027-01-01 实施，届时须复核换版要求。",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/02_treads_and_slip_resistance.md",
+        "StoreId": "standards",
+        "Title": "GB 4053.2-2009 · 钢斜梯踏板深度、相邻踏板重叠与防滑"
+      },
+      {
+        "Provenance": "gb_4053_2_2009-rule-0003 · 4.3.4，5.6.1–5.6.6、5.6.7 · SHA-256 97cb083d559752bb947bab503a6e52d9bec3b8b9871722c830efe02f4430cdf3",
+        "Snippet": "梯宽按内侧净宽计。梯宽 ≤ 1100 mm 时，两侧封闭至少设一侧扶手，宜设在下行右侧。单侧敞开至少在敞开侧设扶手，双侧敞开则两侧均设。宽度超过 1100 mm 至 2200 mm 时两侧均设。超过 2200 mm 时还要沿梯宽中线增设中间栏杆。 扶手中心线与梯段倾角线平行。封闭边从踏板突缘上表面向上竖量至扶手顶面，控制在 860–960 mm。敞开边按第 5.6.7 条，扶手高度不得低于 GB 4053.3 规定的栏杆高度。 扶手按除向上以外的任意方向集中载荷 ≥ 890 N 核查。L 为相邻立柱间跨度，跨内最大挠度 ≤ L/250。中间栏杆中点按水平集中载荷 ≥ 700 N、挠度 ≤ 75 mm 核查。端部或末端立柱顶部另验任意方向 890 N。上述载荷分项验算，不叠加。 基于 GB 4053.2-2009 公开现行国标条文整理，正式工程出图前仍须对照原厂正版纸质/PDF 标准逐条核签。仅作固定式钢斜梯的设计参考。用于移动检",
+        "SourceId": "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/verified/03_handrails_and_loads.md",
+        "StoreId": "standards",
+        "Title": "GB 4053.2-2009 · 钢斜梯扶手配置、栏杆高度与集中载荷"
+      }
+    ]
+  }
+}

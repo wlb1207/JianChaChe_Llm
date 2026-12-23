@@ -1,0 +1,3761 @@
+{
+  "schema_version": "P35.sensitivity.1",
+  "engineering_release": false,
+  "cloud_calls": 0,
+  "storage": "E_ONLY_NO_SUBMIT",
+  "run_root": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223",
+  "source_sha256": {
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3.py": "e6f9b3ea88016562f0ac1795b8e8138a5a757e7c777579357d47559ac04344ab",
+    "ThesisExperiments/Ch5_CrossSectionDesign/clean_pigp_v3_dataset.csv": "90b428a550fecea827d89870667275f92c0b6b8f690387b08713c4fd1097579f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_clean_dataset.csv": "1c7a5a99debc02eb15f4c3d4efd4c392dfc727b6aa2f27ae7b8c309bcdcf8e15",
+    "ThesisExperiments/Ch5_CrossSectionDesign/pigp_legacy_217_audit.csv": "05189bc9576d3a75f0640868a597ee4a429409c599a11d3458390d711c5f7d70",
+    "ThesisExperiments/Ch5_CrossSectionDesign/design_space_contract.json": "ffcfefea65db578c08747a868c9a9c6a0bdfd377dccd31f8ad0aa7af27d1375f",
+    "ThesisExperiments/Ch5_CrossSectionDesign/cross_layout_pigp.py": "87d517a8564ed1a5bb12853df21cd94696f8841381bb93c34a80396831ba7237",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_cases.py": "15b8b6d00e6b8e98bbd89b21f6a096c23dc924975ec47b73a88ce3e175e3b4b3",
+    "ThesisExperiments/Ch5_CrossSectionDesign/build_parametric_apdl.py": "e400861a7562a970516f862e64d063a9ac4243e1a594bbc3b3e933c891b5812a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_cases.py": "c6f0089bd26d92c036a9aaf29289ecffd60c9cb48b60fe79b6b4bb09289aa32a",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave4c_dataset_builder.py": "ddf09494fa8690e7a2d1dcc329e97750bb3473fe206298fc1253b79cad2ee910",
+    "docs/wave3c_evidence.json": "8a5acddbb20154cf0128cf7ebe6e96b21d7dcb8dfcbfc5f5ce3264899fd11008",
+    "docs/wave4a_evidence.json": "f84a7253e5735a2ec2c5f020ee1ae324a1ce593ca8572c11ea42f4be23d318d1",
+    "docs/wave4b_kb_evidence.json": "7f0ef692869aaa7be1eddd3507e61749d2748568386e269fc9b6783bfebd3de2",
+    "docs/wave4c_evidence.json": "8736a1eba250c298e1fd31dd8b4bed3f1af46e8c0c58fbb55ccabb07c4f2c56f",
+    "docs/physics_convention_lock.json": "b152010cac4c20a4a1a2f7c9c03ef48548431c9c281042cb38eda20ac0b8488c",
+    "docs/physics_convention_lock.md": "5dae4d305f34a00d983b76e2684618f017d13e447e063b89ff1e2db7d2b319a7",
+    "ThesisExperiments/Ch5_CrossSectionDesign/run_p35_sensitivity_audit.py": "740f96ea35a194ad90b435398579f386ba6a92a4b9cd1b03e8891ac5a65e5993",
+    "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e",
+    "ThesisExperiments/Ch5_CrossSectionDesign/wave3a_evidence.py": "4763ea1167c5e9833f8a14350f034c566f5602a4ac367d3b2c3b37fb9af392f4",
+    "ThesisExperiments/Ch5_CrossSectionDesign/pigp_calibrated_v4.py": "f4912150f54b9b90e0e6e4cd927a5ad88390286202957b5b0f3fece43b3253d1",
+    "ThesisExperiments/Ch5_CrossSectionDesign/dynamic_case_registry.py": "0407c0391e34249ddd6f5849f07bbf4a45d2bd1d8ddd972650c985a37557fc05",
+    "ThesisExperiments/Ch5_CrossSectionDesign/fea_post_audit.py": "46148bcf953ecfba6bd7010dd306d3559a4395d9fadfba161856ef2268c2f513",
+    "docs/wave5_step1_pigp_v4_evidence.json": "9d03c0c0fdc0bf3e040453d77917f04db4e0514bef465ac00a5a4f247f34b125"
+  },
+  "selection": {
+    "population": 56,
+    "drifting_pcg": 42,
+    "materials": {
+      "6061-T6": 4,
+      "Q355B": 35,
+      "Q460C": 3
+    },
+    "ranking": "peak_usum_mm DESC, case_id ASC",
+    "strata": [
+      "Q355B",
+      "non-Q355B",
+      "MPP D_4x7"
+    ]
+  },
+  "step_map": {
+    "LC1": 1,
+    "LC2": 2,
+    "LC3": 3,
+    "LC4": 4,
+    "LC5": 5,
+    "LC6": 6,
+    "LC7_P35": 7,
+    "LC7_P17": 8,
+    "LC8": 9,
+    "LC9": 10,
+    "LC10": 11
+  },
+  "target_order": [
+    "mass_kg",
+    "lc2_beam_uymin_mm",
+    "lc2_global_uymin_mm",
+    "lc2_peak_stress_mpa",
+    "lc5_uytip_mm",
+    "governing_down_mm",
+    "combo_b_peak_mpa"
+  ],
+  "extractor": "run_step1_pigp_v4.check_metrics / wave3a_evidence._target_values",
+  "response_decimal_places": 4,
+  "relative_pct": "100*abs(after-before)/abs(before), null if before=0",
+  "historical_runs": 3,
+  "patched_runs": 3,
+  "cases": [
+    {
+      "case_id": "clean40_sec_70x70x6",
+      "source": "E:\\ANSYS_APDL_Workspace\\runs\\wave3_3a_clean_20261220\\clean40_sec_70x70x6",
+      "patched_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\clean40_sec_70x70x6",
+      "material": "Q355B",
+      "n1": 4,
+      "n2": 5,
+      "section_mm": [
+        70.0,
+        70.0,
+        6.0
+      ],
+      "patch": {
+        "inserted_line": 3048,
+        "inserted_text": "CMSEL,S,ND_BM_MID",
+        "following_line": "NSEL,R,LOC,Z,1250.0,1330.0",
+        "inserted_lines": 1,
+        "deleted_lines": 0,
+        "added_bytes": 19,
+        "original_sha256": "fb55af820c29f9f9f656f743177d0bc5d120f66b8e94036557901080534a586b",
+        "patched_sha256": "332cb49dfadcf327e2fdb1cfe7f8dcb826af35df042a2816a703737a0af1bb82"
+      },
+      "original_sha256": {
+        "adaptive_body_extremes.tsv": "de188510d4ede0176e9fccfcbf9f08183f8b14fe2913917f4f3bffb4a5d11d58",
+        "analysis.json": "ab05938f1a66cdd97582a831d06af933bfe4faae5268d357ee87fa27e5c67f82",
+        "apdl_audit.json": "de8761c3f034ebcaae0b8f532354286397f79b79eb087feda551c558ccccefe5",
+        "archive_receipt.json": "bedf5c8c607bc4ffd94d4020126bedd05e41633156cd6eee197ed7fa899ad0f1",
+        "case.err": "7888dcb290df3820520d9bba1580215cc2a04e57218cc844f69af4916518bc3b",
+        "case.mac": "fb55af820c29f9f9f656f743177d0bc5d120f66b8e94036557901080534a586b",
+        "case.out": "64951a1811188b9ba23dc87a852ea7574639ed6784b1afb8fc587457fd8272a5",
+        "case.rst": "8a5c8c7676a9f5899347267a6aedd87f7e77baae691c563222c1651838f018b7",
+        "design.json": "9b96de715d3bab7808938cefd5ec5509ae0d34ad2412df0924d9f59779861aa3",
+        "metrics.csv": "9f059f6ff908bdd73488b3339be1aa3016b3d97230e896b45b3080f1e4e3a1c1",
+        "p16_uy.csv": "cbba859279477b96719b1dd055bb36baeb688e001c6a22644d02427f77ed0e0e",
+        "roof.csv": "c33e71dfda8a1fad37f00f2ee8990ef5907614549344879c4c2c2de88bef3a54",
+        "stair_nodes.csv": "3536115d0f5135f24f5586012cbd6035f2c8da424bafa47dd4a516560bd97e25",
+        "summary.json": "4379fe5fcc018aa3c9727e5427dac8818c55bc0d1c0473fe616b9561faa2fd76",
+        "wind_faces.csv": "916ef7ced08353d2a4bd1cda2d4d5203bb5542f4a7482c3d84caef3b33cd37a9",
+        "registration.json": "70049856e50c7dc3e8ee28d46a25c97ddac3ab1f941773fe0422d64a515c0a67"
+      },
+      "patched_sha256": {
+        "case.original.mac": "fb55af820c29f9f9f656f743177d0bc5d120f66b8e94036557901080534a586b",
+        "design.json": "9b96de715d3bab7808938cefd5ec5509ae0d34ad2412df0924d9f59779861aa3",
+        "analysis.json": "ab05938f1a66cdd97582a831d06af933bfe4faae5268d357ee87fa27e5c67f82",
+        "adaptive_body_extremes.tsv": "de188510d4ede0176e9fccfcbf9f08183f8b14fe2913917f4f3bffb4a5d11d58",
+        "case.mac": "332cb49dfadcf327e2fdb1cfe7f8dcb826af35df042a2816a703737a0af1bb82",
+        "runner.json": "ca9a68d0143b140d353d9e79181089dca847b54817eeac344cf412fc8bcd24f1",
+        "case.out": "6bb4d3c7c0c6296ace6e80d48ecd5db2c095f798844784aa25baaf04c96e3bbe",
+        "case.err": "7ca1d89fb4bd3a0570f604197d5fb760222dfe49ec3f843f85e666080a53041b",
+        "case.rst": "08aefc920ce132b0d82510fbc132da1f7dbacff0810ac50da6b384ec9e9b2e77",
+        "metrics.csv": "452ea38e0a2a56644b3668494735d1bdcf7f57a7f4b39c4060c676372f326a1b",
+        "roof.csv": "c33e71dfda8a1fad37f00f2ee8990ef5907614549344879c4c2c2de88bef3a54",
+        "p16_uy.csv": "5378b28c90f40fbce8480feb823c0aee42402b53d2c26bcd15834243ae121973",
+        "wind_faces.csv": "916ef7ced08353d2a4bd1cda2d4d5203bb5542f4a7482c3d84caef3b33cd37a9",
+        "stair_nodes.csv": "3536115d0f5135f24f5586012cbd6035f2c8da424bafa47dd4a516560bd97e25"
+      },
+      "capture_sha256": "f9921be9e9590da6cf8d097f1e61edfa79ab50b25b73f37a4cba65c050b27279",
+      "runner": {
+        "ok": true,
+        "exit_code": 0,
+        "elapsed_seconds": 193.697,
+        "executable": "E:\\ANSYS18\\ANSYS18.0\\Ansys18\\ANSYS Inc\\v180\\ANSYS\\bin\\winx64\\ANSYS180.exe",
+        "version_tag": "v180",
+        "script_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\clean40_sec_70x70x6\\case.mac",
+        "workdir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\clean40_sec_70x70x6",
+        "tmp_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\clean40_sec_70x70x6\\_tmp",
+        "jobname": "case",
+        "out_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\clean40_sec_70x70x6\\case.out",
+        "launcher_exit": 0,
+        "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+        "launcher_sha256": "0108f5b550dd1a60aeacfc48ac630899b195dba7fa077a2b3d53220ead1bdf0f",
+        "error_count": 0,
+        "warning_count": 0
+      },
+      "before": {
+        "NBM1": 1074,
+        "NBM2": 0,
+        "NLOC1": 5656,
+        "NLOC2": 5752,
+        "second_candidates": 0,
+        "reselected_candidate": 1139,
+        "first_db_ux": {
+          "slave": 5656,
+          "master": 1074,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9200892
+        },
+        "second_db_ux": {
+          "slave": 5752,
+          "master": 1139,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 0,
+          "db_record_offset": null
+        },
+        "cerig_created": false,
+        "second_max_abs_ux_gap_mm": 36773.66389370512,
+        "max_rst_including_internal_mm": 124436.52476738568,
+        "max_USUM_mm": 124436.5248,
+        "peak_step": "LC8",
+        "lc2_global_usum_mm": 9052.2177,
+        "p35_peak_mm": 124436.52476738568,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 28918.5884,
+            "rst_global_usum_mm": 28918.588418663167,
+            "rst_including_internal_mm": 28918.588418663167,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 28918.588418663167,
+            "p35_max_abs_uy_mm": 3.714928392995145,
+            "yaw_coefficient": -6.947987855298356,
+            "first_ux_gap_mm": 8.326672684688674e-17,
+            "first_uz_gap_mm": -3.469446951953614e-18,
+            "second_ux_gap_mm": -8546.03093904345
+          },
+          "LC2": {
+            "global_usum_mm": 9052.2177,
+            "rst_global_usum_mm": 9052.217664985317,
+            "rst_including_internal_mm": 9052.217664985317,
+            "rst_all_peak_node": 4712,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 9052.217664985317,
+            "p35_max_abs_uy_mm": 7.233301645140722,
+            "yaw_coefficient": 2.174860106463034,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 2675.188474002164
+          },
+          "LC3": {
+            "global_usum_mm": 99351.7394,
+            "rst_global_usum_mm": 99351.73940944293,
+            "rst_including_internal_mm": 99351.73940944293,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 99351.73940944293,
+            "p35_max_abs_uy_mm": 4.090630332465178,
+            "yaw_coefficient": -23.870328507548773,
+            "first_ux_gap_mm": 1.1102230246251565e-16,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -29360.516006043665
+          },
+          "LC4": {
+            "global_usum_mm": 10463.7408,
+            "rst_global_usum_mm": 10463.7407871012,
+            "rst_including_internal_mm": 10463.7407871012,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 10463.7407871012,
+            "p35_max_abs_uy_mm": 4.466332075810434,
+            "yaw_coefficient": -2.513996706614873,
+            "first_ux_gap_mm": -5.551115123125783e-17,
+            "first_uz_gap_mm": 1.0408340855860843e-17,
+            "second_ux_gap_mm": -3092.233955429117
+          },
+          "LC5": {
+            "global_usum_mm": 3370.1507,
+            "rst_global_usum_mm": 3370.1506695340254,
+            "rst_including_internal_mm": 3370.1506695340254,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 3370.1506695340254,
+            "p35_max_abs_uy_mm": 1.5046473374591482,
+            "yaw_coefficient": -0.8096974009830953,
+            "first_ux_gap_mm": 6.938893903907228e-18,
+            "first_uz_gap_mm": 3.469446951953614e-18,
+            "second_ux_gap_mm": -995.9520614578026
+          },
+          "LC6": {
+            "global_usum_mm": 3693.1541,
+            "rst_global_usum_mm": 3693.154097749728,
+            "rst_including_internal_mm": 3693.154097749728,
+            "rst_all_peak_node": 4712,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 3693.154097749728,
+            "p35_max_abs_uy_mm": 2.217167312930819,
+            "yaw_coefficient": -0.8873006757145385,
+            "first_ux_gap_mm": 2.0816681711721685e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -1091.3614499600326
+          },
+          "LC7_P35": {
+            "global_usum_mm": 4291.0524,
+            "rst_global_usum_mm": 4291.052420738298,
+            "rst_including_internal_mm": 4291.052420738298,
+            "rst_all_peak_node": 4712,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 4291.052420738298,
+            "p35_max_abs_uy_mm": 9.422059079376092,
+            "yaw_coefficient": -1.0309488141975198,
+            "first_ux_gap_mm": 8.326672684688674e-17,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -1268.0497724946108
+          },
+          "LC7_P17": {
+            "global_usum_mm": 16698.588,
+            "rst_global_usum_mm": 16698.58795798371,
+            "rst_including_internal_mm": 16698.58795798371,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 16698.58795798371,
+            "p35_max_abs_uy_mm": 3.104978864743854,
+            "yaw_coefficient": 4.012038267894016,
+            "first_ux_gap_mm": -2.7755575615628914e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 4934.829086982082
+          },
+          "LC8": {
+            "global_usum_mm": 124436.5248,
+            "rst_global_usum_mm": 124436.52476738568,
+            "rst_including_internal_mm": 124436.52476738568,
+            "rst_all_peak_node": 6953,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 124436.52476738568,
+            "p35_max_abs_uy_mm": 7.211212477476335,
+            "yaw_coefficient": -29.897264972951675,
+            "first_ux_gap_mm": 3.469446951953614e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -36773.66389370512
+          },
+          "LC9": {
+            "global_usum_mm": 4837.1549,
+            "rst_global_usum_mm": 4837.154872815909,
+            "rst_including_internal_mm": 4837.154872815909,
+            "rst_all_peak_node": 4712,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 4837.154872815909,
+            "p35_max_abs_uy_mm": 6.867528349245503,
+            "yaw_coefficient": -1.1620726747146932,
+            "first_ux_gap_mm": -3.7470027081099033e-16,
+            "first_uz_gap_mm": 1.3877787807814457e-17,
+            "second_ux_gap_mm": -1429.333133342563
+          },
+          "LC10": {
+            "global_usum_mm": 55949.1142,
+            "rst_global_usum_mm": 55949.11424257165,
+            "rst_including_internal_mm": 55949.11424257165,
+            "rst_all_peak_node": 4712,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 55949.11424257165,
+            "p35_max_abs_uy_mm": 6.8748535256012895,
+            "yaw_coefficient": -13.442333783081466,
+            "first_ux_gap_mm": -2.42861286636753e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -16534.1928168347
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 5659.2203,
+          "lc2_beam_uymin_mm": -24.5703,
+          "lc2_global_uymin_mm": -24.5703,
+          "lc2_peak_stress_mpa": 153.4201,
+          "lc5_uytip_mm": -2.8134,
+          "governing_down_mm": 24.5703,
+          "combo_b_peak_mpa": 153.4201
+        },
+        "truth": {
+          "mass_kg": 5659.2203,
+          "lc2_beam_uymin_mm": 24.5703,
+          "lc2_global_uymin_mm": 24.5703,
+          "lc2_peak_stress_mpa": 153.4201,
+          "lc5_uytip_mm": 2.8134,
+          "governing_down_mm": 24.5703,
+          "combo_b_peak_mpa": 153.4201
+        },
+        "max_force_error_n": 0.0032274204481836932,
+        "max_moment_error_nmm": 1.5705272143241018,
+        "max_abs_residual": [
+          0.0025567209740984254,
+          1.2014555977657437e-05,
+          0.0032274204481836932,
+          1.5595605736598372,
+          1.5705272143241018,
+          1.2847421765327454
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              0.0008886929499567486,
+              -9.953248081728816e-06,
+              -0.0012472539963255258,
+              -0.5995146934874356,
+              -0.5445536822080612,
+              -0.45391387934068916
+            ],
+            "incremental_residual": [
+              0.0012292407554923557,
+              -3.8183279684744775e-06,
+              -0.0015564177825808656,
+              -0.7489022146910429,
+              -0.7549454320687801,
+              -0.6145056001842022
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394342,
+              0.0,
+              1.043081283569336e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              -0.0005499433682416566,
+              -1.021436764858663e-05,
+              0.0008903270390874241,
+              0.41873972676694393,
+              0.3432256595419858,
+              0.3432181477546692
+            ],
+            "incremental_residual": [
+              -0.00020939556270604953,
+              -4.079447535332292e-06,
+              0.0005811632527183974,
+              0.2693522050976753,
+              0.13283390968126696,
+              0.18262642621994019
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              2986.75,
+              10547314.717573754,
+              -1504.7034627946837,
+              87876807.99289523
+            ]
+          },
+          "LC3": {
+            "residual": [
+              0.0022161731685628183,
+              -9.685929398983717e-06,
+              0.0001951502133579197,
+              0.09355689957737923,
+              -1.360135464463383,
+              -1.0964688181338715
+            ],
+            "incremental_residual": [
+              0.0025567209740984254,
+              -3.5510092857293785e-06,
+              -0.00011401357289742009,
+              -0.055830621626228094,
+              -1.5705272143241018,
+              -1.2570605389773846
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.8507992928,
+              0.0,
+              1.1920928955078125e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              0.00038290236989269033,
+              -1.0692543582990766e-05,
+              0.0006795779111143929,
+              0.32412084797397256,
+              -0.23158661695197225,
+              -0.23192107374052284
+            ],
+            "incremental_residual": [
+              0.0007234501754282974,
+              -4.557623469736427e-06,
+              0.0003704141248590531,
+              0.17473332677036524,
+              -0.4419783668126911,
+              -0.3925127945840359
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.4209591513,
+              0.0,
+              1.564621925354004e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              9.431471698917449e-05,
+              -2.829445293173194e-06,
+              -0.00033554700064541976,
+              -0.16237939381971955,
+              -0.058181315660476685,
+              -0.04700942523777485
+            ],
+            "incremental_residual": [
+              9.431471698917449e-05,
+              -2.829445293173194e-06,
+              -0.00033554700064541976,
+              -0.16237939381971955,
+              -0.058181315660476685,
+              -0.04700942523777485
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394342,
+              0.0,
+              1.043081283569336e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              -0.00034054780553560704,
+              -6.134912837296724e-06,
+              0.0003091637862553398,
+              0.149387521087192,
+              0.21039174986071885,
+              0.16059172084351303
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              -0.0001411558987456374,
+              -6.662063242401928e-06,
+              -0.001332703689513437,
+              -0.6415219093323685,
+              0.08787012239918113,
+              0.04733429383486509
+            ],
+            "incremental_residual": [
+              0.00019939190678996965,
+              -5.271504051052034e-07,
+              -0.0016418674757687768,
+              -0.7909094304100108,
+              -0.12252162746153772,
+              -0.11325742676854134
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8347500.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              -0.0002738550756475888,
+              -7.364295015577227e-06,
+              0.0016601816732872976,
+              0.799386802886147,
+              0.17085349652916193,
+              0.13524212315678596
+            ],
+            "incremental_residual": [
+              6.669272988801822e-05,
+              -1.2293821782805026e-06,
+              0.0013510178870319578,
+              0.6499992817894054,
+              -0.039538253331556916,
+              -0.02534959837794304
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              22768613.0
+            ]
+          },
+          "LC8": {
+            "residual": [
+              0.0017424088000552729,
+              -9.850613423623145e-06,
+              0.0011365900995770062,
+              0.5402411762624979,
+              -1.066080104354569,
+              -0.941524013876915
+            ],
+            "incremental_residual": [
+              0.00208295660559088,
+              -3.715693310368806e-06,
+              0.0008274263132079795,
+              0.3908536545932293,
+              -1.2764718542152877,
+              -1.102115735411644
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              2986.75,
+              10397314.717573758,
+              -1504.7034627946837,
+              -87876807.99289502
+            ]
+          },
+          "LC9": {
+            "residual": [
+              -0.00035453125747153535,
+              -1.2014555977657437e-05,
+              -0.00010358006466049119,
+              -0.047684356570243835,
+              0.2262823033247514,
+              0.271823450922966
+            ],
+            "incremental_residual": [
+              -1.3983451935928315e-05,
+              -5.879635864403099e-06,
+              -0.00041274385102951783,
+              -0.19707187730818987,
+              0.015890553464032564,
+              0.111231729388237
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -2986.75,
+              -7374446.156294894,
+              1504.7034627973203,
+              87876807.99289523
+            ]
+          },
+          "LC10": {
+            "residual": [
+              0.0006604246191272978,
+              -1.1491778423078358e-05,
+              0.003123840383523202,
+              1.5118762170895934,
+              -0.4081548792441936,
+              -0.4391638934612274
+            ],
+            "incremental_residual": [
+              0.0010009724246629048,
+              -5.35685830982402e-06,
+              0.0028146765971541754,
+              1.3624886963516474,
+              -0.6185466291049124,
+              -0.5997556149959564
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -2986.75,
+              -7524446.1562948935,
+              1504.7034627973203,
+              -87876807.99289502
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.608325957633497e-05,
+        "combination_steps_mpa": {
+          "LC2": 153.4201,
+          "LC8": 152.0223,
+          "LC9": 145.6205,
+          "LC10": 145.2637
+        },
+        "actual_combination_b_mpa": 153.4201,
+        "actual_combination_down_mm": 24.8864,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 5659.220252991111,
+          "lc2_beam_uymin_mm": -24.57030170406396,
+          "lc2_global_uymin_mm": -24.57030170406396,
+          "lc2_peak_stress_mpa": 153.42008256912231,
+          "lc5_uytip_mm": -2.813393305239104,
+          "governing_down_mm": 24.57030170406396,
+          "combo_b_peak_mpa": 153.42008256912231
+        },
+        "db_sha256": "f33a91a3149b9f4f0a9fdfdb9f76a0ee93feb3e28e244afe1f0bc47169e24084"
+      },
+      "after": {
+        "NBM1": 1074,
+        "NBM2": 1139,
+        "NLOC1": 5656,
+        "NLOC2": 5752,
+        "second_candidates": 65,
+        "reselected_candidate": 1139,
+        "first_db_ux": {
+          "slave": 5656,
+          "master": 1074,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9200956
+        },
+        "second_db_ux": {
+          "slave": 5752,
+          "master": 1139,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9201116
+        },
+        "cerig_created": true,
+        "second_max_abs_ux_gap_mm": 2.498001805406602e-16,
+        "max_rst_including_internal_mm": 40.42664092267847,
+        "max_USUM_mm": 40.4266,
+        "peak_step": "LC8",
+        "lc2_global_usum_mm": 39.7072,
+        "p35_peak_mm": 9.424441165781722,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 14.1635,
+            "rst_global_usum_mm": 14.163486119621169,
+            "rst_including_internal_mm": 14.163486119621169,
+            "rst_all_peak_node": 3032,
+            "p35_node": 4687,
+            "p35_max_usum_mm": 3.7234959186085455,
+            "p35_max_abs_uy_mm": 3.7149282646168706,
+            "yaw_coefficient": 4.778122433566605e-06,
+            "first_ux_gap_mm": 1.5265566588595902e-16,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -4.163336342344337e-17
+          },
+          "LC2": {
+            "global_usum_mm": 39.7072,
+            "rst_global_usum_mm": 39.70724174496036,
+            "rst_including_internal_mm": 39.70724174496036,
+            "rst_all_peak_node": 3030,
+            "p35_node": 4712,
+            "p35_max_usum_mm": 7.335489890342158,
+            "p35_max_abs_uy_mm": 7.233301729522104,
+            "yaw_coefficient": -8.98724409492229e-05,
+            "first_ux_gap_mm": -3.7470027081099033e-16,
+            "first_uz_gap_mm": 2.7755575615628914e-17,
+            "second_ux_gap_mm": -6.938893903907228e-18
+          },
+          "LC3": {
+            "global_usum_mm": 15.2686,
+            "rst_global_usum_mm": 15.268589135820564,
+            "rst_including_internal_mm": 15.268589135820564,
+            "rst_all_peak_node": 3032,
+            "p35_node": 4687,
+            "p35_max_usum_mm": 4.099827208148982,
+            "p35_max_abs_uy_mm": 4.090630171505125,
+            "yaw_coefficient": 9.708665445417092e-06,
+            "first_ux_gap_mm": -8.326672684688674e-17,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -1.6653345369377348e-16
+          },
+          "LC4": {
+            "global_usum_mm": 16.3799,
+            "rst_global_usum_mm": 16.379879060157737,
+            "rst_including_internal_mm": 16.379879060157737,
+            "rst_all_peak_node": 3032,
+            "p35_node": 4687,
+            "p35_max_usum_mm": 4.4763560125436115,
+            "p35_max_abs_uy_mm": 4.4663320792100825,
+            "yaw_coefficient": 1.4639208467283825e-05,
+            "first_ux_gap_mm": -1.3877787807814457e-16,
+            "first_uz_gap_mm": -3.469446951953614e-18,
+            "second_ux_gap_mm": 1.1102230246251565e-16
+          },
+          "LC5": {
+            "global_usum_mm": 4.6292,
+            "rst_global_usum_mm": 4.629189451069182,
+            "rst_including_internal_mm": 4.629189451069182,
+            "rst_all_peak_node": 3030,
+            "p35_node": 4688,
+            "p35_max_usum_mm": 1.5117908165543674,
+            "p35_max_abs_uy_mm": 1.5046473138218104,
+            "yaw_coefficient": 1.9722172005135204e-05,
+            "first_ux_gap_mm": 1.3877787807814457e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 6.938893903907228e-18
+          },
+          "LC6": {
+            "global_usum_mm": 9.8465,
+            "rst_global_usum_mm": 9.846518622185265,
+            "rst_including_internal_mm": 9.846518622185265,
+            "rst_all_peak_node": 3032,
+            "p35_node": 4672,
+            "p35_max_usum_mm": 2.2268990894065963,
+            "p35_max_abs_uy_mm": 2.217167356513027,
+            "yaw_coefficient": -1.4944049577399636e-05,
+            "first_ux_gap_mm": -1.3877787807814457e-17,
+            "first_uz_gap_mm": 6.938893903907228e-18,
+            "second_ux_gap_mm": 2.7755575615628914e-17
+          },
+          "LC7_P35": {
+            "global_usum_mm": 9.7949,
+            "rst_global_usum_mm": 9.794880579011217,
+            "rst_including_internal_mm": 9.794880579011217,
+            "rst_all_peak_node": 3030,
+            "p35_node": 5130,
+            "p35_max_usum_mm": 9.424441165781722,
+            "p35_max_abs_uy_mm": 9.42205908591666,
+            "yaw_coefficient": -1.4039723210424922e-05,
+            "first_ux_gap_mm": -9.71445146547012e-17,
+            "first_uz_gap_mm": 6.938893903907228e-18,
+            "second_ux_gap_mm": 4.85722573273506e-17
+          },
+          "LC7_P17": {
+            "global_usum_mm": 14.6954,
+            "rst_global_usum_mm": 14.695412418035538,
+            "rst_including_internal_mm": 14.695412418035538,
+            "rst_all_peak_node": 3030,
+            "p35_node": 4672,
+            "p35_max_usum_mm": 3.133559358087728,
+            "p35_max_abs_uy_mm": 3.104978953825613,
+            "yaw_coefficient": -1.790048106249233e-05,
+            "first_ux_gap_mm": 9.020562075079397e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.5612511283791264e-16
+          },
+          "LC8": {
+            "global_usum_mm": 40.4266,
+            "rst_global_usum_mm": 40.42664092267847,
+            "rst_including_internal_mm": 40.42664092267847,
+            "rst_all_peak_node": 3032,
+            "p35_node": 6953,
+            "p35_max_usum_mm": 7.241283892066152,
+            "p35_max_abs_uy_mm": 7.2112124956417425,
+            "yaw_coefficient": 2.2745376080451073e-05,
+            "first_ux_gap_mm": 2.0816681711721685e-17,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -2.498001805406602e-16
+          },
+          "LC9": {
+            "global_usum_mm": 34.1589,
+            "rst_global_usum_mm": 34.15894312386793,
+            "rst_including_internal_mm": 34.15894312386793,
+            "rst_all_peak_node": 3030,
+            "p35_node": 4650,
+            "p35_max_usum_mm": 6.9634301784448,
+            "p35_max_abs_uy_mm": 6.867528388414918,
+            "yaw_coefficient": -1.3216698902834209e-05,
+            "first_ux_gap_mm": -4.163336342344337e-17,
+            "first_uz_gap_mm": 2.7755575615628914e-17,
+            "second_ux_gap_mm": 1.3183898417423734e-16
+          },
+          "LC10": {
+            "global_usum_mm": 34.9523,
+            "rst_global_usum_mm": 34.95229065834863,
+            "rst_including_internal_mm": 34.95229065834863,
+            "rst_all_peak_node": 3032,
+            "p35_node": 6906,
+            "p35_max_usum_mm": 6.955443351847976,
+            "p35_max_abs_uy_mm": 6.874853561874088,
+            "yaw_coefficient": 9.940111827685832e-05,
+            "first_ux_gap_mm": 5.898059818321144e-17,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -1.6653345369377348e-16
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 5659.2203,
+          "lc2_beam_uymin_mm": -24.5703,
+          "lc2_global_uymin_mm": -24.5703,
+          "lc2_peak_stress_mpa": 153.4201,
+          "lc5_uytip_mm": -2.8134,
+          "governing_down_mm": 24.5703,
+          "combo_b_peak_mpa": 153.4201
+        },
+        "truth": {
+          "mass_kg": 5659.2203,
+          "lc2_beam_uymin_mm": 24.5703,
+          "lc2_global_uymin_mm": 24.5703,
+          "lc2_peak_stress_mpa": 153.4201,
+          "lc5_uytip_mm": 2.8134,
+          "governing_down_mm": 24.5703,
+          "combo_b_peak_mpa": 153.4201
+        },
+        "max_force_error_n": 1.2404067092575133e-05,
+        "max_moment_error_nmm": 0.19810014963150024,
+        "max_abs_residual": [
+          1.0577776265563443e-05,
+          1.2404067092575133e-05,
+          2.1596060832962394e-06,
+          0.01524214819073677,
+          0.013347923391847871,
+          0.19810014963150024
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              1.6128688002936542e-06,
+              -1.0531643056310713e-05,
+              -7.481048669433221e-08,
+              -0.0012659360654652119,
+              0.0015578814782202244,
+              -0.030620385652582627
+            ],
+            "incremental_residual": [
+              3.4160620998591185e-08,
+              -4.76346758659929e-06,
+              -2.128948608515202e-07,
+              -0.0014047771692276,
+              0.000930732348933816,
+              -0.014433573931455612
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394342,
+              0.0,
+              1.043081283569336e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              6.9595989771187305e-06,
+              -7.347844075411558e-06,
+              -8.009324119484518e-07,
+              -0.008551696315407753,
+              0.00844155691584092,
+              0.06376145780086517
+            ],
+            "incremental_residual": [
+              5.3808907978236675e-06,
+              -1.5796686057001352e-06,
+              -9.390168997924775e-07,
+              -0.008690537884831429,
+              0.007814407786554511,
+              0.07994827628135681
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              2986.75,
+              10547314.717573754,
+              -1504.7034627946837,
+              87876807.99289523
+            ]
+          },
+          "LC3": {
+            "residual": [
+              1.7471393221057951e-06,
+              -8.862290997058153e-06,
+              -3.469510829745559e-07,
+              -0.003728684037923813,
+              0.0011397791095077991,
+              -0.021006312912504654
+            ],
+            "incremental_residual": [
+              1.6843114281073213e-07,
+              -3.0941155273467302e-06,
+              -4.850354571317439e-07,
+              -0.003867525141686201,
+              0.0005126299802213907,
+              -0.00481950119137764
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.8507992928,
+              0.0,
+              1.1920928955078125e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              2.335546014364809e-06,
+              -1.210033951792866e-05,
+              -5.738402251154184e-07,
+              -0.002920010592788458,
+              0.004372120834887028,
+              -0.04296445543150185
+            ],
+            "incremental_residual": [
+              7.568378350697458e-07,
+              -6.332164048217237e-06,
+              -7.119245992726064e-07,
+              -0.003058851696550846,
+              0.0037449717056006193,
+              -0.026777643710374832
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.4209591513,
+              0.0,
+              1.564621925354004e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              6.979607860557735e-07,
+              -2.5816698325797915e-06,
+              -2.2791181208958733e-07,
+              -0.0010289251804351807,
+              0.001555704278871417,
+              -0.006236633285880089
+            ],
+            "incremental_residual": [
+              6.979607860557735e-07,
+              -2.5816698325797915e-06,
+              -2.2791181208958733e-07,
+              -0.0010289251804351807,
+              0.001555704278871417,
+              -0.006236633285880089
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394342,
+              0.0,
+              1.043081283569336e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              1.578708179295063e-06,
+              -5.768168193753809e-06,
+              1.38084374157188e-07,
+              0.0001388409873470664,
+              0.0006271491292864084,
+              -0.016186811721127015
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              7.96393578639254e-07,
+              -5.8770456234924495e-06,
+              8.193683243007399e-08,
+              -0.00016174005577340722,
+              2.0548701286315918e-05,
+              -0.020264425314962864
+            ],
+            "incremental_residual": [
+              -7.82314600655809e-07,
+              -1.0887742973864079e-07,
+              -5.6147541727114e-08,
+              -0.00030058103357077925,
+              -0.0006066004280000925,
+              -0.004077613353729248
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8347500.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              1.7612364899832755e-06,
+              -9.062823664862663e-06,
+              2.2358904061547946e-08,
+              -0.0009504539775662124,
+              0.0010809528175741434,
+              0.021462436765432358
+            ],
+            "incremental_residual": [
+              1.8252831068821251e-07,
+              -3.294655471108854e-06,
+              -1.1572547009564005e-07,
+              -0.0010892949744629732,
+              0.000453803688287735,
+              0.0376492477953434
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              22768613.0
+            ]
+          },
+          "LC8": {
+            "residual": [
+              -3.6181772884447128e-06,
+              -9.184834198094904e-06,
+              -1.109465301851742e-06,
+              -0.004780011251568794,
+              0.0032460132802043518,
+              -0.11085665225982666
+            ],
+            "incremental_residual": [
+              -5.196885467739776e-06,
+              -3.4166587283834815e-06,
+              -1.2475497896957677e-06,
+              -0.00491885282099247,
+              0.0026188641509179433,
+              -0.09466983377933502
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              2986.75,
+              10397314.717573758,
+              -1504.7034627946837,
+              -87876807.99289502
+            ]
+          },
+          "LC9": {
+            "residual": [
+              7.3108458309434354e-06,
+              -8.160830475389957e-06,
+              1.1310085028526373e-06,
+              0.0061776600778102875,
+              -0.004906366476006951,
+              0.07227534055709839
+            ],
+            "incremental_residual": [
+              5.732137651648372e-06,
+              -2.3926550056785345e-06,
+              9.929240150086116e-07,
+              0.0060388194397091866,
+              -0.00553351560529336,
+              0.08846215903759003
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -2986.75,
+              -7374446.156294894,
+              1504.7034627973203,
+              87876807.99289523
+            ]
+          },
+          "LC10": {
+            "residual": [
+              -3.0679402698297054e-06,
+              -1.2404067092575133e-05,
+              1.0501412361918483e-06,
+              0.010462136007845402,
+              -0.0022586624968425895,
+              -0.12582480907440186
+            ],
+            "incremental_residual": [
+              -4.646648449124768e-06,
+              -6.63589162286371e-06,
+              9.120567483478226e-07,
+              0.0103232953697443,
+              -0.002885811626128998,
+              -0.10963799059391022
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -2986.75,
+              -7524446.1562948935,
+              1504.7034627973203,
+              -87876807.99289502
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.727535247184278e-05,
+        "combination_steps_mpa": {
+          "LC2": 153.4201,
+          "LC8": 152.0223,
+          "LC9": 145.6205,
+          "LC10": 145.2637
+        },
+        "actual_combination_b_mpa": 153.4201,
+        "actual_combination_down_mm": 24.8864,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 5659.220252991111,
+          "lc2_beam_uymin_mm": -24.57030185973437,
+          "lc2_global_uymin_mm": -24.57030185973437,
+          "lc2_peak_stress_mpa": 153.42008066177368,
+          "lc5_uytip_mm": -2.813393336620095,
+          "governing_down_mm": 24.57030185973437,
+          "combo_b_peak_mpa": 153.42008066177368
+        },
+        "db_sha256": "3e37dfa747604fa9db6ba6a8221d74baeb586a3f3de312aaa3cac1d2d7dd7449"
+      },
+      "peak_reduction_pct": 99.9675122717667,
+      "responses": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 5659.2203,
+          "after": 5659.2203,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -24.5703,
+          "after": -24.5703,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -24.5703,
+          "after": -24.5703,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 153.4201,
+          "after": 153.4201,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -2.8134,
+          "after": -2.8134,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 24.5703,
+          "after": 24.5703,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 153.4201,
+          "after": 153.4201,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        }
+      },
+      "unrounded_rst_check": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 5659.220252991111,
+          "after": 5659.220252991111,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -24.57030170406396,
+          "after": -24.57030185973437,
+          "delta": -1.5567040989594716e-07,
+          "abs_delta": 1.5567040989594716e-07,
+          "relative_pct": 6.335714219992629e-07
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -24.57030170406396,
+          "after": -24.57030185973437,
+          "delta": -1.5567040989594716e-07,
+          "abs_delta": 1.5567040989594716e-07,
+          "relative_pct": 6.335714219992629e-07
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 153.42008256912231,
+          "after": 153.42008066177368,
+          "delta": -1.9073486328125e-06,
+          "abs_delta": 1.9073486328125e-06,
+          "relative_pct": 1.243219662558295e-06
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -2.813393305239104,
+          "after": -2.813393336620095,
+          "delta": -3.138099113897397e-08,
+          "abs_delta": 3.138099113897397e-08,
+          "relative_pct": 1.1154142963422944e-06
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 24.57030170406396,
+          "after": 24.57030185973437,
+          "delta": 1.5567040989594716e-07,
+          "abs_delta": 1.5567040989594716e-07,
+          "relative_pct": 6.335714219992629e-07
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 153.42008256912231,
+          "after": 153.42008066177368,
+          "delta": -1.9073486328125e-06,
+          "abs_delta": 1.9073486328125e-06,
+          "relative_pct": 1.243219662558295e-06
+        }
+      },
+      "engineering_release": false
+    },
+    {
+      "case_id": "w4c_al_4x6_100x100x6",
+      "source": "E:\\ANSYS_APDL_Workspace\\runs\\wave4_4c_clean_20261222\\w4c_al_4x6_100x100x6",
+      "patched_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\w4c_al_4x6_100x100x6",
+      "material": "6061-T6",
+      "n1": 4,
+      "n2": 6,
+      "section_mm": [
+        100.0,
+        100.0,
+        6.0
+      ],
+      "patch": {
+        "inserted_line": 3323,
+        "inserted_text": "CMSEL,S,ND_BM_MID",
+        "following_line": "NSEL,R,LOC,Z,1250.0,1330.0",
+        "inserted_lines": 1,
+        "deleted_lines": 0,
+        "added_bytes": 19,
+        "original_sha256": "e17cbe5003747bfc5320cb871d633fa7f97dc73f66b003334a8fdf3b8ac7b69c",
+        "patched_sha256": "52787a7f4e549ae6dab4c333605842cad325e720ea8e1f3e1794c86f3da247ec"
+      },
+      "original_sha256": {
+        "adaptive_body_extremes.tsv": "7465c7f297bba6a0c058816d1dc7baeeb4288aa7cbfbbfa9a9857ba5cb28c60f",
+        "analysis.json": "ab05938f1a66cdd97582a831d06af933bfe4faae5268d357ee87fa27e5c67f82",
+        "apdl_audit.json": "5089a87ee0a9d74a26339d09fe112444b8bc5dd01da8057262f83510e2392473",
+        "archive_receipt.json": "bedf5c8c607bc4ffd94d4020126bedd05e41633156cd6eee197ed7fa899ad0f1",
+        "case.err": "545e34e265e3fd39d117b33f112f3a420a7759a1cc6fa2f8994117a8bfd9bb70",
+        "case.mac": "e17cbe5003747bfc5320cb871d633fa7f97dc73f66b003334a8fdf3b8ac7b69c",
+        "case.out": "e396a8cccfdd113a287d276e15a19d924b468326801c82c8f4e977dc4a424f62",
+        "case.rst": "b9eea11dce9394af966ab55395c23b3f4df4553cd746e30535dab8916a93a8ac",
+        "design.json": "8a16531dc980446d0f3bcabf632e3c71071526c8220116e981b238a15e9c9612",
+        "metrics.csv": "976156acf06a58fb980f2a0ec56265d4c75fda68e2990252708110d162093b3c",
+        "p16_uy.csv": "31bdd1a1749665ff943ae682c9f05410bf66c2ac19abdd7529b7cd832994a8fd",
+        "roof.csv": "5d291b2760bc2bb8ea453abf9d1e25540a5ee7754f7574650e19be3d8c6a2279",
+        "stair_nodes.csv": "b2e9d1371955b1095261f6c7d3a842c9de884757bfb3510a70339ae8a1820704",
+        "summary.json": "42de57840b503ae7ece042d9e280fe8853fb2198dc1d7fe18d2af9a3525620cd",
+        "wind_faces.csv": "eda3af6902931c91e340b1a8cc0f825791e6cff16d1556dcf91d82ff06f009e9",
+        "registration.json": "7cd84ed1607c47d0b2b276106bc42855553f50d92625eda98f77982df1f5f641"
+      },
+      "patched_sha256": {
+        "case.original.mac": "e17cbe5003747bfc5320cb871d633fa7f97dc73f66b003334a8fdf3b8ac7b69c",
+        "design.json": "8a16531dc980446d0f3bcabf632e3c71071526c8220116e981b238a15e9c9612",
+        "analysis.json": "ab05938f1a66cdd97582a831d06af933bfe4faae5268d357ee87fa27e5c67f82",
+        "adaptive_body_extremes.tsv": "7465c7f297bba6a0c058816d1dc7baeeb4288aa7cbfbbfa9a9857ba5cb28c60f",
+        "case.mac": "52787a7f4e549ae6dab4c333605842cad325e720ea8e1f3e1794c86f3da247ec",
+        "runner.json": "2508e53409c87da716ea9ae2a8d51b47ba2ddd9654349cece3c4bf9f01de9998",
+        "case.out": "9012f9e7a49305f394f18ffe98fbf403c7b14cb828e0274af3f820f28c2b764f",
+        "case.err": "90d30bd021aff700f6415a10f80e2383fd4898cf8d0d6f46c0ed357bfa2369a7",
+        "case.rst": "c88dee74c6946c793c7f5b4880d2677cc3b6948a58ca9153b7d3cd5039829d44",
+        "metrics.csv": "23ef1f57b00ee0b992b842426c632be83dc311e25d18eb382487c9652c466926",
+        "roof.csv": "5d291b2760bc2bb8ea453abf9d1e25540a5ee7754f7574650e19be3d8c6a2279",
+        "p16_uy.csv": "a6eb0af9898995099b6b83122d4448be6b54d563a436d32fbe73fb67dfe7fcb9",
+        "wind_faces.csv": "eda3af6902931c91e340b1a8cc0f825791e6cff16d1556dcf91d82ff06f009e9",
+        "stair_nodes.csv": "b2e9d1371955b1095261f6c7d3a842c9de884757bfb3510a70339ae8a1820704"
+      },
+      "capture_sha256": "b0f33dc5dadec71d347e3e64dd0ac6432b6b01fbbcf958eac47d28a96a00f3f7",
+      "runner": {
+        "ok": true,
+        "exit_code": 0,
+        "elapsed_seconds": 175.641,
+        "executable": "E:\\ANSYS18\\ANSYS18.0\\Ansys18\\ANSYS Inc\\v180\\ANSYS\\bin\\winx64\\ANSYS180.exe",
+        "version_tag": "v180",
+        "script_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\w4c_al_4x6_100x100x6\\case.mac",
+        "workdir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\w4c_al_4x6_100x100x6",
+        "tmp_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\w4c_al_4x6_100x100x6\\_tmp",
+        "jobname": "case",
+        "out_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\w4c_al_4x6_100x100x6\\case.out",
+        "launcher_exit": 0,
+        "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+        "launcher_sha256": "0108f5b550dd1a60aeacfc48ac630899b195dba7fa077a2b3d53220ead1bdf0f",
+        "error_count": 0,
+        "warning_count": 0
+      },
+      "before": {
+        "NBM1": 1284,
+        "NBM2": 0,
+        "NLOC1": 6040,
+        "NLOC2": 6136,
+        "second_candidates": 0,
+        "reselected_candidate": 1349,
+        "first_db_ux": {
+          "slave": 6040,
+          "master": 1284,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9944248
+        },
+        "second_db_ux": {
+          "slave": 6136,
+          "master": 1349,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 0,
+          "db_record_offset": null
+        },
+        "cerig_created": false,
+        "second_max_abs_ux_gap_mm": 37450.751514334486,
+        "max_rst_including_internal_mm": 126726.94891729893,
+        "max_USUM_mm": 126726.9489,
+        "peak_step": "LC10",
+        "lc2_global_usum_mm": 359.5786,
+        "p35_peak_mm": 126726.94891729893,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 23395.3568,
+            "rst_global_usum_mm": 23395.35681513141,
+            "rst_including_internal_mm": 23395.35681513141,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 23395.35681513141,
+            "p35_max_abs_uy_mm": 7.44051251354282,
+            "yaw_coefficient": 5.621011525880817,
+            "first_ux_gap_mm": 8.326672684688674e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": 6913.756207469037
+          },
+          "LC2": {
+            "global_usum_mm": 359.5786,
+            "rst_global_usum_mm": 359.57856598983363,
+            "rst_including_internal_mm": 359.57856598983363,
+            "rst_all_peak_node": 7337,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 359.57856598983363,
+            "p35_max_abs_uy_mm": 17.35984702358128,
+            "yaw_coefficient": -0.08590175168302808,
+            "first_ux_gap_mm": -1.6653345369377348e-16,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -105.4968070676948
+          },
+          "LC3": {
+            "global_usum_mm": 9495.7583,
+            "rst_global_usum_mm": 9495.75832673776,
+            "rst_including_internal_mm": 9495.75832673776,
+            "rst_all_peak_node": 7337,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 9495.75832673776,
+            "p35_max_abs_uy_mm": 8.446498788731185,
+            "yaw_coefficient": -2.281397240904942,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -2806.2281916153142
+          },
+          "LC4": {
+            "global_usum_mm": 3690.0699,
+            "rst_global_usum_mm": 3690.0698895965124,
+            "rst_including_internal_mm": 3690.0698895965124,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 3690.0698895965124,
+            "p35_max_abs_uy_mm": 9.452485145984332,
+            "yaw_coefficient": 0.8865892691541609,
+            "first_ux_gap_mm": -1.1102230246251565e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1090.3736008394446
+          },
+          "LC5": {
+            "global_usum_mm": 20209.006,
+            "rst_global_usum_mm": 20209.005976141834,
+            "rst_including_internal_mm": 20209.005976141834,
+            "rst_all_peak_node": 7337,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 20209.005976141834,
+            "p35_max_abs_uy_mm": 4.023945291712143,
+            "yaw_coefficient": -4.855394230571956,
+            "first_ux_gap_mm": -1.3877787807814457e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -5972.221364808321
+          },
+          "LC6": {
+            "global_usum_mm": 9971.8247,
+            "rst_global_usum_mm": 9971.82470702067,
+            "rst_including_internal_mm": 9971.82470702067,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 9971.82470702067,
+            "p35_max_abs_uy_mm": 3.4207039930589196,
+            "yaw_coefficient": -2.395810583252209,
+            "first_ux_gap_mm": 4.85722573273506e-17,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -2946.848525936635
+          },
+          "LC7_P35": {
+            "global_usum_mm": 4283.8262,
+            "rst_global_usum_mm": 4283.826169354024,
+            "rst_including_internal_mm": 4283.826169354024,
+            "rst_all_peak_node": 7337,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 4283.826169354024,
+            "p35_max_abs_uy_mm": 10.711840121065055,
+            "yaw_coefficient": 1.029241358955727,
+            "first_ux_gap_mm": -9.020562075079397e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": 1265.961994606212
+          },
+          "LC7_P17": {
+            "global_usum_mm": 20904.3725,
+            "rst_global_usum_mm": 20904.372457937072,
+            "rst_including_internal_mm": 20904.372457937072,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 20904.372457937072,
+            "p35_max_abs_uy_mm": 5.706282281396408,
+            "yaw_coefficient": -5.022425850518749,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -6177.578835565536
+          },
+          "LC8": {
+            "global_usum_mm": 40475.6032,
+            "rst_global_usum_mm": 40475.603218625554,
+            "rst_including_internal_mm": 40475.603218625554,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 40475.603218625554,
+            "p35_max_abs_uy_mm": 17.368265760065988,
+            "yaw_coefficient": 9.724424141103512,
+            "first_ux_gap_mm": 1.734723475976807e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 11960.940671107464
+          },
+          "LC9": {
+            "global_usum_mm": 23786.3788,
+            "rst_global_usum_mm": 23786.378752283836,
+            "rst_including_internal_mm": 23786.378752283836,
+            "rst_all_peak_node": 7337,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 23786.378752283836,
+            "p35_max_abs_uy_mm": 16.895020214925395,
+            "yaw_coefficient": 5.7150904438583785,
+            "first_ux_gap_mm": 4.440892098500626e-16,
+            "first_uz_gap_mm": -2.7755575615628914e-17,
+            "second_ux_gap_mm": 7029.486383879007
+          },
+          "LC10": {
+            "global_usum_mm": 126726.9489,
+            "rst_global_usum_mm": 126726.94891729893,
+            "rst_including_internal_mm": 126726.94891729893,
+            "rst_all_peak_node": 5096,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 126726.94891729893,
+            "p35_max_abs_uy_mm": 16.89953456541422,
+            "yaw_coefficient": -30.44749047299529,
+            "first_ux_gap_mm": -1.1102230246251565e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -37450.751514334486
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 3202.9102,
+          "lc2_beam_uymin_mm": -68.5256,
+          "lc2_global_uymin_mm": -68.5256,
+          "lc2_peak_stress_mpa": 118.6132,
+          "lc5_uytip_mm": -7.7383,
+          "governing_down_mm": 68.5256,
+          "combo_b_peak_mpa": 118.6132
+        },
+        "truth": {
+          "mass_kg": 3202.9102,
+          "lc2_beam_uymin_mm": 68.5256,
+          "lc2_global_uymin_mm": 68.5256,
+          "lc2_peak_stress_mpa": 118.6132,
+          "lc5_uytip_mm": 7.7383,
+          "governing_down_mm": 68.5256,
+          "combo_b_peak_mpa": 118.6132
+        },
+        "max_force_error_n": 0.0031258838671419653,
+        "max_moment_error_nmm": 1.630303435609676,
+        "max_abs_residual": [
+          0.002564296140917577,
+          1.1609583452809602e-05,
+          0.0031258838671419653,
+          1.4275607615709305,
+          1.630303435609676,
+          1.510677546262741
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              -0.00033689804331515916,
+              -4.987043212167919e-06,
+              -0.0011655270236587967,
+              -0.554983586538583,
+              0.207845161203295,
+              0.16112400895508472
+            ],
+            "incremental_residual": [
+              -0.0005788540693174582,
+              -1.2973250704817474e-06,
+              -0.0010434643038479408,
+              -0.49734896374866366,
+              0.35745723894797266,
+              0.2806886322796345
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394235,
+              0.0,
+              -1.2665987014770508e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              -3.530021058395505e-05,
+              -6.191927241161466e-06,
+              -0.0005453044200294244,
+              -0.2183647472411394,
+              0.03264903103763572,
+              0.1411582976579666
+            ],
+            "incremental_residual": [
+              -0.0002772562365862541,
+              -2.5022090994752944e-06,
+              -0.00042324169999119476,
+              -0.1607301253825426,
+              0.18226110878231339,
+              0.26072292029857635
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3321.11,
+              12281383.075197004,
+              -1522.5452573125826,
+              98448171.49289528
+            ]
+          },
+          "LC3": {
+            "residual": [
+              0.0005839141522301361,
+              -6.0110032791271806e-06,
+              0.0018963879160764918,
+              0.919933314435184,
+              -0.3596611861139536,
+              -0.28052940660563763
+            ],
+            "incremental_residual": [
+              0.00034195812622783706,
+              -2.3212851374410093e-06,
+              0.0020184506358873477,
+              0.9775679372251034,
+              -0.21004910836927593,
+              -0.16096478328108788
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.8507992793,
+              0.0,
+              -1.6391277313232422e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              -2.077122189803049e-05,
+              -1.0570569429546595e-05,
+              0.0003192040667272522,
+              0.16402195626869798,
+              0.009917527437210083,
+              0.015206291587674059
+            ],
+            "incremental_residual": [
+              -0.00026272724790032953,
+              -6.880851287860423e-06,
+              0.00044126678653810814,
+              0.22165657905861735,
+              0.15952960518188775,
+              0.13477091491222382
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.420959135,
+              0.0,
+              -1.9371509552001953e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              0.00010350687080062926,
+              -3.993882273789495e-06,
+              0.0005832769867311072,
+              0.28677064925432205,
+              -0.06567718519363552,
+              -0.05053890496492386
+            ],
+            "incremental_residual": [
+              0.00010350687080062926,
+              -3.993882273789495e-06,
+              0.0005832769867311072,
+              0.28677064925432205,
+              -0.06567718519363552,
+              -0.05053890496492386
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394235,
+              0.0,
+              -1.2665987014770508e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              0.00024195602600229904,
+              -3.689714503707364e-06,
+              -0.00012206271981085592,
+              -0.057634622673504055,
+              -0.14961207774467766,
+              -0.11956462332454976
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              -0.00010462207137607038,
+              -3.300607204437256e-06,
+              -0.00042670499459518396,
+              -0.2039843726088293,
+              0.06388546561356634,
+              0.055907586589455605
+            ],
+            "incremental_residual": [
+              -0.0003465780973783694,
+              3.8911093724891543e-07,
+              -0.00030464227478432804,
+              -0.14634974992577554,
+              0.213497543358244,
+              0.17547220923006535
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8347500.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              0.00031798275449546054,
+              -4.114634066354483e-06,
+              -0.0006069375723427584,
+              -0.2917745233862661,
+              -0.19397801999002695,
+              -0.13676561042666435
+            ],
+            "incremental_residual": [
+              7.60267284931615e-05,
+              -4.2491592466831207e-07,
+              -0.00048487485253190243,
+              -0.23413990072231172,
+              -0.04436594224534929,
+              -0.01720098778605461
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              23116719.85
+            ]
+          },
+          "LC8": {
+            "residual": [
+              -0.00027204752041143365,
+              -7.887065294198692e-06,
+              -0.000377673958610103,
+              -0.13545294478535652,
+              0.13960869576612822,
+              0.006539061665534973
+            ],
+            "incremental_residual": [
+              -0.0005140035464137327,
+              -4.1973471525125206e-06,
+              -0.00025561123902662075,
+              -0.07781832292675972,
+              0.2892207735108059,
+              0.12610368430614471
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3321.11,
+              12131383.075197006,
+              -1522.5452573125826,
+              -98448171.49289553
+            ]
+          },
+          "LC9": {
+            "residual": [
+              -0.000803939692559652,
+              -4.477347829379141e-06,
+              0.001097826596833329,
+              0.49449543096125126,
+              0.5297516368109427,
+              0.5198857188224792
+            ],
+            "incremental_residual": [
+              -0.001045895718561951,
+              -7.8762968769297e-07,
+              0.0012198893168715585,
+              0.5521300528198481,
+              0.6793637145556204,
+              0.639450341463089
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3321.11,
+              -9108514.513918169,
+              1522.545257314715,
+              98448171.49289528
+            ]
+          },
+          "LC10": {
+            "residual": [
+              0.0017603564483579248,
+              -1.1609583452809602e-05,
+              0.002748209908077115,
+              1.292107816785574,
+              -1.1005517987987332,
+              -0.990791842341423
+            ],
+            "incremental_residual": [
+              0.0015184004223556258,
+              -7.91986531112343e-06,
+              0.0028702726281153446,
+              1.3497424386441708,
+              -0.9509397210540556,
+              -0.8712272197008133
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3321.11,
+              -9258514.513918165,
+              1522.545257314715,
+              -98448171.49289553
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.863357543882785e-05,
+        "combination_steps_mpa": {
+          "LC2": 118.6132,
+          "LC8": 116.1274,
+          "LC9": 116.6067,
+          "LC10": 115.1371
+        },
+        "actual_combination_b_mpa": 118.6132,
+        "actual_combination_down_mm": 68.8307,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 3202.910199208852,
+          "lc2_beam_uymin_mm": -68.52556089726251,
+          "lc2_global_uymin_mm": -68.52556089726251,
+          "lc2_peak_stress_mpa": 118.6132447719574,
+          "lc5_uytip_mm": -7.7383106951867315,
+          "governing_down_mm": 68.52556089726251,
+          "combo_b_peak_mpa": 118.6132447719574
+        },
+        "db_sha256": "f4fb56fd5f662acceee8385d43b7cde89db9ee2345ba1b0a4a73076831a3e31f"
+      },
+      "after": {
+        "NBM1": 1284,
+        "NBM2": 1349,
+        "NLOC1": 6040,
+        "NLOC2": 6136,
+        "second_candidates": 65,
+        "reselected_candidate": 1349,
+        "first_db_ux": {
+          "slave": 6040,
+          "master": 1284,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9944312
+        },
+        "second_db_ux": {
+          "slave": 6136,
+          "master": 1349,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 9944472
+        },
+        "cerig_created": true,
+        "second_max_abs_ux_gap_mm": 6.38378239159465e-16,
+        "max_rst_including_internal_mm": 110.08622920168858,
+        "max_USUM_mm": 110.0862,
+        "peak_step": "LC8",
+        "lc2_global_usum_mm": 109.2247,
+        "p35_peak_mm": 17.69043734244724,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 26.4638,
+            "rst_global_usum_mm": 26.463760443586725,
+            "rst_including_internal_mm": 26.463760443586725,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5058,
+            "p35_max_usum_mm": 7.4599158254452,
+            "p35_max_abs_uy_mm": 7.440512493723057,
+            "yaw_coefficient": 7.152001587285013e-05,
+            "first_ux_gap_mm": -5.551115123125783e-17,
+            "first_uz_gap_mm": 6.938893903907228e-18,
+            "second_ux_gap_mm": 6.38378239159465e-16
+          },
+          "LC2": {
+            "global_usum_mm": 109.2247,
+            "rst_global_usum_mm": 109.22468658089586,
+            "rst_including_internal_mm": 109.22468658089586,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5096,
+            "p35_max_usum_mm": 17.69043734244724,
+            "p35_max_abs_uy_mm": 17.359846962373737,
+            "yaw_coefficient": -0.00013198974903612165,
+            "first_ux_gap_mm": -3.885780586188048e-16,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -2.42861286636753e-16
+          },
+          "LC3": {
+            "global_usum_mm": 29.5539,
+            "rst_global_usum_mm": 29.553931176618025,
+            "rst_including_internal_mm": 29.553931176618025,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5058,
+            "p35_max_usum_mm": 8.468846364676935,
+            "p35_max_abs_uy_mm": 8.446498819743256,
+            "yaw_coefficient": 8.909340644238281e-05,
+            "first_ux_gap_mm": 4.996003610813204e-16,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -2.220446049250313e-16
+          },
+          "LC4": {
+            "global_usum_mm": 32.659,
+            "rst_global_usum_mm": 32.65902886886659,
+            "rst_including_internal_mm": 32.65902886886659,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5056,
+            "p35_max_usum_mm": 9.478066221270913,
+            "p35_max_abs_uy_mm": 9.45248514203581,
+            "yaw_coefficient": 0.00010666679698567045,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": 6.938893903907228e-18,
+            "second_ux_gap_mm": 4.440892098500626e-16
+          },
+          "LC5": {
+            "global_usum_mm": 12.6722,
+            "rst_global_usum_mm": 12.672201563369974,
+            "rst_including_internal_mm": 12.672201563369974,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5056,
+            "p35_max_usum_mm": 4.04318499340437,
+            "p35_max_abs_uy_mm": 4.023945297128499,
+            "yaw_coefficient": 7.02935620386666e-05,
+            "first_ux_gap_mm": -2.7755575615628914e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 2.7755575615628914e-17
+          },
+          "LC6": {
+            "global_usum_mm": 14.4445,
+            "rst_global_usum_mm": 14.444533743937528,
+            "rst_including_internal_mm": 14.444533743937528,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5058,
+            "p35_max_usum_mm": 3.431925914291951,
+            "p35_max_abs_uy_mm": 3.420703916343517,
+            "yaw_coefficient": 1.226453802788944e-06,
+            "first_ux_gap_mm": -2.498001805406602e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.942890293094024e-16
+          },
+          "LC7_P35": {
+            "global_usum_mm": 15.1183,
+            "rst_global_usum_mm": 15.118257647711305,
+            "rst_including_internal_mm": 15.118257647711305,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5514,
+            "p35_max_usum_mm": 10.716401505609186,
+            "p35_max_abs_uy_mm": 10.711840126601949,
+            "yaw_coefficient": 3.9650414533957944e-06,
+            "first_ux_gap_mm": 1.734723475976807e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.3877787807814457e-16
+          },
+          "LC7_P17": {
+            "global_usum_mm": 29.432,
+            "rst_global_usum_mm": 29.43196453407324,
+            "rst_including_internal_mm": 29.43196453407324,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5058,
+            "p35_max_usum_mm": 5.773499240479844,
+            "p35_max_abs_uy_mm": 5.706282135778625,
+            "yaw_coefficient": -4.032913270781959e-06,
+            "first_ux_gap_mm": 8.326672684688674e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": -3.8163916471489756e-17
+          },
+          "LC8": {
+            "global_usum_mm": 110.0862,
+            "rst_global_usum_mm": 110.08622920168858,
+            "rst_including_internal_mm": 110.08622920168858,
+            "rst_all_peak_node": 3317,
+            "p35_node": 7337,
+            "p35_max_usum_mm": 17.535936599895336,
+            "p35_max_abs_uy_mm": 17.368265746456405,
+            "yaw_coefficient": 8.213215164603348e-05,
+            "first_ux_gap_mm": -3.7470027081099033e-16,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -1.1102230246251565e-16
+          },
+          "LC9": {
+            "global_usum_mm": 96.3466,
+            "rst_global_usum_mm": 96.34656735774657,
+            "rst_including_internal_mm": 96.34656735774657,
+            "rst_all_peak_node": 2830,
+            "p35_node": 5034,
+            "p35_max_usum_mm": 17.206170508267768,
+            "p35_max_abs_uy_mm": 16.895020542980852,
+            "yaw_coefficient": 6.0863352501499205e-05,
+            "first_ux_gap_mm": 1.1102230246251565e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 3.469446951953614e-17
+          },
+          "LC10": {
+            "global_usum_mm": 97.3136,
+            "rst_global_usum_mm": 97.31356253459876,
+            "rst_including_internal_mm": 97.31611487431289,
+            "rst_all_peak_node": 17911,
+            "p35_node": 7286,
+            "p35_max_usum_mm": 17.186237210227393,
+            "p35_max_abs_uy_mm": 16.89953469587967,
+            "yaw_coefficient": 0.0002749852532209479,
+            "first_ux_gap_mm": 1.1102230246251565e-16,
+            "first_uz_gap_mm": -1.1102230246251565e-16,
+            "second_ux_gap_mm": -2.7755575615628914e-16
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 3202.9102,
+          "lc2_beam_uymin_mm": -68.5256,
+          "lc2_global_uymin_mm": -68.5256,
+          "lc2_peak_stress_mpa": 118.6132,
+          "lc5_uytip_mm": -7.7383,
+          "governing_down_mm": 68.5256,
+          "combo_b_peak_mpa": 118.6132
+        },
+        "truth": {
+          "mass_kg": 3202.9102,
+          "lc2_beam_uymin_mm": 68.5256,
+          "lc2_global_uymin_mm": 68.5256,
+          "lc2_peak_stress_mpa": 118.6132,
+          "lc5_uytip_mm": 7.7383,
+          "governing_down_mm": 68.5256,
+          "combo_b_peak_mpa": 118.6132
+        },
+        "max_force_error_n": 2.4406432203250006e-05,
+        "max_moment_error_nmm": 0.26621609926223755,
+        "max_abs_residual": [
+          2.4406432203250006e-05,
+          1.3630895409733057e-05,
+          1.4795818060520105e-05,
+          0.08508110791444778,
+          0.035859534109476954,
+          0.26621609926223755
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              1.5072873793542385e-07,
+              -7.45929719414562e-06,
+              1.4089960131968837e-06,
+              0.007105815690010786,
+              -0.0012411077041178942,
+              -0.018293832181370817
+            ],
+            "incremental_residual": [
+              -6.588379619643092e-09,
+              -3.126755473203957e-06,
+              1.1662651218102837e-06,
+              0.0064866081811487675,
+              -0.000954735092818737,
+              -0.010556008666753769
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394235,
+              0.0,
+              -1.2665987014770508e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              1.2937161955051124e-05,
+              -4.934947355650365e-06,
+              8.711283953743987e-06,
+              0.047176092863082886,
+              0.0085072281194698,
+              0.09349378943443298
+            ],
+            "incremental_residual": [
+              1.2779844837496057e-05,
+              -6.024056347087026e-07,
+              8.468553005513968e-06,
+              0.04655688442289829,
+              0.008793600730768958,
+              0.10123160481452942
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3321.11,
+              12281383.075197004,
+              -1522.5452573125826,
+              98448171.49289528
+            ]
+          },
+          "LC3": {
+            "residual": [
+              -4.193789209239185e-07,
+              -6.422647857107222e-06,
+              1.3876531284040539e-06,
+              0.006906312890350819,
+              -0.0025785923935472965,
+              -0.0025207220896845683
+            ],
+            "incremental_residual": [
+              -5.766960384789854e-07,
+              -2.0901061361655593e-06,
+              1.1449222370174539e-06,
+              0.0062871053814888,
+              -0.0022922197822481394,
+              0.00521710142493248
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.8507992793,
+              0.0,
+              -1.6391277313232422e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              4.2466126615181565e-07,
+              -8.329734555445611e-06,
+              1.8443731732986635e-06,
+              0.011318976525217295,
+              -0.001105892937630415,
+              -0.01998849281517323
+            ],
+            "incremental_residual": [
+              2.673441485967487e-07,
+              -3.997192834503949e-06,
+              1.6016422819120635e-06,
+              0.010699769016355276,
+              -0.0008195203263312578,
+              -0.012250669300556183
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.420959135,
+              0.0,
+              -1.9371509552001953e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              3.3725518733263016e-07,
+              -2.9537332011386752e-06,
+              1.0861779173865216e-06,
+              0.006769692059606314,
+              -0.0025908235693350434,
+              0.00031300634145736694
+            ],
+            "incremental_residual": [
+              3.3725518733263016e-07,
+              -2.9537332011386752e-06,
+              1.0861779173865216e-06,
+              0.006769692059606314,
+              -0.0025908235693350434,
+              0.00031300634145736694
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.2806394235,
+              0.0,
+              -1.2665987014770508e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              1.5731711755506694e-07,
+              -4.332538082962856e-06,
+              2.427308913866e-07,
+              0.0006192076252773404,
+              -0.00028637261129915714,
+              -0.007737823514617048
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              1.6878038877621293e-07,
+              -5.924201104789972e-06,
+              2.4182327251764946e-07,
+              0.0006934913690201938,
+              -0.0005685341311618686,
+              0.003390999510884285
+            ],
+            "incremental_residual": [
+              1.1463271221145988e-08,
+              -1.5916593838483095e-06,
+              -9.076188689505216e-10,
+              7.428375329254777e-05,
+              -0.00028216151986271143,
+              0.011128822341561317
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8347500.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              2.504100848454982e-06,
+              -2.7069327188655734e-06,
+              2.8563852083607344e-07,
+              0.0005915081710554659,
+              -0.00020355102606117725,
+              0.008310988545417786
+            ],
+            "incremental_residual": [
+              2.346783730899915e-06,
+              1.6256090020760894e-06,
+              4.290762944947346e-08,
+              -2.7699463771568844e-05,
+              8.282158523797989e-05,
+              0.016048811376094818
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              23116719.85
+            ]
+          },
+          "LC8": {
+            "residual": [
+              -1.1469270248198882e-05,
+              -1.3630895409733057e-05,
+              8.801497187960194e-06,
+              0.05256468430161476,
+              -0.024723504541270813,
+              -0.17272232472896576
+            ],
+            "incremental_residual": [
+              -1.1626587365753949e-05,
+              -9.298353688791394e-06,
+              8.558766239730176e-06,
+              0.05194547586143017,
+              -0.024437131929971656,
+              -0.16498450934886932
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3321.11,
+              12131383.075197006,
+              -1522.5452573125826,
+              -98448171.49289553
+            ]
+          },
+          "LC9": {
+            "residual": [
+              9.91847991826944e-06,
+              -7.706039468757808e-07,
+              -5.9947938098048326e-06,
+              -0.0379050150513649,
+              0.024809662451843906,
+              0.12345214188098907
+            ],
+            "incremental_residual": [
+              9.761162800714374e-06,
+              3.561937774065882e-06,
+              -6.237524758034851e-06,
+              -0.03852422349154949,
+              0.025096035063143063,
+              0.1311899721622467
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3321.11,
+              -9108514.513918169,
+              1522.545257314715,
+              98448171.49289528
+            ]
+          },
+          "LC10": {
+            "residual": [
+              -1.090906880563125e-05,
+              -4.225323209539056e-06,
+              -5.994320872559911e-06,
+              -0.027687035501003265,
+              -0.011049871657633048,
+              -0.12139882147312164
+            ],
+            "incremental_residual": [
+              -1.1066385923186317e-05,
+              1.0721851140260696e-07,
+              -6.2370518207899295e-06,
+              -0.02830624394118786,
+              -0.010763499046333891,
+              -0.11366100609302521
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3321.11,
+              -9258514.513918165,
+              1522.545257314715,
+              -98448171.49289553
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.76799011224216e-05,
+        "combination_steps_mpa": {
+          "LC2": 118.6132,
+          "LC8": 116.1274,
+          "LC9": 116.6067,
+          "LC10": 115.1371
+        },
+        "actual_combination_b_mpa": 118.6132,
+        "actual_combination_down_mm": 68.8307,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 3202.910199208852,
+          "lc2_beam_uymin_mm": -68.52556079501285,
+          "lc2_global_uymin_mm": -68.52556079501285,
+          "lc2_peak_stress_mpa": 118.61324512958527,
+          "lc5_uytip_mm": -7.738310649724324,
+          "governing_down_mm": 68.52556079501285,
+          "combo_b_peak_mpa": 118.61324512958527
+        },
+        "db_sha256": "ebf1791c0c8b2b00cabf06acf0a451d443379580a229a1044f39c3a4a60f6547"
+      },
+      "peak_reduction_pct": 99.9131311840492,
+      "responses": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 3202.9102,
+          "after": 3202.9102,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -68.5256,
+          "after": -68.5256,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -68.5256,
+          "after": -68.5256,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 118.6132,
+          "after": 118.6132,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -7.7383,
+          "after": -7.7383,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 68.5256,
+          "after": 68.5256,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 118.6132,
+          "after": 118.6132,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        }
+      },
+      "unrounded_rst_check": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 3202.910199208852,
+          "after": 3202.910199208852,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -68.52556089726251,
+          "after": -68.52556079501285,
+          "delta": 1.0224965762972715e-07,
+          "abs_delta": 1.0224965762972715e-07,
+          "relative_pct": 1.492138937513051e-07
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -68.52556089726251,
+          "after": -68.52556079501285,
+          "delta": 1.0224965762972715e-07,
+          "abs_delta": 1.0224965762972715e-07,
+          "relative_pct": 1.492138937513051e-07
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 118.6132447719574,
+          "after": 118.61324512958527,
+          "delta": 3.5762786865234375e-07,
+          "abs_delta": 3.5762786865234375e-07,
+          "relative_pct": 3.0150753344612516e-07
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -7.7383106951867315,
+          "after": -7.738310649724324,
+          "delta": 4.5462407172180974e-08,
+          "abs_delta": 4.5462407172180974e-08,
+          "relative_pct": 5.874978268895151e-07
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 68.52556089726251,
+          "after": 68.52556079501285,
+          "delta": -1.0224965762972715e-07,
+          "abs_delta": 1.0224965762972715e-07,
+          "relative_pct": 1.492138937513051e-07
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 118.6132447719574,
+          "after": 118.61324512958527,
+          "delta": 3.5762786865234375e-07,
+          "abs_delta": 3.5762786865234375e-07,
+          "relative_pct": 3.0150753344612516e-07
+        }
+      },
+      "engineering_release": false
+    },
+    {
+      "case_id": "D_4x7",
+      "source": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_mpp_20261222\\batch_0002\\D_4x7",
+      "patched_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\D_4x7",
+      "material": "Q355B",
+      "n1": 4,
+      "n2": 7,
+      "section_mm": [
+        70.0,
+        70.0,
+        5.7
+      ],
+      "patch": {
+        "inserted_line": 3544,
+        "inserted_text": "CMSEL,S,ND_BM_MID",
+        "following_line": "NSEL,R,LOC,Z,1250.0,1330.0",
+        "inserted_lines": 1,
+        "deleted_lines": 0,
+        "added_bytes": 19,
+        "original_sha256": "844d062498cb038ec6305b7488da88f5627b72aaa6ab36d507c2b00ab7e36885",
+        "patched_sha256": "596e6dd62ff809af7f8a26f6ee2b1ec3ea07d7c66cf31ed87ebd52286ce0fcea"
+      },
+      "original_sha256": {
+        "design.json": "cdde26d4c0ca3de2603691e5bf9c4d415f5c10a763da1db3d0fb6b61b7e12e00",
+        "analysis.json": "a6b27e6c92b3c4d243159333b9b8ae7f96692956a0e30c04eee5ece9bff5521d",
+        "adaptive_body_extremes.tsv": "de188510d4ede0176e9fccfcbf9f08183f8b14fe2913917f4f3bffb4a5d11d58",
+        "case.mac": "844d062498cb038ec6305b7488da88f5627b72aaa6ab36d507c2b00ab7e36885",
+        "runner.json": "5dc6671e29e8c66d3d8049c3e4c477572791796dc6dd8df44f76cb4069ea1cce",
+        "case.out": "50559248b64c3b1a173b4ba10b0b00463f8b4fe6bd9bfe70f98cdeb63b9c5c59",
+        "case.err": "f4212aab5032b47a29c38d386ca10cbf356bc282c97407836147155d2b008df8",
+        "case.rst": "7330859c5c33aed98c91bda791317ba1175f54179cb15132cb4909385ea8ec6c",
+        "metrics.csv": "451e3d4f508ea7152cfc463a64e695612390bb9956318c15dd0d98decce96118",
+        "roof.csv": "8702957719ce556781bf991515e94da231f0734ad8137f6c132a8b9c3911a8b1",
+        "p16_uy.csv": "83fea14a8a4b773ae2e05a04d5b3afc5c14d911e26aa9bdf53eb906713a67931",
+        "wind_faces.csv": "82a5392b151e6ce13a5973701751ddec329ff58e7094265f299b644e81d3f0cb",
+        "stair_nodes.csv": "a1e954d9f132898f1110093961eaca90751a2bae395cd0dff1270de3bfc1aee0",
+        "step1_receipt.json": "2b062a93e75cf94e5664b448d3dbb0359bf90562567555131304fab9317b1912"
+      },
+      "patched_sha256": {
+        "case.original.mac": "844d062498cb038ec6305b7488da88f5627b72aaa6ab36d507c2b00ab7e36885",
+        "design.json": "cdde26d4c0ca3de2603691e5bf9c4d415f5c10a763da1db3d0fb6b61b7e12e00",
+        "analysis.json": "a6b27e6c92b3c4d243159333b9b8ae7f96692956a0e30c04eee5ece9bff5521d",
+        "adaptive_body_extremes.tsv": "de188510d4ede0176e9fccfcbf9f08183f8b14fe2913917f4f3bffb4a5d11d58",
+        "case.mac": "596e6dd62ff809af7f8a26f6ee2b1ec3ea07d7c66cf31ed87ebd52286ce0fcea",
+        "runner.json": "edd648adeb221383398de5d05598c80b6d98b2ef98d7fb796390263cce8284bf",
+        "case.out": "f651f81056bd8836ecbd2def04287d4dc629311da60a829a7123b2f75b887930",
+        "case.err": "94f9dd42409e5c69fe58d8d6c3fe3070bbbe223092e2d7d7bfa878dde4e236dc",
+        "case.rst": "52ed2e3ef22af4259cf483e9d6d9c4122a8290e67958458e845ae1209cac43e6",
+        "metrics.csv": "c9319d9365b7a9331d0fc6047b0a1b701ef24f761afb337ffda683b259af2cc8",
+        "roof.csv": "8702957719ce556781bf991515e94da231f0734ad8137f6c132a8b9c3911a8b1",
+        "p16_uy.csv": "db4eb36a5a031f0a65db6f4811fdf8004ea21880c8f7257b2edb9b8a9f3a6135",
+        "wind_faces.csv": "82a5392b151e6ce13a5973701751ddec329ff58e7094265f299b644e81d3f0cb",
+        "stair_nodes.csv": "a1e954d9f132898f1110093961eaca90751a2bae395cd0dff1270de3bfc1aee0"
+      },
+      "capture_sha256": "a1350aa6eb69aca3b27d162f5b4b55a300432da9860afbc03435d68c0b15cc35",
+      "runner": {
+        "ok": true,
+        "exit_code": 0,
+        "elapsed_seconds": 183.788,
+        "executable": "E:\\ANSYS18\\ANSYS18.0\\Ansys18\\ANSYS Inc\\v180\\ANSYS\\bin\\winx64\\ANSYS180.exe",
+        "version_tag": "v180",
+        "script_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\D_4x7\\case.mac",
+        "workdir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\D_4x7",
+        "tmp_dir": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\D_4x7\\_tmp",
+        "jobname": "case",
+        "out_path": "E:\\ANSYS_APDL_Workspace\\runs\\wave5_step1_p35_sensitivity_20261223\\D_4x7\\case.out",
+        "launcher_exit": 0,
+        "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+        "launcher_sha256": "0108f5b550dd1a60aeacfc48ac630899b195dba7fa077a2b3d53220ead1bdf0f",
+        "error_count": 0,
+        "warning_count": 0
+      },
+      "before": {
+        "NBM1": 1316,
+        "NBM2": 0,
+        "NLOC1": 6324,
+        "NLOC2": 6420,
+        "second_candidates": 0,
+        "reselected_candidate": 1381,
+        "first_db_ux": {
+          "slave": 6324,
+          "master": 1316,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 10671612
+        },
+        "second_db_ux": {
+          "slave": 6420,
+          "master": 1381,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 0,
+          "db_record_offset": null
+        },
+        "cerig_created": false,
+        "second_max_abs_ux_gap_mm": 28332.08784822289,
+        "max_rst_including_internal_mm": 96421.14450763386,
+        "max_USUM_mm": 96421.1445,
+        "peak_step": "LC8",
+        "lc2_global_usum_mm": 3837.5386,
+        "p35_peak_mm": 96421.14450763386,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 5021.8005,
+            "rst_global_usum_mm": 5021.800471242605,
+            "rst_including_internal_mm": 5021.800471242605,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 5021.800471242605,
+            "p35_max_abs_uy_mm": 4.460780110606196,
+            "yaw_coefficient": -1.1996408262037626,
+            "first_ux_gap_mm": -1.942890293094024e-16,
+            "first_uz_gap_mm": -6.938893903907228e-18,
+            "second_ux_gap_mm": -1475.5035671407236
+          },
+          "LC2": {
+            "global_usum_mm": 3837.5386,
+            "rst_global_usum_mm": 3837.5386292573244,
+            "rst_including_internal_mm": 3837.5386292573244,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 3837.5386292573244,
+            "p35_max_abs_uy_mm": 9.157657215296112,
+            "yaw_coefficient": -0.916501571540436,
+            "first_ux_gap_mm": 1.1102230246251565e-16,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": -1127.0769272013565
+          },
+          "LC3": {
+            "global_usum_mm": 58215.6605,
+            "rst_global_usum_mm": 58215.6604755139,
+            "rst_including_internal_mm": 58215.6604755139,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 58215.6604755139,
+            "p35_max_abs_uy_mm": 4.862039393845551,
+            "yaw_coefficient": -13.907225046912588,
+            "first_ux_gap_mm": 0.0,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -17105.8340330808
+          },
+          "LC4": {
+            "global_usum_mm": 41697.4682,
+            "rst_global_usum_mm": 41697.4681967446,
+            "rst_including_internal_mm": 41697.4681967446,
+            "rst_all_peak_node": 5360,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 41697.4681967446,
+            "p35_max_abs_uy_mm": 5.263298944363105,
+            "yaw_coefficient": 9.961213466765203,
+            "first_ux_gap_mm": 1.3877787807814457e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 12252.343464765823
+          },
+          "LC5": {
+            "global_usum_mm": 8216.8937,
+            "rst_global_usum_mm": 8216.89368506122,
+            "rst_including_internal_mm": 8216.89368506122,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 8216.89368506122,
+            "p35_max_abs_uy_mm": 1.6053929606387995,
+            "yaw_coefficient": -1.9629292203635345,
+            "first_ux_gap_mm": -1.3877787807814457e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -2414.410437246904
+          },
+          "LC6": {
+            "global_usum_mm": 5057.3414,
+            "rst_global_usum_mm": 5057.341439251529,
+            "rst_including_internal_mm": 5057.341439251529,
+            "rst_all_peak_node": 5360,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 5057.341439251529,
+            "p35_max_abs_uy_mm": 2.8622525322787844,
+            "yaw_coefficient": -1.208126330078109,
+            "first_ux_gap_mm": -5.551115123125783e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": -1485.9332409438723
+          },
+          "LC7_P35": {
+            "global_usum_mm": 29383.9229,
+            "rst_global_usum_mm": 29383.922938458698,
+            "rst_including_internal_mm": 29383.922938458698,
+            "rst_all_peak_node": 5360,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 29383.922938458698,
+            "p35_max_abs_uy_mm": 9.561958843216422,
+            "yaw_coefficient": -7.019549233951406,
+            "first_ux_gap_mm": 4.163336342344337e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -8633.984480873703
+          },
+          "LC7_P17": {
+            "global_usum_mm": 18241.2281,
+            "rst_global_usum_mm": 18241.228053265455,
+            "rst_including_internal_mm": 18241.228053265455,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 18241.228053265455,
+            "p35_max_abs_uy_mm": 3.790920674820621,
+            "yaw_coefficient": 4.357702497989822,
+            "first_ux_gap_mm": 6.245004513516506e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": 5360.040466373191
+          },
+          "LC8": {
+            "global_usum_mm": 96421.1445,
+            "rst_global_usum_mm": 96421.14450763386,
+            "rst_including_internal_mm": 96421.14450763386,
+            "rst_all_peak_node": 7641,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 96421.14450763386,
+            "p35_max_abs_uy_mm": 9.136161133946468,
+            "yaw_coefficient": -23.034250865965603,
+            "first_ux_gap_mm": -1.0408340855860843e-17,
+            "first_uz_gap_mm": -2.7755575615628914e-17,
+            "second_ux_gap_mm": -28332.08784822289
+          },
+          "LC9": {
+            "global_usum_mm": 14755.2012,
+            "rst_global_usum_mm": 14755.201209154393,
+            "rst_including_internal_mm": 14755.201209154393,
+            "rst_all_peak_node": 5360,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 14755.201209154393,
+            "p35_max_abs_uy_mm": 8.674354219697776,
+            "yaw_coefficient": -3.5247405536015193,
+            "first_ux_gap_mm": -4.440892098500626e-16,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": -4335.362263866995
+          },
+          "LC10": {
+            "global_usum_mm": 70453.8131,
+            "rst_global_usum_mm": 70453.81311966643,
+            "rst_including_internal_mm": 70453.81311966643,
+            "rst_all_peak_node": 5360,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 70453.81311966643,
+            "p35_max_abs_uy_mm": 8.695122186769316,
+            "yaw_coefficient": -16.830761989655326,
+            "first_ux_gap_mm": 5.204170427930421e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -20701.947919378414
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 6528.8643,
+          "lc2_beam_uymin_mm": -43.9307,
+          "lc2_global_uymin_mm": -43.9307,
+          "lc2_peak_stress_mpa": 190.5268,
+          "lc5_uytip_mm": -4.7539,
+          "governing_down_mm": 43.9307,
+          "combo_b_peak_mpa": 190.5268
+        },
+        "truth": {
+          "mass_kg": 6528.8643,
+          "lc2_beam_uymin_mm": 43.9307,
+          "lc2_global_uymin_mm": 43.9307,
+          "lc2_peak_stress_mpa": 190.5268,
+          "lc5_uytip_mm": 4.7539,
+          "governing_down_mm": 43.9307,
+          "combo_b_peak_mpa": 190.5268
+        },
+        "max_force_error_n": 0.003550930254277773,
+        "max_moment_error_nmm": 1.6588204652071,
+        "max_abs_residual": [
+          0.0010591894388198853,
+          2.7499321731738746e-05,
+          0.003550930254277773,
+          1.6588204652071,
+          0.6826197973350645,
+          1.09176567196846
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              -0.0005527898319996893,
+              1.4952995115891099e-05,
+              -0.00308338880267911,
+              -1.4800569545477629,
+              0.331651059910655,
+              0.3241866946555092
+            ],
+            "incremental_residual": [
+              -0.0005030652027926408,
+              3.5870325518772006e-06,
+              -0.0026912554386626653,
+              -1.2923164935782552,
+              0.3051803067792207,
+              0.28748002648353577
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.280639424,
+              0.0,
+              -2.905726432800293e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              0.0008931685806601308,
+              1.4215271221473813e-05,
+              0.00015869938215473667,
+              0.09470130130648613,
+              -0.5628442018371516,
+              -0.6801702976226807
+            ],
+            "incremental_residual": [
+              0.0009428932098671794,
+              2.8493086574599147e-06,
+              0.0005508327462848683,
+              0.2824417632073164,
+              -0.5893149549685859,
+              -0.7168769687414169
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3663.3187500000004,
+              14695806.265488043,
+              -2019.5429674181235,
+              109268336.29289511
+            ]
+          },
+          "LC3": {
+            "residual": [
+              -0.00031187130662146956,
+              2.022765693254769e-05,
+              0.002003443698413321,
+              0.9681576564908028,
+              0.18903223518282175,
+              0.14901440295943758
+            ],
+            "incremental_residual": [
+              -0.000262146677414421,
+              8.86169436853379e-06,
+              0.0023955770624297656,
+              1.1558981172274798,
+              0.16256148205138743,
+              0.11230773478746414
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.85079928,
+              0.0,
+              -3.725290298461914e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              -0.00039644110802328214,
+              2.0585517631843686e-05,
+              0.0012993262259897165,
+              0.6237087021581829,
+              0.23709107469767332,
+              0.16399826559791109
+            ],
+            "incremental_residual": [
+              -0.0003467164788162336,
+              9.219555067829788e-06,
+              0.0016914595900061613,
+              0.8114491631276906,
+              0.210620321566239,
+              0.12729159742593765
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.420959136,
+              0.0,
+              -4.3213367462158203e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              -5.474840509123169e-05,
+              4.224759322823957e-06,
+              0.00010591197849407763,
+              0.05112555995583534,
+              0.02887277095578611,
+              0.04389440268278122
+            ],
+            "incremental_residual": [
+              -5.474840509123169e-05,
+              4.224759322823957e-06,
+              0.00010591197849407763,
+              0.05112555995583534,
+              0.02887277095578611,
+              0.04389440268278122
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.280639424,
+              0.0,
+              -2.905726432800293e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              -4.9724629207048565e-05,
+              1.1365962564013898e-05,
+              -0.00039213336401644483,
+              -0.1877404609695077,
+              0.02647075313143432,
+              0.03670666817197343
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              -0.0005511202762136236,
+              1.5130848623812199e-05,
+              0.0010397054643362935,
+              0.5007802327745594,
+              0.33565672393888235,
+              0.27379436418414116
+            ],
+            "incremental_residual": [
+              -0.000501395647006575,
+              3.7648860597983003e-06,
+              0.0014318388283527383,
+              0.6885206937536168,
+              0.30918597080744803,
+              0.2370876967906952
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8435000.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              -0.000244844559347257,
+              9.78721072897315e-06,
+              0.002038558600588658,
+              0.9797166375792585,
+              0.14858721708878875,
+              0.08449259772896767
+            ],
+            "incremental_residual": [
+              -0.00019511993014020845,
+              -1.5787518350407481e-06,
+              0.002430691964605103,
+              1.1674570985392165,
+              0.12211646395735443,
+              0.0477859303355217
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              23383542.91
+            ]
+          },
+          "LC8": {
+            "residual": [
+              -0.00010216208465863019,
+              2.7499321731738746e-05,
+              -0.0016271128929474798,
+              -0.7592640444636345,
+              0.03438704376253554,
+              0.4115953594446182
+            ],
+            "incremental_residual": [
+              -5.243745545158163e-05,
+              1.6133359167724848e-05,
+              -0.0012349795288173482,
+              -0.5715235844254494,
+              0.00791629063110122,
+              0.37488868832588196
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3663.3187500000004,
+              14545806.265488056,
+              -2019.5429674181235,
+              -109268336.29289567
+            ]
+          },
+          "LC9": {
+            "residual": [
+              -0.00016602085815975443,
+              1.3528231647796929e-05,
+              0.0004919488715131592,
+              0.21159270778298378,
+              0.11977559549814032,
+              -0.18571768701076508
+            ],
+            "incremental_residual": [
+              -0.00011629622895270586,
+              2.1622690837830305e-06,
+              0.0008840822356432909,
+              0.3993331678211689,
+              0.093304842366706,
+              -0.22242435812950134
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3663.3187500000004,
+              -11522937.704209214,
+              2019.5429674213574,
+              109268336.29289511
+            ]
+          },
+          "LC10": {
+            "residual": [
+              -0.0002112241054419428,
+              1.7403712263330817e-05,
+              0.001923817360875546,
+              0.8995564226061106,
+              0.11349967320529686,
+              0.3458128273487091
+            ],
+            "incremental_residual": [
+              -0.00016149947623489425,
+              6.037749699316919e-06,
+              0.0023159507250056777,
+              1.0872968845069408,
+              0.08702892007386254,
+              0.30910615622997284
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3663.3187500000004,
+              -11672937.704209201,
+              2019.5429674213574,
+              -109268336.29289567
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.823875426041013e-05,
+        "combination_steps_mpa": {
+          "LC2": 190.5268,
+          "LC8": 187.4045,
+          "LC9": 180.1305,
+          "LC10": 178.9682
+        },
+        "actual_combination_b_mpa": 190.5268,
+        "actual_combination_down_mm": 44.219,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 6528.864279461394,
+          "lc2_beam_uymin_mm": -43.93070043021941,
+          "lc2_global_uymin_mm": -43.93070043021941,
+          "lc2_peak_stress_mpa": 190.52676105499268,
+          "lc5_uytip_mm": -4.753876694252063,
+          "governing_down_mm": 43.93070043021941,
+          "combo_b_peak_mpa": 190.52676105499268
+        },
+        "db_sha256": "6a9f994ac33c41ca476e8096cdc472ec0e50cadf5dba5a5f8fe73626d704c123"
+      },
+      "after": {
+        "NBM1": 1316,
+        "NBM2": 1381,
+        "NLOC1": 6324,
+        "NLOC2": 6420,
+        "second_candidates": 65,
+        "reselected_candidate": 1381,
+        "first_db_ux": {
+          "slave": 6324,
+          "master": 1316,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 10671676
+        },
+        "second_db_ux": {
+          "slave": 6420,
+          "master": 1381,
+          "terms": [
+            "UX",
+            "UX",
+            "ROTZ"
+          ],
+          "count": 1,
+          "db_record_offset": 10671836
+        },
+        "cerig_created": true,
+        "second_max_abs_ux_gap_mm": 2.7755575615628914e-16,
+        "max_rst_including_internal_mm": 70.04149843263883,
+        "max_USUM_mm": 70.0415,
+        "peak_step": "LC8",
+        "lc2_global_usum_mm": 69.2725,
+        "p35_peak_mm": 9.568843930497765,
+        "steps": {
+          "LC1": {
+            "global_usum_mm": 25.1812,
+            "rst_global_usum_mm": 25.181236712130996,
+            "rst_including_internal_mm": 25.181236712130996,
+            "rst_all_peak_node": 3489,
+            "p35_node": 5336,
+            "p35_max_usum_mm": 4.482427895756301,
+            "p35_max_abs_uy_mm": 4.460779998875104,
+            "yaw_coefficient": -4.442994048831638e-05,
+            "first_ux_gap_mm": 1.1102230246251565e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -2.220446049250313e-16
+          },
+          "LC2": {
+            "global_usum_mm": 69.2725,
+            "rst_global_usum_mm": 69.27248218910772,
+            "rst_including_internal_mm": 69.27248218910772,
+            "rst_all_peak_node": 3002,
+            "p35_node": 5360,
+            "p35_max_usum_mm": 9.316996223922073,
+            "p35_max_abs_uy_mm": 9.157657164365917,
+            "yaw_coefficient": -0.0001788665333758799,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.734723475976807e-16
+          },
+          "LC3": {
+            "global_usum_mm": 27.0021,
+            "rst_global_usum_mm": 27.00208490297868,
+            "rst_including_internal_mm": 27.00208490297868,
+            "rst_all_peak_node": 3489,
+            "p35_node": 5336,
+            "p35_max_usum_mm": 4.883096386388284,
+            "p35_max_abs_uy_mm": 4.86203951733565,
+            "yaw_coefficient": -4.2906324074631224e-05,
+            "first_ux_gap_mm": 1.6653345369377348e-16,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.1102230246251565e-16
+          },
+          "LC4": {
+            "global_usum_mm": 28.8353,
+            "rst_global_usum_mm": 28.835261864002867,
+            "rst_including_internal_mm": 28.835261864002867,
+            "rst_all_peak_node": 3489,
+            "p35_node": 5336,
+            "p35_max_usum_mm": 5.284039304193249,
+            "p35_max_abs_uy_mm": 5.263299039046185,
+            "yaw_coefficient": -4.138270759562523e-05,
+            "first_ux_gap_mm": 4.163336342344337e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": 1.3877787807814457e-16
+          },
+          "LC5": {
+            "global_usum_mm": 7.8481,
+            "rst_global_usum_mm": 7.848077865772813,
+            "rst_including_internal_mm": 7.848077865772813,
+            "rst_all_peak_node": 3002,
+            "p35_node": 5337,
+            "p35_max_usum_mm": 1.610224666761849,
+            "p35_max_abs_uy_mm": 1.6053929702398877,
+            "yaw_coefficient": 6.094465558699193e-06,
+            "first_ux_gap_mm": 6.245004513516506e-17,
+            "first_uz_gap_mm": 3.469446951953614e-18,
+            "second_ux_gap_mm": 1.3877787807814457e-17
+          },
+          "LC6": {
+            "global_usum_mm": 18.0953,
+            "rst_global_usum_mm": 18.09534096862165,
+            "rst_including_internal_mm": 18.09534096862165,
+            "rst_all_peak_node": 3489,
+            "p35_node": 5333,
+            "p35_max_usum_mm": 2.889666410156441,
+            "p35_max_abs_uy_mm": 2.8622525198763897,
+            "yaw_coefficient": -5.0524405946316505e-05,
+            "first_ux_gap_mm": -2.220446049250313e-16,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": 3.469446951953614e-17
+          },
+          "LC7_P35": {
+            "global_usum_mm": 18.2461,
+            "rst_global_usum_mm": 18.246105034617663,
+            "rst_including_internal_mm": 18.246105034617663,
+            "rst_all_peak_node": 3002,
+            "p35_node": 5778,
+            "p35_max_usum_mm": 9.568843930497765,
+            "p35_max_abs_uy_mm": 9.561958840527481,
+            "yaw_coefficient": -4.96560600680391e-05,
+            "first_ux_gap_mm": 2.7755575615628914e-17,
+            "first_uz_gap_mm": -1.3877787807814457e-17,
+            "second_ux_gap_mm": 1.1796119636642288e-16
+          },
+          "LC7_P17": {
+            "global_usum_mm": 24.5149,
+            "rst_global_usum_mm": 24.514923763708754,
+            "rst_including_internal_mm": 24.514923763708754,
+            "rst_all_peak_node": 3002,
+            "p35_node": 5333,
+            "p35_max_usum_mm": 3.838934538803756,
+            "p35_max_abs_uy_mm": 3.790920775371781,
+            "yaw_coefficient": -5.397885869580126e-05,
+            "first_ux_gap_mm": -4.85722573273506e-17,
+            "first_uz_gap_mm": 0.0,
+            "second_ux_gap_mm": -6.591949208711867e-17
+          },
+          "LC8": {
+            "global_usum_mm": 70.0415,
+            "rst_global_usum_mm": 70.04149843263883,
+            "rst_including_internal_mm": 70.04149843263883,
+            "rst_all_peak_node": 3489,
+            "p35_node": 7641,
+            "p35_max_usum_mm": 9.176648133811199,
+            "p35_max_abs_uy_mm": 9.136161149117978,
+            "yaw_coefficient": -3.310308114300977e-05,
+            "first_ux_gap_mm": -1.734723475976807e-17,
+            "first_uz_gap_mm": -2.7755575615628914e-17,
+            "second_ux_gap_mm": -1.1102230246251565e-16
+          },
+          "LC9": {
+            "global_usum_mm": 58.3756,
+            "rst_global_usum_mm": 58.37560734574581,
+            "rst_including_internal_mm": 58.37560734574581,
+            "rst_all_peak_node": 3002,
+            "p35_node": 5294,
+            "p35_max_usum_mm": 8.823236127020746,
+            "p35_max_abs_uy_mm": 8.674354228812055,
+            "yaw_coefficient": -5.5786259180222834e-05,
+            "first_ux_gap_mm": 1.6653345369377348e-16,
+            "first_uz_gap_mm": -2.7755575615628914e-17,
+            "second_ux_gap_mm": 5.0306980803327406e-17
+          },
+          "LC10": {
+            "global_usum_mm": 59.1103,
+            "rst_global_usum_mm": 59.110272044772294,
+            "rst_including_internal_mm": 59.110272044772294,
+            "rst_all_peak_node": 3489,
+            "p35_node": 7598,
+            "p35_max_usum_mm": 8.787559334705366,
+            "p35_max_abs_uy_mm": 8.695122210411467,
+            "yaw_coefficient": 8.997719299873712e-05,
+            "first_ux_gap_mm": -3.469446951953614e-17,
+            "first_uz_gap_mm": -5.551115123125783e-17,
+            "second_ux_gap_mm": 2.7755575615628914e-16
+          }
+        },
+        "raw_targets": {
+          "mass_kg": 6528.8643,
+          "lc2_beam_uymin_mm": -43.9307,
+          "lc2_global_uymin_mm": -43.9307,
+          "lc2_peak_stress_mpa": 190.5268,
+          "lc5_uytip_mm": -4.7539,
+          "governing_down_mm": 43.9307,
+          "combo_b_peak_mpa": 190.5268
+        },
+        "truth": {
+          "mass_kg": 6528.8643,
+          "lc2_beam_uymin_mm": 43.9307,
+          "lc2_global_uymin_mm": 43.9307,
+          "lc2_peak_stress_mpa": 190.5268,
+          "lc5_uytip_mm": 4.7539,
+          "governing_down_mm": 43.9307,
+          "combo_b_peak_mpa": 190.5268
+        },
+        "max_force_error_n": 2.3986067390069366e-05,
+        "max_moment_error_nmm": 0.5422933399677277,
+        "max_abs_residual": [
+          1.3936696632299572e-05,
+          2.3986067390069366e-05,
+          1.2226479157106951e-05,
+          0.0643160454928875,
+          0.03554097842425108,
+          0.5422933399677277
+        ],
+        "rst_residuals": {
+          "LC1": {
+            "residual": [
+              -1.5928599168546498e-06,
+              2.0194274839013815e-05,
+              2.770902938209474e-07,
+              -0.0037692058831453323,
+              -0.005297194700688124,
+              -0.01768879887094954
+            ],
+            "incremental_residual": [
+              -7.006237865425646e-07,
+              1.1300428013782948e-05,
+              -6.705954547214787e-08,
+              -0.005897612310945988,
+              -0.0018599994946271181,
+              -0.0697079598903656
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.280639424,
+              0.0,
+              -2.905726432800293e-07
+            ]
+          },
+          "LC2": {
+            "residual": [
+              4.03340527554974e-06,
+              1.074533793143928e-05,
+              7.368991191469831e-06,
+              0.03270015865564346,
+              0.002755137245685546,
+              -0.19925005733966827
+            ],
+            "incremental_residual": [
+              4.925641405861825e-06,
+              1.8514911062084138e-06,
+              7.0248415795504116e-06,
+              0.030571753159165382,
+              0.006192332451746552,
+              -0.25126922130584717
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3663.3187500000004,
+              14695806.265488043,
+              -2019.5429674181235,
+              109268336.29289511
+            ]
+          },
+          "LC3": {
+            "residual": [
+              -1.1995216482318938e-06,
+              1.5861645806580782e-05,
+              7.985690899658948e-07,
+              0.0029148217290639877,
+              -0.007678492926061153,
+              0.009443078968615737
+            ],
+            "incremental_residual": [
+              -3.072855179198086e-07,
+              6.967798981349915e-06,
+              4.5441925067279954e-07,
+              0.0007864150684326887,
+              -0.004241297720000148,
+              -0.042576082050800323
+            ],
+            "live_and_wind": [
+              0.0,
+              -25000.0,
+              0.0,
+              1889292.85079928,
+              0.0,
+              -3.725290298461914e-07
+            ]
+          },
+          "LC4": {
+            "residual": [
+              -8.518327376805246e-07,
+              2.3385160602629185e-05,
+              1.4737804576725466e-06,
+              0.0032164189033210278,
+              -0.009408376179635525,
+              -0.0325771227144287
+            ],
+            "incremental_residual": [
+              4.0403392631560564e-08,
+              1.4491313777398318e-05,
+              1.1296306183794513e-06,
+              0.0010880124755203724,
+              -0.005971180973574519,
+              -0.08459628373384476
+            ],
+            "live_and_wind": [
+              0.0,
+              -30000.0,
+              0.0,
+              2267151.420959136,
+              0.0,
+              -4.3213367462158203e-07
+            ]
+          },
+          "LC5": {
+            "residual": [
+              -5.130514182383195e-07,
+              4.885383532382548e-06,
+              5.397996574174613e-07,
+              0.0019602812826633453,
+              -0.002459350973367691,
+              0.008878856897354126
+            ],
+            "incremental_residual": [
+              -5.130514182383195e-07,
+              4.885383532382548e-06,
+              5.397996574174613e-07,
+              0.0019602812826633453,
+              -0.002459350973367691,
+              0.008878856897354126
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              0.0,
+              1511434.280639424,
+              0.0,
+              -2.905726432800293e-07
+            ]
+          },
+          "LC6": {
+            "residual": [
+              -8.922361303120852e-07,
+              8.893846825230867e-06,
+              3.441498392930953e-07,
+              0.0021284064278006554,
+              -0.0034371952060610056,
+              0.05201916101941606
+            ],
+            "incremental_residual": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "live_and_wind": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "LC7_P35": {
+            "residual": [
+              -1.1947049642913043e-06,
+              1.4089586329646409e-05,
+              2.13421344597009e-07,
+              0.0019930066191591322,
+              -0.0035404199734330177,
+              0.014941196888685226
+            ],
+            "incremental_residual": [
+              -3.024688339792192e-07,
+              5.195739504415542e-06,
+              -1.3072849469608627e-07,
+              -0.00013539979909182875,
+              -0.00010322476737201214,
+              -0.03707796335220337
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              -3.979039320256561e-10,
+              0.0,
+              8435000.0
+            ]
+          },
+          "LC7_P17": {
+            "residual": [
+              3.676614142023027e-07,
+              6.847592885605991e-06,
+              2.1906748770561535e-07,
+              0.000679557619150728,
+              -0.0026545263826847076,
+              -0.0060541070997715
+            ],
+            "incremental_residual": [
+              1.2598975445143878e-06,
+              -2.0462539396248758e-06,
+              -1.2508235158747993e-07,
+              -0.0014488488181996217,
+              0.000782668823376298,
+              -0.058073267340660095
+            ],
+            "live_and_wind": [
+              0.0,
+              -3500.0,
+              0.0,
+              3.979039320256561e-10,
+              0.0,
+              23383542.91
+            ]
+          },
+          "LC8": {
+            "residual": [
+              -9.903291356749833e-06,
+              1.517236523795873e-05,
+              5.502649401023518e-06,
+              0.022561827674508095,
+              -0.032785841178565533,
+              0.2561888098716736
+            ],
+            "incremental_residual": [
+              -9.011055226437747e-06,
+              6.278518412727863e-06,
+              5.1584993343567476e-06,
+              0.020433420315384865,
+              -0.029348645972504528,
+              0.2041696459054947
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              3663.3187500000004,
+              14545806.265488056,
+              -2019.5429674181235,
+              -109268336.29289567
+            ]
+          },
+          "LC9": {
+            "residual": [
+              4.609428287949413e-06,
+              1.1719486792571843e-05,
+              -4.85748842038447e-06,
+              -0.031615883111953735,
+              0.011578666400964721,
+              -0.22151054441928864
+            ],
+            "incremental_residual": [
+              5.501664418261498e-06,
+              2.825639967340976e-06,
+              -5.201638487051241e-06,
+              -0.033744290471076965,
+              0.015015861607025727,
+              -0.27352970838546753
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3663.3187500000004,
+              -11522937.704209214,
+              2019.5429674213574,
+              109268336.29289511
+            ]
+          },
+          "LC10": {
+            "residual": [
+              -6.148555257823318e-06,
+              2.3986067390069366e-05,
+              -4.998499662178801e-06,
+              -0.02162078581750393,
+              -0.004210215405691997,
+              0.32078278064727783
+            ],
+            "incremental_residual": [
+              -5.256319127511233e-06,
+              1.5092220564838499e-05,
+              -5.342649274098221e-06,
+              -0.02374919131398201,
+              -0.0007730201996309916,
+              0.26876361668109894
+            ],
+            "live_and_wind": [
+              0.0,
+              -20000.0,
+              -3663.3187500000004,
+              -11672937.704209201,
+              2019.5429674213574,
+              -109268336.29289567
+            ]
+          }
+        },
+        "max_ems_error_mpa": 4.7523498523105445e-05,
+        "combination_steps_mpa": {
+          "LC2": 190.5268,
+          "LC8": 187.4045,
+          "LC9": 180.1305,
+          "LC10": 178.9682
+        },
+        "actual_combination_b_mpa": 190.5268,
+        "actual_combination_down_mm": 44.219,
+        "engineering_release": false,
+        "rst_unrounded": {
+          "mass_kg": 6528.864279461394,
+          "lc2_beam_uymin_mm": -43.930700329052456,
+          "lc2_global_uymin_mm": -43.930700329052456,
+          "lc2_peak_stress_mpa": 190.52676033973694,
+          "lc5_uytip_mm": -4.753876677055583,
+          "governing_down_mm": 43.930700329052456,
+          "combo_b_peak_mpa": 190.52676033973694
+        },
+        "db_sha256": "353066a3d16b7a7701f5adcdd967042ee19d26ad1a82d5dc93e29d38b1624290"
+      },
+      "peak_reduction_pct": 99.92735877554327,
+      "responses": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 6528.8643,
+          "after": 6528.8643,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -43.9307,
+          "after": -43.9307,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -43.9307,
+          "after": -43.9307,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 190.5268,
+          "after": 190.5268,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -4.7539,
+          "after": -4.7539,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 43.9307,
+          "after": 43.9307,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 190.5268,
+          "after": 190.5268,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        }
+      },
+      "unrounded_rst_check": {
+        "mass_kg": {
+          "unit": "kg",
+          "before": 6528.864279461394,
+          "after": 6528.864279461394,
+          "delta": 0.0,
+          "abs_delta": 0.0,
+          "relative_pct": 0.0
+        },
+        "lc2_beam_uymin_mm": {
+          "unit": "mm",
+          "before": -43.93070043021941,
+          "after": -43.930700329052456,
+          "delta": 1.0116695392525799e-07,
+          "abs_delta": 1.0116695392525799e-07,
+          "relative_pct": 2.302875959966858e-07
+        },
+        "lc2_global_uymin_mm": {
+          "unit": "mm",
+          "before": -43.93070043021941,
+          "after": -43.930700329052456,
+          "delta": 1.0116695392525799e-07,
+          "abs_delta": 1.0116695392525799e-07,
+          "relative_pct": 2.302875959966858e-07
+        },
+        "lc2_peak_stress_mpa": {
+          "unit": "MPa",
+          "before": 190.52676105499268,
+          "after": 190.52676033973694,
+          "delta": -7.152557373046875e-07,
+          "abs_delta": 7.152557373046875e-07,
+          "relative_pct": 3.7540959251295924e-07
+        },
+        "lc5_uytip_mm": {
+          "unit": "mm",
+          "before": -4.753876694252063,
+          "after": -4.753876677055583,
+          "delta": 1.719647979570027e-08,
+          "abs_delta": 1.719647979570027e-08,
+          "relative_pct": 3.617359242088173e-07
+        },
+        "governing_down_mm": {
+          "unit": "mm",
+          "before": 43.93070043021941,
+          "after": 43.930700329052456,
+          "delta": -1.0116695392525799e-07,
+          "abs_delta": 1.0116695392525799e-07,
+          "relative_pct": 2.302875959966858e-07
+        },
+        "combo_b_peak_mpa": {
+          "unit": "MPa",
+          "before": 190.52676105499268,
+          "after": 190.52676033973694,
+          "delta": -7.152557373046875e-07,
+          "abs_delta": 7.152557373046875e-07,
+          "relative_pct": 3.7540959251295924e-07
+        }
+      },
+      "engineering_release": false
+    }
+  ]
+}

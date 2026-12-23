@@ -1,0 +1,899 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="518.740157pt" height="342.992126pt" viewBox="0 0 518.740157 342.992126" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>规范优先级与桥梁检查车结构设计冲突</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>规范优先级与桥梁检查车结构设计冲突</dc:title>
+    <dc:description>Step 2A · engineering_release: false</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 342.992126 
+L 518.740157 342.992126 
+L 518.740157 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 110.830122 295.401969 
+L 110.830122 194.390787 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #e7edf0; stroke-width: 0.45; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 157.430893 295.401969 
+L 157.430893 194.390787 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke-dasharray: 2.59,1.12; stroke-dashoffset: 0; stroke: #617d8e; stroke-width: 0.7"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 204.031664 295.401969 
+L 204.031664 194.390787 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #e7edf0; stroke-width: 0.45; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 238.982242 295.401969 
+L 238.982242 194.390787 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #e7edf0; stroke-width: 0.45; stroke-linecap: square"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 85.199698 74.107736 
+L 164.421009 74.107736 
+L 164.421009 64.804075 
+L 85.199698 64.804075 
+z
+" clip-path="url(#pcfec406f12)" style="fill: #007a72"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 85.199698 97.23398 
+L 156.498878 97.23398 
+L 156.498878 87.930319 
+L 85.199698 87.930319 
+z
+" clip-path="url(#pcfec406f12)" style="fill: #76a9b5"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 85.199698 120.360224 
+L 148.576747 120.360224 
+L 148.576747 111.056563 
+L 85.199698 111.056563 
+z
+" clip-path="url(#pcfec406f12)" style="fill: #9cb5c4"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 85.199698 143.486469 
+L 140.654616 143.486469 
+L 140.654616 134.182807 
+L 85.199698 134.182807 
+z
+" clip-path="url(#pcfec406f12)" style="fill: #b44216"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 12.968504 155.049591 
+L 243.642319 155.049591 
+L 243.642319 154.119224 
+L 12.968504 154.119224 
+z
+" clip-path="url(#pcfec406f12)" style="fill: #cad8de"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 153.736651 205.023543 
+L 212.92205 205.023543 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #95aab6; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 155.270737 230.807976 
+L 182.085702 230.807976 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #95aab6; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 157.304877 256.592409 
+L 205.51995 256.592409 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #95aab6; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 147.271315 282.376843 
+L 226.70982 282.376843 
+" clip-path="url(#pcfec406f12)" style="fill: none; stroke: #95aab6; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 129.470431 170.467087 
+" clip-path="url(#pcfec406f12)" style="fill: none"/>
+    <defs>
+     <path id="m99925d0e32" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #b44216"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#m99925d0e32" x="129.470431" y="170.467087" style="fill: #b44216; stroke: #b44216"/>
+    </g>
+   </g>
+   <g id="line2d_10">
+    <path d="M 187.721394 170.467087 
+" clip-path="url(#pcfec406f12)" style="fill: none"/>
+    <defs>
+     <path id="mac9cb03822" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #007a72"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#mac9cb03822" x="187.721394" y="170.467087" style="fill: #007a72; stroke: #007a72"/>
+    </g>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="C0_0_6c3afa362a" d="M 0 2.54951 
+C 0.676138 2.54951 1.324674 2.280877 1.802776 1.802776 
+C 2.280877 1.324674 2.54951 0.676138 2.54951 -0 
+C 2.54951 -0.676138 2.280877 -1.324674 1.802776 -1.802776 
+C 1.324674 -2.280877 0.676138 -2.54951 0 -2.54951 
+C -0.676138 -2.54951 -1.324674 -2.280877 -1.802776 -1.802776 
+C -2.280877 -1.324674 -2.54951 -0.676138 -2.54951 0 
+C -2.54951 0.676138 -2.280877 1.324674 -1.802776 1.802776 
+C -1.324674 2.280877 -0.676138 2.54951 0 2.54951 
+z
+"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C0_0_6c3afa362a" x="153.736651" y="205.023543" style="fill: #007a72; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C0_0_6c3afa362a" x="212.92205" y="205.023543" style="fill: #b44216; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="C1_0_6c3afa362a" d="M 0 2.54951 
+C 0.676138 2.54951 1.324674 2.280877 1.802776 1.802776 
+C 2.280877 1.324674 2.54951 0.676138 2.54951 -0 
+C 2.54951 -0.676138 2.280877 -1.324674 1.802776 -1.802776 
+C 1.324674 -2.280877 0.676138 -2.54951 0 -2.54951 
+C -0.676138 -2.54951 -1.324674 -2.280877 -1.802776 -1.802776 
+C -2.280877 -1.324674 -2.54951 -0.676138 -2.54951 0 
+C -2.54951 0.676138 -2.280877 1.324674 -1.802776 1.802776 
+C -1.324674 2.280877 -0.676138 2.54951 0 2.54951 
+z
+"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C1_0_6c3afa362a" x="155.270737" y="230.807976" style="fill: #007a72; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C1_0_6c3afa362a" x="182.085702" y="230.807976" style="fill: #b44216; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="C2_0_6c3afa362a" d="M 0 2.54951 
+C 0.676138 2.54951 1.324674 2.280877 1.802776 1.802776 
+C 2.280877 1.324674 2.54951 0.676138 2.54951 -0 
+C 2.54951 -0.676138 2.280877 -1.324674 1.802776 -1.802776 
+C 1.324674 -2.280877 0.676138 -2.54951 0 -2.54951 
+C -0.676138 -2.54951 -1.324674 -2.280877 -1.802776 -1.802776 
+C -2.280877 -1.324674 -2.54951 -0.676138 -2.54951 0 
+C -2.54951 0.676138 -2.280877 1.324674 -1.802776 1.802776 
+C -1.324674 2.280877 -0.676138 2.54951 0 2.54951 
+z
+"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C2_0_6c3afa362a" x="157.304877" y="256.592409" style="fill: #007a72; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C2_0_6c3afa362a" x="205.51995" y="256.592409" style="fill: #b44216; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="C3_0_6c3afa362a" d="M 0 2.54951 
+C 0.676138 2.54951 1.324674 2.280877 1.802776 1.802776 
+C 2.280877 1.324674 2.54951 0.676138 2.54951 -0 
+C 2.54951 -0.676138 2.280877 -1.324674 1.802776 -1.802776 
+C 1.324674 -2.280877 0.676138 -2.54951 0 -2.54951 
+C -0.676138 -2.54951 -1.324674 -2.280877 -1.802776 -1.802776 
+C -2.280877 -1.324674 -2.54951 -0.676138 -2.54951 0 
+C -2.54951 0.676138 -2.280877 1.324674 -1.802776 1.802776 
+C -1.324674 2.280877 -0.676138 2.54951 0 2.54951 
+z
+"/>
+    </defs>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C3_0_6c3afa362a" x="147.271315" y="282.376843" style="fill: #007a72; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+    <g clip-path="url(#pcfec406f12)">
+     <use xlink:href="#C3_0_6c3afa362a" x="226.70982" y="282.376843" style="fill: #b44216; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="25.408504" transform="rotate(-0 12.968504 25.408504)">a</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 9.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="29.278774" y="25.066504" transform="rotate(-0 29.278774 25.066504)">条款裁决与冲突协商</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="48.382205" transform="rotate(-0 12.968504 48.382205)">悬臂静挠度限值</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #425c70" x="243.642319" y="48.040205" transform="rotate(-0 243.642319 48.040205)">分母越大，限值越严</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="12.968504" y="72.039906" transform="rotate(-0 12.968504 72.039906)">T1</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="36.268889" y="72.077906" transform="rotate(-0 36.268889 72.077906)">业主合同</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="171.411124" y="71.909187" transform="rotate(-0 171.411124 71.909187)">L′/500</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #007a72" x="243.642319" y="72.077906" transform="rotate(-0 243.642319 72.077906)">主控</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="12.968504" y="95.16615" transform="rotate(-0 12.968504 95.16615)">T2</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="36.268889" y="95.20415" transform="rotate(-0 36.268889 95.20415)">企业内控</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="171.411124" y="95.035431" transform="rotate(-0 171.411124 95.035431)">L′/450</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #425c70" x="243.642319" y="95.20415" transform="rotate(-0 243.642319 95.20415)">被覆盖</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="12.968504" y="118.292394" transform="rotate(-0 12.968504 118.292394)">T3</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="36.268889" y="118.330394" transform="rotate(-0 36.268889 118.330394)">国家／行业</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="171.411124" y="118.161675" transform="rotate(-0 171.411124 118.161675)">L′/400</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #425c70" x="243.642319" y="118.330394" transform="rotate(-0 243.642319 118.330394)">底线</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="12.968504" y="141.418638" transform="rotate(-0 12.968504 141.418638)">T4</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="36.268889" y="141.456638" transform="rotate(-0 36.268889 141.456638)">历史案例</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="171.411124" y="141.287919" transform="rotate(-0 171.411124 141.287919)">L′/350</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #b44216" x="243.642319" y="141.456638" transform="rotate(-0 243.642319 141.456638)">拒绝</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="173.317087" transform="rotate(-0 12.968504 173.317087)">L3 首选提案</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="138.790585" y="172.975087" transform="rotate(-0 138.790585 172.975087)">原约束</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="197.041548" y="172.975087" transform="rotate(-0 197.041548 172.975087)">待审批</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 6.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="110.830122" y="306.491992" transform="rotate(-0 110.830122 306.491992)">60</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 6.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="157.430893" y="306.491992" transform="rotate(-0 157.430893 306.491992)">100</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 6.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="204.031664" y="306.491992" transform="rotate(-0 204.031664 306.491992)">140</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 6.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="238.982242" y="306.491992" transform="rotate(-0 238.982242 306.491992)">170</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="207.524793" transform="rotate(-0 12.968504 207.524793)">L3_01</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="57.239236" y="207.569543" transform="rotate(-0 57.239236 207.569543)">自重</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 6.3px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #007a72" x="147.445547" y="207.417543" transform="rotate(-0 147.445547 207.417543)">96.8</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="233.309226" transform="rotate(-0 12.968504 233.309226)">L3_01</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="57.239236" y="233.353976" transform="rotate(-0 57.239236 233.353976)">轮压</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 6.3px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #007a72" x="148.979633" y="233.201976" transform="rotate(-0 148.979633 233.201976)">98.1</text>
+   </g>
+   <g id="text_34">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="259.093659" transform="rotate(-0 12.968504 259.093659)">L3_02</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="57.239236" y="259.138409" transform="rotate(-0 57.239236 259.138409)">抗倾覆</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 700; font-size: 6.3px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #007a72" x="151.013773" y="258.986409" transform="rotate(-0 151.013773 258.986409)">99.9</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 6.9px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="284.878093" transform="rotate(-0 12.968504 284.878093)">L3_02</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="57.239236" y="284.922843" transform="rotate(-0 57.239236 284.922843)">轮压</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 6.3px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #007a72" x="140.980211" y="284.770843" transform="rotate(-0 140.980211 284.770843)">91.3</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="12.968504" y="325.555134" transform="rotate(-0 12.968504 325.555134)">紧度（%）</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #425c70" x="243.642319" y="325.479134" transform="rotate(-0 243.642319 325.479134)">虚线为限值，超过 100% 表示失守</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 345.348501 102.337703 
+L 370.279913 102.337703 
+L 370.279913 81.76332 
+L 345.348501 81.76332 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 372.143944 102.337703 
+L 397.075356 102.337703 
+L 397.075356 81.76332 
+L 372.143944 81.76332 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 398.939387 102.337703 
+L 423.870799 102.337703 
+L 423.870799 81.76332 
+L 398.939387 81.76332 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 425.73483 102.337703 
+L 450.666242 102.337703 
+L 450.666242 81.76332 
+L 425.73483 81.76332 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 452.530273 102.337703 
+L 477.461685 102.337703 
+L 477.461685 81.76332 
+L 452.530273 81.76332 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 345.348501 125.065219 
+L 370.279913 125.065219 
+L 370.279913 104.490836 
+L 345.348501 104.490836 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 372.143944 125.065219 
+L 397.075356 125.065219 
+L 397.075356 104.490836 
+L 372.143944 104.490836 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 398.939387 125.065219 
+L 423.870799 125.065219 
+L 423.870799 104.490836 
+L 398.939387 104.490836 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 425.73483 125.065219 
+L 450.666242 125.065219 
+L 450.666242 104.490836 
+L 425.73483 104.490836 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 452.530273 125.065219 
+L 477.461685 125.065219 
+L 477.461685 104.490836 
+L 452.530273 104.490836 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 345.348501 152.843294 
+L 370.279913 152.843294 
+L 370.279913 132.268911 
+L 345.348501 132.268911 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 372.143944 152.843294 
+L 397.075356 152.843294 
+L 397.075356 132.268911 
+L 372.143944 132.268911 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 398.939387 152.843294 
+L 423.870799 152.843294 
+L 423.870799 132.268911 
+L 398.939387 132.268911 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 425.73483 152.843294 
+L 450.666242 152.843294 
+L 450.666242 132.268911 
+L 425.73483 132.268911 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 452.530273 152.843294 
+L 477.461685 152.843294 
+L 477.461685 132.268911 
+L 452.530273 132.268911 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 345.348501 175.570809 
+L 370.279913 175.570809 
+L 370.279913 154.996427 
+L 345.348501 154.996427 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 372.143944 175.570809 
+L 397.075356 175.570809 
+L 397.075356 154.996427 
+L 372.143944 154.996427 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 398.939387 175.570809 
+L 423.870799 175.570809 
+L 423.870799 154.996427 
+L 398.939387 154.996427 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 425.73483 175.570809 
+L 450.666242 175.570809 
+L 450.666242 154.996427 
+L 425.73483 154.996427 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 452.530273 175.570809 
+L 477.461685 175.570809 
+L 477.461685 154.996427 
+L 452.530273 154.996427 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 345.348501 203.348884 
+L 370.279913 203.348884 
+L 370.279913 182.774502 
+L 345.348501 182.774502 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #be4a20"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 372.143944 203.348884 
+L 397.075356 203.348884 
+L 397.075356 182.774502 
+L 372.143944 182.774502 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 398.939387 203.348884 
+L 423.870799 203.348884 
+L 423.870799 182.774502 
+L 398.939387 182.774502 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 425.73483 203.348884 
+L 450.666242 203.348884 
+L 450.666242 182.774502 
+L 425.73483 182.774502 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #be4a20"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 452.530273 203.348884 
+L 477.461685 203.348884 
+L 477.461685 182.774502 
+L 452.530273 182.774502 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 345.348501 226.0764 
+L 370.279913 226.0764 
+L 370.279913 205.502017 
+L 345.348501 205.502017 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 372.143944 226.0764 
+L 397.075356 226.0764 
+L 397.075356 205.502017 
+L 372.143944 205.502017 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 398.939387 226.0764 
+L 423.870799 226.0764 
+L 423.870799 205.502017 
+L 398.939387 205.502017 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #be4a20"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 425.73483 226.0764 
+L 450.666242 226.0764 
+L 450.666242 205.502017 
+L 425.73483 205.502017 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #be4a20"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 452.530273 226.0764 
+L 477.461685 226.0764 
+L 477.461685 205.502017 
+L 452.530273 205.502017 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 345.348501 253.854475 
+L 370.279913 253.854475 
+L 370.279913 233.280092 
+L 345.348501 233.280092 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 372.143944 253.854475 
+L 397.075356 253.854475 
+L 397.075356 233.280092 
+L 372.143944 233.280092 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 398.939387 253.854475 
+L 423.870799 253.854475 
+L 423.870799 233.280092 
+L 398.939387 233.280092 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 425.73483 253.854475 
+L 450.666242 253.854475 
+L 450.666242 233.280092 
+L 425.73483 233.280092 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 452.530273 253.854475 
+L 477.461685 253.854475 
+L 477.461685 233.280092 
+L 452.530273 233.280092 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 345.348501 276.581991 
+L 370.279913 276.581991 
+L 370.279913 256.007608 
+L 345.348501 256.007608 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #f3f5f6"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 372.143944 276.581991 
+L 397.075356 276.581991 
+L 397.075356 256.007608 
+L 372.143944 256.007608 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 398.939387 276.581991 
+L 423.870799 276.581991 
+L 423.870799 256.007608 
+L 398.939387 256.007608 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 425.73483 276.581991 
+L 450.666242 276.581991 
+L 450.666242 256.007608 
+L 425.73483 256.007608 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 452.530273 276.581991 
+L 477.461685 276.581991 
+L 477.461685 256.007608 
+L 452.530273 256.007608 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_47">
+    <path d="M 272.7678 290.617228 
+L 286.748031 290.617228 
+L 286.748031 280.250291 
+L 272.7678 280.250291 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #e6f1f4"/>
+   </g>
+   <g id="patch_48">
+    <path d="M 324.028648 290.617228 
+L 338.008879 290.617228 
+L 338.008879 280.250291 
+L 324.028648 280.250291 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #a6d2d8"/>
+   </g>
+   <g id="patch_49">
+    <path d="M 379.949573 290.617228 
+L 393.929804 290.617228 
+L 393.929804 280.250291 
+L 379.949573 280.250291 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #317684"/>
+   </g>
+   <g id="patch_50">
+    <path d="M 440.530575 290.617228 
+L 454.510806 290.617228 
+L 454.510806 280.250291 
+L 440.530575 280.250291 
+z
+" clip-path="url(#p2fcb0e7cb3)" style="fill: #be4a20"/>
+   </g>
+   <g id="text_42">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="25.408504" transform="rotate(-0 272.7678 25.408504)">b</text>
+   </g>
+   <g id="text_43">
+    <text style="font-weight: 700; font-size: 9.1px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="289.07807" y="24.506996" transform="rotate(-0 289.07807 24.506996)">BridgeCar-Bench 约束紧度</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="272.7678" y="48.078205" transform="rotate(-0 272.7678 48.078205)">原锁定条件下的代表构型</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 6.3px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #425c70" x="505.771654" y="47.926205" transform="rotate(-0 505.771654 47.926205)">核数为最小冲突集数量</text>
+   </g>
+   <g id="text_46">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="72.039906" transform="rotate(-0 272.7678 72.039906)">题号</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="327.523706" y="71.963906" transform="rotate(-0 327.523706 71.963906)">适用域</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="357.814207" y="71.963906" transform="rotate(-0 357.814207 71.963906)">自重</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="384.60965" y="71.963906" transform="rotate(-0 384.60965 71.963906)">挠度</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="411.405093" y="71.963906" transform="rotate(-0 411.405093 71.963906)">抗倾覆</text>
+   </g>
+   <g id="text_51">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="438.200536" y="71.963906" transform="rotate(-0 438.200536 71.963906)">轮压</text>
+   </g>
+   <g id="text_52">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="464.995979" y="71.963906" transform="rotate(-0 464.995979 71.963906)">净空</text>
+   </g>
+   <g id="text_53">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #142e40" x="491.791422" y="71.963906" transform="rotate(-0 491.791422 71.963906)">核数</text>
+   </g>
+   <g id="text_54">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="94.479262" transform="rotate(-0 272.7678 94.479262)">L1_01</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #007a72" x="327.523706" y="94.558512" transform="rotate(-0 327.523706 94.558512)">母型</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="94.482512" transform="rotate(-0 357.814207 94.482512)">—</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="94.862512" transform="rotate(-0 491.791422 94.862512)">0</text>
+   </g>
+   <g id="text_58">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="117.206778" transform="rotate(-0 272.7678 117.206778)">L1_02</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #007a72" x="327.523706" y="117.286028" transform="rotate(-0 327.523706 117.286028)">母型</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="117.210028" transform="rotate(-0 357.814207 117.210028)">—</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="117.590028" transform="rotate(-0 491.791422 117.590028)">0</text>
+   </g>
+   <g id="text_62">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="144.984852" transform="rotate(-0 272.7678 144.984852)">L2_01</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="327.523706" y="145.064102" transform="rotate(-0 327.523706 145.064102)">非标</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="144.988102" transform="rotate(-0 357.814207 144.988102)">—</text>
+   </g>
+   <g id="text_65">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="438.200536" y="144.988102" transform="rotate(-0 438.200536 144.988102)">97</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="145.368102" transform="rotate(-0 491.791422 145.368102)">0</text>
+   </g>
+   <g id="text_67">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="167.712368" transform="rotate(-0 272.7678 167.712368)">L2_02</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #007a72" x="327.523706" y="167.791618" transform="rotate(-0 327.523706 167.791618)">母型</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="167.715618" transform="rotate(-0 357.814207 167.715618)">—</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="168.095618" transform="rotate(-0 491.791422 168.095618)">0</text>
+   </g>
+   <g id="text_71">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="195.490443" transform="rotate(-0 272.7678 195.490443)">L3_01</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="327.523706" y="195.569693" transform="rotate(-0 327.523706 195.569693)">非标</text>
+   </g>
+   <g id="text_73">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="357.814207" y="195.493693" transform="rotate(-0 357.814207 195.493693)">148</text>
+   </g>
+   <g id="text_74">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="438.200536" y="195.493693" transform="rotate(-0 438.200536 195.493693)">121</text>
+   </g>
+   <g id="text_75">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #b44216" x="491.791422" y="195.873693" transform="rotate(-0 491.791422 195.873693)">2</text>
+   </g>
+   <g id="text_76">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="218.217959" transform="rotate(-0 272.7678 218.217959)">L3_02</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="327.523706" y="218.297209" transform="rotate(-0 327.523706 218.297209)">非标</text>
+   </g>
+   <g id="text_78">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="357.814207" y="218.221209" transform="rotate(-0 357.814207 218.221209)">99</text>
+   </g>
+   <g id="text_79">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="411.405093" y="218.221209" transform="rotate(-0 411.405093 218.221209)">141</text>
+   </g>
+   <g id="text_80">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="438.200536" y="218.221209" transform="rotate(-0 438.200536 218.221209)">159</text>
+   </g>
+   <g id="text_81">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #b44216" x="491.791422" y="218.601209" transform="rotate(-0 491.791422 218.601209)">4</text>
+   </g>
+   <g id="text_82">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="245.996033" transform="rotate(-0 272.7678 245.996033)">L4_01</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="327.523706" y="246.075283" transform="rotate(-0 327.523706 246.075283)">非标</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="245.999283" transform="rotate(-0 357.814207 245.999283)">—</text>
+   </g>
+   <g id="text_85">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="438.200536" y="245.999283" transform="rotate(-0 438.200536 245.999283)">96</text>
+   </g>
+   <g id="text_86">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="464.995979" y="245.999283" transform="rotate(-0 464.995979 245.999283)">95</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="246.379283" transform="rotate(-0 491.791422 246.379283)">0</text>
+   </g>
+   <g id="text_88">
+    <text style="font-weight: 700; font-size: 6.7px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="272.7678" y="268.723549" transform="rotate(-0 272.7678 268.723549)">L4_02</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 6.6px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="327.523706" y="268.802799" transform="rotate(-0 327.523706 268.802799)">非标</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="357.814207" y="268.726799" transform="rotate(-0 357.814207 268.726799)">—</text>
+   </g>
+   <g id="text_91">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="464.995979" y="268.726799" transform="rotate(-0 464.995979 268.726799)">96</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 7.4px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #425c70" x="491.791422" y="269.106799" transform="rotate(-0 491.791422 269.106799)">0</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 6.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="291.408109" y="287.90376" transform="rotate(-0 291.408109 287.90376)">≤60</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 6.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="342.668956" y="287.90376" transform="rotate(-0 342.668956 287.90376)">60–85</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 6.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="398.589881" y="287.90376" transform="rotate(-0 398.589881 287.90376)">85–100</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 6.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #142e40" x="459.170883" y="287.90376" transform="rotate(-0 459.170883 287.90376)">&gt;100</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 6.5px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #142e40" x="505.771654" y="287.90376" transform="rotate(-0 505.771654 287.90376)">%</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 6.45px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="272.7678" y="306.624992" transform="rotate(-0 272.7678 306.624992)">数字标出紧度 ≥95% 的条目，横线表示未设限。</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 6.45px; font-family: 'Noto Sans SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #425c70" x="272.7678" y="325.498134" transform="rotate(-0 272.7678 325.498134)">抗倾覆和净空均按下限除以估算值计算。</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pcfec406f12">
+   <rect x="12.968504" y="10.975748" width="233.003853" height="318.982677"/>
+  </clipPath>
+  <clipPath id="p2fcb0e7cb3">
+   <rect x="272.7678" y="10.975748" width="233.003853" height="318.982677"/>
+  </clipPath>
+ </defs>
+</svg>
