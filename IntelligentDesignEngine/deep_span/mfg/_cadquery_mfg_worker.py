@@ -139,7 +139,7 @@ def inspect(folder,path):
         row.update(quantity=1,unit_mass_kg=mass,total_mass_kg=mass,volume_mm3=s.Volume(),
                    centroid_mm=list(s.Center().toTuple()),cut_geometry=r["shape"])
         refs.append(row)
-    save(folder/"cut.json",items=bom,references=refs,step_sha256=index["step"])
+    save(folder/"cut.json",design_sha256=json.loads((folder/"parts.json").read_bytes())["design_sha256"],items=bom,references=refs,step_sha256=index["step"])
     print("reimport",len(shapes),flush=True)
     low,high=np.array(boxes).transpose(1,0,2)
     checked=0
@@ -157,7 +157,7 @@ def inspect(folder,path):
                 dist=BRepExtrema_DistShapeShape(shapes[i].wrapped,s.wrapped)
                 check(dist.IsDone(),"distance query")
                 allgap=min(allgap,dist.Value())
-                if not r["group"].startswith("03") or r["kind"] in ("H160 header","knee","portal leg","header rib"):
+                if not r["group"].startswith("03") or r["kind"] in ("H160 header","H200 header","knee","portal leg","header rib"):
                     gap=min(gap,dist.Value())
                 if max(delta)<0:
                     vol=common(shapes[i],s)

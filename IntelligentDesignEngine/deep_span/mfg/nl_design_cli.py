@@ -9,7 +9,7 @@ import argparse
 from ..p3.semantic_contract import Session,NUM,BOOL,TEXT,schema,enum,obj,Contract,verify_units,PREF
 from ..ansys_compiler import seal,require,encode
 
-ROOT = Path(r"E:\ANSYS_APDL_Workspace\runs\deep_span_mfg_v2_20261224")
+from ..unified.genome import ROOT
 BRIEFS = {
  "mfg_16_4m_mother":"设计一台用于 16.41 m 常规单箱梁桥的单层不伸缩轨道检查车，底板宽 6.8 m，梁高 3.2 m，轨距 4.2 m，只准 Q355B，单轮轮压上限 35 kN，优先经济快交，必须满足人行安全上下与施工检修。",
  "mfg_23_5m_coastal":"沿海 23.5 m 宽斜腹板箱梁桥，底板宽 8.6 m，梁高 3.8 m，轨距 5.8 m，作业风压 310 Pa、风暴 800 Pa，单轮轮压上限 30 kN，优先抗风轻量化，保证桥底与翼缘全覆盖检修。",

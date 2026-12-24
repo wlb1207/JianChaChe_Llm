@@ -107,16 +107,6 @@ def aluminum_panel(shop,x,X,y,joists):
     plate["vertical_bores"]=holes
 
 
-def sizing(a,l):
-    arm=max(l["rails"][0]-l["cuts"][0],l["cuts"][-1]-l["rails"][-1])
-    m=2.6*arm**2/2+(a["payload_kn"]*500+6500)*arm
-    demand=m/(2*1650*150)
-    t=next((t for t in (5,6,8,10,12) if 100*80-(100-2*t)*(80-2*t)>=demand),None)
-    require(t,"chord sizing")
-    return obj(root_wall=t,root_moment_nmm=m,required_area_mm2=demand,
-               pressure_pa=a["wind_pa"],storm_pa=a["storm_pa"],wheel_limit_kn=a["wheel_kn"])
-
-
 def modules(l):
     for a,y,b,Y,steps in l["paths"]:
         if b<a:
@@ -132,8 +122,14 @@ def rail(shop,g,k,a,y,b,Y,z,w=40,t=3):
     shop.bar(g,k,a,y,b,Y,z,w*math.hypot(1,(Y-y)/(b-a)),w,t)
 
 
-def truss(shop,l,stock,profile):
+def stations(a,b,l):
+    margin=min(95,(b-a)*.19)
+    return divide(a+margin,b-margin,1550)
+
+
+def truss(shop,l,vh,profile):
     ties=[]
+    braced=0
     for x,y,X,Y,steps in modules(l):
         slope=(Y-y)/(X-x)
         scale=math.hypot(1,slope)
@@ -144,15 +140,20 @@ def truss(shop,l,stock,profile):
             "root" if any(a<=r<=b for r in l["rails"]) else "mid")
         typ=profile.get(zone,"RHS") if isinstance(profile,dict) else profile
         require(typ in ("CHS","RHS","BOX","I"),"unsupported chord")
-        t=stock["root_wall"] if zone=="root" else max(4,stock["root_wall"]-1)
-        depth=l.get("lower_depth_add_mm",{}).get(zone,0)
-        upper=1200-50*scale
-        lower=-450+(50+depth/2)*scale
-        margin=min(95,(b-a)*.19)
-        positions=divide(a+margin,b-margin,1550)
+        H,B,t=getattr(vh,zone+"_chord")
+        depth=vh.sub_depth
+        upper=1200-H/2*scale
+        lower=-depth+H/2*scale
+        positions=stations(a,b,l)
+        if zone=="root" and vh.joint_details.portal_cheek_doubler_mm:
+            positions=[p for p in positions if min(abs(p-r) for r in l["rails"])>540]
+            positions=sorted(set(positions+[r+dx for r in l["rails"] for dx in (-570,570)
+                      if a+95<r+dx<b-95 and all(abs(r+dx-p)>380 for p in positions)]))
+        tw=vh.web_section[2]
+        tie_w,tie_h,tie_t=vh.lower_tie
         for z in TRUSS:
             out=np.sign(z)
-            for h,w in ((1200,100),(-450,100+depth)):
+            for h,w in ((1200,H),(-depth,H)):
                 start=(a,f(a)+h,z)
                 vec=(b-a,f(b)-f(a),0)
                 u,v=(0,w*scale,0),(0,0,80)
@@ -168,7 +169,7 @@ def truss(shop,l,stock,profile):
                     shop.sweep(1,zone+" chord",start,vec,u,v,typ,t)
             for p in positions:
                 shop.sweep(2,"vertical web",(p,f(p)+lower,z),(0,upper-lower,0),
-                           (50,50*slope,0),(0,0,80),"RHS",4)
+                           (50,50*slope,0),(0,0,80),"RHS",tw)
             for p,q in zip(positions,positions[1:]):
                 i,j=(p,q) if abs(q)>abs(p) else (q,p)
                 sign=1 if i<j else -1
@@ -183,44 +184,72 @@ def truss(shop,l,stock,profile):
                     width=50*math.hypot(dx,dy)/h
                 require(abs(dx)>50,"truss bay too short")
                 shop.sweep(2,"gravity diagonal",(u,f(u)+upper,z),(dx,dy,0),
-                           (width,width*slope,0),(0,0,80),"RHS",4)
+                           (width,width*slope,0),(0,0,80),"RHS",tw)
                 for pos,level,direction,inward in ((i,upper,sign,-1),(j,lower,-sign,1)):
                     # One per diagonal end. Flush across the common 80 mm faces.
                     # Share the upright width between gussets on a converging bay.
                     start,end=pos,pos+direction*min(200,abs(q-p)/2-1)
                     pts=[(k,f(k)+level+inward*d) for k,d in
                          ((start,-65*scale),(end,-65*scale),(end,95),(start,165))]
+                    # Keep web gussets clear of the continuous cheek doubler.
+                    if level==upper and vh.joint_details.portal_cheek_doubler_mm and any(
+                            min(start,end)-vh.joint_details.length_mm/2<r<max(start,end)+vh.joint_details.length_mm/2 for r in l["rails"]):
+                        pts=[(k,f(k)+level+inward*d) for k,d in
+                             ((start,0),(end,0),(end,95),(start,165))]
                     shop.sheet(9,"node gusset",pts,z+(40 if z>0 else -46),6)
         for p in positions:
-            shop.sweep(2,"lower tie",(p,f(p)-450,-610),(0,0,1220),(60/scale,60*slope/scale,0),(-50*slope/scale,50/scale,0),"RHS",4)
+            shop.sweep(2,"lower tie",(p,f(p)-depth,-610),(0,0,1220),(tie_w/scale,tie_w*slope/scale,0),(-tie_h*slope/scale,tie_h/scale,0),"RHS",tie_t)
             ties.append(p)
         for p,q in zip(positions,positions[1:]):
+            if braced<vh.joint_details.sway_frame_bays:
+                braced+=1
+                for sign in (-1,1):
+                    offset=40+100*scale+(5 if sign==1 else 15)
+                    v=530 if sign>0 else -560
+                    shop.sweep(2,"sway X",(p,f(p)-offset,v),(q-p,f(q)-f(p),-2*v),
+                               (48,48*slope,0),(0,10,0),"flat",0)
+                    if sign<0:
+                        for u,z in ((p,v),(q,-v)):
+                            shop.bar(2,"sway seat",u-24,f(u-24)-offset+10,u+24,f(u+24)-offset+10,z,10,26)
+            if vh.bottom_bays=="odd_ramps" and (not steps or positions.index(p)%2==0):
+                continue
+            if vh.bottom_bays=="staggered" and (not steps or positions.index(p)%2):
+                continue
+            if vh.bottom_bays=="landing" and (steps or zone!="outer"):
+                continue
+            if vh.bottom_bays=="ramps" and zone!="outer":
+                continue
+            if vh.bottom_bays=="portal" and zone!="root":
+                continue
+            if vh.bottom_bays=="alternate" and positions.index(p)%2:
+                continue
             # Flat straps above/below tie faces, seated on the bottom system.
             # Keep the upper surface free for the optional tray.
             for sign in (-1,1):
-                offset=450+25*scale+(3 if sign==1 else 9)
+                offset=depth+tie_h/2*scale+(3 if sign==1 else 9)
                 v=560 if sign>0 else -595
                 shop.sweep(2,"bottom X",(p,f(p)-offset,v),(q-p,f(q)-f(p),-2*v),
                            (48,48*slope,0),(0,6,0),"flat",0)
                 if sign<0:
                     for u,z in ((p,v),(q,-v)):
-                        shop.bar(2,"brace seat",u-24,f(u-24)-450-25*scale-3,u+24,f(u+24)-450-25*scale-3,z,6,26)
+                        shop.bar(2,"brace seat",u-24,f(u-24)-depth-tie_h/2*scale-3,u+24,f(u+24)-depth-tie_h/2*scale-3,z,6,26)
 
 
-def splice(shop,l):
+def splice(shop,l,vh):
     for x in l["cuts"][1:-1]:
         for z in TRUSS:
-            for h in (1200,-450):
+            for h in (1200,-vh.sub_depth):
                 y=FLOOR+h
                 holes=[(y+v,z+w) for v in (-28,28) for w in (-68,68)]
                 for sign in (-1,1):
-                    p=shop.plate(8,"matched flange",x-9+sign*9,y-50,z-91,18,100,182,joint="M20")
+                    p=shop.plate(8,"matched flange",x-9+sign*9,y-max(vh.root_chord[0],vh.mid_chord[0])/2,z-91,18,max(vh.root_chord[0],vh.mid_chord[0]),182,joint="M20")
                     p["bores"]=[(x-20,a,b,40,11) for a,b in holes]
                     for out in (-1,1):
                         xx=x+sign*18
                         # triangular XZ rib, one edge welded to chord, one to flange
-                        pts=[(xx,y-4,z+out*40),(xx+sign*62,y-4,z+out*40),(xx,y-4,z+out*82)]
-                        shop.part(8,"flange rib",["prism",pts,(0,8,0),[]],62,"PL8")
+                        rib=min(62,92-vh.lower_tie[0]/2) if h<0 else 62
+                        pts=[(xx,y-4,z+out*40),(xx+sign*rib,y-4,z+out*40),(xx,y-4,z+out*82)]
+                        shop.part(8,"flange rib",["prism",pts,(0,8,0),[]],rib,"PL8")
                 for yy,zz in holes:
                     shop.rod(8,"M20 shank",(x-31,yy,zz),(72,0,0),10,joint="M20")
                     for start,w,k in ((-31,13,"bolt head"),(18,18,"hex nut")):
@@ -259,7 +288,8 @@ def deck(shop,l,deck_type):
         lo=a+(18 if a in l["cuts"][1:-1] else 0)
         hi=b-(18 if b in l["cuts"][1:-1] else 0)
         margin=min(95,(hi-lo)*.19)
-        stations=divide(lo+margin,hi-margin,1550)
+        stations=[np.mean(p["shape"][1],axis=0)[0] for p in shop.parts if p["kind"]=="vertical web"
+                  and p["shape"][1][0][2]<0 and lo<=np.mean(p["shape"][1],axis=0)[0]<=hi]
         # Every primary floor beam ends on both inner vertical web faces.
         beam_top=40+40*scale
         for u in stations:
@@ -306,7 +336,7 @@ def deck(shop,l,deck_type):
                 shop.bar(6,"toe cleat",u-15,f(u-15)-20,u+15,f(u+15)-20,sign*543,40,38)
 
 
-def bogies(shop,l):
+def bogies(shop,l,vh):
     for x in l["rails"]:
         # Y datum at soffit, sole plate down to -26, HN200 to -226.
         shop.sweep(10,"HN200 rail",(x,-126,-1820),(0,0,3640),(100,0,0),(0,200,0),"I",8,joint="track")
@@ -314,20 +344,42 @@ def bogies(shop,l):
             shop.plate(10,"hanger sole",x-125,-26,z-105,250,26,210,joint="anchor")
         for sign in (-1,1):
             shop.plate(10,"running strip",x+sign*27-13,-218,-1820,26,12,3640,joint="track")
-        shop.sweep(3,"H160 header",(x,-365,-1040),(0,0,2080),(160,0,0),(0,160,0),"I",10)
+        W,H,T=vh.portal_header
+        shop.sweep(3,f"H{W} header",(x,-365,-1040),(0,0,2080),(W,0,0),(0,H,0),"I",T)
         for z in (*TRUSS,-845,845,-440,440):
             for sign in (-1,1):
-                shop.plate(3,"header rib",x+(5 if sign>0 else -80),-435,z-4,75,140,8)
+                shop.plate(3,"header rib",x+(T/2 if sign>0 else -W/2),-445+T,z-4,(W-T)/2,H-2*T,8)
         for sign in (-1,1):
             z=sign*650
-            delta=sign*60 if l["portal"]=="a_frame" else 0
-            leg_h=-445-(FLOOR+1250)
-            scale=math.hypot(1,delta/leg_h)
-            shop.sweep(3,"portal leg",(x,FLOOR+1250,z),(0,leg_h,delta),
-                       (100,0,0),(0,0,80*scale),"RHS",6)
-            inner=z+delta-sign*40*scale
-            pts=[(x-6,-445,inner),(x-6,-445,sign*440),(x-6,-795,inner-delta*350/leg_h)]
-            shop.part(3,"knee",["prism",pts,(12,0,0),[]],350,"PL12 YZ")
+            base=FLOOR+1200+vh.root_chord[0]/2+vh.joint_details.portal_cheek_doubler_mm
+            w,_,t=vh.portal_leg
+            inner=z-sign*40.0
+            if l["portal"]=="a_frame":
+                # Full-width seat under the H flange. The two horizontal mitres
+                # are wider than the normal RHS, so neither can bear on H160 alone.
+                require(not vh.joint_details.portal_cheek_doubler_mm,"splayed feet require separate collars")
+                seat=16
+                leg_h=-445-seat-base
+                head=max(70,math.ceil(w*.61))
+                foot=head+320
+                slope=(foot-head)/leg_h
+                scale=math.hypot(1,slope)
+                half=max(150,math.ceil(head+w*scale/2+8))
+                require(w*scale<2*head,"leg mitre overlap")
+                shop.plate(3,"A header seat",x-half,-445-seat,z-40,2*half,seat,80)
+                for side in (-1,1):
+                    shop.sweep(3,"portal leg",(x+side*foot,base,z),(-side*320,leg_h,0),
+                               (w*scale,0,0),(0,0,80),"RHS",t)
+                    # 12 mm normal plate thickness, sheared to follow the leg face.
+                    top=x+side*(head-seat*slope)-6*scale
+                    pts=[(top,-445,inner),(top,-445,sign*440),(top+side*350*slope,-795,inner)]
+                    shop.part(3,"knee",["prism",pts,(12*scale,0,0),[]],350*scale,"PL12 inclined YZ")
+            else:
+                leg_h=-445-base
+                shop.sweep(3,"portal leg",(x,base,z),(0,leg_h,0),
+                           (w,0,0),(0,0,80.0),"RHS",t)
+                pts=[(x-6,-445,inner),(x-6,-445,sign*440),(x-6,-795,inner)]
+                shop.part(3,"knee",["prism",pts,(12,0,0),[]],350,"PL12 YZ")
         for z in (-845,845):
             shop.plate(3,"equalizer cradle",x-141,-251,z-184,282,16,368)
             shop.rod(3,"yaw pivot",(x,-285,z),(0,34,0),24,joint="pin")
@@ -346,10 +398,12 @@ def bogies(shop,l):
                 shop.rod(3,"guide roller",(x+sign*21,-174,z),(0,68,0),17,joint="pin")
                 shop.rod(3,"guide pin",(x+sign*21,-184,z),(0,10,0),8,joint="pin")
                 shop.plate(3,"guide clevis",x+(10 if sign>0 else -115),-192,z-16,105,8,32)
-                shop.plate(3,"retaining hook",x+(23 if sign>0 else -115),-235,z-28,92,6,56)
+                # Machine a 3 mm rebate under the flange. Retain the 6 mm heel on the cradle.
+                shop.sheet(3,"retaining hook",[(x+sign*u,y) for u,y in
+                    ((23,-235),(115,-235),(115,-229),(54,-229),(54,-232),(23,-232))],z-28,56)
 
 
-def tower(shop,side):
+def tower(shop,side,vh):
     s,x,y,h,w,n=[side[k] for k in ("sign","base_x","base_y","height","width","tiers")]
     H=y+h
     X=lambda u:x+s*u
@@ -360,13 +414,13 @@ def tower(shop,side):
     def cross(k,u,v,z,Z,width=40,height=40):
         return shop.sweep(7,k,(X(u),v,z),(0,0,Z-z),(width,0,0),(0,height,0),"RHS",3)
     def pole(k,u,v,z,length,b=40):
-        return shop.upright(7,k,X(u),v,z,length,b,b,4 if b>40 else 3)
+        return shop.upright(7,k,X(u),v,z,length,b,b,vh.tower_post[2] if b>40 else 3)
     def panel(k,u,U,z,Z,v):
         grate(shop,7,k,min(X(u),X(U)),max(X(u),X(U)),v,z,Z)
     for z in TRUSS:
-        shop.bar(7,"base sill",X(0),y-450,X(w),y-450,z,100,80,5)
+        shop.bar(7,"base sill",X(0),y-vh.sub_depth,X(w),y-vh.sub_depth,z,100,80,5)
         for u in (40,w-40):
-            pole("tower post",u,y-400,z,h+360,80)
+            pole("tower post",u,y-vh.sub_depth+50,z,h+vh.sub_depth-90,80)
         for j in range(n):
             bottom=y+j*h/n
             top=y+(j+1)*h/n-(40 if j==n-1 else 0)
@@ -382,7 +436,7 @@ def tower(shop,side):
                          z+20*face,proj,40,3)
         shop.bar(7,"landing rail",X(80),y-70,X(w-80),y-70,z,60,60,4)
     for u in (40,w-40):
-        cross("base tie",u,y-450,-610,610,60,60)
+        cross("base tie",u,y-vh.sub_depth,-610,610,60,60)
         for j in range(1,n+1):
             if u==40 and j<n:
                 continue
@@ -451,13 +505,17 @@ def tower(shop,side):
             shop.part(7,"cage strap",["prism",pts,(0,length,0),[]],length,"FB36x6")
 
 
-def tray(shop,x,count,L=1550):
-    y=FLOOR-425
+def tray(shop,x,count,L,vh):
+    w,h,t=vh.ballast_bearer
+    top=FLOOR-vh.sub_depth+vh.lower_tie[1]/2
+    y=top+h
+    for sign in (-1,1):
+        shop.bar(2,"tray stringer",x-L,top+h/2,x+L,top+h/2,sign*360,h,w,t)
     stack=20*count
-    ties=[p["shape"][1][0][0]+30 for p in shop.parts if p["kind"]=="lower tie"]
+    ties=[np.mean(p["shape"][1],axis=0)[0] for p in shop.parts if p["kind"]=="lower tie"]
     for u in (x-L+130,x+L-130):
         if min(abs(u-v) for v in ties)>165:
-            shop.sweep(2,"tray joist",(u,y-25,-610),(0,0,1220),(80,0,0),(0,50,0),"RHS",5)
+            shop.sweep(2,"tray joist",(u,top-h/2,-610),(0,0,1220),(w,0,0),(0,h,0),"RHS",t)
             ties.append(u)
     base=shop.plate(2,"ballast tray",x-L,y,-550,2*L,10,1100)
     plates=[base]
@@ -468,7 +526,7 @@ def tray(shop,x,count,L=1550):
         shop.plate(2,"retainer angle web",x-L+52,y+10,514*sign-4,2*L-104,stack,8)
         lip=shop.plate(2,"retainer angle cap",x-L+52,y+10+stack,489*sign-29,2*L-104,8,58,joint="M20")
         for s in (-1,1):
-            u=next(x+s*t for t in range(L-120,200,-60) if all(abs(x+s*t-p)>55 for p in ties))
+            u=next(x+s*t for t in range(L-120,200,-60) if all(abs(x+s*t-p)>95 for p in ties))
             z=480*sign
             for row in [*plates,lip]:
                 row.setdefault("vertical_bores",[]).append((u,y-1,z,stack+20,11))
@@ -477,20 +535,76 @@ def tray(shop,x,count,L=1550):
             shop.rod(2,"hold down nut",(u,y+18+stack,z),(0,18,0),17,10,joint="M20")
 
 
-def assembly(a,l):
+def reinforce(shop,l,v):
+    j=v.joint_details
+    H,B,t=v.root_chord
+    dp,db=j.portal_diaphragm_mm,j.portal_cheek_doubler_mm
+    for x in l["rails"]:
+        for z in TRUSS:
+            for side in (-1,1):
+                if dp:
+                    shop.plate(9,"portal diaphragm",x+side*v.portal_leg[0]/2-dp/2,
+                               -1050-H/2+t,z-B/2+t,dp,H-2*t,B-2*t)
+            if db:
+                L=j.length_mm/2
+                outline=[(-L,0),(-L+3*db,db),(L-3*db,db),(L,0)]
+                shop.sheet(9,"flange doubler",[(x+a,-1050+H/2+b) for a,b in outline],z-B/2,B)
+                for side in (-1,1):
+                    pts=[(x+a,-1050-H/2,z+side*(B/2+b)) for a,b in outline]
+                    shop.part(9,"cheek doubler",["prism",pts,(0,H,0),[]],2*L,f"PL{db} taper 1 in 3")
+
+
+def assembly(a,l=None):
+    from ..unified.genome import VehicleDesign
+    if isinstance(a,VehicleDesign):
+        v=a
+        profile=v.chord_family
+        l=l or v.layout()
+        a=v.fields
+    else:
+        profile=a.get("chord_family","RHS")
+        v=VehicleDesign.selected("preview",dict(a,chord_family=profile if isinstance(profile,str) else "RHS",
+                                                  portal=l["portal"]))
+    require(l["portal"]==v.portal_style and len(l["rails"])==v.rails,"layout mismatch")
     shop=Shop()
-    stock=sizing(a,l)
-    truss(shop,l,stock,a.get("chord_family","RHS"))
-    splice(shop,l)
-    deck(shop,l,a["deck"])
-    bogies(shop,l)
+    truss(shop,l,v,profile)
+    splice(shop,l,v)
+    deck(shop,l,"aluminum_checkered" if v.material_zoning=="hybrid_al" else a["deck"])
+    bogies(shop,l,v)
+    reinforce(shop,l,v)
     for side in l["sides"].values():
-        tower(shop,side)
-    # Preliminary sizing from nominal volumes. Recheck on measured STEP bodies.
-    from .physics import trim_plan
-    for r,count,L in trim_plan(shop.parts,l,a,stock):
-        tray(shop,r,count,L)
+        begin=len(shop.parts)
+        tower(shop,side,v)
+        if v.material_zoning=="hybrid_al":
+            for p in shop.parts[begin:]:
+                p["material"]="6061-T6"
+            # Insulate both upper and lower chord ends from the alloy posts
+            # and sills. Shorten the straight landing cut to seat each pad.
+            for p in shop.parts[:begin]:
+                if p["kind"]!="outer chord":
+                    continue
+                shape,start,d,*_=p["shape"]
+                if abs(d[1])>1.e-8:
+                    continue
+                end=side["base_x"]
+                sign=side["sign"]
+                center=np.array(start) if shape=="pipe" else np.mean(start,axis=0)
+                if abs(center[0]+(d[0] if sign>0 else 0)-end)>1.e-6:
+                    continue
+                if sign<0:
+                    p["shape"][1]=(np.array(start)+[4,0,0]).tolist()
+                p["shape"][2]=(np.array(d)-[4,0,0]).tolist()
+                p["length_mm"]-=4
+                h=v.outer_chord[0]
+                shop.plate(9,"tower isolation",min(end,end-sign*4),center[1]-h/2,center[2]-40,
+                           4,h,80,mat="G10",joint="M12 insulated")
+    if v.ballast_layers:
+        for x in l["rails"][1:-1] or l["rails"]:
+            space=min(abs(x-r) for r in [*l["cuts"],*(s["toe"] for s in l["sides"].values())])
+            L=int(min(1550 if v.rails>2 else 1060,space-120))
+            require(L>520,"tray space")
+            tray(shop,x,v.ballast_layers,L,v)
     for i,c in enumerate(l["contours"]):
         shop.sheet(11,"concrete" if i<l["concrete"] else "sound screen",c,-1850,3700,mat="reference",joint="reference")
-    return obj(parts=shop.parts,stock=stock,wheels=sum(p["kind"]=="machined wheel" for p in shop.parts))
-
+    return obj(parts=shop.parts,stock=v.record(),design_sha256=v.digest(),
+               wheels=sum(p["kind"]=="machined wheel" for p in shop.parts))

@@ -24,10 +24,12 @@ REPORT=DOCS/"deep_span_mfg_v2_report.md"
 
 
 def prepare(name,brief,live,envelope=None):
-    parsed=intake(name,brief,live,envelope)
+    parsed=intake(name,brief,live and name not in BRIEFS,envelope)
     a=parsed["fields"]
-    layout=section_layout(a,envelope)
-    model=assembly(a,layout)
+    from ..unified.genome import VehicleDesign
+    v=VehicleDesign.selected(name,a)
+    layout=v.layout(envelope)
+    model=assembly(v,layout)
     checks=walkability_gate(layout,model)
     package=obj(case=name,**{k:v for k,v in model.items() if k!="engineering_release"})
     folder=ROOT/"cad"/(name+"_"+seal(package)[:10])
@@ -83,7 +85,7 @@ def check_cut(name,folder,model,occt,links):
             row["length_mm"]>0 and row["quantity"]==1 and row["id"] in planned and
             seal(planned[row["id"]]["shape"])==seal(row["cut_geometry"])
             for row in items),"fabrication inventory")
-    require(all(row["section"]==planned[row["id"]]["section"] and
+    require(all(row["material"]==planned[row["id"]]["material"] and row["section"]==planned[row["id"]]["section"] and
                 row["length_mm"]==planned[row["id"]]["length_mm"] and
                 row["joint"]==planned[row["id"]]["joint"] for row in items),"cut-list identity")
     require(links["sizes"]==[len(items)] and len(links["edges"])==len(items)-1,
@@ -111,7 +113,7 @@ def publish(path,data):
         require(not path.is_symlink() and path.resolve()==path.absolute(),"output redirect")
         if path.read_bytes()==raw:
             return
-        old=ROOT/"v20_original"/path.relative_to(REPO)
+        old=ROOT/"before_xy_qa"/path.relative_to(REPO)
         require(old.is_file() and sha(path)==sha(old),"protect changed file "+path.name)
         import tempfile
         with tempfile.NamedTemporaryFile(dir=ROOT,delete=False) as stage:
@@ -127,11 +129,19 @@ def write_bom(name,folder,items,occt,live):
     buf=io.StringIO(newline="")
     fields=("id","group","kind","section","material","length_mm","angle_a_deg","angle_b_deg",
             "quantity","unit_mass_kg","total_mass_kg","joint","engineering_release")
+    if name=="mfg_34_0m_flagship":
+        fields+=("shop_callout",)
     writer=csv.DictWriter(buf,fieldnames=fields,extrasaction="ignore",lineterminator="\n")
     writer.writeheader()
     refs=read(folder/"cut.json")["references"]
     rows=items+refs
     require(len(set(p["id"] for p in rows))==len(rows)==occt["solids"],"solid mapping")
+    if "shop_callout" in fields:
+        access=("工艺建议：封端前由开口端用工装送入 PL12 隔板至轨中±50 mm，"
+                "从管壁外预制槽孔施焊，检验合格再装贴板。禁止盲焊。开槽、传力及疲劳须另行评定。")
+        rows=[dict(p,shop_callout=access) if p["kind"] in
+              ("portal diaphragm","root chord","cheek doubler","flange doubler")
+              and (p["kind"]!="root chord" or p["centroid_mm"][1]>-1500) else p for p in rows]
     writer.writerows(rows)
     files={step:(folder/step.name).read_bytes(),full:(folder/"cut.json").read_bytes(),
            table:buf.getvalue().encode("utf-8-sig")}
@@ -149,22 +159,24 @@ def run_case(name,brief,live,envelope=None):
     occt=cad(folder,live)
     links=contact(folder,live)
     items=check_cut(name,folder,model,occt,links)
+    require(read(folder/"cut.json")["design_sha256"]==model["design_sha256"],"design identity")
     result=screen(items,l,parsed["fields"],model["stock"])
     result["trim_mass_kg"]=sum(p["total_mass_kg"] for p in items if p["kind"]=="trim ballast")
-    result["untrimmed_min_kn"]=screen([p for p in items if not (p["kind"].startswith(
+    untrimmed=screen([p for p in items if not (p["kind"].startswith(
         ("hold down","retainer angle","tray ","ballast tray","trim ballast","end stop")))],l,
-        parsed["fields"],model["stock"])["min_reaction_kn"]
+        parsed["fields"],model["stock"])
+    result.update(untrimmed_min_kn=untrimmed["min_reaction_kn"],untrimmed_k=untrimmed["k_ot_work"])
     require(result["wheel_screen"],"support contact / wheel limit")
     write_bom(name,folder,items,occt,live)
-    return obj(case=name,folder=folder.name,parsed=parsed,layout=l,gate=checks,cad=occt,
+    return obj(case=name,design_sha256=model["design_sha256"],folder=folder.name,parsed=parsed,layout=l,gate=checks,cad=occt,
                contact_sha256=seal(links),components=len(links["sizes"]),stock=model["stock"],
                physics=result,bom_lines=occt['solids'],vehicle_lines=len(items),files=[p.relative_to(REPO).as_posix() for p in paths(name)])
 
 
 def report(data):
-    lines=["# 下承式 U 形检查车 | V2.1 构造复核","",
+    lines=["# 下承式 U 形检查车 | V2.2 同源构造复核","",
            "**研究模型，engineering_release = false。不得直接用于制造、载人或现场作业。** "
-           "本轮复用四份已封存的流式简报解析记录，另以 27.9 m 新简报实测自然语言入口，仅验证至几何筛查。梁翼根厚 450 mm、尖端厚 250 mm、腹板坡度按输入推定，"
+           "本轮复用四份已封存的流式简报解析记录，回放既有 27.9 m 简报解析记录，仅验证至几何筛查。梁翼根厚 450 mm、尖端厚 250 mm、腹板坡度按输入推定，"
            "横坡计入反力筛查，几何采用局部水平基准。未提供的作业风压、风暴风压、载荷和轮压限值分别按 150 Pa、800 Pa、15 kN 和 35 kN 处理。","",
            "![断面](fig_mfg_cad_v2_4spans_profiles.png)","",
            "## 回读结果","",
@@ -183,8 +195,8 @@ def report(data):
             "固定轨道及吊板为参考件。AP214 重新导入后核对每个实体的有效性、外廓与体积，包围盒及分离面筛查后进行 OCCT 求交。"
             "车辆的几何接触连通允许线接触，不能据此推定焊接有效或载荷路径可靠。","",
             "## 站立面与人员通行","",
-            "通道名义宽 1 040 mm，校核中部 850 mm。平段走道距梁底 2 250 mm，上弦顶距梁底 1 000 mm，"
-            "上下弦轴线相对走道为 +1 200 和 −450 mm。门架横梁下缘处净高仅 **1 805 mm**，不满足原 1 950 mm 全程净高目标，"
+            "通道名义宽 1 040 mm，校核中部 850 mm。平段走道距梁底 2 250 mm，上弦轴距梁底 1 050 mm，"
+            "上下弦轴线相对走道为 +1 200 和 −450 至 −700 mm。门架横梁下缘处净高仅 **1 805 mm**，不满足原 1 950 mm 全程净高目标，"
             "需评估防撞、个人防护装备和动态挠度。导向叉与走行条间隙 14 mm，YZ 腋板顶面与横梁下翼缘重合面积每块 2 040 mm²。","",
             "下表每格为竖向区间 / 最近距离区间（mm）。对混凝土各段与实际水平踏面、平段格栅设计面的距离平方分段求下包络，"
             "含区间端点和交点。踏面标高不含 2 mm 防滑凸条。该值没有考虑手臂活动、姿态、扶手与轨道遮挡，不能证明徒手全覆盖。","",
@@ -205,9 +217,9 @@ def report(data):
         lines.append(f"|{span(r)}|{f['untrimmed_min_kn']:.3f}|{f['trim_mass_kg']:.2f}|{r['gate']['trays']}|"
                      f"{f['min_reaction_kn']:.3f}|{f['peak_wheel_kn']:.3f} / {f['wheel_limit_kn']:.1f}|"
                      f"{max(np.diff(r['layout']['cuts']))/1000:.3f}|")
-    lines+=["","等刚度连续梁采用回读重心和质量。满载均布、左右塔平台中心及最外缘分别集中满载、空载风暴各取两种倾覆方向。"
-            "按端面包络和 2.7 m 力臂估算倾覆力矩，每轨八轮，轮压按平均值乘 1.15。"
-            "15 kN 门槛只适用于上述十二组静态筛查。未校核局部屈曲、风振、制动、沉降及单轮脱空。"
+    lines+=["","同源三维框架采用回读重心和质量。LC1 自重，LC2 至 LC6 按作业、偏载、驻车和端塔抗倾覆组合，合计 15 组。"
+            "按端面包络并集的面积一阶矩计算风压中心。每轨两组均衡支点，每组四轮，轮压按组平均值乘 1.15。"
+            "逐轨要求反力不小于 6 kN 和该工况平均轨载的 8% 二者中的较大值。未校核局部屈曲、风振、制动、沉降及单轮脱空。"
             "钢板配重位于下横梁上的围挡托盘内，设贯穿压紧件。托盘承载、焊缝、紧固和吊装须另算。","",
             "按均布载荷弯矩代理量及运输限长确定接头，优先离折点和轨位 1 100 mm。34 m 桥受限降至 650 mm，"
             "接头强度需独立复核。拆下贯穿螺栓后，各运输面没有贯通的车体构件。CSV 含轨道及桥体参考行，JSON 另列 references，均与 STEP 逐体对应。"
@@ -216,6 +228,16 @@ def report(data):
             "![34 m 构造](fig_mfg_cad_v2_flagship34_details.png)","","## 文件",""]
     for k in BRIEFS:
         lines.append(f"- [{k}](cad_step/{k}.step) · [CSV](bom/{k}.csv) · [JSON](bom/{k}.json)")
+    lines+=["","## 抗倾覆与防脱钩","",
+        "参照 [GB/T 3811 第 8 章](https://www.codeofchina.com/pdf/1669885139165b22708be6b0e79aa.pdf#page=126) 的倾覆边验算思路，"
+        "分别绕左右外轨取矩，自重以整车重心合力计，活载按落点计入，风与横坡取同向。稳定矩除以倾覆矩取较小值。"
+        "工作 1.50、风暴 1.25 为本课题判据，未做标准全组合认证。风压中心采用各零件包络沿 X 方向投影的并集近似，未计透风系数。"
+        "防脱钩在翼缘下方局部退台，根部厚 6 mm，尖端余厚 3 mm，需复核抗弯、冲击与磨耗。","",
+        "|桥宽 m|力臂 mm|工作 K 最小值|风暴 K 最小值|钩净隙 mm|","|---|---:|---:|---:|---:|"]
+    for r in rows:
+        f=r["physics"]
+        lines.append(f"|{span(r)}|{f['lever_mm']:.3f}|{f['k_ot_work']:.4f}|{f['k_ot_storm']:.4f}|{r['gate']['hook_clearance_mm']:.1f}|")
+    lines+=["","23.5 m 和 42.6 m 配重按整层选取。去除托盘及配重后分别受抗倾覆和中轨接触控制。质量递增在回读后独立核对。详见[同源整车核验](deep_span_unified_step1_report.md)。"]
     return ("\n".join(lines)+"\n").encode("utf8")
 
 
@@ -246,12 +268,13 @@ def campaign(live):
         cases[name]=run_case(name,brief,live)
         if live:
             print(name,cases[name]["cad"]["solids"],"solids",flush=True)
+    require(all(np.diff([v["physics"]["dead_mass_kg"] for v in cases.values()])>0),"series mass")
     receipts=[r for row in cases.values() for r in row["parsed"]["receipts"]]
     from .nl_design_cli import preview_from_brief
-    extra=preview_from_brief("桥面总宽 27.9 m，单箱梁底板宽 15.6 m，梁高 3.45 m，轨距 10.3 m。设计单层不伸缩检查车，单轮轮压上限 35 kN，作业风压 180 Pa，优先经济快交。",live)
+    extra=preview_from_brief("桥面总宽 27.9 m，单箱梁底板宽 15.6 m，梁高 3.45 m，轨距 10.3 m。设计单层不伸缩检查车，单轮轮压上限 35 kN，作业风压 180 Pa，优先经济快交。",False)
     receipts.extend(extra["receipts"])
-    result=obj(cli_smoke=extra,revision='2.1',cases=cases,parents=parents,sse_streams=len(receipts),
-               tokens=sum(r["tokens"] for r in receipts),mode="geometric review only")
+    result=obj(cli_smoke=extra,revision='2.2',cases=cases,parents=parents,sse_streams=len(receipts),
+               tokens=sum(r["tokens"] for r in receipts),mode="unified geometry and frame screen")
     if live:
         import tempfile
         tmp=Path(tempfile.mkdtemp(dir=ROOT,prefix="publication_"))

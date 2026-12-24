@@ -13,9 +13,9 @@ from .mfg_assembly import GROUPS
 ORDER=("mfg_16_4m_mother","mfg_23_5m_coastal","mfg_34_0m_flagship","mfg_42_6m_multirail")
 FIGS=("fig_mfg_cad_v2_4spans_profiles","fig_mfg_cad_v2_flagship34_details")
 INK="#16334B"
-BLUE="#285E8C"
+BLUE="#1F4E79"
 TEAL="#00887D"
-RED="#BE5327"
+RED="#D6453D"
 GRAY="#CFD9DE"
 
 
@@ -64,7 +64,7 @@ def elevation(ax,folder,row):
         ax.add_collection(PolyCollection(paths,facecolor=c,edgecolor=c,lw=.32))
     trays=[polygon(p) for p in rows if p["kind"]=="trim ballast"]
     if trays:
-        ax.add_collection(PolyCollection(trays,facecolor="#9F639B",lw=0))
+        ax.add_collection(PolyCollection(trays,facecolor="#9F639B",edgecolor="#9F639B",lw=.62,zorder=2))
     sides=layout["sides"]
     x=sides["left"]["base_x"]-1500
     X=sides["right"]["base_x"]+1500
@@ -75,19 +75,26 @@ def elevation(ax,folder,row):
     ax.set(xlim=(x-.035*W,X+.035*W),ylim=(y-.245*H,Y+.05*H))
     ax.set_axis_off()
     # Dimensions use the same horizontal transform as the drawing.
-    r,R=layout["rails"][0],layout["rails"][-1]
+    rails=layout["rails"]
     at=Y*.44
-    mid=(r+R)*.5
-    for start,stop in ((r,mid-.054*W),(mid+.054*W,R)):
-        ax.plot([start,stop],[at,at],lw=.7,color=INK)
-    for u in (r,R):
+    for r,R in zip(rails,rails[1:]):
+        mid=(r+R)*.5
+        ax.plot([r,R],[at,at],lw=.7,color=INK)
+        ax.text(mid,at,f"{(R-r)/1000:g} m",ha="center",va="center",
+                size=6.1,color=INK,bbox=dict(fc=GRAY,ec="none",pad=1.5))
+    for u in rails:
         ax.plot([u,u],[0,at+.042*H],lw=.48,color=INK)
-    ax.text(mid,at,f"{(R-r)/1000:g} m",ha="center",va="center",
-            size=6.1,color=INK,bbox=dict(fc=GRAY,ec="none",pad=1.5))
     bar=2000 if W<30000 else 5000
     yy=y-.13*H
     ax.plot([x,x+bar],[yy,yy],lw=1.05,marker="|",ms=4,color=INK)
     ax.text(x+bar+.02*W,yy,f"{bar/1000:g} m",size=6.2,va="center",color=INK)
+    if trays and (len(rails)==3 or row["stock"]["portal_style"]=="a_frame"):
+        tray=min(map(np.asarray,trays),key=lambda p:p[:,0].mean())
+        ax.text(x+.31*W,yy,"配重托盘",va="center",ha="center",size=6.1,color="#784673")
+        ax.annotate("",xy=tuple(tray.mean(0)),xytext=(x+.353*W,yy+.021*H),
+                    va="center",ha="center",size=6.1,color="#784673",
+                    arrowprops=dict(arrowstyle="-|>",lw=.75,color="#9F639B",
+                                    shrinkA=2,shrinkB=0,connectionstyle="arc3,rad=-.14"))
     ax.text(X,yy,f"总下垂  {g['total_drop_mm']:.0f} mm    /    托盘  {g['trays']}    /    竖向比例  {(.286*6/.446/8.6)*(1.07*W/(1.295*H)):.2f}×",
             size=6.15,ha="right",va="center",color=INK)
 
@@ -104,7 +111,7 @@ def shaded(folder,center,span,eye,hide=(),size=(1720,770)):
     rows=read(folder/"index.json")["rows"]
     groups=np.array([int(r["group"][:2]) for r in rows])[tris[:,0].astype(int)]
     vertices=tris[:,1:].reshape(-1,3,3)
-    if 10 in hide:
+    if 10 in hide and span<2000:
         # Inspection cutaway. Only isolate the running gear and the header.
         groups[groups!=3]=11
         # Cut away only the observer-side cheek and blocks to expose flanges.
@@ -120,8 +127,8 @@ def shaded(folder,center,span,eye,hide=(),size=(1720,770)):
     v=world[mask]
     n=normals[mask]
     n*=np.sign(n[:,2,None])/np.linalg.norm(n,axis=1)[:,None]
-    palette=["000000","809BAF","7291A8","617D93","91AEAF","499B91","BDCED9","8CA7BB",
-             "DF8846","CC7443","485E73","E8EBEE"]
+    palette=["000000","1F4E79","3D6990","617D93","91AEAF","499B91","BDCED9","8CA7BB",
+             "D6453D","D6453D","485E73","E8EBEE"]
     colors=np.array([list(bytes.fromhex(c)) for c in palette])[groups[mask]].astype(float)
     key=normalize([-.46,-.82,.54])
     light=.51+.66*np.clip(n@key,0,1)+.15*np.maximum(n@normalize([.8,-.2,.4]),0)
@@ -175,9 +182,9 @@ def views(folder,l):
     a=l["rails"][-1]
     return [
         ("整车轴测","隐藏桥梁参考体，保留吊轨与四周防护",((s["base_x"]+r["base_x"])/2,1760,0),17550,(.47,.62,-1),()),
-        ("右端工作塔","底托、分层交叉撑、五带护笼及 P16 平台",(r["base_x"]+540,r["base_y"]+2190,0),7260,(-.85,.54,-1),()),
+        ("右端工作塔","底托、分层交叉撑、五带护笼及 P16 平台",(r["base_x"]+750,r["base_y"]+2190,0),7260,(-.85,.54,-1),()),
         ("悬挂与行走机构","隐去吊轨、近侧板及轴承块，显示轮组及横向腋板",(a,-510,0),1340,(-1,.13,-.44),(10,)),
-        ("臂根与运输接口","P17 踏步、格栅、补板与端板螺栓",(s["toe"]+50,-1590,0),3190,(-.42,.68,-1),())]
+        ("臂根与运输接口","端板螺栓与 1∶3 渐变贴板，隐去吊轨",(s["toe"]+900,-1470,0),3900,(-.38,.40,-1),(10,))]
 
 
 def render(cases,folder):
@@ -193,10 +200,10 @@ def render(cases,folder):
             r=cases[k]
             a=r["parsed"]["fields"]
             left,right=[r["layout"]["sides"][side]["height"] for side in ("left","right")]
-            ax=panel(fig,i,f"{a['span_mm']/1000:g} m   ·   "+("连续三轨" if a["rails"]==3 else "双轨悬挂"),
+            ax=panel(fig,i,f"{a['span_mm']/1000:g} m   ·   "+("连续三轨" if a["rails"]==3 else "双轨 A 形门架" if r["stock"]["portal_style"]=="a_frame" else "双轨直门架"),
                 f"左右塔高  {left/1000:.2f} / {right/1000:.2f} m    ·    侧距  400 mm    ·    梁底至走道  2.25 m")
             elevation(ax,ROOT/"cad"/r["folder"],r)
-        fig.text(.04,.028,"横向标尺随图缩放，竖向按标注比例显示。桥内尺寸为外轨间距。门架下净高 1 805 mm，34 m 桥右侧屏障高 2.2 m。",
+        fig.text(.04,.028,"横向标尺随图缩放，竖向按标注比例显示。桥内尺寸为相邻轨距。门架下净高 1 805 mm，34 m 桥右侧屏障高 2.2 m。",
                  fontsize=7,color=INK)
         figures={FIGS[0]:fig}
         r=cases[ORDER[2]]

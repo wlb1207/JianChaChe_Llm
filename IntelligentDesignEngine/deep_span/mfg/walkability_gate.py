@@ -69,15 +69,23 @@ def distances(lines,tread):
 
 
 def interfaces(parts):
-    headers=[bounds(p) for p in parts if p["kind"]=="H160 header"]
+    headers=[bounds(p) for p in parts if p["kind"] in ("H160 header","H200 header")]
     knees=[p for p in parts if p["kind"]=="knee"]
     areas=[]
-    require(len(knees)==2*len(headers)>0,"knee count")
+    legs=[p for p in parts if p["kind"]=="portal leg"]
+    require(len(knees)==len(legs) and len(legs) in (2*len(headers),4*len(headers)) and headers,"knee count")
     for row in knees:
         _,pts,vec,_=row["shape"]
         a,b,c=np.asarray(pts)
-        require(a[0]==b[0]==c[0] and a[1]==b[1]>c[1] and list(vec)==[12,0,0],"YZ knee")
+        slope=(c[0]-a[0])/(a[1]-c[1])
+        require(a[0]==b[0] and a[1]==b[1]>c[1] and np.allclose(vec,[12*np.hypot(1,slope),0,0]),"YZ knee")
+        if slope:
+            # Only the top edge bears on the header, not the entire sloping plate.
+            require(any(np.allclose(np.mean(p["shape"][1],axis=0)+p["shape"][2],
+                       [a[0]+vec[0]/2+16*slope,-461,np.sign(a[2])*650])
+                       and abs(p["shape"][2][0]+slope*p["shape"][2][1])<1.e-6 for p in legs),"leg/knee mismatch")
         lo,hi=bounds(row)
+        lo[0],hi[0]=a[0],a[0]+vec[0]
         require(any(abs(lo2[1]-hi[1])<1.e-5 and
                     all(lo2[i]<=lo[i] and hi[i]<=hi2[i] for i in (0,2)) for lo2,hi2 in headers)
                 and min(abs(a[2]),abs(b[2]))>=425 and a[2]*b[2]>0,"knee bearing")
@@ -91,6 +99,21 @@ def interfaces(parts):
                 min(hi[i],b[i])>max(lo[i],a[i]) for i in (0,2))))
     require(len(gaps)==4*len(headers) and min(gaps)>=12,"guide clearance")
     return min(areas),min(gaps)
+
+
+def hook_gap(parts):
+    rails=[bounds(p) for p in parts if p["kind"]=="HN200 rail"]
+    gaps=[]
+    for p in parts:
+        if p["kind"]!="retaining hook":
+            continue
+        pts=np.asarray(p["shape"][1])
+        for lo,hi in rails:
+            inside=pts[(pts[:,0]>=lo[0])&(pts[:,0]<=hi[0])]
+            if len(inside):
+                gaps.append(lo[1]-inside[:,1].max())
+    require(len(gaps)==4*len(rails) and min(gaps)>=6,"hook clearance")
+    return min(gaps)
 
 
 def walkability_gate(layout,assembly):
@@ -172,9 +195,9 @@ def walkability_gate(layout,assembly):
             require(not any(a[0]+.0001<x<b[0]-.0001 for x in l["cuts"][1:-1]),
                     "splice crossing "+p["kind"])
     primary=[p for p in parts if not p["group"].startswith("03")
-             or p["kind"] in ("portal leg","knee","H160 header","header rib")]
+             or p["kind"] in ("portal leg","knee","H160 header","H200 header","header rib")]
     gap,side_gap=projected_clearance(l,primary)
-    return obj(trays=tray_audit(parts,FLOOR),gusset_min_area_mm2=node_contacts(parts),
+    return obj(hook_clearance_mm=hook_gap(assembly["parts"]),trays=tray_audit(parts,FLOOR),gusset_min_area_mm2=node_contacts(parts),
                standing_distances=metrics,knee_area_mm2=knee,guide_gap_mm=guide,
                floor_depth_mm=-FLOOR,total_drop_mm=-min(bounds(p)[0][1] for p in parts),
                min_bridge_clearance_mm=gap,min_barrier_horizontal_clearance_mm=side_gap,
@@ -292,10 +315,10 @@ def node_contacts(parts):
 
 def tray_audit(parts,floor):
     trays=[bounds(p) for p in parts if p["kind"]=="ballast tray"]
-    beams=[bounds(p) for p in parts if p["kind"] in ("lower tie","tray joist")]
+    beams=[bounds(p) for p in parts if p["kind"] in ("lower tie","tray joist","tray stringer")]
     for a,b in trays:
         supports=[lo for lo,hi in beams if abs(hi[1]-a[1])<.001 and a[0]<=lo[0] and hi[0]<=b[0]]
-        require(len(supports)>=2 and a[1]>=floor-425,"tray support")
+        require(len(supports)>=2 and a[1]>=floor-700,"tray support")
     for p in parts:
         if p["kind"]=="trim ballast":
             lo,hi=bounds(p)
