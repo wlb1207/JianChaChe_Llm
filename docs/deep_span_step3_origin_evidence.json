@@ -1,0 +1,1677 @@
+{
+  "revision": "c665f3546f7ab6cdec80c3eb80405a19f8deafe6",
+  "head": "532fb00edb163f08f814149403c4a5835a1caed3",
+  "inputs": {
+    "origin_data/fig1_ablation_16bridges.csv": "ab3d8975b4937457d895fb04839be2e4bfbb7050b0cfe75e634a64a89ae62a90",
+    "origin_data/fig2_sequential_learning_20bridges.csv": "ab236e0b04bf65483e05fb97baaa282cc1e0a0f2ef62c3d906ebf0b661154959",
+    "origin_data/fig3_flagship34_pareto_and_lock.csv": "b36e352c35b6065f28815780a59461668e5bc98441aa1c5786b89026f527d15d",
+    "origin_data/fig4_ansys_multi_arch_and_gp_evolution.csv": "dc9463a0a3d0c4d9bfc79de783e5c4e72570659b1ed1a0a47035d76d80a0574b",
+    "origin_data/fig5_blind6_codesign_and_repair.csv": "fd787ee0fda82b5ca25392794627f3104ca3257ba607577050749c3788f83d3f",
+    "deep_span_unified_step1_evidence.json": "d11f683d4919dff2dd76e6950de59b39e97bb470fb888fa28da6706d958c969e",
+    "deep_span_step2_intel_evidence.json": "728f7f2fc7daf6b0ad7e2da4f6a5811d4371e8b7d8854a9f345e96961f835861"
+  },
+  "numbers": {
+    "seals": [
+      "11038430ac70bb38d5ff8fbf7d98c4373cb43307dd8645af5caa93d22b420c71",
+      "264ee7d2d5ef1fdf52578fa6917e32af173a3bf2938cf6c4a5e0d2a3ff0710c2"
+    ],
+    "stress_limit": 235,
+    "archive": 0.35,
+    "hotspot_drop": 28.88939617257159,
+    "feasibility": [
+      0.8111979166666666,
+      0.791015625,
+      0.6217447916666666,
+      0.03515624999999999
+    ],
+    "wins": 14,
+    "losses": 2,
+    "p": 0.036224365234375,
+    "gain": 30.776398524097814,
+    "r2": 0.999996941395793,
+    "max_error_pct": 0.22996871628218063,
+    "drops": [
+      57.66955829852516,
+      55.16137982601579
+    ]
+  },
+  "origin": {
+    "version": 10.100178,
+    "executable": "E:\\Origin2024\\Origin2024SR1\\Origin64.exe",
+    "pid": 38340,
+    "progid": "Origin.ApplicationSI",
+    "visible": 1,
+    "pywin32": "312",
+    "remaining": []
+  },
+  "reopened": {
+    "Fig1_MultiArch_ANSYS_and_ShellSubmodel.opju": {
+      "Fig1": {
+        "book": "Data1",
+        "plots": [
+          2,
+          1,
+          2
+        ],
+        "cells": 80,
+        "sheets": [
+          "Fig1a",
+          "Fig1b"
+        ],
+        "plotted_sha256": "8ae7e41298802b168f2be19475ec779edb882f611e0b4264da69a5d7d736261d",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              107,
+              32,
+              428,
+              432
+            ],
+            "x": [
+              0.5,
+              6.5,
+              1
+            ],
+            "y": [
+              0,
+              320,
+              40
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              107,
+              32,
+              428,
+              432
+            ],
+            "x": [
+              0.5,
+              6.5,
+              1
+            ],
+            "y": [
+              0,
+              1.2,
+              0.2
+            ],
+            "right": true,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              748,
+              32,
+              488,
+              432
+            ],
+            "x": [
+              0,
+              9,
+              1
+            ],
+            "y": [
+              0,
+              2.4,
+              0.4
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            123,
+            43,
+            232,
+            92
+          ],
+          [
+            1038,
+            51,
+            183,
+            107
+          ]
+        ]
+      }
+    },
+    "Fig2_Ablation_16Bridges_Convergence_and_PerBridge.opju": {
+      "Fig2": {
+        "book": "Data2",
+        "plots": [
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "cells": 328,
+        "sheets": [
+          "Fig2a",
+          "Fig2b"
+        ],
+        "plotted_sha256": "1926a836e437b8ca3e6c0e98178896d75eef73181aad9cf7f9f1a271e4f4482a",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              124,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              108,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              92,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              747,
+              32,
+              506,
+              432
+            ],
+            "x": [
+              -1,
+              65,
+              4
+            ],
+            "y": [
+              0,
+              0.44,
+              0.08
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            385,
+            211,
+            188,
+            148
+          ],
+          [
+            805,
+            46,
+            434,
+            46
+          ]
+        ]
+      }
+    },
+    "Fig3_Sequential_Learning_20Bridges_Evolution.opju": {
+      "Fig3": {
+        "book": "Data3",
+        "plots": [
+          1,
+          3,
+          2
+        ],
+        "cells": 270,
+        "sheets": [
+          "Fig3a",
+          "Fig3b",
+          "Fig3c"
+        ],
+        "plotted_sha256": "7c25acc983c9a05060305ff840ee6b321bcc72d06ccff1ec1ec902e00480cd34",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              490,
+              432
+            ],
+            "x": [
+              0,
+              16,
+              1
+            ],
+            "y": [
+              0,
+              0.4,
+              0.08
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              763,
+              251,
+              471,
+              213
+            ],
+            "x": [
+              0,
+              20,
+              5
+            ],
+            "y": [
+              0,
+              26,
+              5
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              763,
+              32,
+              471,
+              158
+            ],
+            "x": [
+              -0.2,
+              2.2,
+              1
+            ],
+            "y": [
+              0.2,
+              0.65,
+              0.1
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            123,
+            44,
+            214,
+            102
+          ],
+          [
+            781,
+            263,
+            171,
+            93
+          ],
+          [
+            1023,
+            42,
+            198,
+            66
+          ]
+        ]
+      }
+    },
+    "Fig4_Flagship34_Pareto_Conflict_and_Lock.opju": {
+      "Fig4": {
+        "book": "Data4",
+        "plots": [
+          2,
+          3,
+          2
+        ],
+        "cells": 230,
+        "sheets": [
+          "Fig4a",
+          "Fig4b"
+        ],
+        "plotted_sha256": "4e8fdcc56b3cf286828aae0d4389a08bbdd55b29e6c94fd752d54a6229831d46",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              493,
+              432
+            ],
+            "x": [
+              10,
+              16.5,
+              1
+            ],
+            "y": [
+              0.95,
+              1.78,
+              0.15
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              412,
+              250,
+              163,
+              117
+            ],
+            "x": [
+              10.39,
+              10.43,
+              0.02
+            ],
+            "y": [
+              1.684,
+              1.696,
+              0.006
+            ],
+            "right": false,
+            "inset": true,
+            "hidden": false
+          },
+          {
+            "rect": [
+              754,
+              32,
+              488,
+              432
+            ],
+            "x": [
+              1,
+              2.2,
+              0.2
+            ],
+            "y": [
+              11.5,
+              17,
+              1
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            403,
+            48,
+            180,
+            166
+          ],
+          [
+            1013,
+            50,
+            211,
+            80
+          ]
+        ]
+      }
+    },
+    "Fig5_Solver_Fidelity_and_OnlineGP_Evolution.opju": {
+      "Fig5": {
+        "book": "Data5",
+        "plots": [
+          3,
+          2,
+          2,
+          2
+        ],
+        "cells": 139,
+        "sheets": [
+          "Fig5a",
+          "Fig5b"
+        ],
+        "plotted_sha256": "892e7d9982f16791be7fbaa795f6df9e9228af70ac705d3b858eca3f6e130215",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              120,
+              32,
+              432,
+              432
+            ],
+            "x": [
+              0,
+              350,
+              50
+            ],
+            "y": [
+              0,
+              350,
+              50
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              380,
+              283,
+              138,
+              138
+            ],
+            "x": [
+              110,
+              140,
+              10
+            ],
+            "y": [
+              110,
+              140,
+              10
+            ],
+            "right": false,
+            "inset": true,
+            "hidden": false
+          },
+          {
+            "rect": [
+              739,
+              32,
+              404,
+              432
+            ],
+            "x": [
+              4.7,
+              9.3,
+              1
+            ],
+            "y": [
+              0,
+              0.16,
+              0.04
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              739,
+              32,
+              404,
+              432
+            ],
+            "x": [
+              4.7,
+              9.3,
+              1
+            ],
+            "y": [
+              0,
+              0.015,
+              0.003
+            ],
+            "right": true,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            140,
+            50,
+            186,
+            110
+          ],
+          [
+            753,
+            40,
+            379,
+            64
+          ]
+        ]
+      }
+    },
+    "Fig6_Blind6_ANSYS_Causal_Repair_ClosedLoop.opju": {
+      "Fig6": {
+        "book": "Data6",
+        "plots": [
+          2,
+          2
+        ],
+        "cells": 76,
+        "sheets": [
+          "Fig6a",
+          "Fig6b"
+        ],
+        "plotted_sha256": "844a789290451e672d16842285b58868da6b0b58c5324164d4c0297ebcf1f887",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              100,
+              32,
+              510,
+              432
+            ],
+            "x": [
+              0,
+              12,
+              1
+            ],
+            "y": [
+              0,
+              1.65,
+              0.3
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              742,
+              32,
+              509,
+              432
+            ],
+            "x": [
+              0,
+              15,
+              1
+            ],
+            "y": [
+              0,
+              1.4,
+              0.2
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            419,
+            50,
+            172,
+            104
+          ],
+          [
+            757,
+            49,
+            479,
+            80
+          ]
+        ]
+      }
+    },
+    "Thesis_Origin2024_Scheme2_AllFigures.opju": {
+      "Fig1": {
+        "book": "Data1",
+        "plots": [
+          2,
+          1,
+          2
+        ],
+        "cells": 80,
+        "sheets": [
+          "Fig1a",
+          "Fig1b"
+        ],
+        "plotted_sha256": "8ae7e41298802b168f2be19475ec779edb882f611e0b4264da69a5d7d736261d",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              107,
+              32,
+              428,
+              432
+            ],
+            "x": [
+              0.5,
+              6.5,
+              1
+            ],
+            "y": [
+              0,
+              320,
+              40
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              107,
+              32,
+              428,
+              432
+            ],
+            "x": [
+              0.5,
+              6.5,
+              1
+            ],
+            "y": [
+              0,
+              1.2,
+              0.2
+            ],
+            "right": true,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              748,
+              32,
+              488,
+              432
+            ],
+            "x": [
+              0,
+              9,
+              1
+            ],
+            "y": [
+              0,
+              2.4,
+              0.4
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            123,
+            43,
+            232,
+            92
+          ],
+          [
+            1038,
+            51,
+            183,
+            107
+          ]
+        ]
+      },
+      "Fig2": {
+        "book": "Data2",
+        "plots": [
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "cells": 328,
+        "sheets": [
+          "Fig2a",
+          "Fig2b"
+        ],
+        "plotted_sha256": "1926a836e437b8ca3e6c0e98178896d75eef73181aad9cf7f9f1a271e4f4482a",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              124,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              108,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              92,
+              32,
+              486,
+              432
+            ],
+            "x": [
+              6,
+              102,
+              12
+            ],
+            "y": [
+              0,
+              0.36,
+              0.06
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": true
+          },
+          {
+            "rect": [
+              747,
+              32,
+              506,
+              432
+            ],
+            "x": [
+              -1,
+              65,
+              4
+            ],
+            "y": [
+              0,
+              0.44,
+              0.08
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            385,
+            211,
+            188,
+            148
+          ],
+          [
+            805,
+            46,
+            434,
+            46
+          ]
+        ]
+      },
+      "Fig3": {
+        "book": "Data3",
+        "plots": [
+          1,
+          3,
+          2
+        ],
+        "cells": 270,
+        "sheets": [
+          "Fig3a",
+          "Fig3b",
+          "Fig3c"
+        ],
+        "plotted_sha256": "7c25acc983c9a05060305ff840ee6b321bcc72d06ccff1ec1ec902e00480cd34",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              490,
+              432
+            ],
+            "x": [
+              0,
+              16,
+              1
+            ],
+            "y": [
+              0,
+              0.4,
+              0.08
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              763,
+              251,
+              471,
+              213
+            ],
+            "x": [
+              0,
+              20,
+              5
+            ],
+            "y": [
+              0,
+              26,
+              5
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              763,
+              32,
+              471,
+              158
+            ],
+            "x": [
+              -0.2,
+              2.2,
+              1
+            ],
+            "y": [
+              0.2,
+              0.65,
+              0.1
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            123,
+            44,
+            214,
+            102
+          ],
+          [
+            781,
+            263,
+            171,
+            93
+          ],
+          [
+            1023,
+            42,
+            198,
+            66
+          ]
+        ]
+      },
+      "Fig4": {
+        "book": "Data4",
+        "plots": [
+          2,
+          3,
+          2
+        ],
+        "cells": 230,
+        "sheets": [
+          "Fig4a",
+          "Fig4b"
+        ],
+        "plotted_sha256": "4e8fdcc56b3cf286828aae0d4389a08bbdd55b29e6c94fd752d54a6229831d46",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              108,
+              32,
+              493,
+              432
+            ],
+            "x": [
+              10,
+              16.5,
+              1
+            ],
+            "y": [
+              0.95,
+              1.78,
+              0.15
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              412,
+              250,
+              163,
+              117
+            ],
+            "x": [
+              10.39,
+              10.43,
+              0.02
+            ],
+            "y": [
+              1.684,
+              1.696,
+              0.006
+            ],
+            "right": false,
+            "inset": true,
+            "hidden": false
+          },
+          {
+            "rect": [
+              754,
+              32,
+              488,
+              432
+            ],
+            "x": [
+              1,
+              2.2,
+              0.2
+            ],
+            "y": [
+              11.5,
+              17,
+              1
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            403,
+            48,
+            180,
+            166
+          ],
+          [
+            1013,
+            50,
+            211,
+            80
+          ]
+        ]
+      },
+      "Fig5": {
+        "book": "Data5",
+        "plots": [
+          3,
+          2,
+          2,
+          2
+        ],
+        "cells": 139,
+        "sheets": [
+          "Fig5a",
+          "Fig5b"
+        ],
+        "plotted_sha256": "892e7d9982f16791be7fbaa795f6df9e9228af70ac705d3b858eca3f6e130215",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              120,
+              32,
+              432,
+              432
+            ],
+            "x": [
+              0,
+              350,
+              50
+            ],
+            "y": [
+              0,
+              350,
+              50
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              380,
+              283,
+              138,
+              138
+            ],
+            "x": [
+              110,
+              140,
+              10
+            ],
+            "y": [
+              110,
+              140,
+              10
+            ],
+            "right": false,
+            "inset": true,
+            "hidden": false
+          },
+          {
+            "rect": [
+              739,
+              32,
+              404,
+              432
+            ],
+            "x": [
+              4.7,
+              9.3,
+              1
+            ],
+            "y": [
+              0,
+              0.16,
+              0.04
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              739,
+              32,
+              404,
+              432
+            ],
+            "x": [
+              4.7,
+              9.3,
+              1
+            ],
+            "y": [
+              0,
+              0.015,
+              0.003
+            ],
+            "right": true,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            140,
+            50,
+            186,
+            110
+          ],
+          [
+            753,
+            40,
+            379,
+            64
+          ]
+        ]
+      },
+      "Fig6": {
+        "book": "Data6",
+        "plots": [
+          2,
+          2
+        ],
+        "cells": 76,
+        "sheets": [
+          "Fig6a",
+          "Fig6b"
+        ],
+        "plotted_sha256": "844a789290451e672d16842285b58868da6b0b58c5324164d4c0297ebcf1f887",
+        "pixel_difference": 0,
+        "panels": [
+          {
+            "rect": [
+              100,
+              32,
+              510,
+              432
+            ],
+            "x": [
+              0,
+              12,
+              1
+            ],
+            "y": [
+              0,
+              1.65,
+              0.3
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          },
+          {
+            "rect": [
+              742,
+              32,
+              509,
+              432
+            ],
+            "x": [
+              0,
+              15,
+              1
+            ],
+            "y": [
+              0,
+              1.4,
+              0.2
+            ],
+            "right": false,
+            "inset": false,
+            "hidden": false
+          }
+        ],
+        "boxes": [
+          [
+            419,
+            50,
+            172,
+            104
+          ],
+          [
+            757,
+            49,
+            479,
+            80
+          ]
+        ]
+      }
+    }
+  },
+  "legend_guard_nonwhite_pixels": {
+    "Fig1": [
+      0,
+      0
+    ],
+    "Fig2": [
+      0,
+      0
+    ],
+    "Fig3": [
+      0,
+      0,
+      0
+    ],
+    "Fig4": [
+      0,
+      0
+    ],
+    "Fig5": [
+      0,
+      0
+    ],
+    "Fig6": [
+      0,
+      0
+    ]
+  },
+  "artifacts": {
+    "Thesis_Origin2024_Scheme2_AllFigures.opju": {
+      "bytes": 398248,
+      "sha256": "7b73948d0ea06d5eb8755bd3fb0d00778082305083fb6818ba29889f567d72e4",
+      "format": "CPYUA"
+    },
+    "Fig1_MultiArch_ANSYS_and_ShellSubmodel.opju": {
+      "bytes": 62888,
+      "sha256": "374c08ad639f38981479d298e159184af8b7c82043ecfa8b348d3ab23330ba41",
+      "format": "CPYUA"
+    },
+    "Fig1_MultiArch_ANSYS_and_ShellSubmodel.png": {
+      "bytes": 250879,
+      "sha256": "be263ad3b00d13d53e05fa1ac3f56b09aeb0327b546969d50180ef02d1587082",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 789896,
+      "coral": 403073,
+      "white_margins_ltrb": [
+        46,
+        67,
+        127,
+        57
+      ],
+      "nonwhite": 1602439,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 2,
+        "neutral_y_titles": 2,
+        "navy_bars": 6
+      }
+    },
+    "Fig1_MultiArch_ANSYS_and_ShellSubmodel.emf": {
+      "bytes": 249400,
+      "sha256": "a7c320c1cf6cb15c384c9b253201d695f6196e3dd4cf10dfd9343fa43ef0c69e",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 883,
+      "records": 3955
+    },
+    "Fig2_Ablation_16Bridges_Convergence_and_PerBridge.opju": {
+      "bytes": 98794,
+      "sha256": "3881d16ad1f492ab7a445d532b6d1aaa27502d2cbf793cfe18479d94d5f629c3",
+      "format": "CPYUA"
+    },
+    "Fig2_Ablation_16Bridges_Convergence_and_PerBridge.png": {
+      "bytes": 214384,
+      "sha256": "0cdf2c22c84c125750d9cca8e604f2617aa71fea656d6147827fcc7ce0233672",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 292293,
+      "coral": 310825,
+      "white_margins_ltrb": [
+        34,
+        67,
+        76,
+        57
+      ],
+      "nonwhite": 1161151,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 2,
+        "legend_stroke_pixels": [
+          312,
+          312
+        ]
+      }
+    },
+    "Fig2_Ablation_16Bridges_Convergence_and_PerBridge.emf": {
+      "bytes": 286656,
+      "sha256": "c1ed4c8f6fcf1792fb0ffaaa11f02cd4a7dfa52ea6ef106f261f2394d75d2d48",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 1128,
+      "records": 5411
+    },
+    "Fig3_Sequential_Learning_20Bridges_Evolution.opju": {
+      "bytes": 71558,
+      "sha256": "43d57a232ef01a021011f9efb475ad778b89a85c0d5256d7904fe6f4eb60498f",
+      "format": "CPYUA"
+    },
+    "Fig3_Sequential_Learning_20Bridges_Evolution.png": {
+      "bytes": 241959,
+      "sha256": "db6164626c298063640996edc9ade6ce5622a73196d5880591efc23b675bd8a8",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 322391,
+      "coral": 345681,
+      "white_margins_ltrb": [
+        34,
+        67,
+        102,
+        57
+      ],
+      "nonwhite": 1428918,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 3,
+        "legend_stroke_pixels": [
+          312,
+          312
+        ]
+      }
+    },
+    "Fig3_Sequential_Learning_20Bridges_Evolution.emf": {
+      "bytes": 211688,
+      "sha256": "a43592a711b67cba9b4409a55049c66235a77c9e6a7adc6ed8b48470a415feb0",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 575,
+      "records": 3635
+    },
+    "Fig4_Flagship34_Pareto_Conflict_and_Lock.opju": {
+      "bytes": 57545,
+      "sha256": "3e6dc3e7425c6ba9504fe8452d6a22a52e1b1a19ad0ef0a4431e69d85733a3ce",
+      "format": "CPYUA"
+    },
+    "Fig4_Flagship34_Pareto_Conflict_and_Lock.png": {
+      "bytes": 194467,
+      "sha256": "b894fee2a4fe73efe2e7ef86252cbf4cbb229883cefeb4444a0cdb368de9bda0",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 39562,
+      "coral": 32564,
+      "white_margins_ltrb": [
+        34,
+        67,
+        69,
+        57
+      ],
+      "nonwhite": 342263,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 2,
+        "stiffness_symbol_bounds_px": [
+          1101,
+          1255,
+          1192,
+          1334
+        ],
+        "legend_stroke_pixels": [
+          312,
+          312
+        ]
+      }
+    },
+    "Fig4_Flagship34_Pareto_Conflict_and_Lock.emf": {
+      "bytes": 163384,
+      "sha256": "ba04203a24ca2db0dc4d548c6efcb6ca45f0751b4b2baaca90017dfdb7fe7433",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 403,
+      "records": 3054
+    },
+    "Fig5_Solver_Fidelity_and_OnlineGP_Evolution.opju": {
+      "bytes": 63743,
+      "sha256": "a5471442b8a06628d3e46233507951ce1aa8da9c24ae72afb377e35e6084b151",
+      "format": "CPYUA"
+    },
+    "Fig5_Solver_Fidelity_and_OnlineGP_Evolution.png": {
+      "bytes": 276035,
+      "sha256": "ce2c770510ea99f171f43f07d1313b50169205fa8a51e67f969764c353fe1a3b",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 48737,
+      "coral": 33950,
+      "white_margins_ltrb": [
+        49,
+        67,
+        41,
+        57
+      ],
+      "nonwhite": 478167,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 2,
+        "neutral_y_titles": 2,
+        "legend_stroke_pixels": [
+          312,
+          312
+        ]
+      }
+    },
+    "Fig5_Solver_Fidelity_and_OnlineGP_Evolution.emf": {
+      "bytes": 275520,
+      "sha256": "6a1224a03b399a55375db1213534607095c25384829407ee8364a9e11732f6aa",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 1167,
+      "records": 4542
+    },
+    "Fig6_Blind6_ANSYS_Causal_Repair_ClosedLoop.opju": {
+      "bytes": 65213,
+      "sha256": "ed995c75f1730533c92987a29b28d1427bf2f555e465e17fda4a6cfafc6334b7",
+      "format": "CPYUA"
+    },
+    "Fig6_Blind6_ANSYS_Causal_Repair_ClosedLoop.png": {
+      "bytes": 195443,
+      "sha256": "fb3d40f5f56ea1af60a53061f6149eb0a2b1df33c1226ff9a258a5720f620961",
+      "width": 3840,
+      "height": 1920,
+      "dpi": 600,
+      "ppm": 23622,
+      "navy": 567742,
+      "coral": 288447,
+      "white_margins_ltrb": [
+        36,
+        67,
+        82,
+        57
+      ],
+      "nonwhite": 1309930,
+      "layout": {
+        "frame_y_px": [
+          [
+            91,
+            1396
+          ],
+          [
+            91,
+            1396
+          ]
+        ],
+        "boxed_legends": 2
+      }
+    },
+    "Fig6_Blind6_ANSYS_Causal_Repair_ClosedLoop.emf": {
+      "bytes": 214652,
+      "sha256": "8d9003cc14b58488a227a48120869f0793d2ddec29ff1c6d073532ac089125c2",
+      "fonts": [
+        "Times New Roman",
+        "宋体"
+      ],
+      "vectors": 722,
+      "records": 3365
+    },
+    "csv/Fig1a.csv": {
+      "bytes": 346,
+      "sha256": "ffbe0f114d761005be034bd1d83278f2dfce6de34dc7831559c3ff6a827124c9"
+    },
+    "csv/Fig1b.csv": {
+      "bytes": 209,
+      "sha256": "2c045eb3cdba536ab282da95695b7a3510dc9ba29fafd307e0b27901fd9e6880"
+    },
+    "csv/Fig2a.csv": {
+      "bytes": 1395,
+      "sha256": "02513bc0ce83bd2cf6aefe708324b8b6e8705667327e77dc7812b2c57b7b879d"
+    },
+    "csv/Fig2b.csv": {
+      "bytes": 838,
+      "sha256": "b86e55fc20daedf7eca7686981fcdf38b0e48631fe2b3e791b01c877f7dee34a"
+    },
+    "csv/Fig3a.csv": {
+      "bytes": 364,
+      "sha256": "f6e81ab8f40ece85c5165326262b897ac268a88fe847fd7d549e917dd68ecfaa"
+    },
+    "csv/Fig3b.csv": {
+      "bytes": 253,
+      "sha256": "5288032aeed7a54929dafb9970809f66e71a75c2f0d32b17d52aa53526aa4d84"
+    },
+    "csv/Fig3c.csv": {
+      "bytes": 46,
+      "sha256": "c98f293ab9c39f8525373accaf551ad8fc69e08298911d8033673d7fed22f46d"
+    },
+    "csv/Fig4a.csv": {
+      "bytes": 3087,
+      "sha256": "8e42dfa20f0ac69c3a7d70fde0196ff8d2e897dc507536d36c1a388e5acd0e78"
+    },
+    "csv/Fig4b.csv": {
+      "bytes": 482,
+      "sha256": "971adcf6daa0f016c85144bc8b8f7402ba53613d0c06c0c313bbcd3d45a495aa"
+    },
+    "csv/Fig5a.csv": {
+      "bytes": 603,
+      "sha256": "6216038fe5b82a051b569ea597b22e72c3c9c84b224d8c2dedc586782e5d0c33"
+    },
+    "csv/Fig5b.csv": {
+      "bytes": 463,
+      "sha256": "e6f14ab7fef707f56f39dd2bf1d0a72ec8c513d2070c4a2bb283a4db9d082ac0"
+    },
+    "csv/Fig6a.csv": {
+      "bytes": 182,
+      "sha256": "60b90adb7d272b5a82890dbaf9a7fd367253b742e6b098abdd2cb9e3fe3a718e"
+    },
+    "csv/Fig6b.csv": {
+      "bytes": 307,
+      "sha256": "13d3676f40b5c7b1afbee528e2167d575b26d8b34ac3107e112d6e95cb3b8768"
+    }
+  },
+  "engineering_release": false,
+  "report": "16ab499de4acafbb21ea56741322dcd802b8ebd9daede1e78d89e0cf35bc8fb9",
+  "sha256": "e2ba4f7e1811e13984c4072de3d128dcd4be794f1c305251ed641d256a7f7c28"
+}
