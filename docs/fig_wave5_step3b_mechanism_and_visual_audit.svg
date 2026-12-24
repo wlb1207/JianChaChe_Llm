@@ -1,0 +1,871 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="619.2pt" height="432pt" viewBox="0 0 619.2 432" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:description>engineering_release=false</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 432 
+L 619.2 432 
+L 619.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 81.1152 177.002335 
+L 293.052761 177.002335 
+L 293.052761 43.2 
+L 81.1152 43.2 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g clip-path="url(#p37e9f57d11)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAAs0lEQVR4nAGoAFf/AVGZoP+3zdUASzQsAHFHPwAkEBMABLnG0gBWQzUAWDkyAPr+/QDk9PEAAv4GAwAjGBQAjbS/ACYQEwD7/v4ABCYcFwDA1NwA4OrtAPv+/gAUCAoAAuHN3QD+//8AoWhbAO749wAAAAAAAvoUCgAMCAYApMfNABsMDQD1/PoAAgH8/gBTODAA8fb3AP7/AADw+PgAAg8UDgCStcEAEw0LAOj28wAdDQ8AOMo/4rnje+IAAAAASUVORK5CYII=" id="imagee33c579d0c" width="5" height="8" transform="matrix(42.387512 0 0 16.725292 81.1152 43.2)" style="image-rendering:crisp-edges;image-rendering:pixelated"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="102.308956" y="188.952288" transform="rotate(-0 102.308956 188.952288)">上弦</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="144.696468" y="188.952288" transform="rotate(-0 144.696468 188.952288)">下弦</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="188.928944" transform="rotate(-0 187.08398 188.928944)">腹撑</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="188.936725" transform="rotate(-0 229.471493 188.936725)">门架</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="188.887444" transform="rotate(-0 271.859005 188.887444)">横联</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="54.932495" transform="rotate(-0 76.1152 54.932495)">L1_01</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="71.657786" transform="rotate(-0 76.1152 71.657786)">L1_02</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="88.383078" transform="rotate(-0 76.1152 88.383078)">L2_01</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_9"/>
+     <g id="text_9">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="105.10837" transform="rotate(-0 76.1152 105.10837)">L2_02</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_10"/>
+     <g id="text_10">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="121.833662" transform="rotate(-0 76.1152 121.833662)">L4_01</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_11"/>
+     <g id="text_11">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="138.558954" transform="rotate(-0 76.1152 138.558954)">L4_02</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_12"/>
+     <g id="text_12">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="155.284246" transform="rotate(-0 76.1152 155.284246)">H1</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_13"/>
+     <g id="text_13">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="172.009537" transform="rotate(-0 76.1152 172.009537)">H2</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 81.1152 59.925292 
+L 293.052761 59.925292 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 76.650584 
+L 293.052761 76.650584 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 93.375875 
+L 293.052761 93.375875 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 110.101167 
+L 293.052761 110.101167 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 126.826459 
+L 293.052761 126.826459 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 143.551751 
+L 293.052761 143.551751 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 81.1152 160.277043 
+L 293.052761 160.277043 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 123.502712 43.2 
+L 123.502712 177.002335 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 165.890224 43.2 
+L 165.890224 177.002335 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 208.277737 43.2 
+L 208.277737 177.002335 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 250.665249 43.2 
+L 250.665249 177.002335 
+" clip-path="url(#p37e9f57d11)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="15.414556" y="20.453603" transform="rotate(-0 15.414556 20.453603)">a</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="45.085815" y="20.453603" transform="rotate(-0 45.085815 20.453603)">LC2 应变能占比 / %</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="102.308956" y="53.88081" transform="rotate(-0 102.308956 53.88081)">25.8</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="144.696468" y="53.88081" transform="rotate(-0 144.696468 53.88081)">33.7</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="53.88081" transform="rotate(-0 187.08398 53.88081)">25.7</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="53.88081" transform="rotate(-0 229.471493 53.88081)">10.6</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="53.88081" transform="rotate(-0 271.859005 53.88081)">1.8</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="70.606102" transform="rotate(-0 102.308956 70.606102)">36.5</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="144.696468" y="70.606102" transform="rotate(-0 144.696468 70.606102)">24.5</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="70.606102" transform="rotate(-0 187.08398 70.606102)">14.1</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="70.606102" transform="rotate(-0 229.471493 70.606102)">12.2</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="70.606102" transform="rotate(-0 271.859005 70.606102)">8.8</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="87.331394" transform="rotate(-0 102.308956 87.331394)">34.0</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="144.696468" y="87.331394" transform="rotate(-0 144.696468 87.331394)">21.0</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="187.08398" y="87.331394" transform="rotate(-0 187.08398 87.331394)">27.3</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="87.331394" transform="rotate(-0 229.471493 87.331394)">2.9</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="87.331394" transform="rotate(-0 271.859005 87.331394)">10.0</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="104.056685" transform="rotate(-0 102.308956 104.056685)">29.3</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="144.696468" y="104.056685" transform="rotate(-0 144.696468 104.056685)">27.4</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="187.08398" y="104.056685" transform="rotate(-0 187.08398 104.056685)">30.7</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="104.056685" transform="rotate(-0 229.471493 104.056685)">4.3</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="104.056685" transform="rotate(-0 271.859005 104.056685)">5.2</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="120.781977" transform="rotate(-0 102.308956 120.781977)">43.5</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="144.696468" y="120.781977" transform="rotate(-0 144.696468 120.781977)">27.6</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="120.781977" transform="rotate(-0 187.08398 120.781977)">11.2</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="120.781977" transform="rotate(-0 229.471493 120.781977)">8.4</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="120.781977" transform="rotate(-0 271.859005 120.781977)">5.2</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="137.507269" transform="rotate(-0 102.308956 137.507269)">35.3</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="144.696468" y="137.507269" transform="rotate(-0 144.696468 137.507269)">26.4</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="137.507269" transform="rotate(-0 187.08398 137.507269)">23.7</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="137.507269" transform="rotate(-0 229.471493 137.507269)">2.0</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="137.507269" transform="rotate(-0 271.859005 137.507269)">7.8</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="154.232561" transform="rotate(-0 102.308956 154.232561)">36.7</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="144.696468" y="154.232561" transform="rotate(-0 144.696468 154.232561)">18.1</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="154.232561" transform="rotate(-0 187.08398 154.232561)">25.2</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="154.232561" transform="rotate(-0 229.471493 154.232561)">2.4</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="154.232561" transform="rotate(-0 271.859005 154.232561)">11.8</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="102.308956" y="170.957853" transform="rotate(-0 102.308956 170.957853)">31.5</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="144.696468" y="170.957853" transform="rotate(-0 144.696468 170.957853)">29.3</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="170.957853" transform="rotate(-0 187.08398 170.957853)">23.4</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="229.471493" y="170.957853" transform="rotate(-0 229.471493 170.957853)">8.3</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="271.859005" y="170.957853" transform="rotate(-0 271.859005 170.957853)">4.6</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_3">
+    <path d="M 390.544039 177.002335 
+L 602.4816 177.002335 
+L 602.4816 43.2 
+L 390.544039 43.2 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g clip-path="url(#p66b80dd1eb)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAApUlEQVR4nB3OPQ7BcBjA4d//1aZSgiDSWM0iJqvBAcQZbBZXcQCbE7iASWITg42wEAmNlKqPkld4TvAwWsz1EFx0sllrptPT1clXqZY8fiwRHP/O4/NGxBgUKKcyxFmHbXBG2oMhqrALLzRadSq5PDLud/EfEcbAdLZkH16R4/2G56YpJF3s4EnKtpFi0uWjipOwUDEcohDrGr+I3jG2JKg1q//JF53wPdIV0vIKAAAAAElFTkSuQmCC" id="image2d6f7a84ea" width="5" height="8" transform="matrix(42.387512 0 0 16.725292 390.544039 43.2)" style="image-rendering:crisp-edges;image-rendering:pixelated"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_6">
+     <g id="line2d_14"/>
+     <g id="text_56">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="188.952288" transform="rotate(-0 411.737795 188.952288)">上弦</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_15"/>
+     <g id="text_57">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="188.952288" transform="rotate(-0 454.125307 188.952288)">下弦</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_16"/>
+     <g id="text_58">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="188.928944" transform="rotate(-0 496.51282 188.928944)">腹撑</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17"/>
+     <g id="text_59">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="538.900332" y="188.936725" transform="rotate(-0 538.900332 188.936725)">门架</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_18"/>
+     <g id="text_60">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="188.887444" transform="rotate(-0 581.287844 188.887444)">横联</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_9">
+     <g id="line2d_19"/>
+     <g id="text_61">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="55.033732" transform="rotate(-0 385.544039 55.033732)">L1_01 · 净距</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_20"/>
+     <g id="text_62">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="71.759024" transform="rotate(-0 385.544039 71.759024)">L1_02 · 净距</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_21"/>
+     <g id="text_63">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="88.496636" transform="rotate(-0 385.544039 88.496636)">L2_01 · 频率</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_22"/>
+     <g id="text_64">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="105.189506" transform="rotate(-0 385.544039 105.189506)">L2_02 · 轮压</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_23"/>
+     <g id="text_65">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="121.934899" transform="rotate(-0 385.544039 121.934899)">L4_01 · 净距</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_24"/>
+     <g id="text_66">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="138.672511" transform="rotate(-0 385.544039 138.672511)">L4_02 · 频率</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_25"/>
+     <g id="text_67">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="155.397803" transform="rotate(-0 385.544039 155.397803)">H1 · 频率</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_26"/>
+     <g id="text_68">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="172.110775" transform="rotate(-0 385.544039 172.110775)">H2 · 净距</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 390.544039 59.925292 
+L 602.4816 59.925292 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 76.650584 
+L 602.4816 76.650584 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 93.375875 
+L 602.4816 93.375875 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 110.101167 
+L 602.4816 110.101167 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 126.826459 
+L 602.4816 126.826459 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 143.551751 
+L 602.4816 143.551751 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 390.544039 160.277043 
+L 602.4816 160.277043 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="LineCollection_4">
+    <path d="M 432.931551 43.2 
+L 432.931551 177.002335 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 475.319063 43.2 
+L 475.319063 177.002335 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 517.706576 43.2 
+L 517.706576 177.002335 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 560.094088 43.2 
+L 560.094088 177.002335 
+" clip-path="url(#p66b80dd1eb)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="324.843395" y="20.453603" transform="rotate(-0 324.843395 20.453603)">b</text>
+   </g>
+   <g id="text_70">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="354.514654" y="20.453603" transform="rotate(-0 354.514654 20.453603)">主控项与一阶模态能量占比 / %</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="53.88081" transform="rotate(-0 411.737795 53.88081)">21.4</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="53.88081" transform="rotate(-0 454.125307 53.88081)">2.5</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="53.88081" transform="rotate(-0 496.51282 53.88081)">14.6</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="53.88081" transform="rotate(-0 538.900332 53.88081)">51.3</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="53.88081" transform="rotate(-0 581.287844 53.88081)">5.8</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="70.606102" transform="rotate(-0 411.737795 70.606102)">9.3</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="70.606102" transform="rotate(-0 454.125307 70.606102)">2.6</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="70.606102" transform="rotate(-0 496.51282 70.606102)">13.5</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="70.606102" transform="rotate(-0 538.900332 70.606102)">61.2</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="70.606102" transform="rotate(-0 581.287844 70.606102)">8.3</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="87.331394" transform="rotate(-0 411.737795 87.331394)">8.8</text>
+   </g>
+   <g id="text_82">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="87.331394" transform="rotate(-0 454.125307 87.331394)">2.8</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="87.331394" transform="rotate(-0 496.51282 87.331394)">5.6</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="87.331394" transform="rotate(-0 538.900332 87.331394)">53.5</text>
+   </g>
+   <g id="text_85">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="87.331394" transform="rotate(-0 581.287844 87.331394)">18.1</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="411.737795" y="104.056685" transform="rotate(-0 411.737795 104.056685)">37.4</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="104.056685" transform="rotate(-0 454.125307 104.056685)">2.9</text>
+   </g>
+   <g id="text_88">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="104.056685" transform="rotate(-0 496.51282 104.056685)">13.9</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="538.900332" y="104.056685" transform="rotate(-0 538.900332 104.056685)">32.8</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="104.056685" transform="rotate(-0 581.287844 104.056685)">7.6</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="120.781977" transform="rotate(-0 411.737795 120.781977)">8.0</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="120.781977" transform="rotate(-0 454.125307 120.781977)">8.7</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="120.781977" transform="rotate(-0 496.51282 120.781977)">13.4</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="120.781977" transform="rotate(-0 538.900332 120.781977)">47.1</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="120.781977" transform="rotate(-0 581.287844 120.781977)">15.1</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="137.507269" transform="rotate(-0 411.737795 137.507269)">14.3</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="137.507269" transform="rotate(-0 454.125307 137.507269)">1.6</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="137.507269" transform="rotate(-0 496.51282 137.507269)">7.8</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="137.507269" transform="rotate(-0 538.900332 137.507269)">54.9</text>
+   </g>
+   <g id="text_100">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="137.507269" transform="rotate(-0 581.287844 137.507269)">11.8</text>
+   </g>
+   <g id="text_101">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="154.232561" transform="rotate(-0 411.737795 154.232561)">8.4</text>
+   </g>
+   <g id="text_102">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="154.232561" transform="rotate(-0 454.125307 154.232561)">2.3</text>
+   </g>
+   <g id="text_103">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="154.232561" transform="rotate(-0 496.51282 154.232561)">5.6</text>
+   </g>
+   <g id="text_104">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="154.232561" transform="rotate(-0 538.900332 154.232561)">54.0</text>
+   </g>
+   <g id="text_105">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="154.232561" transform="rotate(-0 581.287844 154.232561)">18.9</text>
+   </g>
+   <g id="text_106">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="411.737795" y="170.957853" transform="rotate(-0 411.737795 170.957853)">12.4</text>
+   </g>
+   <g id="text_107">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="454.125307" y="170.957853" transform="rotate(-0 454.125307 170.957853)">11.3</text>
+   </g>
+   <g id="text_108">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="170.957853" transform="rotate(-0 496.51282 170.957853)">9.9</text>
+   </g>
+   <g id="text_109">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="538.900332" y="170.957853" transform="rotate(-0 538.900332 170.957853)">33.7</text>
+   </g>
+   <g id="text_110">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="581.287844" y="170.957853" transform="rotate(-0 581.287844 170.957853)">19.1</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_4">
+    <path d="M 81.1152 387.072 
+L 293.052761 387.072 
+L 293.052761 253.269665 
+L 81.1152 253.269665 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_11">
+     <g id="line2d_27"/>
+     <g id="text_111">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="106.547707" y="398.811697" transform="rotate(-0 106.547707 398.811697)">-4</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_28"/>
+     <g id="text_112">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="140.457717" y="398.811697" transform="rotate(-0 140.457717 398.811697)">-2</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_29"/>
+     <g id="text_113">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="174.367727" y="398.811697" transform="rotate(-0 174.367727 398.811697)">0</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_30"/>
+     <g id="text_114">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="208.277737" y="398.811697" transform="rotate(-0 208.277737 398.811697)">2</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_31"/>
+     <g id="text_115">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="242.187746" y="398.811697" transform="rotate(-0 242.187746 398.811697)">4</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_32"/>
+     <g id="text_116">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="276.097756" y="398.811697" transform="rotate(-0 276.097756 398.811697)">6</text>
+     </g>
+    </g>
+    <g id="text_117">
+     <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="187.08398" y="412.469441" transform="rotate(-0 187.08398 412.469441)">相对无踏步基准的变化 / %</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_17">
+     <g id="line2d_33"/>
+     <g id="text_118">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="268.908491" transform="rotate(-0 76.1152 268.908491)">整车质量</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_34"/>
+     <g id="text_119">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="291.029118" transform="rotate(-0 76.1152 291.029118)">单轮轮压</text>
+     </g>
+    </g>
+    <g id="ytick_19">
+     <g id="line2d_35"/>
+     <g id="text_120">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="313.140667" transform="rotate(-0 76.1152 313.140667)">抗倾覆 Kq</text>
+     </g>
+    </g>
+    <g id="ytick_20">
+     <g id="line2d_36"/>
+     <g id="text_121">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="335.240545" transform="rotate(-0 76.1152 335.240545)">一阶基频</text>
+     </g>
+    </g>
+    <g id="ytick_21">
+     <g id="line2d_37"/>
+     <g id="text_122">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="357.368953" transform="rotate(-0 76.1152 357.368953)">最大位移</text>
+     </g>
+    </g>
+    <g id="ytick_22">
+     <g id="line2d_38"/>
+     <g id="text_123">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="76.1152" y="379.488932" transform="rotate(-0 76.1152 379.488932)">肩部净距</text>
+     </g>
+    </g>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m68937d428c" d="M 0 2.44949 
+C 0.649612 2.44949 1.272706 2.191396 1.732051 1.732051 
+C 2.191396 1.272706 2.44949 0.649612 2.44949 0 
+C 2.44949 -0.649612 2.191396 -1.272706 1.732051 -1.732051 
+C 1.272706 -2.191396 0.649612 -2.44949 0 -2.44949 
+C -0.649612 -2.44949 -1.272706 -2.191396 -1.732051 -1.732051 
+C -2.191396 -1.272706 -2.44949 -0.649612 -2.44949 0 
+C -2.44949 0.649612 -2.191396 1.272706 -1.732051 1.732051 
+C -1.272706 2.191396 -0.649612 2.44949 0 2.44949 
+z
+" style="stroke: #285a87"/>
+    </defs>
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#m68937d428c" x="236.15193" y="265.433514" style="fill: #285a87; stroke: #285a87"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#m68937d428c" x="227.039769" y="287.549602" style="fill: #285a87; stroke: #285a87"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#m68937d428c" x="214.410043" y="309.665691" style="fill: #285a87; stroke: #285a87"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="md30e14f7ab" d="M 0 2.44949 
+C 0.649612 2.44949 1.272706 2.191396 1.732051 1.732051 
+C 2.191396 1.272706 2.44949 0.649612 2.44949 0 
+C 2.44949 -0.649612 2.191396 -1.272706 1.732051 -1.732051 
+C 1.272706 -2.191396 0.649612 -2.44949 0 -2.44949 
+C -0.649612 -2.44949 -1.272706 -2.191396 -1.732051 -1.732051 
+C -2.191396 -1.272706 -2.44949 -0.649612 -2.44949 0 
+C -2.44949 0.649612 -2.191396 1.272706 -1.732051 1.732051 
+C -1.272706 2.191396 -0.649612 2.44949 0 2.44949 
+z
+" style="stroke: #b54822"/>
+    </defs>
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#md30e14f7ab" x="132.025474" y="331.781779" style="fill: #b54822; stroke: #b54822"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#m68937d428c" x="245.27141" y="353.897867" style="fill: #285a87; stroke: #285a87"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p52bd29ed6f)">
+     <use xlink:href="#m68937d428c" x="174.367727" y="376.013956" style="fill: #285a87; stroke: #285a87"/>
+    </g>
+   </g>
+   <g id="line2d_39">
+    <path d="M 174.367727 387.072 
+L 174.367727 253.269665 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #96a5b4; stroke-width: 0.85; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_40">
+    <path d="M 174.367727 265.433514 
+L 236.15193 265.433514 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #285a87; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 174.367727 287.549602 
+L 227.039769 287.549602 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #285a87; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 174.367727 309.665691 
+L 214.410043 309.665691 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #285a87; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 174.367727 331.781779 
+L 132.025474 331.781779 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #b54822; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 174.367727 353.897867 
+L 245.27141 353.897867 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #285a87; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 174.367727 376.013956 
+L 174.367727 376.013956 
+" clip-path="url(#p52bd29ed6f)" style="fill: none; stroke: #285a87; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_124">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="15.414556" y="230.523268" transform="rotate(-0 15.414556 230.523268)">c</text>
+   </g>
+   <g id="text_125">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="45.085815" y="230.523268" transform="rotate(-0 45.085815 230.523268)">踏步等效质量的影响</text>
+   </g>
+   <g id="text_126">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="241.577532" y="267.723748" transform="rotate(-0 241.577532 267.723748)">+3.64</text>
+   </g>
+   <g id="text_127">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="232.465371" y="289.839837" transform="rotate(-0 232.465371 289.839837)">+3.11</text>
+   </g>
+   <g id="text_128">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="219.835644" y="311.955925" transform="rotate(-0 219.835644 311.955925)">+2.36</text>
+   </g>
+   <g id="text_129">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="126.599872" y="334.072013" transform="rotate(-0 126.599872 334.072013)">-2.50</text>
+   </g>
+   <g id="text_130">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="250.697011" y="356.188102" transform="rotate(-0 250.697011 356.188102)">+4.18</text>
+   </g>
+   <g id="text_131">
+    <text style="font-size: 8.2px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="179.793328" y="378.30419" transform="rotate(-0 179.793328 378.30419)">0.00</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_5">
+    <path d="M 390.544039 387.072 
+L 602.4816 387.072 
+L 602.4816 253.269665 
+L 390.544039 253.269665 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g clip-path="url(#p38bf8d9959)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAFklEQVR4nGP88PX7fwYkwChqn4QiAACRAAWTyMWIBQAAAABJRU5ErkJggg==" id="image7c352820ff" width="4" height="2" transform="matrix(52.98439 0 0 66.901167 390.544039 253.269665)" style="image-rendering:crisp-edges;image-rendering:pixelated"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_17">
+     <g id="line2d_46"/>
+     <g id="text_132">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="417.036234" y="398.811697" transform="rotate(-0 417.036234 398.811697)">下承</text>
+     </g>
+    </g>
+    <g id="xtick_18">
+     <g id="line2d_47"/>
+     <g id="text_133">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="470.020624" y="399.006391" transform="rotate(-0 470.020624 399.006391)">门架</text>
+     </g>
+    </g>
+    <g id="xtick_19">
+     <g id="line2d_48"/>
+     <g id="text_134">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="523.005015" y="399.014172" transform="rotate(-0 523.005015 399.014172)">端塔</text>
+     </g>
+    </g>
+    <g id="xtick_20">
+     <g id="line2d_49"/>
+     <g id="text_135">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="575.989405" y="399.031031" transform="rotate(-0 575.989405 399.031031)">通道</text>
+     </g>
+    </g>
+    <g id="text_136">
+     <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="496.51282" y="412.680338" transform="rotate(-0 496.51282 412.680338)">按试验单元计数，负对照为缺陷重建</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8">
+    <g id="ytick_23">
+     <g id="line2d_50"/>
+     <g id="text_137">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="290.179015" transform="rotate(-0 385.544039 290.179015)">负对照</text>
+     </g>
+    </g>
+    <g id="ytick_24">
+     <g id="line2d_51"/>
+     <g id="text_138">
+      <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: end; fill: #1e3245" x="385.544039" y="357.108713" transform="rotate(-0 385.544039 357.108713)">B4 终案</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_5">
+    <path d="M 390.544039 320.170833 
+L 602.4816 320.170833 
+" clip-path="url(#p38bf8d9959)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="LineCollection_6">
+    <path d="M 443.528429 253.269665 
+L 443.528429 387.072 
+" clip-path="url(#p38bf8d9959)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 496.51282 253.269665 
+L 496.51282 387.072 
+" clip-path="url(#p38bf8d9959)" style="fill: none; stroke: #ffffff"/>
+    <path d="M 549.49721 253.269665 
+L 549.49721 387.072 
+" clip-path="url(#p38bf8d9959)" style="fill: none; stroke: #ffffff"/>
+   </g>
+   <g id="text_139">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="324.843395" y="230.523268" transform="rotate(-0 324.843395 230.523268)">d</text>
+   </g>
+   <g id="text_140">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: start; fill: #1e3245" x="354.514654" y="230.523268" transform="rotate(-0 354.514654 230.523268)">多视图构型检查通过数</text>
+   </g>
+   <g id="text_141">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="417.036234" y="289.038413" transform="rotate(-0 417.036234 289.038413)">0/1</text>
+   </g>
+   <g id="text_142">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="470.020624" y="289.038413" transform="rotate(-0 470.020624 289.038413)">0/1</text>
+   </g>
+   <g id="text_143">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="523.005015" y="289.038413" transform="rotate(-0 523.005015 289.038413)">0/1</text>
+   </g>
+   <g id="text_144">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #1e3245" x="575.989405" y="289.038413" transform="rotate(-0 575.989405 289.038413)">0/1</text>
+   </g>
+   <g id="text_145">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="417.036234" y="355.93958" transform="rotate(-0 417.036234 355.93958)">20/20</text>
+   </g>
+   <g id="text_146">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="470.020624" y="355.93958" transform="rotate(-0 470.020624 355.93958)">20/20</text>
+   </g>
+   <g id="text_147">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="523.005015" y="355.93958" transform="rotate(-0 523.005015 355.93958)">20/20</text>
+   </g>
+   <g id="text_148">
+    <text style="font-size: 8.3px; font-family: 'Microsoft YaHei', 'Arial', sans-serif; text-anchor: middle; fill: #ffffff" x="575.989405" y="355.93958" transform="rotate(-0 575.989405 355.93958)">20/20</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p37e9f57d11">
+   <rect x="81.1152" y="43.2" width="211.937561" height="133.802335"/>
+  </clipPath>
+  <clipPath id="p66b80dd1eb">
+   <rect x="390.544039" y="43.2" width="211.937561" height="133.802335"/>
+  </clipPath>
+  <clipPath id="p52bd29ed6f">
+   <rect x="81.1152" y="253.269665" width="211.937561" height="133.802335"/>
+  </clipPath>
+  <clipPath id="p38bf8d9959">
+   <rect x="390.544039" y="253.269665" width="211.937561" height="133.802335"/>
+  </clipPath>
+ </defs>
+</svg>
