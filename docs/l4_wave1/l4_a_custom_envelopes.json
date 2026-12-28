@@ -1,0 +1,994 @@
+{
+  "schema": "L4-ENVELOPE-1-SET",
+  "engineering_release": false,
+  "envelopes": [
+    {
+      "name": "C01_ASYM_DUCT_26M",
+      "span_m": 26.0,
+      "rails": 3,
+      "section_kind": "polyline",
+      "polyline": [
+        [
+          -5750.0,
+          0.0
+        ],
+        [
+          5750.0,
+          0.0
+        ],
+        [
+          9706.521739130436,
+          3821.9999999999995
+        ],
+        [
+          11675.0,
+          4102.0
+        ],
+        [
+          11475.0,
+          4452.0
+        ],
+        [
+          -11475.0,
+          4452.0
+        ],
+        [
+          -11475.0,
+          4102.0
+        ],
+        [
+          -9706.521739130436,
+          3821.9999999999995
+        ]
+      ],
+      "obstacles": [
+        [
+          [
+            -10300.0,
+            4102.0
+          ],
+          [
+            -9300.0,
+            4102.0
+          ],
+          [
+            -9300.0,
+            4452.0
+          ],
+          [
+            -10300.0,
+            4452.0
+          ]
+        ]
+      ],
+      "interface_lock": true,
+      "access": [
+        500.0,
+        1800.0,
+        320.0
+      ],
+      "bounds": {
+        "xmin_mm": -11475.0,
+        "xmax_mm": 11675.0,
+        "ymin_mm": 0.0,
+        "ymax_mm": 4452.0
+      },
+      "rail_seats_mm": [
+        -4610.0,
+        0.0,
+        4610.0
+      ],
+      "tower_bounds_mm": {
+        "min": 1950.0,
+        "max": 6402.0
+      },
+      "cantilever_bounds_mm": {
+        "min": 570.0,
+        "max": 11440.0
+      },
+      "vertical_clearance_mm": {
+        "min": 1800.0,
+        "max": 4452.0
+      },
+      "support_domain": {
+        "vehicle_family": "single_layer_non_telescopic_rail_vehicle",
+        "span_range_m": [
+          15.0,
+          50.0
+        ],
+        "rails_supported": [
+          2,
+          3,
+          4
+        ],
+        "section_inputs": [
+          "box",
+          "五肋T梁",
+          "双箱阶梯底",
+          "closed_2d_polyline_plus_obstacles"
+        ]
+      },
+      "clearance_boundary": {
+        "profile_polygon": [
+          [
+            -5750.0,
+            0.0
+          ],
+          [
+            5750.0,
+            0.0
+          ],
+          [
+            9706.521739130436,
+            3821.9999999999995
+          ],
+          [
+            11675.0,
+            4102.0
+          ],
+          [
+            11475.0,
+            4452.0
+          ],
+          [
+            -11475.0,
+            4452.0
+          ],
+          [
+            -11475.0,
+            4102.0
+          ],
+          [
+            -9706.521739130436,
+            3821.9999999999995
+          ]
+        ],
+        "obstacle_clearance_polygons": [
+          [
+            [
+              -11440.0,
+              2962.0
+            ],
+            [
+              -8160.0,
+              2962.0
+            ],
+            [
+              -8160.0,
+              5592.0
+            ],
+            [
+              -11440.0,
+              5592.0
+            ]
+          ]
+        ],
+        "clearance_mm": 1140.0,
+        "bounds_mm": {
+          "xmin": -12615.0,
+          "xmax": 12815.0,
+          "ymin": -1140.0,
+          "ymax": 5592.0
+        },
+        "derived_from": [
+          "polyline",
+          "obstacles",
+          "access"
+        ]
+      },
+      "accessible_region": {
+        "polygon": [
+          [
+            -4610.0,
+            1800.0
+          ],
+          [
+            4610.0,
+            1800.0
+          ],
+          [
+            4610.0,
+            4452.0
+          ],
+          [
+            -4610.0,
+            4452.0
+          ]
+        ],
+        "rail_seat_interval_mm": [
+          -4610.0,
+          4610.0
+        ],
+        "vertical_interval_mm": [
+          1800.0,
+          4452.0
+        ],
+        "derived_from": [
+          "polyline",
+          "rail_seats_mm",
+          "access"
+        ]
+      },
+      "forbidden_region": {
+        "obstacle_clearance_polygons": [
+          [
+            [
+              -11440.0,
+              2962.0
+            ],
+            [
+              -8160.0,
+              2962.0
+            ],
+            [
+              -8160.0,
+              5592.0
+            ],
+            [
+              -11440.0,
+              5592.0
+            ]
+          ]
+        ],
+        "outside_profile_boundary": [
+          [
+            -5750.0,
+            0.0
+          ],
+          [
+            5750.0,
+            0.0
+          ],
+          [
+            9706.521739130436,
+            3821.9999999999995
+          ],
+          [
+            11675.0,
+            4102.0
+          ],
+          [
+            11475.0,
+            4452.0
+          ],
+          [
+            -11475.0,
+            4452.0
+          ],
+          [
+            -11475.0,
+            4102.0
+          ],
+          [
+            -9706.521739130436,
+            3821.9999999999995
+          ]
+        ],
+        "clearance_mm": 1140.0,
+        "derived_from": [
+          "polyline",
+          "obstacles",
+          "access"
+        ]
+      },
+      "vehicle_placement_region": {
+        "polygon": [
+          [
+            -16050.0,
+            0.0
+          ],
+          [
+            16050.0,
+            0.0
+          ],
+          [
+            16050.0,
+            4452.0
+          ],
+          [
+            -16050.0,
+            4452.0
+          ]
+        ],
+        "rail_seats_mm": [
+          -4610.0,
+          0.0,
+          4610.0
+        ],
+        "support_interval_mm": [
+          -5750.0,
+          5750.0
+        ],
+        "vertical_clearance_mm": [
+          1800.0,
+          4452.0
+        ],
+        "interface_lock": true,
+        "derived_from": [
+          "polyline",
+          "rail_seats_mm",
+          "access",
+          "cantilever_bounds_mm"
+        ]
+      },
+      "topologies": [
+        {
+          "name": "uniform_pratt",
+          "framing_mode": "uniform",
+          "web_topology": [
+            "pratt",
+            "pratt",
+            "pratt"
+          ],
+          "portal_stays": "none"
+        },
+        {
+          "name": "haunched_warren",
+          "framing_mode": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz"
+        },
+        {
+          "name": "fishbelly_xbrace",
+          "framing_mode": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x"
+        }
+      ],
+      "envelope_sha256": "00bfdc2459a9532dec8ab2c4ca3f85f30e93af9041361f705f68ffc3f863ab54",
+      "engineering_release": false,
+      "schema": "L4-ENVELOPE-1"
+    },
+    {
+      "name": "C02_DEEP_TWIN_OBS_38M",
+      "span_m": 38.0,
+      "rails": 4,
+      "section_kind": "polyline",
+      "polyline": [
+        [
+          -9655.0,
+          0.0
+        ],
+        [
+          8195.0,
+          0.0
+        ],
+        [
+          12095.0,
+          4382.0
+        ],
+        [
+          14595.0,
+          4662.0
+        ],
+        [
+          14395.0,
+          5012.0
+        ],
+        [
+          -15855.0,
+          5012.0
+        ],
+        [
+          -15855.0,
+          4662.0
+        ],
+        [
+          -13555.0,
+          4382.0
+        ]
+      ],
+      "obstacles": [
+        [
+          [
+            -15000.0,
+            4662.0
+          ],
+          [
+            -14000.0,
+            4662.0
+          ],
+          [
+            -14000.0,
+            5012.0
+          ],
+          [
+            -15000.0,
+            5012.0
+          ]
+        ],
+        [
+          [
+            12000.0,
+            4662.0
+          ],
+          [
+            13000.0,
+            4662.0
+          ],
+          [
+            13000.0,
+            5012.0
+          ],
+          [
+            12000.0,
+            5012.0
+          ]
+        ]
+      ],
+      "interface_lock": true,
+      "access": [
+        500.0,
+        1800.0,
+        320.0
+      ],
+      "bounds": {
+        "xmin_mm": -15855.0,
+        "xmax_mm": 14595.0,
+        "ymin_mm": 0.0,
+        "ymax_mm": 5012.0
+      },
+      "rail_seats_mm": [
+        -8515.0,
+        -3325.0,
+        1865.0,
+        7055.0
+      ],
+      "tower_bounds_mm": {
+        "min": 1950.0,
+        "max": 6962.0
+      },
+      "cantilever_bounds_mm": {
+        "min": 570.0,
+        "max": 15090.0
+      },
+      "vertical_clearance_mm": {
+        "min": 1800.0,
+        "max": 5012.0
+      },
+      "support_domain": {
+        "vehicle_family": "single_layer_non_telescopic_rail_vehicle",
+        "span_range_m": [
+          15.0,
+          50.0
+        ],
+        "rails_supported": [
+          2,
+          3,
+          4
+        ],
+        "section_inputs": [
+          "box",
+          "五肋T梁",
+          "双箱阶梯底",
+          "closed_2d_polyline_plus_obstacles"
+        ]
+      },
+      "clearance_boundary": {
+        "profile_polygon": [
+          [
+            -9655.0,
+            0.0
+          ],
+          [
+            8195.0,
+            0.0
+          ],
+          [
+            12095.0,
+            4382.0
+          ],
+          [
+            14595.0,
+            4662.0
+          ],
+          [
+            14395.0,
+            5012.0
+          ],
+          [
+            -15855.0,
+            5012.0
+          ],
+          [
+            -15855.0,
+            4662.0
+          ],
+          [
+            -13555.0,
+            4382.0
+          ]
+        ],
+        "obstacle_clearance_polygons": [
+          [
+            [
+              -16140.0,
+              3522.0
+            ],
+            [
+              -12860.0,
+              3522.0
+            ],
+            [
+              -12860.0,
+              6152.0
+            ],
+            [
+              -16140.0,
+              6152.0
+            ]
+          ],
+          [
+            [
+              10860.0,
+              3522.0
+            ],
+            [
+              14140.0,
+              3522.0
+            ],
+            [
+              14140.0,
+              6152.0
+            ],
+            [
+              10860.0,
+              6152.0
+            ]
+          ]
+        ],
+        "clearance_mm": 1140.0,
+        "bounds_mm": {
+          "xmin": -16995.0,
+          "xmax": 15735.0,
+          "ymin": -1140.0,
+          "ymax": 6152.0
+        },
+        "derived_from": [
+          "polyline",
+          "obstacles",
+          "access"
+        ]
+      },
+      "accessible_region": {
+        "polygon": [
+          [
+            -8515.0,
+            1800.0
+          ],
+          [
+            7055.0,
+            1800.0
+          ],
+          [
+            7055.0,
+            5012.0
+          ],
+          [
+            -8515.0,
+            5012.0
+          ]
+        ],
+        "rail_seat_interval_mm": [
+          -8515.0,
+          7055.0
+        ],
+        "vertical_interval_mm": [
+          1800.0,
+          5012.0
+        ],
+        "derived_from": [
+          "polyline",
+          "rail_seats_mm",
+          "access"
+        ]
+      },
+      "forbidden_region": {
+        "obstacle_clearance_polygons": [
+          [
+            [
+              -16140.0,
+              3522.0
+            ],
+            [
+              -12860.0,
+              3522.0
+            ],
+            [
+              -12860.0,
+              6152.0
+            ],
+            [
+              -16140.0,
+              6152.0
+            ]
+          ],
+          [
+            [
+              10860.0,
+              3522.0
+            ],
+            [
+              14140.0,
+              3522.0
+            ],
+            [
+              14140.0,
+              6152.0
+            ],
+            [
+              10860.0,
+              6152.0
+            ]
+          ]
+        ],
+        "outside_profile_boundary": [
+          [
+            -9655.0,
+            0.0
+          ],
+          [
+            8195.0,
+            0.0
+          ],
+          [
+            12095.0,
+            4382.0
+          ],
+          [
+            14595.0,
+            4662.0
+          ],
+          [
+            14395.0,
+            5012.0
+          ],
+          [
+            -15855.0,
+            5012.0
+          ],
+          [
+            -15855.0,
+            4662.0
+          ],
+          [
+            -13555.0,
+            4382.0
+          ]
+        ],
+        "clearance_mm": 1140.0,
+        "derived_from": [
+          "polyline",
+          "obstacles",
+          "access"
+        ]
+      },
+      "vehicle_placement_region": {
+        "polygon": [
+          [
+            -23605.0,
+            0.0
+          ],
+          [
+            22145.0,
+            0.0
+          ],
+          [
+            22145.0,
+            5012.0
+          ],
+          [
+            -23605.0,
+            5012.0
+          ]
+        ],
+        "rail_seats_mm": [
+          -8515.0,
+          -3325.0,
+          1865.0,
+          7055.0
+        ],
+        "support_interval_mm": [
+          -9655.0,
+          8195.0
+        ],
+        "vertical_clearance_mm": [
+          1800.0,
+          5012.0
+        ],
+        "interface_lock": true,
+        "derived_from": [
+          "polyline",
+          "rail_seats_mm",
+          "access",
+          "cantilever_bounds_mm"
+        ]
+      },
+      "topologies": [
+        {
+          "name": "uniform_pratt",
+          "framing_mode": "uniform",
+          "web_topology": [
+            "pratt",
+            "pratt",
+            "pratt"
+          ],
+          "portal_stays": "none"
+        },
+        {
+          "name": "haunched_warren",
+          "framing_mode": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz"
+        },
+        {
+          "name": "fishbelly_xbrace",
+          "framing_mode": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x"
+        }
+      ],
+      "envelope_sha256": "0d46d4e5d424b57f9782b5623c93d615b7a70dd9d017923e13b50762766555d7",
+      "engineering_release": false,
+      "schema": "L4-ENVELOPE-1"
+    }
+  ],
+  "initial_scheme_audit": [
+    {
+      "bridge_id": "F01",
+      "section_kind": "box",
+      "envelope_sha256": "72c219a966d65df199fc8220b29cd54bbbffb514161ac1f20f8f668d0d939ae2",
+      "scheme_count": 3,
+      "schemes": [
+        {
+          "index": 1,
+          "level3_type": "Level3Graph",
+          "topology": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "none",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        },
+        {
+          "index": 2,
+          "level3_type": "Level3Graph",
+          "topology": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        },
+        {
+          "index": 3,
+          "level3_type": "Level3Graph",
+          "topology": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "bridge_id": "F04",
+      "section_kind": "五肋T梁",
+      "envelope_sha256": "e15ca0b666bc9076e93fb7b0afe0e2ced07d94094bfd6c8b343bddb7d6db87b0",
+      "scheme_count": 3,
+      "schemes": [
+        {
+          "index": 1,
+          "level3_type": "Level3Graph",
+          "topology": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "none",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        },
+        {
+          "index": 2,
+          "level3_type": "Level3Graph",
+          "topology": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        },
+        {
+          "index": 3,
+          "level3_type": "Level3Graph",
+          "topology": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "FAIL",
+          "error": "ValueError('no P17 path inside the surveyed underside')"
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "bridge_id": "C01_ASYM_DUCT_26M",
+      "section_kind": "polyline",
+      "envelope_sha256": "00bfdc2459a9532dec8ab2c4ca3f85f30e93af9041361f705f68ffc3f863ab54",
+      "scheme_count": 3,
+      "schemes": [
+        {
+          "index": 1,
+          "level3_type": "Level3Graph",
+          "topology": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "none",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 992,
+          "beams": 705,
+          "physics_sha256": "a02ed004fc141138b996494c59b8aa9fcac0e29d1c44adafab581ead519c3346"
+        },
+        {
+          "index": 2,
+          "level3_type": "Level3Graph",
+          "topology": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 1028,
+          "beams": 729,
+          "physics_sha256": "623606da17c5ad7aeddbccd20ae8d2ebbf6fa0ab16e4492924e2240b5d0634e0"
+        },
+        {
+          "index": 3,
+          "level3_type": "Level3Graph",
+          "topology": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 1202,
+          "beams": 861,
+          "physics_sha256": "a50608a7e7498bd162a9a52fb83bf48dbcb5071296a3756a95eb90fc363dfc05"
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "bridge_id": "C02_DEEP_TWIN_OBS_38M",
+      "section_kind": "polyline",
+      "envelope_sha256": "0d46d4e5d424b57f9782b5623c93d615b7a70dd9d017923e13b50762766555d7",
+      "scheme_count": 3,
+      "schemes": [
+        {
+          "index": 1,
+          "level3_type": "Level3Graph",
+          "topology": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "none",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 1125,
+          "beams": 803,
+          "physics_sha256": "f3b6019b8d8ab64e2e910537569b113d486b692238f0cfb76abd3f65570243a9"
+        },
+        {
+          "index": 2,
+          "level3_type": "Level3Graph",
+          "topology": "haunched_root",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 1173,
+          "beams": 835,
+          "physics_sha256": "76d569957d17415bdef447166b849990685e757c5120679d32d431170eb23696"
+        },
+        {
+          "index": 3,
+          "level3_type": "Level3Graph",
+          "topology": "fish_belly",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "portal_stays": "transverse_x",
+          "interface_lock": true,
+          "access_unchanged": true,
+          "engineering_release": false,
+          "prepare_status": "PASS",
+          "nodes": 1364,
+          "beams": 980,
+          "physics_sha256": "ee2b427ef8c1d9111f7f23f19fbdb80f90667f799af400f55821f6281bcc3c41"
+        }
+      ],
+      "engineering_release": false
+    }
+  ]
+}
