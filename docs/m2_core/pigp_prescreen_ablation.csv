@@ -1,0 +1,3 @@
+﻿prescreen,total,modal_basis_calls,real_solver_calls,l2_calls,pigp_screened,pigp_abstained,real_solver_calls_saved,wall_seconds,verified_count,reference_verified,feasibility_preservation,false_pass_count,false_pass_rate,calibrating,engineering_release
+OFF,36,36,36,36,0,0,0,492.05805550009245,7,7,1.0,0,,0,False
+ON,36,36,36,36,36,36,0,488.1722519000177,7,7,1.0,0,,36,False

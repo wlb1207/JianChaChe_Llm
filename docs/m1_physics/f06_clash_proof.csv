@@ -1,0 +1,3 @@
+stage,clash_count,internal_mm3,bridge_mm3,zero_clash,ring_tie,source_rows
+before,5,26327.99999999998,0.0,False,P01602,"[1452.0, 1452.0, 1452.0, 1452.0, 20520.0]"
+after,0,0.0,0.0,True,P01602,"[1452.0, 1452.0, 1452.0, 1452.0, 20520.0]"

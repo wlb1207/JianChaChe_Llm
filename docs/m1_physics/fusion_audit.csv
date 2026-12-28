@@ -1,0 +1,2 @@
+input,welded_primary_solids,welded_primary_valid,welded_primary_relative_volume_error,welded_primary_internal_mm3,full_vehicle_solids,full_vehicle_internal_mm3,components,part_level_cause
+E:\ANSYS_APDL_Workspace\runs\deep_span_m1_physics_20261225\cad\M1_35_4M_P1_BASE_763a70bc8030,14,True,1.757973766558507e-10,0.0,4,0.0,1,The four solids are Boolean shells left by movable/non-welded mechanical subassemblies after the welded contact graph is combined. They are intentionally separate in Layer B and must not be counted as welded-primary failure.

@@ -1,0 +1,7 @@
+﻿case,expected_anomaly,expected_component,blind_verdict,annotated_verdict,blind_detected,annotated_detected,blind_spatial_localized,annotated_spatial_localized,blind_anomaly_count,annotated_anomaly_count,engineering_release
+V01_HEALTHY_23M_COASTAL,none,none,PASS,PASS,False,False,True,True,0,0,False
+V02_HEALTHY_35M_SWAY_OPT,none,none,FAIL,PASS,True,False,True,True,1,0,False
+V03_DEFECT_LOW_HEADER_HEADROOM,headroom,portal header,FAIL,FAIL,True,True,True,True,1,1,False
+V04_DEFECT_DISCONNECTED_STAIR_LEG,stair gap,right outer tower post,FAIL,FAIL,True,True,True,True,2,2,False
+V05_DEFECT_ROOT_HOTSPOT_WHIP,root hotspot,root chord,FAIL,FAIL,True,True,True,True,2,2,False
+V05R_REPAIRED,none,none,PASS,PASS,False,False,True,True,0,0,False

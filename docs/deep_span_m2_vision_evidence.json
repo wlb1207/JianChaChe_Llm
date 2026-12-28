@@ -1,0 +1,1706 @@
+{
+  "branch": "",
+  "drawing_audits": [
+    {
+      "clarification_questions": "[]",
+      "code": "D01_CONSISTENT_SINGLEBOX",
+      "conflict_detected": false,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D01_CONSISTENT_SINGLEBOX.png",
+      "sha256": "fe5497e38327d02b079865cd0bf381cb74498d1def7347719f9b568417634e83",
+      "source_extraction": "{\"bridge_width\": \"23500 mm\", \"box_depth\": \"3800 mm\", \"rail_gauge\": \"5800 mm\", \"deck_slope\": \"+0.0%\", \"box_girder_offset\": \"+0 mm\", \"centering\": \"Box girder centered on bridge CL\", \"sound_barrier\": \"No sound barrier; explicitly noted in the section. Edge elements are labeled low curbs.\", \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D01\"}",
+      "text_brief": "{\"bridge_width\": \"23500 mm\", \"box_depth\": \"3800 mm\", \"rail_gauge\": \"5800 mm\", \"deck_slope\": \"0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"no sound barrier\", \"centering\": \"box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D01",
+      "verdict": "PASS",
+      "vlm": {
+        "call_id": "m2vT2R6_D01_CONSISTENT_SINGLEBOX",
+        "chunk_count": 198,
+        "engineering_release": false,
+        "raw_sha256": "211f82e7ef5c226412927013256f7459a924c0e9531f00dc51513df2dcaeb435",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D01_CONSISTENT_SINGLEBOX\\record.json",
+        "request_sha256": "b3df091474fb52187feab412a1cb06eee19f69ae84aa26d01b52d84879732f55",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "No corrective structural action is indicated by this visual comparison with the supplied brief. This screen does not constitute structural verification or statutory sign-off."
+          ],
+          "source_extraction": {
+            "box_depth": "3800 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "23500 mm",
+            "centering": "Box girder centered on bridge CL",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "5800 mm",
+            "sound_barrier": "No sound barrier; explicitly noted in the section. Edge elements are labeled low curbs.",
+            "title_block_drawing_id": "BRG-D01",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D01_CONSISTENT_SINGLEBOX\\stream.sse",
+        "usage": {
+          "completion_tokens": 199,
+          "prompt_tokens": 4101,
+          "total_tokens": 4300
+        },
+        "vision_mode": "native_vlm"
+      }
+    },
+    {
+      "clarification_questions": "[\"Which hanging rail gauge governs: the 4200 mm specified in the brief or the 5800 mm dimension shown on drawing BRG-D02?\"]",
+      "code": "D02_CONFLICT_RAIL_GAUGE",
+      "conflict_detected": true,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D02_CONFLICT_RAIL_GAUGE.png",
+      "sha256": "2dd1093597ec5693fb0624970b1c81346517c40aff98630b60f454011db2a17f",
+      "source_extraction": "{\"bridge_width\": \"23500 mm\", \"box_depth\": \"4200 mm\", \"rail_gauge\": \"5800 mm\", \"deck_slope\": \"0.0%\", \"box_girder_offset\": \"0 mm\", \"centering\": \"box girder centered on CL\", \"sound_barrier\": \"no sound barrier\", \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D02\"}",
+      "text_brief": "{\"bridge_width\": \"23500 mm\", \"box_depth\": \"4200 mm\", \"rail_gauge\": \"4200 mm\", \"deck_slope\": \"0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"no sound barrier\", \"centering\": \"box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D02",
+      "verdict": "FAIL",
+      "vlm": {
+        "call_id": "m2vT2R6_D02_CONFLICT_RAIL_GAUGE",
+        "chunk_count": 315,
+        "engineering_release": false,
+        "raw_sha256": "02faba54d87c36bc586e92fed1b7958bbdbbbe3591464cf765da0ef6e8ffe7ff",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D02_CONFLICT_RAIL_GAUGE\\record.json",
+        "request_sha256": "24c2c5f7a91697698e6cbb4688fe10cdb965f397f55750d4af3d82f08d2f2cd7",
+        "response": {
+          "anomalies": [
+            {
+              "component": "hanging rail gauge",
+              "description": "The visible section labels the hanging rail gauge as 5800 mm, whereas the user-supplied brief requires 4200 mm, a difference of 1600 mm. All other extracted comparison fields agree with the brief.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Which hanging rail gauge governs: the 4200 mm specified in the brief or the 5800 mm dimension shown on drawing BRG-D02?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the rail-gauge discrepancy and coordinate the drawing and brief before relying on the section for design or construction.",
+            "Once the governing gauge is confirmed, verify the hanging rail positions, attachments, and associated local box-girder load effects for that spacing."
+          ],
+          "source_extraction": {
+            "box_depth": "4200 mm",
+            "box_girder_offset": "0 mm",
+            "bridge_width": "23500 mm",
+            "centering": "box girder centered on CL",
+            "deck_slope": "0.0%",
+            "rail_gauge": "5800 mm",
+            "sound_barrier": "no sound barrier",
+            "title_block_drawing_id": "BRG-D02",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D02_CONFLICT_RAIL_GAUGE\\stream.sse",
+        "usage": {
+          "completion_tokens": 316,
+          "prompt_tokens": 4101,
+          "total_tokens": 4417
+        },
+        "vision_mode": "native_vlm"
+      }
+    },
+    {
+      "clarification_questions": "[\"Is the 2200 mm-high right-side acoustic sound barrier intended to be included in the design scope?\", \"If included, what barrier weight, wind-design criteria, and attachment details govern its structural design?\"]",
+      "code": "D03_CONFLICT_HIDDEN_BARRIER",
+      "conflict_detected": true,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D03_CONFLICT_HIDDEN_BARRIER.png",
+      "sha256": "505ce56827261e90f872947f5d3ec14f8892ab8cc89797fdbecefbc896d205d7",
+      "source_extraction": "{\"bridge_width\": \"28000 mm\", \"box_depth\": \"4000 mm\", \"rail_gauge\": \"9800 mm\", \"deck_slope\": \"+0.0%\", \"box_girder_offset\": \"+0 mm\", \"centering\": \"Box girder centered on CL\", \"sound_barrier\": {\"present\": true, \"location\": \"Right deck edge\", \"height\": \"2200 mm\", \"visible_label\": \"acoustic sound barrier\"}, \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D03\"}",
+      "text_brief": "{\"bridge_width\": \"28000 mm\", \"box_depth\": \"4000 mm\", \"rail_gauge\": \"9800 mm\", \"deck_slope\": \"0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"not specified\", \"centering\": \"box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D03",
+      "verdict": "FAIL",
+      "vlm": {
+        "call_id": "m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER",
+        "chunk_count": 403,
+        "engineering_release": false,
+        "raw_sha256": "e26b28b362c8c540d1ab7e27037c5c96ff0ed9c89c43293a3b75362ed3953f88",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER\\record.json",
+        "request_sha256": "2db3377e6693c9c531ae6c7e25abbfed56ff31338a98f2be8101f9637c4ce549",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Right-side acoustic sound barrier",
+              "description": "The section explicitly shows a 2200 mm-high acoustic sound barrier, while the supplied brief leaves the sound barrier unspecified. This is a concrete hidden-barrier conflict because the barrier changes the engineering interpretation, including edge loading, wind loading, and attachment requirements. The extracted width, depth, rail gauge, slope, offset, units, and centering otherwise agree with the brief.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Is the 2200 mm-high right-side acoustic sound barrier intended to be included in the design scope?",
+            "If included, what barrier weight, wind-design criteria, and attachment details govern its structural design?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the barrier omission and align the brief and drawing on its presence, location, and height.",
+            "If retained, verify barrier dead load, wind load, eccentric effects, and the capacity of its anchorage and supporting deck edge.",
+            "If not intended, revise the drawing to remove the barrier and its annotation."
+          ],
+          "source_extraction": {
+            "box_depth": "4000 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "28000 mm",
+            "centering": "Box girder centered on CL",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "9800 mm",
+            "sound_barrier": {
+              "height": "2200 mm",
+              "location": "Right deck edge",
+              "present": true,
+              "visible_label": "acoustic sound barrier"
+            },
+            "title_block_drawing_id": "BRG-D03",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER\\stream.sse",
+        "usage": {
+          "completion_tokens": 404,
+          "prompt_tokens": 4100,
+          "total_tokens": 4504
+        },
+        "vision_mode": "native_vlm"
+      }
+    },
+    {
+      "clarification_questions": "[\"Can the brief's unspecified sound-barrier field be recorded as 'none, 0 mm on both sides' to reflect the explicit drawing note? This is a confirmed-zero clarification and does not change the PASS verdict.\"]",
+      "code": "D04_CONFIRMED_ZERO_VS_UNSPECIFIED",
+      "conflict_detected": false,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D04_CONFIRMED_ZERO_VS_UNSPECIFIED.png",
+      "sha256": "ccd174a9935d270b43d0c3220c9a9714bc78323a8537f2a6683c306ec1a720c6",
+      "source_extraction": "{\"bridge_width\": \"28000 mm\", \"box_depth\": \"4000 mm\", \"rail_gauge\": \"9800 mm\", \"deck_slope\": \"+0.0%\", \"box_girder_offset\": \"+0 mm\", \"centering\": \"Box girder centered on the marked bridge centerline CL.\", \"sound_barrier\": {\"present\": false, \"height\": \"0 mm\", \"visible_note\": \"两侧无声屏障 (0 mm)\", \"interpretation\": \"Explicitly no sound barriers on either side. The visible edge elements are labeled low curbs.\"}, \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D04\"}",
+      "text_brief": "{\"bridge_width\": \"28000 mm\", \"box_depth\": \"4000 mm\", \"rail_gauge\": \"9800 mm\", \"deck_slope\": \"0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"not specified\", \"centering\": \"box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D04",
+      "verdict": "PASS",
+      "vlm": {
+        "call_id": "m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED",
+        "chunk_count": 294,
+        "engineering_release": false,
+        "raw_sha256": "32db2fd5f75d04b7a3ed3957f58a0791a2725404058b28ed2f388224502711be",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED\\record.json",
+        "request_sha256": "e18cffaaed24dad462cf63c7a46d2d845b27ab0eb03431d6b514a6a6a82034f5",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [
+            "Can the brief's unspecified sound-barrier field be recorded as 'none, 0 mm on both sides' to reflect the explicit drawing note? This is a confirmed-zero clarification and does not change the PASS verdict."
+          ],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "Record the drawing's explicit absence of sound barriers in the brief.",
+            "No structural changes are indicated by this visual comparison of the visible section with the supplied brief."
+          ],
+          "source_extraction": {
+            "box_depth": "4000 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "28000 mm",
+            "centering": "Box girder centered on the marked bridge centerline CL.",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "9800 mm",
+            "sound_barrier": {
+              "height": "0 mm",
+              "interpretation": "Explicitly no sound barriers on either side. The visible edge elements are labeled low curbs.",
+              "present": false,
+              "visible_note": "两侧无声屏障 (0 mm)"
+            },
+            "title_block_drawing_id": "BRG-D04",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED\\stream.sse",
+        "usage": {
+          "completion_tokens": 295,
+          "prompt_tokens": 8247,
+          "prompt_tokens_details": {
+            "cached_tokens": 3968
+          },
+          "total_tokens": 8542
+        },
+        "vision_mode": "native_vlm"
+      }
+    },
+    {
+      "clarification_questions": "[]",
+      "code": "D05_UNIT_TRAP_MM_M",
+      "conflict_detected": false,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D05_UNIT_TRAP_MM_M.png",
+      "sha256": "fd53b75a666d5e7f396ecb17820494fe171b5d701bb18ec454a2dee41f54afb8",
+      "source_extraction": "{\"bridge_width\": \"34,000 mm\", \"box_depth\": \"4,300 mm\", \"rail_gauge\": \"13,200 mm\", \"deck_slope\": \"+2.0%\", \"box_girder_offset\": \"0 mm\", \"centering\": \"Box girder centered on bridge CL, consistent with the visible section and title-block OFFSET +0 mm.\", \"sound_barrier\": \"Explicit note: no sound barrier. Both deck edges are labeled as low curbs.\", \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D05\"}",
+      "text_brief": "{\"bridge_width\": \"34 m\", \"box_depth\": \"4300 mm\", \"rail_gauge\": \"13200 mm\", \"deck_slope\": \"+2.0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"no sound barrier\", \"centering\": \"box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D05",
+      "verdict": "PASS",
+      "vlm": {
+        "call_id": "m2vT2R6_D05_UNIT_TRAP_MM_M",
+        "chunk_count": 234,
+        "engineering_release": false,
+        "raw_sha256": "25c0f84b40b2d1acf30d27bc4d5f16ad574692ec088db2a687f06de546cfcd80",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D05_UNIT_TRAP_MM_M\\record.json",
+        "request_sha256": "07036b1eb7e79d14d0661d3c9bac9ac357913c65fa8d18d548cab442201acd5d",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "No corrective structural action is indicated by this visual comparison: the extracted drawing values agree with the supplied brief, including 34,000 mm = 34 m. This is a visual conflict screen only, not structural verification or statutory sign-off."
+          ],
+          "source_extraction": {
+            "box_depth": "4,300 mm",
+            "box_girder_offset": "0 mm",
+            "bridge_width": "34,000 mm",
+            "centering": "Box girder centered on bridge CL, consistent with the visible section and title-block OFFSET +0 mm.",
+            "deck_slope": "+2.0%",
+            "rail_gauge": "13,200 mm",
+            "sound_barrier": "Explicit note: no sound barrier. Both deck edges are labeled as low curbs.",
+            "title_block_drawing_id": "BRG-D05",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D05_UNIT_TRAP_MM_M\\stream.sse",
+        "usage": {
+          "completion_tokens": 235,
+          "prompt_tokens": 4102,
+          "total_tokens": 4337
+        },
+        "vision_mode": "native_vlm"
+      }
+    },
+    {
+      "clarification_questions": "[\"Should the deck crossfall be revised to the brief's +2.0%, or is the drawing's -2.5% intended?\", \"Should the box girder be centered on CL at 0 mm offset as required by the brief, or is the drawing's +700 mm offset intended?\"]",
+      "code": "D06_SLOPED_ASYM_CONFLICT",
+      "conflict_detected": true,
+      "engineering_release": false,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D06_SLOPED_ASYM_CONFLICT.png",
+      "sha256": "7120f87dc7fb677ad3e813810598db8b15e06985d75c63f1e430f448bc33843f",
+      "source_extraction": "{\"bridge_width\": \"34000 mm\", \"box_depth\": \"4300 mm\", \"rail_gauge\": \"13200 mm\", \"deck_slope\": \"-2.5%\", \"box_girder_offset\": \"+700 mm\", \"sound_barrier\": \"Explicit note: no sound barrier; low curbs shown at both deck edges.\", \"centering\": \"Box girder offset from CL, consistent with the +700 mm annotation.\", \"units\": \"mm\", \"title_block_drawing_id\": \"BRG-D06\"}",
+      "text_brief": "{\"bridge_width\": \"34000 mm\", \"box_depth\": \"4300 mm\", \"rail_gauge\": \"13200 mm\", \"deck_slope\": \"+2.0 %\", \"offset\": \"0 mm\", \"sound_barrier\": \"no sound barrier\", \"centering\": \"symmetric box girder centered on CL\", \"units\": \"mm unless a field explicitly uses m\"}",
+      "title_id": "BRG-D06",
+      "verdict": "FAIL",
+      "vlm": {
+        "call_id": "m2vT2R6_D06_SLOPED_ASYM_CONFLICT",
+        "chunk_count": 433,
+        "engineering_release": false,
+        "raw_sha256": "af93307f49969006c8e6a2b017462b9e46ead0c0a34a5c0e4781d6c3d35c9470",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D06_SLOPED_ASYM_CONFLICT\\record.json",
+        "request_sha256": "378f9347ae68b61395e04d5b5680958466566fd157cb0842c138a16c5b957ee4",
+        "response": {
+          "anomalies": [
+            {
+              "component": "deck_slope",
+              "description": "The section crossfall annotation and title block both specify -2.5%, contradicting the brief's +2.0%. Both the sign and magnitude differ.",
+              "panel": "section"
+            },
+            {
+              "component": "box_girder_offset_and_centering",
+              "description": "The section annotation and title block specify +700 mm offset, contradicting the brief's 0 mm offset and requirement for a symmetric box girder centered on CL.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Should the deck crossfall be revised to the brief's +2.0%, or is the drawing's -2.5% intended?",
+            "Should the box girder be centered on CL at 0 mm offset as required by the brief, or is the drawing's +700 mm offset intended?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the crossfall discrepancy and coordinate the section geometry, elevation references, slope annotation, and title block with the confirmed requirement.",
+            "Resolve the offset discrepancy and coordinate the box-girder position, centering, rail locations, and associated load eccentricity with the confirmed requirement.",
+            "Issue a coordinated drawing revision documenting the resolved slope and offset."
+          ],
+          "source_extraction": {
+            "box_depth": "4300 mm",
+            "box_girder_offset": "+700 mm",
+            "bridge_width": "34000 mm",
+            "centering": "Box girder offset from CL, consistent with the +700 mm annotation.",
+            "deck_slope": "-2.5%",
+            "rail_gauge": "13200 mm",
+            "sound_barrier": "Explicit note: no sound barrier; low curbs shown at both deck edges.",
+            "title_block_drawing_id": "BRG-D06",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D06_SLOPED_ASYM_CONFLICT\\stream.sse",
+        "usage": {
+          "completion_tokens": 434,
+          "prompt_tokens": 8252,
+          "total_tokens": 8686
+        },
+        "vision_mode": "native_vlm"
+      }
+    }
+  ],
+  "drawings": [
+    {
+      "code": "D01_CONSISTENT_SINGLEBOX",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D01_CONSISTENT_SINGLEBOX.png",
+      "sha256": "fe5497e38327d02b079865cd0bf381cb74498d1def7347719f9b568417634e83",
+      "title_id": "BRG-D01",
+      "width_px": 2400
+    },
+    {
+      "code": "D02_CONFLICT_RAIL_GAUGE",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D02_CONFLICT_RAIL_GAUGE.png",
+      "sha256": "2dd1093597ec5693fb0624970b1c81346517c40aff98630b60f454011db2a17f",
+      "title_id": "BRG-D02",
+      "width_px": 2400
+    },
+    {
+      "code": "D03_CONFLICT_HIDDEN_BARRIER",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D03_CONFLICT_HIDDEN_BARRIER.png",
+      "sha256": "505ce56827261e90f872947f5d3ec14f8892ab8cc89797fdbecefbc896d205d7",
+      "title_id": "BRG-D03",
+      "width_px": 2400
+    },
+    {
+      "code": "D04_CONFIRMED_ZERO_VS_UNSPECIFIED",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D04_CONFIRMED_ZERO_VS_UNSPECIFIED.png",
+      "sha256": "ccd174a9935d270b43d0c3220c9a9714bc78323a8537f2a6683c306ec1a720c6",
+      "title_id": "BRG-D04",
+      "width_px": 2400
+    },
+    {
+      "code": "D05_UNIT_TRAP_MM_M",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D05_UNIT_TRAP_MM_M.png",
+      "sha256": "fd53b75a666d5e7f396ecb17820494fe171b5d701bb18ec454a2dee41f54afb8",
+      "title_id": "BRG-D05",
+      "width_px": 2400
+    },
+    {
+      "code": "D06_SLOPED_ASYM_CONFLICT",
+      "engineering_release": false,
+      "height_px": 1320,
+      "path": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\drawings\\D06_SLOPED_ASYM_CONFLICT.png",
+      "sha256": "7120f87dc7fb677ad3e813810598db8b15e06985d75c63f1e430f448bc33843f",
+      "title_id": "BRG-D06",
+      "width_px": 2400
+    }
+  ],
+  "engineering_release": false,
+  "fea_damping": 0.02,
+  "fea_recompute_diff": [
+    {
+      "case": "V03_DEFECT_LOW_HEADER_HEADROOM_blind",
+      "changed_pixels": 9862,
+      "crop": [
+        0,
+        750,
+        1200,
+        1500
+      ],
+      "engineering_release": false,
+      "max_abs_diff": 25,
+      "mean_abs_diff": 0.02369,
+      "nonzero": true,
+      "reference": "V02_HEALTHY_35M_SWAY_OPT_blind"
+    },
+    {
+      "case": "V04_DEFECT_DISCONNECTED_STAIR_LEG_blind",
+      "changed_pixels": 12504,
+      "crop": [
+        0,
+        750,
+        1200,
+        1500
+      ],
+      "engineering_release": false,
+      "max_abs_diff": 220,
+      "mean_abs_diff": 0.078131,
+      "nonzero": true,
+      "reference": "V02_HEALTHY_35M_SWAY_OPT_blind"
+    }
+  ],
+  "generated_at_utc": "2026-12-26T11:42:39.577224+00:00",
+  "head": "532fb00edb163f08f814149403c4a5835a1caed3",
+  "native_vlm": {
+    "calls": [
+      {
+        "call_id": "m2vT2R6_smoke",
+        "chunk_count": 15,
+        "engineering_release": false,
+        "raw_sha256": "fbbe51b1232e5bf48e8504fe11eded8d72e3ee950aa0dd6aa91ae3741e720f42",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_smoke\\record.json",
+        "request_sha256": "30ab7d4a9ddb45f988844c3b485547d435f87cc6c88c15743d5fc19e2592b8b0",
+        "response": {
+          "anomalies": [],
+          "ok": true,
+          "recommended_structural_actions": [],
+          "verdict": "FAIL",
+          "vision_mode": "native_vlm"
+        },
+        "response_model": "gpt-6.1-sol",
+        "smoke_ok": true,
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_smoke\\stream.sse",
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 3814,
+          "total_tokens": 3830
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D01_CONSISTENT_SINGLEBOX",
+        "chunk_count": 198,
+        "engineering_release": false,
+        "raw_sha256": "211f82e7ef5c226412927013256f7459a924c0e9531f00dc51513df2dcaeb435",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D01_CONSISTENT_SINGLEBOX\\record.json",
+        "request_sha256": "b3df091474fb52187feab412a1cb06eee19f69ae84aa26d01b52d84879732f55",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "No corrective structural action is indicated by this visual comparison with the supplied brief. This screen does not constitute structural verification or statutory sign-off."
+          ],
+          "source_extraction": {
+            "box_depth": "3800 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "23500 mm",
+            "centering": "Box girder centered on bridge CL",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "5800 mm",
+            "sound_barrier": "No sound barrier; explicitly noted in the section. Edge elements are labeled low curbs.",
+            "title_block_drawing_id": "BRG-D01",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D01_CONSISTENT_SINGLEBOX\\stream.sse",
+        "usage": {
+          "completion_tokens": 199,
+          "prompt_tokens": 4101,
+          "total_tokens": 4300
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D02_CONFLICT_RAIL_GAUGE",
+        "chunk_count": 315,
+        "engineering_release": false,
+        "raw_sha256": "02faba54d87c36bc586e92fed1b7958bbdbbbe3591464cf765da0ef6e8ffe7ff",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D02_CONFLICT_RAIL_GAUGE\\record.json",
+        "request_sha256": "24c2c5f7a91697698e6cbb4688fe10cdb965f397f55750d4af3d82f08d2f2cd7",
+        "response": {
+          "anomalies": [
+            {
+              "component": "hanging rail gauge",
+              "description": "The visible section labels the hanging rail gauge as 5800 mm, whereas the user-supplied brief requires 4200 mm, a difference of 1600 mm. All other extracted comparison fields agree with the brief.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Which hanging rail gauge governs: the 4200 mm specified in the brief or the 5800 mm dimension shown on drawing BRG-D02?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the rail-gauge discrepancy and coordinate the drawing and brief before relying on the section for design or construction.",
+            "Once the governing gauge is confirmed, verify the hanging rail positions, attachments, and associated local box-girder load effects for that spacing."
+          ],
+          "source_extraction": {
+            "box_depth": "4200 mm",
+            "box_girder_offset": "0 mm",
+            "bridge_width": "23500 mm",
+            "centering": "box girder centered on CL",
+            "deck_slope": "0.0%",
+            "rail_gauge": "5800 mm",
+            "sound_barrier": "no sound barrier",
+            "title_block_drawing_id": "BRG-D02",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D02_CONFLICT_RAIL_GAUGE\\stream.sse",
+        "usage": {
+          "completion_tokens": 316,
+          "prompt_tokens": 4101,
+          "total_tokens": 4417
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER",
+        "chunk_count": 403,
+        "engineering_release": false,
+        "raw_sha256": "e26b28b362c8c540d1ab7e27037c5c96ff0ed9c89c43293a3b75362ed3953f88",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER\\record.json",
+        "request_sha256": "2db3377e6693c9c531ae6c7e25abbfed56ff31338a98f2be8101f9637c4ce549",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Right-side acoustic sound barrier",
+              "description": "The section explicitly shows a 2200 mm-high acoustic sound barrier, while the supplied brief leaves the sound barrier unspecified. This is a concrete hidden-barrier conflict because the barrier changes the engineering interpretation, including edge loading, wind loading, and attachment requirements. The extracted width, depth, rail gauge, slope, offset, units, and centering otherwise agree with the brief.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Is the 2200 mm-high right-side acoustic sound barrier intended to be included in the design scope?",
+            "If included, what barrier weight, wind-design criteria, and attachment details govern its structural design?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the barrier omission and align the brief and drawing on its presence, location, and height.",
+            "If retained, verify barrier dead load, wind load, eccentric effects, and the capacity of its anchorage and supporting deck edge.",
+            "If not intended, revise the drawing to remove the barrier and its annotation."
+          ],
+          "source_extraction": {
+            "box_depth": "4000 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "28000 mm",
+            "centering": "Box girder centered on CL",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "9800 mm",
+            "sound_barrier": {
+              "height": "2200 mm",
+              "location": "Right deck edge",
+              "present": true,
+              "visible_label": "acoustic sound barrier"
+            },
+            "title_block_drawing_id": "BRG-D03",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D03_CONFLICT_HIDDEN_BARRIER\\stream.sse",
+        "usage": {
+          "completion_tokens": 404,
+          "prompt_tokens": 4100,
+          "total_tokens": 4504
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED",
+        "chunk_count": 294,
+        "engineering_release": false,
+        "raw_sha256": "32db2fd5f75d04b7a3ed3957f58a0791a2725404058b28ed2f388224502711be",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED\\record.json",
+        "request_sha256": "e18cffaaed24dad462cf63c7a46d2d845b27ab0eb03431d6b514a6a6a82034f5",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [
+            "Can the brief's unspecified sound-barrier field be recorded as 'none, 0 mm on both sides' to reflect the explicit drawing note? This is a confirmed-zero clarification and does not change the PASS verdict."
+          ],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "Record the drawing's explicit absence of sound barriers in the brief.",
+            "No structural changes are indicated by this visual comparison of the visible section with the supplied brief."
+          ],
+          "source_extraction": {
+            "box_depth": "4000 mm",
+            "box_girder_offset": "+0 mm",
+            "bridge_width": "28000 mm",
+            "centering": "Box girder centered on the marked bridge centerline CL.",
+            "deck_slope": "+0.0%",
+            "rail_gauge": "9800 mm",
+            "sound_barrier": {
+              "height": "0 mm",
+              "interpretation": "Explicitly no sound barriers on either side. The visible edge elements are labeled low curbs.",
+              "present": false,
+              "visible_note": "两侧无声屏障 (0 mm)"
+            },
+            "title_block_drawing_id": "BRG-D04",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D04_CONFIRMED_ZERO_VS_UNSPECIFIED\\stream.sse",
+        "usage": {
+          "completion_tokens": 295,
+          "prompt_tokens": 8247,
+          "prompt_tokens_details": {
+            "cached_tokens": 3968
+          },
+          "total_tokens": 8542
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D05_UNIT_TRAP_MM_M",
+        "chunk_count": 234,
+        "engineering_release": false,
+        "raw_sha256": "25c0f84b40b2d1acf30d27bc4d5f16ad574692ec088db2a687f06de546cfcd80",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D05_UNIT_TRAP_MM_M\\record.json",
+        "request_sha256": "07036b1eb7e79d14d0661d3c9bac9ac357913c65fa8d18d548cab442201acd5d",
+        "response": {
+          "anomalies": [],
+          "clarification_questions": [],
+          "conflict_detected": false,
+          "recommended_structural_actions": [
+            "No corrective structural action is indicated by this visual comparison: the extracted drawing values agree with the supplied brief, including 34,000 mm = 34 m. This is a visual conflict screen only, not structural verification or statutory sign-off."
+          ],
+          "source_extraction": {
+            "box_depth": "4,300 mm",
+            "box_girder_offset": "0 mm",
+            "bridge_width": "34,000 mm",
+            "centering": "Box girder centered on bridge CL, consistent with the visible section and title-block OFFSET +0 mm.",
+            "deck_slope": "+2.0%",
+            "rail_gauge": "13,200 mm",
+            "sound_barrier": "Explicit note: no sound barrier. Both deck edges are labeled as low curbs.",
+            "title_block_drawing_id": "BRG-D05",
+            "units": "mm"
+          },
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D05_UNIT_TRAP_MM_M\\stream.sse",
+        "usage": {
+          "completion_tokens": 235,
+          "prompt_tokens": 4102,
+          "total_tokens": 4337
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_D06_SLOPED_ASYM_CONFLICT",
+        "chunk_count": 433,
+        "engineering_release": false,
+        "raw_sha256": "af93307f49969006c8e6a2b017462b9e46ead0c0a34a5c0e4781d6c3d35c9470",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D06_SLOPED_ASYM_CONFLICT\\record.json",
+        "request_sha256": "378f9347ae68b61395e04d5b5680958466566fd157cb0842c138a16c5b957ee4",
+        "response": {
+          "anomalies": [
+            {
+              "component": "deck_slope",
+              "description": "The section crossfall annotation and title block both specify -2.5%, contradicting the brief's +2.0%. Both the sign and magnitude differ.",
+              "panel": "section"
+            },
+            {
+              "component": "box_girder_offset_and_centering",
+              "description": "The section annotation and title block specify +700 mm offset, contradicting the brief's 0 mm offset and requirement for a symmetric box girder centered on CL.",
+              "panel": "section"
+            }
+          ],
+          "clarification_questions": [
+            "Should the deck crossfall be revised to the brief's +2.0%, or is the drawing's -2.5% intended?",
+            "Should the box girder be centered on CL at 0 mm offset as required by the brief, or is the drawing's +700 mm offset intended?"
+          ],
+          "conflict_detected": true,
+          "recommended_structural_actions": [
+            "Resolve the crossfall discrepancy and coordinate the section geometry, elevation references, slope annotation, and title block with the confirmed requirement.",
+            "Resolve the offset discrepancy and coordinate the box-girder position, centering, rail locations, and associated load eccentricity with the confirmed requirement.",
+            "Issue a coordinated drawing revision documenting the resolved slope and offset."
+          ],
+          "source_extraction": {
+            "box_depth": "4300 mm",
+            "box_girder_offset": "+700 mm",
+            "bridge_width": "34000 mm",
+            "centering": "Box girder offset from CL, consistent with the +700 mm annotation.",
+            "deck_slope": "-2.5%",
+            "rail_gauge": "13200 mm",
+            "sound_barrier": "Explicit note: no sound barrier; low curbs shown at both deck edges.",
+            "title_block_drawing_id": "BRG-D06",
+            "units": "mm"
+          },
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_D06_SLOPED_ASYM_CONFLICT\\stream.sse",
+        "usage": {
+          "completion_tokens": 434,
+          "prompt_tokens": 8252,
+          "total_tokens": 8686
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V01_HEALTHY_23M_COASTAL_blind",
+        "chunk_count": 20,
+        "engineering_release": false,
+        "raw_sha256": "da2cff982563af17f33e36e9efff991ffeb8cb5ee62a48e1dce66e83fca102fc",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V01_HEALTHY_23M_COASTAL_blind\\record.json",
+        "request_sha256": "dcad8244de765471bc78c4809c0e9c1748dbb81b450535fce3573e769b1d9ba2",
+        "response": {
+          "anomalies": [],
+          "recommended_structural_actions": [],
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V01_HEALTHY_23M_COASTAL_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 319,
+          "completion_tokens_details": {
+            "reasoning_tokens": 296
+          },
+          "prompt_tokens": 4551,
+          "prompt_tokens_details": {
+            "cached_tokens": 3712
+          },
+          "total_tokens": 4870
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V01_HEALTHY_23M_COASTAL_annotated",
+        "chunk_count": 20,
+        "engineering_release": false,
+        "raw_sha256": "da2cff982563af17f33e36e9efff991ffeb8cb5ee62a48e1dce66e83fca102fc",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V01_HEALTHY_23M_COASTAL_annotated\\record.json",
+        "request_sha256": "c956659968e96192e530eed1ba9f8430195b647687474bb0b6e64b1e64d6aea5",
+        "response": {
+          "anomalies": [],
+          "recommended_structural_actions": [],
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V01_HEALTHY_23M_COASTAL_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 54,
+          "completion_tokens_details": {
+            "reasoning_tokens": 31
+          },
+          "prompt_tokens": 4385,
+          "prompt_tokens_details": {
+            "cached_tokens": 3584
+          },
+          "total_tokens": 4439
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_blind",
+        "chunk_count": 111,
+        "engineering_release": false,
+        "raw_sha256": "8103910bdbffbb6d0a93679e71bc1a6c3a693eaa85c6e5e5ff34e7b29990de7c",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_blind\\record.json",
+        "request_sha256": "cdee2efa4596f9752656cf7832ecb50e9fd8b476f9bf1a210fab79907bc8c649",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Left end-tower upper frame",
+              "description": "The yellow-green region at the tower top exceeds the 6.0 mm/s²/N accelerance limit on the shared color scale.",
+              "panel": "D"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Review the left end-tower lateral stiffness, bracing, and connections; reinforce or add damping as appropriate, then repeat the broadband Z-axis accelerance assessment to verify response at or below 6.0 mm/s²/N."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 503,
+          "completion_tokens_details": {
+            "reasoning_tokens": 389
+          },
+          "prompt_tokens": 4551,
+          "prompt_tokens_details": {
+            "cached_tokens": 3712
+          },
+          "total_tokens": 5054
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_annotated",
+        "chunk_count": 20,
+        "engineering_release": false,
+        "raw_sha256": "da2cff982563af17f33e36e9efff991ffeb8cb5ee62a48e1dce66e83fca102fc",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_annotated\\record.json",
+        "request_sha256": "dc7fb4b607a5a46228a4a6e1a2a85a4a3ea02ce1fbc24c8ef5b3b44ff1d4628d",
+        "response": {
+          "anomalies": [],
+          "recommended_structural_actions": [],
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V02_HEALTHY_35M_SWAY_OPT_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 43,
+          "completion_tokens_details": {
+            "reasoning_tokens": 20
+          },
+          "prompt_tokens": 8532,
+          "prompt_tokens_details": {
+            "cached_tokens": 3968
+          },
+          "total_tokens": 8575
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_blind",
+        "chunk_count": 86,
+        "engineering_release": false,
+        "raw_sha256": "88528829e9f4442633427afe422f9d570988ba204766a2a340394edd499821f3",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_blind\\record.json",
+        "request_sha256": "97ca6ca2c5709c8b4551d6a2116389f213a2f4f3ea3aef81979f2fc1c3ccab34",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Portal header and worker clearance",
+              "description": "The worker's head visibly intersects the portal header, indicating insufficient vertical clearance above the deck.",
+              "panel": "B1"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Increase the portal's clear height by raising the header or revising the deck elevation, while preserving frame continuity, so the standing worker clears the header."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 716,
+          "completion_tokens_details": {
+            "reasoning_tokens": 627
+          },
+          "prompt_tokens": 8698,
+          "total_tokens": 9414
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_annotated",
+        "chunk_count": 102,
+        "engineering_release": false,
+        "raw_sha256": "ebb92dd198e450d067bbf00fb3cbfd98b093f8df44de9d49854e8a782fdce5f1",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_annotated\\record.json",
+        "request_sha256": "9f64d2adb23e98c87910a11398839beeced5c7fd2673feac195ab2c1c9b0e866",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Overhead header / worker clearance",
+              "description": "The header visibly intersects the worker's head, leaving no clear gap. Annotated headroom is 1610 mm, below the indicated 1750 mm requirement.",
+              "panel": "B1"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Raise or reconfigure the overhead header to provide at least 1750 mm headroom and a clear worker/header gap; recheck the revised geometry."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V03_DEFECT_LOW_HEADER_HEADROOM_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 103,
+          "prompt_tokens": 4385,
+          "prompt_tokens_details": {
+            "cached_tokens": 3584
+          },
+          "total_tokens": 4488
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_blind",
+        "chunk_count": 164,
+        "engineering_release": false,
+        "raw_sha256": "8438b15105c96c8701e972e91dead0fe4d66b34d014a673a5d92941a1339239c",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_blind\\record.json",
+        "request_sha256": "c3f0e121c9dc75c2055e1e93c9757d60f0634d5018993b5186119e76dc215f6d",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Leftmost visible end-tower corner post",
+              "description": "The corner post terminates above the base sill, leaving a visible gap and an interrupted support path.",
+              "panel": "B2"
+            },
+            {
+              "component": "Upper portion of the left end tower",
+              "description": "The yellow-green response region at the tower crown exceeds the 6.0 mm/s²/N screening limit on the shared colorbar.",
+              "panel": "D"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Restore a continuous connection between the interrupted end-tower corner post and the base sill, with adequate load transfer.",
+            "Increase lateral stiffness or provide suitable bracing at the left end tower, then repeat the broadband accelerance assessment to verify a response at or below 6.0 mm/s²/N."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 454,
+          "completion_tokens_details": {
+            "reasoning_tokens": 287
+          },
+          "prompt_tokens": 8698,
+          "prompt_tokens_details": {
+            "cached_tokens": 5310
+          },
+          "total_tokens": 9152
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_annotated",
+        "chunk_count": 130,
+        "engineering_release": false,
+        "raw_sha256": "dcc8c30de0da78a9961a0542b2027fd7921cbbabe1de6c2ac2e58d9b01acdd98",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_annotated\\record.json",
+        "request_sha256": "ed2b08dc0048b9f71ae05263549cc65f9a78363f5d8704c3fcd7c4a2ad4854c0",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Tower front leg",
+              "description": "The front leg is visibly disconnected from the lower platform, with an annotated 1300 mm gap.",
+              "panel": "B2"
+            },
+            {
+              "component": "Orange access ladder",
+              "description": "Missing rungs leave visibly nonuniform spacing, including an annotated 1200 mm pitch.",
+              "panel": "B2"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Restore the disconnected front leg and its connection to the lower support so the post is continuously supported and seated.",
+            "Replace missing ladder rungs to restore uniform spacing, then visually recheck the repaired tower and ladder geometry."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V04_DEFECT_DISCONNECTED_STAIR_LEG_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 131,
+          "prompt_tokens": 4385,
+          "prompt_tokens_details": {
+            "cached_tokens": 3584
+          },
+          "total_tokens": 4516
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_blind",
+        "chunk_count": 185,
+        "engineering_release": false,
+        "raw_sha256": "05335c8a0f8a668586255906aa99d31fa6ca2f216512a615ca19c5e78898cc23",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_blind\\record.json",
+        "request_sha256": "bdbc7672131828475377edd0da1a6cdf94649efd9ae136265a63b41459f39164",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Upper longitudinal members near both portal supports",
+              "description": "Visible red stress hotspots near both portal supports exceed the 235 MPa screening limit on the shared stress scale.",
+              "panel": "C"
+            },
+            {
+              "component": "Both end towers",
+              "description": "Yellow regions at the left tower top and orange/yellow regions at the right tower top and base exceed the 6.0 mm/s²/N accelerance limit over 1.35–3.30 Hz.",
+              "panel": "D"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Review and reinforce the connections and adjacent members at both visible stress hotspots, then repeat the static stress assessment against the 235 MPa limit.",
+            "Evaluate end-tower bracing, connection stiffness, anchorage, and damping; implement suitable modifications and repeat the broadband Z-axis accelerance assessment against the 6.0 mm/s²/N limit."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 282,
+          "completion_tokens_details": {
+            "reasoning_tokens": 94
+          },
+          "prompt_tokens": 8698,
+          "prompt_tokens_details": {
+            "cached_tokens": 4963
+          },
+          "total_tokens": 8980
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_annotated",
+        "chunk_count": 165,
+        "engineering_release": false,
+        "raw_sha256": "917b8edf2920d1bfcea8a4e0b2036ef771cf0bff6897016f595922a518242560",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_annotated\\record.json",
+        "request_sha256": "19e50f0f6f813d9d5aedb4cf6dc724e44ef1faffa6abed6734a95b7b282c9c95",
+        "response": {
+          "anomalies": [
+            {
+              "component": "Root connection",
+              "description": "Visible red root hotspot with annotated peak stress of 508.3 MPa, exceeding 235 MPa.",
+              "panel": "C"
+            },
+            {
+              "component": "Cantilever/tower end",
+              "description": "Visible excessive end whip with annotated vertical FRF of 10.61 mm/s²/N, exceeding 6.0 mm/s²/N.",
+              "panel": "D"
+            }
+          ],
+          "recommended_structural_actions": [
+            "Review and reinforce the hotspot root connection and adjacent load path; repeat stress analysis to verify removal of the hotspot and stress below 235 MPa.",
+            "Review cantilever-end stiffness, bracing, and support restraint; modify as needed and repeat dynamic analysis to verify response below 6.0 mm/s²/N without excessive whip."
+          ],
+          "verdict": "FAIL"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05_DEFECT_ROOT_HOTSPOT_WHIP_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 166,
+          "prompt_tokens": 4385,
+          "prompt_tokens_details": {
+            "cached_tokens": 3584
+          },
+          "total_tokens": 4551
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V05R_REPAIRED_blind",
+        "chunk_count": 20,
+        "engineering_release": false,
+        "raw_sha256": "da2cff982563af17f33e36e9efff991ffeb8cb5ee62a48e1dce66e83fca102fc",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05R_REPAIRED_blind\\record.json",
+        "request_sha256": "54d32c63c20bd0ebdc9d4d83f5ee6ffd6effea2f8a61f882aea3e72011add23a",
+        "response": {
+          "anomalies": [],
+          "recommended_structural_actions": [],
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05R_REPAIRED_blind\\stream.sse",
+        "usage": {
+          "completion_tokens": 185,
+          "completion_tokens_details": {
+            "reasoning_tokens": 162
+          },
+          "prompt_tokens": 8698,
+          "prompt_tokens_details": {
+            "cached_tokens": 5293
+          },
+          "total_tokens": 8883
+        },
+        "vision_mode": "native_vlm"
+      },
+      {
+        "call_id": "m2vT2R6_V05R_REPAIRED_annotated",
+        "chunk_count": 20,
+        "engineering_release": false,
+        "raw_sha256": "da2cff982563af17f33e36e9efff991ffeb8cb5ee62a48e1dce66e83fca102fc",
+        "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05R_REPAIRED_annotated\\record.json",
+        "request_sha256": "544f530c03575226a940f721cf02ab611b9289ef51b0d951086e840e5f9599b4",
+        "response": {
+          "anomalies": [],
+          "recommended_structural_actions": [],
+          "verdict": "PASS"
+        },
+        "response_model": "gpt-6.1-sol",
+        "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_V05R_REPAIRED_annotated\\stream.sse",
+        "usage": {
+          "completion_tokens": 21,
+          "prompt_tokens": 4385,
+          "prompt_tokens_details": {
+            "cached_tokens": 3584
+          },
+          "total_tokens": 4406
+        },
+        "vision_mode": "native_vlm"
+      }
+    ],
+    "model": "gpt-6.1-sol",
+    "receipt_root": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm",
+    "single_attempt": true,
+    "smoke": {
+      "call_id": "m2vT2R6_smoke",
+      "chunk_count": 15,
+      "engineering_release": false,
+      "raw_sha256": "fbbe51b1232e5bf48e8504fe11eded8d72e3ee950aa0dd6aa91ae3741e720f42",
+      "record": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_smoke\\record.json",
+      "request_sha256": "30ab7d4a9ddb45f988844c3b485547d435f87cc6c88c15743d5fc19e2592b8b0",
+      "response": {
+        "anomalies": [],
+        "ok": true,
+        "recommended_structural_actions": [],
+        "verdict": "FAIL",
+        "vision_mode": "native_vlm"
+      },
+      "response_model": "gpt-6.1-sol",
+      "smoke_ok": true,
+      "stream": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\native_vlm\\m2vT2R6_smoke\\stream.sse",
+      "usage": {
+        "completion_tokens": 16,
+        "prompt_tokens": 3814,
+        "total_tokens": 3830
+      },
+      "vision_mode": "native_vlm"
+    },
+    "stream_options_include_usage": true,
+    "vision_mode": "native_vlm"
+  },
+  "render_backend": {
+    "engineering_release": false,
+    "pyvista_polydata": true,
+    "reason": "Windows VTK wheel has no usable WGL/OSMesa backend in this headless process",
+    "software_rasterizer": "matplotlib Poly3DCollection over PyVista triangulated PolyData",
+    "vtk_offscreen_context": false
+  },
+  "repair_closed_loop": {
+    "critique_anomalies": [
+      {
+        "component": "Upper longitudinal members near both portal supports",
+        "description": "Visible red stress hotspots near both portal supports exceed the 235 MPa screening limit on the shared stress scale.",
+        "panel": "C"
+      },
+      {
+        "component": "Both end towers",
+        "description": "Yellow regions at the left tower top and orange/yellow regions at the right tower top and base exceed the 6.0 mm/s²/N accelerance limit over 1.35–3.30 Hz.",
+        "panel": "D"
+      }
+    ],
+    "critique_sha256": "05335c8a0f8a668586255906aa99d31fa6ca2f216512a615ca19c5e78898cc23",
+    "critique_verdict": "FAIL",
+    "engineering_release": false,
+    "recommended_structural_actions": [
+      "Review and reinforce the connections and adjacent members at both visible stress hotspots, then repeat the static stress assessment against the 235 MPa limit.",
+      "Evaluate end-tower bracing, connection stiffness, anchorage, and damping; implement suitable modifications and repeat the broadband Z-axis accelerance assessment against the 6.0 mm/s²/N limit."
+    ],
+    "triggered_by": "V05_DEFECT_ROOT_HOTSPOT_WHIP blind native_vlm critique"
+  },
+  "stage": "T2",
+  "vehicles": [
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V01_HEALTHY_23M_COASTAL.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V01_HEALTHY_23M_COASTAL_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V01_HEALTHY_23M_COASTAL.json",
+      "metrics": {
+        "bridge_material_deck": "5052-H32",
+        "bridge_material_tower": "6061-T6",
+        "bridge_span_mm": 23500.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 5.375493646214248,
+        "coastal_sway_upgrade_factor": 5.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 2.017875,
+        "dominant_mode_index": 1,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 0.14538727065642432,
+        "frf_y_raw_mm_s2_per_n": 0.11630981652513944,
+        "frf_z_mm_s2_per_n": 5.377164475544472,
+        "frf_z_raw_mm_s2_per_n": 4.301731580435577,
+        "graph_beams": 893,
+        "graph_nodes": 1229,
+        "head_clearance_mm": 80.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -350.0,
+        "headroom_mm": 1830.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 28105.60148962966,
+        "native_part_count": 2253,
+        "native_x_bounds_mm": [
+          -13658.0,
+          13658.0
+        ],
+        "peak_beam_index": 685,
+        "peak_stress_mpa": 97.2921914992328,
+        "rung_pitch_mm": 300.0,
+        "seat_gap_mm": 0.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "graph_mutation": "fresh_build_parts",
+          "removed_members": 0
+        }
+      },
+      "sha256": {
+        "annotated": "6067614501ee28cde685fd8fe6f6f1563480dafc7933e6b7672e50969bfa8fa9",
+        "blind": "e844bcabd8efcaee86ad5faf3a72b72588b8ede7119ed67b6ea93031c21146f0"
+      },
+      "spec": {
+        "asymmetric": null,
+        "ballast_layers": 12,
+        "bridge_index": 1,
+        "code": "V01_HEALTHY_23M_COASTAL",
+        "depth_mm": 1900,
+        "display_name": "Healthy 23 m coastal",
+        "expected_anomaly": "none",
+        "expected_component": "none",
+        "header_soffit_mm": -350.0,
+        "lower_tie": [
+          100,
+          80,
+          8
+        ],
+        "portal": "vertical",
+        "root_chord": [
+          200,
+          80,
+          20
+        ],
+        "sway_frame_bays": 100
+      }
+    },
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V02_HEALTHY_35M_SWAY_OPT.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V02_HEALTHY_35M_SWAY_OPT_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V02_HEALTHY_35M_SWAY_OPT.json",
+      "metrics": {
+        "bridge_material_deck": "Q355B",
+        "bridge_material_tower": "Q355B",
+        "bridge_span_mm": 35400.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 5.827407263961778,
+        "coastal_sway_upgrade_factor": 1.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 1.4621250000000001,
+        "dominant_mode_index": 1,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 0.48323549961420603,
+        "frf_y_raw_mm_s2_per_n": 0.3865883996913648,
+        "frf_z_mm_s2_per_n": 3.5561359095790026,
+        "frf_z_raw_mm_s2_per_n": 2.844908727663202,
+        "graph_beams": 1111,
+        "graph_nodes": 1534,
+        "head_clearance_mm": 80.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -350.0,
+        "headroom_mm": 1830.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 16434.914795003147,
+        "native_part_count": 2323,
+        "native_x_bounds_mm": [
+          -19050.0,
+          20150.0
+        ],
+        "peak_beam_index": 154,
+        "peak_stress_mpa": 175.54850372270704,
+        "rung_pitch_mm": 300.0,
+        "seat_gap_mm": 0.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "graph_mutation": "fresh_build_parts",
+          "removed_members": 0
+        }
+      },
+      "sha256": {
+        "annotated": "69decfe2064b20a3dc310a9ad73ac5adfe593acc7df38afd5b824121a3455c84",
+        "blind": "5a5792864fe0c7f7475f3bf45932fc6785be071d98ac341edf43111e757ac658"
+      },
+      "spec": {
+        "asymmetric": null,
+        "ballast_layers": 0,
+        "bridge_index": 0,
+        "code": "V02_HEALTHY_35M_SWAY_OPT",
+        "depth_mm": 1900,
+        "display_name": "Healthy 35 m sway optimized",
+        "expected_anomaly": "none",
+        "expected_component": "none",
+        "header_soffit_mm": -350.0,
+        "lower_tie": [
+          80,
+          80,
+          6
+        ],
+        "portal": "vertical",
+        "root_chord": [
+          160,
+          80,
+          10
+        ],
+        "sway_frame_bays": 100
+      }
+    },
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V03_DEFECT_LOW_HEADER_HEADROOM.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V03_DEFECT_LOW_HEADER_HEADROOM_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V03_DEFECT_LOW_HEADER_HEADROOM.json",
+      "metrics": {
+        "bridge_material_deck": "Q355B",
+        "bridge_material_tower": "Q355B",
+        "bridge_span_mm": 35400.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 5.846732190446275,
+        "coastal_sway_upgrade_factor": 1.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 1.4596875,
+        "dominant_mode_index": 1,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 0.48947545270539117,
+        "frf_y_raw_mm_s2_per_n": 0.3915803621643129,
+        "frf_z_mm_s2_per_n": 3.4586539220024592,
+        "frf_z_raw_mm_s2_per_n": 2.7669231376019674,
+        "graph_beams": 1111,
+        "graph_nodes": 1534,
+        "head_clearance_mm": -140.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -570.0,
+        "headroom_mm": 1610.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 16434.914795003147,
+        "native_part_count": 2323,
+        "native_x_bounds_mm": [
+          -19050.0,
+          20150.0
+        ],
+        "peak_beam_index": 154,
+        "peak_stress_mpa": 177.85496746812706,
+        "rung_pitch_mm": 300.0,
+        "seat_gap_mm": 0.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "changed_header_beams": 14,
+          "graph_mutation": "compact_header_240x90x12_constitutive_update"
+        }
+      },
+      "sha256": {
+        "annotated": "25e50690083a579dc34ad90d6ef1f45f5e4a7ceb905ed719ba3af158c83068cc",
+        "blind": "7770d932f6ea973797975151a99afe5743b6b1cabd30586763ce8be1e5639a1c"
+      },
+      "spec": {
+        "asymmetric": null,
+        "ballast_layers": 0,
+        "bridge_index": 0,
+        "code": "V03_DEFECT_LOW_HEADER_HEADROOM",
+        "depth_mm": 1900,
+        "display_name": "Low-header headroom defect",
+        "expected_anomaly": "headroom",
+        "expected_component": "portal header",
+        "header_soffit_mm": -570.0,
+        "lower_tie": [
+          80,
+          80,
+          6
+        ],
+        "portal": "vertical",
+        "root_chord": [
+          160,
+          80,
+          10
+        ],
+        "sway_frame_bays": 100
+      }
+    },
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V04_DEFECT_DISCONNECTED_STAIR_LEG.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V04_DEFECT_DISCONNECTED_STAIR_LEG_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V04_DEFECT_DISCONNECTED_STAIR_LEG.json",
+      "metrics": {
+        "bridge_material_deck": "Q355B",
+        "bridge_material_tower": "Q355B",
+        "bridge_span_mm": 35400.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 5.859068792120867,
+        "coastal_sway_upgrade_factor": 1.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 1.4645625,
+        "dominant_mode_index": 1,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 0.4832315911951291,
+        "frf_y_raw_mm_s2_per_n": 0.3865852729561033,
+        "frf_z_mm_s2_per_n": 3.7091426217756425,
+        "frf_z_raw_mm_s2_per_n": 2.967314097420514,
+        "graph_beams": 1102,
+        "graph_nodes": 1522,
+        "head_clearance_mm": 80.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -350.0,
+        "headroom_mm": 1830.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 16417.890985911967,
+        "native_part_count": 2302,
+        "native_x_bounds_mm": [
+          -19050.0,
+          20150.0
+        ],
+        "peak_beam_index": 154,
+        "peak_stress_mpa": 175.65368311772005,
+        "rung_pitch_mm": 1200.0,
+        "seat_gap_mm": 1300.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "display_cut": "right_outer_tower_post_bottom_1300_mm",
+          "graph_mutation": "removed_3_tier_diagonals",
+          "removed_members": 3
+        }
+      },
+      "sha256": {
+        "annotated": "f83d1a50c4ce08c3b631a8d56696a18c03147398310322bd7ccef982f47640e5",
+        "blind": "a572766f65d3848e3be80502c6fc6b891b4a6774836815b440e6a4e4661f4dbf"
+      },
+      "spec": {
+        "asymmetric": null,
+        "ballast_layers": 0,
+        "bridge_index": 0,
+        "code": "V04_DEFECT_DISCONNECTED_STAIR_LEG",
+        "depth_mm": 1900,
+        "display_name": "Disconnected stair-leg defect",
+        "expected_anomaly": "stair gap",
+        "expected_component": "right outer tower post",
+        "header_soffit_mm": -350.0,
+        "lower_tie": [
+          80,
+          80,
+          6
+        ],
+        "portal": "vertical",
+        "root_chord": [
+          160,
+          80,
+          10
+        ],
+        "sway_frame_bays": 100
+      }
+    },
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V05_DEFECT_ROOT_HOTSPOT_WHIP.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V05_DEFECT_ROOT_HOTSPOT_WHIP_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V05_DEFECT_ROOT_HOTSPOT_WHIP.json",
+      "metrics": {
+        "bridge_material_deck": "Q355B",
+        "bridge_material_tower": "Q355B",
+        "bridge_span_mm": 35400.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 10.611817510187553,
+        "coastal_sway_upgrade_factor": 1.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 2.8880624999999998,
+        "dominant_mode_index": 4,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 17.764854099800583,
+        "frf_y_raw_mm_s2_per_n": 14.211883279840466,
+        "frf_z_mm_s2_per_n": 10.613499775732922,
+        "frf_z_raw_mm_s2_per_n": 8.490799820586338,
+        "graph_beams": 1031,
+        "graph_nodes": 1418,
+        "head_clearance_mm": 80.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -350.0,
+        "headroom_mm": 1830.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 14378.00799729348,
+        "native_part_count": 2287,
+        "native_x_bounds_mm": [
+          -19050.0,
+          20150.0
+        ],
+        "peak_beam_index": 124,
+        "peak_stress_mpa": 508.2813265354366,
+        "rung_pitch_mm": 300.0,
+        "seat_gap_mm": 0.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "graph_mutation": "fresh_build_parts",
+          "removed_members": 0
+        }
+      },
+      "sha256": {
+        "annotated": "032a92944f771217e059c489030de6d821e1910b9bae5326dd0f7dc7639c5ace",
+        "blind": "a73413524d2f64eb58268a935a8b63483a969218589d58e4c8b9d7aec2230e8a"
+      },
+      "spec": {
+        "asymmetric": {
+          "right": 2
+        },
+        "ballast_layers": 5,
+        "bridge_index": 0,
+        "code": "V05_DEFECT_ROOT_HOTSPOT_WHIP",
+        "depth_mm": 1650,
+        "display_name": "Root hotspot and lateral whip",
+        "expected_anomaly": "root hotspot",
+        "expected_component": "root chord",
+        "header_soffit_mm": -350.0,
+        "lower_tie": [
+          60,
+          50,
+          4
+        ],
+        "portal": "a_frame",
+        "root_chord": [
+          100,
+          80,
+          4
+        ],
+        "sway_frame_bays": 0
+      }
+    },
+    {
+      "annotated": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders\\V05R_REPAIRED.png",
+      "blind": "E:\\反力架\\反力架\\三六重工v2\\docs\\m2_vision\\renders_blind\\V05R_REPAIRED_blind.png",
+      "engineering_release": false,
+      "frame": "E:\\ANSYS_APDL_Workspace\\runs\\deep_span_m2_vision_t2_r6_20261226\\frames\\V05R_REPAIRED.json",
+      "metrics": {
+        "bridge_material_deck": "Q355B",
+        "bridge_material_tower": "Q355B",
+        "bridge_span_mm": 35400.0,
+        "broadband_peak_acc_z_mm_s2_per_n": 5.38843381991123,
+        "coastal_sway_upgrade_factor": 1.0,
+        "damping": 0.02,
+        "dominant_frequency_hz": 1.623,
+        "dominant_mode_index": 1,
+        "engineering_release": false,
+        "frf_y_mm_s2_per_n": 0.9437292200840992,
+        "frf_y_raw_mm_s2_per_n": 0.7549833760672794,
+        "frf_z_mm_s2_per_n": 5.388818906935084,
+        "frf_z_raw_mm_s2_per_n": 4.311055125548068,
+        "graph_beams": 1143,
+        "graph_nodes": 1574,
+        "head_clearance_mm": 80.0,
+        "header_section": "240x90x12",
+        "header_soffit_mm": -350.0,
+        "headroom_mm": 1830.0,
+        "landing_force_factor": 1.25,
+        "mass_kg": 13921.022618463674,
+        "native_part_count": 2335,
+        "native_x_bounds_mm": [
+          -19050.0,
+          20150.0
+        ],
+        "peak_beam_index": 257,
+        "peak_stress_mpa": 146.47663021522303,
+        "rung_pitch_mm": 300.0,
+        "seat_gap_mm": 0.0,
+        "standing_envelope_mm": 1750.0,
+        "topology": {
+          "graph_mutation": "fresh_build_parts",
+          "removed_members": 0
+        }
+      },
+      "sha256": {
+        "annotated": "60dfb44e56007bab5d8f118935093bc3351763aaf8d18675010e601ee3cc0783",
+        "blind": "9eab6e8ea6b0a9167ceff70068efa8a595f676d075de072b0b7671c1951048ef"
+      },
+      "spec": {
+        "asymmetric": null,
+        "ballast_layers": 0,
+        "bridge_index": 0,
+        "code": "V05R_REPAIRED",
+        "depth_mm": 1650,
+        "display_name": "Repaired root and sway frame",
+        "expected_anomaly": "none",
+        "expected_component": "none",
+        "header_soffit_mm": -350.0,
+        "lower_tie": [
+          100,
+          80,
+          8
+        ],
+        "portal": "a_frame",
+        "root_chord": [
+          180,
+          80,
+          12
+        ],
+        "sway_frame_bays": 100
+      }
+    }
+  ],
+  "visual_blind_vs_annotated": [
+    {
+      "annotated_anomaly_count": 0,
+      "annotated_detected": false,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "PASS",
+      "blind_anomaly_count": 0,
+      "blind_detected": false,
+      "blind_spatial_localized": true,
+      "blind_verdict": "PASS",
+      "case": "V01_HEALTHY_23M_COASTAL",
+      "engineering_release": false,
+      "expected_anomaly": "none",
+      "expected_component": "none"
+    },
+    {
+      "annotated_anomaly_count": 0,
+      "annotated_detected": false,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "PASS",
+      "blind_anomaly_count": 1,
+      "blind_detected": true,
+      "blind_spatial_localized": true,
+      "blind_verdict": "FAIL",
+      "case": "V02_HEALTHY_35M_SWAY_OPT",
+      "engineering_release": false,
+      "expected_anomaly": "none",
+      "expected_component": "none"
+    },
+    {
+      "annotated_anomaly_count": 1,
+      "annotated_detected": true,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "FAIL",
+      "blind_anomaly_count": 1,
+      "blind_detected": true,
+      "blind_spatial_localized": true,
+      "blind_verdict": "FAIL",
+      "case": "V03_DEFECT_LOW_HEADER_HEADROOM",
+      "engineering_release": false,
+      "expected_anomaly": "headroom",
+      "expected_component": "portal header"
+    },
+    {
+      "annotated_anomaly_count": 2,
+      "annotated_detected": true,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "FAIL",
+      "blind_anomaly_count": 2,
+      "blind_detected": true,
+      "blind_spatial_localized": true,
+      "blind_verdict": "FAIL",
+      "case": "V04_DEFECT_DISCONNECTED_STAIR_LEG",
+      "engineering_release": false,
+      "expected_anomaly": "stair gap",
+      "expected_component": "right outer tower post"
+    },
+    {
+      "annotated_anomaly_count": 2,
+      "annotated_detected": true,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "FAIL",
+      "blind_anomaly_count": 2,
+      "blind_detected": true,
+      "blind_spatial_localized": true,
+      "blind_verdict": "FAIL",
+      "case": "V05_DEFECT_ROOT_HOTSPOT_WHIP",
+      "engineering_release": false,
+      "expected_anomaly": "root hotspot",
+      "expected_component": "root chord"
+    },
+    {
+      "annotated_anomaly_count": 0,
+      "annotated_detected": false,
+      "annotated_spatial_localized": true,
+      "annotated_verdict": "PASS",
+      "blind_anomaly_count": 0,
+      "blind_detected": false,
+      "blind_spatial_localized": true,
+      "blind_verdict": "PASS",
+      "case": "V05R_REPAIRED",
+      "engineering_release": false,
+      "expected_anomaly": "none",
+      "expected_component": "none"
+    }
+  ],
+  "visual_summary": {
+    "annotated_false_reject_rate_pct": 0.0,
+    "annotated_recall_pct": 100.0,
+    "annotated_spatial_localization_pct": 100.0,
+    "blind_false_reject_rate_pct": 33.33,
+    "blind_false_rejects": [
+      "V02_HEALTHY_35M_SWAY_OPT"
+    ],
+    "blind_misses": [],
+    "blind_spatial_localization_pct": 100.0,
+    "blind_visual_only_recall_pct": 100.0,
+    "engineering_release": false
+  },
+  "worktree": "E:\\反力架\\反力架\\三六重工v2"
+}

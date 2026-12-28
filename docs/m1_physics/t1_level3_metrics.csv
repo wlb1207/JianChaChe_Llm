@@ -1,0 +1,5 @@
+name,span_mm,framing_mode,root_depth_delta_mm,portal_stays,web_topology,parts,level3_members,portal_stay_count,warren_count,k_brace_count,x_brace_count,zonal_brace_count,fast_nodes,fast_beams,fast_min_pivot_walking,fast_min_pivot_braking,native_status,broadband_status,l2_status,l3_occt_status
+M1_L3_FISHBELLY_35_4M,35400,fish_belly,350,spatial_xz,"[""warren"", ""x_brace"", ""warren""]",2539,314,4,48,0,32,4,1820,1205,4.243171804904872e-05,5.506729343481135e-05,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN
+M1_L3_STAY_WIDE_45_2M,45200,haunched_root,450,transverse_x,"[""k_brace"", ""x_brace"", ""warren""]",2625,232,8,32,32,0,4,1726,1198,1.9887847328760393e-05,5.981883594568438e-05,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN
+M1_L3_ASYM_HYBRID_36M,36000,haunched_root,300,spatial_xz,"[""warren"", ""k_brace"", ""x_brace""]",3343,342,4,16,16,64,4,2098,1404,6.379419992253235e-07,6.379419992253235e-07,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN
+M1_L3_F06_ZERO_CLASH,30250,haunched_root,300,longitudinal_z,"[""warren"", ""x_brace"", ""k_brace""]",2155,220,4,16,32,16,4,1572,1081,0.0001964208268186306,0.0002522854145480258,NOT_RUN,NOT_RUN,NOT_RUN,NOT_RUN

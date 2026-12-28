@@ -1,0 +1,424 @@
+"""Frozen JSON-serializable schemas & storage guardrails for M4 SolidWorks CAD IR.
+
+Units: MMGS (mm, deg, kg). Target: SOLIDWORKS 2018 SP0.
+All outputs are non-engineering-release (``engineering_release=False``) and
+strictly prohibited from targeting ``C:`` drive.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, is_dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+from typing import Any
+
+
+DEFAULT_WORKSPACE_ROOT = r"E:\SolidWorks_CAD_Workspace"
+DEFAULT_MODELS_DIR = r"E:\SolidWorks_CAD_Workspace\models"
+DEFAULT_EXPORTS_DIR = r"E:\SolidWorks_CAD_Workspace\exports"
+DEFAULT_TMP_DIR = r"E:\SolidWorks_CAD_Workspace\tmp"
+
+UNITS_MMGS = "MMGS"
+SW_VERSION_TARGET = "SOLIDWORKS 2018 SP0"
+
+VALID_SECTION_PROFILES = (
+    "RHS",
+    "BOX",
+    "PLATE",
+    "ROUND",
+    "FLAT",
+    "I_BEAM",
+    "CONTOUR_PLATE",
+)
+
+VALID_MATE_TYPES = (
+    "Fix",
+    "Coincident",
+    "Concentric",
+    "Distance",
+    "Parallel",
+)
+
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+_RAW_SW_DIM_RE = re.compile(r"^D\d+(?:@|$)", re.IGNORECASE)
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _is_finite_number(val: Any) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val))
+
+
+def is_raw_sw_dimension_name(name: str) -> bool:
+    """Return True if ``name`` is an unsemantic auto-generated SW dim like ``D1@Sketch1``."""
+    return bool(_RAW_SW_DIM_RE.match(str(name).strip()))
+
+
+def require_non_c_drive_path(path: str | Path, label: str = "output_path") -> Path:
+    """Reject any path targeting ``C:`` drive (raw, UNC-prefixed, or resolved)."""
+    raw = str(path).strip()
+    _require(bool(raw), f"{label} must be a non-empty path")
+
+    normalized = raw.replace("/", "\\")
+    stripped = normalized
+    for prefix in ("\\\\?\\", "\\\\.\\"):
+        if stripped.startswith(prefix):
+            stripped = stripped[len(prefix):]
+
+    if len(stripped) >= 2 and stripped[1] == ":" and stripped[0].upper() == "C":
+        raise ValueError(
+            f"Storage guardrail blocked C: drive path for {label}: {raw!r}. "
+            f"Use {DEFAULT_WORKSPACE_ROOT} or another non-C drive."
+        )
+
+    resolved = Path(raw).expanduser().resolve()
+    if resolved.drive.upper() == "C:":
+        raise ValueError(
+            f"Storage guardrail blocked resolved C: drive path for {label}: {resolved}. "
+            f"Use {DEFAULT_WORKSPACE_ROOT} or another non-C drive."
+        )
+    return resolved
+
+
+def _to_plain(obj: Any) -> Any:
+    """Recursively convert dataclasses, tuples, Paths, mappings, and numpy arrays to JSON primitives."""
+    if is_dataclass(obj) and not isinstance(obj, type):
+        return {f.name: _to_plain(getattr(obj, f.name)) for f in fields(obj)}
+    if isinstance(obj, Mapping):
+        return {str(k): _to_plain(v) for k, v in obj.items()}
+    if isinstance(obj, (tuple, list)):
+        return [_to_plain(item) for item in obj]
+    if isinstance(obj, Path):
+        return str(obj)
+    if isinstance(obj, bool) or obj is None or isinstance(obj, (str, int)):
+        return obj
+    if isinstance(obj, float):
+        _require(math.isfinite(obj), "non-finite float in canonical payload")
+        return 0.0 if obj == 0.0 else obj
+    if hasattr(obj, "tolist"):
+        return _to_plain(obj.tolist())
+    raise TypeError(f"Unsupported type for canonical JSON serialization: {type(obj).__name__}")
+
+
+def canonical_json(obj: Any) -> str:
+    """Return canonical sorted-key UTF-8 JSON with no NaN/Inf."""
+    return json.dumps(
+        _to_plain(obj),
+        sort_keys=True,
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+    )
+
+
+def canonical_bytes(obj: Any) -> bytes:
+    """Return canonical UTF-8 bytes matching ``ansys_compiler.encode``."""
+    return canonical_json(obj).encode("utf-8")
+
+
+def canonical_sha256(obj: Any) -> str:
+    """Return deterministic SHA-256 hex digest over canonical JSON encoding."""
+    return hashlib.sha256(canonical_bytes(obj)).hexdigest()
+
+
+def _validate_sha256(value: str, label: str) -> None:
+    _require(isinstance(value, str) and bool(_HEX64_RE.match(value)), f"invalid SHA-256 for {label}: {value!r}")
+
+
+def _validate_vec3(vec: tuple[float, float, float], label: str) -> None:
+    _require(len(vec) == 3 and all(_is_finite_number(v) for v in vec), f"invalid 3-vector for {label}")
+
+
+def _validate_bounds(bounds: tuple[tuple[float, float, float], tuple[float, float, float]], label: str) -> None:
+    _require(len(bounds) == 2, f"invalid bounds tuple for {label}")
+    lo, hi = bounds
+    _validate_vec3(lo, f"{label}.lo")
+    _validate_vec3(hi, f"{label}.hi")
+    _require(all(hi[i] >= lo[i] - 1e-9 for i in range(3)), f"inverted bounds for {label}")
+
+
+@dataclass(frozen=True)
+class SwPartSpec:
+    """Deduplicated ``.SLDPRT`` structural member or plate specification (MMGS)."""
+
+    part_key: str
+    file_name: str
+    part_path: str
+    kind: str
+    group: str
+    zone: str
+    section_profile: str
+    section_callout: str
+    origin_mm: tuple[float, float, float]
+    axis_direction: tuple[float, float, float]
+    length_mm: float
+    section_height_mm: float
+    section_width_mm: float
+    wall_thickness_mm: float
+    material_grade: str
+    density_kg_m3: float
+    volume_mm3: float
+    unit_mass_kg: float
+    semantic_dimensions: tuple[tuple[str, float, str], ...]
+    instance_count: int
+    instance_ids: tuple[str, ...]
+    joint_callout: str = "weld"
+    bore_count: int = 0
+    end_cut_angle_deg: float = 0.0
+    part_sha256: str = ""
+    engineering_release: bool = False
+
+    def __post_init__(self) -> None:
+        _require(self.engineering_release is False, "engineering_release must be False")
+        _require(bool(self.part_key.strip()), "part_key must be non-empty")
+        _require(self.file_name.upper().endswith(".SLDPRT"), f"file_name must end with .SLDPRT: {self.file_name}")
+        require_non_c_drive_path(self.part_path, label="part_path")
+        _require(
+            self.section_profile in VALID_SECTION_PROFILES,
+            f"unsupported section_profile: {self.section_profile!r}",
+        )
+        _validate_vec3(self.origin_mm, "origin_mm")
+        _validate_vec3(self.axis_direction, "axis_direction")
+        norm = math.sqrt(sum(c * c for c in self.axis_direction))
+        _require(abs(norm - 1.0) <= 1e-4, f"axis_direction must be unit vector, norm={norm}")
+        for name, val in (
+            ("length_mm", self.length_mm),
+            ("section_height_mm", self.section_height_mm),
+            ("section_width_mm", self.section_width_mm),
+            ("wall_thickness_mm", self.wall_thickness_mm),
+            ("density_kg_m3", self.density_kg_m3),
+            ("volume_mm3", self.volume_mm3),
+            ("unit_mass_kg", self.unit_mass_kg),
+        ):
+            _require(_is_finite_number(val) and float(val) > 0.0, f"{name} must be positive finite, got {val}")
+        _require(bool(self.material_grade.strip()), "material_grade must be non-empty")
+        _require(len(self.semantic_dimensions) > 0, f"semantic_dimensions required for {self.part_key}")
+        for dim_name, dim_val, dim_unit in self.semantic_dimensions:
+            _require(bool(dim_name.strip()), "empty semantic dimension name")
+            _require(
+                not is_raw_sw_dimension_name(dim_name),
+                f"raw SolidWorks dimension name forbidden: {dim_name!r}",
+            )
+            _require(_is_finite_number(dim_val) and float(dim_val) >= 0.0, f"invalid dim value: {dim_name}={dim_val}")
+            _require(dim_unit in ("mm", "deg", "count"), f"unsupported unit {dim_unit!r} for {dim_name}")
+        _require(self.instance_count >= 1 and len(self.instance_ids) == self.instance_count, "instance_count mismatch")
+        if self.part_sha256:
+            _validate_sha256(self.part_sha256, "part_sha256")
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    def to_json(self) -> str:
+        return canonical_json(self)
+
+
+@dataclass(frozen=True)
+class SwComponentInstance:
+    """Placed ``.SLDASM`` component occurrence with rigid SE(3) world transform (mm)."""
+
+    instance_id: str
+    component_name: str
+    part_key: str
+    kind: str
+    group: str
+    zone: str
+    material_grade: str
+    world_origin_mm: tuple[float, float, float]
+    world_axis_direction: tuple[float, float, float]
+    transform_4x4: tuple[tuple[float, float, float, float], ...]
+    world_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
+    grounded: bool = False
+
+    def __post_init__(self) -> None:
+        _require(bool(self.instance_id.strip()), "instance_id must be non-empty")
+        _require(bool(self.component_name.strip()), "component_name must be non-empty")
+        _require(bool(self.part_key.strip()), "part_key must be non-empty")
+        _validate_vec3(self.world_origin_mm, "world_origin_mm")
+        _validate_vec3(self.world_axis_direction, "world_axis_direction")
+        norm = math.sqrt(sum(c * c for c in self.world_axis_direction))
+        _require(abs(norm - 1.0) <= 1e-4, f"world_axis_direction must be unit vector, norm={norm}")
+        _require(
+            len(self.transform_4x4) == 4 and all(len(row) == 4 for row in self.transform_4x4),
+            "transform_4x4 must be 4x4",
+        )
+        _require(
+            all(_is_finite_number(v) for row in self.transform_4x4 for v in row),
+            "non-finite transform_4x4",
+        )
+        _validate_bounds(self.world_bounds_mm, "world_bounds_mm")
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    def to_json(self) -> str:
+        return canonical_json(self)
+
+
+@dataclass(frozen=True)
+class SwMateSpec:
+    """Explicit SolidWorks assembly geometric mate linking components in MMGS."""
+
+    mate_id: str
+    mate_type: str
+    component_a: str
+    component_b: str | None
+    entity_a: str
+    entity_b: str
+    value_mm: float = 0.0
+    alignment: str = "Aligned"
+    connection_note: str = ""
+
+    def __post_init__(self) -> None:
+        _require(bool(self.mate_id.strip()), "mate_id must be non-empty")
+        _require(self.mate_type in VALID_MATE_TYPES, f"unsupported mate_type: {self.mate_type!r}")
+        _require(bool(self.component_a.strip()), "component_a must be non-empty")
+        if self.mate_type == "Fix":
+            _require(self.component_b is None, "Fix mate must have component_b=None")
+        else:
+            _require(bool(self.component_b and self.component_b.strip()), f"{self.mate_type} requires component_b")
+            _require(self.component_a != self.component_b, f"self-mate forbidden on {self.component_a}")
+        _require(bool(self.entity_a.strip()) and bool(self.entity_b.strip()), "mate entities must be non-empty")
+        _require(_is_finite_number(self.value_mm) and float(self.value_mm) >= 0.0, "value_mm must be finite >= 0")
+        _require(self.alignment in ("Aligned", "AntiAligned", "Closest"), f"invalid alignment: {self.alignment!r}")
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    def to_json(self) -> str:
+        return canonical_json(self)
+
+
+@dataclass(frozen=True)
+class SwAssemblyManifest:
+    """Deterministic ``Level3Graph`` -> SOLIDWORKS 2018 general assembly manifest."""
+
+    design_id: str
+    structural_graph_sha256: str
+    cut_list_sha256: str
+    manifest_sha256: str
+    topology_tags: dict[str, Any]
+    datum_anchor_id: str
+    assembly_file: str
+    step_export_file: str
+    parts: tuple[SwPartSpec, ...]
+    instances: tuple[SwComponentInstance, ...]
+    mates: tuple[SwMateSpec, ...]
+    expected_mass_kg: float
+    expected_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
+    preflight_summary: dict[str, Any]
+    physics_sha256: str | None = None
+    units: str = UNITS_MMGS
+    sw_version_target: str = SW_VERSION_TARGET
+    workspace_root: str = DEFAULT_WORKSPACE_ROOT
+    schema_version: str = "m4_cad_sw.v1"
+    engineering_release: bool = False
+
+    def __post_init__(self) -> None:
+        _require(self.engineering_release is False, "engineering_release must be False")
+        _require(self.units == UNITS_MMGS, f"units must be MMGS, got {self.units!r}")
+        _require(bool(self.design_id.strip()), "design_id must be non-empty")
+        _validate_sha256(self.structural_graph_sha256, "structural_graph_sha256")
+        _validate_sha256(self.cut_list_sha256, "cut_list_sha256")
+        _validate_sha256(self.manifest_sha256, "manifest_sha256")
+        if self.physics_sha256 is not None:
+            _validate_sha256(self.physics_sha256, "physics_sha256")
+        require_non_c_drive_path(self.workspace_root, label="workspace_root")
+        require_non_c_drive_path(self.assembly_file, label="assembly_file")
+        require_non_c_drive_path(self.step_export_file, label="step_export_file")
+        _require(self.assembly_file.upper().endswith(".SLDASM"), "assembly_file must end with .SLDASM")
+        _require(self.step_export_file.upper().endswith((".STEP", ".STP")), "step_export_file must end with .STEP/.STP")
+        for key in ("framing_mode", "web_topology", "portal_stays", "material_zones"):
+            _require(key in self.topology_tags, f"topology_tags missing required key: {key}")
+        _require(len(self.parts) > 0 and len(self.instances) > 0, "manifest must contain parts and instances")
+        _require(len(self.mates) > 0, "manifest must contain explicit mates")
+        _require(_is_finite_number(self.expected_mass_kg) and self.expected_mass_kg > 0.0, "expected_mass_kg must be > 0")
+        _validate_bounds(self.expected_bounds_mm, "expected_bounds_mm")
+
+        part_keys = {p.part_key for p in self.parts}
+        instance_ids = {inst.instance_id for inst in self.instances}
+        _require(self.datum_anchor_id in instance_ids, "datum_anchor_id missing from instances")
+        _require(all(inst.part_key in part_keys for inst in self.instances), "instance references unknown part_key")
+        _require(
+            any(m.mate_type == "Fix" and m.component_a == self.datum_anchor_id for m in self.mates),
+            "datum_anchor_id must have an explicit Fix mate",
+        )
+
+    def custom_properties_map(self) -> dict[str, str]:
+        """Return canonical SolidWorks custom file properties bound to this manifest."""
+        props: dict[str, str] = {
+            "design_id": self.design_id,
+            "structural_graph_sha256": self.structural_graph_sha256,
+            "cut_list_sha256": self.cut_list_sha256,
+            "manifest_sha256": self.manifest_sha256,
+            "units": self.units,
+            "sw_version_target": self.sw_version_target,
+            "engineering_release": "false",
+        }
+        if self.physics_sha256 is not None:
+            props["physics_sha256"] = self.physics_sha256
+        return props
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    def to_json(self) -> str:
+        return canonical_json(self)
+
+
+@dataclass(frozen=True)
+class SwReadbackAudit:
+    """Close-and-reopen readback verification audit for a compiled SolidWorks assembly."""
+
+    design_id: str
+    assembly_path: str
+    step_path: str
+    reopened_from_disk: bool
+    units_verified: str
+    rebuild_passed: bool
+    rebuild_error_count: int
+    rebuild_warning_count: int
+    rollback_triggered: bool
+    expected_component_count: int
+    actual_component_count: int
+    missing_components: tuple[str, ...]
+    unexpected_components: tuple[str, ...]
+    expected_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
+    actual_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
+    bounds_max_drift_mm: float
+    expected_mass_kg: float
+    actual_mass_kg: float
+    mass_rel_error: float
+    mass_tolerance_rel: float
+    interference_volume_mm3: float
+    interference_pairs: tuple[tuple[str, str], ...]
+    expected_properties: dict[str, str]
+    actual_properties: dict[str, str]
+    property_mismatches: dict[str, tuple[str, str]]
+    checks: dict[str, bool]
+    passed: bool
+    failure_reasons: tuple[str, ...]
+    audit_sha256: str
+    engineering_release: bool = False
+
+    def __post_init__(self) -> None:
+        _require(self.engineering_release is False, "engineering_release must be False")
+        require_non_c_drive_path(self.assembly_path, label="assembly_path")
+        require_non_c_drive_path(self.step_path, label="step_path")
+        _validate_sha256(self.audit_sha256, "audit_sha256")
+        _require(
+            self.passed == (all(self.checks.values()) and not self.rollback_triggered and not self.failure_reasons),
+            "SwReadbackAudit.passed inconsistent with checks/rollback/failure_reasons",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    def to_json(self) -> str:
+        return canonical_json(self)

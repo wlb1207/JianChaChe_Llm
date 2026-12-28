@@ -1,0 +1,1833 @@
+﻿first,second,first_grade,second_grade,component,fabrication,alloy_end_or_face_trim_mm,lower_parent_limit_mpa,haz_first,haz_second
+P00001,P00021,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P00022,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P00040,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00009,P00041,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00064,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00065,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00071,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00041,P00072,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00193,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00194,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00212,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00213,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00236,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00237,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00243,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00213,P00244,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00001,P00003,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P00003,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00001,P00004,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00001,P00005,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P00010,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00009,P00010,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P00011,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P00012,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P00015,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00009,P00015,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P00016,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00015,P00018,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00017,P00018,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00016,P00019,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00015,P00020,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00023,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00024,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00025,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00026,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00027,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00028,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00031,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00034,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00037,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00042,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00043,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00044,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00045,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00046,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00047,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00050,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00053,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00056,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00059,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00060,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00061,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00062,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00063,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00066,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00067,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00068,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00071,P00073,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00071,P00074,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00071,P00075,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00065,P00078,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00065,P00079,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00082,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00082,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00083,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00084,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00085,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00086,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00087,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00088,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00089,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00090,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00091,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00094,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00097,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00100,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00103,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00106,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00109,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00112,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00117,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00117,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00118,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00119,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00120,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00121,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00122,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00123,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00124,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00125,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00126,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00129,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00132,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00135,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00138,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00141,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00144,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00147,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00150,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00150,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00151,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00152,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00153,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00154,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00155,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00156,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00157,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00158,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00161,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00161,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00162,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00163,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00164,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00165,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00168,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00171,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00176,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00176,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00177,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00178,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00179,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00180,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00183,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00186,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00189,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00189,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00190,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00191,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00192,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00195,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00196,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00197,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00198,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00199,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00200,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00203,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00206,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00209,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00214,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00215,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00216,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00217,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00218,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00219,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00222,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00225,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00228,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00231,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00232,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00233,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00234,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00235,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P00238,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P00239,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P00240,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P00245,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P00246,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P00247,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00237,P00250,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00237,P00251,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00250,P00253,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00252,P00253,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00251,P00254,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00250,P00255,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P01195,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01195,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01196,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P01197,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01198,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01199,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01200,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01199,P01201,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01202,P01203,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01202,P01204,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01203,P01205,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01201,P01206,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01205,P01206,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01207,P01208,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01207,P01209,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01208,P01210,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01201,P01211,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01210,P01211,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01212,P01213,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01201,P01214,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01213,P01214,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01199,P01215,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01200,P01216,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01217,P01218,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01217,P01219,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01219,P01220,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01216,P01221,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01220,P01221,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01222,P01223,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01222,P01224,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01224,P01225,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01216,P01226,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01225,P01226,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01227,P01228,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01216,P01229,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01228,P01229,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01200,P01230,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01231,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01194,P01232,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01231,P01233,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01234,P01235,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01234,P01236,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01235,P01237,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01233,P01238,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01237,P01238,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01239,P01240,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01239,P01241,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01240,P01242,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01233,P01243,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01242,P01243,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01244,P01245,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01233,P01246,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01245,P01246,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01231,P01247,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01232,P01248,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01249,P01250,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01249,P01251,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01251,P01252,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01248,P01253,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01252,P01253,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01254,P01255,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01254,P01256,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01256,P01257,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01248,P01258,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01257,P01258,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01259,P01260,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01248,P01261,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01260,P01261,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01232,P01262,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P01270,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01270,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01271,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P01272,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01273,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01274,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01275,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01274,P01276,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01277,P01278,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01277,P01279,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01278,P01280,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01276,P01281,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01280,P01281,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01282,P01283,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01282,P01284,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01283,P01285,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01276,P01286,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01285,P01286,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01287,P01288,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01276,P01289,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01288,P01289,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01274,P01290,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01275,P01291,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01292,P01293,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01292,P01294,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01294,P01295,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01291,P01296,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01295,P01296,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01297,P01298,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01297,P01299,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01299,P01300,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01291,P01301,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01300,P01301,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01302,P01303,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01291,P01304,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01303,P01304,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01275,P01305,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01306,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01269,P01307,Q355B,Q355B,weld / rocker seat,WPS match weaker parent,0,231.1,1.0,1.0
+P01306,P01308,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01309,P01310,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01309,P01311,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01310,P01312,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01308,P01313,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01312,P01313,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01314,P01315,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01314,P01316,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01315,P01317,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01308,P01318,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01317,P01318,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01319,P01320,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01308,P01321,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01320,P01321,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01306,P01322,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01307,P01323,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01324,P01325,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01324,P01326,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01326,P01327,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01323,P01328,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01327,P01328,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01329,P01330,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01329,P01331,Q355B,Q355B,axle / axle,WPS match weaker parent,0,231.1,1.0,1.0
+P01331,P01332,Q355B,Q355B,axle / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01323,P01333,Q355B,Q355B,weld / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01332,P01333,Q355B,Q355B,pin / fit,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01334,P01335,Q355B,Q355B,pin / pin,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01323,P01336,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01335,P01336,Q355B,Q355B,pin / weld,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P01307,P01337,Q355B,Q355B,rocker seat / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00003,P00500,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00004,P00501,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00503,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00504,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00505,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00504,P00506,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00504,P00507,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00504,P00508,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00500,P00509,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00503,P00509,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00500,P00510,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00500,P00520,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00500,P00521,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00023,P00531,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00024,P00532,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00025,P00533,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00026,P00534,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00027,P00535,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00503,P00651,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00510,P00652,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00505,P00693,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00521,P00694,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00066,P00735,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00067,P00736,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00738,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00738,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00739,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00740,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00739,P00741,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00739,P00742,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00739,P00743,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00744,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00745,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00755,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00756,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00082,P00766,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00083,P00767,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00084,P00768,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00085,P00769,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00086,P00770,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00087,P00771,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00088,P00772,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00089,P00773,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00090,P00774,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00775,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00776,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00777,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00778,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00775,P00779,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00775,P00780,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00775,P00781,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00775,P00782,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00779,P00783,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00779,P00784,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00779,P00785,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00779,P00786,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00783,P00787,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00783,P00788,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00783,P00789,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00783,P00790,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00787,P00791,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00787,P00792,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00787,P00793,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00787,P00794,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00791,P00795,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00791,P00796,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00791,P00797,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00791,P00798,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00795,P00799,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00795,P00800,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00795,P00801,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00795,P00802,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00799,P00803,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00799,P00804,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00799,P00805,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00799,P00806,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00777,P00807,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00777,P00808,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00777,P00809,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00781,P00810,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00781,P00811,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00781,P00812,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00785,P00813,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00785,P00814,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00785,P00815,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00789,P00816,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00789,P00817,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00770,P00818,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00789,P00818,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00793,P00819,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00793,P00820,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00797,P00821,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00797,P00822,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00797,P00823,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00801,P00824,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00801,P00825,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00801,P00826,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00805,P00827,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00805,P00828,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00805,P00829,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00738,P00830,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00745,P00831,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00740,P00862,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00756,P00863,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00161,P00894,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00162,P00895,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00163,P00896,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00164,P00897,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00898,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00899,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00900,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00901,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00898,P00902,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00898,P00903,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00898,P00904,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00898,P00905,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00902,P00906,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00902,P00907,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00902,P00908,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00902,P00909,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00900,P00910,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00900,P00911,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00900,P00912,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00904,P00913,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00904,P00914,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00904,P00915,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00908,P00916,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00908,P00917,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00908,P00918,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00804,P00919,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00894,P00919,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00920,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00806,P00936,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00937,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00195,P00953,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00196,P00954,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00197,P00955,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00198,P00956,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00199,P00957,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00907,P01073,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00920,P01074,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00909,P01115,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00937,P01116,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00238,P01157,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00239,P01158,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01160,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01160,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01161,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01162,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01161,P01163,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01161,P01164,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01161,P01165,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01166,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01167,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01177,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01178,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00536,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00537,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00538,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00536,P00539,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00536,P00540,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00536,P00541,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00542,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00543,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00541,P00544,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00541,P00545,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00541,P00546,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00547,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00548,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00546,P00549,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00546,P00550,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00546,P00551,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00552,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00553,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00551,P00554,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00551,P00555,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00551,P00556,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00557,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00558,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00556,P00559,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00556,P00560,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00556,P00561,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00562,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00563,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00561,P00564,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00561,P00565,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00561,P00566,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00567,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00568,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00566,P00569,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00566,P00570,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00566,P00571,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00572,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00573,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00571,P00574,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00571,P00575,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00571,P00576,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00577,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00578,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00576,P00579,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00576,P00580,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00576,P00581,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00582,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00583,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00581,P00584,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00581,P00585,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00581,P00586,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00587,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00588,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00586,P00589,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00586,P00590,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00586,P00591,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00592,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00593,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00591,P00594,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00591,P00595,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00591,P00596,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00597,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00598,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00596,P00599,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00596,P00600,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00596,P00601,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00602,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00603,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00601,P00604,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00601,P00605,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00601,P00606,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00607,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00608,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00606,P00609,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00606,P00610,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00606,P00611,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00612,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00613,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00611,P00614,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00611,P00615,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00611,P00616,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00617,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00618,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00616,P00619,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00616,P00620,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00616,P00621,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00622,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00623,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00621,P00624,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00621,P00625,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00621,P00626,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00627,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00628,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00626,P00629,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00626,P00630,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00626,P00631,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00632,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00633,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00631,P00634,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00631,P00635,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00631,P00636,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00637,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00638,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00636,P00639,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00636,P00640,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00636,P00641,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00651,P00642,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00693,P00643,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00641,P00644,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00641,P00645,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00646,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00503,P00647,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00505,P00648,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00646,P00649,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00646,P00650,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00906,P00958,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00959,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00960,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00958,P00961,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00958,P00962,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00958,P00963,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00964,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00965,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00963,P00966,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00963,P00967,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00963,P00968,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00969,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00970,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00968,P00971,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00968,P00972,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00968,P00973,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00974,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00975,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00973,P00976,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00973,P00977,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00973,P00978,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00979,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00980,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00978,P00981,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00978,P00982,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00978,P00983,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00984,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00985,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00983,P00986,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00983,P00987,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00983,P00988,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00989,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00990,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00988,P00991,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00988,P00992,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00988,P00993,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00994,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P00995,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00993,P00996,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00993,P00997,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00993,P00998,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P00999,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01000,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00998,P01001,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00998,P01002,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00998,P01003,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01004,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01005,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01003,P01006,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01003,P01007,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01003,P01008,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01009,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01010,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01008,P01011,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01008,P01012,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01008,P01013,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01014,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01015,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01013,P01016,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01013,P01017,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01013,P01018,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01019,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01020,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01018,P01021,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01018,P01022,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01018,P01023,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01024,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01025,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01023,P01026,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01023,P01027,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01023,P01028,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01029,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01030,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01028,P01031,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01028,P01032,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01028,P01033,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01034,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01035,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01033,P01036,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01033,P01037,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01033,P01038,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01039,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01040,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01038,P01041,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01038,P01042,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01038,P01043,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01044,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01045,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01043,P01046,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01043,P01047,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01043,P01048,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01049,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01050,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01048,P01051,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01048,P01052,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01048,P01053,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01054,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01055,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01053,P01056,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01053,P01057,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01053,P01058,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01059,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01060,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01058,P01061,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01058,P01062,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01058,P01063,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01064,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01065,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01063,P01066,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01063,P01067,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01068,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01073,P01069,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01115,P01070,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01068,P01071,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01068,P01072,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00003,P00513,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00511,P00513,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00003,P00514,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00512,P00514,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00004,P00515,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00004,P00516,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00517,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00510,P00518,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00510,P00519,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00010,P00524,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00522,P00524,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00010,P00525,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00523,P00525,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00011,P00526,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00011,P00527,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00528,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00521,P00529,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00521,P00530,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00511,P00653,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00512,P00654,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00023,P00655,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00023,P00656,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00024,P00657,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00024,P00658,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00025,P00659,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00025,P00660,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00026,P00661,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00026,P00662,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00027,P00663,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00027,P00664,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00665,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00536,P00666,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00541,P00667,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00546,P00668,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00551,P00669,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00556,P00670,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00561,P00671,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00566,P00672,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00571,P00673,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00576,P00674,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00581,P00675,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00586,P00676,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00591,P00677,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00596,P00678,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00601,P00679,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00606,P00680,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00611,P00681,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00616,P00682,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00621,P00683,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00626,P00684,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00631,P00685,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00636,P00686,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00687,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00688,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00689,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00690,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00691,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00652,P00692,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00522,P00695,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00523,P00696,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00042,P00697,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00042,P00698,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00043,P00699,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00043,P00700,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00044,P00701,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00044,P00702,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00045,P00703,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00045,P00704,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00046,P00705,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00046,P00706,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00707,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00536,P00708,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00541,P00709,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00546,P00710,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00551,P00711,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00556,P00712,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00561,P00713,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00566,P00714,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00571,P00715,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00576,P00716,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00581,P00717,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00586,P00718,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00591,P00719,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00596,P00720,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00601,P00721,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00606,P00722,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00611,P00723,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00616,P00724,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00621,P00725,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00626,P00726,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00631,P00727,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00636,P00728,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P00729,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00730,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00731,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00732,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00733,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00694,P00734,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00653,P00746,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00654,P00747,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00066,P00748,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00066,P00749,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00067,P00750,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00067,P00751,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00752,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00745,P00753,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00745,P00754,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00695,P00757,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00696,P00758,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00073,P00759,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00073,P00760,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00074,P00761,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00074,P00762,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00763,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00756,P00764,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00756,P00765,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00746,P00832,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00747,P00833,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00082,P00834,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00082,P00835,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00083,P00836,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00083,P00837,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00084,P00838,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00084,P00839,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00085,P00840,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00085,P00841,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00086,P00842,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00086,P00843,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00087,P00844,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00087,P00845,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00088,P00846,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00088,P00847,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00089,P00848,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00089,P00849,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00090,P00850,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00090,P00851,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00852,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00853,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00854,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00855,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00856,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00857,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00858,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00859,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00860,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00831,P00861,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00757,P00864,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00758,P00865,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00117,P00866,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00117,P00867,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00118,P00868,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00118,P00869,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00119,P00870,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00119,P00871,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00120,P00872,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00120,P00873,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00121,P00874,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00121,P00875,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00122,P00876,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00122,P00877,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00123,P00878,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00123,P00879,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00124,P00880,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00124,P00881,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00125,P00882,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00125,P00883,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00737,P00884,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00885,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00886,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00887,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00888,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00889,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00890,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00891,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00892,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00863,P00893,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00832,P00921,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00833,P00922,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00161,P00923,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00161,P00924,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00162,P00925,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00162,P00926,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00163,P00927,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00163,P00928,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00164,P00929,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00164,P00930,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00931,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00920,P00932,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00920,P00933,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00920,P00934,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00920,P00935,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00864,P00938,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00865,P00939,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00176,P00940,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00176,P00941,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00177,P00942,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00177,P00943,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00178,P00944,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00178,P00945,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00179,P00946,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00179,P00947,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00803,P00948,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00937,P00949,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00937,P00950,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00937,P00951,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00937,P00952,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00921,P01075,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00922,P01076,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00195,P01077,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00195,P01078,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00196,P01079,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00196,P01080,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00197,P01081,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00197,P01082,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00198,P01083,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00198,P01084,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00199,P01085,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00199,P01086,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00906,P01087,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00958,P01088,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00963,P01089,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00968,P01090,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00973,P01091,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00978,P01092,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00983,P01093,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00988,P01094,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00993,P01095,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00998,P01096,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01003,P01097,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01008,P01098,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01013,P01099,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01018,P01100,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01023,P01101,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01028,P01102,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01033,P01103,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01038,P01104,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01043,P01105,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01048,P01106,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01053,P01107,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01058,P01108,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01109,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01110,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01111,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01112,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01113,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01074,P01114,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00938,P01117,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00939,P01118,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00214,P01119,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00214,P01120,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00215,P01121,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00215,P01122,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00216,P01123,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00216,P01124,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00217,P01125,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00217,P01126,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00218,P01127,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00218,P01128,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00906,P01129,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00958,P01130,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00963,P01131,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00968,P01132,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00973,P01133,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00978,P01134,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00983,P01135,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00988,P01136,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00993,P01137,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00998,P01138,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01003,P01139,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01008,P01140,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01013,P01141,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01018,P01142,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01023,P01143,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01028,P01144,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01033,P01145,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01038,P01146,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01043,P01147,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01048,P01148,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01053,P01149,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01058,P01150,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01151,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01152,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01153,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01154,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01155,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01116,P01156,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01075,P01168,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01076,P01169,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00238,P01170,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00238,P01171,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00239,P01172,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00239,P01173,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01174,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01167,P01175,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01167,P01176,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01117,P01179,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01118,P01180,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00245,P01181,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00245,P01182,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00246,P01183,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00246,P01184,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01185,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01178,P01186,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01178,P01187,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P01338,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00001,P01339,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01338,P01340,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01341,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01342,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01343,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01344,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01345,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01346,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01347,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00009,P01348,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P01349,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01348,P01350,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01351,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01352,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01353,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01354,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01355,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01356,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01357,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01338,P01358,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01359,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01338,P01360,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01340,P01362,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01363,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01364,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01365,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00502,P01366,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01367,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01368,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01369,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01370,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01371,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01372,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01373,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01374,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01375,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01376,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01377,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01378,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01379,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01380,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01381,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01382,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01383,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01384,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01385,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01386,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01387,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01388,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01389,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01390,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01391,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01392,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01393,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01394,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01395,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01365,P01396,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01397,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01398,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01399,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01400,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01401,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01402,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01403,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01404,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01405,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01406,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01407,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01408,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01409,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01410,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01411,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01363,P01412,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01340,P01413,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01414,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01415,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01416,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01417,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01418,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01419,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01420,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01421,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01422,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01423,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01424,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01425,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01426,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01427,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01428,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01429,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01430,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01431,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01432,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01433,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01434,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01435,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01436,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01437,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01438,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01439,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01440,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01441,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01442,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01443,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01444,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01445,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01446,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01359,P01447,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01448,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01449,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01450,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01451,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01452,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01416,P01453,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01454,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01455,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01454,P01456,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01454,P01457,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01454,P01458,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01454,P01459,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01460,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01461,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01462,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01463,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01464,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01465,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01466,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01416,P01467,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01415,P01468,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01469,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01415,P01470,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01469,P01471,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01469,P01472,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01469,P01473,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01469,P01474,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01475,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01476,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01477,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01478,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01479,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01480,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01481,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01340,P01482,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01350,P01483,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01482,P01484,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01452,P01485,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01486,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01487,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01488,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01489,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01490,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01491,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01492,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01493,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01494,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01495,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01496,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01497,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01498,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01499,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01500,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01501,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01502,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01503,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01504,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01505,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01506,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01507,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01508,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01509,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01510,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01511,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01512,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01513,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01514,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01515,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01516,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01517,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01518,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00001,P01519,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01340,P01520,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01361,P01520,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01521,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01339,P01522,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01397,P01523,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P01524,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01350,P01525,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01526,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01349,P01527,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01397,P01528,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01520,P01529,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01520,P01530,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01520,P01531,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01414,P01532,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01482,P01533,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01532,P01534,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01532,P01535,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01416,P01536,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01415,P01537,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01483,P01538,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01537,P01539,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01537,P01540,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01416,P01541,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01532,P01542,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01532,P01543,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01532,P01544,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01533,P01545,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01533,P01546,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01533,P01547,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01399,P01548,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01549,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01550,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01399,P01551,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01551,P01552,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01362,P01553,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01554,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01555,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01556,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01557,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01558,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01548,P01559,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01453,P01561,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01560,P01562,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01561,P01562,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01560,P01563,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01467,P01565,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01564,P01566,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01565,P01566,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01564,P01567,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01560,P01570,Q355B,Q355B,weld / torsion spring,WPS match weaker parent,0,231.1,1.0,1.0
+P01569,P01570,Q355B,Q355B,hinge / torsion spring,WPS match weaker parent,0,231.1,1.0,1.0
+P01568,P01571,Q355B,Q355B,weld / hinge,WPS match weaker parent,0,231.1,1.0,1.0
+P01570,P01571,Q355B,Q355B,torsion spring / hinge,WPS match weaker parent,0,231.1,1.0,1.0
+P01564,P01572,Q355B,Q355B,weld / latch,WPS match weaker parent,0,231.1,1.0,1.0
+P00237,P01573,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P01574,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01573,P01575,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01576,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01577,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01578,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01579,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01580,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01581,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01582,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01583,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01584,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01585,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00244,P01586,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P01587,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01586,P01588,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01589,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01590,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01591,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01592,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01593,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01594,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01595,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01596,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01597,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01598,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01573,P01599,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01600,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01573,P01601,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01602,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01603,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01604,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01605,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01606,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01159,P01607,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01608,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01609,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01610,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01611,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01612,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01613,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01614,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01615,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01616,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01617,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01618,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01619,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01620,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01621,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01622,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01623,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01624,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01625,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01626,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01627,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01628,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01629,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01630,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01631,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01632,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01633,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01634,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01635,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01636,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01637,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01607,P01638,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01639,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01640,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01641,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01642,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01643,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01644,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01645,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01646,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01647,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01648,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01649,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01650,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01651,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01652,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01653,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01605,P01654,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01655,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01656,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01657,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01658,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01659,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01660,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01661,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01662,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01663,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01664,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01665,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01666,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01667,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01668,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01669,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01670,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01671,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01672,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01673,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01674,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01675,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01676,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01677,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01678,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01679,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01680,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01681,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01682,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01683,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01684,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01685,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01686,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01687,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01688,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01600,P01689,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01690,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01691,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01692,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01693,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01694,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01659,P01695,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01696,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01697,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01696,P01698,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01696,P01699,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01696,P01700,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01696,P01701,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01702,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01703,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01704,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01705,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01706,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01707,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01708,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01659,P01709,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01657,P01710,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01657,P01711,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01712,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01711,P01713,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01711,P01714,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01711,P01715,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01711,P01716,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01717,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01718,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01719,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01720,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01721,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01722,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01723,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01724,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01588,P01725,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01694,P01726,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01724,P01727,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01728,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01729,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01730,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01731,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01732,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01733,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01734,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01735,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01736,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01737,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01738,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01739,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01740,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01741,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01742,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01743,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01744,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01745,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01746,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01747,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01748,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01749,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01750,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01751,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01752,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01753,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01754,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01755,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01756,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01757,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01758,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01759,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01760,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P01761,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01575,P01762,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01763,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01574,P01764,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01639,P01765,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P01766,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01588,P01767,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01768,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01587,P01769,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01639,P01770,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01762,P01771,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01602,P01772,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01762,P01773,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01656,P01774,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01724,P01775,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01774,P01776,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01774,P01777,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01659,P01778,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01657,P01779,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01725,P01780,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01779,P01781,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01779,P01782,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01659,P01783,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01774,P01784,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01774,P01785,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01774,P01786,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01775,P01787,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01775,P01788,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01775,P01789,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01649,P01790,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01791,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01792,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01649,P01793,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01793,P01794,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01604,P01795,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01796,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01797,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01798,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01799,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01800,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01801,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01802,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01803,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01804,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01805,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01806,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01807,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01695,P01809,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01808,P01810,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01809,P01810,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01808,P01811,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01709,P01813,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01812,P01814,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01813,P01814,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01812,P01815,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01808,P01818,Q355B,Q355B,weld / torsion spring,WPS match weaker parent,0,231.1,1.0,1.0
+P01817,P01818,Q355B,Q355B,hinge / torsion spring,WPS match weaker parent,0,231.1,1.0,1.0
+P01816,P01819,Q355B,Q355B,weld / hinge,WPS match weaker parent,0,231.1,1.0,1.0
+P01818,P01819,Q355B,Q355B,torsion spring / hinge,WPS match weaker parent,0,231.1,1.0,1.0
+P01812,P01820,Q355B,Q355B,weld / latch,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01822,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01823,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01822,P01823,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01824,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01793,P01825,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01826,P01827,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01828,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01827,P01828,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01826,P01829,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01793,P01830,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01831,P01832,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01833,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01832,P01833,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01831,P01834,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01793,P01835,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01836,P01837,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01790,P01838,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01837,P01838,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01836,P01839,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01793,P01840,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01841,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01842,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01843,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01844,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P01821,P01845,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00256,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00064,P00257,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00258,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00259,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00080,P00260,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00261,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00256,P00263,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00262,P00263,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00259,P00264,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00256,P00266,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00265,P00266,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00259,P00267,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00256,P00269,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00268,P00269,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00259,P00270,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00256,P00272,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00271,P00272,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00259,P00273,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00065,P00274,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00065,P00275,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00065,P00276,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00277,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00081,P00278,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00279,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00274,P00281,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00280,P00281,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00277,P00282,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00274,P00284,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00283,P00284,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00277,P00285,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00274,P00287,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00286,P00287,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00277,P00288,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00274,P00290,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00289,P00290,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00277,P00291,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00746,P00292,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00746,P00293,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00292,P00295,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00294,P00295,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00293,P00296,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00747,P00297,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00747,P00298,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00297,P00300,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00299,P00300,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00298,P00301,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00745,P00302,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00745,P00303,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00302,P00305,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00304,P00305,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00303,P00306,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00744,P00307,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00744,P00308,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00307,P00310,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00309,P00310,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00308,P00311,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00752,P00312,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00752,P00313,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00312,P00315,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00314,P00315,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00313,P00316,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00071,P00317,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00071,P00318,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00071,P00319,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00320,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00115,P00321,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00322,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00317,P00324,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00323,P00324,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00320,P00325,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00317,P00327,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00326,P00327,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00320,P00328,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00317,P00330,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00329,P00330,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00320,P00331,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00317,P00333,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00332,P00333,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00320,P00334,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00072,P00335,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00072,P00336,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00072,P00337,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00338,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00116,P00339,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00340,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00335,P00342,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00341,P00342,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00338,P00343,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00335,P00345,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00344,P00345,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00338,P00346,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00335,P00348,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00347,P00348,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00338,P00349,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00335,P00351,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00350,P00351,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00338,P00352,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00757,P00353,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00757,P00354,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00353,P00356,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00355,P00356,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00354,P00357,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00758,P00358,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00758,P00359,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00358,P00361,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00360,P00361,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00359,P00362,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00756,P00363,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00756,P00364,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00363,P00366,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00365,P00366,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00364,P00367,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00755,P00368,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00755,P00369,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00368,P00371,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00370,P00371,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00369,P00372,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00763,P00373,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00763,P00374,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00373,P00376,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00375,P00376,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00374,P00377,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00080,P00378,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00080,P00379,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00380,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00381,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00159,P00382,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00383,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00378,P00385,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00384,P00385,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00381,P00386,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00378,P00388,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00387,P00388,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00381,P00389,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00378,P00391,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00390,P00391,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00381,P00392,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00378,P00394,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00393,P00394,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00381,P00395,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00081,P00396,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00081,P00397,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00398,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00399,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00160,P00400,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00401,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00396,P00403,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00402,P00403,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00399,P00404,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00396,P00406,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00405,P00406,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00399,P00407,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00396,P00409,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00408,P00409,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00399,P00410,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00396,P00412,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00411,P00412,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00399,P00413,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00832,P00414,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00832,P00415,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00414,P00417,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00416,P00417,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00415,P00418,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00833,P00419,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00833,P00420,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00419,P00422,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00421,P00422,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00420,P00423,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00831,P00424,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00831,P00425,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00424,P00427,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00426,P00427,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00425,P00428,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00830,P00429,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00830,P00430,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00429,P00432,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00431,P00432,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00430,P00433,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00852,P00434,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00852,P00435,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00434,P00437,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00436,P00437,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00435,P00438,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00115,P00439,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00115,P00440,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00441,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00442,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00174,P00443,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00444,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00439,P00446,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00445,P00446,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00442,P00447,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00439,P00449,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00448,P00449,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00442,P00450,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00439,P00452,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00451,P00452,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00442,P00453,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00439,P00455,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00454,P00455,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00442,P00456,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00116,P00457,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00116,P00458,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00459,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00460,Q355B,Q355B,weld / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00175,P00461,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00462,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00457,P00464,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00463,P00464,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00460,P00465,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00457,P00467,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00466,P00467,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00460,P00468,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00457,P00470,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00469,P00470,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00460,P00471,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00457,P00473,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00472,P00473,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00460,P00474,Q355B,Q355B,M20 / M20,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00864,P00475,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00864,P00476,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00475,P00478,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00477,P00478,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00476,P00479,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00865,P00480,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00865,P00481,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00480,P00483,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00482,P00483,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00481,P00484,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00863,P00485,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00863,P00486,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00485,P00488,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00487,P00488,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00486,P00489,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00862,P00490,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00862,P00491,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00490,P00493,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00492,P00493,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00491,P00494,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00884,P00495,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00884,P00496,Q355B,Q355B,weld / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00495,P00498,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00497,P00498,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00496,P00499,Q355B,Q355B,M10 / M10,Mechanical interface per cut specification. Check bolt group.,0,231.1,1.0,1.0
+P00001,P00006,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00002,P00007,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00008,P00013,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00009,P00014,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00029,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00030,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00032,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00033,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00035,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00036,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00021,P00038,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00022,P00039,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00048,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00041,P00049,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00051,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00041,P00052,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00054,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00041,P00055,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00040,P00057,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00041,P00058,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00064,P00069,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00065,P00070,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00071,P00076,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00072,P00077,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00092,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00093,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00095,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00096,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00098,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00099,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00101,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00102,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00104,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00105,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00107,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00108,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00110,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00111,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00080,P00113,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00081,P00114,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00127,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00128,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00130,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00131,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00133,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00134,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00136,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00137,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00139,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00140,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00142,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00143,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00145,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00146,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00115,P00148,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00116,P00149,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00166,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00167,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00169,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00170,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00159,P00172,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00160,P00173,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00181,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00182,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00184,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00185,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00174,P00187,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00175,P00188,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00201,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00202,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00204,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00205,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00207,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00208,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00193,P00210,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00194,P00211,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00220,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00213,P00221,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00223,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00213,P00224,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00226,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00213,P00227,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00212,P00229,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00213,P00230,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00236,P00241,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00237,P00242,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00243,P00248,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0
+P00244,P00249,Q355B,Q355B,weld / weld,WPS match weaker parent,0,231.1,1.0,1.0

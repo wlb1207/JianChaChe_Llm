@@ -1,0 +1,6 @@
+﻿ledger,arm,trials,turns,returned_slots,surplus,grammar,unknown_action,duplicates,direct_solves,direct_min,direct_max,direct_clashes,direct_verified,trials_with_verified_direct,verified_all_sources,total_charged,engineering_release
+A,A4,24,106,530,19,27,4,11,469,15,20,146,157,18,171,576,False
+A,A3,24,24,288,0,84,0,0,204,0,12,202,1,1,4,576,False
+B,M_None,12,55,275,18,20,0,5,232,15,20,65,75,8,82,288,False
+B,M_Shuffled,12,53,265,10,16,0,8,231,14,20,60,88,9,95,288,False
+B,M_TrueCausalSoft,12,54,270,17,13,2,3,235,15,20,63,95,9,102,288,False

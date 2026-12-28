@@ -1,0 +1,5 @@
+﻿ledger,arm,predictions,abstained,prescreen_positive,unsafe_six_channel,unsafe_full_gate,six_channel_false_passes,full_gate_false_passes,six_channel_false_positive_rate,full_gate_false_positive_rate,full_gate_error_given_positive,solver_calls,engineering_release
+A,A4,576,553,23,304,405,1,1,0.003289473684210526,0.0024691358024691358,0.043478260869565216,576,False
+B,M_None,288,282,6,147,206,0,1,0.0,0.0048543689320388345,0.16666666666666666,288,False
+B,M_Shuffled,288,281,7,138,193,0,1,0.0,0.0051813471502590676,0.14285714285714285,288,False
+B,M_TrueCausalSoft,288,280,8,140,186,0,2,0.0,0.010752688172043012,0.25,288,False

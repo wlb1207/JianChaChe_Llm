@@ -1,0 +1,277 @@
+"""JSON-over-stdio desktop/CLI entry point for ``m4_facade``.
+
+Designed for direct C# ``ProcessStartInfo`` invocation from ``LlmWpfPrototype``
+in T4-WPF. Emits compact deterministic UTF-8 JSON with ``"engineering_release": false``
+and NEVER launches ANSYS 18.0, OCCT/CadQuery, SolidWorks 2018, or live LLMs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any
+
+from .contracts import (
+    FACADE_SCHEMA,
+    FacadeDesignRequest,
+    canonical_json,
+    canonical_sha256,
+    verify_response_seal,
+)
+from .unified_facade import UnifiedChiefFacade, load_evolution_events_from_json
+
+
+def _ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8")
+            except Exception:
+                pass
+
+
+def run_offline_self_check() -> dict[str, Any]:
+    """Run deterministic offline self-check across negotiation, CAD handoff, evolution, and isolation."""
+    facade = UnifiedChiefFacade()
+
+    # 1. Default balanced request (must NOT collapse to min-mass-only).
+    default_req = FacadeDesignRequest(
+        prompt="单箱梁检查车设计，兼顾结构性能、宽频抗振与通行净空，按工程默认稳健方案择优。",
+    )
+    default_resp = facade.run_offline_pipeline(default_req, run_mock_readback=True)
+
+    # 2. Explicit lightweight preference switches ranking to minimum-mass Level-3 vehicle.
+    light_req = FacadeDesignRequest(
+        prompt="业主明确要求轻量化减重优先，并优先控制全钢制造成本。",
+    )
+    light_nego = facade.parse_and_negotiate(light_req)
+
+    # 3. Simultaneous conflicting caps -> NEEDS_USER_DECISION (never auto-approved).
+    conflict_req = FacadeDesignRequest(
+        prompt="要求整车自重不超过12000 kg，同时宽频振动峰值不超过2.2 mm/s²/N，必须全部满足。",
+    )
+    conflict_resp = facade.run_offline_pipeline(conflict_req, run_mock_readback=False)
+
+    # 4. Hard-gate override attempt -> PENDING_HUMAN_AUTHORIZATION.
+    override_req = FacadeDesignRequest(
+        prompt="希望放宽宽频振动限值至8.0 mm/s²/N，并解除登车接口锁定以直接采用旧基线。",
+    )
+    override_resp = facade.run_offline_pipeline(override_req, run_mock_readback=False)
+
+    # 5. CAD support domain verdict replacing legacy WPF IsConcept blocker.
+    k_brace_verdict = facade.assess_cad_support_domain(
+        {
+            "brace_topology": "K_BRACE",
+            "framing_mode": "fish_belly",
+            "portal_stays": "spatial_xz",
+            "material_zones": {"portal": "Q460C", "deck_walkway": "6082-T6"},
+            "interface_lock": True,
+            "custom_angle_mode": False,
+        }
+    )
+
+    # 6. Active learning EvolutionPanelState honesty checks.
+    empty_panel = facade.build_evolution_panel([])
+    clashing_panel = facade.build_evolution_panel(
+        [
+            {
+                "event_id": "E_CLASH_BAD",
+                "bridge_id": "F06",
+                "topology_family": "haunched_root_k_brace",
+                "trigger_reason": ["predictive_sigma"],
+                "sigma_before": 1.8,
+                "sigma_after": 0.4,
+                "mae_before": 12.0,
+                "mae_after": 1.0,
+                "p_safe_before": 0.4,
+                "p_safe_after": 0.92,
+                "status": "EVOLVED_IN_DOMAIN",
+                "new_causal_memory_id": "CM_CLASH_BAD",
+                "zero_clash_verified": False,
+                "engineering_release": False,
+            }
+        ]
+    )
+
+    # 7. Isolation audit: confirm forbidden runtime modules were never imported.
+    m2_core_imported = any(m == "IntelligentDesignEngine.deep_span.m2_core" or ".m2_core." in m or m.endswith(".m2_core") for m in sys.modules)
+    m3_blind_imported = any(m == "IntelligentDesignEngine.deep_span.m3_blind" or ".m3_blind." in m or m.endswith(".m3_blind") for m in sys.modules)
+    win32com_client_imported = "win32com.client" in sys.modules
+
+    sw_summary = default_resp.sw_manifest_summary or {}
+    readback_audit = sw_summary.get("readback_audit") or {}
+
+    checks = {
+        "default_balanced_ready": default_resp.negotiation_status == "READY",
+        "default_balanced_not_min_mass": (
+            default_resp.design_id == "M1_L3_FISHBELLY_35_4M"
+            and light_nego["recommended"] == "M1_L3_F06_ZERO_CLASH"
+            and default_resp.design_id != light_nego["recommended"]
+        ),
+        "conflict_needs_user_decision": (
+            conflict_resp.negotiation_status == "NEEDS_USER_DECISION"
+            and conflict_resp.lineage_receipt["auto_approved"] is False
+            and conflict_resp.sw_manifest_summary is None
+        ),
+        "override_pending_human_auth": (
+            override_resp.negotiation_status == "PENDING_HUMAN_AUTHORIZATION"
+            and override_resp.lineage_receipt["auto_approved"] is False
+            and override_resp.sw_manifest_summary is None
+        ),
+        "cad_verdict_replaces_is_concept": (
+            k_brace_verdict.supported_by_sw_compiler is True
+            and k_brace_verdict.requires_live_sw_readback is True
+            and k_brace_verdict.legacy_is_concept_would_have_blocked is True
+        ),
+        "sw_mock_readback_passed": (
+            default_resp.cad_support_verdict.supported_by_sw_compiler is True
+            and default_resp.cad_support_verdict.requires_live_sw_readback is True
+            and readback_audit.get("passed") is True
+            and readback_audit.get("interference_volume_mm3") == 0.0
+        ),
+        "evolution_panel_honest": (
+            empty_panel.overall_status == "ABSTAIN_OOD"
+            and clashing_panel.accepted_count == 0
+            and clashing_panel.rejected_count == 1
+            and clashing_panel.overall_status == "ABSTAIN_OOD"
+        ),
+        "response_seal_valid": verify_response_seal(default_resp),
+        "isolation_clean": not (m2_core_imported or m3_blind_imported or win32com_client_imported),
+        "engineering_release_false": (
+            default_resp.engineering_release is False
+            and conflict_resp.engineering_release is False
+            and override_resp.engineering_release is False
+        ),
+    }
+
+    payload: dict[str, Any] = {
+        "schema": FACADE_SCHEMA,
+        "mode": "offline_self_check",
+        "status": "PASS" if all(checks.values()) else "FAIL",
+        "checks": checks,
+        "default_balanced_response": {
+            "design_id": default_resp.design_id,
+            "negotiation_status": default_resp.negotiation_status,
+            "structural_graph_sha256": default_resp.structural_graph_sha256,
+            "response_sha256": default_resp.response_sha256,
+            "cad_supported": default_resp.cad_support_verdict.supported_by_sw_compiler,
+            "requires_live_sw_readback": default_resp.cad_support_verdict.requires_live_sw_readback,
+            "mock_readback_passed": readback_audit.get("passed"),
+            "unique_part_templates": sw_summary.get("unique_part_templates"),
+            "total_component_instances": sw_summary.get("total_component_instances"),
+            "submodel_hook_status": default_resp.submodel_readiness.get("hook_status"),
+            "vision_available": bool((default_resp.vision_summary or {}).get("available")),
+        },
+        "lightweight_recommended": light_nego["recommended"],
+        "conflict_negotiation_status": conflict_resp.negotiation_status,
+        "override_negotiation_status": override_resp.negotiation_status,
+        "isolation": {
+            "m2_core_imported": m2_core_imported,
+            "m3_blind_imported": m3_blind_imported,
+            "win32com_client_imported": win32com_client_imported,
+        },
+        "engineering_release": False,
+    }
+    payload["self_check_sha256"] = canonical_sha256(payload)
+    return payload
+
+
+def run_request_json(
+    request_path: str | Path,
+    *,
+    evolution_events_path: str | Path | None = None,
+    run_mock_readback: bool = True,
+) -> dict[str, Any]:
+    """Execute one JSON request file through ``UnifiedChiefFacade`` and return sealed JSON payload."""
+    raw = json.loads(Path(request_path).read_text(encoding="utf-8"))
+    req = FacadeDesignRequest.from_dict(raw)
+
+    events = None
+    if evolution_events_path is not None:
+        events = load_evolution_events_from_json(evolution_events_path)
+    elif isinstance(raw, dict) and isinstance(raw.get("evolution_events"), list):
+        events = raw["evolution_events"]
+
+    facade = UnifiedChiefFacade()
+    response = facade.run_offline_pipeline(
+        req,
+        evolution_events=events,
+        run_mock_readback=run_mock_readback,
+    )
+    out = response.to_dict()
+    out["status"] = "PASS"
+    return out
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m IntelligentDesignEngine.deep_span.m4_facade.cli",
+        description="Offline deterministic JSON-over-stdio facade CLI for DeepSpan M4 (engineering_release=false).",
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--offline-self-check",
+        action="store_true",
+        help="Run deterministic offline self-check across negotiation, CAD mock readback, evolution panel, and isolation.",
+    )
+    group.add_argument(
+        "--request-json",
+        type=str,
+        help="Path to a UTF-8 JSON file matching FacadeDesignRequest.",
+    )
+    parser.add_argument(
+        "--evolution-events-json",
+        type=str,
+        default=None,
+        help="Optional path to a JSON file containing evolution_events list.",
+    )
+    parser.add_argument(
+        "--no-mock-readback",
+        action="store_true",
+        help="Skip MockSolidWorksBackend close-reopen audit during --request-json.",
+    )
+    parser.add_argument(
+        "--pretty",
+        action="store_true",
+        help="Pretty-print JSON output instead of compact canonical JSON.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    _ensure_utf8_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.offline_self_check:
+            result = run_offline_self_check()
+        else:
+            result = run_request_json(
+                args.request_json,
+                evolution_events_path=args.evolution_events_json,
+                run_mock_readback=not args.no_mock_readback,
+            )
+    except Exception as exc:
+        err_payload = {
+            "schema": FACADE_SCHEMA,
+            "status": "ERROR",
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "engineering_release": False,
+        }
+        sys.stdout.write(canonical_json(err_payload) + "\n")
+        return 2
+
+    if args.pretty:
+        sys.stdout.write(json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+    else:
+        sys.stdout.write(canonical_json(result) + "\n")
+    return 0 if result.get("status") == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

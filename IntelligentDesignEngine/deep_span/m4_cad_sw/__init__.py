@@ -1,0 +1,79 @@
+"""M4 SolidWorks 2018 general-assembly compiler & readback audit package.
+
+Pure offline IR compilation (``Level3Graph`` -> ``SwAssemblyManifest``) plus
+late-bound SOLIDWORKS 2018 SP0 STA COM driver and deterministic in-memory
+``MockSolidWorksBackend``.
+
+Hard invariants:
+- ``engineering_release`` is permanently ``False`` across all schemas/audits.
+- All default and validated CAD/export/tmp paths live off ``C:`` drive
+  (defaulting to ``E:\\SolidWorks_CAD_Workspace\\{models,exports,tmp}``).
+- Units are strictly locked to ``MMGS`` (``mm``, ``deg``, ``kg``).
+- Importing this package NEVER instantiates COM or launches SOLIDWORKS.
+"""
+
+from __future__ import annotations
+
+from .com_driver import (
+    MockFaultConfig,
+    MockSolidWorksBackend,
+    SolidWorks2018ComBackend,
+    SolidWorksBackend,
+    build_and_audit_assembly,
+)
+from .compiler import (
+    PreflightError,
+    build_sw_plan,
+    compile_level3_graph_to_sw_ir,
+    serialize_manifest,
+)
+from .schema import (
+    DEFAULT_EXPORTS_DIR,
+    DEFAULT_MODELS_DIR,
+    DEFAULT_TMP_DIR,
+    DEFAULT_WORKSPACE_ROOT,
+    SW_VERSION_TARGET,
+    UNITS_MMGS,
+    VALID_MATE_TYPES,
+    VALID_SECTION_PROFILES,
+    SwAssemblyManifest,
+    SwComponentInstance,
+    SwMateSpec,
+    SwPartSpec,
+    SwReadbackAudit,
+    canonical_bytes,
+    canonical_json,
+    canonical_sha256,
+    is_raw_sw_dimension_name,
+    require_non_c_drive_path,
+)
+
+__all__ = [
+    "DEFAULT_EXPORTS_DIR",
+    "DEFAULT_MODELS_DIR",
+    "DEFAULT_TMP_DIR",
+    "DEFAULT_WORKSPACE_ROOT",
+    "SW_VERSION_TARGET",
+    "UNITS_MMGS",
+    "VALID_MATE_TYPES",
+    "VALID_SECTION_PROFILES",
+    "MockFaultConfig",
+    "MockSolidWorksBackend",
+    "PreflightError",
+    "SolidWorks2018ComBackend",
+    "SolidWorksBackend",
+    "SwAssemblyManifest",
+    "SwComponentInstance",
+    "SwMateSpec",
+    "SwPartSpec",
+    "SwReadbackAudit",
+    "build_and_audit_assembly",
+    "build_sw_plan",
+    "canonical_bytes",
+    "canonical_json",
+    "canonical_sha256",
+    "compile_level3_graph_to_sw_ir",
+    "is_raw_sw_dimension_name",
+    "require_non_c_drive_path",
+    "serialize_manifest",
+]
