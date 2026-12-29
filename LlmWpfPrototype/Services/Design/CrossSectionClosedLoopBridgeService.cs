@@ -13,12 +13,24 @@ public sealed record CrossSectionLayout(double ArmAngleDeg, string BraceTopology
 {
     public const double MeasuredAngle = 31.890791801845708;
     public static CrossSectionLayout Mother { get; } = new(MeasuredAngle, "standard", false);
-    public bool IsConcept => CustomAngleMode || BraceTopology != "standard";
-    public const string CadBlock = "APDL_CONCEPT · 概念倾角或非标准腹杆未进入 cad_verified_domain，不能重建原生 SolidWorks 母型。请恢复母型默认 32° 和 standard 拓扑。";
+    // Retained for saved view bindings. Compiler eligibility comes from the M4 verdict.
+    public bool IsConcept => CustomAngleMode;
+    public bool IsMotherTemplate => !CustomAngleMode && BraceTopology == "standard";
+    public bool NeedsL4 => !CustomAngleMode && !IsMotherTemplate;
+    // Historical APDL files use their own static-only response schema, even for a
+    // brace which the L4 compiler can now build. Never treat them as a modal run.
+    public bool LegacyStaticOnly => !IsMotherTemplate;
+    public const string CadBlock = "APDL_CONCEPT · 连续自定义倾角尚未进入 cad_verified_domain。请恢复锁定倾角，再核验所选腹杆。";
+
+    public Task<Models.CadSupportDomainVerdict> AssessAsync(
+        IReadOnlyDictionary<string, string>? zones = null, CancellationToken ct = default) =>
+        new M4FacadeBridgeService().AssessCadSupportAsync(BraceTopology, CustomAngleMode, materialZones: zones, ct: ct);
 
     public void Validate()
     {
-        if (!Wave2EContract.IsControlledAngle(ArmAngleDeg) || !Wave2EContract.BraceTopologies.Contains(BraceTopology) ||
+        var known = Wave2EContract.BraceTopologies.Contains(BraceTopology) ||
+                    (!CustomAngleMode && BraceTopology is "pratt" or "warren");
+        if (!Wave2EContract.IsControlledAngle(ArmAngleDeg) || !known ||
             (!CustomAngleMode && ArmAngleDeg != MeasuredAngle))
             throw new InvalidDataException("倾角、母型锁定状态或腹杆拓扑不符合受控范围。");
     }
@@ -108,7 +120,11 @@ public sealed record CrossSectionApdlResult(
     double MaxEqErrPct,
     IReadOnlyList<string> Violations,
     string Workdir,
-    string ErrorMessage = "");
+    string ErrorMessage = "")
+{
+    public Models.M4UniversalDesign? L4Design { get; init; }
+    public bool EngineeringRelease => false;
+}
 
 public sealed record CrossSectionCadResult(
     bool Succeeded,
@@ -127,7 +143,12 @@ public sealed record CrossSectionCadResult(
     double? BRepGaugeMm = null,
     double? BRepPlatformYMm = null,
     IReadOnlyList<string>? ModifiedPartNames = null,
-    string StaticClearanceText = "");
+    string StaticClearanceText = "")
+{
+    public Models.M4UniversalDesign? L4Design { get; init; }
+    public Models.M4CadManifest? L4Manifest { get; init; }
+    public bool EngineeringRelease => false;
+}
 
 public sealed record CleanPiGpScalarPrediction(double Mean, double Std, double Ucb95, double Lower95, double Upper95);
 
@@ -270,7 +291,7 @@ public static class CrossSectionClosedLoopBridgeService
     public static string DefaultSwPythonExe => ResolvePath("JC_SW_PYTHON", @"E:\SolidWorks_CAD_Workspace\.venv\Scripts\python.exe");
     public static string DefaultParametricApdlScript => ResolvePath(
         "JC_PARAMETRIC_APDL_SCRIPT",
-        @"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch5_CrossSectionDesign\build_parametric_apdl.py",
+        Path.Combine(AppPaths.RepositoryRoot ?? AppContext.BaseDirectory, "ThesisExperiments", "Ch5_CrossSectionDesign", "build_parametric_apdl.py"),
         Path.Combine("ThesisExperiments", "Ch5_CrossSectionDesign", "build_parametric_apdl.py"));
     public static string DefaultSwGeneratorScript => ResolvePath("JC_SW_GENERATOR_SCRIPT", @"E:\SolidWorks_CAD_Workspace\models\generate_car.py");
     public static string DefaultApdlRunsRoot => Simulation.SolverResultArchive.RunsRoot;
@@ -628,6 +649,14 @@ public static class CrossSectionClosedLoopBridgeService
         return $"\"{runner}\" {stage} --spec \"{file}\" --tag {tag}";
     }
 
+    private static string RequireFrozenHash(string file, byte[] bytes)
+    {
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+        if (!string.Equals(Path.GetFileNameWithoutExtension(file), hash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("冻结文件名与内容摘要不匹配。");
+        return hash;
+    }
+
     // Shared by the live runner and the solver-free, in-memory CLI regression.
     public static string BuildFrozenApdlArguments(string file, string tag, CrossSectionLayout layout,
         bool run, bool modal = false, bool footprint = false)
@@ -639,10 +668,8 @@ public static class CrossSectionClosedLoopBridgeService
         using var doc = JsonDocument.Parse(bytes);
         if (CrossSectionLayout.Read(doc.RootElement) != layout)
             throw new InvalidDataException("当前倾角或拓扑与冻结参数不一致。");
-        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
-        if (!string.Equals(Path.GetFileNameWithoutExtension(file), hash, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("冻结文件名与内容摘要不匹配。");
-        var flags = layout.IsConcept ? "" : " --figures" + (modal ? " --modal" : "") + (footprint ? " --footprint" : "");
+        var hash = RequireFrozenHash(file, bytes);
+        var flags = layout.LegacyStaticOnly ? "" : " --figures" + (modal ? " --modal" : "") + (footprint ? " --footprint" : "");
         return $"\"{DefaultParametricApdlScript}\" --spec \"{file}\" --tag {tag} --request-sha256 {hash} " +
             $"--arm-angle-deg {layout.ArmAngleDeg.ToString("R", CultureInfo.InvariantCulture)} --brace-topology {layout.BraceTopology}" +
             (layout.CustomAngleMode ? " --custom-angle" : "") + flags + (run ? " --run" : "");
@@ -665,13 +692,6 @@ public static class CrossSectionClosedLoopBridgeService
         CancellationToken ct = default,
         string? designFile = null, bool footprint = false, CrossSectionLayout? layout = null)
     {
-        if (!IsApdlTopologySupported(n1, n2))
-            return FailedApdl(n1, n2, $"MAPPING_REVIEW_REQUIRED · ({n1},{n2}) 的 APDL 节数映射待复核。");
-        if (!File.Exists(DefaultParametricApdlScript))
-        {
-            return FailedApdl(n1, n2, $"未找到参数化 APDL 生成脚本：{DefaultParametricApdlScript}");
-        }
-
         var pyExe = File.Exists(DefaultAnsysPythonExe) ? DefaultAnsysPythonExe : "python";
         var tag = $"wpf_apdl_{n1}_{n2}_{Guid.NewGuid():N}";
         var workdir = Path.Combine(DefaultApdlRunsRoot, tag);
@@ -688,15 +708,30 @@ public static class CrossSectionClosedLoopBridgeService
             return FailedApdl(n1, n2, "倾角与拓扑必须和桥梁参数一起冻结。");
         if (designFile is not null)
         {
-            using var frozen = JsonDocument.Parse(File.ReadAllBytes(designFile));
+            var bytes = File.ReadAllBytes(designFile);
+            using var frozen = JsonDocument.Parse(bytes);
             var data = frozen.RootElement;
             if (data.GetProperty("n1").GetInt32() != n1 || data.GetProperty("n2").GetInt32() != n2)
                 return FailedApdl(n1, n2, "冻结节数与当前选择不一致。");
             if (layout is not null || data.TryGetProperty("custom_angle_mode", out _))
             {
                 layout ??= CrossSectionLayout.Read(data);
+                if (layout.NeedsL4)
+                {
+                    if (CrossSectionLayout.Read(data) != layout)
+                        return FailedApdl(n1, n2, "当前倾角或拓扑与冻结参数不一致。");
+                    RequireFrozenHash(designFile, bytes);
+                    var request = M4SectionAdapter.FromFrozen(data, layout);
+                    var service = new M4FacadeBridgeService();
+                    var analysis = await service.DesignUniversalAsync(request, ct);
+                    var note = analysis.Ready ? "L4 逐工况校核完成，未执行传统 APDL。"
+                        : analysis.CadSupportDomain.SupportedBySwCompiler ? "L4 逐工况或制造校核未通过。"
+                        : analysis.CadSupportDomain.Explanation;
+                    onProgress?.Invoke(note);
+                    return FailedApdl(n1, n2, note) with { L4Design = analysis };
+                }
                 args = BuildFrozenApdlArguments(designFile, tag, layout, run: true, modal: runModal, footprint: footprint);
-                if (layout.IsConcept) workdir = Path.Combine(DefaultApdlRunsRoot, "wave4b_ui_concept", tag);
+                if (layout.LegacyStaticOnly) workdir = Path.Combine(DefaultApdlRunsRoot, "wave4b_ui_concept", tag);
             }
             else
             {
@@ -705,7 +740,15 @@ public static class CrossSectionClosedLoopBridgeService
                 args = JointArguments("apdl", designFile, tag) + modalFlag + " --figures" + (footprint ? " --footprint" : "");
             }
         }
-        var concept = layout?.IsConcept == true;
+        // Only the legacy solver needs a macro and a calibrated bay-count mapping.
+        if (!IsApdlTopologySupported(n1, n2))
+            return FailedApdl(n1, n2, $"MAPPING_REVIEW_REQUIRED · ({n1},{n2}) 的 APDL 节数映射待复核。");
+        if (!File.Exists(DefaultParametricApdlScript))
+        {
+            return FailedApdl(n1, n2, $"未找到参数化 APDL 生成脚本：{DefaultParametricApdlScript}");
+        }
+
+        var concept = layout?.LegacyStaticOnly == true;
         onProgress?.Invoke($"正在调用 ANSYS 18.0 实算 ({n1},{n2}) {upperB:0}×{upperH:0}×{upperT:0} / 腹杆 {webT:0}mm @ {liveKn:0.##} kN ...");
         var (exitCode, stdout, stderr) = await RunProcessAsync(pyExe, args, ct);
         var auditFile = Path.Combine(workdir, concept ? "wpf_result.json" : "apdl_audit.json");
@@ -788,9 +831,35 @@ public static class CrossSectionClosedLoopBridgeService
         {
             try
             {
-                using var frozen = JsonDocument.Parse(File.ReadAllBytes(designFile));
-                if (CrossSectionLayout.Read(frozen.RootElement).IsConcept)
-                    return new(false, n1, n2, "", 0, 0, -1, 0, "", CrossSectionLayout.CadBlock);
+                var bytes = File.ReadAllBytes(designFile);
+                using var frozen = JsonDocument.Parse(bytes);
+                var data = frozen.RootElement;
+                var layout = CrossSectionLayout.Read(data);
+                if (!layout.IsMotherTemplate)
+                {
+                    RequireFrozenHash(designFile, bytes);
+                    if (data.GetProperty("n1").GetInt32() != n1 || data.GetProperty("n2").GetInt32() != n2)
+                        throw new InvalidDataException("冻结节数与当前选择不一致。");
+                    var verdict = await layout.AssessAsync(M4SectionAdapter.FrozenZones(data), ct);
+                    if (!verdict.SupportedBySwCompiler)
+                        return new(false, n1, n2, "", 0, 0, -1, 0, "",
+                            layout.CustomAngleMode ? CrossSectionLayout.CadBlock : verdict.Explanation);
+                    // A native mother-model result would misrepresent a generated Level-3 assembly.
+                    // Compile a new IR from the actual bridge and return its distinct evidence instead.
+                    var request = M4SectionAdapter.FromFrozen(frozen.RootElement, layout);
+                    var service = new M4FacadeBridgeService();
+                    var analysis = await service.DesignUniversalAsync(request, ct);
+                    if (!analysis.Ready)
+                        return new CrossSectionCadResult(false, n1, n2, "", 0, 0, -1, 0, "",
+                            analysis.CadSupportDomain.SupportedBySwCompiler
+                                ? "L4 逐工况或制造校核未通过。" : analysis.CadSupportDomain.Explanation)
+                            { L4Design = analysis };
+                    var irFolder = Path.Combine(AppPaths.UserWorkspace, "L4", "cad-" + Guid.NewGuid().ToString("N"));
+                    var ir = await service.CadManifestAsync(analysis, irFolder, ct);
+                    return new CrossSectionCadResult(false, n1, n2, irFolder, 0, ir.Summary.MassKg, 0, 0, "",
+                        AcceptanceStatusText: "L4 清单编译完成，未执行原生重建。engineering_release: false")
+                        { L4Design = analysis, L4Manifest = ir };
+                }
             }
             catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or
                 InvalidOperationException or FormatException or KeyNotFoundException or UnauthorizedAccessException)
@@ -1415,7 +1484,7 @@ public static class CrossSectionClosedLoopBridgeService
         {
             var p = ResolvePath(
                 "JC_JT1430_KB_PATH",
-                @"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\KnowledgeBase\JT_T_1430_2022\jt_t_1430_key_rules.json",
+                Path.Combine(AppContext.BaseDirectory, "KnowledgeBase", "JT_T_1430_2022", "jt_t_1430_key_rules.json"),
                 Path.Combine("KnowledgeBase", "JT_T_1430_2022", "jt_t_1430_key_rules.json"));
             if (File.Exists(p))
             {

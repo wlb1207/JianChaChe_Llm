@@ -70,7 +70,7 @@
                                     <Setter Property="Background" Value="#E1F1FF" />
                                     <Setter Property="TextElement.Foreground" Value="#075985" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CsFrozenLayout.IsConcept}" Value="True">
+                                        <DataTrigger Binding="{Binding CsFrozenLayout.CustomAngleMode}" Value="True">
                                             <Setter Property="Background" Value="#FFF0CE" />
                                             <Setter Property="TextElement.Foreground" Value="#92400E" />
                                         </DataTrigger>

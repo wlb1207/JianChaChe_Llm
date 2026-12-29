@@ -1,0 +1,220 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace LlmWpfPrototype.Models;
+
+public sealed record M4DesignRequest(double SpanM, int RailCount)
+{
+    public string Name { get; init; } = "桥梁检查车";
+    public string Section { get; init; } = "box";
+    public string? DxfPath { get; init; }
+    public double[][]? Polyline { get; init; }
+    public double[][][]? Obstacles { get; init; }
+    public double[]? RailSeatsMm { get; init; }
+    public JsonElement? Envelope { get; init; }
+    public IReadOnlyDictionary<string, double>? Weights { get; init; }
+    public string? SteeringText { get; init; }
+    public string? SurrogateEventsPath { get; init; }
+    public string? BraceTopology { get; init; }
+    public string? FramingMode { get; init; }
+    public string? PortalStays { get; init; }
+    public IReadOnlyDictionary<string, string>? MaterialZones { get; init; }
+    public bool CustomAngleMode { get; init; }
+    public double RatedKn { get; init; } = 15;
+    public double? OperatingLoadKn { get; init; }
+    public double WindPa { get; init; } = 200;
+    public double ParkPa { get; init; } = 800;
+    public double WheelLimitKn { get; init; } = 38;
+    public double SlopePct { get; init; }
+    public bool InterfaceLock => true;
+    [JsonPropertyName("engineering_release")] public bool EngineeringRelease => false;
+}
+
+public abstract record M4Response
+{
+    [JsonRequired, JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease
+    {
+        get => false;
+        init { if (value) throw new JsonException("研究级记录不允许工程放行。"); }
+    }
+    // The original JSON, including numbers and unknown future fields, must survive a round trip.
+    [JsonIgnore] public JsonElement Raw { get; internal set; }
+}
+
+public sealed record CadSupportDomainVerdict : M4Response
+{
+    public required bool SupportedBySwCompiler { get; init; }
+    public required bool RequiresLiveSwReadback { get; init; }
+    public required string Reason { get; init; }
+    public required string FramingMode { get; init; }
+    public required string PortalStays { get; init; }
+    public required Dictionary<string, string> WebTopology { get; init; }
+    public required Dictionary<string, string> MaterialZones { get; init; }
+    public required string[] UnsupportedFeatures { get; init; }
+    public string? StructuralGraphSha256 { get; init; }
+    [JsonIgnore] public string Explanation => SupportedBySwCompiler
+        ? "支持编译 CAD 清单，原生装配仍须关闭重开回读。"
+        : UnsupportedFeatures.Any(s => s.StartsWith("custom_angle_mode:", StringComparison.Ordinal))
+            ? "连续自定义倾角尚无受控节点映射。请恢复锁定倾角后再编译 CAD 或导出。"
+            : "当前编译器不支持 " + Services.ResearchScope.NeutralText(string.Join("、", UnsupportedFeatures));
+}
+
+public sealed record M4SectionPreview(JsonElement Envelope, string Svg,
+    IReadOnlyDictionary<string, string>? Paths) : M4Response;
+
+public sealed record M4TelemetryPoint(string EventId, double Before, double After);
+public sealed record EvolutionPanelState : M4Response
+{
+    public required string OverallStatus { get; init; }
+    public required string Source { get; init; }
+    public required string EventsSha256 { get; init; }
+    public required int AcceptedCount { get; init; }
+    public required int RejectedCount { get; init; }
+    public double? MeanSigmaBefore { get; init; }
+    public double? MeanSigmaAfter { get; init; }
+    public double? MeanSigmaReductionPct { get; init; }
+    public double? MeanMaeBefore { get; init; }
+    public double? MeanMaeAfter { get; init; }
+    public double? MeanMaeReductionPct { get; init; }
+    public required M4TelemetryPoint[] HeldoutMaeCurve { get; init; }
+    public required M4TelemetryPoint[] SigmaCurve { get; init; }
+}
+
+public sealed record SteeringDiffCard : M4Response
+{
+    public required string DecisionStatus { get; init; }
+    public string? SelectedDesignId { get; init; }
+    public required string BaselineDesignId { get; init; }
+    public required int EvaluatedCandidateCount { get; init; }
+    public required int CompliantCandidateCount { get; init; }
+    public required string[] ChangedZones { get; init; }
+    public required string[] PreservedLockedZones { get; init; }
+    public required Dictionary<string, double> MetricDeltas { get; init; }
+    public required Dictionary<string, string[]> RejectedCandidateReasons { get; init; }
+    public required Dictionary<string, double> ObjectiveWeights { get; init; }
+    public required JsonElement[] Conflicts { get; init; }
+    public required JsonElement ZoneDiff { get; init; }
+}
+
+public sealed record M4Screen(string Action, double PSafe, double NormalizedSigma, int BankSize) : M4Response;
+public sealed record M4ReactionCase(string Label, string Boundary, double SettlementMm,
+    double[] RailKn, double[] SeatKn, string? OverturningGroup, double? OverturningFactor,
+    double MaxResidualErrorKn);
+
+public sealed record M4ReactionGate(bool Passed, int States, Dictionary<string, double> Values,
+    Dictionary<string, double> Limits, M4ReactionCase[] Cases, int RailCount,
+    bool EquilibriumChecked, double MaxResidualErrorKn) : M4Response
+{
+    // Fail closed even if a damaged transport retains a true aggregate flag.
+    [JsonIgnore] public bool Complete
+    {
+        get
+        {
+            if (!Passed || !EquilibriumChecked || RailCount is < 2 or > 4 || States < 1 ||
+                Cases is null || Cases.Length != States || MaxResidualErrorKn is < 0 or > 1e-5 ||
+                Limits is null || Values is null) return false;
+            var labels = new HashSet<string>(StringComparer.Ordinal);
+            var counts = new Dictionary<double, int>();
+            var largestResidual = 0.0;
+            var minima = new Dictionary<string, double>
+            {
+                ["rail_kn"] = double.PositiveInfinity, ["seat_kn"] = double.PositiveInfinity,
+                ["k_nom"] = double.PositiveInfinity, ["k_105"] = double.PositiveInfinity,
+                ["k_park"] = double.PositiveInfinity
+            };
+            foreach (var row in Cases)
+            {
+                if (row is null || string.IsNullOrEmpty(row.Label) || !labels.Add(row.Label) ||
+                    row.RailKn?.Length != RailCount || row.SeatKn?.Length != 2 * RailCount ||
+                    row.MaxResidualErrorKn < 0 || row.MaxResidualErrorKn > MaxResidualErrorKn)
+                    return false;
+                if (row.SettlementMm is not (0 or -0.4 or 0.4) || row.Boundary is not ("walking" or "braking") ||
+                    !double.IsFinite(row.MaxResidualErrorKn)) return false;
+                counts[row.SettlementMm] = counts.GetValueOrDefault(row.SettlementMm) + 1;
+                largestResidual = Math.Max(largestResidual, row.MaxResidualErrorKn);
+                for (var i = 0; i < RailCount; i++)
+                {
+                    var left = row.SeatKn[2 * i];
+                    var right = row.SeatKn[2 * i + 1];
+                    var rail = row.RailKn[i];
+                    if (!(left > 0 && right > 0 && rail >= 6 && Math.Abs(rail - left - right) <= 1e-6))
+                        return false;
+                    minima["rail_kn"] = Math.Min(minima["rail_kn"], rail);
+                    minima["seat_kn"] = Math.Min(minima["seat_kn"], Math.Min(left, right));
+                }
+                if (row.OverturningGroup is not { } group) continue;
+                if (group is not ("k_nom" or "k_105" or "k_park") ||
+                    row.OverturningFactor is not double factor || !Limits.TryGetValue(group, out var limit) ||
+                    !double.IsFinite(factor) || !(limit >= (group == "k_park" ? 1.25 : 1.5)) ||
+                    factor < limit) return false;
+                minima[group] = Math.Min(minima[group], factor);
+            }
+            return counts.Count == 3 && counts.Values.All(count => count * 3 == States) &&
+                largestResidual == MaxResidualErrorKn && Limits.GetValueOrDefault("rail_kn") == 6 &&
+                Limits.TryGetValue("seat_kn", out var seatLimit) && seatLimit == 0 && minima.All(kv =>
+                Values.TryGetValue(kv.Key, out var value) && Math.Abs(kv.Value - value) <= 1e-5);
+        }
+    }
+}
+public sealed record M4Candidate(string DesignId, bool HardGatesPassed,
+    Dictionary<string, double?> Metrics, string[] Failures, M4Screen SurrogateScreen,
+    M4ReactionGate ReactionGate, JsonElement Zones, Dictionary<string, bool> HardGates) : M4Response
+{
+    [JsonIgnore] public bool Verified => HardGatesPassed && Failures is { Length: 0 } &&
+        HardGates is { Count: > 0 } && HardGates.Values.All(passed => passed) &&
+        HardGates.ContainsKey("reactions_and_overturning") && HardGates.ContainsKey("full_physics") &&
+        HardGates.ContainsKey("signed_buckling") && HardGates.ContainsKey("broadband") &&
+        HardGates.ContainsKey("cad_preflight") && HardGates.ContainsKey("dfm") &&
+        HardGates.ContainsKey("zero_clash") && HardGates.ContainsKey("strength") &&
+        HardGates.ContainsKey("solver_converged") && ReactionGate is { Complete: true } &&
+        Metrics.GetValueOrDefault("states") == ReactionGate.States;
+}
+
+public sealed record M4UniversalDesign : M4Response
+{
+    public required string DecisionStatus { get; init; }
+    public required string ResponseSha256 { get; init; }
+    public required CadSupportDomainVerdict CadSupportDomain { get; init; }
+    public required EvolutionPanelState EvolutionPanel { get; init; }
+    public required M4Candidate[] Candidates { get; init; }
+    public required JsonElement[] CompilationFailures { get; init; }
+    public required JsonElement Envelope { get; init; }
+    public string? SelectedDesignId { get; init; }
+    public M4Candidate? Selected { get; init; }
+    public M4ReactionGate? ReactionGate { get; init; }
+    public M4Screen? SurrogateScreen { get; init; }
+    public SteeringDiffCard? SteeringDiffCard { get; init; }
+    public JsonElement? Provenance { get; init; }
+    public string? Reason { get; init; }
+    public string? StructuralGraphSha256 { get; init; }
+    public string? GeometrySha256 { get; init; }
+    public string? PhysicsSha256 { get; init; }
+    public string? EvidenceSha256 { get; init; }
+    [JsonIgnore] public bool Ready => DecisionStatus == "READY" &&
+        CadSupportDomain.SupportedBySwCompiler && Selected is { Verified: true } &&
+        SelectedDesignId == Selected.DesignId && ReactionGate is { Complete: true } gate &&
+        gate.States == Selected.ReactionGate.States && gate.RailCount == Selected.ReactionGate.RailCount &&
+        SurrogateScreen is { BankSize: > 0 } && Selected.SurrogateScreen == SurrogateScreen &&
+        Candidates.Any(c => c.DesignId == SelectedDesignId && c.Verified) &&
+        Envelope.TryGetProperty("rails", out var rails) && rails.GetInt32() == gate.RailCount &&
+        Matches("structural_graph_sha256", StructuralGraphSha256) && Matches("geometry_sha256", GeometrySha256) &&
+        Matches("physics_sha256", PhysicsSha256) && Matches("evidence_sha256", EvidenceSha256);
+
+    private bool Matches(string key, string? hash) => hash is { Length: 64 } && hash.All(Uri.IsHexDigit) &&
+        Provenance is { ValueKind: JsonValueKind.Object } p && p.TryGetProperty(key, out var field) &&
+        field.GetString() == hash;
+}
+
+public sealed record M4SteeringResult(SteeringDiffCard SteeringDiffCard,
+    JsonElement FacadeRequestPatch, M4UniversalDesign Design) : M4Response;
+public sealed record M4ReplayVerdict(bool Verified, bool ProvenanceChainValid, bool ManifestSealValid,
+    bool NonReleaseValid, int FilesChecked, int FilesValid, string[] Errors) : M4Response;
+public sealed record M4DeliveryBundle(string DesignId, int BomLines, Dictionary<string, string> Paths,
+    M4ReplayVerdict Replay) : M4Response;
+public sealed record M4CadSummary(int UniqueParts, int Instances, double MassKg,
+    string ManifestSha256, bool RequiresLiveSwReadback) : M4Response;
+public sealed record M4CadManifest(M4CadSummary Summary, CadSupportDomainVerdict CadSupportDomain,
+    Dictionary<string, string> Paths) : M4Response;
+public sealed record M4JointExtraction(string Element, bool AnalysisRun, JsonElement[] Joints,
+    Dictionary<string, string> Paths) : M4Response;

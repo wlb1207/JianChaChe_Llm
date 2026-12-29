@@ -385,6 +385,7 @@ FodyWeavers.xsd
 
 # 不上传自定义编译验证输出目录
 **/build_verify*/
+**/.build_out/
 
 # 本地 API 密钥文件（严禁提交）
 .env

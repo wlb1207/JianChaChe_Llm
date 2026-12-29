@@ -9,8 +9,63 @@ from statistics import median
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 from .ledger import RUN,DOC,VISION,NLP,ll,require,smoke,freeze
 from . import adversarial_nlp as nlp, norm_retrieval_bench as norm, true_negotiation as nego
-from ..m2_vision import drawing_conflict as drawing,visual_critic as critic
-from ..m2_vision.renderer_3d import NAMES,verify_mechanics
+from ..m2_vision import renderer_3d as renderer
+
+# T2 replaced A3's renderer and removed its drawing/critic APIs. A3's seal
+# covers the verifier itself AND the exact source set. Import the original
+# cohort privately, never regenerate a seal with current T2 code.
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def _import_a3():
+    import importlib
+    import sys
+    from types import ModuleType
+
+    sealed = ll.strict_loads((DOC / "deep_span_m2_vision_m3_nlp_evidence.json").read_text("utf8"))
+    seal = sealed.pop("seal")
+    require(ll.digest(sealed) == seal == "f6bcbabaaecde9718e722c123bfad1dcdb2319809a714b77506dc1150be803c2",
+            "A3 evidence seal drift")
+    roots = []
+    if os.environ.get("JC_A3_FROZEN_ROOT"):
+        roots.append(Path(os.environ["JC_A3_FROZEN_ROOT"]))
+    else:
+        # Read only worktree location markers. No version-control subprocess.
+        for marker in (DOC.parent / ".git/worktrees").glob("*/gitdir"):
+            roots.append(Path(marker.read_text("utf8").strip()).parent)
+    for root in roots:
+        sources = sealed["source_lf_sha256"]
+        if not all((root / name).is_file() and ll.sha((root / name).read_bytes().replace(b"\r\n", b"\n")) == sha
+                   for name, sha in sources.items()):
+            continue
+        if not all((root / name).is_file() and ll.sha((root / name).read_bytes()) == sha
+                   for name, sha in sealed["artifact_sha256"].items()):
+            continue
+        prefix = "IntelligentDesignEngine._a3_replay"
+        package = ModuleType(prefix)
+        package.__path__ = [str(root / "IntelligentDesignEngine/deep_span")]
+        sys.modules[prefix] = package
+        for name in ("elevation_v1", "elevation_v1.mechanistic_diagnosis", "elevation_v1.free_repair_agent",
+                     "step2_intel", "step2_intel.coop_chief_engine", "step2_intel.bridge_suite_22"):
+            sys.modules[prefix + "." + name] = importlib.import_module("IntelligentDesignEngine.deep_span." + name)
+        previous = sys.dont_write_bytecode
+        try:
+            sys.dont_write_bytecode = True
+            ledger = importlib.import_module(prefix + ".m3_nlp_nego.ledger")
+            ledger.DOC = root / "docs"
+            ledger.NLP, ledger.VISION = ledger.DOC / "m3_nlp_nego", ledger.DOC / "m2_vision"
+            return importlib.import_module(prefix + ".m3_nlp_nego.run_a3_verify")
+        finally:
+            sys.dont_write_bytecode = previous
+    raise FileNotFoundError("Set JC_A3_FROZEN_ROOT to the original sealed A3 source and evidence checkout")
+
+
+# Keep the T2 renderer available to current consumers. The old frame IDs are
+# data only, and must match T2's SPECS. No replacement of rendering functions.
+NAMES = tuple(spec.code for spec in renderer.SPECS)
+renderer.NAMES = NAMES
+
 
 EVIDENCE=DOC/"deep_span_m2_vision_m3_nlp_evidence.json"
 REPORT=DOC/"deep_span_m2_vision_m3_nlp_report.md"
@@ -21,7 +76,7 @@ def files():
         for j in range(len(turns)):
             yield f"{key}_{j+1}"
     yield from ["smoke","D03_focus","B04","B05","geometry"]
-    yield from [c[0][:3] for c in drawing.CASES]
+    yield from [c[0][:3] for c in _import_a3().drawing.CASES]
     yield from [n.split("_")[0] for n in NAMES]
     yield from ["blind"+str(j) for j in range(1,6)]
 
@@ -65,25 +120,9 @@ def inventory():
 
 
 def collect(repeat=True):
-    probe=smoke()
-    drawings=drawing.run()
-    visual=critic.evaluate()
-    contracts=nlp.evaluate()
-    rules=norm.evaluate()
-    negotiations=nego.evaluate(repeat=repeat)
-    index,bundle=inventory()
-    require(len(drawings)==6 and len(visual["rows"])==5 and len(contracts["rows"])==16
-            and len(rules["rows"])==16 and len(negotiations["contracts"])==2,"cohort size")
-    annotations={r["case"]:r.pop("vector") for r in drawings}
-    modules=Path(__file__).resolve().parents[1]
-    sources=[p for root in ("m2_vision","m3_nlp_nego") for p in (modules/root).glob("*.py")]
-    hashes={p.relative_to(DOC.parent).as_posix():ll.sha(p.read_bytes().replace(b"\r\n",b"\n")) for p in sources}
-    result=dict(engineering_release=False,model=ll.MODEL,vision_mode=probe["vision_mode"],source_lf_sha256=hashes,
-        smoke=probe,drawings=drawings,visual=visual,nlp=contracts,norm=rules,negotiation=negotiations,
-        transport=index,external_root=str(RUN))
-    public={VISION/"annotations.json":ll.encode(annotations),NLP/"public_receipts.zip":bundle}
-    result["artifact_sha256"]={p.relative_to(DOC.parent).as_posix():ll.sha(data) for p,data in public.items()}
-    return result,public
+    archive = _import_a3()
+    require(tuple(archive.NAMES) == NAMES, "A3 and T2 frame ID mismatch")
+    return archive.collect(repeat=repeat)
 
 
 def publish(result,public):
@@ -108,8 +147,12 @@ def main():
     args=parser.parse_args()
     if args.full:
         nego.reproduce()
-    verify_mechanics()
+    archive = _import_a3()
+    archive.verify_mechanics()
     data,public=collect()
+    # Existing archive only. No new files or replacement receipts.
+    require(all(path.read_bytes() == blob for path, blob in public.items()), "A3 artifact drift")
+    require(REPORT.read_bytes() == report(data), "A3 report drift")
     seal=publish(data,public)
     print("PASS",data["transport"]["count"],data["transport"]["tokens"],seal)
 

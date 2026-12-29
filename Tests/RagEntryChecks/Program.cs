@@ -18,8 +18,21 @@ using LlmWpfPrototype.Services.Simulation;
 using LlmWpfPrototype.ViewModels;
 
 Console.OutputEncoding = Encoding.UTF8;
+AppPaths.InitializeProcessStorage(testHost: true);
 Require(Path.TrimEndingDirectorySeparator(AppPaths.BaseDirectory) == Path.TrimEndingDirectorySeparator(AppPaths.ProjectRoot),
     "Use a separate test output outside the application source tree.");
+
+if (args is ["--render-m4", var renderRoot, var inputDxf, ..])
+{
+    M4RenderChecks.Run(renderRoot, inputDxf, !args.Contains("--preview-only"));
+    return;
+}
+
+if (args.Contains("--m4-facade-e2e"))
+{
+    await M4FacadeChecks.RunAsync(full: true);
+    return;
+}
 
 var lhsDoeIdx = Array.IndexOf(args, "--run-lhs-doe");
 if (lhsDoeIdx >= 0)
@@ -32,7 +45,7 @@ if (lhsDoeIdx >= 0)
 
     var db = EngineeringDatabaseService.Default;
     Console.WriteLine($"[LHS-DOE] Starting unattended batch sampling: count={sampleCount}, seed={seed}, db={db.DatabasePath}");
-    var protectedRoots = new[] { @"E:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型" };
+    var protectedRoots = new[] { Path.Combine(AppPaths.RepositoryRoot!, @"不伸缩单层检查车\Solidworks模型\初始模型") };
     var lhsRes = await LhsDoeBatchSamplerService.RunBatchAsync(
         db,
         sampleCount,
@@ -49,7 +62,7 @@ if (args.Contains("--live-sw-material-sync", StringComparer.Ordinal))
 {
     var liveOpts = WorkspacePathResolver.ResolveWorkspaceOptions(new SolidWorksWorkspaceOptions
     {
-        InitialModelFolder = @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型",
+        InitialModelFolder = Path.Combine(AppPaths.RepositoryRoot!, @"不伸缩单层检查车\Solidworks模型\初始模型"),
         WorkingModelFolder = Path.Combine(@"E:\SolidWorks_CAD_Workspace\tmp", $"sw_mat_live_{DateTime.Now:yyyyMMdd_HHmmss}"),
         AssemblyFileName = @"总装配\总装配体.SLDASM"
     });
@@ -346,7 +359,7 @@ if (args.Contains("--run-task4-live-e2e", StringComparer.Ordinal))
     var idx = Array.IndexOf(args, "--run-task4-live-e2e");
     var outRoot = idx >= 0 && idx + 1 < args.Length && !args[idx + 1].StartsWith("--", StringComparison.Ordinal)
         ? Path.GetFullPath(args[idx + 1])
-        : Path.Combine(Path.GetTempPath(), "sanliu_task4_live_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+        : Path.Combine(Path.GetTempPath(), "bridge_task4_live_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
     Directory.CreateDirectory(outRoot);
 
     var storeDir = Path.Combine(outRoot, "store");
@@ -499,7 +512,7 @@ if (args.Contains("--run-fatigue-live-verify", StringComparer.Ordinal))
         ("live_al6061_e4", "6061-T6 铝桁架 + Q355B 钢门架 + 5052-H32 铝走道板（异质双标疲劳实算）", al6061State.ToParameterTarget())
     };
 
-    var protectedLivePaths = new[] { @"E:\智能检查车项目", @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型" };
+    var protectedLivePaths = new[] { @"E:\智能检查车项目", Path.Combine(AppPaths.RepositoryRoot!, @"不伸缩单层检查车\Solidworks模型\初始模型") };
     var summaryBuilder = new StringBuilder();
     summaryBuilder.AppendLine("=== LIVE ANSYS 18.0 DUAL-CASE 8-CORNER FATIGUE VERIFICATION ===");
     summaryBuilder.AppendLine($"RunRoot: {eRunRoot}");
@@ -2295,7 +2308,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     // SanitizeLogText must keep last 3 path segments without drive letter and MUST NOT corrupt normal Chinese prose mentioning .SLDASM
     var sanitizeLogMethod = typeof(MainViewModel).GetMethod("SanitizeLogText", BindingFlags.Instance | BindingFlags.NonPublic)!;
     var sanitizedErrLine = (string)sanitizeLogMethod.Invoke(vm3,
-        new object?[] { @"打开 SolidWorks 装配体失败。装配引用既不在工作副本也不在初始模型目录：E:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\项目工作区\proj-20261126-211855-71a0ce\桁架2\桁架2(3-3).SLDASM (0x80131509)" })!;
+        new object?[] { @"打开 SolidWorks 装配体失败。装配引用既不在工作副本也不在初始模型目录：E:\反力架\反力架\试验目录甲\不伸缩单层检查车\Solidworks模型\项目工作区\proj-20261126-211855-71a0ce\桁架2\桁架2(3-3).SLDASM (0x80131509)" })!;
     Require(!sanitizedErrLine.Contains("E:\\", StringComparison.OrdinalIgnoreCase) &&
         sanitizedErrLine.Contains(@"<redacted-path>\proj-20261126-211855-71a0ce\桁架2\桁架2(3-3).SLDASM", StringComparison.Ordinal) &&
         sanitizedErrLine.Contains("(0x80131509)", StringComparison.Ordinal),
@@ -2688,11 +2701,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 //   - WorkspacePathResolver discovers portable bundled <App>\Models\初始模型 on any arbitrary drive/folder
 // =========================================================================
 {
-    var repoConfigDir = Path.GetFullPath(Path.Combine(
-        Path.GetDirectoryName(typeof(Program).Assembly.Location) is not null &&
-        Directory.Exists(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "LlmWpfPrototype", "Config")))
-            ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "LlmWpfPrototype", "Config"))
-            : @"e:\反力架\反力架\三六重工v2\LlmWpfPrototype\Config"));
+    var repoConfigDir = Path.Combine(AppPaths.RepositoryRoot!, "LlmWpfPrototype", "Config");
     var rawAppSettingsText = File.ReadAllText(Path.Combine(repoConfigDir, "appsettings.json"));
     Require(!rawAppSettingsText.Contains("api.kgnas.top", StringComparison.OrdinalIgnoreCase) &&
         !rawAppSettingsText.Contains("gpt-6.1-sol", StringComparison.OrdinalIgnoreCase) &&
@@ -2777,10 +2786,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             discoveredPortable.EndsWith(Path.Combine("Models", "初始模型"), StringComparison.OrdinalIgnoreCase),
             "WorkspacePathResolver failed to discover bundled portable Models\\初始模型 folder.");
 
-        // Out-of-tree build output simulation: <SubRoot>\构建输出\AppBin\Debug\net8.0-windows -> sibling <SubRoot>\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型
+        // Out-of-tree build output simulation: <SubRoot>\构建输出\AppBin\Debug\net8.0-windows -> sibling <SubRoot>\反力架\试验目录甲\不伸缩单层检查车\Solidworks模型\初始模型
         var outOfTreeRoot = Path.Combine(wrapperTestDir, "OutOfTreeTest");
         var outOfTreeBin = Path.Combine(outOfTreeRoot, "构建输出", "LlmWpfPrototype_bin", "Debug", "net8.0-windows");
-        var siblingInitial = Path.Combine(outOfTreeRoot, "反力架", "三六重工v2", "不伸缩单层检查车", "Solidworks模型", "初始模型", "总装配");
+        var siblingInitial = Path.Combine(outOfTreeRoot, "反力架", "试验目录甲", "不伸缩单层检查车", "Solidworks模型", "初始模型", "总装配");
         Directory.CreateDirectory(outOfTreeBin);
         Directory.CreateDirectory(siblingInitial);
         File.WriteAllText(Path.Combine(siblingInitial, "总装配体.SLDASM"), "");
@@ -2790,7 +2799,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             "WorkspacePathResolver failed to discover out-of-tree sibling repo 初始模型 folder: " + discoveredOutOfTree);
 
         // Verify real official build output path on this PC resolves real InitialModelFolder!
-        var realOfficialBase = isolatedCad ? outOfTreeBin : @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows";
+        var realOfficialBase = isolatedCad ? outOfTreeBin : AppContext.BaseDirectory;
         if (Directory.Exists(realOfficialBase))
         {
             var discoveredReal = (string?)discoverInitialMethod.Invoke(null, [@"总装配\总装配体.SLDASM", new[] { realOfficialBase }]);
@@ -3113,7 +3122,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Custom inline 5-domain APDL verification request failed to parse.");
 
     // 3. End-to-end MainViewModel in-loop execution with deterministic mock runner
-    var simTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modB-test-" + Guid.NewGuid().ToString("N")[..8]);
+    var simTempRoot = Path.Combine(Path.GetTempPath(), "bridge-modB-test-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(simTempRoot);
     var simStore = new DesignProjectStoreService(simTempRoot, workspaceOptions);
     var simVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -3212,7 +3221,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         if (!File.Exists(workingCopy)) File.WriteAllText(workingCopy, "working fixture");
     }
 
-    var modCTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modC-test-" + Guid.NewGuid().ToString("N")[..8]);
+    var modCTempRoot = Path.Combine(Path.GetTempPath(), "bridge-modC-test-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(modCTempRoot);
     var modCStore = new DesignProjectStoreService(modCTempRoot, workspaceOptions);
     var modCVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -3311,7 +3320,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 // Stage 3 Module D: Upgraded Illustrated Word Report (6 Figures + 5-Domain Pareto + In-Loop ANSYS) & UI Polish
 // =========================================================================
 {
-    var modDTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-modD-test-" + Guid.NewGuid().ToString("N")[..8]);
+    var modDTempRoot = Path.Combine(Path.GetTempPath(), "bridge-modD-test-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(modDTempRoot);
     var modDStore = new DesignProjectStoreService(modDTempRoot, workspaceOptions);
     var projD = modDStore.ActiveProject!;
@@ -3428,7 +3437,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Natural '用ANSYS算一下B方案' did not resolve Scheme B APDL verification request.");
 
     // 2. Chat withdraw-to-edit & one-click retry on failed/normal bubbles
-    var uxTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-ux-retry-test-" + Guid.NewGuid().ToString("N")[..8]);
+    var uxTempRoot = Path.Combine(Path.GetTempPath(), "bridge-ux-retry-test-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(uxTempRoot);
     var uxStore = new DesignProjectStoreService(uxTempRoot, workspaceOptions);
     var uxVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -3484,7 +3493,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 // Transparent 4-Step Reasoning, Contextual 方案1/2/3 & Interactive Decision Chips
 // =========================================================================
 {
-    var smartTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-smart-chips-" + Guid.NewGuid().ToString("N")[..8]);
+    var smartTempRoot = Path.Combine(Path.GetTempPath(), "bridge-smart-chips-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(smartTempRoot);
     var smartStore = new DesignProjectStoreService(smartTempRoot, workspaceOptions);
     var smartVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -3611,7 +3620,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var bannedJargon = new[] { "22 件", "227 实例", "300-DPI", "19 张", "6 本国标", "4 工况模板", "5 域", "哈希校验", "约 10~20 秒", "方案 B" };
     Require(fallbackGreetingText.Contains("多目标整车方案设计", StringComparison.Ordinal) &&
             fallbackGreetingText.Contains("上部固定/活动门架", StringComparison.Ordinal) &&
-            fallbackGreetingText.Contains("工程识图与定型交付", StringComparison.Ordinal) &&
+            fallbackGreetingText.Contains("工程识图与研究资料归档", StringComparison.Ordinal) &&
             bannedJargon.All(b => !fallbackGreetingText.Contains(b, StringComparison.Ordinal)),
         "Fallback greeting text failed de-jargonization or full-vehicle showcase check: " + fallbackGreetingText);
 
@@ -3652,7 +3661,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             $"Real 初始模型 missing {missingMaster.Count} whitelist parts: {string.Join(", ", missingMaster)}");
     }
 
-    var eTempRoot = Path.Combine(Path.GetTempPath(), "sanliu-stage1e-" + Guid.NewGuid().ToString("N")[..8]);
+    var eTempRoot = Path.Combine(Path.GetTempPath(), "bridge-stage1e-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(eTempRoot);
     var eStore = new DesignProjectStoreService(eTempRoot, workspaceOptions);
     var eVm = new MainViewModel(llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -4113,7 +4122,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     // 1. Native Windows DPAPI LocalSecretStore round-trip (zero plaintext on disk) + accurate missing-key probe
     var secretTemp = Path.Combine(Path.GetTempPath(), "LlmWpfSecretTest_" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(secretTemp);
-    const string testEnvName = "SANLIU_STAGE5_DPAPI_KEY";
+    const string testEnvName = "BRIDGE_STAGE5_DPAPI_KEY";
     const string sampleSecret = "sk-stage5-demo-secret-9876543210";
     try
     {
@@ -4139,7 +4148,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             Provider = "OpenAI",
             ApiBaseUrl = "https://example.invalid/v1",
             Model = "gpt-test",
-            ApiKeyEnvName = "SANLIU_DEFINITELY_MISSING_KEY_999"
+            ApiKeyEnvName = "BRIDGE_DEFINITELY_MISSING_KEY_999"
         }, dictionary);
         Require(!missingKeyLlm.IsLiveLlmAvailable, "Cloud LlmService without API key must report IsLiveLlmAvailable=false.");
         var probeRes = await missingKeyLlm.ProbeConnectivityAsync();
@@ -4164,7 +4173,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Provider = "OpenAI",
         ApiBaseUrl = "https://example.invalid/v1",
         Model = "gpt-6.1-sol",
-        ApiKeyEnvName = "SANLIU_STAGE5_FAKE_KEY"
+        ApiKeyEnvName = "BRIDGE_STAGE5_FAKE_KEY"
     };
     var s5Llm = new FakeLlm();
     var s5Vm = new MainViewModel(s5Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
@@ -4395,7 +4404,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Provider = "OpenAI",
         ApiBaseUrl = "https://example.invalid/v1",
         Model = "gpt-6.1-sol",
-        ApiKeyEnvName = "SANLIU_STAGE6_FAKE_KEY"
+        ApiKeyEnvName = "BRIDGE_STAGE6_FAKE_KEY"
     };
     var s6Vm = new MainViewModel(s6Llm, dictionary, new ApdlReplacementService(), service, dispatcher, workspace,
         s6CloudOptions, chord, members, scans, recommendation, parser, simulation, launcherStarts.Add, projectStore: s6Store)
@@ -4650,7 +4659,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
                 docXml.Contains("4.1.2 悬臂桁架结构力学解析手算与有限元互校", StringComparison.Ordinal) &&
                 docXml.Contains("4.5 关键节点焊趾 SOLID186 三维实体局部放大子模型", StringComparison.Ordinal) &&
                 docXml.Contains("535,480", StringComparison.Ordinal) &&
-                docXml.Contains("8.3 配套 AutoCAD 2024 二维生产图纸目录", StringComparison.Ordinal) &&
+                docXml.Contains("8.3 配套 AutoCAD 2024 二维研究图纸目录", StringComparison.Ordinal) &&
                 docXml.Contains("SimSun", StringComparison.Ordinal) &&
                 docXml.Contains("Times New Roman", StringComparison.Ordinal) &&
                 docXml.Contains("SimHei", StringComparison.Ordinal) &&
@@ -4668,8 +4677,8 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     {
         var targets = new[]
         {
-            @"e:\反力架\反力架\三六重工v2\LlmWpfPrototype\Templates\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx",
-            @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows\reports\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx"
+            Path.Combine(AppPaths.RepositoryRoot!, @"LlmWpfPrototype\Templates\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx"),
+            Path.Combine(AppContext.BaseDirectory, @"reports\JC-GD-NG_桥梁检查车结构设计计算说明书_企业送审标准模板.docx")
         };
         foreach (var targetPath in targets)
         {
@@ -4696,7 +4705,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var liveProj = new DesignProjectRecord
         {
             Name = "JC-GD-NG 桥梁检查车结构设计计算说明书（初版升级样例）",
-            ReleaseCompanyName = "湖北三六重工有限公司",
+            ReleaseCompanyName = "湖北示例工程有限公司",
             ReleaseOwnerName = "桥梁建设与管养单位（送审预览）",
             ReleaseBridgeProjectName = "跨江大桥 18.90 m 梁底双轨悬挂式桥梁检查车（轨距 4.20 m / 双侧 7.35 m 悬臂）",
             ReleaseDocPrefix = "SLZG-JC-GD-NG",
@@ -4754,7 +4763,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
                 }
             ]
         };
-        var liveOutDir = @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows\reports";
+        var liveOutDir = Path.Combine(AppContext.BaseDirectory, @"reports");
         var liveOutPath = DesignReportWordExporter.Export(liveProj, [], liveOutDir);
         var academicCopy = Path.Combine(liveOutDir, "JC-GD-NG_桥梁检查车结构设计计算说明书_学术黑白三线表版.docx");
         try { File.Copy(liveOutPath, academicCopy, overwrite: true); } catch { academicCopy = liveOutPath; }
@@ -4919,7 +4928,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             s8Vm.ActiveProjectIsFrozen &&
             s8Proj.FrozenVersionTag == "V0-R1" &&
             s8Proj.ReleaseHistory.Count == 1 &&
-            releasePassReply.Text.Contains("方案已正式定型发布", StringComparison.Ordinal),
+            releasePassReply.Text.Contains("研究方案已归档", StringComparison.Ordinal) &&
+            releasePassReply.Text.Contains("engineering_release: false", StringComparison.Ordinal) &&
+            !s8Proj.ReleaseHistory.Single().EngineeringRelease,
         "Freeze & Release gate did not succeed after matching 4D solve: " + releasePassReply.Text);
 
     var releaseDirs = Directory.GetDirectories(s8ReleaseDir, "Release_*");
@@ -4934,6 +4945,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Released .mac script missing 6061-T6 TRUSS_E=69000 binding.");
     var manifestJson = File.ReadAllText(relManifest, Encoding.UTF8);
     Require(manifestJson.Contains("6061-T6", StringComparison.Ordinal) &&
+            manifestJson.Contains("\"engineering_release\": false", StringComparison.Ordinal) &&
             manifestJson.Contains("3003", StringComparison.Ordinal) &&
             manifestJson.Contains("\"allFourDimensionsVerified\": true", StringComparison.OrdinalIgnoreCase),
         "release_manifest.json missing expected aluminum release metadata.");
@@ -4950,7 +4962,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
                 relDocXml.Contains("ER4043", StringComparison.Ordinal) &&
                 relDocXml.Contains("测试桥梁管养集团", StringComparison.Ordinal) &&
                 relDocXml.Contains("长江某特大桥梁底固定轨道检查车工程", StringComparison.Ordinal) &&
-                relDocXml.Contains("正式定型受控版", StringComparison.Ordinal) &&
+                relDocXml.Contains("研究归档版", StringComparison.Ordinal) &&
+                relDocXml.Contains("engineering_release: false", StringComparison.Ordinal) &&
+                !Regex.IsMatch(relDocXml, "三六|sanliu", RegexOptions.IgnoreCase) &&
                 !relDocXml.Contains(":\\", StringComparison.Ordinal),
             "Released multi-material Word calculation book failed aluminum/metadata/cleanliness checks.");
     }
@@ -5115,7 +5129,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         });
 
         var sldmatPath = SolidWorksMaterialLibraryBuilder.EnsureDatabaseFile(s9Temp);
-        Require(File.Exists(sldmatPath), "Sanliu_GB_Materials.sldmat was not generated.");
+        Require(File.Exists(sldmatPath), "Bridge_GB_Materials.sldmat was not generated.");
         var sldmatXml = File.ReadAllText(sldmatPath, Encoding.Unicode);
         var xdoc = System.Xml.Linq.XDocument.Parse(sldmatXml);
         var matElements = xdoc.Descendants("material").ToList();
@@ -5155,7 +5169,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Require(cEyeBolt.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneHardware && cEyeBolt.MaterialSpec.Code == "Q355B" && cEyeBolt.IsFixedHardware, "Lifting eye bolt must stay fixed Q355B steel.");
 
         // Audit all 131 real parts in 初始模型 (read-only filename scan) if present on disk
-        const string canonicalInitialDir = @"e:\反力架\反力架\三六重工v2\不伸缩单层检查车\Solidworks模型\初始模型";
+        var canonicalInitialDir = Path.Combine(AppPaths.RepositoryRoot!, @"不伸缩单层检查车\Solidworks模型\初始模型");
         if (Directory.Exists(canonicalInitialDir))
         {
             var realParts = Directory.GetFiles(canonicalInitialDir, "*.SLDPRT", SearchOption.AllDirectories)
@@ -5327,7 +5341,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
 // Stage 10: Plan C Welcome Dashboard (4-zone interactive schematic + 4 KPIs + concise redline tooltips) & Context-Aware ChatGPT Visuals
 {
-    var s10Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage10_{Guid.NewGuid():N}");
+    var s10Temp = Path.Combine(Path.GetTempPath(), $"bridge_stage10_{Guid.NewGuid():N}");
     Directory.CreateDirectory(s10Temp);
     try
     {
@@ -5453,7 +5467,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
 // Stage 11: Quote-to-Main (Ctrl+L), Independent Side-Chat Clarification Drawer (Ctrl+E), and Duplicate-Empty-Conversation Guard
 {
-    var s11Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage11_{Guid.NewGuid():N}");
+    var s11Temp = Path.Combine(Path.GetTempPath(), $"bridge_stage11_{Guid.NewGuid():N}");
     Directory.CreateDirectory(s11Temp);
     try
     {
@@ -5568,7 +5582,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
 // Stage 12: Task 3 Headless AutoCAD 2024 2D Production DWG + 14-Sheet Vector PDF Engine (Offline Deterministic Plan, Mass Parity, Cross-Material Rules, Scripts & Manifest v2 Round-Trip)
 {
-    var s12Temp = Path.Combine(Path.GetTempPath(), $"sanliu_stage12_{Guid.NewGuid():N}");
+    var s12Temp = Path.Combine(Path.GetTempPath(), $"bridge_stage12_{Guid.NewGuid():N}");
     Directory.CreateDirectory(s12Temp);
     try
     {
@@ -5640,7 +5654,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var steelState = FiveDomainStateRecord.CreateBaseline();
         var steelRelease = new DesignReleaseRecord
         {
-            CompanyName = "中铁三六重工 桥梁装备有限公司", // 15 chars (>= 13) with an embedded space to test ATTDEF Tag sanitization!
+            CompanyName = "中铁示例工程 桥梁装备有限公司", // 15 chars (>= 13) with an embedded space to test ATTDEF Tag sanitization!
             BridgeProjectName = "港珠澳特大桥"
         };
         var steelPlan = AutoCad2DDrawingExportService.BuildExportPlan(steelRelease, steelState);
@@ -5664,9 +5678,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
         var attdef335E3F = steelPlan.FindOperationByHandle("335E3F");
         Require(attdef335E3F is { Kind: AutoCad2DEntityOperationKind.SetAttDefTagPrompt } &&
-                attdef335E3F.FormattedValue == "中铁三六重工桥梁装备有限公司" &&
+                attdef335E3F.FormattedValue == "中铁示例工程桥梁装备有限公司" &&
                 !attdef335E3F.FormattedValue.Any(char.IsWhiteSpace) &&
-                attdef335E3F.SecondaryValue == "中铁三六重工 桥梁装备有限公司",
+                attdef335E3F.SecondaryValue == "中铁示例工程 桥梁装备有限公司",
             $"S09 335E3F ATTDEF sanitization failed: tag='{attdef335E3F?.FormattedValue}', prompt='{attdef335E3F?.SecondaryValue}'");
 
         // 15-char company name triggers proportional tightening (0.58*14/15=0.54, 0.52*14/15=0.49) across all 13 MTEXT handles
@@ -5871,7 +5885,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         {
             Id = "proj-s12",
             Name = "Stage12出图验证项目",
-            ReleaseCompanyName = "三六重工桥检装备有限公司",
+            ReleaseCompanyName = "示例工程桥检装备有限公司",
             ReleaseBridgeProjectName = "平潭海峡公铁大桥检查车",
             FiveDomainState = hybridState.Clone()
         };
@@ -5917,7 +5931,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             $"release_manifest.json v2 schema/drawing2DOptions mismatch: schema={parsedV2.SchemaVersion}");
 
         var rtPlan = AutoCad2DDrawingExportService.BuildExportPlanFromManifest(s12Rel.ManifestPath!);
-        Require(rtPlan.CompanyName == "三六重工桥检装备有限公司" &&
+        Require(rtPlan.CompanyName == "示例工程桥检装备有限公司" &&
                 rtPlan.BridgeProjectName == "平潭海峡公铁大桥检查车" &&
                 rtPlan.TrussMaterialCode == "Q355B" &&
                 rtPlan.PlateMaterialCode == "5052-H32" &&
@@ -5961,7 +5975,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 //  frozen snapshot, one-click open binder/docx/folder, & no-AutoCAD graceful degradation)
 // =========================================================================
 {
-    var s13Temp = Path.Combine(Path.GetTempPath(), "sanliu-s13-task4-" + Guid.NewGuid().ToString("N")[..8]);
+    var s13Temp = Path.Combine(Path.GetTempPath(), "bridge-s13-task4-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(s13Temp);
     try
     {
@@ -6245,7 +6259,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             q420Bindings["PORTAL_SIGMA_B"] == 370.0,
         "Stage 14.2 multi-material FAT_WORK_CLASS / FAT_SIGMA_B / PORTAL_SIGMA_B / GUARD_B / WIND_Q_PA binding mismatch.");
 
-    var s14Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage14_" + Guid.NewGuid().ToString("N"));
+    var s14Temp = Path.Combine(Path.GetTempPath(), "bridge_stage14_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(s14Temp);
     try
     {
@@ -6363,7 +6377,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
 // Stage 15: Dual-Audience Intelligence Upgrade (Modules 1-5 + P0/P1/P2 Fixes: Plain+Standard Dual-Track Tables, Colloquial Scenario Auto-Mapper, Dynamic Aluminum/Fatigue Prescription, Interactive Glossary, Concise/Expert View Switch, 8-Domain Parameter & Mechanics Workbench, and Owner/Manufacturer Split + Word Ch6.2/Ch7.2)
 {
-    var s15Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage15_" + Guid.NewGuid().ToString("N"));
+    var s15Temp = Path.Combine(Path.GetTempPath(), "bridge_stage15_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(s15Temp);
     try
     {
@@ -6541,7 +6555,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var s15Proj = s15Store.ActiveProject!;
         s15Proj.FiveDomainState = alState.Clone();
         s15Proj.ReleaseOwnerName = "某跨海特大桥运营管理中心";
-        s15Proj.ReleaseCompanyName = "三六重工智能桥梁装备制造有限公司";
+        s15Proj.ReleaseCompanyName = "示例工程智能桥梁装备制造有限公司";
         s15Proj.ReleaseBridgeProjectName = "东海跨海大桥";
         s15Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
         {
@@ -6595,7 +6609,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             using var sr15 = new StreamReader(z15.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
             var xml15 = sr15.ReadToEnd();
             Require(xml15.Contains("某跨海特大桥运营管理中心", StringComparison.Ordinal) &&
-                    xml15.Contains("编制 / 制造单位：三六重工智能桥梁装备制造有限公司", StringComparison.Ordinal) &&
+                    xml15.Contains("编制 / 制造单位：示例工程智能桥梁装备制造有限公司", StringComparison.Ordinal) &&
                     xml15.Contains("A4-80 不锈钢", StringComparison.Ordinal) &&
                     xml15.Contains("7.2 本项目历次 ANSYS 实算方案演进对比记录", StringComparison.Ordinal) &&
                     xml15.Contains("减重 3555.2", StringComparison.Ordinal) &&
@@ -6615,7 +6629,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 // Stage 16: V5 5-Item Parameter Workbench & Underlying CAD/CAE/2D Expansion Verification
 // =========================================================================
 {
-    var s16Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage16_" + Guid.NewGuid().ToString("N"));
+    var s16Temp = Path.Combine(Path.GetTempPath(), "bridge_stage16_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(s16Temp);
     try
     {
@@ -6774,7 +6788,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
 // Stage 17: LLM-First Routing, Zero Material-Catalog Hijack, Widened ReAct Triggers, Custom 4D LLM Synthesis & Message Provenance Badges
 {
-    var s17Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage17_" + Guid.NewGuid().ToString("N"));
+    var s17Temp = Path.Combine(Path.GetTempPath(), "bridge_stage17_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(s17Temp);
     try
     {
@@ -7237,7 +7251,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     Require(string.Equals(tpl19Sha, FiveDomainApdlVerificationService.ReviewedTemplateSha256, StringComparison.OrdinalIgnoreCase),
         $"Stage 19.1b APDL template SHA-256 mismatch: disk={tpl19Sha}, pinned={FiveDomainApdlVerificationService.ReviewedTemplateSha256}");
 
-    var scratchCleanupDir = Path.Combine(Path.GetTempPath(), "sanliu-s19-cleanup-" + Guid.NewGuid().ToString("N")[..8]);
+    var scratchCleanupDir = Path.Combine(Path.GetTempPath(), "bridge-s19-cleanup-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(scratchCleanupDir);
     try
     {
@@ -7449,7 +7463,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Stage 19.7c Gate 3 failed when all 5 LC7 plate zones and WholeVehicleSafety passed.");
 
     // 19.8 Word Report Ch 6.3 real SHELL181 LC7 table + Ch 8.1 Row 9 buckling & cost
-    var s19WordDir = Path.Combine(Path.GetTempPath(), "sanliu-s19-word-" + Guid.NewGuid().ToString("N")[..8]);
+    var s19WordDir = Path.Combine(Path.GetTempPath(), "bridge-s19-word-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(s19WordDir);
     try
     {
@@ -7470,7 +7484,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     }
 
     // 19.9 Parameter Workbench 3-Zone Walkway UI, Auto-Optimize & Multi-Scheme Pareto Comparison
-    var s19Temp = Path.Combine(Path.GetTempPath(), "sanliu-s19-ui-" + Guid.NewGuid().ToString("N")[..8]);
+    var s19Temp = Path.Combine(Path.GetTempPath(), "bridge-s19-ui-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(s19Temp);
     try
     {
@@ -7543,7 +7557,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         "Stage 20.1d local-only ladder standard, citation and badge");
 
     // 20.2 Isolated SQLite 10-table creation, foundational auto-seeding, calibration & local run backfill
-    var s20Temp = Path.Combine(Path.GetTempPath(), "sanliu-s20-db-" + Guid.NewGuid().ToString("N")[..8]);
+    var s20Temp = Path.Combine(Path.GetTempPath(), "bridge-s20-db-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(s20Temp);
     var prevAmbient = EngineeringDatabaseService.AmbientOverrideForTests;
     try
@@ -7995,10 +8009,10 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         $"Stage 21.3 Steiner spatial-truss prior baseline mismatch: M={basePrior21.MassTotalKg:F1}, S={basePrior21.Lc2StressMpa:F1}, U={basePrior21.Lc2DeflectionMm:F2}, F1={basePrior21.ModalF1Hz:F4}");
 
     // Cross-language Python <-> C# parity + OOD uncertainty monotonicity + speed check on isolated 65-point golden snapshot (fallback to prod DB)
-    var prodDbPath21 = @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows\Data\engineering_experience.db";
-    var snapshotDir21 = @"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_DataFoundation\db_snapshot";
-    var parityCsv21 = @"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_SurrogateBenchmark\pigr_reference_65_parity.csv";
-    var goldenCsv21 = @"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_DataFoundation\golden_4d_fea_samples.csv";
+    var prodDbPath21 = Path.Combine(AppContext.BaseDirectory, @"Data\engineering_experience.db");
+    var snapshotDir21 = Path.Combine(AppPaths.RepositoryRoot!, @"ThesisExperiments\Ch3_DataFoundation\db_snapshot");
+    var parityCsv21 = Path.Combine(AppPaths.RepositoryRoot!, @"ThesisExperiments\Ch3_SurrogateBenchmark\pigr_reference_65_parity.csv");
+    var goldenCsv21 = Path.Combine(AppPaths.RepositoryRoot!, @"ThesisExperiments\Ch3_DataFoundation\golden_4d_fea_samples.csv");
     var hasSnapshot21 = File.Exists(Path.Combine(snapshotDir21, "fea_samples.csv"));
     if ((hasSnapshot21 || File.Exists(prodDbPath21)) && File.Exists(parityCsv21) && File.Exists(goldenCsv21))
     {
@@ -8125,7 +8139,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         $"Stage 22.2b LHS 5083-H116/3003 plates must use aluminum density & >=5mm thickness (count={lhsAlPlates.Count}).");
 
     // 22.3 Word Report <-> WholeVehicleSafetyAuditService parity (6082-T6 + 5083-H116 + 280 Pa + 35mm guardrail + Severe + 200x200mm)
-    var s22Temp = Path.Combine(Path.GetTempPath(), "sanliu_stage22_" + Guid.NewGuid().ToString("N"));
+    var s22Temp = Path.Combine(Path.GetTempPath(), "bridge_stage22_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(s22Temp);
     try
     {
@@ -8284,7 +8298,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 // =========================================================================
 {
     // 23.1 PI-GP UQ in MainWindow.xaml (no legacy "IDW标定"), Warm-Start block, and ReAct Pre-Flight Gate
-    var xamlPath23 = Path.Combine(AppPaths.ProjectRoot, "MainWindow.xaml");
+    var xamlPath23 = Path.Combine(AppPaths.RepositoryRoot!, "LlmWpfPrototype", "MainWindow.xaml");
     if (File.Exists(xamlPath23))
     {
         var xamlText23 = File.ReadAllText(xamlPath23);
@@ -8295,9 +8309,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             "Stage 23.1a MainWindow.xaml must replace legacy 'IDW标定' with 'PI-GP灰箱代理' and bind WorkbenchPiGpUqReadout & DbPure4DOnlyFilter.");
     }
 
-    var snapshotDir23 = @"E:\反力架\反力架\三六重工v2\ThesisExperiments\Ch3_DataFoundation\db_snapshot";
+    var snapshotDir23 = Path.Combine(AppPaths.RepositoryRoot!, @"ThesisExperiments\Ch3_DataFoundation\db_snapshot");
     var hasSnapshot23 = File.Exists(Path.Combine(snapshotDir23, "fea_samples.csv"));
-    var prodDbPath23 = @"E:\反力架\构建输出\LlmWpfPrototype_bin\Debug\net8.0-windows\Data\engineering_experience.db";
+    var prodDbPath23 = Path.Combine(AppContext.BaseDirectory, @"Data\engineering_experience.db");
     var realDbPath23 = File.Exists(prodDbPath23)
         ? prodDbPath23
         : Path.Combine(AppPaths.DataDirectory, EngineeringDatabaseService.DefaultFileName);
@@ -8511,7 +8525,7 @@ if (renderLlmProofIdx >= 0 && renderLlmProofIdx + 1 < args.Length)
                 app.InitializeComponent();
             }
 
-            var proofTemp = Path.Combine(Path.GetTempPath(), "sanliu_llm_proof_" + Guid.NewGuid().ToString("N"));
+            var proofTemp = Path.Combine(Path.GetTempPath(), "bridge_llm_proof_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(proofTemp);
             try
             {
@@ -8654,7 +8668,7 @@ if (renderPreviewIdx >= 0 && renderPreviewIdx + 1 < args.Length)
                 app.InitializeComponent();
             }
 
-            var previewTemp = Path.Combine(Path.GetTempPath(), "sanliu_wb_preview_" + Guid.NewGuid().ToString("N"));
+            var previewTemp = Path.Combine(Path.GetTempPath(), "bridge_wb_preview_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(previewTemp);
             try
             {
@@ -8815,7 +8829,7 @@ if (renderDbPreviewIdx >= 0 && renderDbPreviewIdx + 1 < args.Length)
                 app.InitializeComponent();
             }
 
-            var previewTemp = Path.Combine(Path.GetTempPath(), "sanliu_db_preview_" + Guid.NewGuid().ToString("N"));
+            var previewTemp = Path.Combine(Path.GetTempPath(), "bridge_db_preview_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(previewTemp);
             var prevAmbient = EngineeringDatabaseService.AmbientOverrideForTests;
             try
@@ -8938,7 +8952,7 @@ if (renderDbPreviewIdx >= 0 && renderDbPreviewIdx + 1 < args.Length)
 
 if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
 {
-    var liveTemp = Path.Combine(Path.GetTempPath(), "sanliu_live_card1_" + Guid.NewGuid().ToString("N"));
+    var liveTemp = Path.Combine(Path.GetTempPath(), "bridge_live_card1_" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(liveTemp);
     try
     {
@@ -8979,7 +8993,7 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
 // 24.7 Workbench single-predict cache across all 5 getters + clean decimal formatting in tooltip
 // =========================================================================
 {
-    var s24Temp = Path.Combine(Path.GetTempPath(), "sanliu-s24-audit-" + Guid.NewGuid().ToString("N")[..8]);
+    var s24Temp = Path.Combine(Path.GetTempPath(), "bridge-s24-audit-" + Guid.NewGuid().ToString("N")[..8]);
     Directory.CreateDirectory(s24Temp);
     try
     {
@@ -9449,7 +9463,7 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
                 app.InitializeComponent();
             }
             var win = LlmWpfPrototype.MainWindow.CreateOfflinePreview(
-                Path.Combine(Path.GetTempPath(), "sanliu-stage25-" + Guid.NewGuid().ToString("N")));
+                Path.Combine(Path.GetTempPath(), "bridge-stage25-" + Guid.NewGuid().ToString("N")));
             var mvm = (MainViewModel)win.DataContext;
 
             mvm.ToggleCrossSectionPanelCommand.Execute(null);
@@ -10010,6 +10024,8 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
     Console.WriteLine("PASS Stage 28 Task-A Form Fidelity & Provenance: P21 2500mm preserved, P22 null never overwritten to 2400mm, tri-state mass cap (Hard/Soft/Pending), plate/chord locks, and P16 local check flag verified");
 }
 
+await M4FacadeChecks.RunAsync(full: false);
+
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {
     Require(configuredLlmOptions.Mode == "Cloud" && configuredLlmOptions.Model == "gpt-6.1-sol",
@@ -10299,7 +10315,7 @@ public class FakeCad : DispatchProxy
                 {
                     Succeeded = true,
                     AssemblyPath = asmPath,
-                    MaterialDatabasePath = Path.Combine(Path.GetDirectoryName(asmPath) ?? string.Empty, "Sanliu_GB_Materials.sldmat"),
+                    MaterialDatabasePath = Path.Combine(Path.GetDirectoryName(asmPath) ?? string.Empty, "Bridge_GB_Materials.sldmat"),
                     MaterialSignature = SolidWorksMaterialZoneClassifier.ComputeMaterialSignature(matState),
                     TrussMaterialCode = matState.TrussMaterialCode,
                     PortalMaterialCode = matState.PortalMaterialCode,
@@ -10388,6 +10404,9 @@ sealed class FakeLlm : ILlmService
             : """{"reply":"这是普通对话答复。","actions":[],"commands":[],"parameters":[],"needConfirmation":false,"questions":[]}""";
         return Task.FromResult(answer);
     }
+
+    Task<string> ILlmService.AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken) =>
+        AnswerFromLocalKnowledgeAsync(evidencePrompt, cancellationToken, null);
 
     public Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default, Action<string>? onStreamingDelta = null)
     {

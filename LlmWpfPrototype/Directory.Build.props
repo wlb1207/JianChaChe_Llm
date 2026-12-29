@@ -1,7 +1,8 @@
 <Project>
   <PropertyGroup>
-    <BaseOutputPath>E:\反力架\构建输出\LlmWpfPrototype_bin\</BaseOutputPath>
-    <BaseIntermediateOutputPath>E:\反力架\构建缓存\LlmWpfPrototype_obj\</BaseIntermediateOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**;build_verify*\**</DefaultItemExcludes>
+    <BridgeBuildRoot>$(MSBuildThisFileDirectory).build_out\</BridgeBuildRoot>
+    <BaseOutputPath>$(BridgeBuildRoot)bin\$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(BridgeBuildRoot)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**;build_verify*\**;.build_out\**;$(BridgeBuildRoot)**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>

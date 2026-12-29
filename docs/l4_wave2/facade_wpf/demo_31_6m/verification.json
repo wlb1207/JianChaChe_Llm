@@ -1,0 +1,20 @@
+{
+  "design_id": "L4-439d9dd807030ebc",
+  "engineering_release": false,
+  "errors": [],
+  "files_checked": 9,
+  "files_valid": 9,
+  "hash_mismatches": [],
+  "manifest_path": "replay_manifest.json",
+  "manifest_seal_valid": true,
+  "missing_files": [],
+  "mode": "ARCHIVED_VERIFIED_REPLAY",
+  "mode_disclosure_valid": true,
+  "non_release_valid": true,
+  "provenance_chain_valid": true,
+  "result_sha256": "d736f65c5fdfc85953725a3e87bb18b806b60acab15c913cf7f1ab56edb19842",
+  "schema": "L4-REPLAY-1",
+  "status": "PASS",
+  "tampered_fields": [],
+  "verified": true
+}

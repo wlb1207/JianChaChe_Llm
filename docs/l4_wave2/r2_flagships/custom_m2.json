@@ -1,0 +1,1472 @@
+{
+  "vehicle": "C02_DEEP_TWIN_OBS_38M",
+  "spec": {
+    "name": "C02_DEEP_TWIN_OBS_38M",
+    "bridge": {
+      "span": 38000.0,
+      "bottom": 22500,
+      "height": 5000,
+      "offset": -730,
+      "barriers": [
+        0,
+        1980
+      ],
+      "slope": 2.6,
+      "work_pa": 400,
+      "park_pa": 800,
+      "wheel_kn": 20,
+      "web_top": 30000,
+      "obstacles": [
+        [
+          [
+            -15000.0,
+            4662.0
+          ],
+          [
+            -14000.0,
+            4662.0
+          ],
+          [
+            -14000.0,
+            5012.0
+          ],
+          [
+            -15000.0,
+            5012.0
+          ]
+        ],
+        [
+          [
+            12000.0,
+            4662.0
+          ],
+          [
+            13000.0,
+            4662.0
+          ],
+          [
+            13000.0,
+            5012.0
+          ],
+          [
+            12000.0,
+            5012.0
+          ]
+        ]
+      ]
+    },
+    "rails": {
+      "positions": [
+        -8515.0,
+        -3325.0,
+        1865.0,
+        7055.0
+      ],
+      "kn_mm": 25,
+      "error": 0.4
+    },
+    "operating_load_kn": 18,
+    "rated_capacity_kn": 18,
+    "portal": {
+      "width": 280,
+      "depth": 90,
+      "wall": 12,
+      "offset": 0,
+      "style": "RHS"
+    },
+    "access": {
+      "pitch_min": 240,
+      "pitch_max": 270,
+      "rise_min": 140,
+      "rise_max": 195,
+      "landing_gap": 2040,
+      "fabrication_mm": 6,
+      "body": [
+        200,
+        1800,
+        500
+      ]
+    },
+    "arms": [
+      null,
+      null
+    ],
+    "towers": [
+      null,
+      null
+    ],
+    "root": [
+      160,
+      80,
+      10
+    ],
+    "mid": [
+      140,
+      80,
+      10
+    ],
+    "outer": [
+      120,
+      80,
+      6
+    ],
+    "tie": [
+      100,
+      80,
+      8
+    ],
+    "web": [
+      50,
+      80,
+      8
+    ],
+    "leg": [
+      140,
+      80,
+      10
+    ],
+    "depth": 1900,
+    "ballast": 0,
+    "sway_bays": 12,
+    "bottom": "all",
+    "diaphragm": 0,
+    "doubler": 0,
+    "zones": [
+      [
+        "portal",
+        "Q355B"
+      ],
+      [
+        "root_truss",
+        "Q355B"
+      ],
+      [
+        "mid_truss",
+        "Q355B"
+      ],
+      [
+        "outer_truss",
+        "Q355B"
+      ],
+      [
+        "end_tower",
+        "Q355B"
+      ],
+      [
+        "deck_walkway",
+        "Q355B"
+      ],
+      [
+        "ballast_cradle",
+        "Q355B"
+      ]
+    ],
+    "selectors": [],
+    "materials": [],
+    "joints": [],
+    "framing_mode": "haunched_root",
+    "root_depth_delta_mm": 180.0,
+    "portal_stays": "spatial_xz",
+    "stay_section": [
+      79,
+      59,
+      5
+    ],
+    "web_topology": [
+      "x_brace",
+      "x_brace",
+      "x_brace"
+    ],
+    "sway_zones": [
+      "root",
+      "mid",
+      "outer"
+    ],
+    "bottom_zones": [
+      "root",
+      "mid",
+      "outer"
+    ],
+    "interface_lock": true,
+    "interface_override_reason": "",
+    "clash_clear_tower": true
+  },
+  "recipe": [
+    "ballast_0",
+    "portal_stays_spatial_xz",
+    "stay_section_79x59x5",
+    "framing_haunched_root",
+    "root_depth_delta_180",
+    "web_topology_x_brace",
+    "root_160",
+    "mid_140",
+    "outer_120",
+    "leg_140",
+    "tie_100",
+    "web_8",
+    "bottom_all",
+    "bottom_zones_all",
+    "sway_12",
+    "sway_zones_all",
+    "seat_25",
+    "header_280",
+    "tower_clash_clearance_on",
+    "deck_Q355B"
+  ],
+  "contours": [
+    [
+      [
+        -8925.0,
+        0.0
+      ],
+      [
+        8925.0,
+        0.0
+      ],
+      [
+        12825.0,
+        4382.0
+      ],
+      [
+        15325.0,
+        4662.0
+      ],
+      [
+        15125.0,
+        5012.0
+      ],
+      [
+        -15125.0,
+        5012.0
+      ],
+      [
+        -15125.0,
+        4662.0
+      ],
+      [
+        -12825.0,
+        4382.0
+      ]
+    ],
+    [
+      [
+        -14270.0,
+        4662.0
+      ],
+      [
+        -13270.0,
+        4662.0
+      ],
+      [
+        -13270.0,
+        5012.0
+      ],
+      [
+        -14270.0,
+        5012.0
+      ]
+    ],
+    [
+      [
+        12730.0,
+        4662.0
+      ],
+      [
+        13730.0,
+        4662.0
+      ],
+      [
+        13730.0,
+        5012.0
+      ],
+      [
+        12730.0,
+        5012.0
+      ]
+    ],
+    [
+      [
+        -15000.0,
+        4662.0
+      ],
+      [
+        -14000.0,
+        4662.0
+      ],
+      [
+        -14000.0,
+        5012.0
+      ],
+      [
+        -15000.0,
+        5012.0
+      ]
+    ],
+    [
+      [
+        12000.0,
+        4662.0
+      ],
+      [
+        13000.0,
+        4662.0
+      ],
+      [
+        13000.0,
+        5012.0
+      ],
+      [
+        12000.0,
+        5012.0
+      ]
+    ]
+  ],
+  "rails": [
+    -8515.0,
+    -3325.0,
+    1865.0,
+    7055.0
+  ],
+  "cuts": [
+    -17025.0,
+    -5554.72027972028,
+    5679.545454545454,
+    17225.0
+  ],
+  "physics_sha256": "a23c6a238faa77046f2b37a659b45d55d2eb176754a5eb6a6b57e533edc1c0d8",
+  "parts_sha256": "a3f99f71747bad4c8bedc278344aebacc6a19ac06a2b4c8a682200610cf565b6",
+  "ssot": {
+    "vehicle": "C02_DEEP_TWIN_OBS_38M",
+    "physics_sha256": "a23c6a238faa77046f2b37a659b45d55d2eb176754a5eb6a6b57e533edc1c0d8",
+    "engineering_release": false,
+    "total_parts": 2558,
+    "unique_parts": 346,
+    "ends": {
+      "max_end_gap_mm": 2.398206572196652e-12,
+      "end_checks": 4645,
+      "checked_parts": 2558,
+      "contact_coverage_pct": 100.0,
+      "engineering_release": false
+    },
+    "artifacts": {
+      "min_vertical_web_spacing_mm": 390.0,
+      "min_post_spacing_mm": 390.0,
+      "min_brace_mm": 485.5742235868694,
+      "floating_gusset_count": 0,
+      "brace_anchor_count": 0,
+      "extra_landing_microbox_count": 0,
+      "empty_subfloor_tower_cage_mm": 0.0,
+      "x_brace_z_protrusion_mm": 0.0,
+      "junk_mass_kg": 0,
+      "engineering_release": false
+    },
+    "flanges": {
+      "joints": 24,
+      "flanges": 48,
+      "m20": 96,
+      "max_part_length_mm": 11234.265734265733,
+      "engineering_release": false
+    },
+    "transport": {
+      "segment_lengths_mm": [
+        11470.27972027972,
+        11234.265734265733,
+        11545.454545454546
+      ],
+      "max_segment_mm": 11545.454545454546,
+      "splits": [
+        {
+          "x_mm": -5554.72027972028,
+          "removable_shanks": [
+            "P00613",
+            "P00616",
+            "P00619",
+            "P00622",
+            "P00631",
+            "P00634",
+            "P00637",
+            "P00640",
+            "P00649",
+            "P00652",
+            "P00655",
+            "P00658",
+            "P00667",
+            "P00670",
+            "P00673",
+            "P00676"
+          ]
+        },
+        {
+          "x_mm": 5679.545454545454,
+          "removable_shanks": [
+            "P00685",
+            "P00688",
+            "P00691",
+            "P00694",
+            "P00703",
+            "P00706",
+            "P00709",
+            "P00712",
+            "P00721",
+            "P00724",
+            "P00727",
+            "P00730",
+            "P00739",
+            "P00742",
+            "P00745",
+            "P00748"
+          ]
+        }
+      ],
+      "engineering_release": false
+    },
+    "access": {
+      "portal": {
+        "tread_mm": 2180.0,
+        "standing_mm": 1830.0,
+        "width_mm": 880.0,
+        "hook_mm": 6.0,
+        "guide_mm": 14.0
+      },
+      "segments": 165,
+      "rise_mm": [
+        167.48148148148084,
+        173.92307692307713
+      ],
+      "pitch_mm": [
+        246.53846153846098,
+        251.851851851854
+      ],
+      "engineering_release": false
+    },
+    "mapping": {
+      "max_truss_cerig_mm": 0.0,
+      "illegal_cerig_count": 0,
+      "rigid_count": 32,
+      "max_cerig_mm": 20.0,
+      "rigid_reasons": {
+        "paired tower web": 32
+      },
+      "engineering_release": false,
+      "rhs_to_rect_count": 0,
+      "connected_components": 1,
+      "mass_error_kg": 0.0,
+      "inertia_error_kg": 1.0059011401608586e-09,
+      "mass_kg": 14094.73585823571,
+      "frequencies_hz": [
+        0.6763650365764815,
+        1.9482089191247594,
+        2.2828072680117226,
+        4.5898344706871885,
+        5.188792417747168,
+        6.386543791580227,
+        6.528271754833405,
+        7.6676324792926716,
+        8.074540909506473,
+        8.94497566161072,
+        9.58523117215252,
+        9.877958746157782
+      ],
+      "braking_hz": [
+        1.623898179807049,
+        2.0836330662975278,
+        4.302273591374976,
+        5.150583360483582,
+        5.224263618565536,
+        6.5288470780886785,
+        7.192460473378296,
+        9.379756659414022,
+        9.69057801124179,
+        9.96358420928752,
+        10.587230879907006,
+        11.068928698632869
+      ]
+    },
+    "clash": {
+      "engineering_release": false,
+      "algorithm": "sweep+trimmed-halfspaces",
+      "internal_mm3": 0.0,
+      "bridge_mm3": 0.0,
+      "clash_count": 0,
+      "clashes": [],
+      "intentional_contact_pairs": 0,
+      "pass_": true,
+      "zero_clash": true
+    }
+  },
+  "metrics": {
+    "kg": 14094.73585823571,
+    "peak_util": 0.6251577309278767,
+    "stress_mpa": 144.4739516174323,
+    "rail_kn": 11.456983334711307,
+    "seat_kn": 5.6315916205130785,
+    "wheel_kn": 11.537185445129488,
+    "lambda_cr": 21.106854919459437,
+    "frf": {
+      "Z": {
+        "acc": 4.591501449273982,
+        "drive": 2.2882499999999997,
+        "side": "left",
+        "mode": 3,
+        "hz": 2.2828072680502167,
+        "damping_pct": 2.0
+      },
+      "Y": {
+        "acc": 0.33501154362409197,
+        "drive": 3.3,
+        "side": "right",
+        "mode": 5,
+        "hz": 5.188792417781379,
+        "damping_pct": 2.0
+      }
+    },
+    "live_arm": 0.4076138332027169,
+    "live_bay": 0.19771686440188732,
+    "hz": [
+      0.6763650366887239,
+      1.9482089191492278,
+      2.2828072680502167,
+      4.589834470706861,
+      5.188792417781379,
+      6.386543791598761,
+      6.52827175481212,
+      7.667632479316922,
+      8.074540909523302,
+      8.944975661630743,
+      9.585231172163331,
+      9.877958746165978,
+      10.57134753439792,
+      11.068420977283083,
+      11.207296324512594,
+      12.981930003309042,
+      13.988725663896114,
+      14.503661475151882
+    ],
+    "arms": [
+      8502.0,
+      10162.0
+    ],
+    "modes": 18,
+    "states": 216,
+    "adjoint": null,
+    "governing": {
+      "buckling": "0.4/105LC6RW-1S+1",
+      "rail": "0.4/105LC6RW+1S+1",
+      "strength": "-0.4/LC5W-1S+1",
+      "arm": "-0.4/105LC6RW-1S+1",
+      "bay": "0/105LC6RW-1S+1"
+    },
+    "hotspot": {
+      "element": 1036,
+      "end": "I",
+      "part": "P02319",
+      "kind": "tower post",
+      "zone": "end_tower",
+      "case": "-0.4/LC5W-1S+1"
+    },
+    "compression_work": {
+      "part": "P00399",
+      "kind": "outer chord",
+      "element": 305,
+      "axial_n": -64032.11745465318,
+      "work_share": 0.09934895956619451,
+      "max_compression_element": 227,
+      "max_compression_n": 77465.81687032721
+    },
+    "k_nom": 5.530628945187258,
+    "k_105": 5.272130280421491,
+    "k_park": 142.16919039789133,
+    "ritz_lambda_cr": 5.31560071286739,
+    "kg_method": "full_dof_signed_kg",
+    "kg_state": "0.4/105LC6RW-1S-1",
+    "kg_states": {
+      "0/D": 72.9716509916726,
+      "0/RATED": 47.255223631911306,
+      "0/PATCH": 73.17587684922013,
+      "0/BRAKE-1D": 92.49272919290067,
+      "0/BRAKE-1": 65.39004895707208,
+      "0/ASYNC-1D": 71.0168504733726,
+      "0/ASYNC-1": 46.633078635281734,
+      "0/BRAKE+1D": 100.10157865789765,
+      "0/BRAKE+1": 65.3663558043467,
+      "0/ASYNC+1D": 74.55764583324884,
+      "0/ASYNC+1": 47.78223696280894,
+      "0/DW-1S-1": 66.2767010404699,
+      "0/LC2LW-1S-1": 43.79985727600605,
+      "0/LC2RW-1S-1": 34.216709190705636,
+      "0/LC3W-1S-1": 44.86873138504158,
+      "0/LC4W-1S-1": 44.906388236479906,
+      "0/LC5W-1S-1": 83.23105565563763,
+      "0/LC6LW-1S-1": 27.43060166443496,
+      "0/LC6RW-1S-1": 21.91778982659397,
+      "0/DW-1S+1": 67.77454848590449,
+      "0/LC2LW-1S+1": 43.35307664020959,
+      "0/LC2RW-1S+1": 34.848437376133006,
+      "0/LC3W-1S+1": 45.68198484534862,
+      "0/LC4W-1S+1": 45.72099482374248,
+      "0/LC5W-1S+1": 83.92291656623941,
+      "0/LC6LW-1S+1": 27.22939088881232,
+      "0/LC6RW-1S+1": 22.2184865722164,
+      "0/DW+1S-1": 69.48693306796198,
+      "0/LC2LW+1S-1": 43.002467374545674,
+      "0/LC2RW+1S-1": 34.94330231337544,
+      "0/LC3W+1S-1": 46.079163188981234,
+      "0/LC4W+1S-1": 46.12005405358979,
+      "0/LC5W+1S-1": 89.62851571765931,
+      "0/LC6LW+1S-1": 27.119765959175567,
+      "0/LC6RW+1S-1": 22.164688180204497,
+      "0/DW+1S+1": 70.739754302741,
+      "0/LC2LW+1S+1": 42.54515332414382,
+      "0/LC2RW+1S+1": 35.57588855958502,
+      "0/LC3W+1S+1": 46.81449395303896,
+      "0/LC4W+1S+1": 46.85662292499189,
+      "0/LC5W+1S+1": 89.5359707833767,
+      "0/LC6LW+1S+1": 26.920712803468806,
+      "0/LC6RW+1S+1": 22.46277344968571,
+      "0/105RATED": 46.38587408776991,
+      "0/105BRAKE-1": 63.96962807478779,
+      "0/105ASYNC-1": 45.79291441514109,
+      "0/105BRAKE+1": 63.94581437228224,
+      "0/105ASYNC+1": 46.88915466189762,
+      "0/105LC2LW-1S-1": 42.60952496066274,
+      "0/105LC2RW-1S-1": 33.31850053177233,
+      "0/105LC3W-1S-1": 44.1022763763436,
+      "0/105LC4W-1S-1": 44.13974464598758,
+      "0/105LC6LW-1S-1": 26.427866145509096,
+      "0/105LC6RW-1S-1": 21.152561666756828,
+      "0/105LC2LW-1S+1": 42.17931957115773,
+      "0/105LC2RW-1S+1": 33.921519890510254,
+      "0/105LC3W-1S+1": 44.89223502555504,
+      "0/105LC4W-1S+1": 44.93100696094,
+      "0/105LC6LW-1S+1": 26.240839343625208,
+      "0/105LC6RW-1S+1": 21.436014329894636,
+      "0/105LC2LW+1S-1": 41.84498695243085,
+      "0/105LC2RW+1S-1": 33.998547654351526,
+      "0/105LC3W+1S-1": 45.26131028511842,
+      "0/105LC4W+1S-1": 45.301903841805974,
+      "0/105LC6LW+1S-1": 26.1410223686984,
+      "0/105LC6RW+1S-1": 21.379691615918144,
+      "0/105LC2LW+1S+1": 41.40825745604746,
+      "0/105LC2RW+1S+1": 34.60175052747686,
+      "0/105LC3W+1S+1": 45.977013022267116,
+      "0/105LC4W+1S+1": 46.01880023525509,
+      "0/105LC6LW+1S+1": 25.955990332925786,
+      "0/105LC6RW+1S+1": 21.660582684454155,
+      "0.4/D": 72.46777024776112,
+      "0.4/RATED": 47.052537993238474,
+      "0.4/PATCH": 72.64635097580626,
+      "0.4/BRAKE-1D": 92.55997398986837,
+      "0.4/BRAKE-1": 65.38474282859164,
+      "0.4/ASYNC-1D": 70.56254091258434,
+      "0.4/ASYNC-1": 46.439480111270655,
+      "0.4/BRAKE+1D": 100.24054177234595,
+      "0.4/BRAKE+1": 65.36134381945392,
+      "0.4/ASYNC+1D": 74.00480774828989,
+      "0.4/ASYNC+1": 47.570992126663576,
+      "0.4/DW-1S-1": 65.82945926715276,
+      "0.4/LC2LW-1S-1": 43.959407969200974,
+      "0.4/LC2RW-1S-1": 34.08994498749629,
+      "0.4/LC3W-1S-1": 44.67499402077286,
+      "0.4/LC4W-1S-1": 44.71325412763896,
+      "0.4/LC5W-1S-1": 83.22863437567246,
+      "0.4/LC6LW-1S-1": 27.496727024171964,
+      "0.4/LC6RW-1S-1": 21.86846321963753,
+      "0.4/DW-1S+1": 67.34327138453814,
+      "0.4/LC2LW-1S+1": 43.517795117305454,
+      "0.4/LC2RW-1S+1": 34.71891491130191,
+      "0.4/LC3W-1S+1": 45.49503677380299,
+      "0.4/LC4W-1S+1": 45.53472080875973,
+      "0.4/LC5W-1S+1": 83.92021171479836,
+      "0.4/LC6LW-1S+1": 27.2967012985045,
+      "0.4/LC6RW-1S+1": 22.168747053647483,
+      "0.4/DW+1S-1": 69.11205772727713,
+      "0.4/LC2LW+1S-1": 43.16645541739555,
+      "0.4/LC2RW+1S-1": 34.8120012842641,
+      "0.4/LC3W+1S-1": 45.89969665478957,
+      "0.4/LC4W+1S-1": 45.94116683436801,
+      "0.4/LC5W+1S-1": 89.62679342807824,
+      "0.4/LC6LW+1S-1": 27.1848356364562,
+      "0.4/LC6RW+1S-1": 22.114343535529656,
+      "0.4/DW+1S+1": 70.42601397165818,
+      "0.4/LC2LW+1S+1": 42.71260887758047,
+      "0.4/LC2RW+1S+1": 35.44196637411864,
+      "0.4/LC3W+1S+1": 46.65102603367451,
+      "0.4/LC4W+1S+1": 46.69383042031659,
+      "0.4/LC5W+1S+1": 89.53439291660418,
+      "0.4/LC6LW+1S+1": 26.98697493758866,
+      "0.4/LC6RW+1S+1": 22.412044801706507,
+      "0.4/105RATED": 46.19111005552498,
+      "0.4/105BRAKE-1": 63.964870745254935,
+      "0.4/105ASYNC-1": 45.60658793086589,
+      "0.4/105BRAKE+1": 63.941337841195114,
+      "0.4/105ASYNC+1": 46.68644235247933,
+      "0.4/105LC2LW-1S-1": 42.762945414110185,
+      "0.4/105LC2RW-1S-1": 33.1989250894135,
+      "0.4/105LC3W-1S-1": 43.91571696875882,
+      "0.4/105LC4W-1S-1": 43.95379823930888,
+      "0.4/105LC6LW-1S-1": 26.489070023653298,
+      "0.4/105LC6RW-1S-1": 21.106854919459437,
+      "0.4/105LC2LW-1S+1": 42.33699581110306,
+      "0.4/105LC2RW-1S+1": 33.799444351436854,
+      "0.4/105LC3W-1S+1": 44.71220977935741,
+      "0.4/105LC4W-1S+1": 44.75166431226458,
+      "0.4/105LC6LW-1S+1": 26.303156745345216,
+      "0.4/105LC6RW-1S+1": 21.389962110688018,
+      "0.4/105LC2LW+1S-1": 42.00100945015657,
+      "0.4/105LC2RW+1S-1": 33.87481647398916,
+      "0.4/105LC3W+1S-1": 45.08808634314869,
+      "0.4/105LC4W+1S-1": 45.12926832836136,
+      "0.4/105LC6LW+1S-1": 26.201246098089253,
+      "0.4/105LC6RW+1S-1": 21.333079498393353,
+      "0.4/105LC2LW+1S+1": 41.56729156547894,
+      "0.4/105LC2RW+1S+1": 34.47563894902686,
+      "0.4/105LC3W+1S+1": 45.818885666328825,
+      "0.4/105LC4W+1S+1": 45.861353924600984,
+      "0.4/105LC6LW+1S+1": 26.01733860046044,
+      "0.4/105LC6RW+1S+1": 21.61365075634649,
+      "-0.4/D": 73.34060239653151,
+      "-0.4/RATED": 47.42575321665782,
+      "-0.4/PATCH": 73.57478544267033,
+      "-0.4/BRAKE-1D": 92.42552624501172,
+      "-0.4/BRAKE-1": 65.38922940139108,
+      "-0.4/ASYNC-1D": 71.33058936356048,
+      "-0.4/ASYNC-1": 46.793498595817454,
+      "-0.4/BRAKE+1D": 99.96291314715938,
+      "-0.4/BRAKE+1": 65.36525686093607,
+      "-0.4/ASYNC+1D": 74.96594718736414,
+      "-0.4/ASYNC+1": 47.96081170321707,
+      "-0.4/DW-1S-1": 66.63239541401785,
+      "-0.4/LC2LW-1S-1": 43.62100822239588,
+      "-0.4/LC2RW-1S-1": 34.33600815152903,
+      "-0.4/LC3W-1S-1": 45.03644464094707,
+      "-0.4/LC4W-1S-1": 45.07350549496641,
+      "-0.4/LC5W-1S-1": 83.22764006579075,
+      "-0.4/LC6LW-1S-1": 27.360844855171685,
+      "-0.4/LC6RW-1S-1": 21.965253828772564,
+      "-0.4/DW-1S+1": 68.10054981445896,
+      "-0.4/LC2LW-1S+1": 43.17000958712719,
+      "-0.4/LC2RW-1S+1": 34.97004789583541,
+      "-0.4/LC3W-1S+1": 45.83961218778845,
+      "-0.4/LC4W-1S+1": 45.87795111509517,
+      "-0.4/LC5W-1S+1": 83.91987071129107,
+      "-0.4/LC6LW-1S+1": 27.158480014101926,
+      "-0.4/LC6RW-1S+1": 22.266301350425035,
+      "-0.4/DW+1S-1": 69.73195188811256,
+      "-0.4/LC2LW+1S-1": 42.821927082035714,
+      "-0.4/LC2RW+1S-1": 35.06638195655939,
+      "-0.4/LC3W+1S-1": 46.22658413899718,
+      "-0.4/LC4W+1S-1": 46.26689426391235,
+      "-0.4/LC5W+1S-1": 89.62720308835648,
+      "-0.4/LC6LW+1S-1": 27.051303234630524,
+      "-0.4/LC6RW+1S-1": 22.213071060746618,
+      "-0.4/DW+1S+1": 70.90617883974419,
+      "-0.4/LC2LW+1S+1": 42.3618306219688,
+      "-0.4/LC2RW+1S+1": 35.701095527166544,
+      "-0.4/LC3W+1S+1": 46.94175479981118,
+      "-0.4/LC4W+1S+1": 46.98319660781053,
+      "-0.4/LC5W+1S+1": 89.53450541013213,
+      "-0.4/LC6LW+1S+1": 26.85108011571233,
+      "-0.4/LC6RW+1S+1": 22.51147546215814,
+      "-0.4/105RATED": 46.55038633311107,
+      "-0.4/105BRAKE-1": 63.9686829820804,
+      "-0.4/105ASYNC-1": 45.94804171062013,
+      "-0.4/105BRAKE+1": 63.944601530703615,
+      "-0.4/105ASYNC+1": 47.06116630347995,
+      "-0.4/105LC2LW-1S-1": 42.43898330412941,
+      "-0.4/105LC2RW-1S-1": 33.43125276913551,
+      "-0.4/105LC3W-1S-1": 44.26422331588523,
+      "-0.4/105LC4W-1S-1": 44.301087312579874,
+      "-0.4/105LC6LW-1S-1": 26.36346167100247,
+      "-0.4/105LC6RW-1S-1": 21.196603955512245,
+      "-0.4/105LC2LW-1S+1": 42.005289278978566,
+      "-0.4/105LC2RW-1S+1": 34.036379089771636,
+      "-0.4/105LC3W-1S+1": 45.04456437503539,
+      "-0.4/105LC4W-1S+1": 45.08265872749534,
+      "-0.4/105LC6LW-1S+1": 26.175342859097885,
+      "-0.4/105LC6RW-1S+1": 21.48034921014931,
+      "-0.4/105LC2LW+1S-1": 41.67413826833667,
+      "-0.4/105LC2RW+1S-1": 34.11479512571515,
+      "-0.4/105LC3W+1S-1": 45.40437355827982,
+      "-0.4/105LC4W+1S-1": 45.44437975721116,
+      "-0.4/105LC6LW+1S-1": 26.077797795983418,
+      "-0.4/105LC6RW+1S-1": 21.424554701943602,
+      "-0.4/105LC2LW+1S+1": 41.23495814886814,
+      "-0.4/105LC2RW+1S+1": 34.71994623939217,
+      "-0.4/105LC3W+1S+1": 46.10109785919144,
+      "-0.4/105LC4W+1S+1": 46.14219578992086,
+      "-0.4/105LC6LW+1S+1": 25.891656050756335,
+      "-0.4/105LC6RW+1S+1": 21.705710510356226
+    },
+    "kg_screened": false,
+    "broadband": {
+      "schema": "C2-T3-R1",
+      "band_hz": [
+        1.35,
+        3.3
+      ],
+      "damping_pct": 2.0,
+      "limit": 6.0,
+      "Z": 4.591501449273982,
+      "Y": 0.33501154362409197,
+      "passed": true,
+      "engineering_release": false
+    },
+    "peak": 4.591501449273982,
+    "arm_mm": 10.355429432515022,
+    "arm_case": "-0.4/105LC6RW-1S+1",
+    "bay_mm": 1.282688157807244,
+    "bay_case": "0/105LC6RW-1S+1"
+  },
+  "ratios": {
+    "strength": 0.6251577309278767,
+    "arm": 0.4076138332027169,
+    "bay": 0.19771686440188732,
+    "buckling": 0.10423154034056079,
+    "rail": 0.5236980647271918,
+    "wheel": 0.5768592722564744,
+    "seat": 0.0,
+    "overturn": 0.27121689320801334,
+    "overload": 0.28451497216796384,
+    "park": 0.008792340988238055,
+    "FRF_Z": 0.7652502415456636,
+    "FRF_Y": 0.055835257270682,
+    "mass": 0.5872806607598212,
+    "walking_floor": 0.7827834811216838,
+    "stress": 0.5778958064697293
+  },
+  "failures": [],
+  "deck": {
+    "sag_mm": 7.340646416813767,
+    "stress_mpa": 196.9053520617054,
+    "ratio": 0.852035275039833,
+    "passed": true
+  },
+  "loaded_clearance": {
+    "certified_lower_mm": {
+      "truck": 57.0,
+      "structure": 246.77565820373638
+    },
+    "clearance_pass": true,
+    "cases": 217,
+    "algorithm": "T1 motions and convex support planes"
+  },
+  "dfm": {
+    "passed": false,
+    "segment_lengths_mm": [
+      11640.0,
+      11620.0,
+      8110.0
+    ],
+    "splice_stations": [
+      {
+        "x_mm": -3945.0,
+        "segment_left_mm": 11640.0,
+        "segment_right_mm": 11620.0,
+        "moment_nmm": 24010.755281088346,
+        "moment_ratio_vs_peak": 0.0029007048442015043,
+        "node_id": 141
+      },
+      {
+        "x_mm": 7675.0,
+        "segment_left_mm": 11620.0,
+        "segment_right_mm": 8110.0,
+        "moment_nmm": 47359.70129317824,
+        "moment_ratio_vs_peak": 0.005721457461576004,
+        "node_id": 266
+      }
+    ],
+    "min_weld_angle_deg": 13.70727034330045,
+    "max_wall_thickness_ratio": 2.5,
+    "insulated_joint_checks": [],
+    "governing_weld_joint": {
+      "joint_component": 377,
+      "beam_i": 427,
+      "beam_j": 430,
+      "node_i": 377,
+      "node_j": 377,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": -0.971519059445419,
+      "theta_deg": 166.29272965669955,
+      "weld_access_angle_deg": 13.70727034330045
+    },
+    "governing_wall_thickness_pair": {
+      "joint_component": 270,
+      "beam_i": 266,
+      "beam_j": 692,
+      "kind_i": "root chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "thickness_i_mm": 10.0,
+      "thickness_j_mm": 4.0,
+      "ratio": 2.5
+    },
+    "engineering_release": false
+  },
+  "angles_below_30": [
+    {
+      "joint_component": 4,
+      "beam_i": 2,
+      "beam_j": 348,
+      "node_i": 4,
+      "node_j": 4,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.9079271356169143,
+      "theta_deg": 24.779549433770836,
+      "weld_access_angle_deg": 24.779549433770836
+    },
+    {
+      "joint_component": 4,
+      "beam_i": 3,
+      "beam_j": 348,
+      "node_i": 4,
+      "node_j": 4,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.9079271355791703,
+      "theta_deg": 155.22045056106947,
+      "weld_access_angle_deg": 24.77954943893053
+    },
+    {
+      "joint_component": 7,
+      "beam_i": 5,
+      "beam_j": 352,
+      "node_i": 7,
+      "node_j": 7,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8998314303404811,
+      "theta_deg": 25.864081653187363,
+      "weld_access_angle_deg": 25.864081653187363
+    },
+    {
+      "joint_component": 7,
+      "beam_i": 6,
+      "beam_j": 352,
+      "node_i": 7,
+      "node_j": 7,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8998314303215658,
+      "theta_deg": 154.1359183443283,
+      "weld_access_angle_deg": 25.864081655671697
+    },
+    {
+      "joint_component": 10,
+      "beam_i": 8,
+      "beam_j": 356,
+      "node_i": 10,
+      "node_j": 10,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8920372769056142,
+      "theta_deg": 26.86962282023491,
+      "weld_access_angle_deg": 26.86962282023491
+    },
+    {
+      "joint_component": 10,
+      "beam_i": 9,
+      "beam_j": 356,
+      "node_i": 10,
+      "node_j": 10,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8920372768860179,
+      "theta_deg": 153.13037717728085,
+      "weld_access_angle_deg": 26.86962282271915
+    },
+    {
+      "joint_component": 13,
+      "beam_i": 11,
+      "beam_j": 360,
+      "node_i": 13,
+      "node_j": 13,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8845488794898075,
+      "theta_deg": 27.803942714997977,
+      "weld_access_angle_deg": 27.803942714997977
+    },
+    {
+      "joint_component": 13,
+      "beam_i": 12,
+      "beam_j": 360,
+      "node_i": 13,
+      "node_j": 13,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8845488794478026,
+      "theta_deg": 152.1960572798424,
+      "weld_access_angle_deg": 27.803942720157607
+    },
+    {
+      "joint_component": 18,
+      "beam_i": 15,
+      "beam_j": 349,
+      "node_i": 18,
+      "node_j": 18,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8830596774566706,
+      "theta_deg": 152.01368222785638,
+      "weld_access_angle_deg": 27.98631777214362
+    },
+    {
+      "joint_component": 18,
+      "beam_i": 16,
+      "beam_j": 349,
+      "node_i": 18,
+      "node_j": 18,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8830596774039121,
+      "theta_deg": 27.986317778585324,
+      "weld_access_angle_deg": 27.986317778585324
+    },
+    {
+      "joint_component": 21,
+      "beam_i": 18,
+      "beam_j": 353,
+      "node_i": 21,
+      "node_j": 21,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8740195397090242,
+      "theta_deg": 150.92915001047606,
+      "weld_access_angle_deg": 29.070849989523936
+    },
+    {
+      "joint_component": 21,
+      "beam_i": 19,
+      "beam_j": 353,
+      "node_i": 21,
+      "node_j": 21,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.874019539654394,
+      "theta_deg": 29.070849995965894,
+      "weld_access_angle_deg": 29.070849995965894
+    },
+    {
+      "joint_component": 34,
+      "beam_i": 30,
+      "beam_j": 374,
+      "node_i": 34,
+      "node_j": 34,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.9079271356169143,
+      "theta_deg": 24.779549433770836,
+      "weld_access_angle_deg": 24.779549433770836
+    },
+    {
+      "joint_component": 34,
+      "beam_i": 31,
+      "beam_j": 374,
+      "node_i": 34,
+      "node_j": 34,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.9079271355791703,
+      "theta_deg": 155.22045056106947,
+      "weld_access_angle_deg": 24.77954943893053
+    },
+    {
+      "joint_component": 37,
+      "beam_i": 33,
+      "beam_j": 378,
+      "node_i": 37,
+      "node_j": 37,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8998314303404811,
+      "theta_deg": 25.864081653187363,
+      "weld_access_angle_deg": 25.864081653187363
+    },
+    {
+      "joint_component": 37,
+      "beam_i": 34,
+      "beam_j": 378,
+      "node_i": 37,
+      "node_j": 37,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8998314303215658,
+      "theta_deg": 154.1359183443283,
+      "weld_access_angle_deg": 25.864081655671697
+    },
+    {
+      "joint_component": 40,
+      "beam_i": 36,
+      "beam_j": 382,
+      "node_i": 40,
+      "node_j": 40,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8920372769056142,
+      "theta_deg": 26.86962282023491,
+      "weld_access_angle_deg": 26.86962282023491
+    },
+    {
+      "joint_component": 40,
+      "beam_i": 37,
+      "beam_j": 382,
+      "node_i": 40,
+      "node_j": 40,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8920372768860179,
+      "theta_deg": 153.13037717728085,
+      "weld_access_angle_deg": 26.86962282271915
+    },
+    {
+      "joint_component": 43,
+      "beam_i": 39,
+      "beam_j": 386,
+      "node_i": 43,
+      "node_j": 43,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8845488794898075,
+      "theta_deg": 27.803942714997977,
+      "weld_access_angle_deg": 27.803942714997977
+    },
+    {
+      "joint_component": 43,
+      "beam_i": 40,
+      "beam_j": 386,
+      "node_i": 43,
+      "node_j": 43,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8845488794478026,
+      "theta_deg": 152.1960572798424,
+      "weld_access_angle_deg": 27.803942720157607
+    },
+    {
+      "joint_component": 48,
+      "beam_i": 43,
+      "beam_j": 375,
+      "node_i": 48,
+      "node_j": 48,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8830596774566706,
+      "theta_deg": 152.01368222785638,
+      "weld_access_angle_deg": 27.98631777214362
+    },
+    {
+      "joint_component": 48,
+      "beam_i": 44,
+      "beam_j": 375,
+      "node_i": 48,
+      "node_j": 48,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8830596774039121,
+      "theta_deg": 27.986317778585324,
+      "weld_access_angle_deg": 27.986317778585324
+    },
+    {
+      "joint_component": 51,
+      "beam_i": 46,
+      "beam_j": 379,
+      "node_i": 51,
+      "node_j": 51,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8740195397090242,
+      "theta_deg": 150.92915001047606,
+      "weld_access_angle_deg": 29.070849989523936
+    },
+    {
+      "joint_component": 51,
+      "beam_i": 47,
+      "beam_j": 379,
+      "node_i": 51,
+      "node_j": 51,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.874019539654394,
+      "theta_deg": 29.070849995965894,
+      "weld_access_angle_deg": 29.070849995965894
+    },
+    {
+      "joint_component": 283,
+      "beam_i": 278,
+      "beam_j": 743,
+      "node_i": 283,
+      "node_j": 283,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8721193690781246,
+      "theta_deg": 150.70586573593516,
+      "weld_access_angle_deg": 29.294134264064837
+    },
+    {
+      "joint_component": 283,
+      "beam_i": 279,
+      "beam_j": 743,
+      "node_i": 283,
+      "node_j": 283,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8721193689771936,
+      "theta_deg": 29.29413427588379,
+      "weld_access_angle_deg": 29.29413427588379
+    },
+    {
+      "joint_component": 286,
+      "beam_i": 281,
+      "beam_j": 747,
+      "node_i": 286,
+      "node_j": 286,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.879749372166655,
+      "theta_deg": 151.6121451067824,
+      "weld_access_angle_deg": 28.387854893217593
+    },
+    {
+      "joint_component": 286,
+      "beam_i": 282,
+      "beam_j": 747,
+      "node_i": 286,
+      "node_j": 286,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8797493720962639,
+      "theta_deg": 28.38785490170056,
+      "weld_access_angle_deg": 28.38785490170056
+    },
+    {
+      "joint_component": 317,
+      "beam_i": 312,
+      "beam_j": 775,
+      "node_i": 317,
+      "node_j": 317,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8721193690781246,
+      "theta_deg": 150.70586573593516,
+      "weld_access_angle_deg": 29.294134264064837
+    },
+    {
+      "joint_component": 317,
+      "beam_i": 313,
+      "beam_j": 775,
+      "node_i": 317,
+      "node_j": 317,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8721193689771936,
+      "theta_deg": 29.29413427588379,
+      "weld_access_angle_deg": 29.29413427588379
+    },
+    {
+      "joint_component": 320,
+      "beam_i": 315,
+      "beam_j": 779,
+      "node_i": 320,
+      "node_j": 320,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.879749372166655,
+      "theta_deg": 151.6121451067824,
+      "weld_access_angle_deg": 28.387854893217593
+    },
+    {
+      "joint_component": 320,
+      "beam_i": 316,
+      "beam_j": 779,
+      "node_i": 320,
+      "node_j": 320,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "dot": 0.8797493720962639,
+      "theta_deg": 28.38785490170056,
+      "weld_access_angle_deg": 28.38785490170056
+    },
+    {
+      "joint_component": 377,
+      "beam_i": 427,
+      "beam_j": 429,
+      "node_i": 377,
+      "node_j": 377,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": 0.971519059445419,
+      "theta_deg": 13.707270343300465,
+      "weld_access_angle_deg": 13.707270343300465
+    },
+    {
+      "joint_component": 377,
+      "beam_i": 427,
+      "beam_j": 430,
+      "node_i": 377,
+      "node_j": 377,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": -0.971519059445419,
+      "theta_deg": 166.29272965669955,
+      "weld_access_angle_deg": 13.70727034330045
+    },
+    {
+      "joint_component": 377,
+      "beam_i": 428,
+      "beam_j": 429,
+      "node_i": 377,
+      "node_j": 377,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": -0.971519059445419,
+      "theta_deg": 166.29272965669955,
+      "weld_access_angle_deg": 13.70727034330045
+    },
+    {
+      "joint_component": 377,
+      "beam_i": 428,
+      "beam_j": 430,
+      "node_i": 377,
+      "node_j": 377,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": 0.971519059445419,
+      "theta_deg": 13.707270343300465,
+      "weld_access_angle_deg": 13.707270343300465
+    },
+    {
+      "joint_component": 384,
+      "beam_i": 447,
+      "beam_j": 449,
+      "node_i": 384,
+      "node_j": 384,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": 0.971519059445419,
+      "theta_deg": 13.707270343300465,
+      "weld_access_angle_deg": 13.707270343300465
+    },
+    {
+      "joint_component": 384,
+      "beam_i": 447,
+      "beam_j": 450,
+      "node_i": 384,
+      "node_j": 384,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": -0.971519059445419,
+      "theta_deg": 166.29272965669955,
+      "weld_access_angle_deg": 13.70727034330045
+    },
+    {
+      "joint_component": 384,
+      "beam_i": 448,
+      "beam_j": 449,
+      "node_i": 384,
+      "node_j": 384,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": -0.971519059445419,
+      "theta_deg": 166.29272965669955,
+      "weld_access_angle_deg": 13.70727034330045
+    },
+    {
+      "joint_component": 384,
+      "beam_i": 448,
+      "beam_j": 450,
+      "node_i": 384,
+      "node_j": 384,
+      "kind_i": "gravity diagonal",
+      "kind_j": "gravity diagonal",
+      "zone_i": "root_truss",
+      "zone_j": "root_truss",
+      "dot": 0.971519059445419,
+      "theta_deg": 13.707270343300465,
+      "weld_access_angle_deg": 13.707270343300465
+    }
+  ],
+  "engineering_release": false
+}

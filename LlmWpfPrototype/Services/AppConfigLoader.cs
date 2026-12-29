@@ -8,7 +8,7 @@ namespace LlmWpfPrototype.Services;
 public static class AppConfigLoader
 {
     // Compiled-in service defaults so plaintext Config/appsettings.json does not leak private endpoint or model names.
-    // Can still be overridden explicitly via appsettings.json or environment variables (SANLIU_LLM_*).
+    // Can still be overridden explicitly via appsettings.json or environment variables (JC_LLM_*).
     private static class BuiltInServiceDefaults
     {
         public const string Mode = "Cloud";
@@ -125,10 +125,10 @@ public static class AppConfigLoader
 
     private static LlmOptions ApplyLlmDefaults(LlmOptions raw)
     {
-        var envMode = Environment.GetEnvironmentVariable("SANLIU_LLM_MODE");
-        var envBaseUrl = Environment.GetEnvironmentVariable("SANLIU_LLM_BASE_URL");
-        var envModel = Environment.GetEnvironmentVariable("SANLIU_LLM_MODEL");
-        var envKeyName = Environment.GetEnvironmentVariable("SANLIU_LLM_API_KEY_ENV");
+        var envMode = Environment.GetEnvironmentVariable("JC_LLM_MODE") ?? Environment.GetEnvironmentVariable("SANLIU_LLM_MODE");
+        var envBaseUrl = Environment.GetEnvironmentVariable("JC_LLM_BASE_URL") ?? Environment.GetEnvironmentVariable("SANLIU_LLM_BASE_URL");
+        var envModel = Environment.GetEnvironmentVariable("JC_LLM_MODEL") ?? Environment.GetEnvironmentVariable("SANLIU_LLM_MODEL");
+        var envKeyName = Environment.GetEnvironmentVariable("JC_LLM_API_KEY_ENV") ?? Environment.GetEnvironmentVariable("SANLIU_LLM_API_KEY_ENV");
 
         return new LlmOptions
         {

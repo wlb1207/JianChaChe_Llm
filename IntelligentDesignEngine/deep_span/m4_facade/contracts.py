@@ -569,3 +569,152 @@ def verify_response_seal(response: FacadeDesignResponse | Mapping[str, Any]) -> 
     if not isinstance(declared, str) or not _HEX64_RE.match(declared):
         return False
     return declared == compute_response_sha256(data)
+
+
+# L4 requests use UI names. Compatibility names are translated at the edge.
+UNIVERSAL_AXES = ("safety_margin", "stiffness_dynamic", "clearance_coverage", "cost_fab", "mass_lightweight")
+STEERING_AXES = ("safety_margin", "stiffness_broadband", "clearance", "cost_leadtime", "mass")
+UNIVERSAL_SCHEMA = "M4-UNIVERSAL-1"
+PROVENANCE_KEYS = ("structural_graph_sha256", "geometry_sha256", "physics_sha256", "evidence_sha256")
+
+
+def neutral_copy(text: str) -> str:
+    """Only for human labels and instructions, never for filenames used for I/O."""
+    return re.sub(r"(?i)三六(?:重工)?|sanliu", "项目单位", text)
+
+
+def require_research_only(value: Any) -> None:
+    """Reject live computation and release overrides even inside a supplied receipt."""
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if key in ("engineering_release", "allow_live_solvers", "live_sw_readback_passed", "live_compute_claimed"):
+                _require(item is False, f"{key} must be false")
+            require_research_only(item)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            require_research_only(item)
+    elif isinstance(value, float):
+        _require(math.isfinite(value), "non-finite input")
+
+
+def universal_weights(weights: Mapping[str, float] | None) -> dict[str, float]:
+    from ..l4_steering.schema import normalize_objective_weights
+    if weights is None:
+        normalized = normalize_objective_weights(None)
+    else:
+        _require(isinstance(weights, Mapping) and bool(weights), "expected a non-empty weight map")
+        aliases = dict(zip(UNIVERSAL_AXES, STEERING_AXES))
+        converted = {aliases.get(k, k): v for k, v in weights.items()}
+        _require(len(converted) == len(weights), "duplicate weight axis")
+        normalized = normalize_objective_weights(converted, fill_missing_from_default=False)
+    return {key: normalized[axis] for key, axis in zip(UNIVERSAL_AXES, STEERING_AXES)}
+
+
+def steering_weights(weights: Mapping[str, float] | None) -> dict[str, float]:
+    return dict(zip(STEERING_AXES, universal_weights(weights).values()))
+
+
+@dataclass(frozen=True)
+class UniversalDesignRequest:
+    """All dimensions in mm except span_m. Obstacles share the section's coordinate frame."""
+    span_m: float
+    rail_count: int
+    section: str = "box"
+    name: str = "Bridge"
+    dxf_path: str | Path | None = None
+    polyline: tuple | list | None = None
+    obstacles: tuple | list = ()
+    envelope: Mapping[str, Any] | None = None
+    weights: Mapping[str, float] | None = None
+    steering_text: str = ""
+    surrogate_events_path: str | Path | None = None
+    evolution_events: tuple | list | None = None
+    brace_topology: str | None = None
+    web_topology: str | Mapping[str, str] | tuple | list | None = None
+    framing_mode: str | None = None
+    portal_stays: str | None = None
+    material_zones: Mapping[str, str] | None = None
+    rail_seats_mm: tuple | list | None = None
+    unit_override: str | None = None
+    rated_kn: float = 15.0
+    operating_load_kn: float | None = None
+    wind_pa: float = 200.0
+    park_pa: float = 800.0
+    wheel_limit_kn: float = 38.0
+    slope_pct: float = 0.0
+    custom_angle_mode: bool = False
+    interface_lock: bool = True
+    engineering_release: bool = False
+
+    def __post_init__(self) -> None:
+        require_research_only(self.to_dict())
+        _require(_is_finite_number(self.span_m) and 15 <= self.span_m <= 50, "span_m must be in [15, 50]")
+        _require(type(self.rail_count) is int and self.rail_count in (2, 3, 4), "rail_count must be 2, 3 or 4")
+        _require(self.interface_lock is True, "boarding interface must remain locked")
+        _require(type(self.custom_angle_mode) is bool, "custom_angle_mode must be boolean")
+        _require(isinstance(self.name, str) and 0 < len(self.name.strip()) <= 96, "invalid bridge name")
+        _require(not re.search(r"(?i)三六|sanliu|[\x00-\x1f]", self.name), "use a neutral plain-text section name")
+        _require(isinstance(self.steering_text, str), "steering_text must be a string")
+        _require(isinstance(self.section, str) and self.section == neutral_copy(self.section),
+                 "section must be a neutral identifier")
+        _require(sum(x is not None for x in (self.polyline, self.dxf_path, self.envelope)) <= 1,
+                 "choose one of dxf_path, polyline or envelope")
+        _require(isinstance(self.obstacles, (tuple, list)), "obstacles must be an array")
+        if self.envelope is not None:
+            _require(not self.obstacles and self.rail_seats_mm is None, "sealed envelope cannot be edited in place")
+        if self.rail_seats_mm is not None:
+            _require(len(self.rail_seats_mm) == self.rail_count and all(map(_is_finite_number, self.rail_seats_mm)),
+                     "rail_seats_mm must contain one x coordinate per rail")
+        for field in ("wind_pa", "park_pa", "wheel_limit_kn", "rated_kn"):
+            val = getattr(self, field)
+            _require(_is_finite_number(val) and val > 0, f"invalid {field}")
+        _require(self.rated_kn >= 15, "rated_kn must be >= 15")
+        if self.operating_load_kn is not None:
+            _require(_is_finite_number(self.operating_load_kn) and 0 < self.operating_load_kn <= self.rated_kn,
+                     "operating_load_kn must be positive and no greater than the rated capacity")
+        _require(_is_finite_number(self.slope_pct), "invalid slope_pct")
+        _require(not (self.web_topology is not None and self.brace_topology is not None),
+                 "choose one of web_topology or brace_topology")
+        if self.material_zones is not None:
+            _require(isinstance(self.material_zones, Mapping), "material_zones must be an object")
+        universal_weights(self.weights)
+        # JSON from System.Text.Json writes integral doubles as integers.  Normalize
+        # only validated quantities, before any section, layout or mechanical hash.
+        for field in ("span_m", "slope_pct", "wind_pa", "park_pa", "wheel_limit_kn", "rated_kn",
+                      "operating_load_kn"):
+            value = getattr(self, field)
+            if value is not None:
+                object.__setattr__(self, field, float(value) if value else 0.0)
+
+    def to_dict(self) -> dict[str, Any]:
+        return _to_plain(self)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "UniversalDesignRequest":
+        raw = dict(data)
+        require_research_only(raw)
+        if raw.pop("allow_live_solvers", False) is not False:
+            raise ValueError("live solvers are disabled")
+        for alias, field in (("rails", "rail_count"), ("objective_weights", "weights"),
+                             ("section_kind", "section"), ("bridge_name", "name")):
+            if alias in raw:
+                _require(field not in raw, f"duplicate {field}")
+                raw[field] = raw.pop(alias)
+        if raw.get("envelope") is not None:
+            for attr, key in (("name", "name"), ("span_m", "span_m"), ("rail_count", "rails")):
+                raw.setdefault(attr, raw["envelope"][key])
+        return cls(**raw)
+
+
+def check_support_reactions(metrics: Mapping[str, Any], span_m: float) -> dict[str, Any]:
+    """Independent, fail-closed check of extrema over every signed settlement and proof case."""
+    limits = {"rail_kn": 6.0, "seat_kn": 0.0, "k_nom": 1.55 if span_m == 16.41 else 1.50,
+              "k_105": 1.50, "k_park": 1.25}
+    values = {k: metrics.get(k) for k in limits}
+    checks = {k: _is_finite_number(v) and (v > 0 if k == "seat_kn" else v >= limits[k])
+              for k, v in values.items()}
+    count = metrics.get("states")
+    checks["states"] = type(count) is int and count > 0
+    return {"passed": all(checks.values()), "checks": checks, "limits": limits, "seat_strictly_positive": True,
+            "values": values, "states": count, "governing": metrics.get("governing", {}),
+            "engineering_release": False}

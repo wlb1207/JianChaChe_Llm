@@ -11,6 +11,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LlmWpfPrototype;
 using LlmWpfPrototype.Models;
+using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Database;
 using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Simulation;
@@ -31,15 +32,15 @@ internal sealed class Counter : EventListener
 }
 internal static partial class Probe
 {
-    const string Home=@"E:\Codex\ChatGPT\main-code-20261215\artifacts\host_design_20261217\v3_source_checks";
+    static readonly string Home = AppPaths.RequireWorkPath(Path.Combine(AppContext.BaseDirectory, "verification"));
     static readonly bool CheckWlb=Environment.GetEnvironmentVariable("JC_PAIRED_WLB_CHECK")=="1";
     // Optional fresh evidence directory for an offline section-lab run.
     // Keep earlier screenshots intact without enabling the WLB retry test.
     static readonly string Output=CheckWlb
         ? Path.Combine(Home,"archive_checks",DateTime.Now.ToString("yyyyMMdd_HHmmss")+"_"+Guid.NewGuid().ToString("N")[..6])
         : Environment.GetEnvironmentVariable("JC_PAIRED_UI_OUTPUT") is { Length: > 0 } destination
-            ? Path.Combine(Path.GetFullPath(destination), Guid.NewGuid().ToString("N"))
-            : Path.Combine(Home,"ui");
+            ? Path.Combine(AppPaths.RequireWorkPath(destination), Guid.NewGuid().ToString("N"))
+            : Path.Combine(Home,"ui", Guid.NewGuid().ToString("N"));
     static readonly List<string> Tests=new();
     static readonly bool SolveOne=Environment.GetEnvironmentVariable("JC_PAIRED_REAL_RECHECK")=="302-plate100";
     static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
@@ -508,8 +509,11 @@ internal static partial class Probe
                 viewModel.CsAngleSemanticText == "标准母型倾角 32° · 支持完整仿真与 SolidWorks 原生三维重建",
                 "3c.angle.standard-mother-copy");
             viewModel.CsBraceTopology = "X_BRACE";
-            Require(viewModel.CsAngleSemanticText.StartsWith("概念倾角 32°") && !viewModel.CsCanRunCadRebuild,
-                "4b.ui.angle.nonstandard-brace-stays-concept");
+            await viewModel.RefreshSectionSupportAsync();
+            Require(viewModel.CsAngleSemanticText.StartsWith("锁定倾角 32°") && viewModel.CsCanRunCadRebuild &&
+                viewModel.CsCadSupportVerdict is { SupportedBySwCompiler: true, RequiresLiveSwReadback: true, EngineeringRelease: false }
+                && !viewModel.CsCanUseNativeTemplate && !viewModel.CsFrozenLayout.IsConcept,
+                "4b.ui.angle.x-brace-uses-l4-verdict");
             viewModel.IsCrossSectionBusy = true;
             var busy = viewModel.CsBudgetLockBgHex == "#FFFFFBEB";
             viewModel.IsCrossSectionBusy = false;
@@ -957,6 +961,9 @@ internal static partial class Probe
 
     [STAThread] static int Main(string[] args)
     {
+        // A plain dotnet run is the full offline UI regression.
+        if (args.Length == 0) args = ["--section-lab"];
+        AppPaths.InitializeProcessStorage(testHost: true);
         Directory.CreateDirectory(Output);
         Environment.SetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH", Path.Combine(Output, "materials.json"));
         EngineeringDatabaseService.AmbientOverrideForTests = new(Path.Combine(Output, "ui.db"), autoSeedOnInit: false);
@@ -976,7 +983,8 @@ internal static partial class Probe
             Window.ShowInTaskbarProperty.OverrideMetadata(typeof(SectionLabWindow),new FrameworkPropertyMetadata(false));
             Window.ShowActivatedProperty.OverrideMetadata(typeof(SectionLabWindow),new FrameworkPropertyMetadata(false));
             using var meter=new Counter();
-            var app=new App();app.InitializeComponent();
+            var app = lookup ? new App() : App.CreateSectionLabHost();
+            app.InitializeComponent();
             app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(async ()=>{
                 try{
                     if(lookup) await VerifyArchiveStartup(meter);

@@ -172,8 +172,7 @@ public static class VehicleMaterialCatalogService
 
         var path = Environment.GetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH");
         if (!string.IsNullOrWhiteSpace(path)) return path.Trim();
-        var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localApp, "SanliuIntelligentDesign", "custom-materials.json");
+        return Path.Combine(AppPaths.UserWorkspace, "custom-materials.json");
     }
 
     public static void ResetCache() => _cached = null;

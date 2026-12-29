@@ -36,7 +36,7 @@ public sealed class DesignProjectStoreService
         ArgumentException.ThrowIfNullOrWhiteSpace(storageRoot);
         ArgumentNullException.ThrowIfNull(workspaceOptions);
 
-        _storageRoot = Path.GetFullPath(storageRoot);
+        _storageRoot = AppPaths.RequireWorkPath(Path.GetFullPath(storageRoot));
         Directory.CreateDirectory(_storageRoot);
 
         _defaultWorkingModelFolder = string.IsNullOrWhiteSpace(workspaceOptions.WorkingModelFolder)
@@ -556,12 +556,15 @@ public sealed class DesignProjectStoreService
     {
         var project = GetProjectById(projectId) ?? ActiveProject
             ?? throw new InvalidOperationException("当前没有可导出的设计项目。");
+        outputDirectory = AppPaths.RequireWorkPath(Path.GetFullPath(outputDirectory));
         Directory.CreateDirectory(outputDirectory);
-        var safeName = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+        var safeName = string.Concat(ResearchScope.NeutralText(project.Name).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         var reportPath = Path.Combine(outputDirectory, $"{safeName}-{DateTime.Now:yyyyMMdd-HHmmss}.md");
 
         var sb = new StringBuilder();
-        sb.AppendLine($"# 桥梁检查车智能设计项目报告：{project.Name}");
+        sb.AppendLine($"# 桥梁检查车智能设计项目报告 · {project.Name}");
+        sb.AppendLine();
+        sb.AppendLine(ResearchScope.Notice);
         sb.AppendLine();
         sb.AppendLine($"- **项目编号**：`{project.Id}`");
         sb.AppendLine($"- **创建时间**：{project.CreatedAt:yyyy-MM-dd HH:mm:ss}");
@@ -625,7 +628,7 @@ public sealed class DesignProjectStoreService
             }
         }
 
-        File.WriteAllText(reportPath, sb.ToString(), new UTF8Encoding(false));
+        File.WriteAllText(reportPath, ResearchScope.NeutralText(sb.ToString()), new UTF8Encoding(false));
         return reportPath;
     }
 
@@ -653,7 +656,7 @@ public sealed class DesignProjectStoreService
         string? releaseNotes = null)
     {
         var project = GetProjectById(projectId) ?? ActiveProject
-            ?? throw new InvalidOperationException("当前没有可定型发布的设计项目。");
+            ?? throw new InvalidOperationException("当前没有可供研究归档的设计项目。");
         var conversations = project.Conversations
             .Select(summary => (summary, TryLoadConversation(project.Id, summary.Id)))
             .ToList();
@@ -687,7 +690,7 @@ public sealed class DesignProjectStoreService
         CancellationToken ct = default)
     {
         var project = GetProjectById(projectId) ?? ActiveProject
-            ?? throw new InvalidOperationException("当前没有可定型发布的设计项目。");
+            ?? throw new InvalidOperationException("当前没有可供研究归档的设计项目。");
         var conversations = project.Conversations
             .Select(summary => (summary, TryLoadConversation(project.Id, summary.Id)))
             .ToList();

@@ -10,8 +10,26 @@ public partial class App : System.Windows.Application
     private static readonly string LogDirectory = AppPaths.LogsDirectory;
     private static readonly string StartupLogPath = Path.Combine(LogDirectory, "startup.log");
 
+    private bool _offlineRenderHost;
+    private bool _sectionLabHost;
+
+    // WPF reads the process command line independently of the caller's Main(args).
+    public static App CreateSectionLabHost() => new() { _sectionLabHost = true };
+
+    /// <summary>Host the production BAML on a dedicated STA without interactive startup or network probes.</summary>
+    public static App CreateOfflineRenderHost() => new()
+    {
+        _offlineRenderHost = true, ShutdownMode = ShutdownMode.OnExplicitShutdown
+    };
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        AppPaths.InitializeProcessStorage();
+        if (_offlineRenderHost)
+        {
+            base.OnStartup(e);
+            return;
+        }
         if (e.Args is ["--render-wave4b", var directory])
         {
             base.OnStartup(e);
@@ -73,7 +91,7 @@ public partial class App : System.Windows.Application
                 _ = RenderMainWindowAsync(e.Args[1]);
                 return;
             }
-            if (e.Args.Contains("--section-lab") || Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "桥车断面设计")
+            if (_sectionLabHost || e.Args.Contains("--section-lab") || Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "桥车断面设计")
             {
                 var lab = new SectionLabWindow();
                 MainWindow = lab;

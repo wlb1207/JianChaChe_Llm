@@ -217,9 +217,8 @@ public static class EngineeringDatabaseBackfillService
             CaseCode = "CASE_BASE_Q355B",
             Title = "平台全钢基准车型（JC-GD-NG · 1600 kg / 6级风）",
             SceneTags = "全钢,Q355B,基准,1600kg,6级风",
-            IsOfficialRelease = true,
             GatesPassedCount = 5,
-            Notes = "原厂 SolidWorks 113 零件 / 714 实例校准母型基准。"
+            Notes = "SolidWorks 113 零件 / 714 实例校准母型基准。仅供研究对照。"
         };
         results.Add((baseSample, baseCase));
 
@@ -248,7 +247,6 @@ public static class EngineeringDatabaseBackfillService
                 CaseCode = $"CASE_{sc.Tag}",
                 Title = sc.Title,
                 SceneTags = $"{target.TrussMaterialCode},{target.EffectivePlateMaterialCode},{target.RatedLiveLoadKg:0}kg,{corr}",
-                IsOfficialRelease = false,
                 GatesPassedCount = sample.CompliancePassed ? 4 : 2,
                 Notes = sc.EngineeringNotes
             };

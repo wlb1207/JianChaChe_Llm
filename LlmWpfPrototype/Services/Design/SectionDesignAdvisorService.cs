@@ -89,7 +89,7 @@ internal sealed class SectionDesignAdvisorService
     {
         var result = CrossSectionEnvelopeService.Solve(c.Bridge, (double)height);
         var row = result.Candidates.FirstOrDefault(x => x.IsFeasible && x.N1 == c.N1 && x.N2 == c.N2);
-        if (row is null || !c.Layout.IsConcept) return row;
+        if (row is null || c.Layout.IsMotherTemplate) return row;
         var delta = CrossSectionEnvelopeService.FixedInnerDeltaMm(row.N1, "fixed", row.RailGaugeMm);
         var basis = CrossSectionEnvelopeService.BuildCarHalfGeometry(row.N1, row.N2, (double)height, delta);
         var preview = VehiclePreviewGeometryBuilder.Build(basis, result.BridgeHalfPolygon, c.Layout.ArmAngleDeg,
@@ -225,7 +225,7 @@ internal sealed class SectionDesignAdvisorService
         var pairs = Regex.Matches(question, @"[（(]\s*([2-7])\s*[,，、]\s*([3-7])\s*[）)]")
             .Select(m => (n1: int.Parse(m.Groups[1].Value), n2: int.Parse(m.Groups[2].Value))).Distinct().Take(4).ToArray();
         if (pairs.Length == 0) return "";
-        if (c.Layout.IsConcept) return "概念倾角只作示意，不能直接沿用母型节数的净距结论。";
+        if (c.Layout.CustomAngleMode) return "概念倾角只作示意，不能直接沿用母型节数的净距结论。";
         var lines = new List<string>();
         foreach (var (n1, n2) in pairs)
         {
@@ -584,13 +584,14 @@ internal sealed class SectionDesignAdvisorService
             if (cited.Any()) text.AppendLine("依据 " + string.Join("、", cited.Distinct()));
         }
         if (constraints.Length > 0) text.AppendLine(constraints + "。");
-        if (c.Layout.IsConcept) text.AppendLine("概念静力方案 · 仅作概念预览，不具备原生 CAD 验证。");
+        if (c.Layout.NeedsL4) text.AppendLine("请在 L4 中核验实际断面和腹杆拓扑，编译独立装配清单。");
+        if (c.Layout.CustomAngleMode) text.AppendLine("概念静力方案 · 仅作概念预览，不具备原生 CAD 验证。");
         text.Append(Boundary);
         var actions = candidates.Select(a => new ChatSuggestedAction($"采纳方案{a.OptionNumber}", $"采纳方案 {a.OptionNumber}", "SectionAdopt")).ToList();
         if (candidates.Length > 0)
         {
             actions.Add(new("启动 ANSYS 实算", "启动 ANSYS 实算", "SectionSolve"));
-            if (!c.Layout.IsConcept) actions.Add(new("AI 自主闭环修正", "AI 自主闭环修正", "SectionRepair"));
+            if (!c.Layout.CustomAngleMode) actions.Add(new("AI 自主闭环修正", "AI 自主闭环修正", "SectionRepair"));
         }
         return new(candidates, text.ToString(), live, actions, constraints, kb);
     }

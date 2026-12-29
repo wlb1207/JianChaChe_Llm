@@ -1,6 +1,6 @@
 """Frozen JSON-serializable schemas & storage guardrails for M4 SolidWorks CAD IR.
 
-Units: MMGS (mm, deg, kg). Target: SOLIDWORKS 2018 SP0.
+Native documents use MMGS. The IR records mm, degrees and SI mass in kg for SOLIDWORKS 2018 SP0.
 All outputs are non-engineering-release (``engineering_release=False``) and
 strictly prohibited from targeting ``C:`` drive.
 """
@@ -18,9 +18,13 @@ from typing import Any
 
 
 DEFAULT_WORKSPACE_ROOT = r"E:\SolidWorks_CAD_Workspace"
-DEFAULT_MODELS_DIR = r"E:\SolidWorks_CAD_Workspace\models"
-DEFAULT_EXPORTS_DIR = r"E:\SolidWorks_CAD_Workspace\exports"
+DEFAULT_MODELS_DIR = r"E:\SolidWorks_CAD_Workspace\models\r2_flagships"
+DEFAULT_EXPORTS_DIR = r"E:\SolidWorks_CAD_Workspace\exports\r2_flagships"
 DEFAULT_TMP_DIR = r"E:\SolidWorks_CAD_Workspace\tmp"
+SW_PYTHON = r"E:\SolidWorks_CAD_Workspace\.venv\Scripts\python.exe"
+SW_EXE = r"D:\sw\SOLIDWORKS\SLDWORKS.exe"
+MATERIALS = {"Q355B": 7850, "Q460C": 7850, "6082-T6": 2700,
+             "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400}
 
 UNITS_MMGS = "MMGS"
 SW_VERSION_TARGET = "SOLIDWORKS 2018 SP0"
@@ -37,6 +41,7 @@ VALID_SECTION_PROFILES = (
 
 VALID_MATE_TYPES = (
     "Fix",
+    "Lock",
     "Coincident",
     "Concentric",
     "Distance",
@@ -62,7 +67,7 @@ def is_raw_sw_dimension_name(name: str) -> bool:
 
 
 def require_non_c_drive_path(path: str | Path, label: str = "output_path") -> Path:
-    """Reject any path targeting ``C:`` drive (raw, UNC-prefixed, or resolved)."""
+    """Confine CAD paths, including symlink and junction targets, to the E workspace."""
     raw = str(path).strip()
     _require(bool(raw), f"{label} must be a non-empty path")
 
@@ -75,16 +80,27 @@ def require_non_c_drive_path(path: str | Path, label: str = "output_path") -> Pa
     if len(stripped) >= 2 and stripped[1] == ":" and stripped[0].upper() == "C":
         raise ValueError(
             f"Storage guardrail blocked C: drive path for {label}: {raw!r}. "
-            f"Use {DEFAULT_WORKSPACE_ROOT} or another non-C drive."
+            f"Use {DEFAULT_WORKSPACE_ROOT}."
         )
 
     resolved = Path(raw).expanduser().resolve()
     if resolved.drive.upper() == "C:":
         raise ValueError(
             f"Storage guardrail blocked resolved C: drive path for {label}: {resolved}. "
-            f"Use {DEFAULT_WORKSPACE_ROOT} or another non-C drive."
+            f"Use {DEFAULT_WORKSPACE_ROOT}."
         )
+    root = Path(DEFAULT_WORKSPACE_ROOT)
+    _require(root.resolve() == root.absolute() and resolved.is_relative_to(root.absolute()),
+             f"{label} must be inside {DEFAULT_WORKSPACE_ROOT}")
     return resolved
+
+
+def cad_path(path: str | Path, root: str, suffix: str = "") -> Path:
+    target = require_non_c_drive_path(path)
+    _require(target.is_relative_to(Path(root)) and
+             (not suffix or target.suffix.lower() == suffix.lower()),
+             f"Expected {suffix} under {root}, got {target}")
+    return target
 
 
 def _to_plain(obj: Any) -> Any:
@@ -172,6 +188,15 @@ class SwPartSpec:
     joint_callout: str = "weld"
     bore_count: int = 0
     end_cut_angle_deg: float = 0.0
+    # Local XY loops (outer first), extruded along +Z. Z=0 is the member midpoint.
+    contours_mm: tuple[tuple[tuple[float, float], ...], ...] = ()
+    extrusion_mm: float = 0.0
+    # The two independent cap equations are z = +/- depth/2 + sx*x + sy*y.
+    miter_slopes: tuple[float, float] = (0.0, 0.0)
+    miter_slopes_y: tuple[float, float] = (0.0, 0.0)
+    # x, y, diameter, depth from positive Z end face. Counterbores may be nested.
+    holes_mm: tuple[tuple[float, float, float, float], ...] = ()
+    removed_volume_mm3: float = 0.0
     part_sha256: str = ""
     engineering_release: bool = False
 
@@ -179,7 +204,24 @@ class SwPartSpec:
         _require(self.engineering_release is False, "engineering_release must be False")
         _require(bool(self.part_key.strip()), "part_key must be non-empty")
         _require(self.file_name.upper().endswith(".SLDPRT"), f"file_name must end with .SLDPRT: {self.file_name}")
-        require_non_c_drive_path(self.part_path, label="part_path")
+        target = cad_path(self.part_path, DEFAULT_MODELS_DIR, ".SLDPRT")
+        _require(target.name == self.file_name and target.stem == self.part_key,
+                 "part path, file name and key must agree")
+        _require(self.material_grade in MATERIALS and math.isclose(
+            self.density_kg_m3, MATERIALS[self.material_grade], abs_tol=1e-5),
+            "unsupported grade or density mismatch")
+        _require(len(self.holes_mm) == self.bore_count, "hole count mismatch")
+        _require(all(len(h) == 4 and all(_is_finite_number(v) for v in h) and
+                     h[2] > 0 and 0 < h[3] <= self.extrusion_mm + 1e-6 for h in self.holes_mm),
+                 "invalid hole dimensions")
+        _require(len(self.miter_slopes) == 2 and all(map(math.isfinite, self.miter_slopes))
+                 and len(self.miter_slopes_y) == 2 and all(map(math.isfinite, self.miter_slopes_y))
+                 and self.removed_volume_mm3 >= 0, "invalid cut")
+        _require(self.material_grade != "reference" or self.group.startswith("11_"),
+                 "reference density is for excluded bridge solids only")
+        for loop in self.contours_mm:
+            _require(len(loop) >= 3 and all(len(point) == 2 and all(
+                _is_finite_number(x) for x in point) for point in loop), "invalid contour")
         _require(
             self.section_profile in VALID_SECTION_PROFILES,
             f"unsupported section_profile: {self.section_profile!r}",
@@ -208,6 +250,12 @@ class SwPartSpec:
             )
             _require(_is_finite_number(dim_val) and float(dim_val) >= 0.0, f"invalid dim value: {dim_name}={dim_val}")
             _require(dim_unit in ("mm", "deg", "count"), f"unsupported unit {dim_unit!r} for {dim_name}")
+        _require(_is_finite_number(self.extrusion_mm) and self.extrusion_mm > 0, "invalid extrusion")
+        _require(bool(self.contours_mm) == (self.section_profile != "ROUND"), "missing or unexpected outline")
+        _require(_is_finite_number(self.removed_volume_mm3) and
+                 bool(self.bore_count) == bool(self.removed_volume_mm3), "inconsistent drill volume")
+        _require(len({dim[0] for dim in self.semantic_dimensions}) == len(self.semantic_dimensions),
+                 "duplicate semantic dimension")
         _require(self.instance_count >= 1 and len(self.instance_ids) == self.instance_count, "instance_count mismatch")
         if self.part_sha256:
             _validate_sha256(self.part_sha256, "part_sha256")
@@ -253,6 +301,14 @@ class SwComponentInstance:
             "non-finite transform_4x4",
         )
         _validate_bounds(self.world_bounds_mm, "world_bounds_mm")
+        t = self.transform_4x4
+        _require(tuple(t[3]) == (0, 0, 0, 1) and all(
+            abs(t[i][3] - self.world_origin_mm[i]) <= 1e-5 for i in range(3)),
+            "inconsistent SE(3) translation")
+        a, b, c = (row[:3] for row in t[:3])
+        det = sum(a[i] * (b[(i+1)%3]*c[(i+2)%3] - b[(i+2)%3]*c[(i+1)%3]) for i in range(3))
+        _require(abs(det - 1) < 1e-7 and all(abs(sum(t[i][k]*t[j][k] for k in range(3))
+                 - int(i == j)) < 1e-7 for i in range(3) for j in range(3)), "invalid SE(3) rotation")
 
     def to_dict(self) -> dict[str, Any]:
         return _to_plain(self)
@@ -317,7 +373,7 @@ class SwAssemblyManifest:
     units: str = UNITS_MMGS
     sw_version_target: str = SW_VERSION_TARGET
     workspace_root: str = DEFAULT_WORKSPACE_ROOT
-    schema_version: str = "m4_cad_sw.v1"
+    schema_version: str = "m4_cad_sw.r2"
     engineering_release: bool = False
 
     def __post_init__(self) -> None:
@@ -330,10 +386,12 @@ class SwAssemblyManifest:
         if self.physics_sha256 is not None:
             _validate_sha256(self.physics_sha256, "physics_sha256")
         require_non_c_drive_path(self.workspace_root, label="workspace_root")
-        require_non_c_drive_path(self.assembly_file, label="assembly_file")
-        require_non_c_drive_path(self.step_export_file, label="step_export_file")
-        _require(self.assembly_file.upper().endswith(".SLDASM"), "assembly_file must end with .SLDASM")
-        _require(self.step_export_file.upper().endswith((".STEP", ".STP")), "step_export_file must end with .STEP/.STP")
+        cad_path(self.assembly_file, DEFAULT_MODELS_DIR, ".SLDASM")
+        cad_path(self.step_export_file, DEFAULT_EXPORTS_DIR, ".STEP")
+        _require(re.fullmatch(r"[A-Za-z0-9_-]+", self.design_id) is not None, "unsafe design_id")
+        _require(Path(self.assembly_file).stem == self.design_id == Path(self.step_export_file).stem,
+                 "assembly and STEP names must match design_id")
+        _require(self.sw_version_target == SW_VERSION_TARGET, "wrong target version")
         for key in ("framing_mode", "web_topology", "portal_stays", "material_zones"):
             _require(key in self.topology_tags, f"topology_tags missing required key: {key}")
         _require(len(self.parts) > 0 and len(self.instances) > 0, "manifest must contain parts and instances")
@@ -343,6 +401,28 @@ class SwAssemblyManifest:
 
         part_keys = {p.part_key for p in self.parts}
         instance_ids = {inst.instance_id for inst in self.instances}
+        _require(len(part_keys) == len(self.parts) and len(instance_ids) == len(self.instances),
+                 "duplicate parts or instances")
+        _require(len({inst.component_name for inst in self.instances}) == len(self.instances),
+                 "duplicate component name")
+        _require(all(p.engineering_release is False for p in self.parts), "part release drift")
+        usage = {}
+        for inst in self.instances:
+            usage.setdefault(inst.part_key, []).append(inst.instance_id)
+        _require(all(sorted(usage.get(p.part_key, ())) == sorted(p.instance_ids) for p in self.parts),
+                 "part usage differs from instances")
+        _require(all(Path(p.part_path).parent == Path(self.assembly_file).parent/"parts" for p in self.parts),
+                 "part references outside the assembly parts folder")
+        fixed = {i.instance_id for i in self.instances if i.grounded}
+        anchors = [m.component_a for m in self.mates if m.mate_type == "Fix"]
+        _require(anchors == [self.datum_anchor_id] and fixed == {self.datum_anchor_id},
+                 "one datum required")
+        _require(len(self.mates) == len(self.instances) and
+                 all(m.component_a in instance_ids and (not m.component_b or m.component_b in instance_ids)
+                     and m.mate_type in ("Fix", "Lock") for m in self.mates),
+                 "invalid rigid placement plan")
+        _require({m.component_b for m in self.mates if m.mate_type != "Fix"} == instance_ids-fixed,
+                 "missing or duplicated placement")
         _require(self.datum_anchor_id in instance_ids, "datum_anchor_id missing from instances")
         _require(all(inst.part_key in part_keys for inst in self.instances), "instance references unknown part_key")
         _require(
@@ -365,6 +445,23 @@ class SwAssemblyManifest:
             props["physics_sha256"] = self.physics_sha256
         return props
 
+    @classmethod
+    def from_json(cls, text: str) -> SwAssemblyManifest:
+        """Validate the compiler seal before consuming any paths in the COM interpreter."""
+        data = json.loads(text)
+        digest = data.pop("manifest_sha256")
+        _require(canonical_sha256(data) == digest, "invalid manifest seal")
+        _require(data["schema_version"] == "m4_cad_sw.r2", "unsupported manifest schema")
+        def tuples(value):
+            if isinstance(value, list):
+                return tuple(tuples(v) for v in value)
+            return value
+        for key, model in (("parts", SwPartSpec), ("instances", SwComponentInstance),
+                           ("mates", SwMateSpec)):
+            data[key] = tuple(model(**{k: tuples(v) for k, v in obj.items()}) for obj in data[key])
+        data["expected_bounds_mm"] = tuples(data["expected_bounds_mm"])
+        return cls(**data, manifest_sha256=digest)
+
     def to_dict(self) -> dict[str, Any]:
         return _to_plain(self)
 
@@ -382,21 +479,21 @@ class SwReadbackAudit:
     reopened_from_disk: bool
     units_verified: str
     rebuild_passed: bool
-    rebuild_error_count: int
-    rebuild_warning_count: int
+    rebuild_error_count: int | None
+    rebuild_warning_count: int | None
     rollback_triggered: bool
     expected_component_count: int
-    actual_component_count: int
+    actual_component_count: int | None
     missing_components: tuple[str, ...]
     unexpected_components: tuple[str, ...]
     expected_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
-    actual_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
-    bounds_max_drift_mm: float
+    actual_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]] | None
+    bounds_max_drift_mm: float | None
     expected_mass_kg: float
-    actual_mass_kg: float
-    mass_rel_error: float
+    actual_mass_kg: float | None
+    mass_rel_error: float | None
     mass_tolerance_rel: float
-    interference_volume_mm3: float
+    interference_volume_mm3: float | None
     interference_pairs: tuple[tuple[str, str], ...]
     expected_properties: dict[str, str]
     actual_properties: dict[str, str]
@@ -405,6 +502,7 @@ class SwReadbackAudit:
     passed: bool
     failure_reasons: tuple[str, ...]
     audit_sha256: str
+    observations: dict[str, Any] | None = None
     engineering_release: bool = False
 
     def __post_init__(self) -> None:

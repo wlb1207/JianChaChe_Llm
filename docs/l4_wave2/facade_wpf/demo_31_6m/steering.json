@@ -1,0 +1,380 @@
+{
+  "decision_status": "READY",
+  "engineering_release": false,
+  "facade_request_patch": {
+    "allow_live_solvers": false,
+    "contract_caps": {
+      "blacklisted_codes": [
+        "RHS_50x80x4"
+      ],
+      "locked_m1_zones": [
+        "portal"
+      ],
+      "locked_zones": [
+        "interface_lock"
+      ],
+      "steering_contract_id": "STEER-245d591fd236",
+      "steering_contract_sha256": "245d591fd236aa063e11add316d1061e771e39545146780cd938738c676274ae",
+      "steering_decision_status": "READY"
+    },
+    "design_id": "L4-9dac906a2948eed9",
+    "engineering_release": false,
+    "interface_lock": true,
+    "objective_weights": {
+      "clearance_coverage": 0.150376,
+      "cost_fab": 0.172932,
+      "mass": 0.225564,
+      "safety_margin": 0.225564,
+      "stiffness_broadband": 0.225564
+    },
+    "prompt": "保持登车接口不变，RHS_50x80x4 断货，减重优先。"
+  },
+  "schema": "M4-STEERING-1",
+  "selected_design_id": "L4-439d9dd807030ebc",
+  "status": "PASS",
+  "steering_contract": {
+    "baseline_design_id": "L4-9dac906a2948eed9",
+    "blacklist_entries": [
+      {
+        "affected_zones": [],
+        "banned_code": "RHS_50x80x4",
+        "engineering_release": false,
+        "match_prefixes": [
+          "RHS_50x80x4"
+        ],
+        "preferred_substitutes": [
+          "RHS_70x80x4",
+          "RHS_80x100x4",
+          "BOX_50x100x4"
+        ],
+        "reason": "stockout",
+        "source_quote": "RHS_50x80x4 断货",
+        "target_kind": "section"
+      }
+    ],
+    "conflicts": [],
+    "constraint_overrides": [],
+    "contract_id": "STEER-245d591fd236",
+    "contract_sha256": "245d591fd236aa063e11add316d1061e771e39545146780cd938738c676274ae",
+    "decision_status": "READY",
+    "engineering_release": false,
+    "mass_explicitly_prioritized": true,
+    "objective_weights": {
+      "clearance": 0.150376,
+      "cost_leadtime": 0.172932,
+      "mass": 0.225564,
+      "safety_margin": 0.225564,
+      "stiffness_broadband": 0.225564
+    },
+    "parsed_directives": [
+      "LOCK:interface_lock=True",
+      "BLACKLIST_SECTION:RHS_50x80x4(stockout)",
+      "PREFERENCE:mass+"
+    ],
+    "raw_instruction": "保持登车接口不变，RHS_50x80x4 断货，减重优先。",
+    "schema_version": "L4-STEERING-1",
+    "temporary_obstacles": [],
+    "zone_lock_mask": {
+      "engineering_release": false,
+      "locked_values": {
+        "interface_lock": true
+      },
+      "locked_zones": [
+        "interface_lock"
+      ],
+      "source_quotes": [
+        "保持登车接口不变"
+      ],
+      "unlock_reasons": {},
+      "unlocked_zones": []
+    }
+  },
+  "steering_diff_card": {
+    "after_metrics": {
+      "broadband_acc_1pct": 7.014981,
+      "broadband_acc_2pct": 4.253209,
+      "broadband_acc_3pct": 3.042214,
+      "broadband_y_acc_1pct": 2.460496,
+      "broadband_y_acc_2pct": 2.369073,
+      "broadband_y_acc_3pct": 2.242196,
+      "broadband_z_acc_1pct": 7.014981,
+      "broadband_z_acc_2pct": 4.253209,
+      "broadband_z_acc_3pct": 3.042214,
+      "buckling_lambda": 19.072015,
+      "cost_cny": 234707.958716,
+      "cost_fab_index": 526.348,
+      "deflection_ratio": 0.565624,
+      "first_natural_freq_hz": 0.508179,
+      "k_105": 4.216795,
+      "k_nom": 4.427052,
+      "k_park": 400.903327,
+      "mass_kg": 11895.713444,
+      "max_stress_mpa": 156.680347,
+      "min_clearance_mm": 57.0,
+      "rail_kn": 20.182216,
+      "ritz_lambda_cr": 3.276459,
+      "seat_kn": 9.59144,
+      "states": 132.0,
+      "strength_util": 0.677976,
+      "wheel_load_kn": 11.111784
+    },
+    "audit_rationale": [
+      "Selected L4-439d9dd807030ebc (2/3 compliant) with composite_score=0.6266.",
+      "Preserved locked zones: interface_lock.",
+      "Changed zones: web_bracing.",
+      "Multi-objective weights: safety_margin=0.23, stiffness_broadband=0.23, clearance=0.15, cost_leadtime=0.17, mass=0.23."
+    ],
+    "baseline_design_id": "L4-9dac906a2948eed9",
+    "before_metrics": {
+      "broadband_acc_1pct": 6.978964,
+      "broadband_acc_2pct": 4.232903,
+      "broadband_acc_3pct": 3.029455,
+      "broadband_y_acc_1pct": 2.332428,
+      "broadband_y_acc_2pct": 2.256769,
+      "broadband_y_acc_3pct": 2.15032,
+      "broadband_z_acc_1pct": 6.978964,
+      "broadband_z_acc_2pct": 4.232903,
+      "broadband_z_acc_3pct": 3.029455,
+      "buckling_lambda": 18.832976,
+      "cost_cny": 233441.910716,
+      "cost_fab_index": 526.348,
+      "deflection_ratio": 0.568887,
+      "first_natural_freq_hz": 0.510312,
+      "k_105": 4.131041,
+      "k_nom": 4.337023,
+      "k_park": 392.750435,
+      "mass_kg": 11653.845068,
+      "max_stress_mpa": 155.016198,
+      "min_clearance_mm": 57.0,
+      "rail_kn": 19.637921,
+      "ritz_lambda_cr": 3.248889,
+      "seat_kn": 9.325209,
+      "states": 132.0,
+      "strength_util": 0.670775,
+      "wheel_load_kn": 10.981929
+    },
+    "changed_zones": [
+      "web_bracing"
+    ],
+    "compliant_candidate_count": 2,
+    "conflicts": [],
+    "constraint_margins": [],
+    "contract_id": "STEER-245d591fd236",
+    "contract_sha256": "245d591fd236aa063e11add316d1061e771e39545146780cd938738c676274ae",
+    "decision_status": "READY",
+    "diff_sha256": "4b72b260ccdbaffbd3d4f591b15ecda59d97632a95e2c7413bcb89639e3fda8a",
+    "engineering_release": false,
+    "evaluated_candidate_count": 3,
+    "metric_delta_pct": {
+      "broadband_acc_1pct": 0.5161,
+      "broadband_acc_2pct": 0.4797,
+      "broadband_acc_3pct": 0.4212,
+      "broadband_y_acc_1pct": 5.4908,
+      "broadband_y_acc_2pct": 4.9763,
+      "broadband_y_acc_3pct": 4.2727,
+      "broadband_z_acc_1pct": 0.5161,
+      "broadband_z_acc_2pct": 0.4797,
+      "broadband_z_acc_3pct": 0.4212,
+      "buckling_lambda": 1.2693,
+      "cost_cny": 0.5423,
+      "cost_fab_index": 0.0,
+      "deflection_ratio": -0.5734,
+      "first_natural_freq_hz": -0.4182,
+      "k_105": 2.0758,
+      "k_nom": 2.0758,
+      "k_park": 2.0758,
+      "mass_kg": 2.0754,
+      "max_stress_mpa": 1.0735,
+      "min_clearance_mm": 0.0,
+      "rail_kn": 2.7716,
+      "ritz_lambda_cr": 0.8486,
+      "seat_kn": 2.855,
+      "states": 0.0,
+      "strength_util": 1.0735,
+      "wheel_load_kn": 1.1824
+    },
+    "metric_deltas": {
+      "broadband_acc_1pct": 0.036017,
+      "broadband_acc_2pct": 0.020306,
+      "broadband_acc_3pct": 0.012759,
+      "broadband_y_acc_1pct": 0.128068,
+      "broadband_y_acc_2pct": 0.112304,
+      "broadband_y_acc_3pct": 0.091876,
+      "broadband_z_acc_1pct": 0.036017,
+      "broadband_z_acc_2pct": 0.020306,
+      "broadband_z_acc_3pct": 0.012759,
+      "buckling_lambda": 0.239039,
+      "cost_cny": 1266.048,
+      "cost_fab_index": 0.0,
+      "deflection_ratio": -0.003262,
+      "first_natural_freq_hz": -0.002134,
+      "k_105": 0.085754,
+      "k_nom": 0.09003,
+      "k_park": 8.152891,
+      "mass_kg": 241.868377,
+      "max_stress_mpa": 1.664149,
+      "min_clearance_mm": 0.0,
+      "rail_kn": 0.544294,
+      "ritz_lambda_cr": 0.02757,
+      "seat_kn": 0.266232,
+      "states": 0.0,
+      "strength_util": 0.007201,
+      "wheel_load_kn": 0.129855
+    },
+    "objective_scores": {
+      "clearance": 0.228,
+      "composite_score": 0.626551,
+      "cost_leadtime": 0.792769,
+      "mass": 0.772327,
+      "safety_margin": 0.76708,
+      "stiffness_broadband": 0.478512
+    },
+    "objective_weights": {
+      "clearance": 0.150376,
+      "cost_leadtime": 0.172932,
+      "mass": 0.225564,
+      "safety_margin": 0.225564,
+      "stiffness_broadband": 0.225564
+    },
+    "preserved_locked_zones": [
+      "interface_lock"
+    ],
+    "ranked_candidate_ids": [
+      "L4-439d9dd807030ebc",
+      "L4-ef25ccb168eb0289"
+    ],
+    "rejected_candidate_reasons": {
+      "L4-9dac906a2948eed9": [
+        "blacklist_violation:RHS_50x80x4@web_bracing=RHS_50x80x4"
+      ]
+    },
+    "schema_version": "L4-STEERING-1",
+    "selected_design_id": "L4-439d9dd807030ebc",
+    "zone_diff": {
+      "framing_mode": {
+        "after": "haunched_root",
+        "before": "haunched_root",
+        "changed": false,
+        "locked": false
+      },
+      "inner_chord": {
+        "after": "RHS_100x80x4",
+        "before": "RHS_100x80x4",
+        "changed": false,
+        "locked": false
+      },
+      "interface_lock": {
+        "after": true,
+        "before": true,
+        "changed": false,
+        "locked": true
+      },
+      "material:ballast_cradle": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:deck_walkway": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:end_tower": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:mid_truss": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:outer_truss": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:portal": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "material:root_truss": {
+        "after": "Q355B",
+        "before": "Q355B",
+        "changed": false,
+        "locked": false
+      },
+      "mid_truss": {
+        "after": "RHS_100x80x4",
+        "before": "RHS_100x80x4",
+        "changed": false,
+        "locked": false
+      },
+      "outer_chord": {
+        "after": "RHS_120x80x5",
+        "before": "RHS_120x80x5",
+        "changed": false,
+        "locked": false
+      },
+      "outer_truss": {
+        "after": "RHS_120x80x5",
+        "before": "RHS_120x80x5",
+        "changed": false,
+        "locked": false
+      },
+      "portal_stays": {
+        "after": "transverse_x",
+        "before": "transverse_x",
+        "changed": false,
+        "locked": false
+      },
+      "root_truss": {
+        "after": "RHS_140x80x6",
+        "before": "RHS_140x80x6",
+        "changed": false,
+        "locked": false
+      },
+      "tower_column": {
+        "after": "RHS_100x80x6",
+        "before": "RHS_100x80x6",
+        "changed": false,
+        "locked": false
+      },
+      "web_bracing": {
+        "after": "RHS_50x80x5",
+        "before": "RHS_50x80x4",
+        "changed": true,
+        "locked": false
+      },
+      "web_topology": {
+        "after": {
+          "mid": "x_brace",
+          "outer": "x_brace",
+          "root": "x_brace"
+        },
+        "before": {
+          "mid": "x_brace",
+          "outer": "x_brace",
+          "root": "x_brace"
+        },
+        "changed": false,
+        "locked": false,
+        "subzone_changes": {}
+      }
+    }
+  },
+  "weights": {
+    "clearance_coverage": 0.150376,
+    "cost_fab": 0.172932,
+    "mass_lightweight": 0.225564,
+    "safety_margin": 0.225564,
+    "stiffness_dynamic": 0.225564
+  }
+}

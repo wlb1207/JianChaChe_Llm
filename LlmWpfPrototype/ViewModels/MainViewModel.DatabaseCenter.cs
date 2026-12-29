@@ -561,11 +561,9 @@ public sealed partial class MainViewModel
             {
                 CaseRecord = c,
                 LinkedSample = linked,
-                CaseCode = c.CaseCode,
-                Title = c.Title,
-                ReleaseBadge = c.IsOfficialRelease ? "🏆 已定型发布" : $"📌 CBR 案例 ({c.GatesPassedCount}/5闸门)",
-                ReleaseBadgeBg = c.IsOfficialRelease ? "#FFF0FDF4" : "#FFEFF6FF",
-                ReleaseBadgeFg = c.IsOfficialRelease ? "#FF15803D" : "#FF0F4C81",
+                CaseCode = ResearchScope.NeutralText(c.CaseCode),
+                Title = ResearchScope.NeutralText(c.Title),
+                ReleaseBadge = c.HasLegacyArchiveFlag ? "历史归档 · 仅供研究" : $"研究案例 ({c.GatesPassedCount}/5闸门)",
                 SceneTags = string.IsNullOrWhiteSpace(c.SceneTags) ? "通用工况" : c.SceneTags,
                 MetricsPreview = linked is not null ? linked.CompactMetricsLine : "暂无关联 FEA 样本",
                 Notes = string.IsNullOrWhiteSpace(c.Notes) ? "来自本地历史工程经验案例库。" : c.Notes

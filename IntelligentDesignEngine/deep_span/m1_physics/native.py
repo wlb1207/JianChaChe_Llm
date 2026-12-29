@@ -18,13 +18,62 @@ def states(g):
     return [(delta,key) for delta in ([0,d,-d] if d else [0]) for key in g['cases']]
 
 
+def beam_materials(g):
+    """Keep the original unit-scale IDs. Only density varies with cut/axis length."""
+    grades=g['grades']
+    cards={(grade,1.):mid for mid,grade in enumerate(grades,1)}
+    ids=[]
+    for e in g['beams']:
+        mid=int(e.get('stock_mat',e['mat']))
+        require(1<=mid<=len(grades),'beam material index')
+        grade=grades[mid-1]
+        require(e.get('grade',grade)==grade,'beam grade mismatch')
+        scale=round(float(e.get('mass_scale',1.)),9)
+        require(np.isfinite(scale) and scale>0,'invalid beam mass_scale')
+        ids.append(cards.setdefault((grade,scale),len(cards)+1))
+    return cards,ids
+
+
+def solver_graph(g):
+    """Expose the actual RST material indices without mutating the M2 stock ledger."""
+    cards,ids=beam_materials(g)
+    if len(cards)==len(g['grades']):
+        return g
+    beams=[dict(e,stock_mat=e.get('stock_mat',e['mat']),mat=mid)
+           for e,mid in zip(g['beams'],ids)]
+    return dict(g,beams=beams,material_cards=[
+        dict(mid=mid,grade=grade,mass_scale=scale) for (grade,scale),mid in cards.items()])
+
+
+def rhs_constants(key):
+    """Cross-code check only. Exactly the integrated M2 hollow tube, no fitted constants."""
+    from ..unified.fast_solver import section
+    require(len(key)==7 and key[0]=='HREC' and len(set(key[3:]))==1,'R1 hollow tube')
+    w,h,t=map(float,key[1:4])
+    require(0.<2*t<min(w,h),'hollow tube wall')
+    a,iy,iz,j=section(key)
+    require(0<a<w*h and 0<iy<w*h**3/12 and 0<iz<h*w**3/12 and j>0,'hollow integrals')
+    return (a,iy,0.,iz,0.,j,0.,0.,0.,0.,h,w,.5,.5)
+
+
 def deck(g,spec):
     reg=spec.registry()
+    # This option is specific to the R1 rectangular tube benchmark. Do not
+    # change legacy RATED prestress studies or their section defaults.
+    integrated=g.get('modal_basis')=='M2_integrated_RHS'
+    paired=integrated or g.get('modal_basis')=='M2_linear_HREC'
+    if paired:
+        from ..unified.fast_solver import section
+        require(g.get('geometry_revision')=='R1' and all(
+            b['section'][0]=='HREC' and len(set(b['section'][3:]))==1
+            for b in g['beams']),'paired benchmark requires uniform-wall R1 HREC')
     rows=['/BATCH','/TITLE,A1 research engineering_release false','! '+seal(g),'/PREP7','/NOPR',
-          'ET,1,BEAM188','KEYOPT,1,3,2','ET,2,MASS21','KEYOPT,2,3,2','TYPE,1']
-    for mid,grade in enumerate(g['grades'],1):
+          'ET,1,BEAM188','KEYOPT,1,3,3' if paired and not integrated else 'KEYOPT,1,3,2',
+          'ET,2,MASS21','KEYOPT,2,3,2','TYPE,1']
+    cards,beam_ids=beam_materials(g)
+    for (grade,scale),mid in cards.items():
         m=reg[grade]
-        rows.extend([f'MP,EX,{mid},{m.E_mpa}',f'MP,PRXY,{mid},{m.nu}',f'MP,DENS,{mid},{m.rho_t_mm3:.13E}'])
+        rows.extend([f'MP,EX,{mid},{m.E_mpa}',f'MP,PRXY,{mid},{m.nu}',f'MP,DENS,{mid},{m.rho_t_mm3*scale:.13E}'])
     def node(i,x):
         rows.append(f'N,{i},'+','.join(f'{v:.9f}' for v in x))
     for i,p in enumerate(g['nodes'],1):
@@ -32,12 +81,28 @@ def deck(g,spec):
     sections={}
     for i,e in enumerate(g['beams'],1):
         key=tuple(e['section'])
-        if key not in sections:
-            sid=sections[key]=len(sections)+1
-            rows.extend([f'SECTYPE,{sid},BEAM,{key[0]}','SECDATA,'+','.join(map(str,key[1:]))])
+        sk=(key,e['grade']) if paired else key
+        if sk not in sections:
+            sid=sections[sk]=len(sections)+1
+            if integrated:
+                # ASEC carries *integrals* of the original HREC including J.
+                # The separate HREC run retains the native section discretisation.
+                # v180 has twelve ASEC data fields. Apply the two shear
+                # coefficients as absolute stiffnesses via SECCONTROL below.
+                rows.extend(['! HREC '+','.join(map(str,key[1:])), f'SECTYPE,{sid},BEAM,ASEC',
+                             'SECDATA,'+','.join(f'{x:.15g}' for x in rhs_constants(key)[:12])])
+            else:
+                rows.extend([f'SECTYPE,{sid},BEAM,{key[0]}','SECDATA,'+','.join(map(str,key[1:]))])
+            if paired:
+                # Same Timoshenko kGA in both directions as mechanistic_diagnosis.frame.
+                # SECCONTROL is a section property, hence grade in sk. Mass scale
+                # must never change the stiffness. Preserve the hollow section.
+                mat=reg[e['grade']]
+                ga=section(key)[0]*mat.E_mpa/(2*(1+mat.nu))
+                rows.append(f'SECCONTROL,{.5*ga:.14E},,{.5*ga:.14E}')
         n=len(g['nodes'])+i
         node(n,g['nodes'][e['i']-1]+1000*np.array(e['z']))
-        rows.extend([f"MAT,{e['mat']}",f'SECNUM,{sections[key]}',f"EN,{i},{e['i']},{e['j']},{n}"])
+        rows.extend([f"MAT,{beam_ids[i-1]}",f'SECNUM,{sections[sk]}',f"EN,{i},{e['i']},{e['j']},{n}"])
     rows.append('TYPE,2')
     for i,mass in enumerate(g['masses'],1):
         if mass>0:
@@ -67,7 +132,7 @@ def deck(g,spec):
         lines=['/NOPR','FDELE,ALL,ALL','DDELE,ALL,UZ',f'TIME,{k}']
         lines.extend(f'D,{i},UZ,0' for i in
                      (g['supports'][:1] if state=='walking' else g['supports']))
-        if g['spring']:
+        if g['spring'] or (g.get('geometry_revision')=='R1' and g['settlement']):
             lines.extend(f'D,{i},UY,{d*(-1)**(j//2)}' for j,i in enumerate(anchors(g)))
         lines.extend(f"F,{i+1},{('FX','FY','FZ','MX','MY','MZ')[j]},{F[i,j]:.14E}"
                      for i,j in zip(*np.where(abs(F)>1.e-9)))
@@ -78,8 +143,9 @@ def deck(g,spec):
     rows+=['FINISH','/COPY,frame,rst,,static0,rst','/POST1','FILE,static0,rst','SET,FIRST',
            '*GET,totkg,ELEM,0,MTOT,X','*CFOPEN,mass,txt','*VWRITE,totkg','(E25.16)','*CFCLOS','FINISH']
     for state,count,stem in [('walking',36,'modal'),('braking',12,'modalpre')]:
-        rows+=ac._static('ON')+load(1,0,'RATED',state)
-        rows+=['FINISH','/SOLU','ANTYPE,MODAL,NEW','PSTRES,ON','LUMPM,OFF',f'MODOPT,LANB,{count}',
+        pre='OFF' if paired else 'ON'
+        rows+=ac._static(pre)+load(1,0,'RATED',state)
+        rows+=['FINISH','/SOLU','ANTYPE,MODAL,NEW','PSTRES,'+pre,'LUMPM,OFF',f'MODOPT,LANB,{count}',
                f'MXPAND,{count},,,YES','SOLVE','FINISH',f'/COPY,frame,rst,,{stem},rst']
     for k,(d,key) in enumerate(states(g),1):
         rows+=ac._static('ON')+load(1,d,key)
@@ -129,7 +195,7 @@ def prepare(spec,live=False):
         for state in ('walking','braking'):
             fast[state].pop('_phi',None)
         folder,l,items=cad(spec,live,preflight=False)
-        g=model(spec,l,items)
+        g=solver_graph(model(spec,l,items))
         g.update(spec=stock_record(spec),cut=ac.sha(folder/'cut.json'),step=read(folder/'occt.json')['step_sha256'])
         metadata=g
         raw=deck(g,spec)

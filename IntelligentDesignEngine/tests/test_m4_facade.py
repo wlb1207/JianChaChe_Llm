@@ -2,7 +2,7 @@
 
 Guarantees:
 - 0 ANSYS 18.0 launches, 0 OCCT/CadQuery launches, 0 SolidWorks 2018 COM launches, 0 live LLM calls.
-- Verifies strict concurrency isolation (no eager or runtime import of ``m2_core``, ``m3_blind``, or ``win32com.client``).
+- Verifies strict offline-path isolation (no eager or offline-pipeline import of ``m2_core``, ``m3_blind``, or ``win32com.client``).
 - Exercises real read-only ``T1-R2`` evidence, real ``m1_physics.graph_dsl.level3_fleet()``,
   real ``m1_governance.SurrogateGatekeeper``, real read-only ``m2_vision`` evidence, and real ``m4_cad_sw`` mock readback.
 """
@@ -28,6 +28,7 @@ from IntelligentDesignEngine.deep_span.m4_facade import (
     FacadeDesignRequest,
     FacadeDesignResponse,
     UnifiedChiefFacade,
+    UniversalDesignRequest,
     canonical_json,
     load_evolution_events_from_json,
     verify_response_seal,
@@ -839,3 +840,324 @@ def test_cli_request_json_rejects_live_solvers(tmp_path: Path) -> None:
     assert data["status"] == "ERROR"
     assert data["error_type"] == "PermissionError"
     assert data["engineering_release"] is False
+
+
+# Wave 2.3. Preserve the offline import contract above. Universal design is an
+# explicitly requested, in-process numerical workflow run by a CLI subprocess.
+_SURVEY = [[-7300, 0], [7300, 0], [11250, 2980], [15800, 3220],
+           [15800, 3680], [-15800, 3680], [-15800, 3220], [-11260, 3010]]
+_OBSTACLE = [[2850, -150], [3300, -150], [3300, -15], [2850, -15]]
+_L4 = "IntelligentDesignEngine.deep_span.m4_facade.cli"
+
+
+def _cli(operation, payload, rc=0):
+    proc = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-m", _L4, operation],
+        cwd=REPO_ROOT, input=json.dumps(payload, ensure_ascii=False), text=True,
+        capture_output=True, encoding="utf-8", timeout=900)
+    assert proc.returncode == rc, (operation, proc.stdout[:800], proc.stderr[-300:])
+    result = json.loads(proc.stdout)
+    assert result["engineering_release"] is False
+    assert result["status"] == {0: "PASS", 1: "FAIL", 2: "ERROR"}[rc]
+    return result
+
+
+def test_public_api_and_legacy_import_are_the_same_facade():
+    from IntelligentDesignEngine.deep_span.m4_facade.unified_facade import UnifiedChiefFacade as Legacy
+    assert Legacy is UnifiedChiefFacade
+    assert callable(Legacy().design_universal)
+
+
+@pytest.mark.parametrize("span,rails", [(15., 2), (16.41, 2), (23.738, 3), (37.58, 4), (50., 4)])
+def test_continuous_spans_without_family_substitution(facade, span, rails):
+    from IntelligentDesignEngine.deep_span.l4_dxf import verify_l4_envelope_sha256
+    preview = facade.parse_dxf(span_m=span, rail_count=rails)
+    e = preview["envelope"]
+    assert e["span_m"] == span and len(e["rail_seats_mm"]) == rails
+    assert verify_l4_envelope_sha256(e) and "<svg" in preview["svg"]
+    assert e["engineering_release"] is False and e["interface_lock"] is True
+    assert facade.parse_dxf(envelope=e)["envelope"] == e
+
+
+@pytest.mark.parametrize("fields", [
+    {"rail_count": 1}, {"rail_count": True}, {"rail_count": 5}, {"span_m": 14.9999}, {"span_m": 50.01},
+    {"interface_lock": False}, {"custom_angle_mode": "false"}, {"engineering_release": True},
+    {"allow_live_solvers": True}, {"weights": {"mass_lightweight": -10}}, {"weights": {"other": 1}},
+    {"operating_load_kn": 18}, {"rail_seats_mm": [-100, 10]},
+    {"polyline": _SURVEY, "dxf_path": "other.dxf"}, {"polyline": [[0, 0], [1, 0]]},
+    {"polyline": _SURVEY, "obstacles": [[[1, 1], [1, 1], [1, 1]]]},
+])
+def test_universal_request_fails_closed(facade, fields):
+    with pytest.raises(ValueError):
+        facade.parse_dxf({"span_m": 31.6, "rail_count": 3, **fields})
+
+
+@pytest.mark.parametrize("path", [r"C:\Temp\l4", r"F:\archive", "C:escape", "../outside",
+                                   "docs/l4_wave1", "docs/l4_wave2/submodel",
+                                   "docs/l4_wave2/cad_sw", "IntelligentDesignEngine/deep_span/l4_delivery"])
+def test_no_output_escape_or_frozen_asset_overwrite(facade, path):
+    with pytest.raises(ValueError):
+        facade.execute("parse-dxf", dict(span_m=31.6, rail_count=3, output_dir=path))
+
+
+@pytest.mark.parametrize("key,value", [("rail_kn", 5.999), ("seat_kn", 0), ("seat_kn", -.01),
+                                       ("k_nom", 1.49), ("k_105", 1.49), ("k_park", 1.249),
+                                       ("states", 0), ("rail_kn", float("nan")), ("k_park", True)])
+def test_mandatory_reactions_and_overturning_are_not_preferences(key, value):
+    from IntelligentDesignEngine.deep_span.m4_facade import check_support_reactions
+    base = dict(rail_kn=6, seat_kn=.001, k_nom=1.50, k_105=1.50, k_park=1.25, states=132)
+    assert check_support_reactions(base, 31.6)["passed"]
+    assert not check_support_reactions(base, 16.41)["passed"]
+    assert not check_support_reactions({**base, key: value}, 31.6)["passed"]
+    assert not check_support_reactions({k: v for k, v in base.items() if k != key}, 31.6)["passed"]
+
+
+def test_real_evolution_stream_and_seal_are_checked(facade):
+    rows = json.loads((DOCS_DIR / "l4_wave1/l4_b_evolution_events.json").read_bytes())
+    if isinstance(rows, dict):
+        rows = rows.get("events", rows.get("evolution_events"))
+    panel = facade.evolution_panel(evolution_events=rows[:3])
+    assert panel["accepted_count"] == panel["sealed_event_count"] == len(panel["heldout_mae_curve"]) == 3
+    assert facade.evolution_panel(evolution_events=[])["overall_status"] == "ABSTAIN_OOD"
+    with pytest.raises(ValueError):
+        facade.evolution_panel(evolution_events=[rows[0], rows[0]])
+    with pytest.raises(ValueError):
+        facade.evolution_panel(evolution_events=[dict(rows[0], sigma_after=1.234)])
+    with pytest.raises(ValueError):
+        facade.evolution_panel(evolution_events=[dict(rows[0], engineering_release=True)])
+
+
+def test_cad_support_and_refusals_through_real_cli(facade):
+    accepted = _cli("cad-support", dict(brace_topology="K_BRACE", framing_mode="fish_belly",
+                                        portal_stays="spatial_xz", material_zones={
+                                            "mid_truss": "Q355B", "deck_walkway": "6061-T6"}))
+    assert accepted["supported_by_sw_compiler"] and accepted["requires_live_sw_readback"]
+    for fields in ({"material_zones": {"unknown": "Q355B"}}, {"web_topology": {"ghost": "pratt"}},
+                   {"custom_angle_mode": True}, {"interface_lock": False}, {"brace_topology": "FRXFR"}):
+        assert not facade.execute("cad-support", fields)["supported_by_sw_compiler"]
+    refused = _cli("design-universal", dict(span_m=31.6, rail_count=3, custom_angle_mode=True))
+    assert refused["decision_status"] == "UNSUPPORTED" and refused["candidates"] == []
+    assert not refused["cad_support_domain"]["supported_by_sw_compiler"]
+    assert "custom_angle_mode" in refused["reason"]
+    assert "false" in _cli("steering", {"baseline_design": {"engineering_release": True}}, 2)["error"]
+    assert _cli("parse-dxf", dict(span_m=18.2, rail_count=2, output_dir=r"C:\forbidden"), 2)["error"]
+
+
+def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(facade, tmp_path):
+    import hashlib
+    import zipfile
+    from IntelligentDesignEngine.deep_span import l4_dxf
+    from IntelligentDesignEngine.deep_span.l4_delivery.schema import seal_payload
+    from IntelligentDesignEngine.deep_span.m4_facade import UNIVERSAL_AXES
+    if sys.platform == "win32":
+        assert tmp_path.resolve().drive.upper() == "E:"
+    drawing = tmp_path / "survey-31.6.dxf"
+    drawing.write_text(l4_dxf.write_ascii_dxf(lwpolylines=[
+        dict(layer="BRIDGE_SECTION", vertices=_SURVEY, closed=True),
+        dict(layer="OBSTACLE", vertices=_OBSTACLE, closed=True)]), encoding="ascii")
+    parsed = _cli("parse-dxf", dict(span_m=31.6, rail_count=3, name="自定义非对称箱梁 31.6 m",
+                                    dxf_path=str(drawing), output_dir=str(tmp_path / "preview")))
+    env = parsed["envelope"]
+    assert l4_dxf.verify_l4_envelope_sha256(env) and env["schema"] == "L4-ENVELOPE-1"
+    assert env["obstacles"] == [_OBSTACLE] and env["polyline"] == _SURVEY
+    assert len(env["rail_seats_mm"]) == 3 and env["span_m"] == 31.6
+    assert json.loads(Path(parsed["paths"]["envelope_json"]).read_bytes()) == env
+    assert Path(parsed["paths"]["overlay_svg"]).read_text(encoding="utf-8") == parsed["svg"]
+    assert all(token in parsed["svg"] for token in ("OBS1", "layer-identifiers", "450 × 135 mm"))
+    inline = facade.parse_dxf(span_m=31.6, rail_count=3, polyline=_SURVEY + [_SURVEY[0]],
+                              obstacles=[_OBSTACLE])["envelope"]
+    assert all(inline[k] == env[k] for k in ("polyline", "obstacles", "rail_seats_mm"))
+    weights = dict(zip(UNIVERSAL_AXES, [30, 30, 20, 15, 5]))
+    src = DOCS_DIR / "l4_wave1/l4_b_evolution_events.json"
+    design = _cli("design-universal", dict(envelope=env, weights=weights, surrogate_events_path=str(src)))
+    assert verify_response_seal(design) and design["decision_status"] == "READY"
+    assert design["envelope"] == env and len(design["candidates"]) >= 3
+    assert design["cad_support_domain"]["supported_by_sw_compiler"]
+    assert design["selected"]["dfm_audit"]["passed"] and all(design["selected"]["hard_gates"].values())
+    assert design["surrogate_screen"]["model"] == "ModalSpacePIGP"
+    assert design["surrogate_screen"]["full_physics_required"]
+    assert set(design["weights"]) == set(UNIVERSAL_AXES)
+    ledger = design["reaction_gate"]
+    assert ledger["passed"] and ledger["equilibrium_checked"]
+    assert ledger["max_residual_error_kn"] <= 1e-5
+    assert ledger["max_residual_error_kn"] == max(row["max_residual_error_kn"] for row in ledger["cases"])
+    assert ledger["states"] == len(ledger["cases"]) == design["selected"]["buckling"]["evaluated_states"] == 132
+    assert {row["settlement_mm"] for row in ledger["cases"]} == {-0.4, 0, 0.4}
+    assert {row["overturning_group"] for row in ledger["cases"]} == {None, "k_nom", "k_105", "k_park"}
+    for case in ledger["cases"]:
+        assert len(case["seat_kn"]) == 6 and min(case["seat_kn"]) > 0
+        assert len(case["rail_kn"]) == 3 and min(case["rail_kn"]) >= 6
+        for i, reaction in enumerate(case["rail_kn"]):
+            assert reaction == pytest.approx(sum(case["seat_kn"][2*i:2*i+2]))
+        group = case["overturning_group"]
+        if group:
+            assert case["overturning_factor"] >= ledger["limits"][group]
+    base_web = design["selected"]["zones"]["web_bracing"]
+    steered = _cli("steering", dict(design=design, steering_text=f"保持登车接口不变，{base_web} 断货，减重优先。"))
+    revised, card = steered["design"], steered["steering_diff_card"]
+    assert verify_response_seal(revised) and revised["selected_design_id"] != design["selected_design_id"]
+    assert card["baseline_design_id"] == design["selected_design_id"] and card["decision_status"] == "READY"
+    assert "web_bracing" in card["changed_zones"] and "interface_lock" in card["preserved_locked_zones"]
+    assert base_web in steered["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
+    assert revised["selected"]["zones"]["web_bracing"] != base_web
+    english = facade.steering("Keep boarding interface locked and reduce weight.", design=revised)
+    assert english["facade_request_patch"]["interface_lock"] and not english["engineering_release"]
+    assert len(english["design"]["steering_history"]) == 3
+    assert base_web in english["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
+    assert english["design"]["selected"]["zones"]["web_bracing"] != base_web
+    assert "interface_lock" in english["steering_diff_card"]["preserved_locked_zones"]
+    followup = facade.steering("三六重工，SanLiu，轻量化优先", design=english["design"])
+    assert followup["design"]["selected"]["zones"]["web_bracing"] != base_web
+    assert "三六" not in str(followup) and "sanliu" not in str(followup).lower()
+    assert followup["design"]["physics_sha256"] == revised["physics_sha256"]
+    assert followup["design"]["evidence_sha256"] != revised["evidence_sha256"]
+    panel = _cli("evolution-panel", {})
+    assert panel["model"] == "ModalSpacePIGP" and panel["overall_status"] == "CALIBRATING"
+    assert panel["sealed_event_count"] == len(panel["heldout_mae_curve"]) == panel["accepted_count"] == 113
+    assert panel["mean_sigma_before"] > panel["mean_sigma_after"] > 0
+    assert panel["events_sha256"] == revised["evolution_panel"]["events_sha256"]
+    provenance = revised["provenance"]
+    for key in ("structural_graph_sha256", "geometry_sha256", "physics_sha256", "evidence_sha256"):
+        assert len(provenance[key]) == 64 and int(provenance[key], 16) > 0 and revised[key] == provenance[key]
+    cad = _cli("cad-manifest", dict(design=revised, output_dir=str(tmp_path / "cad")))
+    assert cad["summary"]["instances"] > cad["summary"]["unique_parts"] > 0
+    assert cad["provenance"] == provenance and cad["summary"]["requires_live_sw_readback"]
+    assert all(Path(file).is_file() for file in cad["paths"].values())
+    joints = _cli("submodel-extract", dict(design=revised, output_dir=str(tmp_path / "joints")))
+    assert not joints["analysis_run"] and joints["element"] == "SHELL181"
+    assert "dfm_bolted_splice_flange" in {j["joint_kind"] for j in joints["joints"]}
+    package = _cli("export-delivery", dict(design=revised, output_dir=str(tmp_path / "kit")))
+    paths = {key: Path(value) for key, value in package["paths"].items()}
+    assert package["provenance"] == provenance and package["replay"]["verified"]
+    assert {".docx", ".csv", ".json", ".svg", ".dxf", ".md"} <= {p.suffix for p in paths.values()}
+    ir = json.loads(Path(cad["paths"]["manifest_json"]).read_bytes())
+    _check_member_projection(ir, paths)
+    manifest = json.loads(paths["manifest_json"].read_bytes())
+    assert manifest["schema"] == "L4-REPLAY-1" and not manifest["engineering_release"]
+    for f in manifest["files"]:
+        assert hashlib.sha256((tmp_path / "kit" / f["relative_path"]).read_bytes()).hexdigest() == f["sha256"]
+    for key, path in paths.items():
+        if key == "calc_book_docx":
+            with zipfile.ZipFile(path) as doc:
+                text = doc.read("word/document.xml").decode("utf8")
+            assert "132" in text and "engineering_release: false" in text
+        else:
+            text = path.read_text(encoding="utf-8-sig")
+        assert "三六" not in text and "sanliu" not in text.lower()
+    verify = dict(manifest_path=str(paths["manifest_json"]), expected_provenance=provenance)
+    receipt = _cli("verify-replay", verify)
+    assert receipt["verified"] and receipt["files_valid"] == receipt["files_checked"] == len(manifest["files"]) == 9
+    assert receipt["result_sha256"] == seal_payload(receipt, exclude_keys=("result_sha256", "status"))
+    paths["bom_csv"].write_bytes(paths["bom_csv"].read_bytes() + b"\nforged")
+    assert not _cli("verify-replay", verify, 1)["verified"]
+    revised["selected"]["reaction_gate"]["cases"][0]["seat_kn"][0] = -1
+    with pytest.raises(ValueError, match="seal"):
+        facade.export_delivery(revised, output_dir=tmp_path / "unsafe")
+    assert not (tmp_path / "unsafe").exists()
+
+
+def _check_member_projection(ir, paths):
+    """Match every BOM axis to the actual world-space IR, including block plates."""
+    import math
+    from xml.etree import ElementTree
+
+    bundle = json.loads(paths["bundle_json"].read_bytes())
+    parts = {p["part_key"]: p for p in ir["parts"]}
+    by_id = {i["instance_id"]: i for i in ir["instances"]}
+    assert len(bundle["members"]) == len(by_id)
+    assert len(by_id) == len(ir["instances"])
+    for m in bundle["members"]:
+        instance = by_id.pop(m["member_id"])
+        part = parts[instance["part_key"]]
+        start, end = m["start_mm"], m["end_mm"]
+        assert math.dist(start, end) == pytest.approx(part["length_mm"])
+        assert tuple((a + b) / 2 for a, b in zip(start, end)) == pytest.approx(instance["world_origin_mm"])
+        lo, hi = instance["world_bounds_mm"]
+        for point in (start, end):
+            assert all(a - 0.01 <= x <= b + 0.01 for x, a, b in zip(point, lo, hi))
+        assert m["material"] == instance["material_grade"]
+        assert m["mass_kg_override"] == part["unit_mass_kg"]
+    assert not by_id
+    assert sum(m["mass_kg_override"] for m in bundle["members"]) == pytest.approx(ir["expected_mass_kg"])
+    svg = ElementTree.parse(paths["drawing_svg"])
+    assert len(svg.findall(".//{*}g[@id='layer-members']/{*}line")) == 3 * len(ir["instances"])
+    assert "BRIDGE  31600" in "".join(svg.getroot().itertext())
+    # Check the actual native DXF dimension lines, not just the drawing title.
+    dxf = paths["drawing_dxf"].read_text("ascii").splitlines()
+    pairs = list(zip(dxf[::2], dxf[1::2]))
+    entities = []
+    for key, value in pairs:
+        if key == "0":
+            entities.append({})
+        entities[-1][key] = value
+    horizontal = [e for e in entities if e.get("8") == "DIMENSIONS" and e["0"] == "LINE"
+                  and e["20"] == e["21"]]
+    widths = [float(e["11"]) - float(e["10"]) for e in horizontal]
+    assert widths[:4] == pytest.approx([31600, *bundle["segment_lengths_mm"]])
+    assert widths[4] == pytest.approx(bundle["rail_gauge_mm"])
+    assert any("engineering_release: false" in line for line in dxf)
+
+
+@pytest.mark.parametrize("section", ["双箱阶梯底", "五肋T梁"])
+@pytest.mark.parametrize("rails", [2, 3, 4])
+def test_support_bearing_strips_and_immutable_markers(facade, section, rails):
+    from IntelligentDesignEngine.deep_span.m4_facade.compilation import _survey
+    request = dict(span_m=31.6, rail_count=rails, section=section)
+    e = facade.parse_dxf(request)["envelope"]
+    assert len(_survey(e)[3]) == rails
+    assert facade.parse_dxf(envelope=e)["envelope"] == e
+    if section == "双箱阶梯底" and rails == 3:
+        pins = [-5000, 0, 5000]
+        fixed = facade.parse_dxf(**request, rail_seats_mm=pins)["envelope"]
+        assert fixed["rail_seats_mm"] == pins
+        with pytest.raises(ValueError, match="recess"):
+            _survey(fixed)
+
+
+def test_k_brace_transition_gussets_survive_takeoff_and_ir(facade, tmp_path):
+    design = facade.design_universal(span_m=15.5, rail_count=2, brace_topology="K_BRACE")
+    assert design["decision_status"] == "READY"
+    selected = design["selected"]
+    assert set(selected["zones"]["web_topology"].values()) == {"k_brace"}
+    assert all(selected["hard_gates"].values())
+    assert selected["reaction_gate"]["states"] == 132
+    cad = facade.cad_manifest(design, output_dir=tmp_path / "k")
+    plates = set(selected["cad_summary"]["toe_gusset_ids"])
+    assert len(plates) == 8
+    manifest = json.loads(Path(cad["paths"]["manifest_json"]).read_bytes())
+    assert manifest["expected_mass_kg"] == pytest.approx(selected["metrics"]["mass_kg"])
+    for item in manifest["instances"]:
+        if item["instance_id"] in plates:
+            assert item["kind"] == "diagonal gusset"
+            lo, hi = item["world_bounds_mm"]
+            assert sorted(b - a for a, b in zip(lo, hi)) == pytest.approx([10, 70, 227])
+            plates.remove(item["instance_id"])
+    assert not plates
+
+
+def test_cli_and_wpf_quantities_share_the_same_canonical_numbers():
+    ints = dict(span_m=32, rail_count=3, slope_pct=0, rated_kn=15, operating_load_kn=15,
+                wind_pa=200, park_pa=800, wheel_limit_kn=38)
+    floats = {k: float(v) if k != "rail_count" else v for k, v in ints.items()}
+    floats["slope_pct"] = -0.0
+    assert (canonical_json(UniversalDesignRequest.from_dict(ints).to_dict())
+            == canonical_json(UniversalDesignRequest.from_dict(floats).to_dict()))
+    for k in ints:
+        with pytest.raises(ValueError):
+            UniversalDesignRequest.from_dict({**ints, k: True})
+
+
+def test_arpack_start_is_local_and_preserves_signed_modes_and_precision():
+    import numpy as np
+    from scipy.sparse import diags
+    from scipy.sparse.linalg import eigsh
+    from IntelligentDesignEngine.deep_span.l4_physics import consistent_buckling, generative_grammar
+    from IntelligentDesignEngine.deep_span.m4_facade import analysis
+    stiffness = diags(np.linspace(1.23456789123, 60.0, 40), format="csc")
+    kg = diags(np.r_[-1., np.ones(39)], format="csc")
+    a = analysis._solve_buckling(stiffness, kg, modes=1)
+    b = analysis._solve_buckling(stiffness, kg, modes=1)
+    assert a[0] == pytest.approx(1.23456789123, abs=1e-12, rel=1e-12)
+    assert a[0] == b[0] and np.array_equal(a[1], b[1])
+    assert generative_grammar.eigsh is consistent_buckling.eigsh is eigsh
+    assert analysis.consistent_lambda_cr.__kwdefaults__ == consistent_buckling.consistent_lambda_cr.__kwdefaults__

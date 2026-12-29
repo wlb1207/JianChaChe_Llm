@@ -65,7 +65,16 @@ public interface ILlmService
         Action<string>? onStreamingDelta = null,
         CancellationToken cancellationToken = default);
 
-    Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default, Action<string>? onStreamingDelta = null);
+    // Audit wrappers predating streaming implement only this overload.
+    Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken);
+
+    async Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default,
+        Action<string>? onStreamingDelta = null)
+    {
+        var answer = await AnswerFromLocalKnowledgeAsync(evidencePrompt, cancellationToken);
+        onStreamingDelta?.Invoke(answer);
+        return answer;
+    }
 
     Task<LlmConnectionTestResult> TestConnectionAsync(string userInput, CancellationToken cancellationToken = default);
 }

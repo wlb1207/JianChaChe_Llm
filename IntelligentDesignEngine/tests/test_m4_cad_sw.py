@@ -193,7 +193,15 @@ def test_compile_level3_fleet_manifests(
             assert dim_unit in ("mm", "deg", "count")
 
     ref_takeoff_kg = sum(row["total_mass_kg"] for row in takeoff(shop["parts"]))
-    assert manifest.expected_mass_kg == pytest.approx(ref_takeoff_kg, rel=1e-5, abs=0.05)
+    # R1 stock is net. Reintegrate every journal, bolt hole and stepped bore once.
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.evidence import stock_evidence
+    stock_evidence(manifest)
+    assert manifest.expected_mass_kg == pytest.approx(ref_takeoff_kg, abs=1e-5)
+    removed_kg = sum(p.instance_count*p.removed_volume_mm3*p.density_kg_m3*1e-9
+                     for p in manifest.parts)
+    assert removed_kg > 0.
+    assert manifest.preflight_summary["gross_mass_kg"] == pytest.approx(
+        ref_takeoff_kg+removed_kg, abs=1e-5)
     # Material density unit check (kg/m^3, NOT g/cm^3)
     for part in manifest.parts:
         if part.material_grade in ("Q355B", "Q460C"):
@@ -374,7 +382,7 @@ def test_schema_rejects_raw_dimension_names_and_engineering_release_true():
         SwPartSpec(
             part_key="PRT_bad_dim",
             file_name="PRT_bad_dim.SLDPRT",
-            part_path=r"E:\SolidWorks_CAD_Workspace\models\PRT_bad_dim.SLDPRT",
+            part_path=r"E:\SolidWorks_CAD_Workspace\models\r2_flagships\PRT_bad_dim.SLDPRT",
             kind="plate",
             group="09_Joint_Gussets_and_Stays",
             zone="root_truss",
@@ -400,7 +408,7 @@ def test_schema_rejects_raw_dimension_names_and_engineering_release_true():
         SwPartSpec(
             part_key="PRT_bad_rel",
             file_name="PRT_bad_rel.SLDPRT",
-            part_path=r"E:\SolidWorks_CAD_Workspace\models\PRT_bad_rel.SLDPRT",
+            part_path=r"E:\SolidWorks_CAD_Workspace\models\r2_flagships\PRT_bad_rel.SLDPRT",
             kind="plate",
             group="09_Joint_Gussets_and_Stays",
             zone="root_truss",
@@ -592,3 +600,407 @@ def test_fault_injection_dropped_component_and_wrong_units_detected(l3_fleet_fab
     assert audit.checks["component_names_match"] is False
     assert audit.checks["units_mmgs"] is False
     assert audit.missing_components == (dropped,)
+
+
+def test_live_failures_never_turn_into_zero(monkeypatch):
+    from types import SimpleNamespace
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import com_driver as cd
+
+    class Detection:
+        done = False
+        def GetInterferences(self):
+            raise RuntimeError("native detection failed")
+        def GetInterferenceCount(self):
+            return 0
+        def Done(self):
+            self.done = True
+
+    manager = Detection()
+    doc = SimpleNamespace(InterferenceDetectionManager=manager)
+    with pytest.raises(RuntimeError, match="native detection failed"):
+        cd._interferences(doc)
+    assert manager.done
+    manager.done = False
+    manager.GetInterferences = lambda: None
+    manager.GetInterferenceCount = lambda: 1
+    with pytest.raises(RuntimeError, match="Inconsistent interference"):
+        cd._interferences(doc)
+    assert manager.done
+    manager.done = False
+    manager.GetInterferences = lambda: (SimpleNamespace(
+        Volume=2.75e-9, Components=(SimpleNamespace(Name2="two"), SimpleNamespace(Name2="one")),
+        IsPossibleInterference=False, Ignore=False),)
+    hit, = cd._interferences(doc)
+    assert manager.done and hit["volume_mm3"] == pytest.approx(2.75)
+    assert hit["pair"] == ["one", "two"]
+
+    def broken(_):
+        raise OSError("GetErrorCode2 failed")
+    monkeypatch.setattr(cd, "ref", lambda *args: SimpleNamespace(value=False))
+    bad = SimpleNamespace(FirstFeature=SimpleNamespace(GetErrorCode2=broken))
+    with pytest.raises(OSError, match="GetErrorCode2 failed"):
+        cd.SolidWorks2018ComBackend._audit_feature_tree(bad)
+    with pytest.raises(RuntimeError, match="No features"):
+        cd.SolidWorks2018ComBackend._audit_feature_tree(SimpleNamespace(FirstFeature=None))
+
+
+def test_guarded_prompts_and_bulk_settings_restore_even_on_exceptions():
+    from types import SimpleNamespace
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.features import suppressed_prompts
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.com_driver import _bulk_insert
+
+    prefs = {7: True, 10: True}
+    sw = SimpleNamespace(GetUserPreferenceToggle=prefs.__getitem__, SetUserPreferenceToggle=prefs.__setitem__)
+    with pytest.raises(RuntimeError, match="sketch"):
+        with suppressed_prompts(sw):
+            assert prefs == {7: False, 10: False}
+            raise RuntimeError("sketch")
+    assert prefs == {7: True, 10: True}
+    fm = SimpleNamespace(EnableFeatureTree=True, EnableFeatureTreeWindow=True)
+    view = SimpleNamespace(EnableGraphicsUpdate=True)
+    with pytest.raises(RuntimeError, match="insertion"):
+        with _bulk_insert(SimpleNamespace(FeatureManager=fm, ActiveView=view)):
+            assert not (fm.EnableFeatureTree or fm.EnableFeatureTreeWindow or view.EnableGraphicsUpdate)
+            raise RuntimeError("insertion")
+    assert fm.EnableFeatureTree and fm.EnableFeatureTreeWindow and view.EnableGraphicsUpdate
+
+
+def test_smoke_contract_tamper_and_transform_roundtrip():
+    from types import SimpleNamespace
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import smoke_manifest
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.com_driver import _pose, sw_transform
+
+    m = smoke_manifest()
+    assert SwAssemblyManifest.from_json(m.to_json()).to_json() == m.to_json()
+    assert all(mate.mate_type in ("Fix", "Lock") for mate in m.mates)
+    assert len(m.parts) == len(m.instances) == 3
+    assert m.expected_mass_kg == pytest.approx(26.432444991695, abs=1e-6)
+    assert len({k for k in m.custom_properties_map() if k.endswith("_sha256")}) == 4
+    flange, = [p for p in m.parts if p.bore_count]
+    assert len(flange.holes_mm) == 4
+    assert all(h[2:] == (22., 18.) for h in flange.holes_mm)
+    obj = m.to_dict()
+    obj["instances"][0]["transform_4x4"][0][0] += .1
+    with pytest.raises(ValueError, match="seal"):
+        SwAssemblyManifest.from_json(json.dumps(obj))
+    obj.pop("manifest_sha256")
+    obj["manifest_sha256"] = canonical_sha256(obj)
+    with pytest.raises(ValueError, match="SE"):
+        SwAssemblyManifest.from_json(json.dumps(obj))
+    for inst in m.instances:
+        v = sw_transform(inst)
+        target = SimpleNamespace(IsFixed=inst.grounded, Transform2=SimpleNamespace(ArrayData=v))
+        assert _pose(target, inst)[1:] == (0., 0.)
+        v[9] += .0005
+        with pytest.raises(RuntimeError, match="Pose rejected"):
+            _pose(target, inst)
+
+
+def test_generated_six_grade_plus_scene_library_and_e_only_paths():
+    from xml.etree import ElementTree as et
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.features import material_database
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.schema import DEFAULT_MODELS_DIR
+
+    for bad in (r"D:\unrelated\file.STEP", r"E:\other", r"E:\SolidWorks_CAD_Workspace\..\other"):
+        with pytest.raises(ValueError, match="inside"):
+            require_non_c_drive_path(bad)
+    folder = Path(DEFAULT_MODELS_DIR) / ("unit_"+uuid.uuid4().hex)
+    try:
+        path = material_database(folder)
+        assert path.read_bytes().startswith(b"\xff\xfe")
+        assert {item.get("name"): float(item.find("physicalproperties/DENS").get("value"))
+                for item in et.parse(path).iter("material")} == {
+                    "Q355B": 7850, "Q460C": 7850, "6082-T6": 2700,
+                    "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400}
+    finally:
+        if folder.exists():
+            (folder / "structural_grades.sldmat").unlink(missing_ok=True)
+            folder.rmdir()
+
+
+
+def test_section_projection_preserves_world_shape_and_cut_length():
+    import numpy as np
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import Shop
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.compiler import _extract_part_geometry
+
+    shop = Shop()
+    forms = {}
+    for kind, expected in [("RHS", "RHS"), ("BOX", "BOX"), ("I", "I_BEAM"), ("flat", "FLAT")]:
+        row = shop.sweep(1, kind, (0,0,0), (420,0,0), (0,120,0), (0,0,70), kind, 6)
+        forms[expected] = row
+    forms["CONTOUR_PLATE"] = shop.sheet(2, "gusset", [(0,0), (50,0), (50,90), (15,110)], 0, 8)
+    forms["ROUND"] = shop.rod(2, "pin", (7,8,9), (33,44,0), 10, 3)
+    forms["PLATE"] = shop.plate(2, "deck", -1, -6, 3, 500, 12, 200)
+    for expected, row in forms.items():
+        rec = _extract_part_geometry(dict(row, rho_t_mm3=7.85e-9), {})
+        assert rec["section_profile"] == expected
+        t = np.array(rec["transform_4x4"])
+        if expected == "ROUND":
+            assert rec["wall_thickness_mm"] == 7 and rec["extrusion_mm"] == 55
+        elif expected == "PLATE":
+            assert rec["extrusion_mm"] == 12
+            assert rec["world_origin_mm"] == (249., 0., 103.)
+        else:
+            _, a, d, inners = row["shape"]
+            for loop, reference in zip(rec["contours_mm"], [a,*inners], strict=True):
+                pts = np.array([(x, y, -rec["extrusion_mm"]/2, 1) for x,y in loop])
+                assert np.allclose((pts @ t.T)[:, :3], reference)
+    skew = shop.bar(2, "ramp", 10, 10, 410, 310, -70, 50, 30, 3)
+    rec = _extract_part_geometry(dict(skew, rho_t_mm3=7.85e-9), {})
+    assert rec["extrusion_mm"] == 500 and rec["miter_slopes"] == pytest.approx((.75,.75))
+    for i in (0,1):
+        points = np.array([(x,y,(i-.5)*500+rec["miter_slopes"][i]*x,1)
+                           for x,y in rec["contours_mm"][0]])
+        xyz = (points @ np.array(rec["transform_4x4"]).T)[:, :3]
+        assert np.allclose(xyz, np.asarray(skew["shape"][1])+i*skew["shape"][2])
+
+
+def test_transport_bolts_are_physical_and_non_destructive(l3_fleet_fabricated):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import transport_inventory
+    from collections import Counter
+    spec, layout, shop = l3_fleet_fabricated["M1_L3_FISHBELLY_35_4M"]
+    prior = canonical_sha256(shop["parts"])
+    parts = shop["parts"]
+    info = transport_inventory(parts, layout)
+    assert canonical_sha256(shop["parts"]) == prior
+    assert max(info["segment_lengths_mm"]) <= 12500
+    assert info["M20_bolts"] == 112 and info["flanges"] == 56
+    kinds = Counter(p["kind"] for p in parts)
+    for kind in ("M20 shank", "hex nut", "bolt head"):
+        assert kinds[kind] == 112
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.evidence import _transport_evidence
+    ir = compile_level3_graph_to_sw_ir(spec, layout, parts, source_details={"transport": info})
+    fit = _transport_evidence(ir)
+    assert fit["coaxial_fasteners"] == 112 and fit["nominal_radial_clearance_mm"] == 1
+    assert [len(c["removable_shanks"]) for c in fit["stations"]] == [16, 16, 16]
+    assert fit["maximum_member_length_mm"] <= 12500
+    # A shifted nut still has the right count, but does not share a fastener axis.
+    nut = next(i for i in ir.instances if i.kind == "hex nut")
+    t = [list(row) for row in nut.transform_4x4]
+    t[1][3] += 3
+    shifted = replace(nut, world_origin_mm=tuple(row[3] for row in t[:3]),
+                      transform_4x4=tuple(tuple(row) for row in t))
+    damaged = replace(ir, instances=tuple(shifted if i is nut else i for i in ir.instances))
+    with pytest.raises(ValueError, match="fastener axes"):
+        _transport_evidence(damaged)
+    flanges = [p for p in ir.parts if p.kind == "bolted splice flange"]
+    assert sum(p.instance_count for p in flanges) == 56
+    assert all(len(p.holes_mm) == 4 and p.removed_volume_mm3 > 0 for p in flanges)
+    assert any(p.miter_slopes[0] != p.miter_slopes[1] for p in ir.parts)
+    with pytest.raises(PreflightError, match="transport split"):
+        transport_inventory(shop["parts"], dict(layout,cuts=[-30000., 0., 16000.]))
+
+
+def test_missing_readback_metrics_fail_closed():
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import smoke_manifest
+
+    class MissingMeasurement(MockSolidWorksBackend):
+        def reopen_and_readback(self, assembly_path):
+            values = super().reopen_and_readback(assembly_path)
+            del values[self.omit]
+            return values
+
+    manifest = smoke_manifest()
+    for key in ("interference_volume_mm3", "interference_pairs", "rebuild_error_count", "rebuild_warning_count"):
+        backend = MissingMeasurement()
+        backend.omit = key
+        with pytest.raises(KeyError, match=key):
+            build_and_audit_assembly(manifest, backend)
+        assert not backend.open_documents
+    fail = build_and_audit_assembly(manifest, MockSolidWorksBackend(
+        MockFaultConfig(inject_assembly_rebuild_error=True)))
+    assert not fail.passed and fail.interference_volume_mm3 is None
+
+
+def test_fixture_hashes_are_tied_to_real_fixture_geometry():
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import (
+        smoke_manifest, interference_control_manifest,
+    )
+
+    clean, overlap = smoke_manifest(), interference_control_manifest()
+    for m in (clean, overlap):
+        facts = m.preflight_summary["source_details"]
+        assert m.structural_graph_sha256 == canonical_sha256(facts["fixture_graph"])
+        assert m.cut_list_sha256 == canonical_sha256(facts["coupon"]["parts"])
+        assert m.physics_sha256 == canonical_sha256(facts["coupon"])
+        assert set(m.topology_tags["material_zones"]) == {i.instance_id for i in m.instances}
+        assert m.topology_tags["framing_mode"] == "fixture"
+        assert m.engineering_release is False
+    assert clean.structural_graph_sha256 != overlap.structural_graph_sha256
+    assert {p.section_profile for p in overlap.parts} == {"BOX", "I_BEAM", "PLATE"}
+    assert {p.material_grade for p in overlap.parts} == {"6061-T6", "304_SS", "G10"}
+    # The probe lies wholly within the lower flange footprint, with 2 mm penetration.
+    beam, _, probe = overlap.instances
+    bounds = [min(beam.world_bounds_mm[1][i], probe.world_bounds_mm[1][i])
+              - max(beam.world_bounds_mm[0][i], probe.world_bounds_mm[0][i]) for i in range(3)]
+    assert bounds == [80., 50., 2.]
+    assert bounds[0]*bounds[1]*bounds[2] == overlap.preflight_summary["source_details"]["expected_volume_mm3"]
+
+
+def test_transport_cut_rejects_missing_r1_flange(l3_fleet_fabricated):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import transport_inventory
+    _, layout, shop = l3_fleet_fabricated["M1_L3_FISHBELLY_35_4M"]
+    parts = list(shop["parts"])
+    index = next(i for i,p in enumerate(parts) if p["kind"]=="bolted splice flange")
+    parts.pop(index)
+    with pytest.raises(PreflightError, match="transport split or flange"):
+        transport_inventory(parts,layout)
+
+
+@pytest.mark.parametrize("failure", [None, "preload", "insert", "pose"])
+def test_native_insertion_contract_with_dispatch_stubs(monkeypatch, failure):
+    from types import SimpleNamespace as Obj
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import com_driver as cd
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import smoke_manifest
+
+    m = smoke_manifest(run_id="offline_"+uuid.uuid4().hex)
+    events, opened, closed = [], [], []
+    tree = Obj(EnableFeatureTree=True, EnableFeatureTreeWindow=True)
+    view = Obj(EnableGraphicsUpdate=True)
+    doc = Obj(FeatureManager=tree, ActiveView=view, GetTitle="Assembly",
+              ViewZoomtofit2=lambda: None, ClearSelection2=lambda *a: None)
+    math_api = Obj(_FlagAsMethod=lambda key: events.append(key))
+    math_api.CreateTransform = lambda val: Obj(ArrayData=val)
+    sw = Obj(GetMathUtility=math_api, NewDocument=lambda *a: doc,
+             DocumentVisible=lambda flag, kind: events.append((flag, kind)),
+             CloseDoc=closed.append)
+    monkeypatch.setitem(sys.modules, "pythoncom", Obj(VT_R8=5, VT_ARRAY=8192))
+
+    def variant(kind, value):
+        assert kind == 8197 and len(value) == 16
+        if failure == "pose":
+            value[9] += .005
+        return value
+
+    monkeypatch.setitem(sys.modules, "win32com.client", Obj(VARIANT=variant))
+    monkeypatch.setattr(cd, "null_dispatch", lambda: None)
+    monkeypatch.setattr(cd, "_units", lambda *a: None)
+    monkeypatch.setattr(cd, "_activate", lambda *a: doc)
+    monkeypatch.setattr(cd, "_rebuild", lambda *a: {"clean": True})
+    monkeypatch.setattr(cd, "ref", lambda: Obj(value=0))
+
+    def preload(name, kind, flags, config, errors, warnings):
+        assert events[-1] == (False, cd.SW_DOC_PART)
+        assert flags == cd.SW_OPEN_DOC_SILENT and kind == cd.SW_DOC_PART
+        if failure == "preload" and opened:
+            raise RuntimeError("preload")
+        opened.append(name)
+        return Obj(GetTitle=name, GetPathName=name)
+    sw.OpenDoc6 = preload
+
+    def insert(name, *args):
+        assert len(set(opened)) == len(m.parts) == len(opened)
+        assert name in opened and not closed
+        assert not tree.EnableFeatureTree and not tree.EnableFeatureTreeWindow and not view.EnableGraphicsUpdate
+        if failure == "insert":
+            raise RuntimeError("insert")
+        i = events.count("insert")
+        events.append("insert")
+        part = Obj(Name2=m.instances[i].component_name, IsFixed=(i == 0), Select4=lambda *a: True,
+                   SelectByMark=lambda append, mark: mark==1)
+        def unfix():
+            assert i == 0 and not hasattr(part, "Transform2")
+            events.append("unfixed")
+            part.IsFixed = False
+        def fix():
+            assert not part.IsFixed and hasattr(part, "Transform2")
+            part.IsFixed = True
+            events.append("fixed")
+        doc.UnfixComponent, doc.FixComponent = unfix, fix
+        return part
+    doc.AddComponent5 = insert
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import mates
+    monkeypatch.setattr(mates,"ref",lambda:Obj(value=0))
+    def mate(*args):
+        assert args[0]==16 and not args[11]
+        args[-1].value=1
+        events.append("mate")
+        return Obj(Type=16)
+    doc.AddMate5=mate
+
+    def save(*args):
+        assert tree.EnableFeatureTree and tree.EnableFeatureTreeWindow and view.EnableGraphicsUpdate
+        assert events.count("unfixed") == 1 and events.count("fixed") == 1
+        assert events.count("mate")==len(m.instances)-1
+        return {"ok": True}
+
+    monkeypatch.setattr(cd, "_save", save)
+    driver = SolidWorks2018ComBackend()
+    driver.templates = {cd.SW_DOC_ASSEMBLY: "test.asmdot"}
+    monkeypatch.setattr(driver._sta, "check", lambda: None)
+    driver._sw_app = sw
+    monkeypatch.setattr(driver, "_set_custom_properties", lambda *a: None)
+    if failure:
+        with pytest.raises(RuntimeError, match="Pose rejected" if failure == "pose" else failure):
+            driver.create_assembly(m, Path(m.assembly_file))
+    else:
+        assert driver.create_assembly(m, Path(m.assembly_file))["ok"]
+    assert opened and closed == opened[::-1]
+    assert events[-1] == (True, cd.SW_DOC_PART)
+    assert tree.EnableFeatureTree and tree.EnableFeatureTreeWindow and view.EnableGraphicsUpdate
+
+
+def test_cpm_fallback_and_export_failures(monkeypatch):
+    from types import SimpleNamespace as Obj
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import com_driver as cd
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import smoke_manifest
+
+    monkeypatch.setitem(sys.modules, "pythoncom", Obj(com_error=OSError))
+    monkeypatch.setattr(cd, "ref", lambda kind, value: Obj(value=value))
+    events = []
+    driver = SolidWorks2018ComBackend(log=lambda name, **kw: events.append((name, kw)))
+    def fail(*a):
+        raise OSError("unavailable property manager")
+    doc = Obj(Extension=Obj(CustomPropertyManager=lambda c: Obj(Get5=fail)),
+              GetCustomInfoValue=lambda config, key: "false")
+    assert driver._read_custom_properties(doc, ["engineering_release"]) == {"engineering_release": "false"}
+    assert events[0][0] == "property_fallback"
+    doc.GetCustomInfoValue = fail
+    with pytest.raises(OSError):
+        driver._read_custom_properties(doc, ["engineering_release"])
+
+    class ExportError(MockSolidWorksBackend):
+        def export_step(self, *a):
+            raise RuntimeError("failed to export")
+    backend = ExportError()
+    with pytest.raises(RuntimeError, match="failed to export"):
+        build_and_audit_assembly(smoke_manifest(), backend)
+    assert not backend.open_documents
+
+
+@pytest.mark.parametrize(("timeouts", "expected_status"), [([True, True], 2), ([True, False], 0), ([False], 0)])
+def test_smoke_timeout_is_bounded_and_uses_distinct_private_runs(monkeypatch, timeouts, expected_status):
+    from contextlib import nullcontext
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import run_m4_cad_sw_verify as runner
+    seen, reports = [], []
+    def run(m, seconds):
+        assert seconds == 180
+        assert m.design_id == "SMOKE_3"
+        seen.append(Path(m.assembly_file))
+        stop = timeouts[len(seen)-1]
+        return {"timed_out": stop, "audit": {"passed": not stop}}
+    monkeypatch.setattr(runner, "lock_temp", lambda: None)
+    monkeypatch.setattr(runner, "exclusive_session", nullcontext)
+    monkeypatch.setattr(runner, "live_case", run)
+    monkeypatch.setattr(runner, "_failure_report", reports.append)
+    assert runner.main(["--smoke"]) == expected_status
+    assert len(set(seen)) == len(seen) == len(timeouts)
+    assert len(reports) == int(expected_status == 2)
+    if reports:
+        assert len(reports[0]) == 2
+
+
+def test_inventory_integration_handles_nested_bores_and_mitered_caps():
+    import math
+    from types import SimpleNamespace as Part
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.evidence import integrate_stock
+    # A 4 x 2 prism has centroid x=2 and mean thickness 11 under z1-z0 = 10 + x/2.
+    prism = Part(section_profile="CONTOUR_PLATE", contours_mm=(((0,0), (4,0), (4,2), (0,2)),),
+                 extrusion_mm=10, miter_slopes=(0., .5), holes_mm=())
+    assert integrate_stock(prism) == (88., 0.)
+    prism.miter_slopes = (0., 0.)
+    prism.holes_mm = ((2., 1., 1., 10.), (2., 1., 1.6, 3.), (2., 1., 1.8, 1.))
+    gross, removed = integrate_stock(prism)
+    assert gross == 80
+    assert removed == pytest.approx(math.pi * (.5**2*7 + .8**2*2 + .9**2))

@@ -382,7 +382,7 @@ public sealed partial class MainViewModel
                 replyActions = [action];
                 reply += "\n暂时缺少细部图纸时，可回复“按常规估算”或点击按钮，先用参考值比较初步方案。";
             }
-            if (CsFrozenLayout.IsConcept) reply += $"\n\n{CsArmAngleDeg:0.###}° · {CsBraceShortName} · {CsPreviewMetrics} · {CsFaultLayerBadge}。{CsEvidenceScope}";
+            if (!CsFrozenLayout.IsMotherTemplate) reply += $"\n\n{CsArmAngleDeg:0.###}° · {CsBraceShortName} · {CsPreviewMetrics} · {CsFaultLayerBadge}。{CsEvidenceScope}";
         }
         if (CsClarificationText.StartsWith("倾角须在", StringComparison.Ordinal)) reply += "\n\n" + CsClarificationText;
         reply = KnowledgeDisclosureGuard.SanitizeUserFacingText(reply);

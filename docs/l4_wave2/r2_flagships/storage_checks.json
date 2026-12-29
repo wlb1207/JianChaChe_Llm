@@ -1,0 +1,36 @@
+{
+  "engineering_release": false,
+  "interpreter": "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
+  "archive_checks": {
+    "suite": "Tests/PairedV3Checks/archive_checks.py",
+    "sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
+    "returncode": 0,
+    "total": 26,
+    "failed_tests": [],
+    "passed": 26,
+    "skipped": 0,
+    "flagged_sha256": {},
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "4b1cca1b276c9ca73637b4939ad593184295907e479a3ddf0eca8f14323a95a9"
+  },
+  "storage_entry_checks": {
+    "suite": "Tests/PairedV3Checks/storage_entry_checks.py",
+    "sha256": "033fde316d9057c0d655d7f800c89de14d85c00ba6bb69ba5a0d88de6d336eb4",
+    "returncode": 1,
+    "total": 10,
+    "failed_tests": [
+      "test_direct_solver_inventory"
+    ],
+    "passed": 9,
+    "skipped": 0,
+    "flagged_sha256": {
+      "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
+      "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+    },
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "f80fbb70cae259f938557590ae40e3acd4821cade7026b5adaf1e1158832755d"
+  },
+  "authoritative_recheck": {
+    "LlmWpfPrototype/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
+  }
+}

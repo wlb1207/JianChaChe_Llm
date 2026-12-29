@@ -294,7 +294,7 @@ public sealed partial class MainViewModel
 
     private string BuildDynamicGreetingReply() =>
         "您好，欢迎使用**桥梁检查车智能设计平台**！可以从多目标整车方案设计聊起，也可以具体到上部固定/活动门架。"
-        + "需要工程规范与附图查证、SolidWorks 参数化改模、ANSYS APDL 仿真协同或工程识图与定型交付时，直接告诉我就好。";
+        + "需要工程规范与附图查证、SolidWorks 参数化改模、ANSYS APDL 仿真协同或工程识图与研究资料归档时，直接告诉我就好。";
 
     private static IReadOnlyList<ChatSuggestedAction> BuildStarterSuggestedActions(bool isModelOpened)
     {

@@ -222,7 +222,7 @@ public static partial class DesignReportWordExporter
     }
 
     /// <summary>
-    /// Renders the Sanliu-standard "式中：符号 —— 含义；" legend block right below an equation in academic pure black SimSun/Times.
+    /// Renders the standard "式中：符号 —— 含义；" legend block right below an equation in academic pure black SimSun/Times.
     /// </summary>
     private static XElement CreateFormulaWhereBlock(params (string Symbol, string Meaning)[] items)
     {

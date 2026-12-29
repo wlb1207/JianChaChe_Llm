@@ -78,6 +78,9 @@ public sealed partial class LlmService : IDisposable
             ResponseFormatMode.None,LocalKnowledgeSystemPrompt,stream),JsonOptions);
         return new(url,_options.Model,body,evidencePrompt,stream,LocalKnowledgePolicyIdentity());
     }
+    Task<string> ILlmService.AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken) =>
+        AnswerFromLocalKnowledgeAsync(evidencePrompt, cancellationToken, null);
+
     public async Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt,
         CancellationToken cancellationToken=default, Action<string>? onStreamingDelta = null)
     {

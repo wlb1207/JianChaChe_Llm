@@ -1,0 +1,26 @@
+{
+  "document_sha256": "dcc3e2d60ea6ebc09b51011387857110e3026098607a4ee795ffdf3fbabad908",
+  "renderer": "MS Word 16.0 ExportAsFixedFormat and PyMuPDF",
+  "pages": 3,
+  "engineering_release": false,
+  "png": [
+    {
+      "page": 1,
+      "width": 1117,
+      "height": 1579,
+      "chars": 906
+    },
+    {
+      "page": 2,
+      "width": 1117,
+      "height": 1579,
+      "chars": 877
+    },
+    {
+      "page": 3,
+      "width": 1117,
+      "height": 1579,
+      "chars": 984
+    }
+  ]
+}

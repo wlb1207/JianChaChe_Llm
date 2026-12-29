@@ -1,1044 +1,44 @@
-"""Level-3 innovative joint extraction, SHELL181 APDL submodel compiler, and static linter.
-
-Compiles deterministic, syntax-validated ANSYS 18.0 APDL ``SHELL181`` local
-submodel scripts strictly following ``ansys-apdl-structural`` standards:
-- Unit system locked to ``mm - N - MPa - tonne - s``.
-- Storage paths strictly locked off ``C:`` drive (defaulting to
-  ``E:\\ANSYS_APDL_Workspace\\runs\\<jobname>`` and ``E:\\ANSYS_APDL_Workspace\\tmp``).
-- Zero hardcoded entity/node/area IDs for BCs, loads, section assignments, or readout.
-- Zero legacy APDL fatigue commands (``FTCALC``/``FP``/``FS``).
-- Never launches ANSYS, SolidWorks, or OCCT/CadQuery.
-"""
+"""Deterministic, mapped SHELL181 submodels. No solver calls during compilation."""
 
 from __future__ import annotations
 
 import math
-from pathlib import Path
 import re
-from typing import Any
+from collections import defaultdict
+from pathlib import Path
 
-import numpy as np
-
-from ..ansys_compiler import seal
-from ..m1_physics.graph_dsl import Level3Graph, fabricate, stock_record
-from ..m1_physics.reconstruct import validate_level3
+from .joints import ROOT, SPLICE, STAY, extract_innovative_joints
 from .schema import (
-    ApdlLintReport,
-    BoundaryDisplacementTransfer,
-    CutBoundaryNodeDOF,
     DEFAULT_ANSYS_RUNS_DIR,
     DEFAULT_ANSYS_TMP_DIR,
-    JOINT_KIND_HAUNCHED_FISHBELLY,
-    JOINT_KIND_SPATIAL_XZ_STAY,
-    MaterialElasticProps,
+    ApdlLintReport,
+    BoundaryDisplacementTransfer,
     SubmodelJointSpec,
-    UNITS_MM_N_MPA_TONNE_S,
     require_non_c_drive_path,
 )
+from .shell_geometry import TOE_FRACTIONS, ShellGeometry
+from .transfer import default_boundary_transfer
+
+__all__ = [
+    "compile_shell181_apdl",
+    "lint_apdl_script",
+    "default_boundary_transfer",
+    "extract_innovative_joints",
+]
 
 _JOBNAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
 _HARDCODED_BC_RE = re.compile(
-    r"^\s*(?:D|DA|DK|DL|F|FK|SF|SFA|SFL)\s*,\s*\d+\b", re.IGNORECASE
+    r"^\s*(?:D|DA|DK|DL|DSYM|F|FK|SF|SFA|SFE|SFL|BF|BFE|BFK|BFA|DDELE|FDELE|"
+    r"CERIG)\s*,\s*[+-]?\d+\b",
+    re.IGNORECASE,
 )
-_LEGACY_FATIGUE_RE = re.compile(
-    r"^\s*(?:FTCALC|FP|FS|FSNODE|FSSECT|FTWRITE|FL|FE)\s*(?:,|$)", re.IGNORECASE
-)
+_LEGACY_FATIGUE_RE = re.compile(r"^\s*(?:FTCALC|FP|FS|FSNODE|FSSECT|FTWRITE|FL|FE)\s*(?:,|$)", re.IGNORECASE)
 _C_DRIVE_RE = re.compile(r"(?:^|[\s,'\"=(])(?:\\\\[?.]\\)?[Cc]:[/\\]")
 
 
-def _part_centreline(part: dict[str, Any]) -> tuple[np.ndarray, np.ndarray]:
-    shape = part["shape"]
-    typ, first, direction = shape[0], shape[1], shape[2]
-    arr = np.asarray(first, dtype=float)
-    a = arr if typ in ("block", "round") else arr.mean(axis=0)
-    return a, a + np.asarray(direction, dtype=float)
-
-
-def _material_props_from_registry(spec: Level3Graph, grade: str) -> MaterialElasticProps:
-    reg = spec.registry()
-    if grade not in reg:
-        raise ValueError(f"material grade {grade!r} not found in Level3Graph registry")
-    m = reg[grade]
-    return MaterialElasticProps(
-        grade=grade,
-        family=str(m.family),
-        E_mpa=float(m.E_mpa),
-        nu=float(m.nu),
-        rho_t_mm3=float(m.rho_t_mm3),
-        fy_mpa=float(m.fy_mpa),
-        allowable_mpa=float(m.allowable_mpa),
-        haz_factor=float(m.haz_factor),
-    )
-
-
-def _weld_leg_for_thicknesses(t_primary: float, t_secondary: float) -> float:
-    t_min = min(float(t_primary), float(t_secondary))
-    # Structural fillet weld leg conservatively bounded inside [3.0, t_min]
-    leg = round(min(t_min, max(3.0, 0.8 * t_min)), 2)
-    return float(leg)
-
-
-def _toe_mesh_size(plate_thickness_mm: float) -> float:
-    # 0.2 * t <= 0.4 * t guarantees clean node placement on 0.4t / 1.0t / 1.4t lines
-    return round(0.2 * float(plate_thickness_mm), 4)
-
-
-def extract_innovative_joints(spec: Level3Graph) -> tuple[SubmodelJointSpec, ...]:
-    """Extract Level-3 innovative ``SHELL181`` joint submodel specs from a ``Level3Graph``.
-
-    Identifies and extracts the two Level-3 innovative joint families:
-    - ``haunched_fishbelly_root_portal``: when ``framing_mode`` is ``fish_belly``
-      or ``haunched_root`` with ``root_depth_delta_mm > 0`` (e.g. ``M1_L3_FISHBELLY_35_4M``).
-    - ``spatial_xz_portal_stay_node``: when ``portal_stays == "spatial_xz"``
-      (e.g. ``M1_L3_STAY_WIDE_45_2M``, ``M1_L3_ASYM_HYBRID_36M``, ``M1_L3_FISHBELLY_35_4M``).
-    """
-    if not isinstance(spec, Level3Graph):
-        raise TypeError(
-            f"extract_innovative_joints requires Level3Graph, got {type(spec).__name__}"
-        )
-
-    cfg = validate_level3(spec)
-    graph_sha = seal(stock_record(spec))
-    _, fabricated = fabricate(spec)
-    parts = fabricated["parts"]
-    zones_map = dict(spec.zones)
-    zone_pairs = tuple(sorted((str(k), str(v)) for k, v in zones_map.items()))
-
-    rail_x = float(min(spec.rails.positions))
-    truss_z = -650.0
-
-    # Locate real fabricated portal leg & upper root chord near (rail_x, truss_z)
-    portal_legs = [
-        p
-        for p in parts
-        if p.get("kind") == "portal leg"
-        and abs(_part_centreline(p)[0][0] - rail_x) < 150.0
-        and _part_centreline(p)[0][2] < 0.0
-    ]
-    upper_root_chords = [
-        p
-        for p in parts
-        if p.get("kind") == "root chord"
-        and _part_centreline(p)[0][2] < 0.0
-        and (_part_centreline(p)[0][1] + _part_centreline(p)[1][1]) / 2.0 > -1500.0
-    ]
-
-    if upper_root_chords:
-        a_rc, b_rc = _part_centreline(upper_root_chords[0])
-        t_param = (
-            0.0
-            if abs(b_rc[0] - a_rc[0]) < 1e-9
-            else float(np.clip((rail_x - a_rc[0]) / (b_rc[0] - a_rc[0]), 0.0, 1.0))
-        )
-        origin_pt = a_rc + t_param * (b_rc - a_rc)
-        origin_xyz = (
-            round(float(origin_pt[0]), 3),
-            round(float(origin_pt[1]), 3),
-            round(float(origin_pt[2]), 3),
-        )
-    else:
-        origin_xyz = (round(rail_x, 3), -980.0, truss_z)
-
-    if portal_legs:
-        leg_a, leg_b = _part_centreline(portal_legs[0])
-        leg_len = float(abs(leg_b[1] - leg_a[1]))
-    else:
-        leg_len = 550.0
-
-    chord_h, chord_w, chord_t = (float(x) for x in spec.root)
-    leg_h, leg_w, leg_t = (float(x) for x in spec.leg)
-    stay_h, stay_w, stay_t = (float(x) for x in spec.stay_section)
-
-    joints: list[SubmodelJointSpec] = []
-
-    # (a) Haunched / Fish-belly Root-Portal Junction
-    if cfg["framing_mode"] in ("fish_belly", "haunched_root") and cfg["root_depth_delta_mm"] > 0.0:
-        mat_grade = str(zones_map.get("root_truss", "Q355B"))
-        mat_props = _material_props_from_registry(spec, mat_grade)
-        haunch_drop = round(min(220.0, max(80.0, 0.45 * float(cfg["root_depth_delta_mm"]))), 3)
-        cut_half_x = round(max(360.0, 2.5 * chord_h, leg_h / 2.0 + 18.0 * chord_t), 3)
-        leg_cut_top = round(min(360.0, max(220.0, 0.55 * leg_len)), 3)
-        cut_bounds = (
-            (-cut_half_x, round(-(chord_h / 2.0 + haunch_drop), 3), round(-chord_w / 2.0, 3)),
-            (cut_half_x, round(chord_h / 2.0 + leg_cut_top, 3), round(chord_w / 2.0, 3)),
-        )
-        weld_leg = _weld_leg_for_thicknesses(chord_t, leg_t)
-        mesh_toe = _toe_mesh_size(chord_t)
-        collar_t = round(max(chord_t, leg_t, float(spec.doubler or 0.0)), 3)
-        joints.append(
-            SubmodelJointSpec(
-                design_id=spec.name,
-                structural_graph_sha256=graph_sha,
-                joint_kind=JOINT_KIND_HAUNCHED_FISHBELLY,
-                cut_plane_bounds_mm=cut_bounds,
-                plate_thickness_mm=chord_t,
-                weld_leg_mm=weld_leg,
-                material_grade=mat_grade,
-                mesh_size_mm=mesh_toe,
-                units=UNITS_MM_N_MPA_TONNE_S,
-                joint_id=f"{spec.name}__{JOINT_KIND_HAUNCHED_FISHBELLY}",
-                joint_origin_global_mm=origin_xyz,
-                chord_section_mm=(chord_h, chord_w, chord_t),
-                branch_section_mm=(leg_h, leg_w, leg_t),
-                secondary_thickness_mm=leg_t,
-                collar_or_haunch_thickness_mm=collar_t,
-                haunch_depth_delta_mm=float(cfg["root_depth_delta_mm"]),
-                portal_stay_mode=str(cfg["portal_stays"]),
-                stay_angle_deg=45.0,
-                material_props=mat_props,
-                zone_materials=zone_pairs,
-                engineering_release=False,
-            )
-        )
-
-    # (b) Spatial X-Z Portal Stay Node (with face-seat collar)
-    if cfg["portal_stays"] == "spatial_xz":
-        mat_grade = str(zones_map.get("portal", "Q355B"))
-        mat_props = _material_props_from_registry(spec, mat_grade)
-        stays = [
-            p
-            for p in parts
-            if p.get("kind") == "portal stay"
-            and p.get("portal_stay_mode") == "transverse_x"
-            and _part_centreline(p)[0][2] < 0.0
-        ]
-        if stays:
-            sa, sb = _part_centreline(stays[0])
-            dv = sb - sa
-            stay_angle = float(
-                np.degrees(math.atan2(abs(float(dv[1])), max(1e-6, abs(float(dv[0])))))
-            )
-            stay_angle = round(float(np.clip(stay_angle, 20.0, 75.0)), 2)
-        else:
-            stay_angle = 48.0
-
-        cut_half_x = round(max(400.0, 2.5 * chord_h, leg_h / 2.0 + stay_h + 18.0 * chord_t), 3)
-        leg_cut_top = round(min(360.0, max(240.0, 0.55 * leg_len)), 3)
-        z_stay_stub = round(max(140.0, 2.2 * stay_w), 3)
-        cut_bounds = (
-            (-cut_half_x, round(-chord_h / 2.0, 3), round(-(chord_w / 2.0 + z_stay_stub), 3)),
-            (cut_half_x, round(chord_h / 2.0 + leg_cut_top, 3), round(chord_w / 2.0, 3)),
-        )
-        weld_leg = _weld_leg_for_thicknesses(chord_t, stay_t)
-        mesh_toe = _toe_mesh_size(chord_t)
-        collar_t = round(max(stay_t, min(chord_t, 12.0)), 3)
-        joints.append(
-            SubmodelJointSpec(
-                design_id=spec.name,
-                structural_graph_sha256=graph_sha,
-                joint_kind=JOINT_KIND_SPATIAL_XZ_STAY,
-                cut_plane_bounds_mm=cut_bounds,
-                plate_thickness_mm=chord_t,
-                weld_leg_mm=weld_leg,
-                material_grade=mat_grade,
-                mesh_size_mm=mesh_toe,
-                units=UNITS_MM_N_MPA_TONNE_S,
-                joint_id=f"{spec.name}__{JOINT_KIND_SPATIAL_XZ_STAY}",
-                joint_origin_global_mm=origin_xyz,
-                chord_section_mm=(chord_h, chord_w, chord_t),
-                branch_section_mm=(stay_h, stay_w, stay_t),
-                secondary_thickness_mm=stay_t,
-                collar_or_haunch_thickness_mm=collar_t,
-                haunch_depth_delta_mm=float(cfg["root_depth_delta_mm"]),
-                portal_stay_mode="spatial_xz",
-                stay_angle_deg=stay_angle,
-                material_props=mat_props,
-                zone_materials=zone_pairs,
-                engineering_release=False,
-            )
-        )
-
-    if not joints:
-        raise ValueError(
-            f"Level3Graph {spec.name!r} exposes neither haunched/fishbelly root portal "
-            f"nor spatial_xz portal stay innovative joints"
-        )
-    return tuple(joints)
-
-
-def default_boundary_transfer(
-    joint_spec: SubmodelJointSpec,
-    *,
-    load_case_id: str = "LC1_OPERATING_SCREENING",
-    chord_right_ux_mm: float = 0.25,
-    chord_right_uy_mm: float = -1.20,
-    chord_right_rotz_rad: float = -0.0018,
-    leg_top_uy_mm: float = -0.35,
-    leg_top_ux_mm: float = 0.15,
-    stay_z_uz_mm: float = -0.18,
-) -> BoundaryDisplacementTransfer:
-    """Create a geometrically consistent 6-DOF cut-boundary transfer payload for a joint."""
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = joint_spec.cut_plane_bounds_mm
-    chord_h, chord_w, _ = joint_spec.chord_section_mm
-    hy_c = chord_h / 2.0
-    hz_c = chord_w / 2.0
-
-    stations: list[CutBoundaryNodeDOF] = [
-        CutBoundaryNodeDOF(
-            station_name="CM_CUT_CHORD_L",
-            cut_axis="X",
-            cut_coord_mm=float(xmin),
-            center_mm=(float(xmin), 0.0, 0.0),
-            ux_mm=0.0,
-            uy_mm=0.0,
-            uz_mm=0.0,
-            rotx_rad=0.0,
-            roty_rad=0.0,
-            rotz_rad=0.0,
-            bounding_box_mm=((xmin - 1.0, -hy_c - 1.0, -hz_c - 1.0), (xmin + 1.0, hy_c + 1.0, hz_c + 1.0)),
-        ),
-        CutBoundaryNodeDOF(
-            station_name="CM_CUT_CHORD_R",
-            cut_axis="X",
-            cut_coord_mm=float(xmax),
-            center_mm=(float(xmax), 0.0, 0.0),
-            ux_mm=float(chord_right_ux_mm),
-            uy_mm=float(chord_right_uy_mm),
-            uz_mm=0.0,
-            rotx_rad=0.0,
-            roty_rad=0.0,
-            rotz_rad=float(chord_right_rotz_rad),
-            bounding_box_mm=((xmax - 1.0, -hy_c - 1.0, -hz_c - 1.0), (xmax + 1.0, hy_c + 1.0, hz_c + 1.0)),
-        ),
-        CutBoundaryNodeDOF(
-            station_name="CM_CUT_LEG_TOP",
-            cut_axis="Y",
-            cut_coord_mm=float(ymax),
-            center_mm=(0.0, float(ymax), 0.0),
-            ux_mm=float(leg_top_ux_mm),
-            uy_mm=float(leg_top_uy_mm),
-            uz_mm=0.0,
-            rotx_rad=0.0,
-            roty_rad=0.0,
-            rotz_rad=float(0.5 * chord_right_rotz_rad),
-            bounding_box_mm=((xmin - 1.0, ymax - 1.0, -hz_c - 1.0), (xmax + 1.0, ymax + 1.0, hz_c + 1.0)),
-        ),
-    ]
-
-    if joint_spec.joint_kind == JOINT_KIND_SPATIAL_XZ_STAY:
-        stations.append(
-            CutBoundaryNodeDOF(
-                station_name="CM_CUT_STAY_Z",
-                cut_axis="Z",
-                cut_coord_mm=float(zmin),
-                center_mm=(0.0, 0.0, float(zmin)),
-                ux_mm=float(0.25 * leg_top_ux_mm),
-                uy_mm=float(0.5 * leg_top_uy_mm),
-                uz_mm=float(stay_z_uz_mm),
-                rotx_rad=0.0004,
-                roty_rad=0.0,
-                rotz_rad=0.0,
-                bounding_box_mm=((xmin - 1.0, ymin - 1.0, zmin - 1.0), (xmax + 1.0, ymax + 1.0, zmin + 1.0)),
-            )
-        )
-
-    return BoundaryDisplacementTransfer(
-        design_id=joint_spec.design_id,
-        structural_graph_sha256=joint_spec.structural_graph_sha256,
-        load_case_id=load_case_id,
-        stations=tuple(stations),
-        global_model_source="BEAM188_GLOBAL_TRANSFER",
-        units=UNITS_MM_N_MPA_TONNE_S,
-        engineering_release=False,
-    )
-
-
-def _resolve_material_constants(joint_spec: SubmodelJointSpec) -> tuple[float, float, float, float]:
-    if joint_spec.material_props is not None:
-        mp = joint_spec.material_props
-        return mp.E_mpa, mp.nu, mp.rho_t_mm3, mp.fy_mpa
-    defaults = {
-        "Q355B": (206000.0, 0.30, 7.85e-9, 355.0),
-        "Q460C": (206000.0, 0.30, 7.85e-9, 460.0),
-        "Q235B": (206000.0, 0.30, 7.85e-9, 235.0),
-        "6082-T6": (70000.0, 0.33, 2.70e-9, 250.0),
-    }
-    if joint_spec.material_grade in defaults:
-        return defaults[joint_spec.material_grade]
-    raise ValueError(
-        f"material_props missing for custom grade {joint_spec.material_grade!r}; "
-        "supply MaterialElasticProps on SubmodelJointSpec"
-    )
-
-
-def _fmt(val: float) -> str:
-    return f"{float(val):.6G}" if abs(float(val)) >= 1e-4 or val == 0.0 else f"{float(val):.6E}"
-
-
-def _emit_quad_area_lines(
-    p1: tuple[str, str, str],
-    p2: tuple[str, str, str],
-    p3: tuple[str, str, str],
-    p4: tuple[str, str, str],
-) -> list[str]:
-    return [
-        f"K,,{p1[0]},{p1[1]},{p1[2]}",
-        "*GET,K_A,KP,0,NUM,MAX",
-        f"K,,{p2[0]},{p2[1]},{p2[2]}",
-        "*GET,K_B,KP,0,NUM,MAX",
-        f"K,,{p3[0]},{p3[1]},{p3[2]}",
-        "*GET,K_C,KP,0,NUM,MAX",
-        f"K,,{p4[0]},{p4[1]},{p4[2]}",
-        "*GET,K_D,KP,0,NUM,MAX",
-        "A,K_A,K_B,K_C,K_D",
-    ]
-
-
-def compile_shell181_apdl(
-    joint_spec: SubmodelJointSpec,
-    boundary_transfer: BoundaryDisplacementTransfer,
-    *,
-    jobname: str,
-    workdir: str | Path | None = None,
-    tmpdir: str | Path | None = None,
-) -> str:
-    """Compile a deterministic, syntax-validated ANSYS 18.0 APDL ``SHELL181`` submodel script."""
-    if not _JOBNAME_RE.match(jobname):
-        raise ValueError(
-            f"jobname must match ^[A-Za-z][A-Za-z0-9_-]{{0,31}}$, got {jobname!r}"
-        )
-    if boundary_transfer.design_id != joint_spec.design_id:
-        raise ValueError(
-            f"design_id mismatch: joint_spec={joint_spec.design_id!r}, "
-            f"boundary_transfer={boundary_transfer.design_id!r}"
-        )
-    if boundary_transfer.structural_graph_sha256 != joint_spec.structural_graph_sha256:
-        raise ValueError("structural_graph_sha256 mismatch between joint_spec and boundary_transfer")
-
-    resolved_workdir = require_non_c_drive_path(
-        Path(DEFAULT_ANSYS_RUNS_DIR) / jobname if workdir is None else workdir,
-        label="workdir",
-    )
-    resolved_tmpdir = require_non_c_drive_path(
-        DEFAULT_ANSYS_TMP_DIR if tmpdir is None else tmpdir,
-        label="tmpdir",
-    )
-
-    mat_ex, mat_nu, mat_dens, mat_fy = _resolve_material_constants(joint_spec)
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = joint_spec.cut_plane_bounds_mm
-    chord_h, chord_w, chord_t = joint_spec.chord_section_mm
-    branch_h, branch_w, branch_t = joint_spec.branch_section_mm
-    t_plate = float(joint_spec.plate_thickness_mm)
-    t_branch = float(joint_spec.secondary_thickness_mm)
-    t_collar = float(joint_spec.collar_or_haunch_thickness_mm)
-    weld_leg = float(joint_spec.weld_leg_mm)
-    mesh_toe = float(joint_spec.mesh_size_mm)
-    mesh_far = round(max(mesh_toe * 4.0, min(20.0, chord_w / 4.0)), 4)
-    # Keep TOL_LOC <= 0.02 * t so 0.9t and 1.0t lines (0.1t apart) never collide
-    tol_loc = round(min(0.05, 0.02 * t_plate), 4)
-
-    hy_c = chord_h / 2.0
-    hz_c = chord_w / 2.0
-    # Portal leg footprint in X/Z on chord crown
-    hx_leg = min(branch_h / 2.0 if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY else 60.0, 0.35 * xmax)
-    hz_leg = min(branch_w / 2.0 if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY else hz_c, hz_c)
-
-    # Weld toe on chord crown along +X (and explicit IIW 0.4t / 0.9t / 1.0t / 1.4t stations)
-    x_toe = round(hx_leg + weld_leg, 4)
-    x_04t = round(x_toe + 0.4 * t_plate, 4)
-    x_09t = round(x_toe + 0.9 * t_plate, 4)
-    x_10t = round(x_toe + 1.0 * t_plate, 4)
-    x_14t = round(x_toe + 1.4 * t_plate, 4)
-    hx_detail = round(min(xmax - 40.0, max(x_14t + 40.0, hx_leg + 120.0)), 4)
-    if x_14t >= xmax - 20.0:
-        raise ValueError(
-            f"cut_plane_bounds_mm xmax ({xmax}) too small for 1.4t hotspot path ({x_14t})"
-        )
-
-    # Strictly sorted, unique X-grid stations for conformal chord shell strips
-    raw_x_grid = [
-        float(xmin),
-        -hx_detail,
-        -x_14t,
-        -x_toe,
-        -hx_leg,
-        hx_leg,
-        x_toe,
-        x_04t,
-        x_09t,
-        x_10t,
-        x_14t,
-        hx_detail,
-        float(xmax),
-    ]
-    x_grid: list[float] = []
-    for val in sorted(raw_x_grid):
-        if not x_grid or val - x_grid[-1] > 4.0 * tol_loc:
-            x_grid.append(round(val, 4))
-
-    kind_tag = (
-        "haunch_root"
-        if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY
-        else "spatial_stay"
-    )
-    title_str = f"{joint_spec.design_id[:24]} {kind_tag} | engineering_release: false"
-
-    lines: list[str] = [
-        "! ============================================================================",
-        "! ANSYS 18.0 Mechanical APDL SHELL181 Local Submodel Script",
-        "! Unit System       : mm - N - MPa - tonne - s",
-        "! Reference Steel   : E = 2.06E5 MPa, nu = 0.30, rho = 7.85E-9 tonne/mm^3",
-        f"! Design ID         : {joint_spec.design_id}",
-        f"! Graph SHA-256     : {joint_spec.structural_graph_sha256}",
-        f"! Joint Kind        : {joint_spec.joint_kind}",
-        f"! Joint Origin (mm) : {joint_spec.joint_origin_global_mm}",
-        f"! Material Grade    : {joint_spec.material_grade}",
-        f"! Load Case         : {boundary_transfer.load_case_id}",
-        f"! Workdir (E-drive) : {resolved_workdir}",
-        f"! Tmpdir  (E-drive) : {resolved_tmpdir}",
-        "! engineering_release: false",
-        "! ============================================================================",
-        "FINISH",
-        "/CLEAR,NOSTART",
-        f"/FILNAME,{jobname},0",
-        f"/TITLE,{title_str}",
-        "",
-        "! --- 1. Consolidated Model Parameters (mm - N - MPa - tonne - s) ---",
-        f"ENG_REL      = 0",
-        f"X_MIN        = {_fmt(xmin)}",
-        f"X_MAX        = {_fmt(xmax)}",
-        f"Y_MIN        = {_fmt(ymin)}",
-        f"Y_MAX        = {_fmt(ymax)}",
-        f"Z_MIN        = {_fmt(zmin)}",
-        f"Z_MAX        = {_fmt(zmax)}",
-        f"H_CHORD      = {_fmt(chord_h)}",
-        f"W_CHORD      = {_fmt(chord_w)}",
-        f"HY_C         = {_fmt(hy_c)}",
-        f"HZ_C         = {_fmt(hz_c)}",
-        f"HX_LEG       = {_fmt(hx_leg)}",
-        f"HZ_LEG       = {_fmt(hz_leg)}",
-        f"HX_DETAIL    = {_fmt(hx_detail)}",
-        f"T_CHORD      = {_fmt(t_plate)}",
-        f"T_BRANCH     = {_fmt(t_branch)}",
-        f"T_COLLAR     = {_fmt(t_collar)}",
-        f"WELD_LEG     = {_fmt(weld_leg)}",
-        f"TOE_X0       = {_fmt(x_toe)}",
-        f"TOE_X_04T    = {_fmt(x_04t)}",
-        f"TOE_X_09T    = {_fmt(x_09t)}",
-        f"TOE_X_10T    = {_fmt(x_10t)}",
-        f"TOE_X_14T    = {_fmt(x_14t)}",
-        f"TOE_Y_REF    = {_fmt(hy_c)}",
-        f"TOE_Z_HALF   = {_fmt(0.5 * hz_leg)}",
-        f"MESH_TOE     = {_fmt(mesh_toe)}",
-        f"MESH_FAR     = {_fmt(mesh_far)}",
-        f"TOL_LOC      = {_fmt(tol_loc)}",
-        f"MAT_EX       = {_fmt(mat_ex)}",
-        f"MAT_PRXY     = {_fmt(mat_nu)}",
-        f"MAT_DENS     = {mat_dens:.6E}",
-        f"MAT_FY       = {_fmt(mat_fy)}",
-    ]
-
-    if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY:
-        haunch_drop = max(20.0, round(abs(ymin) - hy_c, 4))
-        haunch_nose = round(max(12.0, 0.25 * haunch_drop), 4)
-        lines.extend(
-            [
-                f"HAUNCH_DROP  = {_fmt(haunch_drop)}",
-                f"HAUNCH_NOSE  = {_fmt(haunch_nose)}",
-                f"Y_HAUNCH_BOT = {_fmt(-(hy_c + haunch_drop))}",
-                f"Y_HAUNCH_END = {_fmt(-(hy_c + haunch_nose))}",
-            ]
-        )
-    else:
-        z_stay_len = max(40.0, round(abs(zmin) - hz_c, 4))
-        hx_stay = round(min(hx_leg, max(20.0, branch_h / 2.0)), 4)
-        hy_stay = round(min(hy_c, max(20.0, branch_w / 2.0)), 4)
-        lines.extend(
-            [
-                f"STAY_ANG_DEG = {_fmt(joint_spec.stay_angle_deg)}",
-                f"Z_STAY_END   = {_fmt(-(hz_c + z_stay_len))}",
-                f"Z_COLLAR_END = {_fmt(-(hz_c + 24.0))}",
-                f"HX_STAY      = {_fmt(hx_stay)}",
-                f"HY_STAY      = {_fmt(hy_stay)}",
-            ]
-        )
-
-    lines.append("")
-    lines.append("! --- 1b. Global BEAM188 6-DOF Cut-Boundary Transfer Parameters ---")
-    for idx, st in enumerate(boundary_transfer.stations, 1):
-        lines.extend(
-            [
-                f"! Station {idx}: {st.station_name} (axis={st.cut_axis}, coord={_fmt(st.cut_coord_mm)} mm)",
-                f"CUT_C_{idx}  = {_fmt(st.cut_coord_mm)}",
-                f"CX_{idx}     = {_fmt(st.center_mm[0])}",
-                f"CY_{idx}     = {_fmt(st.center_mm[1])}",
-                f"CZ_{idx}     = {_fmt(st.center_mm[2])}",
-                f"UX_{idx}     = {st.ux_mm:.8E}",
-                f"UY_{idx}     = {st.uy_mm:.8E}",
-                f"UZ_{idx}     = {st.uz_mm:.8E}",
-                f"ROTX_{idx}   = {st.rotx_rad:.8E}",
-                f"ROTY_{idx}   = {st.roty_rad:.8E}",
-                f"ROTZ_{idx}   = {st.rotz_rad:.8E}",
-            ]
-        )
-
-    lines.extend(
-        [
-            "",
-            "! --- 2. Pre-Processing (/PREP7): SHELL181 Geometry, Sections & Refined Mesh ---",
-            "/PREP7",
-            "ET,1,SHELL181",
-            "KEYOPT,1,3,2",
-            "KEYOPT,1,8,2",
-            "MP,EX,1,MAT_EX",
-            "MP,PRXY,1,MAT_PRXY",
-            "MP,DENS,1,MAT_DENS",
-            "SECTYPE,1,SHELL,,CHORD_WALL",
-            "SECDATA,T_CHORD,1,0.0,5",
-            "SECOFFSET,MID",
-            "SECTYPE,2,SHELL,,BRANCH_WALL",
-            "SECDATA,T_BRANCH,1,0.0,5",
-            "SECOFFSET,MID",
-            "SECTYPE,3,SHELL,,DETAIL_PLATE",
-            "SECDATA,T_COLLAR,1,0.0,5",
-            "SECOFFSET,MID",
-            "",
-            "! Conformal X-station grid placing explicit lines at 0.4t, 0.9t, 1.0t, 1.4t",
-            f"N_XGRID = {len(x_grid)}",
-            f"*DIM,X_GRID,ARRAY,{len(x_grid)}",
-        ]
-    )
-    for gi, gx in enumerate(x_grid, 1):
-        lines.append(f"X_GRID({gi}) = {_fmt(gx)}")
-
-    lines.extend(
-        [
-            "*DO,IX,1,N_XGRID-1",
-            "  XA = X_GRID(IX)",
-            "  XB = X_GRID(IX+1)",
-            "  ! Chord crown (Y = +HY_C)",
-            *_emit_quad_area_lines(
-                ("XA", "HY_C", "-HZ_C"),
-                ("XB", "HY_C", "-HZ_C"),
-                ("XB", "HY_C", "HZ_C"),
-                ("XA", "HY_C", "HZ_C"),
-            ),
-            "  ! Chord floor (Y = -HY_C)",
-            *_emit_quad_area_lines(
-                ("XA", "-HY_C", "-HZ_C"),
-                ("XB", "-HY_C", "-HZ_C"),
-                ("XB", "-HY_C", "HZ_C"),
-                ("XA", "-HY_C", "HZ_C"),
-            ),
-            "  ! Chord +Z web wall",
-            *_emit_quad_area_lines(
-                ("XA", "-HY_C", "HZ_C"),
-                ("XB", "-HY_C", "HZ_C"),
-                ("XB", "HY_C", "HZ_C"),
-                ("XA", "HY_C", "HZ_C"),
-            ),
-            "  ! Chord -Z web wall",
-            *_emit_quad_area_lines(
-                ("XA", "-HY_C", "-HZ_C"),
-                ("XB", "-HY_C", "-HZ_C"),
-                ("XB", "HY_C", "-HZ_C"),
-                ("XA", "HY_C", "-HZ_C"),
-            ),
-            "*ENDDO",
-            "",
-            "! Vertical portal leg shell walls rising from chord crown (Y = +HY_C to Y_MAX)",
-            *_emit_quad_area_lines(
-                ("-HX_LEG", "HY_C", "-HZ_C"),
-                ("HX_LEG", "HY_C", "-HZ_C"),
-                ("HX_LEG", "Y_MAX", "-HZ_C"),
-                ("-HX_LEG", "Y_MAX", "-HZ_C"),
-            ),
-            *_emit_quad_area_lines(
-                ("-HX_LEG", "HY_C", "HZ_C"),
-                ("HX_LEG", "HY_C", "HZ_C"),
-                ("HX_LEG", "Y_MAX", "HZ_C"),
-                ("-HX_LEG", "Y_MAX", "HZ_C"),
-            ),
-            *_emit_quad_area_lines(
-                ("-HX_LEG", "HY_C", "-HZ_C"),
-                ("-HX_LEG", "HY_C", "HZ_C"),
-                ("-HX_LEG", "Y_MAX", "HZ_C"),
-                ("-HX_LEG", "Y_MAX", "-HZ_C"),
-            ),
-            *_emit_quad_area_lines(
-                ("HX_LEG", "HY_C", "-HZ_C"),
-                ("HX_LEG", "HY_C", "HZ_C"),
-                ("HX_LEG", "Y_MAX", "HZ_C"),
-                ("HX_LEG", "Y_MAX", "-HZ_C"),
-            ),
-        ]
-    )
-
-    if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY:
-        # Build conformal strip-by-strip haunch transition webs & bottom flange
-        # aligned with X_GRID stations inside [-HX_DETAIL, +HX_DETAIL].
-        haunch_indices = [
-            i
-            for i in range(len(x_grid) - 1)
-            if x_grid[i] >= -hx_detail - tol_loc and x_grid[i + 1] <= hx_detail + tol_loc
-        ]
-        lines.extend(
-            [
-                "",
-                "! Conformal haunched / fish-belly root transition webs & bottom flange",
-            ]
-        )
-        for hi in haunch_indices:
-            xa_val, xb_val = x_grid[hi], x_grid[hi + 1]
-            span_taper = max(1.0, hx_detail - hx_leg)
-            frac_a = max(0.0, min(1.0, (abs(xa_val) - hx_leg) / span_taper))
-            frac_b = max(0.0, min(1.0, (abs(xb_val) - hx_leg) / span_taper))
-            ya_expr = (
-                "Y_HAUNCH_BOT"
-                if frac_a <= 1e-9
-                else f"Y_HAUNCH_BOT+({_fmt(frac_a)})*(Y_HAUNCH_END-Y_HAUNCH_BOT)"
-            )
-            yb_expr = (
-                "Y_HAUNCH_BOT"
-                if frac_b <= 1e-9
-                else f"Y_HAUNCH_BOT+({_fmt(frac_b)})*(Y_HAUNCH_END-Y_HAUNCH_BOT)"
-            )
-            xa_s, xb_s = f"X_GRID({hi + 1})", f"X_GRID({hi + 2})"
-            lines.extend(
-                [
-                    *_emit_quad_area_lines(
-                        (xa_s, "-HY_C", "-HZ_C"),
-                        (xb_s, "-HY_C", "-HZ_C"),
-                        (xb_s, yb_expr, "-HZ_C"),
-                        (xa_s, ya_expr, "-HZ_C"),
-                    ),
-                    *_emit_quad_area_lines(
-                        (xa_s, "-HY_C", "HZ_C"),
-                        (xb_s, "-HY_C", "HZ_C"),
-                        (xb_s, yb_expr, "HZ_C"),
-                        (xa_s, ya_expr, "HZ_C"),
-                    ),
-                    *_emit_quad_area_lines(
-                        (xa_s, ya_expr, "-HZ_C"),
-                        (xb_s, yb_expr, "-HZ_C"),
-                        (xb_s, yb_expr, "HZ_C"),
-                        (xa_s, ya_expr, "HZ_C"),
-                    ),
-                ]
-            )
-    else:
-        lines.extend(
-            [
-                "",
-                "! Spatial X-Z stay face-seat collar & longitudinal-Z stay stub",
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "HY_C", "-HZ_C"),
-                    ("HX_LEG", "HY_C", "-HZ_C"),
-                    ("HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("-HX_LEG", "HY_C", "Z_COLLAR_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "-HY_C", "-HZ_C"),
-                    ("HX_LEG", "-HY_C", "-HZ_C"),
-                    ("HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                    ("-HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "-HY_C", "-HZ_C"),
-                    ("-HX_LEG", "HY_C", "-HZ_C"),
-                    ("-HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("-HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("HX_LEG", "-HY_C", "-HZ_C"),
-                    ("HX_LEG", "HY_C", "-HZ_C"),
-                    ("HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                ),
-                "! Longitudinal-Z stay stub extending from collar to Z_STAY_END",
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "HY_C", "Z_STAY_END"),
-                    ("-HX_LEG", "HY_C", "Z_STAY_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "-HY_C", "Z_STAY_END"),
-                    ("-HX_LEG", "-HY_C", "Z_STAY_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("-HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                    ("-HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("-HX_LEG", "HY_C", "Z_STAY_END"),
-                    ("-HX_LEG", "-HY_C", "Z_STAY_END"),
-                ),
-                *_emit_quad_area_lines(
-                    ("HX_LEG", "-HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "HY_C", "Z_COLLAR_END"),
-                    ("HX_LEG", "HY_C", "Z_STAY_END"),
-                    ("HX_LEG", "-HY_C", "Z_STAY_END"),
-                ),
-            ]
-        )
-
-    lines.extend(
-        [
-            "",
-            "! Merge shared keypoints for conformal shell connectivity",
-            "NUMMRG,KP,TOL_LOC",
-            "ALLSEL,ALL",
-            "",
-            "! Coordinate-based section assignments via named components (zero hardcoded IDs)",
-            "ASEL,S,LOC,Y,-HY_C-TOL_LOC,HY_C+TOL_LOC",
-            "ASEL,R,LOC,Z,-HZ_C-TOL_LOC,HZ_C+TOL_LOC",
-            "CM,CM_AREA_CHORD,AREA",
-            "CMSEL,S,CM_AREA_CHORD",
-            "AATT,1,,1,0,1",
-            "ALLSEL,ALL",
-            "ASEL,S,LOC,Y,HY_C+TOL_LOC,Y_MAX+TOL_LOC",
-            "CM,CM_AREA_BRANCH,AREA",
-            "CMSEL,S,CM_AREA_BRANCH",
-            "AATT,1,,1,0,2",
-            "ALLSEL,ALL",
-        ]
-    )
-
-    if joint_spec.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY:
-        lines.extend(
-            [
-                "ASEL,S,LOC,Y,Y_HAUNCH_BOT-TOL_LOC,-HY_C-TOL_LOC",
-                "CM,CM_AREA_DETAIL,AREA",
-                "CMSEL,S,CM_AREA_DETAIL",
-                "AATT,1,,1,0,3",
-                "ALLSEL,ALL",
-            ]
-        )
-    else:
-        lines.extend(
-            [
-                "ASEL,S,LOC,Z,Z_COLLAR_END-TOL_LOC,-HZ_C-TOL_LOC",
-                "CM,CM_AREA_COLLAR,AREA",
-                "CMSEL,S,CM_AREA_COLLAR",
-                "AATT,1,,1,0,3",
-                "ALLSEL,ALL",
-                "ASEL,S,LOC,Z,Z_STAY_END-TOL_LOC,Z_COLLAR_END-TOL_LOC",
-                "CM,CM_AREA_STAY,AREA",
-                "CMSEL,S,CM_AREA_STAY",
-                "AATT,1,,1,0,2",
-                "ALLSEL,ALL",
-            ]
-        )
-
-    lines.extend(
-        [
-            "",
-            "! Refined weld-toe mesh sizing (MESH_TOE <= 0.4 * T_CHORD)",
-            "ESIZE,MESH_FAR",
-            "LSEL,S,LOC,X,-TOE_X_14T-TOL_LOC,TOE_X_14T+TOL_LOC",
-            "LSEL,R,LOC,Y,HY_C-TOL_LOC,HY_C+TOL_LOC",
-            "CM,CM_LINE_WELD_TOE,LINE",
-            "CMSEL,S,CM_LINE_WELD_TOE",
-            "LESIZE,ALL,MESH_TOE",
-            "ALLSEL,ALL",
-            "MSHAPE,0,2D",
-            "MSHKEY,0",
-            "AMESH,ALL",
-            "NUMMRG,NODE,TOL_LOC",
-            "ALLSEL,ALL",
-            "",
-            "! Coordinate-based cut-boundary node components (zero hardcoded node IDs)",
-        ]
-    )
-
-    for idx, st in enumerate(boundary_transfer.stations, 1):
-        lines.append(
-            f"NSEL,S,LOC,{st.cut_axis},CUT_C_{idx}-TOL_LOC,CUT_C_{idx}+TOL_LOC"
-        )
-        if st.bounding_box_mm is not None:
-            (blo, bhi) = st.bounding_box_mm
-            for ax_i, ax_name in enumerate(("X", "Y", "Z")):
-                if ax_name != st.cut_axis:
-                    lines.append(
-                        f"NSEL,R,LOC,{ax_name},{_fmt(blo[ax_i])},{_fmt(bhi[ax_i])}"
-                    )
-        lines.append(f"CM,{st.station_name},NODE")
-        lines.append("ALLSEL,ALL")
-
-    # Union component of all cut-boundary nodes for global FSUM closure check
-    for idx, st in enumerate(boundary_transfer.stations, 1):
-        mode = "S" if idx == 1 else "A"
-        lines.append(f"CMSEL,{mode},{st.station_name}")
-    lines.extend(
-        [
-            "CM,CM_CUT_ALL,NODE",
-            "ALLSEL,ALL",
-            "",
-            "! Coordinate-based IIW weld-toe hotspot readout components (0.4t, 0.9t, 1.0t, 1.4t)",
-        ]
-    )
-    for tag, var in (
-        ("CM_TOE_04T", "TOE_X_04T"),
-        ("CM_TOE_09T", "TOE_X_09T"),
-        ("CM_TOE_10T", "TOE_X_10T"),
-        ("CM_TOE_14T", "TOE_X_14T"),
-    ):
-        lines.extend(
-            [
-                f"NSEL,S,LOC,X,{var}-TOL_LOC,{var}+TOL_LOC",
-                "NSEL,R,LOC,Y,TOE_Y_REF-TOL_LOC,TOE_Y_REF+TOL_LOC",
-                "NSEL,R,LOC,Z,-TOE_Z_HALF-TOL_LOC,TOE_Z_HALF+TOL_LOC",
-                f"CM,{tag},NODE",
-                "ALLSEL,ALL",
-            ]
-        )
-
-    lines.extend(
-        [
-            "FINISH",
-            "",
-            "! --- 3. Static Solution (/SOLU): Rigid Cross-Section 6-DOF Transfer ---",
-            "/SOLU",
-            "ANTYPE,STATIC",
-            "NLGEOM,OFF",
-            "EQSLV,SPARSE",
-            "OUTRES,ALL,ALL",
-        ]
-    )
-
-    for idx, st in enumerate(boundary_transfer.stations, 1):
-        lines.extend(
-            [
-                f"! Apply 6-DOF beam cut-boundary kinematics to {st.station_name}",
-                f"CMSEL,S,{st.station_name}",
-                "*GET,N_CNT,NODE,0,COUNT",
-                "*IF,N_CNT,GT,0,THEN",
-                "  *GET,CUR_N,NODE,0,NUM,MIN",
-                "  *DO,I_ND,1,N_CNT",
-                f"    DX_LOC = NX(CUR_N) - CX_{idx}",
-                f"    DY_LOC = NY(CUR_N) - CY_{idx}",
-                f"    DZ_LOC = NZ(CUR_N) - CZ_{idx}",
-                f"    UX_KIN = UX_{idx} + ROTY_{idx}*DZ_LOC - ROTZ_{idx}*DY_LOC",
-                f"    UY_KIN = UY_{idx} + ROTZ_{idx}*DX_LOC - ROTX_{idx}*DZ_LOC",
-                f"    UZ_KIN = UZ_{idx} + ROTX_{idx}*DY_LOC - ROTY_{idx}*DX_LOC",
-                "    D,CUR_N,UX,UX_KIN",
-                "    D,CUR_N,UY,UY_KIN",
-                "    D,CUR_N,UZ,UZ_KIN",
-                f"    D,CUR_N,ROTX,ROTX_{idx}",
-                f"    D,CUR_N,ROTY,ROTY_{idx}",
-                f"    D,CUR_N,ROTZ,ROTZ_{idx}",
-                "    CUR_N = NDNEXT(CUR_N)",
-                "  *ENDDO",
-                "*ENDIF",
-                "ALLSEL,ALL",
-            ]
-        )
-
-    primary_station = boundary_transfer.stations[0].station_name
-    lines.extend(
-        [
-            "ALLSEL,ALL",
-            "SOLVE",
-            "FINISH",
-            "",
-            "! --- 4. Post-Processing (/POST1): FSUM Equilibrium, Hotspot Paths & Singularity ---",
-            "/POST1",
-            "SET,LAST",
-            "RSYS,0",
-            "SHELL,TOP",
-            "",
-            "! Reaction equilibrium check across all cut boundaries (must close to ~0)",
-            "CMSEL,S,CM_CUT_ALL",
-            "FSUM",
-            "*GET,RFX_TOT,FSUM,0,ITEM,FX",
-            "*GET,RFY_TOT,FSUM,0,ITEM,FY",
-            "*GET,RFZ_TOT,FSUM,0,ITEM,FZ",
-            "*GET,RMX_TOT,FSUM,0,ITEM,MX",
-            "*GET,RMY_TOT,FSUM,0,ITEM,MY",
-            "*GET,RMZ_TOT,FSUM,0,ITEM,MZ",
-            "ALLSEL,ALL",
-            "",
-            f"! Primary cut-boundary section reaction check ({primary_station})",
-            f"CMSEL,S,{primary_station}",
-            "FSUM",
-            "*GET,RFX_PRI,FSUM,0,ITEM,FX",
-            "*GET,RFY_PRI,FSUM,0,ITEM,FY",
-            "*GET,RFZ_PRI,FSUM,0,ITEM,FZ",
-            "*GET,RMX_PRI,FSUM,0,ITEM,MX",
-            "*GET,RMY_PRI,FSUM,0,ITEM,MY",
-            "*GET,RMZ_PRI,FSUM,0,ITEM,MZ",
-            "ALLSEL,ALL",
-            "",
-            "! Global peak USUM, peak SEQV + (X,Y,Z) coordinates for singularity screening",
-            "NSORT,U,SUM,0,0",
-            "*GET,MAX_USUM,SORT,0,MAX",
-            "NSORT,S,EQV,0,0",
-            "*GET,PEAK_SEQV,SORT,0,MAX",
-            "*GET,PEAK_NODE,SORT,0,IMAX",
-            "*GET,PEAK_X,NODE,PEAK_NODE,LOC,X",
-            "*GET,PEAK_Y,NODE,PEAK_NODE,LOC,Y",
-            "*GET,PEAK_Z,NODE,PEAK_NODE,LOC,Z",
-            "NSORT,S,1,0,0",
-            "*GET,MAX_S1,SORT,0,MAX",
-            "NSORT,S,3,1,0",
-            "*GET,MIN_S3,SORT,0,MIN",
-            "",
-            "! Weld-toe extrapolation path stress extraction (0.4t, 0.9t, 1.0t, 1.4t)",
-        ]
-    )
-
-    for tag, prefix in (
-        ("CM_TOE_04T", "S04T"),
-        ("CM_TOE_09T", "S09T"),
-        ("CM_TOE_10T", "S10T"),
-        ("CM_TOE_14T", "S14T"),
-    ):
-        lines.extend(
-            [
-                f"CMSEL,S,{tag}",
-                "NSORT,S,EQV,0,0",
-                f"*GET,{prefix}_SEQV,SORT,0,MAX",
-                "NSORT,S,1,0,0",
-                f"*GET,{prefix}_S1,SORT,0,MAX",
-                "NSORT,S,3,1,0",
-                f"*GET,{prefix}_S3,SORT,0,MIN",
-                "ALLSEL,ALL",
-            ]
-        )
-
-    lines.extend(
-        [
-            "",
-            "! Export structured verification summary to E-drive workdir/results_summary.txt",
-            "*CFOPEN,results_summary,txt",
-            "*VWRITE,ENG_REL",
-            "('ENGINEERING_RELEASE = ',F4.0)",
-            "*VWRITE,MAX_USUM",
-            "('MAX_USUM_MM = ',E16.8)",
-            "*VWRITE,PEAK_SEQV",
-            "('PEAK_SEQV_MPA = ',E16.8)",
-            "*VWRITE,PEAK_X,PEAK_Y,PEAK_Z",
-            "('PEAK_XYZ_MM = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,MAX_S1,MIN_S3",
-            "('GLOBAL_S1_S3_MPA = ',E16.8,', ',E16.8)",
-            "*VWRITE,S04T_SEQV,S04T_S1,S04T_S3",
-            "('TOE_04T_SEQV_S1_S3_MPA = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,S09T_SEQV,S09T_S1,S09T_S3",
-            "('TOE_09T_SEQV_S1_S3_MPA = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,S10T_SEQV,S10T_S1,S10T_S3",
-            "('TOE_10T_SEQV_S1_S3_MPA = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,S14T_SEQV,S14T_S1,S14T_S3",
-            "('TOE_14T_SEQV_S1_S3_MPA = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,RFX_TOT,RFY_TOT,RFZ_TOT",
-            "('FSUM_TOTAL_F_N = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,RMX_TOT,RMY_TOT,RMZ_TOT",
-            "('FSUM_TOTAL_M_NMM = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,RFX_PRI,RFY_PRI,RFZ_PRI",
-            "('FSUM_PRIMARY_F_N = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*VWRITE,RMX_PRI,RMY_PRI,RMZ_PRI",
-            "('FSUM_PRIMARY_M_NMM = ',E16.8,', ',E16.8,', ',E16.8)",
-            "*CFCLOS",
-            "FINISH",
-            "/EXIT,NOSAVE",
-            "",
-        ]
-    )
-
-    return "\n".join(lines)
-
-
-def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
+def lint_apdl_script(
+    apdl_text: str, *, jobname: str | None = None, require_cycle: bool = False
+) -> ApdlLintReport:
     """Offline static APDL auditor enforcing ``ansys-apdl-structural`` standards."""
     if not isinstance(apdl_text, str) or not apdl_text.strip():
         return ApdlLintReport(
@@ -1060,8 +60,9 @@ def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
         else:
             # Strip trailing inline comment for command inspection
             cmd_part = stripped.split("!", 1)[0].strip()
-            if cmd_part:
-                code_lines.append((lineno, cmd_part))
+            for part in cmd_part.split("$"):
+                if part.strip():
+                    code_lines.append((lineno, part.strip()))
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -1124,8 +125,7 @@ def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
     checks["zero_hardcoded_bc_ids"] = len(hardcoded_hits) == 0
     if hardcoded_hits:
         errors.append(
-            "Hardcoded entity/node/area IDs forbidden in BC/load commands: "
-            + "; ".join(hardcoded_hits[:5])
+            "Hardcoded entity/node/area IDs forbidden in BC/load commands: " + "; ".join(hardcoded_hits[:5])
         )
 
     # 7. Coordinate-based selection + CM + CMSEL + ALLSEL,ALL
@@ -1163,9 +163,7 @@ def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
     has_cfclos = _find_cmd(r"^\*CFCLOS\b") >= 0
     checks["results_summary_export"] = has_cfopen and has_vwrite and has_cfclos
     if not checks["results_summary_export"]:
-        errors.append(
-            "Missing *CFOPEN,results_summary,txt / *VWRITE / *CFCLOS automated export"
-        )
+        errors.append("Missing *CFOPEN,results_summary,txt / *VWRITE / *CFCLOS automated export")
 
     # 11. Ends with FINISH and /EXIT,NOSAVE
     last_two = [cmd.upper() for _, cmd in code_lines[-2:]]
@@ -1197,19 +195,47 @@ def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
             c_drive_hits.append(f"line {lineno}: {raw.strip()}")
     checks["no_c_drive_paths"] = len(c_drive_hits) == 0
     if c_drive_hits:
-        errors.append(
-            "C: drive paths are strictly forbidden in APDL scripts: "
-            + "; ".join(c_drive_hits[:5])
-        )
+        errors.append("C: drive paths are strictly forbidden in APDL scripts: " + "; ".join(c_drive_hits[:5]))
 
     # 14. Engineering release safety check
-    claims_release_true = bool(
-        re.search(r"engineering_release\s*[:=]\s*true\b", apdl_text, re.IGNORECASE)
+    commands = [re.sub(r"\s+", "", cmd.upper()) for _, cmd in code_lines]
+    release_labels = re.findall(r"engineering_release\s*[:=]\s*(\w+)", apdl_text, re.I)
+    checks["engineering_release_false"] = (
+        bool(release_labels)
+        and all(label.lower() == "false" for label in release_labels)
+        and [cmd for cmd in commands if cmd.startswith("ENG_REL=")] == ["ENG_REL=0"]
     )
-    checks["engineering_release_false"] = not claims_release_true
-    if claims_release_true:
-        errors.append("APDL script must NEVER claim engineering_release: true")
-
+    if not checks["engineering_release_false"]:
+        errors.append("APDL must explicitly hold engineering_release false")
+    filenames = [c.split(",")[1] for c in commands if c.startswith("/FILNAME,")]
+    extra_checks = {
+        "jobname": len(filenames) == 1 and (jobname is None or filenames == [jobname.upper()]),
+        "mapped": "MSHKEY,1" in commands
+        and "MSHAPE,0,2D" in commands
+        and "MSHKEY,0" not in commands
+        and any(c.startswith("LESIZE,ALL,,,") for c in commands),
+        "no_id_selection": not any(
+            re.search(
+                r"^(?:[KNALE]SEL,[SRAU]?,(?!LOC,)|(?:AMESH|LESIZE|CERIG|CPINTF|EMODIF),[+-]?\d|"
+                r"CERIG,[^,]+,[+-]?\d|\*V?GET,[^,]+,(?:NODE|ELEM|AREA|LINE|KP),[+-]?0*[1-9])|"
+                r"\b(?:N[XYZ]|U[XYZ]|K[XYZ]|ELEM|NDNEXT|ELNEXT)\([1-9]",
+                c,
+            )
+            for c in commands
+        ),
+        "quality_enabled": not any(c.startswith(("SHPP,OFF", "/NERR", "/UIS,MSGPOP")) for c in commands),
+        "vwrite_width": all(
+            len(line) <= 80 for line in raw_lines if line.strip().upper().startswith(("*VWRITE", "("))
+        ),
+        "top_surface": "SHELL,TOP" in commands and "RSYS,0" in commands,
+        "cycle": not require_cycle
+        or (
+            commands.count("SOLVE") == 2
+            and [c for c in commands if c.startswith("SET,")] == ["SET,1,1", "SET,2,1"]
+        ),
+    }
+    checks.update(extra_checks)
+    errors.extend(f"failed APDL check: {k}" for k, ok in extra_checks.items() if not ok)
     return ApdlLintReport(
         passed=len(errors) == 0,
         checks=tuple(checks.items()),
@@ -1217,3 +243,429 @@ def lint_apdl_script(apdl_text: str) -> ApdlLintReport:
         warnings=tuple(warnings),
         engineering_release=False,
     )
+
+
+def _fmt(x):
+    return f"{float(x):.15g}".upper()
+
+
+def _write(key, *values):
+    """Keep the command, Fortran format and printed record within 80 columns."""
+    fields = ",',',".join(["E16.9" if len(values) == 3 else "E19.12"] * len(values))
+    line = f"('{key} = ',{fields})"
+    command = "*VWRITE," + ",".join(values)
+    if max(len(line), len(command), len(key) + 2 + (17 if len(values) == 3 else 20) * len(values)) > 80:
+        raise ValueError(f"oversized record {key}")
+    return [command, line]
+
+
+def _loc(entity, mode, xyz):
+    return [
+        f"{entity}SEL,{mode if i == 0 else 'R'},LOC,{axis},{_fmt(x)}"
+        for i, (axis, x) in enumerate(zip("XYZ", xyz))
+    ]
+
+
+def _sections(m):
+    s = m.spec
+    definitions = {1: ("CHORD_WALL", "T_CHORD", m.t)}
+    if s.joint_kind == STAY:
+        definitions[2] = ("STAY_WALL", "T_STAY", s.branch_section_mm[2])
+        definitions[3] = ("COLLAR", "T_COLLAR", s.collar_or_haunch_thickness_mm)
+    elif s.joint_kind == ROOT:
+        definitions[3] = ("HAUNCH", "T_HAUNCH", s.collar_or_haunch_thickness_mm)
+    if s.joint_kind != SPLICE:
+        definitions[4] = ("LEG_WALL", "T_LEG", m.t_leg)
+    else:
+        definitions[5] = ("FLANGE", "T_FLANGE", s.flange_thickness_mm)
+    return definitions
+
+
+def _parameters(m):
+    spec = m.spec
+    props = spec.material_props
+    if props is None:
+        raise ValueError("submodel requires elastic properties from the design registry")
+    yield from [
+        "/PREP7",
+        "ET,1,SHELL181",
+        "KEYOPT,1,3,2",
+        "KEYOPT,1,8,2",
+        f"MP,EX,1,{_fmt(props.E_mpa)}",
+        f"MP,PRXY,1,{_fmt(props.nu)}",
+        f"MP,DENS,1,{_fmt(props.rho_t_mm3)}",
+        "ENG_REL=0",
+        "SELTOL,1E-5",
+        f"HY_C={_fmt(m.hy)}",
+        f"HZ_C={_fmt(m.hz)}",
+        f"TOE_X0={_fmt(m.toe)}",
+        f"MESH_TOE={_fmt(m.pitch)}",
+        "TOE_Z=0",
+    ]
+    if spec.joint_kind != SPLICE:
+        yield f"HX_LEG={_fmt(m.anchor)}"
+        yield f"HZ_LEG={_fmt(m.hz_leg)}"
+    if spec.joint_kind == STAY:
+        yield f"HX_STAY={_fmt(m.hx_stay)}"
+        yield f"HY_STAY={_fmt(m.hy_stay)}"
+        yield f"STAY_ANG={_fmt(spec.stay_angle_deg)}"
+        yield f"SEAT_Y={_fmt(m.seat_y)}"
+    for number, (label, var, thickness) in _sections(m).items():
+        yield from [
+            f"{var}={_fmt(thickness)}",
+            f"SECTYPE,{number},SHELL,,{label}",
+            f"SECDATA,{var},1,0,5",
+            "SECOFFSET,MID",
+        ]
+    for key, fraction in TOE_FRACTIONS.items():
+        yield f"TOE_X_{key}=TOE_X0+{fraction}*T_CHORD"
+
+
+def _coord(m, p):
+    """Render exact wall parameters, including the footprint of the stay seat."""
+    values = [_fmt(x) for x in p]
+    for i, v, label in ((1, m.hy, "HY_C"), (2, m.hz, "HZ_C"), (0, m.anchor, "HX_LEG")):
+        if (i != 0 or m.spec.joint_kind != SPLICE) and abs(abs(p[i]) - v) < 1e-8:
+            values[i] = ("-" if p[i] < 0 else "") + label
+    if m.spec.joint_kind == STAY:
+        if abs(abs(p[0]) - m.hx_stay) < 1e-8:
+            values[0] = ("-" if p[0] < 0 else "") + "HX_STAY"
+        if abs(abs(p[1] - m.seat_y) - m.hy_stay) < 1e-8:
+            values[1] = "SEAT_Y" + ("-" if p[1] < m.seat_y else "+") + "HY_STAY"
+    return ",".join(values)
+
+
+def _solid_model(m):
+    # Reuse coincident keypoints and edges at creation. No post-mesh
+    # tolerance merging, duplicate seams or free-mesh fallback.
+    points = sorted({p for edge in m.edges for p in edge})
+    names = {p: f"PK{i}" for i, p in enumerate(points, 1)}
+    for p in points:
+        yield from [f"K,,{_coord(m, p)}", f"*GET,{names[p]},KP,0,NUM,MAX"]
+    for a, b in m.edges:
+        yield f"LSTR,{names[a]},{names[b]}"
+    region_numbers = {"CHORD": 1, "STAY": 2, "HAUNCH": 3, "COLLAR": 3, "LEG": 4, "FLANGE": 5}
+    grouped = defaultdict(list)
+    for face in m.quads:
+        grouped[face.region].append(face)
+    for region, faces in grouped.items():
+        yield f"! {region} outward wound midsurfaces"
+        for face in faces:
+            yield "A," + ",".join(names[p] for p in face.corners)
+        # Intersect the actual region extents and exclude previously named
+        # areas. This also separates the overlapping oblique collar/stay boxes.
+        for i, axis in enumerate("XYZ"):
+            coords = [p[i] for face in faces for p in face.corners]
+            yield f"ASEL,{'S' if i == 0 else 'R'},LOC,{axis},{_fmt(min(coords))},{_fmt(max(coords))}"
+        for before in grouped:
+            if before == region:
+                break
+            yield f"CMSEL,U,CM_AREA_{before}"
+        yield from [
+            f"CM,CM_AREA_{region},AREA",
+            f"CMSEL,S,CM_AREA_{region}",
+            f"*GET,NA_{region},AREA,0,COUNT",
+            f"AATT,1,,1,0,{region_numbers[region]}",
+            "ALLSEL,ALL",
+        ]
+    yield "! Directed edge division counts and geometric size transitions"
+    midpoints = set()
+    for i, ((a, b), (n, ratio)) in enumerate(m.edges.items(), 1):
+        midpoint = tuple((x + y) / 2 for x, y in zip(a, b))
+        if midpoint in midpoints:
+            raise ValueError("ambiguous mapped line midpoint")
+        midpoints.add(midpoint)
+        yield from _loc("L", "S", midpoint)
+        yield from [f"CM,CM_EDGE_{i},LINE", f"LESIZE,ALL,,,{n},{_fmt(ratio)},1"]
+    yield from [
+        "ALLSEL,ALL",
+        "MSHAPE,0,2D",
+        "MSHKEY,1",
+        "AMESH,ALL",
+        "ALLSEL,ALL",
+        "*GET,NE_MESH,ELEM,0,COUNT",
+        "*GET,NN_MESH,NODE,0,COUNT",
+        "*GET,FIRST_EL,ELEM,0,NUM,MIN",
+        "*DIM,AR_TAB,ARRAY,NE_MESH",
+        "*VGET,AR_TAB(1),ELEM,FIRST_EL,SHPAR,ASPE",
+        "*VSCFUN,AR_MAX,MAX,AR_TAB(1)",
+    ]
+    for region in grouped:
+        yield from [
+            f"CMSEL,S,CM_AREA_{region}",
+            "ESLA,S",
+            "*GET,CUR_EL,ELEM,0,NUM,MIN",
+            f"*GET,SEC_{region},ELEM,CUR_EL,ATTR,SECN",
+            f"*GET,NE_{region},ELEM,0,COUNT",
+            "ALLSEL,ALL",
+        ]
+
+
+def _bolt_ring(m):
+    # Tie each washer footprint independently. CERIG carries the eccentric
+    # moment across the plate separation (not equal translations at offset nodes).
+    radius = 0.75 * m.spec.bolt_diameter_mm
+    for i, (y, z) in enumerate(m.bolts, 1):
+        yield f"! Rigid bolt group {i}, steel end plates"
+        yield from _loc("N", "S", (-m.anchor, y, z))
+        yield from [
+            f"CM,CM_BOLT_C_{i},NODE",
+            f"*GET,NB_C_{i},NODE,0,COUNT",
+            "*GET,B_MASTER,NODE,0,NUM,MIN",
+            "NSEL,S,LOC,X,-T_FLANGE/2,T_FLANGE/2",
+            f"NSEL,R,LOC,Y,{_fmt(y - radius)},{_fmt(y + radius)}",
+            f"NSEL,R,LOC,Z,{_fmt(z - radius)},{_fmt(z + radius)}",
+            f"CMSEL,U,CM_BOLT_C_{i}",
+            f"CM,CM_BOLT_SET_{i},NODE",
+            f"*GET,NB_S_{i},NODE,0,COUNT",
+            f"CMSEL,A,CM_BOLT_C_{i}",
+            "*GET,NB_ALL,NODE,0,COUNT",
+            "*GET,DEP_N,NODE,0,NUM,MIN",
+            "*DO,I_DEP,1,NB_ALL",
+            "*IF,DEP_N,NE,B_MASTER,THEN",
+            "CERIG,B_MASTER,DEP_N,ALL",
+            "*ENDIF",
+            "DEP_N=NDNEXT(DEP_N)",
+            "*ENDDO",
+            "ALLSEL,ALL",
+        ]
+
+
+def _components(m):
+    for cut in m.cuts:
+        if cut.name == "CM_CUT_STAY_Z":
+            _, y, z = cut.center
+            # Rotate about X: local Z is antiparallel to the rising stay.
+            yield from [
+                "NSEL,S,LOC,Z,-10000,-HZ_C-1E-4",
+                f"LOCAL,11,0,0,{_fmt(y)},{_fmt(z)},0,STAY_ANG,0",
+                "NSEL,R,LOC,Z,0",
+                "CSYS,0",
+            ]
+        else:
+            coord = cut.center["XYZ".index(cut.axis)]
+            yield f"NSEL,S,LOC,{cut.axis},{_fmt(coord)}"
+        yield from [f"CM,{cut.name},NODE", f"*GET,N_{cut.name},NODE,0,COUNT", "ALLSEL,ALL"]
+    for i, cut in enumerate(m.cuts):
+        yield f"CMSEL,{'S' if i == 0 else 'A'},{cut.name}"
+    yield from ["CM,CM_CUT_ALL,NODE", "*GET,N_CM_CUT_ALL,NODE,0,COUNT", "ALLSEL,ALL"]
+    for side, sign in (("", ""), ("L_", "-")):
+        for tag in TOE_FRACTIONS:
+            key = f"CM_TOE_{side}{tag}"
+            pos = f"{sign}TOE_X_{tag}"
+            if tag == "09T" and round(m.t / (5 * m.pitch)) % 2:
+                yield f"NSEL,S,LOC,X,{pos}-MESH_TOE*0.51,{pos}+MESH_TOE*0.51"
+            else:
+                yield f"NSEL,S,LOC,X,{pos}"
+            yield from [
+                "NSEL,R,LOC,Y,HY_C",
+                "NSEL,R,LOC,Z,TOE_Z",
+                f"CM,{key},NODE",
+                f"*GET,N_{key},NODE,0,COUNT",
+                "ALLSEL,ALL",
+            ]
+
+
+DOFS = ("UX", "UY", "UZ", "ROTX", "ROTY", "ROTZ")
+
+
+def _solution(transfer, step):
+    yield from [f"! {transfer.load_case_id}", f"TIME,{step}", "KBC,1", "NSUBST,1,1,1"]
+    for station in transfer.stations:
+        x, y, z = station.center_mm
+        values = (
+            station.ux_mm,
+            station.uy_mm,
+            station.uz_mm,
+            station.rotx_rad,
+            station.roty_rad,
+            station.rotz_rad,
+        )
+        for key, value in zip(DOFS, values):
+            yield f"B_{key}={_fmt(value)}"
+        yield from [
+            f"CMSEL,S,{station.station_name}",
+            "*GET,CUR_N,NODE,0,NUM,MIN",
+            f"*DO,I_ND,1,N_{station.station_name}",
+            f"DX_LOC=NX(CUR_N)-({_fmt(x)})",
+            f"DY_LOC=NY(CUR_N)-({_fmt(y)})",
+            f"DZ_LOC=NZ(CUR_N)-({_fmt(z)})",
+            "D,CUR_N,UX,B_UX+B_ROTY*DZ_LOC-B_ROTZ*DY_LOC",
+            "D,CUR_N,UY,B_UY+B_ROTZ*DX_LOC-B_ROTX*DZ_LOC",
+            "D,CUR_N,UZ,B_UZ+B_ROTX*DY_LOC-B_ROTY*DX_LOC",
+            "D,CUR_N,ROTX,B_ROTX",
+            "D,CUR_N,ROTY,B_ROTY",
+            "D,CUR_N,ROTZ,B_ROTZ",
+            "CUR_N=NDNEXT(CUR_N)",
+            "*ENDDO",
+            "ALLSEL,ALL",
+        ]
+    yield "SOLVE"
+
+
+def _inventory(m):
+    for key, var in (
+        ("ENGINEERING_RELEASE", "ENG_REL"),
+        ("N_ELEMENTS", "NE_MESH"),
+        ("N_NODES", "NN_MESH"),
+        ("MAX_ASPECT_RATIO", "AR_MAX"),
+    ):
+        yield from _write(key, var)
+    for region in sorted({q.region for q in m.quads}):
+        yield from _write(f"AREA_{region}", f"NA_{region}", f"NE_{region}", f"SEC_{region}")
+    for i in range(1, len(m.bolts) + 1):
+        yield from _write(f"BOLT_{i}", f"NB_C_{i}", f"NB_S_{i}")
+    for key in (
+        [cut.name for cut in m.cuts]
+        + ["CM_CUT_ALL"]
+        + [f"CM_TOE_{side}{tag}" for side in ("", "L_") for tag in TOE_FRACTIONS]
+    ):
+        yield from _write(key + "_COUNT", f"N_{key}")
+
+
+def _resultants(m):
+    for name in ["CM_CUT_ALL"] + [c.name for c in m.cuts]:
+        suffix = "TOTAL" if name == "CM_CUT_ALL" else name[7:]
+        yield from [f"CMSEL,S,{name}", "FSUM"]
+        for kind, unit in (("F", "N"), ("M", "NMM")):
+            for axis in "XYZ":
+                yield f"*GET,R_{axis},FSUM,0,ITEM,{kind}{axis}"
+            yield from _write(f"FSUM_{suffix}_{kind}_{unit}", "R_X", "R_Y", "R_Z")
+        if name != "CM_CUT_ALL":
+            # Record an actual boundary node for independent kinematic readback.
+            yield from ["*GET,CUR_N,NODE,0,NUM,MIN"]
+            for label, item in (("XYZ", "LOC"), ("U", "U"), ("ROT", "ROT")):
+                for axis in "XYZ":
+                    yield f"*GET,Q_{axis},NODE,CUR_N,{item},{axis}"
+                yield from _write(f"BC_{suffix}_{label}", "Q_X", "Q_Y", "Q_Z")
+        yield "ALLSEL,ALL"
+
+
+def _toe_readout(side, tag):
+    stem = f"TOE_{side}{tag}"
+    yield from [f"CMSEL,S,CM_{stem}", "*GET,PT_A,NODE,0,NUM,MIN", "*GET,PT_B,NODE,0,NUM,MAX"]
+    for p in ("A", "B"):
+        yield from [f"P_X=NX(PT_{p})", f"P_Y=NY(PT_{p})", f"P_Z=NZ(PT_{p})"]
+        yield from _write(f"{stem}_{p}_XYZ", "P_X", "P_Y", "P_Z")
+        for key, item in (("SX", "X"), ("S1", "1"), ("S3", "3"), ("EQV", "EQV")):
+            yield f"*GET,{p}_{key},NODE,PT_{p},S,{item}"
+        yield from _write(f"{stem}_{p}_SX_EQV", f"{p}_SX", f"{p}_EQV")
+        yield from _write(f"{stem}_{p}_S1_S3", f"{p}_S1", f"{p}_S3")
+    for key in ("SX", "S1", "S3", "EQV"):
+        yield f"T_{key}=(A_{key}+B_{key})/2"
+    yield from _write(f"{stem}_SX_MPA", "T_SX")
+    yield from _write(f"{stem}_SEQV_S1_S3_MPA", "T_EQV", "T_S1", "T_S3")
+    yield "ALLSEL,ALL"
+
+
+def _post(m, step):
+    yield from [f"SET,{step},1", "RSYS,0", "SHELL,TOP", "*GET,LS_READ,ACTIVE,0,SET,LSTP"]
+    yield from _write("LOAD_STEP", "LS_READ")
+    yield from _resultants(m)
+    yield from ["NSORT,U,SUM,0,0", "*GET,U_MAX,SORT,0,MAX", "NUSORT"]
+    yield from _write("MAX_USUM_MM", "U_MAX")
+    for face in ("BOT", "TOP"):
+        yield from [
+            f"SHELL,{face}",
+            "NSORT,S,EQV,0,0",
+            "*GET,S_MAX,SORT,0,MAX",
+            "*GET,N_PEAK,SORT,0,IMAX",
+            "NUSORT",
+            "P_X=NX(N_PEAK)",
+            "P_Y=NY(N_PEAK)",
+            "P_Z=NZ(N_PEAK)",
+        ]
+        yield from _write(f"{face}_SEQV_MPA", "S_MAX")
+        yield from _write(f"{face}_XYZ_MM", "P_X", "P_Y", "P_Z")
+    yield "SHELL,TOP"
+    for side in ("", "L_"):
+        for tag in TOE_FRACTIONS:
+            yield from _toe_readout(side, tag)
+
+
+def _check_transfer(m, transfer):
+    if transfer.design_id != m.spec.design_id:
+        raise ValueError("design_id mismatch")
+    if transfer.structural_graph_sha256 != m.spec.structural_graph_sha256:
+        raise ValueError("structural_graph_sha256 mismatch")
+    if len(m.cuts) != len(transfer.stations):
+        raise ValueError("incomplete cut transfer")
+    if not any(
+        any((s.ux_mm, s.uy_mm, s.uz_mm, s.rotx_rad, s.roty_rad, s.rotz_rad)) for s in transfer.stations
+    ):
+        raise ValueError("empty displacement field cannot drive the submodel")
+    for cut, station in zip(m.cuts, transfer.stations):
+        if (
+            cut.name != station.station_name
+            or cut.axis != station.cut_axis
+            or math.dist(cut.center, station.center_mm) > 1e-6
+            or abs(station.cut_coord_mm - cut.center["XYZ".index(cut.axis)]) > 1e-6
+        ):
+            raise ValueError(f"transfer does not match physical cut {cut.name}")
+
+
+def compile_shell181_apdl(
+    joint_spec: SubmodelJointSpec,
+    boundary_transfer: BoundaryDisplacementTransfer,
+    *,
+    jobname: str,
+    min_boundary_transfer: BoundaryDisplacementTransfer | None = None,
+    workdir: str | Path | None = None,
+    tmpdir: str | Path | None = None,
+) -> str:
+    """Compile one static step for inspection, or a peak/tare pair for assessment."""
+    if not _JOBNAME_RE.fullmatch(jobname):
+        raise ValueError(f"invalid jobname {jobname!r}")
+    workdir = require_non_c_drive_path(
+        workdir or Path(DEFAULT_ANSYS_RUNS_DIR) / ("wave2_submodel_" + jobname), "workdir"
+    )
+    tmpdir = require_non_c_drive_path(tmpdir or DEFAULT_ANSYS_TMP_DIR, "tmpdir")
+    base = Path(DEFAULT_ANSYS_RUNS_DIR)
+    if (
+        base not in workdir.parents
+        or not workdir.relative_to(base).parts[0].startswith("wave2_submodel_")
+        or tmpdir != Path(DEFAULT_ANSYS_TMP_DIR)
+    ):
+        raise ValueError("requires E-drive wave2_submodel_* run and registered tmp directory")
+    m = ShellGeometry(joint_spec)
+    steps = [boundary_transfer]
+    if min_boundary_transfer is not None:
+        if (
+            boundary_transfer.load_case_id == min_boundary_transfer.load_case_id
+            or boundary_transfer.stations == min_boundary_transfer.stations
+        ):
+            raise ValueError("distinct peak and tare fields required")
+        steps.append(min_boundary_transfer)
+    for transfer in steps:
+        _check_transfer(m, transfer)
+        if any(x in transfer.load_case_id for x in "\r\n$"):
+            raise ValueError("invalid case label")
+    lines = [
+        "! SHELL181 | mm - N - MPa - tonne - s | engineering_release: false",
+        f"! Graph SHA-256 {joint_spec.structural_graph_sha256}",
+        f"! Joint {joint_spec.joint_kind}",
+        f"! Workdir {workdir}",
+        f"! Scratch {tmpdir}",
+        "! Non-certified reference screening only",
+        "FINISH",
+        "/CLEAR,NOSTART",
+        f"/FILNAME,{jobname},0",
+        f"/TITLE,{jobname} engineering_release: false",
+        *_parameters(m),
+        *_solid_model(m),
+        *_bolt_ring(m),
+        *_components(m),
+        "FINISH",
+        "/SOLU",
+        "ANTYPE,STATIC",
+        "NLGEOM,OFF",
+        "EQSLV,SPARSE",
+        "OUTRES,ALL,ALL",
+    ]
+    for i, transfer in enumerate(steps, 1):
+        lines.extend(_solution(transfer, i))
+    lines.extend(["FINISH", "/POST1", "*CFOPEN,results_summary,txt", *_inventory(m)])
+    for i in range(1, len(steps) + 1):
+        lines.extend(_post(m, i))
+    lines.extend(["*CFCLOS", "FINISH", "/EXIT,NOSAVE", ""])
+    return "\n".join(lines)

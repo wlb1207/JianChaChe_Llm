@@ -941,6 +941,8 @@ public sealed class LlmOptimizationTrajectoryRecord
 
 public sealed class DesignReleaseRecord
 {
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
     public string ReleaseTag { get; set; } = "R1";
     public string VersionTag { get; set; } = "V0";
     public DateTime ReleasedAt { get; set; } = DateTime.Now;
@@ -1121,7 +1123,7 @@ public sealed class DesignProjectRecord
 
     [JsonIgnore]
     public string StageBadgeText => IsFrozen
-        ? $"已定型发布 {(string.IsNullOrWhiteSpace(FrozenVersionTag) ? VersionTag : FrozenVersionTag)}"
+        ? $"已归档研究版本 {(string.IsNullOrWhiteSpace(FrozenVersionTag) ? VersionTag : FrozenVersionTag)}"
         : "探索优化中";
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;

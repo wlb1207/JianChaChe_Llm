@@ -20,7 +20,10 @@ public sealed class EngineeringDbSummary
     public double MeanLc2StressErrPct { get; set; }
     public double MeanLc2DeflErrPct { get; set; }
     public int CaseCount { get; set; }
-    public int OfficialReleaseCaseCount { get; set; }
+    public int LegacyArchiveCaseCount { get; set; }
+    public int OfficialReleaseCaseCount => 0;
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
     public int TrajectoryCount { get; set; }
     public int RoundCount { get; set; }
     public int CadSyncCount { get; set; }
@@ -212,7 +215,11 @@ public sealed class DesignCaseRecord
     public string ProjectId { get; set; } = string.Empty;
     public string ReleaseTag { get; set; } = string.Empty;
     public long? FeaSampleId { get; set; }
-    public bool IsOfficialRelease { get; set; }
+    // Historical SQLite metadata is retained for traceability, never as current approval.
+    public bool HasLegacyArchiveFlag { get; internal set; }
+    public bool IsOfficialRelease => false;
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
     public int GatesPassedCount { get; set; }
     public double SwMassDeltaPct { get; set; }
     public string WordReportPath { get; set; } = string.Empty;
@@ -294,4 +301,8 @@ public sealed record BackfillSummaryResult(
 public sealed record ResearchCsvExportResult(
     string OutputDirectory,
     IReadOnlyList<string> ExportedFiles,
-    int TotalRowsExported);
+    int TotalRowsExported)
+{
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
+}

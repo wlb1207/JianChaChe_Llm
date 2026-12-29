@@ -1,0 +1,160 @@
+{
+  "stage": "R2",
+  "engineering_release": false,
+  "command": [
+    "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-u",
+    "IntelligentDesignEngine/deep_span/m4_cad_sw/run_m4_cad_sw_verify.py",
+    "--offline"
+  ],
+  "returncode": 0,
+  "output": [
+    "OFFLINE smoke 0.0 mm3",
+    "OFFLINE control 8000.000000000008 mm3",
+    "OFFLINE compound 0.0 mm3",
+    "OFFLINE M1_L3_FISHBELLY_35_4M 2824 parts 3178 mates 10 views",
+    "OFFLINE C02_DEEP_TWIN_OBS_38M 2558 parts 2966 mates 10 views",
+    "PASS R2 offline, pending 0 active 0 engineering_release=false"
+  ],
+  "stdout_sha256": "5fdcbd846d039a4d4fbef5a79ddf5460752225c133610855807e872a6ab8b4be",
+  "stderr_bytes": 0,
+  "started_utc": "2026-12-29T07:03:28.281694+00:00",
+  "ended_utc": "2026-12-29T07:06:08.767136+00:00",
+  "working_directory": ".",
+  "branch": "feature-intelligent-design-v3",
+  "base_head": "ced5eb6175cf5cb8edbe8918eba0a48ef7f95928",
+  "evidence": "docs/l4_wave2/r2_flagships/r2_flagships_evidence.json",
+  "evidence_sha256": "b2945059359d0e8fd314872184c901aa17943e261e4a00caab6b157728c7db75",
+  "validated_artifacts": 48,
+  "validated_sources": 30,
+  "validated_local_links": 141,
+  "cases": {
+    "custom": {
+      "id": "C02_DEEP_TWIN_OBS_38M",
+      "assembly_files": 23,
+      "leaf_rows": 2587,
+      "photos": 10,
+      "all_hashes_match": true,
+      "engineering_release": false
+    },
+    "fish": {
+      "id": "M1_L3_FISHBELLY_35_4M",
+      "assembly_files": 22,
+      "leaf_rows": 2839,
+      "photos": 10,
+      "all_hashes_match": true,
+      "engineering_release": false
+    }
+  },
+  "tests": {
+    "engineering_release": false,
+    "failed": 0,
+    "files": {
+      "test_m1_physics": 35,
+      "test_m4_cad_sw": 44,
+      "test_r1_ssot_geom_fea": 40,
+      "test_r2_flagships": 30
+    },
+    "passed": 149,
+    "skipped": 0,
+    "xml_sha256": "8d3e16050d31667a280cf9bd05ce511caf5f8d45f35aacfb5248977376f87354"
+  },
+  "storage_checks": {
+    "archive_checks": {
+      "failed_tests": [],
+      "flagged_sha256": {},
+      "passed": 26,
+      "returncode": 0,
+      "sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
+      "skipped": 0,
+      "stderr_sha256": "4b1cca1b276c9ca73637b4939ad593184295907e479a3ddf0eca8f14323a95a9",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "suite": "Tests/PairedV3Checks/archive_checks.py",
+      "total": 26
+    },
+    "authoritative_recheck": {
+      "LlmWpfPrototype/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
+    },
+    "engineering_release": false,
+    "interpreter": "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
+    "storage_entry_checks": {
+      "failed_tests": [
+        "test_direct_solver_inventory"
+      ],
+      "flagged_sha256": {
+        "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
+        "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+      },
+      "passed": 9,
+      "returncode": 1,
+      "sha256": "033fde316d9057c0d655d7f800c89de14d85c00ba6bb69ba5a0d88de6d336eb4",
+      "skipped": 0,
+      "stderr_sha256": "f80fbb70cae259f938557590ae40e3acd4821cade7026b5adaf1e1158832755d",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "suite": "Tests/PairedV3Checks/storage_entry_checks.py",
+      "total": 10
+    }
+  },
+  "wlb_before": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 878,
+    "reserve": {
+      ".rst": 1982,
+      ".mode": 1233,
+      ".full": 1217,
+      ".esav": 107,
+      ".emat": 123,
+      ".r001": 160
+    }
+  },
+  "wlb_after": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 878,
+    "reserve": {
+      ".rst": 1982,
+      ".mode": 1233,
+      ".full": 1217,
+      ".esav": 107,
+      ".emat": 123,
+      ".r001": 160
+    }
+  },
+  "processes": [
+    {
+      "pid": 20820,
+      "ppid": 37836,
+      "name": "SLDWORKS.exe",
+      "threads": 0,
+      "signaled": true,
+      "exit_code": 259,
+      "active": false
+    }
+  ]
+}

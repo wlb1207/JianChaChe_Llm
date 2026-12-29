@@ -22,7 +22,8 @@ public sealed record VehiclePreviewGeometry(
     bool IsCustomAngleMode,
     string BraceTopology)
 {
-    public bool IsConcept => IsCustomAngleMode || BraceTopology != "standard";
+    public bool IsConcept => IsCustomAngleMode;
+    public bool IsSchematic => IsCustomAngleMode || BraceTopology != "standard";
     public bool Interferes => Clearance.SignedMm < 0;
     public double DeltaHMm => Car.FixedPlatformYMm - DeckTopY;
     // The calibrated tip includes the column-to-hinge offset. The leaf itself is 1300 mm.

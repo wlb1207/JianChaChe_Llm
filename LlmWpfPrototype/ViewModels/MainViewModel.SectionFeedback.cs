@@ -338,7 +338,7 @@ public sealed partial class MainViewModel
         if (best.GetProperty("n1").GetInt32() != x || best.GetProperty("n2").GetInt32() != y ||
             !best.GetProperty("feasible").GetBoolean() || !best.GetProperty("mechanics_pass").GetBoolean() ||
             (c.LockedN1 ?? x) != x || (c.LockedN2 ?? y) != y || c.Locked("layout") && (x != c.N1 || y != c.N2) ||
-            CrossSectionLayout.Read(design).IsConcept || c.Layout.IsConcept) return false;
+            !CrossSectionLayout.Read(design).IsMotherTemplate || !c.Layout.IsMotherTemplate) return false;
 
         var bridge = design.GetProperty("bridge");
         foreach (var expected in JsonSerializer.SerializeToElement(c.Bridge, SectionDesignAdvisorService.JsonOptions).EnumerateObject())
@@ -387,9 +387,9 @@ public sealed partial class MainViewModel
             facts.Add($"LC5 悬臂挠度 {Math.Abs(result.Lc5UyTipMm):0.##} mm，限值 {result.LimCantMm:0.##} mm。优先复核悬臂长度、弦杆抗弯刚度与支承条件。");
         if (result.SAllowLc2Mpa > 0 && result.Lc2SmainMpa > result.SAllowLc2Mpa)
             facts.Add($"LC2 主应力 {result.Lc2SmainMpa:0.##} MPa，限值 {result.SAllowLc2Mpa:0.##} MPa。先定位峰值杆件，再比较截面模量与连接做法。");
-        if (!context.Layout.IsConcept && Regex.IsMatch(issues, "MODAL|FREQ|F1|模态", RegexOptions.IgnoreCase))
+        if (!context.Layout.CustomAngleMode && Regex.IsMatch(issues, "MODAL|FREQ|F1|模态", RegexOptions.IgnoreCase))
             facts.Add((result.FMode1Hz > 0 ? $"一阶频率 {result.FMode1Hz:0.##} Hz。" : "") + "检查低阶振型与激励频带，复核支承和质量分布。");
-        if (!context.Layout.IsConcept && Regex.IsMatch(issues, "FAT|K4|疲劳", RegexOptions.IgnoreCase))
+        if (!context.Layout.CustomAngleMode && Regex.IsMatch(issues, "FAT|K4|疲劳", RegexOptions.IgnoreCase))
             facts.Add((result.NfK4 > 0 ? $"疲劳系数 {result.NfK4:0.###}。" : "") + "核对工作级别、焊接细节与应力幅，再评估局部加强。");
         if (Regex.IsMatch(issues, "PLATE|P11|P16|P18|踩踏", RegexOptions.IgnoreCase))
             facts.Add("核对超限分区的板厚、无支承跨度和局部踩踏工况，不能用整体应力替代局部检查。");
@@ -430,7 +430,7 @@ public sealed partial class MainViewModel
         var badge = SectionApdlRunner is not null ? "离线演示 · 模拟 ANSYS 报告" : live ? "ChatGPT · 超限诊断" : "本地工程诊断";
         PostSectionMessage($"**ANSYS 初筛未通过 · 原因排查**\n" + (issues.Length == 0 ? "" : $"报告项　{report}\n") +
             $"{body}\n{basis}\n以上为待验证原因，修改后必须重新实算。" +
-            (context.Layout.IsConcept ? "概念构型需先恢复母型才能启动联合修正。" : ""),
-            context.Layout.IsConcept ? [] : [button], badge, live ? "Llm" : "LocalEngine");
+            (context.Layout.CustomAngleMode ? "连续自定义倾角需先恢复锁定值才能启动联合修正。" : ""),
+            context.Layout.CustomAngleMode ? [] : [button], badge, live ? "Llm" : "LocalEngine");
     }
 }

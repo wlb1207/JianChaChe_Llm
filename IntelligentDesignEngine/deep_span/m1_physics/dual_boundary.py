@@ -4,7 +4,7 @@ from scipy.sparse import diags,coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import splu,eigsh,LinearOperator
 from scipy.optimize import linear_sum_assignment
-from .graph_dsl import h,require
+from .graph_dsl import Level3Graph,h,require
 from ..elevation_v1 import mechanistic_diagnosis as md
 from ..unified.fast_solver import section as beam_section
 from .loads_extended import load_book
@@ -52,62 +52,57 @@ def extend_network(spec,g,items):
     g['masses'][abs(g['masses'])<1.e-10]=0
 
 
+def _cut_envelopes(items):
+    """Supply the existing wind union with the true extremes of each cut.
+
+    The projection routine accepts just the historical four-field extrusion.
+    Pass the actual support bounds as temporary envelopes for that calculation
+    only. The mass, centre of gravity, axes and beam stock are unchanged.
+    """
+    from ..mfg.mfg_assembly import prism_caps
+    envelopes=[]
+    for p in items:
+        if "end_planes" in p:
+            points=np.vstack(prism_caps(p))
+            p=dict(p,cut_geometry=["block",points.min(0),np.ptp(points,axis=0)])
+        envelopes.append(p)
+    return envelopes
+
+
 def model(spec,l,items):
     reg=spec.registry()
     from .reconstruct import analysis_takeoff
-    # All structural parts enter one mesh. Portal stays are lowered to the
-    # existing portal-leg topology by analysis_takeoff, with their fabrication
-    # mass retained in the single ledger below.
     items=analysis_takeoff(items)
     grades=sorted(set(p['material'] for p in items))
     byid={p['id']:dict(p,mat=grades.index(p['material'])+1) for p in items}
-    dy=60-spec.portal.depth/2
-    def centreline(p,mpp):
-        row=md.line(p,mpp)
-        # The stock mesh router calls its floor-level transverse member
-        # ``sway X`` and assumes a deck joist target.  Level-3 sway X is a
-        # lower-chord transverse brace, so route only its topology through
-        # the existing lower-tie rule while retaining its original section,
-        # mass and published member kind.
-        if row['kind']=='sway X' and hasattr(spec,'framing_mode'):
-            row['kind']='bottom X'
-        if row['kind']=='compact header':
-            for k in ('a','b'):
-                row[k][1]=-320.
-        return row
-    g=h.bind(md.mesh,line=centreline)(list(byid.values()),
-                                      [x+spec.portal.offset for x in l['rails']],False)
-    # The upper P16 cross-rail is face-seated to the post at a 20 mm section
-    # offset in the fabricated geometry.  Bind that real projection explicitly
-    # so the fast frame and native frame share the same connected joint.
-    p16_nodes=[]
-    for beam in g['beams']:
-        if beam['kind']=='P16 post':
-            p16_nodes.extend((beam['i'],beam['j']))
-    p16_nodes=sorted(set(p16_nodes))
-    for beam in g['beams']:
-        if beam['kind']!='P16 rail':
-            continue
-        for endpoint in (beam['i'],beam['j']):
-            point=g['nodes'][endpoint-1]
-            nearest=min(p16_nodes,key=lambda node:np.linalg.norm(g['nodes'][node-1]-point))
-            distance=float(np.linalg.norm(g['nodes'][nearest-1]-point))
-            require(distance<=150.,'P16 rail projection')
-            if nearest!=endpoint:
-                g['rigid'].append((endpoint,nearest))
-    sway_ids={p['id'] for p in items if p.get('kind')=='sway X'}
-    portal_stay_ids={p['id'] for p in items if p.get('original_kind')=='portal stay'}
-    for beam in g['beams']:
-        if beam['part'] in sway_ids:
-            beam['kind']='sway X'
-        elif beam['part'] in portal_stay_ids:
-            beam['kind']='portal stay'
-    headers=set()
-    for e in g['beams']:
-        if e['kind']=='compact header':
-            headers.update([e['i']-1,e['j']-1])
-    g['nodes'][list(headers),1]+=dy
+    rails=[x+spec.portal.offset for x in l['rails']]
+    has_axes = any("fea_axis" in p for p in items)
+    r1 = isinstance(spec,Level3Graph) or bool(l.get("ssot")) or has_axes
+    if r1:
+        from .ssot_audit import PRIMARY, validate_rigid_links
+        require(l.get("ssot") and has_axes and all("fea_axis" in p for p in items
+                if p["kind"] in PRIMARY), "missing structural axes or R1 datum")
+        require(len(byid)==len(items),"duplicate stock id")
+        g=md.mesh(list(byid.values()),rails,False)
+        require(g.get("geometry_revision")=="R1","invalid joint compiler")
+    else:
+        # Imported pre-R1 stock used the original header datum and pitch.
+        dy=60-spec.portal.depth/2
+        def centreline(p,mpp):
+            row=md.line(p,mpp)
+            if row['kind']=='compact header':
+                for key in ('a','b'):
+                    row[key][1]=-320.
+            return row
+        g=h.bind(md.mesh,line=centreline)(list(byid.values()),rails,False)
+        headers={e[k]-1 for e in g['beams'] if e['kind']=='compact header' for k in ('i','j')}
+        g['nodes'][list(headers),1]+=dy
     extend_network(spec,g,byid)
+    if r1:
+        # Inspect raw links before legacy flattening can discard a cycle or
+        # collapse two conflicting assignments to the same slave node.
+        g["header_offset_mm"] = spec.portal.offset
+        validate_rigid_links(g)
     # md.mesh may retain a station node that has no beam after the T1 split.
     # Remove only genuinely unused nodes and reindex all graph references.
     used=set(g.get('supports',[]))
@@ -157,7 +152,15 @@ def model(spec,l,items):
              grades=grades,span=spec.bridge.span,job=spec.name,engineering_release=False,
              families=[reg[dict(spec.zones)[z]].family for z in ('root_truss','mid_truss','outer_truss')],
              spring=spec.rails.kn_mm*500,settlement=spec.rails.error)
-    g['cases'],g['info']=load_book(spec,g,l,items)
+    if r1:
+        validate_rigid_links(g)
+    loads = _cut_envelopes(items) if r1 else items
+    g['cases'],g['info']=load_book(spec,g,l,loads)
+    if r1:
+        # M2 retains existing proof states. Build them from the same envelope
+        # here so the 105% case cannot revert to a square-ended wind shadow.
+        from ..m2_core.mechanics import add_proof_cases
+        add_proof_cases(spec,g,l,loads)
     return g
 
 

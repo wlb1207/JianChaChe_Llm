@@ -1,0 +1,19 @@
+{
+  "mode": "offline_self_check",
+  "schema": "M4-FACADE-1",
+  "status": "PASS",
+  "engineering_release": false,
+  "checks": {
+    "cad_verdict_replaces_is_concept": true,
+    "conflict_needs_user_decision": true,
+    "default_balanced_not_min_mass": true,
+    "default_balanced_ready": true,
+    "engineering_release_false": true,
+    "evolution_panel_honest": true,
+    "isolation_clean": true,
+    "override_pending_human_auth": true,
+    "response_seal_valid": true,
+    "sw_mock_readback_passed": true
+  },
+  "self_check_sha256": "387c7c9e12e5f4186732e249d3524c948ba06d5ca7cc743ec11d32bfc392503d"
+}

@@ -12,17 +12,18 @@ namespace LlmWpfPrototype.Services;
 /// 1. Process environment variable
 /// 2. User environment variable
 /// 3. Machine environment variable
-/// 4. Local DPAPI-encrypted user secret store (%LOCALAPPDATA%\SanliuBridgeCar\llm_key_&lt;env&gt;.dpapi)
+/// 4. Local DPAPI-encrypted user secret store in the per-user engineering workspace
 /// </summary>
 public static class LocalSecretStore
 {
     private const int CryptProtectUiForbidden = 0x1;
     private static readonly byte[] EntropyBytes = Encoding.UTF8.GetBytes("SanliuBridgeCar.LlmApiKey.DPAPI.v1");
 
-    public static string DefaultStoreDirectory =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SanliuBridgeCar");
+    public static string DefaultStoreDirectory => Path.Combine(AppPaths.UserWorkspace, "credentials");
+
+    // Preserve existing DPAPI entropy and read-only migration support. Never write to the old location.
+    private static string LegacyStoreDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SanliuBridgeCar");
 
     public static string ResolveApiKey(
         string? envName,
@@ -34,21 +35,21 @@ public static class LocalSecretStore
         var processValue = Environment.GetEnvironmentVariable(normalizedEnv, EnvironmentVariableTarget.Process)?.Trim();
         if (!string.IsNullOrWhiteSpace(processValue))
         {
-            source = $"进程环境变量 ({normalizedEnv})";
+            source = $"进程环境变量 ({ResearchScope.NeutralText(normalizedEnv)})";
             return processValue;
         }
 
         var userValue = TryReadEnvironmentVariable(normalizedEnv, EnvironmentVariableTarget.User);
         if (!string.IsNullOrWhiteSpace(userValue))
         {
-            source = $"用户环境变量 ({normalizedEnv})";
+            source = $"用户环境变量 ({ResearchScope.NeutralText(normalizedEnv)})";
             return userValue;
         }
 
         var machineValue = TryReadEnvironmentVariable(normalizedEnv, EnvironmentVariableTarget.Machine);
         if (!string.IsNullOrWhiteSpace(machineValue))
         {
-            source = $"系统环境变量 ({normalizedEnv})";
+            source = $"系统环境变量 ({ResearchScope.NeutralText(normalizedEnv)})";
             return machineValue;
         }
 
@@ -114,10 +115,10 @@ public static class LocalSecretStore
                 ? DefaultStoreDirectory
                 : storeDirectoryOverride;
             var filePath = GetSecretFilePath(normalizedEnv, storeDir);
-            if (!File.Exists(filePath))
-            {
-                return string.Empty;
-            }
+            if (!File.Exists(filePath) && string.IsNullOrWhiteSpace(storeDirectoryOverride) &&
+                !File.Exists(filePath + ".disabled"))
+                filePath = GetSecretFilePath(normalizedEnv, LegacyStoreDirectory);
+            if (!File.Exists(filePath)) return string.Empty;
 
             var encrypted = File.ReadAllBytes(filePath);
             if (encrypted.Length == 0)
@@ -146,10 +147,13 @@ public static class LocalSecretStore
         var filePath = GetSecretFilePath(normalizedEnv, storeDir);
         try
         {
-            if (File.Exists(filePath))
+            if (string.IsNullOrWhiteSpace(storeDirectoryOverride) &&
+                File.Exists(GetSecretFilePath(normalizedEnv, LegacyStoreDirectory)))
             {
-                File.Delete(filePath);
+                Directory.CreateDirectory(storeDir);
+                File.WriteAllBytes(filePath + ".disabled", []);
             }
+            if (File.Exists(filePath)) File.Delete(filePath);
         }
         catch
         {
@@ -219,7 +223,7 @@ public static class LocalSecretStore
             entropyBlob = CreateBlob(EntropyBytes);
             if (!CryptProtectData(
                     ref inputBlob,
-                    "SanliuBridgeCar LLM API Key",
+                    "Bridge Design LLM API Key",
                     ref entropyBlob,
                     IntPtr.Zero,
                     IntPtr.Zero,

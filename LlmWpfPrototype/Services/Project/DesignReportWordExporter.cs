@@ -25,9 +25,9 @@ namespace LlmWpfPrototype.Services.Project;
 ///    review template with editable placeholders ready for direct manual use in Word/WPS.
 /// </summary>
 [LlmWpfPrototype.Services.Chat.SystemCapability(
-    "工程识图与设计计算书及定型发布",
+    "工程识图与设计计算书（研究版本归档）",
     "识图诊断与交付",
-    "支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 重正式定型发布门禁校验与一键导出企业送审级图文 Word 设计计算书。",
+    "支持上传工程图纸、仿真云图或报错截图辅助诊断，支持多方案项目派生、5 项归档一致性检查与 Word 研究计算书导出。",
     Order = 100)]
 public static partial class DesignReportWordExporter
 {
@@ -84,8 +84,9 @@ public static partial class DesignReportWordExporter
         string outputDirectory,
         FiveDomainSimulationRecord? boundSimulation = null)
     {
+        outputDirectory = AppPaths.RequireWorkPath(Path.GetFullPath(outputDirectory));
         Directory.CreateDirectory(outputDirectory);
-        var safeName = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+        var safeName = string.Concat(ResearchScope.NeutralText(project.Name).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         var label = $"{safeName}-{DateTime.Now:yyyyMMdd-HHmmssfff}";
         var reportPath = Path.Combine(outputDirectory, label + ".docx");
         if (File.Exists(reportPath)) reportPath = Path.Combine(outputDirectory, $"{label}-{Guid.NewGuid():N}.docx");
@@ -100,6 +101,7 @@ public static partial class DesignReportWordExporter
     /// </summary>
     public static string ExportStandardBlankTemplate(string outputFilePath)
     {
+        outputFilePath = AppPaths.RequireWorkPath(Path.GetFullPath(outputFilePath));
         var dir = Path.GetDirectoryName(outputFilePath);
         if (!string.IsNullOrWhiteSpace(dir))
         {
@@ -378,12 +380,12 @@ public static partial class DesignReportWordExporter
             : $"{materialProfileSummary}（主桁架：{trussMat.DisplayName}，{trussMat.StandardRef}）";
         var coverStatusText = isBlankTemplate
             ? "内部技术文件 · 模板 V1.0"
-            : (project.IsFrozen ? $"正式定型受控版 · {versionOrReleaseTag}" : $"受控计算书 · {project.VersionTag}");
+            : (project.IsFrozen ? $"研究归档版 · {versionOrReleaseTag}" : $"受控计算书 · {project.VersionTag}");
         var coverOrgFooter = isBlankTemplate
             ? "编制 / 制造单位：【请填写：装备制造企业全称 / 桥梁装备研究院（加盖技术专用章）】"
             : (!string.IsNullOrWhiteSpace(project.ReleaseCompanyName)
                 ? $"编制 / 制造单位：{project.ReleaseCompanyName}（正式送审时请核对单位公章）"
-                : "编制 / 制造单位：三六重工桥梁装备研发中心（正式送审时请核对单位公章）");
+                : "编制 / 制造单位：【待填写】（送审前请核对单位全称）");
 
         body.Add(CreateTable(
             ["文件编号", docCode, "设计阶段", isBlankTemplate ? "【施工图设计 / 送审计算书】" : "结构设计计算与送审校核"],
@@ -397,7 +399,7 @@ public static partial class DesignReportWordExporter
             isHeaderFirstRow: false,
             academicThreeLine: false));
 
-        body.Add(CreateParagraph(string.Empty, spaceBefore: 600, spaceAfter: 120));
+        body.Add(CreateParagraph(ResearchScope.Notice, fontSizeHalfPt: 19, align: "center", spaceBefore: 360, spaceAfter: 120));
         body.Add(CreateParagraph("桥梁检查车结构设计计算说明书",
             fontSizeHalfPt: 44, bold: true, colorHex: "000000", align: "center", spaceAfter: 140, useHeiTi: true));
         body.Add(CreateParagraph($"（{profile.Vehicle.StandardModelCode}{(string.IsNullOrEmpty(spanLabelTag) ? string.Empty : $" {spanLabelTag}")} 型不可伸缩单层梁底轨道式 · 总跨 {spanText} m / 轨距 {activeRailGaugeM:0.00} m / 双侧 {cantileverText} m 悬臂）",
@@ -796,7 +798,7 @@ public static partial class DesignReportWordExporter
         }
 
         body.Add(CreateHeading2("2.2 主桁架弦杆双口径截面力学指标对比（锐角 CAD vs GB/T 6728-2025 含圆角）"));
-        // Step-by-step OMML section mechanics derivation (Sanliu-style explicit substitution!)
+        // Step-by-step OMML section mechanics derivation (explicit substitution)
         var secUpCat = GbT6728SectionCatalogService.Evaluate(fiveState.UpperB, fiveState.UpperH, fiveState.UpperT);
         var bUp = (double)fiveState.UpperB;
         var hUp = (double)fiveState.UpperH;
@@ -2170,7 +2172,7 @@ public static partial class DesignReportWordExporter
         }
         else
         {
-            body.Add(CreateHeading2("8.3 配套 AutoCAD 2024 二维生产图纸目录（14 张 A3 图框）与三维/二维 BOM 同源一致性声明"));
+            body.Add(CreateHeading2("8.3 配套 AutoCAD 2024 二维研究图纸目录（14 张 A3 图框）与三维/二维 BOM 同源一致性声明"));
             body.Add(CreateParagraph(
                 $"本计算说明书所对应的 8 大结构域截面尺寸与分部位材质（{materialProfileSummary}）已与本系统 AutoCAD 2024 无头出图引擎同源联动，按自底向上物理明细表引擎同步更新全套 14 张 A3 生产图纸 BOM 单重、总重、尺寸标注与异材防焊接技术要求（总装结构重口径与第三章一致）：",
                 fontSizeHalfPt: 18, colorHex: "1E293B", spaceAfter: 50));
@@ -2232,7 +2234,7 @@ public static partial class DesignReportWordExporter
                 ["图页", "原图号", "图纸名称", "图页", "原图号", "图纸名称"],
                 sheetRows,
                 colWidthsDxa: [650, 1450, 2500, 650, 1450, 2500]));
-            ctx.RegisterIndexEntry("交付清册", "配套 AutoCAD 2024 二维生产图", $"共 {drawingPairs.Count} 张 A3 图框", "AUTOCAD_14SHEETS", bmCad2D, "8.3 节");
+            ctx.RegisterIndexEntry("交付清册", "配套 AutoCAD 2024 二维研究图", $"共 {drawingPairs.Count} 张 A3 图框", "AUTOCAD_14SHEETS", bmCad2D, "8.3 节");
         }
 
         body.Add(CreateHeading2("8.4 确定性加工工艺技术要求与待工艺确认清册（带标准年号）"));
@@ -2697,6 +2699,9 @@ public static partial class DesignReportWordExporter
         var entry = zip.CreateEntry(entryName, CompressionLevel.Optimal);
         using var stream = entry.Open();
         using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        // Old project names and archived chat turns may predate neutral branding.
+        foreach (var node in xml.DescendantNodes().OfType<XText>())
+            node.Value = ResearchScope.NeutralText(node.Value);
         xml.Save(writer, SaveOptions.DisableFormatting);
     }
 

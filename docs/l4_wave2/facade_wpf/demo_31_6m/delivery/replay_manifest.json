@@ -1,0 +1,109 @@
+{
+  "created_utc": "2026-12-28T19:48:56Z",
+  "design_id": "L4-439d9dd807030ebc",
+  "engineering_release": false,
+  "evidence_sha256": "651cbb0bd4c4a5706e99df7bc64e09bb3abbb2f842264c4b07082b21fb737bb6",
+  "files": [
+    {
+      "engineering_release": false,
+      "relative_path": "L4-439d9dd807030ebc_bom.csv",
+      "role": "bom_csv",
+      "sha256": "78106ba3c6171dfd3cd7d83aff18ca1c23b6a7866d833a179d0c7a622a8a048d",
+      "size_bytes": 70797
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "L4-439d9dd807030ebc_bom.json",
+      "role": "bom_json",
+      "sha256": "5b5b4b8355b59f542b0a371c82c3364404cccab9eb0dd23aa2440d62ba7d1893",
+      "size_bytes": 160419
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "L4-439d9dd807030ebc_ga_2d.dxf",
+      "role": "drawing_dxf",
+      "sha256": "9a94bc7fad3222082b4321d5bdd21d6608f4277fd8144defbe584793c308c0d6",
+      "size_bytes": 425151
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "L4-439d9dd807030ebc_ga_2d.svg",
+      "role": "drawing_svg",
+      "sha256": "cf3f52e7a602485f2c9b96c3528e85f55513bc73998d38cf262e79aaed96d151",
+      "size_bytes": 675355
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "bundle.json",
+      "role": "bundle_json",
+      "sha256": "a5c17862505d9f1d9698a76cc95039d3a88d2351ca1e0741b9d6757bbb84f098",
+      "size_bytes": 632792
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "calculation.docx",
+      "role": "calc_book_docx",
+      "sha256": "dcc3e2d60ea6ebc09b51011387857110e3026098607a4ee795ffdf3fbabad908",
+      "size_bytes": 7628
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "calculation.md",
+      "role": "calc_book_md",
+      "sha256": "abae84de725f81b2c7536934d7f117e602f50d77fb5ed81e86cdde2c73cff7cc",
+      "size_bytes": 5119
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "design.json",
+      "role": "design_json",
+      "sha256": "14a308f6534d57e4c0ddb0f52b3feb3a858eb65a57a9f24a9b04da3f87a1f396",
+      "size_bytes": 389444
+    },
+    {
+      "engineering_release": false,
+      "relative_path": "envelope.json",
+      "role": "envelope_json",
+      "sha256": "b552fad229b2037e46822157f86323bae85880aba6adb318ae15697641f296bb",
+      "size_bytes": 3815
+    }
+  ],
+  "geometry_sha256": "72b8b5768c1869370c3bb8ac84f3e6f071601576bfe2b10e4daf2174e65dbcad",
+  "key_metrics_snapshot": {
+    "broadband_y_acc_1pct": 2.4604957736082116,
+    "broadband_y_acc_2pct": 2.36907288686583,
+    "broadband_z_acc_1pct": 7.0149805056619,
+    "broadband_z_acc_2pct": 4.25320902411699,
+    "clear_headroom_mm": 1800.0,
+    "dfm_min_weld_angle_deg": 30.57922685623356,
+    "dfm_passed": true,
+    "engineering_release": false,
+    "framing_mode": "haunched_root",
+    "max_stress_mpa": 156.68034716694956,
+    "min_buckling_lambda_cr": 19.0720146817616,
+    "physics_passed_cases": 132,
+    "physics_total_cases": 132,
+    "portal_stays": "transverse_x",
+    "rail_gauge_mm": 12320.0,
+    "segment_lengths_mm": [
+      10040.0,
+      12320.0,
+      10040.0
+    ],
+    "span_mm": 31600.0,
+    "uq_sample_count": 0,
+    "uq_survival_count": 0,
+    "uq_survival_rate": 0.0,
+    "web_topology": "root:x_brace / mid:x_brace / outer:x_brace",
+    "zero_clash_verified": true
+  },
+  "live_compute_claimed": false,
+  "manifest_sha256": "619ff02c8d4d7b86ba445e3cd2b69a7b7b3362037c97c120cce4c3a080e54edf",
+  "mode": "ARCHIVED_VERIFIED_REPLAY",
+  "physics_sha256": "439d9dd807030ebc40b91f1dba4a695c3d09b1ba6a50e4f48b577c4159d903a6",
+  "provenance_sha256": "c32d67de857446ec98c9d26ab737d57cbb3c357ba0582197918f0405eed020c0",
+  "replay_disclosure": "本归档包运行于 ARCHIVED_VERIFIED_REPLAY（已验证归档无损复现）模式，所有计算结果与证明文件均来自预先密封的实证归档，不冒充现场实时求解。",
+  "schema": "L4-REPLAY-1",
+  "structural_graph_sha256": "4803dd558de63c83aba67350faab5ec6ae15ee7ba4468eed82ab5f552e046b29",
+  "vendor_neutral": true
+}

@@ -1,0 +1,139 @@
+{
+  "engineering_release": false,
+  "baseline_file_count": 785,
+  "protected": [
+    {
+      "root": "docs/l4_wave1/",
+      "files": 16,
+      "matched": true,
+      "index_sha256": "a6055d28282d3a18fbf8aed2125a455326504ceada2a711e1229d1744f793589"
+    },
+    {
+      "root": "docs/l4_wave2/cad_sw/",
+      "files": 18,
+      "matched": true,
+      "index_sha256": "fd23bb1c491fa094d13128b8e5c7828887df1a2c5289b06b62b2d54b2fbf8179"
+    },
+    {
+      "root": "docs/l4_wave2/submodel/",
+      "files": 19,
+      "matched": true,
+      "index_sha256": "aa44e21ddfaa38bb4388197213316ed3658ed32b1b4817932d281131d31f706d"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_physics/",
+      "files": 6,
+      "matched": true,
+      "index_sha256": "02f62d2e371a5944fb3a8cc5b02709672f7fba575c870d9a480944ddcce5d60f"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_causal/",
+      "files": 4,
+      "matched": true,
+      "index_sha256": "e78441452c74c514a00abb04cdc57926ea192f39af624e71d13818cc25833076"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_surrogate/",
+      "files": 15,
+      "matched": true,
+      "index_sha256": "582f38b58ec8a6208a557a5a26f60de0305b8a68c823a2f3f3e5edfd620cbf80"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_dxf/",
+      "files": 4,
+      "matched": true,
+      "index_sha256": "0abda1a53e0fd997c8534ee69a6458642ff2ee3b895a270be2c450894d792fa0"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_steering/",
+      "files": 3,
+      "matched": true,
+      "index_sha256": "1e92d175a80911a10a05e080fec9dededb09a95a227aaf3ae63856a272e33518"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/l4_delivery/",
+      "files": 6,
+      "matched": true,
+      "index_sha256": "87ef034013e31fb414dc8fe484d024b11bf966c612c08df1f2b91d1dfd510169"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/m4_cad_sw/",
+      "files": 11,
+      "matched": true,
+      "index_sha256": "b18ccd2ff60cd629687617d3b4b653eb4f1fd8859fccaa0d9c7ab58eb033d807"
+    },
+    {
+      "root": "IntelligentDesignEngine/deep_span/m4_submodel/",
+      "files": 12,
+      "matched": true,
+      "index_sha256": "57a41c262d65b1209025fdb684b6228c7e485150ec4928867fd47d1dc0b52392"
+    }
+  ],
+  "unchanged_protected_files": 114,
+  "protected_differences": 0,
+  "source_changes": 82,
+  "out_of_scope_differences": 0,
+  "unchanged_sha256": {
+    "LlmWpfPrototype/Services/Knowledge/WebKnowledgeFallbackService.cs": "024272021f26c81fe559b686d03be1fde38f7ac84b0e09d340e5a3e0a9b34edc",
+    "IntelligentDesignEngine/deep_span/m4_facade/unified_facade.py": "b9a86c374a997b875a0de650b563e4c0eb303f9a3c4b50593d410c020cf9a8d4"
+  },
+  "is_concept_compatibility_only": [
+    {
+      "file": "LlmWpfPrototype/Services/Design/CrossSectionClosedLoopBridgeService.cs",
+      "line": 17
+    },
+    {
+      "file": "LlmWpfPrototype/Services/Design/VehiclePreviewGeometryBuilder.cs",
+      "line": 25
+    }
+  ],
+  "is_concept_blocking_callers": 0,
+  "stale_build_roots_in_project_files": 0,
+  "wpf_text_files": 325,
+  "raw_matching_lines": 9,
+  "classified_lines": [
+    {
+      "file": "LlmWpfPrototype/Research/Paired/Preview.cs",
+      "lines": [
+        53
+      ],
+      "reason": "secret redaction test"
+    },
+    {
+      "file": "LlmWpfPrototype/Research/Storage/README.md",
+      "lines": [
+        7
+      ],
+      "reason": "existing physical checkout path in storage instructions"
+    },
+    {
+      "file": "LlmWpfPrototype/Services/AppConfigLoader.cs",
+      "lines": [
+        128,
+        129,
+        130,
+        131
+      ],
+      "reason": "legacy environment variable aliases, no display"
+    },
+    {
+      "file": "LlmWpfPrototype/Services/LocalSecretStore.cs",
+      "lines": [
+        20,
+        26
+      ],
+      "reason": "legacy DPAPI entropy and read-only fallback"
+    },
+    {
+      "file": "LlmWpfPrototype/Services/ResearchScope.cs",
+      "lines": [
+        10
+      ],
+      "reason": "presentation sanitization rule"
+    }
+  ],
+  "unclassified_lines": 0,
+  "user_facing_hits": 0,
+  "demo_files_scanned": 24,
+  "demo_text_or_word_xml_hits": 0
+}

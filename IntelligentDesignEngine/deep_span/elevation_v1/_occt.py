@@ -12,7 +12,10 @@ import hashlib
 import re
 import numpy as np
 import cadquery as cq
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeHalfSpace
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from OCP.gp import gp_Pln, gp_Dir, gp_Pnt
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.Interface import Interface_Static
 from OCP.STEPControl import STEPControl_Writer
@@ -35,9 +38,38 @@ def cylinder(a,d,r):
     return cq.Solid.makeCylinder(r,float(np.linalg.norm(d)),cq.Vector(*a),cq.Vector(*d))
 
 
+def mitered_prism(row):
+    """Overrun the blank, then remove the two exterior OCCT half-spaces."""
+    _, base, length, holes = row["shape"]
+    base = np.asarray(base, float)
+    d = np.asarray(length, float)
+    direction = d/np.linalg.norm(d)
+    planes = row["end_planes"]
+    check(len(planes)==2, "cut plane count")
+    stations = []
+    for sign,(point,normal) in zip((-1,1),planes):
+        n = np.asarray(normal,float)
+        check(sign*(n@direction)>1.e-9,"inverted cut "+row["id"])
+        stations.append(((np.array(point)-base)@n)/(direction@n))
+    check(min(stations[1]-stations[0])>0.,"crossing cuts "+row["id"])
+    start,end = min(stations[0])-2.,max(stations[1])+2.
+    part = prism(base+start*direction,(end-start)*direction,
+                 [np.asarray(loop)+start*direction for loop in holes])
+    for anchor,normal in planes:
+        face = BRepBuilderAPI_MakeFace(gp_Pln(gp_Pnt(*anchor),gp_Dir(*normal))).Face()
+        outside = gp_Pnt(*(np.array(anchor)+np.array(normal)))
+        tool = BRepPrimAPI_MakeHalfSpace(face,outside).Solid()
+        cut = BRepAlgoAPI_Cut(part.wrapped,tool)
+        check(cut.IsDone(),"half-space cut "+row["id"])
+        part = cq.Shape.cast(cut.Shape())
+    return part
+
+
 def solid(row):
     kind,a,d,*extra=row["shape"]
-    if kind=="block":
+    if "end_planes" in row:
+        part=mitered_prism(row)
+    elif kind=="block":
         part=cq.Solid.makeBox(*d,cq.Vector(*a))
     elif kind=="pipe":
         n=np.array(d)/np.linalg.norm(d)
@@ -120,7 +152,10 @@ def inspect(folder,path):
         boxes.append(b)
         vertices.append(np.asarray([v.toTuple() for v in s.Vertices()]) if r["shape"][0]=="prism"
                         else np.array(np.meshgrid(*np.array(b).T)).reshape(3,-1).T)
-        normals.append(planes(r))
+        axes = planes(r)
+        if "end_planes" in r:
+            axes = np.vstack((axes,[n for _,n in r["end_planes"]]))
+        normals.append(axes)
         if not r["group"].startswith(("10","11")):
             mass=vol*r["rho_t_mm3"]*1000
             item={k:v for k,v in r.items() if k not in ("box","shape","volume")}
@@ -179,6 +214,43 @@ def inspect(folder,path):
          step_sha256=index["step"],parts_sha256=index["input"])
     print("done",len(internal),len(external),gap,barrier,flush=True)
     contact_audit(folder,shapes)
+    if (folder/"walk.json").is_file():
+        static_access(folder,rows,shapes,low,high)
+
+
+def static_access(folder,rows,shapes,lo,hi):
+    """Sweep the real route and full-yaw turn boxes against imported solids."""
+    data = json.loads((folder/"walk.json").read_bytes())
+    depth,height,width = data["body"]
+    half = np.array([depth/2,0,width/2])
+    yaw = np.array([1,0,1])*np.hypot(depth/2,width/2)
+    tol = data["tolerance"]
+    checks,hits,endpoints = 0,[],[]
+    route = data["route"]
+    for i,segment in enumerate(route):
+        p,q = np.asarray(segment["start"]),np.asarray(segment["end"])
+        check(not i or np.allclose(route[i-1]["end"],p),"discontinuous walking route")
+        radius = yaw if segment["turn"] else half
+        low = np.minimum(p,q)-radius-[tol,0,tol]
+        high = np.maximum(p,q)+radius+[tol,height+tol,tol]
+        candidates = np.flatnonzero((np.minimum(high,hi)-np.maximum(low,lo)).min(1)>1.e-6)
+        if not len(candidates):
+            continue
+        body = cq.Solid.makeBox(*(high-low),cq.Vector(*low))
+        for j in candidates:
+            vol = common(body,shapes[j])
+            checks += 1
+            if vol>0.:
+                hits.append([i,rows[j]["id"],rows[j]["kind"],vol])
+    for p,kind in ((route[0]["start"],"P16 grate cross"),(route[-1]["end"],"landing grate cross")):
+        centers = [(lo[j,0]+hi[j,0])/2 for j,row in enumerate(rows) if row["kind"]==kind
+                   and abs(hi[j,1]-p[1])<1.e-5 and lo[j,2]<p[2]-100 and hi[j,2]>p[2]+100
+                   and abs((lo[j,0]+hi[j,0])/2-p[0])<depth/2]
+        endpoints.append(bool(len(centers)>=2 and min(centers)<p[0]<max(centers)))
+    save(folder/"access.json",segments=len(route),common_tests=checks,hits=hits,
+         endpoint_checks=endpoints,walk_sha256=sha(folder/"walk.json"),
+         step=json.loads((folder/"index.json").read_bytes())["step"])
+    check(all(endpoints) and not hits,"static access failure")
 
 
 def main():
@@ -200,12 +272,7 @@ def contact_audit(folder,existing=None):
     shapes=(existing or cq.importers.importStep(str(path)).solids().vals())[:n]
     lo,hi=np.array([box(s) for s in shapes]).transpose(1,0,2)
     vertices=[np.array([v.toTuple() for v in s.Vertices()]) for s in shapes]
-    boxes=[r["shape"][0]=="block" and not (r.get("bores") or r.get("vertical_bores")) for r in rows]
     def touches(i,j):
-        # An imported vertex on a solid rectangular block proves adjacency.
-        for a,b in ((i,j),(j,i)):
-            if boxes[a] and np.any(np.all((vertices[b]>=lo[a]-1e-6)&(vertices[b]<=hi[a]+1e-6),axis=1)):
-                return True
         d=BRepExtrema_DistShapeShape(shapes[i].wrapped,shapes[j].wrapped)
         check(d.IsDone(),"contact check")
         return d.Value()<1.e-4

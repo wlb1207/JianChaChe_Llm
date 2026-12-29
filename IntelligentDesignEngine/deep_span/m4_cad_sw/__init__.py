@@ -8,7 +8,7 @@ Hard invariants:
 - ``engineering_release`` is permanently ``False`` across all schemas/audits.
 - All default and validated CAD/export/tmp paths live off ``C:`` drive
   (defaulting to ``E:\\SolidWorks_CAD_Workspace\\{models,exports,tmp}``).
-- Units are strictly locked to ``MMGS`` (``mm``, ``deg``, ``kg``).
+- Native units are ``MMGS``. Mass comparisons use the SI API in kg.
 - Importing this package NEVER instantiates COM or launches SOLIDWORKS.
 """
 
@@ -20,12 +20,6 @@ from .com_driver import (
     SolidWorks2018ComBackend,
     SolidWorksBackend,
     build_and_audit_assembly,
-)
-from .compiler import (
-    PreflightError,
-    build_sw_plan,
-    compile_level3_graph_to_sw_ir,
-    serialize_manifest,
 )
 from .schema import (
     DEFAULT_EXPORTS_DIR,
@@ -47,6 +41,15 @@ from .schema import (
     is_raw_sw_dimension_name,
     require_non_c_drive_path,
 )
+
+
+def __getattr__(name: str):
+    """Keep numpy, scipy and graph imports out of the isolated COM worker."""
+    if name in {"PreflightError", "build_sw_plan", "compile_level3_graph_to_sw_ir", "serialize_manifest"}:
+        from . import compiler
+        return getattr(compiler, name)
+    raise AttributeError(name)
+
 
 __all__ = [
     "DEFAULT_EXPORTS_DIR",

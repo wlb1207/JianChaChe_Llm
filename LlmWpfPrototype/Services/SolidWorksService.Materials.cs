@@ -91,7 +91,7 @@ public sealed partial class SolidWorksService
             }
 
             // 2.5 Register the material database directory in SolidWorks Material Databases search path
-            //     so SolidWorks 2018+ loads Sanliu_GB_Materials.sldmat immediately in the current session.
+            //     so SolidWorks 2018+ loads Bridge_GB_Materials.sldmat immediately in the current session.
             EnsureMaterialDatabaseFolderRegistered(_swApp!, Path.GetDirectoryName(materialDbPath)!, logWriter);
 
             // 3. Scan all active assembly components once (resolving any lightweight sub-assemblies first)
@@ -254,7 +254,7 @@ public sealed partial class SolidWorksService
                         var alreadyAssignedExact =
                             string.Equals(itemResult.PreviousMaterial, classification.MaterialSpec.Code, StringComparison.OrdinalIgnoreCase) &&
                             !string.IsNullOrWhiteSpace(prevDb) &&
-                            prevDb.Contains("Sanliu_GB_Materials", StringComparison.OrdinalIgnoreCase);
+                            prevDb.Contains(Path.GetFileNameWithoutExtension(SolidWorksMaterialLibraryBuilder.DatabaseFileName), StringComparison.OrdinalIgnoreCase);
 
                         if (alreadyAssignedExact)
                         {
@@ -262,7 +262,7 @@ public sealed partial class SolidWorksService
                         }
                         else
                         {
-                            // Apply custom GB/AI material from Sanliu_GB_Materials.sldmat
+                            // Apply custom GB/AI material from Bridge_GB_Materials.sldmat
                             partDoc.SetMaterialPropertyName2(targetConfig, materialDbPath, classification.MaterialSpec.Code);
                             string verifyDb = string.Empty;
                             var appliedName = partDoc.GetMaterialPropertyName2(targetConfig, out verifyDb) ?? string.Empty;
@@ -442,7 +442,7 @@ public sealed partial class SolidWorksService
                 .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Where(e =>
                 {
-                    // Prune stale deleted temp/project _sanliu_materials folders so SW search path stays clean
+                    // Prune stale deleted temp/project _bridge_materials folders so SW search path stays clean
                     if (e.EndsWith(SolidWorksMaterialLibraryBuilder.SubFolderName, StringComparison.OrdinalIgnoreCase) &&
                         !Directory.Exists(e))
                     {

@@ -23,7 +23,7 @@ public static partial class DesignReportWordExporter
     {
         try
         {
-            var path = Path.Combine(Path.GetTempPath(), $"jc_sections_{Guid.NewGuid():N}.png");
+            var path = Path.Combine(AppPaths.TempDirectory, $"jc_sections_{Guid.NewGuid():N}.png");
             ctx.TempFilesToCleanup.Add(path);
 
             const int Wpx = 1680, Hpx = 960;
@@ -213,7 +213,7 @@ public static partial class DesignReportWordExporter
     {
         try
         {
-            var path = Path.Combine(Path.GetTempPath(), $"jc_load_qm_{Guid.NewGuid():N}.png");
+            var path = Path.Combine(AppPaths.TempDirectory, $"jc_load_qm_{Guid.NewGuid():N}.png");
             ctx.TempFilesToCleanup.Add(path);
 
             const int Wpx = 1680, Hpx = 1100;
@@ -425,7 +425,7 @@ public static partial class DesignReportWordExporter
         if (sourcePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return sourcePath;
         try
         {
-            var outPath = Path.Combine(Path.GetTempPath(), $"jc_cad_iso_{Guid.NewGuid():N}.png");
+            var outPath = Path.Combine(AppPaths.TempDirectory, $"jc_cad_iso_{Guid.NewGuid():N}.png");
             ctx.TempFilesToCleanup.Add(outPath);
             using var img = System.Drawing.Image.FromFile(sourcePath);
             img.Save(outPath, ImageFormat.Png);
@@ -444,7 +444,7 @@ public static partial class DesignReportWordExporter
     {
         try
         {
-            var path = Path.Combine(Path.GetTempPath(), $"jc_cs_envelope_{Guid.NewGuid():N}.png");
+            var path = Path.Combine(AppPaths.TempDirectory, $"jc_cs_envelope_{Guid.NewGuid():N}.png");
             ctx.TempFilesToCleanup.Add(path);
 
             var bridgeInp = new BridgeCrossSectionInput(

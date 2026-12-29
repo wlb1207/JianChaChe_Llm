@@ -1,0 +1,22 @@
+{
+  "schema": "M2-IMAGE-REVIEW-1",
+  "kind": "drawing",
+  "engineering_release": false,
+  "image": {
+    "name": "ga_final.png",
+    "sha256": "62001e4d2a921dd021237f6343e4fa9c57914b4e1bae7b9cfecb4164a1b75c1f",
+    "format": "PNG",
+    "width_px": 1640,
+    "height_px": 1100,
+    "bytes": 212644
+  },
+  "offline_check": {
+    "decoded": true,
+    "issues": [],
+    "channel_stddev_max": 38.0442,
+    "status": "PASS",
+    "scope": "image_readability_only"
+  },
+  "engineering_verdict": "NOT_ASSESSED",
+  "live_vlm": null
+}

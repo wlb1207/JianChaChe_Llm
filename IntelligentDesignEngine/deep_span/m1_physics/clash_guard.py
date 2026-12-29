@@ -1,9 +1,8 @@
-﻿"""Fast deterministic 3-D clash screening for T1.
+﻿"""Fast deterministic clash screening on the physical stock.
 
-The guard uses oriented boxes for broad and exact separating-axis rejection,
-then exact axis-aligned block overlap where the shop primitive permits it.  It
-keeps flush weld contact at zero penetration and reports volumetric clashes
-with the two part IDs and their original kinds.
+A sweep rejects separated stock bounds. Planar solids use the real end
+half-spaces and hollow walls. An unresolved curved pair is conservatively
+flagged for independent solid-model verification.
 """
 from __future__ import annotations
 
@@ -11,6 +10,7 @@ from dataclasses import replace
 import math
 import numpy as np
 from scipy.spatial import ConvexHull
+from ..mfg.mfg_assembly import prism_caps
 
 
 EPS = 1.0e-7
@@ -20,122 +20,15 @@ def _as_array(x):
     return np.asarray(x, dtype=float)
 
 
-def _obb(part):
-    typ, first, direction, *extra = part["shape"]
-    if typ == "block":
-        lo = _as_array(first)
-        size = _as_array(direction)
-        return (lo + size / 2, np.eye(3), np.abs(size) / 2,
-                "aabb", float(np.prod(np.abs(size))))
-    if typ == "round":
-        a = _as_array(first)
-        d = _as_array(direction)
-        length = np.linalg.norm(d)
-        axis = d / length
-        basis = np.eye(3)[np.argmin(np.abs(np.eye(3) @ axis))]
-        u = basis - axis * np.dot(basis, axis)
-        u /= np.linalg.norm(u)
-        v = np.cross(axis, u)
-        r = float(extra[0])
-        return (a + d / 2, np.column_stack((u, v, axis)),
-                np.array([r, r, length / 2]), "cylinder", math.pi * r * r * length)
-    pts = _as_array(first)
-    d = _as_array(direction)
-    centre = pts.mean(axis=0) + d / 2
-    e0 = pts[1] - pts[0]
-    e1 = (pts[3] if len(pts) > 3 else pts[2]) - pts[0]
-    e2 = d
-    axes = []
-    half = []
-    for e in (e0, e1, e2):
-        length = np.linalg.norm(e)
-        if length <= EPS:
-            continue
-        axes.append(e / length)
-        half.append(length / 2)
-    while len(axes) < 3:
-        q = np.eye(3)[len(axes)]
-        if axes:
-            q -= sum(np.dot(q, a) * a for a in axes)
-        q /= np.linalg.norm(q)
-        axes.append(q)
-        half.append(0.)
-    vol = 0.0
-    # The shop prism has a rectangular outer face.  This volume is exact for
-    # all generated RHS parts.  Hollow inner faces are accounted for when the
-    # part supplies them.
-    area = np.linalg.norm(e0) * np.linalg.norm(e1)
-    vol = area * np.linalg.norm(d)
-    if extra and extra[0]:
-        inner = _as_array(extra[0][0] if np.asarray(extra[0]).ndim == 3 else extra[0])
-        ie0 = inner[1] - inner[0]
-        ie1 = inner[3] - inner[0]
-        vol -= np.linalg.norm(ie0) * np.linalg.norm(ie1) * np.linalg.norm(d)
-    return centre, np.column_stack(axes), np.asarray(half), "obb", float(max(0., vol))
-
-
-def _sat(a, b, eps=EPS):
-    ca, Aa, ea, _, _ = a
-    cb, Ab, eb, _, _ = b
-    R = Aa.T @ Ab
-    t = Aa.T @ (cb - ca)
-    absR = np.abs(R) + 1.0e-12
-    min_overlap = math.inf
-    for i in range(3):
-        ra = ea[i]
-        rb = float(eb @ absR[i, :])
-        gap = abs(t[i]) - (ra + rb)
-        if gap >= -eps:
-            return False, 0.0
-        min_overlap = min(min_overlap, -gap)
-    for j in range(3):
-        ra = float(ea @ absR[:, j])
-        rb = eb[j]
-        gap = abs(t @ R[:, j]) - (ra + rb)
-        if gap >= -eps:
-            return False, 0.0
-        min_overlap = min(min_overlap, -gap)
-    for i in range(3):
-        for j in range(3):
-            axis = np.cross(Aa[:, i], Ab[:, j])
-            norm = np.linalg.norm(axis)
-            if norm < 1.0e-10:
-                continue
-            axis /= norm
-            ra = float(ea @ np.abs(Aa.T @ axis))
-            rb = float(eb @ np.abs(Ab.T @ axis))
-            gap = abs(np.dot(cb - ca, axis)) - (ra + rb)
-            if gap >= -eps:
-                return False, 0.0
-            min_overlap = min(min_overlap, -gap)
-    return True, max(0.0, min_overlap)
-
-
 def _convex_separate(pa, pb, eps=EPS):
-    """Face-plane rejection for the shop's convex prism primitive."""
-    if pa["shape"][0] != "prism" or pb["shape"][0] != "prism":
+    """Conservative projection reject, including non-orthogonal miters."""
+    if any(p["shape"][0] not in ("prism","block") for p in (pa,pb)):
         return False
-    axes = []
-    for part in (pa, pb):
-        pts = _as_array(part["shape"][1])
-        d = _as_array(part["shape"][2])
-        edges = np.roll(pts, 1, axis=0) - pts
-        normals = [np.cross(edges[0], edges[1])]
-        normals.extend(np.cross(edge, d) for edge in edges)
-        for normal in normals:
-            length = np.linalg.norm(normal)
-            if length > EPS:
-                axes.append(normal / length)
-    points = []
-    for part in (pa, pb):
-        pts = _as_array(part["shape"][1])
-        points.append(np.vstack((pts, pts + _as_array(part["shape"][2]))))
-    for axis in axes:
-        a = points[0] @ axis
-        b = points[1] @ axis
-        if a.max() <= b.min() + eps or b.max() <= a.min() + eps:
-            return True
-    return False
+    va,ha = _convex_data(pa)
+    vb,hb = _convex_data(pb)
+    axes = np.array([n for n,_ in ha+hb]).T
+    a,b = va@axes,vb@axes
+    return bool(np.any(a.max(0)<=b.min(0)+eps) or np.any(b.max(0)<=a.min(0)+eps))
 
 
 def _aabb_overlap(pa, pb):
@@ -154,32 +47,23 @@ def _aabb_bounds(part):
     if typ == "round":
         a = _as_array(first)
         d = _as_array(direction)
-        r = float(extra[0])
+        r = float(extra[0])*np.sqrt(np.maximum(0.,1.-(d/np.linalg.norm(d))**2))
         return np.minimum(a, a + d) - r, np.maximum(a, a + d) + r
-    pts = _as_array(first)
-    d = _as_array(direction)
-    allp = np.vstack((pts, pts + d))
+    allp = np.vstack(prism_caps(part))
     return allp.min(axis=0), allp.max(axis=0)
 
 
-def _candidate_pairs(rows, indices, cell_size=1000.0):
-    """Broad-phase pair list using a deterministic 3-D uniform grid."""
-    buckets = {}
-    for i in indices:
-        lo, hi = _aabb_bounds(rows[i])
-        start = np.floor(lo / cell_size).astype(int)
-        stop = np.floor((hi - EPS) / cell_size).astype(int)
-        for x in range(int(start[0]), int(stop[0]) + 1):
-            for y in range(int(start[1]), int(stop[1]) + 1):
-                for z in range(int(start[2]), int(stop[2]) + 1):
-                    buckets.setdefault((x, y, z), []).append(i)
-    pairs = set()
-    for values in buckets.values():
-        values = sorted(set(values))
-        for pos, i in enumerate(values):
-            for j in values[pos + 1:]:
-                pairs.add((i, j) if i < j else (j, i))
-    return sorted(pairs)
+def _candidate_pairs(rows, indices, eps=EPS):
+    """Sweep in X and reject separated intervals before any 3-D operations."""
+    if not indices:
+        return
+    low,high=np.array([_aabb_bounds(rows[i]) for i in indices]).transpose(1,0,2)
+    order=np.argsort(low[:,0],kind="stable")
+    for k,i in enumerate(order):
+        j=order[k+1:np.searchsorted(low[order,0],high[i,0]-eps)]
+        overlap=np.minimum(high[i],high[j])-np.maximum(low[i],low[j])
+        for other in j[(overlap>eps).all(1)]:
+            yield tuple(sorted((indices[i],indices[other])))
 
 
 def _convex_data(part):
@@ -194,13 +78,18 @@ def _convex_data(part):
                (0,2,6,4),(1,5,7,3))
     elif typ == "prism":
         base=_as_array(first); d=_as_array(direction)
-        vertices=np.vstack((base,base+d))
+        vertices=np.vstack(prism_caps(part))
         n=len(base); faces=(tuple(range(n)),tuple(range(n,2*n)))+tuple(
             (i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
     else:
         return None
     centre=vertices.mean(axis=0); halfspaces=[]
-    for face in faces:
+    for index,face in enumerate(faces):
+        if index<2 and "end_planes" in part:
+            anchor,n=part["end_planes"][index]
+            normal=_as_array(n)/np.linalg.norm(n)
+            halfspaces.append((normal,float(normal@anchor)))
+            continue
         p=vertices[list(face)]
         normal=np.cross(p[1]-p[0],p[2]-p[0]); length=np.linalg.norm(normal)
         if length<=EPS: continue
@@ -247,6 +136,12 @@ def _triangulate_polygon(points):
     return triangles
 
 
+def _is_convex(base):
+    edges=np.roll(base,-1,axis=0)-base
+    cross=np.cross(edges,np.roll(edges,-1,axis=0))
+    return (cross@cross.sum(0)>=-EPS).all()
+
+
 def _convex_intersection_volume(pa, pb):
     # A shop sheet may have a concave outline.  Decompose each prism into
     # disjoint triangular prisms before intersecting, preserving zero-volume
@@ -255,7 +150,13 @@ def _convex_intersection_volume(pa, pb):
     for holder,part in ((components_a,pa),(components_b,pb)):
         if part['shape'][0]=='prism':
             base=_as_array(part['shape'][1])
-            if len(base)>3:
+            holes=part["shape"][3]
+            if len(holes)==1 and len(base)==len(holes[0])==4:
+                # Use the physical four walls, including the inside planes.
+                inner=_as_array(holes[0])
+                holder[:]=[dict(part,shape=["prism",[base[i-1],base[i],inner[i],inner[i-1]],
+                                             part["shape"][2],[]]) for i in range(4)]
+            elif len(base)>3 and (len(base)>4 or not _is_convex(base)):
                 holder[:]=[dict(part,shape=['prism',tri.tolist(),part['shape'][2],[]])
                            for tri in _triangulate_polygon(base)]
     if len(components_a)>1 or len(components_b)>1:
@@ -268,32 +169,6 @@ def _convex_intersection_volume(pa, pb):
     points=[]
     points.extend(p for p in va if _inside(p,hb))
     points.extend(p for p in vb if _inside(p,ha))
-    def edges(vertices,faces):
-        out=set()
-        for face in faces:
-            for i,j in zip(face,face[1:]+face[:1]):
-                out.add(tuple(sorted((i,j))))
-        return out
-    # Face order is reconstructed from the same primitive vertices.
-    da=_convex_data(pa); db=_convex_data(pb)
-    def face_edges(data):
-        verts,hs=data
-        if pa is None: return ()
-        return ()
-    # All rectangular primitive edges can be obtained from pairs of vertices
-    # that share two of the three local box/prism coordinates.  Testing every
-    # pair keeps this independent of part-kind exemptions.
-    def all_edges(vertices):
-        result=[]
-        for i in range(len(vertices)):
-            for j in range(i+1,len(vertices)):
-                d=np.linalg.norm(vertices[i]-vertices[j])
-                if d<=EPS: continue
-                # An edge is a shortest segment between two vertices on one
-                # primitive face.  The explicit face lists below are small,
-                # so the face membership test is exact.
-                result.append((vertices[i],vertices[j]))
-        return result
     def boundary_edges(data):
         verts,_=data
         typ, first, direction, *_ = pa["shape"] if data is aa else pb["shape"]
@@ -320,8 +195,12 @@ def _convex_intersection_volume(pa, pb):
     if len(points)<4: return 0.0
     unique=np.unique(np.round(np.asarray(points),9),axis=0)
     if len(unique)<4: return 0.0
-    try: return float(ConvexHull(unique).volume)
-    except Exception: return 0.0
+    # An edge or a coplanar patch has no common volume. A failure of the
+    # hull computation on a true 3-D intersection must never count as clear.
+    local = unique-unique[0]
+    if np.linalg.matrix_rank(local,tol=1.e-8)<3:
+        return 0.
+    return float(ConvexHull(local).volume)
 
 
 def _pair_volume(pa, pb, depth):
@@ -338,8 +217,9 @@ def _pair_volume(pa, pb, depth):
         return a,d/L,L,float(part['shape'][3]),float(part['shape'][4] if len(part['shape'])>4 else 0.)
     ra,rb=round_spec(pa),round_spec(pb)
     if ra and rb and np.linalg.norm(np.cross(ra[1],rb[1]))<1.e-8:
-        axis=ra[1]; qa=ra[0]@axis; qb=rb[0]@axis
-        lo=max(qa,qb); hi=min(qa+ra[2],qb+rb[2])
+        axis=ra[1]
+        qa,qb=[sorted((r[0]@axis,(r[0]+r[1]*r[2])@axis)) for r in (ra,rb)]
+        lo=max(qa[0],qb[0]); hi=min(qa[1],qb[1])
         if hi<=lo: return 0.0
         centre_delta=(rb[0]-ra[0])-axis*((rb[0]-ra[0])@axis)
         if np.linalg.norm(centre_delta)<=1.e-7:
@@ -349,15 +229,28 @@ def _pair_volume(pa, pb, depth):
         ro=round_spec(other)
         if not ro: continue
         axis=ro[1]
-        if pipe['shape'][0]=='block':
-            for bore in list(pipe.get('vertical_bores',()) or ())+list(pipe.get('bores',()) or ()):
-                centre=np.asarray(bore[:3],float); bd=np.asarray(bore[3:4],float)
-                if len(bore)>=5:
-                    bdir=np.array((0.,1.,0.)) if bore in pipe.get('vertical_bores',()) else np.array((1.,0.,0.))
-                    if np.linalg.norm(np.cross(axis,bdir))<1.e-8:
-                        radial=np.linalg.norm((ro[0]-centre)-axis*((ro[0]-centre)@axis))
-                        if radial+ro[3]<=float(bore[4])+1.e-7:
-                            return 0.0
+        if pipe['shape'][0] in ('block','prism'):
+            vertices, faces = _convex_data(pipe)
+            for normal,_ in faces:
+                ext = ro[3]*math.sqrt(max(0.,1.-(axis@normal)**2))
+                ends = sorted([ro[0]@normal,(ro[0]+ro[2]*axis)@normal])
+                if ends[0]-ext >= max(vertices@normal)-EPS or ends[1]+ext <= min(vertices@normal)+EPS:
+                    return 0.
+            for axis_id,key in enumerate(("bores","vertical_bores")):
+                for bore in pipe.get(key,()):
+                    centre=np.asarray(bore[:3],float)
+                    bdir=np.eye(3)[axis_id]
+                    if np.linalg.norm(np.cross(axis,bdir))>EPS:
+                        continue
+                    delta=ro[0]-centre
+                    radial=np.linalg.norm(delta-axis*(delta@axis))
+                    lo,hi=_aabb_bounds(pipe)
+                    if (radial+ro[3]<=float(bore[4])+EPS and
+                        centre[axis_id]<=lo[axis_id]+EPS and
+                        centre[axis_id]+bore[3]>=hi[axis_id]-EPS):
+                        return 0.0
+    if _convex_separate(pa,pb):
+        return 0.
     exact=_convex_intersection_volume(pa,pb)
     if exact is not None:
         return exact
@@ -367,46 +260,31 @@ def _pair_volume(pa, pb, depth):
 
 def check(parts, bridge=None, obstacles=(), eps=EPS):
     """Return a serialisable L2 report for vehicle and bridge envelopes."""
-    rows = list(parts or ())
+    rows = [p if "shape" in p else dict(p,shape=p["cut_geometry"])
+            for p in (parts or ())]
     entries = []
     internal = 0.0
     active = [i for i, p in enumerate(rows)
               if not p.get("group", "").startswith(("10", "11"))]
-    for i, j in _candidate_pairs(rows, active):
-        a, b = rows[i], rows[j]
-        oa = _obb(a)
-        if np.any(_aabb_overlap(a, b) <= eps):
+    refs = list(obstacles or ()) + list(_bridge_parts(bridge) if bridge else ())
+    if not refs:
+        refs = [p for p in rows if p.get("group","").startswith("11")]
+    candidates = [rows[i] for i in active]+refs
+    for i,j in _candidate_pairs(candidates,list(range(len(candidates))),eps):
+        if i>=len(active):
             continue
-        # A pair already declared as a face-only weld is allowed to touch.
-        hit, depth = _sat(oa, _obb(b), eps)
-        if not hit:
-            continue
-        if _convex_separate(a, b, eps):
-            continue
-        volume = _pair_volume(a, b, depth)
+        a,b=candidates[i],candidates[j]
+        volume = _pair_volume(a,b,0.)
         if volume <= eps:
             continue
-        internal += volume
-        entries.append(dict(scope="internal", first=a.get("id"),
-                            second=b.get("id"), first_kind=a.get("kind"),
-                            second_kind=b.get("kind"), volume_mm3=volume,
-                            penetration_mm=depth))
-    for a in rows:
-        if a.get("group", "").startswith("10"):
-            continue
-        for b in tuple(obstacles or ()) + tuple(_bridge_parts(bridge) if bridge else ()):
-            hit, depth = _sat(_obb(a), _obb(b), eps)
-            if hit:
-                volume = _pair_volume(a, b, depth)
-                if volume > eps:
-                    entries.append(dict(scope="bridge", first=a.get("id"),
-                                        second=b.get("id"),
-                                        first_kind=a.get("kind"),
-                                        second_kind=b.get("kind"),
-                                        volume_mm3=volume,
-                                        penetration_mm=depth))
+        scope="internal" if j<len(active) else "bridge"
+        if scope=="internal":
+            internal += volume
+        entries.append(dict(scope=scope,first=a.get("id"),second=b.get("id"),
+                            first_kind=a.get("kind"),second_kind=b.get("kind"),
+                            volume_mm3=volume,penetration_mm=float(min(_aabb_overlap(a,b)))))
     bridge_volume = float(sum(x["volume_mm3"] for x in entries if x["scope"] == "bridge"))
-    return dict(engineering_release=False, algorithm="OBB-SAT+exact-shop-overlap",
+    return dict(engineering_release=False, algorithm="sweep+trimmed-halfspaces",
                 internal_mm3=float(internal), bridge_mm3=bridge_volume,
                 clash_count=len(entries), clashes=entries,
                 intentional_contact_pairs=0,
@@ -421,7 +299,6 @@ def _bridge_parts(bridge):
 
 def f06_proof():
     """Audit the actual fabricated F06 vehicle before and after the tower fix."""
-    from dataclasses import replace
     from .graph_dsl import level3_fleet, fabricate, cad
     import json
     spec=next(x for x in level3_fleet() if x.name=='M1_L3_F06_ZERO_CLASH')

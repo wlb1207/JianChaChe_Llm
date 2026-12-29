@@ -12,6 +12,54 @@ GROUPS = ("01_Main_Chords","02_Webs_and_Lower_Bracing","03_Portal_and_Bogies",
 TRUSS = (-650,650)
 
 
+def prism_caps(row, loop=None):
+    """Intersect every extrusion generator with the two outward end planes."""
+    kind, base, vector, _ = row["shape"]
+    require(kind == "prism", "prism required")
+    p = np.asarray(base if loop is None else loop, float)
+    d = np.asarray(vector, float)
+    if "end_planes" not in row:
+        return p, p+d
+    planes = row["end_planes"]
+    require(len(planes) == 2, "two independent end planes required")
+    ends = []
+    for sign, (anchor, normal) in zip((-1, 1), planes):
+        n = np.asarray(normal, float)
+        den = n @ d
+        require(sign*den > 1e-8 and np.isfinite(den), "parallel or inward end plane")
+        ends.append(p + (((np.asarray(anchor)-p) @ n)/den)[:, None]*d)
+    require(((ends[1]-ends[0]) @ d > 0).all(), "crossing end cuts")
+    return tuple(ends)
+
+
+def trim_prism(row, planes):
+    """Store a true stock section, the cut centreline and both world-space planes.
+
+    A section normal to the axis need not itself be one of the two cut faces.
+    The raw profile stays usable for section dimensions and wall recognition.
+    """
+    require(len(planes) == 2, "two end cuts")
+    normalized = []
+    for point, normal in planes:
+        n = np.asarray(normal, float)
+        length = np.linalg.norm(n)
+        require(length > 1e-10 and np.isfinite(length) and np.isfinite(point).all(),
+                "invalid cut plane")
+        normalized.append([np.asarray(point, float).tolist(), (n/length).tolist()])
+    row["end_planes"] = normalized
+    first, last = prism_caps(row)
+    a, b = first.mean(0), last.mean(0)
+    _, base, _, holes = row["shape"]
+    offset = a-np.mean(base, 0)
+    row["shape"] = ["prism", (np.asarray(base)+offset).tolist(), (b-a).tolist(),
+                    [(np.asarray(h)+offset).tolist() for h in holes]]
+    row["length_mm"] = float(np.linalg.norm(b-a))
+    direction = (b-a)/row["length_mm"]
+    for label, (point, n) in zip(("a", "b"), normalized):
+        row["angle_"+label+"_deg"] = math.degrees(math.acos(min(1., abs(direction @ n))))
+    return row
+
+
 class Shop:
     def __init__(self):
         self.parts=[]
@@ -36,9 +84,10 @@ class Shop:
         return self.part(g,k,["round",a,d,r,inside],np.linalg.norm(d),
                          f"OD{2*r:g} ID{2*inside:g}",**kw)
 
-    def sweep(self,g,k,a,d,u,v,profile="RHS",t=4,**kw):
+    def sweep(self,g,k,a,d,u,v,profile="RHS",t=4,*,end_planes=None,**kw):
         a,d,u,v=[np.array(i,dtype=float) for i in (a,d,u,v)]
         length=np.linalg.norm(d)
+        require(np.isfinite(length) and length>1.e-8,k+" invalid sweep")
         n=d/length
         w,h=[np.linalg.norm(np.cross(i,n)) for i in (u,v)]
         require(w>0 and h>0,k)
@@ -53,7 +102,7 @@ class Shop:
             return [a-p-q,a+p-q,a+p+q,a-p+q]
         outer,inner = ring(0),[]
         if profile in ("RHS","BOX"):
-            require(2*t<min(w,h),k)
+            require(0<2*t<min(w,h),k+" invalid wall")
             inner=[ring(t)]
         if profile=="I":
             pts=[(-.5,-.5),(.5,-.5),(.5,-.5+t/h),(t/2/w,-.5+t/h),(t/2/w,.5-t/h),
@@ -61,14 +110,15 @@ class Shop:
                  (-t/2/w,-.5+t/h),(-.5,-.5+t/h)]
             outer=[a+i*u+j*v for i,j in pts]
         if profile=="CHS":
-            require(abs(w-h)<.001 and angle<.001,"square cut CHS")
+            require(end_planes is None and abs(w-h)<.001 and angle<.001,"square cut CHS")
             return self.rod(g,k,a,d,w/2,w/2-t,**kw)
         if profile=="BOX":
             for station in np.arange(750,length-10,1500):
                 self.part(1,"internal diaphragm",["prism",np.array(inner[0])+station*n,n*8,[]],
                           max(w,h)-2*t,"PL8 diaphragm")
-        return self.part(g,k,["prism",outer,d,inner],length,
+        row = self.part(g,k,["prism",outer,d,inner],length,
                          f"{profile} {w:g}x{h:g}"+(f"x{t}" if profile!="flat" else ""),angle,**kw)
+        return trim_prism(row, end_planes) if end_planes is not None else row
 
     def bar(self,g,k,x,y,X,Y,z,h,b,t=0):
         slope=(Y-y)/(X-x)
@@ -417,72 +467,176 @@ def tower(shop,side,vh):
         return shop.upright(7,k,X(u),v,z,length,b,b,vh.tower_post[2] if b>40 else 3)
     def panel(k,u,U,z,Z,v):
         grate(shop,7,k,min(X(u),X(U)),max(X(u),X(U)),v,z,Z)
-    for z in TRUSS:
-        shop.bar(7,"base sill",X(0),y-vh.sub_depth,X(w),y-vh.sub_depth,z,100,80,5)
-        for u in (40,w-40):
-            pole("tower post",u,y-vh.sub_depth+50,z,h+vh.sub_depth-90,80)
-        for j in range(n):
-            bottom=y+j*h/n
-            top=y+(j+1)*h/n-(40 if j==n-1 else 0)
-            shop.bar(7,"ring rail",X(80),top-30,X(w-80),top-30,z,60,60,4)
-            # Outside and inside brace faces have distinct Z offsets.
-            for face in (-1,1):
-                a,b=(80,w-80) if face>0 else (w-80,80)
-                dh=top-60-bottom
-                proj=50
-                for _ in range(16):
-                    proj=40*math.hypot(dh-proj,b-a)/abs(b-a)
-                shop.bar(7,"tier diagonal",X(a),bottom+proj/2,X(b),top-60-proj/2,
-                         z+20*face,proj,40,3)
-        shop.bar(7,"landing rail",X(80),y-70,X(w-80),y-70,z,60,60,4)
-    for u in (40,w-40):
-        cross("base tie",u,y-vh.sub_depth,-610,610,60,60)
+    seated = bool(side.get("flange_seat"))
+    if seated:
+        # The sill top and every transverse bearer share the grating datum.
+        # Only the closed end shoe descends locally to receive the ramp flange.
+        drop = side["sill_drop_mm"]
+        def frame(row, a, b):
+            row["fea_axis"] = [[float(X(u)),float(v),float(z0)] for u,v,z0 in (a,b)]
+            return row
+        for z in TRUSS:
+            frame(shop.bar(7,"base sill",X(8),y-90,X(w-8),y-90,z,100,80,5),
+                  (8,y-90,z),(w-8,y-90,z))
+            for u in (0,w-8):
+                plate("sill end cap",u,y-140,z-40,8,100,80)
+            bottom = y-drop-120
+            frame(pole("sill end shoe",60,bottom,z,y-140-bottom,80),
+                  (60,side["lower_joint_y"],z),(60,y-90,z))
+            plate("shoe end cap",20,bottom-10,z-40,80,10,80)
+            shop.sheet(7,"sill knee",[(X(100),bottom),(X(100),y-140),
+                       (X(360),y-140)],z-5,10)
+            for u in (60,w-40):
+                frame(pole("tower post",u,y-40,z,h+32,80),
+                      (u,y-90,z),(u,H-70,z))
+                plate("P16 cap",u-40,H-8,z-40,80,8,80)
+            for j in range(n):
+                bot = y+j*h/n
+                top = y+(j+1)*h/n-(40 if j==n-1 else 0)
+                frame(shop.bar(7,"ring rail",X(100),top-30,X(w-80),top-30,z,60,60,4),
+                      (60,top-30,z),(w-40,top-30,z))
+                # Two 40 mm webs share an 80 mm post, with real 20 mm offsets.
+                for face in (-1,1):
+                    a,b = (100,w-80) if face>0 else (w-80,100)
+                    za = z+face*20
+                    v,V = bot+70,top-130
+                    slope = (V-v)/(b-a)
+                    row = shop.bar(7,"tier diagonal",X(a),v,X(b),V,za,
+                                   40*math.hypot(1,slope),40,3)
+                    r,t0 = a-40*face,b+40*face
+                    frame(row,(r,v+(r-a)*slope,za),(t0,V+(t0-b)*slope,za))
+                    row["post_offset_mm"] = face*20
+        for u in (30,500,1000,w-40):
+            tag = "base tie" if u in (30,w-40) else "landing bearer"
+            frame(cross(tag,u,y-90,-610,610,60,100),(u,y-90,-650),(u,y-90,650))
         for j in range(1,n+1):
-            if u==40 and j<n:
-                continue
-            if j*h/n<=1200 and j<n:
-                cross("ring tie",w-20,y+j*h/n-30,-570,570,40,60)
-                continue
-            cross("ring tie",u,y+j*h/n-(70 if j==n else 30),-610,610,60,60)
-    panel("landing grate",0,w,-610,610,y)
-    for u in (40,500,1000,1460):
-        cross("landing bearer",u,y-70,-610,610,60,60)
+            v = y+j*h/n-(70 if j==n else 30)
+            if j<n and side["clash_clear"] and min(abs(v-y-t) for t in (400,800,1200))<55:
+                v -= 110
+            for u in ((60,w-40) if j==n else (w-40,)):
+                frame(cross("ring tie",u,v,-610,610,60,60),(u,v,-650),(u,v,650))
+        panel("landing grate",0,w,-610,610,y)
+    else:
+        for z in TRUSS:
+            shop.bar(7,"base sill",X(0),y-vh.sub_depth,X(w),y-vh.sub_depth,z,100,80,5)
+            for u in (40,w-40):
+                pole("tower post",u,y-vh.sub_depth+50,z,h+vh.sub_depth-90,80)
+            for j in range(n):
+                bottom=y+j*h/n
+                top=y+(j+1)*h/n-(40 if j==n-1 else 0)
+                shop.bar(7,"ring rail",X(80),top-30,X(w-80),top-30,z,60,60,4)
+                # Outside and inside brace faces have distinct Z offsets.
+                for face in (-1,1):
+                    a,b=(80,w-80) if face>0 else (w-80,80)
+                    dh=top-60-bottom
+                    proj=50
+                    for _ in range(16):
+                        proj=40*math.hypot(dh-proj,b-a)/abs(b-a)
+                    shop.bar(7,"tier diagonal",X(a),bottom+proj/2,X(b),top-60-proj/2,
+                             z+20*face,proj,40,3)
+            shop.bar(7,"landing rail",X(80),y-70,X(w-80),y-70,z,60,60,4)
+        for u in (40,w-40):
+            cross("base tie",u,y-vh.sub_depth,-610,610,60,60)
+            for j in range(1,n+1):
+                if u==40 and j<n:
+                    continue
+                if j*h/n<=1200 and j<n:
+                    cross("ring tie",w-20,y+j*h/n-30,-570,570,40,60)
+                    continue
+                cross("ring tie",u,y+j*h/n-(70 if j==n else 30),-610,610,60,60)
+        panel("landing grate",0,w,-610,610,y)
+        for u in (40,500,1000,1460):
+            cross("landing bearer",u,y-70,-610,610,60,60)
     for u,U,z,Z in ((0,560,-610,610),(560,1400,-610,-425),(560,1400,425,610),
                     (1400,1500,-610,610)):
         panel("P16 grate",u,U,z,Z,H)
-    cross("hatch trim",530,H-70,-610,610,60,60)
+    if seated:
+        # Add a full grating crossbar below each transverse P16 kick plate.
+        for u in (60,w-40):
+            plate("P16 grate cross",u-4,H-6,-605,8,6,1210)
+    reach = 620 if seated else 610
+    trim = cross("hatch trim",530,H-70,-reach,reach,60,60)
+    if seated:
+        frame(trim,(530,H-70,-650),(530,H-70,650))
     for z in (-455,455):
-        shop.bar(7,"hatch trim",X(560),H-70,X(1430),H-70,z,60,60,4)
-    for level,k in ((y,"landing"),(H,"P16")):
+        trim = shop.bar(7,"hatch trim",X(560),H-70,X(1430),H-70,z,60,60,4)
+        if seated:
+            frame(trim,(530,H-70,z),(1460,H-70,z))
+    if seated:
+        # The tower posts are the terminal guard posts. The two waist rails
+        # continue directly to the rear return without a separate door post.
+        for sign in (-1,1):
+            for off in (400,800):
+                row = tube("landing rail",0,y+off,sign*540,w-60,30)
+                trim_prism(row,[((x,y+off,sign*540),-s*np.array(side["waist_miter"])),
+                                 ((X(w-60),y+off,sign*540),(s,0,0))])
+                cross("landing bracket",60,y+off,*sorted((sign*555,sign*610)),30,30)
+            tube("landing rail",20,y+1200,sign*555,w-80)
+            plate("landing toe",0,y,520 if sign>0 else -524,w-42,150,4)
+        for off in (400,800,1200):
+            cross("landing return",w-40,y+off,-610,610)
+        plate("landing toe",w-42,y,-610,4,150,1220)
+    for level,k in ([(H,"P16")] if seated else [(y,"landing"),(H,"P16")]):
+        front = 60 if seated else 20
+        rear = w-40 if seated else w-20
         for sign in (-1,1):
             z=sign*590
-            for u in (20,w-20):
-                pole(k+" post",u,level,z,1200)
+            for u in (front,rear):
+                if seated:
+                    plate("P16 post foot",u-20,level,z-20,40,8,40)
+                    post = pole(k+" post",u,level+8,z,1192)
+                    plate("P16 post cap",u-20,level+1200,z-20,40,6,40)
+                    frame(post,(u,level-70,z),(u,level+1200,z))
+                else:
+                    pole(k+" post",u,level,z,1200)
             for off in (600,1180):
-                tube(k+" rail",40,level+off,z,w-80)
-            plate(k+" toe",40,level,sign*600-2,w-80,150,4)
-        for u in ((20,1480) if k=="P16" else (1480,)):
+                bar = tube(k+" rail",front+20,level+off,z,rear-front-40)
+                if seated:
+                    frame(bar,(front,level+off,z),(rear,level+off,z))
+            plate(k+" toe",front+20,level,sign*600-2,rear-front-40,150,4)
+        for u in ((front,rear) if k=="P16" else (rear,)):
             for off in (600,1180):
-                cross(k+" return",u,level+off,-570,570)
+                ret = cross(k+" return",u,level+off,-570,570)
+                if seated:
+                    frame(ret,(u,level+off,-590),(u,level+off,590))
             plate(k+" toe",u-2,level,-570,4,150,1140)
     # Uprights rise through the clear deck aperture. Positive rear stand-off.
     for z in (-295,295):
-        pole("ladder stile",1190,y,z,h+1100)
-        plate("ladder foot",1160,y,z-35,10,60,70)
+        if seated:
+            pole("ladder stile",1190,y+10,z,h+1070)
+            plate("ladder foot",1150,y,z-40,80,10,80)
+            cross("ladder top tie",1190,H+1100,*sorted((np.sign(z)*275,np.sign(z)*430)))
+            plate("ladder tie cap",1170,H+1080,269 if z>0 else -275,40,40,6)
+        else:
+            pole("ladder stile",1190,y,z,h+1100)
+            plate("ladder foot",1160,y,z-35,10,60,70)
         plate("ladder fixing",1210,H-90,z-15,220,32,30)
     for j in range(1,math.ceil(h/300)):
         shop.rod(7,"ladder rung",(X(1190),y+j*300,-275),(0,0,550),12.5)
     for z in (-450,450):
         for u in (530,1410):
-            pole("hatch guard",u,H,z,1120)
+            if seated:
+                plate("hatch foot",450 if u==530 else 1380,H,z-20,
+                      110 if u==530 else 60,8,40)
+                pole("hatch guard",u,H+8,z,1112)
+                plate("hatch cap",u-20,H+1120,z-20,40,6,40)
+            else:
+                pole("hatch guard",u,H,z,1120)
         for off in (550,1100):
             tube("hatch rail",550,H+off,z,840)
     # Spring-return gate shown closed. The bar, pin, bush and latch are separate parts.
     cross("hatch safety bar",530,H+980,-395,426,30,30)
     shop.rod(7,"gate pin",(X(530),H+900,-413),(0,150,0),8,joint="hinge")
     shop.rod(7,"spring hinge",(X(530),H+950,-413),(0,60,0),17,8,joint="torsion spring")
-    plate("hinge leaf",518,H+951,-396,24,58,1,joint="hinge")
+    if seated:
+        plate("hinge leaf",515,H+951,-396,30,58,1,joint="hinge")
+    else:
+        plate("hinge leaf",518,H+951,-396,24,58,1,joint="hinge")
     plate("gate latch",515,H+962,426,30,36,4,joint="latch")
+    if seated:
+        for level in (H+900,H+1030):
+            lug = plate("gate bearing lug",514,level,-430,32,20,34,joint="hinge")
+            lug["vertical_bores"] = [(X(530),level-1,-413,22,8)]
     if h>2200:
         # FB 36 x 6 straps seat against five complete flat facets of each rolled hoop.
         angles=np.linspace(-math.pi/2,math.pi/2,22)

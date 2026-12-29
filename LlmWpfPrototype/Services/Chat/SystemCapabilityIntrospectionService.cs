@@ -157,7 +157,7 @@ public static class SystemCapabilityIntrospectionService
             AppendAutoCadProbe(sb);
             sb.AppendLine("   - **跨断面智能设计**：四步画布支持断面几何初筛、材料与截面对比、概念变倾角 3D 预览、ANSYS 校核和跨层闭环寻优。" +
                 "Clean PI-GP 按实际返回的训练池和 OOD 状态显示预测及 UCB95，只作待测排序。域外须直算 ANSYS，改锁需明确确认，概念构型未获 CAD 验证。");
-            sb.AppendLine("   - **交互式界面工作区**：支持顶部「展开设计简报」、右侧「规格工作台（实时 PI-GP 95% 机会约束推演）」、「工程数据库中心」、「分部位材质配置」、「正式定型发布」与「侧边追问抽屉」，并支持粘贴/上传图片进行工程识图。");
+            sb.AppendLine("   - **交互式界面工作区**：支持顶部「展开设计简报」、右侧「规格工作台（实时 PI-GP 95% 机会约束推演）」、「工程数据库中心」、「分部位材质配置」、「研究版本归档」与「侧边追问抽屉」，并支持粘贴/上传图片进行工程识图。");
         }
 
         return sb.ToString().TrimEnd();
@@ -255,8 +255,8 @@ public static class SystemCapabilityIntrospectionService
             var acCorePath = AutoCad2DDrawingExportService.ResolveAcCoreConsolePath(null, allowFallbackDiscovery: true);
             var available = !string.IsNullOrWhiteSpace(acCorePath) && File.Exists(acCorePath);
             sb.AppendLine(available
-                ? "   - **AutoCAD 2D 工程图引擎**：本机已检测到 AutoCAD 无头内核，可在正式发布时一键自动生成配套 2D DWG 工程图与矢量 PDF 合订本。"
-                : "   - **AutoCAD 2D 工程图引擎**：模块已装配（当前本机未检测到 AutoCAD 无头内核，正式发布时可优雅降级导出 Word 计算书与 LISP/脚本包）。");
+                ? "   - **AutoCAD 2D 工程图引擎**：本机已检测到 AutoCAD 无头内核，可在研究归档时一键自动生成配套 2D DWG 工程图与矢量 PDF 合订本。"
+                : "   - **AutoCAD 2D 工程图引擎**：模块已装配（当前本机未检测到 AutoCAD 无头内核，研究归档时可优雅降级导出 Word 计算书与 LISP/脚本包）。");
         }
         catch
         {

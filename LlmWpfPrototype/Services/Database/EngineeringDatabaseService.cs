@@ -1405,7 +1405,7 @@ SELECT id FROM design_cases WHERE case_code = $code;
             cmd.Parameters.AddWithValue("$pid", designCase.ProjectId);
             cmd.Parameters.AddWithValue("$rtag", designCase.ReleaseTag);
             cmd.Parameters.AddWithValue("$sid", designCase.FeaSampleId.HasValue ? designCase.FeaSampleId.Value : DBNull.Value);
-            cmd.Parameters.AddWithValue("$off", designCase.IsOfficialRelease ? 1 : 0);
+            cmd.Parameters.AddWithValue("$off", 0); // Preserve existing archive metadata on conflict, never promote a case.
             cmd.Parameters.AddWithValue("$gates", designCase.GatesPassedCount);
             cmd.Parameters.AddWithValue("$swd", designCase.SwMassDeltaPct);
             cmd.Parameters.AddWithValue("$word", designCase.WordReportPath);
@@ -1744,7 +1744,7 @@ LIMIT $lim;
             if (dWind < 0.20) reasons.Add($"风压匹配({s.WindPressurePa:0}Pa)");
             if (dTruss < 0.05) reasons.Add($"同材({s.TrussMaterialCode})");
             else if (dTruss < 0.5) reasons.Add($"同族({sTruss.Family})");
-            if (caseMeta is { IsOfficialRelease: true }) reasons.Add("已定型发布");
+            if (caseMeta is { HasLegacyArchiveFlag: true }) reasons.Add("历史归档，仅供研究参考");
             if (reasons.Count == 0) reasons.Add($"综合工况相似度 {similarity:0.0}%");
 
             scored.Add(new CbrCaseMatch(s, caseMeta, similarity, string.Join(" · ", reasons)));
@@ -1965,7 +1965,7 @@ LIMIT $lim;
                     ProjectId = r.GetString(4),
                     ReleaseTag = r.GetString(5),
                     FeaSampleId = r.IsDBNull(6) ? null : r.GetInt64(6),
-                    IsOfficialRelease = r.GetInt32(7) != 0,
+                    HasLegacyArchiveFlag = r.GetInt32(7) != 0,
                     GatesPassedCount = r.GetInt32(8),
                     SwMassDeltaPct = r.GetDouble(9),
                     WordReportPath = r.GetString(10),
@@ -2009,7 +2009,7 @@ LIMIT $lim;
             summary.FatigueHotspotRows = CountSql("SELECT COUNT(*) FROM fea_fatigue_hotspots;");
             summary.CalibrationLogCount = CountSql("SELECT COUNT(*) FROM surrogate_calibration_logs;");
             summary.CaseCount = CountSql("SELECT COUNT(*) FROM design_cases;");
-            summary.OfficialReleaseCaseCount = CountSql("SELECT COUNT(*) FROM design_cases WHERE is_official_release = 1;");
+            summary.LegacyArchiveCaseCount = CountSql("SELECT COUNT(*) FROM design_cases WHERE is_official_release = 1;");
             summary.TrajectoryCount = CountSql("SELECT COUNT(*) FROM optimization_trajectories;");
             summary.RoundCount = CountSql("SELECT COUNT(*) FROM optimization_rounds;");
             summary.CadSyncCount = CountSql("SELECT COUNT(*) FROM cad_sync_audits;");
@@ -2053,6 +2053,7 @@ FROM surrogate_calibration_logs;
     /// </summary>
     public ResearchCsvExportResult ExportResearchCsvPack(string outputDirectory)
     {
+        outputDirectory = AppPaths.RequireWorkPath(outputDirectory);
         Directory.CreateDirectory(outputDirectory);
         var exportedFiles = new List<string>();
         var totalRows = 0;
@@ -2093,9 +2094,10 @@ FROM surrogate_calibration_logs;
         var headers = new string[cols];
         for (var i = 0; i < cols; i++)
         {
-            headers[i] = EscapeCsv(reader.GetName(i));
+            var name = reader.GetName(i);
+            headers[i] = EscapeCsv(name == "is_official_release" ? "legacy_archive_flag" : name);
         }
-        writer.WriteLine(string.Join(",", headers));
+        writer.WriteLine(string.Join(",", headers) + ",engineering_release");
 
         var rowCount = 0;
         var values = new string[cols];
@@ -2113,10 +2115,13 @@ FROM surrogate_calibration_logs;
                     var raw = val is IFormattable fmt
                         ? fmt.ToString(null, CultureInfo.InvariantCulture)
                         : val.ToString() ?? string.Empty;
-                    values[i] = EscapeCsv(raw);
+                    if (raw.Length > 3 && Path.IsPathFullyQualified(raw) && AppPaths.RepositoryRoot is { } repo &&
+                        raw.StartsWith(repo + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                        raw = raw[(repo.Length + 1)..];
+                    values[i] = EscapeCsv(ResearchScope.NeutralText(raw));
                 }
             }
-            writer.WriteLine(string.Join(",", values));
+            writer.WriteLine(string.Join(",", values) + ",false");
             rowCount++;
         }
 

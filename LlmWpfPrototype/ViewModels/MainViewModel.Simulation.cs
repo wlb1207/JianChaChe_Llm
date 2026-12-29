@@ -951,7 +951,7 @@ public sealed partial class MainViewModel
             }
             if (report.CompliancePassed)
             {
-                simActionsList.Add(new ChatSuggestedAction("🔒 确认定型并发布交付包", "确认最终定型并发布交付包", "Explore"));
+                simActionsList.Add(new ChatSuggestedAction("🔒 归档研究交付包", "确认最终定型并发布交付包", "Explore"));
             }
             simActionsList.Add(new ChatSuggestedAction("📄 导出当前方案完整 APDL 命令流", "导出当前方案完整 APDL 命令流", "Explore"));
         }
@@ -1202,8 +1202,8 @@ public sealed partial class MainViewModel
                 releaseReply,
                 "freeze_and_release",
                 relResult.Succeeded
-                    ? $"定型发布成功：{ActiveProject.FrozenVersionTag}（2D状态：{relResult.ReleaseRecord?.Cad2DStatus}）"
-                    : "定型发布闸门拦截，待补跑同源实算",
+                    ? $"研究归档成功：{ActiveProject.FrozenVersionTag}（2D状态：{relResult.ReleaseRecord?.Cad2DStatus}）"
+                    : "研究归档拦截，待补跑同源实算",
                 relResult.Succeeded,
                 ConversationTurnKind.SimulationAction);
             if (IsTaskActiveOnUi(task))
@@ -1248,13 +1248,13 @@ public sealed partial class MainViewModel
             return true;
         }
 
-        if (string.Equals(trimmedQuick, "打开最新正式交付包目录", StringComparison.OrdinalIgnoreCase))
+        if (trimmedQuick is "打开最新研究交付包目录" or "打开最新正式交付包目录")
         {
             OpenReleaseFolderCommand.Execute(null);
             var latestItem = ActiveReleaseHistory.FirstOrDefault();
             var openDirMsg = latestItem is not null
-                ? $"已在资源管理器打开正式交付包目录：`reports/{latestItem.Record.ReleaseFolderName}`。"
-                : "当前项目尚无已发布的正式交付包目录。";
+                ? $"已在资源管理器打开研究交付包目录：`reports/{latestItem.Record.ReleaseFolderName}`。"
+                : "当前项目尚无已归档的研究交付包目录。";
             AddAssistantMessageForTask(task, openDirMsg, suggestedActions: BuildPostReleaseSuggestedActions(latestItem?.Record));
             if (IsTaskActiveOnUi(task)) PersistActiveConversationSnapshot(input);
             return true;
@@ -1491,10 +1491,10 @@ public sealed partial class MainViewModel
         }
         if (wasFrozen)
         {
-            sb.AppendLine("- **阶段状态更新**：因材料方案发生变更，项目已自动切回「探索优化中」草稿态（历史已定型发布包保持只读留档）；完成新一轮 ANSYS 实算后可再次定型发布。");
+            sb.AppendLine("- **阶段状态更新**：因材料方案发生变更，项目已自动切回「探索优化中」草稿态（历史研究归档包保持只读留档）；完成新一轮 ANSYS 实算后可再次归档研究版本。");
         }
         sb.AppendLine();
-        sb.Append("探索优化期不会自动生成计算说明书；请先点击下方按钮用本机 ANSYS 实算当前材料方案，确认最终定型后再一键发布正式交付包。");
+        sb.Append("探索优化期不会自动生成计算说明书；请先点击下方按钮用本机 ANSYS 实算当前材料方案，完成复核后可归档研究交付包。");
 
         replyMarkdown = sb.ToString();
         actions =
@@ -1599,7 +1599,7 @@ public sealed partial class MainViewModel
                                  Services.Project.DesignReleaseGateService.CompareParameters(state, latestSim.Parameters).Count == 0;
                 if (simMatched)
                 {
-                    actions.Add(new ChatSuggestedAction("🔒 确认定型并发布正式交付包", "确认定型并发布正式交付包", "Explore"));
+                    actions.Add(new ChatSuggestedAction("🔒 归档研究交付包", "归档研究交付包", "Explore"));
                 }
                 actions.Add(new ChatSuggestedAction("🔬 四维全套实算当前材料方案", "用本地 ANSYS 对当前材料方案做强度刚度、前12阶预应力模态与 E4 疲劳全套实算", "Sim"));
                 actions.Add(new ChatSuggestedAction("🧪 切换其他材料方案", "查看分部位材料库与一键预设", "Explore"));

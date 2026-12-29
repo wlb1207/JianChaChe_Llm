@@ -34,6 +34,9 @@ internal static partial class Probe
         public Task<string> ParseDesignRequirementAsync(string userInput,
             IReadOnlyList<ConversationMessage>? conversationHistory = null, LlmChatRequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default) => throw new InvalidOperationException("Unexpected generic chat");
+        Task<string> ILlmService.AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken) =>
+            AnswerFromLocalKnowledgeAsync(evidencePrompt, cancellationToken, null);
+
         public Task<string> AnswerFromLocalKnowledgeAsync(string evidencePrompt, CancellationToken cancellationToken = default, Action<string>? onStreamingDelta = null)
             => throw new InvalidOperationException("Unexpected generic RAG");
         public Task<LlmConnectionTestResult> TestConnectionAsync(string userInput, CancellationToken cancellationToken = default)
@@ -494,7 +497,7 @@ internal static partial class Probe
                 vm.CsHardLocks.Contains("rail_gauge") && vm.CsFieldStateSummary.Contains("6250"), "4d.relax.soft-cap-confirmed-resume");
             await Send("把斜臂倾角调到36度，换成K型撑看看");
             Require(vm.IsCanvasLayout && vm.CsArmAngleDeg == 36 && vm.CsBraceTopology == "K_BRACE" &&
-                vm.CsFrozenLayout.IsConcept && Last().Text.Contains("ΔH") && Last().Text.Contains("示意净距"), "4dB.layout.36k.preview");
+                vm.CsFrozenLayout.CustomAngleMode && !vm.CsCanRunCadRebuild && Last().Text.Contains("ΔH") && Last().Text.Contains("示意净距"), "4dB.layout.36k.preview");
             var previousGeometry = vm.CsPreviewGeometry;
             await Send("38度X撑试试效果");
             Require(vm.CsArmAngleDeg == 38 && vm.CsBraceTopology == "X_BRACE" &&
@@ -576,7 +579,8 @@ internal static partial class Probe
                 Last().Text.Contains("常规箱梁暂估参考") && Last().SuggestedActions.Count == 3 &&
                 stub.Calls.Last().Question.Contains("核对实测值") && stub.Calls.Last().Question.Contains("过墩"),
                 "4dB.live-stub.partial-brief-through-preview");
-            Require(replies.Count == 0 && meter.Http == 0, "4d.all.offline-no-http");
+            Require(replies.Count == 0, "4d.all.no-unused-mock-replies");
+            Require(meter.Http == 0, "4d.all.offline-no-http");
             File.WriteAllText(Path.Combine(directory, "wave4d_checks.json"), JsonSerializer.Serialize(new
             {
                 tests = Tests.Where(t => t.StartsWith("4d.") || t.StartsWith("4dB.")), mock_prompts = stub.Calls.Count, mock_apdl = apdlCalls,

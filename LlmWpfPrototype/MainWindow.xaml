@@ -6,9 +6,10 @@
         xmlns:local="clr-namespace:LlmWpfPrototype"
         xmlns:models="clr-namespace:LlmWpfPrototype.Models"
         xmlns:ui="clr-namespace:LlmWpfPrototype.Presentation"
+        xmlns:views="clr-namespace:LlmWpfPrototype.Views"
         xmlns:vm="clr-namespace:LlmWpfPrototype.ViewModels"
         mc:Ignorable="d"
-        Title="桥梁检查车智能设计平台"
+        Title="桥梁检查车智能设计平台    ·    研究级辅助设计    ·    engineering_release: false"
         Height="920"
         Width="1440"
         MinHeight="600"
@@ -453,7 +454,7 @@
                                                       Command="{Binding PlacementTarget.Tag.TogglePinProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                             <Separator />
-                                            <MenuItem Header="🔒 确认定型并发布正式交付包"
+                                            <MenuItem Header="🔒 归档研究交付包"
                                                       FontWeight="SemiBold"
                                                       Foreground="#FF047857"
                                                       Command="{Binding PlacementTarget.Tag.FreezeAndReleaseProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
@@ -670,6 +671,15 @@
                 <WrapPanel x:Name="ChatHeader" Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="智能设计对话" FontSize="17.5" FontWeight="Bold" Foreground="#142C47"
                                Margin="0,5,15,5" VerticalAlignment="Center" />
+                    <Button x:Name="OpenL4Design" Style="{StaticResource VisionPresetPillButtonStyle}"
+                            Margin="0,3,10,3" Command="{Binding L4.OpenCommand}"
+                            ToolTip="标准断面、DXF、多段线与多目标设计">
+                        <TextBlock Text="L4 通用断面" FontWeight="SemiBold" Foreground="#12577E" />
+                    </Button>
+                    <Border Background="#FFF4D9" CornerRadius="5" Padding="7,4" Margin="0,3,10,3" VerticalAlignment="Center"
+                            ToolTip="engineering_release: false">
+                        <TextBlock Text="研究级辅助设计" Foreground="#895316" FontWeight="SemiBold" FontSize="11.5"/>
+                    </Border>
                     <Button x:Name="SchemeSummary" Style="{StaticResource VisionPresetPillButtonStyle}" Margin="0,3,10,3"
                             Command="{Binding ShowDesignStepCommand}" CommandParameter="2"
                             ToolTip="查看当前方案的构型、材料和规格">
@@ -2559,6 +2569,14 @@
                 </Style>
                 <DataTemplate x:Key="CleanScreenTemplate">
                     <StackPanel>
+                        <Border Background="#F0F7FF" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Button Content="在 L4 中核验当前断面" Command="{Binding OpenSectionL4Command}"
+                                        Height="32" HorizontalAlignment="Stretch" />
+                                <TextBlock Text="{Binding CsL4SupportText}" Style="{StaticResource CardNote}"
+                                           Margin="2,4,2,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
                         <DockPanel LastChildFill="True">
                             <TextBlock Text="{Binding CsPiGpTrainingPoolText}" DockPanel.Dock="Right" VerticalAlignment="Center"
                                        Foreground="#47647B" FontSize="12" />
@@ -2993,7 +3011,7 @@
                                                             <Setter Property="Background" Value="#E1F1FF" />
                                                             <Setter Property="TextElement.Foreground" Value="#075985" />
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding CsFrozenLayout.IsConcept}" Value="True">
+                                                                <DataTrigger Binding="{Binding CsFrozenLayout.CustomAngleMode}" Value="True">
                                                                     <Setter Property="Background" Value="#FFF0CE" />
                                                                     <Setter Property="TextElement.Foreground" Value="#92400E" />
                                                                 </DataTrigger>
@@ -3042,7 +3060,7 @@
                                             <Border x:Name="CsConceptPreviewBadge" HorizontalAlignment="Left" VerticalAlignment="Top"
                                                     Margin="6,0,0,1" Padding="8,2" CornerRadius="6" IsHitTestVisible="False"
                                                     Background="#FFFFFBEB" BorderBrush="#FFF59E0B" BorderThickness="1"
-                                                    Visibility="{Binding CsFrozenLayout.IsConcept, Converter={StaticResource BoolToVis}}">
+                                                    Visibility="{Binding CsFrozenLayout.CustomAngleMode, Converter={StaticResource BoolToVis}}">
                                                 <TextBlock Text="{Binding CsConceptPreviewBadgeText}" Foreground="#FF92400E" FontSize="11" FontWeight="SemiBold" />
                                             </Border>
                                         </Grid>
@@ -3072,7 +3090,7 @@
                                                 <StackPanel.Style>
                                                     <Style TargetType="StackPanel">
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding CsPreviewGeometry.IsConcept}" Value="True">
+                                                            <DataTrigger Binding="{Binding CsPreviewGeometry.IsSchematic}" Value="True">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -3083,7 +3101,7 @@
                                             </StackPanel>
                                             <TextBlock Text="当前示意净距按斜臂与端塔的内侧钢轮廓计算。ΔH 为固定平台相对桥面的高差。登临、可达性与装配需单独复核。"
                                                        Style="{StaticResource CardNote}" Margin="0,6,0,0"
-                                                       Visibility="{Binding CsPreviewGeometry.IsConcept, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+                                                       Visibility="{Binding CsPreviewGeometry.IsSchematic, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
                                             <TextBlock Text="{Binding CsClarificationText}" Style="{StaticResource CardNote}" Visibility="{Binding CsShowClarification, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
                                     </Expander>
@@ -5218,10 +5236,10 @@
                                     <TextBlock Text="{Binding CsSectionSpecLine}" Style="{StaticResource CardNote}" />
                                     <TextBlock Text="{Binding CsEvidenceScope}" Style="{StaticResource CardNote}" Margin="0,4,0,12" />
                                     <StackPanel IsEnabled="{Binding IsCrossSectionIdle}">
-                                        <Button Content="ANSYS 变节数实算" Command="{Binding RunCrossSectionApdlCommand}" IsEnabled="{Binding CsCanRunSectionAnalysis}" Style="{StaticResource PrimaryButtonStyle}" Height="38" />
+                                        <Button Content="{Binding CsAnalysisLabel}" Command="{Binding RunCrossSectionApdlCommand}" IsEnabled="{Binding CsCanRunSectionAnalysis}" Style="{StaticResource PrimaryButtonStyle}" Height="38" />
                                         <UniformGrid Columns="2" Margin="0,8,0,0">
-                                            <Button x:Name="CrossLayerRepairButton" Content="跨层归因与修正" Command="{Binding RunCrossLayerRepairCommand}" IsEnabled="{Binding CsCanRunCrossLayerRepair}" Height="36" Margin="0,0,4,0" />
-                                            <Button x:Name="CadRebuildButton" Content="重建当前三维副本" Command="{Binding RunCrossSectionCadRebuildCommand}" IsEnabled="{Binding CsCanRunCadRebuild}" Height="36" Margin="4,0,0,0" />
+                                            <Button x:Name="CrossLayerRepairButton" Content="{Binding CsRepairLabel}" Command="{Binding RunCrossLayerRepairCommand}" IsEnabled="{Binding CsCanRunCrossLayerRepair}" Height="36" Margin="0,0,4,0" />
+                                            <Button x:Name="CadRebuildButton" Content="{Binding CsCadLabel}" Command="{Binding RunCrossSectionCadRebuildCommand}" IsEnabled="{Binding CsCanRunCadRebuild}" Height="36" Margin="4,0,0,0" />
                                         </UniformGrid>
                                         <Border Background="#FFFFF8E7" BorderBrush="#FFF2D19A" BorderThickness="1" CornerRadius="7" Padding="9,6" Margin="0,8,0,0">
                                             <TextBlock Text="{Binding CsStep3ActionHint}" Style="{StaticResource CardNote}" Foreground="#FF895412" />
@@ -5773,7 +5791,8 @@
                             </Border>
                             <Border Style="{StaticResource PanelCard}">
                                 <StackPanel>
-                                    <TextBlock Text="定型放行与交付" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="研究版本归档与交付" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="研究级辅助设计 · engineering_release: false" Style="{StaticResource CardNote}" Foreground="#895316" />
                                     <TextBlock Text="{Binding CurrentReleaseReadinessHeadline}" Style="{StaticResource CardNote}" Foreground="#88470D" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding CurrentReleaseReadinessDetail}" Style="{StaticResource CardNote}" Margin="0,4,0,9" />
                                     <UniformGrid x:Name="NativeProjectExports" Columns="2" IsEnabled="{Binding CsCanUseNativeTemplate}">
@@ -5782,12 +5801,12 @@
                                     </UniformGrid>
                                     <Button Content="导出当前方案摘要 (.md)" Command="{Binding ExportCrossSectionSummaryCommand}" Margin="0,9,0,0" Padding="5,8" />
                                     <TextBlock Text="{Binding CsReportScope}" Style="{StaticResource CardNote}" Margin="0,8,0,0" />
-                                    <Expander x:Name="ReleaseDetails" IsEnabled="{Binding CsCanUseNativeTemplate}" Header="定型条件与交付包记录" Margin="0,10,0,0" Style="{StaticResource Disclosure}">
+                                    <Expander x:Name="ReleaseDetails" IsEnabled="{Binding CsCanUseNativeTemplate}" Header="归档条件与交付包记录" Margin="0,10,0,0" Style="{StaticResource Disclosure}">
                                         <StackPanel>
                                             <!-- 区块一：定型同源闸门状态与工程铭牌 -->
                                             <Border Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10" Padding="11,10" Margin="0,0,0,10">
                                                 <StackPanel>
-                                                    <TextBlock Text="一、定型闸门状态与标题栏铭牌"
+                                                    <TextBlock Text="一、归档检查与标题栏信息"
                                                                FontSize="12"
                                                                FontWeight="SemiBold"
                                                                Foreground="#FF1E293B"
@@ -5900,7 +5919,7 @@
                                             <!-- 区块二：2D 生产图异步同出开关 + 环境状态 + 一键定型按钮 -->
                                             <Border Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10" Padding="11,10" Margin="0,0,0,10">
                                                 <StackPanel>
-                                                    <TextBlock Text="二、2D 生产图纸同出选项与正式发布"
+                                                    <TextBlock Text="二、2D 图纸导出与研究归档"
                                                                FontSize="12"
                                                                FontWeight="SemiBold"
                                                                Foreground="#FF1E293B"
@@ -5909,7 +5928,7 @@
                                                     <CheckBox IsChecked="{Binding AutoExport2DDrawingsOnRelease, Mode=TwoWay}"
                                                               Cursor="Hand"
                                                               Margin="0,0,0,4">
-                                                        <TextBlock Text="定型发布时异步同出全套 14 张 2D 生产图纸"
+                                                        <TextBlock Text="归档时同步生成 14 张 2D 研究图纸"
                                                                    FontSize="12"
                                                                    FontWeight="SemiBold"
                                                                    Foreground="#FF0F172A"
@@ -6001,10 +6020,10 @@
                                                 </StackPanel>
                                             </Border>
 
-                                            <!-- 区块三：已定型交付包档案（支持独立补打 2D 图纸 / 一键打开合订本 PDF） -->
+                                            <!-- 区块三：已归档交付包档案（支持独立补打 2D 图纸 / 一键打开合订本 PDF） -->
                                             <Border Background="White" BorderBrush="#FFD5DEE8" BorderThickness="1" CornerRadius="10" Padding="11,10">
                                                 <StackPanel>
-                                                    <TextBlock Text="三、已定型交付包（独立补打 / 打开合订本）"
+                                                    <TextBlock Text="三、已归档交付包（独立补打 / 打开合订本）"
                                                                FontSize="12"
                                                                FontWeight="SemiBold"
                                                                Foreground="#FF1E293B"
@@ -6015,7 +6034,7 @@
                                                                Foreground="#FF64748B"
                                                                TextWrapping="Wrap"
                                                                Visibility="{Binding ShowEmptyReleaseHistoryHint, Converter={StaticResource BoolToVis}}"
-                                                               Text="本项目暂未生成正式定型交付包。完成本机 ANSYS 同源四维实算后点击上方按钮，即可在此查看各受控版本并随时补打或打开 14 页 2D 合订本 PDF。" />
+                                                               Text="本项目暂未生成研究交付包。完成本机 ANSYS 同源四维实算后点击上方按钮，即可在此查看各受控版本并随时补打或打开 14 页 2D 合订本 PDF。" />
 
                                                     <ItemsControl ItemsSource="{Binding ActiveReleaseHistory}"
                                                                   Visibility="{Binding HasReleaseHistory, Converter={StaticResource BoolToVis}}">
@@ -6090,7 +6109,7 @@
                                                                                     BorderThickness="1"
                                                                                     Cursor="Hand"
                                                                                     Content="📄 打开合订本"
-                                                                                    ToolTip="打开全套 14 张 A3 矢量生产图带书签合订本 PDF"
+                                                                                    ToolTip="打开全套 14 张研究版 A3 图纸带书签合订本 PDF"
                                                                                     Visibility="{Binding CanOpen2DBinder, Converter={StaticResource BoolToVis}}"
                                                                                     Command="{Binding DataContext.OpenRelease2DBinderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                     CommandParameter="{Binding}" />
@@ -6106,7 +6125,7 @@
                                                                                     BorderThickness="1"
                                                                                     Cursor="Hand"
                                                                                     Content="{Binding Supplement2DButtonText}"
-                                                                                    ToolTip="按本里程碑冻结快照独立后台补打/重出 2D 生产图（无 AutoCAD 环境自动降级不报错）"
+                                                                                    ToolTip="按本里程碑冻结快照独立后台补打研究版 2D 图纸（无 AutoCAD 环境自动降级不报错）"
                                                                                     Command="{Binding DataContext.SupplementRelease2DDrawingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                     CommandParameter="{Binding}" />
 
@@ -6119,7 +6138,7 @@
                                                                                     BorderThickness="1"
                                                                                     Cursor="Hand"
                                                                                     Content="📘 计算书"
-                                                                                    ToolTip="打开正式送审版 Word《结构设计计算说明书》"
+                                                                                    ToolTip="打开研究归档版 Word《结构设计计算说明书》"
                                                                                     Command="{Binding DataContext.OpenReleaseWordReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                     CommandParameter="{Binding}" />
 
@@ -6132,7 +6151,7 @@
                                                                                     BorderThickness="1"
                                                                                     Cursor="Hand"
                                                                                     Content="📂 目录"
-                                                                                    ToolTip="在资源管理器中打开本定型交付包文件夹"
+                                                                                    ToolTip="在资源管理器中打开本研究交付包文件夹"
                                                                                     Command="{Binding DataContext.OpenReleaseFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                     CommandParameter="{Binding}" />
                                                                         </WrapPanel>
@@ -6213,5 +6232,9 @@
                 </StackPanel>
             </Border>
         </Popup>
+        <Border Grid.ColumnSpan="4" Panel.ZIndex="1000"
+                Visibility="{Binding L4.IsOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+            <views:L4Workbench x:Name="L4Surface" DataContext="{Binding L4}" />
+        </Border>
     </Grid>
 </Window>

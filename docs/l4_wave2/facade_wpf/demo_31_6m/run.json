@@ -1,0 +1,101 @@
+{
+  "cad_summary": {
+    "cut_list_sha256": "f0863e6d277795dd6f49ff2177bc281df0dd280f7bc97b4bdbc89b2e57218061",
+    "engineering_release": false,
+    "instances": 2145,
+    "manifest_sha256": "24da4e103f4e15dea2b5cf8d493588bd2d9dceeee7e11a5e34233fca124eb931",
+    "mass_kg": 11895.713444,
+    "requires_live_sw_readback": true,
+    "toe_gusset_ids": [],
+    "unique_parts": 216
+  },
+  "command_module": "IntelligentDesignEngine.deep_span.m4_facade.cli",
+  "completed_utc": "2026-12-28T19:48:58.738021+00:00",
+  "engineering_release": false,
+  "envelope_sha256": "e04f5c143c66cba2988936d0069bd06dc4dd0ba2b87510c532ce4ca1c482af7f",
+  "events_sha256": "3407467aaf5d889131fdbd572c2b68b26cc24189091b98b159ec4a0e928feb68",
+  "initial_id": "L4-9dac906a2948eed9",
+  "manifest_sha256": "619ff02c8d4d7b86ba445e3cd2b69a7b7b3362037c97c120cce4c3a080e54edf",
+  "provenance": {
+    "engineering_release": false,
+    "evidence_sha256": "651cbb0bd4c4a5706e99df7bc64e09bb3abbb2f842264c4b07082b21fb737bb6",
+    "geometry_sha256": "72b8b5768c1869370c3bb8ac84f3e6f071601576bfe2b10e4daf2174e65dbcad",
+    "physics_sha256": "439d9dd807030ebc40b91f1dba4a695c3d09b1ba6a50e4f48b577c4159d903a6",
+    "structural_graph_sha256": "4803dd558de63c83aba67350faab5ec6ae15ee7ba4468eed82ab5f552e046b29"
+  },
+  "rails": [
+    -6160.0,
+    0.0,
+    6160.0
+  ],
+  "selected_id": "L4-439d9dd807030ebc",
+  "source_sha256": "90b854e50250a0e25b6a8bf45394d301a949169f64b9c6eef35dcba32e2be9c9",
+  "span_m": 31.6,
+  "steering_text": "保持登车接口不变，RHS_50x80x4 断货，减重优先。",
+  "steps": [
+    {
+      "command": "parse-dxf",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 1.642
+    },
+    {
+      "command": "design-universal",
+      "decision": "READY",
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 109.496
+    },
+    {
+      "command": "steering",
+      "decision": "READY",
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 1.801
+    },
+    {
+      "command": "evolution-panel",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 1.642
+    },
+    {
+      "command": "cad-manifest",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 9.042
+    },
+    {
+      "command": "submodel-extract",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 8.24
+    },
+    {
+      "command": "export-delivery",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 9.308
+    },
+    {
+      "command": "verify-replay",
+      "decision": null,
+      "engineering_release": false,
+      "exit": 0,
+      "seconds": 1.844
+    }
+  ],
+  "verified_files": 9,
+  "weights": {
+    "clearance_coverage": 20,
+    "cost_fab": 15,
+    "mass_lightweight": 5,
+    "safety_margin": 30,
+    "stiffness_dynamic": 30
+  }
+}

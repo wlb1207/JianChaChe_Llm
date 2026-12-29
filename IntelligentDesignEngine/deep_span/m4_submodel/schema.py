@@ -8,15 +8,14 @@ All outputs permanently carry ``engineering_release=False``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass, fields, is_dataclass
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, is_dataclass
+from pathlib import Path
 from typing import Any
-
 
 SCHEMA_VERSION = "M4-SUBMODEL-1"
 
@@ -28,18 +27,18 @@ UNITS_MM_N_MPA_TONNE_S = "mm-N-MPa-tonne-s"
 
 JOINT_KIND_HAUNCHED_FISHBELLY = "haunched_fishbelly_root_portal"
 JOINT_KIND_SPATIAL_XZ_STAY = "spatial_xz_portal_stay_node"
+JOINT_KIND_DFM_BOLTED_SPLICE = "dfm_bolted_splice_flange"
 VALID_JOINT_KINDS = (
     JOINT_KIND_HAUNCHED_FISHBELLY,
     JOINT_KIND_SPATIAL_XZ_STAY,
+    JOINT_KIND_DFM_BOLTED_SPLICE,
 )
 
 PROVENANCE_SCREENING_NOTICE = (
     "Reference screening parameters only — NOT certified material S-N test data; "
     "weld-toe hotspot & Goodman safety factor, NOT certified fatigue life"
 )
-REFERENCE_SCREENING_WARNING_LABEL = (
-    "reference_screening_only (non-certified material data)"
-)
+REFERENCE_SCREENING_WARNING_LABEL = "reference_screening_only (non-certified material data)"
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _VALID_AXES = ("X", "Y", "Z")
@@ -52,11 +51,7 @@ def _require(condition: bool, message: str) -> None:
 
 
 def _is_finite_number(val: Any) -> bool:
-    return (
-        isinstance(val, (int, float))
-        and not isinstance(val, bool)
-        and math.isfinite(float(val))
-    )
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val))
 
 
 def _validate_sha256(value: str, label: str) -> None:
@@ -68,9 +63,7 @@ def _validate_sha256(value: str, label: str) -> None:
 
 def _validate_vec3(vec: tuple[float, float, float], label: str) -> None:
     _require(
-        isinstance(vec, tuple)
-        and len(vec) == 3
-        and all(_is_finite_number(v) for v in vec),
+        isinstance(vec, tuple) and len(vec) == 3 and all(_is_finite_number(v) for v in vec),
         f"invalid 3-vector for {label}: {vec!r}",
     )
 
@@ -135,9 +128,7 @@ def _to_plain(obj: Any) -> Any:
         return 0.0 if obj == 0.0 else obj
     if hasattr(obj, "tolist"):
         return _to_plain(obj.tolist())
-    raise TypeError(
-        f"Unsupported type for canonical JSON serialization: {type(obj).__name__}"
-    )
+    raise TypeError(f"Unsupported type for canonical JSON serialization: {type(obj).__name__}")
 
 
 def canonical_json(obj: Any) -> str:
@@ -197,8 +188,7 @@ class MaterialElasticProps:
             "fy_mpa must be finite and > 0",
         )
         _require(
-            _is_finite_number(self.allowable_mpa)
-            and 0.0 < self.allowable_mpa <= self.fy_mpa,
+            _is_finite_number(self.allowable_mpa) and 0.0 < self.allowable_mpa <= self.fy_mpa,
             "allowable_mpa must be in (0, fy_mpa]",
         )
         _require(
@@ -235,6 +225,15 @@ class SubmodelJointSpec:
     material_props: MaterialElasticProps | None = None
     zone_materials: tuple[tuple[str, str], ...] = ()
     engineering_release: bool = False
+    leg_section_mm: tuple[float, float, float] | None = None
+    chord_part: str = ""
+    leg_part: str = ""
+    stay_part: str = ""
+    # Local centrelines, relative to the chord reference point.
+    stay_axis_mm: tuple[tuple[float, float, float], ...] = ()
+    flange_thickness_mm: float = 0.0
+    bolt_diameter_mm: float = 0.0
+    segment_lengths_mm: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         _require(bool(self.design_id.strip()), "design_id must be non-empty")
@@ -282,8 +281,7 @@ class SubmodelJointSpec:
                 f"invalid RHS dimensions in {name}: {sec}",
             )
         _require(
-            _is_finite_number(self.secondary_thickness_mm)
-            and self.secondary_thickness_mm > 0.0,
+            _is_finite_number(self.secondary_thickness_mm) and self.secondary_thickness_mm > 0.0,
             "secondary_thickness_mm must be > 0",
         )
         _require(
@@ -292,19 +290,63 @@ class SubmodelJointSpec:
             "collar_or_haunch_thickness_mm must be > 0",
         )
         _require(
-            _is_finite_number(self.haunch_depth_delta_mm)
-            and self.haunch_depth_delta_mm >= 0.0,
+            _is_finite_number(self.haunch_depth_delta_mm) and self.haunch_depth_delta_mm >= 0.0,
             "haunch_depth_delta_mm must be finite and >= 0",
         )
         _require(
-            _is_finite_number(self.stay_angle_deg)
-            and 5.0 <= self.stay_angle_deg <= 85.0,
+            _is_finite_number(self.stay_angle_deg) and 5.0 <= self.stay_angle_deg <= 85.0,
             "stay_angle_deg must be in [5, 85] degrees",
         )
         if self.material_props is not None:
             _require(
                 self.material_props.grade == self.material_grade,
                 "material_props.grade must match material_grade",
+            )
+        _require(
+            math.isclose(self.plate_thickness_mm, self.chord_section_mm[2]),
+            "plate_thickness_mm must match the chord wall",
+        )
+        if self.leg_section_mm is not None:
+            _validate_vec3(self.leg_section_mm, "leg_section_mm")
+            h, w, t = self.leg_section_mm
+            _require(0 < 2 * t < min(h, w), "invalid leg_section_mm")
+        if self.joint_kind == JOINT_KIND_SPATIAL_XZ_STAY:
+            _require(
+                self.leg_section_mm is not None and len(self.stay_axis_mm) == 2,
+                "spatial stay requires separate leg section and actual stay axis",
+            )
+            a, b = self.stay_axis_mm
+            _validate_vec3(a, "stay root")
+            _validate_vec3(b, "stay end")
+            _require(
+                abs(a[0]) < 1e-6 and abs(b[0]) < 1e-6 and b[1] > a[1] and b[2] < a[2],
+                "expected a rising longitudinal stay on the negative Z side",
+            )
+            angle = math.degrees(math.atan2(b[1] - a[1], a[2] - b[2]))
+            _require(
+                math.isclose(angle, self.stay_angle_deg, abs_tol=1e-6) and b[2] < lo[2] < a[2],
+                "stay angle or cut does not match the physical axis",
+            )
+        if self.joint_kind == JOINT_KIND_DFM_BOLTED_SPLICE:
+            _require(
+                self.material_props is not None and self.material_props.family == "steel",
+                "steel end plates require a steel chord",
+            )
+            _require(
+                all(
+                    _is_finite_number(x) and x > 0 for x in (self.flange_thickness_mm, self.bolt_diameter_mm)
+                ),
+                "missing flange thickness or bolt diameter",
+            )
+            _require(
+                math.isclose(self.flange_thickness_mm, self.branch_section_mm[2])
+                and math.isclose(self.flange_thickness_mm, self.secondary_thickness_mm),
+                "inconsistent end plate thickness",
+            )
+            _require(
+                len(self.segment_lengths_mm) >= 2
+                and all(_is_finite_number(x) and 0 < x <= 12500 for x in self.segment_lengths_mm),
+                "DFM segment lengths must be in (0, 12500] mm",
             )
         _require(
             self.engineering_release is False,
@@ -369,7 +411,7 @@ class BoundaryDisplacementTransfer:
     structural_graph_sha256: str
     load_case_id: str
     stations: tuple[CutBoundaryNodeDOF, ...]
-    global_model_source: str = "BEAM188_GLOBAL_TRANSFER"
+    global_model_source: str = "m2_core.mechanics Timoshenko"
     units: str = UNITS_MM_N_MPA_TONNE_S
     engineering_release: bool = False
 
@@ -514,8 +556,7 @@ class CustomSNMaterial:
             "uts_mpa must be finite and > 0",
         )
         _require(
-            _is_finite_number(self.endurance_limit_mpa)
-            and 0.0 < self.endurance_limit_mpa < self.uts_mpa,
+            _is_finite_number(self.endurance_limit_mpa) and 0.0 < self.endurance_limit_mpa < self.uts_mpa,
             "endurance_limit_mpa must be in (0, uts_mpa)",
         )
         if self.basquin_a_mpa is not None:
@@ -537,13 +578,11 @@ class CustomSNMaterial:
             "iiw_fat_class_mpa must be > 0",
         )
         _require(
-            _is_finite_number(self.gb3811_k3_basic_mpa)
-            and self.gb3811_k3_basic_mpa > 0.0,
+            _is_finite_number(self.gb3811_k3_basic_mpa) and self.gb3811_k3_basic_mpa > 0.0,
             "gb3811_k3_basic_mpa must be > 0",
         )
         _require(
-            _is_finite_number(self.gb3811_k4_basic_mpa)
-            and self.gb3811_k4_basic_mpa > 0.0,
+            _is_finite_number(self.gb3811_k4_basic_mpa) and self.gb3811_k4_basic_mpa > 0.0,
             "gb3811_k4_basic_mpa must be > 0",
         )
         _require(
@@ -690,13 +729,11 @@ class ReactionEquilibriumCheck:
         _validate_vec3(self.primary_force_n, "primary_force_n")
         _validate_vec3(self.primary_moment_nmm, "primary_moment_nmm")
         _require(
-            _is_finite_number(self.max_force_residual_n)
-            and self.max_force_residual_n >= 0.0,
+            _is_finite_number(self.max_force_residual_n) and self.max_force_residual_n >= 0.0,
             "max_force_residual_n must be >= 0",
         )
         _require(
-            _is_finite_number(self.max_moment_residual_nmm)
-            and self.max_moment_residual_nmm >= 0.0,
+            _is_finite_number(self.max_moment_residual_nmm) and self.max_moment_residual_nmm >= 0.0,
             "max_moment_residual_nmm must be >= 0",
         )
         _require(

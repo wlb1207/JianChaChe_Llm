@@ -823,7 +823,7 @@ public sealed partial class MainViewModel
         };
 
         _projectStore = injectedStore ?? new DesignProjectStoreService(
-            Path.Combine(Path.GetTempPath(), "SanliuSessionProjects", Guid.NewGuid().ToString("N")),
+            Path.Combine(AppPaths.TempDirectory, "SessionProjects", Guid.NewGuid().ToString("N")),
             wsOptions);
 
         ToggleSidebarCommand = new RelayCommand(() => IsProjectSidebarVisible = !IsProjectSidebarVisible);

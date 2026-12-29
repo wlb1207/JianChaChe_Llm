@@ -18,7 +18,7 @@ public sealed record AnsysInstallationInfo(
 ///   1. Official ANSYS environment variables (AWP_ROOT*, ANSYS*_DIR) — instant hit on ANSYS 18.0~2025+
 ///   2. Windows Registry (HKLM\SOFTWARE\ANSYS, Inc. and Uninstall keys)
 ///   3. Fixed-drive standard installation folders (Program Files\ANSYS Inc\v*, ANSYS*\...\v*)
-///   4. Silent per-machine cache in %LocalAppData%\SanliuBridgeCar\machine_env.json
+///   4. Silent per-machine cache in the local engineering workspace
 /// </summary>
 public static class AnsysInstallationDetector
 {
@@ -35,8 +35,7 @@ public static class AnsysInstallationDetector
     }
 
     public static string MachineCachePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SanliuBridgeCar",
+        AppPaths.UserWorkspace,
         "machine_env.json");
 
     public static bool IsAnsysProcessName(string? processName) =>

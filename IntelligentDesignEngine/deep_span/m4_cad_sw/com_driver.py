@@ -14,19 +14,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import math
 from pathlib import Path
-import queue
+from contextlib import contextmanager, ExitStack
 import threading
-from typing import Any, Callable, Protocol, TypeVar, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
-from .compiler import serialize_manifest
+from .features import checked, get, inspect_part, material_database, model_part, null_dispatch, read_mass, ref
+from .session import launch_private, lock_temp
 from .schema import (
+    cad_path,
     DEFAULT_EXPORTS_DIR,
     DEFAULT_MODELS_DIR,
     DEFAULT_WORKSPACE_ROOT,
     SW_VERSION_TARGET,
     UNITS_MMGS,
     SwAssemblyManifest,
-    SwMateSpec,
     SwPartSpec,
     SwReadbackAudit,
     canonical_sha256,
@@ -55,27 +56,10 @@ SW_SAVE_AS_CURRENT_VERSION = 0
 SW_SAVE_AS_OPTIONS_SILENT = 1
 SW_SAVE_AS_OPTIONS_COPY = 2
 SW_OPEN_DOC_SILENT = 1
+SW_OPEN_OVERRIDE_LIGHTWEIGHT = 64
 
 SW_CUSTOM_INFO_TEXT = 30
 SW_CUSTOM_PROP_DELETE_AND_ADD = 1
-
-# swMateType_e
-SW_MATE_TYPE_MAP = {
-    "Coincident": 0,
-    "Concentric": 1,
-    "Parallel": 3,
-    "Distance": 5,
-}
-SW_MATE_ALIGN_MAP = {
-    "Aligned": 0,
-    "AntiAligned": 1,
-    "Closest": 2,
-}
-
-_BILINGUAL_FRONT_PLANES = ("前视基准面", "Front Plane", "Front")
-
-T = TypeVar("T")
-
 
 @runtime_checkable
 class SolidWorksBackend(Protocol):
@@ -111,555 +95,567 @@ class SolidWorksBackend(Protocol):
 # ---------------------------------------------------------------------------
 
 
-class _LazySTAExecutor:
-    """Dedicated STA thread created lazily on first COM call, never at import time."""
+class _OwnedSTA:
+    """Bind all handles to one STA in the time-limited worker process."""
 
-    def __init__(self) -> None:
-        self._queue: queue.Queue[tuple[Callable[[], Any], threading.Event, dict[str, Any]]] = queue.Queue()
-        self._thread: threading.Thread | None = None
-        self._lock = threading.Lock()
+    def __init__(self):
+        self._thread = None
 
-    def _ensure_started(self) -> None:
-        with self._lock:
-            if self._thread is not None and self._thread.is_alive():
-                return
-            self._thread = threading.Thread(target=self._loop, name="m4-sw2018-sta", daemon=True)
-            self._thread.start()
+    def start(self):
+        import pythoncom
+        if self._thread is not None:
+            self.check()
+            return
+        pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED)
+        self._thread = threading.current_thread()
 
-    def _loop(self) -> None:
-        import pythoncom  # Late-bound import: never executed at module import.
+    def check(self):
+        if threading.current_thread() is not self._thread:
+            raise RuntimeError("All native calls must use the original STA")
 
-        pythoncom.CoInitialize()
-        try:
-            while True:
-                fn, done, box = self._queue.get()
-                try:
-                    box["result"] = fn()
-                except Exception as exc:  # pragma: no cover - COM runtime errors
-                    box["error"] = exc
-                finally:
-                    done.set()
-        finally:
+    def stop(self):
+        if self._thread is not None:
+            import pythoncom
+            self.check()
             pythoncom.CoUninitialize()
-
-    def run(self, fn: Callable[[], T], timeout: float = 120.0) -> T:
-        self._ensure_started()
-        done = threading.Event()
-        box: dict[str, Any] = {}
-        self._queue.put((fn, done, box))
-        if not done.wait(timeout=timeout):
-            raise TimeoutError(f"SOLIDWORKS 2018 COM call timed out after {timeout:.1f}s")
-        if "error" in box:
-            raise box["error"]
-        return box["result"]
+            self._thread = None
 
 
-def _com_get(obj: Any, attr: str) -> Any:
-    val = getattr(obj, attr)
-    return val() if callable(val) else val
+def _installed_version():
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall") as root:
+        for index in range(winreg.QueryInfoKey(root)[0]):
+            with winreg.OpenKey(root, winreg.EnumKey(root, index)) as key:
+                try:
+                    title = winreg.QueryValueEx(key, "DisplayName")[0]
+                except FileNotFoundError:
+                    continue
+                if title == "SOLIDWORKS 2018 SP0":
+                    return winreg.QueryValueEx(key, "DisplayVersion")[0]
+    raise RuntimeError("Missing SOLIDWORKS 2018 SP0 registration")
+
+
+def _template(sw, part):
+    key, suffix = (SW_DEFAULT_TEMPLATE_PART, "prtdot") if part else (SW_DEFAULT_TEMPLATE_ASSEMBLY, "asmdot")
+    pref = sw.GetUserPreferenceStringValue(key)
+    if pref and Path(pref).suffix.lower() == "."+suffix and Path(pref).is_file():
+        return str(pref)
+    base = Path(r"D:\sw\SOLIDWORKS")
+    for root in (Path(r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2018\templates"),
+                 base / "templates", base / "lang/chinese-simplified", base / "lang/english"):
+        if root.is_dir():
+            found = sorted(root.rglob(f"*.{suffix}"))
+            if found:
+                return str(found[0])
+    raise FileNotFoundError(f"No installed .{suffix} template, preference={pref!r}")
+
+
+def _units(doc, set_mmgs=False):
+    ext = get(doc, "Extension")
+    keys = (SW_UNIT_SYSTEM, SW_UNITS_LINEAR, SW_UNITS_ANGULAR)
+    if set_mmgs:
+        ext.SetUserPreferenceInteger(SW_UNIT_SYSTEM, 0, SW_UNIT_SYSTEM_MMGS)
+    values = tuple(int(ext.GetUserPreferenceInteger(k, 0)) for k in keys)
+    if values != (SW_UNIT_SYSTEM_MMGS, SW_MM, SW_DEGREES):
+        raise RuntimeError(f"MMGS verification failed for system/linear/angular={values}")
+    return UNITS_MMGS
+
+
+def _rebuild(doc):
+    result = bool(doc.ForceRebuild3(False))
+    audit = SolidWorks2018ComBackend._audit_feature_tree(doc)
+    if not result or not audit["clean"]:
+        raise RuntimeError(f"Rebuild of {get(doc,'GetTitle')} failed (ForceRebuild3={result}): {audit}")
+    return audit
+
+
+def _save(doc, path, copy=False):
+    errors, warnings = ref(), ref()
+    options = SW_SAVE_AS_OPTIONS_SILENT | (SW_SAVE_AS_OPTIONS_COPY if copy else 0)
+    ext = get(doc, "Extension")
+    ok = ext.SaveAs(str(path), SW_SAVE_AS_CURRENT_VERSION, options, null_dispatch(), errors, warnings)
+    if not ok or errors.value or not path.is_file() or path.stat().st_size <= 0:
+        raise RuntimeError(f"SaveAs failed {path}, ok={ok}, errors={errors.value}, warnings={warnings.value}")
+    return {"ok": True, "path": str(path), "bytes": path.stat().st_size,
+            "error_mask": errors.value, "warning_mask": warnings.value}
+
+
+def _open(sw, path, kind):
+    errors, warnings = ref(), ref()
+    # Override automatic lightweight loading for complete part and interference readback.
+    flags = SW_OPEN_DOC_SILENT | (SW_OPEN_OVERRIDE_LIGHTWEIGHT if kind == SW_DOC_ASSEMBLY else 0)
+    doc = sw.OpenDoc6(str(path), kind, flags, "", errors, warnings)
+    if doc is None or errors.value or Path(get(doc, "GetPathName")).resolve() != path:
+        raise RuntimeError(f"OpenDoc6 failed for {path}, errors={errors.value}, warnings={warnings.value}")
+    return doc, warnings.value
+
+
+def _activate(sw, doc):
+    errors = ref()
+    title = str(get(doc, "GetTitle"))
+    active = sw.ActivateDoc3(title, False, 1, errors)
+    if active is None or errors.value or get(get(sw, "ActiveDoc"), "GetTitle") != title:
+        raise RuntimeError(f"ActivateDoc3 failed {title}, error={errors.value}")
+    return active
+
+
+@contextmanager
+def _bulk_insert(doc):
+    fm, view = get(doc, "FeatureManager"), get(doc, "ActiveView")
+    with ExitStack() as release:
+        for obj, attr in ((fm, "EnableFeatureTree"), (fm, "EnableFeatureTreeWindow"),
+                          (view, "EnableGraphicsUpdate")):
+            old = getattr(obj, attr)
+            release.callback(setattr, obj, attr, old)
+            setattr(obj, attr, False)
+        yield
+
+
+def sw_transform(inst):
+    t = inst.transform_4x4
+    return [t[i][j] for j in range(3) for i in range(3)] + [
+        t[i][3]/1000 for i in range(3)] + [1., 0., 0., 0.]
+
+
+def _pose(comp, inst, fixed=None, *, owner_fixed=None):
+    raw = tuple(get(get(comp, "Transform2"), "ArrayData"))
+    if len(raw) != 16 or not all(map(math.isfinite, raw)):
+        raise RuntimeError(f"Bad Transform2.ArrayData on {inst.instance_id}")
+    target = sw_transform(inst)
+    rotation = max(abs(raw[i]-target[i]) for i in (*range(9),12))
+    drift = math.dist(raw[9:12], target[9:12])*1000
+    fixed = inst.grounded if fixed is None else fixed
+    observed = bool(get(comp, "IsFixed")) if owner_fixed is None else owner_fixed
+    if rotation > 1e-7 or drift > .001 or observed != fixed:
+        raise RuntimeError(f"Pose rejected {inst.instance_id}, read={raw}, target={target}, "
+                           f"rotation={rotation}, translation={drift} mm, fixed={observed}")
+    return raw, rotation, drift
+
+
+def _body_bounds(comp, raw):
+    """Read local body boxes and refine oblique extents with exact support points in world directions."""
+    bodies = comp.GetBodies2(0)
+    if not bodies or len(bodies) != 1:
+        raise RuntimeError(f"Expected one solid on {get(comp,'Name2')}, found {len(bodies or ())}")
+    body = bodies[0]
+    box = get(body, "GetBodyBox")
+    if not box or len(box) != 6 or not all(map(math.isfinite, box)):
+        raise RuntimeError(f"Bad GetBodyBox on {get(comp,'Name2')}")
+    lo, hi = [], []
+    for j in range(3):
+        direction = [raw[i*3+j] for i in range(3)]
+        for sign, result in ((-1, lo), (1, hi)):
+            out = [ref(5, 0.) for _ in range(3)]
+            # IBody2::GetExtremePoint (DISPID 101). The 2018 type info advertises
+            # doubles as inputs, so InvokeTypes attempts float(VARIANT) on BYREF outputs.
+            checked(body._oleobj_.Invoke(101, 0, 1, True, *(sign*x for x in direction), *out),
+                    "GetExtremePoint")
+            point = [x.value for x in out]
+            if any(not math.isfinite(x) or x < box[i]-1e-5 or x > box[3+i]+1e-5 for i,x in enumerate(point)):
+                raise RuntimeError(f"Extreme point {point} inconsistent with body box {box}")
+            result.append(1000*(sum(a*b for a,b in zip(direction, point)) + raw[9+j]))
+    return (lo, hi)
+
+
+def _interferences(doc):
+    idm = checked(get(doc, "InterferenceDetectionManager"), "InterferenceDetectionManager")
+    try:
+        idm.TreatCoincidenceAsInterference = False
+        idm.TreatSubAssembliesAsComponents = False
+        idm.IgnoreHiddenBodies = False
+        idm.ShowIgnoredInterferences = True
+        idm.MakeInterferingPartsTransparent = False
+        raw = get(idm, "GetInterferences")
+        count = int(get(idm, "GetInterferenceCount"))
+        entries = () if raw is None and count == 0 else raw
+        if entries is None or count < 0 or count != len(entries):
+            raise RuntimeError(f"Inconsistent interference array and count={count}")
+        details = []
+        for item in entries:
+            volume = float(get(item, "Volume"))*1e9
+            names = sorted(str(get(c, "Name2")) for c in get(item, "Components"))
+            if not math.isfinite(volume) or volume < 0 or len(names) != 2:
+                raise RuntimeError(f"Bad interference result {names}, {volume}")
+            details.append({"pair": names, "volume_mm3": volume,
+                            "possible": bool(get(item, "IsPossibleInterference")),
+                            "ignored": bool(get(item, "Ignore"))})
+        return sorted(details, key=lambda x: (x["pair"], x["volume_mm3"]))
+    finally:
+        get(idm, "Done")
 
 
 class SolidWorks2018ComBackend:
-    """Late-binding ``win32com.client`` STA wrapper for SOLIDWORKS 2018 SP0.
+    """Exclusive STA. The command-line supervisor owns the hard wall timeout."""
 
-    - Enforces MMGS units (``mm``, ``deg``, ``kg``) and non-C-drive output paths.
-    - Enforces semantic dimension names and ``ForceRebuild3(False)`` red/yellow scan
-      with automatic rollback on rebuild errors or warnings.
-    - Writes custom properties (``design_id``, ``structural_graph_sha256``,
-      ``cut_list_sha256``, optional ``physics_sha256``, ``engineering_release=false``).
-    - Performs mandatory close-and-reopen readback verification (component count,
-      names, bounding box, mass, interference ``0.0 mm³``, and property hash readback).
-    """
+    def __init__(self, *, launch_if_closed=False, workspace_root=DEFAULT_WORKSPACE_ROOT,
+                 timeout_s=120., log=None, screenshots=False):
+        self.workspace_root = require_non_c_drive_path(workspace_root, "workspace_root")
+        self._sta = _OwnedSTA()
+        self._sw_app = self.process = self.manifest = None
+        self._launch = launch_if_closed
+        self.timeout_s = timeout_s
+        self.log = log or (lambda event, **context: None)
+        self.screenshots = screenshots
+        self.details = {"parts": {}, "engineering_release": False}
+        self._open_titles = {}
+        self._material_search = None
+        self._temporary_folders = {}
 
-    def __init__(
-        self,
-        *,
-        launch_if_closed: bool = False,
-        workspace_root: str | Path = DEFAULT_WORKSPACE_ROOT,
-        timeout_s: float = 120.0,
-    ) -> None:
-        self.launch_if_closed = bool(launch_if_closed)
-        self.workspace_root = require_non_c_drive_path(workspace_root, label="workspace_root")
-        self.timeout_s = float(timeout_s)
-        self._sta = _LazySTAExecutor()
-        self._sw_app: Any = None
-        self._open_titles: dict[str, str] = {}
+    @property
+    def sw(self):
+        self._sta.check()
+        return checked(self._sw_app, "private session")
 
-    def _connect_in_sta(self) -> Any:
-        import win32com.client  # Late-bound COM import only when session is explicitly requested.
+    def ensure_session(self):
+        if self._sw_app is None:
+            if not self._launch:
+                raise RuntimeError("Use launch_if_closed=True in the isolated verification worker")
+            lock_temp()
+            self._sta.start()
+            self.process, self._sw_app = launch_private(self.log)
+            sw = self.sw
+            revision = str(get(sw, "RevisionNumber"))
+            base, current = ref(8, ""), ref(8, "")
+            sw.GetBuildNumbers(base, current)
+            version = _installed_version()
+            self.log("version", revision=revision, base=base.value, current=current.value, version=version)
+            if revision != "26.0.0" or base.value != "sw2018_SP0" or version != "26.100.5031":
+                raise RuntimeError(f"Unexpected COM version {revision}, build {current.value}")
+            sw.CommandInProgress = True
+            sw.Visible = False
+            scratch = lock_temp()
+            # Native backup and recovery directories are independent of TEMP.
+            for index, label in ((11,"backup"),(53,"recovery")):
+                folder = scratch/label
+                folder.mkdir(exist_ok=True)
+                if folder.resolve()!=folder:
+                    raise RuntimeError("Native temporary directory redirected")
+                prior = sw.GetUserPreferenceStringValue(index) or ""
+                if Path(prior).resolve() != folder:
+                    self._temporary_folders[index] = prior
+                    sw.SetUserPreferenceStringValue(index,str(folder))
+                    actual_folder = sw.GetUserPreferenceStringValue(index)
+                    if not actual_folder or Path(actual_folder).resolve()!=folder:
+                        raise RuntimeError("Failed to isolate native "+label+" directory")
+                self.log("session_scratch", role=label, path=str(folder))
+            self.templates = {kind: _template(sw, kind == SW_DOC_PART) for kind in (1, 2)}
+            self.details["session"] = {"ok": True, "revision": revision, "build": current.value,
+                                       "base": base.value, "display_version": version, "pid": self.process.pid,
+                                       "templates": {str(k): Path(p).name for k,p in self.templates.items()}}
+            self.log("connected", **self.details["session"])
+        return self.details["session"]
 
-        if self._sw_app is not None:
-            return self._sw_app
+    def shutdown(self):
         try:
-            self._sw_app = win32com.client.GetActiveObject("SldWorks.Application")
-        except Exception as exc:
-            if not self.launch_if_closed:
-                raise RuntimeError(
-                    "No running SOLIDWORKS 2018 instance found (SldWorks.Application). "
-                    "Launch SOLIDWORKS 2018 first or pass launch_if_closed=True."
-                ) from exc
-            app = win32com.client.Dispatch("SldWorks.Application")
-            app.Visible = True
-            self._sw_app = app
-        return self._sw_app
+            if self._sw_app is not None:
+                sw = self.sw
+                try:
+                    self.log("closing_session", documents=get(sw,"GetDocumentCount"))
+                    sw.CloseAllDocuments(True)
+                finally:
+                    try:
+                        failures = []
+                        for index, previous in self._temporary_folders.items():
+                            sw.SetUserPreferenceStringValue(index, previous)
+                            if (sw.GetUserPreferenceStringValue(index) or "") != previous:
+                                failures.append(index)
+                        self._temporary_folders.clear()
+                        if self._material_search is not None:
+                            sw.SetUserPreferenceStringValue(28, self._material_search)
+                            if sw.GetUserPreferenceStringValue(28) != self._material_search:
+                                raise RuntimeError("Failed to restore material search folders")
+                            self.log("material_search_restored")
+                        sw.CommandInProgress = False
+                        if failures:
+                            raise RuntimeError(f"Failed to restore native temporary settings {failures}")
+                    finally:
+                        get(sw, "ExitApp")
+                        self._sw_app = None
+                        del sw
+        finally:
+            self._sta.stop()
+            if self.process is not None:
+                self.log("exit_requested", pid=self.process.pid)
 
     @staticmethod
-    def _enforce_mmgs(doc: Any) -> str:
-        ext = _com_get(doc, "Extension")
-        ext.SetUserPreferenceInteger(SW_UNIT_SYSTEM, 0, SW_UNIT_SYSTEM_MMGS)
-        ext.SetUserPreferenceInteger(SW_UNITS_LINEAR, 0, SW_MM)
-        ext.SetUserPreferenceInteger(SW_UNITS_ANGULAR, 0, SW_DEGREES)
-        unit_code = int(ext.GetUserPreferenceInteger(SW_UNIT_SYSTEM, 0))
-        lin_code = int(ext.GetUserPreferenceInteger(SW_UNITS_LINEAR, 0))
-        return UNITS_MMGS if (unit_code == SW_UNIT_SYSTEM_MMGS or lin_code == SW_MM) else f"CODE_{unit_code}"
+    def _audit_feature_tree(doc):
+        errors, warnings = [], []
+        scanned = 0
+        def visit(node, child=False):
+            nonlocal scanned
+            while node is not None:
+                warning = ref(11, False)
+                result = node.GetErrorCode2(warning)
+                code, yellow = ((int(result[0]), bool(result[1])) if isinstance(result, tuple)
+                                else (int(result), bool(warning.value)))
+                scanned += 1
+                if code or yellow:
+                    (warnings if yellow else errors).append({"feature": str(get(node,"Name")), "code": code})
+                if not child:
+                    visit(get(node, "GetFirstSubFeature"), True)
+                node = get(node, "GetNextSubFeature" if child else "GetNextFeature")
+        visit(get(doc, "FirstFeature"))
+        if not scanned:
+            raise RuntimeError("No features were scanned")
+        return dict(error_count=len(errors), warning_count=len(warnings), scanned=scanned,
+                    errors=errors, warnings=warnings, clean=not errors and not warnings)
 
     @staticmethod
-    def _audit_feature_tree(doc: Any) -> dict[str, Any]:
-        import pythoncom
-        from win32com.client import VARIANT
-
-        errors: list[dict[str, Any]] = []
-        warnings: list[dict[str, Any]] = []
-        feat = _com_get(doc, "FirstFeature")
-        seen: set[str] = set()
-
-        def _inspect(node: Any) -> None:
-            fname = str(_com_get(node, "Name"))
-            if fname in seen:
-                return
-            seen.add(fname)
-            is_warn = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BOOL, False)
-            try:
-                res = node.GetErrorCode2(is_warn)
-                code, warn_flag = (int(res[0]), bool(res[1])) if isinstance(res, tuple) else (int(res), bool(is_warn.value))
-            except Exception:
-                code, warn_flag = 0, False
-            if code != 0:
-                entry = {"feature": fname, "error_code": code, "severity": "warning" if warn_flag else "error"}
-                (warnings if warn_flag else errors).append(entry)
-
-        while feat is not None:
-            _inspect(feat)
-            sub = _com_get(feat, "GetFirstSubFeature")
-            while sub is not None:
-                _inspect(sub)
-                sub = _com_get(sub, "GetNextSubFeature")
-            feat = _com_get(feat, "GetNextFeature")
-
-        return {
-            "error_count": len(errors),
-            "warning_count": len(warnings),
-            "errors": errors,
-            "warnings": warnings,
-            "clean": (len(errors) == 0 and len(warnings) == 0),
-        }
-
-    @staticmethod
-    def _set_custom_properties(doc: Any, props: dict[str, str]) -> None:
-        ext = _com_get(doc, "Extension")
-        cpm = ext.CustomPropertyManager("")
+    def _set_custom_properties(doc, props):
+        if props.get("engineering_release") != "false":
+            raise ValueError("engineering_release must remain false")
+        cpm = get(doc, "Extension").CustomPropertyManager("")
         for key, value in props.items():
-            cpm.Add3(str(key), SW_CUSTOM_INFO_TEXT, str(value), SW_CUSTOM_PROP_DELETE_AND_ADD)
+            code = cpm.Add3(key, SW_CUSTOM_INFO_TEXT, str(value), SW_CUSTOM_PROP_DELETE_AND_ADD)
+            if code != 0:
+                raise RuntimeError(f"Add3 failed for {key}, code={code}")
 
-    @staticmethod
-    def _read_custom_properties(doc: Any, keys: tuple[str, ...]) -> dict[str, str]:
+    def _read_custom_properties(self, doc, keys):
         import pythoncom
-        from win32com.client import VARIANT
-
-        ext = _com_get(doc, "Extension")
-        cpm = ext.CustomPropertyManager("")
-        out: dict[str, str] = {}
+        cpm = get(doc, "Extension").CustomPropertyManager("")
+        out = {}
         for key in keys:
-            val_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
-            res_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
-            was_res = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BOOL, False)
+            raw, resolved, valid = ref(8, ""), ref(8, ""), ref(11, False)
+            value = None
             try:
-                ret = cpm.Get5(key, False, val_out, res_out, was_res)
-                if isinstance(ret, tuple) and len(ret) >= 3:
-                    val = str(ret[2] or ret[1] or "")
-                else:
-                    val = str(res_out.value or val_out.value or "")
-                if val:
-                    out[key] = val
-            except Exception:
-                continue
+                result = cpm.Get5(key, False, raw, resolved, valid)
+                value = (result[2] or result[1]) if isinstance(result, tuple) else resolved.value or raw.value
+            except (pythoncom.com_error, AttributeError, TypeError) as exc:
+                self.log("property_fallback", key=key, error=str(exc))
+            if not value:
+                value = doc.GetCustomInfoValue("", key)
+            if value:
+                out[key] = str(value)
         return out
 
-    @staticmethod
-    def _select_front_plane(doc: Any) -> str:
-        ext = _com_get(doc, "Extension")
-        for plane in _BILINGUAL_FRONT_PLANES:
-            if bool(ext.SelectByID2(plane, "PLANE", 0.0, 0.0, 0.0, False, 0, None, 0)):
-                return plane
-        feat = _com_get(doc, "FirstFeature")
-        while feat is not None:
-            if str(_com_get(feat, "GetTypeName2")) == "RefPlane":
-                pname = str(_com_get(feat, "Name"))
-                if bool(ext.SelectByID2(pname, "PLANE", 0.0, 0.0, 0.0, False, 0, None, 0)):
-                    return pname
-            feat = _com_get(feat, "GetNextFeature")
-        raise RuntimeError("Could not resolve reference plane in SOLIDWORKS 2018 part template")
-
-    def ensure_session(self) -> dict[str, Any]:
-        def _op() -> dict[str, Any]:
-            sw = self._connect_in_sta()
-            revision = str(sw.RevisionNumber()) if hasattr(sw, "RevisionNumber") else SW_VERSION_TARGET
-            return {
-                "ok": True,
-                "backend": "SolidWorks2018ComBackend",
-                "revision": revision,
-                "units": UNITS_MMGS,
-                "workspace_root": str(self.workspace_root),
-            }
-
-        return self._sta.run(_op, timeout=self.timeout_s)
-
-    def build_part(self, part: SwPartSpec, output_path: Path) -> dict[str, Any]:
-        target = require_non_c_drive_path(output_path, label="part_output_path")
+    def build_part(self, part, output_path):
+        sw = self.sw
+        target = cad_path(output_path, DEFAULT_MODELS_DIR, ".SLDPRT")
+        if target.exists():
+            raise FileExistsError(target)
         target.parent.mkdir(parents=True, exist_ok=True)
+        root = target.parent.parent
+        database = material_database(root.parent if root.name == "subassemblies" else root)
+        self.register_material(database)
+        self.log("build_part", index=len(self.details["parts"])+1, part=part.part_key)
+        doc = checked(sw.NewDocument(self.templates[SW_DOC_PART], 0, 0., 0.), "new part")
+        try:
+            _units(doc, True)
+            model_part(sw, doc, part, database, self.log)
+            self._set_custom_properties(doc, {
+                "part_key": part.part_key, "part_sha256": part.part_sha256,
+                "material_grade": part.material_grade, "section_callout": part.section_callout,
+                "engineering_release": "false", "units": UNITS_MMGS})
+            self.log("part_rebuild", part=part.part_key)
+            audit = _rebuild(doc)
+            physical = inspect_part(doc, part)
+            self.log("part_save", part=part.part_key, mass_kg=physical["mass_kg"])
+            saved = _save(doc, target)
+            self.details["parts"][part.part_key] = dict(physical, rebuild=audit, save=saved)
+            return saved
+        finally:
+            sw.CloseDoc(str(get(doc, "GetTitle")))
 
-        def _op() -> dict[str, Any]:
-            import pythoncom
-            from win32com.client import VARIANT
+    def register_material(self, database):
+        sw = self.sw
+        if self._material_search is None:
+            self._material_search = sw.GetUserPreferenceStringValue(28) or ""
+            folders = [str(database.parent), self._material_search]
+            sw.SetUserPreferenceStringValue(28, ";".join(filter(None, folders)))
+            available = [Path(p).resolve() for p in get(sw, "GetMaterialDatabases") or ()]
+            self.log("material_registered", found=database in available, count=len(available))
+            if database not in available:
+                raise RuntimeError("Generated material library not found by GetMaterialDatabases")
 
-            sw = self._connect_in_sta()
-            tpl = str(sw.GetUserPreferenceStringValue(SW_DEFAULT_TEMPLATE_PART))
-            doc = sw.NewDocument(tpl, 0, 0.0, 0.0)
-            if doc is None:
-                raise RuntimeError(f"Failed to create SOLIDWORKS part from template {tpl!r}")
-            title = str(_com_get(doc, "GetTitle"))
-            units = self._enforce_mmgs(doc)
+    def create_assembly(self, manifest, assembly_path):
+        _check_single_document(manifest)
+        import pythoncom
+        from win32com.client import VARIANT
 
-            # Build constrained center-origin sketch on Front Plane (SI meters internally).
-            self._select_front_plane(doc)
-            sm = _com_get(doc, "SketchManager")
-            sm.InsertSketch(True)
-            h_m = part.section_height_mm / 1000.0
-            w_m = part.section_width_mm / 1000.0
-            t_m = part.wall_thickness_mm / 1000.0
-            l_m = part.length_mm / 1000.0
-
-            if part.section_profile == "ROUND":
-                sm.CreateCircleByRadius(0.0, 0.0, 0.0, h_m / 2.0)
-                if part.wall_thickness_mm < part.section_height_mm / 2.0 - 1e-6:
-                    r_in_m = max((part.section_height_mm / 2.0 - part.wall_thickness_mm) / 1000.0, 1e-5)
-                    sm.CreateCircleByRadius(0.0, 0.0, 0.0, r_in_m)
-            elif part.section_profile in ("RHS", "BOX"):
-                sm.CreateCenterRectangle(0.0, 0.0, 0.0, w_m / 2.0, h_m / 2.0, 0.0)
-                iw = max((w_m - 2.0 * t_m) / 2.0, 1e-5)
-                ih = max((h_m - 2.0 * t_m) / 2.0, 1e-5)
-                sm.CreateCenterRectangle(0.0, 0.0, 0.0, iw, ih, 0.0)
-            else:
-                sm.CreateCenterRectangle(0.0, 0.0, 0.0, w_m / 2.0, h_m / 2.0, 0.0)
-
-            sm.InsertSketch(True)
-            fm = _com_get(doc, "FeatureManager")
-            extrude_depth_m = t_m if part.section_profile == "PLATE" else l_m
-            feat = fm.FeatureExtrusion2(
-                True, False, False, 0, 0, extrude_depth_m, 0.0,
-                False, False, False, False, 0.0, 0.0,
-                False, False, False, False, True, True, True, 0, 0.0, False,
-            )
-            if feat is not None:
-                try:
-                    feat.Name = f"Extrude_{part.section_profile}"
-                except Exception:
-                    pass
-
-            # Rename feature dimensions semantically (never retain raw D1@Sketch1).
-            sem_names = [d[0].split("@")[0] for d in part.semantic_dimensions]
-            idx = 0
-            node = _com_get(doc, "FirstFeature")
-            while node is not None and idx < len(sem_names):
-                dd = _com_get(node, "GetFirstDisplayDimension")
-                while dd is not None and idx < len(sem_names):
-                    try:
-                        dim = dd.GetDimension2(0)
-                        if dim is not None and is_raw_sw_dimension_name(str(_com_get(dim, "Name"))):
-                            dim.Name = sem_names[idx]
-                            idx += 1
-                    except Exception:
-                        pass
-                    try:
-                        dd = node.GetNextDisplayDimension(dd)
-                    except Exception:
-                        break
-                node = _com_get(node, "GetNextFeature")
-
-            self._set_custom_properties(
-                doc,
-                {
-                    "part_key": part.part_key,
-                    "part_sha256": part.part_sha256,
-                    "material_grade": part.material_grade,
-                    "section_callout": part.section_callout,
-                    "engineering_release": "false",
-                    "units": UNITS_MMGS,
-                },
-            )
-
-            rebuild_ok = bool(doc.ForceRebuild3(False))
-            audit = self._audit_feature_tree(doc)
-            if not rebuild_ok or not audit["clean"]:
-                # Rollback dirty unsaved part immediately so corrupt geometry is never persisted.
-                sw.CloseDoc(title)
-                return {
-                    "ok": False,
-                    "part_key": part.part_key,
-                    "path": str(target),
-                    "units": units,
-                    "rebuild_passed": False,
-                    "rebuild_error_count": audit["error_count"],
-                    "rebuild_warning_count": audit["warning_count"],
-                    "rollback_triggered": True,
-                    "reason": "Part ForceRebuild3 failed or red/yellow feature issue detected; rolled back.",
-                }
-
-            errs = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            warns = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            ext = _com_get(doc, "Extension")
-            saved = bool(ext.SaveAs(str(target), SW_SAVE_AS_CURRENT_VERSION, SW_SAVE_AS_OPTIONS_SILENT, None, errs, warns))
-            sw.CloseDoc(title)
-            return {
-                "ok": saved and target.is_file(),
-                "part_key": part.part_key,
-                "path": str(target),
-                "units": units,
-                "rebuild_passed": True,
-                "rebuild_error_count": 0,
-                "rebuild_warning_count": 0,
-                "rollback_triggered": False,
-            }
-
-        return self._sta.run(_op, timeout=self.timeout_s)
-
-    def create_assembly(self, manifest: SwAssemblyManifest, assembly_path: Path) -> dict[str, Any]:
-        target = require_non_c_drive_path(assembly_path, label="assembly_path")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        part_by_key = {p.part_key: p for p in manifest.parts}
-
-        def _op() -> dict[str, Any]:
-            import pythoncom
-            from win32com.client import VARIANT
-
-            sw = self._connect_in_sta()
-            tpl = str(sw.GetUserPreferenceStringValue(SW_DEFAULT_TEMPLATE_ASSEMBLY))
-            doc = sw.NewDocument(tpl, 0, 0.0, 0.0)
-            if doc is None:
-                raise RuntimeError(f"Failed to create SOLIDWORKS assembly from template {tpl!r}")
-            title = str(_com_get(doc, "GetTitle"))
-            self._open_titles[str(target)] = title
-            units = self._enforce_mmgs(doc)
-            math_util = sw.GetMathUtility()
-
-            for inst in manifest.instances:
-                pspec = part_by_key[inst.part_key]
-                ox, oy, oz = (c / 1000.0 for c in inst.world_origin_mm)
-                comp = doc.AddComponent5(pspec.part_path, 0, "", False, "", ox, oy, oz)
-                if comp is None:
-                    sw.CloseDoc(title)
-                    raise RuntimeError(f"AddComponent5 failed for {inst.instance_id} ({pspec.part_path})")
-                # Apply full rigid SE(3) rotation + translation (meters) via MathTransform.
-                t = inst.transform_4x4
-                sw_arr = [
-                    t[0][0], t[1][0], t[2][0],
-                    t[0][1], t[1][1], t[2][1],
-                    t[0][2], t[1][2], t[2][2],
-                    t[0][3] / 1000.0, t[1][3] / 1000.0, t[2][3] / 1000.0,
-                    1.0, 0.0, 0.0, 0.0,
-                ]
-                try:
-                    xform = math_util.CreateTransform(sw_arr)
-                    comp.Transform2 = xform
-                except Exception:
-                    pass
-                if inst.grounded:
-                    try:
-                        comp.Select4(False, None, False)
-                        doc.FixComponent()
-                    except Exception:
-                        pass
-
-            # Apply explicit geometric mates (Fix already applied on grounded component).
-            for mate in manifest.mates:
-                if mate.mate_type == "Fix" or mate.component_b is None:
-                    continue
-                sw_mate_code = SW_MATE_TYPE_MAP.get(mate.mate_type)
-                sw_align_code = SW_MATE_ALIGN_MAP.get(mate.alignment, 0)
-                if sw_mate_code is None:
-                    continue
-                err_status = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-                try:
-                    ext = _com_get(doc, "Extension")
-                    ok_a = bool(ext.SelectByID2(mate.entity_a, "FACE", 0.0, 0.0, 0.0, False, 1, None, 0))
-                    ok_b = bool(ext.SelectByID2(mate.entity_b, "FACE", 0.0, 0.0, 0.0, True, 1, None, 0))
-                    if ok_a and ok_b:
-                        dist_m = float(mate.value_mm) / 1000.0
-                        doc.AddMate5(
-                            sw_mate_code, sw_align_code, False,
-                            dist_m, dist_m, dist_m,
-                            1.0, 1.0, 0.0, 0.0, 0.0,
-                            False, False, 0, err_status,
-                        )
-                    doc.ClearSelection2(True)
-                except Exception:
-                    pass
-
-            # Record custom provenance properties on the assembly document.
+        target = cad_path(assembly_path, DEFAULT_MODELS_DIR, ".SLDASM")
+        if target.exists():
+            raise FileExistsError(target)
+        self.manifest = manifest
+        sw = self.sw
+        paths = {p.part_key: cad_path(p.part_path, DEFAULT_MODELS_DIR, ".SLDPRT") for p in manifest.parts}
+        self.log("new_assembly", instances=len(manifest.instances))
+        doc = checked(sw.NewDocument(self.templates[SW_DOC_ASSEMBLY], 0, 0., 0.), "new assembly")
+        _units(doc, True)
+        math_util = checked(get(sw, "GetMathUtility"), "math utility")
+        # A VARIANT can be omitted by IDispatch. Force METHOD to avoid an implicit
+        # zero-argument property get followed by a call to the transform's default member.
+        math_util._FlagAsMethod("CreateTransform")
+        opened = []
+        max_rotation = max_translation = 0.
+        self.details["part_open_warning_masks"] = {}
+        try:
+            sw.DocumentVisible(False, SW_DOC_PART)
+            for key, path in paths.items():
+                pdoc, warnings = _open(sw, path, SW_DOC_PART)
+                opened.append(get(pdoc, "GetTitle"))
+                if warnings:
+                    self.details["part_open_warning_masks"][key] = warnings
+                del pdoc
+            _activate(sw, doc)
+            self.log("insert", preloaded=len(opened))
+            from . import mates
+            inserted, records = {}, []
+            with _bulk_insert(doc):
+                for i, inst in enumerate(manifest.instances):
+                    if i % 50 == 0:
+                        self.log("position", index=i, instance=inst.instance_id)
+                    sw_arr = sw_transform(inst)
+                    comp = checked(doc.AddComponent5(str(paths[inst.part_key]), 0, "", False, "",
+                                                     *sw_arr[9:12]), f"AddComponent5 {inst.instance_id}")
+                    if i == 0 or get(comp, "IsFixed"):
+                        checked(comp.Select4(False, null_dispatch(), False), "select auto-fixed component")
+                        get(doc, "UnfixComponent")
+                        doc.ClearSelection2(True)
+                    xf = math_util.CreateTransform(VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, sw_arr))
+                    comp.Transform2 = checked(xf, "CreateTransform")
+                    if inst.grounded:
+                        checked(comp.Select4(False, null_dispatch(), False), "select datum component")
+                        get(doc, "FixComponent")
+                        doc.ClearSelection2(True)
+                    inserted[inst.instance_id] = comp
+                    _, rotation, translation = _pose(comp, inst)
+                    max_rotation, max_translation = max(rotation, max_rotation), max(translation, max_translation)
+                    if get(comp, "Name2") != inst.component_name:
+                        raise RuntimeError(f"Component mapping {get(comp,'Name2')} != {inst.component_name}")
+                for key, comp in inserted.items():
+                    datum = manifest.datum_anchor_id
+                    if key != datum:
+                        records.append(mates.lock(doc, inserted[datum], comp, datum, key))
+            self.details["add_mate5"] = records
+            self.details["placement"] = {"count": len(manifest.instances), "max_rotation_delta": max_rotation,
+                                         "max_translation_mm": max_translation}
             self._set_custom_properties(doc, manifest.custom_properties_map())
-
-            rebuild_ok = bool(doc.ForceRebuild3(False))
-            audit = self._audit_feature_tree(doc)
-            if not rebuild_ok or not audit["clean"]:
-                sw.CloseDoc(title)
-                self._open_titles.pop(str(target), None)
-                return {
-                    "ok": False,
-                    "assembly_path": str(target),
-                    "units": units,
-                    "rebuild_passed": False,
-                    "rebuild_error_count": audit["error_count"],
-                    "rebuild_warning_count": audit["warning_count"],
-                    "rollback_triggered": True,
-                    "reason": "Assembly ForceRebuild3 failed or red/yellow issue detected; rolled back.",
-                }
-
-            errs = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            warns = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            ext = _com_get(doc, "Extension")
-            saved = bool(ext.SaveAs(str(target), SW_SAVE_AS_CURRENT_VERSION, SW_SAVE_AS_OPTIONS_SILENT, None, errs, warns))
-            self._open_titles[str(target)] = str(_com_get(doc, "GetTitle"))
-            return {
-                "ok": saved and target.is_file(),
-                "assembly_path": str(target),
-                "units": units,
-                "rebuild_passed": True,
-                "rebuild_error_count": 0,
-                "rebuild_warning_count": 0,
-                "rollback_triggered": False,
-            }
-
-        return self._sta.run(_op, timeout=self.timeout_s)
-
-    def export_step(self, assembly_path: Path, step_path: Path) -> dict[str, Any]:
-        src = require_non_c_drive_path(assembly_path, label="assembly_path")
-        dst = require_non_c_drive_path(step_path, label="step_path")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-
-        def _op() -> dict[str, Any]:
-            import pythoncom
-            from win32com.client import VARIANT
-
-            sw = self._connect_in_sta()
-            doc = _com_get(sw, "ActiveDoc")
-            if doc is None:
-                raise RuntimeError(f"No active SOLIDWORKS assembly open for STEP export ({src})")
-            ext = _com_get(doc, "Extension")
-            errs = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            warns = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            saved = bool(
-                ext.SaveAs(
-                    str(dst),
-                    SW_SAVE_AS_CURRENT_VERSION,
-                    SW_SAVE_AS_OPTIONS_SILENT | SW_SAVE_AS_OPTIONS_COPY,
-                    None,
-                    errs,
-                    warns,
-                )
-            )
-            return {"ok": saved and dst.is_file(), "step_path": str(dst)}
-
-        return self._sta.run(_op, timeout=self.timeout_s)
-
-    def close_document(self, doc_path: Path) -> None:
-        resolved = require_non_c_drive_path(doc_path, label="doc_path")
-
-        def _op() -> None:
-            sw = self._connect_in_sta()
-            title = self._open_titles.pop(str(resolved), resolved.name)
-            sw.CloseDoc(title)
-
-        self._sta.run(_op, timeout=self.timeout_s)
-
-    def reopen_and_readback(self, assembly_path: Path) -> dict[str, Any]:
-        target = require_non_c_drive_path(assembly_path, label="assembly_path")
-
-        def _op() -> dict[str, Any]:
-            import pythoncom
-            from win32com.client import VARIANT
-
-            sw = self._connect_in_sta()
-            errs = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            warns = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
-            doc = sw.OpenDoc6(str(target), SW_DOC_ASSEMBLY, SW_OPEN_DOC_SILENT, "", errs, warns)
-            if doc is None:
-                raise RuntimeError(f"OpenDoc6 failed to reopen {target}")
-            self._open_titles[str(target)] = str(_com_get(doc, "GetTitle"))
-
-            ext = _com_get(doc, "Extension")
-            unit_code = int(ext.GetUserPreferenceInteger(SW_UNIT_SYSTEM, 0))
-            lin_code = int(ext.GetUserPreferenceInteger(SW_UNITS_LINEAR, 0))
-            units = UNITS_MMGS if (unit_code == SW_UNIT_SYSTEM_MMGS or lin_code == SW_MM) else f"CODE_{unit_code}"
-
-            rebuild_ok = bool(doc.ForceRebuild3(False))
-            audit = self._audit_feature_tree(doc)
-
-            comps = doc.GetComponents(False) or ()
-            comp_names = sorted(str(_com_get(c, "Name2")) for c in comps)
-
-            raw_box = doc.GetBox(0) or (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
-            lo = (round(float(raw_box[0]) * 1000.0, 4), round(float(raw_box[1]) * 1000.0, 4), round(float(raw_box[2]) * 1000.0, 4))
-            hi = (round(float(raw_box[3]) * 1000.0, 4), round(float(raw_box[4]) * 1000.0, 4), round(float(raw_box[5]) * 1000.0, 4))
-
-            mp = ext.CreateMassProperty()
-            mass_kg = float(_com_get(mp, "Mass")) if mp is not None else 0.0
-
-            # Interference detection across all components (m^3 -> mm^3).
-            inter_vol_mm3 = 0.0
-            inter_pairs: list[tuple[str, str]] = []
+            self.log("assembly_rebuild")
+            self.details["assembly_rebuild"] = _rebuild(doc)
+            get(doc, "ViewZoomtofit2")
+            self.log("assembly_save")
+            saved = _save(doc, target)
+            self._open_titles[str(target)] = str(get(doc, "GetTitle"))
+            self.details["assembly_save"] = saved
+            return saved
+        finally:
             try:
-                idm = doc.InterferenceDetectionManager
-                idm.TreatCoincidenceAsInterference = False
-                idm.TreatSubAssembliesAsComponents = False
-                interferences = idm.GetInterferences() or ()
-                for item in interferences:
-                    inter_vol_mm3 += float(_com_get(item, "Volume")) * 1.0e9
-                    hit_comps = _com_get(item, "Components") or ()
-                    names = tuple(sorted(str(_com_get(c, "Name2")) for c in hit_comps)[:2])
-                    if len(names) == 2:
-                        inter_pairs.append((names[0], names[1]))
-                idm.Done()
-            except Exception:
-                pass
+                for title in reversed(opened):
+                    sw.CloseDoc(title)
+            finally:
+                sw.DocumentVisible(True, SW_DOC_PART)
 
-            prop_keys = (
-                "design_id",
-                "structural_graph_sha256",
-                "cut_list_sha256",
-                "manifest_sha256",
-                "physics_sha256",
-                "units",
-                "sw_version_target",
-                "engineering_release",
-            )
-            props = self._read_custom_properties(doc, prop_keys)
+    def export_step(self, assembly_path, step_path):
+        src = cad_path(assembly_path, DEFAULT_MODELS_DIR, ".SLDASM")
+        dst = cad_path(step_path, DEFAULT_EXPORTS_DIR, ".STEP")
+        if dst.exists():
+            raise FileExistsError(dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        doc = checked(get(self.sw, "ActiveDoc"), "STEP requires active assembly")
+        if Path(get(doc, "GetPathName")).resolve() != src or get(doc, "GetType") != SW_DOC_ASSEMBLY:
+            raise RuntimeError(f"Wrong ActiveDoc before STEP export: expected {src}")
+        self.log("export_step")
+        doc.ClearSelection2(True)
+        saved = _save(doc, dst, copy=True)
+        with dst.open("rb") as fh:
+            if b"ISO-10303-21;" not in fh.read(128):
+                raise RuntimeError("Invalid STEP header")
+            fh.seek(max(0, saved["bytes"]-256))
+            if b"END-ISO-10303-21;" not in fh.read():
+                raise RuntimeError("Incomplete STEP file")
+        self.details["step"] = saved
+        return saved
 
-            return {
-                "reopened_from_disk": True,
-                "units": units,
-                "rebuild_passed": rebuild_ok and audit["clean"],
-                "rebuild_error_count": audit["error_count"],
-                "rebuild_warning_count": audit["warning_count"],
-                "component_count": len(comp_names),
-                "component_names": comp_names,
-                "bounding_box_mm": (lo, hi),
-                "mass_kg": round(mass_kg, 6),
-                "interference_volume_mm3": round(inter_vol_mm3, 6),
-                "interference_pairs": sorted(inter_pairs),
-                "custom_properties": props,
-            }
+    def close_document(self, doc_path):
+        target = cad_path(doc_path, DEFAULT_MODELS_DIR, ".SLDASM")
+        self.log("close_assembly")
+        self.sw.CloseDoc(self._open_titles.pop(str(target), target.name))
+        if get(self.sw, "GetDocumentCount") != 0:
+            self.sw.CloseAllDocuments(True)
+        if get(self.sw, "GetDocumentCount") != 0 or self.sw.GetOpenDocumentByName(str(target)) is not None:
+            raise RuntimeError("Close before readback did not release all documents")
 
-        return self._sta.run(_op, timeout=self.timeout_s)
+    def reopen_and_readback(self, assembly_path):
+        target = cad_path(assembly_path, DEFAULT_MODELS_DIR, ".SLDASM")
+        sw = self.sw
+        if get(sw, "GetDocumentCount") != 0:
+            raise RuntimeError("Reopen attempted with cached documents")
+        self.log("reopen")
+        opened, warnings = _open(sw, target, SW_DOC_ASSEMBLY)
+        doc = _activate(sw, opened)
+        self._open_titles[str(target)] = str(get(doc, "GetTitle"))
+        self.details["reopen_warning_mask"] = warnings
+        self.log("reopened_rebuild", warning_mask=warnings)
+        units = _units(doc)
+        audit = _rebuild(doc)
+        self.details["reopen_rebuild"] = audit
+        manifest = self.manifest
+        props = self._read_custom_properties(doc, tuple(manifest.custom_properties_map()))
+        physical = read_mass(doc)
+        self.log("assembly_mass", **physical)
+        self.details.update(assembly_physical=physical, properties=props)
+        expected = {inst.component_name: inst for inst in manifest.instances}
+        parts = {p.part_key: p for p in manifest.parts}
+        seen = set()
+        names, boxes = [], []
+        from .mates import actual_mates, FULLY_CONSTRAINED
+        self.details["mate_features"] = actual_mates(doc, self.details["add_mate5"],
+                                                   {i.instance_id:i.component_name for i in manifest.instances})
+        fixed_instances = 0
+        max_rotation = max_translation = max_extent = 0.
+        for i, comp in enumerate(get_checked_components(doc)):
+            if i % 100 == 0:
+                self.log("readback_components", index=i)
+            name = str(get(comp, "Name2"))
+            inst = expected[name]
+            names.append(name)
+            part = parts[inst.part_key]
+            if Path(get(comp, "GetPathName")).resolve() != Path(part.part_path).resolve():
+                raise RuntimeError(f"External reference drift {name}")
+            raw, rotation, translation = _pose(comp, inst)
+            fixed_instances += int(bool(get(comp, "IsFixed")))
+            if int(get(comp, "GetConstrainedStatus")) != FULLY_CONSTRAINED:
+                raise RuntimeError("Unresolved component "+name)
+            max_rotation, max_translation = max(max_rotation, rotation), max(max_translation, translation)
+            box = _body_bounds(comp, raw)
+            boxes.append(box)
+            extent = _max_bounds_drift(inst.world_bounds_mm, box)
+            max_extent = max(max_extent, extent)
+            if extent > .05:
+                raise RuntimeError(f"Component bounds drift {name}: {extent} mm, {box} vs {inst.world_bounds_mm}")
+            if part.part_key not in seen:
+                pdoc = checked(get(comp, "GetModelDoc2"), f"loaded part {name}")
+                _units(pdoc)
+                self.details["parts"][part.part_key]["reopened"] = inspect_part(pdoc, part)
+                seen.add(part.part_key)
+        self.details["readback"] = dict(unique_parts=len(seen), fixed_instances=fixed_instances,
+                                         max_rotation_delta=max_rotation, max_translation_mm=max_translation,
+                                         max_instance_extent_drift_mm=max_extent)
+        lo = tuple(min(box[0][j] for box in boxes) for j in range(3))
+        hi = tuple(max(box[1][j] for box in boxes) for j in range(3))
+        self.log("interference_detection", components=len(names))
+        doc.ClearSelection2(True)
+        hits = _interferences(doc)
+        volume = math.fsum(hit["volume_mm3"] for hit in hits)
+        self.details["interferences"] = hits
+        self.log("interference_result", count=len(hits), total_mm3=volume)
+        if self.screenshots:
+            from .views import capture_views
+            self.log("screenshots")
+            self.details["views"] = capture_views(sw, doc, manifest, self.log)
+        return dict(reopened_from_disk=True, units=units, rebuild_passed=audit["clean"],
+                    rebuild_error_count=audit["error_count"], rebuild_warning_count=audit["warning_count"],
+                    component_count=len(names), component_names=names, bounding_box_mm=(lo,hi),
+                    mass_kg=physical["mass_kg"], interference_volume_mm3=volume,
+                    interference_pairs=[h["pair"] for h in hits], custom_properties=props)
+
+
+def get_checked_components(doc):
+    comps = doc.GetComponents(False)
+    if not comps:
+        raise RuntimeError("No resolved components on readback")
+    return comps
 
 
 # ---------------------------------------------------------------------------
@@ -938,8 +934,16 @@ def _max_bounds_drift(
 def _make_sealed_audit(**kwargs: Any) -> SwReadbackAudit:
     payload = dict(kwargs)
     payload["engineering_release"] = False
+    payload.setdefault("observations", None)
     audit_sha256 = canonical_sha256(payload)
     return SwReadbackAudit(audit_sha256=audit_sha256, **payload)
+
+
+def _check_single_document(manifest):
+    """The legacy single-document driver cannot represent R1 transport modules."""
+    if manifest.preflight_summary.get("source_details", {}).get("transport"):
+        raise ValueError("R1 transport vehicle requires the hierarchical R2 campaign "
+                         "(run_m4_cad_sw_verify.py --run)")
 
 
 def build_and_audit_assembly(
@@ -956,6 +960,10 @@ def build_and_audit_assembly(
         raise ValueError("Refused to build manifest with engineering_release != False")
     if manifest.units != UNITS_MMGS:
         raise ValueError(f"Refused to build non-MMGS manifest: {manifest.units!r}")
+    if isinstance(backend, SolidWorks2018ComBackend):
+        _check_single_document(manifest)
+    if write_manifest_files:
+        from .compiler import serialize_manifest
 
     if out_dir is not None:
         base_out = require_non_c_drive_path(out_dir, label="out_dir")
@@ -973,135 +981,89 @@ def build_and_audit_assembly(
     expected_comp_names = sorted(inst.component_name for inst in manifest.instances)
     expected_count = len(expected_comp_names)
 
+    def failed_build(record, reason):
+        # Return only readings the backend actually collected before a failed save.
+        # In particular, an unattempted interference measurement is unknown.
+        checks = dict(units_mmgs=record.get("units") == UNITS_MMGS, rebuild_clean=False,
+                      reopened=False, component_count_match=False, component_names_match=False,
+                      bounds_within_tol=False, mass_within_tol=False, zero_interference=False,
+                      properties_match=False, step_exported=False, non_c_drive_paths=True,
+                      engineering_release_false=manifest.engineering_release is False)
+        return _make_sealed_audit(
+            design_id=manifest.design_id, assembly_path=str(assembly_path), step_path=str(step_path),
+            reopened_from_disk=False, units_verified=str(record.get("units") or ""),
+            rebuild_passed=False, rebuild_error_count=record.get("rebuild_error_count"),
+            rebuild_warning_count=record.get("rebuild_warning_count"),
+            rollback_triggered=bool(record.get("rollback_triggered")),
+            expected_component_count=expected_count, actual_component_count=None,
+            missing_components=(), unexpected_components=(), expected_bounds_mm=manifest.expected_bounds_mm,
+            actual_bounds_mm=None, bounds_max_drift_mm=None, expected_mass_kg=manifest.expected_mass_kg,
+            actual_mass_kg=None, mass_rel_error=None, mass_tolerance_rel=float(mass_tolerance_rel),
+            interference_volume_mm3=None, interference_pairs=(), expected_properties=expected_props,
+            actual_properties={}, property_mismatches={}, checks=checks, passed=False,
+            failure_reasons=(reason,), observations=getattr(backend, "details", None),
+        )
+
+    if not math.isfinite(mass_tolerance_rel) or not 0 < mass_tolerance_rel <= .02:
+        raise ValueError("Mass tolerance must be positive and no greater than 2 percent")
+    if not math.isfinite(bounds_tolerance_mm) or bounds_tolerance_mm < 0:
+        raise ValueError("Invalid bounds tolerance")
     backend.ensure_session()
 
-    # Stage 1: Build deduplicated .SLDPRT templates (abort cleanly on any rebuild rollback).
+    # Exercise each construction method once before spending time on duplicate feature patterns.
+    first, rest = {}, []
     for part in manifest.parts:
+        family = (part.section_profile, any(part.miter_slopes), bool(part.holes_mm),
+                  any(h[3] < part.extrusion_mm - 1e-6 for h in part.holes_mm),
+                  len(part.contours_mm[0]) if part.contours_mm else 0)
+        if family in first:
+            rest.append(part)
+        else:
+            first[family] = part
+    for part in (*first.values(), *rest):
         part_target = require_non_c_drive_path(part.part_path, label="part_path")
         res = backend.build_part(part, part_target)
         if not res.get("ok") or res.get("rollback_triggered"):
             reason = str(res.get("reason") or f"Part build/rebuild failed for {part.part_key}")
-            checks = {
-                "units_mmgs": res.get("units") == UNITS_MMGS,
-                "rebuild_clean": False,
-                "reopened": False,
-                "component_count_match": False,
-                "component_names_match": False,
-                "bounds_within_tol": False,
-                "mass_within_tol": False,
-                "zero_interference": False,
-                "properties_match": False,
-                "step_exported": False,
-                "non_c_drive_paths": True,
-                "engineering_release_false": True,
-            }
-            return _make_sealed_audit(
-                design_id=manifest.design_id,
-                assembly_path=str(assembly_path),
-                step_path=str(step_path),
-                reopened_from_disk=False,
-                units_verified=str(res.get("units") or UNITS_MMGS),
-                rebuild_passed=False,
-                rebuild_error_count=int(res.get("rebuild_error_count", 1)),
-                rebuild_warning_count=int(res.get("rebuild_warning_count", 0)),
-                rollback_triggered=bool(res.get("rollback_triggered", True)),
-                expected_component_count=expected_count,
-                actual_component_count=0,
-                missing_components=tuple(expected_comp_names),
-                unexpected_components=(),
-                expected_bounds_mm=manifest.expected_bounds_mm,
-                actual_bounds_mm=((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
-                bounds_max_drift_mm=float("inf") if False else round(
-                    _max_bounds_drift(manifest.expected_bounds_mm, ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))), 6
-                ),
-                expected_mass_kg=manifest.expected_mass_kg,
-                actual_mass_kg=0.0,
-                mass_rel_error=1.0,
-                mass_tolerance_rel=float(mass_tolerance_rel),
-                interference_volume_mm3=0.0,
-                interference_pairs=(),
-                expected_properties=expected_props,
-                actual_properties={},
-                property_mismatches={k: (v, "") for k, v in expected_props.items()},
-                checks=checks,
-                passed=False,
-                failure_reasons=(reason,),
-            )
+            return failed_build(res, reason)
 
     # Stage 2: Build, mate, rebuild, and save .SLDASM.
     assy_res = backend.create_assembly(manifest, assembly_path)
     if not assy_res.get("ok") or assy_res.get("rollback_triggered"):
         reason = str(assy_res.get("reason") or "Assembly rebuild failed and rolled back")
-        checks = {
-            "units_mmgs": assy_res.get("units") == UNITS_MMGS,
-            "rebuild_clean": False,
-            "reopened": False,
-            "component_count_match": False,
-            "component_names_match": False,
-            "bounds_within_tol": False,
-            "mass_within_tol": False,
-            "zero_interference": False,
-            "properties_match": False,
-            "step_exported": False,
-            "non_c_drive_paths": True,
-            "engineering_release_false": True,
-        }
-        return _make_sealed_audit(
-            design_id=manifest.design_id,
-            assembly_path=str(assembly_path),
-            step_path=str(step_path),
-            reopened_from_disk=False,
-            units_verified=str(assy_res.get("units") or UNITS_MMGS),
-            rebuild_passed=False,
-            rebuild_error_count=int(assy_res.get("rebuild_error_count", 1)),
-            rebuild_warning_count=int(assy_res.get("rebuild_warning_count", 0)),
-            rollback_triggered=bool(assy_res.get("rollback_triggered", True)),
-            expected_component_count=expected_count,
-            actual_component_count=0,
-            missing_components=tuple(expected_comp_names),
-            unexpected_components=(),
-            expected_bounds_mm=manifest.expected_bounds_mm,
-            actual_bounds_mm=((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
-            bounds_max_drift_mm=round(
-                _max_bounds_drift(manifest.expected_bounds_mm, ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))), 6
-            ),
-            expected_mass_kg=manifest.expected_mass_kg,
-            actual_mass_kg=0.0,
-            mass_rel_error=1.0,
-            mass_tolerance_rel=float(mass_tolerance_rel),
-            interference_volume_mm3=0.0,
-            interference_pairs=(),
-            expected_properties=expected_props,
-            actual_properties={},
-            property_mismatches={k: (v, "") for k, v in expected_props.items()},
-            checks=checks,
-            passed=False,
-            failure_reasons=(reason,),
-        )
+        return failed_build(assy_res, reason)
 
     # Stage 3: Export .STEP off C: drive.
-    step_res = backend.export_step(assembly_path, step_path)
+    try:
+        step_res = backend.export_step(assembly_path, step_path)
+    finally:
+        backend.close_document(assembly_path)
 
     # Stage 4: Mandatory close -> reopen -> readback verification.
-    backend.close_document(assembly_path)
-    rb = backend.reopen_and_readback(assembly_path)
-    backend.close_document(assembly_path)
+    try:
+        rb = backend.reopen_and_readback(assembly_path)
+    finally:
+        backend.close_document(assembly_path)
 
     actual_comp_names = sorted(str(n) for n in rb.get("component_names", ()))
     expected_set = set(expected_comp_names)
     actual_set = set(actual_comp_names)
     missing = tuple(sorted(expected_set - actual_set))
     unexpected = tuple(sorted(actual_set - expected_set))
-    actual_count = int(rb.get("component_count", len(actual_comp_names)))
+    actual_count = int(rb["component_count"])
 
     actual_bounds = rb["bounding_box_mm"]
     bounds_drift = round(_max_bounds_drift(manifest.expected_bounds_mm, actual_bounds), 6)
 
-    actual_mass = round(float(rb["mass_kg"]), 6)
-    mass_rel_err = round(abs(actual_mass - manifest.expected_mass_kg) / max(manifest.expected_mass_kg, 1e-9), 8)
+    actual_mass = float(rb["mass_kg"])
+    if not math.isfinite(actual_mass) or actual_mass <= 0:
+        raise ValueError("Invalid mass measurement")
+    mass_rel_err = abs(actual_mass - manifest.expected_mass_kg) / manifest.expected_mass_kg
 
-    inter_vol = round(float(rb.get("interference_volume_mm3", 0.0)), 6)
-    inter_pairs = tuple((str(a), str(b)) for a, b in rb.get("interference_pairs", ()))
+    inter_vol = float(rb["interference_volume_mm3"])
+    if not math.isfinite(inter_vol) or inter_vol < 0:
+        raise ValueError("Invalid interference measurement")
+    inter_pairs = tuple((str(a), str(b)) for a, b in rb["interference_pairs"])
 
     actual_props = {str(k): str(v) for k, v in (rb.get("custom_properties") or {}).items()}
     prop_mismatches: dict[str, tuple[str, str]] = {}
@@ -1112,18 +1074,18 @@ def build_and_audit_assembly(
 
     reopened = bool(rb.get("reopened_from_disk", False))
     units_verified = str(rb.get("units", ""))
-    rb_errors = int(rb.get("rebuild_error_count", 0))
-    rb_warns = int(rb.get("rebuild_warning_count", 0))
+    rb_errors = int(rb["rebuild_error_count"])
+    rb_warns = int(rb["rebuild_warning_count"])
     rb_passed = bool(rb.get("rebuild_passed", False)) and rb_errors == 0 and rb_warns == 0
 
     checks = {
         "units_mmgs": units_verified == UNITS_MMGS,
         "rebuild_clean": rb_passed,
         "reopened": reopened,
-        "component_count_match": actual_count == expected_count,
+        "component_count_match": actual_count == len(actual_comp_names) == expected_count,
         "component_names_match": (len(missing) == 0 and len(unexpected) == 0),
         "bounds_within_tol": bounds_drift <= float(bounds_tolerance_mm),
-        "mass_within_tol": mass_rel_err <= float(mass_tolerance_rel),
+        "mass_within_tol": mass_rel_err < float(mass_tolerance_rel),
         "zero_interference": (inter_vol == 0.0 and len(inter_pairs) == 0),
         "properties_match": len(prop_mismatches) == 0,
         "step_exported": bool(step_res.get("ok", False)),
@@ -1191,4 +1153,5 @@ def build_and_audit_assembly(
         checks=checks,
         passed=passed,
         failure_reasons=tuple(reasons),
+        observations=getattr(backend, "details", None),
     )

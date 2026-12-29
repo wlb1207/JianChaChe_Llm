@@ -41,22 +41,7 @@ public partial class SectionLabWindow : Window
     private static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
     private static readonly string Root=LocateRoot();
     private static readonly string Engine=Path.Combine(Root,"ThesisExperiments","Ch5_CrossSectionDesign");
-    private static string LocateRoot()
-    {
-        foreach(var start in new[]{AppContext.BaseDirectory,Directory.GetCurrentDirectory()})
-        {
-            var dir=new DirectoryInfo(start);
-            while(dir!=null)
-            {
-                if(File.Exists(Path.Combine(dir.FullName,"ThesisExperiments","Ch5_CrossSectionDesign","profile_cli.py"))) return dir.FullName;
-                var nested=Path.Combine(dir.FullName,"反力架","三六重工v2");
-                if(File.Exists(Path.Combine(nested,"ThesisExperiments","Ch5_CrossSectionDesign","profile_cli.py"))) return nested;
-                dir=dir.Parent;
-            }
-        }
-        const string fallback=@"E:\反力架\反力架\三六重工v2";
-        return Directory.Exists(fallback)?fallback:AppContext.BaseDirectory;
-    }
+    private static string LocateRoot() => AppPaths.RepositoryRoot ?? AppContext.BaseDirectory;
     private static string Value(JsonNode? node,string key,string fallback="")=>node?[key]?.ToString()??fallback;
     private static double N(JsonNode? node,string key)=>node?[key]?.GetValue<double>()??0;
     private static bool B(JsonNode? node,string key,bool fallback=false)=>node?[key]?.GetValue<bool>()??fallback;
@@ -632,9 +617,9 @@ public partial class SectionLabWindow : Window
     private async void SaveRequest(object sender,RoutedEventArgs e)=>await Run(async ()=>{
             if(_promptDirty)throw new InvalidDataException("请先提取或清空新输入的文字。");
             var data=await CallAsync(new {op="validate",request=Collect()});
-            var path=new SaveFileDialog {FileName="断面需求.json",Filter="断面需求 (*.json)|*.json"};
+            var path=new SaveFileDialog {InitialDirectory=AppPaths.ReportsDirectory,FileName="断面需求.json",Filter="断面需求 (*.json)|*.json"};
             if(path.ShowDialog(this)!=true)return;
-            File.WriteAllText(path.FileName,data.ToJsonString(Pretty),new UTF8Encoding(false));
+            File.WriteAllText(AppPaths.RequireWorkPath(path.FileName),data.ToJsonString(Pretty),new UTF8Encoding(false));
             Status.Text="需求已保存。 "+path.FileName;
     });
 

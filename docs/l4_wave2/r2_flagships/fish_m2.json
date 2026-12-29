@@ -1,0 +1,3456 @@
+{
+  "vehicle": "M1_L3_FISHBELLY_35_4M",
+  "spec": {
+    "name": "M1_L3_FISHBELLY_35_4M",
+    "bridge": {
+      "span": 35400,
+      "bottom": 20400,
+      "height": 4200,
+      "offset": 550,
+      "barriers": [
+        1500,
+        2400
+      ],
+      "slope": 2,
+      "work_pa": 310,
+      "park_pa": 800,
+      "wheel_kn": 38,
+      "web_top": 0,
+      "obstacles": []
+    },
+    "rails": {
+      "positions": [
+        -7300.0,
+        7300.0
+      ],
+      "kn_mm": 0,
+      "error": 0
+    },
+    "operating_load_kn": 22,
+    "rated_capacity_kn": 22,
+    "portal": {
+      "width": 240,
+      "depth": 90,
+      "wall": 12,
+      "offset": 0,
+      "style": "RHS"
+    },
+    "access": {
+      "pitch_min": 240,
+      "pitch_max": 270,
+      "rise_min": 140,
+      "rise_max": 195,
+      "landing_gap": 2040,
+      "fabrication_mm": 6,
+      "body": [
+        200,
+        1800,
+        500
+      ]
+    },
+    "arms": [
+      null,
+      null
+    ],
+    "towers": [
+      null,
+      null
+    ],
+    "root": [
+      160,
+      80,
+      10
+    ],
+    "mid": [
+      160,
+      80,
+      10
+    ],
+    "outer": [
+      180,
+      80,
+      10
+    ],
+    "tie": [
+      100,
+      80,
+      8
+    ],
+    "web": [
+      50,
+      80,
+      8
+    ],
+    "leg": [
+      120,
+      80,
+      8
+    ],
+    "depth": 1900,
+    "ballast": 0,
+    "sway_bays": 0,
+    "bottom": "landing",
+    "diaphragm": 0,
+    "doubler": 0,
+    "zones": [
+      [
+        "portal",
+        "Q355B"
+      ],
+      [
+        "root_truss",
+        "Q355B"
+      ],
+      [
+        "mid_truss",
+        "Q355B"
+      ],
+      [
+        "outer_truss",
+        "Q355B"
+      ],
+      [
+        "end_tower",
+        "Q355B"
+      ],
+      [
+        "deck_walkway",
+        "6082-T6"
+      ],
+      [
+        "ballast_cradle",
+        "Q355B"
+      ]
+    ],
+    "selectors": [],
+    "materials": [],
+    "joints": [
+      [
+        "6082-T6",
+        "Q355B",
+        "G10 + sleeved M12 + insulating washers",
+        4,
+        8,
+        4,
+        175.76
+      ]
+    ],
+    "framing_mode": "fish_belly",
+    "root_depth_delta_mm": 350,
+    "portal_stays": "spatial_xz",
+    "stay_section": [
+      79,
+      59,
+      5
+    ],
+    "web_topology": [
+      "k_brace",
+      "x_brace",
+      "x_brace"
+    ],
+    "sway_zones": [
+      "root",
+      "mid",
+      "outer"
+    ],
+    "bottom_zones": [
+      "root",
+      "mid",
+      "outer"
+    ],
+    "interface_lock": true,
+    "interface_override_reason": "",
+    "clash_clear_tower": false
+  },
+  "recipe": [],
+  "contours": [
+    [
+      [
+        -9650.0,
+        0.0
+      ],
+      [
+        10750.0,
+        0.0
+      ],
+      [
+        16184.782608695652,
+        3750.0
+      ],
+      [
+        18250.0,
+        3950.0
+      ],
+      [
+        18250.0,
+        4200.0
+      ],
+      [
+        -17150.0,
+        4200.0
+      ],
+      [
+        -17150.0,
+        3950.0
+      ],
+      [
+        -15084.782608695652,
+        3750.0
+      ]
+    ],
+    [
+      [
+        18150.0,
+        4200.0
+      ],
+      [
+        18250.0,
+        4200.0
+      ],
+      [
+        18250.0,
+        6600.0
+      ],
+      [
+        18150.0,
+        6600.0
+      ]
+    ],
+    [
+      [
+        -17150.0,
+        4200
+      ],
+      [
+        -17050.0,
+        4200
+      ],
+      [
+        -17050.0,
+        5700
+      ],
+      [
+        -17150.0,
+        5700
+      ]
+    ]
+  ],
+  "rails": [
+    -7300.0,
+    7300.0
+  ],
+  "cuts": [
+    -19050.0,
+    -8550.0,
+    425.60975609756133,
+    9650.0,
+    20150.0
+  ],
+  "physics_sha256": "7e1d17e01d38c654d9f48119a715f2d86189158b628c5d5a9ec076c17b6301c8",
+  "parts_sha256": "6a20ac1b7dd47f77e3aa59912938091d981ea51268ed0b9498359159823c9e08",
+  "ssot": {
+    "vehicle": "M1_L3_FISHBELLY_35_4M",
+    "physics_sha256": "7e1d17e01d38c654d9f48119a715f2d86189158b628c5d5a9ec076c17b6301c8",
+    "engineering_release": false,
+    "total_parts": 2824,
+    "unique_parts": 322,
+    "ends": {
+      "max_end_gap_mm": 6.783724152731666e-12,
+      "end_checks": 5211,
+      "checked_parts": 2824,
+      "contact_coverage_pct": 100.0,
+      "engineering_release": false
+    },
+    "artifacts": {
+      "min_vertical_web_spacing_mm": 420.0,
+      "min_post_spacing_mm": 420.0,
+      "min_brace_mm": 569.1540143871063,
+      "floating_gusset_count": 0,
+      "brace_anchor_count": 0,
+      "extra_landing_microbox_count": 0,
+      "empty_subfloor_tower_cage_mm": 0.0,
+      "x_brace_z_protrusion_mm": 0.0,
+      "junk_mass_kg": 0,
+      "engineering_release": false
+    },
+    "flanges": {
+      "joints": 28,
+      "flanges": 56,
+      "m20": 112,
+      "max_part_length_mm": 9224.390243902439,
+      "engineering_release": false
+    },
+    "transport": {
+      "segment_lengths_mm": [
+        10500.0,
+        8975.609756097561,
+        9224.390243902439,
+        10500.0
+      ],
+      "max_segment_mm": 10500.0,
+      "splits": [
+        {
+          "x_mm": -8550.0,
+          "removable_shanks": [
+            "P00577",
+            "P00580",
+            "P00583",
+            "P00586",
+            "P00595",
+            "P00598",
+            "P00601",
+            "P00604",
+            "P00613",
+            "P00616",
+            "P00619",
+            "P00622",
+            "P00631",
+            "P00634",
+            "P00637",
+            "P00640"
+          ]
+        },
+        {
+          "x_mm": 425.60975609756133,
+          "removable_shanks": [
+            "P00649",
+            "P00652",
+            "P00655",
+            "P00658",
+            "P00667",
+            "P00670",
+            "P00673",
+            "P00676",
+            "P00685",
+            "P00688",
+            "P00691",
+            "P00694",
+            "P00703",
+            "P00706",
+            "P00709",
+            "P00712"
+          ]
+        },
+        {
+          "x_mm": 9650.0,
+          "removable_shanks": [
+            "P00721",
+            "P00724",
+            "P00727",
+            "P00730",
+            "P00739",
+            "P00742",
+            "P00745",
+            "P00748",
+            "P00757",
+            "P00760",
+            "P00763",
+            "P00766",
+            "P00775",
+            "P00778",
+            "P00781",
+            "P00784"
+          ]
+        }
+      ],
+      "engineering_release": false
+    },
+    "access": {
+      "portal": {
+        "tread_mm": 2180.0,
+        "standing_mm": 1830.0,
+        "width_mm": 880.0,
+        "hook_mm": 6.0,
+        "guide_mm": 14.0
+      },
+      "segments": 176,
+      "rise_mm": [
+        144.0740740740739,
+        144.07407407407436
+      ],
+      "pitch_mm": [
+        270.0,
+        270.0
+      ],
+      "engineering_release": false
+    },
+    "mapping": {
+      "max_truss_cerig_mm": 0.0,
+      "illegal_cerig_count": 0,
+      "rigid_count": 56,
+      "max_cerig_mm": 20.0,
+      "rigid_reasons": {
+        "paired tower web": 56
+      },
+      "engineering_release": false,
+      "rhs_to_rect_count": 0,
+      "connected_components": 1,
+      "mass_error_kg": 0.0,
+      "inertia_error_kg": 1.5743353287689388e-09,
+      "mass_kg": 17769.683609197516,
+      "frequencies_hz": [
+        0.5082382839266397,
+        1.3063544531375362,
+        1.7643789692481884,
+        3.379205722726718,
+        4.651323887531776,
+        4.7067492076613755,
+        5.7114285463667365,
+        6.129906769022985,
+        7.411343228815718,
+        8.424628521103728,
+        8.923346070661477,
+        9.068308137625712
+      ],
+      "braking_hz": [
+        1.0169485923589243,
+        1.3144412339309062,
+        2.844400156618177,
+        3.3908491965617094,
+        4.704333068706339,
+        4.7277480253779,
+        5.711512086460855,
+        6.810275326243796,
+        7.76438928687941,
+        8.567948725700631,
+        8.93217231607437,
+        9.083726501789279
+      ]
+    },
+    "clash": {
+      "engineering_release": false,
+      "algorithm": "sweep+trimmed-halfspaces",
+      "internal_mm3": 0.0,
+      "bridge_mm3": 0.0,
+      "clash_count": 0,
+      "clashes": [],
+      "intentional_contact_pairs": 0,
+      "pass_": true,
+      "zero_clash": true
+    }
+  },
+  "metrics": {
+    "kg": 17769.683609197516,
+    "peak_util": 0.5914641034997165,
+    "stress_mpa": 136.68735431878446,
+    "rail_kn": 59.95942735785757,
+    "seat_kn": 26.796587653716266,
+    "wheel_kn": 19.765851643571924,
+    "lambda_cr": 10.272518224436078,
+    "frf": {
+      "Z": {
+        "acc": 3.070986149499219,
+        "drive": 1.35,
+        "side": "left",
+        "mode": 2,
+        "hz": 1.3063544531333715,
+        "damping_pct": 2.0
+      },
+      "Y": {
+        "acc": 0.3758172665037565,
+        "drive": 3.3,
+        "side": "right",
+        "mode": 6,
+        "hz": 4.706749207679077,
+        "damping_pct": 2.0
+      }
+    },
+    "live_arm": 0.37426991715708213,
+    "live_bay": 0.035808480953456824,
+    "hz": [
+      0.5082382839704335,
+      1.3063544531333715,
+      1.7643789692771739,
+      3.379205722734554,
+      4.651323887537061,
+      4.706749207679077,
+      5.7114285463769,
+      6.129906769030489,
+      7.411343228833056,
+      8.424628521108032,
+      8.923346070661495,
+      9.068308137638267,
+      9.475834412340925,
+      11.134311099303176,
+      11.230769829375122,
+      11.526388932053948,
+      11.685531493063726,
+      11.986461342934586
+    ],
+    "arms": [
+      11742.0,
+      12842.0
+    ],
+    "modes": 18,
+    "states": 216,
+    "adjoint": null,
+    "governing": {
+      "buckling": "-0.4/105LC6RW+1S+1",
+      "rail": "-0.4/105LC6RW+1S+1",
+      "strength": "-0.4/105LC6RW+1S+1",
+      "arm": "0/105LC6RW+1S+1",
+      "bay": "-0.4/105LC6RW-1S+1"
+    },
+    "hotspot": {
+      "element": 865,
+      "end": "J",
+      "part": "P02205",
+      "kind": "portal leg",
+      "zone": "portal",
+      "case": "-0.4/105LC6RW+1S+1"
+    },
+    "compression_work": {
+      "part": "P00363",
+      "kind": "outer chord",
+      "element": 333,
+      "axial_n": -95161.8385580202,
+      "work_share": 0.0867029463392736,
+      "max_compression_element": 199,
+      "max_compression_n": 121126.51208917591
+    },
+    "k_nom": 4.252634012467141,
+    "k_105": 4.0533140879447185,
+    "k_park": 99.40625722339112,
+    "ritz_lambda_cr": 3.568994795082068,
+    "kg_method": "full_dof_signed_kg",
+    "kg_state": "0.4/105LC6RW-1S-1",
+    "kg_states": {
+      "0/D": 48.35881026924892,
+      "0/RATED": 26.456712249107753,
+      "0/PATCH": 48.69104183847563,
+      "0/BRAKE-1D": 57.96955369582903,
+      "0/BRAKE-1": 29.9562961158855,
+      "0/ASYNC-1D": 46.54526599876389,
+      "0/ASYNC-1": 26.139968908057487,
+      "0/BRAKE+1D": 57.95183883468585,
+      "0/BRAKE+1": 29.929245593645312,
+      "0/ASYNC+1D": 49.7028756324375,
+      "0/ASYNC+1": 26.717975727390616,
+      "0/DW-1S-1": 44.27133659015055,
+      "0/LC2LW-1S-1": 27.98324233021801,
+      "0/LC2RW-1S-1": 17.60679920370357,
+      "0/LC3W-1S-1": 25.390296436117605,
+      "0/LC4W-1S-1": 25.38472755833756,
+      "0/LC5W-1S-1": 51.52272558942988,
+      "0/LC6LW-1S-1": 16.80432207887906,
+      "0/LC6RW-1S-1": 10.676832999917776,
+      "0/DW-1S+1": 45.235076540207515,
+      "0/LC2LW-1S+1": 27.731596262687948,
+      "0/LC2RW-1S+1": 17.77819540780287,
+      "0/LC3W-1S+1": 25.720228260510773,
+      "0/LC4W-1S+1": 25.7149348792842,
+      "0/LC5W-1S+1": 52.264025183231894,
+      "0/LC6LW-1S+1": 16.692210021709784,
+      "0/LC6RW-1S+1": 10.749232581437111,
+      "0/DW+1S-1": 46.77198654451927,
+      "0/LC2LW+1S-1": 27.443485231941036,
+      "0/LC2RW+1S-1": 17.95005369951665,
+      "0/LC3W+1S-1": 26.129389132789555,
+      "0/LC4W+1S-1": 26.123738321422827,
+      "0/LC5W+1S-1": 57.46285808014579,
+      "0/LC6LW+1S-1": 16.60199369092006,
+      "0/LC6RW+1S-1": 10.796657870582587,
+      "0/DW+1S+1": 47.68508738607927,
+      "0/LC2LW+1S+1": 27.177472708709367,
+      "0/LC2RW+1S+1": 18.117497276739577,
+      "0/LC3W+1S+1": 26.44937143042002,
+      "0/LC4W+1S+1": 26.444047902243376,
+      "0/LC5W+1S+1": 58.16882047175923,
+      "0/LC6LW+1S+1": 16.486633564407377,
+      "0/LC6RW+1S+1": 10.867368150989329,
+      "0/105RATED": 25.84404166578502,
+      "0/105BRAKE-1": 29.223276949465326,
+      "0/105ASYNC-1": 25.54641251219029,
+      "0/105BRAKE+1": 29.196648870930012,
+      "0/105ASYNC+1": 26.09050017906637,
+      "0/105LC2LW-1S-1": 27.12229603552009,
+      "0/105LC2RW-1S-1": 17.062930290662482,
+      "0/105LC3W-1S-1": 24.830444844544978,
+      "0/105LC4W-1S-1": 24.824713311306127,
+      "0/105LC6LW-1S-1": 16.15642141458492,
+      "0/105LC6RW-1S-1": 10.272518224673709,
+      "0/105LC2LW-1S+1": 26.882196891462748,
+      "0/105LC2RW-1S+1": 17.224605291222847,
+      "0/105LC3W-1S+1": 25.146443622163112,
+      "0/105LC4W-1S+1": 25.141000191991147,
+      "0/105LC6LW-1S+1": 16.051514027319044,
+      "0/105LC6RW-1S+1": 10.34036036485299,
+      "0/105LC2LW+1S-1": 26.6102548282468,
+      "0/105LC2RW+1S-1": 17.383831195104175,
+      "0/105LC3W+1S-1": 25.53441350102988,
+      "0/105LC4W+1S-1": 25.528585458405797,
+      "0/105LC6LW+1S-1": 15.969480143516822,
+      "0/105LC6RW+1S-1": 10.383094316246408,
+      "0/105LC2LW+1S+1": 26.35776628372537,
+      "0/105LC2RW+1S+1": 17.541720727016575,
+      "0/105LC3W+1S+1": 25.840878970653883,
+      "0/105LC4W+1S+1": 25.835390990977004,
+      "0/105LC6LW+1S+1": 15.86157868058447,
+      "0/105LC6RW+1S+1": 10.449362765908738,
+      "0.4/D": 48.35881026970107,
+      "0.4/RATED": 26.456712248779404,
+      "0.4/PATCH": 48.69104183856424,
+      "0.4/BRAKE-1D": 57.96955369596347,
+      "0.4/BRAKE-1": 29.956296116053394,
+      "0.4/ASYNC-1D": 46.54526599926493,
+      "0.4/ASYNC-1": 26.139968907965528,
+      "0.4/BRAKE+1D": 57.951838834677716,
+      "0.4/BRAKE+1": 29.92924559334903,
+      "0.4/ASYNC+1D": 49.70287563175879,
+      "0.4/ASYNC+1": 26.717975727879534,
+      "0.4/DW-1S-1": 44.2713365896083,
+      "0.4/LC2LW-1S-1": 27.98324233058809,
+      "0.4/LC2RW-1S-1": 17.606799203353148,
+      "0.4/LC3W-1S-1": 25.390296436347924,
+      "0.4/LC4W-1S-1": 25.384727558339033,
+      "0.4/LC5W-1S-1": 51.52272558949428,
+      "0.4/LC6LW-1S-1": 16.804322078952048,
+      "0.4/LC6RW-1S-1": 10.676833000079512,
+      "0.4/DW-1S+1": 45.23507653954067,
+      "0.4/LC2LW-1S+1": 27.731596262843446,
+      "0.4/LC2RW-1S+1": 17.778195407876293,
+      "0.4/LC3W-1S+1": 25.720228260839924,
+      "0.4/LC4W-1S+1": 25.714934879299367,
+      "0.4/LC5W-1S+1": 52.26402518282546,
+      "0.4/LC6LW-1S+1": 16.692210021698564,
+      "0.4/LC6RW-1S+1": 10.749232581184502,
+      "0.4/DW+1S-1": 46.77198654481146,
+      "0.4/LC2LW+1S-1": 27.443485232044505,
+      "0.4/LC2RW+1S-1": 17.950053699420476,
+      "0.4/LC3W+1S-1": 26.12938913363291,
+      "0.4/LC4W+1S-1": 26.12373832180919,
+      "0.4/LC5W+1S-1": 57.462858080465715,
+      "0.4/LC6LW+1S-1": 16.60199369089446,
+      "0.4/LC6RW+1S-1": 10.796657870232508,
+      "0.4/DW+1S+1": 47.6850873860234,
+      "0.4/LC2LW+1S+1": 27.177472708595506,
+      "0.4/LC2RW+1S+1": 18.117497276757536,
+      "0.4/LC3W+1S+1": 26.449371430855233,
+      "0.4/LC4W+1S+1": 26.444047901894052,
+      "0.4/LC5W+1S+1": 58.1688204718451,
+      "0.4/LC6LW+1S+1": 16.486633564530894,
+      "0.4/LC6RW+1S+1": 10.867368150950176,
+      "0.4/105RATED": 25.844041665879622,
+      "0.4/105BRAKE-1": 29.223276949403292,
+      "0.4/105ASYNC-1": 25.546412512154014,
+      "0.4/105BRAKE+1": 29.196648870646186,
+      "0.4/105ASYNC+1": 26.09050017867889,
+      "0.4/105LC2LW-1S-1": 27.122296035580113,
+      "0.4/105LC2RW-1S-1": 17.062930290563866,
+      "0.4/105LC3W-1S-1": 24.830444844887246,
+      "0.4/105LC4W-1S-1": 24.824713311244544,
+      "0.4/105LC6LW-1S-1": 16.15642141459803,
+      "0.4/105LC6RW-1S-1": 10.272518224436078,
+      "0.4/105LC2LW-1S+1": 26.882196891439683,
+      "0.4/105LC2RW-1S+1": 17.22460529114143,
+      "0.4/105LC3W-1S+1": 25.146443621986464,
+      "0.4/105LC4W-1S+1": 25.141000192252513,
+      "0.4/105LC6LW-1S+1": 16.051514026939977,
+      "0.4/105LC6RW-1S+1": 10.340360364880107,
+      "0.4/105LC2LW+1S-1": 26.61025482830952,
+      "0.4/105LC2RW+1S-1": 17.383831195344147,
+      "0.4/105LC3W+1S-1": 25.53441350086109,
+      "0.4/105LC4W+1S-1": 25.528585458692554,
+      "0.4/105LC6LW+1S-1": 15.969480143522091,
+      "0.4/105LC6RW+1S-1": 10.383094316164406,
+      "0.4/105LC2LW+1S+1": 26.357766283873485,
+      "0.4/105LC2RW+1S+1": 17.541720727058248,
+      "0.4/105LC3W+1S+1": 25.840878970756616,
+      "0.4/105LC4W+1S+1": 25.83539099132946,
+      "0.4/105LC6LW+1S+1": 15.861578680260642,
+      "0.4/105LC6RW+1S+1": 10.449362765695497,
+      "-0.4/D": 48.35881026970515,
+      "-0.4/RATED": 26.456712248607012,
+      "-0.4/PATCH": 48.691041838328154,
+      "-0.4/BRAKE-1D": 57.96955369641537,
+      "-0.4/BRAKE-1": 29.95629611594014,
+      "-0.4/ASYNC-1D": 46.545265998813846,
+      "-0.4/ASYNC-1": 26.139968908167813,
+      "-0.4/BRAKE+1D": 57.95183883475639,
+      "-0.4/BRAKE+1": 29.929245593561546,
+      "-0.4/ASYNC+1D": 49.70287563271913,
+      "-0.4/ASYNC+1": 26.717975727111966,
+      "-0.4/DW-1S-1": 44.27133659099763,
+      "-0.4/LC2LW-1S-1": 27.98324233049574,
+      "-0.4/LC2RW-1S-1": 17.60679920334502,
+      "-0.4/LC3W-1S-1": 25.390296436360465,
+      "-0.4/LC4W-1S-1": 25.384727558063762,
+      "-0.4/LC5W-1S-1": 51.52272558945531,
+      "-0.4/LC6LW-1S-1": 16.804322078930838,
+      "-0.4/LC6RW-1S-1": 10.676832999941038,
+      "-0.4/DW-1S+1": 45.23507653964019,
+      "-0.4/LC2LW-1S+1": 27.73159626257438,
+      "-0.4/LC2RW-1S+1": 17.778195407887633,
+      "-0.4/LC3W-1S+1": 25.72022826037901,
+      "-0.4/LC4W-1S+1": 25.714934879064476,
+      "-0.4/LC5W-1S+1": 52.26402518289643,
+      "-0.4/LC6LW-1S+1": 16.69221002148635,
+      "-0.4/LC6RW-1S+1": 10.749232581292189,
+      "-0.4/DW+1S-1": 46.771986545248765,
+      "-0.4/LC2LW+1S-1": 27.44348523181807,
+      "-0.4/LC2RW+1S-1": 17.950053699524286,
+      "-0.4/LC3W+1S-1": 26.129389133396955,
+      "-0.4/LC4W+1S-1": 26.12373832143665,
+      "-0.4/LC5W+1S-1": 57.46285808006128,
+      "-0.4/LC6LW+1S-1": 16.601993690841727,
+      "-0.4/LC6RW+1S-1": 10.796657870556755,
+      "-0.4/DW+1S+1": 47.685087385279715,
+      "-0.4/LC2LW+1S+1": 27.17747270916807,
+      "-0.4/LC2RW+1S+1": 18.117497276609885,
+      "-0.4/LC3W+1S+1": 26.44937143086273,
+      "-0.4/LC4W+1S+1": 26.444047901898767,
+      "-0.4/LC5W+1S+1": 58.168820471883336,
+      "-0.4/LC6LW+1S+1": 16.48663356467949,
+      "-0.4/LC6RW+1S+1": 10.86736815118207,
+      "-0.4/105RATED": 25.844041666172263,
+      "-0.4/105BRAKE-1": 29.22327694964051,
+      "-0.4/105ASYNC-1": 25.546412512182656,
+      "-0.4/105BRAKE+1": 29.19664887076022,
+      "-0.4/105ASYNC+1": 26.090500179630897,
+      "-0.4/105LC2LW-1S-1": 27.122296035143066,
+      "-0.4/105LC2RW-1S-1": 17.06293029055362,
+      "-0.4/105LC3W-1S-1": 24.830444844880326,
+      "-0.4/105LC4W-1S-1": 24.82471331220467,
+      "-0.4/105LC6LW-1S-1": 16.15642141461102,
+      "-0.4/105LC6RW-1S-1": 10.272518224503,
+      "-0.4/105LC2LW-1S+1": 26.882196891015635,
+      "-0.4/105LC2RW-1S+1": 17.22460529110346,
+      "-0.4/105LC3W-1S+1": 25.146443622213617,
+      "-0.4/105LC4W-1S+1": 25.141000191827164,
+      "-0.4/105LC6LW-1S+1": 16.051514027094402,
+      "-0.4/105LC6RW-1S+1": 10.34036036485273,
+      "-0.4/105LC2LW+1S-1": 26.610254828021223,
+      "-0.4/105LC2RW+1S-1": 17.383831195151977,
+      "-0.4/105LC3W+1S-1": 25.53441350087398,
+      "-0.4/105LC4W+1S-1": 25.52858545832822,
+      "-0.4/105LC6LW+1S-1": 15.969480143562116,
+      "-0.4/105LC6RW+1S-1": 10.383094316179099,
+      "-0.4/105LC2LW+1S+1": 26.35776628356111,
+      "-0.4/105LC2RW+1S+1": 17.54172072715368,
+      "-0.4/105LC3W+1S+1": 25.840878970610458,
+      "-0.4/105LC4W+1S+1": 25.835390991087888,
+      "-0.4/105LC6LW+1S+1": 15.86157868026326,
+      "-0.4/105LC6RW+1S+1": 10.449362765935122
+    },
+    "kg_screened": false,
+    "broadband": {
+      "schema": "C2-T3-R1",
+      "band_hz": [
+        1.35,
+        3.3
+      ],
+      "damping_pct": 2.0,
+      "limit": 6.0,
+      "Z": 3.070986149499219,
+      "Y": 0.3758172665037565,
+      "passed": true,
+      "engineering_release": false
+    },
+    "peak": 3.070986149499219,
+    "arm_mm": 12.015935690328122,
+    "arm_case": "0/105LC6RW+1S+1",
+    "bay_mm": 0.6535047774005871,
+    "bay_case": "-0.4/105LC6RW-1S+1"
+  },
+  "ratios": {
+    "strength": 0.5914641034997165,
+    "arm": 0.37426991715708213,
+    "bay": 0.035808480953456824,
+    "buckling": 0.2141636502300556,
+    "rail": 0.10006766682727018,
+    "wheel": 0.5201539906203138,
+    "seat": 0.0,
+    "overturn": 0.3527225704357718,
+    "overload": 0.3700675465691811,
+    "park": 0.012574661142214944,
+    "FRF_Z": 0.5118310249165365,
+    "FRF_Y": 0.06263621108395942,
+    "walking_floor": 0.8450601771031692,
+    "stress": 0.5467494172751378
+  },
+  "failures": [],
+  "deck": {
+    "sag_mm": 0.3263679394281021,
+    "stress_mpa": 12.707552087435342,
+    "ratio": 0.07230059221344642,
+    "passed": true
+  },
+  "loaded_clearance": {
+    "certified_lower_mm": {
+      "truck": 56.0037261861664,
+      "structure": 258.96637785356455
+    },
+    "clearance_pass": true,
+    "cases": 217,
+    "algorithm": "T1 motions and convex support planes"
+  },
+  "dfm": {
+    "passed": false,
+    "segment_lengths_mm": [
+      5800.0,
+      9520.4065041,
+      12149.5934959,
+      8850.0
+    ],
+    "splice_stations": [
+      {
+        "x_mm": -11810.0,
+        "segment_left_mm": 5800.0,
+        "segment_right_mm": 9520.4065041,
+        "moment_nmm": 163235.56091786316,
+        "moment_ratio_vs_peak": 0.01235370289590394,
+        "node_id": 14
+      },
+      {
+        "x_mm": -2289.5934959,
+        "segment_left_mm": 9520.4065041,
+        "segment_right_mm": 12149.5934959,
+        "moment_nmm": 229510.4828682981,
+        "moment_ratio_vs_peak": 0.017369403461523155,
+        "node_id": 108
+      },
+      {
+        "x_mm": 9860.0,
+        "segment_left_mm": 12149.5934959,
+        "segment_right_mm": 8850.0,
+        "moment_nmm": 283506.6802061163,
+        "moment_ratio_vs_peak": 0.021455847467162666,
+        "node_id": 281
+      }
+    ],
+    "min_weld_angle_deg": 11.567439851032532,
+    "max_wall_thickness_ratio": 2.5,
+    "insulated_joint_checks": [
+      {
+        "node_id": 369,
+        "beam_i": 364,
+        "beam_j": 870,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 369,
+        "beam_i": 365,
+        "beam_j": 870,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 370,
+        "beam_i": 366,
+        "beam_j": 871,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 370,
+        "beam_i": 367,
+        "beam_j": 871,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 371,
+        "beam_i": 368,
+        "beam_j": 872,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 371,
+        "beam_i": 369,
+        "beam_j": 872,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 372,
+        "beam_i": 370,
+        "beam_j": 873,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 372,
+        "beam_i": 371,
+        "beam_j": 873,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 373,
+        "beam_i": 372,
+        "beam_j": 874,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 373,
+        "beam_i": 373,
+        "beam_j": 874,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 374,
+        "beam_i": 374,
+        "beam_j": 875,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 374,
+        "beam_i": 375,
+        "beam_j": 875,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 380,
+        "beam_i": 396,
+        "beam_j": 870,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 380,
+        "beam_i": 397,
+        "beam_j": 870,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 381,
+        "beam_i": 398,
+        "beam_j": 871,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 381,
+        "beam_i": 399,
+        "beam_j": 871,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 382,
+        "beam_i": 400,
+        "beam_j": 872,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 382,
+        "beam_i": 401,
+        "beam_j": 872,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 383,
+        "beam_i": 402,
+        "beam_j": 873,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 383,
+        "beam_i": 403,
+        "beam_j": 873,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 384,
+        "beam_i": 404,
+        "beam_j": 874,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 384,
+        "beam_i": 405,
+        "beam_j": 874,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 385,
+        "beam_i": 406,
+        "beam_j": 875,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 385,
+        "beam_i": 407,
+        "beam_j": 875,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 408,
+        "beam_i": 466,
+        "beam_j": 876,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 408,
+        "beam_i": 467,
+        "beam_j": 876,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 409,
+        "beam_i": 468,
+        "beam_j": 877,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 409,
+        "beam_i": 469,
+        "beam_j": 877,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 411,
+        "beam_i": 474,
+        "beam_j": 876,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 411,
+        "beam_i": 475,
+        "beam_j": 876,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 412,
+        "beam_i": 476,
+        "beam_j": 877,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 412,
+        "beam_i": 477,
+        "beam_j": 877,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 419,
+        "beam_i": 492,
+        "beam_j": 878,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 419,
+        "beam_i": 493,
+        "beam_j": 878,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 420,
+        "beam_i": 494,
+        "beam_j": 879,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 420,
+        "beam_i": 495,
+        "beam_j": 879,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 421,
+        "beam_i": 496,
+        "beam_j": 880,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 421,
+        "beam_i": 497,
+        "beam_j": 880,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 422,
+        "beam_i": 498,
+        "beam_j": 881,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 422,
+        "beam_i": 499,
+        "beam_j": 881,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 423,
+        "beam_i": 500,
+        "beam_j": 882,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 423,
+        "beam_i": 501,
+        "beam_j": 882,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 424,
+        "beam_i": 502,
+        "beam_j": 883,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 424,
+        "beam_i": 503,
+        "beam_j": 883,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 425,
+        "beam_i": 504,
+        "beam_j": 884,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 425,
+        "beam_i": 505,
+        "beam_j": 884,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 426,
+        "beam_i": 506,
+        "beam_j": 885,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 426,
+        "beam_i": 507,
+        "beam_j": 885,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 427,
+        "beam_i": 522,
+        "beam_j": 878,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 427,
+        "beam_i": 523,
+        "beam_j": 878,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 428,
+        "beam_i": 524,
+        "beam_j": 879,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 428,
+        "beam_i": 525,
+        "beam_j": 879,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 429,
+        "beam_i": 526,
+        "beam_j": 880,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 429,
+        "beam_i": 527,
+        "beam_j": 880,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 430,
+        "beam_i": 528,
+        "beam_j": 881,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 430,
+        "beam_i": 529,
+        "beam_j": 881,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 431,
+        "beam_i": 530,
+        "beam_j": 882,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 431,
+        "beam_i": 531,
+        "beam_j": 882,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 432,
+        "beam_i": 532,
+        "beam_j": 883,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 432,
+        "beam_i": 533,
+        "beam_j": 883,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 433,
+        "beam_i": 534,
+        "beam_j": 884,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 433,
+        "beam_i": 535,
+        "beam_j": 884,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 434,
+        "beam_i": 536,
+        "beam_j": 885,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 434,
+        "beam_i": 537,
+        "beam_j": 885,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 458,
+        "beam_i": 604,
+        "beam_j": 886,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 458,
+        "beam_i": 605,
+        "beam_j": 886,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 459,
+        "beam_i": 606,
+        "beam_j": 887,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 459,
+        "beam_i": 607,
+        "beam_j": 887,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 460,
+        "beam_i": 608,
+        "beam_j": 888,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 460,
+        "beam_i": 609,
+        "beam_j": 888,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 461,
+        "beam_i": 610,
+        "beam_j": 889,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 461,
+        "beam_i": 611,
+        "beam_j": 889,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 462,
+        "beam_i": 612,
+        "beam_j": 890,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 462,
+        "beam_i": 613,
+        "beam_j": 890,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 463,
+        "beam_i": 614,
+        "beam_j": 891,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 463,
+        "beam_i": 615,
+        "beam_j": 891,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 464,
+        "beam_i": 616,
+        "beam_j": 892,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 464,
+        "beam_i": 617,
+        "beam_j": 892,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 465,
+        "beam_i": 618,
+        "beam_j": 893,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 465,
+        "beam_i": 619,
+        "beam_j": 893,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 466,
+        "beam_i": 634,
+        "beam_j": 886,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 466,
+        "beam_i": 635,
+        "beam_j": 886,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 467,
+        "beam_i": 636,
+        "beam_j": 887,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 467,
+        "beam_i": 637,
+        "beam_j": 887,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 468,
+        "beam_i": 638,
+        "beam_j": 888,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 468,
+        "beam_i": 639,
+        "beam_j": 888,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 469,
+        "beam_i": 640,
+        "beam_j": 889,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 469,
+        "beam_i": 641,
+        "beam_j": 889,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 470,
+        "beam_i": 642,
+        "beam_j": 890,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 470,
+        "beam_i": 643,
+        "beam_j": 890,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 471,
+        "beam_i": 644,
+        "beam_j": 891,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 471,
+        "beam_i": 645,
+        "beam_j": 891,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 472,
+        "beam_i": 646,
+        "beam_j": 892,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 472,
+        "beam_i": 647,
+        "beam_j": 892,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 473,
+        "beam_i": 648,
+        "beam_j": 893,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 473,
+        "beam_i": 649,
+        "beam_j": 893,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 497,
+        "beam_i": 716,
+        "beam_j": 894,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 497,
+        "beam_i": 717,
+        "beam_j": 894,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 498,
+        "beam_i": 718,
+        "beam_j": 895,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 498,
+        "beam_i": 719,
+        "beam_j": 895,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 500,
+        "beam_i": 724,
+        "beam_j": 894,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 500,
+        "beam_i": 725,
+        "beam_j": 894,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 501,
+        "beam_i": 726,
+        "beam_j": 895,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 501,
+        "beam_i": 727,
+        "beam_j": 895,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 508,
+        "beam_i": 742,
+        "beam_j": 896,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 508,
+        "beam_i": 743,
+        "beam_j": 896,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 509,
+        "beam_i": 744,
+        "beam_j": 897,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 509,
+        "beam_i": 745,
+        "beam_j": 897,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 510,
+        "beam_i": 746,
+        "beam_j": 898,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 510,
+        "beam_i": 747,
+        "beam_j": 898,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 511,
+        "beam_i": 748,
+        "beam_j": 899,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 511,
+        "beam_i": 749,
+        "beam_j": 899,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 512,
+        "beam_i": 750,
+        "beam_j": 900,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 512,
+        "beam_i": 751,
+        "beam_j": 900,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 513,
+        "beam_i": 752,
+        "beam_j": 901,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 513,
+        "beam_i": 753,
+        "beam_j": 901,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 519,
+        "beam_i": 774,
+        "beam_j": 896,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 519,
+        "beam_i": 775,
+        "beam_j": 896,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 520,
+        "beam_i": 776,
+        "beam_j": 897,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 520,
+        "beam_i": 777,
+        "beam_j": 897,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 521,
+        "beam_i": 778,
+        "beam_j": 898,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 521,
+        "beam_i": 779,
+        "beam_j": 898,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 522,
+        "beam_i": 780,
+        "beam_j": 899,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 522,
+        "beam_i": 781,
+        "beam_j": 899,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 523,
+        "beam_i": 782,
+        "beam_j": 900,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 523,
+        "beam_i": 783,
+        "beam_j": 900,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 524,
+        "beam_i": 784,
+        "beam_j": 901,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      },
+      {
+        "node_id": 524,
+        "beam_i": 785,
+        "beam_j": 901,
+        "material_a": "Q355B",
+        "material_b": "6082-T6",
+        "families": [
+          "aluminum",
+          "steel"
+        ],
+        "required_callout": "G10 + sleeved M12 + insulating washers",
+        "required_pad_mm": 4.0,
+        "required_bolt_pitch_mm": 8.0,
+        "required_end_plate_clearance_mm": 4.0,
+        "insulated": true,
+        "bolt_pitch_mm": 8.0,
+        "end_plate_clearance_mm": 4.0,
+        "engineering_release": false
+      }
+    ],
+    "governing_weld_joint": {
+      "joint_component": 77,
+      "beam_i": 72,
+      "beam_j": 88,
+      "node_i": 77,
+      "node_j": 77,
+      "kind_i": "mid chord",
+      "kind_j": "root chord",
+      "zone_i": "mid_truss",
+      "zone_j": "root_truss",
+      "dot": -0.9796893603429789,
+      "theta_deg": 168.43256014896747,
+      "weld_access_angle_deg": 11.567439851032532
+    },
+    "governing_wall_thickness_pair": {
+      "joint_component": 366,
+      "beam_i": 362,
+      "beam_j": 803,
+      "kind_i": "outer chord",
+      "kind_j": "gravity diagonal",
+      "zone_i": "outer_truss",
+      "zone_j": "outer_truss",
+      "thickness_i_mm": 10.0,
+      "thickness_j_mm": 4.0,
+      "ratio": 2.5
+    },
+    "engineering_release": false
+  },
+  "angles_below_30": [
+    {
+      "joint_component": 18,
+      "beam_i": 16,
+      "beam_j": 68,
+      "node_i": 18,
+      "node_j": 18,
+      "kind_i": "outer chord",
+      "kind_j": "mid chord",
+      "zone_i": "outer_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.9468942858534709,
+      "theta_deg": 161.24361200969668,
+      "weld_access_angle_deg": 18.756387990303324
+    },
+    {
+      "joint_component": 36,
+      "beam_i": 33,
+      "beam_j": 73,
+      "node_i": 36,
+      "node_j": 36,
+      "kind_i": "outer chord",
+      "kind_j": "mid chord",
+      "zone_i": "outer_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.8822524180679933,
+      "theta_deg": 151.9152764706235,
+      "weld_access_angle_deg": 28.084723529376504
+    },
+    {
+      "joint_component": 54,
+      "beam_i": 50,
+      "beam_j": 78,
+      "node_i": 54,
+      "node_j": 54,
+      "kind_i": "outer chord",
+      "kind_j": "mid chord",
+      "zone_i": "outer_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.9468942858534709,
+      "theta_deg": 161.24361200969668,
+      "weld_access_angle_deg": 18.756387990303324
+    },
+    {
+      "joint_component": 72,
+      "beam_i": 67,
+      "beam_j": 83,
+      "node_i": 72,
+      "node_j": 72,
+      "kind_i": "outer chord",
+      "kind_j": "mid chord",
+      "zone_i": "outer_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.8822524180679933,
+      "theta_deg": 151.9152764706235,
+      "weld_access_angle_deg": 28.084723529376504
+    },
+    {
+      "joint_component": 77,
+      "beam_i": 72,
+      "beam_j": 88,
+      "node_i": 77,
+      "node_j": 77,
+      "kind_i": "mid chord",
+      "kind_j": "root chord",
+      "zone_i": "mid_truss",
+      "zone_j": "root_truss",
+      "dot": -0.9796893603429789,
+      "theta_deg": 168.43256014896747,
+      "weld_access_angle_deg": 11.567439851032532
+    },
+    {
+      "joint_component": 87,
+      "beam_i": 82,
+      "beam_j": 135,
+      "node_i": 87,
+      "node_j": 87,
+      "kind_i": "mid chord",
+      "kind_j": "root chord",
+      "zone_i": "mid_truss",
+      "zone_j": "root_truss",
+      "dot": -0.9796893603429789,
+      "theta_deg": 168.43256014896747,
+      "weld_access_angle_deg": 11.567439851032532
+    },
+    {
+      "joint_component": 209,
+      "beam_i": 204,
+      "beam_j": 276,
+      "node_i": 209,
+      "node_j": 209,
+      "kind_i": "root chord",
+      "kind_j": "mid chord",
+      "zone_i": "root_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.9796893603429789,
+      "theta_deg": 168.43256014896747,
+      "weld_access_angle_deg": 11.567439851032532
+    },
+    {
+      "joint_component": 256,
+      "beam_i": 251,
+      "beam_j": 286,
+      "node_i": 256,
+      "node_j": 256,
+      "kind_i": "root chord",
+      "kind_j": "mid chord",
+      "zone_i": "root_truss",
+      "zone_j": "mid_truss",
+      "dot": -0.9796893603429789,
+      "theta_deg": 168.43256014896747,
+      "weld_access_angle_deg": 11.567439851032532
+    },
+    {
+      "joint_component": 285,
+      "beam_i": 280,
+      "beam_j": 296,
+      "node_i": 285,
+      "node_j": 285,
+      "kind_i": "mid chord",
+      "kind_j": "outer chord",
+      "zone_i": "mid_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.9468942858534709,
+      "theta_deg": 161.24361200969668,
+      "weld_access_angle_deg": 18.756387990303324
+    },
+    {
+      "joint_component": 290,
+      "beam_i": 285,
+      "beam_j": 313,
+      "node_i": 290,
+      "node_j": 290,
+      "kind_i": "mid chord",
+      "kind_j": "outer chord",
+      "zone_i": "mid_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8822524180679933,
+      "theta_deg": 151.9152764706235,
+      "weld_access_angle_deg": 28.084723529376504
+    },
+    {
+      "joint_component": 295,
+      "beam_i": 290,
+      "beam_j": 330,
+      "node_i": 295,
+      "node_j": 295,
+      "kind_i": "mid chord",
+      "kind_j": "outer chord",
+      "zone_i": "mid_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.9468942858534709,
+      "theta_deg": 161.24361200969668,
+      "weld_access_angle_deg": 18.756387990303324
+    },
+    {
+      "joint_component": 300,
+      "beam_i": 295,
+      "beam_j": 347,
+      "node_i": 300,
+      "node_j": 300,
+      "kind_i": "mid chord",
+      "kind_j": "outer chord",
+      "zone_i": "mid_truss",
+      "zone_j": "outer_truss",
+      "dot": -0.8822524180679933,
+      "theta_deg": 151.9152764706235,
+      "weld_access_angle_deg": 28.084723529376504
+    }
+  ],
+  "engineering_release": false
+}

@@ -164,6 +164,7 @@ static class Program
     static Task Sync(Action action) { action(); return Task.CompletedTask; }
     [STAThread] static async Task<int> Main()
     {
+        AppPaths.InitializeProcessStorage(testHost: true);
         Console.WriteLine("Actual production DLL: "+typeof(CommandDispatcher).Assembly.Location);
         await Test("copied assembly references rebind recursively inside the working tree", () => Sync(() =>
         {

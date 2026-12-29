@@ -1,0 +1,26 @@
+using System.Windows;
+using System.Windows.Controls;
+
+namespace LlmWpfPrototype.Views;
+
+public partial class L4Workbench : System.Windows.Controls.UserControl
+{
+    public L4Workbench() => InitializeComponent();
+
+    private int _layout;
+
+    private void Columns_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var layout = args.NewSize.Width >= 1120 ? 3 : args.NewSize.Width >= 810 ? 2 : 1;
+        if (_layout == layout) return;
+        _layout = layout;
+        var columns = Columns.ColumnDefinitions;
+        columns[1].Width = new GridLength(layout >= 2 ? 1.35 : 0, GridUnitType.Star);
+        columns[2].Width = new GridLength(layout == 3 ? 1 : 0, GridUnitType.Star);
+        Grid.SetColumn(Center, layout == 1 ? 0 : 1);
+        Grid.SetRow(Center, layout == 1 ? 1 : 0);
+        Grid.SetColumn(Evidence, layout == 3 ? 2 : 0);
+        Grid.SetColumnSpan(Evidence, layout == 2 ? 2 : 1);
+        Grid.SetRow(Evidence, 3 - layout);
+    }
+}

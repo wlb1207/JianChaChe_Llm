@@ -22,11 +22,15 @@ public sealed record DesignReleaseReadinessResult(
     FiveDomainSimulationRecord? MatchedSimulation,
     IReadOnlyList<string> ParameterMismatches)
 {
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
+
     public string ToMarkdownSummary(DesignProjectRecord project)
     {
         var sb = new StringBuilder();
         var icon = CanRelease ? (HasWarnings ? "⚠️" : "✅") : "🛑";
-        sb.AppendLine($"### {icon} 定型发布前一致性与合规闸门检查 · {project.Name}（{project.VersionTag}）");
+        sb.AppendLine($"### {icon} 研究版本归档前一致性与合规闸门检查 · {project.Name}（{project.VersionTag}）");
+        sb.AppendLine(ResearchScope.Notice);
         sb.AppendLine();
         foreach (var c in Checks)
         {
@@ -37,7 +41,7 @@ public sealed record DesignReleaseReadinessResult(
         if (!CanRelease)
         {
             sb.AppendLine();
-            sb.Append("由于存在上述硬拦截项，系统已暂缓生成正式送审计算说明书与交付包，防止把旧仿真结果误配到新改模参数上。请先点击下方按钮补跑一次四维全套实算或修正红线后再定型发布。");
+            sb.Append("由于存在上述硬拦截项，系统已暂缓生成研究版计算说明书与交付包，防止把旧仿真结果误配到新改模参数上。请先点击下方按钮补跑一次四维全套实算或修正红线后再归档研究资料。");
         }
         return sb.ToString().TrimEnd();
     }
@@ -52,7 +56,11 @@ public sealed record DesignReleaseExecutionResult(
     string? WordReportPath = null,
     string? ApdlScriptPath = null,
     string? ManifestPath = null,
-    AutoCad2DExportResult? Cad2DResult = null);
+    AutoCad2DExportResult? Cad2DResult = null)
+{
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
+}
 
 public sealed record DesignRelease2DSupplementResult(
     bool Succeeded,
@@ -61,7 +69,11 @@ public sealed record DesignRelease2DSupplementResult(
     DesignReleaseRecord? ReleaseRecord = null,
     string? ReleaseDirectory = null,
     string? BinderPdfPath = null,
-    AutoCad2DExportResult? Cad2DResult = null);
+    AutoCad2DExportResult? Cad2DResult = null)
+{
+    [System.Text.Json.Serialization.JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease => false;
+}
 
 public delegate Task<AutoCad2DExportResult> Cad2DExportRunnerDelegate(
     DesignReleaseRecord release,
@@ -103,7 +115,8 @@ public static class DesignReleaseGateService
         forceReleaseDespiteWarnings = text.Contains("强制", StringComparison.Ordinal) ||
                                       text.Contains("忽略提醒", StringComparison.Ordinal);
 
-        return text.Contains("定型发布", StringComparison.Ordinal) ||
+        return text.Contains("归档研究交付包", StringComparison.Ordinal) ||
+               text.Contains("定型发布", StringComparison.Ordinal) ||
                text.Contains("确认定型", StringComparison.Ordinal) ||
                text.Contains("最终定型", StringComparison.Ordinal) ||
                text.Contains("发布交付包", StringComparison.Ordinal) ||
@@ -210,7 +223,7 @@ public static class DesignReleaseGateService
                 GateName: "闸门 2 · 三维模型与本机 ANSYS 实算同源一致性",
                 Passed: false,
                 IsHardBlock: true,
-                Detail: "本项目尚未执行针对当前方案的本机 ANSYS 实算复核，请先运行一次「四维全套实算」后再定型发布。"));
+                Detail: "本项目尚未执行针对当前方案的本机 ANSYS 实算复核，请先运行一次「四维全套实算」后再归档研究资料。"));
         }
         else
         {
@@ -289,7 +302,7 @@ public static class DesignReleaseGateService
             }
             else
             {
-                gate4Detail = "当前仅完成静力/疲劳或缺少 12 阶预应力模态数据；建议补跑一次「四维全套实算」让计算书 4.3/4.4 章节及 6 张云图全满配（当前仍可放行发布）。";
+                gate4Detail = "当前仅有静力或疲劳数据，缺少完整的预应力模态结果。可归档研究资料，须补充四维实算后再复核。";
             }
             checks.Add(new ReleaseGateCheckItem(
                 GateName: "闸门 4 · 模态动力学与双国标疲劳完备性",
@@ -349,12 +362,12 @@ public static class DesignReleaseGateService
         var releaseSeq = (project.ReleaseHistory?.Count ?? 0) + 1;
         var releaseTag = $"R{releaseSeq}";
         var now = DateTime.Now;
-        var safeProj = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+        var safeProj = string.Concat(ResearchScope.NeutralText(project.Name).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         var folderName = $"Release_{safeProj}_{project.VersionTag}_{releaseTag}_{now:yyyyMMdd_HHmm}";
-        var releaseDir = Path.Combine(reportsRootDirectory, folderName);
+        var releaseDir = AppPaths.RequireWorkPath(Path.GetFullPath(Path.Combine(reportsRootDirectory, folderName)));
         Directory.CreateDirectory(releaseDir);
 
-        // Stamp frozen milestone metadata BEFORE generating the formal .docx so cover page & headers reflect "正式定型受控版 · V*-R*"
+        // Stamp frozen milestone metadata BEFORE generating the formal .docx so cover page & headers reflect "研究归档版 · V*-R*"
         var prevStage = project.DesignStage;
         var prevFrozenTag = project.FrozenVersionTag;
         var prevFrozenAt = project.FrozenAt;
@@ -386,8 +399,8 @@ public static class DesignReleaseGateService
             throw;
         }
 
-        var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : project.ReleaseDocPrefix;
-        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : project.ReleaseDrawingDocPrefix.Trim();
+        var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : ResearchScope.NeutralText(project.ReleaseDocPrefix);
+        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : ResearchScope.NeutralText(project.ReleaseDrawingDocPrefix.Trim());
         var docNumber = $"{docPrefix}-JS-{now:yyyyMM}-{project.VersionTag}-{releaseTag}";
         var state = (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
         var record = new DesignReleaseRecord
@@ -395,9 +408,9 @@ public static class DesignReleaseGateService
             ReleaseTag = releaseTag,
             VersionTag = project.VersionTag,
             ReleasedAt = now,
-            OwnerName = project.ReleaseOwnerName,
-            CompanyName = project.ReleaseCompanyName,
-            BridgeProjectName = project.ReleaseBridgeProjectName,
+            OwnerName = ResearchScope.NeutralText(project.ReleaseOwnerName),
+            CompanyName = ResearchScope.NeutralText(project.ReleaseCompanyName),
+            BridgeProjectName = ResearchScope.NeutralText(project.ReleaseBridgeProjectName),
             DocNumber = docNumber,
             DrawingDocPrefix = drawingDocPrefix,
             ReleaseFolderName = folderName,
@@ -407,7 +420,7 @@ public static class DesignReleaseGateService
             ParameterSummary = state.CompactSummary,
             MassTotalKg = sim.MassTotalKg,
             AllFourDimensionsVerified = hasModal && sim.FatigueMinSafetyFactorK3 > 0 && sim.CompliancePassed && sim.FatiguePassedK3,
-            ReleaseNotes = releaseNotes ?? (readiness.HasWarnings ? "带非阻塞提醒定型发布" : "四维校核全项达标定型发布"),
+            ReleaseNotes = ResearchScope.NeutralText(releaseNotes ?? (readiness.HasWarnings ? "研究归档，保留提醒" : "四维校核完成，研究归档")),
             Cad2DStatus = "NotRequested",
             Cad2DStatusNote = "同步定型接口：已生成数字化交付清单供 2D 出图引擎读取或后续一键补打"
         };
@@ -476,9 +489,9 @@ public static class DesignReleaseGateService
         var releaseSeq = (project.ReleaseHistory?.Count ?? 0) + 1;
         var releaseTag = $"R{releaseSeq}";
         var now = DateTime.Now;
-        var safeProj = string.Concat(project.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+        var safeProj = string.Concat(ResearchScope.NeutralText(project.Name).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         var folderName = $"Release_{safeProj}_{project.VersionTag}_{releaseTag}_{now:yyyyMMdd_HHmm}";
-        var releaseDir = Path.Combine(reportsRootDirectory, folderName);
+        var releaseDir = AppPaths.RequireWorkPath(Path.GetFullPath(Path.Combine(reportsRootDirectory, folderName)));
         Directory.CreateDirectory(releaseDir);
 
         var prevStage = project.DesignStage;
@@ -494,7 +507,7 @@ public static class DesignReleaseGateService
         var hasModal = sim.ModalFrequenciesHz is { Length: > 0 };
         try
         {
-            onProgress?.Invoke($"[Progress] 正在生成正式定型受控版《结构设计计算说明书》(.docx) 与同源 APDL 命令流（{project.FrozenVersionTag}）...");
+            onProgress?.Invoke($"[Progress] 正在生成研究归档版《结构设计计算说明书》(.docx) 与同源 APDL 命令流（{project.FrozenVersionTag}）...");
             await Task.Run(() =>
             {
                 ct.ThrowIfCancellationRequested();
@@ -514,8 +527,8 @@ public static class DesignReleaseGateService
             throw;
         }
 
-        var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : project.ReleaseDocPrefix;
-        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : project.ReleaseDrawingDocPrefix.Trim();
+        var docPrefix = string.IsNullOrWhiteSpace(project.ReleaseDocPrefix) ? "JC-GD-NG" : ResearchScope.NeutralText(project.ReleaseDocPrefix);
+        var drawingDocPrefix = string.IsNullOrWhiteSpace(project.ReleaseDrawingDocPrefix) ? "JC4.2" : ResearchScope.NeutralText(project.ReleaseDrawingDocPrefix.Trim());
         var docNumber = $"{docPrefix}-JS-{now:yyyyMM}-{project.VersionTag}-{releaseTag}";
         var state = (project.FiveDomainState ?? FiveDomainStateRecord.CreateBaseline()).Clone();
         var record = new DesignReleaseRecord
@@ -523,9 +536,9 @@ public static class DesignReleaseGateService
             ReleaseTag = releaseTag,
             VersionTag = project.VersionTag,
             ReleasedAt = now,
-            OwnerName = project.ReleaseOwnerName,
-            CompanyName = project.ReleaseCompanyName,
-            BridgeProjectName = project.ReleaseBridgeProjectName,
+            OwnerName = ResearchScope.NeutralText(project.ReleaseOwnerName),
+            CompanyName = ResearchScope.NeutralText(project.ReleaseCompanyName),
+            BridgeProjectName = ResearchScope.NeutralText(project.ReleaseBridgeProjectName),
             DocNumber = docNumber,
             DrawingDocPrefix = drawingDocPrefix,
             ReleaseFolderName = folderName,
@@ -535,7 +548,7 @@ public static class DesignReleaseGateService
             ParameterSummary = state.CompactSummary,
             MassTotalKg = sim.MassTotalKg,
             AllFourDimensionsVerified = hasModal && sim.FatigueMinSafetyFactorK3 > 0 && sim.CompliancePassed && sim.FatiguePassedK3,
-            ReleaseNotes = releaseNotes ?? (readiness.HasWarnings ? "带非阻塞提醒定型发布" : "四维校核全项达标定型发布")
+            ReleaseNotes = releaseNotes ?? (readiness.HasWarnings ? "研究归档，保留提醒" : "四维校核完成，研究归档")
         };
 
         var manifestPath = Path.Combine(releaseDir, "release_manifest.json");
@@ -604,7 +617,7 @@ public static class DesignReleaseGateService
             return new DesignRelease2DSupplementResult(
                 Succeeded: false,
                 IsEnvironmentDegraded: false,
-                Message: $"### ℹ️ 尚未找到可补打的已定型交付包\n\n项目《{project.Name}》当前尚未执行正式定型发布。请先通过四维实算并点击「确认定型并发布正式交付包」。");
+                Message: $"### ℹ️ 尚未找到可补打的已归档研究交付包\n\n项目《{project.Name}》当前尚无研究归档版本。请先通过四维实算并点击「归档研究交付包」。");
         }
 
         var record = !string.IsNullOrWhiteSpace(targetReleaseTag)
@@ -619,7 +632,7 @@ public static class DesignReleaseGateService
                 Message: $"### ⚠️ 未找到定型里程碑 `{targetReleaseTag}`\n\n当前项目共有 {history.Count} 个定型记录（最新为 `{history[^1].ReleaseTag}`）。");
         }
 
-        var releaseDir = Path.Combine(reportsRootDirectory, record.ReleaseFolderName);
+        var releaseDir = AppPaths.RequireWorkPath(Path.GetFullPath(Path.Combine(reportsRootDirectory, record.ReleaseFolderName)));
         Directory.CreateDirectory(releaseDir);
         var manifestPath = Path.Combine(releaseDir, "release_manifest.json");
 
@@ -691,12 +704,12 @@ public static class DesignReleaseGateService
         var sb = new StringBuilder();
         if (cad2DResult.Succeeded)
         {
-            sb.AppendLine($"### 🖨️ 已完成定型包 2D 生产图纸补打 · **{project.Name}**（`{record.VersionTag}-{record.ReleaseTag}`）");
+            sb.AppendLine($"### 🖨️ 已完成研究版 2D 图纸补打 · **{project.Name}**（`{record.VersionTag}-{record.ReleaseTag}`）");
             sb.AppendLine();
             sb.AppendLine($"- **目标交付包**：`reports/{record.ReleaseFolderName}`");
             sb.AppendLine($"- **同源锁定规格**：`{record.ParameterSummary}` · {record.MaterialProfileSummary}");
-            sb.AppendLine($"- **生产图图号前缀**：`{record.DrawingDocPrefix}`（整车 2D 物理重算自重 **{record.Cad2DVehicleSelfWeightKg} kg**）");
-            sb.AppendLine($"- **已生成生产图成果**：");
+            sb.AppendLine($"- **研究图纸编号前缀**：`{record.DrawingDocPrefix}`（整车 2D 物理重算自重 **{record.Cad2DVehicleSelfWeightKg} kg**）");
+            sb.AppendLine($"- **已生成研究版图纸**：");
             sb.AppendLine($"  1. **全套 {record.Cad2DSheetPdfCount} 页 A3 矢量带书签合订本**：`{record.Cad2DBinderPdfRelativePath}`");
             sb.AppendLine($"  2. **克隆同步生产 DWG（2 份）**：`{record.Cad2DTrussDwgRelativePath}`、`{record.Cad2DPortalDwgRelativePath}`");
             sb.AppendLine($"  3. **2D 审计与质量报表**：`{record.Cad2DSubfolder}/drawing_2d_audit_report.md`（原母版 SHA-256 100% 未修改）");
@@ -881,6 +894,7 @@ public static class DesignReleaseGateService
         var manifestPayload = new
         {
             schemaVersion = 2,
+            engineering_release = false,
             release = record,
             vehicleState = state,
             drawing2DOptions = new
@@ -948,6 +962,7 @@ public static class DesignReleaseGateService
         var manifestPayload = new
         {
             schemaVersion = 2,
+            engineering_release = false,
             release = record,
             vehicleState = state,
             drawing2DOptions = new
@@ -975,35 +990,36 @@ public static class DesignReleaseGateService
         AutoCad2DExportResult? cad2DResult)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"### 🔒 方案已正式定型发布 · **{project.Name}**（`{project.FrozenVersionTag}`）");
+        sb.AppendLine(ResearchScope.Notice);
+        sb.AppendLine($"### 🔒 研究方案已归档 · **{project.Name}**（`{project.FrozenVersionTag}`）");
         sb.AppendLine();
-        sb.AppendLine($"- **发布文件编号**：`{record.DocNumber}`");
+        sb.AppendLine($"- **归档文件编号**：`{record.DocNumber}`");
         sb.AppendLine($"- **定型材料配置**：{record.MaterialProfileSummary}");
         sb.AppendLine($"- **定型整车规格**：`{state.CompactSummary}`（实算悬挂总重 **{sim.MassTotalKg:0.0} kg**）");
         sb.AppendLine($"- **已生成交付包目录**：`reports/{folderName}`");
-        sb.AppendLine($"  1. **企业送审版《结构设计计算说明书》**：`{record.WordReportFileName}`");
+        sb.AppendLine($"  1. **研究版《结构设计计算说明书》**：`{record.WordReportFileName}`");
         sb.AppendLine($"  2. **同源可执行 APDL 命令流**：`{record.ApdlScriptFileName}`");
         sb.AppendLine($"  3. **数字化交付清单（同源快照）**：`release_manifest.json`");
 
         if (record.IsCad2DExported)
         {
-            sb.AppendLine($"  4. **全套 {record.Cad2DSheetPdfCount} 张 2D 生产图纸与矢量合订本（`{record.DrawingDocPrefix}`）**：`{record.Cad2DBinderPdfRelativePath}` + 2 份生产 DWG（2D 物理重算整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**，母版 SHA-256 零修改）");
+            sb.AppendLine($"  4. **全套 {record.Cad2DSheetPdfCount} 张研究版 2D 图纸与矢量合订本（`{record.DrawingDocPrefix}`）**：`{record.Cad2DBinderPdfRelativePath}` + 2 份生产 DWG（2D 物理重算整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**，母版 SHA-256 零修改）");
         }
         else if (string.Equals(record.Cad2DStatus, "SkippedByUser", StringComparison.OrdinalIgnoreCase))
         {
-            sb.AppendLine("  4. **2D 生产图纸**：本次定型已按勾选设置跳过同出（后续可随时在右侧「定型发布与 2D 交付台」或点击下方按钮一键独立补打）");
+            sb.AppendLine("  4. **研究版 2D 图纸**：本次定型已按勾选设置跳过同出（后续可随时在右侧「研究归档与 2D 交付台」或点击下方按钮一键独立补打）");
         }
         else if (string.Equals(record.Cad2DStatus, "DegradedNoAutoCad", StringComparison.OrdinalIgnoreCase))
         {
-            sb.AppendLine($"  4. **2D 生产图纸（无 AutoCAD 环境自动降级）**：未阻塞定型发布，已预生成纯 AutoLISP 脚本与物理明细重表至 `{record.Cad2DSubfolder}/`（整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**；环境就绪后可一键补打）");
+            sb.AppendLine($"  4. **研究版 2D 图纸（无 AutoCAD 环境自动降级）**：未阻塞研究资料归档，已预生成纯 AutoLISP 脚本与物理明细重表至 `{record.Cad2DSubfolder}/`（整车自重 **{record.Cad2DVehicleSelfWeightKg} kg**；环境就绪后可一键补打）");
         }
         else if (cad2DResult is not null && !cad2DResult.Succeeded)
         {
-            sb.AppendLine($"  4. **2D 生产图纸（待重试补打）**：主交付包已安全生成；2D 出图提示：{record.Cad2DStatusNote}");
+            sb.AppendLine($"  4. **研究版 2D 图纸（待重试补打）**：主交付包已安全生成；2D 出图提示：{record.Cad2DStatusNote}");
         }
 
         sb.AppendLine();
-        sb.Append("本项目当前已锁定为 **已定型发布** 状态；后续若继续调整尺寸或切换材料，系统会自动回到「探索优化中」草稿态，已发布的定型里程碑包永久留档不被覆盖。");
+        sb.Append("本项目的研究设计版本已锁定归档；后续若继续调整尺寸或切换材料，系统会自动回到「探索优化中」草稿态，已发布的定型里程碑包永久留档不被覆盖。");
         return sb.ToString();
     }
 

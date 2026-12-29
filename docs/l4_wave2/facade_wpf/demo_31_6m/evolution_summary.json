@@ -1,0 +1,42 @@
+{
+  "accepted_count": 113,
+  "engineering_release": false,
+  "events_sha256": "3407467aaf5d889131fdbd572c2b68b26cc24189091b98b159ec4a0e928feb68",
+  "honesty_note": "Active learning is CALIBRATING (81/113 calibrating); uncertainty reduced on assimilated points (heldout_probe_mae), not yet certified in-domain.",
+  "latest_p_safe_after": 0.0,
+  "latest_p_safe_before": 0.0625,
+  "mean_mae_after": 0.280045,
+  "mean_mae_before": 0.293285,
+  "mean_mae_reduction_pct": 4.514,
+  "mean_sigma_after": 0.193141,
+  "mean_sigma_before": 0.827603,
+  "mean_sigma_reduction_pct": 76.663,
+  "model": "ModalSpacePIGP",
+  "overall_status": "CALIBRATING",
+  "rejected_count": 0,
+  "schema": "M4-EVOLUTION-1",
+  "sealed_event_count": 113,
+  "source": "l4_b_evolution_events.json",
+  "status": "PASS",
+  "status_counts": {
+    "ABSTAIN_OOD": 24,
+    "CALIBRATING": 81,
+    "EVOLVED_IN_DOMAIN": 8
+  },
+  "topology_families_seen": [
+    "haunched_root/transverse_x/pratt+pratt+pratt",
+    "fishbelly_lower_tie_hybrid",
+    "haunched_root/none/k_brace+k_brace+k_brace",
+    "haunched_aframe_spatial_stay",
+    "uniform/none/x_brace+x_brace+x_brace",
+    "uniform/none/pratt+pratt+pratt",
+    "uniform/spatial_xz/k_brace+k_brace+k_brace",
+    "haunched_root/transverse_x/x_brace+x_brace+x_brace",
+    "uniform/transverse_x/warren+warren+warren",
+    "uniform/spatial_xz/x_brace+k_brace+k_brace",
+    "haunched_root/none/x_brace+k_brace+k_brace",
+    "uniform/spatial_xz/k_brace+k_brace+x_brace",
+    "haunched_root/none/k_brace+k_brace+x_brace"
+  ],
+  "total_ingested": 113
+}

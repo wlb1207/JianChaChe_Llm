@@ -1,0 +1,415 @@
+"""R1 offline regressions on real fabrication rows. No native CAD or solver launch."""
+from collections import Counter
+from contextlib import nullcontext
+from dataclasses import replace
+import json
+import math
+
+import numpy as np
+import pytest
+
+from IntelligentDesignEngine.deep_span.elevation_v1 import mechanistic_diagnosis as md
+from IntelligentDesignEngine.deep_span.l4_physics.custom_envelope import stock_custom_profile
+from IntelligentDesignEngine.deep_span.m1_physics import (
+    clash_guard, dual_boundary, graph_dsl as dsl, ssot_audit as audit,
+)
+from IntelligentDesignEngine.deep_span.m1_physics.reconstruct import analysis_takeoff
+from IntelligentDesignEngine.deep_span.m2_core import mechanics
+from IntelligentDesignEngine.deep_span.m4_cad_sw.campaign import vehicle_inputs
+from IntelligentDesignEngine.deep_span.mfg.mfg_assembly import Shop, prism_caps
+
+
+@pytest.fixture(scope="module")
+def profiles():
+    return vehicle_inputs()
+
+
+@pytest.fixture(scope="module", params=range(4), ids=("short","wide","fish","custom"))
+def built(request,profiles):
+    spec,env,_ = profiles[request.param]
+    with stock_custom_profile(env) if env is not None else nullcontext():
+        data = mechanics.prepare(spec)
+    return spec,data
+
+
+def test_full_vehicle_ssot(built):
+    spec,data = built
+    result = audit.audit_vehicle(spec,data)
+    assert result["engineering_release"] is False
+    assert result["unique_parts"] < result["total_parts"] == len(data[2])
+    assert result["ends"]["max_end_gap_mm"] <= .5
+    assert result["ends"]["checked_parts"] == len(data[2])
+    assert result["ends"]["contact_coverage_pct"] == 100.
+    assert result["access"]["segments"] > 100
+    assert result["clash"]["clash_count"] == 0
+    assert result["clash"]["bridge_mm3"] == result["clash"]["internal_mm3"] == 0
+    issues = result["artifacts"]
+    assert issues["min_vertical_web_spacing_mm"] >= 350
+    assert issues["min_post_spacing_mm"] >= 350 and issues["min_brace_mm"] >= 350
+    for key in ("floating_gusset_count","brace_anchor_count","extra_landing_microbox_count",
+                "empty_subfloor_tower_cage_mm","x_brace_z_protrusion_mm","junk_mass_kg"):
+        assert issues[key] == 0
+    frame = result["mapping"]
+    assert frame["connected_components"] == 1
+    assert frame["max_truss_cerig_mm"] == frame["rhs_to_rect_count"] == frame["illegal_cerig_count"] == 0
+    assert max(frame["mass_error_kg"],frame["inertia_error_kg"]) < 1.e-3
+    for key in ("frequencies_hz","braking_hz"):
+        assert np.isfinite(frame[key]).all() and min(frame[key])>0
+    assert result["flanges"]["m20"] == 2*result["flanges"]["flanges"]
+    assert result["transport"]["max_segment_mm"]<=12500.
+    assert all(len(row["removable_shanks"])==16 for row in result["transport"]["splits"])
+    assert frame["max_cerig_mm"]==20.
+    assert frame["rigid_reasons"]=={"paired tower web":frame["rigid_count"]}
+
+
+def test_direct_ramp_and_closed_flange_inventory(built):
+    spec,(layout,shop,stock,g,_) = built
+    assert len(layout["paths"]) == 3 and max(np.diff(layout["cuts"])) <= 12500.
+    for side in layout["sides"].values():
+        end = side["base_x"]
+        flight, = [p for p in layout["paths"] if p[4] and p[2]==end]
+        assert flight[4][-1][1] == end and flight[4][-1][2] == pytest.approx(side["base_y"])
+        assert side["stair_headroom_reserve_mm"]>=0.
+        ramp = [p for p in stock if p["kind"]=="outer chord" and end in p["module_mm"]]
+        assert len(ramp)==4 and all(abs(p["shape"][2][1])>0 for p in ramp)
+    hardware = [p for p in stock if p["kind"]=="bolted splice flange"]
+    assert all(p["thickness_mm"]==(20. if p["tower_interface"] else p["shape"][2][0])
+               and len(p["bores"])==4 for p in hardware)
+    assert len(hardware)==8*(len(list(dsl.h.modules(layout)))+1)
+    assert all(p["kind"] not in audit.OBSOLETE for p in stock)
+    assert all(p["length_mm"]<=12500. for p in stock)
+    assert all(p["shape"][2][-1]==8 for p in stock if p["kind"]=="header rib")
+    assert sum(p["kind"]=="header rib" for p in stock)==6*len(layout["rails"])
+    assert len(g["supports"])==2*len(layout["rails"])
+    assert shop["geometry_revision"]=="R1"
+    if spec.bridge.obstacles:
+        profile = np.asarray(layout["contours"][0])
+        assert len(profile)>=8 and len(spec.bridge.obstacles)==2
+        assert all(obs in layout["contours"] for obs in spec.bridge.obstacles)
+
+
+def test_centerline_not_stock_extension_mass(built):
+    spec,(_,_,stock,g,_) = built
+    edges = {e["part"]:e for e in g["beams"]}
+    n = 0
+    for p in stock:
+        if p["kind"] not in audit.PRIMARY:
+            continue
+        edge = edges[p["id"]]
+        assert edge["kind"]==p["kind"]
+        h,w,t = map(float,p["section"].split()[1].split("x"))
+        assert edge["section"]==["HREC",h,w,t,t,t,t]
+        assert p["volume_mm3"]==pytest.approx((h*w-(h-2*t)*(w-2*t))*p["length_mm"],rel=1e-9)
+        if p["kind"] in ("vertical web","gravity diagonal","lower tie","portal stay"):
+            assert 0<edge["mass_scale"]<1
+            n += 1
+    assert n>0
+    assert all(q["reason"]=="paired tower web" and q["offset_mm"]==20. for q in g["rigid_evidence"])
+    # A uniform translation in any axis must recover the exact assembled mass.
+    frame = dsl.h.bind(md.frame,REG=spec.registry())
+    M = frame(g)[1]
+    for a in range(3):
+        vector=np.zeros(M.shape[0])
+        vector[a::6]=1.
+        assert 1000*(vector@M@vector)==pytest.approx(g["kg"],abs=1.e-3)
+
+
+def test_miter_envelopes_for_all_wind_and_proof_states(built):
+    _,(_,_,stock,g,_) = built
+    # Reconstruct the elevation intervals directly from the two finite caps.
+    spans=[]
+    for p in stock:
+        if "end_planes" in p:
+            points=np.vstack(prism_caps(p))
+            lo,hi=points.min(0),points.max(0)
+        else:
+            lo,hi=md.bounds(p)
+        spans.append(dict(cut_geometry=["block",lo,hi-lo]))
+    area,cp=md.projection(spans)
+    assert any(info["proof"] for info in g["info"].values())
+    for info in g["info"].values():
+        assert info["area_m2"]==pytest.approx(area,abs=1e-8)
+        assert info["cp_y"]==pytest.approx(cp,abs=1e-7)
+
+
+def test_split_x_and_true_miters(built):
+    spec,(_,_,stock,g,_) = built
+    by_id={p["id"]:p for p in stock}
+    through=Counter(p["through_id"] for p in stock if p["kind"]=="crossing splice plate")
+    halves=Counter(p["splice_id"] for p in stock if p.get("crossing")=="split")
+    for p in stock:
+        if p["kind"] in (audit.PRIMARY | {"waist rail","edge stringer","deck stringer"}):
+            assert len(p["end_planes"])==2
+            for loop in (p["shape"][1],*p["shape"][3]):
+                for face,(point,n) in zip(prism_caps(p,loop),p["end_planes"]):
+                    assert np.max(abs((face-point)@n))<1.e-7
+        if p.get("crossing")=="through":
+            assert through[p["id"]]==2
+        if p["kind"]=="crossing splice plate":
+            assert halves[p["id"]]==1 and by_id[p["through_id"]]["crossing"]=="through"
+            assert p["length_mm"]==pytest.approx(10.)
+        if p["kind"]=="gravity diagonal":
+            assert np.max(abs(abs(np.vstack(prism_caps(p))[:,2])-650))<=40.000001
+    if "x_brace" in spec.web_topology:
+        assert through
+    if spec.framing_mode!="uniform":
+        assert any(abs(np.dot(p["end_planes"][0][1],p["end_planes"][1][1]))<.999999
+                   for p in stock if p["kind"]=="vertical web")
+    if spec.portal_stays!="none":
+        stays=[p for p in stock if p["kind"]=="portal stay"]
+        assert {p["portal_stay_mode"] for p in stays}=={"transverse_x","longitudinal_z"}
+        assert all(abs(np.dot(p["end_planes"][0][1],p["end_planes"][1][1]))<1.e-6 for p in stays)
+
+
+def test_insulation_and_joist_span(built):
+    spec,(_,_,stock,_,_) = built
+    hybrid=spec.registry()[dict(spec.zones)["deck_walkway"]].family=="aluminum"
+    joists=[p for p in stock if p["kind"]=="floor joist"]
+    assert len(joists)*2==sum(p["kind"]=="vertical web" for p in stock)
+    for row in joists:
+        assert row["length_mm"]==(1196. if hybrid else 1220.)
+        if hybrid:
+            x=audit._center(row)[0]
+            ends=[p for p in stock if p["kind"] in ("joist isolation","alloy adapter")
+                  and np.isclose(audit._center(p)[0],x,rtol=0,atol=1.e-6)
+                  and abs(audit._center(p)[2])>590]
+            assert sorted(p["shape"][2][2] for p in ends)==[4,4,8,8]
+            assert all(p["material"]=="G10" for p in ends if p["kind"]=="joist isolation")
+
+
+def test_wide_band_is_evaluated_without_forcing_success(built):
+    spec,data = built
+    metrics = audit.physics_snapshot(spec,data)
+    assert metrics["signed_states"]==len(mechanics.states(data[3]))
+    assert metrics["lambda_cr"]>0 and np.isfinite(metrics["lambda_cr"])
+    assert metrics["kg_method"] and metrics["kg_state"]
+    assert metrics["engineering_release"] is False
+    assert len(metrics["frequencies_hz"])==3
+    assert metrics["mass_kg"]==pytest.approx(sum(p["total_mass_kg"] for p in data[2]),abs=.001)
+    assert metrics["max_live_mm"]>=metrics["arm_mm"]-1.e-6
+    assert metrics["stress_mpa"]>0
+    gate=metrics["broadband"]
+    assert gate["limit"]==6. and gate["damping_pct"]==2.
+    assert gate["band_hz"]==[1.35,3.30]
+    peak=max(gate["Z"],gate["Y"])
+    assert math.isfinite(peak) and peak>0
+    assert gate["passed"]==(peak<=6.)
+    assert bool({"FRF_Z","FRF_Y"} & set(metrics["failures"]))==(peak>6.)
+    assert ("seat" in metrics["failures"])==(metrics["seat_kn"]<=0.)
+    assert ("rail" in metrics["failures"])==(metrics["rail_kn"]<6.)
+    json.dumps(metrics,allow_nan=False)
+
+
+def _coupon():
+    shop=Shop()
+    p=shop.sweep(2,"bottom X",[0,0,0],[500,0,0],[0,60,0],[0,0,40],
+                 "RHS",4,end_planes=(([0,0,0],[-1,1,0]),([500,0,0],[1,.5,0])))
+    p.update(rho_t_mm3=7.85e-9,mat=1)
+    return p
+
+
+def test_two_nonparallel_halfspaces_volume_centroid_and_inside_void():
+    p=_coupon()
+    first,last=prism_caps(p)
+    np.testing.assert_allclose(first[:,0],first[:,1])
+    np.testing.assert_allclose(last[:,0],500-last[:,1]/2)
+    v,n=clash_guard._convex_data(p)
+    assert all(clash_guard._inside(x,n) for x in v)
+    area=60*40-52*32
+    I=(40*60**3-32*52**3)/12
+    volume,center=md.solid_properties(p)
+    assert volume==pytest.approx(500*area)
+    assert center[1]==pytest.approx(-1.5*I/volume)
+    assert center[0]==pytest.approx(250-.375*I/volume)
+    # The first probe is inside an overhanging miter; the second is in
+    # the missing part of the square blank. The third is inside the void.
+    for start,expected in [((-24,-29,0),1),((5,27,0),0),((80,2,0),0)]:
+        probe=Shop().plate(2,"probe",*start,1,1,1)
+        probe["id"]="probe"
+        assert clash_guard.check([p,probe])["internal_mm3"]==pytest.approx(expected)
+    assert md.line(analysis_takeoff([p])[0],False)["section"]==["HREC",60,40,4,4,4,4]
+    p["section"]="BOX 60x40x4"
+    assert md.line(analysis_takeoff([p])[0],False)["section"][0]=="HREC"
+
+
+def test_miter_rejects_bad_planes_and_zero_wall():
+    p=_coupon()
+    for planes in ([],[([0,0,0],[-1,0,0]),([0,0,0],[0,1,0])],
+                   [([10,0,0],[-1,0,0]),([9,0,0],[1,0,0])]):
+        with pytest.raises(ValueError):
+            prism_caps(dict(p,end_planes=planes))
+    with pytest.raises(ValueError):
+        Shop().sweep(2,"bad",[0,0,0],[30,0,0],[0,12,0],[0,0,8],"RHS",4)
+    for wall in (0,-1):
+        with pytest.raises(ValueError,match="wall"):
+            Shop().sweep(2,"bad",[0,0,0],[30,0,0],[0,12,0],[0,0,8],"RHS",wall)
+
+
+def test_drilling_and_counterbore_mass():
+    p=Shop().plate(8,"test",0,0,0,20,80,80)
+    p["bores"]=[(-1,40,40,22,8),(15,40,40,10,13)]
+    volume,center=md.solid_properties(p)
+    expected=20*80**2-np.pi*(8**2*15+13**2*5)
+    assert volume==pytest.approx(expected)
+    assert center[0]<10
+    np.testing.assert_allclose(center[1:],[40,40])
+
+
+def test_real_flat_stock_and_pipe_dimensions():
+    row=Shop().sweep(2,"bottom X",[0,0,0],[100,0,0],[0,40,0],[0,0,6],"flat",0)
+    row.update(rho_t_mm3=7.85e-9,mat=1)
+    section=md.line(md.takeoff([row])[0],False)["section"]
+    assert section[0]=="RECT" and section[1:]==pytest.approx([40.,6.])
+
+
+def test_end_gate_sees_a_skew_gap_despite_overlapping_envelopes():
+    p=_coupon()
+    # Retain one original vertex and skew the plane away from the seat.
+    q=dict(p,end_planes=[([30,30,0],[-1,.95,0]),p["end_planes"][1]])
+    pts=prism_caps(q)[0]
+    assert min(pts[:,0])<0 and max(pts[:,0])>0
+    seat=Shop().sweep(2,"lower tie",[0,0,0],[-40,0,0],[60,60,0],[0,0,40],"flat",0)
+    seat["id"]="seat"
+    test=audit._Contacts([q,seat])
+    test.cap(0,0,pts,audit._normal(pts),{"lower tie"})
+    assert test.checks[0][-1]>.5
+    valid=audit._Contacts([p,seat])
+    pts=prism_caps(p)[0]
+    valid.cap(0,0,pts,audit._normal(pts),{"lower tie"})
+    assert valid.checks[0][-1]<1e-7
+
+
+def test_unsupported_edge_contacts_and_short_axles():
+    shop=Shop()
+    b=shop.plate(3,"bearing block",0,0,0,30,70,66)
+    b["bores"]=[(-1,35,33,32,16)]
+    wheel=shop.rod(3,"wheel flange",(30,35,33),(5,0,0),70,16)
+    good=shop.rod(3,"axle",(35,35,33),(-35,0,0),16)
+    short=shop.rod(3,"axle",(35,35,33),(-6,0,0),16)
+    shifted=shop.rod(3,"axle",(35,36,33),(-35,0,0),16)
+    for sleeve in (b,wheel):
+        assert audit._journal_gap(good,sleeve)==0
+        assert audit._journal_gap(shifted,sleeve)==pytest.approx(1)
+    assert audit._journal_gap(short,b)==pytest.approx(29)
+    assert audit._journal_gap(short,wheel)==0
+    seat=audit._Contacts([b,short])
+    seat.patch(0,{"axle"})
+    assert seat.checks[0][-1]>.5
+
+
+def test_true_joint_inventory_and_transport_tampering(profiles):
+    spec=profiles[0][0]
+    layout,shop=dsl.fabricate(spec)
+    parts=shop["parts"]
+    with pytest.raises(ValueError,match="axes"):
+        dual_boundary.model(spec,dict(layout,ssot=False),parts)
+    web=next(p for p in parts if p["kind"]=="vertical web")
+    without_axis=[{k:v for k,v in p.items() if k!="fea_axis"} if p is web else p for p in parts]
+    with pytest.raises(ValueError,match="axes"):
+        dual_boundary.model(spec,layout,without_axis)
+    x=layout["cuts"][1]
+    extra=Shop().plate(4,"deck stringer",x-10,0,0,20,50,50)
+    extra["id"]="straddling"
+    with pytest.raises(ValueError,match="transport split"):
+        audit.audit_transport(parts+[extra],layout)
+    toe=next(p for p in parts if p["kind"]=="toe board")
+    with pytest.raises(ValueError,match="end gap"):
+        audit.audit_end_contacts([p for p in parts if p is not toe])
+
+
+def test_cerig_rejected_at_compile_time(monkeypatch,profiles):
+    spec=profiles[0][0]
+    l,shop=dsl.fabricate(spec)
+    old=md.mesh
+    def corrupt(*args,**kwargs):
+        g=old(*args,**kwargs)
+        e=next(e for e in g["beams"] if e["kind"]=="vertical web")
+        g["rigid"].append((e["i"],e["j"]))
+        return g
+    monkeypatch.setattr(md,"mesh",corrupt)
+    with pytest.raises(ValueError,match="CERIG"):
+        dual_boundary.model(spec,l,shop["parts"])
+
+
+def test_unjustified_short_and_oversize_links_both_fail():
+    for gap in (.1,40.,85.01,171.):
+        graph=dict(nodes=np.array([[0,0,0],[0,gap,0],[500,0,0],[0,500,0]],float),
+                   beams=[dict(i=1,j=3,kind="root chord",part="C"),
+                          dict(i=2,j=4,kind="vertical web",part="V")],
+                   rigid=[(2,1)])
+        with pytest.raises(ValueError,match="CERIG"):
+            audit.validate_rigid_links(graph)
+
+
+def test_tampering_rejected(profiles):
+    spec=profiles[1][0]
+    _,shop,stock,g,_=mechanics.prepare(spec)
+    parts=shop["parts"]
+    bad=next(e for e in g["beams"] if e["kind"]=="sway X")
+    corrupt=dict(g,beams=[dict(e,section=["RECT",60,10]) if e is bad else e for e in g["beams"]])
+    with pytest.raises(ValueError,match="section"):
+        audit.audit_fea_mapping(spec,corrupt,parts)
+    with pytest.raises(ValueError,match="mass"):
+        audit.audit_fea_mapping(spec,dict(g,ledger=g["ledger"][:-1]),parts)
+    changed_mass=[dict(stock[0],total_mass_kg=stock[0]["total_mass_kg"]+1),*stock[1:]]
+    with pytest.raises(ValueError,match="mass"):
+        audit.audit_fea_mapping(spec,g,changed_mass)
+    misplaced=g["masses"].copy()
+    misplaced[0]+=.01
+    misplaced[1]-=.01
+    with pytest.raises(ValueError,match="nodal mass"):
+        audit.audit_fea_mapping(spec,dict(g,masses=misplaced),stock)
+    link=g["rigid"][0]
+    with pytest.raises(ValueError,match="duplicate"):
+        audit.validate_rigid_links(dict(g,rigid=g["rigid"]+[link]))
+    with pytest.raises(ValueError,match="CERIG"):
+        audit.validate_rigid_links(dict(g,rigid_evidence=g["rigid_evidence"][1:]))
+    web=next(p for p in parts if p["kind"]=="vertical web")
+    with pytest.raises(ValueError,match="crowded"):
+        audit.audit_crowding_and_artifacts(parts+[dict(web,id="duplicate-web")])
+    for name in ("diagonal gusset","brace anchor","matched flange"):
+        with pytest.raises(ValueError,match="obsolete"):
+            audit.audit_crowding_and_artifacts(parts+[dict(web,id="scrap",kind=name)])
+    with pytest.raises(ValueError,match="bolt|flange"):
+        audit.audit_flanges([p for p in parts if p["kind"]!="hex nut"])
+    with pytest.raises(ValueError,match="end gap"):
+        audit.audit_end_contacts([p for p in parts if p["kind"]!="ladder top tie"])
+
+
+def test_serialized_occt_ledger_matches_fabrication(profiles):
+    for spec,env,_ in profiles[2:]:
+        with stock_custom_profile(env) if env is not None else nullcontext():
+            _,shop=dsl.fabricate(spec)
+        folder=dsl.cad_folder(shop)
+        if not (folder/"occt.json").is_file():
+            pytest.skip("requires separate serial B-Rep proof on the run volume")
+        def read(name):
+            return json.loads((folder/(name+".json")).read_bytes())
+        result,contact,cut,access=map(read,("occt","contacts","cut","access"))
+        assert result["engineering_release"] is False
+        assert result["internal_mm3"]==result["bridge_mm3"]==0.
+        assert min(result["clearance_mm"],result["including_bogie_mm"])>0.
+        assert contact["sizes"]==[len(cut["items"])] and not contact["isolated"]
+        assert not access["hits"] and all(access["endpoint_checks"])
+        assert result["parts_sha256"]==dsl.seal(shop)==dsl.h.sha(folder/"parts.json")
+        assert result["step_sha256"]==contact["step"]==access["step"]==dsl.h.sha(folder/(spec.name+".step"))
+        assert result["cut_sha256"]==dsl.h.sha(folder/"cut.json")
+        assert access["walk_sha256"]==dsl.h.sha(folder/"walk.json")
+        calculated={p["id"]:p for p in analysis_takeoff(shop["parts"])}
+        assert len(calculated)==len(cut["items"])
+        for p in cut["items"]:
+            q=calculated[p["id"]]
+            assert p["volume_mm3"]==pytest.approx(q["volume_mm3"],rel=2.e-7)
+            assert p["centroid_mm"]==pytest.approx(q["centroid_mm"],abs=.0001)
+            if "end_planes" in q:
+                np.testing.assert_allclose(q["end_planes"],p["end_planes"],atol=1.e-12)
+
+
+def test_pratt_all_bays_without_stays(profiles):
+    spec=replace(profiles[0][0],web_topology=("pratt",)*3)
+    layout,shop=dsl.fabricate(spec)
+    parts=shop["parts"]
+    assert {p["web_pattern"] for p in parts if p["kind"]=="gravity diagonal"}=={"pratt"}
+    assert audit.audit_end_contacts(parts)["max_end_gap_mm"]<=.5
+    assert audit.audit_clash_fast(parts)["zero_clash"]
+    assert len(layout["paths"])==3

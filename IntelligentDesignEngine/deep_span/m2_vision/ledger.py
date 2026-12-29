@@ -25,7 +25,7 @@ from IntelligentDesignEngine import live_llm_provider as provider
 ENGINEERING_RELEASE = False
 MODEL = "gpt-6.1-sol"
 VISION_MODE = "native_vlm"
-DEFAULT_ROOT = Path(r"E:\ANSYS_APDL_Workspace\runs\deep_span_m2_vision_t2_r4_20261226")
+DEFAULT_ROOT = Path(r"E:\ANSYS_APDL_Workspace\runs\deep_span_m2_vision_t2_r6_20261226")
 _SAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 

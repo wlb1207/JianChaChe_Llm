@@ -2781,12 +2781,6 @@ public sealed partial class MainViewModel : ObservableObject
             return _lastLogExportDirectory;
         }
 
-        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        if (!string.IsNullOrWhiteSpace(desktop) && Directory.Exists(desktop))
-        {
-            return desktop;
-        }
-
         Directory.CreateDirectory(AppPaths.LogsDirectory);
         return AppPaths.LogsDirectory;
     }

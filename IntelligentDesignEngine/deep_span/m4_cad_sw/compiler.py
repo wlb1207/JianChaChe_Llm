@@ -18,10 +18,12 @@ from typing import Any
 import numpy as np
 
 from ..ansys_compiler import seal
+from ..mfg.mfg_assembly import prism_caps
+from ..elevation_v1.mechanistic_diagnosis import solid_properties
 from ..m1_physics.graph_dsl import Level3Graph, StructuralGraph, fabricate, grammar, stock_record
 from ..m1_physics.reconstruct import ZONE_NAMES, validate_level3
 from .schema import (
-    DEFAULT_WORKSPACE_ROOT,
+    DEFAULT_WORKSPACE_ROOT, MATERIALS,
     SW_VERSION_TARGET,
     UNITS_MMGS,
     SwAssemblyManifest,
@@ -43,7 +45,6 @@ _HOLLOW_SEC_RE = re.compile(
     r"^(RHS|BOX|I)\s+([0-9.]+)x([0-9.]+)x([0-9.]+)", re.IGNORECASE
 )
 _FLAT_SEC_RE = re.compile(r"^(?:flat|FB)\s*([0-9.]+)x([0-9.]+)", re.IGNORECASE)
-_PL_THK_RE = re.compile(r"^PL\s*([0-9.]+)\b", re.IGNORECASE)
 
 _PORTAL_ANCHOR_KINDS = (
     "compact header",
@@ -73,7 +74,7 @@ def _round_mat4(u: np.ndarray, v: np.ndarray, n: np.ndarray, origin: np.ndarray)
     mat[:3, 1] = v
     mat[:3, 2] = n
     mat[:3, 3] = origin
-    return tuple(tuple(round(float(x), 8) for x in row) for row in mat)
+    return tuple(tuple(round(float(x), 13) for x in row) for row in mat)
 
 
 def _orthonormal_frame(axis: np.ndarray, hint: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -133,7 +134,7 @@ def _part_bounds(part: dict[str, Any]) -> tuple[np.ndarray, np.ndarray]:
         r = r_out * np.sqrt(np.maximum(0.0, 1.0 - axis * axis))
         return np.minimum(a, a + d) - r, np.maximum(a, a + d) + r
     if typ == "prism":
-        nodes = np.vstack((a, a + d))
+        nodes = np.vstack(prism_caps(part)) if "end_planes" in part else np.vstack((a, a + d))
         return nodes.min(axis=0), nodes.max(axis=0)
     raise PreflightError(f"Unsupported shape primitive {typ!r} on part {part.get('id')!r}")
 
@@ -157,13 +158,84 @@ def _resolve_density_kg_m3(part: dict[str, Any], registry: dict[str, Any]) -> fl
     if rho_t is not None and math.isfinite(float(rho_t)) and float(rho_t) > 0.0:
         return float(rho_t) * 1.0e12
     mat = str(part.get("material", "")).strip()
+    if mat == "reference" and part["group"].startswith("11_"):
+        return MATERIALS["reference"]
+    if mat in MATERIALS and mat not in registry:
+        return MATERIALS[mat]
     if mat in registry:
         return float(registry[mat].rho_t_mm3) * 1.0e12
     raise PreflightError(f"Unknown material/density for part {part.get('id')!r} (material={mat!r})")
 
 
+def _profile_loops(a, inners, origin, u, v):
+    return tuple(tuple((round(float(p[0]), 8), round(float(p[1]), 8))
+                       for p in ((np.asarray(loop) - origin) @ np.column_stack((u, v))))
+                 for loop in [a, *inners])
+
+
+def _holes(part, center, u, v, n, depth, width, height):
+    """Project world X/Y drills onto a positive local Z cap, clipping them to the stock."""
+    stock = depth / 2
+    holes = []
+    for axis, key in enumerate(("bores", "vertical_bores")):
+        for x, y, z, travel, radius in part.get(key, ()):
+            start = np.array([x, y, z]) - center
+            if abs(abs(n[axis]) - 1) > 1e-7 or travel <= 0 or radius <= 0:
+                raise PreflightError(f"Invalid drill direction or size on {part['id']}")
+            a, b = sorted((float(start @ n), float(start @ n + travel*n[axis])))
+            if b < stock - 1e-6 or a >= stock:
+                raise PreflightError(f"Drill does not enter positive cap on {part['id']}")
+            holes.append((float(start @ u), float(start @ v), radius*2, stock-max(a, -stock)))
+    holes.extend(part.get("holes_mm", ()))
+    unique = sorted({tuple(round(float(i), 7) for i in row) for row in holes})
+    # Nested counterbores remove overlapping material exactly once.
+    removed = 0.0
+    for i, (x, y, dia, cut) in enumerate(unique):
+        if not (0 < cut <= depth + 1e-6 and 0 < dia and abs(x)+dia/2 < width/2
+                and abs(y)+dia/2 < height/2):
+            raise PreflightError(f"Drill outside stock on {part['id']}")
+        for a, b, d, _ in unique[:i]:
+            if (x, y) != (a, b) and math.hypot(a-x, b-y) <= (dia+d)/2:
+                raise PreflightError(f"Intersecting nonconcentric drills on {part['id']}")
+        larger = max((z for a, b, _, z in unique[i+1:] if (a,b) == (x,y)), default=0.)
+        removed += math.pi * (dia/2)**2 * max(0., cut-larger)
+    return tuple(unique), removed
+
+
+def _section_dims(profile, loops, height, thickness, depth, slopes, slopes_y):
+    """The first profile coordinate follows the source edge, including non-square tubes."""
+    mm = []
+    sketch, boss, boss_dim = "ProfileSketch", "ExtrudeMember", "MemberLength"
+    if profile == "ROUND":
+        mm.append(("OuterDiameter", height))
+        if height - 2*thickness > 1e-6:
+            mm.append(("InnerDiameter", height - 2*thickness))
+        boss, boss_dim = "ExtrudeCylinder", "CylinderLength"
+    else:
+        edge = lambda k, i: math.dist(loops[k][i], loops[k][i+1])
+        if profile == "PLATE":
+            sketch, boss, boss_dim = "PlateSketch", "ExtrudePlate", "PlateThickness"
+            mm.extend([("PlateLength", edge(0,0)), ("PlateWidth", edge(0,1))])
+        elif profile in ("RHS", "BOX", "FLAT"):
+            mm.extend([("SectionHeight", edge(0,0)), ("SectionWidth", edge(0,1))])
+            if len(loops) > 1:
+                mm.extend([("InnerHeight", edge(1,0)), ("InnerWidth", edge(1,1))])
+        elif profile == "I_BEAM":
+            mm.extend([("FlangeWidth", edge(0,0)), ("FlangeThickness", edge(0,1))])
+        else:
+            sketch, boss, boss_dim = "ContourSketch", "ExtrudePlate", "PlateThickness"
+            mm.append(("ContourEdgeLength", edge(0,0)))
+    if any(slopes) or any(slopes_y):
+        # Oversize the centered blank to include *both* independent finite caps.
+        extent = max((max(abs(x*sx + y*sy) for x, y in loops[0]) if loops else
+                      height*.5*math.hypot(sx, sy)) for sx, sy in zip(slopes, slopes_y))
+        depth += 2*(extent+1.)
+        boss_dim = "BlankLength"
+    return tuple([(f"{key}@{sketch}", round(value, 8), "mm") for key, value in mm]
+                 + [(f"{boss_dim}@{boss}", round(depth, 8), "mm")])
+
+
 def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> dict[str, Any]:
-    """Validate and extract local/world CAD geometry + semantic dims for one shop part."""
     part_id = str(part.get("id", "")).strip()
     if not part_id:
         raise PreflightError("Part missing non-empty 'id'")
@@ -173,187 +245,134 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
     material = str(part.get("material", "")).strip()
     section_callout = str(part.get("section", "")).strip()
     joint_callout = str(part.get("shop_callout") or part.get("joint") or "weld").strip()
-    bore_count = len(part.get("vertical_bores") or ())
-    angle_a = float(part.get("angle_a_deg", 0.0) or 0.0)
-    angle_b = float(part.get("angle_b_deg", 0.0) or 0.0)
-
     lo, hi = _part_bounds(part)
     density_kg_m3 = _resolve_density_kg_m3(part, registry)
-
-    shape = part["shape"]
-    typ, a_raw, d_raw, *extra = shape
-    a = np.asarray(a_raw, dtype=float)
-    d = np.asarray(d_raw, dtype=float)
-
+    typ, start, delta, *extra = part["shape"]
+    a, d = np.asarray(start, dtype=float), np.asarray(delta, dtype=float)
     declared_len = float(part.get("length_mm", 0.0) or 0.0)
     if not math.isfinite(declared_len) or declared_len <= 1e-6:
         raise PreflightError(f"Zero-length or non-positive length_mm on part {part_id} ({kind})")
+    if d.shape != (3,) or float(np.linalg.norm(d)) < 1e-6:
+        raise PreflightError(f"Zero-length or invalid shape on {part_id}")
 
+    slopes = slopes_y = (0., 0.)
+    loops = ()
     if typ == "block":
-        if a.shape != (3,) or d.shape != (3,):
-            raise PreflightError(f"Invalid block vectors on part {part_id}")
-        if float(np.min(d)) <= 1e-6:
-            raise PreflightError(f"Zero-thickness or degenerate block on part {part_id} ({kind}): size={d.tolist()}")
-        # Sort axes so PlateLength >= PlateWidth >= PlateThickness; center-origin local frame.
-        order = np.argsort(-d)
-        plate_len, plate_wid, plate_thk = float(d[order[0]]), float(d[order[1]]), float(d[order[2]])
-        basis = np.eye(3, dtype=float)
-        u = basis[order[0]].copy()
-        v = basis[order[1]].copy()
-        n = np.cross(u, v)
-        world_origin = a + d / 2.0
-        vol_mm3 = float(np.prod(d))
-        section_profile = "PLATE"
-        length_mm = plate_len
-        sec_h = plate_wid
-        sec_w = plate_len
-        wall_t = plate_thk
-        sem_dims: list[tuple[str, float, str]] = [
-            ("PlateLength@PlateSketch", round(plate_len, 4), "mm"),
-            ("PlateWidth@PlateSketch", round(plate_wid, 4), "mm"),
-            ("PlateThickness@ExtrudePlate", round(plate_thk, 4), "mm"),
-        ]
-        if bore_count > 0:
-            sem_dims.append(("BoreCount@BoltPattern", float(bore_count), "count"))
-        local_shape_sig: tuple[Any, ...] = ("block", round(plate_len, 3), round(plate_wid, 3), round(plate_thk, 3))
-        local_axis = (1.0, 0.0, 0.0)
-        world_axis = u
-
+        if a.shape != (3,) or np.min(d) <= 1e-6:
+            raise PreflightError(f"Zero-thickness or degenerate block on part {part_id}")
+        order = list(np.argsort(-d, kind="stable"))
+        normal = 1 if part.get("vertical_bores") else 0 if part.get("bores") else order[-1]
+        order.remove(normal)
+        n, u = np.eye(3)[normal], np.eye(3)[order[0]]
+        v = np.cross(n, u)
+        world_origin = a + d/2
+        length_mm = sec_w = float(d[order[0]])
+        sec_h, wall_t = float(d[order[1]]), float(d[normal])
+        depth = wall_t
+        loops = (((-sec_w/2, -sec_h/2), (sec_w/2, -sec_h/2),
+                  (sec_w/2, sec_h/2), (-sec_w/2, sec_h/2)),)
+        vol_mm3, section_profile = float(np.prod(d)), "PLATE"
     elif typ in ("round", "pipe"):
-        if a.shape != (3,) or d.shape != (3,) or len(extra) < 2:
-            raise PreflightError(f"Invalid {typ} geometry on part {part_id}")
-        length_mm = float(np.linalg.norm(d))
-        r_out = float(extra[0])
-        r_in = float(extra[1])
-        if length_mm <= 1e-6 or r_out <= 1e-6 or r_in < 0.0 or r_in >= r_out - 1e-9:
-            raise PreflightError(
-                f"Zero-length or invalid radius on {typ} part {part_id} ({kind}): L={length_mm}, r_out={r_out}, r_in={r_in}"
-            )
+        if a.shape != (3,) or len(extra) < 2:
+            raise PreflightError(f"Invalid cylinder {part_id}")
+        r_out, r_in = map(float, extra[:2])
+        if not 0 <= r_in < r_out:
+            raise PreflightError(f"Invalid radius {part_id}")
         u, v, n = _orthonormal_frame(d)
-        world_origin = a
-        vol_mm3 = float(math.pi * length_mm * (r_out * r_out - r_in * r_in))
+        world_origin = a + d/2
+        length_mm = depth = float(np.linalg.norm(d))
+        if typ == "pipe":
+            if abs(n[0]) < 1e-7 or abs(n[2]) > 1e-7:
+                raise PreflightError(f"Cannot determine pipe end planes on {part_id}")
+            u, v, n = _orthonormal_frame(d, np.array([0., 1., 0.]))
+            slopes = (-u[0]/n[0],) * 2
+        vol_mm3 = math.pi * depth * (r_out**2 - r_in**2)
         section_profile = "ROUND"
-        od = 2.0 * r_out
-        id_ = 2.0 * r_in
-        sec_h = od
-        sec_w = od
+        sec_h = sec_w = 2*r_out
         wall_t = r_out - r_in
-        sem_dims = [("OuterDiameter@ProfileSketch", round(od, 4), "mm")]
-        if r_in > 1e-6:
-            sem_dims.append(("InnerDiameter@ProfileSketch", round(id_, 4), "mm"))
-        sem_dims.append(("CylinderLength@ExtrudeCylinder", round(length_mm, 4), "mm"))
-        local_shape_sig = (typ, round(od, 3), round(id_, 3), round(length_mm, 3))
-        local_axis = (0.0, 0.0, 1.0)
-        world_axis = n
-
     elif typ == "prism":
-        if a.ndim != 2 or a.shape[0] < 3 or a.shape[1] != 3 or d.shape != (3,):
-            raise PreflightError(f"Invalid prism geometry on part {part_id}")
-        length_mm = float(np.linalg.norm(d))
-        if length_mm <= 1e-6:
-            raise PreflightError(f"Zero-length prism member on part {part_id} ({kind})")
-        inners = list(extra[0]) if extra and extra[0] else []
+        if a.ndim != 2 or a.shape[0] < 3 or a.shape[1] != 3:
+            raise PreflightError(f"Invalid prism geometry on {part_id}")
+        length_mm = depth = float(np.linalg.norm(d))
+        inners = list(extra[0]) if extra else []
         vol_mm3 = _prism_volume(a, d, inners)
         if not math.isfinite(vol_mm3) or vol_mm3 <= 1e-6:
-            raise PreflightError(f"Zero-volume prism member on part {part_id} ({kind})")
-
-        world_origin = a.mean(axis=0)
-        # Pick edge direction perpendicular to sweep axis for stable local frame.
-        hint = None
-        for idx in range(len(a)):
-            edge = a[(idx + 1) % len(a)] - a[idx]
-            proj = edge - float(np.dot(edge, d / length_mm)) * (d / length_mm)
-            if float(np.linalg.norm(proj)) > 1e-6:
-                hint = proj
-                break
-        u, v, n = _orthonormal_frame(d, hint=hint)
-        rel = a - world_origin
-        pu = rel @ u
-        pv = rel @ v
-        pn = rel @ n
-        ext_u = max(float(np.ptp(pu)), 1e-4)
-        ext_v = max(float(np.ptp(pv)), 1e-4)
-
-        m_hollow = _HOLLOW_SEC_RE.match(section_callout)
-        m_flat = _FLAT_SEC_RE.match(section_callout)
-        m_pl = _PL_THK_RE.match(section_callout)
-
-        if m_hollow:
-            prof_raw = m_hollow.group(1).upper()
-            section_profile = "I_BEAM" if prof_raw == "I" else prof_raw
-            sec_h = float(m_hollow.group(2))
-            sec_w = float(m_hollow.group(3))
-            wall_t = float(m_hollow.group(4))
-            if section_profile in ("RHS", "BOX") and not (0.0 < 2.0 * wall_t < min(sec_h, sec_w) + 1e-6):
-                raise PreflightError(f"Invalid hollow wall thickness on part {part_id}: {section_callout}")
-            sem_dims = [
-                ("SectionHeight@ProfileSketch", round(sec_h, 4), "mm"),
-                ("SectionWidth@ProfileSketch", round(sec_w, 4), "mm"),
-                ("WallThickness@ProfileSketch", round(wall_t, 4), "mm"),
-                ("MemberLength@ExtrudeMember", round(length_mm, 4), "mm"),
-            ]
-        elif inners:
+            raise PreflightError(f"Zero-volume prism member on part {part_id}")
+        base = a.mean(axis=0)
+        world_origin = base + d/2
+        u, v, n = _orthonormal_frame(d, a[1]-a[0])
+        face_normal = np.cross(a - base, np.roll(a-base, -1, axis=0)).sum(axis=0)
+        if abs(face_normal @ n) < 1e-8:
+            raise PreflightError(f"Degenerate projected outline on {part_id}")
+        if abs(face_normal @ v / (face_normal @ n)) > 1e-8:
+            # Express a general oblique cap with its gradient along local X.
+            u, v, n = _orthonormal_frame(d, face_normal)
+        slope = float(-face_normal @ u / (face_normal @ n))
+        if abs(slope) < 1e-8:
+            slope = 0.
+        for loop in [a, *inners]:
+            rel = np.asarray(loop)-base
+            if abs(rel @ n - slope*(rel @ u)).max() > 1e-5:
+                raise PreflightError(f"Non-planar end profile on {part_id}")
+        slopes = [slope, slope]
+        loops = _profile_loops(a, inners, base, u, v)
+        x, y = np.array(loops[0]).T
+        sx, sy = float(np.ptp(x)), float(np.ptp(y))
+        if min(sx, sy) < 1e-6:
+            raise PreflightError(f"Degenerate profile on {part_id}")
+        hollow = _HOLLOW_SEC_RE.match(section_callout)
+        if hollow and hollow[1].upper() == "I":
+            if len(a) != 12:
+                raise PreflightError(f"Wrong I-beam vertex count on {part_id}")
+            section_profile, sec_h, sec_w, wall_t = "I_BEAM", sx, sy, float(hollow[4])
+        elif inners and len(a) == 4 and len(inners) == 1 and len(inners[0]) == 4:
             section_profile = "BOX" if section_callout.upper().startswith("BOX") else "RHS"
-            inner_arr = np.asarray(inners[0], dtype=float)
-            irel = inner_arr - world_origin
-            in_u = float(np.ptp(irel @ u))
-            in_v = float(np.ptp(irel @ v))
-            sec_h = max(ext_u, ext_v)
-            sec_w = min(ext_u, ext_v)
-            wall_t = max(min((ext_u - in_u) / 2.0, (ext_v - in_v) / 2.0), 0.5)
-            sem_dims = [
-                ("SectionHeight@ProfileSketch", round(sec_h, 4), "mm"),
-                ("SectionWidth@ProfileSketch", round(sec_w, 4), "mm"),
-                ("WallThickness@ProfileSketch", round(wall_t, 4), "mm"),
-                ("MemberLength@ExtrudeMember", round(length_mm, 4), "mm"),
-            ]
-        elif m_flat:
-            section_profile = "FLAT" if section_callout.lower().startswith("flat") else "PLATE"
-            sec_h = float(m_flat.group(1))
-            sec_w = float(m_flat.group(2))
-            wall_t = min(sec_h, sec_w, length_mm)
-            sem_dims = [
-                ("ProfileHeight@ProfileSketch", round(sec_h, 4), "mm"),
-                ("ProfileWidth@ProfileSketch", round(sec_w, 4), "mm"),
-                ("MemberLength@ExtrudeMember", round(length_mm, 4), "mm"),
-            ]
+            inner_span = np.ptp(loops[1], axis=0)
+            wall_t = min(sx-inner_span[0], sy-inner_span[1])/2
+            if wall_t <= 0:
+                raise PreflightError(f"Invalid hollow profile on {part_id}")
+            sec_h, sec_w = sx, sy
+        elif _FLAT_SEC_RE.match(section_callout) and len(a) == 4:
+            section_profile, sec_h, sec_w, wall_t = "FLAT", sx, sy, min(sx, sy)
         else:
-            section_profile = "CONTOUR_PLATE" if len(a) != 4 else "PLATE"
-            sec_h = max(ext_u, ext_v)
-            sec_w = min(ext_u, ext_v)
-            wall_t = float(m_pl.group(1)) if m_pl else min(sec_h, sec_w, length_mm)
-            sem_dims = [
-                ("ContourHeight@PlateSketch", round(sec_h, 4), "mm"),
-                ("ContourWidth@PlateSketch", round(sec_w, 4), "mm"),
-                ("PlateThickness@ExtrudePlate", round(wall_t, 4), "mm"),
-                ("ExtrudeDepth@ExtrudePlate", round(length_mm, 4), "mm"),
-            ]
+            # Preserve every vertex, including solid skew collars, folded treads and curved FB hoops.
+            section_profile, sec_h, sec_w, wall_t = "CONTOUR_PLATE", sy, sx, depth
 
-        if abs(angle_a) > 1e-4:
-            sem_dims.append(("EndCutAngleA@MiterCut", round(abs(angle_a), 4), "deg"))
-        if abs(angle_b) > 1e-4 and abs(angle_b - angle_a) > 1e-4:
-            sem_dims.append(("EndCutAngleB@MiterCut", round(abs(angle_b), 4), "deg"))
-        if bore_count > 0:
-            sem_dims.append(("BoreCount@BoltPattern", float(bore_count), "count"))
-
-        # Quantized local cross-section contour preserves distinct skew/miter/gusset shapes.
-        contour_sig = tuple(
-            (round(float(pu[k]), 2), round(float(pv[k]), 2), round(float(pn[k]), 2))
-            for k in range(len(a))
-        )
-        local_shape_sig = (
-            "prism",
-            section_profile,
-            section_callout,
-            round(length_mm, 3),
-            len(inners),
-            contour_sig,
-        )
-        local_axis = (0.0, 0.0, 1.0)
-        world_axis = n
-
+        if "end_planes" in part:
+            first, last = prism_caps(part)
+            for hole in inners:
+                prism_caps(part, hole)
+            # Use the two intersections of the actual axis with the planes.
+            # Normals need not be coplanar with one another or the sketch axes.
+            c0, c1 = first.mean(0), last.mean(0)
+            world_origin = (c0+c1)/2
+            length_mm = depth = float((c1-c0) @ n)
+            normals = np.array([normal for _, normal in part["end_planes"]], dtype=float)
+            slopes = -(normals @ u)/(normals @ n)
+            slopes_y = -(normals @ v)/(normals @ n)
+            for idx, cap in enumerate((first, last)):
+                local = cap-world_origin
+                residual = local@n - ((idx-.5)*depth + (local@u)*slopes[idx] + (local@v)*slopes_y[idx])
+                if np.max(abs(residual)) > 1e-6:
+                    raise PreflightError("End plane reconstruction failed on "+part_id)
+            # The R1 integral clips independent planes, including the inner void.
+            vol_mm3 = solid_properties(dict(part, bores=(), vertical_bores=()))[0]
     else:
         raise PreflightError(f"Unsupported shape type {typ!r} on part {part_id}")
+
+    slopes = tuple(round(float(k), 12) for k in slopes)
+    slopes_y = tuple(round(float(k), 12) for k in slopes_y)
+    holes, removed = _holes(part, world_origin, u, v, n, depth, sec_w, sec_h)
+    if holes and (any(slopes) or any(slopes_y) or len(loops) != 1):
+        raise PreflightError(f"Drilling angled or hollow stock unsupported on {part_id}")
+    vol_mm3 -= removed
+    sem_dims = _section_dims(section_profile, loops, sec_h, wall_t, depth, slopes, slopes_y)
+    local_axis = (0., 0., 1.)
+    world_axis = n
+    bore_count = len(holes)
+    angle_a, angle_b = (math.degrees(math.atan(math.hypot(x, y))) for x, y in zip(slopes, slopes_y))
+    local_shape_sig = (typ, loops, round(depth, 8), slopes, slopes_y, holes,
+                       round(float(wall_t), 8), round(sec_h, 8), round(sec_w, 8))
 
     unit_mass_kg = float(vol_mm3 * density_kg_m3 * 1.0e-9)
     if not math.isfinite(unit_mass_kg) or unit_mass_kg <= 0.0:
@@ -392,8 +411,14 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
         "section_width_mm": round(sec_w, 6),
         "wall_thickness_mm": round(wall_t, 6),
         "volume_mm3": round(vol_mm3, 4),
-        "unit_mass_kg": round(unit_mass_kg, 6),
+        "unit_mass_kg": round(unit_mass_kg, 10),
         "semantic_dimensions": tuple(sem_dims),
+        "holes_mm": holes,
+        "removed_volume_mm3": round(removed, 8),
+        "contours_mm": loops,
+        "extrusion_mm": round(depth, 9),
+        "miter_slopes": slopes,
+        "miter_slopes_y": slopes_y,
         "joint_callout": joint_callout,
         "bore_count": bore_count,
         "end_cut_angle_deg": round(max(abs(angle_a), abs(angle_b)), 4),
@@ -493,102 +518,22 @@ def _synthesize_mates(
         )
 
     mates: list[SwMateSpec] = []
-    counts: dict[str, int] = {"Fix": 0, "Coincident": 0, "Concentric": 0, "Distance": 0, "Parallel": 0}
-
     anchor_id = records[anchor_idx]["part_id"]
-    mates.append(
-        SwMateSpec(
-            mate_id="M00001",
-            mate_type="Fix",
-            component_a=anchor_id,
-            component_b=None,
-            entity_a="AssemblyOrigin@PortalDatum",
-            entity_b=f"PartOrigin@{anchor_id}",
-            value_mm=0.0,
-            alignment="Aligned",
-            connection_note="portal_datum_ground",
-        )
-    )
-    counts["Fix"] += 1
-
-    parallel_added = 0
+    mates.append(SwMateSpec("M00001", "Fix", anchor_id, None, "AssemblyOrigin", "PartOrigin",
+                            connection_note="portal datum fixed in assembly frame"))
     for parent_idx, child_idx, gap in tree_edges:
-        p_rec = records[parent_idx]
-        c_rec = records[child_idx]
-        p_id = p_rec["part_id"]
-        c_id = c_rec["part_id"]
-        cos_ang = abs(float(np.dot(p_rec["axis_np"], c_rec["axis_np"])))
-
-        if (p_rec["section_profile"] == "ROUND" or c_rec["section_profile"] == "ROUND") and cos_ang >= 0.985:
-            mate_type = "Concentric"
-            entity_a = f"CylAxis@{p_id}"
-            entity_b = f"CylAxis@{c_id}"
-            val_mm = 0.0
-            note = "g10_dielectric_sleeve" if "G10" in (p_rec["material_grade"], c_rec["material_grade"]) else "concentric_pin_or_fastener"
-        elif gap <= 0.05:
-            mate_type = "Coincident"
-            entity_a = f"ContactFace@{p_id}"
-            entity_b = f"ContactFace@{c_id}"
-            val_mm = 0.0
-            if "G10" in (p_rec["material_grade"], c_rec["material_grade"]):
-                note = "g10_dielectric_isolation"
-            elif c_rec["group"].startswith("08_") or p_rec["group"].startswith("08_"):
-                note = "bolted_splice_flange"
-            else:
-                note = "weld_face_contact"
-        else:
-            mate_type = "Distance"
-            entity_a = f"RefFace@{p_id}"
-            entity_b = f"RefFace@{c_id}"
-            val_mm = round(gap, 4)
-            note = "controlled_clearance_gap"
-
-        mates.append(
-            SwMateSpec(
-                mate_id=f"M{len(mates) + 1:05d}",
-                mate_type=mate_type,
-                component_a=p_id,
-                component_b=c_id,
-                entity_a=entity_a,
-                entity_b=entity_b,
-                value_mm=val_mm,
-                alignment="Aligned",
-                connection_note=note,
-            )
-        )
-        counts[mate_type] += 1
-
-        # Add explicit Parallel orientation mates for primary truss/portal parallel members.
-        if (
-            mate_type in ("Coincident", "Distance")
-            and cos_ang >= 0.999
-            and p_rec["group"][:2] in ("01", "03")
-            and c_rec["group"][:2] in ("01", "03")
-            and parallel_added < 64
-        ):
-            mates.append(
-                SwMateSpec(
-                    mate_id=f"M{len(mates) + 1:05d}",
-                    mate_type="Parallel",
-                    component_a=p_id,
-                    component_b=c_id,
-                    entity_a=f"MajorPlane@{p_id}",
-                    entity_b=f"MajorPlane@{c_id}",
-                    value_mm=0.0,
-                    alignment="Aligned",
-                    connection_note="primary_frame_parallel_alignment",
-                )
-            )
-            counts["Parallel"] += 1
-            parallel_added += 1
-
-    return tuple(mates), counts
+        # The flat inventory stores adjacency. Hierarchical lock/datum and
+        # journal relationships are compiled per document before insertion.
+        mates.append(SwMateSpec(f"M{len(mates)+1:05d}", "Lock",
+                                records[parent_idx]["part_id"], records[child_idx]["part_id"],
+                                "PartOrigin", "PartOrigin", round(gap, 6),
+                                connection_note="rigid link, AABB adjacency only"))
+    return tuple(mates), {"Fix": 1, "Lock": len(tree_edges)}
 
 
 def _extract_topology_tags(
     spec: Level3Graph | StructuralGraph,
     l3_cfg: dict[str, Any],
-    used_materials: set[str],
 ) -> dict[str, Any]:
     web_map = dict(l3_cfg.get("web_topology") or {z: "pratt" for z in ZONE_NAMES})
     web_canonical = {z: ("standard" if v == "pratt" else v) for z, v in web_map.items()}
@@ -602,8 +547,6 @@ def _extract_topology_tags(
         "sway_zones": sorted(str(z) for z in l3_cfg.get("sway_zones", ())),
         "bottom_zones": sorted(str(z) for z in l3_cfg.get("bottom_zones", ())),
         "material_zones": dict(spec.zones),
-        "material_grades": sorted(used_materials),
-        "has_g10_isolation": "G10" in used_materials,
         "interface_lock": bool(getattr(spec, "interface_lock", True)),
         "clash_clear_tower": bool(getattr(spec, "clash_clear_tower", False)),
     }
@@ -623,6 +566,10 @@ def _canonical_cut_list(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "length_mm": round(float(p.get("length_mm", 0.0)), 6),
                 "shape": p.get("shape"),
                 "joint": str(p.get("joint", "")),
+                "bores": p.get("bores") or [],
+                "holes_mm": p.get("holes_mm") or [],
+                "end_planes": p.get("end_planes") or [],
+                "rho_t_mm3": p.get("rho_t_mm3"),
                 "vertical_bores": p.get("vertical_bores") or [],
             }
         )
@@ -638,6 +585,8 @@ def compile_level3_graph_to_sw_ir(
     workspace_root: str | Path = DEFAULT_WORKSPACE_ROOT,
     connectivity_tol_mm: float = 2.0,
     include_reference_parts: bool = False,
+    run_id: str = "",
+    source_details: dict[str, Any] | None = None,
 ) -> SwAssemblyManifest:
     """Compile a validated ``Level3Graph`` into a deterministic SOLIDWORKS 2018 manifest."""
     ws_root = require_non_c_drive_path(workspace_root, label="workspace_root")
@@ -662,7 +611,7 @@ def compile_level3_graph_to_sw_ir(
 
     if parts is None:
         fab_layout, fab_shop = fabricate(spec)
-        _ = fab_layout if layout is None else layout
+        layout = fab_layout if layout is None else layout
         raw_parts = list(fab_shop["parts"])
     else:
         raw_parts = list(parts)
@@ -679,10 +628,28 @@ def compile_level3_graph_to_sw_ir(
     if not structural_parts:
         raise PreflightError("No structural fabrication parts available after filtering reference geometry")
 
+    return _compile_inventory(
+        spec.name, structural_parts, spec.registry(), _extract_topology_tags(spec, l3_cfg),
+        structural_graph_sha256, physics_sha256, ws_root, connectivity_tol_mm, run_id, source_details)
+
+
+def _compile_inventory(
+    design_id: str,
+    structural_parts: list[dict[str, Any]],
+    registry: dict[str, Any],
+    topology_tags: dict[str, Any],
+    structural_graph_sha256: str,
+    physics_sha256: str | None,
+    ws_root: Path,
+    connectivity_tol_mm: float,
+    run_id: str,
+    source_details: dict[str, Any] | None,
+    *, reference_parent: SwAssemblyManifest | None = None,
+) -> SwAssemblyManifest:
+    """Shared fabrication compiler for validated vehicle graphs and physical calibration fixtures."""
     # Deterministic cut-list hash over structural parts.
     cut_list_sha256 = canonical_sha256(_canonical_cut_list(structural_parts))
 
-    registry = spec.registry()
     records = [_extract_part_geometry(p, registry) for p in sorted(structural_parts, key=lambda x: str(x.get("id", "")))]
 
     # Reject duplicate part IDs.
@@ -693,15 +660,25 @@ def compile_level3_graph_to_sw_ir(
         seen_ids.add(rec["part_id"])
 
     # Portal datum anchor & single-component connectivity preflight gate.
-    anchor_idx = _select_portal_datum_anchor(records)
+    if reference_parent is None:
+        anchor_idx = _select_portal_datum_anchor(records)
+    else:
+        if not all(row["group"].startswith(("10_", "11_")) for row in records):
+            raise PreflightError("Vehicle part in excluded reference group")
+        anchor_idx = next(i for i,r in enumerate(records) if r["kind"] == "concrete")
     anchor_id = records[anchor_idx]["part_id"]
     mates, mate_counts = _synthesize_mates(records, anchor_idx, tol_mm=float(connectivity_tol_mm))
 
-    design_slug = f"{spec.name}_{structural_graph_sha256[:12]}"
-    models_dir = require_non_c_drive_path(ws_root / "models" / design_slug, label="models_dir")
-    exports_dir = require_non_c_drive_path(ws_root / "exports" / design_slug, label="exports_dir")
-    assembly_file = str(models_dir / f"{spec.name}.SLDASM")
-    step_export_file = str(exports_dir / f"{spec.name}.STEP")
+    if not re.fullmatch(r"[A-Za-z0-9_-]*", run_id) or not re.fullmatch(r"[A-Za-z0-9_-]+", design_id):
+        raise PreflightError("Unsafe design name or run ID")
+    design_slug = f"{design_id}_{cut_list_sha256[:12]}"
+    models_dir = require_non_c_drive_path(ws_root / "models" / "r2_flagships" / run_id / design_slug)
+    exports_dir = require_non_c_drive_path(ws_root / "exports" / "r2_flagships" / run_id / design_slug)
+    if reference_parent is not None:
+        models_dir = Path(reference_parent.assembly_file).parent/"subassemblies"
+        exports_dir = Path(reference_parent.step_export_file).parent/"references"
+    assembly_file = str(models_dir / f"{design_id}.SLDASM")
+    step_export_file = str(exports_dir / f"{design_id}.STEP")
 
     # Deduplicate .SLDPRT templates deterministically by part_key.
     grouped: dict[str, list[dict[str, Any]]] = {}
@@ -740,6 +717,12 @@ def compile_level3_graph_to_sw_ir(
                 instance_ids=tuple(r["part_id"] for r in group_recs),
                 joint_callout=proto["joint_callout"],
                 bore_count=proto["bore_count"],
+                holes_mm=proto["holes_mm"],
+                contours_mm=proto["contours_mm"],
+                extrusion_mm=proto["extrusion_mm"],
+                miter_slopes=proto["miter_slopes"],
+                miter_slopes_y=proto["miter_slopes_y"],
+                removed_volume_mm3=proto["removed_volume_mm3"],
                 end_cut_angle_deg=proto["end_cut_angle_deg"],
                 part_sha256=proto["dedup_hash"],
                 engineering_release=False,
@@ -763,7 +746,7 @@ def compile_level3_graph_to_sw_ir(
                 world_axis_direction=rec["world_axis_direction"],
                 transform_4x4=rec["transform_4x4"],
                 world_bounds_mm=rec["world_bounds_mm"],
-                grounded=(rec["part_id"] == anchor_id),
+                grounded=rec["part_id"] == anchor_id,
             )
         )
 
@@ -773,10 +756,18 @@ def compile_level3_graph_to_sw_ir(
     expected_bounds_mm = (_round3(all_lo), _round3(all_hi))
 
     used_materials = {rec["material_grade"] for rec in records}
-    topology_tags = _extract_topology_tags(spec, l3_cfg, used_materials)
+    topology_tags = dict(topology_tags, material_grades=sorted(used_materials),
+                         has_g10_isolation="G10" in used_materials)
 
     preflight_summary = {
         "connected_components": 1,
+        "connection_test": "AABB proximity only",
+        "positioning": "single datum with native AddMate5 mates",
+        "net_mass_kg": expected_mass_kg,
+        "gross_mass_kg": round(sum(r["unit_mass_kg"] + r["removed_volume_mm3"] *
+                                   r["density_kg_m3"] * 1e-9 for r in records), 8),
+        "drill_operations": sum(r["bore_count"] for r in records),
+        "source_details": source_details or {},
         "connectivity_tol_mm": float(connectivity_tol_mm),
         "zero_length_parts": 0,
         "datum_anchor_id": anchor_id,
@@ -790,9 +781,9 @@ def compile_level3_graph_to_sw_ir(
     }
 
     manifest_body = {
-        "schema_version": "m4_cad_sw.v1",
+        "schema_version": "m4_cad_sw.r2",
         "engineering_release": False,
-        "design_id": spec.name,
+        "design_id": design_id,
         "structural_graph_sha256": structural_graph_sha256,
         "physics_sha256": physics_sha256,
         "cut_list_sha256": cut_list_sha256,
@@ -813,7 +804,7 @@ def compile_level3_graph_to_sw_ir(
     manifest_sha256 = canonical_sha256(manifest_body)
 
     return SwAssemblyManifest(
-        design_id=spec.name,
+        design_id=design_id,
         structural_graph_sha256=structural_graph_sha256,
         physics_sha256=physics_sha256,
         cut_list_sha256=cut_list_sha256,
@@ -831,7 +822,7 @@ def compile_level3_graph_to_sw_ir(
         units=UNITS_MMGS,
         sw_version_target=SW_VERSION_TARGET,
         workspace_root=str(ws_root),
-        schema_version="m4_cad_sw.v1",
+        schema_version="m4_cad_sw.r2",
         engineering_release=False,
     )
 

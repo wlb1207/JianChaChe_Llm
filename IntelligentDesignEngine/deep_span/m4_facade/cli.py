@@ -8,6 +8,10 @@ and NEVER launches ANSYS 18.0, OCCT/CadQuery, SolidWorks 2018, or live LLMs.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import os
+import re
 import json
 from pathlib import Path
 import sys
@@ -20,7 +24,8 @@ from .contracts import (
     canonical_sha256,
     verify_response_seal,
 )
-from .unified_facade import UnifiedChiefFacade, load_evolution_events_from_json
+from .facade import UnifiedChiefFacade
+from .unified_facade import load_evolution_events_from_json
 
 
 def _ensure_utf8_stdio() -> None:
@@ -211,7 +216,18 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python -m IntelligentDesignEngine.deep_span.m4_facade.cli",
         description="Offline deterministic JSON-over-stdio facade CLI for DeepSpan M4 (engineering_release=false).",
     )
-    group = parser.add_mutually_exclusive_group(required=True)
+    parser.add_argument("command", nargs="?", choices=(
+        "parse-dxf", "design-universal", "steering", "evolution-panel", "export-delivery",
+        "verify-replay", "cad-manifest", "submodel-extract", "cad-support"))
+    parser.add_argument("--span-m", type=float)
+    parser.add_argument("--rail-count", type=int)
+    for name in ("dxf-path", "section", "name", "steering-text", "surrogate-events-path",
+                 "output-dir", "manifest-path", "framing-mode", "portal-stays", "brace-topology"):
+        parser.add_argument("--" + name)
+    for name in ("polyline", "obstacles", "weights", "material-zones", "rail-seats-mm"):
+        parser.add_argument("--" + name, type=json.loads)
+    parser.add_argument("--design-json", help="Sealed design-universal response (JSON)")
+    group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--offline-self-check",
         action="store_true",
@@ -220,7 +236,7 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--request-json",
         type=str,
-        help="Path to a UTF-8 JSON file matching FacadeDesignRequest.",
+        help="UTF-8 request file. Use - for JSON stdin.",
     )
     parser.add_argument(
         "--evolution-events-json",
@@ -241,6 +257,50 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _unique(pairs):
+    obj = {}
+    for k, v in pairs:
+        if k in obj:
+            raise ValueError("duplicate JSON field")
+        obj[k] = v
+    return obj
+
+
+def _read_json(value):
+    return json.loads(value.lstrip("\ufeff"), object_pairs_hook=_unique)
+
+
+def _dispatch(args):
+    options = {k: v for k, v in vars(args).items() if v is not None and k not in {
+        "command", "request_json", "offline_self_check", "no_mock_readback", "pretty",
+        "evolution_events_json", "design_json"}}
+    if args.request_json and args.request_json != "-":
+        raw = _read_json(Path(args.request_json).read_text(encoding="utf-8-sig"))
+    elif args.request_json == "-" or (not options and not args.design_json and
+                                       not args.evolution_events_json and not sys.stdin.isatty()):
+        raw = _read_json(sys.stdin.read() or "{}")
+    else:
+        raw = {}
+    if not isinstance(raw, dict):
+        raise ValueError("expected a JSON request object")
+    command = raw.pop("command", args.command)
+    if command is None or (args.command and command != args.command):
+        raise ValueError("missing or inconsistent facade command")
+    if args.design_json:
+        options["design"] = _read_json(Path(args.design_json).read_text(encoding="utf-8-sig"))
+    if args.evolution_events_json:
+        options["surrogate_events_path"] = args.evolution_events_json
+    if set(options) & set(raw):
+        raise ValueError("duplicate JSON and CLI parameter")
+    # Isolate third-party console output from the UTF-8 JSON channel.
+    with contextlib.redirect_stdout(io.StringIO()):
+        result = UnifiedChiefFacade().execute(command, {**raw, **options})
+    result = dict(result, status="FAIL" if result.get("verified") is False else "PASS")
+    from .contracts import require_research_only, _to_plain
+    require_research_only(result)
+    return _to_plain(result)
+
+
 def main(argv: list[str] | None = None) -> int:
     _ensure_utf8_stdio()
     parser = build_parser()
@@ -249,6 +309,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.offline_self_check:
             result = run_offline_self_check()
+        elif args.command or not args.request_json or args.request_json == "-":
+            for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+                os.environ[key] = "1"
+            result = _dispatch(args)
         else:
             result = run_request_json(
                 args.request_json,
@@ -260,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
             "schema": FACADE_SCHEMA,
             "status": "ERROR",
             "error_type": type(exc).__name__,
-            "error": str(exc),
+            "error": re.sub(r"(?i)三六(?:重工)?|sanliu", "***", str(exc))[:1200],
             "engineering_release": False,
         }
         sys.stdout.write(canonical_json(err_payload) + "\n")

@@ -1,0 +1,96 @@
+{
+  "engineering_release": false,
+  "builds": [
+    {
+      "project": "LlmWpfPrototype/LlmWpfPrototype.csproj",
+      "exit": 0,
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:01.96",
+      "assembly": "LlmWpfPrototype/.build_out/bin/LlmWpfPrototype/Debug/net8.0-windows/LlmWpfPrototype.dll",
+      "sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "host_dll_sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "knowledge_base_match": 90,
+      "log_sha256": "b2d17f42ecacbd0df1f6ecc0258ca32a0fe5cab0dbe1e0ee22dddf8efc3d6cff",
+      "completed_utc": "2026-12-28T19:56:24.845223+00:00"
+    },
+    {
+      "project": "Tests/RagEntryChecks/RagEntryChecks.csproj",
+      "exit": 0,
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:07.20",
+      "assembly": "Tests/RagEntryChecks/.build_out/bin/Debug/net8.0-windows/RagEntryChecks.dll",
+      "sha256": "03bfa0e54a6ad98295529b20ef8104f73d7baf8694201a33b065e6a8a65115d2",
+      "host_dll_sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "knowledge_base_match": 90,
+      "log_sha256": "29e42303929081793195154e9155a4bab261d7579ba5631ecca42f967d6193a7",
+      "completed_utc": "2026-12-28T19:56:32.289530+00:00"
+    },
+    {
+      "project": "Tests/PairedV3Checks/PairedV3Checks.csproj",
+      "exit": 0,
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:01.64",
+      "assembly": "Tests/PairedV3Checks/.build_out/bin/Debug/net8.0-windows/PairedV3Probe.dll",
+      "sha256": "137323fe6053b3d3b8b32aa88f56d99ff2ebbafc0c16a16e2f4e9f3949e1eee8",
+      "host_dll_sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "knowledge_base_match": 90,
+      "log_sha256": "182418c771106aa58411e8148bf1e0dba9dbf4ff0704e51b0ebd7f38a199d9bd",
+      "completed_utc": "2026-12-28T19:56:34.167516+00:00"
+    },
+    {
+      "project": "Tests/UpperChordTransactionChecks/UpperChordTransactionChecks.csproj",
+      "exit": 0,
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:01.66",
+      "assembly": "Tests/UpperChordTransactionChecks/.build_out/bin/Debug/net8.0-windows/UpperChordTransactionChecks.dll",
+      "sha256": "65547a33a38b586334159145afa9ab4ed66c4f25922d07c67c6595fdc0714abc",
+      "host_dll_sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "knowledge_base_match": 90,
+      "log_sha256": "f445a7845765e773b27a5bfdf8df9c9dfdc3783759f01f9fd175baaebbfc1754",
+      "completed_utc": "2026-12-28T19:56:36.065781+00:00"
+    },
+    {
+      "project": "ThesisExperiments/Ch4_CadSubmodelAndAgent/BonusAuditRunner/BonusAuditRunner.csproj",
+      "exit": 0,
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:01.68",
+      "assembly": "LlmWpfPrototype/.build_out/bin/BonusAuditRunner/Debug/net8.0-windows/BonusAuditRunner.dll",
+      "sha256": "f086deea7adb820fd4ef9c43eb86f4f9bdfe58f6548bd3ed528eccced09fa24e",
+      "host_dll_sha256": "b6def8af92414975a00279c93101a9691050983d717a8483334659fc54d6eaf0",
+      "knowledge_base_match": 90,
+      "log_sha256": "d158f9dd86f2c18665b18c707cdb146b7f5752c138971efbda1caf755b3426ac",
+      "completed_utc": "2026-12-28T19:56:37.982555+00:00"
+    }
+  ],
+  "publish": {
+    "profile": "ReleaseWinX64",
+    "configuration": "Release",
+    "self_contained": false,
+    "exit": 0,
+    "exe": "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/LlmWpfPrototype.exe",
+    "exe_sha256": "8eb48632531d97cb03d672607bfe680eddc8d0ce4cf62eef47859f6d00b4b2cb",
+    "host_dll_sha256": "e8a03711adda639057a1915aa770932b0eccfccd7924b713cd39075fce396a84",
+    "knowledge_base_match": 90,
+    "log_sha256": "d9af1c2ff5a18df13e5ffde67d5f99efea7f3608f7efc2d21435d3fbd756ada0"
+  },
+  "knowledge_base": {
+    "files": 90,
+    "counts": {
+      ".json": 10,
+      ".md": 58,
+      ".txt": 3,
+      ".png": 19
+    },
+    "index_sha256": "64b08d2856874d6172e522254d78c03065ee7a0c73d68b545f052565aae8de90"
+  }
+}

@@ -300,6 +300,47 @@ def grammar(g):
     g.bindings()
 
 
+def _stair_to_flange(l, side, a, floor):
+    """Close the entire flight at the fixed tower, moving only the first riser.
+
+    Where the old straight web run is too long for the available rise, the
+    unused length becomes part of the continuous main deck. No landing box.
+    """
+    sign, base = side["sign"], side["base_x"]
+    run = sign*(base-side["web_toe"])
+    rise_total = floor-h.FLOOR
+    candidates = []
+    for n in range(2, math.floor(rise_total/a.rise_min)+1):
+        rise = rise_total/n
+        available = min(run, min(sign*(base-r) for r in l['rails'])-600.)
+        pitch = min(a.pitch_max, available/n)
+        if not a.rise_min <= rise <= a.rise_max or not a.pitch_min <= pitch <= a.pitch_max:
+            continue
+        toe = base-sign*n*pitch
+        if min(abs(x-toe) for x in l['rails']) < 540:
+            continue
+        flight = [(base-sign*(n-j)*pitch, base-sign*(n-j-1)*pitch,
+                   h.FLOOR+(j+1)*rise) for j in range(n)]
+        margin = math.inf
+        for start, end, top in flight:
+            # Include the supported approach before stepping up and the full
+            # body swept back over the tread. Beyond the fascia there is no roof.
+            x0 = start-sign*(a.body[0]+2*a.fabrication_mm+14)
+            low, high = sorted((x0, end+sign*(a.body[0]/2+a.fabrication_mm)))
+            for _, (x1,y1), (x2,y2) in l["surface"]:
+                if x2 <= x1 or x2 < low or x1 > high:
+                    continue
+                for x in (max(x1,low), min(x2,high)):
+                    roof = y1+(y2-y1)*(x-x1)/(x2-x1)
+                    margin = min(margin, roof-top-2-a.fabrication_mm-a.body[1])
+        if margin >= 0:
+            candidates.append((abs(toe-side["web_toe"]), abs(rise-170.), -margin, flight))
+    require(candidates, "no stair solution within rise, pitch and body limits")
+    _, _, deficit, flight = min(candidates)
+    side["stair_headroom_reserve_mm"] = -deficit
+    return flight
+
+
 def layout(g,f):
     """Recompute both independent stair polygons, including the approach before each riser."""
     a=g.access
@@ -317,26 +358,38 @@ def layout(g,f):
         root=h.ae.underside(l['surface'],toe+sign*s['web_run'])
         floor=root-a.landing_gap
         run=abs(s['base_x']-toe)
-        options=[]
-        for n in range(2,int((floor-h.FLOOR)/a.rise_min)+1):
-            rise=(floor-h.FLOOR)/n
-            pitch=max(a.pitch_min,s['web_run']/(n-1))
-            if not a.rise_min<=rise<=a.rise_max or pitch>a.pitch_max or run-n*pitch<340:
-                continue
-            steps=[(toe+sign*j*pitch,toe+sign*(j+1)*pitch,h.FLOOR+(j+1)*rise) for j in range(n)]
-            margin=min(h.ae.underside(l['surface'],u-sign*(a.body[0]+2*a.fabrication_mm+4))-y
-                       for u,v,y in steps)
-            options.append((margin-abs(rise-170)*.05,steps))
-        require(options,'no stair solution')
-        _,stairs=max(options)
+        if isinstance(g, Level3Graph):
+            stairs = _stair_to_flange(l, s, a, floor)
+            toe = stairs[0][0]
+        else:
+            options=[]
+            for n in range(2,int((floor-h.FLOOR)/a.rise_min)+1):
+                rise=(floor-h.FLOOR)/n
+                pitch=max(a.pitch_min,s['web_run']/(n-1))
+                if not a.rise_min<=rise<=a.rise_max or pitch>a.pitch_max or run-n*pitch<340:
+                    continue
+                steps=[(toe+sign*j*pitch,toe+sign*(j+1)*pitch,h.FLOOR+(j+1)*rise) for j in range(n)]
+                margin=min(h.ae.underside(l['surface'],u-sign*(a.body[0]+2*a.fabrication_mm+4))-y
+                           for u,v,y in steps)
+                options.append((margin-abs(rise-170)*.05,steps))
+            require(options,'no stair solution')
+            _,stairs=max(options)
         end=stairs[-1][1]
         height=g.towers[i] or s['platform']-floor
         require(1950<=height<=4400,'tower height')
         s.update(base_y=floor,toe=toe,height=height,platform=floor+height,tiers=math.ceil(height/1250))
-        l['paths'] += [(toe,h.FLOOR,end,floor,stairs),(end,floor,s['base_x'],floor,[])]
+        l['paths'].append((toe,h.FLOOR,end,floor,stairs))
+        if isinstance(g, Level3Graph):
+            require(end == s['base_x'], 'stair not closed at tower')
+            s['flange_seat'] = True
+        else:
+            l['paths'].append((end,floor,s['base_x'],floor,[]))
         l['cuts'][0 if i==0 else -1]=s['base_x']+sign*(0 if l['detach_towers'] else s['width'])
     l['paths'].append((l['sides']['left']['toe'],h.FLOOR,l['sides']['right']['toe'],h.FLOOR,[]))
     l['paths'].sort(key=lambda t:min(t[0],t[2]))
+    if isinstance(g, Level3Graph):
+        l['ssot'] = True
+        require(max(np.diff(l['cuts'])) <= 12500.000001, 'transport module length')
     require(all(min(abs(x-r) for r in l['rails'])>540 for x in l['cuts'][1:-1]),'splice at rail')
     return l
 
@@ -458,7 +511,7 @@ def fabricate(g):
             mat=zones[key]
             p.update(zone=key,material=mat,rho_t_mm3=reg[mat].rho_t_mm3,
                      shop_callout=detail(reg,mat,mat)[2])
-    if reg[z.deck_walkway].family=='aluminum':
+    if not l.get('ssot') and reg[z.deck_walkway].family=='aluminum':
         insulate_edges(m['parts'],l,reg)
     if isinstance(g,Composition):
         for part in g.network.compile(reg,zones):
@@ -470,6 +523,8 @@ def fabricate(g):
     if level3.get('enabled'):
         m.update(level3=level3,interface_audit=level3.get('interface',{}))
     m.update(case=g.name,stock=stock,design_sha256=seal(stock),zones=zones)
+    if l.get('ssot'):
+        m.update(engineering_release=False, geometry_revision="R1")
     return l,m
 
 
@@ -574,9 +629,14 @@ def physics_guard(g,cut=None):
                 min_scaled_pivot={k:analysis[k]['min_scaled_pivot'] for k in ('walking','braking')})
 
 
+def cad_folder(manifest):
+    root = RUN.parent/'r1_ssot_occt' if manifest.get("geometry_revision")=="R1" else RUN/'cad'
+    return root/(manifest["case"]+'_'+seal(manifest)[:12])
+
+
 def cad(g,live=False,preflight=True):
     l,m=fabricate(g)
-    folder=RUN/'cad'/(g.name+'_'+seal(m)[:12])
+    folder=cad_folder(m)
     if live:
         if preflight and not (folder/'occt.json').exists():
             physics_guard(g,(l,m))
@@ -595,7 +655,6 @@ def cad(g,live=False,preflight=True):
 
 
 if __name__=='__main__':
-    from concurrent.futures import ThreadPoolExecutor
     import traceback
     def run(g):
         try:
@@ -603,5 +662,5 @@ if __name__=='__main__':
             print('finished',cad(g,True)[0],flush=True)
         except Exception:
             traceback.print_exc()
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(run,fleet()))
+    for vehicle in fleet():
+        run(vehicle)

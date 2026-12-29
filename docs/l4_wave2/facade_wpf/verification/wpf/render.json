@@ -1,0 +1,133 @@
+{
+  "engineering_release": false,
+  "full_command_flow": true,
+  "binding_errors": 0,
+  "dpi": 144,
+  "pages": [
+    {
+      "name": "01-home",
+      "width": 1440,
+      "height": 1060,
+      "pixels": [
+        2160,
+        1590
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "288e23f0de88f203842d0241951e127c92d2d354abc3e375f044fdd1690f58ed"
+    },
+    {
+      "name": "02-section",
+      "width": 1440,
+      "height": 1060,
+      "pixels": [
+        2160,
+        1590
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "f44dae00890b03e58a00019d51e96108b5e673e46f76c8d5a6687b7f90110cfb"
+    },
+    {
+      "name": "03-full",
+      "width": 1580,
+      "height": 1080,
+      "pixels": [
+        2370,
+        1620
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "9eb12244261b64d90fa9ea04cd2dd9fc3924138227f6725aeaaf015b38ec7c1a"
+    },
+    {
+      "name": "04-narrow",
+      "width": 960,
+      "height": 967,
+      "pixels": [
+        1440,
+        1450
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "fabc3c1d18c77365e146b08c95591e546cae2be2e964717249a5e87e15d4f9f0"
+    },
+    {
+      "name": "05-evidence",
+      "width": 960,
+      "height": 938,
+      "pixels": [
+        1440,
+        1407
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 820.9773000733677,
+      "sha256": "651d95608b39c1c7d5f85e9ca7d55928dc5091724712eb35290ebb6d329cf7db"
+    },
+    {
+      "name": "06-compact",
+      "width": 760,
+      "height": 847,
+      "pixels": [
+        1140,
+        1270
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "714aa4649b38f29ce165d658e4e5c2c9b1ea3e56f4a8aef2bf3cd99df2c2ddb4"
+    },
+    {
+      "name": "06b-compact-results",
+      "width": 760,
+      "height": 1015,
+      "pixels": [
+        1140,
+        1522
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 706,
+      "sha256": "4f9071fd2356fbc2280b670aa0cc1dc574ad9cad46c72e85cd4a359c52b201e0"
+    },
+    {
+      "name": "07-compact-end",
+      "width": 760,
+      "height": 960,
+      "pixels": [
+        1140,
+        1440
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 1552.3427586206894,
+      "sha256": "2e93f428b1d324bd08228278905e794f09e9ae03dbd4fe7991c61a78b391d14e"
+    },
+    {
+      "name": "08-inputs",
+      "width": 1580,
+      "height": 1180,
+      "pixels": [
+        2370,
+        1770
+      ],
+      "horizontal_overflow": 0,
+      "scroll_offset": 0,
+      "sha256": "27f8c3ecd8f99e9b92a6a580f0940508ed04d6ef7c188909455ccb1c34290097"
+    }
+  ],
+  "comparison": {
+    "matched": true,
+    "selected": "L4-439d9dd807030ebc",
+    "envelope_sha256": "e04f5c143c66cba2988936d0069bd06dc4dd0ba2b87510c532ce4ca1c482af7f",
+    "events_sha256": "3407467aaf5d889131fdbd572c2b68b26cc24189091b98b159ec4a0e928feb68",
+    "provenance": {
+      "engineering_release": false,
+      "evidence_sha256": "651cbb0bd4c4a5706e99df7bc64e09bb3abbb2f842264c4b07082b21fb737bb6",
+      "geometry_sha256": "72b8b5768c1869370c3bb8ac84f3e6f071601576bfe2b10e4daf2174e65dbcad",
+      "physics_sha256": "439d9dd807030ebc40b91f1dba4a695c3d09b1ba6a50e4f48b577c4159d903a6",
+      "structural_graph_sha256": "4803dd558de63c83aba67350faab5ec6ae15ee7ba4468eed82ab5f552e046b29"
+    },
+    "damping_warning": "1% 阻尼峰值 7.015 mm/s²/N 超过 6.0，需复核实际阻尼。"
+  },
+  "panel": "CALIBRATING",
+  "evolution_points": 113,
+  "native_sessions": false
+}

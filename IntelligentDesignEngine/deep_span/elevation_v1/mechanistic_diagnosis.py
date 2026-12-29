@@ -6,25 +6,81 @@ from ..unified.fast_solver import section
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix,diags
 from scipy.sparse.linalg import splu,eigsh,LinearOperator
-KINDS=KINDS+('compact header',)
+KINDS=KINDS+('compact header','portal stay','sill end shoe')
+
+def _prism_integral(row, loop):
+    """Signed triangular fan extruded between planes, including first moment.
+
+    Splitting each ruled wedge into three tetrahedra also works for a concave
+    sheet. Negative fan triangles must cancel before taking the absolute value.
+    """
+    lo, hi = ma.prism_caps(row, loop)
+    if len(lo)==4 and "end_planes" not in row and np.allclose(
+            lo[0]+lo[2], lo[1]+lo[3], rtol=0., atol=1.e-9):
+        vol = abs(np.cross(lo[1]-lo[0],lo[3]-lo[0])@(hi[0]-lo[0]))
+        return vol, vol*(lo[0]+hi[2])/2
+    a = np.broadcast_to(lo[0], lo[1:-1].shape)
+    A = np.broadcast_to(hi[0], a.shape)
+    b,c,B,C = lo[1:-1],lo[2:],hi[1:-1],hi[2:]
+    blocks = np.concatenate([np.stack(v,axis=1) for v in
+                             ((a,b,c,C),(a,b,C,B),(a,B,C,A))])
+    dv = np.linalg.det(blocks[:,1:]-blocks[:,:1])/6.
+    vol = dv.sum()
+    return abs(vol), np.sign(vol)*(dv @ blocks.mean(1))
+
+
+def _drilling(row):
+    """Net removal of through holes and concentric counterbores, clipped to stock."""
+    volume, moment = 0., np.zeros(3)
+    for axis,key in enumerate(("bores","vertical_bores")):
+        holes = {}
+        for x,y,z,travel,radius in row.get(key,()):
+            p = np.array([x,y,z],float)
+            lo,hi = bounds(row)
+            i,j = max(lo[axis],p[axis]),min(hi[axis],p[axis]+travel)
+            require(i<j and radius>0,"invalid drill interval")
+            p[axis] = 0.
+            holes.setdefault(tuple(p),[]).append((i,j,radius))
+        for center, steps in holes.items():
+            limits = sorted({x for low,high,_ in steps for x in (low,high)})
+            for low,high in zip(limits,limits[1:]):
+                radius = max((r for i,j,r in steps if i<=low and j>=high),default=0.)
+                removed = np.pi*radius**2*(high-low)
+                volume += removed
+                moment += removed*(np.array(center)+np.eye(3)[axis]*(low+high)/2)
+    return volume,moment
+
+
+def solid_properties(p):
+    typ,a,d,*extra=p["shape"]
+    if typ=="block":
+        volume=np.prod(d)
+        moment=volume*(np.asarray(a)+np.asarray(d)/2)
+    elif typ in ("round","pipe"):
+        volume=np.pi*np.linalg.norm(d)*(extra[0]**2-extra[1]**2)
+        moment=volume*(np.asarray(a)+np.asarray(d)/2)
+    else:
+        volume,moment=_prism_integral(p,a)
+        for loop in extra[0]:
+            hole,first=_prism_integral(p,loop)
+            volume-=hole
+            moment-=first
+    removed,first=_drilling(p)
+    volume-=removed
+    require(volume>0 and np.isfinite(volume),"invalid solid "+p["id"])
+    return float(volume),(moment-first)/volume
+
 
 def takeoff(parts):
     out=[]
     for p in sorted(parts,key=lambda p:p["group"]):
         if p["group"][:2] in ("10","11"):
             continue
-        typ,a,d,*extra=p["shape"]
-        if typ=="block":
-            vol=np.prod(d)
-        elif typ in ("round","pipe"):
-            vol=np.pi*np.linalg.norm(d)*(extra[0]**2-extra[1]**2)
-        else:
-            def area(a):
-                return abs(np.cross(a,np.roll(a,1,axis=0)).sum(0)@d)/2
-            vol=area(a)-sum(map(area,extra[0]))
-        rho=p["rho_t_mm3"]*1.e9
-        out.append(dict(p,cut_geometry=p["shape"],centroid_mm=np.mean(bounds(p),0),
-                        total_mass_kg=vol*rho*1.e-6,volume_mm3=vol))
+        if "shape" not in p:
+            p = dict(p,shape=p["cut_geometry"])
+        vol,centroid = solid_properties(p)
+        out.append(dict(p,cut_geometry=p["shape"],centroid_mm=centroid,
+                        total_mass_kg=vol*p["rho_t_mm3"]*1000,volume_mm3=vol))
     return out
 
 
@@ -40,21 +96,23 @@ def line(p,mpp):
     a=np.mean(pts,axis=0)
     b=a+v
     orient=np.subtract(pts[-1],pts[0])
-    if k=="knee":
+    if p["section"].startswith(("RHS","BOX")):
+        w,h,t=map(float,p["section"].split()[1].split("x"))
+        t-=.3*mpp
+        kind,dims="HREC",[w,h,t,t,t,t]
+    elif k=="knee":
         x,y,z=pts[0]
         a=np.array([pts[2][0]+v[0]/2,y-350,z])
         b=np.array([x+v[0]/2,y,pts[1][2]])
         orient=np.array([1.,(a[0]-b[0])/350,0])
         dims=[p["volume_mm3"]/12/np.linalg.norm(b-a),12.]
         kind="RECT"
-    elif k in ("bottom X","sway X"):
+    elif p["section"].startswith(("flat","FB")):
         kind="RECT"
-        th=6 if k=="bottom X" else 10
+        th=float(p["section"].split()[1].split("x")[-1])
         dims=[p["volume_mm3"]/th/np.linalg.norm(b-a),th]
     else:
-        w,h,t=map(float,p["section"].split()[1].split("x"))
-        t-=.3*mpp
-        kind,dims="HREC",[w,h,t,t,t,t]
+        raise ValueError("unsupported beam stock "+p["section"])
     L=np.linalg.norm(b-a)
     n=(b-a)/L
     z=orient-(orient@n)*n
@@ -71,7 +129,121 @@ def line(p,mpp):
     return obj(id=p["id"],kind=k,a=a,b=b,z=z,section=[kind,*dims],mass=kg,mat=mat)
 
 
+def _ssot_mesh(items,rails,mpp):
+    """Intersect uncut structural axes, then distribute *cut* stock mass.
+
+    Endpoints are set by the shop, including the continuation through a
+    plate or a hollow receiver. Only a specified real eccentricity may
+    create a constraint. No tolerance-based nearest-member attachment.
+    """
+    require(not mpp, "R1 requires nominal shop stock")
+    stock = [p for p in items if "fea_axis" in p]
+    members = [line(p,False) for p in stock]
+    first,last = np.array([p["fea_axis"] for p in stock],float).transpose(1,0,2)
+    vectors = last-first
+    lengths = np.linalg.norm(vectors,axis=1)
+    require(np.isfinite(lengths).all() and min(lengths)>1e-5,"invalid structural axis")
+    units = vectors/lengths[:,None]
+    cuts = [[0.,1.] for _ in members]
+    links, seats = [], []
+    tol = 1.e-5
+
+    def station(i,t):
+        t = float(np.clip(t,0.,1.))
+        for u in cuts[i]:
+            if abs(u-t)*lengths[i] < tol:
+                return i,u
+        cuts[i].append(t)
+        return i,t
+
+    def connect(point, kinds=None):
+        rel = point-first
+        along = np.einsum("ij,ij->i",rel,units)
+        error = np.linalg.norm(rel-along[:,None]*units,axis=1)
+        hits = np.flatnonzero((error<tol) & (along>=-tol) & (along<=lengths+tol))
+        return [station(int(j),along[j]/lengths[j]) for j in hits
+                if kinds is None or members[j]["kind"] in kinds]
+
+    for i,(p,m) in enumerate(zip(stock,members)):
+        for key in ("a","b"):
+            require(np.linalg.norm(np.cross(m[key]-first[i],units[i])) < tol,
+                    "off-axis fabrication "+p["id"])
+        for end,point in enumerate((first[i],last[i])):
+            hits = connect(point)
+            if "post_offset_mm" in p:
+                offset = p["post_offset_mm"]
+                q = point-np.array([0.,0.,offset])
+                target = connect(q,("tower post",))
+                require(len(target)==1, "unseated tower diagonal")
+                links.append(((i,float(end)),target[0],"paired tower web",abs(offset)))
+            elif len(hits)==1 and m["kind"] in ("portal leg","portal stay") and end==1:
+                x = min(rails,key=lambda x:abs(point[0]-x))
+                target = connect([x,*point[1:]],("compact header",))
+                require(len(target)==1,"unseated portal")
+                links.append(((i,1.),target[0],"header offset",abs(point[0]-x)))
+            elif len(hits)==1 and (m["kind"] in CHORD or m["kind"] in (
+                    "vertical web","gravity diagonal","lower tie","bottom X",
+                    "sway X","portal stay","portal leg","floor joist","sill end shoe")):
+                raise ValueError("unshared structural joint "+p["id"]+" "+m["kind"]+" "+str(point))
+        if p["kind"]=="compact header":
+            for z in p["support_stations"]:
+                seats.append(station(i,(z-first[i,2])/vectors[i,2]))
+
+    nodes, index, beams = {}, {}, []
+    for i,(p,m) in enumerate(zip(stock,members)):
+        stations = sorted(cuts[i])
+        for t in stations:
+            xyz = tuple(np.round(first[i]+t*vectors[i],7))
+            index[i,t] = nodes.setdefault(xyz,len(nodes)+1)
+        # Extending the centreline creates stiffness up to the structural
+        # joint. Use the cut/axis length ratio only on the inertia term.
+        nominal = section(m["section"])[0]*lengths[i]*p["rho_t_mm3"]*1000
+        ratio = p["total_mass_kg"]/nominal
+        for a,b in zip(stations,stations[1:]):
+            ni,nj = index[i,a],index[i,b]
+            require(ni!=nj, "zero mesh element")
+            beams.append(obj(i=ni,j=nj,part=m["id"],kind=m["kind"],section=m["section"],
+                             z=m["z"],mat=m["mat"],mass_scale=ratio))
+    rigid, evidence = {}, []
+    for a,b,reason,value in links:
+        i,j = index[a],index[b]
+        if i==j:
+            continue
+        require(i not in rigid and j not in rigid, "dependent eccentricity")
+        rigid[i]=j
+        evidence.append(dict(i=i,j=j,reason=reason,offset_mm=float(value),
+                             source=stock[a[0]]["id"],receiver=stock[b[0]]["id"]))
+    xyz = np.array(list(nodes))
+    supports = [index[p] for p in seats]
+    require(len(supports)==2*len(rails) and not set(supports)&set(rigid), "support stations")
+    masters = sorted(set(nodes.values())-set(rigid))
+    tree = cKDTree(xyz[np.array(masters)-1])
+    masses = np.zeros(len(nodes))
+    ledger = []
+    points = {p["id"]:i for i,p in enumerate(stock)}
+    for p in items:
+        pos,kg = p["centroid_mm"],p["total_mass_kg"]
+        beam = p["id"] in points
+        if beam:
+            i = points[p["id"]]
+            allocation = []
+            for t,u in zip(sorted(cuts[i]),sorted(cuts[i])[1:]):
+                allocation.extend([(index[i,r],(u-t)/2) for r in (t,u)])
+        else:
+            dist,ids = tree.query(pos,k=4)
+            weights = 1./np.maximum(dist,1.)**2
+            allocation = [(masters[i],float(w)) for i,w in zip(ids,weights/weights.sum())]
+            for node,w in allocation:
+                masses[node-1] += w*kg
+        ledger.append(obj(id=p["id"],beam=beam,kg=kg,pos=pos,distribution=allocation))
+    return obj(nodes=xyz,beams=beams,rigid=sorted(rigid.items()),supports=supports,
+               rigid_evidence=evidence,masses=masses,ledger=ledger,
+               kg=sum(p["kg"] for p in ledger),members=len(members),geometry_revision="R1")
+
+
 def mesh(items,rails,mpp):
+    if any("fea_axis" in p for p in items):
+        return _ssot_mesh(items,rails,mpp)
     members=[line(p,mpp) for p in items if p["kind"] in KINDS and
              (p["kind"]!="landing rail" or p["section"]=="RHS 60x60x4")]
     # Equivalent equal-volume constant-width strips end at the centroids of
@@ -352,8 +524,9 @@ def frame(g,wall=0.,depth=0.):
     G=E/np.array([2*(1+m.nu) for m in mats])
     rho=np.array([m.rho_t_mm3*1000 for m in mats])
     mass=np.array(g["masses"],dtype=dtype)
-    kg=L*A*rho
-    basekg=norm(g["nodes"][j]-g["nodes"][i])*base*rho
+    inertia_factor=np.array([b.get("mass_scale",1.) for b in beams])
+    kg=L*A*rho*inertia_factor
+    basekg=norm(g["nodes"][j]-g["nodes"][i])*base*rho*inertia_factor
     loads=np.stack(list(g["cases"].values()),axis=2).astype(dtype)
     slope=np.array([v["slope_rad"] for v in g["info"].values()])
     for ends in (i,j):

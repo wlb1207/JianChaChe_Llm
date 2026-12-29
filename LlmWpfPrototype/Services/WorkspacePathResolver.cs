@@ -59,7 +59,7 @@ public static class WorkspacePathResolver
         {
             ModelRootPath = source.ModelRootPath ?? string.Empty,
             InitialModelFolder = source.InitialModelFolder ?? string.Empty,
-            WorkingModelFolder = source.WorkingModelFolder ?? string.Empty,
+            WorkingModelFolder = ResolveWorkingFolderForInitial(source.WorkingModelFolder, source.InitialModelFolder ?? string.Empty),
             AssemblyFileName = assemblyName
         };
     }
@@ -119,7 +119,7 @@ public static class WorkspacePathResolver
             }
         }
 
-        // Out-of-tree build output support (e.g. <Root>\构建输出\... sibling of <Root>\反力架\三六重工v2\...):
+        // Out-of-tree builds may have a sibling checkout with an arbitrary directory name.
         // scan up to 2 child levels beneath each non-root ancestor directory (fast, bounded, zero hardcoded paths).
         foreach (var ancestor in ancestorDirs)
         {
@@ -183,35 +183,21 @@ public static class WorkspacePathResolver
 
     private static string ResolveWorkingFolderForInitial(string? configuredWorking, string resolvedInitial)
     {
-        if (!string.IsNullOrWhiteSpace(configuredWorking) && Path.IsPathFullyQualified(configuredWorking))
+        static bool Nested(string child, string parent) =>
+            Path.TrimEndingDirectorySeparator(child).Equals(Path.TrimEndingDirectorySeparator(parent), StringComparison.OrdinalIgnoreCase) ||
+            child.StartsWith(Path.TrimEndingDirectorySeparator(parent) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+        var initial = Path.IsPathFullyQualified(resolvedInitial) ? Path.GetFullPath(resolvedInitial) : null;
+        bool IsIsolated(string path) => initial is null || !(Nested(path, initial) || Nested(initial, path));
+        if (!string.IsNullOrWhiteSpace(configuredWorking) && AppPaths.IsWorkPath(configuredWorking))
         {
-            var full = Path.GetFullPath(configuredWorking);
-            var parent = Path.GetDirectoryName(full);
-            if (!string.IsNullOrWhiteSpace(parent) && Directory.Exists(parent) &&
-                !string.Equals(full, resolvedInitial, StringComparison.OrdinalIgnoreCase))
-            {
-                return full;
-            }
+            var path = Path.GetFullPath(configuredWorking);
+            if (Directory.Exists(Path.GetDirectoryName(path)) && IsIsolated(path)) return path;
         }
 
-        // Dev-repo sibling "新模型" if parent directory is NOT inside Program Files and is writable
-        var initialParent = Directory.GetParent(resolvedInitial)?.FullName;
-        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        var underProgramFiles = (!string.IsNullOrWhiteSpace(programFiles) && resolvedInitial.StartsWith(programFiles, StringComparison.OrdinalIgnoreCase)) ||
-                                (!string.IsNullOrWhiteSpace(programFilesX86) && resolvedInitial.StartsWith(programFilesX86, StringComparison.OrdinalIgnoreCase));
-
-        if (!underProgramFiles && !string.IsNullOrWhiteSpace(initialParent) &&
-            initialParent.EndsWith("Solidworks模型", StringComparison.OrdinalIgnoreCase))
-        {
-            return Path.GetFullPath(Path.Combine(initialParent, "新模型"));
-        }
-
-        // Portable / installed release: guaranteed-writable per-user workspace under %LocalAppData%
-        return Path.GetFullPath(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SanliuBridgeCar",
-            "Workspace",
-            "DefaultModel"));
+        var fallback = AppPaths.RequireWorkPath(Directory.Exists(@"E:\")
+            ? Path.Combine(AppPaths.WorkspaceRoot, "models", "DefaultModel")
+            : Path.Combine(AppPaths.WorkspaceRoot, "DefaultModel"));
+        return IsIsolated(fallback) ? fallback : throw new InvalidOperationException("工作副本不能与初始模型目录重叠。");
     }
 }

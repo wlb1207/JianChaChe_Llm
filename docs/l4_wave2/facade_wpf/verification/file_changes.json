@@ -1,0 +1,504 @@
+{
+  "engineering_release": false,
+  "scope": "source, configuration, knowledge and tests",
+  "baseline_index_sha256": "a4f7a5a0579e4c19f2d97a6b6c3e4f8cb206edf0bb691f6a154bdd9fc45bde03",
+  "counts": {
+    "added": 22,
+    "modified": 59,
+    "deleted": 1
+  },
+  "paths": [
+    {
+      "path": "IntelligentDesignEngine/deep_span/m2_vision/cli.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "f3031dd885a151e2a20d5e54eb7341fc7224b834c22e7f85389a1fcfc2403117"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m2_vision/ledger.py",
+      "action": "modified",
+      "before_sha256": "7c721fe7ccf771b45c0d1e8b62c168ef3773c0ed0059d21758b766fca2b867b0",
+      "after_sha256": "2ac2264c1152972c36f915dcca6242b23562178a67194e31c8173359bacc4c3f"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m2_vision/test_cli.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "cd4b64614ee35583b88d6f999c27b5573a1ec1c5a21e734cb336e7d30eef9b8c"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m3_nlp_nego/run_a3_verify.py",
+      "action": "modified",
+      "before_sha256": "7ef59f708f9e46f638e0db2c112018102f9060da0bb8e28aa92dd7e20981b8dd",
+      "after_sha256": "fc1afd12d66a67b7e5ec6dbf87f58d3f2ba0ac9d88acf12191407d2dc38ff7f0"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/__init__.py",
+      "action": "modified",
+      "before_sha256": "371e2e6a675843c5d675a342c9568a2395e07935e2262759f62e0465ce996975",
+      "after_sha256": "626c2c01936c9b900e46da8cda11e6d1fabbbb210a8b5d10467f794a00a04321"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/analysis.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "4b60e8914617dda230834307e221e6b44da82e25a18494a92544de9555460f66"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/calculation.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "33e938e4fddf3d79d4afa040706a9a5d70585a450fb53698e3d3ef36917aedaa"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/cli.py",
+      "action": "modified",
+      "before_sha256": "a6c7858f746e48f1a28002186fdffff1408209e341d754dd8dbb505fbcb45e48",
+      "after_sha256": "cee6e45112186f93df4d8a8c76cb05a40ac1bbb5ddffcea0755112f67ba61673"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/compilation.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "1ae6a506b57c1d6a527baeaa6db76257d00ba203e0e5373ee2328059de4faf7c"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/contracts.py",
+      "action": "modified",
+      "before_sha256": "c3e2b88a9729538614a1e39e2c179b2104ea9d18a730e94df2e22a73c52ee4c4",
+      "after_sha256": "2575edbe51eaf60e787c176253b317574ea5950e2f3cecddfb45ab07a2192d5e"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/decisions.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "583852aa33a98479467267e5b0f32022b9ddd8d82b728129f55ab0b2c5fe979e"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/delivery.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "cb1845026c74377785f9cb9111c4c9448b6a033240883b2de761ba7758104dd9"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/envelopes.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "f58b0c63a0479b18a92880b93bdedd57812ba6995f477ec9d574926e9c93d666"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/facade.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "fe46f7ff36c94b835c4d943e371bdcc9d07caa994b0307c69b66e42f516f0b20"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/projection.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "c8a64068d32a2a42f9ff1615d00536b2daa9768f596fbdc1be8c15a0b94b2a76"
+    },
+    {
+      "path": "IntelligentDesignEngine/deep_span/m4_facade/universal.py",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "dab5c55b1f3cb4879d4b00eb83152ead8063a363bdd630d46ff903b34c2f27e0"
+    },
+    {
+      "path": "IntelligentDesignEngine/tests/test_m4_facade.py",
+      "action": "modified",
+      "before_sha256": "a9e93720daada0f644d6cd2f61bf1612d034ce9066fdd9377ebffbf337fc7e89",
+      "after_sha256": "65dd7671ba4b6d2c50ebb54459d49ff9e7cf42126cfda675c5787efa78453ba1"
+    },
+    {
+      "path": "LlmWpfPrototype/App.xaml.cs",
+      "action": "modified",
+      "before_sha256": "c7b12177270ce4677d5acb0b677fbc8f57b8334efdad9e479a8019472f8254e6",
+      "after_sha256": "ee8a7c452c2fdeb53a6bd25936ec41d8d727861284085c4faa143f107b798521"
+    },
+    {
+      "path": "LlmWpfPrototype/Data/rag_index.json",
+      "action": "modified",
+      "before_sha256": "00ab104f798af19cd1d97ecd1d79aadfc8ac9d8415ce72826c250f743403025e",
+      "after_sha256": "919f864970dd1669927cc6e22dc92d5c027d4f35c328042d66f69b802b33a4a6"
+    },
+    {
+      "path": "LlmWpfPrototype/Directory.Build.props",
+      "action": "modified",
+      "before_sha256": "9f59cc5e8a7c0f79977e8e9b0a48751ae1e901d541bcd51a65694fd3c2cefa39",
+      "after_sha256": "4435bf83fb91330255e6f8360f4159bad211ccadcd8b74f91340e70aca96da3e"
+    },
+    {
+      "path": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/extract_pdf_text.py",
+      "action": "modified",
+      "before_sha256": "630d3fd492c68c6fe7a90189d85b8c1aafbb4beec4f1570b1c6e6d6e58551da8",
+      "after_sha256": "e2ae2f29b3c9e89c3877e6a6feb95532547e5b960cc46e87f82140c8eeb13b2b"
+    },
+    {
+      "path": "LlmWpfPrototype/LlmWpfPrototype.csproj",
+      "action": "modified",
+      "before_sha256": "63046ccc0188619e33c3e37472b2e8b1e003028150fe8dc96252a925af87b2d1",
+      "after_sha256": "e5fc890ee6f7ad9088e56d521a249bcfd7b5f19c743c655d1586d5f62b3fd2d0"
+    },
+    {
+      "path": "LlmWpfPrototype/MainWindow.xaml",
+      "action": "modified",
+      "before_sha256": "dfdae73cf09cb28c78fb745b0bb86aab30decc0dbe79bcccb135a1b41219acb0",
+      "after_sha256": "42a88e3b54f0038d02c1910c01c25ce8450d0a40adaaa291c28e5028740db63a"
+    },
+    {
+      "path": "LlmWpfPrototype/Models/DesignProjectModels.cs",
+      "action": "modified",
+      "before_sha256": "b7ca9e30c96c0a055eb54cfa0382841071708e407ad92bbc0e435485b6f18f27",
+      "after_sha256": "8db0ce61d1d8167627fc9fe70693d938c9db3c90cfcf716ad3f51eb88409ffdb"
+    },
+    {
+      "path": "LlmWpfPrototype/Models/M4FacadeModels.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "d8d9d19188ba752732e04f423fdb2ec229bb1565a7cfaa3e6e39d3f80e07ec30"
+    },
+    {
+      "path": "LlmWpfPrototype/Presentation/Vehicle3DZoomWindow.xaml",
+      "action": "modified",
+      "before_sha256": "4d8b22b30ac6021dcdf22933316cd5d2c56b4886e7f5c6b6297e4f847294c074",
+      "after_sha256": "2ab42d90aa8bcc558f05139997bc4b609f7ac6772e2d0d213f1d526f564092b9"
+    },
+    {
+      "path": "LlmWpfPrototype/Properties/PublishProfiles/ReleaseWinX64.pubxml",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "73de7ec395f1283fb68e53a993e669c45541ff59b9d904e92d648beea1d36701"
+    },
+    {
+      "path": "LlmWpfPrototype/Properties/PublishProfiles/SanLiuFinal.pubxml",
+      "action": "deleted",
+      "before_sha256": "4f7e4a93d4392cf44c46abf3ff696728a553917121da00281399b1913b69c002",
+      "after_sha256": null
+    },
+    {
+      "path": "LlmWpfPrototype/SectionLabWindow.xaml",
+      "action": "modified",
+      "before_sha256": "607079de768df9e29681969a1b4f810d9d924f2109bbdea9e11b3daa876d5a5e",
+      "after_sha256": "4e0f58aeb0ad94adb3949a201a50a2765d9378bb48b529048808ad21df7feacb"
+    },
+    {
+      "path": "LlmWpfPrototype/SectionLabWindow.xaml.cs",
+      "action": "modified",
+      "before_sha256": "d42c7b33c69c7f3002f25a8beaad286636a6c326b5eb66523efdc4194dcf828f",
+      "after_sha256": "1fe75a755d5f70eea14f5c681c568e53ca5536cbdea197a1798c5aa125b144df"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/AppConfigLoader.cs",
+      "action": "modified",
+      "before_sha256": "622c2c4609ae11ddbf54345d5b0445c5a74652437d978983158f563479d3ddad",
+      "after_sha256": "52a76abd97c2f037a30acf686d292774ed8a01bf057f00679feb77050750bb6b"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/AppPaths.cs",
+      "action": "modified",
+      "before_sha256": "ffd4b0da3f79a9a5585147abf50e712625e7d47b2952888ce56a532dd169f939",
+      "after_sha256": "0b110992b07a423215b52581d28aa18fa4659d7c0d1742c5cf4b63791336a71f"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/CAD/AutoCad2DDrawingExportService.cs",
+      "action": "modified",
+      "before_sha256": "de513f9e5f218d347e7e1b95d8a5de64842add0cc7edef421dcabae4f30dba56",
+      "after_sha256": "2b41d756018be1950f8392ab07ce5ec707da3ecfd8ccd6e6b590a5e0579bea5e"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Chat/SystemCapabilityIntrospectionService.cs",
+      "action": "modified",
+      "before_sha256": "392134b08b395af4ae30a4ab6341a98d85bb9c75571fdb532cc25fc36baf9ff0",
+      "after_sha256": "6017136b0ccf0b96ba95c05e2c86ef3427a091cc2b1e345f3ea3105baf6cee47"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Database/EngineeringDatabaseBackfillService.cs",
+      "action": "modified",
+      "before_sha256": "fde0f6141b9b24a40b5953fe8234bb1755cf22ffb0b511c8f9a8623943b6f773",
+      "after_sha256": "3792d8eb2f64d1d6cb1d24a977438c9c2a3d2f1ab29798832b0c4f2885bb34a7"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Database/EngineeringDatabaseModels.cs",
+      "action": "modified",
+      "before_sha256": "1407fdd9aaf943264833bbfb007df450a6893f5b5ebd6e96b09f68ae79e0da66",
+      "after_sha256": "6ae76c3a2d2c762831e1d3e18aa6ba99a27b309a329ee1da4860928c0d88bfa9"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Database/EngineeringDatabaseService.cs",
+      "action": "modified",
+      "before_sha256": "fa762c19ca191ee31149077c339917458182c2fb978cf027a9fbad31a3a10744",
+      "after_sha256": "82b8a5fdaf0971141dd8670bd3178c28511f6354f0ceba1d8faca717c71e4883"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/CrossSectionClosedLoopBridgeService.cs",
+      "action": "modified",
+      "before_sha256": "e05b6686afe4358c292e2bd9d08aee9726eee560bb7ca9b0bf50b2568918157f",
+      "after_sha256": "af5e846dae3b4f90277b621d130372e36ce6c5618d4043ed66ec9ef0b99a8674"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/M4FacadeBridgeService.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "930f7e53b358638a352a3ce0799e8750ce5fe8a5be933c5791422732295ce1b7"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/M4SectionAdapter.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "c11dc7136c86aa116d5d24ca69b342af0df333c00855d5f65dc8fd4c6d96f1a0"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/SectionDesignAdvisorService.cs",
+      "action": "modified",
+      "before_sha256": "2fe2644a2ebfe1c83688f1d8dfd0251a4a57b97d398ae8d5f1d81f35380b279e",
+      "after_sha256": "9647b8671052d3b1c8ebbd4b96b5d860da4ca269bbe18b13685df0fe4518a41c"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/SolidWorksMaterialLibraryService.cs",
+      "action": "modified",
+      "before_sha256": "a2e28de5865a37993ac7d26278fe3fc9c57347efb277970955ae88ef55070981",
+      "after_sha256": "61b38ab7b9ee5e45863f758b6ccf6ec54e49388014f1feb5551a06156ce65245"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/VehicleMaterialCatalogService.cs",
+      "action": "modified",
+      "before_sha256": "61125dda1b2638bf816805ad4dc82e569af0a432f13357d6bdad51fe98cb9301",
+      "after_sha256": "90ae53c45647918106bb84f1d8a6dd7b4a30f1ee9c440bc7bcb7bdea01272c08"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Design/VehiclePreviewGeometryBuilder.cs",
+      "action": "modified",
+      "before_sha256": "f546865bbd9b053dc11ecedf0c8314ee46604a3991ea4f1356f27a16902d5a8d",
+      "after_sha256": "7badf894f0ff28a185bb7ff18ead8923a76adcea0c6cb8454cc91fe97d9d1866"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/ILlmService.cs",
+      "action": "modified",
+      "before_sha256": "886ea6301a1f9d21547a16177d26c8e90d33bb246b54ff14f551177c434b24b5",
+      "after_sha256": "7a294040ccb6743918c1401ce756f69a99ca0b9ca8e955124e3437c247171594"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/LlmService.LocalKnowledge.cs",
+      "action": "modified",
+      "before_sha256": "346eefc82c9a6c50ed565eaa407417b7d2011d140e5816e77d399e617aba2756",
+      "after_sha256": "8a709aebce2bf5f21b1b1b188799d538ad4bcb61b57fb2d18568f79da8dbb189"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/LocalSecretStore.cs",
+      "action": "modified",
+      "before_sha256": "267593ca2b3fc6bdc26e62b96728629ab16cf1119984f7cccbffd6081b5fe31a",
+      "after_sha256": "66b367ab3a116aae20152555d94bd3647a7f170e89984f34e8bece4a268c0a99"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Project/DesignProjectStoreService.cs",
+      "action": "modified",
+      "before_sha256": "18558ab8a35a2a85e3c16ab84f736afbdd937a79277bdfdc1f5f65b032d04de9",
+      "after_sha256": "ddc6b5c29c2de993c7cc57bd6bcb46692e03efc0ee2da2a8c102fb659392beda"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Project/DesignReleaseGateService.cs",
+      "action": "modified",
+      "before_sha256": "77d18e393061924b0241dfa81c8f2de309544e735442bd9fa50929f91ca15617",
+      "after_sha256": "fe396bf4228a75b2b2bc0c41003f54ce90eba87795d2d2e21289209795454363"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Project/DesignReportWordExporter.Diagrams.cs",
+      "action": "modified",
+      "before_sha256": "728e16c380eaee9b85efd97c2fb616b63b2c1134bf5641e80799e88fc64b9bbf",
+      "after_sha256": "5eed64cd5a1bf363f04b939357633794b1263fb87768e241d40e0c503e9a2218"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Project/DesignReportWordExporter.OmmlAndBookmarks.cs",
+      "action": "modified",
+      "before_sha256": "d634e5aa1cdc6a2f1eafa6ebb253c4a3a89c79a15c6208880cb65e28f10244f1",
+      "after_sha256": "18ef1a10c2706cc647ec8c23d25df26d284ffd659c0847d48ac1012149f2d4fe"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Project/DesignReportWordExporter.cs",
+      "action": "modified",
+      "before_sha256": "dd6f89be5972e2ab0aa10e0cfbc7e4d7350e033b787554a0a2da5ec678f5ca67",
+      "after_sha256": "5cb5ab861c034e02b781aeb41c0c58e8b5b04e460b1d1715a0b5c8b60a66d676"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/ResearchScope.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "fbfa820492d10674a0d7b1f234580bf0b9d05462eadbaedc91c6fd8b0a8b54a5"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Simulation/AnsysInstallationDetector.cs",
+      "action": "modified",
+      "before_sha256": "f6864eb3aa28d0317c711ac35ed034ca642df107141410374d8397a55e02acc5",
+      "after_sha256": "4551fae2bd18e618a28e1b2c383d975f6a4ff26c7d5d8fd1ec8d3edbc6317c26"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/Simulation/FiveDomainApdlVerificationService.cs",
+      "action": "modified",
+      "before_sha256": "f6a2f12ad5ed43eeaffa6bf895cfa487c4ef495750efa59ed09a62dfa111fa32",
+      "after_sha256": "ed274b7137ea639adab432a83f306848052a8acdcaa8edfb48fda9124dc3614e"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/SolidWorksService.Materials.cs",
+      "action": "modified",
+      "before_sha256": "d37bc166fead9e243a7b7a2ec681056780f39605ee035bf888494a3df05655ec",
+      "after_sha256": "fcec7b793d504046e905633d437673138710d9253a8766baa4892ef443f8909b"
+    },
+    {
+      "path": "LlmWpfPrototype/Services/WorkspacePathResolver.cs",
+      "action": "modified",
+      "before_sha256": "c1c42b103227c812e0be950e83bf0b0f1273b7c5c089e5b917299edf8f6e681e",
+      "after_sha256": "450307933c183c247e75fdc4aa2ff4a1a60dcb547f1078ef2676ed01414e41b6"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/L4WorkbenchViewModel.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "4c4e4d8d533dfc06ee3ca5f8dc110ea03d438b44db59918dab51f72c25b6d60b"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.ChatOrchestration.cs",
+      "action": "modified",
+      "before_sha256": "ed51380c6a4a3841e12ffba12634b3b645bd4bb82cdf65cc948c7590ae4f4392",
+      "after_sha256": "07bef183781e2f786d4cac7e57b37cb5299f254fb54b2d2e4811c385cedd5abf"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.CrossSection.cs",
+      "action": "modified",
+      "before_sha256": "b4b02c6d7e88f328d72c90309e850bf755f3222c96941a3f2fbc76693f8066f1",
+      "after_sha256": "e950dd83ecad257635f47db1a874ac7066913d9169572ba0bb6998f6ecc2f838"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.DatabaseCenter.cs",
+      "action": "modified",
+      "before_sha256": "91caa646128785d52f1d3b67e18baf465e31cb8c0d4d92ae7e266c7513bff262",
+      "after_sha256": "7038097741a2ce020bea4e5cca5a3c113c0998e8e3c1844b913e04e529af8b1f"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.DesignCanvas.cs",
+      "action": "modified",
+      "before_sha256": "0e3f3426d689b449277a941a52af3ea44eaa8a64987b32a8eb5769f4b169c193",
+      "after_sha256": "8e4b698881524c7e42a7edeaf354185fe84254873da33cd25f1fc19556ff1108"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.L4.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "1aed7676f1c0cbb81f2bbd9f89839508b4167e7439ddfc7b05ae9530813711dd"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.Projects.cs",
+      "action": "modified",
+      "before_sha256": "3a8da132ff0089a93b8b15177fcbcdb2cc84e57ffc8208b6856cc964e67a5eb8",
+      "after_sha256": "ca823674806ab39babce6476adb3b29dc78818b4acefa59b58fc53fc9bdb5ead"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.ReleaseDelivery.cs",
+      "action": "modified",
+      "before_sha256": "04f9ad3705e846a80fe525d2bd4f1f1e22606e30ff3eccb299171be491b79411",
+      "after_sha256": "0a8be92bf6f31907f69f4ceb3f8c9937cdd9d9d3fd16154d31d4d73e619ef596"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.SectionConversation.cs",
+      "action": "modified",
+      "before_sha256": "6e00487612eedf57825cf7a538dd8f5e0027bff143773d001ed1c0cac9d610fa",
+      "after_sha256": "8b10745934e59a7927ffc8493f205bf5cc6035f812ed362903f14a2ff28131cb"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.SectionFeedback.cs",
+      "action": "modified",
+      "before_sha256": "2787a0c3e4b8facbb7baf46396c096ddb77519b35126e8e81304841d965ec316",
+      "after_sha256": "99cbd2785c611050cf6893d9db0c7e7de28d439ce5b3b2a953bf3ee810a3ae62"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.Simulation.cs",
+      "action": "modified",
+      "before_sha256": "79cfd7dc0d748b122167cc12cb90ee78e4de77706188f4bd2cde87a21d30137e",
+      "after_sha256": "cf867e23b2a784cd7bb011a8a39ec9028a73606e065133c1ec9e1d67fe5568d8"
+    },
+    {
+      "path": "LlmWpfPrototype/ViewModels/MainViewModel.cs",
+      "action": "modified",
+      "before_sha256": "69081a4a4485da9adae8a1fc5b178033adeb67f418ab820450c1db7cd6895e12",
+      "after_sha256": "ba7143bf7a3c36b5c9e949c3e7ed80bf402dc852f13780da601ef342cf93c3c0"
+    },
+    {
+      "path": "LlmWpfPrototype/Views/L4Workbench.xaml",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "85cb643658e07efaa6be5af7aa37686677a1553c81bcbf5ec020b15048922a2f"
+    },
+    {
+      "path": "LlmWpfPrototype/Views/L4Workbench.xaml.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "8daa8ff33fa1ad5aeee817352bd7ac17c34433c0ff6e05607b33692dd702b01d"
+    },
+    {
+      "path": "Tests/PairedV3Checks/Check.cs",
+      "action": "modified",
+      "before_sha256": "0a9c2da2ffc1d7ec3f2eb06bd3d9f2cfa9d9582dd6276eb112d011dbc8391651",
+      "after_sha256": "28f8b96caa89a27399f68f9645c43af9b30ef95b8e69041ed3f7b284c6d5ff13"
+    },
+    {
+      "path": "Tests/PairedV3Checks/PairedV3Checks.csproj",
+      "action": "modified",
+      "before_sha256": "7e1b2933a626f9e7cb1bc9bf01857a7b1d76f6ac6de180c441b1efb29167a8ac",
+      "after_sha256": "31341f5749b252cf05b22075232503637fae2107f999d9e0356b3b964260ed44"
+    },
+    {
+      "path": "Tests/PairedV3Checks/Wave4BDesignCanvasChecks.cs",
+      "action": "modified",
+      "before_sha256": "c450f3f5bb6d7a9d6f9ff45171037822486ef72730d2a7a4cad2ec3e2e7ada2a",
+      "after_sha256": "89b8b7dcbc46745286a963cc9aadf232a9ea7ee753659ba2af55405625543c62"
+    },
+    {
+      "path": "Tests/PairedV3Checks/Wave4D1Checks.cs",
+      "action": "modified",
+      "before_sha256": "68d7580d90f688fbf2a83b55bdff448ebd53b19dc22ab1e67acda379a55a2409",
+      "after_sha256": "5b1cf855e0a4cebef37da41c7f23abc100117ee19b88e56246c527feac0ff7c9"
+    },
+    {
+      "path": "Tests/RagEntryChecks/M4FacadeChecks.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "bc2883c34571384dc6fe3a7d82d11f8eaa45d79f813136ec410b2242273ba3d2"
+    },
+    {
+      "path": "Tests/RagEntryChecks/M4RenderChecks.cs",
+      "action": "added",
+      "before_sha256": null,
+      "after_sha256": "d8c34356c212e50b8d430021f34eba73665e22021768666b2cad2ef9b508bc9b"
+    },
+    {
+      "path": "Tests/RagEntryChecks/Program.cs",
+      "action": "modified",
+      "before_sha256": "7e0eceb9a1b533f60533f87a16cf7661fc5807e9f306141e1010e9d94143d8ef",
+      "after_sha256": "6434ac3780674fdd0f004fd366dad943b96c8ac676a38837fd742c9452a58db9"
+    },
+    {
+      "path": "Tests/RagEntryChecks/RagEntryChecks.csproj",
+      "action": "modified",
+      "before_sha256": "ad6ab0d249b3d4b79ec155b275979fd5b6c167754819b46196e6501c62fa330f",
+      "after_sha256": "44f6d85678bc7af0f0d4dc7cf17f595309c0f6e9462c4be01f88bcf24f5652e0"
+    },
+    {
+      "path": "Tests/UpperChordTransactionChecks/Program.cs",
+      "action": "modified",
+      "before_sha256": "ae8b31182c1334597fccbb3220a594628ce7ef378ef7eefeff3fca37ada600b1",
+      "after_sha256": "6aafd81266c24f28a5fd690630f16996a8b4b854249cd76bec37d7702e0d4929"
+    },
+    {
+      "path": "Tests/UpperChordTransactionChecks/UpperChordTransactionChecks.csproj",
+      "action": "modified",
+      "before_sha256": "af86eac7911e00b76160d40873a226be1fb48305cfa43ba63d148128ce35d398",
+      "after_sha256": "9fdf50fc6518862cc380c61c03f64f7f459dd3056dec4eb261368b4f2536b087"
+    },
+    {
+      "path": "ThesisExperiments/Ch4_CadSubmodelAndAgent/BonusAuditRunner/BonusAuditRunner.csproj",
+      "action": "modified",
+      "before_sha256": "94dfeb6da2ed380e57d9b6f473690e8886b85ac65a73d1defd882da531bf8410",
+      "after_sha256": "8b285ced4dcef801911cce07757f0d61a706162298f65c058b50f5174f6dbac7"
+    }
+  ]
+}

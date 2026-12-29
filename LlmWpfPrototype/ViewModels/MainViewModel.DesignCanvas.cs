@@ -25,10 +25,10 @@ public sealed partial class MainViewModel
     private bool _draftPrepared;
     private string _draftMessage = "";
     public string CsDraftMessage { get => _draftMessage; private set => SetProperty(ref _draftMessage, value); }
-    public bool CsCanUseNativeTemplate => !CsEstimatedReference && !CsNeedsProfile && !CsFrozenLayout.IsConcept;
-    public string CsReportScope => CsFrozenLayout.IsConcept
+    public bool CsCanUseNativeTemplate => !CsEstimatedReference && !CsNeedsProfile && CsFrozenLayout.IsMotherTemplate;
+    public string CsReportScope => CsFrozenLayout.CustomAngleMode
         ? "概念静力方案未写入母型项目。仅可查看已存项目记录，不能将其作为当前构型的验收依据。"
-        : CsNeedsProfile ? "图纸轮廓独立审查，未写入母型项目。"
+        : CsRoutesToL4 ? "请在 L4 中导出当前方案。独立校核结果未写入母型项目。"
         : "报告记录已保存的项目状态。当前草稿须单独核验，导出不代表整车验证或工程放行。";
     private string _lastSectionMaterial = "";
     private IReadOnlyList<CanvasKnowledgeRow> _csKnowledgeRows = [];
@@ -142,14 +142,16 @@ public sealed partial class MainViewModel
     public string CsMaterialSummary => $"桁架 {SelectedTrussMaterialCode} · 走道板 {SelectedPlateMaterialCode} · 中跨板厚 {CsWalkwayThickness:0.#} mm";
     public VehiclePreviewMaterials CsPreviewMaterials => new(SelectedTrussMaterialCode, SelectedPortalMaterialCode,
         SelectedGuardrailMaterialCode, SelectedPlateMaterialCode);
-    public string CsPreview3DBadge => ShowsConceptGeometry
+    public string CsPreview3DBadge => CsFrozenLayout.NeedsL4
+        ? $"腹杆示意 · {CsBraceShortName} · 按 L4 生成的装配清单核验"
+        : ShowsConceptGeometry
         ? $"概念三维简模 · {CsArmAngleDeg:0.##}° · {CsBraceShortName}（仅方案预览与概念静力复核）"
         : "初始三维简模（方案预览）· 正式装配见 Step ③";
     public string CsPreviewParameters => CsPreviewGeometry is { } g
         ? $"中跨 {g.Car.N1} 节 · 斜臂 {g.Car.N2} 节    /    {g.ArmAngleDeg:0.##}° · {CsBraceShortName}    /    轨距 {g.Car.RailGaugeMm:0.#} mm    /    主弦 {CsChordB:0.#} × {CsChordH:0.#} mm"
         : string.Empty;
     public string CsPreviewMetrics => CsPreviewGeometry is { } g
-        ? $"{(g.IsConcept ? "示意" : "")}净距 {g.Clearance.SignedMm:+0.0;-0.0;0.0} mm · ΔH {g.DeltaHMm:+0.0;-0.0;0.0} mm"
+        ? $"{(g.IsSchematic ? "示意" : "")}净距 {g.Clearance.SignedMm:+0.0;-0.0;0.0} mm · ΔH {g.DeltaHMm:+0.0;-0.0;0.0} mm"
         : string.Empty;
     public string CsPreviewHint
     {
@@ -159,7 +161,7 @@ public sealed partial class MainViewModel
             if (CsPreviewMaterials != new VehiclePreviewMaterials(state.TrussMaterialCode,
                 state.PortalMaterialCode, state.GuardrailMaterialCode, state.EffectivePlateMaterialCode))
                 return "材料草稿预览 · 点击“应用四部位”后生效";
-            if (CsPreviewGeometry is { IsConcept: true } g &&
+            if (CsPreviewGeometry is { IsSchematic: true } g &&
                 g.Clearance.SignedMm < (ReadDimension(CsMinGapText) ?? CrossSectionEnvelopeService.DefaultMinCollisionClearanceMm))
                 return g.Interferes ? "车桥包络干涉 · 切到 2D 查看红点" : $"低于 {CsMinGapText} mm 净距要求 · 请调整构型";
             return "按住左键旋转  ·  滚轮缩放";
@@ -187,19 +189,19 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CsFaultLayerFgHex));
     }
 
-    public string CsEvidenceScope => CsNeedsProfile ? "图纸断面独立初筛 · 只用于轮廓与挂轨复核，不套用母型实算与原生重建。" : CsFrozenLayout.IsConcept
+    public string CsEvidenceScope => CsRoutesToL4 ? "L4 独立断面校核 · " + CsL4SupportText : CsFrozenLayout.CustomAngleMode
         ? "概念静力方案 · 示意净距仅供初筛，暂未进入原生三维复核域。"
         : "标准母型包络初筛 · 实际登临、结构强度与装配仍须独立核验。";
     private static string SectionStatusForDisplay(string status) => status switch
     {
-        CrossSectionLayout.CadBlock => "当前方案仅支持概念静力复核。请恢复母型默认 32° 和标准斜腹杆，再进行原生三维重建。",
+        CrossSectionLayout.CadBlock => "连续自定义倾角仅支持概念静力复核。请恢复锁定倾角后核验当前腹杆。",
         Wave3BClosedLoopGovernance.ApdlConceptVerifiedPendingCad => "有限元计算已完成，待三维装配回读。",
         Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified => "三维装配已回读，映射后已完成有限元复核。",
         _ => status.Replace("APDL_CONCEPT", "概念静力方案", StringComparison.Ordinal)
                    .Replace("cad_verified_domain", "原生三维复核域", StringComparison.Ordinal)
     };
     public string CsApdlStatusDisplay => !IsExpertReviewMode && !IsCrossSectionBusy && _lastCrossSectionApdl is { Succeeded: true } r
-        ? (SectionApdlRunner is null ? "" : "离线演示 · ") + (CsFrozenLayout.IsConcept ? "概念静力 · " : "") +
+        ? (SectionApdlRunner is null ? "" : "离线演示 · ") + (CsFrozenLayout.CustomAngleMode ? "概念静力 · " : "") +
             (r.OverallPass ? "通过本轮初筛，仍需工程复核" : "初筛未通过，详见对话中的诊断") + $" · 悬挂质量 {r.MassTotKg:0.#} kg"
         : SectionStatusForDisplay(CsApdlStatusText);
     public string CsCadStatusDisplay => SectionStatusForDisplay(CsCadStatusText);
@@ -209,10 +211,10 @@ public sealed partial class MainViewModel
     public string CsLoadCaseSummary => !IsExpertReviewMode
         ? _lastCrossSectionApdl is { Succeeded: true } result
             ? $"主应力 {result.Lc2SmainMpa:0.#} MPa  ·  悬臂挠度 {Math.Abs(result.Lc5UyTipMm):0.##} mm（限值 {result.LimCantMm:0.##} mm）"
-            : CsFrozenLayout.IsConcept ? "仅核对概念静力包络" : "待核对强度、挠度、模态与疲劳"
+            : CsFrozenLayout.CustomAngleMode ? "仅核对概念静力包络" : "待核对强度、挠度、模态与疲劳"
         : _lastCrossSectionApdl is { Succeeded: true } r
         ? $"满载强度 (LC2) {r.Lc2SmainMpa:0.0} MPa  ·  极限偏载挠度 (LC5) {r.Lc5UyTipMm:0.00} / {r.LimCantMm:0.00} mm\n" +
-            (CsFrozenLayout.IsConcept ? "仅静力包络，模态与疲劳寿命系数 (nf_K4) 未计算" : $"一阶频率 {r.FMode1Hz:0.00} Hz  ·  疲劳寿命系数 (nf_K4) {r.NfK4:0.00}")
+            (CsFrozenLayout.CustomAngleMode ? "仅静力包络，模态与疲劳寿命系数 (nf_K4) 未计算" : $"一阶频率 {r.FMode1Hz:0.00} Hz  ·  疲劳寿命系数 (nf_K4) {r.NfK4:0.00}")
         : "满载强度 (LC2)、极限偏载挠度 (LC5)、模态与疲劳寿命系数 (nf_K4) 均待核验";
     public AsyncRelayCommand ToggleDesignCanvasCommand { get; private set; } = null!;
     public AsyncRelayCommand<string> ShowDesignStepCommand { get; private set; } = null!;
@@ -400,6 +402,9 @@ public sealed partial class MainViewModel
             }
             if (name is nameof(CsChordB) or nameof(CsChordH)) OnPropertyChanged(nameof(CsPreviewParameters));
             if (name == nameof(CsMinGapText)) OnPropertyChanged(nameof(CsPreviewHint));
+            if (name is nameof(CsFrozenLayout) or nameof(CsNeedsProfile) or nameof(ActiveProjectMaterialSummary)
+                or nameof(CsMaterialSummary) or nameof(CsEstimatedReference))
+                _ = RefreshSectionSupportAsync();
             if (name is nameof(CsFrozenLayout) or nameof(CsNeedsProfile))
             {
                 OnPropertyChanged(nameof(CsConceptPreviewBadgeText));

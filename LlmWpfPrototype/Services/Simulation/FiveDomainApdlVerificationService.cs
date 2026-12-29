@@ -2078,7 +2078,7 @@ public static class FiveDomainApdlVerificationService
         }
 
         return new PostSolveDiagnosisResult(
-            $"各结构域应力分布均衡（{diagTrussMat.Code} 最大应力利用率 LC2 η={lc2S / activeAllowB * 100.0:0.0}%，悬臂挠度余量 {deflMarginPct:0.0}%，6 级风侧摆 {lc2Uz:0.00} mm），已处于当前约束条件下的 Pareto 高效前沿，可直接用于三维改模或定型发布交付包。",
+            $"各结构域应力分布均衡（{diagTrussMat.Code} 最大应力利用率 LC2 η={lc2S / activeAllowB * 100.0:0.0}%，悬臂挠度余量 {deflMarginPct:0.0}%，6 级风侧摆 {lc2Uz:0.00} mm），可作为三维改模候选，仍需逐项复核。{ResearchScope.Notice}",
             null, null, null);
     }
 

@@ -1,0 +1,22 @@
+{
+  "schema": "M2-IMAGE-REVIEW-1",
+  "kind": "3d",
+  "engineering_release": false,
+  "image": {
+    "name": "C02_DEEP_TWIN_OBS_38M_iso.png",
+    "sha256": "5f35f9d867de135b5b76ce2a8e9d352a53df77e1d498a76a4010cf5fe8953a34",
+    "format": "PNG",
+    "width_px": 2400,
+    "height_px": 1400,
+    "bytes": 92614
+  },
+  "offline_check": {
+    "decoded": true,
+    "issues": [],
+    "channel_stddev_max": 48.1729,
+    "status": "PASS",
+    "scope": "image_readability_only"
+  },
+  "engineering_verdict": "NOT_ASSESSED",
+  "live_vlm": null
+}

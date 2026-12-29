@@ -1,0 +1,565 @@
+{
+  "archive_bytes": 5913772032,
+  "archive_files": 20,
+  "cad_basis": "Private worker serial gate through stopped event, including rejected attempts",
+  "engineering_release": false,
+  "intervals": [
+    {
+      "end_utc": "2026-12-29T03:57:48.945+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "49646dae5a55823a30c43a6e7bf5f1c0148b53237871ecc180d0fa6e54e8be48",
+        "contacts.json": "ab0ebf2f4e812905413501e339a32b628e87482b04a46fc6eed5f6829cd17a34",
+        "cut.json": "4acf4141bc69e333c1284214a12935bf0a70e5059c2379831c874028b9405868",
+        "index.json": "e152d21ded709319de758ecba3d6330c4f25cbc6a06679fb3538081433a95f61",
+        "occt.json": "1e0fbb0016a54a8e361035f53d61cda0865fe4e9edf25153c54409e5cc4c5e4e",
+        "parts.json": "6a20ac1b7dd47f77e3aa59912938091d981ea51268ed0b9498359159823c9e08",
+        "walk.json": "66f019ab5a670bd2597266a5cd2279d3ab193074c0f7ea143fe6c4497820fb98"
+      },
+      "id": "fish",
+      "operation": "STEP and contacts",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_6a20ac1b7dd4",
+      "start_utc": "2026-12-29T03:54:20.349+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T04:01:38.947+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "8b7bcd83490bfc2f71fd5fb2cf9236556c81622dec6be2333a1302330e50dd54",
+        "contacts.json": "f3f9bf538986845386bcd0ce2c49e9099124383e53481569d3c105e8d44fa304",
+        "cut.json": "e64205c490e14df788babcecd08b6b0ed96329c551ba2e229b4df38be4f7f0f5",
+        "index.json": "bc7cf0f1a3b0b0b3573f09c6bf75d0888b38166fe3d736b00a290ba19fa48e12",
+        "occt.json": "13231b8c63412c15114c039fa2cc0ffbde390f3e403c133e21c120e7a42d7796",
+        "parts.json": "a3f99f71747bad4c8bedc278344aebacc6a19ac06a2b4c8a682200610cf565b6",
+        "walk.json": "8de7f9435b0df6beb635951301c57e828fa90b43a7e9576c8a2c5a2132e37679"
+      },
+      "id": "custom",
+      "operation": "STEP and contacts",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_a3f99f71747b",
+      "start_utc": "2026-12-29T03:59:18.072+00:00"
+    },
+    {
+      "archive_bytes": 1324220416,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T04:09:51.618+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish",
+      "operation": "native",
+      "output_utc": "2026-12-29T04:07:26.404+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_a7ea6204f390",
+      "pending": 0,
+      "receipt_sha256": "bf0b0f107f281253b0d5ee3c55e9a5161c1921efeec89785c015810cf927c512",
+      "start_utc": "2026-12-29T04:02:08.276+00:00"
+    },
+    {
+      "archive_bytes": 1265631232,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T04:17:37.960+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom",
+      "operation": "native",
+      "output_utc": "2026-12-29T04:15:16.804+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_ef1f695f7e18",
+      "pending": 0,
+      "receipt_sha256": "d62903ca2b4e4c8737151f3078ede454e2a2660325999ba379b4021eeec2cdc2",
+      "start_utc": "2026-12-29T04:10:05.132+00:00"
+    },
+    {
+      "archive_bytes": 1452277760,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T04:26:26.380+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish",
+      "operation": "paired",
+      "output_utc": "2026-12-29T04:24:12.365+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_2abcd6d12e4d",
+      "pending": 0,
+      "receipt_sha256": "fa59c7ee0c0e0a956a74cdbad53f0b2e3e86c017b76ab67df36686c8ab294d53",
+      "start_utc": "2026-12-29T04:18:17.169+00:00"
+    },
+    {
+      "archive_bytes": 1388249088,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T04:34:12.019+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom",
+      "operation": "cubic_rejected",
+      "output_utc": "2026-12-29T04:32:15.261+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_639614a1f98f",
+      "pending": 0,
+      "receipt_sha256": "abc4ffc9da5a7efc75146dc95de80821f6774fed935342148e78130a5175c4ed",
+      "start_utc": "2026-12-29T04:26:38.493+00:00"
+    },
+    {
+      "archive_bytes": 248119296,
+      "archive_files": 2,
+      "end_utc": "2026-12-29T04:40:59.547+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish",
+      "operation": "integrated",
+      "output_utc": "2026-12-29T04:39:28.376+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_84590c93baa9",
+      "pending": 0,
+      "receipt_sha256": "1cfee37efe01e396046f13c404c72723f99d063766cecceb7a1caea03c05789f",
+      "start_utc": "2026-12-29T04:34:42.373+00:00"
+    },
+    {
+      "archive_bytes": 235274240,
+      "archive_files": 2,
+      "end_utc": "2026-12-29T04:47:08.126+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom",
+      "operation": "integrated",
+      "output_utc": "2026-12-29T04:45:47.449+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_ed454e70f730",
+      "pending": 0,
+      "receipt_sha256": "3b6e553dba4c4ccf238f307512b38fd7cb91e2b8d0cddb825b0eda78b09202cd",
+      "start_utc": "2026-12-29T04:41:11.974+00:00"
+    },
+    {
+      "completed": false,
+      "end_utc": "2026-12-29T04:48:20.758+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [
+        "'str' object has no attribute 'value'"
+      ],
+      "id": "smoke",
+      "operation": "build",
+      "parent_pid": 26000,
+      "pending": 0,
+      "pid": 50604,
+      "start_utc": "2026-12-29T04:47:45.936+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T04:49:11.800+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "smoke",
+      "operation": "build",
+      "parent_pid": 40756,
+      "pending": 0,
+      "pid": 9940,
+      "start_utc": "2026-12-29T04:48:27.103+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T04:50:14.125+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "control",
+      "operation": "build",
+      "parent_pid": 15424,
+      "pending": 0,
+      "pid": 27948,
+      "start_utc": "2026-12-29T04:49:37.811+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T04:50:59.073+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "compound",
+      "operation": "build",
+      "parent_pid": 20024,
+      "pending": 0,
+      "pid": 7264,
+      "start_utc": "2026-12-29T04:50:29.764+00:00"
+    },
+    {
+      "completed": false,
+      "end_utc": "2026-12-29T04:51:51.629+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [
+        "Pose rejected P00470, read=(0.0, -0.5000000000000168, 0.866025403784429, 0.0, -0.866025403784429, -0.5000000000000168, 1.0, 0.0, 0.0, -17.5155, 1.3239999999999998, 0.5699999999999998, 1.0, 0.0, 0.0, 0.0), target=[0.0, -0.5, 0.8660254037844, 0.0, -0.8660254037844, -0.5, 1.0, 0.0, 0.0, -17.5765, 1.324, 0.57, 1.0, 0.0, 0.0, 0.0], rotation=2.90878432451791e-14, translation=60.99999999999994 mm, fixed=False"
+      ],
+      "id": "fish",
+      "operation": "pilot",
+      "parent_pid": 35652,
+      "pending": 0,
+      "pid": 8164,
+      "start_utc": "2026-12-29T04:51:05.506+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T04:52:44.137+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "pilot",
+      "parent_pid": 15740,
+      "pending": 0,
+      "pid": 51988,
+      "start_utc": "2026-12-29T04:52:01.447+00:00"
+    },
+    {
+      "completed": false,
+      "end_utc": "2026-12-29T05:19:48.259+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [
+        "'装配体9'"
+      ],
+      "id": "fish",
+      "operation": "build",
+      "parent_pid": 2456,
+      "pending": 0,
+      "pid": 17132,
+      "start_utc": "2026-12-29T04:53:58.367+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T05:22:00.749+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "smoke",
+      "operation": "regen",
+      "parent_pid": 35020,
+      "pending": 0,
+      "pid": 33960,
+      "start_utc": "2026-12-29T05:19:55.420+00:00"
+    },
+    {
+      "completed": false,
+      "end_utc": "2026-12-29T05:36:45.439+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [
+        "Pose rejected P02456, read=(1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, -18.74, 3.85, -0.295, 1.0, 0.0, 0.0, 0.0), target=[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, -18.74, 3.85, -0.295, 1.0, 0.0, 0.0, 0.0], rotation=0.0, translation=0.0 mm, fixed=False"
+      ],
+      "id": "fish",
+      "operation": "build",
+      "parent_pid": 44688,
+      "pending": 0,
+      "pid": 41732,
+      "start_utc": "2026-12-29T05:22:09.576+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T05:42:04.760+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "build",
+      "parent_pid": 37484,
+      "pending": 0,
+      "pid": 33448,
+      "start_utc": "2026-12-29T05:37:24.793+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T05:43:19.230+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "step",
+      "parent_pid": 15096,
+      "pending": 0,
+      "pid": 12736,
+      "start_utc": "2026-12-29T05:42:13.000+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": false,
+      "end_utc": "2026-12-29T05:45:16.619+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "views",
+      "parent_pid": 34932,
+      "pending": 0,
+      "pid": 46448,
+      "start_utc": "2026-12-29T05:43:26.066+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T05:48:46.818+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "views",
+      "parent_pid": 47336,
+      "pending": 0,
+      "pid": 28320,
+      "start_utc": "2026-12-29T05:46:45.099+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T06:40:27.706+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "custom",
+      "operation": "build",
+      "parent_pid": 14260,
+      "pending": 0,
+      "pid": 41396,
+      "start_utc": "2026-12-29T05:50:22.588+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T06:42:09.090+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "custom",
+      "operation": "step",
+      "parent_pid": 23936,
+      "pending": 0,
+      "pid": 50280,
+      "start_utc": "2026-12-29T06:40:50.946+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": false,
+      "end_utc": "2026-12-29T06:44:57.798+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "custom",
+      "operation": "views",
+      "parent_pid": 36772,
+      "pending": 0,
+      "pid": 38924,
+      "start_utc": "2026-12-29T06:42:24.507+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T06:47:49.295+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "custom",
+      "operation": "views",
+      "parent_pid": 20092,
+      "pending": 0,
+      "pid": 33988,
+      "start_utc": "2026-12-29T06:45:22.848+00:00"
+    }
+  ],
+  "logs": {
+    "compound": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\COMPOUND_CAP_6ea189adf58c\\events.jsonl",
+      "sha256": "e33dbd9db5921e6160ef682b8a7abbc8e8ea3e3e7b6d6460397a74d5c51ccdfb"
+    },
+    "control": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\INTERFERENCE_CONTROL_9727d1120820\\events.jsonl",
+      "sha256": "97c3e91408e9b98590c250a7efb1996af13af5f3866978dc7970daf0d545d74c"
+    },
+    "custom": {
+      "external_observations": {
+        "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\diagnostics\\external_observations.json",
+        "record": {
+          "engineering_release": false,
+          "instances": [
+            {
+              "created_utc": "2026-12-29T05:50:22.672+00:00",
+              "owned": true,
+              "parent": 14260,
+              "pid": 41396,
+              "threads": 77
+            },
+            {
+              "created_utc": "2026-12-29T06:29:22.506+00:00",
+              "owned": false,
+              "parent": 15056,
+              "pid": 40664,
+              "threads": 49
+            },
+            {
+              "created_utc": "2026-12-29T06:30:25.839+00:00",
+              "owned": false,
+              "parent": 40232,
+              "pid": 9384,
+              "threads": 13
+            }
+          ],
+          "method": "Transcribed from read-only Win32_Process and Get-Process snapshots, times rounded to the tool response second. No external COM attachment.",
+          "observed_utc": "2026-12-29T06:30:38+00:00",
+          "private_worker_pid": 14260,
+          "title_match": {
+            "BridgeScene": false,
+            "C02": false,
+            "M1": true,
+            "observed_utc": "2026-12-29T06:32:59+00:00",
+            "pid": 40664
+          }
+        },
+        "sha256": "9cd9a978273bfabc06e15ccc07fbd196798c04a780af1f11ae91008b7731d86b"
+      },
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\events.jsonl",
+      "process_observations": [
+        {
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\diagnostics\\exit_observation_41396.json",
+          "record": {
+            "after": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "before": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              },
+              {
+                "active": true,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 41396,
+                "ppid": 14260,
+                "signaled": false,
+                "threads": 73
+              },
+              {
+                "active": true,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 40664,
+                "ppid": 15056,
+                "signaled": false,
+                "threads": 71
+              }
+            ],
+            "begin": 1798525996.6520822,
+            "end": 1798526427.6879463,
+            "engineering_release": false,
+            "exit_signaled": true,
+            "observer_pid": 32624,
+            "owned_pid": 41396,
+            "worker_pid": 14260
+          },
+          "sha256": "26c47ad4ae864c0e06fa4164d85eb2ccd6419f68e9dfca3f25b0fcaebd3def20"
+        },
+        {
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\diagnostics\\process_1798525898030901600.json",
+          "record": {
+            "engineering_release": false,
+            "latest_event": "assembly_save",
+            "observation": "Additional SolidWorks process observations during C02, outside the private worker",
+            "observer_pid": 36804,
+            "owned_pid": 41396,
+            "state": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              },
+              {
+                "active": true,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 41396,
+                "ppid": 14260,
+                "signaled": false,
+                "threads": 77
+              },
+              {
+                "active": true,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 40664,
+                "ppid": 15056,
+                "signaled": false,
+                "threads": 69
+              }
+            ],
+            "unix_time": 1798525898.1028214,
+            "worker_pid": 14260
+          },
+          "sha256": "91656aa1d86b77e40a11af7303060583d038dbbfe1413067d88090439f302bc5"
+        },
+        {
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\diagnostics\\process_1798526253811766000.json",
+          "record": {
+            "engineering_release": false,
+            "latest_event": "leaf_readback",
+            "observation": "External processes have exited, private C02 readback in progress",
+            "observer_pid": 13504,
+            "owned_pid": 41396,
+            "state": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              },
+              {
+                "active": true,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 41396,
+                "ppid": 14260,
+                "signaled": false,
+                "threads": 75
+              }
+            ],
+            "unix_time": 1798526253.837281,
+            "worker_pid": 14260
+          },
+          "sha256": "47ca5a275ce68091a99aa21f60fceaf12471813d086f149982e1fa52a88e35d8"
+        }
+      ],
+      "rejected_views": [
+        {
+          "accepted": false,
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\\diagnostics\\rejected_tight_hatch_views.json",
+          "reason": "C02 tower top guard had just two pixels of headroom. A wider native field will preserve the upper edge.",
+          "sha256": "fbc91e1ae4a50b4c356586da21af308e179935d08037612cdc053ed6fe1fe792"
+        }
+      ],
+      "sha256": "c7d08f9fe45edea44d7a3fb92de3eec8d8233d6a04b637267c07498a8a4bc444"
+    },
+    "fish": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\M1_L3_FISHBELLY_35_4M_4eaab8181e78\\events.jsonl",
+      "process_observations": [],
+      "rejected_views": [
+        {
+          "accepted": false,
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\M1_L3_FISHBELLY_35_4M_4eaab8181e78\\diagnostics\\rejected_unprojected_views.json",
+          "reason": "ViewZoomTo2 used model instead of projected centres. 09 was blank. Captures superseded.",
+          "sha256": "ced54cadb2697a77aa9b16490e073b3c4fcef4d5d20be792137dae913ffe94df"
+        }
+      ],
+      "sha256": "e3c7dbeec0d5a82634f5953cc2fb56f4f59a68732b84ae935a8879c5b3b99f8c"
+    },
+    "smoke": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\SMOKE_3_71c61ebe6b90\\events.jsonl",
+      "sha256": "3f167aefa7a43cd657e4152835888516cd80d43732d68de0ffd35b38b80e3c9e"
+    }
+  },
+  "solver_basis": "File write times for STEP checks, solver input, solver output and archive receipt"
+}

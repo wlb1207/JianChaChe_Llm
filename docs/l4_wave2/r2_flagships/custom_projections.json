@@ -1,0 +1,130 @@
+{
+  "vehicle": "C02_DEEP_TWIN_OBS_38M",
+  "physics_sha256": "a23c6a238faa77046f2b37a659b45d55d2eb176754a5eb6a6b57e533edc1c0d8",
+  "studies": {
+    "native": {
+      "hz": [
+        0.6756072860903762,
+        1.949872614707316,
+        2.292407686948024
+      ],
+      "modal_mass_in_m2": [
+        1.0009715885509336,
+        1.0081929105656,
+        1.004571481600998
+      ],
+      "modal_stiffness_ratio": [
+        1.0108038321155313,
+        1.0125670050338427,
+        1.0121643253611303
+      ],
+      "rayleigh_hz": [
+        0.6789173214075261,
+        1.9540978458855627,
+        2.3010547208963357
+      ],
+      "nat18": {
+        "Z": {
+          "acc": 4.633783660015206,
+          "drive": 2.298,
+          "side": "left",
+          "mode": 3,
+          "hz": 2.292407686948024,
+          "damping_pct": 2.0
+        },
+        "Y": {
+          "acc": 0.33368246451886074,
+          "drive": 3.3,
+          "side": "right",
+          "mode": 5,
+          "hz": 5.194642079935569,
+          "damping_pct": 2.0
+        }
+      },
+      "nat36": {
+        "Z": {
+          "acc": 4.632944606735631,
+          "drive": 2.2977499999999997,
+          "side": "left",
+          "mode": 3,
+          "hz": 2.292407686948024,
+          "damping_pct": 2.0
+        },
+        "Y": {
+          "acc": 0.3357118084700822,
+          "drive": 3.3,
+          "side": "right",
+          "mode": 5,
+          "hz": 5.194642079935569,
+          "damping_pct": 2.0
+        }
+      },
+      "modal_sha256": "1db5ac829e0239ba891df3307bf3d37d261e8a19f8e25c4d2d9f4eba6dfc2e96",
+      "engineering_release": false
+    },
+    "integrated": {
+      "hz": [
+        0.676689008287753,
+        1.9562160127405952,
+        2.288106024546191
+      ],
+      "modal_mass_in_m2": [
+        1.0009550087558787,
+        1.0081961420368197,
+        1.0045988419451009
+      ],
+      "modal_stiffness_ratio": [
+        0.9999998265392763,
+        0.9999984827932771,
+        0.9999978870801625
+      ],
+      "rayleigh_hz": [
+        0.6763660589165059,
+        1.9482467680391788,
+        2.2828603715252203
+      ],
+      "nat18": {
+        "Z": {
+          "acc": 4.6395662688666235,
+          "drive": 2.29375,
+          "side": "left",
+          "mode": 3,
+          "hz": 2.288106024546191,
+          "damping_pct": 2.0
+        },
+        "Y": {
+          "acc": 0.33448729861312765,
+          "drive": 3.3,
+          "side": "right",
+          "mode": 5,
+          "hz": 5.1937444843565075,
+          "damping_pct": 2.0
+        }
+      },
+      "nat36": {
+        "Z": {
+          "acc": 4.63872420895703,
+          "drive": 2.2935,
+          "side": "left",
+          "mode": 3,
+          "hz": 2.288106024546191,
+          "damping_pct": 2.0
+        },
+        "Y": {
+          "acc": 0.3366116316676122,
+          "drive": 3.3,
+          "side": "right",
+          "mode": 5,
+          "hz": 5.1937444843565075,
+          "damping_pct": 2.0
+        }
+      },
+      "modal_sha256": "0eecb1d87032ac9a79ad16ae44f9f375044aef705522d283fdb58b65a197076d",
+      "engineering_release": false,
+      "linearized_smisc_peak_mpa": 144.47393798828125,
+      "section_force_peak_mpa": 144.47394910958246
+    }
+  },
+  "method": "Project unmodified native unit-mass RST modes onto the independent M2 DOFs. Use the original native frequencies for every FRF. Rayleigh values are diagnostics only.",
+  "engineering_release": false
+}

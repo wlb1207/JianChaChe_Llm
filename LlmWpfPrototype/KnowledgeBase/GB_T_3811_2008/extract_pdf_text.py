@@ -2,8 +2,8 @@ import pdfplumber
 from pathlib import Path
 
 # 你的真实路径（我已经帮你填好了）
-pdf_path = Path(r"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\KnowledgeBase\GB_T_3811_2008\3811-2008-gbt-e-300.pdf")
-out_path = Path(r"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\KnowledgeBase\GB_T_3811_2008\gb_t_3811_2008.txt")
+pdf_path = Path(__file__).resolve().with_name("3811-2008-gbt-e-300.pdf")
+out_path = Path(__file__).resolve().with_name("gb_t_3811_2008.txt")
 
 texts = []
 

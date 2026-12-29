@@ -21,8 +21,8 @@ public sealed record SolidWorksPartZoneClassification(
 /// </summary>
 public static class SolidWorksMaterialLibraryBuilder
 {
-    public const string SubFolderName = "_sanliu_materials";
-    public const string DatabaseFileName = "Sanliu_GB_Materials.sldmat";
+    public const string SubFolderName = "_bridge_materials";
+    public const string DatabaseFileName = "Bridge_GB_Materials.sldmat";
 
     public static string EnsureDatabaseFile(string workingModelFolder)
     {

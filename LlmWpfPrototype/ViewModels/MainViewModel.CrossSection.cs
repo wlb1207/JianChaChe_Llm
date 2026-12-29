@@ -169,7 +169,7 @@ public sealed partial class MainViewModel
         .Split(" (", StringSplitOptions.None)[0].Replace(" ", string.Empty, StringComparison.Ordinal);
     private string CsConceptPreviewDetails => $"{CsArmAngleDeg:0.##}° · {CsBraceShortName}（仅静力复核）";
 
-    public string CsConceptPreviewBadgeText => CsShowBoxEnvelope && CsFrozenLayout.IsConcept
+    public string CsConceptPreviewBadgeText => CsShowBoxEnvelope && CsFrozenLayout.CustomAngleMode
         ? $"概念预览 · {CsConceptPreviewDetails}" : string.Empty;
 
     public string CsAngleMode
@@ -225,7 +225,8 @@ public sealed partial class MainViewModel
         SyncArmAngleInputText();
     }
 
-    public string CsAngleSemanticText => !CsFrozenLayout.IsConcept
+    public string CsAngleSemanticText => CsFrozenLayout.NeedsL4 ? $"锁定倾角 32° · {CsBraceShortName} · {CsL4SupportText}"
+        : !CsFrozenLayout.CustomAngleMode
         ? "标准母型倾角 32° · 支持完整仿真与 SolidWorks 原生三维重建"
         : $"概念倾角 {CsArmAngleDeg:0.##}° · 仅支持概念静力复核，暂不开放原生三维重建";
 
@@ -365,14 +366,12 @@ public sealed partial class MainViewModel
     }
 
     public bool IsCrossSectionIdle => !_isCrossSectionBusy;
-    public bool CsCanRunCrossLayerRepair => CsCanUseNativeTemplate;
-    public bool CsCanRunCadRebuild => CsCanUseNativeTemplate;
-    public bool CsCanRunSectionAnalysis => !CsEstimatedReference && !CsNeedsProfile;
-    public string CsStep3ActionHint => CsEstimatedReference ? "请在对话中补齐上方暂估项的实测值，再进行仿真与三维重建。" : CsNeedsProfile
-        ? "当前为异形图纸断面：可做独立轮廓初筛，跨层母型修正与原生三维重建暂不开放。"
-        : CsFrozenLayout.IsConcept
-            ? "当前为概念倾角/腹杆方案：支持 ANSYS 概念静力复核；跨层母型修正与原生三维重建仅开放给 32° 标准母型。"
-            : "当前为 32° 标准母型：完成 APDL 复核后可继续跨层分析和三维副本重建。";
+    public bool CsCanRunCrossLayerRepair => CsCanUseNativeTemplate || CsCanCompileL4;
+    public bool CsCanRunCadRebuild => CsCanUseNativeTemplate || CsCanCompileL4;
+    public bool CsCanRunSectionAnalysis => !CsEstimatedReference && (!CsRoutesToL4 || CsCanCompileL4);
+    public string CsStep3ActionHint => CsEstimatedReference ? "请在对话中补齐上方暂估项的实测值，再进行仿真与三维重建。"
+        : CsFrozenLayout.CustomAngleMode || CsRoutesToL4 ? CsL4SupportText
+        : "当前为 32° 标准母型。完成 APDL 复核后可继续跨层分析和三维副本重建。";
     public string CsBusyStatusText => IsCrossSectionBusy
         ? (CsApdlStatusText.StartsWith("正在", StringComparison.Ordinal) ? CsApdlStatusText :
             CsCadStatusText.StartsWith("正在", StringComparison.Ordinal) ? CsCadStatusText :
@@ -558,10 +557,12 @@ public sealed partial class MainViewModel
     public string CsVerdictBgHex { get => _csVerdictBgHex; set => SetProperty(ref _csVerdictBgHex, value); }
     public string CsVerdictFgHex { get => _csVerdictFgHex; set => SetProperty(ref _csVerdictFgHex, value); }
     // Overlay the concept status without losing a mother-specific "登临待核" or "仅供分析".
-    private bool ShowsConceptGeometry => CsShowBoxEnvelope && CsPreviewGeometry is { IsConcept: true };
+    private bool ShowsConceptGeometry => CsShowBoxEnvelope && CsPreviewGeometry is { IsSchematic: true };
     public string CsFaultLayerBadge
     {
-        get => !ShowsConceptGeometry ? _csFaultLayerBadge : CsPreviewGeometry!.Interferes
+        get => !ShowsConceptGeometry ? _csFaultLayerBadge : CsFrozenLayout.NeedsL4
+            ? (CsPreviewGeometry!.Interferes ? "示意干涉 · 请核对净距" : "腹杆预览 · L4 独立校核")
+            : CsPreviewGeometry!.Interferes
             ? "概念倾角干涉 · 请调小倾角或增节数" : "概念构型预览 · 仅静力复核";
         set => SetProperty(ref _csFaultLayerBadge, value);
     }
@@ -622,6 +623,8 @@ public sealed partial class MainViewModel
 
     private void InitializeCrossSectionCommands()
     {
+        OpenSectionL4Command = new AsyncRelayCommand(() => OpenL4FromCanvasAsync());
+        L4.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(L4.Busy)) NotifySupport(); };
         InitializeAdaptiveLayout();
         ToggleCrossSectionPanelCommand = new RelayCommand(() =>
         {
@@ -748,7 +751,7 @@ public sealed partial class MainViewModel
         UpdateCrossSectionBudgetStatus();
         CsAcceptanceTier = _lastCrossSectionApdl is { Succeeded: true, OverallPass: false }
             ? "初筛未通过 · 待确认超限与缺项"
-            : CsFrozenLayout.IsConcept && _lastCrossSectionApdl?.Succeeded == true
+            : CsFrozenLayout.CustomAngleMode && _lastCrossSectionApdl?.Succeeded == true
             ? "APDL_CONCEPT · 仅静力包络，未做 CAD 回读"
             : _lastCrossSectionCad?.Succeeded == true && _lastCrossSectionApdl?.OverallPass == true
             ? Wave3BClosedLoopGovernance.CadReadbackMappedAnsysVerified
@@ -791,7 +794,7 @@ public sealed partial class MainViewModel
             ? $"中跨{profile["n1"]}节·斜臂{profile["n2"]}节"
             : $"中跨{CsSelectedN1}节·斜臂{CsSelectedN2}节";
         // Preserve the technical scope in the exported record independently of the canvas wording.
-        var evidence = !CsNeedsProfile && CsFrozenLayout.IsConcept
+        var evidence = !CsNeedsProfile && CsFrozenLayout.CustomAngleMode
             ? "APDL_CONCEPT · 概念净距仅供初筛，未进入 cad_verified_domain。"
             : CsEvidenceScope.Replace("\n", " ", StringComparison.Ordinal);
         var sb = new StringBuilder();
@@ -1020,7 +1023,7 @@ public sealed partial class MainViewModel
         var preview = cand is not null && bridgeHalf.Count > 0 ? BuildPreview(cand) : null;
         CsPreviewGeometry = preview;
         foreach (var row in CrossSectionCandidates)
-            row.ShowConcept(preview?.IsConcept != true ? null : ReferenceEquals(row.Candidate, cand) ? preview : BuildPreview(row.Candidate));
+            row.ShowConcept(preview?.IsSchematic != true ? null : ReferenceEquals(row.Candidate, cand) ? preview : BuildPreview(row.Candidate));
         NotifyVehiclePreview();
         if (bridgeHalf.Count == 0)
         {
@@ -1304,7 +1307,7 @@ public sealed partial class MainViewModel
         {
             CsHasConflictMarker = false;
             CsCanvasCaption = preview is not null
-                ? $"全宽 {preview.Car.TrueWidthMm / 1000:0.00} m · {(preview.IsConcept ? "示意" : "")}净距 {preview.Clearance.SignedMm:+0.0;-0.0;0.0} mm · 平台-桥面 {preview.DeltaHMm:+0;-0;0} mm" : cand is not null
+                ? $"全宽 {preview.Car.TrueWidthMm / 1000:0.00} m · {(preview.IsSchematic ? "示意" : "")}净距 {preview.Clearance.SignedMm:+0.0;-0.0;0.0} mm · 平台-桥面 {preview.DeltaHMm:+0;-0;0} mm" : cand is not null
                 ? $"预览 {configLabel} · 全宽 {cand.TrueWidthMm / 1000.0:0.00}m · 净距 +{cand.MinClearanceMm:0}mm · 平台-桥面 {cand.PlatformMinusDeckYMm:+0;-0;0}mm"
                 : "2D 对称全断面实时包络图";
         }
@@ -1460,6 +1463,11 @@ public sealed partial class MainViewModel
     private async Task RunCrossSectionApdlAsync()
     {
         if (IsCrossSectionBusy) return;
+        if (CsRoutesToL4 && !CsFrozenLayout.CustomAngleMode)
+        {
+            await OpenL4FromCanvasAsync(calculate: true);
+            return;
+        }
         var owner = CurrentConversationTaskKey;
         bool diagnosed = false;
         IsCrossSectionBusy = true;
@@ -1496,7 +1504,7 @@ public sealed partial class MainViewModel
             {
                 CsApdlStatusText = $"ANSYS 实算失败：{res.ErrorMessage}";
             }
-            else if (layout.IsConcept)
+            else if (layout.CustomAngleMode)
             {
                 CsApdlStatusText = $"APDL_CONCEPT · 静力包络已计算，{layout.ArmAngleDeg:0.###}° / {layout.BraceTopology}。" +
                     $"LC2 应力 {res.Lc2SmainMpa:0.0} MPa，LC5 悬臂 {res.Lc5UyTipMm:0.0} mm。模态、疲劳和独立踩踏未核，不作整车验收。";
@@ -1513,7 +1521,7 @@ public sealed partial class MainViewModel
             UpdateUnifiedEngineeringStatus();
             SyncCrossSectionSnapshotToActiveProject();
             AppendLog($"跨断面 APDL 复核：({CsSelectedN1},{CsSelectedN2}) -> {CsApdlStatusText}", source: "CrossSection");
-            if (res.Succeeded && !res.OverallPass && (!layout.IsConcept || res.Violations.Count > 0))
+            if (res.Succeeded && !res.OverallPass && (!layout.CustomAngleMode || res.Violations.Count > 0))
             {
                 await DiagnoseSectionAsync(res, SectionSnapshot());
                 diagnosed = true;
@@ -1529,13 +1537,18 @@ public sealed partial class MainViewModel
     private async Task RunCrossLayerRepairAsync()
     {
         if (IsCrossSectionBusy) return;
+        if (CsRoutesToL4 && !CsFrozenLayout.CustomAngleMode)
+        {
+            await OpenL4FromCanvasAsync();
+            return;
+        }
         if (CsEstimatedReference)
         {
             CsRepairStatusText = CsEstimatedWarning;
             PostSectionMessage(CsEstimatedWarning);
             return;
         }
-        if (CsFrozenLayout.IsConcept)
+        if (CsFrozenLayout.CustomAngleMode)
         {
             CsRepairStatusText = "概念静力方案仅支持受控静力包络。母型联合修正会改变当前拓扑或倾角，已停止。";
             AppendCrossSectionActionConclusion("跨层归因与修正结论", CsRepairStatusText);
@@ -1770,7 +1783,12 @@ public sealed partial class MainViewModel
     private async Task RunCrossSectionCadRebuildAsync()
     {
         if (IsCrossSectionBusy) return;
-        if (CsFrozenLayout.IsConcept)
+        if (CsRoutesToL4 && !CsFrozenLayout.CustomAngleMode)
+        {
+            await OpenL4FromCanvasAsync(compileCad: true);
+            return;
+        }
+        if (CsFrozenLayout.CustomAngleMode)
         {
             CsCadStatusText = CrossSectionLayout.CadBlock;
             AppendCrossSectionActionConclusion("三维副本重建结论", CsCadStatusText);

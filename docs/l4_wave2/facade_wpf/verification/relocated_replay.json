@@ -1,0 +1,81 @@
+{
+  "engineering_release": false,
+  "mode": "isolated copy only",
+  "original_manifest_sha256": "005bc15348e5933987ce33176394f25afbeaf06a0f8c254f6f3527d3316c388c",
+  "intact": {
+    "exit": 0,
+    "verified": true,
+    "files_valid": 9,
+    "files_checked": 9,
+    "non_release_valid": true,
+    "provenance_chain_valid": true,
+    "manifest_seal_valid": true,
+    "engineering_release": false
+  },
+  "mutated": {
+    "exit": 1,
+    "changed_copy": "L4-439d9dd807030ebc_bom.csv",
+    "verified": false,
+    "files_valid": 8,
+    "files_checked": 9,
+    "non_release_valid": true,
+    "provenance_chain_valid": true,
+    "manifest_seal_valid": true,
+    "engineering_release": false
+  },
+  "denied_requests": [
+    {
+      "command": "parse-dxf",
+      "error": "span_m must be in [15, 50]",
+      "exit": 2
+    },
+    {
+      "command": "parse-dxf",
+      "error": "rail_count must be 2, 3 or 4",
+      "exit": 2
+    },
+    {
+      "command": "cad-support",
+      "error": "engineering_release must be false",
+      "exit": 2
+    },
+    {
+      "command": "design-universal",
+      "error": "allow_live_solvers must be false",
+      "exit": 2
+    },
+    {
+      "command": "steering",
+      "error": "engineering_release must be false",
+      "exit": 2
+    }
+  ],
+  "transport": {
+    "file": "L4-31.6m-research-kit.zip",
+    "sha256": "126d8c5235ebca9237a8f6f3ff40156953a103db4218a5791be473eefe28d624",
+    "engineering_release": false,
+    "verified_extracted_artifacts": 24,
+    "archive_integrity": "PASS",
+    "verification_exit": 0,
+    "replay": {
+      "design_id": "L4-439d9dd807030ebc",
+      "engineering_release": false,
+      "errors": [],
+      "files_checked": 9,
+      "files_valid": 9,
+      "hash_mismatches": [],
+      "manifest_path": "replay_manifest.json",
+      "manifest_seal_valid": true,
+      "missing_files": [],
+      "mode": "ARCHIVED_VERIFIED_REPLAY",
+      "mode_disclosure_valid": true,
+      "non_release_valid": true,
+      "provenance_chain_valid": true,
+      "result_sha256": "d736f65c5fdfc85953725a3e87bb18b806b60acab15c913cf7f1ab56edb19842",
+      "schema": "L4-REPLAY-1",
+      "status": "PASS",
+      "tampered_fields": [],
+      "verified": true
+    }
+  }
+}

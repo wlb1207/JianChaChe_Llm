@@ -67,7 +67,7 @@ public sealed class DesignReleaseItemViewModel : ObservableObject
 
             return !string.IsNullOrWhiteSpace(Record.Cad2DStatusNote)
                 ? Record.Cad2DStatusNote
-                : "可点击下方「补打2D图纸」按本定型快照独立生成全套生产图";
+                : "可点击下方「补打2D图纸」按当前归档快照独立生成研究版图纸";
         }
     }
 }
@@ -255,8 +255,8 @@ public sealed partial class MainViewModel
 
     public string ReleasePrimaryActionButtonText =>
         AutoExport2DDrawingsOnRelease
-            ? "🔒 确认定型并同出 2D 生产图交付包"
-            : "🔒 确认定型并发布交付包（跳过 2D 图纸）";
+            ? "🔒 归档研究交付包与 2D 图纸"
+            : "🔒 归档研究交付包（跳过 2D 图纸）";
 
     public bool HasReleaseHistory => ActiveReleaseHistory.Count > 0;
 
@@ -278,7 +278,7 @@ public sealed partial class MainViewModel
             if (ActiveProject is not { } proj) return "尚未选择活动设计项目";
             var readiness = DesignReleaseGateService.EvaluateReadiness(proj);
             return readiness.CanRelease
-                ? $"✓ 四维同源闸门已通过（{proj.VersionTag} 可正式定型）"
+                ? $"✓ 四维同源闸门已通过（{proj.VersionTag} 可归档研究版本）"
                 : $"待打通定型闸门（请先对 {proj.VersionTag} 执行四维实算）";
         }
     }
@@ -295,7 +295,7 @@ public sealed partial class MainViewModel
             }
 
             var firstBlock = readiness.Checks.FirstOrDefault(c => !c.Passed && c.IsHardBlock);
-            return firstBlock?.Detail ?? "请先完成本机 ANSYS 同源四维实算后再发布正式受控交付包。";
+            return firstBlock?.Detail ?? "请先完成本机 ANSYS 同源四维实算后再生成研究交付包。";
         }
     }
 
@@ -370,7 +370,7 @@ public sealed partial class MainViewModel
             var item = relItem ?? ActiveReleaseHistory.FirstOrDefault();
             if (item is null)
             {
-                StatusMessage = "当前项目尚无已定型交付包。";
+                StatusMessage = "当前项目尚无已归档研究交付包。";
                 return;
             }
 
@@ -388,7 +388,7 @@ public sealed partial class MainViewModel
             var item = relItem ?? ActiveReleaseHistory.FirstOrDefault();
             if (item is null || string.IsNullOrWhiteSpace(item.WordReportFullPath) || !File.Exists(item.WordReportFullPath))
             {
-                StatusMessage = "未找到对应的正式定型 Word 计算说明书文件。";
+                StatusMessage = "未找到对应的研究归档版 Word 计算说明书文件。";
                 return;
             }
 
@@ -400,11 +400,11 @@ public sealed partial class MainViewModel
             var item = relItem ?? ActiveReleaseHistory.FirstOrDefault();
             if (item is null || !Directory.Exists(item.ReleaseDirectoryFullPath))
             {
-                StatusMessage = "未找到对应的正式交付包文件夹。";
+                StatusMessage = "未找到对应的研究交付包文件夹。";
                 return;
             }
 
-            OpenExternalPathSafe(item.ReleaseDirectoryFullPath, $"已打开正式交付包目录：{item.Record.ReleaseFolderName}");
+            OpenExternalPathSafe(item.ReleaseDirectoryFullPath, $"已打开研究交付包目录：{item.Record.ReleaseFolderName}");
         });
     }
 
@@ -421,8 +421,8 @@ public sealed partial class MainViewModel
             if (ActiveProject is { } proj)
             {
                 _releaseOwnerNameDraft = proj.ReleaseOwnerName ?? string.Empty;
-                _releaseCompanyNameDraft = proj.ReleaseCompanyName ?? string.Empty;
-                _releaseBridgeNameDraft = proj.ReleaseBridgeProjectName ?? string.Empty;
+                _releaseCompanyNameDraft = ResearchScope.NeutralText(proj.ReleaseCompanyName ?? string.Empty);
+                _releaseBridgeNameDraft = ResearchScope.NeutralText(proj.ReleaseBridgeProjectName ?? string.Empty);
                 _releaseDrawingPrefixDraft = string.IsNullOrWhiteSpace(proj.ReleaseDrawingDocPrefix) ? "JC4.2" : proj.ReleaseDrawingDocPrefix;
             }
             else
@@ -515,14 +515,14 @@ public sealed partial class MainViewModel
         {
             if (record.IsCad2DExported)
             {
-                actions.Add(new ChatSuggestedAction("📄 打开 14 页 2D 生产图合订本 PDF", "打开最新2D生产图合订本PDF", "Cad"));
+                actions.Add(new ChatSuggestedAction("📄 打开 14 页研究版 2D 图纸合订本 PDF", "打开最新2D生产图合订本PDF", "Cad"));
             }
             else
             {
-                actions.Add(new ChatSuggestedAction("🖨️ 独立补打 14 张 2D 生产图", $"为 {record.ReleaseTag} 补打 2D 生产图", "Cad"));
+                actions.Add(new ChatSuggestedAction("🖨️ 独立补打 14 张研究版 2D 图纸", $"为 {record.ReleaseTag} 补打 2D 生产图", "Cad"));
             }
 
-            actions.Add(new ChatSuggestedAction("📂 打开正式交付包目录", "打开最新正式交付包目录", "Explore"));
+            actions.Add(new ChatSuggestedAction("📂 打开研究交付包目录", "打开最新研究交付包目录", "Explore"));
         }
 
         actions.Add(new ChatSuggestedAction("🧪 查看或切换分部位材料预设", "查看分部位材料库与一键预设", "Explore"));
@@ -539,8 +539,8 @@ public sealed partial class MainViewModel
         var ownedTask = TryGetActiveTaskForCurrentView() is null
             ? BeginConversationTask(
                 targetProject.AutoExport2DDrawingsOnRelease
-                    ? "🔒 正在校验四维同源闸门并异步生成正式定型交付包与 14 张 2D 生产图..."
-                    : "🔒 正在校验四维同源闸门并生成正式定型交付包...")
+                    ? "🔒 正在校验四维同源闸门并异步生成研究交付包与 14 张 2D 生产图..."
+                    : "🔒 正在校验四维同源闸门并生成研究交付包...")
             : null;
 
         try
@@ -650,14 +650,13 @@ public sealed partial class MainViewModel
                     db.UpsertDesignCase(new Services.Database.DesignCaseRecord
                     {
                         CaseCode = $"REL_{project.Id}_{relRec?.ReleaseTag ?? project.FrozenVersionTag}",
-                        Title = $"{project.Name}（{relRec?.ReleaseTag ?? project.FrozenVersionTag} 官方定型版）",
+                        Title = $"{project.Name}（{relRec?.ReleaseTag ?? project.FrozenVersionTag} 研究归档版）",
                         SceneTags = state is not null
-                            ? $"{state.TrussMaterialCode},{state.EffectivePlateMaterialCode},{state.RatedLiveLoadKg:0}kg,{state.WindPressurePa:0}Pa,定型发布"
-                            : "定型发布",
+                            ? $"{state.TrussMaterialCode},{state.EffectivePlateMaterialCode},{state.RatedLiveLoadKg:0}kg,{state.WindPressurePa:0}Pa,研究归档"
+                            : "研究归档",
                         ProjectId = project.Id,
                         ReleaseTag = relRec?.ReleaseTag ?? project.FrozenVersionTag ?? string.Empty,
                         FeaSampleId = linkedSampleId,
-                        IsOfficialRelease = true,
                         GatesPassedCount = 5,
                         WordReportPath = relRec?.WordReportFileName ?? string.Empty,
                         DwgBinderPath = relRec?.Cad2DBinderPdfRelativePath ?? string.Empty,
@@ -673,9 +672,9 @@ public sealed partial class MainViewModel
                     var cadNote = result.ReleaseRecord?.IsCad2DExported == true
                         ? "（含 14 张 2D 生产图与合订本）"
                         : (result.ReleaseRecord?.Cad2DStatus == "DegradedNoAutoCad"
-                            ? "（无 AutoCAD 环境已自动降级放行）"
+                            ? "（未检测到 AutoCAD，仅保存离线脚本）"
                             : string.Empty);
-                    StatusMessage = $"项目《{project.Name}》已定型发布（{project.FrozenVersionTag}）{cadNote}。";
+                    StatusMessage = $"项目《{project.Name}》已归档研究版本（{project.FrozenVersionTag}）{cadNote}。";
                     AppendLog($"[Release] Frozen {project.Name} ({project.FrozenVersionTag}) Cad2D={result.ReleaseRecord?.Cad2DStatus} -> {result.ReleaseDirectory}");
                 });
                 actions = BuildPostReleaseSuggestedActions(result.ReleaseRecord);
@@ -684,7 +683,7 @@ public sealed partial class MainViewModel
             {
                 ExecuteOnUiThread(() =>
                 {
-                    StatusMessage = "定型发布被一致性闸门拦截：请先补跑与当前模型同源的 ANSYS 四维实算。";
+                    StatusMessage = "研究归档被一致性检查拦截：请先补跑与当前模型同源的 ANSYS 四维实算。";
                     AppendLog($"[Release] Blocked for {project.Name}: mismatches={string.Join(",", result.Readiness.ParameterMismatches)}");
                 });
                 actions =
@@ -758,7 +757,7 @@ public sealed partial class MainViewModel
                 RebuildProjectSidebarItems();
                 if (result.Succeeded && result.ReleaseRecord is { } rec)
                 {
-                    StatusMessage = $"已完成定型包 {rec.VersionTag}-{rec.ReleaseTag} 全套 {rec.Cad2DSheetPdfCount} 张 2D 生产图纸与合订本导出。";
+                    StatusMessage = $"已完成研究归档包 {rec.VersionTag}-{rec.ReleaseTag} 全套 {rec.Cad2DSheetPdfCount} 张 2D 生产图纸与合订本导出。";
                 }
                 else if (result.IsEnvironmentDegraded)
                 {

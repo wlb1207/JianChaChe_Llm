@@ -326,9 +326,12 @@ internal static partial class Probe
             vm.CsChordB = 70;
             vm.CsAngleMode = vm.CsAngleModes[0];
             await layout();
-            Require(vm.CsFrozenLayout.IsConcept && vm.CsFaultLayerBadge.Contains("概念") &&
+            await vm.RefreshSectionSupportAsync();
+            Require(!vm.CsFrozenLayout.IsConcept && vm.CsFaultLayerBadge.Contains("L4") &&
                     vm.CsCarOuterPoints.SequenceEqual(beforeOuter) && vm.CsPreview3DBadge.Contains("K型撑") &&
-                    !vm.CsCanRunCadRebuild, "4b.ui.preview.nominal-angle-with-nonstandard-braces");
+                    vm.CsCadSupportVerdict is { SupportedBySwCompiler: true, RequiresLiveSwReadback: true } &&
+                    vm.CsCanRunCadRebuild && vm.CsCanRunSectionAnalysis && vm.CsCanRunCrossLayerRepair &&
+                    !vm.CsCanUseNativeTemplate, "4b.ui.preview.k-brace-l4-compiler-only");
             vm.CsBraceTopology = "standard";
             await layout();
             Require(vm.CsUse3D && vm.CsCarOuterPoints.SequenceEqual(beforeOuter) &&
@@ -766,7 +769,7 @@ internal static partial class Probe
             Require(!vm.CsCanRunCrossLayerRepair && !vm.CsCanRunCadRebuild &&
                     !((Button)win.FindName("CrossLayerRepairButton")).IsEnabled &&
                     !((Button)win.FindName("CadRebuildButton")).IsEnabled &&
-                    vm.CsStep3ActionHint.Contains("仅开放给 32° 标准母型"),
+                    vm.CsStep3ActionHint.Contains("连续自定义倾角") && vm.CsStep3ActionHint.Contains("恢复锁定倾角"),
                 "4b.ui.step3.concept-honest-disabled-actions");
             var apdlStatus = vm.CsApdlStatusText;
             var repairStatus = vm.CsRepairStatusText;
@@ -815,6 +818,14 @@ internal static partial class Probe
                 ((DockPanel)win.FindName("CsPreviewToolbar")).Visibility == Visibility.Collapsed &&
                 vm.ChatMessages.Last().Text.Contains("独立轮廓初筛") && !vm.CsCanUseNativeTemplate,
                 "4b.ui.csv.continue-and-show-real-profile-envelope");
+            await vm.RefreshSectionSupportAsync();
+            Require(vm.CsCanRunSectionAnalysis && vm.CsCanRunCadRebuild && vm.CsRoutesToL4 &&
+                !vm.CsCanUseNativeTemplate, "4b.ui.csv.l4-routes-without-native-template");
+            await vm.OpenSectionL4Command.ExecuteAsync();
+            Require(vm.L4.IsOpen && vm.L4.IsPolygon && vm.L4.HasPreview && vm.L4.Span == "16.44" &&
+                vm.L4.RailSeats == "[-2100,2100]", "4b.ui.csv.actual-contour-and-rail-transfer." + vm.L4.Status);
+            vm.L4.CloseCommand.Execute(null);
+            await Layout();
             CaptureElement(profileFigure, "profile-match");
             vm.CsAngleMode = vm.CsAngleModes[1];
             await Layout();
@@ -892,15 +903,21 @@ internal static partial class Probe
                 var report = response.RootElement;
                 Require(report.GetProperty("arm_angle_deg").GetDouble() == actualAngle &&
                         report.GetProperty("brace_topology").GetString() == topology &&
-                        report.GetProperty("concept_only").GetBoolean() == layout.IsConcept &&
+                        report.GetProperty("concept_only").GetBoolean() == layout.LegacyStaticOnly &&
                         report.GetProperty("lines").GetInt32() > 0 && !report.GetProperty("engineering_release").GetBoolean() &&
                         !report.GetProperty("whole_vehicle_verified").GetBoolean() &&
                         macroHashes.Add(report.GetProperty("macro_sha256").GetString()!),
                     "4b.ui.cli.actual-macro." + name);
-                if (!layout.IsConcept) continue;
+                if (layout.IsMotherTemplate) continue;
+                await vm.RefreshSectionSupportAsync();
+                var support = vm.CsCadSupportVerdict ?? throw new InvalidDataException(vm.CsL4SupportText);
+                Require(!support.EngineeringRelease && support.SupportedBySwCompiler ==
+                    (!layout.CustomAngleMode && topology != "FRXFR") &&
+                    vm.CsCanRunCadRebuild == support.SupportedBySwCompiler, "4b.ui.cad.domain." + name);
+                if (!layout.CustomAngleMode) continue;
                 await vm.RunCrossSectionCadRebuildCommand.ExecuteAsync();
                 Require(vm.CsCadStatusText == CrossSectionLayout.CadBlock && vm.CsCadStatusText.Contains("APDL_CONCEPT") &&
-                    vm.CsCadStatusText.Contains("cad_verified_domain") && vm.CsCadStatusDisplay.Contains("标准斜腹杆") &&
+                    vm.CsCadStatusText.Contains("cad_verified_domain") && vm.CsCadStatusDisplay.Contains("恢复锁定倾角") &&
                     !vm.CsCadStatusDisplay.Contains("APDL_CONCEPT") && !vm.CsCadStatusDisplay.Contains("cad_verified_domain"),
                     "4b.ui.cad.vm-block." + name);
                 var blocked = await BridgeService.RunSolidWorksRebuildAsync(4, 6, 70, 70, 5, 5, 5, designFile: file);

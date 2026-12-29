@@ -82,7 +82,51 @@ def diagnose(header_soffit_depth_mm=445,tread=2180):
     return dict(gap_mm=max(0,low-NORM.tread[1]),minimum=low,tread=tread,
         clear=tread-header_soffit_depth_mm,passed=bool(low<=tread<=NORM.tread[1]))
 
-def bogies(shop,l,vh):
+def _compact_bogie(shop, x, portal):
+    w,d,t,offset = portal.width,portal.depth,portal.wall,portal.offset
+    axis = x+offset
+    # The six transverse diaphragms fit the true box void at load stations.
+    # BOX otherwise adds a generic set of shop diaphragms, duplicated here.
+    header = shop.sweep(3,"compact header",(axis,-260-d/2,-1040),(0,0,2080),
+                        (w,0,0),(0,d,0),"RHS",t)
+    header.update(section=f"{portal.style} {w}x{d}x{t}",
+                  fea_axis=[[axis,-260-d/2,z] for z in (-1040.,1040.)],
+                  support_stations=[-845.,845.])
+    for z in (-1048.,1040.):
+        shop.plate(3,"header end cap",axis-w/2,-260-d,z,w,d,8.)
+    for z in (*TRUSS,-845,845,-440,440):
+        shop.plate(3,"header rib",axis-w/2+t,-260-d+t,z-4,w-2*t,d-2*t,8)
+    for z in (-845.,845.):
+        for sign in (-1,1):
+            def at(r):
+                return x+sign*r
+            def block(kind,lo,hi,y,h,center,width,joint):
+                return shop.plate(3,kind,min(at(lo),at(hi)),y,center-width/2,
+                                  hi-lo,h,width,joint=joint)
+            edge = min(135.,w/2+sign*offset)
+            require(edge >= 105., "insufficient header seat")
+            cheek = edge-20.
+            block("side cheek cross plate",55.,edge,-260,25,z,368,"rocker seat")
+            block("truck cheek",cheek,edge,-235,178,z,360,"weld")
+            for station in (z-94,z+94):
+                def turned(kind,start,length,r,inside=0,joint="axle"):
+                    return shop.rod(3,kind,(at(start),-144,station),(sign*length,0,0),
+                                    r,inside,joint=joint)
+                turned("machined wheel",12.,30.,62.,16.)
+                for start in (7.,42.):
+                    turned("wheel flange",start,5.,70.,16.)
+                turned("axle",7.,cheek-7.,16.,joint="pin")
+                bearing = block("bearing block",cheek-30.,cheek,-179,70,station,66,"fit")
+                bearing["bores"] = [(min(at(cheek),at(cheek-30.))-1,-144,station,32.,16.)]
+            shop.rod(3,"guide roller",(at(21),-174,z),(0,68,0),17,8,joint="pin")
+            shop.rod(3,"guide pin",(at(21),-184,z),(0,78,0),8,joint="pin")
+            block("guide clevis",10.,cheek,-192,8,z,34,"weld")
+            shop.sheet(3,"retaining hook",[(at(u),y) for u,y in
+                       ((23,-235),(cheek,-235),(cheek,-229),(54,-229),
+                        (54,-232),(23,-232))],z-28,56)
+
+
+def bogies(shop,l,vh,portal=None):
     for x in l["rails"]:
         # Y datum at soffit, sole plate down to -26, HN200 to -226.
         shop.sweep(10,"HN200 rail",(x,-126,-1820),(0,0,3640),(100,0,0),(0,200,0),"I",8,joint="track")
@@ -90,6 +134,9 @@ def bogies(shop,l,vh):
             shop.plate(10,"hanger sole",x-125,-26,z-105,250,26,210,joint="anchor")
         for sign in (-1,1):
             shop.plate(10,"running strip",x+sign*27-13,-218,-1820,26,12,3640,joint="track")
+        if portal is not None:
+            _compact_bogie(shop,x,portal)
+            continue
         shop.sweep(3,"compact header",(x,-320,-1040),(0,0,2080),(160,0,0),(0,120,0),"RHS",12)
         for sign in (-1,1):
             z=sign*650
@@ -162,7 +209,90 @@ def reinforce(shop,l,v):
                     shop.part(9,"cheek doubler",["prism",pts,(0,H,0),[]],2*L,f"PL{db} taper 1 in 3")
 
 
+def _panel_unit(shop,x,X,y,breaks):
+    """Insulated panel and carrier, with one fixing pattern per support strip."""
+    joint = "M12 insulated"
+    lo, hi = x, X
+    for end in breaks:
+        if abs(x-end)<1e-6:
+            lo += 4
+        elif abs(X-end)<1e-6:
+            hi -= 4
+        else:
+            continue
+        shop.plate(9,"transition isolation",x if end==x else X-4,y-16,-510,4,16,1020,
+                   mat="G10",joint=joint).update(structural_zone="deck_walkway")
+    shop.plate(4,"aluminum checker",lo,y-16,-510,hi-lo,16,1020,joint=joint)
+    for z in (-440,0,440):
+        shop.plate(9,"steel landing",x,y-40,z-30,X-x,12,60,joint=joint)
+        shop.plate(9,"isolation",x,y-28,z-30,X-x,4,60,mat="G10",joint=joint)
+        adapter = shop.plate(9,"alloy adapter",x,y-24,z-30,X-x,8,60,joint=joint)
+        adapter["fixing_pattern"] = dict(callout="M12 insulated captive inserts",
+            centers_mm=[[float(u),y,z] for u in divide(x+45,X-45,550)],
+            representation="panel assembly schedule",engineering_release=False)
+
+
+def _floor_beam(shop,u,y,s,hybrid):
+    # Keep the complete square end face within the 50 mm upright footprint.
+    # An inclined bearing wedge meets each ramp stringer across its full width.
+    top = y-40-40*math.hypot(1,s)
+    if s:
+        base = top-25*abs(s)-5
+        for sign in (-1,1):
+            for z,w in ((475,40),(548,30)):
+                shop.sheet(5,"joist saddle",[(u-25,base),(u+25,base),
+                           (u+25,top+s*25),(u-25,top-s*25)],sign*z-w/2,w)
+        top = base
+    low = top-60
+    if hybrid:
+        joint = "M12 insulated"
+        for z,Z in ((-610,-606),(606,598)):
+            shop.plate(9,"joist isolation",u-25,low,z,50,60,4,mat="G10",joint=joint)
+            shop.plate(9,"alloy adapter",u-25,low,Z,50,60,8,joint=joint)
+        shop.plate(9,"joist isolation",u-25,top-4,-598,50,4,1196,mat="G10",joint=joint)
+        shop.plate(9,"alloy adapter",u-25,top-12,-598,50,8,1196,joint=joint)
+    span, height = (1196,48) if hybrid else (1220,60)
+    cy = low+height/2
+    joist = shop.sweep(4,"floor joist",(u,cy,-span/2),(0,0,span),
+                       (50,0,0),(0,height,0),"RHS",4,
+                       joint="M12 insulated" if hybrid else "weld")
+    joist.update(fea_axis=[[u,cy,-650],[u,cy,650]], insulated_seat=hybrid)
+
+
+def _continuous_rails(shop,l):
+    """Bisect the true tangents at elbows. Offset the stringer from its top edge."""
+    runs = list(modules(l))
+    directions = [np.array([b-a,Y-y,0.])/math.hypot(b-a,Y-y) for a,y,b,Y,_ in runs]
+    for i,(a,y,b,Y,steps) in enumerate(runs):
+        t = directions[i]
+        normal = np.cross([0.,0.,1.],t)
+        n0 = directions[i-1]+t if i else np.array([1.,0.,0.])
+        n1 = t+directions[i+1] if i+1<len(runs) else np.array([1.,0.,0.])
+        for sign in (-1,1):
+            for group,kind,height,z,width,depth in (
+                (4,"edge stringer",-40,548,30,40),
+                (4,"P17 stringer" if steps else "deck stringer",-40,475,40,40),
+                (6,"waist rail",400,540,30,30),
+                (6,"waist rail",800,540,30,30)):
+                p,q = np.array([a,y+height,sign*z]),np.array([b,Y+height,sign*z])
+                axis = p-normal*depth/2 if group==4 else p
+                start,stop = n0,n1
+                if group==6 and (i==0 or i==len(runs)-1):
+                    key = "left" if i==0 else "right"
+                    bisector = t+np.array([1.,0.,0.])
+                    l["sides"][key]["waist_miter"] = bisector.tolist()
+                    if i==0:
+                        start = bisector
+                    else:
+                        stop = bisector
+                shop.sweep(group,kind,axis,q-p,normal*depth,[0,0,width],"RHS",3,
+                           end_planes=((p,-start),(q,stop)))
+
+
 def deck(shop,l,deck_type,t):
+    ssot = l.get("ssot")
+    if ssot:
+        _continuous_rails(shop,l)
     for a,y,b,Y,steps in modules(l):
         s=(Y-y)/(b-a)
         scale=math.hypot(1,s)
@@ -175,7 +305,9 @@ def deck(shop,l,deck_type,t):
         # Every primary floor beam ends on both inner vertical web faces.
         beam_top=40+40*scale
         for u in stations:
-            if deck_type=='aluminum_checkered' and not steps:
+            if ssot:
+                _floor_beam(shop,u,f(u),s,deck_type=="aluminum_checkered")
+            elif deck_type=='aluminum_checkered' and not steps:
                 # Flush dielectric bearings under the steel stringers and at web faces.
                 shop.sweep(4,"floor joist",(u,f(u)-beam_top-36,-598),(0,0,1196),
                            (50,0,0),(0,48,0),"RHS",4)
@@ -200,7 +332,9 @@ def deck(shop,l,deck_type,t):
         else:
             xs=divide(a,b,1640)
             for x,X in zip(xs,xs[1:]):
-                if deck_type=="aluminum_checkered":
+                if ssot and deck_type=="aluminum_checkered":
+                    _panel_unit(shop,x,X,y,[v["toe"] for v in l["sides"].values()])
+                elif deck_type=="aluminum_checkered":
                     aluminum_panel(shop,x,X,y,[j for j in stations if x<j<X],divide(a+40,b-40,570))
                 elif deck_type=="checkered":
                     shop.plate(4,"checker",x,y-t,-520,X-x,t,1040)
@@ -211,10 +345,10 @@ def deck(shop,l,deck_type,t):
             for u in divide(a+40,b-40,570):
                 shop.sweep(4,"grating bearer",(u,y-60,-455),(0,0,910),(30,0,0),(0,40,0),"RHS",3)
         for sign in (-1,1):
-            for z,width in ((sign*475,40),(sign*548,30)):
+            for z,width in (() if ssot else ((sign*475,40),(sign*548,30))):
                 shop.bar(4,"edge stringer" if width==30 else "P17 stringer" if steps else "deck stringer",
                          a,y-40-20*scale,b,Y-40-20*scale,z,40*scale,width,3)
-            for h in (400,800):
+            for h in (() if ssot else (400,800)):
                 rail(shop,6,"waist rail",a,y+h,b,Y+h,sign*540,30)
             for u in stations:
                 for h in (400,800):
@@ -332,6 +466,7 @@ def build_parts(c,v,z,asymmetric=None,*,spatial=True):
         if group==9 and k in ('tower isolation','tower adapter'):zone='end_tower'
         if k in ('alloy adapter','isolation','insulating sleeve','insulating washer'):zone='deck_walkway'
         if k in ('steel landing','edge stringer','P17 stringer','deck stringer','grating bearer'):zone='outer_truss'
+        zone = p.get("structural_zone",zone)
         mat='G10' if p['material']=='G10' else getattr(z,zone)
         if REG[z.deck_walkway].family=='aluminum' and k=='floor joist' and p['shape'][2][2]==1220:zone='outer_truss'
         if spatial and len({z.root_truss,z.mid_truss,z.outer_truss})>1 and (

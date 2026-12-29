@@ -1,0 +1,459 @@
+{
+  "engineering_release": false,
+  "native_sessions": false,
+  "completed_utc": "2026-12-28T19:56:09.500098+00:00",
+  "cases": [
+    {
+      "name": "Long4",
+      "span_m": 50.0,
+      "rails": 4,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "uniform",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 3,
+      "envelope_sha256": "fbc420521046639df4965cd55559c7522b519e331821ddcba59fda66aa8ccbcb",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "d615f9b7afe3ccc13a92d73876b5c7325865b50f0251fb904051a8de5a394f00",
+        "geometry_sha256": "1666927892e8accd057b401630be0034001635c96d8fecfc9cd2645ace9dfb59",
+        "physics_sha256": "aa8d9fa11f0f0739827c90fa542462e636fb8191da7b0deb70ecf917d3c88c26",
+        "evidence_sha256": "411714adbd5238fa98dfd327adfe9a678a6eead3158a0e3c34f77f0ad5138c33",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 16539.369042273236,
+        "rail_kn": 12.770896800498221,
+        "seat_kn": 6.093728930673045,
+        "k_nom": 16.32881284868121,
+        "k_105": 15.557825139398643,
+        "k_park": 459.9823643910959,
+        "broadband_acc_2pct": 1.6676246888837767,
+        "broadband_acc_1pct": 1.9242113798360883,
+        "buckling_lambda": 18.677107225911943
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 2788,
+      "unique_parts": 222,
+      "joints": [
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 195,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "33a9655ebd3ca1b0436435dbbb8a04ea913c6047e2d98af7b5db4e3d737ca22a"
+      },
+      "seconds": 201.881
+    },
+    {
+      "name": "Long2",
+      "span_m": 50.0,
+      "rails": 2,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "uniform",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 6,
+      "envelope_sha256": "0a5da639bf5a2f9615a425a04edc6121b7deac40dad7d4ee77b5cfd5011d2d47",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "7658c9d13c528db1009cc5ecf88b4ec275127f8493161a8582cd6fe455f47570",
+        "geometry_sha256": "e06b072613499963b5731e6378f4769e87c18975e98c4eecaaa5b033c89dabf2",
+        "physics_sha256": "70f30a79dc3831449b73e30b0175c0aca3a120b3ca92a24c7b28dd65b4570efd",
+        "evidence_sha256": "18432f00e27c058ceaf5de67691bde644685f14b1a9d4214ea796e434f5fdfca",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 16490.268193204567,
+        "rail_kn": 75.68881124644457,
+        "seat_kn": 29.851603583888533,
+        "k_nom": 16.466647159089685,
+        "k_105": 15.68912481921342,
+        "k_park": 465.7322037913892,
+        "broadband_acc_2pct": 2.8465778692388586,
+        "broadband_acc_1pct": 3.927635103181458,
+        "buckling_lambda": 16.199818321306363
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 2583,
+      "unique_parts": 179,
+      "joints": [
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 157,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "480853ce5cd6f49d3115745b417ca1b561dff6f8c195e3ef961008f01dd4a19d"
+      },
+      "seconds": 206.866
+    },
+    {
+      "name": "Hybrid",
+      "span_m": 31.6,
+      "rails": 3,
+      "web": {
+        "root": "pratt",
+        "mid": "pratt",
+        "outer": "pratt"
+      },
+      "framing": "fish_belly",
+      "stays": "spatial_xz",
+      "material_overrides": {
+        "deck_walkway": "6082-T6",
+        "portal": "Q460C"
+      },
+      "decision": "READY",
+      "candidates": 3,
+      "envelope_sha256": "28862d08f803ba431608dbc2757402b059aa6b53ab800ac2e9fa20af19a85305",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "90746656253b82be92319167c4645384ef448f444658c608673d530d91ad0f33",
+        "geometry_sha256": "5c0a197abf157f41297af84042927882465fa39f030dbbffe7a3d455ebcaa479",
+        "physics_sha256": "bc979e8d905f45acfa5c84744a37b50b8086f2aa08107a895e0caa49954cd095",
+        "evidence_sha256": "b9a35e4d5163441c771450085350c8a502cc9d42765a5d96055cb8060315ee88",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 12392.313112409865,
+        "rail_kn": 21.046352075817744,
+        "seat_kn": 9.967134040465256,
+        "k_nom": 4.550937146929885,
+        "k_105": 4.3347473665430405,
+        "k_park": 450.319514019389,
+        "broadband_acc_2pct": 5.437639628822331,
+        "broadband_acc_1pct": 7.636376199053887,
+        "buckling_lambda": 19.365985569947245
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 2734,
+      "unique_parts": 280,
+      "joints": [
+        "haunched_fishbelly_root_portal",
+        "spatial_xz_portal_stay_node",
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 546,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "b089911e9cc060eb6b32c4210c28f5c8418393198d7f1b9667062990940fde62"
+      },
+      "seconds": 135.165
+    },
+    {
+      "name": "Recess3",
+      "span_m": 31.6,
+      "rails": 3,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "haunched_root",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 6,
+      "envelope_sha256": "37f1253ebcdecb9e94620ac39b82f8729e8bab78ea35a3e18ed5e97dea7a8da2",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "7f00c58aa63aebafd0cfa9d1eaeea38566e0f1fbe06de096f59f7cb99cbc20f3",
+        "geometry_sha256": "0055253dadd44be538fb3a67a07ed34327b6194abb10d8e164156194654b67b9",
+        "physics_sha256": "a59ae323c2c0fadb36f8f3421e89df9f43b31c1cb0cd8c63e417e5947e8a4da3",
+        "evidence_sha256": "57d952a351cf30b56aa0a538409235e78ac94022311de957c96f89be361d19bf",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 11229.707848819735,
+        "rail_kn": 17.793721612724795,
+        "seat_kn": 8.750775023094699,
+        "k_nom": 4.700382369553502,
+        "k_105": 4.477078322055795,
+        "k_park": 478.3865594795712,
+        "broadband_acc_2pct": 4.794790454680732,
+        "broadband_acc_1pct": 9.563401756006868,
+        "buckling_lambda": 13.364689002808383
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 2116,
+      "unique_parts": 210,
+      "joints": [
+        "haunched_fishbelly_root_portal",
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 176,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "e4fe5178632c28d0b835656a4024fdca6cc74821c3d0035528baa92146203815"
+      },
+      "seconds": 149.229
+    },
+    {
+      "name": "Standard3",
+      "span_m": 31.6,
+      "rails": 3,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "haunched_root",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 6,
+      "envelope_sha256": "2dae21ccfa9fc5facd743cd977b4ddbfc22faf3e0654ee5c84990ec0db7c17a5",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "70283d7cac7b64873235a866b1f5e1a6cc328ea63b1683c2ba91f91d172b2df7",
+        "geometry_sha256": "287cc935054169d829eb2e151f06ac2bde0305df2a753bb6f0300673f399795d",
+        "physics_sha256": "3e87729069cf978848d5fd8f692af702c4dd6b65551533999517106708021cd6",
+        "evidence_sha256": "d3ad8d1048a7b1277f3af763396ff9640bc70bcf7b320412c208b351c0b02317",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 11188.19623251299,
+        "rail_kn": 18.409402850139813,
+        "seat_kn": 8.66480603304378,
+        "k_nom": 4.721585557986895,
+        "k_105": 4.497274197163424,
+        "k_park": 480.54453718588525,
+        "broadband_acc_2pct": 4.899063276114907,
+        "broadband_acc_1pct": 9.771389079710913,
+        "buckling_lambda": 13.87663264885779
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 2105,
+      "unique_parts": 191,
+      "joints": [
+        "haunched_fishbelly_root_portal",
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 159,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "a2d569949132ac7f60022cd286c251a81e5128c715fa32b21fb0cf948d9c8959"
+      },
+      "seconds": 138.198
+    },
+    {
+      "name": "Short2",
+      "span_m": 15.0,
+      "rails": 2,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "uniform",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 3,
+      "envelope_sha256": "92e85d6a5d6336ab403370e778dabf128183505ff4d2022a3884b8030376bd2b",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "4c38e0957c92e590a20c88b343b38fcc1fed0d4ab7f878e2194868ad683fd83d",
+        "geometry_sha256": "5f2072dcc9599dc5a4a4f4049aa6db44ed5d3789960af38d0ba14623a952b18e",
+        "physics_sha256": "0461f874646e279479ffd099839b6f69e7578ac80854dcb925973cb06a27452d",
+        "evidence_sha256": "af2fdb36bf9f3ecc83d21091d173a3a8fa76c8c8723f847945429c9ae12c58f1",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 6709.007580646252,
+        "rail_kn": 26.894304162889874,
+        "seat_kn": 12.122445978534602,
+        "k_nom": 5.7603909002139035,
+        "k_105": 5.488971185360041,
+        "k_park": 130.48961643621075,
+        "broadband_acc_2pct": 2.228322089385583,
+        "broadband_acc_1pct": 2.2528580212192226,
+        "buckling_lambda": 67.91796038503703
+      },
+      "screening": "SAFE_PRUNE",
+      "instances": 1350,
+      "unique_parts": 146,
+      "joints": [
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 128,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "c0dc53b8208bcc09667c74220f1b58d78329998699c78765689024736efc4d40"
+      },
+      "seconds": 64.759
+    },
+    {
+      "name": "K2",
+      "span_m": 15.5,
+      "rails": 2,
+      "web": {
+        "root": "k_brace",
+        "mid": "k_brace",
+        "outer": "k_brace"
+      },
+      "framing": "uniform",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 3,
+      "envelope_sha256": "2c96fc8e29b324c88ae84301eff70192b0690c56cac9adacb483e212dd9bfdab",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "2bc6e525a567c099df8b0187c048483a6391c767e9aa3855dab2e1880371c2e5",
+        "geometry_sha256": "21f6581fb24f04cffb16d3396f6fa113cade889ae240de6a0d0a9af93b082038",
+        "physics_sha256": "1284ec0f2b714cb7df9177cf02ae282ce399f0c090b50bbd08642056235c3898",
+        "evidence_sha256": "7e1037266329fb9a3dfedfc666334ab89db3d9b674908bcc3fa115850ef2124e",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 7360.1366398078335,
+        "rail_kn": 30.218709745364624,
+        "seat_kn": 13.526641760867196,
+        "k_nom": 6.493068020834238,
+        "k_105": 6.186981186656678,
+        "k_park": 153.93055267678406,
+        "broadband_acc_2pct": 2.682454564552297,
+        "broadband_acc_1pct": 2.736428890599351,
+        "buckling_lambda": 69.22399706441439
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 1326,
+      "unique_parts": 155,
+      "joints": [
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 135,
+      "toe_gussets": 8,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "8a0c6172547da5383dabecd799eb10506d4a235fe4ce1aaa775e57b8d8764bed"
+      },
+      "seconds": 58.375
+    },
+    {
+      "name": "W2",
+      "span_m": 15.5,
+      "rails": 2,
+      "web": {
+        "root": "warren",
+        "mid": "warren",
+        "outer": "warren"
+      },
+      "framing": "uniform",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "READY",
+      "candidates": 3,
+      "envelope_sha256": "e60648f29dae5b515650517b73bed6899c04a1cf2cca62459b811b34db786d36",
+      "engineering_release": false,
+      "provenance": {
+        "structural_graph_sha256": "8602e067795c35c318dbac759783a1f2340a9d3cb19412edb90357b8cfe97dec",
+        "geometry_sha256": "5515f04dff1609afacb67901a19905a515a7ce56ed1d2ec1c0ef0c45b8348b00",
+        "physics_sha256": "1570f7aaa596340466b248c3502113bfd0b37e8a097025b31411529c21e4c7c8",
+        "evidence_sha256": "9bab385501a11a1fa86ba4dda7ce2ad95231f34c61963944c8bfe7247652f32f",
+        "engineering_release": false
+      },
+      "metrics": {
+        "states": 132,
+        "mass_kg": 6511.725770127277,
+        "rail_kn": 26.074972560619393,
+        "seat_kn": 11.767265746610768,
+        "k_nom": 5.746615626759066,
+        "k_105": 5.475716973181741,
+        "k_park": 136.23447599959295,
+        "broadband_acc_2pct": 2.921168590223182,
+        "broadband_acc_1pct": 2.977976129224002,
+        "buckling_lambda": 62.537179863716105
+      },
+      "screening": "ABSTAIN_OOD",
+      "instances": 1230,
+      "unique_parts": 153,
+      "joints": [
+        "dfm_bolted_splice_flange"
+      ],
+      "bom_rows": 133,
+      "toe_gussets": 0,
+      "replay": {
+        "files_checked": 9,
+        "verified": true,
+        "manifest_sha256": "c6f5c7457137566453e49097778b108eb4eab48ae689918470b9af847669418a"
+      },
+      "seconds": 52.695
+    },
+    {
+      "name": "FRFfailure",
+      "span_m": 25.0,
+      "rails": 3,
+      "web": {
+        "root": "x_brace",
+        "mid": "x_brace",
+        "outer": "x_brace"
+      },
+      "framing": "haunched_root",
+      "stays": "transverse_x",
+      "material_overrides": null,
+      "decision": "NEEDS_USER_DECISION",
+      "candidates": 6,
+      "envelope_sha256": "509e10584b7fbc3ef451ca966cf43fbd96568985009a77f13677a70f31147c02",
+      "engineering_release": false,
+      "blocked": "no verified candidate available for handoff",
+      "limits_failed": [
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ],
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ],
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ],
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ],
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ],
+        [
+          "FRF_Z",
+          "broadband_2pct"
+        ]
+      ],
+      "seconds": 71.223
+    }
+  ]
+}
