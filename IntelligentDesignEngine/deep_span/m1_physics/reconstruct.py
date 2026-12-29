@@ -76,6 +76,13 @@ def validate_level3(g):
     require(delta >= 0 and math.isfinite(delta), "root depth delta")
     require(stays in STAY_MODES, "portal stays")
     require(len(section) == 3 and 2 * section[2] < min(section[:2]), "stay section")
+    require(isinstance(g.boarding_flap,bool) and 950.<=g.tower_width_mm<=1500., "tower options")
+    require(_enabled_zones(g.sway_zones)<=set(ZONE_NAMES) and
+            _enabled_zones(g.bottom_zones)<=set(ZONE_NAMES), "zonal bracing")
+    if g.sway_section:
+        require(len(g.sway_section)==3 and all(float(v).is_integer() for v in g.sway_section)
+                and 0<2*g.sway_section[2]<min(g.sway_section[:2]) and
+                g.sway_section[1]<=g.tie[1] and g.sway_zones,"sway section")
     patterns = _zone_map(g.web_topology)
     require(all(v in WEB_PATTERNS for v in patterns.values()), "web topology")
     for value in (g.sway_zones, g.bottom_zones):
@@ -216,7 +223,9 @@ def _stations(run, rails):
     anchors = [a+(380. if run["first"] else 210.), b-(380. if run["last"] else 210.)]
     for r in rails:
         if a < r < b:
-            anchors = [x for x in anchors if abs(r-x) >= MIN_STATION]
+            # The rail already supports an upright. Avoid a narrow crossing
+            # next to the elbow when it can replace the end frame.
+            anchors = [x for x in anchors if abs(r-x) >= 600.]
             anchors.append(float(r))
     anchors.sort()
     if len(anchors) == 2 and anchors[1]-anchors[0] < MIN_STATION:
@@ -312,6 +321,8 @@ def _bracing(shop, run, g, positions):
             continue
         kind = options[i % len(options)]
         section = (60, min(60,g.tie[1]), 5) if kind=="bottom X" else (50, min(60,g.tie[1]), 5)
+        if kind=="sway X" and g.sway_section:
+            section = g.sway_section
         spread = 430.
         planes = ((p(x0,0)+g.tie[0]/2*tangent, -tangent),
                   (p(x1,0)-g.tie[0]/2*tangent, tangent))
@@ -356,14 +367,14 @@ def level3_truss(shop, l, vh, g):
     l["web_stations_mm"] = list(map(float,all_stations))
 
 
-def _flange_pair(shop, left, right, top, z):
+def _flange_pair(shop, left, right, top, z, post_wall=4.):
     run = left or right
     x = left["b"] if left else right["a"]
     t = left["right"] if left else right["left"]
     y = _point_at(run,x,top,z)[1]
     reach = max(r["section"][0]/2*math.hypot(1.,r["slope"][top])
                 +t*abs(r["slope"][top]) for r in (left,right) if r)
-    height = max(230., 10.*math.ceil((reach+10.)/5.))
+    height = max(230., 10.*math.ceil((reach+38.)/5.))
     holes = [(y+dy,z+dz) for dy in (-60.,60.) for dz in (-80.,80.)]
     for sign, receiver in ((-1,left),(1,right)):
         out = x+sign*t
@@ -374,19 +385,32 @@ def _flange_pair(shop, left, right, top, z):
                      structural_zone=zone, flange_station_mm=float(x),
                      flange_side=sign, cap_level="upper" if top else "lower",
                      tower_interface=not (left and right), thickness_mm=t)
-        half = receiver["section"][1]/2 if receiver else TOWER_POST/2
+        if receiver is None:
+            # Internal PL10 diaphragms at both bolt rows back the post wall.
+            # All four edges bear inside the RHS. The outside wall remains
+            # continuous and sits directly on the flange at x = out.
+            clear = TOWER_POST-2*post_wall
+            for dy in (-60.,60.):
+                backing = shop.plate(8,"tower backing diaphragm",
+                                     min(out+sign*post_wall,out+sign*(TOWER_POST-post_wall)),
+                                     y+dy-5,z-clear/2,clear,10.,clear)
+                backing.update(structural_zone=zone, flange_id=plate["id"],
+                               backing_wall_mm=post_wall)
+            continue
+        slope = receiver["slope"][top]
+        # Intersect the two actual chord skins with the flange back plane.
+        # A centred XY gusset is cut from PL10 normal to Z. Its base follows
+        # the tangent and the vertical edge is fully seated on the plate.
+        tangent = _unit(X+slope*Y)
+        skin = receiver["section"][0]/(2.*tangent[0])
         for face in (-1,1):
-            # Ribs share finite strips of the chord side wall and the plate
-            # back face. Clear the upper tower rail on the inboard side.
-            width = 30. if not receiver and top and face*z<0 else 65.
-            foot = 65. if receiver else 70.
-            yy = y+(sign*t*receiver["slope"][top] if receiver else 0.)
-            rise = sign*foot*receiver["slope"][top] if receiver else 0.
-            # A horizontal PL10 rib follows the side wall up to the flange.
-            corner = np.array([out, yy-5., z+face*half])
-            points = [corner, corner+sign*foot*X+rise*Y, corner+face*width*Z]
-            rib = shop.part(8,"flange rib",["prism",points,10.*Y,[]],foot,"PL10 triangular")
-            rib.update(structural_zone=zone, flange_id=plate["id"])
+            root = np.array([out, y+sign*t*slope+face*skin, z-5.])
+            tip = root+sign*75.*tangent
+            rise = min(45.,height/2-face*(root[1]-y)-4.)
+            require(rise>=32., "insufficient rib bearing")
+            pts = [root,tip,root+face*rise*Y]
+            rib = shop.part(8,"flange rib",["prism",pts,10.*Z,[]],75.,"PL10 triangular")
+            rib.update(structural_zone=zone,flange_id=plate["id"],chord_face=face)
     for yy,zz in holes:
         shop.rod(8,"M20 shank",(x-t-13,yy,zz),(2*t+34,0,0),10,joint="M20")
         for start,travel,kind in ((-t-13,13,"bolt head"),(t,18,"hex nut")):
@@ -401,21 +425,25 @@ def level3_splice(shop, l, vh, g):
     for left,right in zip([None]+runs,runs+[None]):
         for z in TRUSS:
             for top in (False,True):
-                _flange_pair(shop,left,right,top,z)
+                _flange_pair(shop,left,right,top,z,vh.tower_post[2])
 
 
 def _add_stays(shop, l, g, run, rail, z, header_y):
     side = np.sign(z)
     section = tuple(g.stay_section)
     if g.portal_stays in ("transverse_x","spatial_xz"):
-        x = np.clip(rail+side*620., run["a"]+180.,run["b"]-180.)
-        require(abs(x-rail)>300., "no transverse stay seat")
-        a = _point_at(run,x,True,z)
+        # Use the same finite seat on both sides, even at a short elbow.
+        # Reserve room for flange ribs and keep adjacent A frames disjoint.
+        half_pitch = min((abs(rail-r)/2 for r in l["rails"] if r!=rail), default=math.inf)
+        reach = min(620.,rail-run["a"]-180.,run["b"]-rail-180.,half_pitch-section[0])
+        require(reach>300., "no symmetric transverse stay seats")
         b = np.array([rail,header_y-155.,z])
         chord = _chord_plane(run,True,outside=True)
-        _tube(shop,9,"portal stay",a,b,section,"portal",np.cross(Z,b-a),
-              (chord, (b+side*g.leg[0]/2*X,-side*X)),
-              portal_stay_mode="transverse_x")
+        for direction in (-1,1):
+            a = _point_at(run,rail+direction*reach,True,z)
+            leg = (b+direction*g.leg[0]/2*X,-direction*X)
+            _tube(shop,9,"portal stay",a,b,section,"portal",np.cross(Z,b-a),
+                  (chord,leg),portal_stay_mode="transverse_x")
     if g.portal_stays in ("longitudinal_z","spatial_xz"):
         a = np.array([rail,-825.,z])
         b = np.array([rail,header_y,side*940.])

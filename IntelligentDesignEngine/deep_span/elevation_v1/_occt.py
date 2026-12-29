@@ -180,9 +180,16 @@ def inspect(folder,path):
     checked=0
     allgap=gap=1.e9
     barrier=1.e9
-    internal,external=[],[]
+    internal,external,reference_pairs=[],[],[]
     for j,s in enumerate(shapes):
         if rows[j]["group"].startswith("11"):
+            # Test actual imported references against rails, hangers and
+            # other reference bodies, including the recessed crown inserts.
+            for i in range(len(bom),j):
+                if (np.minimum(high[i],high[j])-np.maximum(low[i],low[j])).min()>1.e-5:
+                    vol=common(shapes[i],s)
+                    if vol>0.:
+                        reference_pairs.append([rows[i]["id"],rows[j]["id"],vol])
             for i,r in enumerate(rows[:len(bom)]):
                 delta=np.maximum(low[i]-high[j],low[j]-high[i])
                 if rows[j]["kind"]=="sound screen" and min(high[j,1],high[i,1])>=max(low[i,1],low[j,1]):
@@ -209,6 +216,7 @@ def inspect(folder,path):
                 internal.append([rows[i]["id"],rows[j]["id"],rows[i]["kind"],rows[j]["kind"],vol])
     save(folder/"occt.json",groups=index["groups"],xcaf=xcaf,solids=len(rows),internal=internal,
          internal_mm3=math.fsum(x[-1] for x in internal),common_tests=checked,
+         reference_reference_mm3=math.fsum(x[-1] for x in reference_pairs),reference_pairs=reference_pairs,
          bridge_mm3=math.fsum(x[-1] for x in external),external=external,clearance_mm=gap,including_bogie_mm=allgap,
          barrier_mm=barrier if barrier<1.e9 else None,cut_sha256=sha(folder/"cut.json"),
          step_sha256=index["step"],parts_sha256=index["input"])

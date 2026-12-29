@@ -8,7 +8,7 @@ from pathlib import Path
 from .bundle import read, digest, write
 from .hierarchy import require, REF
 from .r2_worker import VEHICLES, DOCS
-from .views import R2_VIEWS, detail_plan
+from .views import R2_VIEWS, SCENE_VIEWS, detail_plan
 
 
 def qualification(key,m,occt,raw=None):
@@ -26,19 +26,26 @@ def qualification(key,m,occt,raw=None):
             and m["deck"]["passed"] and m["loaded_clearance"]["clearance_pass"], "M2 gates")
     require(a["ends"]["checked_parts"]==size and a["ends"]["contact_coverage_pct"]==100.
             and 0<=a["ends"]["max_end_gap_mm"]<=.5 and a["artifacts"]["min_post_spacing_mm"]>=350.
+            and a["artifacts"]["waist_brackets"]==a["artifacts"]["landing_brackets"]==0
+            and a["artifacts"]["waist_clear_width_mm"]==1160. and a["artifacts"]["landing_toe_returns"]==4
+            and a["ends"]["waist_post_seats"]>0 and a["ends"]["diaphragm_seats"]==64
+            and a["flanges"]["minimum_rib_to_wrench_gap_mm"]>=50.
+            and a["stays"]["a_frames"]==a["stays"]["longitudinal_z"]==2*len(m["rails"])
+            and a["stays"]["transverse_x"]==4*len(m["rails"])
             and a["clash"]["zero_clash"] and not a["clash"]["clashes"]
             and a["clash"]["internal_mm3"]==a["clash"]["bridge_mm3"]==a["clash"]["clash_count"]==0
             and a["mapping"]["illegal_cerig_count"]==a["mapping"]["rhs_to_rect_count"]==0
             and a["mapping"]["connected_components"]==1,"R1 gates")
     require(m["physics_sha256"]==a["physics_sha256"]==occt["physics_sha256"] and
             m["parts_sha256"]==occt["occt"]["parts_sha256"] and occt["sizes"]==[size] and
-            occt["occt"]["internal_mm3"]==occt["occt"]["bridge_mm3"]==0. and
+            occt["occt"]["internal_mm3"]==occt["occt"]["bridge_mm3"]==occt["occt"]["reference_reference_mm3"]==0. and
             occt["engineering_release"] is False and all(occt["endpoints"]) and
             not occt["isolated"] and not occt["route_hits"],"OCCT gates")
     if key=="custom":
         require(raw and m["spec"]["bridge"]==raw["spec"]["bridge"] and
                 m["spec"]["bridge"]["span"]==38000 and m["contours"]==raw["contours"] and
-                len(m["rails"])==4 and m["rails"]==raw["rails"] and
+                len(m["contours"])==3 and 24.<m["dfm"]["min_weld_angle_deg"]
+                and len(m["rails"])==4 and m["rails"]==raw["rails"] and
                 m["spec"]["web_topology"]==["x_brace"]*3 and m["spec"]["portal_stays"]=="spatial_xz"
                 and raw["metrics"]["peak"]>6. and raw["metrics"]["rail_kn"]<0
                 and m["physics_sha256"]!=raw["physics_sha256"], "unverified custom bridge identity")
@@ -92,6 +99,8 @@ def verify_archive(item, *, verify_files=False):
 
 def verify_native(item, m, *, verify_files=False):
     from .r2_physics import LIMITS
+    from .r2_worker import absolute_gates
+    absolute_gates(item)
     log = item["log"]
     folder = Path(item["folder"])
     require(item["vehicle"]==m["vehicle"] and item["physics_sha256"]==m["physics_sha256"] and
@@ -299,7 +308,7 @@ def reference_pairs(occt, reference, scene):
                     agrees=all(math.isclose(v,expected.get(pair,0.),abs_tol=.001,rel_tol=1.e-7)
                                for v in (ref[pair],all_hits[pair])))
                for pair in sorted(set(expected)|set(ref)|set(all_hits))]
-    require(set(expected)==set(ref)==set(all_hits) and all(r["agrees"] for r in compare),
+    require(not expected and not ref and not all_hits and not compare,
             "reference intersections differ from the R1 extrusion")
     return dict(analytic_pairs=compare,all_agree=all(r["agrees"] for r in compare),
                 pair_sum_mm3=math.fsum(expected.values()),engineering_release=False)
@@ -334,15 +343,50 @@ def hanger_seats(occt, scene):
     return seats
 
 
+def material_cards(database):
+    """Parse the actual registered library separately from native density and optical readback."""
+    from xml.etree import ElementTree as et
+    from .features import MATERIALS,GRADE_DATA
+    cards={}
+    for row in et.parse(database).iter("material"):
+        grade=row.attrib["name"]
+        require(grade in GRADE_DATA and grade not in cards,"unexpected or duplicate material "+grade)
+        props={p.tag:float(p.attrib["value"]) for p in row.find("physicalproperties")}
+        e,nu,xt,yld,shader,rgb=GRADE_DATA[grade]
+        optical=row.find("swatchcolor/{*}Optical")
+        require(props==dict(DENS=MATERIALS[grade],EX=e,NUXY=nu,SIGXT=xt,SIGYLD=yld)
+                and row.find("shaders/cgshader2").attrib["name"]==shader
+                and "plastic" not in shader.lower() and
+                row.find("swatchcolor").attrib["RGB"]==rgb and
+                float(optical.attrib["Transparency"])==(.65 if grade=="reference" else 0.),
+                "wrong native material card "+grade)
+        cards[grade]=dict(si=props,shader=shader,rgb=rgb,description=row.attrib["description"],
+                          optical={k:float(v) for k,v in optical.attrib.items()},engineering_release=False)
+    require(set(cards)==set(MATERIALS),"missing material card")
+    return cards
+
+
 def document_summary(b,occt):
     from . import planes
-    from .builder import rail_contacts, classify
+    from .builder import rail_contacts, classify, appearance, optical_matches
+    from .part_cache import validate_copy
     from .evidence import stock_evidence, _transport_evidence
     m = b.model
     documents, all_nodes, parts = {},[],{}
+    factory = None
+    database = b.root/"structural_grades.sldmat"
+    db_sha = digest(database)
+    optical = {}
+    cache_hits = 0
     for key,spec in b.parts.items():
         rec = b.load(key,Path(spec.part_path))
         data = rec["evidence"]
+        context=validate_copy(spec,rec,db_sha)
+        cache_hits+=int(data["cache"]["hit"])
+        if factory is None:
+            factory=context
+        require(context==factory and Path(data["database"]).stem=="structural_grades",
+                "native material library "+key)
         require(data["part_sha256"]==spec.part_sha256 and data["rebuild"]["clean"] and
                 data["save"]["ok"] and data["save"]["error_mask"]==data["save"]["warning_mask"]==0 and
                 data["grade"]==spec.material_grade and not data["engineering_release"] and
@@ -361,6 +405,13 @@ def document_summary(b,occt):
                 "pending rebuild or failed save "+name)
         all_nodes.append(result)
         documents[name]=rec["evidence"]
+        for key in node["parts"]:
+            inst=b.instances[key]
+            target=appearance(inst,b.parts[inst.part_key])
+            values=documents[name]["components"][key]["optical"]
+            require(key not in optical and optical_matches(values,target),"optical readback "+key)
+            optical[key]=values
+    require(set(optical)==set(b.instances),"incomplete appearance coverage")
     vnames = {node["name"] for node in b.package["tree"]}
     pure,scene,ref = [documents[k] for k in (m.design_id,b.scene,REF)]
     refs={i.instance_id for i in b.reference.instances}
@@ -390,11 +441,12 @@ def document_summary(b,occt):
         detection=model["interference"]
         require(detection==classify(detection["all_pairs"],aliases,refs),"detection settings")
         require(detection["volume_mm3"]["vehicle"]==detection["volume_mm3"]["vehicle_bridge"]==0.
-                and all(h["group"]=="reference_reference" and not h["ignored"] and not h["possible"]
-                        for h in detection["all_pairs"]),"interference gate")
+                and detection["volume_mm3"]["reference_reference"]==0.
+                and not detection["all_pairs"],"interference gate")
     require(scene["contacts"]==rail_contacts(scene["leaves"]),"running surface mismatch")
     kg=pure["physical"]["mass_kg"]
-    require(abs(kg/m.expected_mass_kg-1.)<1.e-4,"readback mass")
+    mass_error_pct=100.*abs(kg/m.expected_mass_kg-1.)
+    require(mass_error_pct<.0001,"readback mass")
     measured=planes.verify(b,occt,pure)
     gap=gap_proof(b,occt,pure,measured)
     gap["r1_end_planes"]=measured
@@ -404,6 +456,11 @@ def document_summary(b,occt):
             mats.update(node["types"])
     stats=dict(
         vehicle=m.design_id,pure=str(b.paths[m.design_id]),scene=str(b.paths[b.scene]),
+        cache=dict(files=len(parts),hits=cache_hits,built=len(parts)-cache_hits,context=factory,
+                   independent_copies=True,engineering_release=False),
+        materials=dict(database=str(database),sha256=db_sha,cards=material_cards(database),optical_readbacks=len(optical),
+                       grades=dict(Counter(i.material_grade for i in b.instances.values())),
+                       engineering_release=False),
         pure_root_children=pure["children"],vehicle_subassemblies=len(vnames)-1,
         documents=all_nodes,parts=len(cars),references=len(refs),
         vehicle_part_files=len(m.parts),reference_part_files=len(b.reference.parts),
@@ -417,8 +474,9 @@ def document_summary(b,occt):
         pure_self_interference_mm3=pure["interference"]["volume_mm3"]["vehicle"],
         vehicle_vs_bridge_interference_mm3=scene["interference"]["volume_mm3"]["vehicle_bridge"],
         reference_overlaps=scene["interference"]["all_pairs"],contacts=scene["contacts"],
+        reference_reference_mm3=scene["interference"]["volume_mm3"]["reference_reference"],
         reference_comparison=reference_pairs(occt,ref,scene),hanger_seats=hanger_seats(occt,scene),
-        max_gap_mm=gap["max_end_gap_mm"],r1_net_kg=m.expected_mass_kg,sw_kg=kg,
+        max_gap_mm=gap["max_end_gap_mm"],r1_net_kg=m.expected_mass_kg,sw_kg=kg,mass_error_pct=mass_error_pct,
         end_planes={k:v for k,v in measured.items() if k not in ("templates","ends")},
         max_volume_relative_error=max(r["relative_error"] for r in scene["templates"].values()),
         max_cap_residual_mm=max(c["max_error_mm"] for p in scene["templates"].values()
@@ -445,7 +503,7 @@ def screenshots(b, publish=False):
     require(shots.drive.upper()=="E:" and shots.resolve()==shots,"redirected screenshot destination")
     for key in R2_VIEWS:
         frame=names[key]
-        target=b.paths[b.scene] if key in R2_VIEWS[2:4] else b.paths[b.model.design_id]
+        target=b.paths[b.scene] if key in SCENE_VIEWS else b.paths[b.model.design_id]
         require(frame["source"]==str(target) and frame["source_sha256"]==digest(target)
                 and frame["mode"]==5 and frame["rebuild"]["clean"]
                 and frame["engineering_release"] is False

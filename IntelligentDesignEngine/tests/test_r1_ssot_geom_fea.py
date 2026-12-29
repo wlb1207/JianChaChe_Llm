@@ -44,6 +44,14 @@ def test_full_vehicle_ssot(built):
     assert result["clash"]["clash_count"] == 0
     assert result["clash"]["bridge_mm3"] == result["clash"]["internal_mm3"] == 0
     issues = result["artifacts"]
+    posts = sum(p["kind"]=="vertical web" for p in data[2])
+    assert issues["waist_brackets"]==issues["landing_brackets"]==0
+    assert issues["waist_clear_width_mm"]==1160.
+    assert issues["landing_toe_returns"]==4
+    assert result["ends"]["waist_post_seats"]==2*posts
+    assert result["ends"]["rib_seats"]==2*sum(p["kind"]=="flange rib" for p in data[2])
+    assert result["ends"]["diaphragm_seats"]==4*result["flanges"]["tower_backing_count"]==64
+    assert result["flanges"]["minimum_rib_to_wrench_gap_mm"]>=50.
     assert issues["min_vertical_web_spacing_mm"] >= 350
     assert issues["min_post_spacing_mm"] >= 350 and issues["min_brace_mm"] >= 350
     for key in ("floating_gusset_count","brace_anchor_count","extra_landing_microbox_count",
@@ -85,7 +93,20 @@ def test_direct_ramp_and_closed_flange_inventory(built):
     if spec.bridge.obstacles:
         profile = np.asarray(layout["contours"][0])
         assert len(profile)>=8 and len(spec.bridge.obstacles)==2
-        assert all(obs in layout["contours"] for obs in spec.bridge.obstacles)
+        shift = layout["obstacle_translation_mm"]
+        assert len(layout["contours"])==3 and len(shift)==2
+        expected = np.asarray(spec.bridge.obstacles)+shift
+        np.testing.assert_allclose(layout["contours"][1:],expected,rtol=0,atol=1.e-7)
+        from IntelligentDesignEngine.deep_span.mfg.auto_envelope import reference_contours
+        from IntelligentDesignEngine.deep_span.m4_cad_sw.proof import rectangle_intersection_area
+        concrete,*inserts = reference_contours(layout)
+        def area(poly):
+            x,y=np.array(poly).T
+            return .5*abs(x@np.roll(y,1)-y@np.roll(x,1))
+        assert len(inserts)==2 and all(area(r)==350000. for r in inserts)
+        assert area(concrete)+sum(map(area,inserts))==pytest.approx(area(profile))
+        assert all(rectangle_intersection_area(concrete,r)==0. for r in inserts)
+        assert rectangle_intersection_area(*inserts)==0.
 
 
 def test_centerline_not_stock_extension_mass(built):
@@ -377,17 +398,18 @@ def test_tampering_rejected(profiles):
 
 
 def test_serialized_occt_ledger_matches_fabrication(profiles):
-    for spec,env,_ in profiles[2:]:
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_physics as rp
+    for spec,env in [*(item[:2] for item in profiles[2:]),rp.profile("custom")]:
         with stock_custom_profile(env) if env is not None else nullcontext():
             _,shop=dsl.fabricate(spec)
-        folder=dsl.cad_folder(shop)
-        if not (folder/"occt.json").is_file():
-            pytest.skip("requires separate serial B-Rep proof on the run volume")
+        folder=(rp.EXPORTS/"occt"/(spec.name+"_"+dsl.seal(shop)[:12])
+                if spec.sway_section else dsl.cad_folder(shop))
+        assert (folder/"occt.json").is_file(),folder
         def read(name):
             return json.loads((folder/(name+".json")).read_bytes())
         result,contact,cut,access=map(read,("occt","contacts","cut","access"))
         assert result["engineering_release"] is False
-        assert result["internal_mm3"]==result["bridge_mm3"]==0.
+        assert result["internal_mm3"]==result["bridge_mm3"]==result["reference_reference_mm3"]==0.
         assert min(result["clearance_mm"],result["including_bogie_mm"])>0.
         assert contact["sizes"]==[len(cut["items"])] and not contact["isolated"]
         assert not access["hits"] and all(access["endpoint_checks"])
@@ -413,3 +435,75 @@ def test_pratt_all_bays_without_stays(profiles):
     assert audit.audit_end_contacts(parts)["max_end_gap_mm"]<=.5
     assert audit.audit_clash_fast(parts)["zero_clash"]
     assert len(layout["paths"])==3
+
+
+def test_direct_layout_and_legacy_landing_are_distinct():
+    from IntelligentDesignEngine.deep_span.mfg import auto_envelope as ae
+    fields,_=dsl.level3_fleet()[0].bindings()
+    legacy=ae.section_layout(fields)
+    direct=ae.section_layout(fields,direct_ramp_to_tower=True,tower_width_mm=950.,boarding_flap=True)
+    assert len(legacy["paths"])==5 and len(direct["paths"])==3
+    assert all(s["width"]==1500. for s in legacy["sides"].values())
+    for side in direct["sides"].values():
+        assert side["width"]==950. and side["boarding_flap"]
+        end,=[p for p in direct["paths"] if p[4] and p[2]==side["base_x"]]
+        assert end[4][-1][1:]==pytest.approx((side["base_x"],side["base_y"]))
+        assert not any(p[2]==side["base_x"] and not p[4] for p in direct["paths"])
+    assert len([p for p in direct["paths"] if not p[4]])==1
+
+
+def test_trimmed_chord_stiffeners_and_tower_backing(built):
+    spec,(_,_,rows,_,_)=built
+    parts={p["id"]:p for p in rows}
+    ribs=[p for p in rows if p["kind"]=="flange rib"]
+    backing=[p for p in rows if p["kind"]=="tower backing diaphragm"]
+    assert len(backing)==16 and len(ribs)==4*sum(p["kind"] in audit.CHORDS for p in rows)
+    for p in ribs:
+        flange=parts[p["flange_id"]]
+        a,b,c=np.array(p["shape"][1])
+        np.testing.assert_allclose(p["shape"][2],[0,0,10])
+        assert a[0]==c[0] and a[2]==b[2]==c[2]
+        assert np.linalg.norm(b-a)==pytest.approx(75.)
+        # The two 10 mm wide edges rest fully on the named flange and a chord.
+        for idx,targets in ((2,[flange]),(3,[q for q in rows if q["kind"] in audit.CHORDS])):
+            face=audit._faces(p)[idx]
+            samples=audit._samples(face)
+            assert any(max(audit._distance_to_surface(samples,q,audit._faces(q),face[1]))<1.e-5
+                       for q in targets)
+        for x,y,z,length,radius in flange["bores"]:
+            assert abs(z-(a[2]+5.))-5.-25.>=50.-1.e-7
+    for p in backing:
+        flange=parts[p["flange_id"]]
+        assert flange["structural_zone"]=="end_tower"
+        lo,hi=clash_guard._aabb_bounds(p)
+        z=audit._center(flange)[2]
+        assert min(lo[2]-(z-40),z+40-hi[2])==pytest.approx(p["backing_wall_mm"])
+    rib=ribs[0]
+    broken=[q if q is not rib else dict(q,shape=[*q["shape"][:2],[0.,10.,0.],[]]) for q in rows]
+    with pytest.raises(ValueError,match="skewed"):
+        audit.audit_flanges(broken)
+    with pytest.raises(ValueError,match="reinforcement"):
+        audit.audit_flanges([p for p in rows if p is not backing[0]])
+
+
+def test_perimeter_waist_and_return_geometry(built):
+    _,(layout,_,rows,_,_)=built
+    kinds=Counter(p["kind"] for p in rows)
+    assert not kinds["waist bracket"] and not kinds["landing bracket"]
+    for p in rows:
+        if p["kind"]=="waist rail" or (p["kind"]=="landing rail" and p["section"]=="RHS 30x30x3"):
+            z=np.vstack(prism_caps(p))[:,2]
+            assert (min(abs(z)),max(abs(z)))==pytest.approx((580.,610.))
+            assert p["section"]=="RHS 30x30x3"
+    for side in layout["sides"].values():
+        x=side["base_x"]
+        for sign in (-1,1):
+            toes=[p for p in rows if p["kind"]=="landing toe" and
+                  sign*audit._center(p)[2]>500 and np.sign(audit._center(p)[0])==side["sign"]]
+            toe,=toes
+            lo,hi=clash_guard._aabb_bounds(toe)
+            np.testing.assert_allclose(sorted(abs(z) for z in (lo[2],hi[2])),[606.,610.])
+            end,=[p for p in rows if p["kind"]=="landing toe return" and
+                  sign*audit._center(p)[2]>500 and abs(audit._center(p)[0]-x)<5]
+            assert end["shape"][2]==pytest.approx([4,150,90])
+            assert audit._patch_intersection(audit._faces(end),audit._faces(toe))<1.e-6

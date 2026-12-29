@@ -26,6 +26,13 @@ def _bundle(facade, design):
                max_wheel_load_kn=m["wheel_load_kn"], wheel_load_limit_kn=b.wheel_kn,
                broadband_limit=6.0, broadband_band_hz=[1.35, 3.30], buckling_lambda_min=2.2,
                zero_clash_verified=c["hard_gates"]["zero_clash"], engineering_release=False)
+    # DFM partitions the truss analysis graph. In the R1 shop model a
+    # centre-line ends at a joint while the cut tube ends at the flange face.
+    graph = data[3]
+    xs = [float(graph["nodes"][int(beam[end])-1][0]) for beam in graph["beams"]
+          if "truss" in beam.get("zone", "") for end in ("i", "j")]
+    if not xs:
+        raise ValueError("Missing physical truss datums")
     bundle = build_delivery_bundle_from_upstream(
         facade_response=design, cad_manifest=ir.to_dict(), members=members_from_ir(ir),
         dfm_audit=c["dfm_audit"], physics_summary=phy,
@@ -39,7 +46,7 @@ def _bundle(facade, design):
         operating_load_kn=spec.operating_load_kn, rated_capacity_kn=spec.rated_capacity_kn,
         wind_work_pa=b.work_pa, wind_park_pa=b.park_pa, slope_pct=b.slope, interface_lock=True,
         odd_summary=dict(source="L4-ENVELOPE-1", survey_origin_mm=c["survey_origin_mm"],
-                         rail_count=len(rail), engineering_release=False),
+                         rail_count=len(rail), dfm_truss_x_mm=[min(xs), max(xs)], engineering_release=False),
         **{k: design[k] for k in PROVENANCE_KEYS})
     if len(bundle.members) != len(ir.instances):
         raise ValueError("incomplete CAD to BOM transfer")

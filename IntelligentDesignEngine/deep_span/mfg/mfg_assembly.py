@@ -10,6 +10,8 @@ GROUPS = ("01_Main_Chords","02_Webs_and_Lower_Bracing","03_Portal_and_Bogies",
           "07_End_Towers_and_Ladders","08_Splice_Flanges_and_Bolts","09_Joint_Gussets_and_Stays",
           "10_Rail_Track_Ref","11_Bridge_Ref")
 TRUSS = (-650,650)
+WAIST_Z = 595.  # 30 mm stock bears on the inner truss face at |Z|=610.
+LANDING_TOE_Z = 606.
 
 
 def prism_caps(row, loop=None):
@@ -307,7 +309,9 @@ def splice(shop,l,vh):
                         p=shop.part(8,k,["prism",pts,(w,0,0),[]],w,"M20 AF30",joint="M20")
                         p["bores"]=[(x-40,yy,zz,90,10)]
             # Detachable clamped splice couplers on the inside faces.
-            for dy,offset in ((400,570),(800,570),(-60,578),(-60,510),(60,539),(-55,400)):
+            # Legacy M10 lugs bear against the inner face of the 30 mm rail.
+            lug_z = WAIST_Z - 30.
+            for dy,offset in ((400,lug_z),(800,lug_z),(-60,578),(-60,510),(60,539),(-55,400)):
                 zz=np.sign(z)*offset
                 yy=FLOOR+dy
                 for dx in (-6,0):
@@ -373,11 +377,7 @@ def deck(shop,l,deck_type):
                 shop.bar(4,"edge stringer" if width==30 else "P17 stringer" if steps else "deck stringer",
                          a,y-40-20*scale,b,Y-40-20*scale,z,40*scale,width,3)
             for h in (400,800):
-                rail(shop,6,"waist rail",a,y+h,b,Y+h,sign*540,30)
-            for u in stations:
-                for h in (400,800):
-                    shop.sweep(6,"waist bracket",(u,f(u)+h,min(sign*555,sign*610)),(0,0,55),
-                               (30/scale,30*s/scale,0),(-30*s/scale,30/scale,0),"RHS",3)
+                rail(shop,6,"waist rail",a,y+h,b,Y+h,sign*WAIST_Z,30)
             for u,v,top in steps or [(a,b,y)]:
                 # The skirt continues down onto the stringer at every riser.
                 shop.sheet(6,"toe board",[(u,f(u)-40),(v,f(v)-40),(v,top+150),(u,top+150)],
@@ -453,6 +453,63 @@ def bogies(shop,l,vh):
                     ((23,-235),(115,-235),(115,-229),(54,-229),(54,-232),(23,-232))],z-28,56)
 
 
+def _boarding_flap(shop, side, level):
+    """Deployed inward flap with a shared pintle and two interlocked link chains.
+
+    Local u increases away from the bridge. A positive survey gap always
+    remains at the tip. This is the deployed configuration only.
+    """
+    sign,base = side["sign"],side["base_x"]
+    X = lambda u: base+sign*u
+    reach = min(320.,side["gap_mm"]-80.)
+    require(reach>=150., "insufficient room for boarding flap")
+    shop.plate(7,"boarding flap",min(X(-reach),X(-24)),level-16,-560,reach-24,16,1120,
+               joint="hinge")
+    shop.rod(7,"flap hinge pin",(X(-12),level-12,-525),(0,0,1050),6,joint="hinge")
+    for j in range(7):
+        z = -525+150*j
+        kind = "flap hinge knuckle" if j%2 else "fixed hinge knuckle"
+        shop.rod(7,kind,(X(-12),level-12,z),(0,0,150),12,6,joint="hinge")
+    # The clear length of each 40 x 18 link is 32 mm. Alternating flat
+    # rings touch on their inside end faces with 3 mm lateral clearance.
+    count,pitch = 21,32.
+    length = 40.+pitch*(count-1)
+    du = 18.-(-reach+36.)
+    dy = math.sqrt(length**2-du**2)
+    tangent = np.array([sign*du,dy,0.])/length
+    normal = np.array([-sign*dy,du,0.])/length
+    across = np.array([0.,0.,1.])
+    for edge in (-1,1):
+        a = np.array([X(-reach+36.),level+30.,edge*530.])
+        b = a+length*tangent
+        p,q = (a+i*11.*normal for i in (-1,1))
+        shop.sheet(7,"flap chain lug",[p[:2],q[:2],(q[0],level),(p[0],level)],
+                   a[2]-8.,16.,joint="weld")
+        p,q = (b+i*11.*normal for i in (-1,1))
+        shop.sheet(7,"post chain lug",[p[:2],q[:2],(X(40),b[1]+36.),(X(40),b[1])],
+                   520 if edge>0 else -590,70.,joint="weld")
+        for j in range(count):
+            u,v = (normal,across) if j%2==0 else (across,normal)
+            center = a+(20.+j*pitch)*tangent
+            link = shop.sweep(7,"boarding chain",center-2.*v,4.*v,40.*tangent,18.*u,
+                              "RHS",4,joint="chain link")
+            link.update(link_index=j,link_count=count)
+
+
+def tower_stations(width):
+    """Keep the ladder, hoop, hinge and open leaf inside the same tower envelope."""
+    require(950<=width<=1500,"tower width")
+    # Retain the stock hatch and reach where possible. The short platform
+    # takes a shorter swinging leaf and moves the ladder towards the rear.
+    reduction = (1500-width)/550
+    gate = round(530-260*reduction,6)
+    ladder = round(width-310+110*reduction,6)
+    return dict(gate=gate,ladder=ladder,hoop=max(ladder-230,gate+420),
+                pin=round(-413+63*reduction,6),latch=round(426-146*reduction,6),
+                entry=min(280,gate-80),climb=ladder-250+65*reduction,
+                turn=min(430,ladder-410))
+
+
 def tower(shop,side,vh):
     s,x,y,h,w,n=[side[k] for k in ("sign","base_x","base_y","height","width","tiers")]
     H=y+h
@@ -506,7 +563,7 @@ def tower(shop,side,vh):
                     r,t0 = a-40*face,b+40*face
                     frame(row,(r,v+(r-a)*slope,za),(t0,V+(t0-b)*slope,za))
                     row["post_offset_mm"] = face*20
-        for u in (30,500,1000,w-40):
+        for u in (30,w/3,2*w/3,w-40):
             tag = "base tie" if u in (30,w-40) else "landing bearer"
             frame(cross(tag,u,y-90,-610,610,60,100),(u,y-90,-650),(u,y-90,650))
         for j in range(1,n+1):
@@ -545,34 +602,39 @@ def tower(shop,side,vh):
                     continue
                 cross("ring tie",u,y+j*h/n-(70 if j==n else 30),-610,610,60,60)
         panel("landing grate",0,w,-610,610,y)
-        for u in (40,500,1000,1460):
+        for u in (40,w/3,2*w/3,w-40):
             cross("landing bearer",u,y-70,-610,610,60,60)
-    for u,U,z,Z in ((0,560,-610,610),(560,1400,-610,-425),(560,1400,425,610),
-                    (1400,1500,-610,610)):
+    stations = tower_stations(w)
+    gate,ladder = stations["gate"],stations["ladder"]
+    pin,latch = stations["pin"],stations["latch"]
+    aperture = gate+30
+    for u,U,z,Z in ((0,aperture,-610,610),(aperture,w-100,-610,-425),
+                    (aperture,w-100,425,610),(w-100,w,-610,610)):
         panel("P16 grate",u,U,z,Z,H)
     if seated:
         # Add a full grating crossbar below each transverse P16 kick plate.
         for u in (60,w-40):
             plate("P16 grate cross",u-4,H-6,-605,8,6,1210)
     reach = 620 if seated else 610
-    trim = cross("hatch trim",530,H-70,-reach,reach,60,60)
+    trim = cross("hatch trim",gate,H-70,-reach,reach,60,60)
     if seated:
-        frame(trim,(530,H-70,-650),(530,H-70,650))
+        frame(trim,(gate,H-70,-650),(gate,H-70,650))
     for z in (-455,455):
-        trim = shop.bar(7,"hatch trim",X(560),H-70,X(1430),H-70,z,60,60,4)
+        trim = shop.bar(7,"hatch trim",X(aperture),H-70,X(w-70),H-70,z,60,60,4)
         if seated:
-            frame(trim,(530,H-70,z),(1460,H-70,z))
+            frame(trim,(gate,H-70,z),(w-40,H-70,z))
     if seated:
         # The tower posts are the terminal guard posts. The two waist rails
         # continue directly to the rear return without a separate door post.
         for sign in (-1,1):
             for off in (400,800):
-                row = tube("landing rail",0,y+off,sign*540,w-60,30)
-                trim_prism(row,[((x,y+off,sign*540),-s*np.array(side["waist_miter"])),
-                                 ((X(w-60),y+off,sign*540),(s,0,0))])
-                cross("landing bracket",60,y+off,*sorted((sign*555,sign*610)),30,30)
+                row = tube("landing rail",0,y+off,sign*WAIST_Z,w-60,30)
+                trim_prism(row,[((x,y+off,sign*WAIST_Z),-s*np.array(side["waist_miter"])),
+                                 ((X(w-60),y+off,sign*WAIST_Z),(s,0,0))])
             tube("landing rail",20,y+1200,sign*555,w-80)
-            plate("landing toe",0,y,520 if sign>0 else -524,w-42,150,4)
+            # A 4 mm end return covers the complete ramp skirt thickness.
+            plate("landing toe return",0,y,520 if sign>0 else -610,4,150,90)
+            plate("landing toe",4,y,LANDING_TOE_Z if sign>0 else -610,w-46,150,4)
         for off in (400,800,1200):
             cross("landing return",w-40,y+off,-610,610)
         plate("landing toe",w-42,y,-610,4,150,1220)
@@ -594,53 +656,55 @@ def tower(shop,side,vh):
                 if seated:
                     frame(bar,(front,level+off,z),(rear,level+off,z))
             plate(k+" toe",front+20,level,sign*600-2,rear-front-40,150,4)
-        for u in ((front,rear) if k=="P16" else (rear,)):
+        for u in ((front,rear) if k=="P16" and not side.get("boarding_flap") else (rear,)):
             for off in (600,1180):
                 ret = cross(k+" return",u,level+off,-570,570)
                 if seated:
                     frame(ret,(u,level+off,-590),(u,level+off,590))
             plate(k+" toe",u-2,level,-570,4,150,1140)
+    if side.get("boarding_flap"):
+        _boarding_flap(shop,side,H)
     # Uprights rise through the clear deck aperture. Positive rear stand-off.
     for z in (-295,295):
         if seated:
-            pole("ladder stile",1190,y+10,z,h+1070)
-            plate("ladder foot",1150,y,z-40,80,10,80)
-            cross("ladder top tie",1190,H+1100,*sorted((np.sign(z)*275,np.sign(z)*430)))
-            plate("ladder tie cap",1170,H+1080,269 if z>0 else -275,40,40,6)
+            pole("ladder stile",ladder,y+10,z,h+1070)
+            plate("ladder foot",ladder-40,y,z-40,80,10,80)
+            cross("ladder top tie",ladder,H+1100,*sorted((np.sign(z)*275,np.sign(z)*430)))
+            plate("ladder tie cap",ladder-20,H+1080,269 if z>0 else -275,40,40,6)
         else:
-            pole("ladder stile",1190,y,z,h+1100)
-            plate("ladder foot",1160,y,z-35,10,60,70)
-        plate("ladder fixing",1210,H-90,z-15,220,32,30)
+            pole("ladder stile",ladder,y,z,h+1100)
+            plate("ladder foot",ladder-30,y,z-35,10,60,70)
+        plate("ladder fixing",ladder+20,H-90,z-15,w-90-ladder,32,30)
     for j in range(1,math.ceil(h/300)):
-        shop.rod(7,"ladder rung",(X(1190),y+j*300,-275),(0,0,550),12.5)
+        shop.rod(7,"ladder rung",(X(ladder),y+j*300,-275),(0,0,550),12.5)
     for z in (-450,450):
-        for u in (530,1410):
+        for u in (gate,w-90):
             if seated:
-                plate("hatch foot",450 if u==530 else 1380,H,z-20,
-                      110 if u==530 else 60,8,40)
+                plate("hatch foot",gate-80 if u==gate else w-120,H,z-20,
+                      110 if u==gate else 60,8,40)
                 pole("hatch guard",u,H+8,z,1112)
                 plate("hatch cap",u-20,H+1120,z-20,40,6,40)
             else:
                 pole("hatch guard",u,H,z,1120)
         for off in (550,1100):
-            tube("hatch rail",550,H+off,z,840)
+            tube("hatch rail",gate+20,H+off,z,w-130-gate)
     # Spring-return gate shown closed. The bar, pin, bush and latch are separate parts.
-    cross("hatch safety bar",530,H+980,-395,426,30,30)
-    shop.rod(7,"gate pin",(X(530),H+900,-413),(0,150,0),8,joint="hinge")
-    shop.rod(7,"spring hinge",(X(530),H+950,-413),(0,60,0),17,8,joint="torsion spring")
+    cross("hatch safety bar",gate,H+980,pin+18,latch,30,30)
+    shop.rod(7,"gate pin",(X(gate),H+900,pin),(0,150,0),8,joint="hinge")
+    shop.rod(7,"spring hinge",(X(gate),H+950,pin),(0,60,0),17,8,joint="torsion spring")
     if seated:
-        plate("hinge leaf",515,H+951,-396,30,58,1,joint="hinge")
+        plate("hinge leaf",gate-15,H+951,pin+17,30,58,1,joint="hinge")
     else:
-        plate("hinge leaf",518,H+951,-396,24,58,1,joint="hinge")
-    plate("gate latch",515,H+962,426,30,36,4,joint="latch")
+        plate("hinge leaf",gate-12,H+951,pin+17,24,58,1,joint="hinge")
+    plate("gate latch",gate-15,H+962,latch,30,36,430-latch,joint="latch")
     if seated:
         for level in (H+900,H+1030):
-            lug = plate("gate bearing lug",514,level,-430,32,20,34,joint="hinge")
-            lug["vertical_bores"] = [(X(530),level-1,-413,22,8)]
+            lug = plate("gate bearing lug",gate-16,level,-430,32,20,pin+447,joint="hinge")
+            lug["vertical_bores"] = [(X(gate),level-1,pin,22,8)]
     if h>2200:
         # FB 36 x 6 straps seat against five complete flat facets of each rolled hoop.
         angles=np.linspace(-math.pi/2,math.pi/2,22)
-        center=960
+        center=stations["hoop"]
         R=380
         levels=np.linspace(y+2050,H-125,math.ceil((h-2175)/700)+1)
         for v in levels:
@@ -648,8 +712,8 @@ def tower(shop,side,vh):
                  for r,theta in ((R,angles),(R-8,angles[::-1])) for t in theta]
             shop.part(7,"cage hoop",["prism",pts,(0,50,0),[]],376*math.pi,"FB50x8 R376")
             for sign in (-1,1):
-                plate("cage return",center,v,sign*376-4,250,50,8)
-                plate("cage clip",1170,v,315 if sign==1 else -372,40,50,57)
+                plate("cage return",center,v,sign*376-4,ladder+20-center,50,8)
+                plate("cage clip",ladder-20,v,315 if sign==1 else -372,40,50,57)
         for j in (1,5,10,15,19):
             a=(angles[j]+angles[j+1])/2
             r=R*math.cos((angles[1]-angles[0])/2)

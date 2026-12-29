@@ -11,9 +11,10 @@ using Point = System.Windows.Point;
 
 namespace LlmWpfPrototype.ViewModels;
 
-public sealed class L4WorkbenchViewModel : ObservableObject
+public sealed partial class L4WorkbenchViewModel : ObservableObject
 {
     private readonly M4FacadeBridgeService _service = new();
+    private readonly Action<string> _openArtifact;
     private M4UniversalDesign? _design;
     private M4DeliveryBundle? _bundle;
     private EvolutionPanelState? _panel;
@@ -21,27 +22,30 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     private string? _eventFile;
     private bool _open, _busy, _weightsChanged;
     private string _span = "31.6", _sectionName = "", _section = "标准箱梁", _web = "X_BRACE", _frame = "自动",
-        _stays = "transverse_x", _materials = "{}", _obstacles = "[]", _polyline = "", _dxf = "",
+        _stays = "transverse_x", _materials = "{}", _obstacles = "[]", _polyline = "",
         _railSeats = "", _operating = "15", _rated = "15", _wind = "200", _park = "800", _slope = "0";
     private int _rails = 3;
     private double _safety = 30, _stiffness = 30, _clearance = 20, _cost = 15, _mass = 5;
     private string _instruction = "", _status = "输入跨度和轨数，选择标准断面或导入测绘轮廓。";
     private string _cadNote = "", _jointNote = "", _replayNote = "", _sectionNote = "", _previewPath = "";
 
-    public L4WorkbenchViewModel()
+    public L4WorkbenchViewModel() : this(null) { }
+
+    internal L4WorkbenchViewModel(Action<string>? openArtifact)
     {
+        _openArtifact = openArtifact ?? OpenLocal;
         OpenCommand = new AsyncRelayCommand(OpenAsync);
         CloseCommand = new RelayCommand(() => { _operation?.Cancel(); IsOpen = false; });
         CancelCommand = new RelayCommand(() => _operation?.Cancel());
-        BrowseDxfCommand = new RelayCommand(() =>
-        {
-            if (ChooseFile("ASCII DXF 断面|*.dxf") is not { } file) return;
-            Section = "DXF 文件";
-            DxfPath = file;
-        });
+        BrowseSectionCommand = new AsyncRelayCommand(() => ChooseFile(M4SectionAdapter.FileFilter) is { } file
+            ? ImportSectionFileAsync(file) : Task.CompletedTask);
+        ManualSectionCommand = new RelayCommand(StartManualEntry, () => Idle && CanEnterManually);
+        ConfirmSectionCommand = new AsyncRelayCommand(() => RunAsync("复核人工确认的断面", ConfirmAndDesignAsync),
+            () => CanConfirmSection);
         PreviewCommand = new AsyncRelayCommand(() => RunAsync("解析断面与障碍物", PreviewAsync));
-        DesignCommand = new AsyncRelayCommand(() => RunAsync("计算候选方案和逐工况反力", DesignAsync));
-        SteeringCommand = new AsyncRelayCommand(() => RunAsync("检查锁定条件并对候选重新排序", SteerAsync));
+        DesignCommand = new AsyncRelayCommand(() => RunAsync("计算候选方案和逐工况反力", DesignAsync),
+            () => Idle && !NeedsConfirmation);
+        SteeringCommand = new AsyncRelayCommand(() => RunAsync("核对锁定条件与候选方案", SteerAsync), () => CanSteer);
         EventsCommand = new AsyncRelayCommand(() => LoadPanelAsync(null));
         OpenEventsCommand = new AsyncRelayCommand(() => ChooseFile("演化事件|*.json") is { } file
             ? LoadPanelAsync(file) : Task.CompletedTask);
@@ -54,12 +58,15 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         OpenBundleCommand = new RelayCommand(() => OpenLocal(BundleFolder));
         OpenPreviewCommand = new RelayCommand(() => OpenLocal(_previewPath));
         OpenWorkCommand = new RelayCommand(() => OpenLocal(WorkRoot));
+        SetAssemblies(null);
     }
 
     public AsyncRelayCommand OpenCommand { get; }
     public RelayCommand CloseCommand { get; }
     public RelayCommand CancelCommand { get; }
-    public RelayCommand BrowseDxfCommand { get; }
+    public AsyncRelayCommand BrowseSectionCommand { get; }
+    public RelayCommand ManualSectionCommand { get; }
+    public AsyncRelayCommand ConfirmSectionCommand { get; }
     public RelayCommand OpenBundleCommand { get; }
     public RelayCommand OpenPreviewCommand { get; }
     public RelayCommand OpenWorkCommand { get; }
@@ -78,7 +85,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     public bool Busy { get => _busy; private set { SetProperty(ref _busy, value); Notify(); } }
     public bool Idle => !Busy;
     public string Status { get => _status; private set => SetProperty(ref _status, ResearchScope.NeutralText(value)); }
-    public string[] SectionTypes { get; } = ["标准箱梁", "五肋T梁", "双箱阶梯底", "DXF 文件", "闭合多段线"];
+    public string[] SectionTypes { get; } = ["标准箱梁", "五肋T梁", "双箱阶梯底", "闭合多段线", "DXF 文件", "PDF 文件", "CSV 测点", "断面 JSON"];
     public int[] RailChoices { get; } = [2, 3, 4];
     public string[] WebChoices { get; } = ["X_BRACE", "K_BRACE", "warren", "pratt"];
     public string[] FrameChoices { get; } = ["自动", "uniform", "haunched_root", "fish_belly"];
@@ -86,11 +93,17 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     public string Span { get => _span; set => Input(ref _span, value); }
     public int Rails { get => _rails; set => Input(ref _rails, value); }
     public string SectionName { get => _sectionName; set => Input(ref _sectionName, value); }
-    public string Section { get => _section; set => Input(ref _section, value); }
-    public bool IsDxf => Section == "DXF 文件";
+    public string Section
+    {
+        get => _section;
+        set
+        {
+            if (value == _section) return;
+            if (NeedsConfirmation) ClearDraft();
+            Input(ref _section, value);
+        }
+    }
     public bool IsPolygon => Section == "闭合多段线";
-    public string DxfPath { get => _dxf; set => Input(ref _dxf, value); }
-    public string DrawingName => string.IsNullOrWhiteSpace(DxfPath) ? "尚未载入图纸" : ResearchScope.NeutralText(Path.GetFileName(DxfPath));
     public string Polyline { get => _polyline; set => Input(ref _polyline, value); }
     public string Obstacles { get => _obstacles; set => Input(ref _obstacles, value); }
     public string RailSeats { get => _railSeats; set => Input(ref _railSeats, value); }
@@ -110,10 +123,11 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     public double Mass { get => _mass; set => Weight(ref _mass, value); }
     public string Instruction { get => _instruction; set { SetProperty(ref _instruction, value); Notify(); } }
 
-    public bool HasPreview => _previewPath.Length > 0;
+    public bool HasPreview => SectionShape != Geometry.Empty;
+    public bool HasSvg => _previewPath.Length > 0;
     public string SectionNote => _sectionNote;
     public string CadNote => _cadNote;
-    public string JointNote => _jointNote;
+    public string JointNote => ResearchScope.NeutralText(_jointNote);
     public string JointDescription => JointNote.Length == 0 ? "" : JointNote
         .Replace("haunched_fishbelly_root_portal", "变高度根部门架")
         .Replace("spatial_xz_portal_stay_node", "空间门架斜撑")
@@ -124,7 +138,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     public bool CanExport => _design?.Ready == true && !_weightsChanged && Idle;
     public bool CanSteer => _design is { Candidates.Length: > 0 } && Idle &&
                             (!string.IsNullOrWhiteSpace(Instruction) || _weightsChanged);
-    public string BundleFolder => _bundle is null ? "" : Path.GetDirectoryName(_bundle.Paths["manifest_json"])!;
+    public string BundleFolder => Path.GetDirectoryName(_bundle?.Paths?.GetValueOrDefault("manifest_json")) ?? "";
     public string BundleNote => _bundle is null ? "校核通过后可导出 BOM、三视图、计算书和回放清单。"
         : $"{_bundle.BomLines} 项 BOM　CSV / JSON　 SVG / DXF　 Word / Markdown";
     public string DesignHeadline => _design is null ? "待计算" : _design.Ready
@@ -141,28 +155,30 @@ public sealed class L4WorkbenchViewModel : ObservableObject
             if (_design is null) return "将逐项核验强度、屈曲、宽频响应、反力、抗倾覆与制造分段。";
             if (_design.Selected is not { } c)
             {
-                var issues = _design.CompilationFailures.Select(j => j.GetProperty("reason").GetString())
-                    .Concat(_design.Candidates.SelectMany(x => x.Failures)).Distinct().Take(5);
+                var issues = _design.CompilationFailures.Select(j => j.ValueKind == JsonValueKind.Object &&
+                        j.TryGetProperty("reason", out var reason) ? reason.ToString() : j.ToString())
+                    .Concat(_design.Candidates.SelectMany(x => x.Failures ?? [])).Distinct().Take(5);
                 return _design.CadSupportDomain.SupportedBySwCompiler
-                    ? "未选出满足全部条件的方案。" + string.Join("，", issues)
+                    ? "未选出满足全部条件的方案。" + ResearchScope.NeutralText(string.Join("，", issues))
                     : _design.CadSupportDomain.Explanation;
             }
-            var m = c.Metrics;
-            return $"{c.DesignId}　{c.ReactionGate.States} 个工况\n" +
-                $"质量 {m["mass_kg"]:N1} kg　应力 {m["max_stress_mpa"]:F1} MPa　屈曲系数 {m["buckling_lambda"]:F2}\n" +
-                $"最小轨反力 {m["rail_kn"]:F2} kN（≥ 6）　单座 {m["seat_kn"]:F2} kN（> 0）\n" +
-                $"抗倾覆　额定 {m["k_nom"]:F2}　超载 {m["k_105"]:F2}　停放 {m["k_park"]:F2}\n" +
-                $"2% 阻尼宽频峰值 {m["broadband_acc_2pct"]:F2} mm/s²/N　代理 {c.SurrogateScreen.Action}";
+            string Metric(string name, string format = "F2") =>
+                c.Metrics?.GetValueOrDefault(name)?.ToString(format, CultureInfo.CurrentCulture) ?? "—";
+            return ResearchScope.NeutralText($"{c.DesignId}　{c.ReactionGate?.States} 个工况\n" +
+                $"质量 {Metric("mass_kg", "N1")} kg　应力 {Metric("max_stress_mpa", "F1")} MPa　屈曲系数 {Metric("buckling_lambda")}\n" +
+                $"最小轨反力 {Metric("rail_kn")} kN（≥ 6）　单座 {Metric("seat_kn")} kN（> 0）\n" +
+                $"抗倾覆　额定 {Metric("k_nom")}　超载 {Metric("k_105")}　停放 {Metric("k_park")}\n" +
+                $"2% 阻尼宽频峰值 {Metric("broadband_acc_2pct")} mm/s²/N　代理 {c.SurrogateScreen?.Action ?? "—"}");
         }
     }
-    public string DampingWarning => _design?.Selected is { } c && c.Metrics["broadband_acc_1pct"] > 6
-        ? $"1% 阻尼峰值 {c.Metrics["broadband_acc_1pct"]:F3} mm/s²/N 超过 6.0，需复核实际阻尼。" : "";
+    public string DampingWarning => _design?.Selected?.Metrics?.GetValueOrDefault("broadband_acc_1pct") is double peak && peak > 6
+        ? $"1% 阻尼峰值 {peak:F3} mm/s²/N 超过 6.0，需复核实际阻尼。" : "";
     public bool HasDampingWarning => DampingWarning.Length > 0;
     public string DiffText
     {
         get
         {
-            if (_design?.SteeringDiffCard is not { } card) return "完成一轮计算后，可锁定部位、排除缺货规格或调整权重。";
+            if (_diffCard is not { } card) return "完成一轮计算后，可锁定部位、排除缺货规格或调整权重。";
             static string Label(string zone) => zone switch
             {
                 "web_bracing" => "腹杆", "interface_lock" => "登车接口", "tower_column" => "端塔立柱",
@@ -180,14 +196,14 @@ public sealed class L4WorkbenchViewModel : ObservableObject
                 .Concat(card.RejectedCandidateReasons.Values.SelectMany(x => x))
                 .Select(x => x?.StartsWith("blacklist_violation:", StringComparison.Ordinal) == true
                     ? "已排除缺货规格 " + x.Split(':')[1].Split('@')[0] : x).Distinct().Take(3);
-            return $"{card.DecisionStatus}　合规 {card.CompliantCandidateCount} / {card.EvaluatedCandidateCount}　{locks}\n" +
+            return ResearchScope.NeutralText($"{card.DecisionStatus}　合规 {card.CompliantCandidateCount} / {card.EvaluatedCandidateCount}　{locks}\n" +
                 $"{card.BaselineDesignId} → {card.SelectedDesignId ?? "待决策"}\n" +
                 $"{changed}\n质量变化 {delta:+0.0;-0.0;0.0} kg" +
-                (reason.Any() ? "\n" + string.Join("\n", reason) : "");
+                (reason.Any() ? "\n" + string.Join("\n", reason) : ""));
         }
     }
 
-    public string PanelStatus => _panel?.OverallStatus ?? "等待载入";
+    public string PanelStatus => ResearchScope.NeutralText(_panel?.OverallStatus ?? "等待载入");
     public string PanelColor => PanelStatus switch
     {
         "EVOLVED_IN_DOMAIN" => "#147653", "CALIBRATING" => "#966009", "ABSTAIN_OOD" => "#B3433B", _ => "#60758B"
@@ -223,22 +239,35 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         nameof(ReplayNote), nameof(HasBundle), nameof(BundleNote), nameof(HasDesign), nameof(CanExport),
         nameof(CanSteer), nameof(DesignHeadline), nameof(ResultText), nameof(DiffText), nameof(PanelStatus),
         nameof(PanelColor), nameof(PanelSource), nameof(SigmaText), nameof(MaeText), nameof(BeforeCurve),
-        nameof(AfterCurve), nameof(SectionShape), nameof(ObstacleShape), nameof(SeatShape), nameof(IsPolygon), nameof(IsDxf)
+        nameof(AfterCurve), nameof(SectionShape), nameof(ObstacleShape), nameof(SeatShape), nameof(IsPolygon), nameof(HasSvg),
+        nameof(NeedsConfirmation), nameof(IsStandardEntry), nameof(CanEnterManually), nameof(CanConfirmSection),
+        nameof(HasDraftFields), nameof(ParseMode), nameof(ObstacleCountText), nameof(ConfirmationNote), nameof(ClearanceLabel),
+        nameof(SearchTimeline), nameof(SearchSummary), nameof(ShowRedesignBadge), nameof(AssemblyFiles),
+        nameof(AssemblyNote), nameof(HasAssemblyPaths), nameof(InterferenceReadings)
     ];
 
     private void Notify()
     {
         foreach (var name in Notifications) OnPropertyChanged(name);
+        DesignCommand.RaiseCanExecuteChanged();
+        ConfirmSectionCommand.RaiseCanExecuteChanged();
+        ManualSectionCommand.RaiseCanExecuteChanged();
+        SteeringCommand.RaiseCanExecuteChanged();
     }
 
     private void Input<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
     {
         if (!SetProperty(ref field, value, name)) return;
+        _operation?.Cancel();
+        if (name == nameof(Obstacles)) _obstaclesEdited = true;
         if (_design is not null || HasPreview) Status = "输入已变化，请重新核验。";
-        _design = null;
-        _sectionNote = _previewPath = "";
-        SectionShape = ObstacleShape = SeatShape = Geometry.Empty;
-        ResetDelivery();
+        ResetDesign();
+        if (!NeedsConfirmation || name is nameof(Section) or nameof(Span) or nameof(Rails) or nameof(SectionName)
+                or nameof(SoffitClearance) or nameof(Polyline) or nameof(RailSeats) or nameof(Obstacles))
+        {
+            ClearPreview();
+            RefreshDraft();
+        }
         Notify();
     }
 
@@ -248,7 +277,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         if (!SetProperty(ref field, value, name) || _design is null) return;
         _weightsChanged = true;
         ResetDelivery();
-        Status = "权重已调整。点击应用偏好重新排序，或重新计算。";
+        Status = "权重已调整，请应用偏好或重新计算。";
         Notify();
     }
 
@@ -256,6 +285,17 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     {
         _bundle = null;
         _cadNote = _jointNote = _replayNote = "";
+        if (_assemblies is not null) SetAssemblies(null);
+    }
+
+    private void ResetDesign()
+    {
+        _design = null;
+        _diffCard = null;
+        ShowRedesignBadge = false;
+        SearchTimeline = [];
+        _weightsChanged = false;
+        ResetDelivery();
     }
 
     private static string WorkRoot => AppPaths.RequireWorkPath(Path.Combine(AppPaths.UserWorkspace, "L4"));
@@ -287,9 +327,10 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     internal void RequestContour(string reason)
     {
         IsOpen = true;
+        ClearDraft();
         Section = "DXF 文件";
-        SectionName = DxfPath = Polyline = RailSeats = string.Empty;
-        Obstacles = "[]";
+        SectionName = "";
+        Notify();
         Status = reason;
     }
 
@@ -297,6 +338,14 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     {
         IsOpen = true;
         if (Busy) return;
+        if ((request.PdfPath ?? request.DxfPath) is { } file)
+        {
+            Span = request.SpanM.ToString("G", CultureInfo.InvariantCulture);
+            Rails = request.RailCount;
+            await ImportSectionFileAsync(file);
+            return;
+        }
+        ClearDraft();
         Span = request.SpanM.ToString("G", CultureInfo.InvariantCulture);
         SectionName = request.Name;
         Rails = request.RailCount;
@@ -313,6 +362,17 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         Wind = request.WindPa.ToString("G", CultureInfo.InvariantCulture);
         Park = request.ParkPa.ToString("G", CultureInfo.InvariantCulture);
         Slope = request.SlopePct.ToString("G", CultureInfo.InvariantCulture);
+        if (request.RequiresConfirmation)
+        {
+            ApplyDraft(new M4SectionDraft
+            {
+                ParseMode = "画布测绘", SpanM = request.SpanM, RailCount = request.RailCount,
+                RailSeatsMm = request.RailSeatsMm, SoffitClearanceMm = request.SoffitClearanceMm,
+                Polyline = request.Polyline, Obstacles = request.Obstacles
+            });
+            Status = "画布测绘轮廓已转入 L4，请人工核对断面后再启动设计。";
+            return;
+        }
         await RunAsync("核验当前画布断面", async ct =>
         {
             if (calculate || compileCad)
@@ -348,8 +408,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         if (_design is not null && (_eventFile != path ||
             _design.EvolutionPanel.EventsSha256 != panel.EventsSha256))
         {
-            _design = null;
-            ResetDelivery();
+            ResetDesign();
         }
         _eventFile = path;
         _panel = panel;
@@ -384,7 +443,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     {
         var span = Number(Span, "跨度");
         if (span is < 15 or > 50) throw new InvalidDataException("跨度须在 15.0 至 50.0 m 之间。");
-        if (IsDxf && !File.Exists(DxfPath)) throw new InvalidDataException("请选择 ASCII DXF 断面文件。");
+        if (Rails is not (2 or 3 or 4)) throw new InvalidDataException("请选择 2、3 或 4 条轨道。");
         var load = Number(Operating, "作业荷载");
         var capacity = Number(Rated, "额定容量");
         if (load <= 0 || load > capacity || capacity < 15)
@@ -394,7 +453,9 @@ public sealed class L4WorkbenchViewModel : ObservableObject
             Name = string.IsNullOrWhiteSpace(SectionName)
                 ? FormattableString.Invariant($"检查车 {span:G} m") : ResearchScope.NeutralText(SectionName.Trim()),
             Section = Section is "五肋T梁" or "双箱阶梯底" ? Section : "box",
-            DxfPath = IsDxf ? DxfPath : null, Polyline = IsPolygon ? Read<double[][]>(Polyline, "轮廓") : null,
+            RequiresConfirmation = NeedsConfirmation, SearchBudget = SearchBudget,
+            SoffitClearanceMm = NeedsConfirmation ? RequestedClearance() : null,
+            Polyline = IsPolygon || NeedsConfirmation ? Read<double[][]>(Polyline, "轮廓") : null,
             Obstacles = string.IsNullOrWhiteSpace(Obstacles) ? [] : Read<double[][][]>(Obstacles, "障碍物"),
             RailSeatsMm = string.IsNullOrWhiteSpace(RailSeats) ? null : Read<double[]>(RailSeats, "轨位"),
             MaterialZones = string.IsNullOrWhiteSpace(Materials) ? null : Read<Dictionary<string, string>>(Materials, "材料分区"),
@@ -407,6 +468,11 @@ public sealed class L4WorkbenchViewModel : ObservableObject
 
     private async Task PreviewAsync(CancellationToken ct)
     {
+        if (NeedsConfirmation)
+        {
+            await PreviewDraftAsync(ct);
+            return;
+        }
         var preview = await ParseAsync(Request(), ct);
         Status = $"断面校验完成，输入摘要 {preview.Envelope.GetProperty("envelope_sha256").GetString()![..12]}。";
     }
@@ -417,10 +483,9 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         if (_design is not null && _design.Envelope.GetProperty("envelope_sha256").GetString() !=
             preview.Envelope.GetProperty("envelope_sha256").GetString())
         {
-            _design = null;
-            ResetDelivery();
+            ResetDesign();
         }
-        _previewPath = preview.Paths!["overlay_svg"];
+        _previewPath = preview.Paths?.GetValueOrDefault("overlay_svg") ?? "";
         DrawSection(preview.Envelope);
         Notify();
         return preview;
@@ -428,20 +493,27 @@ public sealed class L4WorkbenchViewModel : ObservableObject
 
     private async Task DesignAsync(CancellationToken ct)
     {
+        if (NeedsConfirmation) throw new InvalidDataException("请先人工确认断面参数。");
         var request = Request();
-        _design = null;
-        ResetDelivery();
+        ResetDesign();
         Notify();
         var preview = await ParseAsync(request, ct);
+        await SearchAsync(request, preview, ct);
+    }
+
+    private async Task SearchAsync(M4DesignRequest request, M4SectionPreview preview, CancellationToken ct)
+    {
         Status = "正在逐案核验反力、抗倾覆、全工况屈曲和宽频响应，通常需要数分钟。";
         var design = await _service.DesignUniversalAsync(request with
         {
             DxfPath = null, Polyline = null, RailSeatsMm = null, Obstacles = null, Envelope = preview.Envelope
         }, ct);
+        ct.ThrowIfCancellationRequested();
+        M4SectionAdapter.RequireSameEnvelope(preview.Envelope, design.Envelope);
         Accept(design);
     }
 
-    private void Accept(M4UniversalDesign design)
+    private void Accept(M4UniversalDesign design, M4SteeringResult? steering = null)
     {
         // Reflect the actual priorities chosen by the steering compiler, including
         // changes made by language, without firing a second ranking request.
@@ -460,22 +532,27 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         _panel = design.EvolutionPanel;
         _weightsChanged = false;
         ResetDelivery();
+        UpdateTrace(design, steering);
+        SetAssemblies(steering?.AssemblyEvidence ?? design.AssemblyEvidence);
         Status = design.Ready ? design.CadSupportDomain.Explanation : DesignHeadline + "，请查看候选诊断。";
         Notify();
     }
 
     private async Task SteerAsync(CancellationToken ct)
     {
-        if (_design is null || _design.Candidates.Length == 0) return;
-        var response = await _service.SteerAsync(_design, string.IsNullOrWhiteSpace(Instruction)
+        if (_design is not { Candidates.Length: > 0 } baseline) return;
+        var response = await _service.SteerAsync(baseline, string.IsNullOrWhiteSpace(Instruction)
             ? "按新的五轴权重排序" : Instruction, _weightsChanged ? Weights() : null, ct);
-        Accept(response.Design);
+        ct.ThrowIfCancellationRequested();
+        M4SectionAdapter.RequireSameEnvelope(baseline.Envelope, response.Design.Envelope);
+        Accept(response.Design, response);
     }
 
     private async Task ExportAsync(CancellationToken ct)
     {
         if (_design is null) return;
         _bundle = await _service.ExportDeliveryAsync(_design, Output("delivery"), ct);
+        if (_bundle.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
         _replayNote = "已封存，导出自检通过。";
         Status = $"已保存到 {Path.GetFileName(BundleFolder)}。可再次独立验证回放。";
     }
@@ -494,6 +571,7 @@ public sealed class L4WorkbenchViewModel : ObservableObject
     private async Task CadAsync(CancellationToken ct)
     {
         var result = await _service.CadManifestAsync(_design!, Output("cad"), ct);
+        if (result.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
         _cadNote = $"{result.Summary.UniqueParts} 种零件，{result.Summary.Instances:N0} 个实例，未原生回读。";
         Status = "CAD 清单已生成，尚未在原生软件中重建。";
     }
@@ -505,12 +583,14 @@ public sealed class L4WorkbenchViewModel : ObservableObject
         Status = "已提取 SHELL181 节点与切割面定义，未求解子模型。";
     }
 
-    private void DrawSection(JsonElement envelope)
+    private void DrawSection(JsonElement envelope) => DrawSection(
+        envelope.GetProperty("polyline").Deserialize<double[][]>()!,
+        envelope.GetProperty("obstacles").Deserialize<double[][][]>()!,
+        envelope.GetProperty("rail_seats_mm").Deserialize<double[]>()!);
+
+    private void DrawSection(double[][] profile, double[][][] obstacles, double[] seats)
     {
-        var profile = envelope.GetProperty("polyline").Deserialize<double[][]>()!;
-        var obstacles = envelope.GetProperty("obstacles").Deserialize<double[][][]>()!;
-        var seats = envelope.GetProperty("rail_seats_mm").Deserialize<double[]>()!;
-        var all = profile.Concat(obstacles.SelectMany(o => o)).ToArray();
+        var all = profile.Concat(obstacles.SelectMany(o => o)).Concat(seats.Select(x => new[] { x, profile[0][1] })).ToArray();
         double left = all.Min(p => p[0]), right = all.Max(p => p[0]), top = all.Max(p => p[1]),
                bottom = all.Min(p => p[1]), soffit = profile.Min(p => p[1]);
         double scale = Math.Min(550 / (right - left), 122 / (top - bottom));

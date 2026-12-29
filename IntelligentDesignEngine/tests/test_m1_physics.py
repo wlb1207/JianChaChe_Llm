@@ -307,3 +307,78 @@ def test_isolated_fusion_audit_is_explicit_and_honest():
         assert row['welded_primary_solids']==1
         assert row['welded_primary_internal_mm3']==0
         assert row['welded_primary_relative_volume_error']<=1e-6
+
+
+@pytest.mark.parametrize("mode,count,z_count",[
+    ("none",0,0),("transverse_x",4,0),("longitudinal_z",0,2),("spatial_xz",4,2)])
+def test_symmetric_portal_operator_and_finite_seats(mode,count,z_count):
+    from IntelligentDesignEngine.deep_span.m1_physics import ssot_audit as sa
+    base=d.level3_fleet()[0]
+    spec=replace(base,portal_stays=mode)
+    layout,shop=d.fabricate(spec)
+    stays=[p for p in shop["parts"] if p["kind"]=="portal stay"]
+    n=len(layout["rails"])
+    audit=sa.audit_stays(spec,layout,stays)
+    assert audit["a_frames"]==n*count//2
+    assert audit["transverse_x"]==n*count and audit["longitudinal_z"]==n*z_count
+    for rail in layout["rails"]:
+        pair=[p for p in stays if p["fea_axis"][1][0]==rail and
+              p["portal_stay_mode"]=="transverse_x"]
+        if not count:
+            assert not pair
+            continue
+        assert sorted(p["fea_axis"][0][2] for p in pair)==[-650.,-650.,650.,650.]
+        arms=np.array([p["fea_axis"][0][0]-rail for p in pair])
+        assert min(abs(arms))>300 and max(abs(arms))<=620.000001
+        np.testing.assert_allclose(abs(arms),abs(arms[0]),rtol=0,atol=1.e-7)
+        with pytest.raises(ValueError,match="missing portal stay"):
+            sa.audit_stays(spec,layout,[p for p in stays if p is not pair[0]])
+    if mode=="transverse_x":
+        assert sa.audit_end_contacts(shop["parts"])["max_end_gap_mm"]<=.5
+        assert sa.audit_clash_fast(shop["parts"])["zero_clash"]
+
+
+def test_spatial_rewrite_acts_only_on_requested_zones():
+    base=replace(d.level3_fleet()[0],portal_stays="none",sway_section=())
+    spec,audit=d.rewrite_anti_sway_z(base,("mid","outer"),stay_section=(100,70,8))
+    assert spec.sway_zones==("mid","outer") and spec.sway_section==(70,60,6)
+    assert spec.portal_stays=="spatial_xz" and spec.stay_section==(100,70,8)
+    assert audit["changes"]["portal_stays"]==("none","spatial_xz")
+    assert base.bridge==spec.bridge and base.rails==spec.rails and base.arms==spec.arms
+    assert base.portal_stays=="none" and not base.sway_section
+    for change in (dict(section=(70,60,30)),dict(section=(70,90,5)),dict(zones=("xyz",))):
+        with pytest.raises(ValueError):
+            d.rewrite_anti_sway_z(base,**change)
+
+
+@pytest.mark.parametrize("width",[950.,1500.])
+def test_optional_inward_flaps_and_real_link_chains(width):
+    from collections import Counter
+    from IntelligentDesignEngine.deep_span.m1_physics import ssot_audit as sa
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_physics import profile
+    base=profile("fish")[0]
+    assert base.tower_width_mm==1500. and base.boarding_flap is False
+    spec=replace(base,tower_width_mm=width,boarding_flap=True)
+    layout,shop=d.fabricate(spec)
+    rows=shop["parts"]
+    counts=Counter(p["kind"] for p in rows)
+    assert counts["boarding flap"]==counts["flap hinge pin"]==2
+    assert counts["fixed hinge knuckle"]==8 and counts["flap hinge knuckle"]==6
+    assert counts["post chain lug"]==counts["flap chain lug"]==4
+    chains=[p for p in rows if p["kind"]=="boarding chain"]
+    assert Counter(p["link_index"] for p in chains)=={j:4 for j in range(21)}
+    for side in layout["sides"].values():
+        assert side["width"]==width and side["boarding_flap"]
+        sign=side["sign"]
+        flap,=[p for p in rows if p["kind"]=="boarding flap" and sign*sa._center(p)[0]>0]
+        lo,hi=sa.clash_guard._aabb_bounds(flap)
+        assert min(sign*(x-side["edge"]) for x in (lo[0],hi[0]))>=80.-1.e-7
+        assert max(sign*(x-side["base_x"]) for x in (lo[0],hi[0]))<0.
+        assert hi[1]==pytest.approx(side["platform"])
+    assert sa.audit_end_contacts(rows)["max_end_gap_mm"]<=.5
+    clash=sa.audit_clash_fast(rows)
+    assert clash["internal_mm3"]==clash["bridge_mm3"]==0 and clash["zero_clash"]
+    assert sa.audit_access(spec,layout,rows)["segments"]>100
+    for bad in (dict(tower_width_mm=949.),dict(tower_width_mm=1501.),dict(boarding_flap="yes")):
+        with pytest.raises(ValueError,match="tower options"):
+            validate_level3(replace(spec,**bad))

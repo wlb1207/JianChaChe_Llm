@@ -47,6 +47,8 @@ def profile(key):
     env, raw, cap = wave._custom_specs()[1]
     require(key in ("raw", "custom") and raw.name == CUSTOM and cap == 24000., "C02 identity")
     s = raw if key == "raw" else wave.agent.apply_t3(raw, C02_RECIPE)
+    if key=="custom":
+        s,_=dsl.rewrite_anti_sway_z(s)
     require(s.interface_lock and not s.interface_override_reason and s.name == raw.name
             and s.bridge == raw.bridge and s.access == raw.access and s.arms == raw.arms
             and s.towers == raw.towers and s.rails.positions == raw.rails.positions
@@ -62,14 +64,13 @@ def prepare(key):
         data = mechanics.prepare(spec)
     if env:
         contours = data[0]["contours"]
-        # The stock section parser recentres at the rail midpoint. R1 also
-        # retains the original obstacle vertices in the layout ledger.
+        # The parser recentres at the rail midpoint. Retain source coordinates
+        # on the immutable bridge spec and only one translated set in CAD.
         delta = np.array([-np.mean(env.rail_seats_mm), 0.])
         np.testing.assert_allclose(contours[0], np.asarray(env.polyline)+delta, atol=1e-7, rtol=0)
-        for obstacle in env.obstacles:
-            require(obstacle in contours and any(np.shape(c) == np.shape(obstacle)
-                    and np.allclose(c, np.asarray(obstacle)+delta, atol=1e-7, rtol=0)
-                    for c in contours[1:]), "missing obstacle")
+        require(len(contours)==len(env.obstacles)+1, "duplicate reference obstacle")
+        for obstacle,actual in zip(env.obstacles,contours[1:]):
+            np.testing.assert_allclose(actual,np.asarray(obstacle)+delta,atol=1e-7,rtol=0)
         if key == "custom":
             require(ac.seal(contours) == ac.seal(ac.read(DOCS/"raw_m2.json")["contours"]),
                     "raw/tuned bridge geometry differs")
@@ -142,6 +143,14 @@ def m2(key, spec, data):
     return record
 
 
+def run_occt_worker(base,worker):
+    """Use the pinned PEP 723 worker with all uv writes inside the CAD workspace."""
+    from .schema import DEFAULT_TMP_DIR
+    def environment(path):
+        return dict(dsl.h.show.environment(path),UV_CACHE_DIR=str(Path(DEFAULT_TMP_DIR)/"uv-cache"))
+    dsl.h.bind(dsl.h.show.cad, WORKER=worker,environment=environment)(base,True)
+
+
 def occt(key, spec, data, live=False):
     layout, shop, items, _, signature = data
     base = EXPORTS / "occt" / (spec.name+"_"+dsl.seal(shop)[:12])
@@ -155,7 +164,7 @@ def occt(key, spec, data, live=False):
                cuts=layout["cuts"], engineering_release=False))
         worker = Path(dsl.h.__file__).with_name("_occt.py")
         print("OCCT", base, flush=True)
-        dsl.h.bind(dsl.h.show.cad, WORKER=worker)(base, True)
+        run_occt_worker(base,worker)
         check_idle()
     proof, cut, contact, access = (ac.read(base/(n+".json")) for n in ("occt", "cut", "contacts", "access"))
     step = base / (spec.name+".step")
@@ -163,7 +172,8 @@ def occt(key, spec, data, live=False):
             and proof["step_sha256"] == ac.sha(step) == contact["step"] == access["step"] == cut["step_sha256"]
             and proof["cut_sha256"] == ac.sha(base/"cut.json")
             and access["walk_sha256"] == ac.sha(base/"walk.json"), "STEP provenance")
-    require(proof["internal_mm3"] == proof["bridge_mm3"] == 0 and not contact["isolated"]
+    require(proof["internal_mm3"] == proof["bridge_mm3"] == proof["reference_reference_mm3"] == 0
+            and not contact["isolated"]
             and contact["sizes"] == [len(items)] and min(proof["clearance_mm"], proof["including_bogie_mm"]) > 0
             and not access["hits"] and all(access["endpoint_checks"]), "OCCT clearance/connectivity")
     by_id = {r["id"]: r for r in cut["items"]}

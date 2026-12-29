@@ -32,10 +32,23 @@ def checked(value, context):
     return value
 
 
+# E, Poisson ratio, tensile strength and yield/proof limit in SI. Structural
+# values share the mechanics registry. The two brittle grades carry explicit
+# equivalent limits, never a steel yield criterion or a release certificate.
+GRADE_DATA = {
+    "Q355B":     (206e9,.28,470e6,355e6,"SteelPlainCarbon","89949D"),
+    "Q460C":     (206e9,.28,550e6,460e6,"satinfinishstainlesssteel","77848F"),
+    "6082-T6":   (70e9,.33,310e6,260e6,"brushedaluminum","D2D9DF"),
+    "6061-T6":   (69e9,.33,260e6,240e6,"satinfinishaluminum","C3CDD3"),
+    "304_SS":    (193e9,.30,515e6,205e6,"PolishedSteel","A8B4C0"),
+    "G10":       (20e9,.20,276e6,200e6,"GlassFibre","E18A23"),
+    "reference": (33e9,.20,2.9e6,2e6,"concrete","C4C6C8"),
+}
+
 def material_database(directory: Path):
     target = cad_path(directory / "structural_grades.sldmat", DEFAULT_MODELS_DIR, ".sldmat")
-    colors = ("6886A4", "357780", "B7C7CB", "ADBCCC", "A0A7AD", "DA9231", "D2D5D7")
-    # SI density is the only physical property supplied. This is not a strength database.
+    if set(MATERIALS)!=set(GRADE_DATA):
+        raise ValueError("Incomplete structural grade registry")
     rows = ['<?xml version="1.0" encoding="utf-16"?>',
             '<mstns:materials xmlns:mstns="http://www.solidworks.com/sldmaterials" '
             'xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" '
@@ -44,14 +57,27 @@ def material_database(directory: Path):
             '<curves id="curve0"><point x="1" y="1"/><point x="2" y="1"/><point x="3" y="1"/></curves>',
             '<classification name="Structural grades">']
     for idx, (grade, density) in enumerate(MATERIALS.items()):
-        rows += [f'<material name="{grade}" matid="{5001+idx}" description="{grade}" envdata="0">',
+        ex,nu,ultimate,proof,shader,color = GRADE_DATA[grade]
+        gloss = (.68,.42) if grade in ("6082-T6","6061-T6","304_SS") else (.49,.34)
+        desc = grade
+        if grade=="G10":
+            desc = "G10 isotropic equivalent. SIGYLD is a registry limit"
+            gloss = (.24,.22)
+        elif grade=="reference":
+            desc = "C30/37 reference only. SIGYLD is the lower tensile fractile"
+            gloss = (.08,.12)
+        rows += [f'<material name="{grade}" matid="{5001+idx}" description="{desc}" envdata="0">',
                  '<physicalproperties>',
+                 f'<EX displayname="Elastic modulus" value="{ex:.12g}"/>',
+                 f'<NUXY displayname="Poisson ratio" value="{nu:.12g}"/>',
                  f'<DENS displayname="Mass density" value="{density}"/>',
+                 f'<SIGXT displayname="Tensile strength" value="{ultimate:.12g}"/>',
+                 f'<SIGYLD displayname="Yield or equivalent limit" value="{proof:.12g}"/>',
                  '</physicalproperties>',
-                 '<shaders><cgshader2 name="defaultplastic"/></shaders>',
-                 f'<swatchcolor RGB="{colors[idx]}">',
-                 f'<sldcolorswatch:Optical Ambient="1" Transparency="{.65 if grade == "reference" else 0}" Diffuse="1" '
-                 'Specularity="0.45" Shininess="0.35" Emission="0"/>',
+                 f'<shaders><cgshader2 name="{shader}"/></shaders>',
+                 f'<swatchcolor RGB="{color}">',
+                 f'<sldcolorswatch:Optical Ambient="0.43" Transparency="{.65 if grade=="reference" else 0}" '
+                 f'Diffuse="0.80" Specularity="{gloss[0]}" Shininess="{gloss[1]}" Emission="0"/>',
                  '</swatchcolor></material>']
     rows += ['</classification></mstns:materials>']
     data = ("\n".join(rows)+"\n").encode("utf-16")

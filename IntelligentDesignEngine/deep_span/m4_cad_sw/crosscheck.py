@@ -25,8 +25,6 @@ def compare(key):
     n=len(support)
     rows={}
     for stage in ("native","paired","integrated"):
-        if key=="custom" and stage=="paired":
-            continue
         record=ac.read(DOCS/(key+"_"+stage+".json"))
         require(record["physics_sha256"]==data[4],"cross-check model mismatch")
         folder=RUN/record["folder"].split("\\")[-1]

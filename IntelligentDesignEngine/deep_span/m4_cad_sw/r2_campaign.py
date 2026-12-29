@@ -10,7 +10,7 @@ import sys
 from .bundle import digest,prepare,read
 from .hierarchy import require
 from .r2_worker import (VEHICLES, DOCS, SW_PYTHON, ROOT, SCIENCE, bundle_for,
-                        serialized_gate, PROBE)
+                        serialized_gate, PROBE, RUN_ID)
 from .session import check_idle,lock_temp
 from .schema import canonical_json
 
@@ -20,7 +20,7 @@ def run():
     lock_temp()
     serialized_gate()
     for key in ("smoke","control","compound","fish","custom"):
-        b=prepare(key)
+        b=prepare(key,RUN_ID)
         stages=(["pilot"] if key=="fish" else [])+["build"]
         if key in VEHICLES:
             stages.extend(["step","views"])
@@ -93,8 +93,8 @@ def check_engineering_release(obj):
 
 
 def physics(key, verify_files):
-    from .proof import qualification,verify_native,verify_archive
-    from .r2_physics import RUN
+    from .proof import qualification,verify_native
+    from .r2_comparison import summary
     m=read(DOCS/(key+"_m2.json"))
     occt=read(DOCS/(key+"_occt.json"))
     raw=read(DOCS/"raw_m2.json")
@@ -110,8 +110,6 @@ def physics(key, verify_files):
             and max(dfm["segment_lengths_mm"])<=12500. and
             dfm["passed"]==(dfm["min_weld_angle_deg"]>=30.), "DFM summary")
     for suffix in ("native","paired","integrated"):
-        if suffix=="paired" and key=="custom":
-            continue
         row=read(DOCS/(key+"_"+suffix+".json"))
         failures=verify_native(row,m,verify_files=verify_files)
         modal = projected["studies"][suffix]
@@ -131,13 +129,16 @@ def physics(key, verify_files):
                         outside_10_pct=[s for s in roots if s["error_pct"]>=10.])
         tests[suffix]=dict(basis=row.get("modal_basis","RATED_prestress"),paired=row["paired"],folder=row["folder"],
                            log=row["log"],archive=row["archive"],wlb_after=row["wlb_after"],
+                           total_deflection={a:row["summary"]["total_"+a] for a in ("arm","bay")},
+                           f1_brake_hz=row["summary"]["f1_brake_hz"],
                            input_sha256=row["input_sha256"],signed_states=len(row["signed_buckling"]),
                            directional_peaks={a:row["frf"][a+"2"]["m36"] for a in "YZ"},
                            modal_grid=row.get("native_on_m2_grid"),
                            damping_pct_peaks=damping,material_cards=row["material_cards"],buckling=by_state,
                            graph_sha256=row["graph_sha256"],audit_sha256=digest(Path(row["folder"])/"audit.json"),
                            failed_comparisons=failures,all_passed=row["all_passed"],engineering_release=False)
-    require(tests["integrated"]["all_passed"],"matched section-property comparison")
+    require(all(run["all_passed"] and run["paired"]["peak"]["native"]<=6.
+                for run in tests.values()),"matched and geometric HREC comparison")
     result=dict(physics_sha256=m["physics_sha256"],parts_sha256=m["parts_sha256"],recipe=m["recipe"],
                 metrics={k:v for k,v in m["metrics"].items() if k in (
                     "kg","peak","rail_kn","seat_kn","stress_mpa","peak_util","live_arm","live_bay",
@@ -149,33 +150,20 @@ def physics(key, verify_files):
                 dissimilar_material_checks=len(insulated),
                 dfm_proposed_splices_mm=[s["x_mm"] for s in dfm["splice_stations"]],
                 studies=tests,engineering_release=False)
+    result["bracing"]=summary(key,m,replay=verify_files)
     if key=="custom":
-        screen_file=RUN/"candidate_screen.ndjson"
-        screened=[json.loads(s) for s in screen_file.read_text("utf8").splitlines() if s.strip()]
-        selected,=[(i,v) for i,v in enumerate(screened,1) if set(v["recipe"])==set(m["recipe"])]
-        require(selected[1]["physics"]==m["physics_sha256"] and
-                abs(selected[1]["peak"]-m["metrics"]["peak"])<1.e-6,"recipe provenance")
         result["raw_seed"]=dict(metrics={k:v for k,v in raw["metrics"].items() if k in result["metrics"]},
                                 failures=raw["failures"],physics_sha256=raw["physics_sha256"],
                                 bridge=raw["spec"]["bridge"],rails=raw["rails"],contours=raw["contours"],
                                 engineering_release=False)
-        result["screen"]=dict(records=len(screened),selected_row=selected[0],initial=screened[0],
-                              preliminary_clear=sum(not s["failures"] for s in screened),
-                              preliminary_lower_mass_and_peak=[j for j,s in enumerate(screened,1)
-                                if not s["failures"] and s["kg"]<selected[1]["kg"]
-                                and s["peak"]<selected[1]["peak"]],
-                              location=str(screen_file),sha256=digest(screen_file),engineering_release=False)
-        diagnostic=read(DOCS/"custom_cubic_rejected.json")
-        verify_archive(diagnostic, verify_files=verify_files)
-        actual=read(Path(diagnostic["folder"])/"audit.json")
-        require(dict(actual,archive=diagnostic["archive"],wlb_after=diagnostic["wlb_after"])==diagnostic
-                and actual["physics_sha256"]==m["physics_sha256"], "rejected run provenance")
-        require(diagnostic["accepted"] is False and not diagnostic["all_passed"] and
-                diagnostic["error_count"]==diagnostic["exit_code"]==0 and
-                diagnostic["warning_count"]>0 and diagnostic["archive"]["pending"]==0 and
-                all(f["readback"] for f in diagnostic["archive"]["files"]),"mislabelled diagnostic")
-        result["rejected_cubic"]={k:v for k,v in diagnostic.items()
-                                  if k not in ("cases","files_sha256","modal")}
+        # Preserve the previous R2 search and rejected run as historical records.
+        # Their mesh, mass and input hash differ from this revision.
+        result["prior_revision"]=dict(
+            files={p:digest(DOCS/p) for p in ("C02_candidate_screen.csv","custom_cubic_rejected.json")},
+            physics_sha256=read(DOCS/"custom_cubic_rejected.json")["physics_sha256"],
+            accepted=False,engineering_release=False)
+        require(result["prior_revision"]["physics_sha256"]!=m["physics_sha256"],
+                "historical diagnostic mistaken for this model")
     return result
 
 
@@ -195,10 +183,10 @@ def verify_case(key, *, publish=False, verify_files=False):
     from . import proof, occurrences
     from .campaign import r2_manifests
     from .run_m4_cad_sw_verify import _verify_round_trip
-    from .r2_physics import prepare as make_model, ssot_audit
+    from .r2_physics import prepare as make_model, ssot_audit,occt
     info=physics(key,verify_files)
     b=bundle_for(key)
-    m,r,package=r2_manifests(key)
+    m,r,package=r2_manifests(key,RUN_ID)
     require(b.package==package and b.model.manifest_sha256==_verify_round_trip(m).manifest_sha256
             and b.reference.manifest_sha256==_verify_round_trip(r).manifest_sha256,
             "R2 CAD input changed")
@@ -216,6 +204,7 @@ def verify_case(key, *, publish=False, verify_files=False):
         else:
             require(value==stored[field], "R1 mapping "+field)
     require(data[4]==info["physics_sha256"],"physics drift")
+    require(canonical_json(occt(key,spec,data))==canonical_json(info["occt"]),"STEP replay")
     replay_decks(spec, data, info)
     sw,detail,gap=proof.document_summary(b,info["occt"])
     sw["inventory"],inventory_csv = occurrences.compare(b,info["occt"],detail["documents"])
@@ -266,6 +255,11 @@ def offline():
     for name,sha in reference["source_hashes"].items():
         require(digest(ROOT/name)==sha,"source changed "+name)
     check_engineering_release(reference)
+    from .r2_geometry_checks import verify
+    from .r2_report import pytest_record
+    require(reference["stage"]=="R2-R2" and reference["engineering_release"] is False
+            and reference["pytest"]==pytest_record() and reference["additional_occt"]==verify(),
+            "inspection evidence or test scope")
     require(trace()==read(DOCS/"serial_history.json"), "serial evidence has changed")
     for key in ("smoke","control","compound"):
         data=validate_control(key)
@@ -282,6 +276,6 @@ def offline():
     from .r2_report import inspection_page
     require((DOCS/"R2_inspection.html").read_text("utf8")==inspection_page(reference["vehicles"]),
             "inspection index and native evidence disagree")
-    print("PASS R2 offline, pending",state["pending"],"active",sum(p["active"] for p in check_idle()),
+    print("PASS R2-R2 offline, pending",state["pending"],"active",sum(p["active"] for p in check_idle()),
           "engineering_release=false")
     return 0

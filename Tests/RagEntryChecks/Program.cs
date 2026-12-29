@@ -34,6 +34,12 @@ if (args.Contains("--m4-facade-e2e"))
     return;
 }
 
+if (args is ["--m4-contracts"])
+{
+    await M4FacadeChecks.RunAsync(full: false, offline: true);
+    return;
+}
+
 var lhsDoeIdx = Array.IndexOf(args, "--run-lhs-doe");
 if (lhsDoeIdx >= 0)
 {
@@ -487,7 +493,7 @@ if (args.Contains("--run-fatigue-live-verify", StringComparer.Ordinal))
     var ansysExe = @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe";
     Require(File.Exists(ansysExe), $"Local ANSYS 18.0 solver not found at {ansysExe}");
 
-    // STRICT E-DRIVE LOCK: Never touch C:\ for MAPDL scratch/runs
+    // Keep MAPDL scratch and run files on the designated work drive.
     var eTmp = @"E:\ANSYS_APDL_Workspace\tmp";
     var eRunRoot = @"E:\ANSYS_APDL_Workspace\runs\fatigue_fusion_verify_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
     Directory.CreateDirectory(eTmp);
@@ -715,12 +721,21 @@ if (args.Contains("--live-shared-crosssection", StringComparer.Ordinal))
     return;
 }
 
+var offlineM4 = Environment.GetEnvironmentVariable("JC_M4_OFFLINE") == "1" && args.Length == 0;
+if (offlineM4)
+{
+    Console.WriteLine("Offline C# transport for parser-prompt and normalize-requirement");
+    CrossSectionSharedController.ParserTransportForTests.Value = M4OfflineFacade.ParseText;
+}
 await Wave4D1CChecks.RunAsync();
 if (args.SequenceEqual(new[] { "--wave4d1c" })) return;
 await Wave4BKnowledgeChecks.RunAsync();
 if (args.SequenceEqual(new[] { "--wave4b-kb" })) return;
 await Wave4D1KnowledgeChecks.RunAsync();
 if (args.SequenceEqual(new[] { "--wave4d-kb" })) return;
+
+// Exercise the workbench before later STA checks shut down their WPF application dispatcher.
+await M4FacadeChecks.RunAsync(full: false, offline: offlineM4);
 
 var workspaceRoot = Path.Combine(Path.GetTempPath(), "RagEntryChecks", Guid.NewGuid().ToString("N"));
 // Keep the full workspace, portability and whitelist checks on isolated files
@@ -2675,8 +2690,19 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         AppConfigLoader.SaveSettings(new AppSettings
         {
             Llm = new LlmOptions { Mode = "Cloud", Provider = "OpenAI", ApiBaseUrl = "https://example.invalid/v1", ApiKeyEnvName = "OPENAI_API_KEY", Model = "gpt-6.1-sol", TimeoutSeconds = 120 },
-            Simulation = new SimulationOptions { LauncherPath = @"C:\ANSYS\launcher.exe", SolverPath = @"C:\ANSYS\ANSYS.exe", StudyFile = @"C:\ANSYS\study.json" },
-            SolidWorksWorkspace = new SolidWorksWorkspaceOptions { ModelRootPath = @"C:\Models", InitialModelFolder = @"C:\Models\Init", WorkingModelFolder = @"C:\Models\Work", AssemblyFileName = "asm.SLDASM" }
+            Simulation = new SimulationOptions
+            {
+                LauncherPath = Path.Combine(rbStoreRoot, "launcher.exe"),
+                SolverPath = Path.Combine(rbStoreRoot, "ANSYS.exe"),
+                StudyFile = Path.Combine(rbStoreRoot, "study.json")
+            },
+            SolidWorksWorkspace = new SolidWorksWorkspaceOptions
+            {
+                ModelRootPath = Path.Combine(rbStoreRoot, "Models"),
+                InitialModelFolder = Path.Combine(rbStoreRoot, "Models", "Init"),
+                WorkingModelFolder = Path.Combine(rbStoreRoot, "Models", "Work"),
+                AssemblyFileName = "asm.SLDASM"
+            }
         }, tempCfgPath);
         var savedCfgJson = File.ReadAllText(tempCfgPath);
         Require(savedCfgJson.Contains("\"Model\": \"gpt-6.1-sol\"", StringComparison.Ordinal) &&
@@ -2735,7 +2761,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var simEnv = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["AWP_ROOT180"] = @"E:\ANSYS\v180",
-        ["AWP_ROOT212"] = @"C:\Program Files\ANSYS Inc\v212",
+        ["AWP_ROOT212"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "ANSYS Inc", "v212"),
         ["AWP_ROOT242"] = @"D:\Ansys2024\v242"
     };
     Func<string, bool> fakeExists = p =>
@@ -4964,7 +4990,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
                 relDocXml.Contains("长江某特大桥梁底固定轨道检查车工程", StringComparison.Ordinal) &&
                 relDocXml.Contains("研究归档版", StringComparison.Ordinal) &&
                 relDocXml.Contains("engineering_release: false", StringComparison.Ordinal) &&
-                !Regex.IsMatch(relDocXml, "三六|sanliu", RegexOptions.IgnoreCase) &&
+                ResearchScope.NeutralText(relDocXml) == relDocXml &&
                 !relDocXml.Contains(":\\", StringComparison.Ordinal),
             "Released multi-material Word calculation book failed aluminum/metadata/cleanliness checks.");
     }
@@ -5155,17 +5181,17 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         alHybridState.PlateMaterialCode = "3003";
         alHybridState.PlateMatRatio = VehicleMaterialCatalogService.GetMaterial("3003").DensityRatioVsSteel;
 
-        var cPortal = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\门架图\固定门架\5-型钢H150×150×10×7-1740.SLDPRT", @"C:\work", alHybridState);
+        var cPortal = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"门架图\固定门架\5-型钢H150×150×10×7-1740.SLDPRT"), s9Temp, alHybridState);
         Require(cPortal.ZoneKey == SolidWorksMaterialZoneClassifier.ZonePortal && cPortal.MaterialSpec.Code == "Q355B", "Portal classification failed.");
-        var cGuard = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架1\24-斜.SLDPRT", @"C:\work", alHybridState);
+        var cGuard = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"桁架1\24-斜.SLDPRT"), s9Temp, alHybridState);
         Require(cGuard.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneGuardrail && cGuard.MaterialSpec.Code == "6061-T6", "Inclined guardrail classification failed.");
-        var cPlate = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\翻盖门\2-花纹铝板.SLDPRT", @"C:\work", alHybridState);
+        var cPlate = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"桁架3\上下爬梯\翻盖门\2-花纹铝板.SLDPRT"), s9Temp, alHybridState);
         Require(cPlate.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneWalkwayPlate && cPlate.MaterialSpec.Code == "3003", "Walkway checkered plate classification failed.");
-        var cLadderBar = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\踏板上-1200.SLDPRT", @"C:\work", alHybridState);
+        var cLadderBar = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"桁架3\上下爬梯\踏板上-1200.SLDPRT"), s9Temp, alHybridState);
         Require(cLadderBar.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneTruss && cLadderBar.MaterialSpec.Code == "6061-T6", "Ladder 50x50 bar must stay in Truss, not WalkwayPlate.");
-        var cHinge = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\4-不锈钢荷叶.SLDPRT", @"C:\work", alHybridState);
+        var cHinge = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"桁架3\上下爬梯\4-不锈钢荷叶.SLDPRT"), s9Temp, alHybridState);
         Require(cHinge.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneHardware && cHinge.MaterialSpec.Code == "304" && cHinge.IsFixedHardware, "Stainless hinge must stay fixed 304.");
-        var cEyeBolt = SolidWorksMaterialZoneClassifier.ClassifyPart(@"C:\work\桁架3\上下爬梯\1-吊环螺栓.SLDPRT", @"C:\work", alHybridState);
+        var cEyeBolt = SolidWorksMaterialZoneClassifier.ClassifyPart(Path.Combine(s9Temp, @"桁架3\上下爬梯\1-吊环螺栓.SLDPRT"), s9Temp, alHybridState);
         Require(cEyeBolt.ZoneKey == SolidWorksMaterialZoneClassifier.ZoneHardware && cEyeBolt.MaterialSpec.Code == "Q355B" && cEyeBolt.IsFixedHardware, "Lifting eye bolt must stay fixed Q355B steel.");
 
         // Audit all 131 real parts in 初始模型 (read-only filename scan) if present on disk
@@ -5186,9 +5212,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
         // Verify ~$ SolidWorks temporary lock files are filtered out in workspace copy, fork, and rebind cache
         Require(CadReferenceBoundary.IsSolidWorksLockFileName("~$1-方管70×70×5-1159.SLDPRT") &&
-                CadReferenceBoundary.IsSolidWorksLockFileName(@"C:\work\桁架2\~$总装配体.SLDASM") &&
+                CadReferenceBoundary.IsSolidWorksLockFileName(Path.Combine(s9Temp, @"work\桁架2\~$总装配体.SLDASM")) &&
                 !CadReferenceBoundary.IsSolidWorksLockFileName("1-方管70×70×5-1159.SLDPRT") &&
-                !CadReferenceBoundary.IsSolidWorksLockFileName(@"C:\~$dir\real.SLDPRT"),
+                !CadReferenceBoundary.IsSolidWorksLockFileName(Path.Combine(s9Temp, @"~$dir\real.SLDPRT")),
             "SolidWorks ~$ lock-file predicate failed.");
         var lockCheckRoot = Path.Combine(s9Temp, "lock_filter_check");
         var lockInitDir = Path.Combine(lockCheckRoot, "initial");
@@ -7288,7 +7314,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var formerRuns = Environment.GetEnvironmentVariable("JC_APDL_RUNS_ROOT");
         try
         {
-            foreach (var invalidRoot in new[] { @"C:\Temp\APDL", @"F:\ANSYS_Archive", @"E:relative", "relative" })
+            foreach (var invalidRoot in new[] { Path.Combine(Environment.SystemDirectory, "Temp", "APDL"), @"F:\ANSYS_Archive", @"E:relative", "relative" })
             {
                 Environment.SetEnvironmentVariable("JC_APDL_RUNS_ROOT", invalidRoot);
                 bool blocked = false;
@@ -10023,8 +10049,6 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
 
     Console.WriteLine("PASS Stage 28 Task-A Form Fidelity & Provenance: P21 2500mm preserved, P22 null never overwritten to 2400mm, tri-state mass cap (Hard/Soft/Pending), plate/chord locks, and P16 local check flag verified");
 }
-
-await M4FacadeChecks.RunAsync(full: false);
 
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {

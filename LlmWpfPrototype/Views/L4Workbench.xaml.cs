@@ -9,6 +9,14 @@ public partial class L4Workbench : System.Windows.Controls.UserControl
 
     private int _layout;
 
+    private void TraceScroller_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (e.Delta > 0 ? TraceScroller.VerticalOffset > 0 : TraceScroller.VerticalOffset < TraceScroller.ScrollableHeight)
+            return;
+        Scroller.ScrollToVerticalOffset(Scroller.VerticalOffset - e.Delta);
+        e.Handled = true;
+    }
+
     private void Columns_SizeChanged(object sender, SizeChangedEventArgs args)
     {
         var layout = args.NewSize.Width >= 1120 ? 3 : args.NewSize.Width >= 810 ? 2 : 1;

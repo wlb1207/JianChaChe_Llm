@@ -19,6 +19,9 @@ public sealed class M4FacadeBridgeService
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
+    // A scoped transport keeps offline checks on the same serializer and evidence gates as stdio.
+    internal static readonly AsyncLocal<Func<string, JsonElement, (string Text, int ExitCode)>?> TestTransport = new();
+
     public Task<CadSupportDomainVerdict> AssessCadSupportAsync(string braceTopology,
         bool customAngleMode = false, string? framingMode = null, string? portalStays = null,
         IReadOnlyDictionary<string, string>? materialZones = null, CancellationToken ct = default) =>
@@ -30,14 +33,52 @@ public sealed class M4FacadeBridgeService
     public Task<M4SectionPreview> ParseDxfAsync(M4DesignRequest request, string outputDir,
         CancellationToken ct = default)
     {
-        var payload = JsonSerializer.SerializeToElement(request, Json).EnumerateObject()
+        if (request.PdfPath is not null)
+            throw new InvalidDataException("PDF 须先识别为断面草稿。");
+        var payload = JsonSerializer.SerializeToElement(request with { SearchBudget = null }, Json).EnumerateObject()
             .ToDictionary(x => x.Name, x => x.Value);
         payload["output_dir"] = JsonSerializer.SerializeToElement(AppPaths.RequireWorkPath(outputDir));
         return InvokeAsync<M4SectionPreview>("parse-dxf", payload, ct);
     }
 
-    public Task<M4UniversalDesign> DesignUniversalAsync(M4DesignRequest request, CancellationToken ct = default) =>
-        InvokeAsync<M4UniversalDesign>("design-universal", request, ct);
+    public Task<M4SectionPreview> ParsePdfAsync(string pdfPath, string outputDir, CancellationToken ct = default)
+    {
+        if (!Path.GetExtension(pdfPath).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("请选择矢量 PDF 断面。");
+        return InvokeAsync<M4SectionPreview>("parse-pdf", new
+        {
+            pdfPath = Path.GetFullPath(pdfPath), outputDir = AppPaths.RequireWorkPath(outputDir),
+            engineeringRelease = false
+        }, ct);
+    }
+
+    public async Task<M4UniversalDesign> DesignUniversalAsync(M4DesignRequest request, CancellationToken ct = default)
+    {
+        if (request.PdfPath is not null || request.DxfPath is not null || request.RequiresConfirmation)
+            throw new InvalidDataException("请先人工确认断面。设计只接收经核对的轮廓或封存断面。");
+        if (request.Envelope is { } envelope)
+        {
+            RequireResearchOnly(envelope);
+            if (M4SectionAdapter.Seal(envelope) is null || M4SectionAdapter.ManualReason(envelope) is not null ||
+                envelope.TryGetProperty("pdf_section_draft", out _) || envelope.TryGetProperty("dxf_section_draft", out _))
+                throw new InvalidDataException("断面尚未确认或缺少封存信息。");
+        }
+        if (request.SearchBudget is not (null or 6 or 12 or 24))
+            throw new InvalidDataException("搜索预算只能选择 6、12 或 24。");
+        try
+        {
+            return await InvokeAsync<M4UniversalDesign>("design-universal", request, ct).ConfigureAwait(false);
+        }
+        catch (InvalidDataException ex) when (request.SearchBudget.HasValue &&
+            ex.Message.Contains("UniversalDesignRequest", StringComparison.Ordinal) &&
+            ex.Message.EndsWith("unexpected keyword argument 'search_budget'", StringComparison.Ordinal))
+        {
+            // Legacy request construction failed before search. Never retry a solver or geometry failure.
+            var legacy = await InvokeAsync<M4UniversalDesign>("design-universal",
+                request with { SearchBudget = null }, ct).ConfigureAwait(false);
+            return legacy with { LegacyBudgetIgnored = true };
+        }
+    }
 
     public Task<EvolutionPanelState> EvolutionPanelAsync(string? surrogateEventsPath = null,
         CancellationToken ct = default) =>
@@ -107,8 +148,60 @@ public sealed class M4FacadeBridgeService
     private static async Task<T> InvokeAsync<T>(string command, object payload, CancellationToken ct) where T : M4Response
     {
         ct.ThrowIfCancellationRequested();
+        var input = JsonSerializer.SerializeToElement(payload, Json);
+        var (text, exitCode) = TestTransport.Value is { } send
+            ? send(command, input)
+            : await ExchangeAsync(command, input, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(text))
+            throw new InvalidDataException(command == "parse-pdf"
+                ? "当前引擎未返回 PDF 识别结果。请升级识别模块或手动输入闭合轮廓。"
+                : $"设计引擎没有返回 JSON（退出码 {exitCode}）。");
+        return ReadReceipt<T>(text, exitCode);
+    }
+
+    internal static T ReadReceipt<T>(string text, int exitCode = 0) where T : M4Response
+    {
+        using var doc = JsonDocument.Parse(text);
+        var root = doc.RootElement;
+        RequireResearchOnly(root);
+        if (typeof(T) == typeof(M4SectionPreview) && M4SectionAdapter.ManualReason(root) is { } reason)
+        {
+            M4Response manual = new M4SectionPreview(default, null, null)
+            {
+                ParseMode = reason, Raw = root.Clone(),
+                PdfSectionDraft = new() { ParseMode = reason, RequiresManualPolygon = true }
+            };
+            return (T)manual;
+        }
+        if (root.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null)
+        {
+            var message = ResearchScope.NeutralText(error.ToString());
+            if (message.Contains("unexpected keyword argument 'soffit_clearance_mm'", StringComparison.Ordinal))
+                throw new InvalidDataException("当前引擎不支持编辑梁底净空。请升级断面模块后再确认。");
+            throw new InvalidDataException(message);
+        }
+        if (exitCode != 0 && !(typeof(T) == typeof(M4ReplayVerdict) && exitCode == 1))
+            throw new InvalidDataException($"设计引擎异常退出（{exitCode}）。");
+        var result = root.Deserialize<T>(Json) ?? throw new InvalidDataException("无法读取门面回执。");
+        result.Raw = root.Clone();
+        if (result is M4SteeringResult updated)
+            updated.Design.Raw = result.Raw.GetProperty("design");
+        if (result is M4UniversalDesign { DecisionStatus: "READY", Ready: false } or
+            M4SteeringResult { Design: { DecisionStatus: "READY", Ready: false } })
+            throw new InvalidDataException("设计回执缺少完整反力、工况或证据标识。");
+        if (root.TryGetProperty("paths", out var paths) && paths.ValueKind == JsonValueKind.Object)
+            foreach (var path in paths.EnumerateObject())
+                if (!File.Exists(AppPaths.RequireWorkPath(path.Value.GetString() ?? "")))
+                    throw new InvalidDataException("未能读回导出文件。");
+        return result;
+    }
+
+    private static async Task<(string Text, int ExitCode)> ExchangeAsync(
+        string command, JsonElement payload, CancellationToken ct)
+    {
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        lifetime.CancelAfter(TimeSpan.FromMinutes(command == "design-universal" ? 15 : 3));
+        lifetime.CancelAfter(TimeSpan.FromMinutes(command is "design-universal" or "steering" ? 15 : 3));
         var token = lifetime.Token;
         using var child = new Process { StartInfo = CreateStartInfo(command) };
         if (!child.Start()) throw new InvalidOperationException("设计引擎进程无法启动。");
@@ -116,33 +209,11 @@ public sealed class M4FacadeBridgeService
         var diagnostics = child.StandardError.ReadToEndAsync(token);
         try
         {
-            var input = JsonSerializer.Serialize(payload, Json);
-            await child.StandardInput.WriteAsync(input.AsMemory(), token).ConfigureAwait(false);
+            await child.StandardInput.WriteAsync(payload.GetRawText().AsMemory(), token).ConfigureAwait(false);
             child.StandardInput.Close();
             await child.WaitForExitAsync(token).ConfigureAwait(false);
             await diagnostics.ConfigureAwait(false); // Do not echo Python environment details.
-            var text = await output.ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(text))
-                throw new InvalidDataException($"设计引擎没有返回 JSON（退出码 {child.ExitCode}）。");
-            using var doc = JsonDocument.Parse(text);
-            var root = doc.RootElement;
-            RequireResearchOnly(root);
-            if (root.TryGetProperty("error", out var error))
-                throw new InvalidDataException(error.GetString() ?? "设计引擎输入无效。");
-            if (child.ExitCode != 0 && !(command == "verify-replay" && child.ExitCode == 1))
-                throw new InvalidDataException($"设计引擎异常退出（{child.ExitCode}）。");
-            var result = root.Deserialize<T>(Json) ?? throw new InvalidDataException("无法读取门面回执。");
-            result.Raw = root.Clone();
-            if (result is M4SteeringResult updated)
-                updated.Design.Raw = result.Raw.GetProperty("design");
-            if (result is M4UniversalDesign { DecisionStatus: "READY", Ready: false } or
-                M4SteeringResult { Design: { DecisionStatus: "READY", Ready: false } })
-                throw new InvalidDataException("设计回执缺少完整反力、工况或证据标识。");
-            if (root.TryGetProperty("paths", out var paths))
-                foreach (var path in paths.EnumerateObject())
-                    if (!File.Exists(AppPaths.RequireWorkPath(path.Value.GetString() ?? "")))
-                        throw new InvalidDataException("未能读回导出文件。");
-            return result;
+            return (await output.ConfigureAwait(false), child.ExitCode);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -160,10 +231,16 @@ public sealed class M4FacadeBridgeService
         }
     }
 
-    private static void RequireResearchOnly(JsonElement root)
+    internal static void RequireResearchOnly(JsonElement root)
     {
-        if (!root.TryGetProperty("engineering_release", out var flag) || flag.ValueKind != JsonValueKind.False)
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("engineering_release", out var flag) ||
+            flag.ValueKind != JsonValueKind.False)
             throw new InvalidDataException("缺少研究级非放行标识。");
+        RejectReleaseFlags(root);
+    }
+
+    internal static void RejectReleaseFlags(JsonElement root)
+    {
         Visit(root);
 
         static void Visit(JsonElement node)

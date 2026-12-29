@@ -68,7 +68,7 @@ def splice_readback(b, leaves):
     nodes = {n["name"]:n for n in b.nodes}
     groups = [[] for x in stations]
     for key,leaf in leaves.items():
-        if leaf["kind"] in (*BOLTS, "bolted splice flange", "flange rib"):
+        if leaf["kind"] in (*BOLTS, "bolted splice flange", "flange rib", "tower backing diaphragm"):
             x = leaf["transform"][9]*1000.
             groups[min(range(len(stations)),key=lambda i:abs(stations[i]-x))].append(key)
     result = []
@@ -88,10 +88,20 @@ def splice_readback(b, leaves):
         gaps, offsets, sides = [], [], []
         for side in (0,1):
             owner = sequence[i+side]
-            plates,ribs = [[k for k in parts(kind) if leaves[k]["document"]==owner]
-                           for kind in ("bolted splice flange","flange rib")]
-            require(len(plates)==4 and len(ribs)==8, "flange side "+owner)
+            plates,ribs,diaphragms = [[k for k in parts(kind) if leaves[k]["document"]==owner]
+                           for kind in ("bolted splice flange","flange rib","tower backing diaphragm")]
+            tower=owner in TOWERS
+            require(len(plates)==4 and (len(ribs),len(diaphragms))==((0,8) if tower else (8,0)),
+                    "flange side "+owner)
             seats = {}
+            backing,clearances = {},[]
+            def mid(k,axis):
+                lo,hi=leaves[k]["box_mm"]
+                return (lo[axis]+hi[axis])/2.
+            def plate_for(k):
+                return min(plates,key=lambda p:math.hypot(mid(k,1)-mid(p,1),mid(k,2)-mid(p,2)))
+            require(Counter(map(plate_for,ribs+diaphragms))==Counter({k:2 for k in plates}),
+                    "reinforcement pairing "+owner)
             for k in plates:
                 mat = leaves[k]["transform"]
                 spec = b.parts[leaves[k]["part"]]
@@ -110,8 +120,33 @@ def splice_readback(b, leaves):
                     seats[pin]=k
             require(set(seats)==set(stacks), "unmatched flange bore")
             for rib in ribs:
-                gaps.append(min(abs(face(rib,1-side)-face(k,side)) for k in plates))
-            sides.append(dict(owner=owner,flanges=plates,ribs=ribs,seats=seats))
+                k=plate_for(rib)
+                gaps.append(abs(face(rib,1-side)-face(k,side)))
+                lo,hi=leaves[rib]["box_mm"]
+                gaps.extend([abs(mid(rib,2)-mid(k,2)),abs(hi[2]-lo[2]-10.)])
+                for pin,plate in seats.items():
+                    if plate==k:
+                        z=pos(pin)[2]
+                        clearances.append(max(lo[2]-z,z-hi[2])-25.)
+            if clearances:
+                require(len(clearances)==32 and min(clearances)>49.99,"M20 tool access "+owner)
+            for key in diaphragms:
+                k=plate_for(key)
+                lo,hi=leaves[key]["box_mm"]
+                receiver,=[j for j,v in leaves.items() if v["document"]==owner and
+                           v["kind"] in ("tower post","sill end shoe") and
+                           abs(mid(j,0)-mid(key,0))<.01 and abs(mid(j,2)-mid(key,2))<.01 and
+                           v["box_mm"][0][1]<=lo[1] and hi[1]<=v["box_mm"][1][1]]
+                backing[key]=receiver
+                wall=b.parts[leaves[receiver]["part"]].wall_thickness_mm
+                gaps.extend([abs(face(receiver,1-side)-face(k,side)),
+                             abs(abs(mid(key,1)-mid(k,1))-60.),abs(hi[1]-lo[1]-10.)])
+                require(0.<wall<40.,"missing RHS wall")
+                for axis in (0,2):
+                    a,bound=leaves[receiver]["box_mm"]
+                    gaps.extend([abs(lo[axis]-a[axis]-wall),abs(bound[axis]-hi[axis]-wall)])
+            sides.append(dict(owner=owner,flanges=plates,ribs=ribs,seats=seats,
+                              diaphragms=backing,tool_clearance_mm=min(clearances,default=None)))
         for pin in stacks:
             left,right = [s["seats"][pin] for s in sides]
             gaps.append(abs(face(left,1)-face(right,0)))

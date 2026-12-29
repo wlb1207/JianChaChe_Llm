@@ -104,6 +104,9 @@ def vehicle_inputs():
         "tower_clash_clearance_on", "deck_Q355B"])
     fish, wide = dsl.level3_fleet()[:2]
     fish, _ = dsl.rewrite_zone_material_and_joints(fish, "deck_walkway", "6082-T6")
+    # A paired standard-size stay seats inside the 80 mm leg and chord.
+    # The auxiliary Z restraint is part of the graph and the takeoff.
+    fish, _ = dsl.rewrite_anti_sway_z(fish,stay_section=(100,70,8))
     envelope, custom, _ = wave._custom_specs()[1]
     return ((short, None, False), (wide, None, False), (fish, None, True),
             (custom, envelope, False))
@@ -177,10 +180,16 @@ def r2_manifests(key, run_id=""):
             and proof["occt"]["cut_sha256"] == r.ac.sha(root/"cut.json")
             and not record["failures"] and not proof["isolated"] and not proof["route_hits"]
             and proof["sizes"] == [len(vehicle.instances)] and all(proof["endpoints"])
-            and proof["occt"]["internal_mm3"] == proof["occt"]["bridge_mm3"] == 0.):
+            and proof["occt"]["internal_mm3"] == proof["occt"]["bridge_mm3"]
+            == proof["occt"]["reference_reference_mm3"] == 0.):
         raise PreflightError("R2 physics, cut list or STEP provenance mismatch")
     rows = r.ac.read(root/"parts.json")["parts"]
     reference = reference_manifest(vehicle, rows)
+    inserts = sum(i.kind=="sound screen" for i in reference.instances)
+    if (sum(i.kind=="concrete" for i in reference.instances)!=1 or
+            inserts!=len(record["contours"])-1 or
+            (env is not None and inserts!=len(spec.bridge.obstacles))):
+        raise PreflightError("Duplicated or omitted survey inserts")
     cut = r.ac.read(root/"cut.json")
     index = r.ac.read(root/"index.json")
     if index["input"] != record["parts_sha256"] or index["step"] != proof["occt"]["step_sha256"]:

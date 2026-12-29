@@ -37,7 +37,54 @@ def divide(a,b,limit):
     return np.linspace(a,b,math.ceil(abs(b-a)/limit)+1).tolist()
 
 
-def section_layout(a,envelope=None):
+def stair_to_flange(l, side, a, floor, datum):
+    """Close the entire flight at the fixed tower, moving only the first riser.
+
+    Where the old straight web run is too long for the available rise, the
+    unused length becomes part of the continuous main deck. No landing box.
+    """
+    sign, base = side["sign"], side["base_x"]
+    run = sign*(base-side["web_toe"])
+    rise_total = floor-datum
+    candidates = []
+    for n in range(2, math.floor(rise_total/a.rise_min)+1):
+        rise = rise_total/n
+        available = min(run, min(sign*(base-r) for r in l['rails'])-600.)
+        pitch = min(a.pitch_max, available/n)
+        if not a.rise_min <= rise <= a.rise_max or not a.pitch_min <= pitch <= a.pitch_max:
+            continue
+        toe = base-sign*n*pitch
+        if min(abs(x-toe) for x in l['rails']) < 540:
+            continue
+        flight = [(base-sign*(n-j)*pitch, base-sign*(n-j-1)*pitch,
+                   datum+(j+1)*rise) for j in range(n)]
+        margin = math.inf
+        for start, end, top in flight:
+            # Include the supported approach before stepping up and the full
+            # body swept back over the tread. Beyond the fascia there is no roof.
+            x0 = start-sign*(a.body[0]+2*a.fabrication_mm+14)
+            low, high = sorted((x0, end+sign*(a.body[0]/2+a.fabrication_mm)))
+            for _, (x1,y1), (x2,y2) in l["surface"]:
+                if x2 <= x1 or x2 < low or x1 > high:
+                    continue
+                for x in (max(x1,low), min(x2,high)):
+                    roof = y1+(y2-y1)*(x-x1)/(x2-x1)
+                    margin = min(margin, roof-top-2-a.fabrication_mm-a.body[1])
+        if margin >= 0:
+            candidates.append((abs(toe-side["web_toe"]), abs(rise-170.), -margin, flight))
+    require(candidates, "no stair solution within rise, pitch and body limits")
+    _, _, deficit, flight = min(candidates)
+    side["stair_headroom_reserve_mm"] = -deficit
+    return flight
+
+
+def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=1500.,boarding_flap=False):
+    """The direct option ends each flight at the tower. Legacy paths keep their landing."""
+    direct = a.get("direct_ramp_to_tower",direct_ramp_to_tower)
+    width = float(a.get("tower_width_mm",tower_width_mm))
+    flap = a.get("boarding_flap",boarding_flap)
+    require(isinstance(direct,bool) and isinstance(flap,bool) and 950.<=width<=1500.,
+            "invalid tower options")
     e = envelope or inferred_section(a)
     sides = {}
     surface = list(segments(e))
@@ -98,16 +145,16 @@ def section_layout(a,envelope=None):
         x0,y0=stairs[-1][1:]
         face=max([s*edge]+[max(s*x for x,y in o.vertices) for o in obstacles])
         base=s*(face+400)
-        paths.extend(((elbow,FLOOR,x0,y0,stairs),(x0,y0,base,y0,[])))
+        if not direct:
+            paths.extend(((elbow,FLOOR,x0,y0,stairs),(x0,y0,base,y0,[])))
         platform=deck+obstacle-(800 if obstacle else 400)
         height=platform-y0
         require(1600<=height<=4200,"tower requires a new access design")
         sides[side]=obj(sign=s,edge=edge,toe=elbow,web_toe=toe,deck=deck,tip=tip,barrier=obstacle,
-            base_x=base,base_y=y0,platform=platform,height=height,width=1500,
+            base_x=base,base_y=y0,platform=platform,height=height,width=width,
             gap_mm=s*base-face,tiers=math.ceil(height/1250),web_run=web)
     left,right=sides['left']['toe'],sides['right']['toe']
-    paths.append((left,FLOOR,right,FLOOR,[]))
-    paths.sort(key=lambda r:min(r[0],r[2]))
+
     # Shortest feasible module chain. Include both attached end towers.
     lo=sides["left"]["base_x"]-sides["left"]["width"]
     hi=sides["right"]["base_x"]+sides["right"]["width"]
@@ -131,10 +178,75 @@ def section_layout(a,envelope=None):
         lo,hi=sides["left"]["base_x"],sides["right"]["base_x"]
         cuts=plan(1100) or plan(650)
     require(cuts,"no feasible transport partition")
+    if direct:
+        from types import SimpleNamespace
+        access = a.get("access") or SimpleNamespace(
+            pitch_min=240.,pitch_max=270.,rise_min=140.,rise_max=195.,
+            body=(200.,1800.,500.),fabrication_mm=6.,landing_gap=2040.)
+        rails = list(a.get("rail_positions",rails))
+        for i,side in enumerate(sides.values()):
+            sign = side["sign"]
+            arm = a.get("arms",(None,None))[i]
+            if arm is not None:
+                side["base_x"] = rails[0 if i==0 else -1]+sign*arm
+            gap = sign*(side["base_x"]-side["edge"])
+            require(gap>=250.,"tower inside bridge")
+            floor = underside(surface,side["web_toe"]+sign*side["web_run"])-access.landing_gap
+            flight = stair_to_flange(dict(rails=rails,surface=surface),side,access,floor,FLOOR)
+            height = a.get("towers",(None,None))[i] or side["platform"]-floor
+            require(1950.<=height<=4400.,"tower height")
+            side.update(base_y=floor,toe=flight[0][0],height=height,platform=floor+height,
+                        tiers=math.ceil(height/1250),gap_mm=gap,boarding_flap=flap)
+            paths.append((side["toe"],FLOOR,side["base_x"],floor,flight))
+            cuts[0 if i==0 else -1] = side["base_x"]+sign*(0 if separate_towers else width)
+        require(max(np.diff(cuts))<=12500.000001,"transport module length")
+    paths.append((sides["left"]["toe"],FLOOR,sides["right"]["toe"],FLOOR,[]))
+    paths.sort(key=lambda r:min(r[0],r[2]))
     return obj(rails=rails,paths=paths,sides=sides,surface=surface,
         contours=[c.vertices for c in (*e.contours,*e.obstacles)],concrete=len(e.contours),
         cuts=cuts,detach_towers=separate_towers,brace="bottom_x",stays=[],portal=a.get("portal","vertical"),
         source="supplied" if envelope else "inferred",section_status=e.status)
+
+
+def reference_contours(layout):
+    """Partition flush rectangular inserts from a horizontal concrete crown.
+
+    Keep the survey polygon unchanged for clearance calculations. A screen
+    above the slab needs no pocket. For an embedded insert replace the shared
+    top edge by three pocket edges, preserving both volume and perimeter.
+    """
+    rings = list(layout["contours"])
+    if layout["concrete"]!=1 or len(rings)==1:
+        return rings
+    outline = [tuple(point) for point in rings[0]]
+    top = max(y for x,y in outline)
+    inserts = []
+    for ring in rings[1:]:
+        xs,ys = (sorted(set(coord)) for coord in zip(*ring))
+        if len(xs)!=2 or len(ys)!=2 or len(ring)!=4 or ys[1]!=top:
+            continue
+        lo,hi = xs
+        if any(y==v==top and min(x,u)<lo<hi<max(x,u)
+               for (x,y),(u,v) in zip(outline,outline[1:]+outline[:1])):
+            # Both bottom corners and any intervening soffit break must be
+            # above the lower boundary, otherwise this is not a pocket.
+            low = max(underside(layout["surface"],x) for x in [lo,hi]+
+                      [u for u,v in outline if lo<u<hi and v<top])
+            require(ys[0]>low,"obstacle crosses soffit")
+            inserts.append((lo,hi,ys[0]))
+    if not inserts:
+        return rings
+    inserts.sort()
+    require(all(a[1]<b[0] for a,b in zip(inserts,inserts[1:])), "overlapping crown inserts")
+    cut = []
+    for (x,y),(u,v) in zip(outline,outline[1:]+outline[:1]):
+        cut.append((x,y))
+        if y==v==top:
+            for lo,hi,bottom in sorted(inserts,reverse=x>u):
+                if min(x,u)<lo<hi<max(x,u):
+                    start,end = (lo,hi) if x<u else (hi,lo)
+                    cut.extend([(start,top),(start,bottom),(end,bottom),(end,top)])
+    return [tuple(cut),*rings[1:]]
 
 
 def underside(lines,x):

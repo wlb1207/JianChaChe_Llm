@@ -49,9 +49,19 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         from .universal import design
         return design(self, self._request(request, inputs))
 
+    def import_pdf(self, pdf_path, **options):
+        from .imports import analyze_envelope
+        return analyze_envelope(pdf_path=pdf_path, pdf_only=True, **options)
+
+    def analyze_envelope(self, **options):
+        from .imports import analyze_envelope
+        return analyze_envelope(**options)
+
     def steering(self, steering_text, **kwargs):
         from .universal import steer
-        return steer(steering_text, **kwargs)
+        return steer(steering_text, facade=self, **kwargs)
+
+    steer_design = steering
 
     def evolution_panel(self, *, surrogate_events_path=None, evolution_events=None):
         from .decisions import evolution
@@ -87,8 +97,13 @@ class UnifiedChiefFacade(OfflineChiefFacade):
             return self.assess_cad_support_domain(args).to_dict()
         if command == "parse-dxf":
             return self.parse_dxf(args, output_dir=args.pop("output_dir", None))
+        if command in ("import-pdf", "parse-pdf", "analyze-envelope"):
+            from .imports import analyze_envelope
+            return analyze_envelope(pdf_only=command in ("import-pdf", "parse-pdf"), **args)
         if command == "design-universal":
             return self.design_universal(args)
+        if command in ("steer-design", "steer_design"):
+            command = "steering"
         operations = {"steering": self.steering, "evolution-panel": self.evolution_panel,
                       "export-delivery": self.export_delivery, "verify-replay": self.verify_replay,
                       "cad-manifest": self.cad_manifest, "submodel-extract": self.submodel_extract}

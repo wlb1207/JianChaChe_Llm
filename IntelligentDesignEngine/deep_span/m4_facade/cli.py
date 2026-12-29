@@ -11,7 +11,6 @@ import argparse
 import contextlib
 import io
 import os
-import re
 import json
 from pathlib import Path
 import sys
@@ -22,6 +21,7 @@ from .contracts import (
     FacadeDesignRequest,
     canonical_json,
     canonical_sha256,
+    neutral_copy,
     verify_response_seal,
 )
 from .facade import UnifiedChiefFacade
@@ -217,15 +217,24 @@ def build_parser() -> argparse.ArgumentParser:
         description="Offline deterministic JSON-over-stdio facade CLI for DeepSpan M4 (engineering_release=false).",
     )
     parser.add_argument("command", nargs="?", choices=(
-        "parse-dxf", "design-universal", "steering", "evolution-panel", "export-delivery",
+        "parse-dxf", "import-pdf", "parse-pdf", "analyze-envelope", "design-universal", "steering",
+        "steer-design", "steer_design", "evolution-panel", "export-delivery",
         "verify-replay", "cad-manifest", "submodel-extract", "cad-support"))
     parser.add_argument("--span-m", type=float)
     parser.add_argument("--rail-count", type=int)
+    parser.add_argument("--page-index", type=int)
+    parser.add_argument("--human-confirmed", action="store_true", default=None)
+    parser.add_argument("--search-budget", type=int, choices=(6, 12, 24))
+    parser.add_argument("--path", "--file-path", "--input-path")
+    parser.add_argument("--pdf-path")
+    parser.add_argument("--unit-hint")
+    parser.add_argument("--source-sha256")
     for name in ("dxf-path", "section", "name", "steering-text", "surrogate-events-path",
                  "output-dir", "manifest-path", "framing-mode", "portal-stays", "brace-topology"):
         parser.add_argument("--" + name)
-    for name in ("polyline", "obstacles", "weights", "material-zones", "rail-seats-mm"):
-        parser.add_argument("--" + name, type=json.loads)
+    for name in ("polyline", "obstacles", "weights", "material-zones", "rail-seats-mm",
+                 "confirmed-envelope", "envelope", "blacklisted-sections"):
+        parser.add_argument("--" + name, type=_read_json)
     parser.add_argument("--design-json", help="Sealed design-universal response (JSON)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -324,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
             "schema": FACADE_SCHEMA,
             "status": "ERROR",
             "error_type": type(exc).__name__,
-            "error": re.sub(r"(?i)三六(?:重工)?|sanliu", "***", str(exc))[:1200],
+            "error": neutral_copy(str(exc)[:1200]),
             "engineering_release": False,
         }
         sys.stdout.write(canonical_json(err_payload) + "\n")

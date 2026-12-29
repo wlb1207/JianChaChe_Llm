@@ -21,7 +21,7 @@ public sealed partial class MainViewModel
     public string CsCadLabel => CsRoutesToL4 ? "编译 CAD 清单" : "重建当前三维副本";
     public string CsL4SupportText => CsFrozenLayout.CustomAngleMode
         ? "连续自定义倾角仅支持概念静力复核。请恢复锁定倾角后再核验所选腹杆。"
-        : !CsRoutesToL4 ? "支持标准断面、DXF 或闭合多段线，可在 L4 中核验 2 至 4 轨方案。"
+        : !CsRoutesToL4 ? "支持标准断面、矢量 PDF、DXF 和闭合多段线，可在 L4 中核验 2 至 4 轨方案。"
         : CsCadSupportVerdict?.Explanation ?? (_supportError.Length > 0 ? _supportError : "正在核对 CAD 编译范围…");
 
     private void NotifySupport()
@@ -112,7 +112,8 @@ public sealed partial class MainViewModel
                     return;
                 }
                 polygon = contours[0].Select(p => new[] { p.X, p.Y }).ToArray();
-                obstacles = (_drawing?["outline"]?["obstacles"] ?? _drawing?["obstacles"])?.Deserialize<double[][][]>();
+                if ((_drawing?["outline"]?["obstacles"] ?? _drawing?["obstacles"]) is { } polygons)
+                    obstacles = M4ObstaclePolygonsConverter.FromElement(JsonSerializer.SerializeToElement(polygons));
             }
             var state = SectionMaterials();
             var zones = M4SectionAdapter.Zones(state.TrussMaterialCode, state.PortalMaterialCode,

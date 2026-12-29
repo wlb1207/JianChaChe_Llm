@@ -14,23 +14,51 @@ from .features import checked, get, inspect_part, material_database, null_dispat
 from .hierarchy import require, REF
 
 IDENTITY = [1.,0.,0., 0.,1.,0., 0.,0.,1., 0.,0.,0., 1.,0.,0.,0.]
-CONCRETE = [.823529, .835294, .843137, .65, .85, .18, .18, .65, 0.]
+CONCRETE = [196/255.,198/255.,200/255.,.50,.78,.08,.12,.65,0.]
 
-
-# Display overrides are independent of material grade and density.
+# RGB and optical coefficients are separate from grade, density and mechanics.
+STEEL, SILVER, GUARD, TRACK, AMBER = "87939F","D5DDE4","FFCA05","173955","E48E22"
 COLORS = {
-    "E2A343": ("hatch safety bar","gate latch","hatch guard","hatch rail",
-               "waist rail","P16 rail","landing rail","landing return","ladder stile"),
-    "BCC6CD": ("hex nut","bolt head","gate pin","guide pin","axle","running strip",
-               "hatch trim","ladder rung","ladder top tie"),
-    "455968": ("HN200 rail","machined wheel","wheel flange","guide roller","M20 shank"),
-    "8196A4": ("hanger sole","P17 folded tread","landing grate cross","landing grate bearing",
+    STEEL: ("root chord","mid chord","outer chord","vertical web","gravity diagonal",
+            "portal leg","base sill","sill end shoe","tower post","tier diagonal",
+            "ring rail","ring tie","base tie","landing bearer","tower backing diaphragm"),
+    SILVER: ("aluminum checker","alloy adapter"),
+    GUARD: ("hatch safety bar","gate latch","hatch guard","hatch rail","hatch cap",
+            "waist rail","P16 rail","P16 post","P16 return","landing rail","landing return",
+            "ladder stile","ladder rung","ladder top tie","cage hoop","cage return","cage strap",
+            "toe board","landing toe","landing toe return","P16 toe","ladder tie cap","boarding chain"),
+    TRACK: ("HN200 rail",), "315B77": ("running strip",),
+    AMBER: ("isolation","insulating sleeve","insulating washer","joist isolation",
+            "transition isolation","tower isolation"),
+    "CBD1D5": ("hex nut","bolt head","gate pin","guide pin","axle","hatch trim","machined wheel"),
+    "536B81": ("hanger sole","guide roller","M20 shank","wheel flange","bearing block"),
+    "A4AFB8": ("P17 folded tread","landing grate cross","landing grate bearing","checker",
                "P16 grate cross","P16 grate bearing","floor joist","grating bearer"),
-    "47748A": ("flange rib","bolted splice flange","crossing splice plate","header rib","compact header"),
-    "729B9C": ("sway X","bottom X","lower tie"),
+    "60788B": ("flange rib","bolted splice flange","crossing splice plate","header rib","compact header"),
+    "567984": ("sway X","bottom X","lower tie"),
 }
-SHADE = {kind:[*(int(rgb[j:j+2],16)/255. for j in (0,2,4)),.58,.90,.25,.24,0.,0.]
+OPTICAL = {SILVER:(.48,.82,.77,.43), GUARD:(.52,.90,.30,.31),
+           TRACK:(.34,.74,.51,.39), AMBER:(.48,.81,.26,.22),
+           "CBD1D5":(.47,.84,.80,.47)}
+SHADE = {kind:[*(int(rgb[j:j+2],16)/255. for j in (0,2,4)),
+               *OPTICAL.get(rgb,(.43,.81,.47,.33)),0.,0.]
          for rgb,kinds in COLORS.items() for kind in kinds}
+
+
+def appearance(instance, part):
+    if instance.group.startswith("11_"):
+        return CONCRETE
+    if part.material_grade=="G10":
+        return SHADE["isolation"]
+    if part.material_grade in ("6082-T6","6061-T6") and instance.group.startswith("04_"):
+        return SHADE["aluminum checker"]
+    return SHADE.get(instance.kind,SHADE["root chord"])
+
+
+def optical_matches(actual, expected):
+    # SolidWorks 2018 metallic shaders clamp Ambient/Diffuse (indices 3, 4) to 1.0 on readback.
+    return (len(actual)==9 and all(abs(actual[j]-expected[j])<1.e-5 for j in (0,1,2,5,6,7,8)) and
+            all(abs(actual[j]-expected[j])<1.e-5 or abs(actual[j]-1.)<1.e-5 for j in (3,4)))
 
 
 def doubles(data):
@@ -67,10 +95,8 @@ def insert(driver, doc, bundle, node):
             doc.ClearSelection2(True)
         if key == REF:
             comp.ExcludeFromBOM = True
-        if i and i.group.startswith("11_"):
-            comp.MaterialPropertyValues = doubles(CONCRETE)
-        elif i and i.kind in SHADE:
-            comp.MaterialPropertyValues = doubles(SHADE[i.kind])
+        if i:
+            comp.MaterialPropertyValues = doubles(appearance(i,bundle.parts[i.part_key]))
         occurrence[key] = str(get(comp,"Name2"))
         components[key] = comp
         if len(components) % 100 == 0:
@@ -120,10 +146,11 @@ def direct(doc, bundle, node, creation):
         inst = bundle.instances.get(key)
         raw, rot, drift = pose(comp, inst, key==node["anchor"])
         optical = None
-        if inst and inst.group.startswith("11_"):
+        if inst:
             optical = list(get(comp,"MaterialPropertyValues") or ())
-            require(len(optical)==9 and abs(optical[7]-.65)<1.e-5,
-                    "concrete appearance readback "+str(optical))
+            expected = appearance(inst,bundle.parts[inst.part_key])
+            require(optical_matches(optical,expected),
+                    "appearance readback "+key+" "+str(optical))
         excluded = bool(get(comp,"ExcludeFromBOM"))
         require(excluded == (key==REF), "Unexpected BOM exclusion "+key)
         rows[key] = dict(fixed=fixed, constraint_status=constrained, excluded=excluded,
@@ -367,25 +394,39 @@ def interference(driver, doc, bundle, name, aliases):
     if name=="INTERFERENCE_CONTROL":
         require(len(hits)==1 and abs(volumes["vehicle"]-8000)<.01,"positive control")
     else:
-        if volumes["vehicle"] or volumes["vehicle_bridge"]:
+        if any(volumes.values()) or hits:
             write(bundle.folder/"diagnostics"/(name+"_interferences.json"), proof)
-        require(volumes["vehicle"]==volumes["vehicle_bridge"]==0.,
+        require(volumes["vehicle"]==volumes["vehicle_bridge"]==volumes["reference_reference"]==0. and not hits,
                 f"{name} interference {volumes}, {hits[:2]}")
     return proof
 
 
 def build_parts(driver, bundle, keys):
-    driver.register_material(material_database(bundle.root))
+    from . import part_cache
+    database = material_database(bundle.root)
+    driver.register_material(database)
+    context = part_cache.cache_context(database,driver.templates[SW_DOC_PART])
+    hits = built = resumed = 0
     for key in sorted(keys):
         spec = bundle.parts[key]
         path = Path(spec.part_path)
         if path.exists():
-            bundle.load(key,path)
+            existing = bundle.load(key,path)["evidence"]
+            require(existing["cache"]["key"]==part_cache.cache_key(spec,context),
+                    "part factory or material changed "+key)
+            resumed+=1
             continue
-        driver.build_part(spec,path)
-        detail = driver.details["parts"][key]
+        hit = part_cache.restore(spec,context,path)
+        if hit:
+            detail = part_cache.read_restored(driver,spec,path,hit)
+            hits+=1
+        else:
+            driver.build_part(spec,path)
+            detail = driver.details["parts"][key]
+            detail["cache"] = part_cache.store(spec,context,path,detail)
+            built+=1
         bundle.seal(key,path,dict(detail, part_sha256=spec.part_sha256,engineering_release=False))
-    driver.log("parts_ready", requested=len(keys), built=len(driver.details["parts"]))
+    driver.log("parts_ready", requested=len(keys), built=built,cache_hits=hits,resumed=resumed)
 
 
 def build_module(driver, bundle, node, probe=False):

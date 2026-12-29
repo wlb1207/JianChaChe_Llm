@@ -143,7 +143,7 @@ def test_3d_cap_replay_catches_wrong_end_and_wrong_gradient():
 
 
 @pytest.mark.parametrize(("key","n","segments","rails","joints"),[
-    ("fish",2824,4,2,7),("custom",2558,3,4,6)])
+    ("fish",2696,4,2,7),("custom",2430,3,4,6)])
 def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails,joints):
     spec,env = profile(key)
     m = campaign.vehicle_manifest(spec,env)
@@ -183,10 +183,32 @@ def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails
     web=by_id[detail["focus"]]
     joints_x=m.preflight_summary["source_details"]["transport"]["joint_stations_mm"]
     assert joints_x[1]<web.world_origin_mm[0]<joints_x[2]
+    assert web.kind=="crossing splice plate" and web.world_origin_mm[2]>500.
+    candidates = [i for i in m.instances if i.kind==web.kind and i.world_origin_mm[2]>500.
+                  and joints_x[1]<i.world_origin_mm[0]<joints_x[2]]
+    rail=m.preflight_summary["source_details"]["rails_mm"][0]
+    assert web==min(candidates,key=lambda i:abs(i.world_origin_mm[0]-rail))
     if key=="custom":
-        assert web.instance_id=="P00108"
-        p=np.array([-8710.,-2020.,650.])-detail["center_mm"]
+        assert all(i.world_origin_mm[0]>joints_x[1]+600. for i in candidates)
+        p=np.array(web.world_origin_mm)-detail["center_mm"]
         assert max(abs(np.array(views.orientation(detail["eye"]))[:2]@p))<.4*detail["height_mm"]
+    bottom=plan["08_closeup_bottom_bracing_seat"]
+    ex,ey,ez=bottom["eye"]
+    assert ex>.5 and -.65<ey<-.25 and ez==1.
+    key9="09_closeup_portal_bogie"
+    assert set(views.SCENE_VIEWS)=={*views.R2_VIEWS[2:4],key9}
+    camera=plan[key9]
+    assert camera["center_mm"][0]==rail and camera["height_mm"]<=600.
+    leading=1820.-camera["center_mm"][2]
+    assert abs(camera["eye"][0])*leading<4.  # web stays between the inner flanges
+    assert 0.<camera["eye"][1]*leading<40.  # upper flange stays above both wheels
+    visible=[i for i in by_id.values() if i.kind=="machined wheel" and
+             abs(i.world_origin_mm[0]-rail)<50 and
+             i.world_origin_mm[2]==camera["center_mm"][2]]
+    assert len(visible)==2
+    for wheel in visible:
+        delta=np.array(wheel.world_origin_mm)-camera["center_mm"]
+        assert max(abs(np.array(views.orientation(camera["eye"]))[:2]@delta))+70 < .45*camera["height_mm"]
     for name,p in plan.items():
         assert p["focus"] in by_id and 0<p["height_mm"]<(6500 if name.startswith("10") else 2400)
         mat = np.array(views.orientation(p["eye"]))
@@ -419,3 +441,46 @@ def test_wheel_seating_uses_actual_centres_and_hanger_elevations(monkeypatch):
     part("s1","hanger sole",0.,-25.,250,26)
     with pytest.raises(ValueError,match="unseated"):
         builder.rail_contacts(rows)
+
+
+@pytest.mark.parametrize("key",["fish","custom"])
+def test_both_hrec_models_and_integrated_section_use_the_current_stock(key):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_worker
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    expected={"native":"RATED_prestress","paired":"M2_linear_HREC","integrated":"M2_integrated_RHS"}
+    m=read(proof.DOCS/(key+"_m2.json"))
+    hashes=set()
+    for tag,mode in expected.items():
+        rec=read(proof.DOCS/(key+"_"+tag+".json"))
+        assert rec["modal_basis"]==mode and rec["engineering_release"] is False
+        assert rec["parts_sha256"]==m["parts_sha256"] and rec["physics_sha256"]==m["physics_sha256"]
+        assert rec["log"]["exit_code"]==rec["log"]["error_count"]==rec["log"]["warning_count"]==0
+        assert len(rec["signed_buckling"])==216 and rec["all_passed"]
+        assert rec["paired"]["kg"]["error_pct"]<.0001
+        assert rec["archive"]["pending"]==rec["wlb_after"]["pending"]==0
+        assert rec["archive"]["files"] and all(x["readback"] for x in rec["archive"]["files"])
+        r2_worker.absolute_gates(rec)
+        for change in (dict(peak_util=1.001),dict(rail_kn=5.999),dict(lambda_cr=2.19),
+                       dict(broadband_peak_acc=6.001),dict(total_arm={"ratio":1.001})):
+            with pytest.raises(ValueError,match="absolute response"):
+                r2_worker.absolute_gates(dict(rec,summary=dict(rec["summary"],**change)))
+        hashes.add(rec["input_sha256"])
+    assert len(hashes)==3
+    if key=="custom":
+        assert m["dfm"]["min_weld_angle_deg"]>24. and len(m["contours"])==3
+    assert not m["dfm"]["passed"] and m["angles_below_30"]
+
+
+def test_current_profiles_reject_reintroduced_stubs_and_scene_overlap():
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    m,occ,raw=(read(proof.DOCS/name) for name in ("custom_m2.json","custom_occt.json","raw_m2.json"))
+    for label,k,val in (("ends","diaphragm_seats",63),("artifacts","waist_brackets",1),
+                        ("stays","a_frames",7),("artifacts","landing_toe_returns",3),
+                        ("flanges","minimum_rib_to_wrench_gap_mm",49.)):
+        bad=deepcopy(m)
+        bad["ssot"][label][k]=val
+        with pytest.raises(ValueError,match="R1 gates"):
+            proof.qualification("custom",bad,occ,raw)
+    occ["occt"]["reference_reference_mm3"]=1.e-8
+    with pytest.raises(ValueError,match="OCCT"):
+        proof.qualification("custom",m,occ,raw)

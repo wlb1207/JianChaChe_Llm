@@ -1,7 +1,7 @@
 """Authoritative universal design, steering, and evidence-bound handoff."""
 from __future__ import annotations
 
-from typing import Mapping
+from .search import IterativeDesignSearchEngine, admissible, dual_paths
 
 from .contracts import (PROVENANCE_KEYS, UNIVERSAL_SCHEMA, UniversalDesignRequest,
                         _to_plain, canonical_sha256, compute_response_sha256, require_research_only,
@@ -22,13 +22,18 @@ def _seal(body):
 
 
 def _evidence(body, candidate):
-    return canonical_sha256({
+    receipt = {
         "candidate_evidence_sha256": candidate["evidence_sha256"],
         "envelope_sha256": body["envelope"]["envelope_sha256"],
         "events_sha256": body["evolution_panel"]["events_sha256"],
         "steering_history": body["steering_history"],
         "engineering_release": False,
-    })
+    }
+    if "search_rounds" in body:
+        receipt["search_sha256"] = canonical_sha256({
+            k: body.get(k) for k in ("search_budget", "search_rounds", "evolution_events",
+                                     "auto_redesigned_on_steer", "dual_assembly_paths")})
+    return canonical_sha256(receipt)
 
 
 def _select(body, choice):
@@ -37,8 +42,11 @@ def _select(body, choice):
     result = dict(body, steering_history=history, **{k: v for k, v in choice.items() if k != "schema"})
     for key in (*PROVENANCE_KEYS, "selected", "provenance", "reaction_gate", "surrogate_screen"):
         result.pop(key, None)
+    result["dual_assembly_paths"] = dual_paths(selected)
     if selected:
-        if not selected["hard_gates_passed"] or choice["decision_status"] != "READY":
+        result.pop("reason", None)
+        req = request_model(dict(body["request"], envelope=body["envelope"]))
+        if not admissible(selected, req) or choice["decision_status"] != "READY":
             raise ValueError("invalid winner")
         provenance = {k: selected[k] for k in PROVENANCE_KEYS}
         provenance["evidence_sha256"] = _evidence(result, selected)
@@ -48,9 +56,8 @@ def _select(body, choice):
     return _seal(result)
 
 
-def design(facade, request):
-    from .analysis import evaluate
-    from .compilation import descriptor, recipes
+def design(facade, request, *, engine=None):
+    from .compilation import descriptor
 
     req = request_model(request)
     env = build_contract(req)
@@ -67,23 +74,16 @@ def design(facade, request):
     body = dict(schema=UNIVERSAL_SCHEMA, request=inputs, envelope=env, engineering_release=False,
                 cad_support_domain=verdict.to_dict(), evolution_panel=telemetry,
                 candidates=candidates, compilation_failures=rejected, steering_history=[],
+                search_rounds=[], search_budget=req.search_budget, search_used=0,
+                auto_redesigned_on_steer=False, dual_assembly_paths=dual_paths(),
+                evolution_events=[], evolution_badge="CALIBRATING",
                 analysis_mode="in_process_signed_loads_no_external_solver")
     if not verdict.supported_by_sw_compiler:
         return _seal(dict(body, selected_design_id=None, decision_status="UNSUPPORTED", reason=verdict.reason))
-    for recipe in recipes(req):
-        if "section_set" in recipe and (not candidates or any(
-                c["hard_gates_passed"] and "section_set" not in c["recipe"] for c in candidates)):
-            break
-        try:
-            candidates.append(evaluate(facade, req, env, recipe))
-        except (ValueError, ArithmeticError, RuntimeError) as exc:
-            # Surface infeasible support, workspace, mesh, clearance and manufacturing
-            # conditions. Never silently substitute a stock section or a cached family.
-            rejected.append(dict(recipe=recipe, error_type=type(exc).__name__, reason=str(exc)))
-    passed = [c for c in candidates if c["hard_gates_passed"]]
-    baseline = (passed or candidates or [{"design_id": "NO-FEASIBLE-SCHEME"}])[0]
-    choice = decide(req.steering_text or "综合评价", baseline, candidates, req.weights)
-    if not passed:
+    engine = engine or IterativeDesignSearchEngine(facade, search_budget=req.search_budget)
+    choice = engine.run(req, body, lambda base, pool: decide(
+        req.steering_text or "综合评价", base, pool, req.weights))
+    if not any(c["hard_gates_passed"] for c in candidates):
         body["reason"] = "No candidate passed all mandatory gates"
     return _select(body, choice)
 
@@ -99,7 +99,9 @@ def check_design(design, *, ready=True):
     if ready:
         from .analysis import validate_ledger
         c = design.get("selected")
-        if (not c or design["decision_status"] != "READY" or c not in design["candidates"]
+        req = request_model(dict(design["request"], envelope=design["envelope"]))
+        if (design["analysis_mode"] != "in_process_signed_loads_no_external_solver"
+                or not c or not admissible(c, req) or design["decision_status"] != "READY" or c not in design["candidates"]
                 or c["design_id"] != design["selected_design_id"] or not c["hard_gates_passed"]
                 or not all(c["hard_gates"].values()) or not c["dfm_audit"]["passed"]
                 or not c["cad_support_domain"]["supported_by_sw_compiler"]
@@ -113,11 +115,13 @@ def check_design(design, *, ready=True):
                 raise ValueError("invalid provenance: " + key)
 
 
-def steer(steering_text, *, design=None, baseline_design=None, candidates=None, weights=None):
+def steer(steering_text, *, design=None, baseline_design=None, candidates=None, weights=None,
+          facade=None, engine=None, search_budget=None, material_zones=None, blacklisted_sections=()):
     if not isinstance(steering_text, str) or not steering_text.strip():
         raise ValueError("steering_text is required")
     if design is None:
-        return decide(steering_text, baseline_design or {}, candidates or [], explicit_weights=weights)
+        return decide(steering_text, baseline_design or {}, candidates or [], explicit_weights=weights,
+                      material_zones=material_zones, blacklisted_sections=blacklisted_sections)
     if baseline_design is not None or candidates is not None:
         raise ValueError("a sealed design supplies its own baseline and candidates")
     check_design(design, ready=False)
@@ -127,8 +131,29 @@ def steer(steering_text, *, design=None, baseline_design=None, candidates=None, 
                      if step["decision_status"] == "READY"), None)
     baseline = (next(c for c in design["candidates"] if c["design_id"] == previous["selected_design_id"])
                 if previous else design["candidates"][0])
-    choice = decide(steering_text, baseline, design["candidates"], design["weights"], weights, previous=previous)
-    return dict(choice, design=_select(design, choice))
+
+    def choose(base, pool):
+        return decide(steering_text, base, pool, design["weights"], weights, previous=previous,
+                      material_zones=material_zones, blacklisted_sections=blacklisted_sections)
+
+    choice = choose(baseline, design["candidates"])
+    budget = design.get("search_budget", 12) if search_budget is None else search_budget
+    engine = engine or IterativeDesignSearchEngine(facade, search_budget=budget)
+    body = dict(design, candidates=list(design["candidates"]), auto_redesigned_on_steer=False,
+                compilation_failures=list(design["compilation_failures"]))
+    body.pop("steering_trigger", None)
+    contract = choice["steering_contract"]
+    rejected = choice["steering_diff_card"]["rejected_candidate_reasons"]
+    if (contract["decision_status"] == "READY"
+            and (choice["decision_status"] != "READY" or baseline["design_id"] in rejected)):
+        req = request_model(dict(design["request"], envelope=design["envelope"], search_budget=budget))
+        build_contract(req)
+        body["request"] = dict(design["request"], search_budget=budget)
+        choice = engine.run(req, body, choose, steering_baseline=baseline)
+    result = _select(body, choice)
+    return dict(choice, design=result, auto_redesigned_on_steer=body["auto_redesigned_on_steer"],
+                search_rounds=body.get("search_rounds", []), search_budget=body.get("search_budget", budget),
+                evolution_events=body.get("evolution_events", []), dual_assembly_paths=result["dual_assembly_paths"])
 
 
 def reconstruct(facade, design):
@@ -138,7 +163,10 @@ def reconstruct(facade, design):
     env = build_contract(req)
     selected = design["selected"]
     recipe = selected["recipe"]
-    if recipe not in recipes(req):
+    if "actions" in recipe:
+        from .rewrites import grammar_actions
+        grammar_actions(recipe)
+    elif recipe not in recipes(req):
         raise ValueError("unknown candidate recipe")
     spec, data, verdict, _ = compile_scheme(facade, req, env, recipe)
     from .analysis import validate_ledger
@@ -164,6 +192,7 @@ def cad_manifest(facade, design, *, output_dir=None):
     from ..m4_cad_sw.compiler import build_sw_plan
     manifest = checked_manifest(facade, design, *reconstruct(facade, design))
     result = dict(schema="M4-CAD-IR-1", provenance=design["provenance"], engineering_release=False,
+                  dual_assembly_paths=dual_paths(design["selected"]),
                   summary=design["selected"]["cad_summary"], cad_support_domain=design["cad_support_domain"])
     if output_dir is not None:
         target = output_folder(output_dir)

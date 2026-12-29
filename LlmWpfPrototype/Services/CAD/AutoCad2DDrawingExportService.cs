@@ -1024,7 +1024,7 @@ public static class AutoCad2DDrawingExportService
         {
             @"E:\CAD2024\Autodesk",
             @"D:\CAD2024\Autodesk",
-            @"C:\Program Files\Autodesk",
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Autodesk"),
             @"D:\Program Files\Autodesk",
             @"E:\Program Files\Autodesk"
         };

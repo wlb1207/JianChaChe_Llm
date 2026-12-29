@@ -712,6 +712,42 @@ def test_generated_six_grade_plus_scene_library_and_e_only_paths():
                 for item in et.parse(path).iter("material")} == {
                     "Q355B": 7850, "Q460C": 7850, "6082-T6": 2700,
                     "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400}
+        grades={"Q355B":(206,.28,470,355),"Q460C":(206,.28,550,460),
+                "6082-T6":(70,.33,310,260),"6061-T6":(69,.33,260,240),
+                "304_SS":(193,.30,515,205),"G10":(20,.20,276,200),
+                "reference":(33,.20,2.9,2)}
+        materials=list(et.parse(path).iter("material"))
+        assert len(materials)==len(grades)
+        for item in materials:
+            name=item.attrib["name"]
+            e,nu,xt,yld=grades[name]
+            props=item.find("physicalproperties")
+            assert tuple(float(props.find(k).attrib["value"]) for k in ("EX","NUXY","SIGXT","SIGYLD"))==(
+                e*1e9,nu,xt*1e6,yld*1e6)
+            shader=item.find("shaders/cgshader2").attrib["name"].lower()
+            assert shader and "plastic" not in shader
+            if name in ("6082-T6","6061-T6"):
+                assert "aluminum" in shader
+            if name in ("Q355B","Q460C","304_SS"):
+                assert "steel" in shader
+            optics=item.find("swatchcolor/{*}Optical").attrib
+            assert float(optics["Transparency"])==(.65 if name=="reference" else 0.)
+            if name not in ("G10","reference"):
+                assert float(optics["Specularity"])>.4 and float(optics["Shininess"])>.3
+        assert material_database(folder)==path
+        from IntelligentDesignEngine.deep_span.m4_cad_sw.proof import material_cards
+        cards=material_cards(path)
+        assert cards["6082-T6"]["si"]["EX"]==70e9
+        assert cards["reference"]["optical"]["Transparency"]==.65
+        original=path.read_bytes()
+        try:
+            path.write_bytes(original.decode("utf-16").replace("SteelPlainCarbon","defaultplastic").encode("utf-16"))
+            with pytest.raises(ValueError,match="native material"):
+                material_cards(path)
+            with pytest.raises(FileExistsError):
+                material_database(folder)
+        finally:
+            path.write_bytes(original)
     finally:
         if folder.exists():
             (folder / "structural_grades.sldmat").unlink(missing_ok=True)
@@ -1004,3 +1040,79 @@ def test_inventory_integration_handles_nested_bores_and_mitered_caps():
     gross, removed = integrate_stock(prism)
     assert gross == 80
     assert removed == pytest.approx(math.pi * (.5**2*7 + .8**2*2 + .9**2))
+
+
+def test_industrial_finish_contrast_and_role():
+    from types import SimpleNamespace as NS
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import builder as b
+    def render(kind,grade="Q355B",group="01_"):
+        return b.appearance(NS(kind=kind,group=group),NS(material_grade=grade))
+    steel=render("root chord")
+    assert steel==render("vertical web")==render("tower post")
+    deck=render("aluminum checker","6082-T6","04_")
+    assert min(deck[:3])>max(steel[:3]) and deck[5]>steel[5]
+    yellow=render("waist rail")
+    assert yellow==render("ladder rung")==render("landing rail")
+    assert yellow[0]>.95 and yellow[1]>.7 and yellow[2]<.1
+    amber=render("insulating sleeve","G10")
+    assert amber[0]>amber[1]>amber[2] and amber!=yellow
+    assert render("concrete","reference","11_")[7]==.65
+    assert render("HN200 rail")!=render("running strip")
+    for kind in ("HN200 rail","running strip"):
+        dark=render(kind)
+        assert dark[0]<dark[1]<dark[2] and dark[7]==0
+        assert max(dark[:3])+.25<min(b.CONCRETE[:3])
+
+
+def test_part_cache_copy_replay_and_tamper_fail_closed(tmp_path,monkeypatch):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import part_cache as pc, bundle, campaign, schema
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.schema import SwPartSpec
+    models=tmp_path/"models"
+    exports=tmp_path/"exports"
+    monkeypatch.setattr(pc,"DEFAULT_MODELS_DIR",str(models))
+    monkeypatch.setattr(pc,"DEFAULT_EXPORTS_DIR",str(exports))
+    monkeypatch.setattr(bundle,"DEFAULT_EXPORTS_DIR",str(exports))
+    base=campaign.smoke_manifest().parts[0]
+    monkeypatch.setattr(schema,"DEFAULT_MODELS_DIR",str(models))
+    assert isinstance(base,SwPartSpec)
+    def spec(name):
+        return replace(base,part_path=str(models/name/base.file_name))
+    db=tmp_path/"grades.sldmat"
+    template=tmp_path/"template.prtdot"
+    db.write_bytes(b"test-database")
+    template.write_bytes(b"test-template")
+    ctx=pc.cache_context(db,template)
+    src,dst=spec("source"),spec("second")
+    first,second=map(Path,(src.part_path,dst.part_path))
+    first.parent.mkdir(parents=True)
+    first.write_bytes(b"test-only native bytes")
+    save=dict(ok=True,error_mask=0,warning_mask=0,path=str(first))
+    props=dict(rebuild=dict(clean=True),save=save,grade=base.material_grade)
+    assert pc.restore(dst,ctx,second) is None
+    built=pc.store(src,ctx,first,props)
+    assert not built["hit"] and built["key"]==pc.cache_key(dst,ctx)
+    other=replace(dst,instance_ids=("one","two"),instance_count=2)
+    assert pc.cache_key(other,ctx)==built["key"]
+    assert pc.cache_key(replace(dst,part_sha256="0"*64),ctx)!=built["key"]
+    db.write_bytes(b"changed grade data")
+    assert pc.restore(dst,pc.cache_context(db,template),second) is None
+    hit=pc.restore(dst,ctx,second)
+    binary,index=pc._paths(hit["key"])
+    assert hit["hit"] and first.read_bytes()==second.read_bytes()==binary.read_bytes()
+    assert not first.samefile(second) and not second.samefile(binary)
+    receipt=dict(evidence=dict(props,cache=hit,cache_open_mask=0,copy_verified=True),
+                 sha256=bundle.digest(second))
+    assert pc.validate_copy(dst,receipt,ctx["database"])==ctx
+    with pytest.raises(ValueError,match="destination"):
+        pc.restore(dst,ctx,second)
+    dst=spec("third")
+    binary.write_bytes(b"wrong")
+    with pytest.raises(ValueError,match="invalid native template cache"):
+        pc.restore(dst,ctx,Path(dst.part_path))
+    assert not Path(dst.part_path).exists()
+    binary.write_bytes(first.read_bytes())
+    data=bundle.read(index)
+    data["context"]["version"]="changed"
+    bundle.write(index,data)
+    with pytest.raises(ValueError,match="invalid native template cache"):
+        pc.restore(dst,ctx,Path(dst.part_path))

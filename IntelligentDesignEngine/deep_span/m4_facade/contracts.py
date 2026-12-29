@@ -94,7 +94,7 @@ def _to_plain(obj: Any) -> Any:
         return obj
     if isinstance(obj, float):
         _require(math.isfinite(obj), "non-finite float in canonical JSON payload")
-        return 0.0 if obj == 0.0 else obj
+        return 0.0 if obj == 0.0 else float(obj)
     if hasattr(obj, "tolist"):
         return _to_plain(obj.tolist())
     raise TypeError(f"Unsupported type for canonical JSON serialization: {type(obj).__name__}")
@@ -580,7 +580,8 @@ PROVENANCE_KEYS = ("structural_graph_sha256", "geometry_sha256", "physics_sha256
 
 def neutral_copy(text: str) -> str:
     """Only for human labels and instructions, never for filenames used for I/O."""
-    return re.sub(r"(?i)三六(?:重工)?|sanliu", "项目单位", text)
+    from ..l4_dxf._labels import neutral_label
+    return neutral_label(text)
 
 
 def require_research_only(value: Any) -> None:
@@ -636,6 +637,7 @@ class UniversalDesignRequest:
     material_zones: Mapping[str, str] | None = None
     rail_seats_mm: tuple | list | None = None
     unit_override: str | None = None
+    soffit_clearance_mm: float | None = None
     rated_kn: float = 15.0
     operating_load_kn: float | None = None
     wind_pa: float = 200.0
@@ -645,15 +647,18 @@ class UniversalDesignRequest:
     custom_angle_mode: bool = False
     interface_lock: bool = True
     engineering_release: bool = False
+    search_budget: int = 12
 
     def __post_init__(self) -> None:
         require_research_only(self.to_dict())
         _require(_is_finite_number(self.span_m) and 15 <= self.span_m <= 50, "span_m must be in [15, 50]")
         _require(type(self.rail_count) is int and self.rail_count in (2, 3, 4), "rail_count must be 2, 3 or 4")
+        _require(type(self.search_budget) is int and self.search_budget in (6, 12, 24),
+                 "search_budget must be 6, 12 or 24")
         _require(self.interface_lock is True, "boarding interface must remain locked")
         _require(type(self.custom_angle_mode) is bool, "custom_angle_mode must be boolean")
         _require(isinstance(self.name, str) and 0 < len(self.name.strip()) <= 96, "invalid bridge name")
-        _require(not re.search(r"(?i)三六|sanliu|[\x00-\x1f]", self.name), "use a neutral plain-text section name")
+        _require(self.name == neutral_copy(self.name) and not re.search(r"[\x00-\x1f]", self.name), "use a neutral plain-text section name")
         _require(isinstance(self.steering_text, str), "steering_text must be a string")
         _require(isinstance(self.section, str) and self.section == neutral_copy(self.section),
                  "section must be a neutral identifier")
@@ -672,6 +677,9 @@ class UniversalDesignRequest:
         if self.operating_load_kn is not None:
             _require(_is_finite_number(self.operating_load_kn) and 0 < self.operating_load_kn <= self.rated_kn,
                      "operating_load_kn must be positive and no greater than the rated capacity")
+        if self.soffit_clearance_mm is not None:
+            _require(_is_finite_number(self.soffit_clearance_mm) and self.soffit_clearance_mm > 0,
+                     "invalid soffit_clearance_mm")
         _require(_is_finite_number(self.slope_pct), "invalid slope_pct")
         _require(not (self.web_topology is not None and self.brace_topology is not None),
                  "choose one of web_topology or brace_topology")
@@ -681,7 +689,7 @@ class UniversalDesignRequest:
         # JSON from System.Text.Json writes integral doubles as integers.  Normalize
         # only validated quantities, before any section, layout or mechanical hash.
         for field in ("span_m", "slope_pct", "wind_pa", "park_pa", "wheel_limit_kn", "rated_kn",
-                      "operating_load_kn"):
+                      "operating_load_kn", "soffit_clearance_mm"):
             value = getattr(self, field)
             if value is not None:
                 object.__setattr__(self, field, float(value) if value else 0.0)

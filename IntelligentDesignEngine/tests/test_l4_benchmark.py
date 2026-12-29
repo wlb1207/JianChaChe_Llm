@@ -748,3 +748,190 @@ def test_no_online_or_external_entry_and_vendor_neutrality(evidence):
             for name in names:
                 assert set(name.split(".")).isdisjoint({"subprocess", "multiprocessing", "requests",
                     "httpx", "urllib", "socket", "win32com", "pythoncom", "live_llm_provider"})
+
+def _mock_measurement(case, keys):
+    """Two synthetic states. No cache, historic measurements or live solvers."""
+    z_failure = case.spec.bridge.span == 15500 and "sway_12" not in keys
+    weld_failure = case.spec.bridge.span != 15500 and "web_topology_warren" not in keys
+    return dict(span_mm=case.spec.bridge.span, bridge_id=case.spec.name, stress_mpa=152.,
+                peak_util=.72, live_arm_ratio=.65, live_bay_ratio=.57, lambda_cr=3.5,
+                kg_by_state={"a": 3.5, "b": 4.}, states=2, acc_y=3., acc_z=7.5 if z_failure else 5.,
+                acc_y_1pct=4., acc_z_1pct=9., rail_kn=18., wheel_kn=15., wheel_limit_kn=case.spec.bridge.wheel_kn,
+                seat_kn=3., k_nom=1.8, k_105=1.57, k_park=1.6, f1_walk_hz=1.6,
+                interface_lock=True, minimum_eigenvalue=1., portal_ok=True, plate_ok=True,
+                loaded_clearance=True, structure_min_mm=250., truck_min_mm=20., clearance_states=3,
+                zero_clash=True, clash_count=0, internal_mm3=0., bridge_mm3=0.,
+                dfm_ok=not weld_failure, weld_angle_deg=25. if weld_failure else 32., wall_ratio=2.,
+                segments_mm=[6700., 8800.], last_mode_hz=4.7, mass_kg=10000.+len(keys),
+                mse_6zone_pct=dict(zip(SIX_ZONES, [12, 13, 40, 12, 8, 15])),
+                physics_sha256=causal.sha256_canonical([case.spec.name, keys]),
+                request_id=ledger.request_id(case, keys), engineering_release=False,
+                measurement_seconds=12345., framing_mode="uniform", portal_stays="none",
+                verified=True)  # Deliberately untrustworthy. Gates must be recomputed.
+
+
+def _mock_proposer(context):
+    return {"operators": context["recovery_options"][0]["recipe"], "parent_index": None}
+
+
+@pytest.mark.parametrize("evidence_row,expected", [
+    (dict(acc_z=6.00001), "z_broadband_resonance"),
+    (dict(failures=["Z_BROADBAND_RESONANCE"]), "z_broadband_resonance"),
+    (dict(weld_angle_deg=29.99), "dfm_weld_angle"),
+    (dict(rail_kn=5.99), "negative_reaction"),
+    (dict(seat_kn=0), "negative_reaction"),
+    (dict(k_105=1.49), "negative_reaction"),
+    (dict(lambda_cr=2.199999), "stress_buckling"),
+    (dict(peak_util=.91), "stress_buckling"),
+    (dict(zero_clash=False, rail_kn=-2.), "clash"),
+    (dict(acc_z=6., weld_angle_deg=30., rail_kn=6., seat_kn=.01, lambda_cr=2.2,
+          peak_util=.9, verified=True), "feasible"),
+])
+def test_multi_budget_regimes_and_executable_rewrites(evidence_row, expected):
+    from IntelligentDesignEngine.deep_span.l4_benchmark.multi_budget import classify_failure, recovery_moves
+    assert classify_failure(evidence_row) == expected
+    moves = list(recovery_moves(expected))
+    assert bool(moves) == (expected != "feasible")
+    for _, ops in moves:
+        assert all(op in T3_ACTIONS for op in ops)
+        assert len(baseline.combine(ops)) == len(ops)
+
+
+def test_multi_budget_sweep_isolation_statistics_and_hooks():
+    from IntelligentDesignEngine.deep_span.l4_benchmark.multi_budget import (
+        ARMS, BUDGETS, analyze_sweep, preregister_sweep, run_budget_sweep, verify_sweep)
+
+    cases = [gen._case(i, 0) for i in range(2)]
+    plan = preregister_sweep(cases, sealed_utc="2026-12-29T00:00:00+00:00")
+    assert BUDGETS == (6, 12, 24, 48)
+    specs = verify_sweep(plan, cohort=cases)
+    assert len({s.preregistration_sha256 for s in specs.values()}) == 4
+    for budget, spec in specs.items():
+        assert spec.arms == ARMS and spec.total_budget_cap == budget * len(cases)
+        assert spec.budget_cap_per_bridge == budget
+        assert "l4_benchmark/multi_budget/policy.py" in spec.code_hashes
+        assert "l4_benchmark/multi_budget/policy.py" not in gen.code_files()
+
+    contexts = []
+    def propose(context):
+        contexts.append(context)
+        if context["slot"] == 3:
+            # The proposer chooses a legal targeted intervention on its own observations.
+            assert all(r["status"] == "measured" for r in context["history"])
+            if context["geometry"]["span_m"] == 15.5:
+                assert all(not r["outcome"]["verified"] for r in context["history"])
+            return _mock_proposer(context)
+        if context["slot"] == 4:
+            return dict(parent_index=None, operators=["sway_12", "web_topology_warren"])
+        return _mock_proposer(context)
+
+    result = run_budget_sweep(cases, _mock_measurement, plan=plan, llm_proposer=propose)
+    assert result["plan"] == plan and result["engineering_release"] is False
+    assert ledger.unseal(result)["analysis"] == result["analysis"]
+    assert len(contexts) == sum(b-3 for b in BUDGETS) * len(cases) * 3
+    for c in contexts:
+        assert len(c["history"]) == c["slot"] and c["slot"] < c["budget"]
+        assert [s["slot"] for s in c["history"]] == list(range(c["slot"]))
+        assert all(k not in json.dumps(c) for k in (
+            "trial_id", "bridge_id", "order_id", "physics_sha256", "measurement_seconds",
+            "preregistration_sha256", "B01", "B02", "NSGA_II", "Strong_Rule"))
+    logs, stats = result["trials"], result["analysis"]
+    assert len(logs) == len(ARMS) * 3 * len(cases) * len(BUDGETS)
+    counts = Counter()
+    for entry in logs:
+        t, trace = entry["trial"], entry["candidates"]
+        assert t["engineering_release"] is False
+        assert t["budget_used"] == len(trace) and all(item["evaluator_called"] for item in trace)
+        assert [e["recipe"] for e in trace[:3]] == [list(baseline.combine(r)) for r in baseline.STARTS]
+        assert len(t["observed_prefix_bridge_ids"]) == t["arrival_index"]
+        assert t["bridge_id"] not in t["observed_prefix_bridge_ids"]
+        counts[t["arm_id"], t["budget_used"]] += 1
+        if t["arm_id"] != "NSGA_II" and t["bridge_id"] == "B01":
+            assert trace[3]["kind"] == "z_anti_sway"
+            assert {"portal_stays_spatial_xz", "sway_12"} <= set(trace[3]["recipe"])
+            assert trace[3]["outcome"]["verified"]
+    assert set(counts.values()) == {3*len(cases)} and len(counts) == 16
+    contrasts = stats["contrasts"]
+    assert len(contrasts) == 24
+    assert all(c["arm_a"] == "LLM_Chief_Engineer" for c in contrasts)
+    for c in contrasts:
+        assert c["n_independent_bridges"] == 2 and c["n_raw_trial_pairs"] == 6
+        assert c["n_permutations"] == 4
+        values = c["bridge_deltas"]
+        assert c["p_value_raw"] == sum(abs(sum(v*s for v, s in zip(values, signs))) >=
+                                        abs(sum(values)) - 2.e-12 for signs in product((-1, 1), repeat=2)) / 4
+    assert [c["p_value_holm"] for c in contrasts] == causal.holm_bonferroni(
+        [c["p_value_raw"] for c in contrasts])
+    assert any(c["mean_delta"] != 0 for c in contrasts)
+    with pytest.raises(causal.PseudoreplicationError):
+        analyze_sweep(plan, logs[:-1])
+    with pytest.raises(causal.PseudoreplicationError):
+        analyze_sweep(plan, logs + [logs[0]])
+    forged = ledger.unseal(logs[0])
+    forged["trial"] = dict(forged["trial"], prefix_digest_sha256="a"*64)
+    with pytest.raises(causal.PrefixLeakageError):
+        analyze_sweep(plan, [ledger.seal(forged), *logs[1:]])
+
+
+def test_multi_budget_elbow_recovery_and_proposer_refusals():
+    from IntelligentDesignEngine.deep_span.l4_benchmark.multi_budget import run_budget_sweep
+
+    case = gen._case(1, 0)
+    def angle(case, keys):
+        # No fixed start has this pair of elbow-bay edits.
+        weld = {"portal_stays_spatial_xz", "web_topology_warren"} <= set(keys)
+        return dict(_mock_measurement(case, keys), dfm_ok=weld, weld_angle_deg=33. if weld else 24.)
+
+    def proposer(c):
+        if c["slot"] == 3:
+            response = _mock_proposer(c)
+            c["history"][0]["outcome"]["mass_kg"] = -10  # a deep copy only
+            return response
+        if c["slot"] == 4:
+            return {"parent_index": 9, "operators": ["web_4"]}
+        raise RuntimeError("sensitive response omitted")
+
+    result = run_budget_sweep([case], angle, budgets=(6,), llm_proposer=proposer)
+    assert "sensitive" not in str(result)
+    for log in result["trials"]:
+        trace = log["candidates"]
+        arm = log["trial"]["arm_id"]
+        assert trace[0]["outcome"]["mass_kg"] == 10000.
+        if arm != "NSGA_II":
+            assert trace[3]["kind"] == "elbow_bay_dfm"
+            assert trace[3]["outcome"]["verified"]
+        if arm == "LLM_Chief_Engineer":
+            assert [t["status"] for t in trace[-2:]] == ["invalid_proposal", "adapter_error"]
+            assert sum(t["evaluator_called"] for t in trace) == 4
+            assert log["trial"]["budget_used"] == 6
+
+
+@pytest.mark.parametrize("bad", [(), (12, 12), (4,), (24.,), (True,)])
+def test_multi_budget_preregistration_rejects_ambiguous_caps(bad):
+    from IntelligentDesignEngine.deep_span.l4_benchmark.multi_budget import preregister_sweep
+    with pytest.raises(ValueError):
+        preregister_sweep([gen._case(0, 0)], budgets=bad)
+
+
+def test_multi_budget_fail_closed_before_and_after_first_measurement():
+    from IntelligentDesignEngine.deep_span.l4_benchmark.multi_budget import (
+        run_budget_sweep, preregister_sweep, verify_sweep)
+
+    cases = [gen._case(0, 0)]
+    plan = preregister_sweep(cases, budgets=(6,))
+    forged = json.loads(json.dumps(plan))
+    forged["specs"]["6"]["code_hashes"]["l4_benchmark/multi_budget/policy.py"] = "a"*64
+    with pytest.raises(ValueError):
+        verify_sweep(forged)
+    with pytest.raises(causal.PreregistrationIntegrityError):
+        verify_sweep(ledger.seal(ledger.unseal(plan) | {"specs": forged["specs"]}))
+    with pytest.raises(causal.PreregistrationIntegrityError):
+        run_budget_sweep(cases, _mock_measurement, plan=plan, llm_proposer=_mock_proposer, budgets=(12,))
+    with pytest.raises(TypeError):
+        run_budget_sweep(cases, _mock_measurement, llm_proposer=None)
+    with pytest.raises(causal.PrefixLeakageError):
+        run_budget_sweep(cases, lambda c, r: dict(_mock_measurement(c, r), bridge_id="B02"),
+                         plan=plan, llm_proposer=_mock_proposer, budgets=(6,))
+    with pytest.raises(ValueError):
+        run_budget_sweep(cases, lambda c, r: dict(_mock_measurement(c, r), engineering_release=True),
+                         plan=plan, llm_proposer=_mock_proposer, budgets=(6,))

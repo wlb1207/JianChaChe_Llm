@@ -66,6 +66,9 @@ R2_VIEWS = ("01_pure_iso", "02_pure_front", "03_bridge_iso", "04_bridge_front",
             "09_closeup_portal_bogie", "10_closeup_tower_ladder_hatch")
 
 
+SCENE_VIEWS = (R2_VIEWS[2], R2_VIEWS[3], R2_VIEWS[8])
+
+
 def detail_plan(model):
     from itertools import product
 
@@ -86,6 +89,7 @@ def detail_plan(model):
     bottom = choose("bottom X",lambda p:abs(p[0]),lambda p:p[1]<-2500 and p[2]>0)
     bogie = choose("machined wheel",lambda p:(p[0],-p[2]), lambda p:p[2]>0)
     gate = choose("hatch safety bar",lambda p:-p[0])
+    bogie_center = [rail, bogie.world_origin_mm[1]-18., bogie.world_origin_mm[2]]
     # Frame both flange levels at the left entrance, then the entire height
     # between the sill and the ladder top on the right, using the real cuts.
     doorway = [i for i in parts if i.kind=="bolted splice flange"
@@ -114,14 +118,18 @@ def detail_plan(model):
     # The upper guard on compact towers nearly fills the entire portrait frame
     # in the v26 bitmap viewport. Leave clearance above its outside corner.
     if tower_height < 5000.:
-        tower_height *= 1.075
+        tower_height *= 1.16
     views = [
         camera(flange(1), (.56,.32,1.), 575.),
         camera(flange(0), door_eye, door_height, center=door_center),
         camera(web, (.26,.13,1.), 1680. if deep_plate else 1610.,
                (0.,-425. if deep_plate else -530.,0.)),
-        camera(bottom, (.29,-1.,.54), 1740., (0.,0.,-180.)),
-        camera(bogie, (-.76,.37,1.), 1110., (0.,-290.,-280.)),
+        # Clear the near bottom chord while looking across the tie and its seat.
+        camera(bottom, (.72,-.48,1.), 1440., (190.,0.,-180.)),
+        # Stay on the rail centreline. Even a modest yaw lets the 881 mm
+        # leading web hide one wheel. Look down just enough to see the strip
+        # above the lower flange without covering the upper wheel rims.
+        camera(bogie, (0.,.033,1.), 368., center=bogie_center),
         camera(gate, tower_eye, tower_height, center=tower_center, output=(2304,3200))]
     return dict(zip(R2_VIEWS[4:],views))
 
@@ -216,7 +224,7 @@ def render_set(driver,doc,b,keys):
             doc.ShowNamedView2("",7 if name.endswith("_iso") else 1)
             view.DisplayMode = 5
             get(doc,"ViewZoomtofit2")
-            instances = list(b.instances.values()) if name in R2_VIEWS[2:4] else b.model.instances
+            instances = list(b.instances.values()) if name in SCENE_VIEWS else b.model.instances
             framing=focus_region(sw,doc,view,plan.get(name),instances,name.endswith("_iso"))
             get(doc,"GraphicsRedraw2")
             require(int(get(view,"DisplayMode"))==5,"Shaded with edges required")
@@ -244,9 +252,9 @@ def deliver(driver,b,stage):
     from .com_driver import _activate, _open, _rebuild, SW_DOC_ASSEMBLY
     from .hierarchy import require
     driver.register_material(material_database(b.root))
-    jobs = [(b.model.design_id, R2_VIEWS[:2]+R2_VIEWS[4:])]
+    jobs = [(b.model.design_id, tuple(k for k in R2_VIEWS if k not in SCENE_VIEWS))]
     if stage=="views" and b.reference:
-        jobs.append((b.scene, R2_VIEWS[2:4]))
+        jobs.append((b.scene, SCENE_VIEWS))
     results = {}
     for name,views in jobs:
         target = b.paths[name]

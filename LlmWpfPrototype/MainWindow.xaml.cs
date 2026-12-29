@@ -14,6 +14,7 @@ using LlmWpfPrototype.Models;
 using LlmWpfPrototype.Presentation;
 using LlmWpfPrototype.Services;
 using LlmWpfPrototype.Services.Chat;
+using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.Services.Project;
 using LlmWpfPrototype.Services.Knowledge;
 using LlmWpfPrototype.ViewModels;
@@ -119,7 +120,7 @@ public partial class MainWindow : Window
         if (_viewModel is null || _viewModel.IsAssistantBusy || _viewModel.IsCrossSectionBusy) return;
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "导入桥梁断面轮廓（毫米）", Filter = "断面图或测点表|*.dxf;*.csv",
+            Title = "导入桥梁断面轮廓（毫米）", Filter = M4SectionAdapter.FileFilter,
             Multiselect = false, CheckFileExists = true
         };
         if (dialog.ShowDialog(this) != true) return;
@@ -133,8 +134,13 @@ public partial class MainWindow : Window
         {
             var file = new FileInfo(path);
             var format = file.Extension.ToLowerInvariant();
-            if (format is not (".dxf" or ".csv") || file.Length > 16_000_000)
-                throw new InvalidDataException("请选择不大于 16 MB 的 DXF 或 CSV 文件。");
+            if (format is ".pdf" or ".dxf" or ".json")
+            {
+                await _viewModel.L4.ImportSectionFileAsync(file.FullName);
+                return;
+            }
+            if (format != ".csv" || file.Length > 16_000_000)
+                throw new InvalidDataException("请选择不大于 16 MB 的 CSV 测点表。");
             await _viewModel.ImportSectionDrawingAsync(await File.ReadAllTextAsync(file.FullName), format);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -698,8 +704,7 @@ public partial class MainWindow : Window
         if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop) &&
             e.Data.GetData(System.Windows.DataFormats.FileDrop) is string[] files &&
             (files.Any(ChatImageAttachmentService.IsSupportedImageFile) ||
-             files.Any(file => string.Equals(Path.GetExtension(file), ".dxf", StringComparison.OrdinalIgnoreCase) ||
-                               string.Equals(Path.GetExtension(file), ".csv", StringComparison.OrdinalIgnoreCase))))
+             files.Any(file => M4SectionAdapter.FileType(file) is not null)))
         {
             e.Effects = System.Windows.DragDropEffects.Copy;
             e.Handled = true;
@@ -715,14 +720,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        var sectionFile = files.FirstOrDefault(file =>
-            string.Equals(Path.GetExtension(file), ".dxf", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(Path.GetExtension(file), ".csv", StringComparison.OrdinalIgnoreCase));
+        var sectionFile = files.FirstOrDefault(file => M4SectionAdapter.FileType(file) is not null);
         if (sectionFile is not null)
         {
             e.Handled = true;
             await ImportSectionFileAsync(sectionFile);
-            UserInputTextBox.Focus();
+            if (!_viewModel.L4.IsOpen) UserInputTextBox.Focus();
             return;
         }
 

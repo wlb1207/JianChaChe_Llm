@@ -1,8 +1,6 @@
 """In-process M1/M2/T3 analysis and an independent reaction ledger for every candidate."""
 from __future__ import annotations
 
-from functools import lru_cache
-import json
 import math
 
 import numpy as np
@@ -11,17 +9,12 @@ from scipy.sparse.linalg import eigsh
 
 from ..l4_physics import consistent_buckling, generative_grammar
 from ..l4_physics.dfm_logistics import audit_dfm
-from ..l4_surrogate import ModalSpacePIGP, TwoStageSafetyScreener
-from ..l4_surrogate.experiments.doe import describe
-from ..l4_surrogate.protocol import ONLINE, POLICY
-from ..l4_surrogate.study_data import verify_doe
 from ..m1_physics import graph_dsl as dsl
 from ..m2_core import mechanics, objectives_v2
 from ..m3_blind import screen, t3_physics
 from ..m4_cad_sw import PreflightError
 from .compilation import compile_scheme, geometry_sha, manifest_for
 from .contracts import _to_plain, canonical_sha256, check_support_reactions
-from .envelopes import WAVE1
 
 
 def _replayable_eigsh(matrix, *args, **options):
@@ -44,28 +37,6 @@ _stability_gate = _with_solver(generative_grammar._stability_gate, eigsh=_replay
 _solve_buckling = _with_solver(consistent_buckling.solve_generalized_buckling, eigsh=_replayable_eigsh)
 consistent_lambda_cr = _with_solver(consistent_buckling.consistent_lambda_cr,
                                     solve_generalized_buckling=_solve_buckling)
-
-
-@lru_cache(maxsize=1)
-def _fitted_bank(source_sha256):
-    document = json.loads((WAVE1 / "l4_b_doe_observations.json").read_bytes())
-    if canonical_sha256(document) != source_sha256:
-        raise ValueError("observation bank changed while reading")
-    observations, _ = verify_doe(document, transfer=False)
-    model = TwoStageSafetyScreener(ModalSpacePIGP(**ONLINE), **POLICY)
-    model.seed_bank(observations)
-    return model, len(observations)
-
-
-def _screen(spec, data):
-    bank_hash = canonical_sha256(json.loads((WAVE1 / "l4_b_doe_observations.json").read_bytes()))
-    model, size = _fitted_bank(bank_hash)
-    pred = model.surrogate.predict(describe(spec, data))
-    action, reasons = model.classify_prediction(pred)
-    return dict(model="ModalSpacePIGP", bank_sha256=bank_hash, bank_size=size, action=action,
-                reasons=reasons, p_safe=pred.p_safe, normalized_sigma=pred.normalized_sigma,
-                support_distance=pred.support_distance, ood_flags=pred.ood_flags,
-                prediction_sha256=pred.payload_sha256, full_physics_required=True, engineering_release=False)
 
 
 def _overturning_group(entry):
@@ -115,7 +86,7 @@ def _ledger(g, field, metrics, span_m, basis):
     cases = []
     for i, (delta, key) in enumerate(history):
         entry = g["info"][key]
-        k = entry["k_ot"]
+        k = float(entry["k_ot"]) if entry["k_ot"] is not None else None
         group = _overturning_group(entry)
         cases.append(dict(label=f"{delta}/{key}", settlement_mm=delta, boundary=entry["boundary"],
                           rail_kn=rails[i].tolist(), seat_kn=seats[i].tolist(), overturning_group=group,
@@ -137,6 +108,12 @@ def validate_ledger(ledger, span_m, rail_count, graph=None):
         return False
     if ledger.get("rail_count") != rail_count or ledger["spring_n_mm"] <= 0:
         return False
+    if any(row["overturning_group"] not in (None, "k_nom", "k_105", "k_park") for row in rows):
+        return False
+    groups = [{"k_nom", "k_105", "k_park"} <= {
+        r["overturning_group"] for r in rows if r["settlement_mm"] == s} for s in (-.4, 0., .4)]
+    if not all(groups):
+        return False
     if graph is not None:
         history = mechanics.states(graph)
         if len(history) != len(rows) or ledger["spring_n_mm"] != graph["spring"]:
@@ -155,7 +132,7 @@ def validate_ledger(ledger, span_m, rail_count, graph=None):
     for row in rows:
         seats, rails = row["seat_kn"], row["rail_kn"]
         if (len(seats) != 2 * rail_count or len(rails) != rail_count or
-                not all(math.isfinite(v) for v in (*seats, *rails))):
+                not all(type(v) in (float, int) and math.isfinite(v) for v in (*seats, *rails))):
             return False
         for i, value in enumerate(rails):
             if not math.isclose(value, sum(seats[2*i:2*i+2]), abs_tol=1e-6):
@@ -164,7 +141,7 @@ def validate_ledger(ledger, span_m, rail_count, graph=None):
         minima[channel] = min(min(row[channel]) for row in rows)
     for group in ("k_nom", "k_105", "k_park"):
         factors = [row["overturning_factor"] for row in rows if row["overturning_group"] == group]
-        if not factors or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in factors):
+        if not factors or not all(type(v) in (int, float) and math.isfinite(v) for v in factors):
             return False
         minima[group] = min(factors)
     checked = check_support_reactions(minima, span_m)
@@ -173,9 +150,9 @@ def validate_ledger(ledger, span_m, rail_count, graph=None):
             and all(math.isclose(minima[key], value, abs_tol=1e-5) for key, value in ledger["values"].items()))
 
 
-def evaluate(facade, req, env, recipe):
-    spec, data, verdict, origin = compile_scheme(facade, req, env, recipe)
-    preliminary = _screen(spec, data)
+def evaluate(facade, req, env, recipe, *, prepared=None, observation=None):
+    """A single in-process evaluation, independent of the pre-screen prediction."""
+    spec, data, verdict, origin = prepared or compile_scheme(facade, req, env, recipe)
     g = data[3]
     basis = mechanics.factor(spec, g)
     if basis["walking"][2][-1] <= 3.30:
@@ -202,14 +179,20 @@ def evaluate(facade, req, env, recipe):
     # recomputed at every settlement / load state for a deliverable scheme.
     buckling = dict(method="not_run_prior_gate_failed", evaluated_states=0, engineering_release=False)
     summary = {}
-    if not failures:
+    admit = (observation is not None and row["solver_converged"] and l2["clash_guard"]["zero_clash"]
+             and all(l2["flags"].values()))
+    if not failures or admit:
+        # Failed designs can supply negative labels using the same signed
+        # 24-state screen as the training bank. Winners always use every state.
         lam, critical, audit = consistent_lambda_cr(
-            spec, data, basis=basis, analysis=(m, field, context["modal"]), modes=1, screen_top=None)
+            spec, data, basis=basis, analysis=(m, field, context["modal"]), modes=1,
+            screen_top=24 if failures else None)
         buckling = dict(method=audit["method"], evaluated_states=len(audit["evaluated_state_indices"]),
-                        eigsh_start=stability["eigsh_start"],
+                        eigsh_start=stability["eigsh_start"], screened=audit["screened"],
                         critical_case=critical.label, lambda_cr=lam, engineering_release=False)
-        if lam < 2.2 or buckling["evaluated_states"] != m["states"] or audit["screened"]:
+        if lam < 2.2 or (not failures and (buckling["evaluated_states"] != m["states"] or audit["screened"])):
             failures.append("signed_buckling")
+    if not failures:
         try:
             ir = manifest_for(facade, spec, data)
         except PreflightError as exc:
@@ -219,6 +202,7 @@ def evaluate(facade, req, env, recipe):
             if ir.structural_graph_sha256 != row["structural_graph_sha256"] or ir.physics_sha256 != data[-1]:
                 raise ValueError("IR and analysis identity mismatch")
             summary = dict(manifest_sha256=ir.manifest_sha256, cut_list_sha256=ir.cut_list_sha256,
+                           assembly_file=ir.assembly_file, geometry_revision=data[1].get("geometry_revision"),
                            unique_parts=len(ir.parts), instances=len(ir.instances), mass_kg=ir.expected_mass_kg,
                            toe_gusset_ids=data[1].get("toe_gussets", []),
                            requires_live_sw_readback=True, engineering_release=False)
@@ -242,7 +226,10 @@ def evaluate(facade, req, env, recipe):
     hard = dict(l2["flags"], zero_clash=l2["clash_guard"]["zero_clash"],
                 full_physics=row["verified"], reactions_and_overturning=ledger["passed"],
                 dfm=dfm.passed, broadband=m["strict_broadband"]["passed"],
-                signed_buckling=buckling.get("lambda_cr", 0) >= 2.2, strength=m["peak_util"] <= .90,
+                signed_buckling=(buckling.get("lambda_cr", 0) >= 2.2 and not buckling.get("screened", True)
+                                 and buckling["evaluated_states"] == m["states"]),
+                stability=stability["passed"], resolved_band=m["hz"][-1] > 3.30,
+                strength=m["peak_util"] <= .90,
                 cad_preflight=bool(summary), solver_converged=row["solver_converged"])
 
     def rhs(section):
@@ -250,15 +237,27 @@ def evaluate(facade, req, env, recipe):
 
     zones = dict(web_topology=verdict["web_topology"], framing_mode=spec.framing_mode,
                  portal_stays=spec.portal_stays, interface_lock=True, tower_column=rhs(spec.leg),
+                 lower_tie=rhs(spec.tie), stay_section=rhs(spec.stay_section),
                  web_bracing=rhs(spec.web), inner_chord=rhs(spec.mid), outer_chord=rhs(spec.outer),
                  root_truss=rhs(spec.root), mid_truss=rhs(spec.mid), outer_truss=rhs(spec.outer))
+    from ..l4_benchmark.measurements import _energy
+    peak = max((m["frf"][a] for a in "ZY"), key=lambda item: item["acc"])
+    weights, _ = _energy(g, context, peak["mode"])
+    metrics.update(governing_freq_hz=peak["drive"], governing_mode=peak["mode"])
     result = _to_plain(dict(
+        mse_subsystem_weights={k: value / 100 for k, value in weights.items()},
         design_id="L4-" + data[-1][:16], recipe=recipe, zones=zones, material_zones=dict(spec.zones),
         interface_lock=True, hard_gates=hard, hard_gates_passed=not failures and all(hard.values()),
         failures=failures, metrics=metrics, reaction_gate=ledger, dfm_audit=dfm.record(),
         buckling=buckling, stability=stability, broadband=m["strict_broadband"], clearance=clearance,
-        cad_support_domain=verdict, cad_summary=summary, surrogate_screen=preliminary,
+        cad_support_domain=verdict, cad_summary=summary,
         survey_origin_mm=origin, structural_graph_sha256=row["structural_graph_sha256"],
         geometry_sha256=geometry_sha(env, data), physics_sha256=data[-1], engineering_release=False))
+    if admit and buckling["lambda_cr"] > 0:
+        from .screening import modal_observation
+        result["modal_observation"] = modal_observation(
+            observation, result, consistent_buckling.extract_modal_state(
+                spec, data, basis=basis, m=18, compute_consistent_kg=False,
+                analysis=(m, field, context["modal"])))
     result["evidence_sha256"] = canonical_sha256(result)
     return result

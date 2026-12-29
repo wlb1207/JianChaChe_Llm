@@ -68,7 +68,9 @@ def deck(g,spec):
             b['section'][0]=='HREC' and len(set(b['section'][3:]))==1
             for b in g['beams']),'paired benchmark requires uniform-wall R1 HREC')
     rows=['/BATCH','/TITLE,A1 research engineering_release false','! '+seal(g),'/PREP7','/NOPR',
-          'ET,1,BEAM188','KEYOPT,1,3,3' if paired and not integrated else 'KEYOPT,1,3,2',
+          # Same quadratic basis for both HREC and ASEC. High-order internal
+          # DOFs on the shortest members caused pivot warnings in the cubic study.
+          'ET,1,BEAM188','KEYOPT,1,3,2',
           'ET,2,MASS21','KEYOPT,2,3,2','TYPE,1']
     cards,beam_ids=beam_materials(g)
     for (grade,scale),mid in cards.items():

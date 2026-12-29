@@ -199,7 +199,7 @@ internal static class Wave4BKnowledgeChecks
                 web.Queries.SequenceEqual(["GB/T 999999-2099 磁流体"]), "4b.web.desktop-miss " +
                 string.Join(",", search.Search(question).Hits.Select(h => h.MatchedKeywords)));
             web.Queries.Clear();
-            var privateQuery = question + @" E:\Private\三六重工v2\工单.sldasm \\server\lab\private.docx " +
+            var privateQuery = question + @" E:\Private\示例工程\工单.sldasm \\server\lab\private.docx " +
                 @"JC-GD-NG LlmWpfPrototype 项目名=内部甲 API_KEY=" + new string('z', 24) + " sk-" + new string('x', 24);
             var answer = await chat.AnswerAsync(privateQuery, []);
             Require(web.Queries.SequenceEqual(["GB/T 999999-2099 磁流体"]) &&

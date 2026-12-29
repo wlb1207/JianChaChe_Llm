@@ -17,6 +17,7 @@ BOLTS = ("M20 shank", "bolt head", "hex nut")
 SLEEVES = {
     "bolt head": "M20 shank", "hex nut": "M20 shank", "guide roller": "guide pin",
     "wheel flange": "axle", "machined wheel": "axle", "bearing block": "axle",
+    "fixed hinge knuckle":"flap hinge pin", "flap hinge knuckle":"flap hinge pin",
     "gate bearing lug": "gate pin", "spring hinge": "gate pin",
 }
 ANCHORS = ("root chord", "mid chord", "outer chord", "base sill", "ladder stile",

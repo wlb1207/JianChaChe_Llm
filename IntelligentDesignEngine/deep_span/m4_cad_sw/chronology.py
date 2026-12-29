@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .bundle import digest, read
 from .hierarchy import require
-from .r2_worker import DOCS, IDS, VEHICLES, SCIENCE, SW_PYTHON
+from .r2_worker import DOCS, IDS, VEHICLES, SCIENCE, SW_PYTHON, RUN_ID
 from .schema import DEFAULT_EXPORTS_DIR, DEFAULT_TMP_DIR
 
 
@@ -30,6 +30,14 @@ def ordered(rows):
 
 def solver_history():
     rows = []
+    extra=read(DOCS/"additional_occt.json")["cases"]
+    require(set(extra)=={"raw","f06","prototype","legacy"},"incomplete supplemental STEP cases")
+    for key,item in extra.items():
+        root=Path(item["path"])
+        evidence=[root/(s+".json") for s in ("parts","walk","occt","contacts","access","cut","index")]
+        rows.append(dict(id=key,engine="OCCT",operation="supplemental STEP",
+                         start_utc=min(map(stamp,evidence)),end_utc=max(map(stamp,evidence)),
+                         evidence={f.name:digest(f) for f in evidence},path=str(root)))
     for key in VEHICLES:
         proof = read(DOCS/(key+"_occt.json"))
         root = Path(proof["step"]).parent
@@ -37,7 +45,7 @@ def solver_history():
         rows.append(dict(id=key,engine="OCCT",operation="STEP and contacts",
                          start_utc=min(map(stamp,evidence)), end_utc=max(map(stamp,evidence)),
                          evidence={f.name:digest(f) for f in evidence},path=str(root)))
-        for case in ("native","paired" if key=="fish" else "cubic_rejected","integrated"):
+        for case in ("native","paired","integrated"):
             item = read(DOCS/(key+"_"+case+".json"))
             root = Path(item["folder"])
             launch = read(root/"launch.json")
@@ -54,7 +62,7 @@ def solver_history():
                              archive_files=len(proof["files"]),archive_bytes=sum(f["bytes"] for f in proof["files"]),
                              pending=proof["pending"],path=str(root)))
     ordered(rows)
-    require([r["engine"] for r in rows]==["OCCT"]*2+["ANSYS 18.0"]*6,"solver order")
+    require([r["engine"] for r in rows]==["OCCT"]*(len(extra)+len(VEHICLES))+["ANSYS 18.0"]*6,"solver order")
     return rows
 
 
@@ -91,13 +99,14 @@ def cad_sessions(path, key, hashes):
 
 def trace():
     rows = solver_history()
+    native_count=len(rows)
     hashes = {key+"_"+tag:read(DOCS/(key+"_"+tag+".json"))["input_sha256"]
-              for key in VEHICLES for tag in ("native","integrated")}
+              for key in VEHICLES for tag in ("native","paired","integrated")}
     logs = {}
     required = {("smoke","build"), ("compound","build"), ("control","build"), ("fish","pilot")}
     required.update((k,stage) for k in VEHICLES for stage in ("build","views","step"))
     for key,name in IDS.items():
-        path, = Path(DEFAULT_EXPORTS_DIR).glob(name+"_????????????/events.jsonl")
+        path, = (Path(DEFAULT_EXPORTS_DIR)/RUN_ID).glob(name+"_????????????/events.jsonl")
         logs[key] = dict(path=str(path),sha256=digest(path))
         sessions = cad_sessions(path,key,hashes)
         if key in VEHICLES:
@@ -147,8 +156,8 @@ def trace():
         required.difference_update((key,r["operation"]) for r in sessions if r["completed"])
     require(not required, "unfinished CAD evidence "+str(required))
     ordered(rows)
-    require(all(row["engine"]=="SolidWorks 2018" for row in rows[8:]), "CAD before archive completion")
-    successful = [(r["id"],r["operation"]) for r in rows[8:] if r["completed"]]
+    require(all(row["engine"]=="SolidWorks 2018" for row in rows[native_count:]), "CAD before archive completion")
+    successful = [(r["id"],r["operation"]) for r in rows[native_count:] if r["completed"]]
     require(successful.index(("smoke","build"))<successful.index(("fish","pilot"))
             <successful.index(("fish","build"))<successful.index(("custom","build")), "missing pilot")
     return dict(intervals=rows,logs=logs,archive_files=sum(r.get("archive_files",0) for r in rows),

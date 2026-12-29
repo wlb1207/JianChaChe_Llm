@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'">
-<title>R2 · Native assembly inspection</title>
+<title>R2-R2 · Native assembly inspection</title>
 <style>
 :root{
   color-scheme:light dark;
+  --paper:#fff;--ink:#172735;--quiet:#465c69;--line:#d5dee3;--accent:#00645e;--selected:#e3f3f1;--flag:#8b4709;--steel:#2d598b;
+}
+@supports (color:light-dark(white,black)){
+:root{
   --paper:light-dark(#fff,#141b23);--ink:light-dark(#172735,#ecf3f9);
   --quiet:light-dark(#465c69,#b2c2cf);--line:light-dark(#d5dee3,#43515f);
   --accent:light-dark(#00645e,#91e4d7);--selected:light-dark(#e3f3f1,#1b413e);
   --flag:light-dark(#8b4709,#f2ba80);--steel:light-dark(#2d598b,#b8d5f7);
+}}
+:root{
   font:15px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)
 }
 *{box-sizing:border-box}
@@ -28,14 +34,30 @@ h3{font-size:1rem;font-weight:600;color:var(--steel)}
 article:nth-child(2) h3{color:var(--accent)}
 a{color:var(--accent);text-underline-offset:.18em}
 a:hover,summary:hover{text-decoration:underline}
-nav{display:grid;grid-template-columns:repeat(10,1fr);margin-top:1.35rem;gap:.24rem}
+nav{display:grid;grid-template-columns:repeat(10,1fr);margin-top:.85rem;gap:.24rem}
+.overview{border-top:1px solid var(--line);padding-top:.7rem;margin-top:1rem}
+.metrics{display:flex;align-items:baseline;gap:.2rem .8rem;flex-wrap:wrap;font-size:.92rem;color:var(--quiet);font-variant-numeric:tabular-nums}
+.metrics strong{color:var(--steel);font-size:1rem}
+.metrics:nth-child(2) strong{color:var(--accent)}
+.metrics b{color:var(--ink);font-weight:600}
+.hint{margin:.25rem 0 .5rem;color:var(--quiet);max-width:88ch}
+.hint em{font-style:normal;color:var(--accent)}
+figure{background:#f6f9fa;border:1px solid var(--line);overflow:hidden}
+article{min-width:0}
+h3{overflow-wrap:anywhere}
+article .row small{white-space:nowrap}
+#v10 img{height:min(65vh,58rem);object-fit:contain}
+.data{display:flex;flex-wrap:wrap;gap:.25rem .9rem;justify-content:space-between}
+.data span:first-child{color:var(--quiet)}
+.flag{max-width:38rem}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav a{color:var(--ink);text-decoration:none;font-size:.9rem;border-bottom:2px solid var(--line);padding:.5rem}
 nav span{display:block;color:var(--quiet);font-variant-numeric:tabular-nums;font-size:.78rem}
 main:has(.view:target) .view:not(:target){display:none}
 .view{margin:1.15rem 0;scroll-margin-top:18rem}
 @supports selector(:has(*)){
-  main:not(:has(.view:target)) .view:not(#v03){display:none}
-  main:not(:has(.view:target)) nav a[href="#v03"],@@SELECTORS@@{
+  main:not(:has(.view:target)) .view:not(#v09){display:none}
+  main:not(:has(.view:target)) nav a[href="#v09"],@@SELECTORS@@{
     border-bottom-color:var(--accent);background:var(--selected);font-weight:600
   }
 }
@@ -65,17 +87,19 @@ footer{padding-top:1.1rem}
 }
 @media print{
   nav{display:none}
-  main .view{display:block!important;break-inside:avoid}
+  main .view{display:block!important;break-inside:avoid;break-before:page}
+  #v10 img{height:auto}
   .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 <header>
-  <div><div class="stage">R2 &nbsp; / &nbsp; SolidWorks 2018</div><h1>Native assembly inspection</h1></div>
+  <div><div class="stage">R2-R2 &nbsp; / &nbsp; SolidWorks 2018 SP0</div><h1>Bridge inspection vehicles</h1></div>
   <div class="flag">Engineering release · false</div>
 </header>
 <main>
+<div class="pair overview">@@OVERVIEW@@</div>
 <nav aria-label="Compare the two assemblies by detail">@@NAV@@</nav>
 @@VIEWS@@
 <details>
@@ -85,8 +109,7 @@ footer{padding-top:1.1rem}
 <details>
 <summary class="flag">Open engineering items</summary>
 <div class="pair">
-<article><h3>M1</h3><p>Review the bolted chord transitions in views 05–07. The independent HREC model exceeds the 5% broadband agreement target. The matched section-property study passes.</p></article>
-<article><h3>C02</h3><p>Inspect the X-brace crossing in view 07 and the overlapping reference contours in views 03–04. The 1% damping study exceeds the response limit. Six non-governing buckling states differ by over 10%.</p></article>
+@@REVIEWS@@
 </div>
 </details>
 </main>
@@ -94,6 +117,7 @@ footer{padding-top:1.1rem}
 <a href="R2_report.md">Inspection report</a>
 <a href="dfm_joint_map.csv">Joint angles</a>
 <a href="ansys_vs_m2.csv">ANSYS comparison</a>
+<a href="bracing_comparison.json">Bracing study</a>
 <a href="signed_buckling.csv">Buckling by load case</a>
 <a href="r2_flagships_evidence.json">Evidence and hashes</a>
 </footer>

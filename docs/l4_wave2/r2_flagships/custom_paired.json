@@ -1,0 +1,2027 @@
+{
+  "vehicle": "C02_DEEP_TWIN_OBS_38M",
+  "folder": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_0a6a709bb366",
+  "input_sha256": "0a6a709bb366d234f4fa3c91a8dd9b21ce5274583ee3396a93c7c51c6ea06db0",
+  "physics_sha256": "688e12469245e614fd8544d3bf978028f82cba1649ef2fb23fe0e3204479818d",
+  "parts_sha256": "52da5ab9b3c9f219b411d4ef100e1845228ab01854ed1ed9aeda03c568511fed",
+  "graph_sha256": "08f285b9e692855f00222bd2182694920330920fbba4ac1ba889918eaea84f69",
+  "material_cards": 88,
+  "files_sha256": {
+    "frame.err": "7cb3e1599a459fbe934a7cfda5fe1c7f73f6a367ba7fe28fa5f57e3caa278a04",
+    "frame.inp": "0a6a709bb366d234f4fa3c91a8dd9b21ce5274583ee3396a93c7c51c6ea06db0",
+    "frame.out": "c5d23a6546e6c280addddb2c72fa726a5254eb3eaf4199f92b7c3faa1e153258",
+    "frame.rst": "1476833986080239b0d11493bf0e82b0cecce4438c70985615a38e2e205a3d99",
+    "graph.json": "08f285b9e692855f00222bd2182694920330920fbba4ac1ba889918eaea84f69",
+    "launch.json": "6f7794901a2a16a158b14225d36317adbdf2cc29c93cd6ffb888cc9910efa656",
+    "mass.txt": "19a10b30ad2c72bdc1e4a5fdf18beabf3dd38ca58f669dbf51de419911b6ac97",
+    "modal.rst": "101b37cc4ee1eafb5f58b3df9c2d804a480a510341903c25bdf1d1d599c4a5b5",
+    "modalpre.rst": "f2f7bad54a8b8b4fb7172faa1cfc9942b343a5072c005691e6ca82d9cd908ecf",
+    "static0.rst": "76064d14732e98217ed94bef843550c85a8cc41e5c6ca316fbfadc931502cbbe",
+    "static1.rst": "512127e7d238aed602db0e566a59f7330d13640df3f2757b70e547492a736949",
+    "static10.rst": "aa0f0ef730ffaa07f3240e927e36a93abf04c49d7bdf680d70a1168ce4376235",
+    "static100.rst": "e17c5f6c31eabbf99a7146e06cba8ecfb2250c0cc614a3535705e7bf248cd91d",
+    "static101.rst": "5363c9ee3a529feffac8a61995bdfe1adda1dbb089629994e147394b05450c25",
+    "static102.rst": "e1aeef664134798da0da5f7b67cf1229b5e395709109cf5b89fa79bdddc9e351",
+    "static103.rst": "539b1dcc2d0e8bb4cb95bb6b166084d78048198891b399f6afd48eaa1b6ee9d4",
+    "static104.rst": "234d079b0452719803a21edd274ca1e998c73ac43cd55d61ca18cd568d253bf2",
+    "static105.rst": "7ce685b5e13603167aa3fb8fe592e97f1e9fc07b1775af13f52c0989452298f9",
+    "static106.rst": "173f33aa5615910a4645431e90b0a7c40b5d2a64ace3327b2a557a69e7b90421",
+    "static107.rst": "2ebf0744f69285d60e5b55cadbfc6af2aa2ca70eb87c6b5f929aab4e6bed76c7",
+    "static108.rst": "6bb2e048a5747a5a9d3eaab8053fe2bafd4d05dd3b79ec7b49f0bbd9f2139f05",
+    "static109.rst": "a621602eb234c04e7d470e60af22195707922d8a3e97f95af3be1a87b4a867d4",
+    "static11.rst": "187c24623db7cda9d487a8a4c985e8d76ffcbdb20cf9d22908b29bceb19f9d32",
+    "static110.rst": "c9fc5549430f1df7704ea3dbe8593e2e9ea3a8159ab14e2fa4d21860ca71341d",
+    "static111.rst": "db1747e276f5307d68acaae714ab657550661cd9a2d9af31ac12ccdc4c2305ab",
+    "static112.rst": "7da7451860495d0b2ab3301f9e977778f79fb3c2bc37e14587f1c72562ab836a",
+    "static113.rst": "2713eefb696203fbf571bc7e7e1f2610373389dee5f4a7fe0de0cda455c15e64",
+    "static114.rst": "0460ddc9babeecc6a8b4b8a0f10cee870a3bedc4de1fddc361b1372b86b49f12",
+    "static115.rst": "9d32554326ebc6db555bee05bd0a492cb417890b1cd21f1c573458ba7e1fdd1f",
+    "static116.rst": "44a58b7d5c5b15cf939d275bbdbeff68e6ee30e554ec2f81bb7f4dde73ca4ad0",
+    "static117.rst": "6568b83a05a5a3f97a7675c954a9973cfff37fd5fa78de9e61ababd8d66ddcab",
+    "static118.rst": "beea621113f061e0f994f783a703267ed3867bcdc0a7f0e414ae0de5f363e52d",
+    "static119.rst": "e73dbfd0ce4f066d1c2c9dcd342a3d09768e0a5235ce15fe9f7c41e78b9e6643",
+    "static12.rst": "0c33a37a179a26a4039d188adef4745d383be724ec6c4405740306f43f5e219a",
+    "static120.rst": "bca12e4109fb922229335521b07febe95badbd994ee34c4a4a0b43180dd8b62b",
+    "static121.rst": "198367ba4cea6382608214c2c52c6cec0c420255032e5df84e8ed34b2ad685c5",
+    "static122.rst": "b39d2377e225b0c8c43ab517ece98c35ce97dd35d90b4197ad09c403c5b4a799",
+    "static123.rst": "4efbfb554e07d086359ac3d207d202bcd21b480f1e0780107ec236dc3ef92440",
+    "static124.rst": "8223b796c8d276f42d15cbc836a85edc0266f7b36b93c51ef7a438f60723b144",
+    "static125.rst": "31c5c586852511e6304dbe367d6c3b0afad6406210f01390cb5283f6c04a0301",
+    "static126.rst": "07b509e56341795b1cd531c3b41f64af799a46e4ab9b0c87c256437985f4d453",
+    "static127.rst": "d17cda71fd42b4a424de936cc79ab1dfa910d1a90709c7d9b2bd9a2399b25c71",
+    "static128.rst": "310b82cc6ee1a6ff021e84e58ad66c780840e7e699964c0a9081e2f992c2c41c",
+    "static129.rst": "95f3349b8dae61aaf8fb08773f057c9059ce0fc46e4f868285a0ef23d69b47e6",
+    "static13.rst": "00d5dc3c3a3c52c82cf51b756cf777889161977f20befc7536c4edfb18bfa622",
+    "static130.rst": "672ac6cba42fc63c5405f95af5d67bdae0da7d4c8e7e167c354735c00fa1304a",
+    "static131.rst": "a97e91d224c6eb129b5596c17132c5f9f3041378ad72ca6e2d33bb90d7df60ac",
+    "static132.rst": "4535a2e96e61cdb3c6efdba56b44ed90eae9fa22714e290c8dfb10c18cee9254",
+    "static133.rst": "94912b3dcdbb2c9e71075d65745b5d4b37233ca9ae951aa0e2f4c6de0ef86644",
+    "static134.rst": "3f0ba12d774672e4fbf2130c2633d968895d5569a92d69f9b77401e762a0233b",
+    "static135.rst": "e78b65f764f6e911e64916a779d308cd519e75e997671bc49f0ad841f8010c38",
+    "static136.rst": "4bcf88eafe9f7e7612c2e138b0fc414192d0021a16a55a7417a751dc6f33b95b",
+    "static137.rst": "a8b3b64f213a722356e2248cef06c532955620a3782e68931ca001c5da9d574c",
+    "static138.rst": "582df6f5d7c94e9aca0a07db87436a147edebf2192bbbb05fb537ca6dd3fbe81",
+    "static139.rst": "4d436240e7e46f605fd4de11a370ae52952c7872ab9bf120501a5b2429ae4490",
+    "static14.rst": "403e35952490979c5ba7a55568265f129484b375d8bd98b9cd5e0b764ed1bc07",
+    "static140.rst": "e4b5f06bb576f7664a96023b29e70d415ee673db11ce61224aced55db218d3ec",
+    "static141.rst": "d5ec818d52641dd5d87bd7a96246818b71889d416e00fb4eea7eb9f37fdfb82a",
+    "static142.rst": "e9ac741bafdd2bbcea4a75d5a2b8cf84bdeb00187ff4c6f5ef6fe7e24b1bc20a",
+    "static143.rst": "03fc89223a4861a8a7790508cc3992d25aa9768ec751e7e566b06cf907e9ce6f",
+    "static144.rst": "9a72dc9723ae09c87d7e40ed612735646d3b06686fc2daa25cdac65455461a60",
+    "static145.rst": "d544e32c9b63b9d9334f5487a97f23eb19587a4e0dbc0cc0a6e5c50e50814111",
+    "static146.rst": "04eac187ccc1863b70ad89a0b6d00a86c208b014fe3685dce6e992b00787fa0a",
+    "static147.rst": "1e048f39b8cd935cfadbde3c30050c1878ebcd63e4de478ac4101dc12728790b",
+    "static148.rst": "12a950a876ae8c64540a064abdfabd6521554da7594aa95855f7a2559f9fe1ed",
+    "static149.rst": "8a04e2365da82ef91a3f44211272c899eeea7c3c5a624fb1a74f33b294132c7e",
+    "static15.rst": "646b8ffd9382a9cd18a442a2739ddc0eeb6edef750dd71ea753c2ce0dcb8abe2",
+    "static150.rst": "663861ecfe7ff64b86b69131af43eb88d248cab617a992af4071d58b1bd376b9",
+    "static151.rst": "d6615bfab100f10420c152d100c24c70788d9e0a35395bb072b00a164f0ea360",
+    "static152.rst": "e3b649b783d8a1e8a90c7228f3a217caf763e94756cacf1bf7f9f6ff554f2801",
+    "static153.rst": "c3026940ac0a313c8fdd21e27df9f761cb4d089ef07f3a2a74158f0e303ce7cf",
+    "static154.rst": "502d868752deb8ae5daaefb6addedbd1bcc1e32722cff001151e16f7409eb2f5",
+    "static155.rst": "87374c0318542b220479fa2e697ca7521689574587304e0392ae5be3140441ad",
+    "static156.rst": "08e8436263655330c982b0ae3ca966ba730feb9c17440d8c998519e080b2d5ac",
+    "static157.rst": "f4851cc7a3b57dce2c232477c7c7889348a0765c810ea607ebfb79f037468829",
+    "static158.rst": "3e4bf3a261a018f2c2d3d0a0ab9f5ced919d71fb11997f658f3e1e4ee28c480b",
+    "static159.rst": "107fdd45095d60273433709a68fa1873c4763b32f301e196647333fa7ff57d45",
+    "static16.rst": "bdf86e43f297fb974ea9cf2d965af97ca65c1fa13107a37a1821e2b19be5484c",
+    "static160.rst": "5dbb36b628593808f310e014ea72063b9104c6db42e8164a1d942e30e6883332",
+    "static161.rst": "8828165b97a799dac7cc3f2698a0504c072e9294d9c766eefe5ec885aa240dea",
+    "static162.rst": "641fd6b7c696b2d697626633656b0d141b95e4648c9d1239c55b2dcf62233c65",
+    "static163.rst": "4df21deede96135108d4dcc4d065f8ffcfb6fcb5a255560c34f8ac97846cff45",
+    "static164.rst": "98de6626e673faee0032b957011a76117ad88c3215f5b1694f61fed9de062a95",
+    "static165.rst": "c81908e00738d3e329c80b7f5f4bc9bbeb137d898ff40ef81149c42f92153547",
+    "static166.rst": "f61ee8b5227078a08c1c72454b653b51b1f1d69d193f89220dec5bd9ebf0db95",
+    "static167.rst": "5e2213d1ffa4895c35c2721bb927da7af3c613f84a74ab0cdc727610b7aecc79",
+    "static168.rst": "52f01a01b3b9297cfe49d21cda66f6b3411679324dff13c4c948207366f31a97",
+    "static169.rst": "44eb97b49c6ba0700f98c2fc02e744fa06578a5c922c373a4d1c5057051ea0f4",
+    "static17.rst": "51ad7fc8cf1797b03ac223b7938de9d8f97ec1296b277c46ab3901593ba01645",
+    "static170.rst": "e1932603f0282e23841e5c799e00d6947f9f5dc0a5d67b3fb44b33f4f7ea7fa4",
+    "static171.rst": "225c1ed585b822d42cf571be94b05d68ed77d87c5ce0c87d804008eee358763c",
+    "static172.rst": "5940368457d87c7ca16ac7acdd9413a9975c43218e27197a540d54a3ceb960fe",
+    "static173.rst": "d31fe12f63e006997f49fc6d452d2942c4371c0253ec3a520534068a9c702b55",
+    "static174.rst": "41a66fe4008270d76acf538ab190a263212f20db59bf0c55647a1e0e8b85f659",
+    "static175.rst": "d20084e015bcd8a7920fa5132678c89843d16a0d2b69015d72dc0afea618f57e",
+    "static176.rst": "8db1e9fc003d6294bc60df4ef173905e8e9c17d73860072c4ec7967994a37ae5",
+    "static177.rst": "f92240f7755e0b9364411bda24acc371fc9972648cefda1565785317b6134398",
+    "static178.rst": "c09cb45ebf129b71a614d2e7a2c97162a897d4a1a8e6fc61c991249895755e4d",
+    "static179.rst": "8e17946c70afe6da62dd1dc7ab662682498694402f9b3b593650e993b2eb837a",
+    "static18.rst": "913045e862a0dae85c31f1321811612b1a5a0d7d4e576486c68e3ce6fa315c1c",
+    "static180.rst": "c459f26820046a7bc3cabb6779440433d0d9549cc1e5d429cbad22389b4f5b8e",
+    "static181.rst": "bc45ade3142d4cccbbafa9b5443dcc3cf82d353206c63e69f24573ff100b4a85",
+    "static182.rst": "2b61b6b52bfe2f526972cd536ad5b9eb223e07ed6111c35edb119f5a60863943",
+    "static183.rst": "f775bf17d9529ce6b1d6c84a7939ed62509d51541cec792f50eb530b2edcc347",
+    "static184.rst": "b60d999209b75a7b68c467c30916fbfa83ade4749a1578133073308ccde3164a",
+    "static185.rst": "02cb001addc41b235e1d903eeaaa228a6917c827dd97b3c5fe47905360425c9c",
+    "static186.rst": "7f32b02c0c09d69494708f59c1c941717af97adc2041e900cba897fc2878b1e3",
+    "static187.rst": "514949c9851fa32e258201f022e20d420aeb2592ec3260e3692a54e8aa429bfb",
+    "static188.rst": "2a87d4195d131080326ef8b83612b4fa1f43105b5112398e493ac9df555c27c9",
+    "static189.rst": "34658f1c84ea8803422ced8ce82f321366afd042de931939701e7cc43fb835f7",
+    "static19.rst": "0718f65c3f31256ac37e09bf391dda41206bf449ac6613b698ad241902e4988f",
+    "static190.rst": "50afb15b6113db7ad7b5ff7ae1e7102c6b118b2c59cbc211dcce035435d96d07",
+    "static191.rst": "26789c1ef1c3208cb435d4daaef9d99ec29b2f5f7d893abc00433b4dbedb0486",
+    "static192.rst": "c300750dec6c43d81e4089af0e3366b494c614aaf13ce17dfdf9673ed5298d27",
+    "static193.rst": "3c9dfe74f3989b9dc0c0da5a9768a291c4fedc200cf24206fc304c365252f1b5",
+    "static194.rst": "85455e0919642ac2a905b4bad973bc20882ef0664cca065fb62c07b017ea4b4f",
+    "static195.rst": "935c1e1f25877ef6b9035bd9e14a744389943b49b057a5c72129b0c76bf62af1",
+    "static196.rst": "b784e3fdff0082b23944f913a694aa0eda4770a201b17bdf22676d59ab1cf08d",
+    "static197.rst": "c3e88a5ccd1d5f71b83ca8eef1c5a42b3979150a228337bd9718abca8daa2cfc",
+    "static198.rst": "807a889eda1e03146c07397987bf5a605b7c006405643050b30bc1e8f873ee88",
+    "static199.rst": "677e429d5e5103ddaece77327974123c53a722771f305fbb0fa9683073cb3a53",
+    "static2.rst": "a8bce115eedde54704b75ad35501291d6b431fab294f054f1a3a55f468a3f47a",
+    "static20.rst": "5cff43cccd587fe1bf865e5c726fd09f465362d7a2181964185638f9b3230a18",
+    "static200.rst": "7dd9ae797497e2a4c72b9e41365505f8049624ea019834dd26857b5dd580cd9d",
+    "static201.rst": "7e72c59cca27033e9f93991aaf9c330fea7a7eada0b7f88de172cf4d74119ef1",
+    "static202.rst": "c9783c85f41d4ee9fd15642aeb2a663fa36c9f7d52855494bc2fb4b167b03e1f",
+    "static203.rst": "de3c9df86c310776691566481b2cf1c403f825e40e26bf21320381f407ae0398",
+    "static204.rst": "39f8102a23810578a7e2e1f5f5dac7957e73069cf39ec4675a4eb5859c7337e6",
+    "static205.rst": "0e1a00d0c9e31f345580f8eb6fdeac7bd04d1f374a453c4a8c9485255759b147",
+    "static206.rst": "cd101d51fa9d2f9aa7d018bf2b305609402ebc21ea2df633cc6621c620f97d3a",
+    "static207.rst": "7b69db98f1f07149b45b1b0559c7dcb219a6998e4b2eec2e953a2909adf04018",
+    "static208.rst": "814d711c24a280083d6da30c1d8059949be6e00bc6a13a7805710be094d71378",
+    "static209.rst": "81346eea57aabf43d0bfc6637a94768b304717bb43209ada028a61e65ec747af",
+    "static21.rst": "c0772d5d7ca68bdcf977f10bfff47179d2f51a4b0294fe146b343188099a97df",
+    "static210.rst": "2d250c07a554475fac91ce11acddcfb0328ebe8dcd9bb52fd3b5aa4b3dc38ad5",
+    "static211.rst": "a07e44470290253cb308077219a0c03b9ec5d438b29ad01752c70a389a213e2f",
+    "static212.rst": "8b7a0fc6269edebfe2bae2a4e34f8309e6c0ee3011dceec21d5b1c14b3a2f5d1",
+    "static213.rst": "d2e3412da787540318221dc0b3f3c79622ff90ded6cf1e2ab299bc0cd7b27c15",
+    "static214.rst": "745198f1fc2f69739ae9695989301b08e4fca8d824945114cc98be6e7c8afdf7",
+    "static215.rst": "c6ecd4558446f12ffe8a6e9b63b7d4446e0099c14cc2149699bd68d4162d574b",
+    "static216.rst": "1476833986080239b0d11493bf0e82b0cecce4438c70985615a38e2e205a3d99",
+    "static22.rst": "cd2239491a3514d9fbcb0c66a44a12138e61360610affcf8e1cd147626450d21",
+    "static23.rst": "0897b136ae12422919a2c89637e3f9a6d058b76065f4d1f6f334ba47f9f899dd",
+    "static24.rst": "2b9522549bcf77a04fa891a4aeb627027a8b7395dceee6b21b8c1f10105f1a16",
+    "static25.rst": "3efff688dd5016dcf17bff177e17c08124cd01957d8b925d8090d3003128792e",
+    "static26.rst": "9815d5be5bd477bccf36f506f3ad7a043564b1e8b90ceaabe5b5b28ce8efb57b",
+    "static27.rst": "fdebd7952e5783a5b52b8da70fd1e5fefae342ea544eeed95e4571e2cbe7499f",
+    "static28.rst": "e93674c728ad90c7abc5e10326d6b54ca456faa48d1274a476432afae3940a7f",
+    "static29.rst": "bdd367476720aa812001c398623721d1ad0fcd5c9e8340c59c769064f7a37688",
+    "static3.rst": "d76b5233c2d315760b3804f3dad32a027a58269ed3766771e2cf0a38275e84db",
+    "static30.rst": "e0adc60d4c0cb77489566465ab78390494bf2761c36af20fdb1c83269455b852",
+    "static31.rst": "5a42f47ceed5e79e67b24122b101a3c8e1680a403fb1624b08ea700cc750bb92",
+    "static32.rst": "fb243fd04da61ce575f8037969f6b5ec79bdd217c293a24d590717706850c21b",
+    "static33.rst": "439dd8854b46a69dcaf55187804aede4c3d3c9c1f6e15171ac6dd87a9282b4b7",
+    "static34.rst": "212b062e47b35da8288889eed37ffc027b03dca5f54381f691626f956107d362",
+    "static35.rst": "5503955109d90097dd6d2ea663cd5153736924a58dd2a41266fcb5e705dafaae",
+    "static36.rst": "4e0237996a5c743dece06aed7e00b98187d80cbc002218f56be7bf20456161d7",
+    "static37.rst": "72136f9d9ada6941d6f7bb92117257ad4da70f9f300e24cadc72f7519826e944",
+    "static38.rst": "35b3548e5ea821772d381df4f36966de8de12c4dac1f37ce4db454665b39f95e",
+    "static39.rst": "d10ac18f6a793709c4393a54f646e55f9b4ceca62e33abda6f5344c5ef395f90",
+    "static4.rst": "8dcbf84afee9b99b58d4e7d54353f3ff2f694f9eaeb126bf0ccc0c516e00496b",
+    "static40.rst": "31d8de773747d5c58aeca660eb79f5e671852b08b59c97b33851ced2ea7785fc",
+    "static41.rst": "79ad1459f53f6a328c51a236992b09a2c743c2c29c22b6d1697b21e66d42a6fd",
+    "static42.rst": "59c2e42c7c10c23a094521f7ef3151898834cea5d9a22870a0b7130c16b134a9",
+    "static43.rst": "ca905e8fe21453695711d54504cc6c89dcd5d882672e715dfb1ed570f8b39f60",
+    "static44.rst": "dd5e245d0a4e5074b90307571ca655909f88d1c6299b413ebef6e19902f5e05a",
+    "static45.rst": "531187e8bf085b2124c570ca0a9ef0468616b791d8f6b250e16fb1ba00fd45da",
+    "static46.rst": "f81ef3e9509c167120c88fa386768d865e71025681038aa41c426add8a1b535c",
+    "static47.rst": "208dd6cf94efe213f018c27d48c38a6afede3904a06500ef1761a16208dce068",
+    "static48.rst": "11a1ebfa8b6d2bfed88556e89f3f6f66ca4d90d02f863b5c7895107266188a73",
+    "static49.rst": "80eb3dc0eb2103fa0a4f89ed093e46eb8aba93354980549a3d6a50769a3e403b",
+    "static5.rst": "90fc30aa48e8adb837d0b568c9d58bc95530417bbf0060b9aaf8c25c8f45be2b",
+    "static50.rst": "56ee1079f69e1ff632d756c8c91de377be0a65d3097e820b891658427dc3ee09",
+    "static51.rst": "4c9c1f51791cd52d4091a4ebe977224bf0a75eb48469c677bb53df34b6d8e04c",
+    "static52.rst": "01f0762c0223f913702fd8b7f36b3ad0f357fe9756624090db46df1a16f56c92",
+    "static53.rst": "5a28458c79779f879c54e9916ade8cc2754a4e1c5302d45ae5397432f1f46979",
+    "static54.rst": "1e881c684a9ccce4c4a409ce24f8580457f7dbc5df09d1dc044e9b9bcd778694",
+    "static55.rst": "38e54d8ccf630fb7f1620f8cad2e5ed27157978750939a001d88cd37bccd3680",
+    "static56.rst": "c6da35faed56aa5e477aefeb6c8063506ab21f21ad87155265028c72b71c8e01",
+    "static57.rst": "079ee5b232d89db4b393afd158de2a9fcf0540ba64a9e1854e14f6e250417db5",
+    "static58.rst": "cae8b46915af609f7ab86de08b4b6fccdc8540d8df6fedabf39361893cb9666e",
+    "static59.rst": "5073a1fac36b3a3d8958ab5c197dc4962dc706e422176cceb513a9015fe3f20d",
+    "static6.rst": "45c92b33391271e89e79f46a91cb15ce7015448cbeef35698b8e9784dccf7f96",
+    "static60.rst": "77f4236f01c453a35d9a17425f193a63365f8f5b73fb0bb27e13d26a339d128e",
+    "static61.rst": "91792a75166413d7a9732e135b675ec9adbb63fe2496deae89d9b2f6aa7bca73",
+    "static62.rst": "40cc8d8f1872ca02b486b50db974112b9a9fadc825453be4ab80f22cf87a9b79",
+    "static63.rst": "752983661442f684a33de96a670fe9caca29ac5024c2c4abf765ff39af3be439",
+    "static64.rst": "9c70a97d0f03cae6f4e8de851393ad253afc3e5abd40084ddbcb1ab4b8f11c64",
+    "static65.rst": "1c0311314fe600d2bba6af3bac997862f30662d0e1d20da85278ea207a731cb6",
+    "static66.rst": "d293552eeb6abb64eeed392936a5c6c68b763bf631b47e8724913c176ce75bba",
+    "static67.rst": "4e8db5fd2e81bb510975ecee03de4686641e9c0248fe88f65009f2298b2e4635",
+    "static68.rst": "d8d4c0a0d362a5c2c4a4a173a8507018dd978a4452954fcfe7cad0a4f6d4f678",
+    "static69.rst": "1c66f9398aaec6a53914b9aa4f8585710428b66033036e55db0ddc7c4e5a0d8d",
+    "static7.rst": "94ed144558316f9a5d3e8905272d033404b85e2c6b12380a30b1e090679e2ad7",
+    "static70.rst": "c02e87f6a6e5ad1c499e4a2c615d2491433550d77d22b0273cd8c1a975ebdc71",
+    "static71.rst": "449985ae4091bb25eb93fc0fbf2de2233d07b50d2ce931c6e37f0f3255ed33dd",
+    "static72.rst": "52138754af8257d4e869e69260a44f7541217ba5320799b23f10be221ffaa992",
+    "static73.rst": "58eb98005f123a8a9d3e474ffeea6ecb642d80686f5628000f2430deddb62a17",
+    "static74.rst": "a51d8861807423f6207a6d905dadc0483f7ea4de417d237d1eba3a44c2c2a23a",
+    "static75.rst": "5ec8947eb5e6363ff37668afe3e8c86a372678d9626807bbfd395c454ddfe207",
+    "static76.rst": "4d822fb0b8034a35367654a22ed4e971a41517250e41182e9eb2db777410488c",
+    "static77.rst": "0975fba0c45e1e3f0423cac8c56d7264d02699123b452a124d2bde1e56013f6b",
+    "static78.rst": "afb4a9234ee44a1e4eed995b9dca3b07d8ea12d1e9f003f47e077262be8b31bb",
+    "static79.rst": "3f845f4fd14a3629e15219ae25079adce75b7596fcc81cb7c00c57cffa83456b",
+    "static8.rst": "65af4655a6bb5f16c93d6210c5666e95c2f16bec99554ca60c9d6ecedf2708d9",
+    "static80.rst": "ea4e3145d016f48ccc09c31b964ef0d36866ababcae59a7fad7f2181ab0b7710",
+    "static81.rst": "3d6ee0ffc7e226850cd06291cbd342c0431853fba90f32f365719921a590c91f",
+    "static82.rst": "fe854061d0214914ca4939f66a8834b5cde115b179b35fa171f8f0e3181d1be0",
+    "static83.rst": "1d587067302606309af3dec161bef1451017eca67dd364b2d78f38d45cbb1e5e",
+    "static84.rst": "59d2471bd239c6e3944a042053525085257e8706e3534037ccc9412e6f6dd9cd",
+    "static85.rst": "6c6bc33bd67ce9f52fde5b2fb082f13ba4520344996cd5b35078cf78e04298cf",
+    "static86.rst": "65b5c3c11ba35369f38429b8117530db5159f4f8188f560ac51f1f593cb29713",
+    "static87.rst": "aea341bf866f5a980d1ebff686a8436bce16cd1c307c1886ec01da29c9f09f67",
+    "static88.rst": "33dd0790ade88491491fb2eedb81534e49b2fd54f0fb972d15942161c249b3d4",
+    "static89.rst": "9b195bf4efbf3f3f2f4d59ca122cd166512e961a97577ca61c1b7c2b4dc0ba6f",
+    "static9.rst": "efa8a0ec3399f79994cb247f1477cc2297b1bb638fee82d93e0e75034338df2d",
+    "static90.rst": "664797d7be6b96017d9ff83df43fa6afb1f35084341e9ddc984c3d122bdd0ce5",
+    "static91.rst": "9f4c398ddef77509a636abb4f07414cc0443c7635b4916e8c69efa82bdf53ec3",
+    "static92.rst": "1d20860aad427667b5659da737b1db6556e7d7263aa7ae66a8d01f65c7fccf32",
+    "static93.rst": "bc282a9df21ad743ffa3ffd0ca7661e95aaa592d7be19eb88e57c2f55a2887c7",
+    "static94.rst": "aea5d7e15433af66057095113e3fca28209d92a5f72cf3f09e111d8a7e937b0e",
+    "static95.rst": "360e177851452f04f85e5298623252b20895e48283d0330a2df18aa7b549d76e",
+    "static96.rst": "2b0595904a7846f2ee5980af456f111b84ad9c6080907f91f7cdbbb119f23184",
+    "static97.rst": "c35b06af4931894f2fa04cdf1cf7d1a59bcf8d6045aafe09a43d211008057f8c",
+    "static98.rst": "7a7b9241ffddd466663322e449a12dd0b36564013b9f641574de0b28c509d025",
+    "static99.rst": "7c23375b809d69081d6845d36165945d4858fbbf26307b920b19b3879eec6fd5"
+  },
+  "log": {
+    "error_count": 0,
+    "warning_count": 0,
+    "exit_code": 0,
+    "solver": "ANSYS 18.0",
+    "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc"
+  },
+  "paired": {
+    "kg": {
+      "m2": 14128.919724465595,
+      "native": 14128.919724357691,
+      "error_pct": 7.637224186396452e-10,
+      "limit_pct": 0.0001,
+      "passed": true
+    },
+    "f1": {
+      "m2": 0.6939500374548269,
+      "native": 0.6976163212658518,
+      "error_pct": 0.5255444431650269,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "f2": {
+      "m2": 1.9455478817823726,
+      "native": 1.9602249946041739,
+      "error_pct": 0.7487463358646251,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "f3": {
+      "m2": 2.1929298766071192,
+      "native": 2.2053661260992463,
+      "error_pct": 0.5639086111349556,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "peak": {
+      "m2": 5.240808948240195,
+      "native": 5.327138023898912,
+      "error_pct": 1.6205526357947253,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "stress_mpa": {
+      "m2": 145.87938330950143,
+      "native": 145.8909912109375,
+      "error_pct": 0.007956558071009479,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "live_arm": {
+      "m2": 0.4015479031416179,
+      "native": 0.4015151526894233,
+      "error_pct": 0.008156716371798822,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "live_bay": {
+      "m2": 0.19042521769045234,
+      "native": 0.19037256568886407,
+      "error_pct": 0.027657347264176124,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "arm_mm": {
+      "m2": 8.53490068127509,
+      "native": 8.534204570413692,
+      "error_pct": 0.008156716371798822,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "bay_mm": {
+      "m2": 1.2353835997668094,
+      "native": 1.2350420199065058,
+      "error_pct": 0.02765734726415392,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "rail_kn": {
+      "m2": 12.261135427717408,
+      "native": 12.259044086842046,
+      "error_pct": 0.017059575449329678,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "seat_kn": {
+      "m2": 5.871611344157879,
+      "native": 5.882649480445398,
+      "error_pct": 0.1876388576985799,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "lambda_cr": {
+      "m2": 21.214421945470836,
+      "native": 20.580193885373742,
+      "error_pct": 3.0817399662489864,
+      "limit_pct": 10.0,
+      "passed": true
+    }
+  },
+  "signed_buckling": [
+    {
+      "state": "0/D",
+      "m2": 68.69091459771745,
+      "native": 64.04758382181603,
+      "error_pct": 7.249814120731579
+    },
+    {
+      "state": "0/RATED",
+      "m2": 45.824718747052124,
+      "native": 43.334818712362996,
+      "error_pct": 5.745726205100721
+    },
+    {
+      "state": "0/PATCH",
+      "m2": 68.91355725969112,
+      "native": 64.24440806176997,
+      "error_pct": 7.2677908300311955
+    },
+    {
+      "state": "0/BRAKE-1D",
+      "m2": 99.65168101338668,
+      "native": 108.60450322187242,
+      "error_pct": 8.243509194269471
+    },
+    {
+      "state": "0/BRAKE-1",
+      "m2": 67.77596704901966,
+      "native": 64.1896398071861,
+      "error_pct": 5.5870811124758335
+    },
+    {
+      "state": "0/ASYNC-1D",
+      "m2": 68.42097097586112,
+      "native": 63.840666473264704,
+      "error_pct": 7.174587540552335
+    },
+    {
+      "state": "0/ASYNC-1",
+      "m2": 45.73399441924057,
+      "native": 43.263107475308374,
+      "error_pct": 5.711302511828142
+    },
+    {
+      "state": "0/BRAKE+1D",
+      "m2": 99.67905235452783,
+      "native": 108.56517185559461,
+      "error_pct": 8.185055436458432
+    },
+    {
+      "state": "0/BRAKE+1",
+      "m2": 67.70165385692746,
+      "native": 64.16238953327104,
+      "error_pct": 5.5161042931874515
+    },
+    {
+      "state": "0/ASYNC+1D",
+      "m2": 68.61976547969691,
+      "native": 64.00023338310808,
+      "error_pct": 7.217992579708432
+    },
+    {
+      "state": "0/ASYNC+1",
+      "m2": 45.82722681464915,
+      "native": 43.334687199884684,
+      "error_pct": 5.751834790608812
+    },
+    {
+      "state": "0/DW-1S-1",
+      "m2": 63.47548315395908,
+      "native": 59.61150693312736,
+      "error_pct": 6.4819301165568
+    },
+    {
+      "state": "0/LC2LW-1S-1",
+      "m2": 42.09095082432016,
+      "native": 40.3145829606338,
+      "error_pct": 4.406266252142399
+    },
+    {
+      "state": "0/LC2RW-1S-1",
+      "m2": 34.105214906135686,
+      "native": 32.67756259637923,
+      "error_pct": 4.36890696956278
+    },
+    {
+      "state": "0/LC3W-1S-1",
+      "m2": 43.82212679329739,
+      "native": 41.59259933690734,
+      "error_pct": 5.360394618115816
+    },
+    {
+      "state": "0/LC4W-1S-1",
+      "m2": 43.820385114393126,
+      "native": 41.58958368769969,
+      "error_pct": 5.3638464944606
+    },
+    {
+      "state": "0/LC5W-1S-1",
+      "m2": 83.82958899499886,
+      "native": 84.6773906048723,
+      "error_pct": 1.0012136696907814
+    },
+    {
+      "state": "0/LC6LW-1S-1",
+      "m2": 26.581174882719303,
+      "native": 25.815933619171865,
+      "error_pct": 2.964220759303249
+    },
+    {
+      "state": "0/LC6RW-1S-1",
+      "m2": 22.029166001214477,
+      "native": 21.35626260449304,
+      "error_pct": 3.150848110379889
+    },
+    {
+      "state": "0/DW-1S+1",
+      "m2": 64.49275710010254,
+      "native": 60.41573909877713,
+      "error_pct": 6.748271331514544
+    },
+    {
+      "state": "0/LC2LW-1S+1",
+      "m2": 41.62091747402249,
+      "native": 39.96533767869653,
+      "error_pct": 4.142539238967746
+    },
+    {
+      "state": "0/LC2RW-1S+1",
+      "m2": 34.686894539400825,
+      "native": 33.132906369975395,
+      "error_pct": 4.690165577607264
+    },
+    {
+      "state": "0/LC3W-1S+1",
+      "m2": 44.4184747773459,
+      "native": 42.05664916444435,
+      "error_pct": 5.615819756982177
+    },
+    {
+      "state": "0/LC4W-1S+1",
+      "m2": 44.41670824898847,
+      "native": 42.04776922073291,
+      "error_pct": 5.633923207244695
+    },
+    {
+      "state": "0/LC5W-1S+1",
+      "m2": 84.43977358330523,
+      "native": 85.33533571191917,
+      "error_pct": 1.049462243445376
+    },
+    {
+      "state": "0/LC6LW-1S+1",
+      "m2": 26.374050806354656,
+      "native": 25.651762803836622,
+      "error_pct": 2.8157441188018772
+    },
+    {
+      "state": "0/LC6RW-1S+1",
+      "m2": 22.318666978398102,
+      "native": 21.591949103170162,
+      "error_pct": 3.3656890897415304
+    },
+    {
+      "state": "0/DW+1S-1",
+      "m2": 65.55318520510164,
+      "native": 61.52283624774316,
+      "error_pct": 6.550980421528152
+    },
+    {
+      "state": "0/LC2LW+1S-1",
+      "m2": 41.35929221037285,
+      "native": 39.74159892514364,
+      "error_pct": 4.070528939402407
+    },
+    {
+      "state": "0/LC2RW+1S-1",
+      "m2": 34.753296377864686,
+      "native": 33.25795272768955,
+      "error_pct": 4.496198736039947
+    },
+    {
+      "state": "0/LC3W+1S-1",
+      "m2": 44.6857313339022,
+      "native": 42.38853207463154,
+      "error_pct": 5.419388562987004
+    },
+    {
+      "state": "0/LC4W+1S-1",
+      "m2": 44.683932740756624,
+      "native": 42.383083510524685,
+      "error_pct": 5.428697111338265
+    },
+    {
+      "state": "0/LC5W+1S-1",
+      "m2": 88.27109488427995,
+      "native": 91.62247472627074,
+      "error_pct": 3.6578141465871794
+    },
+    {
+      "state": "0/LC6LW+1S-1",
+      "m2": 26.293696912400407,
+      "native": 25.590208348623886,
+      "error_pct": 2.7490536778468577
+    },
+    {
+      "state": "0/LC6RW+1S-1",
+      "m2": 22.257376127299207,
+      "native": 21.556153174762063,
+      "error_pct": 3.253005983266699
+    },
+    {
+      "state": "0/DW+1S+1",
+      "m2": 66.26551963448735,
+      "native": 62.08716611252818,
+      "error_pct": 6.7298183885317275
+    },
+    {
+      "state": "0/LC2LW+1S+1",
+      "m2": 40.87826077085187,
+      "native": 39.38128558258626,
+      "error_pct": 3.8012349422324343
+    },
+    {
+      "state": "0/LC2RW+1S+1",
+      "m2": 35.33375477279113,
+      "native": 33.70797108772605,
+      "error_pct": 4.823143110079009
+    },
+    {
+      "state": "0/LC3W+1S+1",
+      "m2": 45.17197776688219,
+      "native": 42.770805499268114,
+      "error_pct": 5.614045000053047
+    },
+    {
+      "state": "0/LC4W+1S+1",
+      "m2": 45.170086426128826,
+      "native": 42.7612405529025,
+      "error_pct": 5.633246000536851
+    },
+    {
+      "state": "0/LC5W+1S+1",
+      "m2": 88.15199376664694,
+      "native": 91.6775437356966,
+      "error_pct": 3.845598197104527
+    },
+    {
+      "state": "0/LC6LW+1S+1",
+      "m2": 26.087195173947645,
+      "native": 25.428986731480958,
+      "error_pct": 2.5884178926084633
+    },
+    {
+      "state": "0/LC6RW+1S+1",
+      "m2": 22.544925077539627,
+      "native": 21.79161030886777,
+      "error_pct": 3.456902716204069
+    },
+    {
+      "state": "0/105RATED",
+      "m2": 45.024499223486345,
+      "native": 42.60257834008863,
+      "error_pct": 5.684916213436586
+    },
+    {
+      "state": "0/105BRAKE-1",
+      "m2": 66.29271495307644,
+      "native": 62.84234429314251,
+      "error_pct": 5.490518692044466
+    },
+    {
+      "state": "0/105ASYNC-1",
+      "m2": 44.93790086572892,
+      "native": 42.53603007079344,
+      "error_pct": 5.64667363394753
+    },
+    {
+      "state": "0/105BRAKE+1",
+      "m2": 66.2202253723985,
+      "native": 62.818632209139615,
+      "error_pct": 5.414943056916766
+    },
+    {
+      "state": "0/105ASYNC+1",
+      "m2": 45.02790927535658,
+      "native": 42.60254275272875,
+      "error_pct": 5.693008834484359
+    },
+    {
+      "state": "0/105LC2LW-1S-1",
+      "m2": 40.981177074586235,
+      "native": 39.29398356776431,
+      "error_pct": 4.293770581728573
+    },
+    {
+      "state": "0/105LC2RW-1S-1",
+      "m2": 33.23720502794026,
+      "native": 31.87146779820931,
+      "error_pct": 4.285140673087184
+    },
+    {
+      "state": "0/105LC3W-1S-1",
+      "m2": 43.1039732342226,
+      "native": 40.93529561398679,
+      "error_pct": 5.297818392924514
+    },
+    {
+      "state": "0/105LC4W-1S-1",
+      "m2": 43.101929661103654,
+      "native": 40.92778077787306,
+      "error_pct": 5.312159227568025
+    },
+    {
+      "state": "0/105LC6LW-1S-1",
+      "m2": 25.620447959937614,
+      "native": 24.903664923829318,
+      "error_pct": 2.8782230980888057
+    },
+    {
+      "state": "0/105LC6RW-1S-1",
+      "m2": 21.271179282493403,
+      "native": 20.63744951432906,
+      "error_pct": 3.070775619459809
+    },
+    {
+      "state": "0/105LC2LW-1S+1",
+      "m2": 40.52951553313515,
+      "native": 38.955396387473485,
+      "error_pct": 4.040824357181583
+    },
+    {
+      "state": "0/105LC2RW-1S+1",
+      "m2": 33.794711177826535,
+      "native": 32.30984413234575,
+      "error_pct": 4.595710952360377
+    },
+    {
+      "state": "0/105LC3W-1S+1",
+      "m2": 43.68482208207437,
+      "native": 41.385659270631635,
+      "error_pct": 5.555457740585723
+    },
+    {
+      "state": "0/105LC4W-1S+1",
+      "m2": 43.6827410717945,
+      "native": 41.37668417328181,
+      "error_pct": 5.573324553642656
+    },
+    {
+      "state": "0/105LC6LW-1S+1",
+      "m2": 25.42805172820528,
+      "native": 24.75065491201096,
+      "error_pct": 2.7368844121599123
+    },
+    {
+      "state": "0/105LC6RW-1S+1",
+      "m2": 21.54468234552989,
+      "native": 20.86101397027809,
+      "error_pct": 3.2772538105092064
+    },
+    {
+      "state": "0/105LC2LW+1S-1",
+      "m2": 40.279718535894666,
+      "native": 38.74274066625219,
+      "error_pct": 3.9671376965370486
+    },
+    {
+      "state": "0/105LC2RW+1S-1",
+      "m2": 33.846308280578235,
+      "native": 32.416768495422765,
+      "error_pct": 4.409877515574445
+    },
+    {
+      "state": "0/105LC3W+1S-1",
+      "m2": 43.933562618610466,
+      "native": 41.69604718573287,
+      "error_pct": 5.366253119655906
+    },
+    {
+      "state": "0/105LC4W+1S-1",
+      "m2": 43.931445336043204,
+      "native": 41.68944427810024,
+      "error_pct": 5.377862662277577
+    },
+    {
+      "state": "0/105LC6LW+1S-1",
+      "m2": 25.35502795720696,
+      "native": 24.69603776602935,
+      "error_pct": 2.668404532827884
+    },
+    {
+      "state": "0/105LC6RW+1S-1",
+      "m2": 21.481534125266254,
+      "native": 20.821127113602333,
+      "error_pct": 3.1718120160386443
+    },
+    {
+      "state": "0/105LC2LW+1S+1",
+      "m2": 39.820350639049394,
+      "native": 38.397577076133,
+      "error_pct": 3.705373284609559
+    },
+    {
+      "state": "0/105LC2RW+1S+1",
+      "m2": 34.40247554070918,
+      "native": 32.851592344189726,
+      "error_pct": 4.720876785121053
+    },
+    {
+      "state": "0/105LC3W+1S+1",
+      "m2": 44.409250555497096,
+      "native": 42.069196620119264,
+      "error_pct": 5.5623927324029765
+    },
+    {
+      "state": "0/105LC4W+1S+1",
+      "m2": 44.40702862157824,
+      "native": 42.06260027438844,
+      "error_pct": 5.573664804116518
+    },
+    {
+      "state": "0/105LC6LW+1S+1",
+      "m2": 25.163208224605253,
+      "native": 24.545431395792125,
+      "error_pct": 2.5168709355787966
+    },
+    {
+      "state": "0/105LC6RW+1S+1",
+      "m2": 21.7531294091572,
+      "native": 21.044230222232432,
+      "error_pct": 3.3686154325371476
+    },
+    {
+      "state": "0.4/D",
+      "m2": 68.1127933442657,
+      "native": 63.51437167036847,
+      "error_pct": 7.239970345235336
+    },
+    {
+      "state": "0.4/RATED",
+      "m2": 45.59177274057064,
+      "native": 43.114576631111646,
+      "error_pct": 5.745611584346255
+    },
+    {
+      "state": "0.4/PATCH",
+      "m2": 68.3037300519637,
+      "native": 63.679106729381544,
+      "error_pct": 7.26238724144721
+    },
+    {
+      "state": "0.4/BRAKE-1D",
+      "m2": 99.74014123420704,
+      "native": 108.58856669042906,
+      "error_pct": 8.148579289611268
+    },
+    {
+      "state": "0.4/BRAKE-1",
+      "m2": 67.77023207138042,
+      "native": 64.18964926418661,
+      "error_pct": 5.578131128987995
+    },
+    {
+      "state": "0.4/ASYNC-1D",
+      "m2": 67.83478159877828,
+      "native": 63.298769235597945,
+      "error_pct": 7.166035640120105
+    },
+    {
+      "state": "0.4/ASYNC-1",
+      "m2": 45.49879849803344,
+      "native": 43.04190039310278,
+      "error_pct": 5.708154339124771
+    },
+    {
+      "state": "0.4/BRAKE+1D",
+      "m2": 99.76756529257334,
+      "native": 108.5492808560255,
+      "error_pct": 8.090072540507942
+    },
+    {
+      "state": "0.4/BRAKE+1",
+      "m2": 67.69596263034984,
+      "native": 64.1629906555373,
+      "error_pct": 5.506245794837561
+    },
+    {
+      "state": "0.4/ASYNC+1D",
+      "m2": 68.04876494137424,
+      "native": 63.463479036079306,
+      "error_pct": 7.225078068424495
+    },
+    {
+      "state": "0.4/ASYNC+1",
+      "m2": 45.59653978391781,
+      "native": 43.114781808345164,
+      "error_pct": 5.756164989085688
+    },
+    {
+      "state": "0.4/DW-1S-1",
+      "m2": 62.93337904514432,
+      "native": 59.103739851563724,
+      "error_pct": 6.479520929129956
+    },
+    {
+      "state": "0.4/LC2LW-1S-1",
+      "m2": 42.23120731990662,
+      "native": 40.444926888081234,
+      "error_pct": 4.416574757987246
+    },
+    {
+      "state": "0.4/LC2RW-1S-1",
+      "m2": 33.94699320555472,
+      "native": 32.52485743020332,
+      "error_pct": 4.372458137297697
+    },
+    {
+      "state": "0.4/LC3W-1S-1",
+      "m2": 43.59074801388258,
+      "native": 41.37480605449026,
+      "error_pct": 5.355776064482209
+    },
+    {
+      "state": "0.4/LC4W-1S-1",
+      "m2": 43.58908713970637,
+      "native": 41.36852288468806,
+      "error_pct": 5.367762975748458
+    },
+    {
+      "state": "0.4/LC5W-1S-1",
+      "m2": 83.8261853128364,
+      "native": 84.68056835749192,
+      "error_pct": 1.0089481698429492
+    },
+    {
+      "state": "0.4/LC6LW-1S-1",
+      "m2": 26.645362067379754,
+      "native": 25.878539538530113,
+      "error_pct": 2.963159987092512
+    },
+    {
+      "state": "0.4/LC6RW-1S-1",
+      "m2": 21.967868318275315,
+      "native": 21.295862878815008,
+      "error_pct": 3.1555680241011297
+    },
+    {
+      "state": "0.4/DW-1S+1",
+      "m2": 63.976601385845086,
+      "native": 59.92434391181905,
+      "error_pct": 6.762289262589327
+    },
+    {
+      "state": "0.4/LC2LW-1S+1",
+      "m2": 41.767835099619006,
+      "native": 40.10027752546554,
+      "error_pct": 4.1584689110804485
+    },
+    {
+      "state": "0.4/LC2RW-1S+1",
+      "m2": 34.52546760678004,
+      "native": 32.97583076293748,
+      "error_pct": 4.6993110044228015
+    },
+    {
+      "state": "0.4/LC3W-1S+1",
+      "m2": 44.199391256846425,
+      "native": 41.84626203993161,
+      "error_pct": 5.623272192554141
+    },
+    {
+      "state": "0.4/LC4W-1S+1",
+      "m2": 44.19770773370822,
+      "native": 41.840354450599364,
+      "error_pct": 5.634161837448515
+    },
+    {
+      "state": "0.4/LC5W-1S+1",
+      "m2": 84.43638852472753,
+      "native": 85.33881848175425,
+      "error_pct": 1.0574671328730134
+    },
+    {
+      "state": "0.4/LC6LW-1S+1",
+      "m2": 26.439640459909334,
+      "native": 25.715847309636874,
+      "error_pct": 2.814580214128215
+    },
+    {
+      "state": "0.4/LC6RW-1S+1",
+      "m2": 22.2568315429181,
+      "native": 21.531070075883157,
+      "error_pct": 3.3707635731856422
+    },
+    {
+      "state": "0.4/DW+1S-1",
+      "m2": 65.10161010114693,
+      "native": 61.092794080589265,
+      "error_pct": 6.561847564656342
+    },
+    {
+      "state": "0.4/LC2LW+1S-1",
+      "m2": 41.509020565460965,
+      "native": 39.88464911168863,
+      "error_pct": 4.0726732964946555
+    },
+    {
+      "state": "0.4/LC2RW+1S-1",
+      "m2": 34.59014998486331,
+      "native": 33.101566584986955,
+      "error_pct": 4.497017976640105
+    },
+    {
+      "state": "0.4/LC3W+1S-1",
+      "m2": 44.477660475880505,
+      "native": 42.18900860180476,
+      "error_pct": 5.4247586040166995
+    },
+    {
+      "state": "0.4/LC4W+1S-1",
+      "m2": 44.47594993083329,
+      "native": 42.18547033487214,
+      "error_pct": 5.429546186824763
+    },
+    {
+      "state": "0.4/LC5W+1S-1",
+      "m2": 88.26968711380903,
+      "native": 91.6178293997758,
+      "error_pct": 3.6544658478614545
+    },
+    {
+      "state": "0.4/LC6LW+1S-1",
+      "m2": 26.35764102263148,
+      "native": 25.653520416857223,
+      "error_pct": 2.744732864467103
+    },
+    {
+      "state": "0.4/LC6RW+1S-1",
+      "m2": 22.194871583797543,
+      "native": 21.495253293024216,
+      "error_pct": 3.2547571374763606
+    },
+    {
+      "state": "0.4/DW+1S+1",
+      "m2": 65.88113606597727,
+      "native": 61.70269923940427,
+      "error_pct": 6.771886608008537
+    },
+    {
+      "state": "0.4/LC2LW+1S+1",
+      "m2": 41.03283494921012,
+      "native": 39.52793962285413,
+      "error_pct": 3.807168652640569
+    },
+    {
+      "state": "0.4/LC2RW+1S+1",
+      "m2": 35.16772221392414,
+      "native": 33.55008223978888,
+      "error_pct": 4.821567835731888
+    },
+    {
+      "state": "0.4/LC3W+1S+1",
+      "m2": 44.98686845011653,
+      "native": 42.583461297065234,
+      "error_pct": 5.643992009679444
+    },
+    {
+      "state": "0.4/LC4W+1S+1",
+      "m2": 44.98506930063295,
+      "native": 42.576324705145296,
+      "error_pct": 5.657474223453951
+    },
+    {
+      "state": "0.4/LC5W+1S+1",
+      "m2": 88.15081163628618,
+      "native": 91.6736993404011,
+      "error_pct": 3.84285539850836
+    },
+    {
+      "state": "0.4/LC6LW+1S+1",
+      "m2": 26.15252865160378,
+      "native": 25.49400175089412,
+      "error_pct": 2.5830660370397274
+    },
+    {
+      "state": "0.4/LC6RW+1S+1",
+      "m2": 22.48192294374422,
+      "native": 21.729399754143486,
+      "error_pct": 3.463156820322366
+    },
+    {
+      "state": "0.4/105RATED",
+      "m2": 44.80070554231718,
+      "native": 42.39172958223542,
+      "error_pct": 5.682655517531088
+    },
+    {
+      "state": "0.4/105BRAKE-1",
+      "m2": 66.28750698882759,
+      "native": 62.8424859302427,
+      "error_pct": 5.481993602877155
+    },
+    {
+      "state": "0.4/105ASYNC-1",
+      "m2": 44.711974047768265,
+      "native": 42.32281160939051,
+      "error_pct": 5.645093857251315
+    },
+    {
+      "state": "0.4/105BRAKE+1",
+      "m2": 66.21505790653949,
+      "native": 62.81781835449836,
+      "error_pct": 5.4080826762711975
+    },
+    {
+      "state": "0.4/105ASYNC+1",
+      "m2": 44.806256305192385,
+      "native": 42.39492116959599,
+      "error_pct": 5.687792473891218
+    },
+    {
+      "state": "0.4/105LC2LW-1S-1",
+      "m2": 41.11800347723791,
+      "native": 39.42113419748139,
+      "error_pct": 4.304465902112309
+    },
+    {
+      "state": "0.4/105LC2RW-1S-1",
+      "m2": 33.087963171970834,
+      "native": 31.72906709216207,
+      "error_pct": 4.282811328368519
+    },
+    {
+      "state": "0.4/105LC3W-1S-1",
+      "m2": 42.88132507553752,
+      "native": 40.72507791952939,
+      "error_pct": 5.294642186489518
+    },
+    {
+      "state": "0.4/105LC4W-1S-1",
+      "m2": 42.87936796159259,
+      "native": 40.71850438579512,
+      "error_pct": 5.306834345691991
+    },
+    {
+      "state": "0.4/105LC6LW-1S-1",
+      "m2": 25.680053962281274,
+      "native": 24.962098595703075,
+      "error_pct": 2.876181919663545
+    },
+    {
+      "state": "0.4/105LC6RW-1S-1",
+      "m2": 21.214421945470836,
+      "native": 20.580193885373742,
+      "error_pct": 3.0817399662489864
+    },
+    {
+      "state": "0.4/105LC2LW-1S+1",
+      "m2": 40.67190834889827,
+      "native": 39.088586296077324,
+      "error_pct": 4.050599427740975
+    },
+    {
+      "state": "0.4/105LC2RW-1S+1",
+      "m2": 33.64253965241449,
+      "native": 32.16120251970972,
+      "error_pct": 4.605975575064236
+    },
+    {
+      "state": "0.4/105LC3W-1S+1",
+      "m2": 43.474043258474104,
+      "native": 41.182941105019495,
+      "error_pct": 5.563231017454862
+    },
+    {
+      "state": "0.4/105LC4W-1S+1",
+      "m2": 43.47205065067309,
+      "native": 41.173842163473466,
+      "error_pct": 5.581719767795756
+    },
+    {
+      "state": "0.4/105LC6LW-1S+1",
+      "m2": 25.488963187973788,
+      "native": 24.810227633039936,
+      "error_pct": 2.7357086963199606
+    },
+    {
+      "state": "0.4/105LC6RW-1S+1",
+      "m2": 21.487471013088378,
+      "native": 20.80473668446951,
+      "error_pct": 3.2816292701676852
+    },
+    {
+      "state": "0.4/105LC2LW+1S-1",
+      "m2": 40.42366441791061,
+      "native": 38.88151222490351,
+      "error_pct": 3.966286558215071
+    },
+    {
+      "state": "0.4/105LC2RW+1S-1",
+      "m2": 33.692503887875745,
+      "native": 32.26870759539812,
+      "error_pct": 4.412312728262702
+    },
+    {
+      "state": "0.4/105LC3W+1S-1",
+      "m2": 43.73289081329297,
+      "native": 41.505331833662524,
+      "error_pct": 5.366922468076263
+    },
+    {
+      "state": "0.4/105LC4W+1S-1",
+      "m2": 43.73086672273137,
+      "native": 41.499864837088026,
+      "error_pct": 5.375925667231374
+    },
+    {
+      "state": "0.4/105LC6LW+1S-1",
+      "m2": 25.41435926214019,
+      "native": 24.755001768584773,
+      "error_pct": 2.6635324033471575
+    },
+    {
+      "state": "0.4/105LC6RW+1S-1",
+      "m2": 21.423699281703882,
+      "native": 20.76399036561245,
+      "error_pct": 3.1771779146265944
+    },
+    {
+      "state": "0.4/105LC2LW+1S+1",
+      "m2": 39.96849107259919,
+      "native": 38.53840815264089,
+      "error_pct": 3.7107991443084742
+    },
+    {
+      "state": "0.4/105LC2RW+1S+1",
+      "m2": 34.24601121032035,
+      "native": 32.700934204563254,
+      "error_pct": 4.724871149220822
+    },
+    {
+      "state": "0.4/105LC3W+1S+1",
+      "m2": 44.23045553703765,
+      "native": 41.89217734519911,
+      "error_pct": 5.5816582952246785
+    },
+    {
+      "state": "0.4/105LC4W+1S+1",
+      "m2": 44.22833031484575,
+      "native": 41.886620114107735,
+      "error_pct": 5.59059240005213
+    },
+    {
+      "state": "0.4/105LC6LW+1S+1",
+      "m2": 25.223839097547277,
+      "native": 24.605865895013725,
+      "error_pct": 2.5114873224550083
+    },
+    {
+      "state": "0.4/105LC6RW+1S+1",
+      "m2": 21.694875281570937,
+      "native": 20.987250690678508,
+      "error_pct": 3.3716878943401696
+    },
+    {
+      "state": "-0.4/D",
+      "m2": 69.11271715287353,
+      "native": 64.4531492512239,
+      "error_pct": 7.2293874787835
+    },
+    {
+      "state": "-0.4/RATED",
+      "m2": 46.01656223703718,
+      "native": 43.51651625631676,
+      "error_pct": 5.745050835399801
+    },
+    {
+      "state": "-0.4/PATCH",
+      "m2": 69.37204624792396,
+      "native": 64.67074840437627,
+      "error_pct": 7.269589357697237
+    },
+    {
+      "state": "-0.4/BRAKE-1D",
+      "m2": 99.56331343157643,
+      "native": 108.59428402728304,
+      "error_pct": 8.316248572933805
+    },
+    {
+      "state": "-0.4/BRAKE-1",
+      "m2": 67.77576971173251,
+      "native": 64.18498084745474,
+      "error_pct": 5.594437852699241
+    },
+    {
+      "state": "-0.4/ASYNC-1D",
+      "m2": 68.84612026060846,
+      "native": 64.24924312578968,
+      "error_pct": 7.154756867437073
+    },
+    {
+      "state": "-0.4/ASYNC-1",
+      "m2": 45.92769087073862,
+      "native": 43.44687620909665,
+      "error_pct": 5.70999546596298
+    },
+    {
+      "state": "-0.4/BRAKE+1D",
+      "m2": 99.59063214843665,
+      "native": 108.55494334139937,
+      "error_pct": 8.257856268019449
+    },
+    {
+      "state": "-0.4/BRAKE+1",
+      "m2": 67.70143567841647,
+      "native": 64.15828819739167,
+      "error_pct": 5.5225093757548915
+    },
+    {
+      "state": "-0.4/ASYNC+1D",
+      "m2": 69.02505657455157,
+      "native": 64.39087668526227,
+      "error_pct": 7.196951071097879
+    },
+    {
+      "state": "-0.4/ASYNC+1",
+      "m2": 46.01556209265298,
+      "native": 43.51485212344341,
+      "error_pct": 5.746796431975731
+    },
+    {
+      "state": "-0.4/DW-1S-1",
+      "m2": 63.908319930384515,
+      "native": 60.020233879097,
+      "error_pct": 6.477958848210363
+    },
+    {
+      "state": "-0.4/LC2LW-1S-1",
+      "m2": 41.927871350861814,
+      "native": 40.163409965460616,
+      "error_pct": 4.393206121986615
+    },
+    {
+      "state": "-0.4/LC2RW-1S-1",
+      "m2": 34.25385334343335,
+      "native": 32.821968346337954,
+      "error_pct": 4.362581128548171
+    },
+    {
+      "state": "-0.4/LC3W-1S-1",
+      "m2": 44.02035618044615,
+      "native": 41.78352354486395,
+      "error_pct": 5.353384410437445
+    },
+    {
+      "state": "-0.4/LC4W-1S-1",
+      "m2": 44.01853498719661,
+      "native": 41.776883931873535,
+      "error_pct": 5.365768923739234
+    },
+    {
+      "state": "-0.4/LC5W-1S-1",
+      "m2": 83.82810846517347,
+      "native": 84.66891257525064,
+      "error_pct": 0.9930493784597649
+    },
+    {
+      "state": "-0.4/LC6LW-1S-1",
+      "m2": 26.512857599460578,
+      "native": 25.74878595923602,
+      "error_pct": 2.9674084107662146
+    },
+    {
+      "state": "-0.4/LC6RW-1S-1",
+      "m2": 22.088059587124313,
+      "native": 21.41367310327421,
+      "error_pct": 3.1493265102052304
+    },
+    {
+      "state": "-0.4/DW-1S+1",
+      "m2": 64.88511000568039,
+      "native": 60.80191532362596,
+      "error_pct": 6.71556917297933
+    },
+    {
+      "state": "-0.4/LC2LW-1S+1",
+      "m2": 41.45224203568901,
+      "native": 39.8076178691666,
+      "error_pct": 4.131430752595411
+    },
+    {
+      "state": "-0.4/LC2RW-1S+1",
+      "m2": 34.838139489965215,
+      "native": 33.278257650930385,
+      "error_pct": 4.687390353777188
+    },
+    {
+      "state": "-0.4/LC3W-1S+1",
+      "m2": 44.60035832104277,
+      "native": 42.23457659322768,
+      "error_pct": 5.601528223191532
+    },
+    {
+      "state": "-0.4/LC4W-1S+1",
+      "m2": 44.598510705331655,
+      "native": 42.2277616929501,
+      "error_pct": 5.614195300285951
+    },
+    {
+      "state": "-0.4/LC5W-1S+1",
+      "m2": 84.43838469829993,
+      "native": 85.32660936881025,
+      "error_pct": 1.0409703105289436
+    },
+    {
+      "state": "-0.4/LC6LW-1S+1",
+      "m2": 26.30435227333826,
+      "native": 25.583157759520155,
+      "error_pct": 2.819020703375563
+    },
+    {
+      "state": "-0.4/LC6RW-1S+1",
+      "m2": 22.378012791110315,
+      "native": 21.650494840582365,
+      "error_pct": 3.360283244724127
+    },
+    {
+      "state": "-0.4/DW+1S-1",
+      "m2": 65.85694306603813,
+      "native": 61.82262266299879,
+      "error_pct": 6.525637750813029
+    },
+    {
+      "state": "-0.4/LC2LW+1S-1",
+      "m2": 41.189676364999336,
+      "native": 39.57954917861615,
+      "error_pct": 4.068078641110695
+    },
+    {
+      "state": "-0.4/LC2RW+1S-1",
+      "m2": 34.905850695403,
+      "native": 33.403636211760336,
+      "error_pct": 4.497158555192793
+    },
+    {
+      "state": "-0.4/LC3W+1S-1",
+      "m2": 44.8534788722932,
+      "native": 42.54850221170876,
+      "error_pct": 5.417292127265871
+    },
+    {
+      "state": "-0.4/LC4W+1S-1",
+      "m2": 44.851594147917744,
+      "native": 42.54340907869408,
+      "error_pct": 5.425482158597417
+    },
+    {
+      "state": "-0.4/LC5W+1S-1",
+      "m2": 88.269762287383,
+      "native": 91.62322612900046,
+      "error_pct": 3.660058680858891
+    },
+    {
+      "state": "-0.4/LC6LW+1S-1",
+      "m2": 26.225862992224116,
+      "native": 25.5229196877562,
+      "error_pct": 2.754164935154857
+    },
+    {
+      "state": "-0.4/LC6RW+1S-1",
+      "m2": 22.317346992610823,
+      "native": 21.61550742620642,
+      "error_pct": 3.2469261653950365
+    },
+    {
+      "state": "-0.4/DW+1S+1",
+      "m2": 66.486850377589,
+      "native": 62.33364672884718,
+      "error_pct": 6.662860055033115
+    },
+    {
+      "state": "-0.4/LC2LW+1S+1",
+      "m2": 40.70459806509033,
+      "native": 39.21452653001807,
+      "error_pct": 3.7997947876066585
+    },
+    {
+      "state": "-0.4/LC2RW+1S+1",
+      "m2": 35.48851958920851,
+      "native": 33.85650359719504,
+      "error_pct": 4.820391412622649
+    },
+    {
+      "state": "-0.4/LC3W+1S+1",
+      "m2": 45.312196861249234,
+      "native": 42.9082423049889,
+      "error_pct": 5.602547266264568
+    },
+    {
+      "state": "-0.4/LC4W+1S+1",
+      "m2": 45.310216967023564,
+      "native": 42.903269318018005,
+      "error_pct": 5.610173041043098
+    },
+    {
+      "state": "-0.4/LC5W+1S+1",
+      "m2": 88.15039951478589,
+      "native": 91.67731151066666,
+      "error_pct": 3.8470936132004807
+    },
+    {
+      "state": "-0.4/LC6LW+1S+1",
+      "m2": 26.017984761569164,
+      "native": 25.359776450273596,
+      "error_pct": 2.5954815200607495
+    },
+    {
+      "state": "-0.4/LC6RW+1S+1",
+      "m2": 22.60530351765394,
+      "native": 21.850962681850923,
+      "error_pct": 3.4522087048803662
+    },
+    {
+      "state": "-0.4/105RATED",
+      "m2": 45.20951089719004,
+      "native": 42.778812028034885,
+      "error_pct": 5.682015824942055
+    },
+    {
+      "state": "-0.4/105BRAKE-1",
+      "m2": 66.29240256491443,
+      "native": 62.83785548125783,
+      "error_pct": 5.497557256209928
+    },
+    {
+      "state": "-0.4/105ASYNC-1",
+      "m2": 45.1246901190535,
+      "native": 42.71596078997035,
+      "error_pct": 5.6389445175460295
+    },
+    {
+      "state": "-0.4/105BRAKE+1",
+      "m2": 66.21989371428235,
+      "native": 62.8121986529849,
+      "error_pct": 5.425212195044726
+    },
+    {
+      "state": "-0.4/105ASYNC+1",
+      "m2": 45.209634569165026,
+      "native": 42.77714543561177,
+      "error_pct": 5.686422291114868
+    },
+    {
+      "state": "-0.4/105LC2LW-1S-1",
+      "m2": 40.82415659518351,
+      "native": 39.14721756771058,
+      "error_pct": 4.283673608660532
+    },
+    {
+      "state": "-0.4/105LC2RW-1S-1",
+      "m2": 33.37768278571944,
+      "native": 32.010855603486824,
+      "error_pct": 4.269886438411019
+    },
+    {
+      "state": "-0.4/105LC3W-1S-1",
+      "m2": 43.295197362403734,
+      "native": 41.11690383171249,
+      "error_pct": 5.297805349368678
+    },
+    {
+      "state": "-0.4/105LC4W-1S-1",
+      "m2": 43.29306920086852,
+      "native": 41.10965576295554,
+      "error_pct": 5.311193677959447
+    },
+    {
+      "state": "-0.4/105LC6LW-1S-1",
+      "m2": 25.55721173342844,
+      "native": 24.8412854395686,
+      "error_pct": 2.882001801402234
+    },
+    {
+      "state": "-0.4/105LC6RW-1S-1",
+      "m2": 21.325788276844328,
+      "native": 20.690676766223678,
+      "error_pct": 3.0695540691903833
+    },
+    {
+      "state": "-0.4/105LC2LW-1S+1",
+      "m2": 40.36778460747921,
+      "native": 38.804249140876976,
+      "error_pct": 4.029289320676943
+    },
+    {
+      "state": "-0.4/105LC2RW-1S+1",
+      "m2": 33.93759110270221,
+      "native": 32.446984038139284,
+      "error_pct": 4.593977248581305
+    },
+    {
+      "state": "-0.4/105LC3W-1S+1",
+      "m2": 43.86036564079258,
+      "native": 41.55693068857996,
+      "error_pct": 5.542841865474002
+    },
+    {
+      "state": "-0.4/105LC4W-1S+1",
+      "m2": 43.85819886182881,
+      "native": 41.550672396498854,
+      "error_pct": 5.553523763250556
+    },
+    {
+      "state": "-0.4/105LC6LW-1S+1",
+      "m2": 25.363521950282998,
+      "native": 24.68689177815896,
+      "error_pct": 2.7408479698633803
+    },
+    {
+      "state": "-0.4/105LC6RW-1S+1",
+      "m2": 21.599672456008356,
+      "native": 20.915494339519817,
+      "error_pct": 3.2711544149151894
+    },
+    {
+      "state": "-0.4/105LC2LW+1S-1",
+      "m2": 40.11803353342609,
+      "native": 38.58883233404424,
+      "error_pct": 3.962807648970368
+    },
+    {
+      "state": "-0.4/105LC2RW+1S-1",
+      "m2": 33.990468395747186,
+      "native": 32.55579712066969,
+      "error_pct": 4.406807395192369
+    },
+    {
+      "state": "-0.4/105LC3W+1S-1",
+      "m2": 44.09615988224739,
+      "native": 41.85286590229565,
+      "error_pct": 5.359953091835212
+    },
+    {
+      "state": "-0.4/105LC4W+1S-1",
+      "m2": 44.09395210457162,
+      "native": 41.8472917761097,
+      "error_pct": 5.368711410243576
+    },
+    {
+      "state": "-0.4/105LC6LW+1S-1",
+      "m2": 25.292266634077492,
+      "native": 24.63338385581906,
+      "error_pct": 2.674755454284816
+    },
+    {
+      "state": "-0.4/105LC6RW+1S-1",
+      "m2": 21.53711029183871,
+      "native": 20.875622801480883,
+      "error_pct": 3.168707811251048
+    },
+    {
+      "state": "-0.4/105LC2LW+1S+1",
+      "m2": 39.65511740489866,
+      "native": 38.238857415664555,
+      "error_pct": 3.7037194229917914
+    },
+    {
+      "state": "-0.4/105LC2RW+1S+1",
+      "m2": 34.548704368140186,
+      "native": 32.9914138741605,
+      "error_pct": 4.7202902546695125
+    },
+    {
+      "state": "-0.4/105LC3W+1S+1",
+      "m2": 44.545672294638884,
+      "native": 42.207537121727064,
+      "error_pct": 5.539615273377851
+    },
+    {
+      "state": "-0.4/105LC4W+1S+1",
+      "m2": 44.5433581987493,
+      "native": 42.198249468948994,
+      "error_pct": 5.557360220655427
+    },
+    {
+      "state": "-0.4/105LC6LW+1S+1",
+      "m2": 25.099152692114465,
+      "native": 24.481992196886566,
+      "error_pct": 2.520875304038306
+    },
+    {
+      "state": "-0.4/105LC6RW+1S+1",
+      "m2": 21.809048386545708,
+      "native": 21.098941007774663,
+      "error_pct": 3.365606731206938
+    }
+  ],
+  "summary": {
+    "stress_mpa": 145.8909912109375,
+    "stress_case": "0/LC5W-1S+1",
+    "stress_kind": "tower post",
+    "peak_util": 0.6312894470399719,
+    "header_mpa": 29.330833435058594,
+    "rail_kn": 12.259044086842046,
+    "seat_kn": 5.882649480445398,
+    "wheel_kn": 11.46530737666058,
+    "lambda_cr": 20.580193885373742,
+    "buckling_case": "0.4/105LC6RW-1S-1",
+    "buckling_member": {
+      "part": "P02175",
+      "kind": "tower post",
+      "element": 985,
+      "axial_n": -14063.986328125,
+      "work_share": 0.11628873002330846,
+      "max_compression_element": 244,
+      "max_compression_n": 71616.1953125
+    },
+    "f1_walk_hz": 0.6976163212658518,
+    "f1_brake_hz": 1.6513294176648463,
+    "broadband_margin": 0.6728619761010881,
+    "narrowband_peak_acc": 5.327183030390832,
+    "broadband_peak_acc": 5.327138023898912,
+    "band_edge_amplification": 0.9999915515401548,
+    "broadband_pass": true,
+    "live_arm": {
+      "ratio": 0.4015151526894233,
+      "mm": 8.534204570413692,
+      "case": "0/105LC6LW+1S-1",
+      "max_mm": 9.89444431809093
+    },
+    "live_bay": {
+      "ratio": 0.19037256568886407,
+      "mm": 1.2350420199065058,
+      "case": "-0.4/105LC6RW-1S+1",
+      "max_mm": 1.2350420199065058
+    },
+    "total_arm": {
+      "ratio": 0.4730938194524504,
+      "mm": 19.230317573103203,
+      "case": "0.4/105LC6RW+1S+1",
+      "max_mm": 19.230317573103203
+    },
+    "total_bay": {
+      "ratio": 0.2807774033408158,
+      "mm": 3.643086808347085,
+      "case": "0.4/105LC6RW+1S+1",
+      "max_mm": 3.643086808347085
+    }
+  },
+  "frf": {
+    "Z1": {
+      "m12": {
+        "acc": 10.45770911307679,
+        "side": "left",
+        "hz": 1.959375
+      },
+      "m36": {
+        "acc": 10.458303222885556,
+        "side": "left",
+        "hz": 1.959375
+      },
+      "relative_peak": 5.680747594560831e-05,
+      "complex_linf": 0.0016653211293670095,
+      "relative_l2": 0.00532316803854197
+    },
+    "Y1": {
+      "m12": {
+        "acc": 0.31741089899702846,
+        "side": "right",
+        "hz": 3.3
+      },
+      "m36": {
+        "acc": 0.319885876229124,
+        "side": "right",
+        "hz": 3.3
+      },
+      "relative_peak": 0.007737063171625591,
+      "complex_linf": 0.0077379350783258445,
+      "relative_l2": 0.007252598402897691
+    },
+    "Z2": {
+      "m12": {
+        "acc": 5.326076760786259,
+        "side": "left",
+        "hz": 1.957425
+      },
+      "m36": {
+        "acc": 5.327138023898912,
+        "side": "left",
+        "hz": 1.9571
+      },
+      "relative_peak": 0.00019921824962887413,
+      "complex_linf": 0.003269226744079151,
+      "relative_l2": 0.007334208623757186
+    },
+    "Y2": {
+      "m12": {
+        "acc": 0.3172125408798572,
+        "side": "right",
+        "hz": 3.3
+      },
+      "m36": {
+        "acc": 0.31968658540264266,
+        "side": "right",
+        "hz": 3.3
+      },
+      "relative_peak": 0.007738968839338223,
+      "complex_linf": 0.007742454277315217,
+      "relative_l2": 0.007254892133175058
+    },
+    "Z3": {
+      "m12": {
+        "acc": 3.645142586343688,
+        "side": "left",
+        "hz": 1.95515
+      },
+      "m36": {
+        "acc": 3.6465557236651818,
+        "side": "left",
+        "hz": 1.954825
+      },
+      "relative_peak": 0.0003875265945677553,
+      "complex_linf": 0.004775539352161741,
+      "relative_l2": 0.008657001586488088
+    },
+    "Y3": {
+      "m12": {
+        "acc": 0.31688281435025134,
+        "side": "right",
+        "hz": 3.3
+      },
+      "m36": {
+        "acc": 0.3193553090177569,
+        "side": "right",
+        "hz": 3.3
+      },
+      "relative_peak": 0.007742143617747277,
+      "complex_linf": 0.007749977661549171,
+      "relative_l2": 0.00725871089098793
+    },
+    "band_hz": [
+      1.35,
+      3.3
+    ],
+    "narrowband_hz": [
+      1.5,
+      3.0
+    ],
+    "narrowband": {
+      "Z1": {
+        "m12": {
+          "acc": 10.457496400538599,
+          "side": "left",
+          "hz": 1.9595
+        },
+        "m36": {
+          "acc": 10.45812487324381,
+          "side": "left",
+          "hz": 1.95925
+        },
+        "relative_peak": 6.009420549368816e-05,
+        "complex_linf": 0.0013605385121266617,
+        "relative_l2": 0.00414296985501179
+      },
+      "Y1": {
+        "m12": {
+          "acc": 0.23678798332705941,
+          "side": "right",
+          "hz": 3.0
+        },
+        "m36": {
+          "acc": 0.23881232035358432,
+          "side": "right",
+          "hz": 3.0
+        },
+        "relative_peak": 0.008476685890944302,
+        "complex_linf": 0.008477280905544412,
+        "relative_l2": 0.00765343885972062
+      },
+      "Z2": {
+        "m12": {
+          "acc": 5.326100322165513,
+          "side": "left",
+          "hz": 1.95725
+        },
+        "m36": {
+          "acc": 5.327183030390832,
+          "side": "left",
+          "hz": 1.95725
+        },
+        "relative_peak": 0.00020324216741607337,
+        "complex_linf": 0.00267085845735324,
+        "relative_l2": 0.005728959426703524
+      },
+      "Y2": {
+        "m12": {
+          "acc": 0.2366897420230283,
+          "side": "right",
+          "hz": 3.0
+        },
+        "m36": {
+          "acc": 0.23871358893612402,
+          "side": "right",
+          "hz": 3.0
+        },
+        "relative_peak": 0.008478138685423797,
+        "complex_linf": 0.008480517704006504,
+        "relative_l2": 0.007655104602663526
+      },
+      "Z3": {
+        "m12": {
+          "acc": 3.645153559329909,
+          "side": "left",
+          "hz": 1.955
+        },
+        "m36": {
+          "acc": 3.6465586126755998,
+          "side": "left",
+          "hz": 1.955
+        },
+        "relative_peak": 0.00038530940948178216,
+        "complex_linf": 0.003901560491123221,
+        "relative_l2": 0.006783951107306093
+      },
+      "Y3": {
+        "m12": {
+          "acc": 0.23652629128005398,
+          "side": "right",
+          "hz": 3.0
+        },
+        "m36": {
+          "acc": 0.2385493229589155,
+          "side": "right",
+          "hz": 3.0
+        },
+        "relative_peak": 0.00848055929804481,
+        "complex_linf": 0.008485908195758259,
+        "relative_l2": 0.007657878882266179
+      }
+    },
+    "damping_pct": [
+      1,
+      2,
+      3
+    ],
+    "broadband_peak_acc": 5.327138023898912,
+    "narrowband_peak_acc": 5.327183030390832,
+    "band_edge_amplification": 0.9999915515401548,
+    "broadband_pass": true,
+    "governing": {
+      "axis": "Z",
+      "damping_pct": 1,
+      "acc": 10.458303222885556,
+      "side": "left",
+      "hz": 1.959375
+    }
+  },
+  "native_on_m2_grid": {
+    "18": {
+      "Z": {
+        "acc": 5.326644038489504,
+        "drive": 1.95725,
+        "side": "left",
+        "mode": 2,
+        "hz": 1.9602249946041739,
+        "damping_pct": 2.0
+      },
+      "Y": {
+        "acc": 0.31917084501975074,
+        "drive": 3.3,
+        "side": "right",
+        "mode": 5,
+        "hz": 5.20426992407022,
+        "damping_pct": 2.0
+      }
+    },
+    "36": {
+      "Z": {
+        "acc": 5.327183030390832,
+        "drive": 1.95725,
+        "side": "left",
+        "mode": 2,
+        "hz": 1.9602249946041739,
+        "damping_pct": 2.0
+      },
+      "Y": {
+        "acc": 0.31968658540264266,
+        "drive": 3.3,
+        "side": "right",
+        "mode": 5,
+        "hz": 5.20426992407022,
+        "damping_pct": 2.0
+      }
+    }
+  },
+  "modal_basis": "M2_linear_HREC",
+  "archive": {
+    "files": [
+      {
+        "file": "frame.esav",
+        "ticket": "1a8feec806874650e7868ba742c7105dc4b0cf1f159c07039cb03190b0275cff.json",
+        "sha256": "cc255c1da1e4ae9df32abc2be0988bc93546dab57f1cd817afd07e9bedcd9e14",
+        "bytes": 30670848,
+        "slot": "0e96703b312f49d6baf047fe77a7b0af",
+        "readback": true,
+        "engineering_release": false
+      },
+      {
+        "file": "modal.rst",
+        "ticket": "5dfa1762ef29bac1cf492279da4b1741734d2f6ee71e063801edd393db2094b4.json",
+        "sha256": "101b37cc4ee1eafb5f58b3df9c2d804a480a510341903c25bdf1d1d599c4a5b5",
+        "bytes": 184221696,
+        "slot": "2ac7e48babd44289842760cdc402b474",
+        "readback": true,
+        "engineering_release": false
+      },
+      {
+        "file": "modalpre.rst",
+        "ticket": "02368812c7812564b96e798abd500d86cfe846c10067c1ab175e4a4c503da1b3.json",
+        "sha256": "f2f7bad54a8b8b4fb7172faa1cfc9942b343a5072c005691e6ca82d9cd908ecf",
+        "bytes": 62324736,
+        "slot": "2bba05322b9e443db4f4fe29ad9f081d",
+        "readback": true,
+        "engineering_release": false
+      },
+      {
+        "file": "static0.rst",
+        "ticket": "082ae817e4631cf41a51c2327a4e56839f4814235124ae1db32a227abea4d7b1.json",
+        "sha256": "76064d14732e98217ed94bef843550c85a8cc41e5c6ca316fbfadc931502cbbe",
+        "bytes": 971571200,
+        "slot": "2c06dcf94bcf49e0a5b34e8a5e8e4df5",
+        "readback": true,
+        "engineering_release": false
+      }
+    ],
+    "pending": 0,
+    "audit_sha256": "041484d086e216687bd64c84bc8049f7fd715a5edb618c5c77c6520d937fc68d",
+    "engineering_release": false
+  },
+  "wlb_before": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 892,
+    "reserve": {
+      ".rst": 1971,
+      ".mode": 1233,
+      ".full": 1217,
+      ".esav": 104,
+      ".emat": 123,
+      ".r001": 160
+    }
+  },
+  "wlb_after": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 896,
+    "reserve": {
+      ".rst": 1968,
+      ".mode": 1233,
+      ".full": 1217,
+      ".esav": 103,
+      ".emat": 123,
+      ".r001": 160
+    }
+  },
+  "all_passed": true,
+  "engineering_release": false
+}

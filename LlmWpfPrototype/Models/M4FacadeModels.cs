@@ -8,6 +8,10 @@ public sealed record M4DesignRequest(double SpanM, int RailCount)
     public string Name { get; init; } = "桥梁检查车";
     public string Section { get; init; } = "box";
     public string? DxfPath { get; init; }
+    public string? PdfPath { get; init; }
+    public double? SoffitClearanceMm { get; init; }
+    public int? SearchBudget { get; init; }
+    [JsonIgnore] internal bool RequiresConfirmation { get; init; }
     public double[][]? Polyline { get; init; }
     public double[][][]? Obstacles { get; init; }
     public double[]? RailSeatsMm { get; init; }
@@ -60,8 +64,125 @@ public sealed record CadSupportDomainVerdict : M4Response
             : "当前编译器不支持 " + Services.ResearchScope.NeutralText(string.Join("、", UnsupportedFeatures));
 }
 
-public sealed record M4SectionPreview(JsonElement Envelope, string Svg,
-    IReadOnlyDictionary<string, string>? Paths) : M4Response;
+public sealed record M4SectionPreview(JsonElement Envelope, string? Svg,
+    IReadOnlyDictionary<string, string>? Paths) : M4Response
+{
+    public string? ParseMode { get; init; }
+    public M4SectionDraft? PdfSectionDraft { get; init; }
+    public M4SectionDraft? DxfSectionDraft { get; init; }
+}
+
+// A recognition result carries no authority to start design, even if loaded from a saved file.
+public sealed record M4SectionDraft
+{
+    public string? ParseMode { get; init; }
+    public string? Status { get; init; }
+    public string? ErrorCode { get; init; }
+    public bool RequiresManualPolygon { get; init; }
+    public double? SpanM { get; init; }
+    public double? SoffitClearanceMm { get; init; }
+    public int? RailCount { get; init; }
+    public double[]? RailSeatsMm { get; init; }
+    public double[][]? Polyline { get; init; }
+    [JsonConverter(typeof(M4ObstaclePolygonsConverter))]
+    public double[][][]? Obstacles { get; init; }
+    public int? ObstacleCount { get; init; }
+    [JsonIgnore] public bool UsesClearanceMinimum { get; init; }
+}
+
+// Survey files may attach labels to individual polygons. Only the reviewed vertices enter the request.
+internal sealed class M4ObstaclePolygonsConverter : JsonConverter<double[][][]>
+{
+    internal static double[][][] FromElement(JsonElement obstacles)
+    {
+        if (obstacles.ValueKind != JsonValueKind.Array) throw new JsonException("障碍物需按多边形数组填写。");
+        return obstacles.EnumerateArray().Select(item =>
+        {
+            var polygon = item;
+            if (item.ValueKind == JsonValueKind.Object && !item.TryGetProperty("vertices_mm", out polygon) &&
+                !item.TryGetProperty("vertices", out polygon) && !item.TryGetProperty("polyline", out polygon))
+                throw new JsonException("障碍物缺少多边形坐标。");
+            return polygon.Deserialize<double[][]>() ?? throw new JsonException("障碍物坐标不能为空。");
+        }).ToArray();
+    }
+
+    public override double[][][] Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        using var doc = JsonDocument.ParseValue(ref reader);
+        return FromElement(doc.RootElement);
+    }
+
+    public override void Write(Utf8JsonWriter writer, double[][][] value, JsonSerializerOptions options)
+        => JsonSerializer.Serialize(writer, value, options);
+}
+
+public sealed record M4DualAssemblyPaths
+{
+    public string? PureSldasm { get; init; }
+    public string? BridgeSceneSldasm { get; init; }
+    public string? InspectionHtml { get; init; }
+    public double? PureSelfInterferenceMm3 { get; init; }
+    public double? VehicleBridgeInterferenceMm3 { get; init; }
+    public int? AddMate5Count { get; init; }
+    public JsonElement? FixedPerDoc { get; init; }
+}
+
+public abstract record M4ArtifactResponse : M4Response
+{
+    public M4DualAssemblyPaths? DualAssemblyPaths { get; init; }
+    // Some receipts report verification counts alongside the path block.
+    public double? PureSelfInterferenceMm3 { get; init; }
+    public double? VehicleBridgeInterferenceMm3 { get; init; }
+    public int? AddMate5Count { get; init; }
+    public JsonElement? FixedPerDoc { get; init; }
+
+    [JsonIgnore] public M4DualAssemblyPaths? AssemblyEvidence
+    {
+        get
+        {
+            if (DualAssemblyPaths is null && PureSelfInterferenceMm3 is null && VehicleBridgeInterferenceMm3 is null &&
+                AddMate5Count is null && FixedPerDoc is null) return null;
+            var paths = DualAssemblyPaths ?? new M4DualAssemblyPaths();
+            return paths with
+            {
+                PureSelfInterferenceMm3 = paths.PureSelfInterferenceMm3 ?? PureSelfInterferenceMm3,
+                VehicleBridgeInterferenceMm3 = paths.VehicleBridgeInterferenceMm3 ?? VehicleBridgeInterferenceMm3,
+                AddMate5Count = paths.AddMate5Count ?? AddMate5Count,
+                FixedPerDoc = paths.FixedPerDoc ?? FixedPerDoc
+            };
+        }
+    }
+}
+
+public sealed record M4SearchMetrics(double? BroadbandPeak, double? StressMpa, double? LambdaCr, double? MassKg)
+{
+    [JsonPropertyName("broadband_acc_2pct")] public double? BroadbandAcc2pct { get; init; }
+    [JsonPropertyName("broadband_z_acc_2pct")] public double? BroadbandZAcc2pct { get; init; }
+    public double? MaxStressMpa { get; init; }
+    public double? BucklingLambda { get; init; }
+}
+
+public sealed record M4SearchRound
+{
+    public int? RoundIndex { get; init; }
+    public int? Round { get; init; }
+    public string? FailureRegime { get; init; }
+    public string? PhysicalFailureRegime { get; init; }
+    public string? Regime { get; init; }
+    public JsonElement? TopologicalRewrite { get; init; }
+    public JsonElement? AppliedRewrite { get; init; }
+    public JsonElement? Rewrite { get; init; }
+    public string? OperatorApplied { get; init; }
+    public JsonElement? CausalSkill { get; init; }
+    public string? SkillId { get; init; }
+    public string? SurrogateAction { get; init; }
+    public M4SearchMetrics? BeforeMetrics { get; init; }
+    public M4SearchMetrics? AfterMetrics { get; init; }
+    public M4SearchMetrics? MetricsBefore { get; init; }
+    public M4SearchMetrics? MetricsAfter { get; init; }
+    public M4SearchMetrics? Before { get; init; }
+    public M4SearchMetrics? After { get; init; }
+}
 
 public sealed record M4TelemetryPoint(string EventId, double Before, double After);
 public sealed record EvolutionPanelState : M4Response
@@ -83,6 +204,7 @@ public sealed record EvolutionPanelState : M4Response
 
 public sealed record SteeringDiffCard : M4Response
 {
+    public bool? AutoRedesignedOnSteer { get; init; }
     public required string DecisionStatus { get; init; }
     public string? SelectedDesignId { get; init; }
     public required string BaselineDesignId { get; init; }
@@ -171,8 +293,12 @@ public sealed record M4Candidate(string DesignId, bool HardGatesPassed,
         Metrics.GetValueOrDefault("states") == ReactionGate.States;
 }
 
-public sealed record M4UniversalDesign : M4Response
+public sealed record M4UniversalDesign : M4ArtifactResponse
 {
+    [JsonIgnore] internal bool LegacyBudgetIgnored { get; init; }
+    public M4SearchRound[]? SearchRounds { get; init; } = [];
+    public bool? AutoRedesignedOnSteer { get; init; }
+    public M4SectionDraft? PdfSectionDraft { get; init; }
     public required string DecisionStatus { get; init; }
     public required string ResponseSha256 { get; init; }
     public required CadSupportDomainVerdict CadSupportDomain { get; init; }
@@ -207,14 +333,18 @@ public sealed record M4UniversalDesign : M4Response
 }
 
 public sealed record M4SteeringResult(SteeringDiffCard SteeringDiffCard,
-    JsonElement FacadeRequestPatch, M4UniversalDesign Design) : M4Response;
+    JsonElement FacadeRequestPatch, M4UniversalDesign Design) : M4ArtifactResponse
+{
+    public bool? AutoRedesignedOnSteer { get; init; }
+    public M4SearchRound[]? SearchRounds { get; init; }
+}
 public sealed record M4ReplayVerdict(bool Verified, bool ProvenanceChainValid, bool ManifestSealValid,
     bool NonReleaseValid, int FilesChecked, int FilesValid, string[] Errors) : M4Response;
 public sealed record M4DeliveryBundle(string DesignId, int BomLines, Dictionary<string, string> Paths,
-    M4ReplayVerdict Replay) : M4Response;
+    M4ReplayVerdict Replay) : M4ArtifactResponse;
 public sealed record M4CadSummary(int UniqueParts, int Instances, double MassKg,
     string ManifestSha256, bool RequiresLiveSwReadback) : M4Response;
 public sealed record M4CadManifest(M4CadSummary Summary, CadSupportDomainVerdict CadSupportDomain,
-    Dictionary<string, string> Paths) : M4Response;
+    Dictionary<string, string> Paths) : M4ArtifactResponse;
 public sealed record M4JointExtraction(string Element, bool AnalysisRun, JsonElement[] Joints,
     Dictionary<string, string> Paths) : M4Response;

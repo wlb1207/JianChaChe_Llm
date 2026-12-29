@@ -36,8 +36,14 @@ from .svg_overlay import (
     render_envelope_svg,
     write_envelope_svg,
 )
+from .pdf_importer import (
+    PARTIAL_VECTOR_NEEDS_REVIEW, RASTER_ONLY_MANUAL_REQUIRED, VECTOR_EXTRACTED,
+    PdfSectionDraft, confirm_pdf_envelope, parse_bridge_pdf,
+)
 
 __all__ = [
+    "PdfSectionDraft", "parse_bridge_pdf", "confirm_pdf_envelope",
+    "VECTOR_EXTRACTED", "PARTIAL_VECTOR_NEEDS_REVIEW", "RASTER_ONLY_MANUAL_REQUIRED",
     "COMPATIBLE_ENVELOPE_SCHEMA",
     "DEFAULT_LAYER_ALIASES",
     "DXF_ENVELOPE_SCHEMA",

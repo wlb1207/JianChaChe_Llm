@@ -1,12 +1,12 @@
 {
-  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_a3f99f71747b\\C02_DEEP_TWIN_OBS_38M.step",
-  "physics_sha256": "a23c6a238faa77046f2b37a659b45d55d2eb176754a5eb6a6b57e533edc1c0d8",
+  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_52da5ab9b3c9\\C02_DEEP_TWIN_OBS_38M.step",
+  "physics_sha256": "688e12469245e614fd8544d3bf978028f82cba1649ef2fb23fe0e3204479818d",
   "occt": {
-    "barrier_mm": 565.0,
+    "barrier_mm": 1295.0,
     "bridge_mm3": 0.0,
     "clearance_mm": 260.0,
-    "common_tests": 854,
-    "cut_sha256": "e64205c490e14df788babcecd08b6b0ed96329c551ba2e229b4df38be4f7f0f5",
+    "common_tests": 870,
+    "cut_sha256": "6e16f94e83a49b43cdd2ac80997fa5f90940df986f43c4740a15712bf5be0849",
     "engineering_release": false,
     "external": [],
     "groups": [
@@ -23,8 +23,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "02_Webs_and_Lower_Bracing",
-        "solids": 300,
-        "xcaf_bodies": 300,
+        "solids": 291,
+        "xcaf_bodies": 291,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -41,8 +41,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "04_Walkway_Deck_and_Ribs",
-        "solids": 133,
-        "xcaf_bodies": 133,
+        "solids": 132,
+        "xcaf_bodies": 132,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -59,8 +59,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "06_Guardrails_and_Kickplates",
-        "solids": 306,
-        "xcaf_bodies": 306,
+        "solids": 188,
+        "xcaf_bodies": 188,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -68,8 +68,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "07_End_Towers_and_Ladders",
-        "solids": 576,
-        "xcaf_bodies": 576,
+        "solids": 572,
+        "xcaf_bodies": 572,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -86,8 +86,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "09_Joint_Gussets_and_Stays",
-        "solids": 158,
-        "xcaf_bodies": 158,
+        "solids": 162,
+        "xcaf_bodies": 162,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -104,8 +104,8 @@
         "color": "#E8EBEE",
         "engineering_release": false,
         "name": "11_Bridge_Ref",
-        "solids": 5,
-        "xcaf_bodies": 5,
+        "solids": 3,
+        "xcaf_bodies": 3,
         "xcaf_color": "#E8EBEE",
         "xcaf_visible": true
       }
@@ -113,9 +113,11 @@
     "including_bogie_mm": 57.0,
     "internal": [],
     "internal_mm3": 0.0,
-    "parts_sha256": "a3f99f71747bad4c8bedc278344aebacc6a19ac06a2b4c8a682200610cf565b6",
-    "solids": 2587,
-    "step_sha256": "533c734ed12206d2723dd006ca5fb97bdad8e8e430be67b8d130231cb0b8e43f",
+    "parts_sha256": "52da5ab9b3c9f219b411d4ef100e1845228ab01854ed1ed9aeda03c568511fed",
+    "reference_pairs": [],
+    "reference_reference_mm3": 0.0,
+    "solids": 2457,
+    "step_sha256": "0e0e03b9d0f0a5a4f2cd24b3376dfea268399146324350feccefaa5ab8858e21",
     "xcaf": {
       "engineering_release": false,
       "free_roots": 1,
@@ -125,7 +127,7 @@
     }
   },
   "sizes": [
-    2558
+    2430
   ],
   "isolated": [],
   "route_hits": [],

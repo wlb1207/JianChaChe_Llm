@@ -13,6 +13,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using LlmWpfPrototype.Services;
+using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.ViewModels;
 using Button = System.Windows.Controls.Button;
 using TextBox = System.Windows.Controls.TextBox;
 using ComboBox = System.Windows.Controls.ComboBox;
@@ -26,6 +28,7 @@ namespace LlmWpfPrototype;
 public partial class SectionLabWindow : Window
 {
     private readonly ILlmService? _model;
+    private readonly L4WorkbenchViewModel _workbench = new();
     private bool _busy, _loading=true, _executing, _promptDirty;
     private JsonNode? _response;
     private string? _case, _sideBmpPath, _isoBmpPath;
@@ -54,10 +57,13 @@ public partial class SectionLabWindow : Window
     private TextBox Field(string key)=>(TextBox)FindName(key);
     private static string Lines(JsonNode? rows)=>rows is JsonArray a?
         string.Join(Environment.NewLine,a.Select(n=>string.Join(" ",n!.AsArray().Select(v=>v!.GetValueKind()==JsonValueKind.Number?Num(v):v.ToString() switch {"soffit"=>"梁底","web"=>"腹板","wing_soffit"=>"翼缘底","skip"=>"仅避让",_=>v.ToString()})))):"";
-    public SectionLabWindow(ILlmService? model=null)
+    public SectionLabWindow(ILlmService? model=null) : this(model, autoCalculateExample: true) { }
+
+    internal SectionLabWindow(ILlmService? model, bool autoCalculateExample)
     {
         _model=model;
         InitializeComponent();
+        LabWorkbench.DataContext = _workbench;
         Width=Math.Max(MinWidth,Math.Min(Width,SystemParameters.WorkArea.Width-24));
         Height=Math.Max(MinHeight,Math.Min(Height,SystemParameters.WorkArea.Height-30));
         _examples=Directory.GetFiles(Path.Combine(Engine,"examples"),"*.json").OrderBy(f=>f,StringComparer.Ordinal).ToArray();
@@ -71,7 +77,9 @@ public partial class SectionLabWindow : Window
         ApplyRequest(ReadExample(1));
         Prompt.Text="普通箱梁，桥宽16.44m，梁底宽7.4m，腹板顶宽11m，梁高3.4m，翼缘根厚450mm，端厚250mm，固定轨距4.2m，走道距梁底2m，载荷15kN，检修梁底、腹板和翼缘底，净距至少150mm，检修距离不超过3.3m。";
         _loading=false;
-        Loaded+=async (_,_)=>{if(_response==null&&!_busy) await CalculateCore();};
+        if (autoCalculateExample)
+            Loaded+=async (_,_)=>{if(_response==null&&!_busy&&!_workbench.IsOpen) await CalculateCore();};
+        Closed+=(_,_)=>_workbench.CloseCommand.Execute(null);
         Closing+=(_,e)=>{if(_executing){e.Cancel=true;Status.Text="本机程序正在计算，请等待本次作业完成。";}};
     }
     private JsonNode ReadExample(int index)=>JsonNode.Parse(File.ReadAllText(_examples[index-1],Encoding.UTF8))!;
@@ -576,8 +584,13 @@ public partial class SectionLabWindow : Window
     }
     private async void ImportShape(object sender,RoutedEventArgs e)
     {
-        var path=new OpenFileDialog {Filter="断面图或测点表|*.dxf;*.csv",Title="导入桥梁断面 · 图纸 X=0 为轨道中心"};
+        var path=new OpenFileDialog {Filter=M4SectionAdapter.FileFilter,Title="导入桥梁断面 · 图纸 X=0 为轨道中心"};
         if(path.ShowDialog(this)!=true)return;
+        if (Path.GetExtension(path.FileName).ToLowerInvariant() is ".pdf" or ".dxf" or ".json")
+        {
+            await _workbench.ImportSectionFileAsync(path.FileName);
+            return;
+        }
         await Run(async ()=>{
             if(new FileInfo(path.FileName).Length>16000000)throw new InvalidDataException("请单独导出断面轮廓，文件限 16 MB。");
             var format=Path.GetExtension(path.FileName).ToLowerInvariant();

@@ -673,7 +673,7 @@
                                Margin="0,5,15,5" VerticalAlignment="Center" />
                     <Button x:Name="OpenL4Design" Style="{StaticResource VisionPresetPillButtonStyle}"
                             Margin="0,3,10,3" Command="{Binding L4.OpenCommand}"
-                            ToolTip="标准断面、DXF、多段线与多目标设计">
+                            ToolTip="导入 PDF、DXF、CSV 或 JSON，人工核对断面后启动智能设计">
                         <TextBlock Text="L4 通用断面" FontWeight="SemiBold" Foreground="#12577E" />
                     </Button>
                     <Border Background="#FFF4D9" CornerRadius="5" Padding="7,4" Margin="0,3,10,3" VerticalAlignment="Center"
@@ -1754,8 +1754,8 @@
                                         Command="{Binding PickImagesCommand}" />
                                 <Button x:Name="ImportSectionButton" Height="30"
                                         Style="{StaticResource GhostButtonStyle}"
-                                        Content="导入断面(DXF/CSV)"
-                                        ToolTip="可选：仅分离双箱梁、T梁等异形断面需导入 DXF 或 CSV 测点表，常规箱梁直接打字对话即可"
+                                        Content="导入断面图与测点"
+                                        ToolTip="支持 PDF、DXF、CSV 和 JSON。图纸识别后须人工核对断面参数。"
                                         Click="ImportSection_Click" />
                                 <Button Height="30"
                                         Margin="4,0,0,0"

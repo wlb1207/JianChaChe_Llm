@@ -24,9 +24,22 @@ from .session import check_idle, exclusive_session, lock_temp, wait_stopped
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT/"docs/l4_wave2/r2_flagships"
 SCIENCE = Path(r"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe")
+RUN_ID = "r2r2"
 PROBE = "SubAsm_07_Splice_Bolts_J01"
 VEHICLES = {"fish":"M1_L3_FISHBELLY_35_4M","custom":"C02_DEEP_TWIN_OBS_38M"}
 IDS = dict(smoke="SMOKE_3",control="INTERFERENCE_CONTROL",compound="COMPOUND_CAP",**VEHICLES)
+
+
+def absolute_gates(item):
+    """Check absolute engineering targets independently of relative agreement."""
+    m=item["summary"]
+    require(0.<m["stress_mpa"]<=250. and 0.<m["peak_util"]<=1. and
+            all(0.<=m[k]["ratio"]<=1. for k in ("live_arm","live_bay","total_arm","total_bay")) and
+            m["rail_kn"]>=6. and m["seat_kn"]>0. and m["lambda_cr"]>=2.2
+            and min(m["f1_walk_hz"],m["f1_brake_hz"])>0. and m["broadband_pass"] and
+            item["frf"]["band_hz"]==[1.35,3.3] and
+            0.<m["broadband_peak_acc"]==max(item["frf"][a+"2"]["m36"]["acc"] for a in "YZ")<=6.,
+            "native absolute response limits")
 
 
 def serialized_gate():
@@ -40,8 +53,9 @@ def serialized_gate():
     for key, design in VEHICLES.items():
         q = read(DOCS/(key+"_m2.json"))
         require(not q["failures"] and q["vehicle"]==design, "M2 qualification")
-        for suffix in ("_native", "_integrated"):
+        for suffix in ("_native", "_paired", "_integrated"):
             rec = read(DOCS/(key+suffix+".json"))
+            absolute_gates(rec)
             log = rec["log"]
             archive = rec["archive"]
             root = Path(rec["folder"])
@@ -54,6 +68,9 @@ def serialized_gate():
                     all(row["readback"] and (root/row["file"]).is_symlink() and
                         (root/row["file"]).stat().st_size==row["bytes"] for row in archive["files"]),
                     "native log, graph or archive verification "+design)
+            require(rec["summary"]["broadband_peak_acc"]<=6. and len(rec["signed_buckling"])==216
+                    and rec["all_passed"] and all(r["passed"] and r["error_pct"]<r["limit_pct"]
+                                                  for r in rec["paired"].values()),"native gate "+suffix)
             if suffix=="_integrated":
                 require(rec["modal_basis"]=="M2_integrated_RHS" and len(rec["signed_buckling"])==216
                         and rec["all_passed"] and all(r["passed"] and r["error_pct"]<r["limit_pct"]
@@ -71,7 +88,7 @@ def serialized_gate():
     return dict(processes=state, pending=status["pending"], wlb=status["wlb"], decks=input_hashes)
 
 
-def bundle_for(key, run_id=""):
+def bundle_for(key, run_id=RUN_ID):
     folder = Path(DEFAULT_EXPORTS_DIR)/run_id
     path, = folder.glob(IDS[key]+"_????????????")
     bundle = Bundle(path)
@@ -110,7 +127,7 @@ def perform(driver,b,stage,key):
         deliver(driver,b,stage)
 
 
-def run(stage,key,run_id=""):
+def run(stage,key,run_id=RUN_ID):
     require(Path(sys.executable).resolve()==Path(SW_PYTHON).resolve(),"dedicated CAD interpreter")
     b = bundle_for(key,run_id)
     if key!="smoke":
@@ -159,7 +176,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage",choices=["permit","pilot","build","parts","references","views","step","regen"])
     parser.add_argument("key",choices=list(IDS),nargs="?")
-    parser.add_argument("--run-id",default="")
+    parser.add_argument("--run-id",default=RUN_ID)
     args=parser.parse_args()
     if args.stage=="permit":
         print(json.dumps(serialized_gate()))

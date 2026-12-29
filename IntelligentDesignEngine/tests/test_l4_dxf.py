@@ -973,3 +973,152 @@ def test_access_spec_eliminates_tuple_index_ambiguity() -> None:
     with pytest.raises(EnvelopeValidationError, match="numeric"):
         build_access_spec((True, 1800.0, 200.0))
 
+
+
+# Genuine PDF objects with size-correct streams, page tree, and xref. No renderer required.
+def _pdf_fixture(path, *contents):
+    import zlib
+
+    def stream(data, attributes=b""):
+        data = zlib.compress(data)
+        return (b"<< /Length %d /Filter/FlateDecode " % len(data) + attributes +
+                b" >>\nstream\n" + data + b"\nendstream")
+
+    kids = b" ".join(b"%d 0 R" % (5 + 2*i) for i in range(len(contents)))
+    objects = [b"<</Type/Catalog/Pages 2 0 R>>",
+               b"<</Type/Pages/Kids[" + kids + b"]/Count %d/MediaBox[0 0 500 300]>>" % len(contents),
+               stream(b"\x00\xff\x40\x60", b"/Type/XObject/Subtype/Image/Width 2/Height 2"
+                      b"/ColorSpace/DeviceGray/BitsPerComponent 8"),
+               b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+    for content in contents:
+        objects.extend([b"<</Type/Page/Parent 2 0 R/Resources<</XObject<</Im1 3 0 R>>"
+                        b"/Font<</F1 4 0 R>>>>/Contents %d 0 R>>" % (len(objects)+2), stream(content)])
+    raw, offsets = bytearray(b"%PDF-1.6\n"), []
+    for number, obj in enumerate(objects, 1):
+        offsets.append(len(raw))
+        raw += b"%d 0 obj\n" % number + obj + b"\nendobj\n"
+    start = len(raw)
+    raw += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects)+1)
+    for offset in offsets:
+        raw += b"%010d 00000 n \n" % offset
+    raw += b"trailer\n<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % (len(objects)+1, start)
+    path.write_bytes(raw)
+    return path
+
+
+_PDF_DECK = (b"q 2 0 0 2 250 120 cm -40 0 m 40 0 l 70 15 l 80 16 l 80 19 l "
+             b"-80 19 l -80 16 l -70 15 l h S -2 -3 4 2 re S -80 19 2 4 re S "
+             b"-25 -2 m -25 0 l 25 -2 m 25 0 l S Q\n")
+_PDF_SCAN = b"q 500 0 0 300 0 0 cm /Im1 Do Q"
+
+
+@pytest.mark.parametrize("label", [b"(Deck width: 32000 mm) Tj", b"[(32) 20 ( m)] TJ",
+                                   b"<003300320020006D> Tj"])
+def test_pdf_vector_page_scale_and_explicit_confirmation(tmp_path, label):
+    from IntelligentDesignEngine.deep_span.l4_dxf import PdfSectionDraft, parse_bridge_pdf
+    path = _pdf_fixture(tmp_path / "survey.pdf", _PDF_SCAN, _PDF_DECK + b"BT /F1 10 Tf " + label + b" ET")
+    draft = parse_bridge_pdf(path, page_index=1)
+    assert isinstance(draft, PdfSectionDraft) and draft.mode == "VECTOR_EXTRACTED"
+    assert draft.requires_human_confirmation and draft.to_dict()["confirmed_envelope"] is None
+    assert draft.page_dimensions_pt == (500, 300) and draft.mm_per_point == 100
+    assert draft.deck_polygon_mm[:3] == ((-8000, 0), (8000, 0), (14000, 3000))
+    assert draft.soffit_span_mm == 16000 and draft.girder_depth_mm == 3800
+    assert draft.cantilever_bounds_mm == ((-16000, -8000), (8000, 16000))
+    assert draft.parapet_bounds_mm == ((-16000, 3800, -15600, 4600),)
+    assert draft.obstacles_mm[0] == ((-400, -600), (400, -600), (400, -200), (-400, -200))
+    assert draft.rail_markers_x_mm == (-5000, 5000)
+    for invalid in (False, 1, "yes"):
+        with pytest.raises(EnvelopeValidationError):
+            draft.confirm(human_confirmed=invalid, span_m=32, rails=2)
+    env = draft.confirm(human_confirmed=True, span_m=32, rails=2)
+    assert env["schema"] == "L4-ENVELOPE-1" and verify_l4_envelope_sha256(env)
+    assert env["pdf_source"]["source_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert env["pdf_source"]["human_confirmed"] and env["engineering_release"] is False
+    assert env["rail_seats_mm"] == [-5000, 5000] and len(env["obstacles"]) == 2
+    corrected = draft.confirm(human_confirmed=True, span_m=32, rail_count=2,
+                              confirmed_envelope={"rail_seats_mm": [-4800, 4600]})
+    assert corrected["envelope_sha256"] != env["envelope_sha256"] and verify_l4_envelope_sha256(corrected)
+    corrected["rail_seats_mm"][1] += 1
+    assert not verify_l4_envelope_sha256(corrected)
+    with pytest.raises(EnvelopeValidationError):
+        draft.confirm(human_confirmed=True, span_m=32, rails=2, confirmed_envelope={"rail_seats_mm": [0, 4000]})
+
+
+def test_pdf_scan_page_never_invents_dimensions(tmp_path):
+    from IntelligentDesignEngine.deep_span.l4_dxf import parse_bridge_pdf
+    path = _pdf_fixture(tmp_path / "scan.pdf", _PDF_SCAN)
+    draft = parse_bridge_pdf(path, unit_hint="mm")
+    assert draft.parse_mode == "RASTER_ONLY_MANUAL_REQUIRED"
+    assert draft.requires_human_confirmation and draft.page_dimensions_pt == (500, 300)
+    assert draft.guidance and not draft.deck_polygon_mm and not draft.rail_markers_x_mm
+    assert draft.proposed_envelope is draft.soffit_span_mm is draft.girder_depth_mm is draft.mm_per_point is None
+    with pytest.raises(EnvelopeValidationError):
+        draft.confirm(human_confirmed=True, span_m=32, rails=2)
+    with pytest.raises(ValueError):
+        parse_bridge_pdf(path, page_index=1)
+    with pytest.raises(ValueError):
+        parse_bridge_pdf(path, unit_hint="unknown")
+
+
+def test_pdf_incomplete_paths_or_missing_scale_require_review(tmp_path):
+    from IntelligentDesignEngine.deep_span.l4_dxf import parse_bridge_pdf
+    path = _pdf_fixture(tmp_path / "partial.pdf", _PDF_DECK, b"0 0 m 20 10 l S",
+                        _PDF_DECK + b"BT (width 32000mm) Tj (depth 2300mm) Tj ET")
+    for page in range(3):
+        draft = parse_bridge_pdf(path, page_index=page)
+        assert draft.mode == "PARTIAL_VECTOR_NEEDS_REVIEW"
+        assert draft.proposed_envelope is None and draft.mm_per_point is None
+        with pytest.raises(EnvelopeValidationError):
+            draft.confirm(human_confirmed=True, span_m=32, rails=2)
+    assert parse_bridge_pdf(path).deck_polygon_pt
+    assert parse_bridge_pdf(path, page_index=2).scale_source == "conflicting_dimensions"
+
+
+
+def test_pdf_m4_cli_draft_confirmation_and_provenance(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+    from IntelligentDesignEngine.deep_span.m4_facade import UnifiedChiefFacade
+
+    survey = _pdf_fixture(tmp_path / "两页断面.pdf", _PDF_SCAN,
+                          _PDF_DECK + b"BT /F1 10 Tf (B=32000 mm) Tj ET")
+
+    def cli(command, **request):
+        p = subprocess.run([sys.executable, "-B", "-X", "utf8", "-m",
+                            "IntelligentDesignEngine.deep_span.m4_facade.cli", command],
+                           cwd=Path(__file__).resolve().parents[2],
+                           input=json.dumps(request, ensure_ascii=False), encoding="utf8",
+                           capture_output=True, timeout=45)
+        assert p.returncode == 0, p.stdout[:450]
+        row = json.loads(p.stdout)
+        assert row["engineering_release"] is False
+        return row
+
+    preview = cli("import-pdf", pdf_path=str(survey), page_index=1)
+    assert preview["schema"] == "L4-PDF-DRAFT-1" and preview["parse_mode"] == "VECTOR_EXTRACTED"
+    assert preview["requires_human_confirmation"] and preview["confirmed_envelope"] is None
+    facade = UnifiedChiefFacade()
+    assert facade.import_pdf(survey)["parse_mode"] == "RASTER_ONLY_MANUAL_REQUIRED"
+    corrected = dict(preview["proposed_envelope"], rail_seats_mm=[-4600., 4400.])
+    with pytest.raises(EnvelopeValidationError):
+        facade.import_pdf(survey, human_confirmed=True, span_m=32, rails=2, confirmed_envelope=corrected)
+    with pytest.raises(ValueError, match="confirmation"):
+        facade.import_pdf(survey, page_index=1, confirmed_envelope=corrected)
+    with pytest.raises(ValueError, match="changed"):
+        facade.import_pdf(survey, page_index=1, source_sha256="0"*64, human_confirmed=True)
+    done = cli("analyze-envelope", path=str(survey), page_index=1, span_m=32, rail_count=2,
+               source_sha256=preview["source_sha256"], human_confirmed=True, confirmed_envelope=corrected)
+    env = done["confirmed_envelope"]
+    assert env == done["envelope"] and verify_l4_envelope_sha256(env)
+    assert env["rail_seats_mm"] == [-4600., 4400.] and not done["requires_human_confirmation"]
+    assert env["pdf_source"]["page_index"] == 1 and env["pdf_source"]["human_confirmed"] is True
+    assert facade.analyze_envelope(envelope=env)["envelope"] == env
+    env["pdf_source"]["human_confirmed"] = False
+    from IntelligentDesignEngine.deep_span.l4_dxf.envelope_adapter import _canonical_sha256
+    del env["envelope_sha256"]
+    env["envelope_sha256"] = _canonical_sha256(env)
+    assert verify_l4_envelope_sha256(env)
+    with pytest.raises(ValueError, match="confirmation"):
+        facade.design_universal(envelope=env)

@@ -59,7 +59,7 @@ public static class AppPaths
         var full = Path.GetFullPath(path);
         if (Path.GetPathRoot(full) == full) return false;
         if (!full.StartsWith(@"E:\", StringComparison.OrdinalIgnoreCase) &&
-            (Directory.Exists(@"E:\") || full.StartsWith(@"C:\", StringComparison.OrdinalIgnoreCase) ||
+            (Directory.Exists(@"E:\") || full.StartsWith(Path.GetPathRoot(Environment.SystemDirectory)!, StringComparison.OrdinalIgnoreCase) ||
              !full.StartsWith(Path.TrimEndingDirectorySeparator(RepositoryRoot ?? BaseDirectory) + Path.DirectorySeparatorChar,
                  StringComparison.OrdinalIgnoreCase))) return false;
         // A junction on E: may point to the system disk, a disconnected archive or the master model.

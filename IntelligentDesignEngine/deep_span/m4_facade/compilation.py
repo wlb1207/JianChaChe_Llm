@@ -128,7 +128,7 @@ def _k_toe_gussets(spec, layout, parts):
     return shop.parts
 
 
-def _prepare(spec, section):
+def _prepare(spec, section, *, elbow_pitch_mm=None):
     h = dsl.h
 
     # Use the measured rail grid for partitioning as well as for the final supports.
@@ -138,7 +138,18 @@ def _prepare(spec, section):
             raise ValueError("inconsistent support gauge")
         return np.array(positions)
 
-    local_layout = h.bind(h.layout, np=SimpleNamespace(linspace=grid))
+    def elbow_bay(layout, side, access, floor, datum=h.FLOOR):
+        # Select a different permitted flight within the *original* bounds.
+        # The fixed flange, tower, supported approach, body sweep and level
+        # checks still run in the stock R1 constructor for both sides.
+        if not access.pitch_min <= elbow_pitch_mm <= access.pitch_max:
+            raise ValueError("elbow bay pitch outside locked access limits")
+        return h.ae.stair_to_flange(layout, side, replace(access, pitch_max=elbow_pitch_mm), floor, datum)
+
+    layout_bindings = {"np": SimpleNamespace(linspace=grid, diff=np.diff)}
+    if elbow_pitch_mm is not None:
+        layout_bindings["stair_to_flange"] = elbow_bay
+    local_layout = h.bind(h.layout, **layout_bindings)
     headroom = SimpleNamespace(layout=local_layout, FLOOR=h.FLOOR,
                                ae=SimpleNamespace(inferred_section=lambda _: section, underside=h.ae.underside))
     surveyed_layout = h.bind(dsl.layout, h=headroom)
@@ -152,7 +163,9 @@ def _prepare(spec, section):
 
     def fabricate(graph):
         measured, shop = fabricate_stock(graph)
-        plates = _k_toe_gussets(graph, measured, shop["parts"])
+        # R1 ends are cut to both chord faces. The former lap plate would
+        # duplicate a direct joint and is explicitly obsolete in the R1 audit.
+        plates = [] if measured.get("ssot") else _k_toe_gussets(graph, measured, shop["parts"])
         if plates:
             shop["parts"].extend(plates)
             shop["toe_gussets"] = [p["id"] for p in plates]
@@ -166,6 +179,8 @@ def _prepare(spec, section):
 
 
 def compile_scheme(facade, req, env, recipe):
+    from .rewrites import grammar_actions
+    actions = grammar_actions(recipe)
     section, profile, obstacles, seats, lo, hi, origin = _survey(env)
     # Keep caller names out of internal IDs, path components and historical family lookup.
     name = "L4_" + env["envelope_sha256"][:16]
@@ -177,7 +192,11 @@ def compile_scheme(facade, req, env, recipe):
     rails = dsl.Rails(seats, recipe["spring_kn_mm"], recipe["settlement_mm"])
     base = dsl.StructuralGraph(name, bridge, rails, req.operating_load_kn or req.rated_kn, req.rated_kn)
     spec = custom_envelope.base_level3_spec(envelope, base)
-    verdict = facade.assess_cad_support_domain(descriptor(req))
+    tags = descriptor(req)
+    if "actions" in recipe:
+        tags.update({k: recipe[k] for k in ("framing_mode", "portal_stays", "web_topology", "material_zones")})
+        tags.pop("brace_topology")
+    verdict = facade.assess_cad_support_domain(tags)
     if not verdict.supported_by_sw_compiler:
         raise ValueError(verdict.reason)
     spec = replace(spec, bridge=bridge, rails=rails, framing_mode=verdict.framing_mode,
@@ -195,11 +214,13 @@ def compile_scheme(facade, req, env, recipe):
         custom = replace(dsl.REG["Q460C"], haz_factor=.9) if grade == "HS460-study" else None
         spec, _ = dsl.rewrite_zone_material_and_joints(spec, zone, grade, custom)
     grammar = generative_grammar.GenerativeGraphGrammar(spec, envelope=envelope)
-    spec = grammar.generate(("depth_" + str(recipe["depth_mm"]),))
+    spec = grammar.generate(actions)
+    if spec.rails != rails or not spec.interface_lock or spec.bridge != bridge:
+        raise ValueError("rewrite changed a locked support, interface or envelope")
     verdict = facade.assess_cad_support_domain(spec)
     if not verdict.supported_by_sw_compiler:
         raise ValueError(verdict.reason)
-    data = _prepare(spec, section)
+    data = _prepare(spec, section, elbow_pitch_mm=recipe.get("elbow_pitch_mm"))
     return spec, data, verdict.to_dict(), origin
 
 

@@ -1,12 +1,12 @@
 {
-  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_6a20ac1b7dd4\\M1_L3_FISHBELLY_35_4M.step",
-  "physics_sha256": "7e1d17e01d38c654d9f48119a715f2d86189158b628c5d5a9ec076c17b6301c8",
+  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_a95d9ef22a1a\\M1_L3_FISHBELLY_35_4M.step",
+  "physics_sha256": "45f6388b0541ef2f4603580665166f79d57df9e3ef6248770c54c71bcaaced4f",
   "occt": {
     "barrier_mm": 400.0,
     "bridge_mm3": 0.0,
     "clearance_mm": 260.0,
-    "common_tests": 744,
-    "cut_sha256": "4acf4141bc69e333c1284214a12935bf0a70e5059c2379831c874028b9405868",
+    "common_tests": 760,
+    "cut_sha256": "ed6e752b59dd44b8db7e1c0e371fcf6297f02ddb02e655894ac5e8a885868fdc",
     "engineering_release": false,
     "external": [],
     "groups": [
@@ -59,8 +59,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "06_Guardrails_and_Kickplates",
-        "solids": 332,
-        "xcaf_bodies": 332,
+        "solids": 204,
+        "xcaf_bodies": 204,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -68,8 +68,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "07_End_Towers_and_Ladders",
-        "solids": 621,
-        "xcaf_bodies": 621,
+        "solids": 617,
+        "xcaf_bodies": 617,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -86,8 +86,8 @@
         "color": "#C2CDD8",
         "engineering_release": false,
         "name": "09_Joint_Gussets_and_Stays",
-        "solids": 446,
-        "xcaf_bodies": 446,
+        "solids": 450,
+        "xcaf_bodies": 450,
         "xcaf_color": "#C2CDD8",
         "xcaf_visible": true
       },
@@ -113,9 +113,11 @@
     "including_bogie_mm": 57.0,
     "internal": [],
     "internal_mm3": 0.0,
-    "parts_sha256": "6a20ac1b7dd47f77e3aa59912938091d981ea51268ed0b9498359159823c9e08",
-    "solids": 2839,
-    "step_sha256": "0cdb9933aeecf5b8013bc2851ed39cc58c027ab19cdaf626abc75fbb8a1ce31b",
+    "parts_sha256": "a95d9ef22a1ac529365e327a7ab22049c388a878a9395fa53501994d9a262ac6",
+    "reference_pairs": [],
+    "reference_reference_mm3": 0.0,
+    "solids": 2711,
+    "step_sha256": "577140a90aa07ca6a8bb6e4c9ab064105aa101df6682d135d9d9fc35722f7c06",
     "xcaf": {
       "engineering_release": false,
       "free_roots": 1,
@@ -125,7 +127,7 @@
     }
   },
   "sizes": [
-    2824
+    2696
   ],
   "isolated": [],
   "route_hits": [],

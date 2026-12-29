@@ -16,7 +16,7 @@ from . import clash_guard
 CHORDS = {"root chord","mid chord","outer chord"}
 PRIMARY = CHORDS | {"vertical web","gravity diagonal","lower tie","bottom X","sway X","portal stay"}
 OBSOLETE = {"brace anchor","diagonal gusset","portal stay root collar","portal stay header collar",
-            "matched flange"}
+            "matched flange","waist bracket","landing bracket"}
 
 
 def validate_rigid_links(g):
@@ -84,10 +84,8 @@ _TUBE_SEATS = {
     "ring tie":{"tower post"}, "tier diagonal":{"tower post"},
     "ring rail":{"tower post"}, "base tie":{"base sill","sill end cap"},
     "landing bearer":{"base sill"}, "landing return":{"tower post"},
-    "landing bracket":{"tower post","landing rail"},
     "landing rail":{"waist rail","landing return","bolted splice flange"},
     "waist rail":{"waist rail","landing rail"},
-    "waist bracket":{"waist rail","vertical web"},
     "floor joist":{"vertical web","alloy adapter"},
     "deck stringer":{"deck stringer","P17 stringer"},
     "P17 stringer":{"deck stringer","base tie","P17 stringer"},
@@ -106,7 +104,8 @@ _TUBE_SEATS = {
 # rather than two annular ends. All required interfaces are measured.
 _PATCH_SEATS = {
     "bolted splice flange":[{"bolted splice flange"},CHORDS|{"tower post","sill end shoe"}],
-    "flange rib":[{"bolted splice flange"},CHORDS|{"tower post","sill end shoe"}],
+    "flange rib":[{"bolted splice flange"},CHORDS],
+    "tower backing diaphragm":[{"tower post","sill end shoe"}],
     "crossing splice plate":[{"gravity diagonal","bottom X","sway X"}],
     "portal base plate":[{"portal leg"},{"root chord","flange doubler"}],
     "knee":[{"portal leg"},{"compact header"}], "header rib":[{"compact header"}],
@@ -120,6 +119,12 @@ _PATCH_SEATS = {
     "retaining hook":[{"side cheek cross plate","truck cheek"}],
     "guide clevis":[{"truck cheek"},{"guide pin"}],
     "guide roller":[{"guide pin"}],"guide pin":[{"guide clevis"},{"guide roller"}],
+    "boarding flap":[{"flap hinge knuckle"},{"flap chain lug"}],
+    "flap hinge pin":[{"flap hinge knuckle"},{"fixed hinge knuckle"}],
+    "fixed hinge knuckle":[{"flap hinge pin"},{"P16 grate end"}],
+    "flap hinge knuckle":[{"flap hinge pin"},{"boarding flap"}],
+    "flap chain lug":[{"boarding flap"},{"boarding chain"}],
+    "post chain lug":[{"P16 post"},{"boarding chain"}],
     "gate pin":[{"spring hinge"},{"gate bearing lug"}],
     "gate bearing lug":[{"gate pin"},{"hatch guard"}],
     "gate latch":[{"hatch guard"}],"hinge leaf":[{"hatch safety bar"},{"spring hinge"}],
@@ -142,6 +147,7 @@ _PATCH_SEATS = {
     "checker":[{"checker rib"}],"aluminum checker":[{"alloy adapter"}],
     "steel landing":[{"isolation"},{"grating bearer","deck stringer"}],
     "toe cleat":[{"edge stringer"},{"toe board"}],
+    "landing toe return":[{"landing toe"},{"toe board"},{"landing grate end"}],
     "landing toe":[{"landing grate edge","landing grate cross","landing grate end"}],
     "P16 toe":[{"P16 grate edge","P16 grate cross","P16 grate end"}],
 }
@@ -317,7 +323,8 @@ def _patch_intersection(left,right):
 
 # These pairs must be coaxial and seated over the full depth. Touching the
 # edge of a bearing, nut or bush does not establish a journal fit.
-_FITTED = {"machined wheel":"axle","wheel flange":"axle","bearing block":"axle",
+_FITTED = {"flap hinge knuckle":"flap hinge pin","fixed hinge knuckle":"flap hinge pin",
+           "machined wheel":"axle","wheel flange":"axle","bearing block":"axle",
            "guide roller":"guide pin","gate bearing lug":"gate pin","spring hinge":"gate pin",
            "bolt head":"M20 shank","hex nut":"M20 shank"}
 
@@ -397,12 +404,14 @@ class _Contacts:
             best = np.minimum(best,_distance_to_surface(points,self.rows[j],self.geometry(j),n))
         self.measure(i,"end "+str(end),best.max())
 
-    def patch(self,i,kinds):
+    def patch(self,i,kinds,link_index=None):
         points = self.samples(i)
         gap = math.inf
         sleeve = self.rows[i]
         for j in self.nearby(i,points,kinds):
             other = self.rows[j]
+            if link_index is not None and other.get("link_index")!=link_index:
+                continue
             if _FITTED.get(sleeve["kind"])==other["kind"]:
                 gap = min(gap,_journal_gap(other,sleeve))
                 continue
@@ -435,7 +444,7 @@ class _Contacts:
             _,top,Z = polygon.max(0)
             require(top-y>=190.-1e-6 and Z-z>=4.-1e-6, "insufficient kick plate")
             corners = np.array([[x,h,u] for u in (z,Z) for h in (y+40.,y+190.)])
-            self.cap(i,end,corners,n,{"toe board","landing toe"})
+            self.cap(i,end,corners,n,{"toe board","landing toe return"})
 
     def gate(self,i,end,points,n):
         # The left gate is shown open for access. Check the real barrel end
@@ -458,6 +467,36 @@ class _Contacts:
                         self.gate(i,end,points,face[1])
                     else:
                         self.cap(i,end,points,face[1],_TUBE_SEATS[kind])
+                if kind=="vertical web":
+                    # The two continuous waist rails must BOTH bear against
+                    # this post. A single contact anywhere on each rail is
+                    # insufficient after removing the stand-offs.
+                    near = self.nearby(i,self.samples(i),{"waist rail"})
+                    require(len(near)==2,"missing waist rail at post "+p["id"])
+                    for j in near:
+                        gap = _patch_intersection(self.geometry(i),self.geometry(j))
+                        self.measure(i,"waist bearing "+self.rows[j]["id"],gap)
+                if kind=="waist rail":
+                    self.patch(i,{"vertical web"})
+                if kind=="landing rail" and p["section"]=="RHS 30x30x3":
+                    self.patch(i,{"tower post"})
+            elif kind=="flange rib":
+                # A point touch will pass a patch test even with an incorrect
+                # slope. Check both PL10 seats over their full lengths.
+                for index,targets in ((2,{"bolted splice flange"}),(3,CHORDS)):
+                    face = self.geometry(i)[index]
+                    self.cap(i,index,_samples(face),face[1],targets)
+            elif kind=="tower backing diaphragm":
+                for index,face in enumerate(self.geometry(i)):
+                    if abs(face[1][1])<1.e-8:
+                        self.cap(i,index,_samples(face),face[1],{"tower post","sill end shoe"})
+            elif kind=="boarding chain":
+                for direction in (-1,1):
+                    index = p["link_index"]+direction
+                    if index<0 or index>=p["link_count"]:
+                        self.patch(i,{"flap chain lug" if index<0 else "post chain lug"})
+                    else:
+                        self.patch(i,{"boarding chain"},link_index=index)
             elif kind=="toe board":
                 self.skirt(i)
             elif kind=="ladder rung":
@@ -501,6 +540,9 @@ def audit_end_contacts(parts):
     covered = {entry[0] for entry in measured}
     require(len(covered)==len(rows),"incomplete physical joint inventory")
     return dict(max_end_gap_mm=max(r[-1] for r in measured),end_checks=len(measured),
+                waist_post_seats=sum(r[2].startswith("waist bearing ") for r in measured),
+                rib_seats=sum(r[1]=="flange rib" for r in measured),
+                diaphragm_seats=sum(r[1]=="tower backing diaphragm" for r in measured),
                 checked_parts=len(covered),contact_coverage_pct=100.,engineering_release=False)
 
 def _center(p):
@@ -535,6 +577,15 @@ def audit_crowding_and_artifacts(parts):
     micro = [p for p in rows if p["kind"]=="outer chord" and abs(p["shape"][2][1])<1e-6]
     require(not micro, "horizontal landing micro-box")
     require(not junk, "obsolete connection "+junk[0]["kind"] if junk else "")
+    waist = [p for p in rows if p["kind"]=="waist rail" or
+             (p["kind"]=="landing rail" and p["section"]=="RHS 30x30x3")]
+    require(waist and all(np.allclose(np.sort(abs(np.asarray(clash_guard._aabb_bounds(p))[:,2])),
+                                    [580.,610.],rtol=0,atol=1.e-6) for p in waist),
+            "waist rail outside post bearing")
+    sides = [p for p in rows if p["kind"]=="landing toe" and p["shape"][2][2]==4.]
+    require(len(sides)==4 and counts["landing toe return"]==4 and all(np.allclose(
+            np.sort(abs(np.asarray(clash_guard._aabb_bounds(p))[:,2])),[606.,610.],rtol=0,atol=1.e-6)
+            for p in sides), "unprotected landing perimeter")
     min_brace = min((np.linalg.norm(p["shape"][2]) for p in rows
                      if p["kind"] in ("bottom X","sway X","gravity diagonal")),default=math.inf)
     require(min_brace>=350., "scrap brace")
@@ -559,7 +610,10 @@ def audit_crowding_and_artifacts(parts):
         z = np.vstack(prism_caps(p))[:,2]
         protrusion = max(protrusion,float(np.max(abs(z-_center(ref)[2]))-half))
     require(protrusion<1e-6, "out-of-plane X bracing")
-    return dict(min_vertical_web_spacing_mm=float(min(webs)),min_post_spacing_mm=float(min(posts)),
+    return dict(waist_brackets=counts["waist bracket"],landing_brackets=counts["landing bracket"],
+                waist_clear_width_mm=2*min(abs(_center(p)[2])-15. for p in waist),
+                landing_toe_returns=counts["landing toe return"],
+                min_vertical_web_spacing_mm=float(min(webs)),min_post_spacing_mm=float(min(posts)),
                 min_brace_mm=float(min_brace),floating_gusset_count=counts["diagonal gusset"],
                 brace_anchor_count=counts["brace anchor"],extra_landing_microbox_count=len(micro),
                 empty_subfloor_tower_cage_mm=round(cage,7),x_brace_z_protrusion_mm=round(protrusion,7),
@@ -766,12 +820,43 @@ def audit_flanges(parts):
             require(abs(head[1][0]-x+t)<1.e-6 and abs(nut[0][0]-x-t)<1.e-6
                     and shank[0][0]<=head[0][0] and shank[1][0]>=nut[1][0],
                     "unseated bolt assembly")
-    ribs = Counter(p["flange_id"] for p in rows if p["kind"]=="flange rib" and
-                   abs(np.linalg.norm(p["shape"][2])-10.)<1e-6)
-    require(all(ribs[p["id"]]==2 for pair in groups.values() for p in pair),"missing PL10 rib")
+    reinforcement = defaultdict(list)
+    for p in rows:
+        if p["kind"] in ("flange rib","tower backing diaphragm"):
+            reinforcement[p["flange_id"]].append(p)
+    clearances = []
+    for (x,y,z),pair in groups.items():
+        for plate in pair:
+            members = reinforcement[plate["id"]]
+            require(len(members)==2, "missing PL10 reinforcement")
+            sign = plate["flange_side"]
+            out = x+sign*plate["thickness_mm"]
+            if plate["structural_zone"]=="end_tower":
+                wall = members[0].get("backing_wall_mm",0.)
+                require(0.<wall<40., "invalid post wall")
+                for p,dy in zip(sorted(members,key=lambda r:_center(r)[1]),(-60.,60.)):
+                    require(p["kind"]=="tower backing diaphragm" and
+                            np.allclose(_center(p),[out+sign*40.,y+dy,z],rtol=0,atol=1.e-5) and
+                            np.allclose(p["shape"][2],[80.-2*wall,10.,80.-2*wall],rtol=0,atol=1.e-6),
+                            "tower backing outside column")
+            else:
+                require({p.get("chord_face") for p in members}=={-1,1},"missing chord skin")
+                for p in members:
+                    root,tip,heel = np.asarray(p["shape"][1],float)
+                    require(p["kind"]=="flange rib" and np.allclose(p["shape"][2],[0,0,10])
+                            and max(abs(root[0]-out),abs(heel[0]-out),abs(root[2]+5.-z))<1.e-5
+                            and sign*(tip[0]-out)>0 and (heel[1]-root[1])*p["chord_face"]>0,
+                            "skewed PL10 rib")
+                    # Minimum gap to a 50 mm diameter wrench envelope. The
+                    # entire gusset lies in the centre 10 mm strip.
+                    for _,_,bz,_,_ in plate["bores"]:
+                        clearances.append(abs(bz-z)-5.-25.)
+    require(clearances and min(clearances)>=0., "M20 wrench clearance")
     longest = max(p["length_mm"] for p in rows)
     require(longest<=12500.+1.e-6,"oversize transport member")
     return dict(joints=len(groups),flanges=2*len(groups),m20=len(bolts),
+                minimum_rib_to_wrench_gap_mm=min(clearances),
+                tower_backing_count=sum(p["kind"]=="tower backing diaphragm" for p in rows),
                 max_part_length_mm=longest,engineering_release=False)
 
 
@@ -803,6 +888,36 @@ def audit_transport(parts,layout):
                 splits=segments,engineering_release=False)
 
 
+def audit_stays(spec,layout,rows):
+    """Check independent legs, paired feet, planar axes and the mirror about Z=0."""
+    stays=[p for p in rows if p["kind"]=="portal stay"]
+    pairs = 0
+    transverse = spec.portal_stays in ("transverse_x","spatial_xz")
+    longitudinal = spec.portal_stays in ("longitudinal_z","spatial_xz")
+    for rail in layout["rails"]:
+        for z in (-650.,650.):
+            feet,braces = [],[]
+            for part in stays:
+                a,b = np.asarray(part["fea_axis"],float)
+                if abs(b[0]-rail)>1.e-7 or abs(a[2]-z)>1.e-7:
+                    continue
+                if part["portal_stay_mode"]=="transverse_x":
+                    require(abs(b[2]-z)<1.e-7,"skewed A frame")
+                    feet.append((a[0]-rail,a[1],b[1]))
+                elif part["portal_stay_mode"]=="longitudinal_z":
+                    require(abs(a[0]-rail)<1.e-7 and b[2]==math.copysign(940.,z),"skewed Z stay")
+                    braces.append(part)
+            require(len(feet)==2*transverse and len(braces)==int(longitudinal),"missing portal stay")
+            if feet:
+                left,right=sorted(feet)
+                require(left[0]<0<right[0] and abs(left[0]+right[0])<1.e-6 and
+                        np.allclose(left[1:],right[1:],atol=1.e-6,rtol=0),"unbalanced A frame")
+                pairs+=1
+    z_count = 2*len(layout["rails"])*int(longitudinal)
+    require(len(stays)==pairs*2+z_count,"unmatched stays")
+    return dict(a_frames=pairs,transverse_x=2*pairs,longitudinal_z=z_count,engineering_release=False)
+
+
 def audit_vehicle(spec,data):
     layout,shop,_,g,signature = data
     parts = shop["parts"]
@@ -812,6 +927,7 @@ def audit_vehicle(spec,data):
     return dict(vehicle=spec.name,physics_sha256=signature,engineering_release=False,
                 total_parts=len(stock),unique_parts=len({_stock_signature(p) for p in stock}),
                 ends=audit_end_contacts(parts),artifacts=audit_crowding_and_artifacts(parts),
+                stays=audit_stays(spec,layout,stock),
                 flanges=audit_flanges(parts),transport=audit_transport(parts,layout),
                 access=audit_access(spec,layout,parts),
                 mapping=audit_fea_mapping(spec,g,parts),clash=audit_clash_fast(parts))

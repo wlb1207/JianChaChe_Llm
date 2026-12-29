@@ -78,7 +78,7 @@ public static class AnsysInstallationDetector
             return !string.IsNullOrEmpty(validConfiguredSolver) ? fromReg with { SolverPath = validConfiguredSolver } : fromReg;
         }
 
-        // Tier 3: Fixed drives standard directories (C:\..H:\)
+        // Tier 3: Standard directories on fixed drives.
         var fromDisk = DetectFromFixedDrives();
         if (fromDisk is not null)
         {

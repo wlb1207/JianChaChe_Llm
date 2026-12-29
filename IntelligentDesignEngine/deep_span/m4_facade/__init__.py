@@ -39,6 +39,7 @@ from .contracts import (
     verify_response_seal,
 )
 from .facade import UnifiedChiefFacade
+from .search import IterativeDesignSearchEngine
 from .unified_facade import (
     DEFAULT_SW_WORKSPACE_ROOT,
     DEFAULT_T1_EVIDENCE_PATH,
@@ -74,6 +75,7 @@ __all__ = [
     "UNIVERSAL_AXES",
     "check_support_reactions",
     "UnifiedChiefFacade",
+    "IterativeDesignSearchEngine",
     "canonical_bytes",
     "canonical_json",
     "canonical_sha256",

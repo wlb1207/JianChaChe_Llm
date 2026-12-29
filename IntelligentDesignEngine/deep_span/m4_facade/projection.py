@@ -47,12 +47,15 @@ def dimension_datums(bundle, ir):
     lengths = bundle.segment_lengths_mm
     chords = [m for m in bundle.members if "chord" in m.kind]
     ends = [pt[0] for m in chords for pt in (m.start_mm, m.end_mm)]
-    edges = [min(ends), *stations, max(ends)]
+    # In a mitred assembly the actual tube ends and analysis joint stations
+    # need not coincide. Use the independently recompiled DFM node datums.
+    left, right = bundle.odd_summary.get("dfm_truss_x_mm", (min(ends), max(ends)))
+    edges = [left, *stations, right]
     if len(edges) != len(lengths) + 1 or any(
         not math.isclose(b - a, length, abs_tol=0.05)
         for a, b, length in zip(edges, edges[1:], lengths)
     ):
-        raise ValueError("DFM stationing disagrees with the main chord limits")
+        raise ValueError("DFM stationing disagrees with the truss node limits")
     floor = min((i.world_bounds_mm[1][1] for i in ir.instances if i.kind == "checker"), default=None)
     return (min(xs), max(xs)), edges, floor
 

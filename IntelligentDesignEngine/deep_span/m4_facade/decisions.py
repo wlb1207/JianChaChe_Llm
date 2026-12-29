@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import fields
 import json
+import re
 from pathlib import Path
 from typing import Mapping
 
@@ -91,16 +92,85 @@ def _carry(previous, fresh):
                 extra_obstacles=[o for o in obstacles if o not in fresh.temporary_obstacles])
 
 
-def decide(text, baseline, candidates, weights=None, explicit_weights=None, *, previous=None):
+def _material_scope(text):
+    """Give the shared compiler canonical zone names for bilingual grade edits."""
+    from ..l4_steering.compiler import _detect_material_in_clause
+    clauses = re.split(r"([,，。；;])", text)
+    for i, clause in enumerate(clauses):
+        if not (_detect_material_in_clause(clause.lower()) or re.search(
+                r"材质|材料|钢材|\bmaterial\b|\bgrade\b", clause, re.I)):
+            continue
+        for zone, pattern in (
+            ("root_truss", r"根部(?:主桁|桁架|弦杆)?|\broot[ -]truss\b"),
+            ("mid_truss", r"跨中(?:主桁|桁架|弦杆)?|\bmid[ -]truss\b"),
+            ("outer_truss", r"外侧主桁|外段主桁|\bouter[ -]truss\b"),
+        ):
+            clause = re.sub(pattern, " " + zone + " ", clause, flags=re.I)
+        clauses[i] = clause
+    return "".join(clauses).strip()
+
+
+def _scope_grade_locks(text):
+    """Lock a requested grade via its substitution constraint, not the old section."""
+    clauses = re.split(r"([,，。；;])", text)
+    for i, clause in enumerate(clauses):
+        if (re.search(r"材料|材质|钢材|\bmaterial\b|\bgrade\b", clause, re.I)
+                and not re.search(r"截面|登车|接口|轮距|外形|拓扑|解锁|取消|\b(section|interface|unlock|topology)\b",
+                                  clause, re.I)):
+            clauses[i] = re.sub(r"锁定|固定|保持|\block\b|\bfix\b", "指定", clause, flags=re.I)
+    return "".join(clauses)
+
+
+def _extra_entries(text, baseline, material_zones, blacklisted_sections):
+    from ..l4_steering import (CatalogBlacklistEntry, M1_CANONICAL_ZONES,
+                               map_steering_zones_to_m1_zones)
+    from ..l4_steering.compiler import _detect_material_in_clause, _matches_zone_keywords
+    if not isinstance(blacklisted_sections, (list, tuple)):
+        raise ValueError("blacklisted_sections must be a list")
+    entries = []
+    for code in blacklisted_sections:
+        if not isinstance(code, str) or not re.fullmatch(r"(?i)(RHS|SHS|BOX)_\d+(?:[x×]\d+){0,2}", code):
+            raise ValueError("invalid section code")
+        entries.append(CatalogBlacklistEntry("section", code, reason="explicit_ban"))
+    if material_zones is not None and not isinstance(material_zones, Mapping):
+        raise ValueError("material_zones must be an object")
+    materials = map_steering_zones_to_m1_zones(material_zones or {}, strict=True)
+    for clause in re.split(r"[,，。；;]", text.lower()):
+        if not (re.search(r"锁定|固定|保持|\block\b|\bfix\b", clause)
+                and re.search(r"材质|材料|钢材|material|grade", clause)
+                and not re.search(r"解锁|取消|unlock", clause)):
+            continue
+        grade = _detect_material_in_clause(clause)
+        targets = map_steering_zones_to_m1_zones(_matches_zone_keywords(clause)) or M1_CANONICAL_ZONES
+        for zone in targets:
+            value = grade or baseline.get("material_zones", {}).get(zone)
+            if value:
+                materials.setdefault(zone, value)
+    for zone, grade in materials.items():
+        if not isinstance(grade, str) or not grade.strip():
+            raise ValueError("Material grade must be a non-empty identifier")
+        entries.append(CatalogBlacklistEntry(
+            "material", "NON_" + grade, affected_zones=(zone,), preferred_substitutes=(grade,),
+            reason="material_substitution", source_quote="material_zones"))
+    return entries
+
+
+def decide(text, baseline, candidates, weights=None, explicit_weights=None, *, previous=None,
+           material_zones=None, blacklisted_sections=()):
     from ..l4_steering import compile_steering_instruction, apply_steering_to_candidates
     require_research_only([baseline, candidates])
-    text = neutral_copy(text)
+    text = _material_scope(neutral_copy(text))
+    extra = _extra_entries(text, baseline, material_zones, blacklisted_sections)
+    if any(e.target_kind == "material" for e in extra):
+        text = _scope_grade_locks(text)
     contract = compile_steering_instruction(
         text, baseline_design=baseline, baseline_weights=steering_weights(weights),
+        extra_blacklist=extra,
         explicit_weights=steering_weights(explicit_weights) if explicit_weights is not None else None)
     if previous is not None:
         carry = _carry(previous, contract)
         if any(carry.values()):
+            carry["extra_blacklist"].extend(extra)
             # The current weights already reflect prior preference boosts.
             contract = compile_steering_instruction(
                 text, baseline_design=baseline, baseline_weights=steering_weights(weights),

@@ -110,8 +110,20 @@ def build_contract(req: UniversalDesignRequest) -> dict:
         env = dict(req.envelope)
         if not dxf.verify_l4_envelope_sha256(env) or env.get("engineering_release") is not False:
             raise ValueError("invalid L4-ENVELOPE-1 seal")
+        if env.get("requires_human_confirmation") or "pdf_source" in env:
+            from ..l4_dxf.envelope_adapter import _canonical_sha256
+            source = env.get("pdf_source")
+            geometry = {k: env[k] for k in ("polyline", "obstacles", "rail_seats_mm")}
+            if (env.get("requires_human_confirmation") or not isinstance(source, Mapping)
+                    or source.get("human_confirmed") is not True
+                    or source.get("parse_mode") not in (dxf.VECTOR_EXTRACTED, dxf.PARTIAL_VECTOR_NEEDS_REVIEW)
+                    or source.get("reviewed_geometry_sha256") != _canonical_sha256(geometry)):
+                raise ValueError("PDF geometry requires human confirmation")
         if (env["span_m"], env["rails"], env["interface_lock"]) != (req.span_m, req.rail_count, True):
             raise ValueError("requested span, rail count or lock conflicts with the sealed envelope")
+        if req.soffit_clearance_mm is not None and "soffit_clearance_mm" in env:
+            if abs(float(env["soffit_clearance_mm"]) - req.soffit_clearance_mm) > 1e-6:
+                raise ValueError("requested soffit_clearance_mm conflicts with the sealed envelope")
         # Re-validate polygons and marker clearance. A caller cannot bypass geometry by recomputing a hash.
         source = _parse_polygons(env["polyline"], env["obstacles"])
         rebuilt = dxf.build_dxf_envelope(replace(source, rail_markers_x_mm=tuple(env["rail_seats_mm"])),
@@ -137,6 +149,11 @@ def build_contract(req: UniversalDesignRequest) -> dict:
         parsed = replace(parsed, rail_markers_x_mm=tuple(sorted(req.rail_seats_mm)))
     derived = dxf.build_dxf_envelope(parsed, name=req.name, span_m=req.span_m, rails=req.rail_count)
     env = _avoid_recesses(parsed, derived, req).to_l4_envelope_dict()
+    if req.soffit_clearance_mm is not None:
+        from ..l4_dxf.envelope_adapter import _canonical_sha256
+        env["soffit_clearance_mm"] = req.soffit_clearance_mm
+        env.pop("envelope_sha256", None)
+        env["envelope_sha256"] = _canonical_sha256(env)
     if not dxf.verify_l4_envelope_sha256(env):
         raise ValueError("envelope serialization mismatch")
     return _to_plain(env)

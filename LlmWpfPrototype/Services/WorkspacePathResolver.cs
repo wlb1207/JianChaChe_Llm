@@ -123,7 +123,7 @@ public static class WorkspacePathResolver
         // scan up to 2 child levels beneath each non-root ancestor directory (fast, bounded, zero hardcoded paths).
         foreach (var ancestor in ancestorDirs)
         {
-            if (ancestor.Parent is null) continue; // skip bare drive roots like C:\ or E:\
+            if (ancestor.Parent is null) continue; // Skip bare drive roots.
             var siblingHit = TryMatchInBoundedChildren(ancestor.FullName, relCandidates, assemblyFileName, maxDepth: 2);
             if (siblingHit is not null)
             {

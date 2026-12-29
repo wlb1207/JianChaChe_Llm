@@ -143,15 +143,23 @@ def test_post_pipeline_isolation_no_m2_core_m3_blind_or_win32com_client(
 ) -> None:
     """Even after full offline pipeline execution, m2_core, m3_blind, and win32com.client stay unloaded."""
     assert default_balanced_response.engineering_release is False
-    assert not any(
-        m == "IntelligentDesignEngine.deep_span.m2_core" or ".m2_core." in m or m.endswith(".m2_core")
-        for m in sys.modules
-    )
-    assert not any(
-        m == "IntelligentDesignEngine.deep_span.m3_blind" or ".m3_blind." in m or m.endswith(".m3_blind")
-        for m in sys.modules
-    )
-    assert "win32com.client" not in sys.modules
+    # Collection of the benchmark suite already imports M2. Inspect the full
+    # pipeline in a clean interpreter, independently of suite collection order.
+    code = """
+import json, sys
+from IntelligentDesignEngine.deep_span.m4_facade import FacadeDesignRequest, UnifiedChiefFacade
+response = UnifiedChiefFacade().run_offline_pipeline(
+    FacadeDesignRequest(prompt="单箱梁检查车设计，兼顾结构性能、宽频抗振与通行净空，按工程默认稳健方案择优。"),
+    run_mock_readback=True)
+forbidden = {"m2_core", "m3_blind", "cadquery", "OCP"}
+print(json.dumps([response.engineering_release, [
+    m for m in sys.modules
+    if forbidden.intersection(m.split(".")) or m == "win32com.client" or m.startswith("win32com.client.")
+]]))
+"""
+    proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", code], cwd=str(REPO_ROOT),
+                          capture_output=True, check=True, timeout=60)
+    assert json.loads(proc.stdout) == [False, []]
 
 
 def test_allow_live_solvers_blocked_in_offline_pipeline(facade: UnifiedChiefFacade) -> None:
@@ -972,6 +980,18 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     design = _cli("design-universal", dict(envelope=env, weights=weights, surrogate_events_path=str(src)))
     assert verify_response_seal(design) and design["decision_status"] == "READY"
     assert design["envelope"] == env and len(design["candidates"]) >= 3
+    assert design["search_budget"] == 12 and not design["auto_redesigned_on_steer"]
+    assert 4 < design["search_used"] == len(design["search_rounds"]) <= 12
+    assert any(r["operator_applied"] == "elbow_bay_dfm" for r in design["search_rounds"])
+    assert design["evolution_events"] and design["evolution_badge"] in ("CALIBRATING", "EVOLVED_IN_DOMAIN")
+    events = design["evolution_events"]
+    assert facade.evolution_panel(evolution_events=events)["sealed_event_count"] == len(events)
+    for e in events:
+        assert e["error_scope"] == "heldout_probe_mae"
+        assert e["sigma_before"] > 0 and e["sigma_after"] > 0
+        assert e["mae_before"] >= 0 and e["mae_after"] >= 0
+        if e["badge"] == "EVOLVED_IN_DOMAIN":
+            assert e["sigma_after"] < e["sigma_before"] and e["mae_after"] < e["mae_before"]
     assert design["cad_support_domain"]["supported_by_sw_compiler"]
     assert design["selected"]["dfm_audit"]["passed"] and all(design["selected"]["hard_gates"].values())
     assert design["surrogate_screen"]["model"] == "ModalSpacePIGP"
@@ -997,6 +1017,15 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     revised, card = steered["design"], steered["steering_diff_card"]
     assert verify_response_seal(revised) and revised["selected_design_id"] != design["selected_design_id"]
     assert card["baseline_design_id"] == design["selected_design_id"] and card["decision_status"] == "READY"
+    assert steered["auto_redesigned_on_steer"] and revised["auto_redesigned_on_steer"]
+    assert len(revised["candidates"]) > len(design["candidates"])
+    assert revised["physics_sha256"] not in {c["physics_sha256"] for c in design["candidates"]}
+    assert revised["evolution_events"][:len(events)] == events
+    assert revised["screening_history"][:len(design["screening_history"])] == design["screening_history"]
+    assert revised["dual_assembly_paths"]["pure_sldasm"].endswith(".SLDASM")
+    assert revised["dual_assembly_paths"]["bridge_scene_sldasm"].endswith("_BridgeScene.SLDASM")
+    assert revised["dual_assembly_paths"]["inspection_html"].endswith(".html")
+    assert revised["dual_assembly_paths"]["planned_only"] and revised["dual_assembly_paths"]["bom_excluded_ref"]
     assert "web_bracing" in card["changed_zones"] and "interface_lock" in card["preserved_locked_zones"]
     assert base_web in steered["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
     assert revised["selected"]["zones"]["web_bracing"] != base_web
@@ -1006,9 +1035,9 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     assert base_web in english["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
     assert english["design"]["selected"]["zones"]["web_bracing"] != base_web
     assert "interface_lock" in english["steering_diff_card"]["preserved_locked_zones"]
-    followup = facade.steering("三六重工，SanLiu，轻量化优先", design=english["design"])
+    followup = facade.steering("样例设备有限公司，Example Corp.，轻量化优先", design=english["design"])
     assert followup["design"]["selected"]["zones"]["web_bracing"] != base_web
-    assert "三六" not in str(followup) and "sanliu" not in str(followup).lower()
+    assert "样例设备" not in str(followup) and "example corp" not in str(followup).lower()
     assert followup["design"]["physics_sha256"] == revised["physics_sha256"]
     assert followup["design"]["evidence_sha256"] != revised["evidence_sha256"]
     panel = _cli("evolution-panel", {})
@@ -1043,7 +1072,7 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
             assert "132" in text and "engineering_release: false" in text
         else:
             text = path.read_text(encoding="utf-8-sig")
-        assert "三六" not in text and "sanliu" not in text.lower()
+        assert "样例设备" not in text and "example corp" not in text.lower()
     verify = dict(manifest_path=str(paths["manifest_json"]), expected_provenance=provenance)
     receipt = _cli("verify-replay", verify)
     assert receipt["verified"] and receipt["files_valid"] == receipt["files_checked"] == len(manifest["files"]) == 9
@@ -1123,9 +1152,21 @@ def test_k_brace_transition_gussets_survive_takeoff_and_ir(facade, tmp_path):
     assert selected["reaction_gate"]["states"] == 132
     cad = facade.cad_manifest(design, output_dir=tmp_path / "k")
     plates = set(selected["cad_summary"]["toe_gusset_ids"])
-    assert len(plates) == 8
     manifest = json.loads(Path(cad["paths"]["manifest_json"]).read_bytes())
     assert manifest["expected_mass_kg"] == pytest.approx(selected["metrics"]["mass_kg"])
+    if selected["cad_summary"].get("geometry_revision") == "R1":
+        # R1 mitres directly meet both chord faces. A lap plate here is an
+        # obsolete duplicate. Prove actual end-bearing on the compiled parts.
+        from IntelligentDesignEngine.deep_span.m1_physics.ssot_audit import audit_end_contacts
+        from IntelligentDesignEngine.deep_span.m4_facade.universal import reconstruct
+        _, data = reconstruct(facade, design)
+        assert data[0]["ssot"] and not plates
+        assert not any(i["kind"] == "diagonal gusset" for i in manifest["instances"])
+        contacts = audit_end_contacts(data[1]["parts"])
+        assert contacts["checked_parts"] > 0 and contacts["contact_coverage_pct"] == 100.
+        assert contacts["end_checks"] >= contacts["checked_parts"] and contacts["max_end_gap_mm"] <= .5
+        return
+    assert len(plates) == 8
     for item in manifest["instances"]:
         if item["instance_id"] in plates:
             assert item["kind"] == "diagonal gusset"
@@ -1161,3 +1202,229 @@ def test_arpack_start_is_local_and_preserves_signed_modes_and_precision():
     assert a[0] == b[0] and np.array_equal(a[1], b[1])
     assert generative_grammar.eigsh is consistent_buckling.eigsh is eigsh
     assert analysis.consistent_lambda_cr.__kwdefaults__ == consistent_buckling.consistent_lambda_cr.__kwdefaults__
+
+
+def _offline_row(facade, req, env, recipe):
+    """A tiny, internally balanced ledger. Never eligible for a CAD handoff."""
+    from IntelligentDesignEngine.deep_span.m4_facade.contracts import check_support_reactions
+    from IntelligentDesignEngine.deep_span.m2_core.active_mf_agent import T3_ACTIONS
+    from IntelligentDesignEngine.deep_span.m4_facade.rewrites import grammar_actions
+
+    digest = _valid_sha(canonical_json([env["envelope_sha256"], recipe]))
+    n = req.rail_count
+    readings = [dict(label=f"{d}/{group}", settlement_mm=d, boundary="walking",
+                     rail_kn=[12.] * n, seat_kn=[6.] * (2*n), overturning_group=group,
+                     max_residual_error_kn=0., overturning_factor=2. if group else None)
+                for d in (-.4, 0., .4) for group in (None, "k_nom", "k_105", "k_park")]
+    m = dict(rail_kn=12., seat_kn=6., states=len(readings), k_nom=2., k_105=2., k_park=2.,
+             mass_kg=7500.+recipe["web_wall_mm"]*100., wheel_load_kn=9., cost_cny=40000.,
+             cost_fab_index=320., strength_util=.81, max_stress_mpa=202., deflection_ratio=.63,
+             buckling_lambda=3.2, first_natural_freq_hz=2., min_clearance_mm=210.,
+             broadband_z_acc_2pct=4., broadband_y_acc_2pct=3., broadband_acc_2pct=4.)
+    ledger = dict(check_support_reactions(m, req.span_m), cases=readings, equilibrium_checked=True,
+                  rail_count=n, spring_n_mm=recipe["spring_kn_mm"]*1000., max_residual_error_kn=0.)
+    hard = dict.fromkeys(("zero_clash", "full_physics", "reactions_and_overturning", "dfm", "broadband",
+                          "signed_buckling", "strength", "cad_preflight", "solver_converged", "interface_lock",
+                          "loaded_clearance", "portal", "deck_plate", "clash_guard", "stability", "resolved_band"), True)
+    zones = dict(web_bracing="RHS_50x80x" + str(recipe["web_wall_mm"]), root_truss="RHS_140x80x6",
+                 interface_lock=True, framing_mode=recipe["framing_mode"], portal_stays=recipe["portal_stays"],
+                 web_topology=recipe["web_topology"])
+    for key in grammar_actions(recipe):
+        if key.startswith("root_") and key in T3_ACTIONS and T3_ACTIONS[key][1] == "root":
+            zones["root_truss"] = "RHS_"+"x".join(map(str, T3_ACTIONS[key][2]))
+    return dict(recipe=recipe, design_id=digest[:16], geometry_sha256=digest, physics_sha256=digest,
+                structural_graph_sha256=digest, hard_gates_passed=True, hard_gates=hard,
+                zones=zones, material_zones={"root_truss": "Q355B", **recipe.get("material_zones", {})},
+                interface_lock=True, dfm_audit=dict(passed=True, min_weld_angle_deg=35.),
+                stability=dict(passed=True), broadband=dict(passed=True),
+                buckling=dict(screened=False, evaluated_states=len(readings), lambda_cr=m["buckling_lambda"]),
+                metrics=m, failures=[], reaction_gate=ledger,
+                cad_summary=dict(manifest_sha256=digest, assembly_file=r"E:\planned\trial.SLDASM"),
+                cad_support_domain=dict(supported_by_sw_compiler=True),
+                surrogate_screen=dict(action="SAFE_PASS", evaluator_invoked=True, full_physics_required=True),
+                engineering_release=False)
+
+
+def _mock_search(callback, budget=12, **request):
+    from IntelligentDesignEngine.deep_span.m4_facade import IterativeDesignSearchEngine
+    engine = IterativeDesignSearchEngine(evaluator=callback, search_budget=budget)
+    request = {"span_m": 26.41, "rail_count": 3, "evolution_events": [], **request}
+    return engine, engine.search(request)
+
+
+@pytest.mark.parametrize("cause,label,strategy", [
+    ("Z_BROADBAND_RESONANCE", "z_anti_sway", "topological_switch_required"),
+    ("DFM_WELD_ANGLE", "elbow_bay_dfm", "topological_switch_required"),
+    ("NEGATIVE_RAIL_REACTION", "rail_load_redistribution", "parametric"),
+    ("STRESS_OR_BUCKLING", "reinforce_chords", "parametric"),
+    ("CLASH", "clear_conflict", "topological_switch_required"),
+])
+def test_iterative_diagnosis_rewrites_failed_load_path(cause, label, strategy):
+    calls = []
+    def evaluate(*args):
+        row = _offline_row(*args)
+        calls.append(row["recipe"])
+        if len(calls) <= 4:
+            row.update(failures=[cause], hard_gates_passed=False)
+        return row
+
+    engine, result = _mock_search(evaluate, 6)
+    assert verify_response_seal(result) and result["decision_status"] == "READY"
+    assert result["search_used"] == 5 and result["search_budget"] == 6
+    seeds, child = result["search_rounds"][:4], result["search_rounds"][4]
+    assert {s["recipe"]["framing_mode"] for s in seeds} == {"uniform", "haunched_root", "fish_belly"}
+    assert {s["recipe"]["web_topology"] for s in seeds} == {"warren", "pratt", "x_brace", "k_brace"}
+    assert "spatial_xz" in {s["recipe"]["portal_stays"] for s in seeds}
+    assert all(s["round"] == 0 and s["skill_query"]["circuit_breaker"] for s in seeds)
+    assert child["round"] == 1 and child["operator_applied"] == label
+    assert child["diagnosis_before"]["failure_mode"] == cause
+    assert child["diagnosis_before"]["failure_regime"] == strategy
+    assert child["metrics_before"] == seeds[0]["metrics_after"] and child["metrics_after"]
+    assert child["design_id"] == result["selected_design_id"] and child["feasible"]
+    assert calls[4] not in calls[:4] and len({s["physics_sha256"] for s in result["candidates"]}) == 5
+    assert child["grammar_actions"] != seeds[0]["grammar_actions"]
+    assert all(c["engineering_release"] is False for c in result["candidates"])
+    with pytest.raises(ValueError, match="handoff"):
+        engine.facade.cad_manifest(result)
+
+
+@pytest.mark.parametrize("budget,span,rails", [(6, 15, 2), (12, 38.43, 3), (24, 50, 4)])
+def test_iterative_exhaustion_unique_rewrites_and_continuous_envelope(budget, span, rails):
+    def reject(*args):
+        row = _offline_row(*args)
+        row.update(failures=["STRESS_OR_BUCKLING"], hard_gates_passed=False)
+        return row
+    _, result = _mock_search(reject, budget, span_m=span, rail_count=rails)
+    steps = result["search_rounds"]
+    assert result["search_used"] == len(steps) == budget
+    assert result["selected_design_id"] is None and result["decision_status"] != "READY"
+    assert result["search_budget"] == budget and result["engineering_release"] is False
+    assert len({canonical_json(r["recipe"]) for r in steps}) == budget
+    assert all("skill_query" in s and not s["feasible"] for s in steps)
+    assert steps[4]["diagnosis"]["failure_regime"] == "topological_switch_required"
+    assert result["dual_assembly_paths"]["pure_sldasm"] is None
+
+
+@pytest.mark.parametrize("bad", [0, 1, 6.0, 7, 48, True, "12"])
+def test_iterative_search_rejects_non_contract_budgets(bad):
+    from IntelligentDesignEngine.deep_span.m4_facade import IterativeDesignSearchEngine
+    with pytest.raises(ValueError):
+        IterativeDesignSearchEngine(search_budget=bad)
+    with pytest.raises(ValueError):
+        UniversalDesignRequest(span_m=37., rail_count=4, search_budget=bad)
+
+
+@pytest.mark.parametrize("channel", [
+    "seat_kn", "rail_kn", "k_nom", "k_105", "k_park", "clash_guard", "dfm",
+    "signed_buckling", "evaluator_invoked", "states", "FRF_Y", "strength"])
+def test_iterative_safe_pass_never_overrides_actual_evidence(channel):
+    def invalid(*args):
+        row = _offline_row(*args)
+        cases = row["reaction_gate"]["cases"]
+        if channel in ("seat_kn", "rail_kn"):
+            cases[2]["seat_kn"][:2] = [-1., 13.] if channel == "seat_kn" else [2., 3.]
+            cases[2]["rail_kn"][0] = sum(cases[2]["seat_kn"][:2])
+        elif channel.startswith("k_"):
+            next(r for r in cases if r["overturning_group"] == channel)["overturning_factor"] = .8
+        elif channel == "evaluator_invoked":
+            row["surrogate_screen"][channel] = False
+        elif channel == "states":
+            row["buckling"]["evaluated_states"] -= 1
+        elif channel == "FRF_Y":
+            row["metrics"]["broadband_y_acc_2pct"] = 6.1
+        else:
+            row["hard_gates"][channel] = False
+        return row
+    _, result = _mock_search(invalid, 6, span_m=16.41, rail_count=2)
+    assert not result["selected_design_id"] and result["search_used"] == 6
+    assert all(not c["hard_gates_passed"] and "promotion_gate" in c["failures"]
+               for c in result["candidates"])
+
+
+def test_iterative_prunes_are_charged_and_never_become_measurements():
+    def prune(*args):
+        row = _offline_row(*args)
+        return dict(recipe=row["recipe"], physics_sha256=row["physics_sha256"],
+                    surrogate_screen=dict(action="SAFE_PRUNE", evaluator_invoked=False),
+                    predicted_metrics=dict(broadband_z_acc=8., broadband_y_acc=2., stress_mpa=115.,
+                                           live_deflection_ratio=.78, lambda_cr=4.5), engineering_release=False)
+    _, result = _mock_search(prune, 6)
+    assert not result["selected_design_id"] and not result["candidates"] and not result["evolution_events"]
+    assert result["search_used"] == len(result["search_rounds"]) == 6
+    for r in result["search_rounds"]:
+        assert not r["observation_admitted"] and r["metrics_after"] == {}
+        assert r["diagnosis"]["source"] == "prediction" and "skill_query" in r
+    assert result["search_rounds"][4]["operator_applied"] == "z_anti_sway"
+
+
+def test_iterative_steering_must_synthesize_new_stock_and_grade():
+    engine, initial = _mock_search(_offline_row, 12)
+    before = canonical_json(initial)
+    assert initial["search_used"] == 4
+    present = sorted({c["zones"]["web_bracing"] for c in initial["candidates"]})
+    result = engine.steer_design("保持登车接口不变，减重优先", design=initial,
+                                 blacklisted_sections=present, material_zones={"root_truss": "Q460C"})
+    revised = result["design"]
+    assert before == canonical_json(initial) and verify_response_seal(revised)
+    assert result["auto_redesigned_on_steer"] and revised["decision_status"] == "READY"
+    assert revised["selected"]["material_zones"]["root_truss"] == "Q460C"
+    assert revised["selected"]["zones"]["web_bracing"] not in present
+    assert len(revised["candidates"]) > len(initial["candidates"])
+    assert revised["search_rounds"][0]["diagnosis_before"]["failure_mode"] == "STEERING_CONSTRAINT"
+    assert revised["steering_trigger"]["skill_query"]["circuit_breaker"]
+    follow = engine.steer_design("保持登车接口锁定，重视安全性", design=revised)
+    assert not follow["auto_redesigned_on_steer"]
+    assert follow["design"]["selected"]["zones"]["web_bracing"] not in present
+    assert follow["design"]["selected"]["material_zones"]["root_truss"] == "Q460C"
+
+
+
+@pytest.mark.parametrize("text", ["锁定根部材料为 Q460C", "lock root truss material to Q460C"])
+def test_iterative_material_lock_scoped_to_requested_zone(text):
+    engine, design = _mock_search(_offline_row, 6)
+    edited = engine.steer_design(text, design=design)
+    assert edited["auto_redesigned_on_steer"]
+    assert edited["facade_request_patch"]["material_zones"] == {"root_truss": "Q460C"}
+    assert edited["design"]["selected"]["material_zones"] == {"root_truss": "Q460C"}
+
+
+def test_iterative_weighted_infeasible_request_researches_without_relaxing_gates():
+    engine, design = _mock_search(_offline_row)
+    edited = engine.steer_design("减重至少 80%，轻量化优先", design=design, search_budget=6,
+                                 weights=dict(mass_lightweight=80, safety_margin=20))
+    result = edited["design"]
+    assert edited["auto_redesigned_on_steer"] and result["search_used"] == 6
+    assert result["selected_design_id"] is None and result["decision_status"] == "NEEDS_USER_DECISION"
+    assert all(r["parent_design_id"] and not r["feasible"] for r in result["search_rounds"])
+    assert result["weights"]["mass_lightweight"] > result["weights"]["safety_margin"]
+
+
+def test_analyze_envelope_cli_file_formats_and_forgery(tmp_path, facade):
+    from IntelligentDesignEngine.deep_span import l4_dxf
+    csv = tmp_path / "survey.csv"
+    csv.write_text("x_mm,y_mm,group\n" + "".join(f"{a},{b},deck\n" for a, b in _SURVEY)
+                   + "".join(f"{a},{b},obstacle_1\n" for a, b in _OBSTACLE), encoding="utf-8-sig")
+    dxf = tmp_path / "survey.dxf"
+    dxf.write_text(l4_dxf.write_ascii_dxf(lwpolylines=[
+        dict(layer="BRIDGE_SECTION", vertices=_SURVEY, closed=True),
+        dict(layer="OBSTACLE", vertices=_OBSTACLE, closed=True)]), encoding="ascii")
+    options = dict(span_m=31.6, rail_count=3)
+    first = _cli("analyze-envelope", dict(path=str(csv), **options))
+    env = first["envelope"]
+    assert l4_dxf.verify_l4_envelope_sha256(env) and first["schema"] == "M4-SECTION-1"
+    assert env["polyline"] == _SURVEY and env["obstacles"] == [_OBSTACLE]
+    second = facade.analyze_envelope(path=dxf, **options)
+    assert second["envelope"]["rail_seats_mm"] == env["rail_seats_mm"]
+    file = tmp_path / "contract.json"
+    file.write_text(json.dumps(env), encoding="utf8")
+    assert facade.analyze_envelope(path=file)["envelope"] == env
+    file.write_text(json.dumps(dict(env, span_m=37)), encoding="utf8")
+    with pytest.raises(ValueError, match="seal"):
+        facade.analyze_envelope(path=file)
+    file.write_text(json.dumps(_SURVEY), encoding="utf8")
+    assert facade.analyze_envelope(file_path=file, **options)["envelope"]["polyline"] == _SURVEY
+    file.write_text('{"polyline":[],"polyline":[]}', encoding="utf8")
+    with pytest.raises(ValueError, match="duplicate"):
+        facade.analyze_envelope(file_path=file, **options)
+    with pytest.raises(ValueError):
+        facade.analyze_envelope(path=dxf, file_path=file, **options)

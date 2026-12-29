@@ -2,11 +2,13 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:LlmWpfPrototype"
+    xmlns:views="clr-namespace:LlmWpfPrototype.Views"
     Title="桥梁断面智能设计工作台 · 研究级辅助设计 · engineering_release: false" FontFamily="Microsoft YaHei UI"
     Background="#FFF4F6F9" Foreground="#FF0F172A" FontSize="13" Width="1440" Height="940"
     MinWidth="1040" MinHeight="690" WindowStartupLocation="CenterScreen"
     UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="LabVisible"/>
         <Style TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="#FF0F172A"/>
@@ -82,7 +84,7 @@
             <DockPanel LastChildFill="True">
                 <StackPanel x:Name="TopActions" Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                     <Button Content="打开实算" Click="ReadRun" Margin="0,0,6,0"/>
-                    <Button Content="导入断面图" Click="ImportShape" Margin="0,0,6,0" ToolTip="导入 DXF 轻量闭合多段线或测点 CSV，中心线为 X=0"/>
+                    <Button Content="导入断面图" Click="ImportShape" Margin="0,0,6,0" ToolTip="PDF、DXF、JSON 在 L4 中人工确认，CSV 测点以 X=0 为中心线"/>
                     <Button Content="导入需求" Click="ImportRequest" Margin="0,0,6,0"/>
                     <Button Content="保存需求" Click="SaveRequest" Margin="0,0,6,0"/>
                     <Button x:Name="ExportBtn" Style="{StaticResource primary}" Content="导出设计包" Click="ExportResult" IsEnabled="False"/>
@@ -287,5 +289,7 @@
                 <TextBlock x:Name="Status" FontSize="12" Foreground="#FF475569" TextWrapping="Wrap" Text="研究用途。二维候选仍需经 ANSYS 力学求解与 SolidWorks 原生装配重开复核。"/>
             </DockPanel>
         </Border>
+        <views:L4Workbench x:Name="LabWorkbench" Grid.RowSpan="3" Panel.ZIndex="100"
+            Visibility="{Binding IsOpen, Converter={StaticResource LabVisible}, FallbackValue=Collapsed}"/>
     </Grid>
 </Window>

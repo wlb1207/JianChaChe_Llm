@@ -1,386 +1,232 @@
-# R2 · Two bridge inspection vehicles
+# R2-R2 · Bridge inspection vehicles
 
-**For native inspection only. Engineering release is false.**
+**Both vehicles pass the geometry, structural comparison and assembly checks. Engineering release remains false.** The 30° weld-access screen still flags both designs. Review the flagged pairs against their actual bolted or welded connections.
 
-The two selected designs pass R1 geometry and the signed M2 structural gates. Both pass the native matched hollow-section-property benchmark. The separate geometric HREC model exceeds the 5% M1 broadband agreement target. That discrepancy and the DFM angle flags remain open. The C02 cubic sensitivity run was rejected and is identified below.
+[Inspect 20 native views](R2_inspection.html) · [Evidence and hashes](r2_flagships_evidence.json) · [Test results](pytest.xml) · [Serial run history](serial_history.json)
 
-[Compare the 20 native views](R2_inspection.html) · [Machine-readable evidence](r2_flagships_evidence.json) · [All native comparisons](ansys_vs_m2.csv)
+The response limit is 6.0 in the 1.35–3.30 Hz band at 2% damping. The native peak below is the highest of three separate 36-mode studies.
 
-## R1 design selection
-
-M1 retains the insulated 6082-T6 walkway. The C02 raw seed and the selected Level 3 design share the same bridge polygon, obstacles and locked interface. The four rail centres are at −8,515, −3,325, 1,865 and 7,055 mm in the R1 frame. All three C02 web zones use in-plane X bracing. The selected design uses spatial stays, the steel walkway, lower and sway bracing and zero added ballast.
-
-C02 has a nominal span parameter of 38,000 mm. Its eight-vertex outer contour covers 30,450 mm in X, from -15,125 to +15,325 mm after the original +730 mm translation. The supplied R1 section is an exterior prism. It contains no inferred internal cells. R1 includes two offset obstacle contours and the two original rectangles. They are preserved as four reference occurrences. Their ownership requires review before release.
-
-| C02 | Peak | Minimum rail kN | Minimum seat kN | Mass kg |
-|---|---:|---:|---:|---:|
-| [Raw R1 seed](raw_m2.json) | 13.878598300 | -19.205335149 | -9.604583083 | 12852.352606 |
-| [Selected R1](custom_m2.json) | 4.591501449 | 11.456983335 | 5.631591621 | 14094.735858 |
-
-The selected design adds 1242.383 kg (9.667%) and reduces the 2% peak by 66.917%. Both minimum reactions change sign.
-
-The existing champion table contained no C02 entry. The first available search recipe produced a peak of 6.571065362. The selected recipe is record 48 of [the 65 preliminary screening records](C02_candidate_screen.csv). 38 rows cleared that preliminary screen. Rows 49, 56, 58, 59, 62 had lower preliminary mass and peak. Only the selected C02 recipe advanced through the full combination of signed geometric stiffness, OCCT, ANSYS and SolidWorks checks. Those other rows remain unqualified. This stage establishes feasibility without a claim of optimality.
-
-`ballast_0 → portal_stays_spatial_xz → stay_section_79x59x5 → framing_haunched_root → root_depth_delta_180 → web_topology_x_brace → root_160 → mid_140 → outer_120 → leg_140 → tie_100 → web_8 → bottom_all → bottom_zones_all → sway_12 → sway_zones_all → seat_25 → header_280 → tower_clash_clearance_on → deck_Q355B`
-
-| R1 check | M1 | C02 raw | C02 selected |
-|---|---:|---:|---:|
-| Peak normal stress, MPa | 136.68735432 | 130.51053733 | 144.47395162 |
-| Peak utilization | 0.59146410 | 0.56473621 | 0.62515773 |
-| Arm ratio | 0.37426992 | 0.37418305 | 0.40761383 |
-| Bay ratio | 0.03580848 | 0.04146843 | 0.19771686 |
-| Nominal overturning factor | 4.25263401 | 5.04237175 | 5.53062895 |
-| 105% factor | 4.05331409 | 4.80737374 | 5.27213028 |
-| Parked factor | 99.40625722 | 112.38269945 | 142.16919040 |
-| Consistent K_G multiplier | 10.27251822 | 17.05314196 | 21.10685492 |
-
-See [M1 mechanics and DFM](fish_m2.json), [C02 mechanics and DFM](custom_m2.json), [M1 STEP readback](fish_occt.json) and [C02 STEP readback](custom_occt.json).
-
-## Native verification
-
-Both models use the locked R1 geometry and net cut inventory. Each full deck solves 216 signed static cases and 216 prestressed buckling states, with 36 walking and 12 braking modes. The absolute percentage difference is 100 × |M2 / native − 1|. [Full precision for each comparison](ansys_vs_m2.csv) is retained.
-
-### Matched cross-code benchmark
-
-The following results use the same integrated hollow-section properties in both solvers. BEAM188 uses quadratic interpolation and the original per-beam density multiplier. The ASEC inputs are computed from the original HREC width, height and uniform wall. They include net area, both bending inertias and the thin-wall torsion constant. The native deck keeps the material modulus and Poisson ratio, sets kGA to GA/2 in each direction and uses an unstressed linear modal basis. ANSYS retains its distributed mass matrix. M2 lumps member mass at its ends. The peak uses the larger response from the two landings and the Y and Z directions. A separate diagnostic recomputes the response from the first 18 binary modes on M2’s grid.
-
-Normal stress comes from axial force and both bending moments at each end of every native beam, using the hollow section moduli and all four corner combinations. The critical multiplier is the lowest positive native buckling root over all signed cases. The full list of signed comparisons is stored with each run.
-
-| Quantity | M1 M2 | M1 native | Δ % | C02 M2 | C02 native | Δ % | Limit % |
+| Vehicle | R1 mass (kg) | M2 peak | Highest native peak | Margin to 6.0 | Minimum native λcr | Wheels seated | Largest R1 gap after reopen (mm) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| MTOT,X · kg | 17769.683609198 | 17769.683610530 | 7.5013e-09 | 14094.735858236 | 14094.735858144 | 6.5246e-10 | < 0.0001 |
-| f₁ · Hz | 0.508238284 | 0.508398668 | 0.031547 | 0.676365037 | 0.676689008 | 0.047876 | < 2 |
-| f₂ · Hz | 1.306354453 | 1.308719034 | 0.180679 | 1.948208919 | 1.956216013 | 0.409315 | < 2 |
-| f₃ · Hz | 1.764378969 | 1.768655648 | 0.241804 | 2.282807268 | 2.288106025 | 0.231578 | < 2 |
-| 1.35–3.30 Hz peak · 2% damping | 3.070986149 | 3.212406481 | 4.402317 | 4.591501449 | 4.638718530 | 1.017891 | < 5 |
-| Peak normal stress · MPa | 136.687354319 | 136.687354740 | 3.0791e-07 | 144.473951617 | 144.473949110 | 1.7358e-06 | < 5 |
-| Live arm · mm | 12.015935690 | 12.015935691 | 5.693e-09 | 10.355429433 | 10.355429434 | 1.743e-08 | < 5 |
-| Live bay · mm | 0.653504777 | 0.653504777 | 2.313e-09 | 1.282688158 | 1.282688158 | 1.2456e-08 | < 5 |
-| Live arm / limit | 0.374269917 | 0.374269917 | 5.693e-09 | 0.407613833 | 0.407613833 | 1.743e-08 | < 5 |
-| Live bay / limit | 0.035808481 | 0.035808481 | 2.313e-09 | 0.197716864 | 0.197716864 | 1.2456e-08 | < 5 |
-| Minimum rail · kN | 59.959427358 | 59.959427349 | 1.4993e-08 | 11.456983335 | 11.456983333 | 1.2533e-08 | < 5 |
-| Minimum seat · kN | 26.796587654 | 26.796587637 | 6.2239e-08 | 5.631591621 | 5.631591617 | 5.3926e-08 | < 5 |
-| Consistent K_G / ANTYPE,BUCKLE | 10.272518224 | 10.059972059 | 2.112791 | 21.106854919 | 20.258552162 | 4.187381 | < 10 |
+| M1 | 18,011.7813 | 5.8475 | 5.9071 | 0.0929 | 10.6169 | 16/16 | 1.392e-09 |
+| C02 | 14,128.9197 | 5.2408 | 5.3271 | 0.6729 | 20.3829 | 32/32 | 2.36e-09 |
 
-### Driving frequencies and directional response
+## Geometry and fabrication
 
-These values are the R1 frequency-response metric at 2% damping. The main comparison uses the native 36-mode sweep. The two right-hand columns also evaluate the saved native modes on M2’s own grid. The M1 peak is at the lower band edge. The C02 peak lies near the third mode.
+The fabrication rows supply the cut list, the analysis axes, the STEP solids and the native part templates. The placement and contact audit uses the returned native transforms and measured end planes. A joint with a missing seat fails even when its interference volume is zero.
 
-| Vehicle | Axis | M2 peak | Drive Hz | Native peak | Drive Hz | Landing | Native 18 on M2 grid | Native 36 on M2 grid |
-|---|---|---:|---:|---:|---:|---|---:|---:|
-| M1_L3_FISHBELLY_35_4M | Z | 3.070986149 | 1.350000 | 3.212406481 | 1.350000 | left | 3.213811720 | 3.212406481 |
-| M1_L3_FISHBELLY_35_4M | Y | 0.375817267 | 3.300000 | 0.374730693 | 3.300000 | right | 0.374544349 | 0.374730693 |
-| C02_DEEP_TWIN_OBS_38M | Z | 4.591501449 | 2.288250 | 4.638718530 | 2.293475 | left | 4.639566269 | 4.638724209 |
-| C02_DEEP_TWIN_OBS_38M | Y | 0.335011544 | 3.300000 | 0.336611632 | 3.300000 | right | 0.334487299 | 0.336611632 |
-
-### Buckling by signed case
-
-The design comparison uses the minimum positive root over the 216 cases in each solver. The [state-by-state comparison](signed_buckling.csv) also pairs roots from the same load and settlement. Both governing multipliers agree to within 6%. Individual non-governing states have larger differences.
-
-| Vehicle | M2 controlling state | Native controlling state | Highest same-state Δ % | Cases ≥ 10% |
-|---|---|---|---:|---:|
-| M1_L3_FISHBELLY_35_4M | `0.4/105LC6RW-1S-1` | `-0.4/105LC6RW-1S-1` | 9.5077603 | 0 |
-| C02_DEEP_TWIN_OBS_38M | `0.4/105LC6RW-1S-1` | `0.4/105LC6RW-1S-1` | 10.8893834 | 6 |
-
-For M1, opposite settlements of the same load combination give nearly identical minimum roots. For C02, the following non-governing states exceed 10% and remain open.
-
-| State | M2 | Native | Δ % |
-|---|---:|---:|---:|
-| `0/BRAKE-1D` | 92.49272919 | 103.73106365 | 10.83410702 |
-| `0/ASYNC+1D` | 74.55764583 | 67.70366973 | 10.12349276 |
-| `0.4/BRAKE-1D` | 92.55997399 | 103.71509952 | 10.75554628 |
-| `0.4/ASYNC+1D` | 74.00480775 | 67.21708818 | 10.09820532 |
-| `-0.4/BRAKE-1D` | 92.42552625 | 103.71999411 | 10.88938345 |
-| `-0.4/ASYNC+1D` | 74.96594719 | 68.08298494 | 10.10966580 |
-
-### Sensitivity to assumed damping
-
-The R1 gate specifies 2% damping. These are the 36-mode maxima across both axes and both landings over 1.35–3.30 Hz for the same native integrated sections.
-
-| Vehicle | 1% | 2% (gate) | 3% | Density cards |
-|---|---:|---:|---:|---:|
-| M1_L3_FISHBELLY_35_4M | 3.63570707 | 3.21240648 | 2.74969624 | 82 |
-| C02_DEEP_TWIN_OBS_38M | 9.07084448 | 4.63871853 | 3.19356671 | 89 |
-
-C02 exceeds 6.0 at 1% damping. Actual damping needs measurement before any operational conclusion can be drawn. The comparison uses the original 2% requirement.
-
-The offline verifier regenerates the deck bytes from R1, checks the density card assignments and load cases against the retained solver input, and reconstructs the comparison from the RST extraction records and the native MTOT,X output.
-
-### Geometric-section checks and diagnostic history
-
-The original HREC calculation retains the native section mesh, rated prestress and the solver’s section stiffnesses. The independent cubic HREC study uses a linear modal basis and GA/2 shear. These results are reported separately because the response at the lower band edge is sensitive to small shifts of the second mode. A successful property-level comparison leaves any HREC difference open for engineering review.
-
-| Vehicle | Study | f₂ Hz | Peak | Δ % | λcr | Exit | Errors | Warnings | Archived | Pending | Failed comparisons |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| M1 | [HREC, rated](fish_native.json) | 1.31295575 | 3.41116072 | 9.972399 | 10.20594107 | 0 | 0 | 0 | 4 | 0 | peak |
-| M1 | [HREC, cubic](fish_paired.json) | 1.31723496 | 3.74472589 | 17.991697 | 10.20503208 | 0 | 0 | 0 | 4 | 0 | peak |
-| M1 | [RHS integrals](fish_integrated.json) | 1.30871903 | 3.21240648 | 4.402317 | 10.05997206 | 0 | 0 | 0 | 2 | 0 | None |
-| C02 | [HREC, rated](custom_native.json) | 1.94987261 | 4.63293171 | 0.894256 | 20.39552577 | 0 | 0 | 0 | 4 | 0 | None |
-| C02 | [RHS integrals](custom_integrated.json) | 1.95621601 | 4.63871853 | 1.017891 | 20.25855216 | 0 | 0 | 0 | 2 | 0 | None |
-
-The [C02 cubic diagnostic](custom_cubic_rejected.json) exited 0 with 0 errors and 221 warnings about a coefficient ratio exceeding 10⁸. The standard solver check rejected that study. Its completed binary results and the unchanged logs were retained for traceability. It contributes no acceptance metrics.
-
-The v18 command layout is documented in the [section data reference](https://www.mm.bme.hu/~gyebro/files/ans_help_v182/ans_cmd/Hlp_C_SECDATA.html) and the [section shear controls](https://www.mm.bme.hu/~gyebro/files/ans_help_v182/ans_cmd/Hlp_C_SECCONTROL.html). The local 18.0 executable, decks, counts, RST hashes and WLB receipts provide the execution evidence.
-
-The [M1 modal projection](fish_projections.json) and [C02 modal projection](custom_projections.json) evaluate the original native eigenvectors on the M2 stiffness and mass matrices. These diagnostics do not adjust any native frequency, mode shape or comparison value.
-
-**M1_L3_FISHBELLY_35_4M**
-
-- HREC, rated at `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_a7ea6204f390`
-- HREC, cubic at `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_2abcd6d12e4d`
-- RHS integrals at `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_84590c93baa9`
-
-**C02_DEEP_TWIN_OBS_38M**
-
-- HREC, rated at `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_ef1f695f7e18`
-- RHS integrals at `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_ed454e70f730`
-
-## SolidWorks 2018 SP0 readback
-
-The pure assembly contains only vehicle inventory. The bridge scene has two children. The BOM-excluded reference module is fixed and the exact pure assembly is mated to it. All direct components are checked for their fixed flag, fully constrained status, path and pose. For a nested occurrence, v26 reports the fixed status of the root branch when queried from the root. The audit records that inherited flag and checks the individual fixed flag again in the direct owning document. Each document has one fixed datum. Each document is closed, reopened from disk, then subjected to `ForceRebuild3(False)` and a feature-tree check. The mate record matches native feature types and endpoints to successful AddMate5 calls. In the tables below, an OpenDoc6 mask of 32 means [swFileLoadWarning_NeedsRegen](https://help.solidworks.com/2018/english/api/swconst/SolidWorks.Interop.swconst~SolidWorks.Interop.swconst.swFileLoadWarning_e.html?id=2.10.1.323). This file-load request remains visible separately from the post-rebuild feature errors and warnings. The final regeneration status is checked with `IModelDocExtension.NeedsRebuild2` on each production assembly.
-
-The smoke fixture reproduced load mask 32 in six isolated trials, including a normal save and a save with the rebuild mark. In each trial the rebuild request changed from 1 to 0 after regeneration. Save masks and feature warnings were checked separately.
-
-The detector traverses leaf bodies with `TreatSubAssembliesAsComponents = False` and coincidences excluded. It includes hidden bodies. Every pair is classified and retained. The R1 end-gap audit uses native poses, measured cut planes and the nominal section profiles. The interference detector measures positive intersection volume separately.
-
-The SMOKE_3 control read 0.000000000 mm³. The deliberate 80 × 50 × 2 mm overlap read 8000.000000000 mm³. A third witness has independent end slopes (0.25, −0.38) and (−0.42, 0.18). Its hollow stock read 390000.000000 mm³ against 390,000 mm³.
-
-| Measure | M1 | C02 |
+| Check | M1 · 35.4 m | C02 · 38 m |
 |---|---:|---:|
-| Vehicle leaves | 2824 | 2558 |
-| Reference leaves | 15 | 29 |
-| Unique vehicle SLDPRTs | 339 | 352 |
-| Pure subassemblies, all depths | 19 | 20 |
-| Pure tree AddMate5 features | 3161 | 2935 |
-| Additional reference mates | 14 | 28 |
-| Additional scene mates | 3 | 3 |
-| Complete scene tree mates | 3178 | 2966 |
-| Rebuild errors | 0 | 0 |
-| Rebuild warnings | 0 | 0 |
-| Pure self-interference mm³ | 0.000000 | 0.000000 |
-| Vehicle against bridge / rails mm³ | 0.000000 | 0.000000 |
-| Largest posed R1 end gap mm | 1.391526894e-09 | 2.360138751e-09 |
-| Largest origin drift mm | 1.8343895e-12 | 9.0194945e-13 |
-| Largest world bound drift mm | 5.0201697e-07 | 5.021227e-07 |
-| Largest template volume relative error | 4.6657016e-09 | 4.6657016e-09 |
-| Largest native cap residual mm | 9.7344355e-13 | 5.0337512e-13 |
-| SolidWorks mass kg | 17769.683609168 | 14094.735858226 |
-| R1 net kg | 17769.683609198 | 14094.735858236 |
+| Net vehicle occurrences | 2696 | 2430 |
+| Waist-rail contacts on posts | 128 | 112 |
+| Remaining waist brackets | 0 | 0 |
+| Landing returns | 4 | 4 |
+| Direct width between waist rails (mm) | 1160.0 | 1160.0 |
+| A-frames / X stays / Z stays | 4 / 8 / 4 | 8 / 16 / 8 |
+| Rib seats / diaphragm edges | 192 / 64 | 160 / 64 |
+| Flange plates / M20 stacks | 56 / 112 | 48 / 96 |
+| Shortest post pitch (mm) | 420.0 | 420.0 |
+| Longest transport module (mm) | 10500.00 | 11545.45 |
+| R1 end checks | 5151 | 4569 |
+| Connected components in STEP | 1 | 1 |
+| OCCT internal / vehicle–bridge / reference–reference (mm³) | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| Loaded clearance lower bounds, truck / structure (mm) | 56.14 / 259.11 | 57.00 / 246.78 |
+| Min. angle / pairs below 30° | 11.57° / 12 | 24.78° / 32 |
 
-### M1_L3_FISHBELLY_35_4M
+### Rails, landings and flange seats
 
-- Pure vehicle `E:\SolidWorks_CAD_Workspace\models\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\M1_L3_FISHBELLY_35_4M.SLDASM`
-- Bridge scene `E:\SolidWorks_CAD_Workspace\models\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM`
-- Vehicle STEP `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\M1_L3_FISHBELLY_35_4M.STEP`
-- [All parts, poses and native feature receipts](M1_L3_FISHBELLY_35_4M_sw_readback.json)
-- [Each R1 cut, owner, occurrence path and STEP comparison](M1_L3_FISHBELLY_35_4M_occurrences.csv)
-- [Mate tree and R1 contact groups](M1_L3_FISHBELLY_35_4M_mates_gaps.json)
+The 30 × 30 × 3 mm rails are centred at Z = ±595 mm. Their outer faces bear on the posts at ±610 mm. The change from ±540 mm increases the distance between the two inside faces from 1,050 to 1,160 mm. Other features can still govern the swept walking envelope. The ramps meet the towers directly. Each 4 mm landing toe plate fills |Z| = 606–610 mm, with an end return to the ramp skirt. The door rails share the ramp miter plane.
 
-The 10 root modules contain 2824 R1 parts once each. The vehicle mate inventory is Coincident 54, Concentric 302, Distance 302, Lock 2503. All 16 wheels match the native running strips within 0 mm vertically and 0 mm transversely. The 3,700 mm reference section uses 0.65 component transparency. All 6 sole plates lie fully under the flat segment of the R1 soffit. The smallest transverse and longitudinal edge margins are 2225.000 and 235.000 mm. The largest vertical gap at a sole, above or below, is 3.55271e-15 mm.
+Each PL10 triangular rib follows a chord skin for 75 mm and bears on the flange back. The 10 mm thickness is centred across the chord. The gap from this strip to a 50 mm diameter wrench envelope around each M20 centre is 50 mm. The tower faces use two internal PL10 diaphragms per plate at the bolt levels. The four post walls support each diaphragm. Tool access for a particular socket, weld preparation and diaphragm installation sequence still require shop review.
 
-R1 transport envelopes from left to right measure 10,500.000, 8,975.610, 9,224.390, 10,500.000 mm. The horizontal subassemblies alone span 1,720.005, 8,975.610, 9,224.390, 1,720.005 mm in X across their direct members. The maximum stock member length is 9224.390 mm. The cut list contains 112 coaxial fastener stacks. The transport check covers inventory and extents. A removal sequence has not been simulated.
+### Bridge and access options
 
-The R1 loaded-clearance calculation covers 217 states including the unloaded geometry. Its lower bounds are 56.00373 mm at the truck and 258.96638 mm for the structure. These come from the M2 displacements. Native CAD interference uses the unloaded pose.
+C02 keeps the two supplied rectangular inserts in the rail coordinate system. Each replaces a 1,000 × 350 mm pocket in the concrete section. The union is unchanged. The original vertices remain in the bridge input. Including both coordinate systems and leaving the concrete uncut previously produced six positive-volume pairs. The section clipping check, STEP reimport and both native reference checks now agree on zero.
 
-The largest SolidWorks versus OCCT volume difference across all 2839 occurrences was 6.16958484e-10 relative. The largest world extent difference was 6.45871978e-09 mm. The sum of individual native vehicle masses is 17769.683609168 kg. The STEP inventory sums to 17769.683609199 kg.
+At C02’s left elbow, the rail post at −8,515 mm now serves as the end frame. The next post is at −7,139.86 mm, giving the first full horizontal X bay 1,375.14 mm. C02’s minimum angle rises from 13.71° in the preceding revision to 24.78°. M1’s minimum is 11.57°. The [joint ledger](dfm_joint_map.csv) maps each flagged beam pair to its actual part, owner and occurrence. A beam-axis angle does not establish a weld preparation angle.
 
-A second cold load measured all 788 R1 end planes, including square ends. 196 of 394 members have nonparallel end faces. The largest normal offset at an inner or outer profile vertex was 1.220087142e-09 mm. The number with two nonzero local slope components was 0. The compound-cut witness exercises both local slope components on each end.
+Both delivered assemblies use 1,500 mm towers with the flap disabled. The separate 950 mm M1 variant includes two inward flaps, two pins, fourteen knuckles and four chains of 21 links each. Its deployed STEP has one component of 2,774 vehicle solids, zero internal and bridge overlap and 57.0 mm minimum measured clearance including the bogie. The deployed check leaves hinge travel, chain tension, handover to the bridge and personnel loading unqualified. [Supplemental STEP cases](additional_occt.json) also include the raw C02, F06 and legacy P5.
 
-Nominal R1 end gap 6.783724153e-12 mm over 5211 groups. Minimum post spacing 420.000 mm. The audit returned zero clashes, illegal CERIG links and hollow-to-solid substitutions. The reimported OCCT vehicle is a single connected component with zero internal and bridge volume.
+## Bracing and response
 
-The independent DFM routine proposes transport splits at X = -11,810.000, -2,289.593, 9,860.000 mm from the moment envelope. Only the R1 physical flange stations below define the actual assembly breaks. At each station the two adjacent modules each own four flanges and eight ribs. A separate child owns the sixteen M20 stacks. The audit transforms the two sets of 22 mm bore centres into the native rail frame and compares each to the 20 mm shank axis. Seating uses the X extents of the flange, ribs, head and nut. The two error columns take the larger measurement from the pure and bridge documents.
+Each leg has equal X reaches on either side of the rail, with matching frames front and rear. The spatial option adds header braces along Z. The lower-plane section can be set independently by zone. The following comparisons retain the same damping, frequency band and excitation. Only the selected rows were carried through all three native studies.
 
-| Joint | X mm | Left owner | Right owner | M20 stacks | Seat Δ mm | Axis Δ mm |
-|---|---:|---|---|---:|---:|---:|
-| SubAsm_07_Splice_Bolts_J01 | -17550.000000 | SubAsm_04_EndTower_Left | SubAsm_02_Ramp_Left | 16 | 3.33603e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J02 | -10260.000000 | SubAsm_02_Ramp_Left | SubAsm_01_MainSpan_Seg1 | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J03 | -8550.000000 | SubAsm_01_MainSpan_Seg1 | SubAsm_01_MainSpan_Seg2 | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J04 | 425.609756 | SubAsm_01_MainSpan_Seg2 | SubAsm_01_MainSpan_Seg3 | 16 | 3.33335e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J05 | 9650.000000 | SubAsm_01_MainSpan_Seg3 | SubAsm_01_MainSpan_Seg4 | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J06 | 11360.000000 | SubAsm_01_MainSpan_Seg4 | SubAsm_03_Ramp_Right | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J07 | 18650.000000 | SubAsm_03_Ramp_Right | SubAsm_05_EndTower_Right | 16 | 3.33239e-09 | 0 |
+| Vehicle | Configuration | Stay RHS (mm) | Lower sway RHS (mm) | Mass (kg) | f₂ (Hz) | Z peak | Y peak |
+|---|---|---|---|---:|---:|---:|---:|
+| M1 | X pairs only | 100 × 70 × 8 | Base | 17,880.018 | 1.33428 | 5.35638 | 0.34220 |
+| M1 | Spatial 79 x 59 x 5 | 79 × 59 × 5 | Base | 17,853.488 | 1.33299 | 5.01293 | 0.34144 |
+| M1 | Spatial, standard lower braces | 100 × 70 × 8 | Base | 17,915.744 | 1.35528 | 5.86224 | 0.32677 |
+| M1 | Selected | 100 × 70 × 8 | 70 × 60 × 6 | 18,011.781 | 1.35531 | 5.84747 | 0.32573 |
+| C02 | X pairs only | 79 × 59 × 5 | Base | 13,994.807 | 1.94129 | 5.59658 | 0.32602 |
+| C02 | Spatial, standard lower braces | 79 × 59 × 5 | Base | 14,031.924 | 1.94433 | 5.29755 | 0.32069 |
+| C02 | Selected | 79 × 59 × 5 | 70 × 60 × 6 | 14,128.920 | 1.94555 | 5.24081 | 0.31969 |
 
-| Saved assembly | Children | Direct parts | Fixed | Fully constrained | Mates | Errors / warnings | Open / save masks |
+With the selected portal sections held fixed, the lower-brace change shifts the Z peak by -0.25% on M1 and -1.07% on C02. M1’s second mode is close to the low end of the band. Moving a mode into the band can increase response even when stiffness increases. The selected M1 stay avoids relying on a peak just outside the scan. [Reproducible bracing comparisons](bracing_comparison.json)
+
+The raw C02 has a peak of 13.6745, minimum rail reaction -19.025 kN and minimum seat reaction -9.515 kN. The tuned graph retains the same bridge profile and four rail positions. The recorded base recipe is followed by the spatial bracing operator. The earlier C02 search CSV and rejected cubic run are retained as historical files only.
+
+## ANSYS 18.0 and M2
+
+Three native runs per vehicle share the signed 216-state inventory. Rated HREC includes rated prestress in the modal analysis. Linear HREC uses the same unprestressed modal basis as M2. Integrated RHS uses section integrals of the same hollow tubes. All three use quadratic BEAM188. The integrated stress check recovers axial force and both bending moments at each element end from the binary result and compares the extreme fibre stress with the solver’s linearized output.
+
+The peak is the larger of Y and Z over 1.35–3.30 Hz. The 2% value controls the 6.0 limit. Values at 1% and 3% show sensitivity. Each buckling minimum uses all signed states, including the three settlement signs. The percentage criterion applies to the minimum. The last column separately counts individual states differing by at least 10%.
+
+| Vehicle | Model | Errors / warnings | Mass Δ (%) | Y / Z at 2% | Peak at 1% / 3% | λcr | States ≥10% |
 |---|---|---:|---:|---:|---:|---:|---:|
-| SubAsm_Ladder_Hatch_L | — | 66 | 1 | 66 | 68 | 0 / 0 | 32 / 0 |
-| SubAsm_Ladder_Hatch_R | — | 74 | 1 | 74 | 76 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J01 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J02 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J03 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J04 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J05 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J06 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J07 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg1 | SubAsm_07_Splice_Bolts_J02 | 110 | 1 | 111 | 112 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg2 | SubAsm_07_Splice_Bolts_J03 | 306 | 1 | 307 | 308 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg3 | SubAsm_07_Splice_Bolts_J04, SubAsm_07_Splice_Bolts_J05 | 307 | 1 | 309 | 312 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg4 | SubAsm_07_Splice_Bolts_J06 | 110 | 1 | 111 | 112 | 0 / 0 | 32 / 0 |
-| SubAsm_02_Ramp_Left | SubAsm_07_Splice_Bolts_J01 | 420 | 1 | 421 | 422 | 0 / 0 | 32 / 0 |
-| SubAsm_03_Ramp_Right | SubAsm_07_Splice_Bolts_J07 | 420 | 1 | 421 | 422 | 0 / 0 | 32 / 0 |
-| SubAsm_04_EndTower_Left | SubAsm_Ladder_Hatch_L | 249 | 1 | 250 | 251 | 0 / 0 | 32 / 0 |
-| SubAsm_05_EndTower_Right | SubAsm_Ladder_Hatch_R | 256 | 1 | 257 | 258 | 0 / 0 | 32 / 0 |
-| SubAsm_06_Portal_Rail1 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Portal_Rail2 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| M1_L3_FISHBELLY_35_4M | SubAsm_01_MainSpan_Seg1, SubAsm_01_MainSpan_Seg2, SubAsm_01_MainSpan_Seg3, SubAsm_01_MainSpan_Seg4, SubAsm_02_Ramp_Left, SubAsm_03_Ramp_Right, SubAsm_04_EndTower_Left, SubAsm_05_EndTower_Right, SubAsm_06_Portal_Rail1, SubAsm_07_Portal_Rail2 | 0 | 1 | 10 | 27 | 0 / 0 | 0 / 0 |
-| SubAsm_Ref_Bridge_And_Rails | — | 15 | 1 | 15 | 14 | 0 / 0 | 32 / 0 |
-| M1_L3_FISHBELLY_35_4M_BridgeScene | SubAsm_Ref_Bridge_And_Rails, M1_L3_FISHBELLY_35_4M | 0 | 1 | 2 | 3 | 0 / 0 | 0 / 0 |
+| M1 | Rated HREC | 0 / 0 | 7.58829e-09 | 0.3227 / 5.8419 | 11.6798 / 3.8967 | 10.7668 | 0 |
+| M1 | Linear HREC | 0 / 0 | 7.58829e-09 | 0.3251 / 5.9071 | 11.8103 / 3.9402 | 10.7686 | 0 |
+| M1 | Integrated RHS | 0 / 0 | 7.58829e-09 | 0.3252 / 5.8801 | 11.7565 / 3.9221 | 10.6169 | 0 |
+| C02 | Rated HREC | 0 / 0 | 7.63722e-10 | 0.3187 / 5.2579 | 10.3355 / 3.5936 | 20.5083 | 0 |
+| C02 | Linear HREC | 0 / 0 | 7.63722e-10 | 0.3197 / 5.3271 | 10.4583 / 3.6466 | 20.5802 | 0 |
+| C02 | Integrated RHS | 0 / 0 | 7.63722e-10 | 0.3197 / 5.3250 | 10.4559 / 3.6442 | 20.3829 | 0 |
 
-#### Native view exports
+[All 78 comparisons](ansys_vs_m2.csv) · [1,296 signed buckling comparisons](signed_buckling.csv)
 
-| PNG copy | Pixels | Original export |
-|---|---:|---|
-| [01_pure_iso](screenshots/M1_L3_FISHBELLY_35_4M_01_pure_iso.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_01_pure_iso.png` |
-| [02_pure_front](screenshots/M1_L3_FISHBELLY_35_4M_02_pure_front.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_02_pure_front.png` |
-| [03_bridge_iso](screenshots/M1_L3_FISHBELLY_35_4M_03_bridge_iso.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_03_bridge_iso.png` |
-| [04_bridge_front](screenshots/M1_L3_FISHBELLY_35_4M_04_bridge_front.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_04_bridge_front.png` |
-| [05_closeup_chord_elbow_flange](screenshots/M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png` |
-| [06_closeup_ramp_tower_doorway](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png` |
-| [07_closeup_web_miter_node](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png` |
-| [08_closeup_bottom_bracing_seat](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png` |
-| [09_closeup_portal_bogie](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png` |
-| [10_closeup_tower_ladder_hatch](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png) | 2304 × 3200 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\M1_L3_FISHBELLY_35_4M_4eaab8181e78\screenshots\M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png` |
+Relative differences use the native value as denominator. The upper bounds are exclusive. Mass must agree within 0.0001%, the first three frequencies within 2%, stress, live deflections, reactions and response within 5%, and the critical load factor within 10%. The material density factors in the beam cards conserve the mass of the actual trimmed stock. They do not modify the native CAD grade library.
 
-### C02_DEEP_TWIN_OBS_38M
+### M1 · M1_L3_FISHBELLY_35_4M
 
-- Pure vehicle `E:\SolidWorks_CAD_Workspace\models\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\C02_DEEP_TWIN_OBS_38M.SLDASM`
-- Bridge scene `E:\SolidWorks_CAD_Workspace\models\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM`
-- Vehicle STEP `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\C02_DEEP_TWIN_OBS_38M.STEP`
-- [All parts, poses and native feature receipts](C02_DEEP_TWIN_OBS_38M_sw_readback.json)
-- [Each R1 cut, owner, occurrence path and STEP comparison](C02_DEEP_TWIN_OBS_38M_occurrences.csv)
-- [Mate tree and R1 contact groups](C02_DEEP_TWIN_OBS_38M_mates_gaps.json)
+| Metric | M2 | Rated HREC | Linear HREC | Integrated RHS | Max Δ (%) | Limit (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| MTOT,X · kg | 18011.781338 | 18011.781339 | 18011.781339 | 18011.781339 | 7.5883e-09 | 0.0001 |
+| f₁ · Hz | 0.577351 | 0.576293 | 0.580913 | 0.577565 | 0.61316 | 2 |
+| f₂ · Hz | 1.355308 | 1.362164 | 1.365921 | 1.357676 | 0.77698 | 2 |
+| f₃ · Hz | 1.861163 | 1.870288 | 1.874495 | 1.865560 | 0.71125 | 2 |
+| 1.35–3.30 Hz peak · 2% damping | 5.847466 | 5.841903 | 5.907142 | 5.880100 | 1.0102 | 5 |
+| Peak normal stress · MPa | 85.447240 | 84.626015 | 85.630226 | 85.447241 | 0.97042 | 5 |
+| Live arm · mm | 10.938269 | 10.895984 | 10.936810 | 10.938269 | 0.38808 | 5 |
+| Live bay · mm | 0.546665 | 0.534844 | 0.546931 | 0.546665 | 2.2103 | 5 |
+| Live arm / limit | 0.340703 | 0.339386 | 0.340658 | 0.340703 | 0.38808 | 5 |
+| Live bay / limit | 0.029954 | 0.029307 | 0.029969 | 0.029954 | 2.2103 | 5 |
+| Minimum rail · kN | 61.095229 | 61.095229 | 61.095229 | 61.095229 | 1.3677e-08 | 5 |
+| Minimum seat · kN | 27.126749 | 27.154304 | 27.180019 | 27.126749 | 0.19599 | 5 |
+| Consistent K_G / ANTYPE,BUCKLE | 10.829557 | 10.766815 | 10.768570 | 10.616936 | 2.0027 | 10 |
 
-The 10 root modules contain 2558 R1 parts once each. The vehicle mate inventory is Coincident 54, Concentric 342, Distance 342, Lock 2197. All 32 wheels match the native running strips within 0 mm vertically and 0 mm transversely. The 3,700 mm reference section uses 0.65 component transparency. All 12 sole plates lie fully under the flat segment of the R1 soffit. The smallest transverse and longitudinal edge margins are 285.000 and 235.000 mm. The largest vertical gap at a sole, above or below, is 3.55271e-15 mm.
+M2 controls at 0.4/105LC6RW-1S-1 for λcr. The governing stress utilization is 0.3697. The deck check gives 12.708 MPa and 0.326 mm sag. The nominal, overload and parked factors are 4.313, 4.111 and 100.952.
 
-R1 transport envelopes from left to right measure 11,470.280, 11,234.266, 11,545.455 mm. The horizontal subassemblies alone span 3,572.969, 11,234.266, 3,257.540 mm in X across their direct members. The maximum stock member length is 11234.266 mm. The cut list contains 96 coaxial fastener stacks. The transport check covers inventory and extents. A removal sequence has not been simulated.
+[M2 and DFM](fish_m2.json) · [Rated HREC](fish_native.json) · [Linear HREC](fish_paired.json) · [Integrated RHS](fish_integrated.json) · [Modal projection](fish_projections.json) · [OCCT](fish_occt.json)
 
-The R1 loaded-clearance calculation covers 217 states including the unloaded geometry. Its lower bounds are 57.00000 mm at the truck and 246.77566 mm for the structure. These come from the M2 displacements. Native CAD interference uses the unloaded pose.
+- Rated HREC has total arm / bay deflection 21.469 / 0.913 mm and first braking frequency 1.0500 Hz. It reaches minimum λcr at -0.4/105LC6RW-1S-1. The largest individual difference is 7.373% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_a2a6ecb89beb`.
+- Linear HREC has total arm / bay deflection 21.547 / 0.886 mm and first braking frequency 1.0534 Hz. It reaches minimum λcr at 0/105LC6RW-1S-1. The largest individual difference is 6.972% at -0.4/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_3fc1423e67a0`.
+- Integrated RHS has total arm / bay deflection 21.550 / 0.887 mm and first braking frequency 1.0460 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.492% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_aa67b33cba5a`.
 
-The largest SolidWorks versus OCCT volume difference across all 2587 occurrences was 6.11942941e-10 relative. The largest world extent difference was 6.45871978e-09 mm. The sum of individual native vehicle masses is 14094.735858226 kg. The STEP inventory sums to 14094.735858137 kg.
+### C02 · C02_DEEP_TWIN_OBS_38M
 
-A second cold load measured all 784 R1 end planes, including square ends. 230 of 392 members have nonparallel end faces. The largest normal offset at an inner or outer profile vertex was 2.273736754e-09 mm. The number with two nonzero local slope components was 0. The compound-cut witness exercises both local slope components on each end.
+| Metric | M2 | Rated HREC | Linear HREC | Integrated RHS | Max Δ (%) | Limit (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| MTOT,X · kg | 14128.919724 | 14128.919724 | 14128.919724 | 14128.919724 | 7.6372e-10 | 0.0001 |
+| f₁ · Hz | 0.693950 | 0.692575 | 0.697616 | 0.694294 | 0.52554 | 2 |
+| f₂ · Hz | 1.945548 | 1.947944 | 1.960225 | 1.953362 | 0.74875 | 2 |
+| f₃ · Hz | 2.192930 | 2.206773 | 2.205366 | 2.197592 | 0.62729 | 2 |
+| 1.35–3.30 Hz peak · 2% damping | 5.240809 | 5.257924 | 5.327138 | 5.324975 | 1.6206 | 5 |
+| Peak normal stress · MPa | 145.879383 | 145.496323 | 145.890991 | 145.879387 | 0.26328 | 5 |
+| Live arm · mm | 8.534901 | 8.510474 | 8.534205 | 8.534901 | 0.28702 | 5 |
+| Live bay · mm | 1.235384 | 1.243240 | 1.235042 | 1.235384 | 0.63196 | 5 |
+| Live arm / limit | 0.401548 | 0.400399 | 0.401515 | 0.401548 | 0.28702 | 5 |
+| Live bay / limit | 0.190425 | 0.191636 | 0.190373 | 0.190425 | 0.63196 | 5 |
+| Minimum rail · kN | 12.261135 | 12.444434 | 12.259044 | 12.261135 | 1.4729 | 5 |
+| Minimum seat · kN | 5.871611 | 5.965239 | 5.882649 | 5.871611 | 1.5695 | 5 |
+| Consistent K_G / ANTYPE,BUCKLE | 21.214422 | 20.508334 | 20.580194 | 20.382940 | 4.0793 | 10 |
 
-Nominal R1 end gap 2.398206572e-12 mm over 4645 groups. Minimum post spacing 390.000 mm. The audit returned zero clashes, illegal CERIG links and hollow-to-solid substitutions. The reimported OCCT vehicle is a single connected component with zero internal and bridge volume.
+M2 controls at 0.4/105LC6RW-1S-1 for λcr. The governing stress utilization is 0.6312. The deck check gives 196.905 MPa and 7.341 mm sag. The nominal, overload and parked factors are 5.485, 5.229 and 141.146.
 
-The independent DFM routine proposes transport splits at X = -3,945.000, 7,675.000 mm from the moment envelope. Only the R1 physical flange stations below define the actual assembly breaks. At each station the two adjacent modules each own four flanges and eight ribs. A separate child owns the sixteen M20 stacks. The audit transforms the two sets of 22 mm bore centres into the native rail frame and compares each to the 20 mm shank axis. Seating uses the X extents of the flange, ribs, head and nut. The two error columns take the larger measurement from the pure and bridge documents.
+[M2 and DFM](custom_m2.json) · [Rated HREC](custom_native.json) · [Linear HREC](custom_paired.json) · [Integrated RHS](custom_integrated.json) · [Modal projection](custom_projections.json) · [OCCT](custom_occt.json)
 
-| Joint | X mm | Left owner | Right owner | M20 stacks | Seat Δ mm | Axis Δ mm |
-|---|---:|---|---|---:|---:|---:|
-| SubAsm_07_Splice_Bolts_J01 | -15525.000000 | SubAsm_04_EndTower_Left | SubAsm_02_Ramp_Left | 16 | 3.33421e-09 | 2.27374e-13 |
-| SubAsm_07_Splice_Bolts_J02 | -9115.000000 | SubAsm_02_Ramp_Left | SubAsm_01_MainSpan_Seg1 | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J03 | -5554.720280 | SubAsm_01_MainSpan_Seg1 | SubAsm_01_MainSpan_Seg2 | 16 | 3.3333e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J04 | 5679.545455 | SubAsm_01_MainSpan_Seg2 | SubAsm_01_MainSpan_Seg3 | 16 | 3.33421e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J05 | 8925.000000 | SubAsm_01_MainSpan_Seg3 | SubAsm_03_Ramp_Right | 16 | 3.33603e-09 | 0 |
-| SubAsm_07_Splice_Bolts_J06 | 15725.000000 | SubAsm_03_Ramp_Right | SubAsm_05_EndTower_Right | 16 | 3.33603e-09 | 2.27374e-13 |
+- Rated HREC has total arm / bay deflection 19.181 / 3.665 mm and first braking frequency 1.6445 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.375% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_05320a177f1a`.
+- Linear HREC has total arm / bay deflection 19.230 / 3.643 mm and first braking frequency 1.6513 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.316% at -0.4/BRAKE-1D. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_0a6a709bb366`.
+- Integrated RHS has total arm / bay deflection 19.232 / 3.644 mm and first braking frequency 1.6439 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.392% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_c293ce7b39d3`.
 
-The full scene detector also returned **6 reference-only intersections**, totalling 5879299999.999992 mm³. These remain in the scene and the pair ledger. The locked R1 contour inventory is preserved. The total includes overlapping reference solids and must not be treated as vehicle interference or as a zero-intersection scene.
+## SolidWorks 2018 SP0
 
-An independent check clips each R1 section polygon to the corresponding rectangular obstacle and multiplies the intersecting area by 3,700 mm. The volumes below apply to each pair. Summing them counts shared regions more than once.
+The interference positive control measured 8,000.000 mm³ for an expected 8,000 mm³. The three-part and compound-cut controls measured 0.0 and 0.0 mm³. The first splice pilot reopened with 48 components and 79 mates.
 
-| R1 reference pair | Section calculation mm³ | Reference assembly mm³ | Scene mm³ | Agreement |
-|---|---:|---:|---:|---|
-| P02583 / P02584 | 1295000000.0000 | 1295000000.0000 | 1295000000.0000 | Yes |
-| P02583 / P02585 | 1295000000.0000 | 1295000000.0000 | 1295000000.0000 | Yes |
-| P02583 / P02586 | 1295000000.0000 | 1295000000.0000 | 1295000000.0000 | Yes |
-| P02583 / P02587 | 1295000000.0000 | 1295000000.0000 | 1295000000.0000 | Yes |
-| P02584 / P02586 | 349650000.0000 | 349650000.0000 | 349650000.0000 | Yes |
-| P02585 / P02587 | 349650000.0000 | 349650000.0000 | 349650000.0000 | Yes |
+| Check | M1 | C02 |
+|---|---:|---:|
+| Vehicle parts / references | 2696 / 15 | 2430 / 27 |
+| Assembly documents with exactly one fixed child | 22 / 22 | 23 / 23 |
+| ForceRebuild3 errors / warnings | 0 / 0 | 0 / 0 |
+| File-open warning mask 32 (documents) | 20 | 21 |
+| Pure / entire scene mate totals | 3033 / 3050 | 2807 / 2836 |
+| Pure self-interference (mm³) | 0.0 | 0.0 |
+| Vehicle–bridge interference (mm³) | 0.0 | 0.0 |
+| Reference–reference interference (mm³) | 0.0 | 0.0 |
+| Running wheels / maximum gap (mm) | 16 / 0.000000 | 32 / 0.000000 |
+| Hanger soles on the soffit | 6 | 12 |
+| Native part files / cache hits | 348 / 0 | 351 / 89 |
+| Direct optical property readbacks | 2711 | 2457 |
+| Reopened pure mass (kg) | 18011.781338 | 14128.919724 |
+| SW vs R1 mass difference (%) | 3.9704e-10 | 3.2277e-09 |
+| Reimported STEP stock mass (kg) | 18011.781338 | 14128.919724 |
+| Measured cut planes / max residual (mm) | 796 / 1.22e-09 | 782 / 2.274e-09 |
+| Maximum pose drift (mm) | 1.834e-12 | 9.019e-13 |
+| Maximum flange or tool-seat residual (mm) | 4.617e-09 | 5.617e-09 |
 
-| Saved assembly | Children | Direct parts | Fixed | Fully constrained | Mates | Errors / warnings | Open / save masks |
-|---|---|---:|---:|---:|---:|---:|---:|
-| SubAsm_Ladder_Hatch_L | — | 58 | 1 | 58 | 60 | 0 / 0 | 32 / 0 |
-| SubAsm_Ladder_Hatch_R | — | 58 | 1 | 58 | 60 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J01 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J02 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J03 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J04 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J05 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Splice_Bolts_J06 | — | 48 | 1 | 48 | 79 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg1 | SubAsm_07_Splice_Bolts_J02 | 138 | 1 | 139 | 140 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg2 | SubAsm_07_Splice_Bolts_J03, SubAsm_07_Splice_Bolts_J04 | 322 | 1 | 324 | 327 | 0 / 0 | 32 / 0 |
-| SubAsm_01_MainSpan_Seg3 | SubAsm_07_Splice_Bolts_J05 | 138 | 1 | 139 | 140 | 0 / 0 | 32 / 0 |
-| SubAsm_02_Ramp_Left | SubAsm_07_Splice_Bolts_J01 | 348 | 1 | 349 | 350 | 0 / 0 | 32 / 0 |
-| SubAsm_03_Ramp_Right | SubAsm_07_Splice_Bolts_J06 | 384 | 1 | 385 | 386 | 0 / 0 | 32 / 0 |
-| SubAsm_04_EndTower_Left | SubAsm_Ladder_Hatch_L | 242 | 1 | 243 | 244 | 0 / 0 | 32 / 0 |
-| SubAsm_05_EndTower_Right | SubAsm_Ladder_Hatch_R | 242 | 1 | 243 | 244 | 0 / 0 | 32 / 0 |
-| SubAsm_06_Portal_Rail1 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| SubAsm_07_Portal_Rail2 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| SubAsm_08_Portal_Rail3 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| SubAsm_09_Portal_Rail4 | — | 85 | 1 | 85 | 120 | 0 / 0 | 32 / 0 |
-| SubAsm_06_InnerPortals | SubAsm_07_Portal_Rail2, SubAsm_08_Portal_Rail3 | 0 | 1 | 2 | 3 | 0 / 0 | 32 / 0 |
-| C02_DEEP_TWIN_OBS_38M | SubAsm_01_MainSpan_Seg1, SubAsm_01_MainSpan_Seg2, SubAsm_01_MainSpan_Seg3, SubAsm_02_Ramp_Left, SubAsm_03_Ramp_Right, SubAsm_04_EndTower_Left, SubAsm_05_EndTower_Right, SubAsm_06_Portal_Rail1, SubAsm_06_InnerPortals, SubAsm_09_Portal_Rail4 | 0 | 1 | 10 | 27 | 0 / 0 | 0 / 0 |
-| SubAsm_Ref_Bridge_And_Rails | — | 29 | 1 | 29 | 28 | 0 / 0 | 32 / 0 |
-| C02_DEEP_TWIN_OBS_38M_BridgeScene | SubAsm_Ref_Bridge_And_Rails, C02_DEEP_TWIN_OBS_38M | 0 | 1 | 2 | 3 | 0 / 0 | 0 / 0 |
+Each document has one fixed child. The bridge scene fixes the reference group. The vehicle stays separate and constrained. All readbacks use the reopened assembly, including the two faces of the running interface and the split fastener ownership. OpenDoc6 warning masks are reported separately from the subsequent ForceRebuild3 result. A zero interference volume does not validate rolling contact, travel or braking behaviour.
 
-#### Native view exports
+The part cache keys cover local part geometry, material properties, native template, version and feature implementation. Copies have independent file identities. Each hit requires a hash match, cold open, rebuild, dimension and mass check. The original save receipt is retained for reused files.
 
-| PNG copy | Pixels | Original export |
-|---|---:|---|
-| [01_pure_iso](screenshots/C02_DEEP_TWIN_OBS_38M_01_pure_iso.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_01_pure_iso.png` |
-| [02_pure_front](screenshots/C02_DEEP_TWIN_OBS_38M_02_pure_front.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_02_pure_front.png` |
-| [03_bridge_iso](screenshots/C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png` |
-| [04_bridge_front](screenshots/C02_DEEP_TWIN_OBS_38M_04_bridge_front.png) | 3840 × 2304 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_04_bridge_front.png` |
-| [05_closeup_chord_elbow_flange](screenshots/C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png` |
-| [06_closeup_ramp_tower_doorway](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png` |
-| [07_closeup_web_miter_node](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png` |
-| [08_closeup_bottom_bracing_seat](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png` |
-| [09_closeup_portal_bogie](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png) | 2880 × 1728 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png` |
-| [10_closeup_tower_ladder_hatch](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png) | 2304 × 3200 | `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\C02_DEEP_TWIN_OBS_38M_6b3deb9efae3\screenshots\C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png` |
+### M1 files
 
-## Inspection items
+- Pure assembly  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M.SLDASM`
+- Bridge scene  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM`
+- Exported pure STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M.STEP`
+- Grade library  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\structural_grades.sldmat`
+- Independent OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\M1_L3_FISHBELLY_35_4M_a95d9ef22a1a\M1_L3_FISHBELLY_35_4M.step`
 
-The DFM angle screen remains open. The R1 geometry models end flanges and fasteners, and an acute bar-axis angle can occur at a bolted transition. The angle screen alone does not qualify weld access, fabrication sequence or the connection. The [joint map](dfm_joint_map.csv) lists every flagged pair, unrounded angles, coordinates and both part paths in the reopened pure assembly. Coordinates are in the R1 rail frame. Beam indices start at zero and node numbers start at one. Each angle was recomputed from the member ends in the native graph. Adjacent mesh elements can flag the same two parts.
+[Cut and occurrence ledger](M1_L3_FISHBELLY_35_4M_occurrences.csv) · [Mates and gaps](M1_L3_FISHBELLY_35_4M_mates_gaps.json) · [Cold readback](M1_L3_FISHBELLY_35_4M_sw_readback.json)
 
-| Vehicle | Flagged FE pairs | Distinct part pairs | Flags at transport stations |
-|---|---:|---:|---:|
-| M1_L3_FISHBELLY_35_4M | 12 | 12 | 12 |
-| C02_DEEP_TWIN_OBS_38M | 40 | 20 | 0 |
+### C02 files
 
-For M1, inspect the bolted chord changes at X = −10,260, −8,550, 9,650 and 11,360 mm. For C02, the smallest angles occur at the two X-brace crossings at (−8,710, −2,020, ±650) mm. View 07 shows the positive-Z crossing. The other C02 flags occur between diagonals and chords.
+- Pure assembly  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M.SLDASM`
+- Bridge scene  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM`
+- Exported pure STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M.STEP`
+- Grade library  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\structural_grades.sldmat`
+- Independent OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\C02_DEEP_TWIN_OBS_38M_52da5ab9b3c9\C02_DEEP_TWIN_OBS_38M.step`
 
-| Vehicle | Joint | Access angle (degrees, grouped) | Occurrences |
-|---|---|---:|---:|
-| M1_L3_FISHBELLY_35_4M | mid chord / root chord | 11.5674399 | 4 |
-| M1_L3_FISHBELLY_35_4M | mid chord / outer chord | 18.7563880 | 4 |
-| M1_L3_FISHBELLY_35_4M | mid chord / outer chord | 28.0847235 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / gravity diagonal | 13.7072703 | 8 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 24.7795494 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 25.8640817 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 26.8696228 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 27.8039427 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 27.9863178 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 28.3878549 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 29.0708500 | 4 |
-| C02_DEEP_TWIN_OBS_38M | gravity diagonal / outer chord | 29.2941343 | 4 |
+[Cut and occurrence ledger](C02_DEEP_TWIN_OBS_38M_occurrences.csv) · [Mates and gaps](C02_DEEP_TWIN_OBS_38M_mates_gaps.json) · [Cold readback](C02_DEEP_TWIN_OBS_38M_sw_readback.json)
 
-The maximum wall thickness ratio equals the 2.5 limit on both vehicles. All 128 M1 steel-to-aluminium interface checks met the R1 insulation callout, bolt pitch and end plate clearance conditions. This is a design check. Actual isolation and installation require inspection.
+## Native material library
 
-The scene geometry is for inspection. Rigid mates and a wheel contact check do not establish articulation, installed wheel load sharing or operational safety. Review joint access, the independent HREC broadband difference, reference contour ownership and the native assembly trees before any follow-on work.
+The library stores SI values. The assembly uses per-occurrence appearance settings. Structural members use painted grey, the aluminium deck uses brushed silver, guards and ladders use safety yellow, running surfaces use contrasting steel blues and G10 uses amber. The concrete reference has 65% transparency. The saved grade, density and optical properties are read back independently of the shaded images.
 
-## Verification
+| Grade | Density (kg/m³) | E (GPa) | ν | Tensile (MPa) | Yield or equivalent (MPa) | Shader |
+|---|---:|---:|---:|---:|---:|---|
+| Q355B | 7850 | 206 | 0.28 | 470 | 355 | SteelPlainCarbon |
+| Q460C | 7850 | 206 | 0.28 | 550 | 460 | satinfinishstainlesssteel |
+| 6082-T6 | 2700 | 70 | 0.33 | 310 | 260 | brushedaluminum |
+| 6061-T6 | 2700 | 69 | 0.33 | 260 | 240 | satinfinishaluminum |
+| 304_SS | 7930 | 193 | 0.3 | 515 | 205 | PolishedSteel |
+| G10 | 1850 | 20 | 0.2 | 276 | 200 | GlassFibre |
+| reference | 2400 | 33 | 0.2 | 2.9 | 2 | concrete |
 
-The [pytest run](pytest.xml) passed 149 with zero skipped and zero failures. `test_m1_physics` 35, `test_m4_cad_sw` 44, `test_r1_ssot_geom_fea` 40, `test_r2_flagships` 30.
+The steel rows use nominal thin-stock strengths from [GB/T 1591, strength by thickness](https://www.narsei.com/wp-content/uploads/2022/03/GB-T-1591-2018.pdf#page=14). The [T6 profile data](https://erules.veristar.com/dy/data/bv/pdf/561-NR_2021-06.pdf#page=49) and [304 sheet values](https://info.ornl.gov/sites/publications/Files/Pub175791.pdf#page=141) are reference-grade inputs. Verify thickness, product form and weld condition before design use. The G10 card uses a nominal 40 ksi tensile value and an isotropic equivalent with the project limit in the yield field. The concrete card uses the mean and lower-fractile tensile strengths of [C30/37](https://eurocodeapplied.com/design/en1992/concrete-design-properties). Neither nonmetal has a ductile steel yield point. The concrete never enters the vehicle mass.
 
-The additional [offline storage checks](storage_checks.json) recorded 26/26 for `archive_checks` and 9/10 for `storage_entry_checks`.
+## Verification and limits
 
-The repository inventory check flagged `LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py` and `ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py`. These files predate the work and remain outside the R2 write scope.
+The four requested suites passed 170 tests with 0 skips and 0 failures. The [XML ledger](pytest.xml) records each test.
 
-The published recheck copy has the same SHA-256 as its source.
+| Suite | Passed |
+|---|---:|
+| test_m1_physics.py | 42 |
+| test_m4_cad_sw.py | 46 |
+| test_r1_ssot_geom_fea.py | 49 |
+| test_r2_flagships.py | 33 |
 
-The offline replay entry is `IntelligentDesignEngine/deep_span/m4_cad_sw/run_m4_cad_sw_verify.py --offline`. It reads saved evidence and checks file hashes, signed states, R1, assembly constraints, interference classifications, wheel contacts and lossless PNG copies without launching native software.
+The [serial ledger](serial_history.json) includes 6 STEP checks, 6 native solver runs and 12 private CAD sessions. The last solver archive receipt was written at 2026-12-29T09:15:44.994+00:00. The first CAD worker entered its gate at 2026-12-29T09:18:50.700+00:00. Solver and STEP intervals use file timestamps. CAD intervals use the worker gate and process-stop events.
 
-Engineering release remains false. R3 awaits inspection. No WPF, Wave 1 or Step 2.1 reruns were performed.
+The E-drive runs submitted 20 large result files (5,622,005,760 bytes) through the archive adapter. SHA-256 and readback through the original paths were verified. WLB is connected with zero pending entries. No active CAD or solver process remained at the final check.
 
-### Storage and processes
+Windows still listed terminated process objects with signalled handles and zero threads. The PIDs were 20820.
 
-All accepted cases exited with zero errors and zero warnings. Each archived binary was hash-checked and read back at its original path. The WLB queue is empty. The private CAD sessions have exited. No active native solver or CAD application remains.
+The ledger includes 1 interrupted attempts and 1 superseded capture or export sessions. Only the final verified files are linked below.
 
-The [serial evidence ledger](serial_history.json) records 20 large solver files (5,913,772,032 bytes), including retained diagnostics. The last ANSYS archive receipt was written at 2026-12-29T04:47:08.126+00:00. The first CAD worker checked the empty queue at 2026-12-29T04:47:45.936+00:00. The ledger checks the order of OCCT and solver artifact timestamps together with the CAD start gates and private process exits. It includes 4 interrupted or rejected CAD attempts, separate from the completed sessions. Solver file timestamps bound the evidence intervals and are not exact process launch times.
+The [storage suite record](storage_checks.json) is separate from the requested vehicle tests. It predates the current vehicle run. archive_checks 26/26, storage_entry_checks 9/10.
 
-The ledger also identifies 2 completed export session(s) whose results were superseded. The first M1 framing trial used unprojected coordinates and view 09 was blank. The first C02 tower view left two pixels above the guardrail. The delivered views were recaptured in camera coordinates with more headroom for the compact tower. Each PNG was checked pixel by pixel against its native viewport capture.
+The repository-wide storage inventory flags test_direct_solver_inventory. The affected files are outside the vehicle modules. This result is excluded from the four-suite vehicle count.
 
-During the C02 build, additional SolidWorks processes were observed (PIDs 40664, 9384). The R2 worker did not launch or close them. The longer-lived session displayed the M1 assembly. The worker continued only with C02. The serial ledger includes a separate Windows exit observation for the private C02 process. No solver or OCCT run was started during CAD work.
+At 1% damping at least one study exceeds 6.0. The 2% acceptance result depends on its damping assumption. Physical damping, connection flexibility and actual wheel load sharing remain unmeasured.
 
-The Windows process snapshot retains terminated objects. Each has a signaled wait handle and zero threads. Their PIDs are 20820.
+The evidence covers linear beam models, geometric checks and the documented configurations. Local stresses in welds, ribs and cutouts, fabrication sequence, fatigue, fail-safe access and full-scale validation remain open. Engineering release is false.
 
 ## Native inspection views
 
@@ -396,5 +242,5 @@ Select a view to open the full-resolution PNG. The originals and pixel dimension
 | 06 · Ramp and tower doorway | [![M1 Ramp and tower doorway](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png)](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png) | [![C02 Ramp and tower doorway](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png)](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png) |
 | 07 · Web cuts and crossing plate | [![M1 Web cuts and crossing plate](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png)](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png) | [![C02 Web cuts and crossing plate](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png)](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png) |
 | 08 · Lower ties and bottom bracing | [![M1 Lower ties and bottom bracing](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png)](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png) | [![C02 Lower ties and bottom bracing](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png)](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png) |
-| 09 · Portal, wheel and axle | [![M1 Portal, wheel and axle](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png)](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png) | [![C02 Portal, wheel and axle](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png)](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png) |
+| 09 · Double-flanged wheels on the HN200 rail | [![M1 Double-flanged wheels on the HN200 rail](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png)](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png) | [![C02 Double-flanged wheels on the HN200 rail](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png)](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png) |
 | 10 · Tower landing, ladder and gate | [![M1 Tower landing, ladder and gate](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png)](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png) | [![C02 Tower landing, ladder and gate](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png)](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png) |

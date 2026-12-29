@@ -1,5 +1,5 @@
 """Compact portal and shop cuts derived from the parent MFG primitives."""
-from ..mfg.mfg_assembly import (Shop,TRUSS,truss,tower,modules,rail,divide,grate)
+from ..mfg.mfg_assembly import (Shop,TRUSS,truss,tower,modules,rail,divide,grate,WAIST_Z)
 from ..mfg import mfg_assembly as ma, auto_envelope as ae
 from ..step2_intel.native import bind
 from ..step2_intel.bridge_suite_22 import CORE_16,BLIND_6,case
@@ -34,7 +34,9 @@ def splice(shop,l,vh):
                         p=shop.part(8,k,["prism",pts,(w,0,0),[]],w,"M20 AF30",joint="M20")
                         p["bores"]=[(x-40,yy,zz,90,10)]
             # Detachable clamped splice couplers on the inside faces.
-            for dy,offset in ((400,570),(800,570),(-60,578),(-60,510),(60,539)):
+            # Legacy M10 lugs bear against the inner face of the 30 mm rail.
+            lug_z = WAIST_Z - 30.
+            for dy,offset in ((400,lug_z),(800,lug_z),(-60,578),(-60,510),(60,539)):
                 zz=np.sign(z)*offset
                 yy=FLOOR+dy
                 for dx in (-6,0):
@@ -272,8 +274,8 @@ def _continuous_rails(shop,l):
             for group,kind,height,z,width,depth in (
                 (4,"edge stringer",-40,548,30,40),
                 (4,"P17 stringer" if steps else "deck stringer",-40,475,40,40),
-                (6,"waist rail",400,540,30,30),
-                (6,"waist rail",800,540,30,30)):
+                (6,"waist rail",400,WAIST_Z,30,30),
+                (6,"waist rail",800,WAIST_Z,30,30)):
                 p,q = np.array([a,y+height,sign*z]),np.array([b,Y+height,sign*z])
                 axis = p-normal*depth/2 if group==4 else p
                 start,stop = n0,n1
@@ -349,11 +351,7 @@ def deck(shop,l,deck_type,t):
                 shop.bar(4,"edge stringer" if width==30 else "P17 stringer" if steps else "deck stringer",
                          a,y-40-20*scale,b,Y-40-20*scale,z,40*scale,width,3)
             for h in (() if ssot else (400,800)):
-                rail(shop,6,"waist rail",a,y+h,b,Y+h,sign*540,30)
-            for u in stations:
-                for h in (400,800):
-                    shop.sweep(6,"waist bracket",(u,f(u)+h,min(sign*555,sign*610)),(0,0,55),
-                               (30/scale,30*s/scale,0),(-30*s/scale,30/scale,0),"RHS",3)
+                rail(shop,6,"waist rail",a,y+h,b,Y+h,sign*WAIST_Z,30)
             for u,v,top in steps or [(a,b,y)]:
                 # The skirt continues down onto the stringer at every riser.
                 shop.sheet(6,"toe board",[(u,f(u)-40),(v,f(v)-40),(v,top+150),(u,top+150)],
@@ -418,7 +416,7 @@ def generate(a,l,zones,t):
             L=int(min(1550 if v.rails>2 else 1060,space-120))
             require(L>520,"tray space")
             tray(shop,x,v.ballast_layers,L,v)
-    for i,c in enumerate(l["contours"]):
+    for i,c in enumerate(ae.reference_contours(l)):
         shop.sheet(11,"concrete" if i<l["concrete"] else "sound screen",c,-1850,3700,mat="reference",joint="reference")
     return obj(parts=shop.parts,stock=v.record(),design_sha256=v.digest(),
                wheels=sum(p["kind"]=="machined wheel" for p in shop.parts))

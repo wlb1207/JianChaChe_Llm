@@ -8,6 +8,8 @@ namespace LlmWpfPrototype.Services.Design;
 /// <summary>Hosts the shared Python controller while retaining the desktop's configured LLM client.</summary>
 public static class CrossSectionSharedController
 {
+    internal static readonly AsyncLocal<Func<string, JsonElement, JsonDocument>?> ParserTransportForTests = new();
+
     public static async Task<CrossSectionReviewReviseResult> RunReviewReviseAsync(
         CrossSectionReviewReviseRequest request,
         Action<string>? onProgress = null,
@@ -39,6 +41,11 @@ public static class CrossSectionSharedController
     public static async Task<JsonDocument> RunAsync(string stage, object request,
         ILlmService? llmService = null, Action<string>? onProgress = null, CancellationToken ct = default)
     {
+        if (stage is "parser-prompt" or "normalize-requirement" && ParserTransportForTests.Value is { } parse)
+        {
+            ct.ThrowIfCancellationRequested();
+            return parse(stage, JsonSerializer.SerializeToElement(request));
+        }
         if (stage == "search")
         {
             var payload = JsonSerializer.SerializeToElement(request);
