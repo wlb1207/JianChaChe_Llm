@@ -25,10 +25,13 @@ COLORS = {
     STEEL: ("root chord","mid chord","outer chord","vertical web","gravity diagonal",
             "portal leg","base sill","sill end shoe","tower post","tier diagonal",
             "ring rail","ring tie","base tie","landing bearer","tower backing diaphragm",
-            "sway X","bottom X","lower tie","truck cheek","side cheek cross plate"),
+            "sway X","bottom X","lower tie","truck cheek","side cheek cross plate",
+            "truck node gusset","drive_motor_seat","drive_motor_envelope","rail_end_seat"),
     SILVER: ("aluminum checker","alloy adapter","P17 folded tread","checker",
              *[k+" grate "+p for k in ("landing","P16") for p in ("edge","end","cross","bearing")]),
     GUARD: ("hatch safety bar","gate latch","hatch guard","hatch rail","hatch cap",
+            "gate hinge stile","gate latch stile","gate toe","hatch toe",
+            "ramp handrail","ramp handrail cap","ramp guard support",
             "waist rail","P16 rail","P16 post","P16 return","landing rail","landing return",
             "ladder stile","ladder rung","ladder top tie","cage hoop","cage return","cage strap",
             "toe board","landing toe","landing toe return","P16 toe","ladder tie cap","boarding chain"),
@@ -36,9 +39,12 @@ COLORS = {
     AMBER: ("isolation","insulating sleeve","insulating washer","joist isolation",
             "transition isolation","tower isolation"),
     POLISHED: ("hex nut","bolt head","gate pin","guide pin","axle","machined wheel","guide roller",
-               "M20 shank","wheel flange","M12 nut","M12 bolt","flap hinge pin"),
+               "M20 shank","wheel flange","M12 nut","M12 bolt","flap hinge pin",
+               "lock bolt shank","lock bolt head","lock nut"),
+    "444C54": ("rail_end_rubber_buffer",),
     JOINT: ("flange rib","bolted splice flange","crossing splice plate","header rib","compact header",
-            "hanger sole","bearing block","portal base plate","landing rail seat","knee"),
+            "hanger sole","bearing block","portal base plate","landing rail seat","knee",
+            "anti_derail_hook","wind_lock_clamp","drive_motor_mount","rail_end_buffer_bracket"),
 }
 OPTICAL = {SILVER:(.48,.82,.77,.43), GUARD:(.45,.81,.59,.37),
            STEEL:(.44,.80,.57,.38), JOINT:(.40,.79,.52,.35),
@@ -53,6 +59,8 @@ def appearance(instance, part):
     if instance.group.startswith("11_"):
         if instance.kind=="sound screen":
             return SCREEN
+        if instance.kind=="sound barrier post":
+            return SHADE["root chord"]
         if instance.kind in ("suspended duct","duct hanger"):
             return SERVICE
         return CONCRETE
@@ -101,7 +109,7 @@ def insert(driver, doc, bundle, node):
             checked(comp.Select4(False, null_dispatch(), False), "select datum")
             get(doc, "FixComponent")
             doc.ClearSelection2(True)
-        if key == REF:
+        if key == REF or (i and bundle.parts[i.part_key].bom_exclude):
             comp.ExcludeFromBOM = True
         if i:
             comp.MaterialPropertyValues = doubles(appearance(i,bundle.parts[i.part_key]))
@@ -123,7 +131,8 @@ def insert(driver, doc, bundle, node):
             records.extend(mates.datums(doc,base,components[key],
                                         anchor if base is not doc else "$assembly", key))
         else:
-            records.append(mates.lock(doc,components[anchor],components[key],anchor,key))
+            base = node["safety_pairs"].get(key,anchor)
+            records.append(mates.lock(doc,components[base],components[key],base,key))
         if len(records) % 50 == 0:
             driver.log("mated", count=len(records), assembly=node["name"])
     return occurrence, records
@@ -160,7 +169,7 @@ def direct(doc, bundle, node, creation):
             require(optical_matches(optical,expected),
                     "appearance readback "+key+" "+str(optical))
         excluded = bool(get(comp,"ExcludeFromBOM"))
-        require(excluded == (key==REF), "Unexpected BOM exclusion "+key)
+        require(excluded == (key==REF or node["name"]==REF), "Unexpected BOM exclusion "+key)
         rows[key] = dict(fixed=fixed, constraint_status=constrained, excluded=excluded,
                          optical=optical, rotation_delta=rot, translation_mm=drift, transform=raw)
     require(set(rows)==set(ids.values()) and sum(v["fixed"] for v in rows.values())==1,
@@ -175,8 +184,17 @@ def direct(doc, bundle, node, creation):
 
 
 def properties(bundle, node):
+    from .manufacturing import assembly_properties
+    def descendants(n):
+        for key in n["parts"]:
+            yield bundle.parts[bundle.instances[key].part_key]
+        for child in n["children"]:
+            if child != REF:
+                yield from descendants(bundle.by_name[child])
     m = bundle.reference if node["name"]==REF else bundle.model
-    return dict(m.custom_properties_map(), module=node["name"], datum=node["anchor"],
+    values = m.custom_properties_map()
+    values.update(assembly_properties(node["name"],list(descendants(node)),node["name"]==REF))
+    return dict(values, module=node["name"], datum=node["anchor"],
                 r2_package_sha256=bundle.package["sha256"])
 
 
@@ -261,11 +279,12 @@ def validate_caps(doc, part, *, include_square=False):
 def inspect_template(driver, comp, part):
     doc = checked(get(comp,"GetModelDoc2"), "loaded part "+part.part_key)
     _units(doc)
-    props = driver._read_custom_properties(doc, ("part_sha256","engineering_release"))
-    require(props=={"part_sha256":part.part_sha256,"engineering_release":"false"},
+    expected = part.custom_properties_map()
+    props = driver._read_custom_properties(doc, tuple(expected))
+    require(props==expected,
             "part signature changed "+part.part_key)
     values = inspect_part(doc, part)
-    values.update(path=part.part_path, part_sha256=part.part_sha256, net_mm3=part.volume_mm3,
+    values.update(path=part.part_path, part_sha256=part.part_sha256, net_mm3=part.volume_mm3, properties=props,
                   relative_error=abs(values["volume_mm3"]/part.volume_mm3-1.),
                   end_planes=validate_caps(doc,part))
     return values

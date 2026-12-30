@@ -1,0 +1,72 @@
+{
+  "schema": "V4-NORM-EXTENSION-1",
+  "engineering_release": false,
+  "pack_id": "GB_50017_2017",
+  "code": "GB 50017—2017",
+  "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+  "evidence_basis": "evidence_rule_id 对应基线 verified 目录中的已核验摘录，按封存摘要核对。构件名称表示本项目实现，数量与布置须按实车另验。",
+  "rules": [
+    {
+      "id": "GB50017-EXT-SPACING",
+      "standard_code": "GB 50017—2017",
+      "evidence_rule_id": "GB50017-08",
+      "clause": "第11章 表11.5.2",
+      "topic": "高强螺栓端距、边距与孔距",
+      "keywords": [
+        "螺栓端距",
+        "螺栓边距",
+        "端距",
+        "边距",
+        "孔距",
+        "螺栓间距",
+        "中心距",
+        "d0",
+        "2.0d0",
+        "1.5d0",
+        "3.0d0"
+      ],
+      "summary": "按实际孔径 d0 计算高强螺栓最小间距。顺内力核端距，垂直内力核边距，同时复核边缘加工方式和各排最大间距。",
+      "key_limits": [
+        "端距 ≥ 2.0 d0",
+        "边距 ≥ 1.5 d0",
+        "中心间距 ≥ 3.0 d0"
+      ],
+      "numeric_limits": {
+        "bolt_end_dist_ratio_d0": 2,
+        "bolt_edge_dist_ratio_d0": 1.5,
+        "bolt_pitch_min_ratio_d0": 3
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "GB50017-EXT-PRETENSION",
+      "standard_code": "GB 50017—2017",
+      "evidence_rule_id": "GB50017-08",
+      "clause": "第11章 表11.4.2-2、11.5.3",
+      "topic": "摩擦型高强螺栓预拉力设计值",
+      "keywords": [
+        "高强螺栓",
+        "预拉力",
+        "预紧力",
+        "M20",
+        "10.9",
+        "155kN",
+        "摩擦型",
+        "动力荷载"
+      ],
+      "summary": "M20、10.9 级螺栓的预拉力设计值为 155 kN。直接承受动力荷载的抗剪连接按摩擦型复核。",
+      "key_limits": [
+        "M20 10.9 级 P = 155 kN",
+        "须另验摩擦面抗滑移及连接承载力"
+      ],
+      "numeric_limits": {
+        "m20_10_9s_pretension_kn": 155
+      },
+      "applies_to": {
+        "bolt_nominal_diameter_mm": 20,
+        "bolt_grade": 10.9
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    }
+  ]
+}

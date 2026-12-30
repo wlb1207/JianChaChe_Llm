@@ -7,7 +7,9 @@ from scipy.spatial import cKDTree
 from ..ansys_compiler import require
 from ..mfg.walkability_gate import bounds
 
-TRUCK={'side cheek cross plate','truck cheek','machined wheel','wheel flange','axle',
+from ..mfg.safety_modules import BY_KIND
+
+TRUCK=set(BY_KIND)|{'side cheek cross plate','truck cheek','machined wheel','wheel flange','axle',
        'bearing block','guide roller','guide pin','guide clevis','retaining hook'}
 
 
@@ -89,7 +91,11 @@ def motions(rows,g,U):
             vertices=np.vstack([a,a+d])
         else:
             vertices=np.array(list(product(*np.array(bounds(row)).T)))
-        if row['id'] in lines and typ=='prism' and row['kind'] not in ('knee','cheek doubler','flange doubler'):
+        if row.get("rail_fixed"):
+            # The fixed stop contributes weight at the corresponding support
+            # but stays in the rail frame during a vehicle displacement sweep.
+            yield vertices,np.zeros((len(U),len(vertices),3))
+        elif row['id'] in lines and typ=='prism' and row['kind'] not in ('knee','cheek doubler','flange doubler'):
             for i,j in lines[row['id']]:
                 alpha=(xyz[[i,j]]-a.mean(0))@d/(d@d)
                 p,q=first+alpha[0]*d,first+alpha[1]*d

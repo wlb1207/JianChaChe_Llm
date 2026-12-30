@@ -29,6 +29,51 @@ def test_portal():
     assert diagnose(380)['passed'] and not diagnose(381)['passed']
     assert not diagnose(380,2201)['passed']
 
+
+def test_v4_elevation_shop_checks_actual_mounts_and_bores():
+    from copy import deepcopy
+    from IntelligentDesignEngine.deep_span.elevation_v1.headroom_reconfig import build_parts
+    from IntelligentDesignEngine.deep_span.mfg.safety_modules import safety_preflight
+    from IntelligentDesignEngine.deep_span.mfg.norm_gates import audit_geometry
+    layout,m=build_parts(BRIDGES[1],*vehicle(1))
+    rows=m["parts"]
+    n=len(layout["rails"])
+    result=safety_preflight(rows,layout)
+    assert result==m["safety_preflight"]
+    assert result["parts_checked"]==result["seated_interfaces"]==48*n
+    assert result["hook_clearance_mm"]==10.
+    assert result["minimum_free_mm"]>0
+    assert all(min(c.values())>0 for c in result["clearance_mm"].values())
+    assert {key:row["rail"] for key,row in result["clearance_mm"].items()}=={
+        "anti_derail_hooks":10.,"wind_lock_clamps":4.,"drive_motor_mounts":95.,
+        "end_buffers_and_limits":10.}
+    assert audit_geometry(layout,rows)["min_guard_height_mm"]>=1200
+    assert clearance(rows)["normative_status"]=="PASS"
+    def alter(kind):
+        modified=list(rows)
+        i=next(i for i,p in enumerate(rows) if p["kind"]==kind)
+        modified[i]=deepcopy(rows[i])
+        return modified,modified[i]
+    with pytest.raises(ValueError,match="incomplete safety"):
+        safety_preflight([p for p in rows if p["kind"]!="anti_derail_hook"],layout)
+    bad,part=alter("wind_lock_clamp")
+    part["longitudinal_bores"]=[]
+    with pytest.raises(ValueError,match="misaligned lock"):
+        safety_preflight(bad,layout)
+    bad,part=alter("rail_end_rubber_buffer")
+    part["mate_parent_id"]=next(p["id"] for p in rows if p["kind"]=="truck cheek")
+    with pytest.raises(ValueError,match="invalid safety parent"):
+        safety_preflight(bad,layout)
+    bad,part=alter("drive_motor_envelope")
+    part["shape"][1]=[(x,y-1,z) for x,y,z in part["shape"][1]]
+    with pytest.raises(ValueError,match="interference"):
+        safety_preflight(bad,layout)
+    bad,part=alter("anti_derail_hook")
+    part["rail_x_mm"]+=1000
+    with pytest.raises(ValueError,match="incomplete safety"):
+        safety_preflight(bad,layout)
+
+
 def test_material_and_joint():
     reg=MaterialRegistry()
     zones=reg.parse_brief('material A77: family=aluminum E_mpa=71200 nu=.32 rho_t_mm3=2.75e-9 fy_mpa=210 allowable_mpa=150 price_rmb_per_kg=36 haz_factor=.6; end_tower uses A77')
@@ -104,4 +149,8 @@ def test_offline_no_credentials(monkeypatch):
     def deny(*args,**kwargs):raise AssertionError('network or credential access')
     monkeypatch.setattr(ll,'resolve_credential',deny)
     monkeypatch.setattr(ll,'transmit',deny)
-    assert offline(full=True)['status']=='PASS'
+    with pytest.raises(ValueError,match="artifact signature"):
+        offline(full=True)
+    replay=offline(full=True,historical=True)
+    assert replay['status']=='PASS' and replay['historical'] and replay['native']==4
+    assert not replay["binding"]["matches_current_sources"]

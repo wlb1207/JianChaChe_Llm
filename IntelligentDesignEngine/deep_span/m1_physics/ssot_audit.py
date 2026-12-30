@@ -86,6 +86,7 @@ _TUBE_SEATS = {
     "landing bearer":{"base sill"}, "landing return":{"tower post"},
     "landing rail":{"waist rail","landing return","landing rail seat"},
     "waist rail":{"waist rail","landing rail"},
+    "ramp handrail":{"ramp handrail cap"},
     "floor joist":{"vertical web","alloy adapter"},
     "deck stringer":{"deck stringer","P17 stringer"},
     "P17 stringer":{"deck stringer","base tie","P17 stringer"},
@@ -97,12 +98,14 @@ _TUBE_SEATS = {
     "ladder stile":{"ladder foot","ladder top tie"},
     "ladder top tie":{"ladder tie cap","hatch rail"},
     "hatch guard":{"hatch foot","hatch cap"},
-    "hatch rail":{"hatch guard"}, "hatch safety bar":{"hinge leaf","gate latch"},
+    "hatch rail":{"hatch guard"}, "hatch safety bar":{"gate hinge stile","gate latch stile"},
 }
 
 # Non-prismatic joints have a defined bearing patch, journal or side face
 # rather than two annular ends. All required interfaces are measured.
 _PATCH_SEATS = {
+    "ramp handrail cap":[{"ramp handrail"}],
+    "ramp guard support":[{"ramp handrail"},{"outer chord"}],
     "bolted splice flange":[{"bolted splice flange"},CHORDS|{"tower post","sill end shoe","tower isolation"}],
     "tower isolation":[{"bolted splice flange"},{"tower post","sill end shoe"}],
     "flange rib":[{"bolted splice flange"},CHORDS],
@@ -118,6 +121,18 @@ _PATCH_SEATS = {
     "wheel flange":[{"axle"},{"machined wheel"}],
     "machined wheel":[{"axle"},{"wheel flange"}],
     "retaining hook":[{"side cheek cross plate","truck cheek"}],
+    "truck node gusset":[{"truck cheek"},{"anti_derail_hook"}],
+    "anti_derail_hook":[{"truck node gusset"},{"wind_lock_clamp"}],
+    "wind_lock_clamp":[{"anti_derail_hook"},{"lock nut"}],
+    "lock bolt shank":[{"lock bolt head"},{"lock nut"}],
+    "lock bolt head":[{"lock bolt shank"},{"truck node gusset"}],
+    "lock nut":[{"lock bolt shank"},{"wind_lock_clamp"}],
+    "drive_motor_seat":[{"truck cheek"},{"drive_motor_mount"}],
+    "drive_motor_mount":[{"drive_motor_seat"},{"drive_motor_envelope"}],
+    "drive_motor_envelope":[{"drive_motor_mount"}],
+    "rail_end_seat":[{"rail_end_buffer_bracket"}],
+    "rail_end_buffer_bracket":[{"rail_end_seat"},{"rail_end_rubber_buffer"}],
+    "rail_end_rubber_buffer":[{"rail_end_buffer_bracket"}],
     "guide clevis":[{"truck cheek"},{"guide pin"}],
     "guide roller":[{"guide pin"}],"guide pin":[{"guide clevis"},{"guide roller"}],
     "boarding flap":[{"flap hinge knuckle"},{"flap chain lug"}],
@@ -128,7 +143,11 @@ _PATCH_SEATS = {
     "post chain lug":[{"P16 post"},{"boarding chain"}],
     "gate pin":[{"spring hinge"},{"gate bearing lug"}],
     "gate bearing lug":[{"gate pin"},{"hatch guard"}],
-    "gate latch":[{"hatch guard"}],"hinge leaf":[{"hatch safety bar"},{"spring hinge"}],
+    "gate latch":[{"hatch guard"}],"hinge leaf":[{"gate hinge stile"},{"spring hinge"}],
+    "gate hinge stile":[{"hinge leaf"},{"hatch safety bar"}],
+    "gate latch stile":[{"hatch safety bar"}],
+    "gate toe":[{"gate hinge stile"},{"gate latch stile"}],
+    "hatch toe":[{"hatch guard"}],
     "spring hinge":[{"gate pin"},{"hinge leaf"}],
     "ladder foot":[{"ladder stile"},{"landing grate edge","landing grate cross","landing grate bearing"}],
     "ladder fixing":[{"ladder stile"},{"ring tie"}],
@@ -217,7 +236,7 @@ def _faces(row):
     for polygon,voids in regions:
         n = _normal(polygon)
         drills = []
-        for axis,key in enumerate(("bores","vertical_bores")):
+        for axis,key in enumerate(("bores","vertical_bores","longitudinal_bores")):
             if abs(n[axis])<1.-1.e-8:
                 continue
             for x,y,z,w,radius in row.get(key,()):
@@ -269,7 +288,7 @@ def _distance_to_surface(points, row, faces, normal=None):
             continue
         best = np.minimum(best,_face_distances(points,face))
     if normal is None:
-        for axis,key in enumerate(("bores","vertical_bores")):
+        for axis,key in enumerate(("bores","vertical_bores","longitudinal_bores")):
             for x,y,z,w,r in row.get(key,()):
                 start = np.array([x,y,z],float)
                 low,high = clash_guard._aabb_bounds(row)
@@ -328,7 +347,8 @@ def _patch_intersection(left,right):
 _FITTED = {"flap hinge knuckle":"flap hinge pin","fixed hinge knuckle":"flap hinge pin",
            "machined wheel":"axle","wheel flange":"axle","bearing block":"axle",
            "guide roller":"guide pin","gate bearing lug":"gate pin","spring hinge":"gate pin",
-           "bolt head":"M20 shank","hex nut":"M20 shank"}
+           "bolt head":"M20 shank","hex nut":"M20 shank",
+           "lock bolt head":"lock bolt shank","lock nut":"lock bolt shank"}
 
 
 def _journal_gap(rod,sleeve):
@@ -348,7 +368,7 @@ def _journal_gap(rod,sleeve):
             return math.inf
         return fit(p,np.add(p,v),inside)
     best = math.inf
-    for axis,key in enumerate(("bores","vertical_bores")):
+    for axis,key in enumerate(("bores","vertical_bores","longitudinal_bores")):
         if abs(direction[axis])<1-1.e-9:
             continue
         for x,y,z,travel,radius in sleeve.get(key,()):
@@ -448,16 +468,19 @@ class _Contacts:
             corners = np.array([[x,h,u] for u in (z,Z) for h in (y+40.,y+190.)])
             self.cap(i,end,corners,n,{"toe board","landing toe return"})
 
-    def gate(self,i,end,points,n):
-        # The left gate is shown open for access. Check the real barrel end
-        # there, then rotate the free end back about the measured pin axis.
-        if end and abs(n[0])>.99:
+    def gate(self,i):
+        # Swing the open stile back onto the seat about the actual pin.
+        corners = np.array([self.lo[i],self.hi[i]])
+        if self.hi[i,0]-self.lo[i,0]<self.hi[i,2]-self.lo[i,2]:
             centers = [np.array(self.rows[j]["shape"][1]) for j in self.by_kind["gate pin"]]
             pivot = min(centers,key=lambda c:np.linalg.norm(c-self.lo[i]))
             rotation = np.array([[0.,0.,1.],[0.,1.,0.],[-1.,0.,0.]])
-            points = (points-pivot)@rotation.T+pivot
-            n = rotation@n
-        self.cap(i,end,points,n,{"gate latch"} if end else {"hinge leaf"})
+            corners = (corners-pivot)@rotation.T+pivot
+        lo,hi = corners.min(0),corners.max(0)
+        gap = min(max(abs(hi[2]-self.lo[j,2]), abs(lo[0]-self.lo[j,0]),
+                      abs(hi[0]-self.hi[j,0]), lo[1]-self.lo[j,1], self.hi[j,1]-hi[1])
+                  for j in self.by_kind["gate latch"])
+        self.measure(i,"gate closure",gap)
 
     def check(self):
         for i,p in enumerate(self.rows):
@@ -465,10 +488,7 @@ class _Contacts:
             if kind in _TUBE_SEATS:
                 for end,face in enumerate(self.geometry(i)[:2]):
                     points = _samples(face)
-                    if kind=="hatch safety bar":
-                        self.gate(i,end,points,face[1])
-                    else:
-                        self.cap(i,end,points,face[1],_TUBE_SEATS[kind])
+                    self.cap(i,end,points,face[1],_TUBE_SEATS[kind])
                 if kind=="vertical web":
                     # The two continuous waist rails must BOTH bear against
                     # this post. A single contact anywhere on each rail is
@@ -505,6 +525,8 @@ class _Contacts:
                 for end,pts in enumerate(_circle(p)):
                     self.cap(i,end,pts,_unit(p["shape"][2]),{"ladder stile"})
             elif kind in _PATCH_SEATS:
+                if kind=="gate latch stile":
+                    self.gate(i)
                 for targets in _PATCH_SEATS[kind]:
                     self.patch(i,targets)
             elif "grate" in kind:
@@ -782,7 +804,7 @@ def audit_access(spec,layout,parts):
         flights = [st for start,y,end,Y,st in layout["paths"]
                    if st and abs(end-s["base_x"])<1e-6 and abs(Y-s["base_y"])<1e-6]
         require(len(flights)==1,"missing direct stair")
-        last_x,last_y = s["toe"],md.FLOOR
+        last_x,last_y = s["toe"],layout.get("floor_mm",md.FLOOR)
         for x,X,top in flights[0]:
             require(abs(x-last_x)<1e-6,"interrupted stair")
             pitches.append(abs(X-x))
@@ -842,7 +864,7 @@ def _stock_signature(row):
         origin = a.mean(0)
         signature = key+tuple(mm((np.vstack(prism_caps(row,loop))-origin)@axes)
                               for loop in (a,*extra[0]))
-    for direction,tag in enumerate(("bores","vertical_bores")):
+    for direction,tag in enumerate(("bores","vertical_bores","longitudinal_bores")):
         drills = []
         for x,y,z,w,r in row.get(tag,()):
             start = np.array([x,y,z])
@@ -853,10 +875,12 @@ def _stock_signature(row):
 
 def audit_flanges(parts):
     """Check the removable stacks on every joint, including both tower ends."""
+    from ..mfg.norm_gates import flange_gate
     rows = _vehicle(parts)
     groups = defaultdict(list)
     for p in rows:
         if p["kind"]=="bolted splice flange":
+            flange_gate(p)
             position = _center(p)
             groups[p["flange_station_mm"],*np.round(position[1:],6)].append(p)
     chords = [p for p in rows if p["kind"] in CHORDS]

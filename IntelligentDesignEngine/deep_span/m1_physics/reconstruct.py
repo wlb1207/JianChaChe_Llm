@@ -377,6 +377,7 @@ def level3_truss(shop, l, vh, g):
 
 
 def _flange_pair(shop, left, right, top, z, post_wall=4., tower_pad=0.):
+    from ..mfg.norm_gates import flange_gate
     begin = len(shop.parts)
     run = left or right
     x = left["b"] if left else right["a"]
@@ -395,6 +396,7 @@ def _flange_pair(shop, left, right, top, z, post_wall=4., tower_pad=0.):
                      structural_zone=zone, flange_station_mm=float(x),
                      flange_side=sign, cap_level="upper" if top else "lower",
                      tower_interface=not (left and right), thickness_mm=t)
+        flange_gate(plate)
         if receiver is None:
             # Internal PL10 diaphragms at both bolt rows back the post wall.
             # All four edges bear inside the RHS. The outside wall remains

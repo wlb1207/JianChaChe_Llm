@@ -1,0 +1,111 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 8,
+  "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+  "primary_code": "JTG D60—2015 / JTG/T 3360-01—2018",
+  "title": "公路桥涵设计通用规范 & 公路桥梁抗风设计规范",
+  "status": "CURRENT",
+  "published_date": "2015-09-09 / 2018-11-19",
+  "effective_date": "2015-12-01 / 2019-03-01",
+  "superseded_by": null,
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JTG%20D60-2015",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "park_wind_m_s_baseline": 30,
+    "park_wind_pa_baseline": 800,
+    "hanger_pullout_safety_factor_min": 2
+  },
+  "code": "JTG D60—2015 / JTG/T 3360-01—2018",
+  "title_en": "General specifications for design of highway bridges and culverts and wind-resistant design of highway bridges",
+  "standards": [
+    {
+      "code": "JTG D60—2015",
+      "title": "公路桥涵设计通用规范",
+      "effective_date": "2015-12-01",
+      "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=0bba71b2a8599df1427e457629b89187"
+    },
+    {
+      "code": "JTG/T 3360-01—2018",
+      "title": "公路桥梁抗风设计规范",
+      "effective_date": "2019-03-01",
+      "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=c3414d67ea4f318d9346247f8f4fa8bc"
+    }
+  ],
+  "revision_notice": "按 2026-12-30 快照采用 2015 和 2018 版。桥址、重现期或设计条件变化时复核。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "rules": [
+    {
+      "id": "V4-HANGER",
+      "standard_code": "JTG D60—2015",
+      "clause": "目录主题 · 桥涵荷载与连接接口",
+      "topic": "梁底吊杆与预埋件拉拔接口",
+      "keywords": [
+        "桥涵",
+        "荷载",
+        "吊杆",
+        "吊挂",
+        "预埋件",
+        "拉拔",
+        "抗拔",
+        "安全系数",
+        "轮压"
+      ],
+      "summary": "以最不利轮压和荷载组合形成吊杆作用包络。阶段 0 采用抗拔承载力与拉力比值筛查，须另验锚固、混凝土破坏和拉剪组合。",
+      "key_limits": [
+        "项目拉拔安全系数 ≥ 2.0"
+      ],
+      "numeric_limits": {
+        "hanger_pullout_safety_factor_min": 2
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-PARK-PRESSURE",
+      "standard_code": "JTG D60—2015",
+      "clause": "目录主题 · 公路桥涵通用荷载",
+      "topic": "非工作状态风荷载组合与驻车风压",
+      "keywords": [
+        "非工作",
+        "驻车风压",
+        "风荷载",
+        "横向抗风",
+        "荷载组合",
+        "风压",
+        "抗风试验"
+      ],
+      "summary": "按项目风压下限筛查，并与桥址设计风荷载从严取值。须另核风速定义、地形、高度和体形系数。",
+      "key_limits": [
+        "项目驻车风压下限 800 Pa"
+      ],
+      "numeric_limits": {
+        "park_wind_pa_baseline": 800
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-PARK-WIND",
+      "standard_code": "JTG/T 3360-01—2018",
+      "clause": "目录主题 · 桥梁抗风设计",
+      "topic": "非工作驻车抗风设计风速",
+      "keywords": [
+        "驻车抗风",
+        "驻车风速",
+        "非工作抗风",
+        "设计基准风速",
+        "桥址",
+        "风速"
+      ],
+      "summary": "驻车能力按项目基线和桥址条件核查。检查车专用标准要求大于桥址设计基准风速。",
+      "key_limits": [
+        "项目基线 ≥ 30 m/s",
+        "另须严格高于桥址设计基准风速"
+      ],
+      "numeric_limits": {
+        "park_wind_m_s_baseline": 30
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

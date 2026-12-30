@@ -1,0 +1,498 @@
+{
+  "schema": "V4-NORM-CATALOG-1",
+  "engineering_release": false,
+  "verified_date": "2026-12-30",
+  "baseline_head": "870dbca805c8323b3ae8ca015942d2a3224cbd2b",
+  "stage0_catalog_sha256": "c25fae5d1097e7ea15d5d922c2d559518dd8a15aa045a7e45b839b3add7dc81f",
+  "stage0_spec_sha256": "b8506ac78bb97c4664563ce2bfd47c44e8999bc67db2385c1ab0d46949d088af",
+  "wave4b_evidence_sha256": "7f0ef692869aaa7be1eddd3507e61749d2748568386e269fc9b6783bfebd3de2",
+  "hash_basis": "基线按 Wave 4B 回执字节校验。增量及扩展按 UTF-8、LF 行尾文件字节校验。扩展单列，未增加套数。",
+  "pack_count": 18,
+  "baseline_record_count": 272,
+  "baseline_rule_count": 54,
+  "incremental_rule_count": 28,
+  "extension_rule_count": 17,
+  "indexed_rule_count": 99,
+  "provenance_tiers": {
+    "VERIFIED_FROM_LOCAL_PDF": 9,
+    "VERIFIED_PUBLIC_CATALOG": 9
+  },
+  "standard_packs": [
+    {
+      "pack_id": "GB_4053_2_2009",
+      "code": "GB 4053.2—2009",
+      "title": "固定式钢梯及平台安全要求 第2部分：钢斜梯",
+      "layer": "baseline_v1_readonly",
+      "status": "TRANSITION_SUPERSEDED_2027_01_01",
+      "effective_date": "2009-12-01",
+      "superseded_by": "GB 4053.2—2025（2027-01-01实施）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B7F718E146FD63BA10C30637AB0E2686",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 3,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/gb_4053_2_key_rules.json",
+      "sha256": "d4dfefb212af07632d865a0d636b9bf33d0e7cd073cfbe389c175b9138215454",
+      "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4A3B82AE4645EADC666E02F6909CD95C",
+      "indexed_rule_count": 3
+    },
+    {
+      "pack_id": "GB_50017_2017",
+      "code": "GB 50017—2017",
+      "title": "钢结构设计标准",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2018-07-01",
+      "superseded_by": null,
+      "catalog_url": "https://jncc.jinan.gov.cn/attach/0/c24799cca3194d3ba1d87c72caa1c3ef.pdf#page=2",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 10,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/gb_50017_key_rules.json",
+      "sha256": "cdc65a24167de37b0e5d0e89a3dd236fa7c8b606efd4b8c4e74b63b21c31d053",
+      "extension": {
+        "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/GB_50017_2017.json",
+        "sha256": "41ab36c7a79c663e8577634b4713b159d1a863eb7ca3bdf0b81653d21b7c0959",
+        "rule_count": 2
+      },
+      "indexed_rule_count": 12
+    },
+    {
+      "pack_id": "GB_50429_2007",
+      "code": "GB 50429—2007",
+      "title": "铝合金结构设计规范（桥梁检查车铝桁架与铝板核心版）",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2008-03-01",
+      "superseded_by": null,
+      "catalog_url": "https://prpq.nea.gov.cn/uploads/file1/20240911/66e1071abaa30.pdf#page=27",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 4,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/gb_50429_key_rules.json",
+      "sha256": "1218b6fcb08606d10935cb8e19f03dfe5e3fc2ca38c5acd1b6baedf81b593072",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "GB_50661_2011",
+      "code": "GB 50661—2011",
+      "title": "钢结构焊接规范（方矩管构造与检验核心版）",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2012-08-01",
+      "superseded_by": null,
+      "catalog_url": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2012/art_17339_208377.html",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 4,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/gb_50661_key_rules.json",
+      "sha256": "22e5640167c91d6c761c6379b66ff61a6b5ddb8670e9f68871110277fc6dbf8f",
+      "extension": {
+        "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/GB_50661_2011.json",
+        "sha256": "886f6089e545aed1dc2095f962fbac1ba943adfe3bcf20f7ff7d681c653d2fd9",
+        "rule_count": 2
+      },
+      "indexed_rule_count": 6
+    },
+    {
+      "pack_id": "GB_T_1591_2018",
+      "code": "GB/T 1591—2018",
+      "title": "低合金高强度结构钢",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2019-02-01",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D03B384873BCBA464E179A11EE14A89E",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 3,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/gb_t_1591_key_rules.json",
+      "sha256": "d696576c59bab94321b2f73b7dbe042f13fe76d1188717f7fb696b7810c5d9b6",
+      "indexed_rule_count": 3
+    },
+    {
+      "pack_id": "GB_T_3811_2008",
+      "code": "GB/T 3811—2008",
+      "title": "起重机设计规范（结构与仿真核心版）",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2009-06-01",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4F6CEE797EBFF2A3E3B96DC198AE18DA",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 16,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/gb_t_3811_key_rules.json",
+      "sha256": "7cc93f0321b9dc6e55e9f65c5f113ef153eb26393472115a014104fae9c9c802",
+      "indexed_rule_count": 16
+    },
+    {
+      "pack_id": "GB_T_6728_2025",
+      "code": "GB/T 6728—2025",
+      "title": "结构用冷弯型钢（闭口方矩管核心版）",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2026-03-01",
+      "superseded_by": null,
+      "catalog_url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=3DBA2132869D0D16E06397BE0A0A8119",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 4,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/gb_t_6728_key_rules.json",
+      "sha256": "21e7cbaaba46d2880807a2617a8a05bb412effdefb44dc4f0492a3feab54c48a",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "GB_T_DRAWING_SPEC",
+      "code": "GB/T 制图规范组合包",
+      "title": "桥梁检查车工程制图与出图规范知识包",
+      "layer": "baseline_v1_readonly",
+      "status": "BASELINE_COMPOSITE",
+      "effective_date": null,
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 4,
+      "source": "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/gb_t_drawing_spec_key_rules.json",
+      "sha256": "d571da8304053ef88468b867d20afb47e1db0babbb9e1cf3efa5e189dbc455ad",
+      "date_review": "基线为多标准制图与图例组合包，无单一实施日期。",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "JT_T_1430_2022",
+      "code": "JT/T 1430—2022",
+      "title": "悬挂式桥梁检查车技术条件",
+      "layer": "baseline_v1_readonly",
+      "status": "CURRENT",
+      "effective_date": "2022-09-09",
+      "superseded_by": null,
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=E3D422193A516ACDE05397BE0A0A1120",
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+      "rule_count": 6,
+      "source": "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/jt_t_1430_key_rules.json",
+      "sha256": "daa4f3e7af5314630f9f0c8ec229b952d7eedbd9780b1b7762f6f8d0333d32fa",
+      "date_review": "采用行业标准目录的实施日期 2022-09-09，阶段 0 契约示例为 2022-07-01。",
+      "extension": {
+        "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/JT_T_1430_2022.json",
+        "sha256": "31ee4d84d6b710dbd2f19ded46cb799d5ba437768ef017d9b6a76926ef8796ea",
+        "rule_count": 13
+      },
+      "indexed_rule_count": 19
+    },
+    {
+      "pack_id": "V4_GB_4053_1_2009",
+      "code": "GB 4053.1—2009",
+      "title": "固定式钢梯及平台安全要求 第1部分：钢直梯",
+      "title_en": "Safety requirements for fixed steel ladders and platform - Part 1: Steel vertical ladders",
+      "status": "TRANSITION_SUPERSEDED_2027_01_01",
+      "published_date": "2009-03-31",
+      "effective_date": "2009-12-01",
+      "superseded_by": "GB 4053.1—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第1部分：直梯》）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.1",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "GB 4053.1—2025 于 2027-01-01 实施，届时复核尺寸、护笼及防坠要求。",
+      "standards": [
+        {
+          "code": "GB 4053.1—2009",
+          "title": "固定式钢梯及平台安全要求 第1部分：钢直梯",
+          "effective_date": "2009-12-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B95561654AF2AFF4ECACA13DF591F882"
+        }
+      ],
+      "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DC0D95A90557AA12F08006480CB6F9DA",
+      "layer": "v4_incremental",
+      "rule_count": 4,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_4053_1_2009.json",
+      "sha256": "4730441ee7c6080dfc191b78872e0dbb1c60054aa7d062744080ebaf8114db90",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "V4_GB_4053_3_2009",
+      "code": "GB 4053.3—2009",
+      "title": "固定式钢梯及平台安全要求 第3部分：工业防护栏杆及钢平台",
+      "title_en": "Safety requirements for fixed steel ladders and platform - Part 3: Industrial guardrails and steel platform",
+      "status": "TRANSITION_SUPERSEDED_2027_01_01",
+      "published_date": "2009-03-31",
+      "effective_date": "2009-12-01",
+      "superseded_by": "GB 4053.3—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第3部分：工业防护栏杆及平台》）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.3",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "GB 4053.3—2025 于 2027-01-01 实施，届时复核平台与栏杆适用范围。",
+      "standards": [
+        {
+          "code": "GB 4053.3—2009",
+          "title": "固定式钢梯及平台安全要求 第3部分：工业防护栏杆及钢平台",
+          "effective_date": "2009-12-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7246DDDD86CB3106DD016A28B5FE4CFB"
+        }
+      ],
+      "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B2347CB475C3122D963C78375B49C915",
+      "layer": "v4_incremental",
+      "rule_count": 2,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_4053_3_2009.json",
+      "sha256": "2b4cd637bd05260c0304403952258a74166cddbc7df00ab8ae9c9dd574887646",
+      "indexed_rule_count": 2
+    },
+    {
+      "pack_id": "V4_GB_1589_2016",
+      "code": "GB 1589—2016",
+      "title": "汽车、挂车及汽车列车外廓尺寸、轴荷及质量限值",
+      "title_en": "Limits of dimensions, axle load and masses for motor vehicles, trailers and combination vehicles",
+      "status": "CURRENT",
+      "published_date": "2016-07-26",
+      "effective_date": "2016-07-26",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%201589-2016",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "阶段 0 采用 2016 版。补充提示 GB 1589—2026 将于 2027-07-01 实施。",
+      "standards": [
+        {
+          "code": "GB 1589—2016",
+          "title": "汽车、挂车及汽车列车外廓尺寸、轴荷及质量限值",
+          "effective_date": "2016-07-26",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4D4FEB86F718FA6C4E2F8A0BB0EC9AC2"
+        }
+      ],
+      "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4D3012CFBFC22E978490A99C72BFCE77",
+      "layer": "v4_incremental",
+      "rule_count": 1,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_1589_2016.json",
+      "sha256": "a7a5ae166d8eed013c07ce9f3e7af4874bee9594f9eba3d7362f5a7fc33cfdeb",
+      "indexed_rule_count": 1
+    },
+    {
+      "pack_id": "V4_JTG_D81_2017_JTT_646",
+      "code": "JTG D81—2017 / JT/T 646.1—2025 / JT/T 646.2—2025 / JT/T 646.4—2025",
+      "title": "公路交通安全设施设计规范 & 公路声屏障系列标准",
+      "title_en": "Design specifications for highway safety facilities and highway noise barriers",
+      "status": "CURRENT",
+      "published_date": "2017-11-17 / 2025-08-29",
+      "effective_date": "2018-01-01 / 2025-12-01",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JT/T%20646",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "JT/T 646.1、.2、.4 新版自 2025-12-01 实施，.2 为材料与检测，直立断面按项目实测。",
+      "standards": [
+        {
+          "code": "JTG D81—2017",
+          "title": "公路交通安全设施设计规范",
+          "effective_date": "2018-01-01",
+          "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=17055bc55d2cf9e4f9a232fb075bacfc"
+        },
+        {
+          "code": "JT/T 646.1—2025",
+          "title": "公路声屏障 第1部分：总体技术要求",
+          "effective_date": "2025-12-01",
+          "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=3E9724FEC77992D9E06397BE0A0A2E6B"
+        },
+        {
+          "code": "JT/T 646.2—2025",
+          "title": "公路声屏障 第2部分：材料技术要求及检测方法",
+          "effective_date": "2025-12-01",
+          "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=3E9724FEC77A92D9E06397BE0A0A2E6B"
+        },
+        {
+          "code": "JT/T 646.4—2025",
+          "title": "公路声屏障 第4部分：全封闭声屏障技术要求",
+          "effective_date": "2025-12-01",
+          "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=3E9724FEC77B92D9E06397BE0A0A2E6B"
+        }
+      ],
+      "supersedes_note": "JT/T 646.1—2025（总体技术要求）与 JT/T 646.2—2025、JT/T 646.4—2025（全封闭声屏障）已于2025-12-01实施并替代2016版；JT/T 646.3—2017 仍现行",
+      "layer": "v4_incremental",
+      "rule_count": 4,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_JTG_D81_2017_JTT_646.json",
+      "sha256": "19496ce52574aac22565ee41f8bf13a20fb2ada5dea2e047faec4d508b3c0a1f",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+      "code": "GB/T 1231—2024 / GB/T 3632—2008 / GB/T 3098.1—2010 / GB/T 3098.6—2023",
+      "title": "钢结构用高强度螺栓连接副与碳钢/不锈钢紧固件机械性能",
+      "title_en": "High-strength structural bolting assemblies and mechanical properties of steel and stainless fasteners",
+      "status": "CURRENT",
+      "published_date": "2024 (GB/T 1231-2024); 2023 (GB/T 3098.6-2023)",
+      "effective_date": "2025-04-01 (GB/T 1231-2024); 2008-07-01 (3632); 2011-10-01 (3098.1); 2023-12-01 (3098.6)",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%201231-2024",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "GB/T 1231—2024 于 2025-04-01 实施，合并替代 GB/T 1228、1229、1230、1231 的 2006 版。",
+      "standards": [
+        {
+          "code": "GB/T 1231—2024",
+          "title": "钢结构用高强度大六角头螺栓连接副",
+          "effective_date": "2025-04-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FBFA128C4099F6EDF37FA045E6F45BD7"
+        },
+        {
+          "code": "GB/T 3632—2008",
+          "title": "钢结构用扭剪型高强度螺栓连接副",
+          "effective_date": "2008-07-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=2EF39EB306D95D6DF6B852B35CAE3464"
+        },
+        {
+          "code": "GB/T 3098.1—2010",
+          "title": "紧固件机械性能 螺栓、螺钉和螺柱",
+          "effective_date": "2011-10-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BB6DB5A98B95CF4CEA43BAB678EB52F1"
+        },
+        {
+          "code": "GB/T 3098.6—2023",
+          "title": "紧固件机械性能 不锈钢螺栓、螺钉和螺柱",
+          "effective_date": "2023-12-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=72941F0478EAB038517980B204C02766"
+        }
+      ],
+      "supersedes_note": "GB/T 1231—2024 合并并废止了原 GB/T 1228—2006、GB/T 1229—2006、GB/T 1230—2006、GB/T 1231—2006",
+      "layer": "v4_incremental",
+      "rule_count": 5,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_FASTENERS_GB_T_1231_3632_3098.json",
+      "sha256": "563d729aefa281bcf90466d8d574e65cc88808df6d995d12e738b69a7eb4cb75",
+      "indexed_rule_count": 5
+    },
+    {
+      "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+      "code": "GB/T 11263—2024 / GB/T 6892—2023 / YB/T 4001.1—2019 / GB/T 3618—2006",
+      "title": "热轧H型钢、工业铝型材、钢格栅板与花纹铝板材料型材规范",
+      "title_en": "Hot-rolled H sections, aluminium extrusions, steel gratings and aluminium tread sheets",
+      "status": "CURRENT",
+      "published_date": "2024-10-26 (11263); 2023-09-07 (6892); 2019-08-27 (4001.1); 2006-05-08 (3618)",
+      "effective_date": "2025-05-01 (11263); 2024-04-01 (6892); 2020-01-01 (4001.1); 2006-10-01 (3618)",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2011263-2024",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "GB/T 11263—2024 自 2025-05-01 替代 2017 版。GB/T 6892—2023 自 2024-04-01 替代 2015 版。",
+      "standards": [
+        {
+          "code": "GB/T 11263—2024",
+          "title": "热轧H型钢和剖分T型钢",
+          "effective_date": "2025-05-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=8894AAFBAE28DF71A29374720910304F"
+        },
+        {
+          "code": "GB/T 6892—2023",
+          "title": "一般工业用铝及铝合金挤压型材",
+          "effective_date": "2024-04-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=58108BA2613BD94536712DC11197ECD8"
+        },
+        {
+          "code": "YB/T 4001.1—2019",
+          "title": "钢格栅板及配套件 第1部分：钢格栅板",
+          "effective_date": "2020-01-01",
+          "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=957D1F57029A8C7BE05397BE0A0A3C89"
+        },
+        {
+          "code": "GB/T 3618—2006",
+          "title": "铝及铝合金花纹板",
+          "effective_date": "2006-10-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7013C33A0A24B7220CFD7541757D7B63"
+        }
+      ],
+      "supersedes_note": "GB/T 11263—2024 代替 GB/T 11263—2017；GB/T 6892—2023 代替 GB/T 6892—2015",
+      "layer": "v4_incremental",
+      "rule_count": 4,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618.json",
+      "sha256": "62b8adee0171d8d7d327486aeaeb4617f54c9736a42c524579b4b672d2728c65",
+      "indexed_rule_count": 4
+    },
+    {
+      "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+      "code": "JT/T 722—2023 / GB/T 1804—2000 / GB/T 19804—2005",
+      "title": "公路桥梁钢结构防腐涂装技术条件与机加工/焊接一般公差",
+      "title_en": "Corrosion protection of highway bridge steelwork and general tolerances for machining and welding",
+      "status": "CURRENT_WITH_UPCOMING_2027_REVISIONS",
+      "published_date": "2023-06-25 (722); 2000-07-24 (1804); 2005-06-08 (19804)",
+      "effective_date": "2023-09-25 (722); 2000-08-01 (1804); 2005-12-01 (19804)",
+      "superseded_by": "JT/T 722—2026（2027-02-01实施）；GB/T 19804—2026（2026-09-28发布，2027-04-01实施）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2019804",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "JT/T 722—2026 自 2027-02-01 实施，GB/T 19804—2026 自 2027-04-01 实施。换版前保留现用参数。",
+      "standards": [
+        {
+          "code": "JT/T 722—2023",
+          "title": "公路桥梁钢结构防腐涂装技术条件",
+          "effective_date": "2023-09-25",
+          "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=001E4BA8DB4F6349E06397BE0A0A66EB"
+        },
+        {
+          "code": "GB/T 1804—2000",
+          "title": "一般公差 未注公差的线性和角度尺寸的公差",
+          "effective_date": "2000-12-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=1BF8CFBC644315488F68433EEC2F9D58"
+        },
+        {
+          "code": "GB/T 19804—2005",
+          "title": "焊接结构的一般尺寸公差和形位公差",
+          "effective_date": "2005-12-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=07866A3B27D687500AA52540EA9A0DC1"
+        }
+      ],
+      "revision_urls": [
+        "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=608911B81333F1C1E06397BE0A0A2FB5",
+        "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=26D9676656F053E98B6ED1D257F7E268"
+      ],
+      "date_review": "保留阶段 0 原 effective_date 字符串。GB/T 1804—2000 官方单项页列 2000-12-01，分项记录按该页填写。",
+      "layer": "v4_incremental",
+      "rule_count": 3,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json",
+      "sha256": "f7b4fa05c9913773fcb0d2ed810fdbedd90eaa1d5f2daef73fcde9f3a39f05cc",
+      "indexed_rule_count": 3
+    },
+    {
+      "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+      "code": "JTG D60—2015 / JTG/T 3360-01—2018",
+      "title": "公路桥涵设计通用规范 & 公路桥梁抗风设计规范",
+      "title_en": "General specifications for design of highway bridges and culverts and wind-resistant design of highway bridges",
+      "status": "CURRENT",
+      "published_date": "2015-09-09 / 2018-11-19",
+      "effective_date": "2015-12-01 / 2019-03-01",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JTG%20D60-2015",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "按 2026-12-30 快照采用 2015 和 2018 版。桥址、重现期或设计条件变化时复核。",
+      "standards": [
+        {
+          "code": "JTG D60—2015",
+          "title": "公路桥涵设计通用规范",
+          "effective_date": "2015-12-01",
+          "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=0bba71b2a8599df1427e457629b89187"
+        },
+        {
+          "code": "JTG/T 3360-01—2018",
+          "title": "公路桥梁抗风设计规范",
+          "effective_date": "2019-03-01",
+          "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=c3414d67ea4f318d9346247f8f4fa8bc"
+        }
+      ],
+      "layer": "v4_incremental",
+      "rule_count": 3,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_BRIDGE_LOAD_WIND_JTG_D60_3360.json",
+      "sha256": "f4e6638139ebc852eacf60329f8cc17d5db783a9e34eb7eee9dfc30a7505e6bd",
+      "indexed_rule_count": 3
+    },
+    {
+      "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+      "code": "GB/T 5226.1—2019 / GB/T 4208—2017",
+      "title": "机械电气安全 机械电气设备第1部分 & 外壳防护等级（IP代码）",
+      "title_en": "Electrical safety of machinery, electrical equipment and enclosure protection (IP code)",
+      "status": "CURRENT",
+      "published_date": "2019-06-04 / 2017-07-31",
+      "effective_date": "2020-01-01 / 2018-02-01 (含2024年第1号修改单)",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%205226.1-2019",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "revision_notice": "GB/T 4208—2017 按阶段 0 记录纳入 2024 年第 1 号修改单，采购时核对试验条件。",
+      "standards": [
+        {
+          "code": "GB/T 5226.1—2019",
+          "title": "机械电气安全 机械电气设备 第1部分：通用技术条件",
+          "effective_date": "2020-01-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BEE78AD7B1CEAA7CD32A4747974489A4"
+        },
+        {
+          "code": "GB/T 4208—2017",
+          "title": "外壳防护等级（IP代码）",
+          "effective_date": "2018-02-01",
+          "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=09CCED55688D4116ED89659C1E7526F8"
+        }
+      ],
+      "layer": "v4_incremental",
+      "rule_count": 2,
+      "source": "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208.json",
+      "sha256": "861303fe8f4e96b0440eb8bc3619607a69060df829730575ce76eb91c5620784",
+      "indexed_rule_count": 2
+    }
+  ]
+}

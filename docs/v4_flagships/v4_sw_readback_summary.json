@@ -1,0 +1,82 @@
+{
+  "run_id": "v4prod",
+  "engineering_release": false,
+  "vehicles": {
+    "fish": {
+      "design_id": "M1_L3_FISHBELLY_35_4M",
+      "pure_sldasm": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M.SLDASM",
+      "scene_sldasm": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM",
+      "step_file": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M.STEP",
+      "pure_instances": 3234,
+      "pure_mates": 27,
+      "pure_interference": {
+        "reference_reference": 0.0,
+        "vehicle": 0.0,
+        "vehicle_bridge": 0.0
+      },
+      "scene_instances": 3259,
+      "scene_mates": 3,
+      "scene_interference": {
+        "reference_reference": 0.0,
+        "vehicle": 0.0,
+        "vehicle_bridge": 0.0
+      },
+      "reopened_clean": true,
+      "view_count": 13,
+      "views": {
+        "01_pure_iso": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_01_pure_iso.bmp",
+        "02_pure_front": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_02_pure_front.bmp",
+        "03_bridge_iso": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_03_bridge_iso.bmp",
+        "04_bridge_front": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_04_bridge_front.bmp",
+        "05_closeup_chord_elbow_flange": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.bmp",
+        "06_closeup_ramp_tower_doorway": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.bmp",
+        "07_closeup_web_miter_node": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.bmp",
+        "08_closeup_bottom_bracing_seat": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.bmp",
+        "09_closeup_portal_bogie": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.bmp",
+        "10_closeup_tower_ladder_hatch": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.bmp",
+        "11_closeup_v4_safety_truck": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_11_closeup_v4_safety_truck.bmp",
+        "12_closeup_v4_rail_end_buffer": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_12_closeup_v4_rail_end_buffer.bmp",
+        "13_closeup_v4_parapet_barrier": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_13_closeup_v4_parapet_barrier.bmp"
+      },
+      "engineering_release": false
+    },
+    "custom": {
+      "design_id": "C02_DEEP_TWIN_OBS_38M",
+      "pure_sldasm": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M.SLDASM",
+      "scene_sldasm": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM",
+      "step_file": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M.STEP",
+      "pure_instances": 2809,
+      "pure_mates": 27,
+      "pure_interference": {
+        "reference_reference": 0.0,
+        "vehicle": 0.0,
+        "vehicle_bridge": 0.0
+      },
+      "scene_instances": 2844,
+      "scene_mates": 3,
+      "scene_interference": {
+        "reference_reference": 0.0,
+        "vehicle": 0.0,
+        "vehicle_bridge": 0.0
+      },
+      "reopened_clean": true,
+      "view_count": 13,
+      "views": {
+        "01_pure_iso": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_01_pure_iso.bmp",
+        "02_pure_front": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_02_pure_front.bmp",
+        "03_bridge_iso": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_03_bridge_iso.bmp",
+        "04_bridge_front": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_04_bridge_front.bmp",
+        "05_closeup_chord_elbow_flange": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.bmp",
+        "06_closeup_ramp_tower_doorway": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.bmp",
+        "07_closeup_web_miter_node": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.bmp",
+        "08_closeup_bottom_bracing_seat": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.bmp",
+        "09_closeup_portal_bogie": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.bmp",
+        "10_closeup_tower_ladder_hatch": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.bmp",
+        "11_closeup_v4_safety_truck": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_11_closeup_v4_safety_truck.bmp",
+        "12_closeup_v4_rail_end_buffer": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_12_closeup_v4_rail_end_buffer.bmp",
+        "13_closeup_v4_utility_duct_clearance": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_13_closeup_v4_utility_duct_clearance.bmp"
+      },
+      "engineering_release": false
+    }
+  }
+}

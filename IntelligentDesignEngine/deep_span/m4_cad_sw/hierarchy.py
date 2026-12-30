@@ -15,6 +15,7 @@ LADDERS = ("SubAsm_Ladder_Hatch_L", "SubAsm_Ladder_Hatch_R")
 INNER = "SubAsm_06_InnerPortals"
 BOLTS = ("M20 shank", "bolt head", "hex nut")
 SLEEVES = {
+    "lock bolt head":"lock bolt shank", "lock nut":"lock bolt shank",
     "bolt head": "M20 shank", "hex nut": "M20 shank", "guide roller": "guide pin",
     "wheel flange": "axle", "machined wheel": "axle", "bearing block": "axle",
     "fixed hinge knuckle":"flap hinge pin", "flap hinge knuckle":"flap hinge pin",
@@ -68,8 +69,11 @@ def group(name, instances, children=(), anchor=None):
     require(members and len(set(members)) == len(members), "Empty/duplicate assembly "+name)
     anchor = anchor or members[0]
     require(anchor in members and anchor not in pairs, "Invalid assembly datum "+name)
+    safety = {i.instance_id:i.mate_parent_id for i in instances if i.mate_parent_id}
+    require(anchor not in safety and set(safety.values())<=set(ids) and
+            all(pairs.get(k,v)==v for k,v in safety.items()), "invalid safety tree "+name)
     return dict(name=name, anchor=anchor, parts=ids, children=list(children),
-                journal_pairs=pairs, engineering_release=False)
+                journal_pairs=pairs, safety_pairs=safety, engineering_release=False)
 
 
 def tree_for(m):

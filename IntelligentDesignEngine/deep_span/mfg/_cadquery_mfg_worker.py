@@ -19,7 +19,7 @@ from OCP.STEPControl import STEPControl_Writer
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from contacts import planes,separate
+from contacts import planes,separate,rail_paths
 from _cadquery_step_worker import prism,product_readback,check
 
 def sha(p):
@@ -56,6 +56,8 @@ def solid(row):
         part=part.cut(cylinder((x,y,z),(w,0,0),r))
     for x,y,z,w,r in row.get("vertical_bores",[]):
         part=part.cut(cylinder((x,y,z),(0,w,0),r))
+    for x,y,z,w,r in row.get("longitudinal_bores",[]):
+        part=part.cut(cylinder((x,y,z),(0,0,w),r))
     solids=part.Solids()
     check(len(solids)==1 and solids[0].isValid(),"invalid body "+row["id"])
     return solids[0]
@@ -122,7 +124,7 @@ def inspect(folder,path):
                         else np.array(np.meshgrid(*np.array(b).T)).reshape(3,-1).T)
         normals.append(planes(r))
         if not r["group"].startswith(("10","11")):
-            mass=vol*{"Q355B":7.85e-6,"6061-T6":2.70e-6,"G10":1.85e-6}[r["material"]]
+            mass=vol*{"Q355B":7.85e-6,"6061-T6":2.70e-6,"G10":1.85e-6,"EPDM":1.15e-6}[r["material"]]
             item={k:v for k,v in r.items() if k not in ("box","shape","volume")}
             item.update(quantity=1,unit_mass_kg=mass,total_mass_kg=mass,volume_mm3=vol,
                         centroid_mm=list(s.Center().toTuple()),cut_geometry=r["shape"])
@@ -145,12 +147,17 @@ def inspect(folder,path):
     checked=0
     allgap=gap=1.e9
     barrier=1.e9
-    internal,external=[],[]
+    internal,external,reference_pairs=[],[],[]
     for j,s in enumerate(shapes):
         if rows[j]["group"].startswith("11"):
+            for i in range(len(bom),j):
+                if (np.minimum(high[i],high[j])-np.maximum(low[i],low[j])).min()>1.e-5:
+                    vol=common(shapes[i],s)
+                    if vol>0.:
+                        reference_pairs.append([rows[i]["id"],rows[j]["id"],vol])
             for i,r in enumerate(rows[:len(bom)]):
                 delta=np.maximum(low[i]-high[j],low[j]-high[i])
-                if rows[j]["kind"]=="sound screen" and min(high[j,1],high[i,1])>=max(low[i,1],low[j,1]):
+                if rows[j]["kind"] in ("sound screen","sound barrier post","parapet base") and min(high[j,1],high[i,1])>=max(low[i,1],low[j,1]):
                     barrier=min(barrier,float(max(0,delta[0])))
                 if max(delta)>=gap:
                     continue
@@ -171,9 +178,15 @@ def inspect(folder,path):
             checked+=1
             vol=common(shapes[i],s)
             if vol>0:
-                internal.append([rows[i]["id"],rows[j]["id"],rows[i]["kind"],rows[j]["kind"],vol])
+                if i>=len(bom):
+                    reference_pairs.append([rows[i]["id"],rows[j]["id"],vol])
+                elif j>=len(bom):
+                    external.append([rows[i]["id"],rows[j]["id"],vol])
+                else:
+                    internal.append([rows[i]["id"],rows[j]["id"],rows[i]["kind"],rows[j]["kind"],vol])
     save(folder/"occt.json",groups=index["groups"],xcaf=xcaf,solids=len(rows),internal=internal,
          internal_mm3=math.fsum(x[-1] for x in internal),common_tests=checked,
+         reference_reference_mm3=math.fsum(x[-1] for x in reference_pairs),reference_pairs=reference_pairs,
          bridge_mm3=math.fsum(x[-1] for x in external),external=external,clearance_mm=gap,including_bogie_mm=allgap,
          barrier_mm=barrier if barrier<1.e9 else None,cut_sha256=sha(folder/"cut.json"),
          step_sha256=index["step"],parts_sha256=index["input"])
@@ -197,10 +210,10 @@ def contact_audit(folder,existing=None):
     path=next(folder.glob("*.step"))
     rows=index["rows"]
     n=sum(r["group"][:2] not in ("10","11") for r in rows)
-    shapes=(existing or cq.importers.importStep(str(path)).solids().vals())[:n]
+    shapes=existing or cq.importers.importStep(str(path)).solids().vals()
     lo,hi=np.array([box(s) for s in shapes]).transpose(1,0,2)
     vertices=[np.array([v.toTuple() for v in s.Vertices()]) for s in shapes]
-    boxes=[r["shape"][0]=="block" and not (r.get("bores") or r.get("vertical_bores")) for r in rows]
+    boxes=[r["shape"][0]=="block" and not (r.get("bores") or r.get("vertical_bores") or r.get("longitudinal_bores")) for r in rows]
     def touches(i,j):
         # An imported vertex on a solid rectangular block proves adjacency.
         for a,b in ((i,j),(j,i)):
@@ -211,7 +224,7 @@ def contact_audit(folder,existing=None):
         return d.Value()<1.e-4
     cluster=np.arange(n)
     edges=[]
-    for j,b in enumerate(shapes):
+    for j,b in enumerate(shapes[:n]):
         delta=np.minimum(hi[:j],hi[j])-np.maximum(lo[:j],lo[j])
         for i in np.flatnonzero(delta.min(1)>-1.e-4):
             if cluster[i]==cluster[j]:
@@ -219,8 +232,9 @@ def contact_audit(folder,existing=None):
             if touches(i,j):
                 edges.append([rows[i]["id"],rows[j]["id"]])
                 cluster[cluster==cluster[j]]=cluster[i]
+    paths=rail_paths(rows,cluster,touches)
     groups=sorted(([rows[i]["id"] for i in np.flatnonzero(cluster==c)] for c in set(cluster)),key=len,reverse=True)
-    save(folder/"contacts.json",edges=edges,sizes=list(map(len,groups)),isolated=groups[1:],step=sha(path))
+    save(folder/"contacts.json",edges=edges,rail_contact_paths=paths,sizes=list(map(len,groups)),isolated=groups[1:],step=sha(path))
     print("components",len(groups),flush=True)
 
 

@@ -95,13 +95,18 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         return run(self, design, output_dir, cad=False, confirmed=confirm_live_solver,
                    runner=self.solver_runner if runner is None else runner)
 
-    def export_delivery(self, design, *, output_dir, run_uq=True):
-        from .delivery import export
-        return export(self, design, output_dir, run_uq=run_uq)
+    def adjudicate_norms(self, request=None, **inputs):
+        from ..l4_delivery.norm_bridge import adjudicate_normative_contract
+        return adjudicate_normative_contract(self._request(request, inputs))
 
-    def verify_replay(self, manifest_path, *, expected_provenance=None):
+    def export_delivery(self, design, *, output_dir, run_uq=True, **review):
+        from .delivery import export
+        return export(self, design, output_dir, run_uq=run_uq, **review)
+
+    def verify_replay(self, manifest_path, *, expected_provenance=None, expected_manifest_sha256=None):
         from .delivery import verify
-        return verify(manifest_path, expected_provenance=expected_provenance)
+        return verify(manifest_path, expected_provenance=expected_provenance,
+                      expected_manifest_sha256=expected_manifest_sha256)
 
     def execute(self, command: str, payload: Mapping[str, Any]) -> dict[str, Any]:
         """Single JSON boundary shared by the Python CLI and the desktop bridge."""
@@ -127,6 +132,7 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         if command in ("steer-design", "steer_design"):
             command = "steering"
         operations = {"steering": self.steering, "evolution-panel": self.evolution_panel,
+                      "adjudicate-norms": self.adjudicate_norms,
                       "build-sw-dual": self.build_sw_dual, "run-submodel": self.run_submodel,
                       "export-delivery": self.export_delivery, "verify-replay": self.verify_replay,
                       "cad-manifest": self.cad_manifest, "submodel-extract": self.submodel_extract}

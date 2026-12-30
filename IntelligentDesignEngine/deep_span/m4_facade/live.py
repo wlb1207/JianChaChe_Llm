@@ -21,18 +21,20 @@ def _scene_reference(model, rows):
     from ..m4_cad_sw.compiler import _compile_inventory, _part_bounds
     from ..m4_cad_sw.hierarchy import REF
     from ..m4_cad_sw.schema import DEFAULT_WORKSPACE_ROOT
+    from ..mfg.bridge_reference import check_reference_section
 
     tracks = [p for p in rows if p["group"].startswith("10_")]
     contours = [p for p in rows if p["group"].startswith("11_")]
     if len(contours) <= 1:
         return reference_manifest(model, rows)
+    section = check_reference_section(tracks + contours)
     # The first closed contour is the deck. Verify the original 2 mm rail gate
     # separately before anchoring any detached, BOM-excluded survey references.
     reference_manifest(model, tracks + contours[:1])
     lo, hi = _part_bounds(contours[0])
     offsets = {}
     for p in contours[1:]:
-        if tuple(p["shape"][2]) != (0, 0, 3700) or p["material"] != "reference":
+        if p["material"] != "reference":
             raise ValueError("unexpected non-survey object in excluded scene")
         left, right = _part_bounds(p)
         gaps = [max(0., a - d, c - b) for a, b, c, d in zip(lo, hi, left, right)]
@@ -43,7 +45,7 @@ def _scene_reference(model, rows):
     return _compile_inventory(
         REF, refs, {}, tags, model.structural_graph_sha256, model.physics_sha256,
         Path(DEFAULT_WORKSPACE_ROOT), max(2., max(offsets.values()) + 1e-6), "",
-        dict(kind="reference", source=model.cut_list_sha256, scene_datum_offsets_mm=offsets,
+        dict(kind="reference", source=model.cut_list_sha256, section=section, scene_datum_offsets_mm=offsets,
              physical_connections=False, engineering_release=False), reference_parent=model)
 
 

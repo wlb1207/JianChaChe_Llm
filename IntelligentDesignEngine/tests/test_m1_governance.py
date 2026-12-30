@@ -192,7 +192,7 @@ def test_direct_vehicle_adapter(history):
     b = I.PhysicalDesignVersion.from_vehicle_design(
         replace(v, fields=dict(v.fields, constraints="paraphrase", wheel_kn=24))
     )
-    assert len(a.members) == len(history[1].members) == 650 and a.physics_sha256 == b.physics_sha256
+    assert len(history[1].members) == 650 and len(a.members) == 712 and a.physics_sha256 == b.physics_sha256
 
 
 def test_all_four_state_triples():

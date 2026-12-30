@@ -1,0 +1,138 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 7,
+  "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+  "primary_code": "JT/T 722—2023 / GB/T 1804—2000 / GB/T 19804—2005",
+  "title": "公路桥梁钢结构防腐涂装技术条件与机加工/焊接一般公差",
+  "status": "CURRENT_WITH_UPCOMING_2027_REVISIONS",
+  "published_date": "2023-06-25 (722); 2000-07-24 (1804); 2005-06-08 (19804)",
+  "effective_date": "2023-09-25 (722); 2000-08-01 (1804); 2005-12-01 (19804)",
+  "superseded_by": "JT/T 722—2026（2027-02-01实施）；GB/T 19804—2026（2026-09-28发布，2027-04-01实施）",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2019804",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "coating_dft_inland_um": 240,
+    "coating_dft_coastal_um": 320,
+    "coating_dft_industrial_um": 280,
+    "machining_linear_class": "m",
+    "machining_geom_class": "K",
+    "welding_linear_class": "B",
+    "welding_geom_class": "F"
+  },
+  "code": "JT/T 722—2023 / GB/T 1804—2000 / GB/T 19804—2005",
+  "title_en": "Corrosion protection of highway bridge steelwork and general tolerances for machining and welding",
+  "standards": [
+    {
+      "code": "JT/T 722—2023",
+      "title": "公路桥梁钢结构防腐涂装技术条件",
+      "effective_date": "2023-09-25",
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=001E4BA8DB4F6349E06397BE0A0A66EB"
+    },
+    {
+      "code": "GB/T 1804—2000",
+      "title": "一般公差 未注公差的线性和角度尺寸的公差",
+      "effective_date": "2000-12-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=1BF8CFBC644315488F68433EEC2F9D58"
+    },
+    {
+      "code": "GB/T 19804—2005",
+      "title": "焊接结构的一般尺寸公差和形位公差",
+      "effective_date": "2005-12-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=07866A3B27D687500AA52540EA9A0DC1"
+    }
+  ],
+  "revision_notice": "JT/T 722—2026 自 2027-02-01 实施，GB/T 19804—2026 自 2027-04-01 实施。换版前保留现用参数。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "revision_urls": [
+    "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=608911B81333F1C1E06397BE0A0A2FB5",
+    "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=26D9676656F053E98B6ED1D257F7E268"
+  ],
+  "date_review": "保留阶段 0 原 effective_date 字符串。GB/T 1804—2000 官方单项页列 2000-12-01，分项记录按该页填写。",
+  "rules": [
+    {
+      "id": "V4-DFT",
+      "standard_code": "JT/T 722—2023",
+      "clause": "目录主题 · 钢结构防腐涂装",
+      "topic": "防腐涂层干膜总厚度分区",
+      "keywords": [
+        "防腐",
+        "涂装",
+        "涂层",
+        "重防腐",
+        "干膜厚度",
+        "干膜",
+        "DFT",
+        "内陆",
+        "沿海",
+        "工业",
+        "腐蚀环境",
+        "μm",
+        "coating_dft_um"
+      ],
+      "summary": "项目按环境选用干膜总厚度下限。核对腐蚀类别、设计年限、底中面漆配套及检测记录。",
+      "key_limits": [
+        "内陆 ≥ 240 μm",
+        "工业 ≥ 280 μm",
+        "沿海 ≥ 320 μm"
+      ],
+      "numeric_limits": {
+        "coating_dft_inland_um": 240,
+        "coating_dft_industrial_um": 280,
+        "coating_dft_coastal_um": 320
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-MACHINING",
+      "standard_code": "GB/T 1804—2000",
+      "clause": "目录主题 · 机加工未注公差",
+      "topic": "未注线性尺寸公差 m 级与形位公差 K 级",
+      "keywords": [
+        "机加工",
+        "公差",
+        "一般公差",
+        "未注公差",
+        "m/K",
+        "形位公差"
+      ],
+      "summary": "线性尺寸按 GB/T 1804 选 m 级。配套形位公差 K 级依据 JT/T 1430 对 GB/T 1184 的引用，不能归入线性公差表。",
+      "key_limits": [
+        "线性 m 级",
+        "形位 K 级，参见 JT/T 1430 第 5.5.1 条"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "machining_linear_class": "m",
+        "machining_geom_class": "K"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-WELD-TOL",
+      "standard_code": "GB/T 19804—2005",
+      "clause": "目录主题 · 焊接结构一般公差",
+      "topic": "焊接一般尺寸与形位公差 B/F 级",
+      "keywords": [
+        "焊接公差",
+        "焊接结构",
+        "一般公差",
+        "未注",
+        "B/F",
+        "B级",
+        "F级"
+      ],
+      "summary": "焊接结构按项目未注尺寸与形位公差组合复核。对轨道和装配接口同时核对专项限值。",
+      "key_limits": [
+        "尺寸 B 级，形位 F 级"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "welding_linear_class": "B",
+        "welding_geom_class": "F"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

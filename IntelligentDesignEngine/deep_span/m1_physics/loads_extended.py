@@ -6,12 +6,54 @@ from ..unified.loads_gb3811 import G,FAMILY,projection
 from ..ansys_compiler import require
 from .graph_dsl import h
 from .wind import exposure
+from ..mfg.safety_modules import BY_KIND, summary
 
 # GB/T 3811-2008 4.2.1.1.6.3 b), Eq. (9). Design assumptions for a
 # general rail joint, pending a survey and a measured travel speed.
 TRAVEL_M_S = .20
 JOINT_STEP_MM = 1.
 PHI4 = 1.1 + .058 * TRAVEL_M_S * np.sqrt(JOINT_STEP_MM)
+
+
+def safety_weight_audit(g,items):
+    """Reconcile cut masses with the actual nodal load ledger, once per ID."""
+    records = {p["id"]:p for p in g["ledger"]}
+    require(len(records)==len(g["ledger"]), "duplicate ledger ID")
+    rows = [p for p in items if p["kind"] in BY_KIND]
+    require(len({p["id"] for p in rows})==len(rows),"duplicate safety equipment")
+    require(set(records)=={p["id"] for p in items} and
+            not any(p.get("ref_only") or p.get("bom_exclude") or
+                    p["group"].startswith(("10_","11_")) for p in items),
+            "FE mass inventory differs from vehicle")
+    lumped = np.zeros(len(g["nodes"]))
+    for item in records.values():
+        if not item["beam"]:
+            for node,w in item["distribution"]:
+                lumped[node-1]+=item["kg"]*w
+    require(np.allclose(lumped,g["masses"],atol=1.e-7,rtol=0),"nodal mass drift")
+    forces = np.zeros((len(g["nodes"]),6))
+    target = np.zeros(6)
+    for p in rows:
+        entry = records[p["id"]]
+        require(not entry["beam"] and len(entry["distribution"])==1 and
+                abs(entry["kg"]-p["total_mass_kg"])<1.e-7 and
+                np.allclose(entry["pos"],p["centroid_mm"],rtol=0,atol=1.e-6),
+                "safety mass or CG drift")
+        (node,weight), = entry["distribution"]
+        x,y,z = g["nodes"][node-1]
+        require(node in g["supports"] and weight==1. and abs(x-p["rail_x_mm"])<100.
+                and abs(z-np.copysign(845.,p["centroid_mm"][2]))<1.e-5,
+                "invalid safety load path")
+        f = np.array([0.,-G*entry["kg"],0.])
+        target += np.r_[f,np.cross(entry["pos"],f)]
+        forces[node-1] += np.r_[f,np.cross(entry["pos"]-g["nodes"][node-1],f)]
+    recovered = forces.sum(0)
+    recovered[3:] += np.cross(g["nodes"],forces[:,:3]).sum(0)
+    require(np.allclose(recovered,target,atol=1.e-6,rtol=1.e-12),"safety force/moment imbalance")
+    return dict(parts=len(rows), mass_kg=sum(p["total_mass_kg"] for p in rows),
+                rail_fixed_mass_kg=sum(p["total_mass_kg"] for p in rows if p.get("rail_fixed")),
+                gravity_n=-float(recovered[1]), gravity_moment_nmm=recovered[3:].tolist(),
+                safety_modules_summary=summary(rows), engineering_release=False)
 
 
 def load_book(spec,g,l,items):
@@ -54,13 +96,13 @@ def load_book(spec,g,l,items):
             j=np.argmax(np.diff(js))
             for x in js[j:j+2]:
                 for z in (-650,650):
-                    live.append(([x,h.FLOOR,z],kn*500*(.5+np.sign(z)*237.5/1300)))
+                    live.append(([x,l.get('floor_mm',h.FLOOR),z],kn*500*(.5+np.sign(z)*237.5/1300)))
         elif kn:
             mid,left,right=FAMILY[kind]
             for z,frac in zip((-650,650),(.8,.2) if kind=='LC4' else (.5,.5)):
                 if mid:
                     for x in np.linspace(l['rails'][0]/2,l['rails'][-1]/2,9):
-                        live.append(([x,h.FLOOR,z],1000*kn*mid*frac/9))
+                        live.append(([x,l.get('floor_mm',h.FLOOR),z],1000*kn*mid*frac/9))
                 for side,fraction in zip(l['sides'].values(),(left,right)):
                     if fraction:
                         for u in (40,side['width']-40):

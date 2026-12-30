@@ -1,0 +1,52 @@
+{
+  "run_id": "v4prod",
+  "engineering_release": false,
+  "vehicles": {
+    "fish": {
+      "vehicle": "M1_L3_FISHBELLY_35_4M",
+      "mass_kg": 17925.36487058748,
+      "safety_modules_mass_kg": 241.00821639229258,
+      "parts": 3234,
+      "occt_internal_mm3": 0.0,
+      "occt_bridge_mm3": 0.0,
+      "occt_ref_ref_mm3": 0.0,
+      "ansys_err": 0,
+      "ansys_warn": 0,
+      "ansys_max_paired_err_pct": 0.3796,
+      "ansys_max_buckling_err_pct": 0.0524,
+      "ansys_stress_mpa": 121.93,
+      "ansys_lambda_cr": 8.056,
+      "ansys_peak_acc": 1.4284,
+      "proof_125_stress_mpa": 128.871,
+      "proof_125_util": 0.5576,
+      "proof_150_stress_mpa": 137.548,
+      "proof_150_yield_util": 0.3875,
+      "norm_packs": 18,
+      "norm_status": "PASS",
+      "wlb_pending": 0
+    },
+    "custom": {
+      "vehicle": "C02_DEEP_TWIN_OBS_38M",
+      "mass_kg": 15161.837264625612,
+      "safety_modules_mass_kg": 482.01643278458516,
+      "parts": 2809,
+      "occt_internal_mm3": 0.0,
+      "occt_bridge_mm3": 0.0,
+      "occt_ref_ref_mm3": 0.0,
+      "ansys_err": 0,
+      "ansys_warn": 0,
+      "ansys_max_paired_err_pct": 1.1986,
+      "ansys_max_buckling_err_pct": 0.0288,
+      "ansys_stress_mpa": 93.65,
+      "ansys_lambda_cr": 16.176,
+      "ansys_peak_acc": 3.8627,
+      "proof_125_stress_mpa": 101.082,
+      "proof_125_util": 0.4374,
+      "proof_150_stress_mpa": 110.415,
+      "proof_150_yield_util": 0.311,
+      "norm_packs": 18,
+      "norm_status": "PASS",
+      "wlb_pending": 0
+    }
+  }
+}

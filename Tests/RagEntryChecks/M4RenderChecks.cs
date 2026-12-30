@@ -14,8 +14,42 @@ using LlmWpfPrototype.Services.Design;
 using LlmWpfPrototype.ViewModels;
 using LlmWpfPrototype.Views;
 
-internal static class M4RenderChecks
+internal static partial class M4RenderChecks
 {
+    internal static async Task RunStage29IsolatedAsync()
+    {
+        var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Missing test host.");
+        var start = new ProcessStartInfo(executable)
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8
+        };
+        if (Path.GetFileNameWithoutExtension(executable).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(typeof(M4RenderChecks).Assembly.Location);
+        start.ArgumentList.Add("--stage29");
+        start.Environment["JC_M4_OFFLINE"] = "1";
+        start.Environment["JC_RAG_ISOLATED_CAD"] = "1";
+        start.Environment["JC_DISABLE_WEB_FALLBACK"] = "1";
+        start.Environment.Remove("JC_USER_DATA_ROOT");
+        using var child = Process.Start(start) ?? throw new InvalidOperationException("Missing Stage 29 process.");
+        var output = child.StandardOutput.ReadToEndAsync();
+        var errors = child.StandardError.ReadToEndAsync();
+        await child.WaitForExitAsync();
+        var report = await output;
+        Console.Write(report);
+        var diagnostic = await errors;
+        if (child.ExitCode != 0 || !report.Contains("PASS Stage 29 ", StringComparison.Ordinal))
+            throw new InvalidOperationException("Stage 29 failed. " + diagnostic);
+    }
+
+    internal static void RunStage29()
+    {
+        var folder = AppPaths.RequireWorkPath(Path.Combine(AppPaths.TempDirectory, "stage29-" + Guid.NewGuid().ToString("N")[..8]));
+        Directory.CreateDirectory(folder);
+        RunOnSta(() => RenderStage29Async(folder));
+    }
+
     // Horizontal scrolling is disabled in the workbench. Inspect actual child bounds too,
     // otherwise ScrollableWidth alone can miss a cropped button caption or a clipped row.
     private static int CheckLayout(L4Workbench panel, string page)
@@ -64,6 +98,11 @@ internal static class M4RenderChecks
         Environment.SetEnvironmentVariable("JC_USER_DATA_ROOT", temp);
         Environment.SetEnvironmentVariable("JC_CUSTOM_MATERIALS_PATH", Path.Combine(temp, "materials.json"));
         EngineeringDatabaseService.AmbientOverrideForTests = new(Path.Combine(temp, "preview.db"), autoSeedOnInit: false);
+        RunOnSta(() => RenderAsync(folder, temp, dxf, full));
+    }
+
+    private static void RunOnSta(Func<Task> render)
+    {
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -79,7 +118,7 @@ internal static class M4RenderChecks
                 };
                 app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(async () =>
                 {
-                    try { await RenderAsync(folder, temp, dxf, full); }
+                    try { await render(); }
                     catch (Exception ex) { failure = ex; }
                     finally { app.Shutdown(failure is null ? 0 : 1); }
                 }));

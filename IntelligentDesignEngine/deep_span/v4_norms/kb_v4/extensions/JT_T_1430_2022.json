@@ -1,0 +1,333 @@
+{
+  "schema": "V4-NORM-EXTENSION-1",
+  "engineering_release": false,
+  "pack_id": "JT_T_1430_2022",
+  "code": "JT/T 1430—2022",
+  "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+  "evidence_basis": "evidence_rule_id 对应基线 verified 目录中的已核验摘录，按封存摘要核对。构件名称表示本项目实现，数量与布置须按实车另验。",
+  "rules": [
+    {
+      "id": "JT1430-EXT-FASTENERS",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-03",
+      "clause": "5.3.1.3、5.3.3.1、5.3.3.2",
+      "topic": "钢桁架重防腐及紧固件防护",
+      "keywords": [
+        "锌铬涂层",
+        "螺栓",
+        "高强紧固件",
+        "不锈钢",
+        "A4-70",
+        "重防腐"
+      ],
+      "summary": "钢桁架采用低合金高强钢时做重防腐。高强螺栓等级须高于 8.8，采用锌铬防护并在连接后涂装。不锈钢螺栓宜选 A4-70 及以上。",
+      "key_limits": [
+        "高强螺栓等级 > 8.8",
+        "锌铬防护，连接后涂装"
+      ],
+      "numeric_limits": {
+        "bolt_grade_exclusive_min": 8.8
+      },
+      "requirements": {
+        "zinc_chromate_required": true,
+        "bolt_coating_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-IP",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-04",
+      "clause": "5.4.4",
+      "topic": "检查车电气控制柜、按钮盒与驱动电机防护",
+      "keywords": [
+        "电气控制柜",
+        "按钮盒",
+        "电机",
+        "IP54",
+        "IP65",
+        "防护等级",
+        "本安型"
+      ],
+      "summary": "控制柜、按钮盒及电机按部件分别核查外壳等级，按钮盒还应核查本安型要求。",
+      "key_limits": [
+        "控制柜与按钮盒 ≥ IP54",
+        "电动机 ≥ IP65"
+      ],
+      "numeric_limits": {
+        "control_cabinet_ip_min": 54,
+        "button_box_ip_min": 54,
+        "motor_ip_min": 65
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-COATING",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-04",
+      "clause": "5.5.1、5.5.4",
+      "topic": "机加工公差与钢材防腐涂装接口",
+      "keywords": [
+        "未注公差",
+        "机加工",
+        "m/K",
+        "防腐涂装",
+        "JT/T722"
+      ],
+      "summary": "线性尺寸按 GB/T 1804 取 m 级，形位按 GB/T 1184 取 K 级。钢材表面涂装按 JT/T 722 复核。",
+      "key_limits": [
+        "区分线性与形位公差",
+        "涂层厚度须结合环境和体系另核"
+      ],
+      "numeric_limits": {},
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-ESCAPE",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.1.1",
+      "topic": "动力失效时的应急逃生与固定",
+      "keywords": [
+        "应急逃生",
+        "备用驱动",
+        "轨道锁紧",
+        "应急固定"
+      ],
+      "summary": "动力失效时核实人员到达桥面的通道和车辆安全固定或返回能力。",
+      "key_limits": [
+        "应急逃生、固定或备用驱动措施须可用"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "emergency_recovery_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-BRAKE",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.1.2",
+      "topic": "驱动电机安装与独立制动",
+      "keywords": [
+        "驱动电机",
+        "电机座",
+        "机械制动",
+        "液压制动",
+        "独立制动",
+        "停车"
+      ],
+      "summary": "除电机制动外还须具备机械或电磁、液压制动能力。驱动电机座的存在不能证明制动有效。",
+      "key_limits": [
+        "单独核对独立制动与静止保持"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "independent_brake_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-LOCK",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.1.3",
+      "topic": "驻车锁定装置与防风夹轨器",
+      "keywords": [
+        "驻车锁定",
+        "防风夹轨器",
+        "防风锁紧",
+        "驻车通道"
+      ],
+      "summary": "停车位应有人员出入通道和锁定装置，项目以防风夹轨模块实现锁定。",
+      "key_limits": [
+        "核对驻车通道和锁定装置"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "parking_lock_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-DERAIL",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.1.4",
+      "topic": "行走机构防脱轨装置与轨道制动器",
+      "keywords": [
+        "防脱轨",
+        "防脱轨钩",
+        "防脱钩",
+        "行走机构",
+        "轨道制动器"
+      ],
+      "summary": "核实行走机构具备防脱轨装置与轨道制动器。项目采用防脱轨钩时另核间隙和受力。",
+      "key_limits": [
+        "防脱轨与轨道制动均须核实"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "anti_derail_required": true,
+        "rail_brake_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-GUARD",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.2.1、6.2.2",
+      "topic": "作业平台护栏高度、踢脚板与横梁间距",
+      "keywords": [
+        "护栏高度",
+        "踢脚板",
+        "挡脚板",
+        "中间横梁",
+        "人员进出口"
+      ],
+      "summary": "护栏和踢脚板须与桁架牢固连接。进出口踢脚板单独核查，中间横梁至上梁及踢脚板的距离均须小于 550 mm。",
+      "key_limits": [
+        "护栏高度 ≥ 1200 mm",
+        "踢脚板 ≥ 150 mm，进出口 ≥ 100 mm",
+        "横梁间距 < 550 mm"
+      ],
+      "numeric_limits": {
+        "guard_height_mm": 1200,
+        "kickplate_height_mm": 150,
+        "entrance_kickplate_height_mm": 100,
+        "guard_gap_max_mm": 550
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-LIMITS",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.3、6.4",
+      "topic": "端部缓冲限位与轨道联锁",
+      "keywords": [
+        "端部缓冲",
+        "限位挡块",
+        "行程限位",
+        "轨道探测",
+        "电气联锁",
+        "防松"
+      ],
+      "summary": "检查起终点挡块、限位联锁和机械保护，核对轨道探测、轨道螺栓预紧与防松。",
+      "key_limits": [
+        "端部限位、电气联锁及机械保护均须配置"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "end_limits_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-ESTOP",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-05",
+      "clause": "6.4",
+      "topic": "风速测量联锁与每个操作点急停",
+      "keywords": [
+        "急停控制",
+        "紧急停车",
+        "风速联锁",
+        "风速报警",
+        "风速测量"
+      ],
+      "summary": "按操作点逐一核查急停。达到风速设定值时应能紧急切断电源或制动停车。",
+      "key_limits": [
+        "每操作点均设急停",
+        "设风速测量和联锁"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "estop_required_each_station": true,
+        "wind_interlock_required": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-DYNAMIC",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-06",
+      "clause": "7、附录A A.4.3",
+      "topic": "1.25倍动载试验",
+      "keywords": [
+        "1.25倍动载",
+        "动载系数",
+        "动载试验",
+        "载荷试验",
+        "循环",
+        "次数"
+      ],
+      "summary": "集中载荷置于最不利位置，人员载荷均布，两者按 1.25 倍施加。进行 3 次全功能循环，观察运行、限位、制动和报警。",
+      "key_limits": [
+        "动载系数 1.25",
+        "全功能循环 3 次"
+      ],
+      "numeric_limits": {
+        "dynamic_load_factor": 1.25,
+        "dynamic_cycles": 3
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-STATIC",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-06",
+      "clause": "7、附录A A.4.4",
+      "topic": "1.5倍静载承载能力试验",
+      "keywords": [
+        "1.5倍静载",
+        "静载系数",
+        "1.5倍静载试验",
+        "15分钟",
+        "持荷",
+        "残余变形"
+      ],
+      "summary": "按 1.5 倍集中载荷与人员载荷静置 15 min，卸载后测桁架挠度差，核验无残余变形。",
+      "key_limits": [
+        "静载系数 1.5",
+        "持荷 15 min",
+        "无残余变形"
+      ],
+      "numeric_limits": {
+        "static_load_factor": 1.5,
+        "static_hold_minutes": 15
+      },
+      "requirements": {
+        "no_residual_deformation": true
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "JT1430-EXT-WIND",
+      "standard_code": "JT/T 1430—2022",
+      "evidence_rule_id": "JT1430-06",
+      "clause": "7、附录B B.1、B.3.1、B.3.3",
+      "topic": "横向抗风模拟试验",
+      "keywords": [
+        "抗风试验",
+        "风载荷",
+        "非工作风载",
+        "风速",
+        "配重",
+        "分级加载"
+      ],
+      "summary": "试验时限制现场风速，非工作风荷载按 JTG D60 计算。驻车模拟载荷分三级施加，记录位移与应变。",
+      "key_limits": [
+        "试验现场风速 ≤ 5.4 m/s",
+        "驻车模拟载荷分三级"
+      ],
+      "numeric_limits": {
+        "wind_test_speed_max_m_s": 5.4,
+        "wind_test_steps": 3
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    }
+  ]
+}

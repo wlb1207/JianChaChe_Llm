@@ -185,7 +185,9 @@ def mesh(items,rails,mpp):
         if i!=j:
             parent[i]=j
     rigid={i:root(i) for i in parent}
-    supports=[nodes[(round(x,7),-365.,z)] for x in rails for z in (-845.,845.)]
+    header_y={round(float(A[i,0]),7):round(float(A[i,1]),7)
+              for i,k in enumerate(tags) if k in ("H160 header","H200 header")}
+    supports=[nodes[(round(x,7),header_y.get(round(x,7),-365.),z)] for x in rails for z in (-845.,845.)]
     require(not set(supports)&set(rigid),"dependent support")
     masters=sorted(set(nodes.values())-set(rigid))
     tree=cKDTree(xyz[np.array(masters)-1])

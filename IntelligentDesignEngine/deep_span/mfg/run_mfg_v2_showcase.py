@@ -89,7 +89,11 @@ def check_cut(name,folder,model,occt,links):
     require(all(row["material"]==planned[row["id"]]["material"] and row["section"]==planned[row["id"]]["section"] and
                 row["length_mm"]==planned[row["id"]]["length_mm"] and
                 row["joint"]==planned[row["id"]]["joint"] for row in items),"cut-list identity")
-    require(links["sizes"]==[len(items)] and len(links["edges"])==len(items)-1,
+    paths=links.get("rail_contact_paths",[])
+    if any(r.get("rail_fixed") for r in planned.values()):
+        require(occt.get("reference_reference_mm3")==0 and occt.get("reference_pairs")==[],
+                "missing or failed reference interference audit")
+    require(links["sizes"]==[len(items)] and len(links["edges"])+len(paths)==len(items)-1,
             "detached components in vehicle")
     roots={k:k for k in planned}
     def root(k):
@@ -99,6 +103,13 @@ def check_cut(name,folder,model,occt,links):
         return k
     for a,b in links["edges"]:
         roots[root(b)]=root(a)
+    stock={p["id"]:p for p in model["parts"]}
+    require({path[0] for path in paths}=={k for k,p in planned.items() if p["kind"]=="rail_end_seat"},
+            "missing rail contact proof")
+    for seat,rail,strip,wheel in paths:
+        require(stock[seat]["mate_parent_id"]==rail and [stock[k]["kind"] for k in (rail,strip,wheel)]==
+                ["HN200 rail","running strip","machined wheel"],"foreign rail contact")
+        roots[root(seat)]=root(wheel)
     require(len({root(k) for k in roots})==1,"contact tree")
     return items
 
@@ -143,6 +154,10 @@ def write_bom(name,folder,items,occt,live):
         rows=[dict(p,shop_callout=access) if p["kind"] in
               ("portal diaphragm","root chord","cheek doubler","flange doubler")
               and (p["kind"]!="root chord" or p["centroid_mm"][1]>-1500) else p for p in rows]
+    if live:
+        require(all(p.get("ref_only") and p.get("bom_exclude") for p in refs),
+                "unmarked reference in manufacturing BOM")
+    rows=[r for r in rows if not r.get("ref_only")]
     writer.writerows(rows)
     files={step:(folder/step.name).read_bytes(),full:(folder/"cut.json").read_bytes(),
            table:buf.getvalue().encode("utf-8-sig")}
@@ -153,10 +168,15 @@ def write_bom(name,folder,items,occt,live):
             require(sha(p)==occt["step_sha256"],"STEP mismatch")
         else:
             require(p.read_bytes().replace(b"\r\n",b"\n")==data,"cut-list mismatch")
+    return len(rows)
 
 
 def run_case(name,brief,live,envelope=None):
     folder,parsed,l,checks,model=prepare(name,brief,live,envelope)
+    return _case_record(name,folder,parsed,l,checks,model,live)
+
+
+def _case_record(name,folder,parsed,l,checks,model,live):
     occt=cad(folder,live)
     links=contact(folder,live)
     items=check_cut(name,folder,model,occt,links)
@@ -168,10 +188,10 @@ def run_case(name,brief,live,envelope=None):
         parsed["fields"],model["stock"])
     result.update(untrimmed_min_kn=untrimmed["min_reaction_kn"],untrimmed_k=untrimmed["k_ot_work"])
     require(result["wheel_screen"],"support contact / wheel limit")
-    write_bom(name,folder,items,occt,live)
+    bom_lines=write_bom(name,folder,items,occt,live)
     return obj(case=name,design_sha256=model["design_sha256"],folder=folder.name,parsed=parsed,layout=l,gate=checks,cad=occt,
                contact_sha256=seal(links),components=len(links["sizes"]),stock=model["stock"],
-               physics=result,bom_lines=occt['solids'],vehicle_lines=len(items),files=[p.relative_to(REPO).as_posix() for p in paths(name)])
+               physics=result,bom_lines=bom_lines,vehicle_lines=len(items),files=[p.relative_to(REPO).as_posix() for p in paths(name)])
 
 
 def report(data):
@@ -223,7 +243,7 @@ def report(data):
             "逐轨要求反力不小于 6 kN 和该工况平均轨载的 8% 二者中的较大值。未校核局部屈曲、风振、制动、沉降及单轮脱空。"
             "钢板配重位于下横梁上的围挡托盘内，设贯穿压紧件。托盘承载、焊缝、紧固和吊装须另算。","",
             "按均布载荷弯矩代理量及运输限长确定接头，优先离折点和轨位 1 100 mm。34 m 桥受限降至 650 mm，"
-            "接头强度需独立复核。拆下贯穿螺栓后，各运输面没有贯通的车体构件。CSV 含轨道及桥体参考行，JSON 另列 references，均与 STEP 逐体对应。"
+            "接头强度需独立复核。拆下贯穿螺栓后，各运输面没有贯通的车体构件。制造 CSV 排除轨道及桥体参考行，JSON 另列 references，两者合计与 STEP 逐体对应。"
             "钢材按 7 850 kg/m³。杆件按轴线净长计，斜切按法向截面反投影至端面，异形板以 JSON 轮廓为准。"
             "材料采购、成形展开、公差、螺纹、预紧、驱动与制动均需深化，尚未在 SolidWorks 2018 中实机验收。","",
             "![34 m 构造](fig_mfg_cad_v2_flagship34_details.png)","","## 文件",""]
@@ -257,16 +277,60 @@ def fingerprints():
     return {p.relative_to(REPO).as_posix():digest(p) for p in files}
 
 
-def campaign(live):
+def _historical_record():
+    data=read(EVIDENCE)
+    digest=data.pop("sha256")
+    require(digest==seal(data) and data["engineering_release"] is False and
+            digest=="da889a28f7090c5f997fef779ae492a4e4f53f3e8757ec85615a6f9ba2191ee6",
+            "unrecognized V2 archive")
+    return data
+
+
+def replay_published_case(name,brief):
+    """Read and verify a specific AP214 publication, never a fresh V4 build."""
+    from ..unified.genome import VehicleDesign
+    from .norm_gates import headroom_gate
+    record=_historical_record()["cases"][name]
+    parsed=intake(name,brief,False)
+    vehicle=VehicleDesign.selected(name,parsed["fields"])
+    folder=ROOT/"cad"/record["folder"]
+    model=read(folder/"parts.json")
+    require(seal(parsed)==seal(record["parsed"]) and
+            folder.name==name+"_"+seal(model)[:10] and model["engineering_release"] is False and
+            model["design_sha256"]==vehicle.digest()==record["design_sha256"],"archived design identity")
+    dims=headroom_gate(record["gate"]["floor_depth_mm"])
+    layout=section_layout(dict(vehicle.fields,rails=vehicle.rails,portal=vehicle.portal_style),
+                          floor_mm=dims["floor_mm"])
+    # The previous publication encoded the 1500 mm tower width as an integer.
+    for side in layout["sides"].values():
+        require(side["width"]==1500,"historical tower width")
+        side["width"]=1500
+    require(seal({k:layout[k] for k in record["layout"]})==seal(record["layout"]),"survey drift")
+    checks=walkability_gate(layout,model,historical=True)
+    reproduced=_case_record(name,folder,parsed,record["layout"],
+                            {k:checks[k] for k in record["gate"]},model,False)
+    require(seal(reproduced)==seal(record),"historical V2 replay mismatch")
+    return dict(reproduced,layout=layout,gate=checks,historical=True,
+                normative_waivers=dims["normative_waivers"],engineering_release=False)
+
+
+def campaign(live,*,historical=False):
     from ..p4.run_p4_verify import P3,p3
     parents={"p1":p3.p2.P1,"p2":p3.P2,"p3":P3,
              "p4":"1445b8457e32215e2ab4731af1931cba6cc74f6b20b584e5040d2cc04a144be8"}
     for stage,expected in parents.items():
         prior=read(DOCS/("deep_span_"+stage+"_evidence.json"))
         require(prior["sha256"]==expected,"parent seal")
+    if historical:
+        from .history import verify_bindings
+        require(not live,"historical replay is read-only")
+        old=_historical_record()
+        require(parents==old["parents"],"historical parents")
+        binding=verify_bindings(REPO,old["bindings"],fingerprints(),
+                                "6acd7f026741a164a0f211c58b09677cde6ba97d")
     cases={}
     for name,brief in BRIEFS.items():
-        cases[name]=run_case(name,brief,live)
+        cases[name]=replay_published_case(name,brief) if historical else run_case(name,brief,live)
         if live:
             print(name,cases[name]["cad"]["solids"],"solids",flush=True)
     require(all(np.diff([v["physics"]["dead_mass_kg"] for v in cases.values()])>0),"series mass")
@@ -274,6 +338,12 @@ def campaign(live):
     from .nl_design_cli import preview_from_brief
     extra=preview_from_brief("桥面总宽 27.9 m，单箱梁底板宽 15.6 m，梁高 3.45 m，轨距 10.3 m。设计单层不伸缩检查车，单轮轮压上限 35 kN，作业风压 180 Pa，优先经济快交。",False)
     receipts.extend(extra["receipts"])
+    if historical:
+        require(extra["receipts"]==old["cli_smoke"]["receipts"] and
+                len(receipts)==old["sse_streams"] and sum(r["tokens"] for r in receipts)==old["tokens"],
+                "archived transcript binding")
+        return obj(status="PASS",historical=True,sha256=seal(old),binding=binding,
+                   assemblies=len(cases),normative_waivers={k:v["normative_waivers"] for k,v in cases.items()})
     result=obj(cli_smoke=extra,revision='2.2',cases=cases,parents=parents,sse_streams=len(receipts),
                tokens=sum(r["tokens"] for r in receipts),mode="unified geometry and frame screen")
     if live:

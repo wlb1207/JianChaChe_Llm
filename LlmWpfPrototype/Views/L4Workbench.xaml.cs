@@ -23,6 +23,32 @@ public partial class L4Workbench : System.Windows.Controls.UserControl
 
     private int _layout;
 
+    private void Page_Checked(object sender, RoutedEventArgs e)
+    {
+        Scroller?.ScrollToTop();
+        if (sender == ProductionPage) (DataContext as L4WorkbenchViewModel)?.RefreshDeliveryFiles();
+    }
+
+    private void DeliveryFiles_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) =>
+        (DataContext as L4WorkbenchViewModel)?.RefreshDeliveryFiles();
+
+    private void NormAlert_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true) Scroller.ScrollToTop();
+    }
+
+    private void Review_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!e.WidthChanged || sender is not Grid grid || e.NewSize.Width <= 0) return;
+        var wide = e.NewSize.Width >= 960;
+        var second = grid.Children[1];
+        grid.ColumnDefinitions[0].Width = wide && grid == NormPanel
+            ? new GridLength(370) : new GridLength(1.14, GridUnitType.Star);
+        grid.ColumnDefinitions[1].Width = new GridLength(wide ? 1 : 0, GridUnitType.Star);
+        Grid.SetColumn(second, wide ? 1 : 0);
+        Grid.SetRow(second, wide ? 0 : 1);
+    }
+
     private void ClauseWarning_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs args)
     {
         if (args.NewValue is true)

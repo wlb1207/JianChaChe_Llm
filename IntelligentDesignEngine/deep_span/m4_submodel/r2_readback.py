@@ -95,8 +95,10 @@ def verify_cad_rows(joint, occurrences, stock, volumes, mates):
 
 
 def read_r2_ledger(base, key, vehicle, shop, items, joints):
-    manifest = json.loads((base / "r2_flagships_evidence.json").read_bytes())
-    if manifest["stage"] not in ("R2-R2", "R2-R3") or manifest["engineering_release"] is not False:
+    v4_path = base / "v4_flagships_evidence.json"
+    manifest_path = v4_path if v4_path.is_file() else (base / "r2_flagships_evidence.json")
+    manifest = json.loads(manifest_path.read_bytes())
+    if manifest["stage"] not in ("R2-R2", "R2-R3", "V4-PROD") or manifest["engineering_release"] is not False:
         raise ValueError("unexpected flagship archive")
     files = manifest["file_hashes"]
     csv_name = f"{vehicle}_occurrences.csv"

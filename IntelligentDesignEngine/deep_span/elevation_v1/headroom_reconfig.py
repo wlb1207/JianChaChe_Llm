@@ -11,40 +11,11 @@ from . import RUN,DOC
 from dataclasses import replace
 import math
 
-FLOOR=-2180.
+FLOOR = ae.FLOOR
+
+
 def splice(shop,l,vh):
-    for x in l["cuts"][1:-1]:
-        for z in TRUSS:
-            for h in (1200,-vh.sub_depth):
-                y=FLOOR+h
-                holes=[(y+v,z+w) for v in (-28,28) for w in (-68,68)]
-                for sign in (-1,1):
-                    p=shop.plate(8,"matched flange",x-9+sign*9,y-max(vh.root_chord[0],vh.mid_chord[0])/2,z-91,18,max(vh.root_chord[0],vh.mid_chord[0]),182,joint="M20")
-                    p["bores"]=[(x-20,a,b,40,11) for a,b in holes]
-                    for out in (-1,1):
-                        xx=x+sign*18
-                        # triangular XZ rib, one edge welded to chord, one to flange
-                        rib=min(62,92-vh.lower_tie[0]/2) if h<0 else 62
-                        pts=[(xx,y-4,z+out*40),(xx+sign*rib,y-4,z+out*40),(xx,y-4,z+out*82)]
-                        shop.part(8,"flange rib",["prism",pts,(0,8,0),[]],rib,"PL8")
-                for yy,zz in holes:
-                    shop.rod(8,"M20 shank",(x-31,yy,zz),(72,0,0),10,joint="M20")
-                    for start,w,k in ((-31,13,"bolt head"),(18,18,"hex nut")):
-                        pts=[(x+start,yy+17*math.cos(i*math.pi/3),zz+17*math.sin(i*math.pi/3)) for i in range(6)]
-                        p=shop.part(8,k,["prism",pts,(w,0,0),[]],w,"M20 AF30",joint="M20")
-                        p["bores"]=[(x-40,yy,zz,90,10)]
-            # Detachable clamped splice couplers on the inside faces.
-            # Legacy M10 lugs bear against the inner face of the 30 mm rail.
-            lug_z = WAIST_Z - 30.
-            for dy,offset in ((400,lug_z),(800,lug_z),(-60,578),(-60,510),(60,539)):
-                zz=np.sign(z)*offset
-                yy=FLOOR+dy
-                for dx in (-6,0):
-                    p=shop.plate(8,"coupler lug",x+dx,yy-15,zz-15,6,30,30,joint="M10")
-                    p["bores"]=[(x-12,yy,zz,24,5.5)]
-                shop.rod(8,"coupler bolt",(x-15,yy,zz),(30,0,0),5,joint="M10")
-                for dx in (-14,6):
-                    shop.rod(8,"coupler nut",(x+dx,yy,zz),(8,0,0),9,5,joint="M10")
+    ma.splice(shop,l,vh,grating_lug=False)
 
 
 def aluminum_panel(shop,x,X,y,joists,bearers):
@@ -77,9 +48,9 @@ def aluminum_panel(shop,x,X,y,joists,bearers):
 
 
 
-tray=bind(ma.tray,FLOOR=FLOOR)
-layout=bind(ae.section_layout,FLOOR=FLOOR)
-def diagnose(header_soffit_depth_mm=445,tread=2180):
+tray=ma.tray
+layout=ae.section_layout
+def diagnose(header_soffit_depth_mm=445,tread=-ae.FLOOR):
     low=max(NORM.tread[0],NORM.clear+header_soffit_depth_mm)
     return dict(gap_mm=max(0,low-NORM.tread[1]),minimum=low,tread=tread,
         clear=tread-header_soffit_depth_mm,passed=bool(low<=tread<=NORM.tread[1]))
@@ -140,26 +111,19 @@ def _compact_bogie(shop, x, portal):
             shop.rod(3,"guide roller",(at(21),-174,z),(0,68,0),17,8,joint="pin")
             shop.rod(3,"guide pin",(at(21),-184,z),(0,78,0),8,joint="pin")
             block("guide clevis",10.,cheek,-192,8,z,34,"weld")
-            shop.sheet(3,"retaining hook",[(at(u),y) for u,y in
-                       ((23,-235),(cheek,-235),(cheek,-229),(54,-229),
-                        (54,-232),(23,-232))],z-28,56)
 
 
 def bogies(shop,l,vh,portal=None):
     for x in l["rails"]:
-        # Y datum at soffit, sole plate down to -26, HN200 to -226.
-        shop.sweep(10,"HN200 rail",(x,-126,-1820),(0,0,3640),(100,0,0),(0,200,0),"I",8,joint="track")
-        for z in (-1510,0,1510):
-            shop.plate(10,"hanger sole",x-125,-26,z-105,250,26,210,joint="anchor")
-        for sign in (-1,1):
-            shop.plate(10,"running strip",x+sign*27-13,-218,-1820,26,12,3640,joint="track")
+        ma.add_track(shop,x)
         if portal is not None:
             _compact_bogie(shop,x,portal)
+            ma.add_safety_modules(shop,x)
             continue
         shop.sweep(3,"compact header",(x,-320,-1040),(0,0,2080),(160,0,0),(0,120,0),"RHS",12)
         for sign in (-1,1):
             z=sign*650
-            base=FLOOR+1200+vh.root_chord[0]/2+vh.joint_details.portal_cheek_doubler_mm
+            base=l.get('floor_mm',FLOOR)+1200+vh.root_chord[0]/2+vh.joint_details.portal_cheek_doubler_mm
             w,_,t=vh.portal_leg
             inner=z-sign*40.0
             if l["portal"]=="a_frame":
@@ -204,13 +168,11 @@ def bogies(shop,l,vh,portal=None):
                 shop.rod(3,"guide roller",(x+sign*21,-174,z),(0,68,0),17,joint="pin")
                 shop.rod(3,"guide pin",(x+sign*21,-184,z),(0,10,0),8,joint="pin")
                 shop.plate(3,"guide clevis",x+(10 if sign>0 else -115),-192,z-16,105,8,32)
-                # Machine a 3 mm rebate under the flange. Retain the 6 mm heel on the cradle.
-                shop.sheet(3,"retaining hook",[(x+sign*u,y) for u,y in
-                    ((23,-235),(115,-235),(115,-229),(54,-229),(54,-232),(23,-232))],z-28,56)
-
+        ma.add_safety_modules(shop,x)
 
 def reinforce(shop,l,v):
     j=v.joint_details
+    center=l.get('floor_mm',FLOOR)+1200
     H,B,t=v.root_chord
     dp,db=j.portal_diaphragm_mm,j.portal_cheek_doubler_mm
     for x in l["rails"]:
@@ -218,13 +180,13 @@ def reinforce(shop,l,v):
             for side in (-1,1):
                 if dp:
                     shop.plate(9,"portal diaphragm",x+side*v.portal_leg[0]/2-dp/2,
-                               -980-H/2+t,z-B/2+t,dp,H-2*t,B-2*t)
+                               center-H/2+t,z-B/2+t,dp,H-2*t,B-2*t)
             if db:
                 L=j.length_mm/2
                 outline=[(-L,0),(-L+3*db,db),(L-3*db,db),(L,0)]
-                shop.sheet(9,"flange doubler",[(x+a,-980+H/2+b) for a,b in outline],z-B/2,B)
+                shop.sheet(9,"flange doubler",[(x+a,center+H/2+b) for a,b in outline],z-B/2,B)
                 for side in (-1,1):
-                    pts=[(x+a,-980-H/2,z+side*(B/2+b)) for a,b in outline]
+                    pts=[(x+a,center-H/2,z+side*(B/2+b)) for a,b in outline]
                     shop.part(9,"cheek doubler",["prism",pts,(0,H,0),[]],2*L,f"PL{db} taper 1 in 3")
 
 
@@ -398,6 +360,7 @@ def generate(a,l,zones,t):
         # be known BEFORE the shop computes the end shoe and its cut plane.
         l["tower_pad_mm"]=8.
     truss(shop,l,v,profile)
+    ma.ramp_guards(shop,l,v)
     splice(shop,l,v)
     deck(shop,l,"aluminum_checkered" if REG[zones.deck_walkway].family=="aluminum" else "checkered",t)
     bogies(shop,l,v)
@@ -453,27 +416,16 @@ def generate(a,l,zones,t):
             space=min(abs(x-r) for r in [*l["cuts"],*(s["toe"] for s in l["sides"].values())])
             L=int(min(1550 if v.rails>2 else 1060,space-120))
             require(L>520,"tray space")
-            tray(shop,x,v.ballast_layers,L,v)
-    for i,c in enumerate(ae.reference_contours(l)):
-        kind="concrete" if i<l["concrete"] else "sound screen"
-        if kind=="sound screen" and max(y for x,y in c)<max(y for x,y in l["contours"][0]):
-            kind="suspended duct"
-        shop.sheet(11,kind,c,-1850,3700,mat="reference",joint="reference")
-        if kind=="suspended duct":
-            # Four independent straps when the duct hangs cleanly beneath a surveyed wing soffit.
-            surface=[seg for seg in l["surface"] if seg[0]=="wing_soffit"]
-            lo,hi=min(x for x,y in c),max(x for x,y in c)
-            top=max(y for x,y in c)
-            if (hi-lo>=240. and surface and all(
-                    any(p[0]-1e-6<=x<=q[0]+1e-6 and q[0]>p[0] for _,p,q in surface)
-                    for u in (lo+100.,hi-140.) for x in (u,u+40.))):
-                for u in (lo+100.,hi-140.):
-                    left,right=[ae.underside(surface,p) for p in (u,u+40.)]
-                    require(min(left,right)>top,"duct intersects deck")
-                    for z in (-1220.,1180.):
-                        shop.sheet(11,"duct hanger",[(u,top),(u+40.,top),(u+40.,right),(u,left)],
-                                   z,40.,mat="reference",joint="reference")
-    return obj(parts=shop.parts,stock=v.record(),design_sha256=v.digest(),
+            tray(shop,x,v.ballast_layers,L,v,l.get('floor_mm',FLOOR))
+    from ..mfg.bridge_reference import add_references
+    from ..mfg.norm_gates import audit_geometry
+    from ..mfg.safety_modules import safety_preflight
+    add_references(shop,l)
+    gates = audit_geometry(l,shop.parts)
+    screening = safety_preflight(shop.parts,l)
+    return obj(parts=shop.parts, normative_waivers=gates["normative_waivers"],
+               normative_status=gates["normative_status"], norm_gates=gates,
+               safety_preflight=screening, stock=v.record(),design_sha256=v.digest(),
                wheels=sum(p["kind"]=="machined wheel" for p in shop.parts))
  
 from ..mfg import run_mfg_v2_showcase as show
@@ -512,6 +464,9 @@ def build_parts(c,v,z,asymmetric=None,*,spatial=True):
         k=p['kind']
         group=int(p['group'][:2])
         if group>=10: continue
+        if p.get('safety_module'):
+            p['shop_callout'] = p['joint']
+            continue
         zone={1:k.split()[0]+'_truss',2:'root_truss',3:'portal',4:'deck_walkway',
               5:'outer_truss',6:'outer_truss',7:'end_tower',8:'root_truss',9:'root_truss'}[group]
         if group==2 and k not in ('lower tie','vertical web','gravity diagonal','bottom X','brace seat','sway X','sway seat'):
@@ -560,8 +515,9 @@ def cad(job,c,v,z,live):
     items=show.check_cut(job,folder,m,occt,links)
     return folder,l,m,occt,items
 
-def clearance(parts):
+def clearance(parts,*,historical=False):
     from ..mfg.walkability_gate import hook_gap
+    from ..mfg.norm_gates import headroom_gate
     def boxes(kind):return [bounds(p) for p in parts if p['kind']==kind]
     headers=boxes('compact header')
     h=min(a[1] for a,b in headers)
@@ -571,5 +527,11 @@ def clearance(parts):
     require(len(gaps)==4*len(headers) and min(gaps)>=12,'guide clearance')
     require(len(boxes('side cheek cross plate'))==4*len(headers),'side cheek')
     chain=diagnose(-h,-t)
-    require(chain['passed'] and t==-2180 and h==-380,'headroom')
-    return dict(**chain,soffit_y=h,guide_mm=min(gaps),hook_mm=hook_gap(parts))
+    if historical:
+        require(chain['passed'] and t==-2180 and h==-380,'historical headroom')
+    else:
+        datum=headroom_gate(-t)
+        require(chain["clear"]>=NORM.clear,"insufficient portal passage")
+        chain.update(datum)
+        chain["passed"]=chain["passed"] and datum["normative_status"]=="PASS"
+    return dict(**chain,soffit_y=h,guide_mm=min(gaps),hook_mm=hook_gap(parts,historical=historical))

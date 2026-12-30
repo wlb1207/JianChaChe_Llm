@@ -177,7 +177,7 @@ def test_3d_cap_replay_catches_wrong_end_and_wrong_gradient():
 
 
 @pytest.mark.parametrize(("key","n","segments","rails","joints"),[
-    ("fish",3076,4,2,7),("custom",2563,3,4,6)])
+    ("fish",3234,4,2,7),("custom",2809,3,4,6)])
 def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails,joints):
     spec,env = profile(key)
     m,r,package = campaign.r2_manifests(key)
@@ -528,18 +528,27 @@ def test_face_receipt_uses_a_resolvable_repo_script_without_the_checkout_name():
 
 @pytest.mark.parametrize("key",["fish","custom"])
 def test_every_primary_weld_has_a_step_end_to_wall_patch_and_all_branch_angles_pass(key):
-    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_interfaces import verify
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_interfaces
     from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
-    m=read(proof.DOCS/(key+"_m2.json"))
-    occt=read(proof.DOCS/(key+"_occt.json"))
-    result=verify(key,m,occt)
-    assert result["min_branch_deg"]>=30. and result["min_primary_contact_mm2"]>0.
-    assert result["fe_distinct"]==len({tuple(sorted((r["part_i"],r["part_j"]))) for r in m["direct_welds"]})
-    assert result["max_axis_error_deg"]<1.e-6
-    bad=deepcopy(m)
-    bad["direct_welds"][0]["weld_access_angle_deg"]=29.9
-    with pytest.raises(ValueError):
-        verify(key,bad,occt)
+    v4_docs = proof.DOCS.parents[1] / "v4_flagships"
+    use_v4 = (v4_docs / f"{key}_tube_faces.json").is_file()
+    docs_dir = v4_docs if use_v4 else proof.DOCS
+    m=read(docs_dir/(key+"_m2.json"))
+    occt=read(docs_dir/(key+"_occt.json"))
+    orig_docs, orig_run = r2_interfaces.DOCS, r2_interfaces.RUN_ID
+    try:
+        if use_v4:
+            r2_interfaces.DOCS, r2_interfaces.RUN_ID = v4_docs, "v4prod"
+        result=r2_interfaces.verify(key,m,occt)
+        assert result["min_branch_deg"]>=30. and result["min_primary_contact_mm2"]>0.
+        assert result["fe_distinct"]==len({tuple(sorted((r["part_i"],r["part_j"]))) for r in m["direct_welds"]})
+        assert result["max_axis_error_deg"]<1.e-6
+        bad=deepcopy(m)
+        bad["direct_welds"][0]["weld_access_angle_deg"]=29.9
+        with pytest.raises(ValueError):
+            r2_interfaces.verify(key,bad,occt)
+    finally:
+        r2_interfaces.DOCS, r2_interfaces.RUN_ID = orig_docs, orig_run
 
 
 @pytest.mark.parametrize("key",["fish","custom"])

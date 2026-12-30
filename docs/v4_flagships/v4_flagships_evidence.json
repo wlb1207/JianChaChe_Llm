@@ -1,0 +1,5414 @@
+{
+  "engineering_release": false,
+  "file_hashes": {
+    "C02_DEEP_TWIN_OBS_38M_mates_gaps.json": "ffc599318a175cab5fa4b57d7583374fa6e522c997cbb5ba67f0e700ea4bec5d",
+    "C02_DEEP_TWIN_OBS_38M_occurrences.csv": "82f9942abc0b1f2b312673d8e9195d52cc91eddf2bfa8494f0ee6eed4506dc7d",
+    "C02_DEEP_TWIN_OBS_38M_sw_readback.json": "df1d96d82570623332f147eaffae4a8eee95be3efda4bf164e6f1169783359c7",
+    "M1_L3_FISHBELLY_35_4M_mates_gaps.json": "0e276b7ee872a77d095ccade7542aba7d49f18c5eae19dcdd2a4b45b442d10b7",
+    "M1_L3_FISHBELLY_35_4M_occurrences.csv": "6ce353902fb311269f0041cdfdd24a20ca01ac85dff28b55a3b121a4caddd921",
+    "M1_L3_FISHBELLY_35_4M_sw_readback.json": "dcf6c83534f5c2f5d21456d9ef336aa745b7110c224248613cc20fba15e92287",
+    "custom_factory_checks.json": "2cbc11bdbc9ad7e64e44c8b4bc9f9fc01eb69c402d6b3b0c299bdbb77b957714",
+    "custom_integrated.json": "ca27e78b4d853691b7c95a5b76bacd8ad33249c729344fd0078a7ba73745d326",
+    "custom_m2.json": "c3e3b455a9452504910d3120be5fae064244a37982588f1348b40d904cc6a883",
+    "custom_norm_contract.json": "65c234f6fe842985d109b142bbda9f1d6b9331afc21b64fbf7bc324a7ee17d74",
+    "custom_occt.json": "1cabe8378c41fe8fb55fbaa8e26b6f5cfb47e391e0e9e39816a75fbab36b72e5",
+    "custom_proof_125_150.json": "d5ee82add09fe54ed93b8480a801d3faa421c2e415aa12de69ec3cdb59f87129",
+    "custom_tube_faces.json": "9dcbca844a650dcc6957ae51ad5916f5b024997f5b8bdb0784695dab416ddb98",
+    "fish_factory_checks.json": "086b5ec3dadc2f703cab170a9580cdf5fb75f795b087c4a8784f9cf3c5c1003f",
+    "fish_integrated.json": "f71e2ccfb3cd8194e8c1b1654abdfa4972ef97a6783cdd52ac60618b0b1ecbc8",
+    "fish_m2.json": "eec92699dfe2b39eb03773662c5410b03ab8e098de6645462572a5c4520dd9df",
+    "fish_norm_contract.json": "8200170d7410b94cdba60f59aa956df48cce602ee85c8f0615a051d82ba5efa7",
+    "fish_occt.json": "a567e5b8580e41094f888a8797a5b0bfaf26c1c1e96bec882e5b0682de4b36a6",
+    "fish_proof_125_150.json": "04a572b413b3cc845493bea94737dce302a7c4290466bee0226ad8ffc5c7d019",
+    "fish_tube_faces.json": "9e066ec3cb0deb94c62f09e7c3f77300033848a0cfd000427569367333a70774",
+    "raw_m2.json": "ba0f391cc436fb739757fff2b6b4d098a8e8c42c2bb977f1697ca7332877784e",
+    "stage2_fea_summary.json": "b1247d3b0524467629a58f6773ffc4c9d88b85c6109adbf7b2d07b776d08aba7",
+    "v4_cad_bundles.json": "c874f5a341130e06d3f4da7a8228251f2a298a37ae14ea6f022ad5cfed5be984",
+    "v4_sw_readback_summary.json": "7409e4946094ec9ccb7696f370cc82918ee5b4703e57d5519ebb829bda2c3058"
+  },
+  "run_id": "v4prod",
+  "stage": "V4-PROD",
+  "vehicles": {
+    "custom": {
+      "dfm_joint_map_pairs": 804,
+      "engineering_release": false,
+      "evidence_files": {
+        "C02_DEEP_TWIN_OBS_38M_mates_gaps.json": {
+          "bytes": 1657489,
+          "relative_path": "C02_DEEP_TWIN_OBS_38M_mates_gaps.json",
+          "sha256": "ffc599318a175cab5fa4b57d7583374fa6e522c997cbb5ba67f0e700ea4bec5d"
+        },
+        "C02_DEEP_TWIN_OBS_38M_occurrences.csv": {
+          "bytes": 1648717,
+          "relative_path": "C02_DEEP_TWIN_OBS_38M_occurrences.csv",
+          "sha256": "82f9942abc0b1f2b312673d8e9195d52cc91eddf2bfa8494f0ee6eed4506dc7d"
+        },
+        "C02_DEEP_TWIN_OBS_38M_sw_readback.json": {
+          "bytes": 13285235,
+          "relative_path": "C02_DEEP_TWIN_OBS_38M_sw_readback.json",
+          "sha256": "df1d96d82570623332f147eaffae4a8eee95be3efda4bf164e6f1169783359c7"
+        }
+      },
+      "export_folder": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42",
+      "factory_checks": {
+        "checks": {
+          "bolt_group_gb50017": true,
+          "dynamic_1_25x": true,
+          "hanger_interface_envelope": true,
+          "static_1_5x": true,
+          "weld_gb50661": true
+        },
+        "factory_checks_sha256": "25b6dbea32496c4a68b3b1b851a9aeaa22d2f23703c99194b60bc55748088c63",
+        "overall_pass": true
+      },
+      "integrated_ansys": {
+        "all_passed": true,
+        "broadband_peak_acc": 3.862746453272612,
+        "error_count": 0,
+        "input_sha256": "5f05357dc29cbfc6f227f5ee50ef46e6762f9ba3e8e9d7b4a96f73b7992fce15",
+        "lambda_cr": 16.175544127715124,
+        "stress_mpa": 93.6503089074373,
+        "warning_count": 0,
+        "wlb_pending": 0
+      },
+      "key": "custom",
+      "manufacturing_pack": {
+        "calc_book_docx": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\v4_delivery_kit\\C02_DEEP_TWIN_OBS_38M_calc_book.docx",
+        "cut_rows": 387,
+        "plates_fab_dxf_count": 18,
+        "purchased_rows": 17,
+        "replay_files_verified": 29,
+        "replay_manifest": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\v4_delivery_kit\\replay_manifest.json"
+      },
+      "model_root": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42",
+      "norm_contract": {
+        "contract_sha256": "2dfe840e04cfbf4d12567ef3026915b69bf6ae4f12971503bb9a90af5e37e69f",
+        "pack_count": 18,
+        "status": "PASS"
+      },
+      "package_sha256": "eb13d9a194188ddf800937b89f36819f608a5c003da34e51e16e6972fca37181",
+      "parts_sha256": "18ee7114ac8df0a736f9fd3b44a3d7daec70aae05ee2b1c1081589741d4aee31",
+      "physics_sha256": "d613166b9ce25af2e0424ba7bab065d66926c89de94311b8e26584afe9d2430c",
+      "proof_125_150": {
+        "dynamic_1_25x_mpa": 101.082,
+        "dynamic_1_25x_util": 0.4374,
+        "error_count": 0,
+        "static_1_5x_mpa": 110.415,
+        "static_1_5x_util": 0.311,
+        "warning_count": 0
+      },
+      "solidworks": {
+        "cache": {
+          "built": 287,
+          "context": {
+            "database": "76f71900e9edae10a7ccefd1d8bd180f05ca1f9a20fedfe7c19143cfceb947d8",
+            "driver": "6602797c0cc12ae6666c74292f18a5c99b9260c9e2332add0054e8947679d0b8",
+            "engineering_release": false,
+            "features": "78b16d9a012d0ad7616ceca65dbbd6fe0a7d5333aee4f0b558f0384695664787",
+            "template": "a23a6f24408b3b820f9b3a524b5442b7ea967014e667c576190f6d45d6a45daa",
+            "version": "SOLIDWORKS 2018 SP0"
+          },
+          "engineering_release": false,
+          "files": 410,
+          "hits": 123,
+          "independent_copies": true
+        },
+        "contacts": [
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01684",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01697"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01684",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01702"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01685",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01712"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01685",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01717"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01684",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01727"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01684",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01732"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01685",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01742"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01681",
+              "P01682",
+              "P01683"
+            ],
+            "rail": "P01680",
+            "rail_x_mm": -8515.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01685",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01747"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01807",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01820"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01807",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01825"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01808",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01835"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01808",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01840"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01807",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01850"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01807",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01855"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01808",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01865"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01804",
+              "P01805",
+              "P01806"
+            ],
+            "rail": "P01803",
+            "rail_x_mm": -3325.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01808",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01870"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01930",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01943"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01930",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01948"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01931",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01958"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01931",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01963"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01930",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01973"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01930",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01978"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01931",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01988"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P01927",
+              "P01928",
+              "P01929"
+            ],
+            "rail": "P01926",
+            "rail_x_mm": 1865.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P01931",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P01993"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02053",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02066"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02053",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02071"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02054",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02081"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02054",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02086"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02053",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02096"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02053",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02101"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02054",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02111"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02050",
+              "P02051",
+              "P02052"
+            ],
+            "rail": "P02049",
+            "rail_x_mm": 7055.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02054",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02116"
+          }
+        ],
+        "cut_mass_kg": 15161.837264625612,
+        "direct_scene_mates": 3,
+        "documents": [
+          {
+            "anchor": "P02467",
+            "children": [],
+            "count": 69,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 67,
+            "name": "SubAsm_Ladder_Hatch_L",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 67,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_Ladder_Hatch_L.SLDASM",
+            "sha256": "a8d5fefa94aa0256618d9962b3fd3961c0da829303b8705d9bd6c5a1360db2e4",
+            "types": {
+              "Concentric": 3,
+              "Distance": 3,
+              "Lock": 63
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02770",
+            "children": [],
+            "count": 69,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 67,
+            "name": "SubAsm_Ladder_Hatch_R",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 67,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_Ladder_Hatch_R.SLDASM",
+            "sha256": "23d28ba65dfd7f2c77a8ba57ba9facd4b6d1771943eeeeefe58e253f9985b75e",
+            "types": {
+              "Concentric": 3,
+              "Distance": 3,
+              "Lock": 63
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00590",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J01",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J01.SLDASM",
+            "sha256": "ccf6c68711e9ed11498395f51766b6f3da2f45606d886a42fa4461c466c8f91b",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00662",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J02",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J02.SLDASM",
+            "sha256": "f935094bba0348d49a2c16cb649c45443003e3c2197ca66eeb89308ace8ae50d",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00734",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J03",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J03.SLDASM",
+            "sha256": "6131d9c66046ca3ec8c7d36d7e824ae2ea212e41dfe34ce8823fc3d13fee43c3",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00806",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J04",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J04.SLDASM",
+            "sha256": "abe6d1cf67c9ec8ea1707aeee049311c9c138ad6f84ce7d54b858c6fafea360d",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00878",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J05",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J05.SLDASM",
+            "sha256": "e9d8d0ada0d0fb74760d8c956b47a8a416d00a23a7aa7062c2761866e0465a6a",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00950",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J06",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Splice_Bolts_J06.SLDASM",
+            "sha256": "f1944c3a51e0a0da2f7f03080afeaf3e78c15f612feb3951ef643866b2cc1bc3",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00134",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J02"
+            ],
+            "count": 108,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 107,
+            "name": "SubAsm_01_MainSpan_Seg1",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 106,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_01_MainSpan_Seg1.SLDASM",
+            "sha256": "f3023569185046c16192589945bc7036def0c9400a1912c766d1e4bc5e97ae48",
+            "types": {
+              "Coincident": 3,
+              "Lock": 105
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00177",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J03",
+              "SubAsm_07_Splice_Bolts_J04"
+            ],
+            "count": 287,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 284,
+            "name": "SubAsm_01_MainSpan_Seg2",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 282,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_01_MainSpan_Seg2.SLDASM",
+            "sha256": "79d2d687dbcbf5d56cd74342e09539726a2d93662cd08202981e170bc504cc00",
+            "types": {
+              "Coincident": 6,
+              "Lock": 281
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00346",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J05"
+            ],
+            "count": 124,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 123,
+            "name": "SubAsm_01_MainSpan_Seg3",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 122,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_01_MainSpan_Seg3.SLDASM",
+            "sha256": "c76ec94dd070fedabc1fd399a813e67970a791218fa61592414f7a8151ab6f61",
+            "types": {
+              "Coincident": 3,
+              "Lock": 121
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00001",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J01"
+            ],
+            "count": 427,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 426,
+            "name": "SubAsm_02_Ramp_Left",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 425,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_02_Ramp_Left.SLDASM",
+            "sha256": "c8f0e5ebf6d89fa638d66445cafb6247ef66a1ca2315374d70f97b83d4b7fa59",
+            "types": {
+              "Coincident": 3,
+              "Lock": 424
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00407",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J06"
+            ],
+            "count": 434,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 433,
+            "name": "SubAsm_03_Ramp_Right",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 432,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_03_Ramp_Right.SLDASM",
+            "sha256": "3e7c26128c549c80a401e28e65dbb486f5cc5c0898776c48f2f61512f3a9a747",
+            "types": {
+              "Coincident": 3,
+              "Lock": 431
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02228",
+            "children": [
+              "SubAsm_Ladder_Hatch_L"
+            ],
+            "count": 250,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 249,
+            "name": "SubAsm_04_EndTower_Left",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 248,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_04_EndTower_Left.SLDASM",
+            "sha256": "810b5bfc7ec53feb9a4adb2cd4bb01a20f3b3fadd42b17a5a047c2efc76b7f23",
+            "types": {
+              "Coincident": 3,
+              "Lock": 247
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02531",
+            "children": [
+              "SubAsm_Ladder_Hatch_R"
+            ],
+            "count": 250,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 249,
+            "name": "SubAsm_05_EndTower_Right",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 248,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_05_EndTower_Right.SLDASM",
+            "sha256": "9a1413a7a676e7bee7f92ccda61a6b1a0ffe6be66e4a84994cff0e616384bfa8",
+            "types": {
+              "Coincident": 3,
+              "Lock": 247
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P01686",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_06_Portal_Rail1",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_06_Portal_Rail1.SLDASM",
+            "sha256": "4faa0befa9b15fd91b181126cb6420e7237bb3315973e9d36429fb6c3ed8729f",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P01809",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_07_Portal_Rail2",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_07_Portal_Rail2.SLDASM",
+            "sha256": "3249c2624aceda640ee4b2190042645fba17591eb51bf48b3a54eb77067941b7",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P01932",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_08_Portal_Rail3",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_08_Portal_Rail3.SLDASM",
+            "sha256": "c8178af2a871a19e041e5de2501ea28fbef44c261e7039cc33a14d9346e792b3",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02055",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_09_Portal_Rail4",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_09_Portal_Rail4.SLDASM",
+            "sha256": "b251c00c641f75a759e58dfca2f8eafa3f72a77253ed73b0e5b35ce6aab95d37",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "SubAsm_07_Portal_Rail2",
+            "children": [
+              "SubAsm_07_Portal_Rail2",
+              "SubAsm_08_Portal_Rail3"
+            ],
+            "count": 3,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 2,
+            "name": "SubAsm_06_InnerPortals",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_06_InnerPortals.SLDASM",
+            "sha256": "77a6b14de4d704ec71d1b3d6b4138f761346610f3913138b22ec90d028cdbd1e",
+            "types": {
+              "Coincident": 3
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "SubAsm_01_MainSpan_Seg1",
+            "children": [
+              "SubAsm_01_MainSpan_Seg1",
+              "SubAsm_01_MainSpan_Seg2",
+              "SubAsm_01_MainSpan_Seg3",
+              "SubAsm_02_Ramp_Left",
+              "SubAsm_03_Ramp_Right",
+              "SubAsm_04_EndTower_Left",
+              "SubAsm_05_EndTower_Right",
+              "SubAsm_06_Portal_Rail1",
+              "SubAsm_06_InnerPortals",
+              "SubAsm_09_Portal_Rail4"
+            ],
+            "count": 27,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 10,
+            "name": "C02_DEEP_TWIN_OBS_38M",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M.SLDASM",
+            "sha256": "2753f25f66b60cd35b2520b53096a4f2e6f9b7cbee72d270bf9d07ee3761b9b9",
+            "types": {
+              "Coincident": 27
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02834",
+            "children": [],
+            "count": 34,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 35,
+            "name": "SubAsm_Ref_Bridge_And_Rails",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 35,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\subassemblies\\SubAsm_Ref_Bridge_And_Rails.SLDASM",
+            "sha256": "7fc7731f9354fb01aa436fe1715756fedbbd42370a7a53acca7fd28debea75a0",
+            "types": {
+              "Lock": 34
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "SubAsm_Ref_Bridge_And_Rails",
+            "children": [
+              "SubAsm_Ref_Bridge_And_Rails",
+              "C02_DEEP_TWIN_OBS_38M"
+            ],
+            "count": 3,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 2,
+            "name": "C02_DEEP_TWIN_OBS_38M_BridgeScene",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM",
+            "sha256": "481280493ad9493670bb3f06e4c18c04f6285e1ab1fb40f2cc33d47bbc694865",
+            "types": {
+              "Coincident": 3
+            },
+            "warnings": 0
+          }
+        ],
+        "end_planes": {
+          "assembly_sha256": "2753f25f66b60cd35b2520b53096a4f2e6f9b7cbee72d270bf9d07ee3761b9b9",
+          "engineering_release": false,
+          "face_count": 902,
+          "max_direction_error": 4.932725396272575e-13,
+          "max_vertex_error_mm": 2.2737367544323206e-09,
+          "nonparallel_members": 284,
+          "occurrences": 451,
+          "two_local_slope_members": 0
+        },
+        "engineering_release": false,
+        "fixed_counts": {
+          "C02_DEEP_TWIN_OBS_38M": 1,
+          "C02_DEEP_TWIN_OBS_38M_BridgeScene": 1,
+          "SubAsm_01_MainSpan_Seg1": 1,
+          "SubAsm_01_MainSpan_Seg2": 1,
+          "SubAsm_01_MainSpan_Seg3": 1,
+          "SubAsm_02_Ramp_Left": 1,
+          "SubAsm_03_Ramp_Right": 1,
+          "SubAsm_04_EndTower_Left": 1,
+          "SubAsm_05_EndTower_Right": 1,
+          "SubAsm_06_InnerPortals": 1,
+          "SubAsm_06_Portal_Rail1": 1,
+          "SubAsm_07_Portal_Rail2": 1,
+          "SubAsm_07_Splice_Bolts_J01": 1,
+          "SubAsm_07_Splice_Bolts_J02": 1,
+          "SubAsm_07_Splice_Bolts_J03": 1,
+          "SubAsm_07_Splice_Bolts_J04": 1,
+          "SubAsm_07_Splice_Bolts_J05": 1,
+          "SubAsm_07_Splice_Bolts_J06": 1,
+          "SubAsm_08_Portal_Rail3": 1,
+          "SubAsm_09_Portal_Rail4": 1,
+          "SubAsm_Ladder_Hatch_L": 1,
+          "SubAsm_Ladder_Hatch_R": 1,
+          "SubAsm_Ref_Bridge_And_Rails": 1
+        },
+        "force_rebuild3_all": true,
+        "hanger_seats": [
+          {
+            "engineering_release": false,
+            "hanger": "P01681",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01680",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 285.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01682",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P01680",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 285.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01683",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01680",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 285.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01804",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01803",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 5475.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01805",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P01803",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 5475.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01806",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01803",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 5475.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01927",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01926",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 6935.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01928",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P01926",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 6935.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P01929",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P01926",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 6935.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02050",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02049",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 1745.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02051",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P02049",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 1745.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02052",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02049",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 1745.0
+          }
+        ],
+        "inventory": {
+          "direct_member_span_x_mm": {
+            "SubAsm_01_MainSpan_Seg1": 3572.969023548664,
+            "SubAsm_01_MainSpan_Seg2": 11234.26573427,
+            "SubAsm_01_MainSpan_Seg3": 3257.54036353201,
+            "SubAsm_02_Ramp_Left": 6419.516977451731,
+            "SubAsm_03_Ramp_Right": 6809.064363556041
+          },
+          "engineering_release": false,
+          "reference": 35,
+          "step_max_extent_error_mm": 6.458719781221589e-09,
+          "step_max_volume_relative_error": 9.191158945043298e-10,
+          "sum_native_vehicle_kg": 15161.83726461133,
+          "sum_step_vehicle_kg": 15161.837264545766,
+          "total": 2844,
+          "vehicle": 2809
+        },
+        "mass_error_pct": 2.564015666450814e-09,
+        "mate_count_pure": 3250,
+        "mate_count_scene": 3287,
+        "mate_types_pure": {
+          "Coincident": 54,
+          "Concentric": 406,
+          "Distance": 406,
+          "Lock": 2384
+        },
+        "materials": {
+          "cards": {
+            "304_SS": {
+              "description": "304_SS",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "A8B4C0",
+              "shader": "PolishedSteel",
+              "si": {
+                "DENS": 7930.0,
+                "EX": 193000000000.0,
+                "NUXY": 0.3,
+                "SIGXT": 515000000.0,
+                "SIGYLD": 205000000.0
+              }
+            },
+            "6061-T6": {
+              "description": "6061-T6",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "C3CDD3",
+              "shader": "satinfinishaluminum",
+              "si": {
+                "DENS": 2700.0,
+                "EX": 69000000000.0,
+                "NUXY": 0.33,
+                "SIGXT": 260000000.0,
+                "SIGYLD": 240000000.0
+              }
+            },
+            "6082-T6": {
+              "description": "6082-T6",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "D2D9DF",
+              "shader": "brushedaluminum",
+              "si": {
+                "DENS": 2700.0,
+                "EX": 70000000000.0,
+                "NUXY": 0.33,
+                "SIGXT": 310000000.0,
+                "SIGYLD": 260000000.0
+              }
+            },
+            "EPDM": {
+              "description": "EPDM buffer, density only. No strength or stiffness qualification",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.18,
+                "Specularity": 0.2,
+                "Transparency": 0.0
+              },
+              "rgb": "606870",
+              "shader": "Rubber",
+              "si": {
+                "DENS": 1150.0,
+                "EX": 6100000.0,
+                "NUXY": 0.49,
+                "SIGXT": 10000000.0,
+                "SIGYLD": 5000000.0
+              }
+            },
+            "G10": {
+              "description": "G10 isotropic equivalent. SIGYLD is a registry limit",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.22,
+                "Specularity": 0.24,
+                "Transparency": 0.0
+              },
+              "rgb": "E18A23",
+              "shader": "GlassFibre",
+              "si": {
+                "DENS": 1850.0,
+                "EX": 20000000000.0,
+                "NUXY": 0.2,
+                "SIGXT": 276000000.0,
+                "SIGYLD": 200000000.0
+              }
+            },
+            "Q355B": {
+              "description": "Q355B",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.34,
+                "Specularity": 0.49,
+                "Transparency": 0.0
+              },
+              "rgb": "89949D",
+              "shader": "SteelPlainCarbon",
+              "si": {
+                "DENS": 7850.0,
+                "EX": 206000000000.0,
+                "NUXY": 0.28,
+                "SIGXT": 470000000.0,
+                "SIGYLD": 355000000.0
+              }
+            },
+            "Q460C": {
+              "description": "Q460C",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.34,
+                "Specularity": 0.49,
+                "Transparency": 0.0
+              },
+              "rgb": "77848F",
+              "shader": "satinfinishstainlesssteel",
+              "si": {
+                "DENS": 7850.0,
+                "EX": 206000000000.0,
+                "NUXY": 0.28,
+                "SIGXT": 550000000.0,
+                "SIGYLD": 460000000.0
+              }
+            },
+            "reference": {
+              "description": "C30/37 reference only. SIGYLD is the lower tensile fractile",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.12,
+                "Specularity": 0.08,
+                "Transparency": 0.65
+              },
+              "rgb": "C4C6C8",
+              "shader": "concrete",
+              "si": {
+                "DENS": 2400.0,
+                "EX": 33000000000.0,
+                "NUXY": 0.2,
+                "SIGXT": 2900000.0,
+                "SIGYLD": 2000000.0
+              }
+            }
+          },
+          "database": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\structural_grades.sldmat",
+          "engineering_release": false,
+          "grades": {
+            "EPDM": 8,
+            "Q355B": 2825,
+            "reference": 11
+          },
+          "optical_readbacks": 2844,
+          "sha256": "76f71900e9edae10a7ccefd1d8bd180f05ca1f9a20fedfe7c19143cfceb947d8"
+        },
+        "max_cap_residual_mm": 5.684341886080801e-13,
+        "max_extent_error_mm": 4.998966005587135e-07,
+        "max_gap_mm": 2.3601387511007488e-09,
+        "max_rotation_delta": 9.603429163007604e-14,
+        "max_translation_mm": 2.220446049250313e-12,
+        "max_volume_relative_error": 6.460786350359626e-09,
+        "parts": 2809,
+        "pure": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M.SLDASM",
+        "pure_root_children": [
+          "SubAsm_01_MainSpan_Seg1",
+          "SubAsm_01_MainSpan_Seg2",
+          "SubAsm_01_MainSpan_Seg3",
+          "SubAsm_02_Ramp_Left",
+          "SubAsm_03_Ramp_Right",
+          "SubAsm_04_EndTower_Left",
+          "SubAsm_05_EndTower_Right",
+          "SubAsm_06_Portal_Rail1",
+          "SubAsm_06_InnerPortals",
+          "SubAsm_09_Portal_Rail4"
+        ],
+        "pure_self_interference_mm3": 0.0,
+        "r1_net_kg": 15161.837265,
+        "rebuild_errors": 0,
+        "rebuild_warnings": 0,
+        "reference_comparison": {
+          "all_agree": true,
+          "analytic_pairs": [],
+          "engineering_release": false,
+          "pair_sum_mm3": 0.0
+        },
+        "reference_mates": 34,
+        "reference_overlaps": [],
+        "reference_part_files": 9,
+        "reference_reference_mm3": 0.0,
+        "references": 35,
+        "scene": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM",
+        "splices": {
+          "pure": [
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 2.2737367544323206e-13,
+              "max_seat_error_mm": 5.617039278149605e-09,
+              "module": "SubAsm_07_Splice_Bolts_J01",
+              "sides": [
+                {
+                  "diaphragms": {
+                    "P00585": "P02231",
+                    "P00586": "P02231",
+                    "P00603": "P02234",
+                    "P00604": "P02234",
+                    "P00621": "P02247",
+                    "P00622": "P02247",
+                    "P00639": "P02250",
+                    "P00640": "P02250"
+                  },
+                  "flanges": [
+                    "P00584",
+                    "P00602",
+                    "P00620",
+                    "P00638"
+                  ],
+                  "owner": "SubAsm_04_EndTower_Left",
+                  "ribs": [],
+                  "seats": {
+                    "P00590": "P00584",
+                    "P00593": "P00584",
+                    "P00596": "P00584",
+                    "P00599": "P00584",
+                    "P00608": "P00602",
+                    "P00611": "P00602",
+                    "P00614": "P00602",
+                    "P00617": "P00602",
+                    "P00626": "P00620",
+                    "P00629": "P00620",
+                    "P00632": "P00620",
+                    "P00635": "P00620",
+                    "P00644": "P00638",
+                    "P00647": "P00638",
+                    "P00650": "P00638",
+                    "P00653": "P00638"
+                  },
+                  "tool_clearance_mm": null
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00587",
+                    "P00605",
+                    "P00623",
+                    "P00641"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00588",
+                    "P00589",
+                    "P00606",
+                    "P00607",
+                    "P00624",
+                    "P00625",
+                    "P00642",
+                    "P00643"
+                  ],
+                  "seats": {
+                    "P00590": "P00587",
+                    "P00593": "P00587",
+                    "P00596": "P00587",
+                    "P00599": "P00587",
+                    "P00608": "P00605",
+                    "P00611": "P00605",
+                    "P00614": "P00605",
+                    "P00617": "P00605",
+                    "P00626": "P00623",
+                    "P00629": "P00623",
+                    "P00632": "P00623",
+                    "P00635": "P00623",
+                    "P00644": "P00641",
+                    "P00647": "P00641",
+                    "P00650": "P00641",
+                    "P00653": "P00641"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -15525.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 5.615220288746059e-09,
+              "module": "SubAsm_07_Splice_Bolts_J02",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00656",
+                    "P00674",
+                    "P00692",
+                    "P00710"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00657",
+                    "P00658",
+                    "P00675",
+                    "P00676",
+                    "P00693",
+                    "P00694",
+                    "P00711",
+                    "P00712"
+                  ],
+                  "seats": {
+                    "P00662": "P00656",
+                    "P00665": "P00656",
+                    "P00668": "P00656",
+                    "P00671": "P00656",
+                    "P00680": "P00674",
+                    "P00683": "P00674",
+                    "P00686": "P00674",
+                    "P00689": "P00674",
+                    "P00698": "P00692",
+                    "P00701": "P00692",
+                    "P00704": "P00692",
+                    "P00707": "P00692",
+                    "P00716": "P00710",
+                    "P00719": "P00710",
+                    "P00722": "P00710",
+                    "P00725": "P00710"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00659",
+                    "P00677",
+                    "P00695",
+                    "P00713"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00660",
+                    "P00661",
+                    "P00678",
+                    "P00679",
+                    "P00696",
+                    "P00697",
+                    "P00714",
+                    "P00715"
+                  ],
+                  "seats": {
+                    "P00662": "P00659",
+                    "P00665": "P00659",
+                    "P00668": "P00659",
+                    "P00671": "P00659",
+                    "P00680": "P00677",
+                    "P00683": "P00677",
+                    "P00686": "P00677",
+                    "P00689": "P00677",
+                    "P00698": "P00695",
+                    "P00701": "P00695",
+                    "P00704": "P00695",
+                    "P00707": "P00695",
+                    "P00716": "P00713",
+                    "P00719": "P00713",
+                    "P00722": "P00713",
+                    "P00725": "P00713"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -9115.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 9.094947017729282e-13,
+              "module": "SubAsm_07_Splice_Bolts_J03",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00728",
+                    "P00746",
+                    "P00764",
+                    "P00782"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00729",
+                    "P00730",
+                    "P00747",
+                    "P00748",
+                    "P00765",
+                    "P00766",
+                    "P00783",
+                    "P00784"
+                  ],
+                  "seats": {
+                    "P00734": "P00728",
+                    "P00737": "P00728",
+                    "P00740": "P00728",
+                    "P00743": "P00728",
+                    "P00752": "P00746",
+                    "P00755": "P00746",
+                    "P00758": "P00746",
+                    "P00761": "P00746",
+                    "P00770": "P00764",
+                    "P00773": "P00764",
+                    "P00776": "P00764",
+                    "P00779": "P00764",
+                    "P00788": "P00782",
+                    "P00791": "P00782",
+                    "P00794": "P00782",
+                    "P00797": "P00782"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00731",
+                    "P00749",
+                    "P00767",
+                    "P00785"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00732",
+                    "P00733",
+                    "P00750",
+                    "P00751",
+                    "P00768",
+                    "P00769",
+                    "P00786",
+                    "P00787"
+                  ],
+                  "seats": {
+                    "P00734": "P00731",
+                    "P00737": "P00731",
+                    "P00740": "P00731",
+                    "P00743": "P00731",
+                    "P00752": "P00749",
+                    "P00755": "P00749",
+                    "P00758": "P00749",
+                    "P00761": "P00749",
+                    "P00770": "P00767",
+                    "P00773": "P00767",
+                    "P00776": "P00767",
+                    "P00779": "P00767",
+                    "P00788": "P00785",
+                    "P00791": "P00785",
+                    "P00794": "P00785",
+                    "P00797": "P00785"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -5554.72027972028
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 1.8189894035458565e-12,
+              "module": "SubAsm_07_Splice_Bolts_J04",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00800",
+                    "P00818",
+                    "P00836",
+                    "P00854"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00801",
+                    "P00802",
+                    "P00819",
+                    "P00820",
+                    "P00837",
+                    "P00838",
+                    "P00855",
+                    "P00856"
+                  ],
+                  "seats": {
+                    "P00806": "P00800",
+                    "P00809": "P00800",
+                    "P00812": "P00800",
+                    "P00815": "P00800",
+                    "P00824": "P00818",
+                    "P00827": "P00818",
+                    "P00830": "P00818",
+                    "P00833": "P00818",
+                    "P00842": "P00836",
+                    "P00845": "P00836",
+                    "P00848": "P00836",
+                    "P00851": "P00836",
+                    "P00860": "P00854",
+                    "P00863": "P00854",
+                    "P00866": "P00854",
+                    "P00869": "P00854"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00803",
+                    "P00821",
+                    "P00839",
+                    "P00857"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00804",
+                    "P00805",
+                    "P00822",
+                    "P00823",
+                    "P00840",
+                    "P00841",
+                    "P00858",
+                    "P00859"
+                  ],
+                  "seats": {
+                    "P00806": "P00803",
+                    "P00809": "P00803",
+                    "P00812": "P00803",
+                    "P00815": "P00803",
+                    "P00824": "P00821",
+                    "P00827": "P00821",
+                    "P00830": "P00821",
+                    "P00833": "P00821",
+                    "P00842": "P00839",
+                    "P00845": "P00839",
+                    "P00848": "P00839",
+                    "P00851": "P00839",
+                    "P00860": "P00857",
+                    "P00863": "P00857",
+                    "P00866": "P00857",
+                    "P00869": "P00857"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 5679.545454545454
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.536559572443366e-09,
+              "module": "SubAsm_07_Splice_Bolts_J05",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00872",
+                    "P00890",
+                    "P00908",
+                    "P00926"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00873",
+                    "P00874",
+                    "P00891",
+                    "P00892",
+                    "P00909",
+                    "P00910",
+                    "P00927",
+                    "P00928"
+                  ],
+                  "seats": {
+                    "P00878": "P00872",
+                    "P00881": "P00872",
+                    "P00884": "P00872",
+                    "P00887": "P00872",
+                    "P00896": "P00890",
+                    "P00899": "P00890",
+                    "P00902": "P00890",
+                    "P00905": "P00890",
+                    "P00914": "P00908",
+                    "P00917": "P00908",
+                    "P00920": "P00908",
+                    "P00923": "P00908",
+                    "P00932": "P00926",
+                    "P00935": "P00926",
+                    "P00938": "P00926",
+                    "P00941": "P00926"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00875",
+                    "P00893",
+                    "P00911",
+                    "P00929"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P00876",
+                    "P00877",
+                    "P00894",
+                    "P00895",
+                    "P00912",
+                    "P00913",
+                    "P00930",
+                    "P00931"
+                  ],
+                  "seats": {
+                    "P00878": "P00875",
+                    "P00881": "P00875",
+                    "P00884": "P00875",
+                    "P00887": "P00875",
+                    "P00896": "P00893",
+                    "P00899": "P00893",
+                    "P00902": "P00893",
+                    "P00905": "P00893",
+                    "P00914": "P00911",
+                    "P00917": "P00911",
+                    "P00920": "P00911",
+                    "P00923": "P00911",
+                    "P00932": "P00929",
+                    "P00935": "P00929",
+                    "P00938": "P00929",
+                    "P00941": "P00929"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 8925.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 2.2737367544323206e-13,
+              "max_seat_error_mm": 4.538378561846912e-09,
+              "module": "SubAsm_07_Splice_Bolts_J06",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00944",
+                    "P00962",
+                    "P00980",
+                    "P00998"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P00945",
+                    "P00946",
+                    "P00963",
+                    "P00964",
+                    "P00981",
+                    "P00982",
+                    "P00999",
+                    "P01000"
+                  ],
+                  "seats": {
+                    "P00950": "P00944",
+                    "P00953": "P00944",
+                    "P00956": "P00944",
+                    "P00959": "P00944",
+                    "P00968": "P00962",
+                    "P00971": "P00962",
+                    "P00974": "P00962",
+                    "P00977": "P00962",
+                    "P00986": "P00980",
+                    "P00989": "P00980",
+                    "P00992": "P00980",
+                    "P00995": "P00980",
+                    "P01004": "P00998",
+                    "P01007": "P00998",
+                    "P01010": "P00998",
+                    "P01013": "P00998"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {
+                    "P00948": "P02534",
+                    "P00949": "P02534",
+                    "P00966": "P02537",
+                    "P00967": "P02537",
+                    "P00984": "P02550",
+                    "P00985": "P02550",
+                    "P01002": "P02553",
+                    "P01003": "P02553"
+                  },
+                  "flanges": [
+                    "P00947",
+                    "P00965",
+                    "P00983",
+                    "P01001"
+                  ],
+                  "owner": "SubAsm_05_EndTower_Right",
+                  "ribs": [],
+                  "seats": {
+                    "P00950": "P00947",
+                    "P00953": "P00947",
+                    "P00956": "P00947",
+                    "P00959": "P00947",
+                    "P00968": "P00965",
+                    "P00971": "P00965",
+                    "P00974": "P00965",
+                    "P00977": "P00965",
+                    "P00986": "P00983",
+                    "P00989": "P00983",
+                    "P00992": "P00983",
+                    "P00995": "P00983",
+                    "P01004": "P01001",
+                    "P01007": "P01001",
+                    "P01010": "P01001",
+                    "P01013": "P01001"
+                  },
+                  "tool_clearance_mm": null
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 15725.0
+            }
+          ],
+          "scene": [
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 2.2737367544323206e-13,
+              "max_seat_error_mm": 5.617039278149605e-09,
+              "module": "SubAsm_07_Splice_Bolts_J01",
+              "sides": [
+                {
+                  "diaphragms": {
+                    "P00585": "P02231",
+                    "P00586": "P02231",
+                    "P00603": "P02234",
+                    "P00604": "P02234",
+                    "P00621": "P02247",
+                    "P00622": "P02247",
+                    "P00639": "P02250",
+                    "P00640": "P02250"
+                  },
+                  "flanges": [
+                    "P00584",
+                    "P00602",
+                    "P00620",
+                    "P00638"
+                  ],
+                  "owner": "SubAsm_04_EndTower_Left",
+                  "ribs": [],
+                  "seats": {
+                    "P00590": "P00584",
+                    "P00593": "P00584",
+                    "P00596": "P00584",
+                    "P00599": "P00584",
+                    "P00608": "P00602",
+                    "P00611": "P00602",
+                    "P00614": "P00602",
+                    "P00617": "P00602",
+                    "P00626": "P00620",
+                    "P00629": "P00620",
+                    "P00632": "P00620",
+                    "P00635": "P00620",
+                    "P00644": "P00638",
+                    "P00647": "P00638",
+                    "P00650": "P00638",
+                    "P00653": "P00638"
+                  },
+                  "tool_clearance_mm": null
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00587",
+                    "P00605",
+                    "P00623",
+                    "P00641"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00588",
+                    "P00589",
+                    "P00606",
+                    "P00607",
+                    "P00624",
+                    "P00625",
+                    "P00642",
+                    "P00643"
+                  ],
+                  "seats": {
+                    "P00590": "P00587",
+                    "P00593": "P00587",
+                    "P00596": "P00587",
+                    "P00599": "P00587",
+                    "P00608": "P00605",
+                    "P00611": "P00605",
+                    "P00614": "P00605",
+                    "P00617": "P00605",
+                    "P00626": "P00623",
+                    "P00629": "P00623",
+                    "P00632": "P00623",
+                    "P00635": "P00623",
+                    "P00644": "P00641",
+                    "P00647": "P00641",
+                    "P00650": "P00641",
+                    "P00653": "P00641"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -15525.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 5.615220288746059e-09,
+              "module": "SubAsm_07_Splice_Bolts_J02",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00656",
+                    "P00674",
+                    "P00692",
+                    "P00710"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00657",
+                    "P00658",
+                    "P00675",
+                    "P00676",
+                    "P00693",
+                    "P00694",
+                    "P00711",
+                    "P00712"
+                  ],
+                  "seats": {
+                    "P00662": "P00656",
+                    "P00665": "P00656",
+                    "P00668": "P00656",
+                    "P00671": "P00656",
+                    "P00680": "P00674",
+                    "P00683": "P00674",
+                    "P00686": "P00674",
+                    "P00689": "P00674",
+                    "P00698": "P00692",
+                    "P00701": "P00692",
+                    "P00704": "P00692",
+                    "P00707": "P00692",
+                    "P00716": "P00710",
+                    "P00719": "P00710",
+                    "P00722": "P00710",
+                    "P00725": "P00710"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00659",
+                    "P00677",
+                    "P00695",
+                    "P00713"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00660",
+                    "P00661",
+                    "P00678",
+                    "P00679",
+                    "P00696",
+                    "P00697",
+                    "P00714",
+                    "P00715"
+                  ],
+                  "seats": {
+                    "P00662": "P00659",
+                    "P00665": "P00659",
+                    "P00668": "P00659",
+                    "P00671": "P00659",
+                    "P00680": "P00677",
+                    "P00683": "P00677",
+                    "P00686": "P00677",
+                    "P00689": "P00677",
+                    "P00698": "P00695",
+                    "P00701": "P00695",
+                    "P00704": "P00695",
+                    "P00707": "P00695",
+                    "P00716": "P00713",
+                    "P00719": "P00713",
+                    "P00722": "P00713",
+                    "P00725": "P00713"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -9115.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 9.094947017729282e-13,
+              "module": "SubAsm_07_Splice_Bolts_J03",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00728",
+                    "P00746",
+                    "P00764",
+                    "P00782"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00729",
+                    "P00730",
+                    "P00747",
+                    "P00748",
+                    "P00765",
+                    "P00766",
+                    "P00783",
+                    "P00784"
+                  ],
+                  "seats": {
+                    "P00734": "P00728",
+                    "P00737": "P00728",
+                    "P00740": "P00728",
+                    "P00743": "P00728",
+                    "P00752": "P00746",
+                    "P00755": "P00746",
+                    "P00758": "P00746",
+                    "P00761": "P00746",
+                    "P00770": "P00764",
+                    "P00773": "P00764",
+                    "P00776": "P00764",
+                    "P00779": "P00764",
+                    "P00788": "P00782",
+                    "P00791": "P00782",
+                    "P00794": "P00782",
+                    "P00797": "P00782"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00731",
+                    "P00749",
+                    "P00767",
+                    "P00785"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00732",
+                    "P00733",
+                    "P00750",
+                    "P00751",
+                    "P00768",
+                    "P00769",
+                    "P00786",
+                    "P00787"
+                  ],
+                  "seats": {
+                    "P00734": "P00731",
+                    "P00737": "P00731",
+                    "P00740": "P00731",
+                    "P00743": "P00731",
+                    "P00752": "P00749",
+                    "P00755": "P00749",
+                    "P00758": "P00749",
+                    "P00761": "P00749",
+                    "P00770": "P00767",
+                    "P00773": "P00767",
+                    "P00776": "P00767",
+                    "P00779": "P00767",
+                    "P00788": "P00785",
+                    "P00791": "P00785",
+                    "P00794": "P00785",
+                    "P00797": "P00785"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -5554.72027972028
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 1.8189894035458565e-12,
+              "module": "SubAsm_07_Splice_Bolts_J04",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00800",
+                    "P00818",
+                    "P00836",
+                    "P00854"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00801",
+                    "P00802",
+                    "P00819",
+                    "P00820",
+                    "P00837",
+                    "P00838",
+                    "P00855",
+                    "P00856"
+                  ],
+                  "seats": {
+                    "P00806": "P00800",
+                    "P00809": "P00800",
+                    "P00812": "P00800",
+                    "P00815": "P00800",
+                    "P00824": "P00818",
+                    "P00827": "P00818",
+                    "P00830": "P00818",
+                    "P00833": "P00818",
+                    "P00842": "P00836",
+                    "P00845": "P00836",
+                    "P00848": "P00836",
+                    "P00851": "P00836",
+                    "P00860": "P00854",
+                    "P00863": "P00854",
+                    "P00866": "P00854",
+                    "P00869": "P00854"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00803",
+                    "P00821",
+                    "P00839",
+                    "P00857"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00804",
+                    "P00805",
+                    "P00822",
+                    "P00823",
+                    "P00840",
+                    "P00841",
+                    "P00858",
+                    "P00859"
+                  ],
+                  "seats": {
+                    "P00806": "P00803",
+                    "P00809": "P00803",
+                    "P00812": "P00803",
+                    "P00815": "P00803",
+                    "P00824": "P00821",
+                    "P00827": "P00821",
+                    "P00830": "P00821",
+                    "P00833": "P00821",
+                    "P00842": "P00839",
+                    "P00845": "P00839",
+                    "P00848": "P00839",
+                    "P00851": "P00839",
+                    "P00860": "P00857",
+                    "P00863": "P00857",
+                    "P00866": "P00857",
+                    "P00869": "P00857"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 5679.545454545454
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.536559572443366e-09,
+              "module": "SubAsm_07_Splice_Bolts_J05",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00872",
+                    "P00890",
+                    "P00908",
+                    "P00926"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00873",
+                    "P00874",
+                    "P00891",
+                    "P00892",
+                    "P00909",
+                    "P00910",
+                    "P00927",
+                    "P00928"
+                  ],
+                  "seats": {
+                    "P00878": "P00872",
+                    "P00881": "P00872",
+                    "P00884": "P00872",
+                    "P00887": "P00872",
+                    "P00896": "P00890",
+                    "P00899": "P00890",
+                    "P00902": "P00890",
+                    "P00905": "P00890",
+                    "P00914": "P00908",
+                    "P00917": "P00908",
+                    "P00920": "P00908",
+                    "P00923": "P00908",
+                    "P00932": "P00926",
+                    "P00935": "P00926",
+                    "P00938": "P00926",
+                    "P00941": "P00926"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00875",
+                    "P00893",
+                    "P00911",
+                    "P00929"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P00876",
+                    "P00877",
+                    "P00894",
+                    "P00895",
+                    "P00912",
+                    "P00913",
+                    "P00930",
+                    "P00931"
+                  ],
+                  "seats": {
+                    "P00878": "P00875",
+                    "P00881": "P00875",
+                    "P00884": "P00875",
+                    "P00887": "P00875",
+                    "P00896": "P00893",
+                    "P00899": "P00893",
+                    "P00902": "P00893",
+                    "P00905": "P00893",
+                    "P00914": "P00911",
+                    "P00917": "P00911",
+                    "P00920": "P00911",
+                    "P00923": "P00911",
+                    "P00932": "P00929",
+                    "P00935": "P00929",
+                    "P00938": "P00929",
+                    "P00941": "P00929"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 8925.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 2.2737367544323206e-13,
+              "max_seat_error_mm": 4.538378561846912e-09,
+              "module": "SubAsm_07_Splice_Bolts_J06",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00944",
+                    "P00962",
+                    "P00980",
+                    "P00998"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P00945",
+                    "P00946",
+                    "P00963",
+                    "P00964",
+                    "P00981",
+                    "P00982",
+                    "P00999",
+                    "P01000"
+                  ],
+                  "seats": {
+                    "P00950": "P00944",
+                    "P00953": "P00944",
+                    "P00956": "P00944",
+                    "P00959": "P00944",
+                    "P00968": "P00962",
+                    "P00971": "P00962",
+                    "P00974": "P00962",
+                    "P00977": "P00962",
+                    "P00986": "P00980",
+                    "P00989": "P00980",
+                    "P00992": "P00980",
+                    "P00995": "P00980",
+                    "P01004": "P00998",
+                    "P01007": "P00998",
+                    "P01010": "P00998",
+                    "P01013": "P00998"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {
+                    "P00948": "P02534",
+                    "P00949": "P02534",
+                    "P00966": "P02537",
+                    "P00967": "P02537",
+                    "P00984": "P02550",
+                    "P00985": "P02550",
+                    "P01002": "P02553",
+                    "P01003": "P02553"
+                  },
+                  "flanges": [
+                    "P00947",
+                    "P00965",
+                    "P00983",
+                    "P01001"
+                  ],
+                  "owner": "SubAsm_05_EndTower_Right",
+                  "ribs": [],
+                  "seats": {
+                    "P00950": "P00947",
+                    "P00953": "P00947",
+                    "P00956": "P00947",
+                    "P00959": "P00947",
+                    "P00968": "P00965",
+                    "P00971": "P00965",
+                    "P00974": "P00965",
+                    "P00977": "P00965",
+                    "P00986": "P00983",
+                    "P00989": "P00983",
+                    "P00992": "P00983",
+                    "P00995": "P00983",
+                    "P01004": "P01001",
+                    "P01007": "P01001",
+                    "P01010": "P01001",
+                    "P01013": "P01001"
+                  },
+                  "tool_clearance_mm": null
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 15725.0
+            }
+          ]
+        },
+        "stock": {
+          "basis": "local cap integration with nested coaxial bore unions",
+          "drilled_kg": 33.00616555130737,
+          "engineering_release": false,
+          "integrated_net_kg": 15161.837264612488,
+          "max_volume_difference_mm3": 5.3775322157889605e-05
+        },
+        "sw_kg": 15161.837264611248,
+        "transport": {
+          "basis": "manifest geometry, compare reopened pose and body drift",
+          "coaxial_fasteners": 96,
+          "engineering_release": false,
+          "maximum_member_length_mm": 11234.265734,
+          "nominal_radial_clearance_mm": 1.0,
+          "segment_extents_mm": [
+            11470.27972027972,
+            11234.265734265733,
+            11545.454545454546
+          ],
+          "stations": [
+            {
+              "removable_shanks": [
+                "P00734",
+                "P00737",
+                "P00740",
+                "P00743",
+                "P00752",
+                "P00755",
+                "P00758",
+                "P00761",
+                "P00770",
+                "P00773",
+                "P00776",
+                "P00779",
+                "P00788",
+                "P00791",
+                "P00794",
+                "P00797"
+              ],
+              "x_mm": -5554.72027972028
+            },
+            {
+              "removable_shanks": [
+                "P00806",
+                "P00809",
+                "P00812",
+                "P00815",
+                "P00824",
+                "P00827",
+                "P00830",
+                "P00833",
+                "P00842",
+                "P00845",
+                "P00848",
+                "P00851",
+                "P00860",
+                "P00863",
+                "P00866",
+                "P00869"
+              ],
+              "x_mm": 5679.545454545454
+            }
+          ]
+        },
+        "vehicle": "C02_DEEP_TWIN_OBS_38M",
+        "vehicle_part_files": 401,
+        "vehicle_subassemblies": 20,
+        "vehicle_vs_bridge_interference_mm3": 0.0
+      },
+      "step": {
+        "bytes": 15958427,
+        "engineering_release": false,
+        "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\C02_DEEP_TWIN_OBS_38M.STEP",
+        "sha256": "f7132de3567b86cbc3147b59a712a245d7011d173b069c1410d7e3fa07ebe1cf",
+        "structure": {
+          "engineering_release": false,
+          "links": 2829,
+          "matched_parent_child_multiplicities": true,
+          "products": 422,
+          "solids": 401,
+          "subassemblies": 20,
+          "vehicle_occurrences": 2809
+        }
+      },
+      "tube_faces": {
+        "contacts": 1248,
+        "engineering_release": false,
+        "fe_distinct": 804,
+        "line_or_point_pairs": 36,
+        "max_axis_error_deg": 4.330863845325439e-08,
+        "min_branch_deg": 31.94997144633317,
+        "min_primary_contact_mm2": 443.9999999999998,
+        "patches": {
+          "branch": 940,
+          "butt": 40,
+          "side": 232
+        },
+        "sha256": "9dcbca844a650dcc6957ae51ad5916f5b024997f5b8bdb0784695dab416ddb98",
+        "tested": 1920,
+        "tubes": 664
+      },
+      "vehicle": "C02_DEEP_TWIN_OBS_38M",
+      "view_count": 13,
+      "views": {
+        "01_pure_iso": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_01_pure_iso.bmp",
+          "sha256": "0dbc2444a2f743beb0d1553295b40b6877eab582587d9d8ac790101a1c72780a"
+        },
+        "02_pure_front": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_02_pure_front.bmp",
+          "sha256": "b228cab3e85614a07c00fa5332fb15fe481458d51d0ffa31914887fc8749b2b0"
+        },
+        "03_bridge_iso": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_03_bridge_iso.bmp",
+          "sha256": "0529c5461e3d5a623f8817a57f25674c96a039a48458420400343f1b57ec2d31"
+        },
+        "04_bridge_front": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_04_bridge_front.bmp",
+          "sha256": "cecf9f09e8d6e696aa4fadb308a520a8971cfff16cbbaea4b0cf9228361cf550"
+        },
+        "05_closeup_chord_elbow_flange": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.bmp",
+          "sha256": "5c95719a0fb914246a62e7ca5a821149d91ac0e236c065f104e30a2f92b6ed38"
+        },
+        "06_closeup_ramp_tower_doorway": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.bmp",
+          "sha256": "d1e63c5b80dff4504c0d6b704738609fa17419b4e0352857d39db31bea3fda97"
+        },
+        "07_closeup_web_miter_node": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.bmp",
+          "sha256": "e5fa940fce2c247ae3859517b8ff9fb8cc70c6568aa3899c3e1906867acfa071"
+        },
+        "08_closeup_bottom_bracing_seat": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.bmp",
+          "sha256": "bd576a9636f3ec6fa2d488e85421c16fbb71797edeae6a344c8add54a42500a4"
+        },
+        "09_closeup_portal_bogie": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.bmp",
+          "sha256": "8748eb0d1f8a3a2f38f64000bfd587aa39702af176b1f457ccc977530f52da4a"
+        },
+        "10_closeup_tower_ladder_hatch": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.bmp",
+          "sha256": "10e1042a568aad28080bb7d86d0054cba2bebb0a9c3a1d095cc1e4737c0d1959"
+        },
+        "11_closeup_v4_safety_truck": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_11_closeup_v4_safety_truck.bmp",
+          "sha256": "6398263778b0b9194928926a0a9b34d1b09cf3f78882c8158f71c8afcce7d8d7"
+        },
+        "12_closeup_v4_rail_end_buffer": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_12_closeup_v4_rail_end_buffer.bmp",
+          "sha256": "14ffa16801df3a7261c080b19dc8206f34348460b4a33bd5ccc7efa599105950"
+        },
+        "13_closeup_v4_utility_duct_clearance": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\C02_DEEP_TWIN_OBS_38M_9a299ab45e42\\screenshots\\C02_DEEP_TWIN_OBS_38M_13_closeup_v4_utility_duct_clearance.bmp",
+          "sha256": "474300ac6a098268ce63d71cd4075e4d64884ea9cb2e0b694c6e1cbcf3f22cde"
+        }
+      }
+    },
+    "fish": {
+      "dfm_joint_map_pairs": 938,
+      "engineering_release": false,
+      "evidence_files": {
+        "M1_L3_FISHBELLY_35_4M_mates_gaps.json": {
+          "bytes": 1919464,
+          "relative_path": "M1_L3_FISHBELLY_35_4M_mates_gaps.json",
+          "sha256": "0e276b7ee872a77d095ccade7542aba7d49f18c5eae19dcdd2a4b45b442d10b7"
+        },
+        "M1_L3_FISHBELLY_35_4M_occurrences.csv": {
+          "bytes": 1872984,
+          "relative_path": "M1_L3_FISHBELLY_35_4M_occurrences.csv",
+          "sha256": "6ce353902fb311269f0041cdfdd24a20ca01ac85dff28b55a3b121a4caddd921"
+        },
+        "M1_L3_FISHBELLY_35_4M_sw_readback.json": {
+          "bytes": 14919437,
+          "relative_path": "M1_L3_FISHBELLY_35_4M_sw_readback.json",
+          "sha256": "dcf6c83534f5c2f5d21456d9ef336aa745b7110c224248613cc20fba15e92287"
+        }
+      },
+      "export_folder": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad",
+      "factory_checks": {
+        "checks": {
+          "bolt_group_gb50017": false,
+          "dynamic_1_25x": true,
+          "hanger_interface_envelope": true,
+          "static_1_5x": true,
+          "weld_gb50661": true
+        },
+        "factory_checks_sha256": "ae492941d160992ab995ff31b5d46bfc5859970d19218099a2b834da21df0a2f",
+        "overall_pass": false
+      },
+      "integrated_ansys": {
+        "all_passed": true,
+        "broadband_peak_acc": 1.4284105971398602,
+        "error_count": 0,
+        "input_sha256": "44fc1085d6b30042b6f58164ceadec4d341f25a53487d06e00056f961bc7060a",
+        "lambda_cr": 8.056145274758327,
+        "stress_mpa": 121.93028516796763,
+        "warning_count": 0,
+        "wlb_pending": 0
+      },
+      "key": "fish",
+      "manufacturing_pack": {
+        "calc_book_docx": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\v4_delivery_kit\\M1_L3_FISHBELLY_35_4M_calc_book.docx",
+        "cut_rows": 418,
+        "plates_fab_dxf_count": 18,
+        "purchased_rows": 17,
+        "replay_files_verified": 29,
+        "replay_manifest": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\v4_delivery_kit\\replay_manifest.json"
+      },
+      "model_root": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad",
+      "norm_contract": {
+        "contract_sha256": "ac9536e2379c55475f43cecc43971c21c70cbe0879f9a0bcf740d12954b97dd7",
+        "pack_count": 18,
+        "status": "PASS"
+      },
+      "package_sha256": "400583f5eeaabe05c9a72fcd6a14fb74be37209d5c02d903a493ff52660ed454",
+      "parts_sha256": "95bf69b8ed36fb2277e72c340b2cbd473e269990ec6bedf4197d8e81ad0a040e",
+      "physics_sha256": "e04088bd7054e9953bc9d0b498482f80ee25cb66ed730760468301a0d13be972",
+      "proof_125_150": {
+        "dynamic_1_25x_mpa": 128.871,
+        "dynamic_1_25x_util": 0.5576,
+        "error_count": 0,
+        "static_1_5x_mpa": 137.548,
+        "static_1_5x_util": 0.3875,
+        "warning_count": 0
+      },
+      "solidworks": {
+        "cache": {
+          "built": 441,
+          "context": {
+            "database": "76f71900e9edae10a7ccefd1d8bd180f05ca1f9a20fedfe7c19143cfceb947d8",
+            "driver": "6602797c0cc12ae6666c74292f18a5c99b9260c9e2332add0054e8947679d0b8",
+            "engineering_release": false,
+            "features": "78b16d9a012d0ad7616ceca65dbbd6fe0a7d5333aee4f0b558f0384695664787",
+            "template": "a23a6f24408b3b820f9b3a524b5442b7ea967014e667c576190f6d45d6a45daa",
+            "version": "SOLIDWORKS 2018 SP0"
+          },
+          "engineering_release": false,
+          "files": 441,
+          "hits": 0,
+          "independent_copies": true
+        },
+        "contacts": [
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02326",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02339"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02326",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02344"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02327",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02354"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02327",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02359"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02326",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02369"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02326",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02374"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02327",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02384"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02323",
+              "P02324",
+              "P02325"
+            ],
+            "rail": "P02322",
+            "rail_x_mm": -7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02327",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02389"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02449",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02462"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02449",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02467"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02450",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02477"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02450",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02482"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02449",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02492"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02449",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02497"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02450",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02507"
+          },
+          {
+            "gap_mm": 0.0,
+            "hangers": [
+              "P02446",
+              "P02447",
+              "P02448"
+            ],
+            "rail": "P02445",
+            "rail_x_mm": 7300.0,
+            "soffit_y_mm": 0.0,
+            "strip": "P02450",
+            "surface_y_mm": -206.0,
+            "transverse_offset_mm": 0.0,
+            "wheel": "P02512"
+          }
+        ],
+        "cut_mass_kg": 17925.36487058748,
+        "direct_scene_mates": 3,
+        "documents": [
+          {
+            "anchor": "P02842",
+            "children": [],
+            "count": 77,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 75,
+            "name": "SubAsm_Ladder_Hatch_L",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 75,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_Ladder_Hatch_L.SLDASM",
+            "sha256": "376cbbb997ee71b44987d7ab7e41bc2ecd75ea5bf341bbc5c805d37698cfddf9",
+            "types": {
+              "Concentric": 3,
+              "Distance": 3,
+              "Lock": 71
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P03167",
+            "children": [],
+            "count": 85,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 83,
+            "name": "SubAsm_Ladder_Hatch_R",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 83,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_Ladder_Hatch_R.SLDASM",
+            "sha256": "2a1b464f4ab8a545749b5d0bee93ddc62f273d8c4d56b0436dd7c6887ee72685",
+            "types": {
+              "Concentric": 3,
+              "Distance": 3,
+              "Lock": 79
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00693",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J01",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J01.SLDASM",
+            "sha256": "62b0c591fba963762cd46febf05a79bfcb533f91fd63e999501b20bbc43e06e5",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00765",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J02",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J02.SLDASM",
+            "sha256": "43ba24382af6705134aba7c5417cbe5086571787a3ca8eba0f885cc915c504f0",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00837",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J03",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J03.SLDASM",
+            "sha256": "68830fee783313a53a112fe77e1ca732ac1ac4d164f8acac6c75b74b8806c88e",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00909",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J04",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J04.SLDASM",
+            "sha256": "cf4ee719b68965e75ff465ecec798f2435ff77754ae6288397065432dab83d4e",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00981",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J05",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J05.SLDASM",
+            "sha256": "1c434fb6ee581ac3f573875d5bdf4061d9a9f182739bba5e174279fa3a018f0b",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P01053",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J06",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J06.SLDASM",
+            "sha256": "536f7f8d5b33b541beecb94f93eabfb29d567f138a9e7189bec5cab0c03da926",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P01125",
+            "children": [],
+            "count": 79,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 48,
+            "name": "SubAsm_07_Splice_Bolts_J07",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 48,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Splice_Bolts_J07.SLDASM",
+            "sha256": "ebb1885955abb93c70d016085d2952281aee248916daf7579461bf5cd9929177",
+            "types": {
+              "Concentric": 32,
+              "Distance": 32,
+              "Lock": 15
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00206",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J02"
+            ],
+            "count": 104,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 103,
+            "name": "SubAsm_01_MainSpan_Seg1",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 102,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_01_MainSpan_Seg1.SLDASM",
+            "sha256": "c14e2477da696392d438a372ab582a7e57e33822b02408df0634b43f83b239b2",
+            "types": {
+              "Coincident": 3,
+              "Lock": 101
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00231",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J03"
+            ],
+            "count": 276,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 275,
+            "name": "SubAsm_01_MainSpan_Seg2",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 274,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_01_MainSpan_Seg2.SLDASM",
+            "sha256": "9b5a3e99fb9f42692707d75c92325c133be1f7827b880858d376998c6652894e",
+            "types": {
+              "Coincident": 3,
+              "Lock": 273
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00322",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J04",
+              "SubAsm_07_Splice_Bolts_J05"
+            ],
+            "count": 280,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 277,
+            "name": "SubAsm_01_MainSpan_Seg3",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 275,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_01_MainSpan_Seg3.SLDASM",
+            "sha256": "8ad9b7cde135a429e5e36d30f0f254f70e510735199322e5897b7140109b2381",
+            "types": {
+              "Coincident": 6,
+              "Lock": 274
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00413",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J06"
+            ],
+            "count": 104,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 103,
+            "name": "SubAsm_01_MainSpan_Seg4",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 102,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_01_MainSpan_Seg4.SLDASM",
+            "sha256": "8f328f59d2f20cbbf8ad64713cd3b837a118e1f847a8792913dd7e18c4fce8d2",
+            "types": {
+              "Coincident": 3,
+              "Lock": 101
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00001",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J01"
+            ],
+            "count": 606,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 605,
+            "name": "SubAsm_02_Ramp_Left",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 604,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_02_Ramp_Left.SLDASM",
+            "sha256": "bbd3373227ce0aa4a8616681520a76a0dd4485386246c7bbc02ada26646313ed",
+            "types": {
+              "Coincident": 3,
+              "Lock": 603
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P00438",
+            "children": [
+              "SubAsm_07_Splice_Bolts_J07"
+            ],
+            "count": 606,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 605,
+            "name": "SubAsm_03_Ramp_Right",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 604,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_03_Ramp_Right.SLDASM",
+            "sha256": "0672d34355f010764dd333079125ba1d66c8cdbc9c47205cb189d5a02cda1ffb",
+            "types": {
+              "Coincident": 3,
+              "Lock": 603
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02596",
+            "children": [
+              "SubAsm_Ladder_Hatch_L"
+            ],
+            "count": 257,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 256,
+            "name": "SubAsm_04_EndTower_Left",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 255,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_04_EndTower_Left.SLDASM",
+            "sha256": "48d54225c335d3bda06102045f9fb9ac312c497f7136c1e57624bfde371589bb",
+            "types": {
+              "Coincident": 3,
+              "Lock": 254
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02914",
+            "children": [
+              "SubAsm_Ladder_Hatch_R"
+            ],
+            "count": 264,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 263,
+            "name": "SubAsm_05_EndTower_Right",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 262,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_05_EndTower_Right.SLDASM",
+            "sha256": "93ce7aa1dd0270a163b2bdf67813c0240af00a3f93cd2dad0fc4d3bbe0492509",
+            "types": {
+              "Coincident": 3,
+              "Lock": 261
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02328",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_06_Portal_Rail1",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_06_Portal_Rail1.SLDASM",
+            "sha256": "ab07e4cc88a741f8c2b30bb98d31197b175c10bcd584f565952b574b74b78f93",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P02451",
+            "children": [],
+            "count": 182,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 131,
+            "name": "SubAsm_07_Portal_Rail2",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 131,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_07_Portal_Rail2.SLDASM",
+            "sha256": "d10be2ef0dd4146b44ef87842173560ed5534a11f055a0d34cd72e5ec56def03",
+            "types": {
+              "Concentric": 52,
+              "Distance": 52,
+              "Lock": 78
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "SubAsm_01_MainSpan_Seg1",
+            "children": [
+              "SubAsm_01_MainSpan_Seg1",
+              "SubAsm_01_MainSpan_Seg2",
+              "SubAsm_01_MainSpan_Seg3",
+              "SubAsm_01_MainSpan_Seg4",
+              "SubAsm_02_Ramp_Left",
+              "SubAsm_03_Ramp_Right",
+              "SubAsm_04_EndTower_Left",
+              "SubAsm_05_EndTower_Right",
+              "SubAsm_06_Portal_Rail1",
+              "SubAsm_07_Portal_Rail2"
+            ],
+            "count": 27,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 10,
+            "name": "M1_L3_FISHBELLY_35_4M",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M.SLDASM",
+            "sha256": "ce6bf623a1a8c21712c7595083f2a31bbf1b4378440e895f4b8775d8f1404a22",
+            "types": {
+              "Coincident": 27
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "P03247",
+            "children": [],
+            "count": 24,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 32,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 25,
+            "name": "SubAsm_Ref_Bridge_And_Rails",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 25,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\subassemblies\\SubAsm_Ref_Bridge_And_Rails.SLDASM",
+            "sha256": "ed906d3312c8d8789af1e902dc50ff68339878473ac0c45cfa7126c80aedd6aa",
+            "types": {
+              "Lock": 24
+            },
+            "warnings": 0
+          },
+          {
+            "anchor": "SubAsm_Ref_Bridge_And_Rails",
+            "children": [
+              "SubAsm_Ref_Bridge_And_Rails",
+              "M1_L3_FISHBELLY_35_4M"
+            ],
+            "count": 3,
+            "engineering_release": false,
+            "errors": 0,
+            "file_open_mask": 0,
+            "file_save_mask": 0,
+            "fixed": 1,
+            "force_rebuild3": true,
+            "fully_constrained": 2,
+            "name": "M1_L3_FISHBELLY_35_4M_BridgeScene",
+            "needs_rebuild_after": 0,
+            "needs_rebuild_before": 1,
+            "parts": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM",
+            "sha256": "4eaef9e23227ae65b1c9889591fdd89572de341ee0f82e662f8b7a9f500c39ec",
+            "types": {
+              "Coincident": 3
+            },
+            "warnings": 0
+          }
+        ],
+        "end_planes": {
+          "assembly_sha256": "ce6bf623a1a8c21712c7595083f2a31bbf1b4378440e895f4b8775d8f1404a22",
+          "engineering_release": false,
+          "face_count": 1084,
+          "max_direction_error": 5.142052712298573e-13,
+          "max_vertex_error_mm": 1.2200871424283832e-09,
+          "nonparallel_members": 320,
+          "occurrences": 542,
+          "two_local_slope_members": 0
+        },
+        "engineering_release": false,
+        "fixed_counts": {
+          "M1_L3_FISHBELLY_35_4M": 1,
+          "M1_L3_FISHBELLY_35_4M_BridgeScene": 1,
+          "SubAsm_01_MainSpan_Seg1": 1,
+          "SubAsm_01_MainSpan_Seg2": 1,
+          "SubAsm_01_MainSpan_Seg3": 1,
+          "SubAsm_01_MainSpan_Seg4": 1,
+          "SubAsm_02_Ramp_Left": 1,
+          "SubAsm_03_Ramp_Right": 1,
+          "SubAsm_04_EndTower_Left": 1,
+          "SubAsm_05_EndTower_Right": 1,
+          "SubAsm_06_Portal_Rail1": 1,
+          "SubAsm_07_Portal_Rail2": 1,
+          "SubAsm_07_Splice_Bolts_J01": 1,
+          "SubAsm_07_Splice_Bolts_J02": 1,
+          "SubAsm_07_Splice_Bolts_J03": 1,
+          "SubAsm_07_Splice_Bolts_J04": 1,
+          "SubAsm_07_Splice_Bolts_J05": 1,
+          "SubAsm_07_Splice_Bolts_J06": 1,
+          "SubAsm_07_Splice_Bolts_J07": 1,
+          "SubAsm_Ladder_Hatch_L": 1,
+          "SubAsm_Ladder_Hatch_R": 1,
+          "SubAsm_Ref_Bridge_And_Rails": 1
+        },
+        "force_rebuild3_all": true,
+        "hanger_seats": [
+          {
+            "engineering_release": false,
+            "hanger": "P02323",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02322",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 2225.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02324",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P02322",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 2225.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02325",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02322",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 2225.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02446",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02445",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 3325.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02447",
+            "longitudinal_margin_mm": 1745.0,
+            "rail": "P02445",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 3325.0
+          },
+          {
+            "engineering_release": false,
+            "hanger": "P02448",
+            "longitudinal_margin_mm": 235.0,
+            "rail": "P02445",
+            "soffit_gap_mm": 0.0,
+            "top_flange_gap_mm": -3.552713678800501e-15,
+            "transverse_margin_mm": 3325.0
+          }
+        ],
+        "inventory": {
+          "direct_member_span_x_mm": {
+            "SubAsm_01_MainSpan_Seg1": 1720.0045384565128,
+            "SubAsm_01_MainSpan_Seg2": 8975.6097561,
+            "SubAsm_01_MainSpan_Seg3": 9224.390243902439,
+            "SubAsm_01_MainSpan_Seg4": 1720.0045384565128,
+            "SubAsm_02_Ramp_Left": 7297.503403842815,
+            "SubAsm_03_Ramp_Right": 7297.503403842813
+          },
+          "engineering_release": false,
+          "reference": 25,
+          "step_max_extent_error_mm": 6.458719781221589e-09,
+          "step_max_volume_relative_error": 1.6168504313185394e-09,
+          "sum_native_vehicle_kg": 17925.36487055461,
+          "sum_step_vehicle_kg": 17925.36487047323,
+          "total": 3259,
+          "vehicle": 3234
+        },
+        "mass_error_pct": 2.484223937671004e-09,
+        "mate_count_pure": 3603,
+        "mate_count_scene": 3630,
+        "mate_types_pure": {
+          "Coincident": 54,
+          "Concentric": 334,
+          "Distance": 334,
+          "Lock": 2881
+        },
+        "materials": {
+          "cards": {
+            "304_SS": {
+              "description": "304_SS",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "A8B4C0",
+              "shader": "PolishedSteel",
+              "si": {
+                "DENS": 7930.0,
+                "EX": 193000000000.0,
+                "NUXY": 0.3,
+                "SIGXT": 515000000.0,
+                "SIGYLD": 205000000.0
+              }
+            },
+            "6061-T6": {
+              "description": "6061-T6",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "C3CDD3",
+              "shader": "satinfinishaluminum",
+              "si": {
+                "DENS": 2700.0,
+                "EX": 69000000000.0,
+                "NUXY": 0.33,
+                "SIGXT": 260000000.0,
+                "SIGYLD": 240000000.0
+              }
+            },
+            "6082-T6": {
+              "description": "6082-T6",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.42,
+                "Specularity": 0.68,
+                "Transparency": 0.0
+              },
+              "rgb": "D2D9DF",
+              "shader": "brushedaluminum",
+              "si": {
+                "DENS": 2700.0,
+                "EX": 70000000000.0,
+                "NUXY": 0.33,
+                "SIGXT": 310000000.0,
+                "SIGYLD": 260000000.0
+              }
+            },
+            "EPDM": {
+              "description": "EPDM buffer, density only. No strength or stiffness qualification",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.18,
+                "Specularity": 0.2,
+                "Transparency": 0.0
+              },
+              "rgb": "606870",
+              "shader": "Rubber",
+              "si": {
+                "DENS": 1150.0,
+                "EX": 6100000.0,
+                "NUXY": 0.49,
+                "SIGXT": 10000000.0,
+                "SIGYLD": 5000000.0
+              }
+            },
+            "G10": {
+              "description": "G10 isotropic equivalent. SIGYLD is a registry limit",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.22,
+                "Specularity": 0.24,
+                "Transparency": 0.0
+              },
+              "rgb": "E18A23",
+              "shader": "GlassFibre",
+              "si": {
+                "DENS": 1850.0,
+                "EX": 20000000000.0,
+                "NUXY": 0.2,
+                "SIGXT": 276000000.0,
+                "SIGYLD": 200000000.0
+              }
+            },
+            "Q355B": {
+              "description": "Q355B",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.34,
+                "Specularity": 0.49,
+                "Transparency": 0.0
+              },
+              "rgb": "89949D",
+              "shader": "SteelPlainCarbon",
+              "si": {
+                "DENS": 7850.0,
+                "EX": 206000000000.0,
+                "NUXY": 0.28,
+                "SIGXT": 470000000.0,
+                "SIGYLD": 355000000.0
+              }
+            },
+            "Q460C": {
+              "description": "Q460C",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.34,
+                "Specularity": 0.49,
+                "Transparency": 0.0
+              },
+              "rgb": "77848F",
+              "shader": "satinfinishstainlesssteel",
+              "si": {
+                "DENS": 7850.0,
+                "EX": 206000000000.0,
+                "NUXY": 0.28,
+                "SIGXT": 550000000.0,
+                "SIGYLD": 460000000.0
+              }
+            },
+            "reference": {
+              "description": "C30/37 reference only. SIGYLD is the lower tensile fractile",
+              "engineering_release": false,
+              "optical": {
+                "Ambient": 0.43,
+                "Diffuse": 0.8,
+                "Emission": 0.0,
+                "Shininess": 0.12,
+                "Specularity": 0.08,
+                "Transparency": 0.65
+              },
+              "rgb": "C4C6C8",
+              "shader": "concrete",
+              "si": {
+                "DENS": 2400.0,
+                "EX": 33000000000.0,
+                "NUXY": 0.2,
+                "SIGXT": 2900000.0,
+                "SIGYLD": 2000000.0
+              }
+            }
+          },
+          "database": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\structural_grades.sldmat",
+          "engineering_release": false,
+          "grades": {
+            "6082-T6": 240,
+            "EPDM": 4,
+            "G10": 182,
+            "Q355B": 2820,
+            "reference": 13
+          },
+          "optical_readbacks": 3259,
+          "sha256": "76f71900e9edae10a7ccefd1d8bd180f05ca1f9a20fedfe7c19143cfceb947d8"
+        },
+        "max_cap_residual_mm": 9.734435479913373e-13,
+        "max_extent_error_mm": 5.006270384910749e-07,
+        "max_gap_mm": 1.3915268937125802e-09,
+        "max_rotation_delta": 6.006306563222097e-14,
+        "max_translation_mm": 1.834389489403321e-12,
+        "max_volume_relative_error": 8.5774541913608e-09,
+        "parts": 3234,
+        "pure": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M.SLDASM",
+        "pure_root_children": [
+          "SubAsm_01_MainSpan_Seg1",
+          "SubAsm_01_MainSpan_Seg2",
+          "SubAsm_01_MainSpan_Seg3",
+          "SubAsm_01_MainSpan_Seg4",
+          "SubAsm_02_Ramp_Left",
+          "SubAsm_03_Ramp_Right",
+          "SubAsm_04_EndTower_Left",
+          "SubAsm_05_EndTower_Right",
+          "SubAsm_06_Portal_Rail1",
+          "SubAsm_07_Portal_Rail2"
+        ],
+        "pure_self_interference_mm3": 0.0,
+        "r1_net_kg": 17925.364871,
+        "rebuild_errors": 0,
+        "rebuild_warnings": 0,
+        "reference_comparison": {
+          "all_agree": true,
+          "analytic_pairs": [],
+          "engineering_release": false,
+          "pair_sum_mm3": 0.0
+        },
+        "reference_mates": 24,
+        "reference_overlaps": [],
+        "reference_part_files": 9,
+        "reference_reference_mm3": 0.0,
+        "references": 25,
+        "scene": "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM",
+        "splices": {
+          "pure": [
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.616595106199384e-09,
+              "module": "SubAsm_07_Splice_Bolts_J01",
+              "sides": [
+                {
+                  "diaphragms": {
+                    "P00688": "P02599",
+                    "P00689": "P02599",
+                    "P00706": "P02602",
+                    "P00707": "P02602",
+                    "P00724": "P02618",
+                    "P00725": "P02618",
+                    "P00742": "P02621",
+                    "P00743": "P02621"
+                  },
+                  "flanges": [
+                    "P00687",
+                    "P00705",
+                    "P00723",
+                    "P00741"
+                  ],
+                  "owner": "SubAsm_04_EndTower_Left",
+                  "ribs": [],
+                  "seats": {
+                    "P00693": "P00687",
+                    "P00696": "P00687",
+                    "P00699": "P00687",
+                    "P00702": "P00687",
+                    "P00711": "P00705",
+                    "P00714": "P00705",
+                    "P00717": "P00705",
+                    "P00720": "P00705",
+                    "P00729": "P00723",
+                    "P00732": "P00723",
+                    "P00735": "P00723",
+                    "P00738": "P00723",
+                    "P00747": "P00741",
+                    "P00750": "P00741",
+                    "P00753": "P00741",
+                    "P00756": "P00741"
+                  },
+                  "tool_clearance_mm": null
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00690",
+                    "P00708",
+                    "P00726",
+                    "P00744"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00691",
+                    "P00692",
+                    "P00709",
+                    "P00710",
+                    "P00727",
+                    "P00728",
+                    "P00745",
+                    "P00746"
+                  ],
+                  "seats": {
+                    "P00693": "P00690",
+                    "P00696": "P00690",
+                    "P00699": "P00690",
+                    "P00702": "P00690",
+                    "P00711": "P00708",
+                    "P00714": "P00708",
+                    "P00717": "P00708",
+                    "P00720": "P00708",
+                    "P00729": "P00726",
+                    "P00732": "P00726",
+                    "P00735": "P00726",
+                    "P00738": "P00726",
+                    "P00747": "P00744",
+                    "P00750": "P00744",
+                    "P00753": "P00744",
+                    "P00756": "P00744"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -17550.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.611138137988746e-09,
+              "module": "SubAsm_07_Splice_Bolts_J02",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00759",
+                    "P00777",
+                    "P00795",
+                    "P00813"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00760",
+                    "P00761",
+                    "P00778",
+                    "P00779",
+                    "P00796",
+                    "P00797",
+                    "P00814",
+                    "P00815"
+                  ],
+                  "seats": {
+                    "P00765": "P00759",
+                    "P00768": "P00759",
+                    "P00771": "P00759",
+                    "P00774": "P00759",
+                    "P00783": "P00777",
+                    "P00786": "P00777",
+                    "P00789": "P00777",
+                    "P00792": "P00777",
+                    "P00801": "P00795",
+                    "P00804": "P00795",
+                    "P00807": "P00795",
+                    "P00810": "P00795",
+                    "P00819": "P00813",
+                    "P00822": "P00813",
+                    "P00825": "P00813",
+                    "P00828": "P00813"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00762",
+                    "P00780",
+                    "P00798",
+                    "P00816"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00763",
+                    "P00764",
+                    "P00781",
+                    "P00782",
+                    "P00799",
+                    "P00800",
+                    "P00817",
+                    "P00818"
+                  ],
+                  "seats": {
+                    "P00765": "P00762",
+                    "P00768": "P00762",
+                    "P00771": "P00762",
+                    "P00774": "P00762",
+                    "P00783": "P00780",
+                    "P00786": "P00780",
+                    "P00789": "P00780",
+                    "P00792": "P00780",
+                    "P00801": "P00798",
+                    "P00804": "P00798",
+                    "P00807": "P00798",
+                    "P00810": "P00798",
+                    "P00819": "P00816",
+                    "P00822": "P00816",
+                    "P00825": "P00816",
+                    "P00828": "P00816"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -10260.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.300090949982405e-09,
+              "module": "SubAsm_07_Splice_Bolts_J03",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00831",
+                    "P00849",
+                    "P00867",
+                    "P00885"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00832",
+                    "P00833",
+                    "P00850",
+                    "P00851",
+                    "P00868",
+                    "P00869",
+                    "P00886",
+                    "P00887"
+                  ],
+                  "seats": {
+                    "P00837": "P00831",
+                    "P00840": "P00831",
+                    "P00843": "P00831",
+                    "P00846": "P00831",
+                    "P00855": "P00849",
+                    "P00858": "P00849",
+                    "P00861": "P00849",
+                    "P00864": "P00849",
+                    "P00873": "P00867",
+                    "P00876": "P00867",
+                    "P00879": "P00867",
+                    "P00882": "P00867",
+                    "P00891": "P00885",
+                    "P00894": "P00885",
+                    "P00897": "P00885",
+                    "P00900": "P00885"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00834",
+                    "P00852",
+                    "P00870",
+                    "P00888"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00835",
+                    "P00836",
+                    "P00853",
+                    "P00854",
+                    "P00871",
+                    "P00872",
+                    "P00889",
+                    "P00890"
+                  ],
+                  "seats": {
+                    "P00837": "P00834",
+                    "P00840": "P00834",
+                    "P00843": "P00834",
+                    "P00846": "P00834",
+                    "P00855": "P00852",
+                    "P00858": "P00852",
+                    "P00861": "P00852",
+                    "P00864": "P00852",
+                    "P00873": "P00870",
+                    "P00876": "P00870",
+                    "P00879": "P00870",
+                    "P00882": "P00870",
+                    "P00891": "P00888",
+                    "P00894": "P00888",
+                    "P00897": "P00888",
+                    "P00900": "P00888"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -8550.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 1.1368683772161603e-13,
+              "module": "SubAsm_07_Splice_Bolts_J04",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00903",
+                    "P00921",
+                    "P00939",
+                    "P00957"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00904",
+                    "P00905",
+                    "P00922",
+                    "P00923",
+                    "P00940",
+                    "P00941",
+                    "P00958",
+                    "P00959"
+                  ],
+                  "seats": {
+                    "P00909": "P00903",
+                    "P00912": "P00903",
+                    "P00915": "P00903",
+                    "P00918": "P00903",
+                    "P00927": "P00921",
+                    "P00930": "P00921",
+                    "P00933": "P00921",
+                    "P00936": "P00921",
+                    "P00945": "P00939",
+                    "P00948": "P00939",
+                    "P00951": "P00939",
+                    "P00954": "P00939",
+                    "P00963": "P00957",
+                    "P00966": "P00957",
+                    "P00969": "P00957",
+                    "P00972": "P00957"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00906",
+                    "P00924",
+                    "P00942",
+                    "P00960"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00907",
+                    "P00908",
+                    "P00925",
+                    "P00926",
+                    "P00943",
+                    "P00944",
+                    "P00961",
+                    "P00962"
+                  ],
+                  "seats": {
+                    "P00909": "P00906",
+                    "P00912": "P00906",
+                    "P00915": "P00906",
+                    "P00918": "P00906",
+                    "P00927": "P00924",
+                    "P00930": "P00924",
+                    "P00933": "P00924",
+                    "P00936": "P00924",
+                    "P00945": "P00942",
+                    "P00948": "P00942",
+                    "P00951": "P00942",
+                    "P00954": "P00942",
+                    "P00963": "P00960",
+                    "P00966": "P00960",
+                    "P00969": "P00960",
+                    "P00972": "P00960"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 425.60975609756133
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 3.828972694464028e-09,
+              "module": "SubAsm_07_Splice_Bolts_J05",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00975",
+                    "P00993",
+                    "P01011",
+                    "P01029"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00976",
+                    "P00977",
+                    "P00994",
+                    "P00995",
+                    "P01012",
+                    "P01013",
+                    "P01030",
+                    "P01031"
+                  ],
+                  "seats": {
+                    "P00981": "P00975",
+                    "P00984": "P00975",
+                    "P00987": "P00975",
+                    "P00990": "P00975",
+                    "P00999": "P00993",
+                    "P01002": "P00993",
+                    "P01005": "P00993",
+                    "P01008": "P00993",
+                    "P01017": "P01011",
+                    "P01020": "P01011",
+                    "P01023": "P01011",
+                    "P01026": "P01011",
+                    "P01035": "P01029",
+                    "P01038": "P01029",
+                    "P01041": "P01029",
+                    "P01044": "P01029"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00978",
+                    "P00996",
+                    "P01014",
+                    "P01032"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg4",
+                  "ribs": [
+                    "P00979",
+                    "P00980",
+                    "P00997",
+                    "P00998",
+                    "P01015",
+                    "P01016",
+                    "P01033",
+                    "P01034"
+                  ],
+                  "seats": {
+                    "P00981": "P00978",
+                    "P00984": "P00978",
+                    "P00987": "P00978",
+                    "P00990": "P00978",
+                    "P00999": "P00996",
+                    "P01002": "P00996",
+                    "P01005": "P00996",
+                    "P01008": "P00996",
+                    "P01017": "P01014",
+                    "P01020": "P01014",
+                    "P01023": "P01014",
+                    "P01026": "P01014",
+                    "P01035": "P01032",
+                    "P01038": "P01032",
+                    "P01041": "P01032",
+                    "P01044": "P01032"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 9650.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.123648977838457e-09,
+              "module": "SubAsm_07_Splice_Bolts_J06",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01047",
+                    "P01065",
+                    "P01083",
+                    "P01101"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg4",
+                  "ribs": [
+                    "P01048",
+                    "P01049",
+                    "P01066",
+                    "P01067",
+                    "P01084",
+                    "P01085",
+                    "P01102",
+                    "P01103"
+                  ],
+                  "seats": {
+                    "P01053": "P01047",
+                    "P01056": "P01047",
+                    "P01059": "P01047",
+                    "P01062": "P01047",
+                    "P01071": "P01065",
+                    "P01074": "P01065",
+                    "P01077": "P01065",
+                    "P01080": "P01065",
+                    "P01089": "P01083",
+                    "P01092": "P01083",
+                    "P01095": "P01083",
+                    "P01098": "P01083",
+                    "P01107": "P01101",
+                    "P01110": "P01101",
+                    "P01113": "P01101",
+                    "P01116": "P01101"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01050",
+                    "P01068",
+                    "P01086",
+                    "P01104"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P01051",
+                    "P01052",
+                    "P01069",
+                    "P01070",
+                    "P01087",
+                    "P01088",
+                    "P01105",
+                    "P01106"
+                  ],
+                  "seats": {
+                    "P01053": "P01050",
+                    "P01056": "P01050",
+                    "P01059": "P01050",
+                    "P01062": "P01050",
+                    "P01071": "P01068",
+                    "P01074": "P01068",
+                    "P01077": "P01068",
+                    "P01080": "P01068",
+                    "P01089": "P01086",
+                    "P01092": "P01086",
+                    "P01095": "P01086",
+                    "P01098": "P01086",
+                    "P01107": "P01104",
+                    "P01110": "P01104",
+                    "P01113": "P01104",
+                    "P01116": "P01104"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 11360.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 2.106389729306102e-09,
+              "module": "SubAsm_07_Splice_Bolts_J07",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01119",
+                    "P01137",
+                    "P01155",
+                    "P01173"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P01120",
+                    "P01121",
+                    "P01138",
+                    "P01139",
+                    "P01156",
+                    "P01157",
+                    "P01174",
+                    "P01175"
+                  ],
+                  "seats": {
+                    "P01125": "P01119",
+                    "P01128": "P01119",
+                    "P01131": "P01119",
+                    "P01134": "P01119",
+                    "P01143": "P01137",
+                    "P01146": "P01137",
+                    "P01149": "P01137",
+                    "P01152": "P01137",
+                    "P01161": "P01155",
+                    "P01164": "P01155",
+                    "P01167": "P01155",
+                    "P01170": "P01155",
+                    "P01179": "P01173",
+                    "P01182": "P01173",
+                    "P01185": "P01173",
+                    "P01188": "P01173"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {
+                    "P01123": "P02917",
+                    "P01124": "P02917",
+                    "P01141": "P02920",
+                    "P01142": "P02920",
+                    "P01159": "P02939",
+                    "P01160": "P02939",
+                    "P01177": "P02942",
+                    "P01178": "P02942"
+                  },
+                  "flanges": [
+                    "P01122",
+                    "P01140",
+                    "P01158",
+                    "P01176"
+                  ],
+                  "owner": "SubAsm_05_EndTower_Right",
+                  "ribs": [],
+                  "seats": {
+                    "P01125": "P01122",
+                    "P01128": "P01122",
+                    "P01131": "P01122",
+                    "P01134": "P01122",
+                    "P01143": "P01140",
+                    "P01146": "P01140",
+                    "P01149": "P01140",
+                    "P01152": "P01140",
+                    "P01161": "P01158",
+                    "P01164": "P01158",
+                    "P01167": "P01158",
+                    "P01170": "P01158",
+                    "P01179": "P01176",
+                    "P01182": "P01176",
+                    "P01185": "P01176",
+                    "P01188": "P01176"
+                  },
+                  "tool_clearance_mm": null
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 18650.0
+            }
+          ],
+          "scene": [
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.616595106199384e-09,
+              "module": "SubAsm_07_Splice_Bolts_J01",
+              "sides": [
+                {
+                  "diaphragms": {
+                    "P00688": "P02599",
+                    "P00689": "P02599",
+                    "P00706": "P02602",
+                    "P00707": "P02602",
+                    "P00724": "P02618",
+                    "P00725": "P02618",
+                    "P00742": "P02621",
+                    "P00743": "P02621"
+                  },
+                  "flanges": [
+                    "P00687",
+                    "P00705",
+                    "P00723",
+                    "P00741"
+                  ],
+                  "owner": "SubAsm_04_EndTower_Left",
+                  "ribs": [],
+                  "seats": {
+                    "P00693": "P00687",
+                    "P00696": "P00687",
+                    "P00699": "P00687",
+                    "P00702": "P00687",
+                    "P00711": "P00705",
+                    "P00714": "P00705",
+                    "P00717": "P00705",
+                    "P00720": "P00705",
+                    "P00729": "P00723",
+                    "P00732": "P00723",
+                    "P00735": "P00723",
+                    "P00738": "P00723",
+                    "P00747": "P00741",
+                    "P00750": "P00741",
+                    "P00753": "P00741",
+                    "P00756": "P00741"
+                  },
+                  "tool_clearance_mm": null
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00690",
+                    "P00708",
+                    "P00726",
+                    "P00744"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00691",
+                    "P00692",
+                    "P00709",
+                    "P00710",
+                    "P00727",
+                    "P00728",
+                    "P00745",
+                    "P00746"
+                  ],
+                  "seats": {
+                    "P00693": "P00690",
+                    "P00696": "P00690",
+                    "P00699": "P00690",
+                    "P00702": "P00690",
+                    "P00711": "P00708",
+                    "P00714": "P00708",
+                    "P00717": "P00708",
+                    "P00720": "P00708",
+                    "P00729": "P00726",
+                    "P00732": "P00726",
+                    "P00735": "P00726",
+                    "P00738": "P00726",
+                    "P00747": "P00744",
+                    "P00750": "P00744",
+                    "P00753": "P00744",
+                    "P00756": "P00744"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -17550.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.611138137988746e-09,
+              "module": "SubAsm_07_Splice_Bolts_J02",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00759",
+                    "P00777",
+                    "P00795",
+                    "P00813"
+                  ],
+                  "owner": "SubAsm_02_Ramp_Left",
+                  "ribs": [
+                    "P00760",
+                    "P00761",
+                    "P00778",
+                    "P00779",
+                    "P00796",
+                    "P00797",
+                    "P00814",
+                    "P00815"
+                  ],
+                  "seats": {
+                    "P00765": "P00759",
+                    "P00768": "P00759",
+                    "P00771": "P00759",
+                    "P00774": "P00759",
+                    "P00783": "P00777",
+                    "P00786": "P00777",
+                    "P00789": "P00777",
+                    "P00792": "P00777",
+                    "P00801": "P00795",
+                    "P00804": "P00795",
+                    "P00807": "P00795",
+                    "P00810": "P00795",
+                    "P00819": "P00813",
+                    "P00822": "P00813",
+                    "P00825": "P00813",
+                    "P00828": "P00813"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00762",
+                    "P00780",
+                    "P00798",
+                    "P00816"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00763",
+                    "P00764",
+                    "P00781",
+                    "P00782",
+                    "P00799",
+                    "P00800",
+                    "P00817",
+                    "P00818"
+                  ],
+                  "seats": {
+                    "P00765": "P00762",
+                    "P00768": "P00762",
+                    "P00771": "P00762",
+                    "P00774": "P00762",
+                    "P00783": "P00780",
+                    "P00786": "P00780",
+                    "P00789": "P00780",
+                    "P00792": "P00780",
+                    "P00801": "P00798",
+                    "P00804": "P00798",
+                    "P00807": "P00798",
+                    "P00810": "P00798",
+                    "P00819": "P00816",
+                    "P00822": "P00816",
+                    "P00825": "P00816",
+                    "P00828": "P00816"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -10260.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.300090949982405e-09,
+              "module": "SubAsm_07_Splice_Bolts_J03",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00831",
+                    "P00849",
+                    "P00867",
+                    "P00885"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg1",
+                  "ribs": [
+                    "P00832",
+                    "P00833",
+                    "P00850",
+                    "P00851",
+                    "P00868",
+                    "P00869",
+                    "P00886",
+                    "P00887"
+                  ],
+                  "seats": {
+                    "P00837": "P00831",
+                    "P00840": "P00831",
+                    "P00843": "P00831",
+                    "P00846": "P00831",
+                    "P00855": "P00849",
+                    "P00858": "P00849",
+                    "P00861": "P00849",
+                    "P00864": "P00849",
+                    "P00873": "P00867",
+                    "P00876": "P00867",
+                    "P00879": "P00867",
+                    "P00882": "P00867",
+                    "P00891": "P00885",
+                    "P00894": "P00885",
+                    "P00897": "P00885",
+                    "P00900": "P00885"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00834",
+                    "P00852",
+                    "P00870",
+                    "P00888"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00835",
+                    "P00836",
+                    "P00853",
+                    "P00854",
+                    "P00871",
+                    "P00872",
+                    "P00889",
+                    "P00890"
+                  ],
+                  "seats": {
+                    "P00837": "P00834",
+                    "P00840": "P00834",
+                    "P00843": "P00834",
+                    "P00846": "P00834",
+                    "P00855": "P00852",
+                    "P00858": "P00852",
+                    "P00861": "P00852",
+                    "P00864": "P00852",
+                    "P00873": "P00870",
+                    "P00876": "P00870",
+                    "P00879": "P00870",
+                    "P00882": "P00870",
+                    "P00891": "P00888",
+                    "P00894": "P00888",
+                    "P00897": "P00888",
+                    "P00900": "P00888"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": -8550.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 1.1368683772161603e-13,
+              "module": "SubAsm_07_Splice_Bolts_J04",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00903",
+                    "P00921",
+                    "P00939",
+                    "P00957"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg2",
+                  "ribs": [
+                    "P00904",
+                    "P00905",
+                    "P00922",
+                    "P00923",
+                    "P00940",
+                    "P00941",
+                    "P00958",
+                    "P00959"
+                  ],
+                  "seats": {
+                    "P00909": "P00903",
+                    "P00912": "P00903",
+                    "P00915": "P00903",
+                    "P00918": "P00903",
+                    "P00927": "P00921",
+                    "P00930": "P00921",
+                    "P00933": "P00921",
+                    "P00936": "P00921",
+                    "P00945": "P00939",
+                    "P00948": "P00939",
+                    "P00951": "P00939",
+                    "P00954": "P00939",
+                    "P00963": "P00957",
+                    "P00966": "P00957",
+                    "P00969": "P00957",
+                    "P00972": "P00957"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00906",
+                    "P00924",
+                    "P00942",
+                    "P00960"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00907",
+                    "P00908",
+                    "P00925",
+                    "P00926",
+                    "P00943",
+                    "P00944",
+                    "P00961",
+                    "P00962"
+                  ],
+                  "seats": {
+                    "P00909": "P00906",
+                    "P00912": "P00906",
+                    "P00915": "P00906",
+                    "P00918": "P00906",
+                    "P00927": "P00924",
+                    "P00930": "P00924",
+                    "P00933": "P00924",
+                    "P00936": "P00924",
+                    "P00945": "P00942",
+                    "P00948": "P00942",
+                    "P00951": "P00942",
+                    "P00954": "P00942",
+                    "P00963": "P00960",
+                    "P00966": "P00960",
+                    "P00969": "P00960",
+                    "P00972": "P00960"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 425.60975609756133
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 3.828972694464028e-09,
+              "module": "SubAsm_07_Splice_Bolts_J05",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00975",
+                    "P00993",
+                    "P01011",
+                    "P01029"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg3",
+                  "ribs": [
+                    "P00976",
+                    "P00977",
+                    "P00994",
+                    "P00995",
+                    "P01012",
+                    "P01013",
+                    "P01030",
+                    "P01031"
+                  ],
+                  "seats": {
+                    "P00981": "P00975",
+                    "P00984": "P00975",
+                    "P00987": "P00975",
+                    "P00990": "P00975",
+                    "P00999": "P00993",
+                    "P01002": "P00993",
+                    "P01005": "P00993",
+                    "P01008": "P00993",
+                    "P01017": "P01011",
+                    "P01020": "P01011",
+                    "P01023": "P01011",
+                    "P01026": "P01011",
+                    "P01035": "P01029",
+                    "P01038": "P01029",
+                    "P01041": "P01029",
+                    "P01044": "P01029"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P00978",
+                    "P00996",
+                    "P01014",
+                    "P01032"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg4",
+                  "ribs": [
+                    "P00979",
+                    "P00980",
+                    "P00997",
+                    "P00998",
+                    "P01015",
+                    "P01016",
+                    "P01033",
+                    "P01034"
+                  ],
+                  "seats": {
+                    "P00981": "P00978",
+                    "P00984": "P00978",
+                    "P00987": "P00978",
+                    "P00990": "P00978",
+                    "P00999": "P00996",
+                    "P01002": "P00996",
+                    "P01005": "P00996",
+                    "P01008": "P00996",
+                    "P01017": "P01014",
+                    "P01020": "P01014",
+                    "P01023": "P01014",
+                    "P01026": "P01014",
+                    "P01035": "P01032",
+                    "P01038": "P01032",
+                    "P01041": "P01032",
+                    "P01044": "P01032"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 9650.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 4.123648977838457e-09,
+              "module": "SubAsm_07_Splice_Bolts_J06",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01047",
+                    "P01065",
+                    "P01083",
+                    "P01101"
+                  ],
+                  "owner": "SubAsm_01_MainSpan_Seg4",
+                  "ribs": [
+                    "P01048",
+                    "P01049",
+                    "P01066",
+                    "P01067",
+                    "P01084",
+                    "P01085",
+                    "P01102",
+                    "P01103"
+                  ],
+                  "seats": {
+                    "P01053": "P01047",
+                    "P01056": "P01047",
+                    "P01059": "P01047",
+                    "P01062": "P01047",
+                    "P01071": "P01065",
+                    "P01074": "P01065",
+                    "P01077": "P01065",
+                    "P01080": "P01065",
+                    "P01089": "P01083",
+                    "P01092": "P01083",
+                    "P01095": "P01083",
+                    "P01098": "P01083",
+                    "P01107": "P01101",
+                    "P01110": "P01101",
+                    "P01113": "P01101",
+                    "P01116": "P01101"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01050",
+                    "P01068",
+                    "P01086",
+                    "P01104"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P01051",
+                    "P01052",
+                    "P01069",
+                    "P01070",
+                    "P01087",
+                    "P01088",
+                    "P01105",
+                    "P01106"
+                  ],
+                  "seats": {
+                    "P01053": "P01050",
+                    "P01056": "P01050",
+                    "P01059": "P01050",
+                    "P01062": "P01050",
+                    "P01071": "P01068",
+                    "P01074": "P01068",
+                    "P01077": "P01068",
+                    "P01080": "P01068",
+                    "P01089": "P01086",
+                    "P01092": "P01086",
+                    "P01095": "P01086",
+                    "P01098": "P01086",
+                    "P01107": "P01104",
+                    "P01110": "P01104",
+                    "P01113": "P01104",
+                    "P01116": "P01104"
+                  },
+                  "tool_clearance_mm": 50.0
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 11360.0
+            },
+            {
+              "engineering_release": false,
+              "max_bore_offset_mm": 0.0,
+              "max_seat_error_mm": 2.106389729306102e-09,
+              "module": "SubAsm_07_Splice_Bolts_J07",
+              "sides": [
+                {
+                  "diaphragms": {},
+                  "flanges": [
+                    "P01119",
+                    "P01137",
+                    "P01155",
+                    "P01173"
+                  ],
+                  "owner": "SubAsm_03_Ramp_Right",
+                  "ribs": [
+                    "P01120",
+                    "P01121",
+                    "P01138",
+                    "P01139",
+                    "P01156",
+                    "P01157",
+                    "P01174",
+                    "P01175"
+                  ],
+                  "seats": {
+                    "P01125": "P01119",
+                    "P01128": "P01119",
+                    "P01131": "P01119",
+                    "P01134": "P01119",
+                    "P01143": "P01137",
+                    "P01146": "P01137",
+                    "P01149": "P01137",
+                    "P01152": "P01137",
+                    "P01161": "P01155",
+                    "P01164": "P01155",
+                    "P01167": "P01155",
+                    "P01170": "P01155",
+                    "P01179": "P01173",
+                    "P01182": "P01173",
+                    "P01185": "P01173",
+                    "P01188": "P01173"
+                  },
+                  "tool_clearance_mm": 50.0
+                },
+                {
+                  "diaphragms": {
+                    "P01123": "P02917",
+                    "P01124": "P02917",
+                    "P01141": "P02920",
+                    "P01142": "P02920",
+                    "P01159": "P02939",
+                    "P01160": "P02939",
+                    "P01177": "P02942",
+                    "P01178": "P02942"
+                  },
+                  "flanges": [
+                    "P01122",
+                    "P01140",
+                    "P01158",
+                    "P01176"
+                  ],
+                  "owner": "SubAsm_05_EndTower_Right",
+                  "ribs": [],
+                  "seats": {
+                    "P01125": "P01122",
+                    "P01128": "P01122",
+                    "P01131": "P01122",
+                    "P01134": "P01122",
+                    "P01143": "P01140",
+                    "P01146": "P01140",
+                    "P01149": "P01140",
+                    "P01152": "P01140",
+                    "P01161": "P01158",
+                    "P01164": "P01158",
+                    "P01167": "P01158",
+                    "P01170": "P01158",
+                    "P01179": "P01176",
+                    "P01182": "P01176",
+                    "P01185": "P01176",
+                    "P01188": "P01176"
+                  },
+                  "tool_clearance_mm": null
+                }
+              ],
+              "stacks": 16,
+              "x_mm": 18650.0
+            }
+          ]
+        },
+        "stock": {
+          "basis": "local cap integration with nested coaxial bore unions",
+          "drilled_kg": 30.053098616222435,
+          "engineering_release": false,
+          "integrated_net_kg": 17925.364870556612,
+          "max_volume_difference_mm3": 5.3775322157889605e-05
+        },
+        "sw_kg": 17925.364870554695,
+        "transport": {
+          "basis": "manifest geometry, compare reopened pose and body drift",
+          "coaxial_fasteners": 112,
+          "engineering_release": false,
+          "maximum_member_length_mm": 9224.390244,
+          "nominal_radial_clearance_mm": 1.0,
+          "segment_extents_mm": [
+            10500.0,
+            8975.609756097561,
+            9224.390243902439,
+            10500.0
+          ],
+          "stations": [
+            {
+              "removable_shanks": [
+                "P00837",
+                "P00840",
+                "P00843",
+                "P00846",
+                "P00855",
+                "P00858",
+                "P00861",
+                "P00864",
+                "P00873",
+                "P00876",
+                "P00879",
+                "P00882",
+                "P00891",
+                "P00894",
+                "P00897",
+                "P00900"
+              ],
+              "x_mm": -8550.0
+            },
+            {
+              "removable_shanks": [
+                "P00909",
+                "P00912",
+                "P00915",
+                "P00918",
+                "P00927",
+                "P00930",
+                "P00933",
+                "P00936",
+                "P00945",
+                "P00948",
+                "P00951",
+                "P00954",
+                "P00963",
+                "P00966",
+                "P00969",
+                "P00972"
+              ],
+              "x_mm": 425.60975609756133
+            },
+            {
+              "removable_shanks": [
+                "P00981",
+                "P00984",
+                "P00987",
+                "P00990",
+                "P00999",
+                "P01002",
+                "P01005",
+                "P01008",
+                "P01017",
+                "P01020",
+                "P01023",
+                "P01026",
+                "P01035",
+                "P01038",
+                "P01041",
+                "P01044"
+              ],
+              "x_mm": 9650.0
+            }
+          ]
+        },
+        "vehicle": "M1_L3_FISHBELLY_35_4M",
+        "vehicle_part_files": 432,
+        "vehicle_subassemblies": 19,
+        "vehicle_vs_bridge_interference_mm3": 0.0
+      },
+      "step": {
+        "bytes": 17739544,
+        "engineering_release": false,
+        "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\M1_L3_FISHBELLY_35_4M.STEP",
+        "sha256": "3a094fab03fa2737e9b7c434eb262030c75632f1dd4eeb399c706dd500e8ec44",
+        "structure": {
+          "engineering_release": false,
+          "links": 3253,
+          "matched_parent_child_multiplicities": true,
+          "products": 452,
+          "solids": 432,
+          "subassemblies": 19,
+          "vehicle_occurrences": 3234
+        }
+      },
+      "tube_faces": {
+        "contacts": 1688,
+        "engineering_release": false,
+        "fe_distinct": 938,
+        "line_or_point_pairs": 36,
+        "max_axis_error_deg": 4.910619111342385e-08,
+        "min_branch_deg": 31.94997144633317,
+        "min_primary_contact_mm2": 443.9999999999998,
+        "patches": {
+          "branch": 1088,
+          "butt": 48,
+          "side": 516
+        },
+        "sha256": "9e066ec3cb0deb94c62f09e7c3f77300033848a0cfd000427569367333a70774",
+        "tested": 2616,
+        "tubes": 792
+      },
+      "vehicle": "M1_L3_FISHBELLY_35_4M",
+      "view_count": 13,
+      "views": {
+        "01_pure_iso": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_01_pure_iso.bmp",
+          "sha256": "5d74f8f830b5e867688caac0669fa9b3769d29e7f77983b4cdfa1328f4b3ac6c"
+        },
+        "02_pure_front": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_02_pure_front.bmp",
+          "sha256": "0839c9518d7ebda959dd3069e27fcdb85b4cc504567e06a896dbb5fb4741b3cf"
+        },
+        "03_bridge_iso": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_03_bridge_iso.bmp",
+          "sha256": "a5b74ed2136f1e3b3d91c3f115051077654b7b2520c165b2d9ad9e096e0f0678"
+        },
+        "04_bridge_front": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_04_bridge_front.bmp",
+          "sha256": "6f8e4a712a24a0c001e7b76ec53b1130b2c1ee40642b823807a0b0d838dab52b"
+        },
+        "05_closeup_chord_elbow_flange": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.bmp",
+          "sha256": "78119d897e136c9a333bfaf04a131182bf8cacce6fe16b8d7fb588a0c360a17a"
+        },
+        "06_closeup_ramp_tower_doorway": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.bmp",
+          "sha256": "67341a9adbc11eb52695c795bf5a6a585a30885486557269d08b9fb7d35438c5"
+        },
+        "07_closeup_web_miter_node": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.bmp",
+          "sha256": "2b5c3e72f29426832e84c6a43f392e9e3289ca99d9aff3bfd4028b688f0b1fcd"
+        },
+        "08_closeup_bottom_bracing_seat": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.bmp",
+          "sha256": "ce307ad36eb43aebd829755a6d43464d7dbef02aeb483e3da57d2137cfbe5c6f"
+        },
+        "09_closeup_portal_bogie": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.bmp",
+          "sha256": "ee6ebfb1f08a1a5ac64d8b5b323a13fb484941913c923340ac46aa94253dec85"
+        },
+        "10_closeup_tower_ladder_hatch": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.bmp",
+          "sha256": "bd81274487b4dacc09fdeda034e051387cd58adc34e8626beae635ad4a4963a7"
+        },
+        "11_closeup_v4_safety_truck": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_11_closeup_v4_safety_truck.bmp",
+          "sha256": "57908e1928264c46bfe7997274c3b83391ead9c07bd09f2c233206d7c08aeeca"
+        },
+        "12_closeup_v4_rail_end_buffer": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_12_closeup_v4_rail_end_buffer.bmp",
+          "sha256": "93d72c739973edab71808c0f7602062f6f684a8b557f8fa356b38ed129215a24"
+        },
+        "13_closeup_v4_parapet_barrier": {
+          "bmp": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\v4prod\\M1_L3_FISHBELLY_35_4M_2b6853d1a8ad\\screenshots\\M1_L3_FISHBELLY_35_4M_13_closeup_v4_parapet_barrier.bmp",
+          "sha256": "128760d78901044863450a57618f1dab80a2975a0d439f3fa233de4420993811"
+        }
+      }
+    }
+  },
+  "wlb_pending": 0
+}

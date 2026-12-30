@@ -207,6 +207,15 @@ def _pair_volume(pa, pb, depth):
     overlap = _aabb_overlap(pa, pb)
     if np.any(overlap <= EPS):
         return 0.0
+    # Concave profiles cannot be treated as a convex box around the rail.
+    # None of the mounting holes projects into the running interface.
+    for plate,track in ((pa,pb),(pb,pa)):
+        if plate.get("kind") in ("anti_derail_hook","wind_lock_clamp") and \
+                track.get("group","").startswith("10_") and track["shape"][0]=="block":
+            from ..mfg.safety_modules import _boxes
+            lo,hi=_aabb_bounds(track)
+            return float(sum(np.prod(np.maximum(0.,np.minimum(b,hi)-np.maximum(a,lo)))
+                             for a,b in _boxes(plate,_aabb_bounds(plate))))
     # Account for the explicit cylindrical voids carried by the shop rows.
     # This is required for insulated deck bearings and keeps a sleeve seated
     # in its bored hole from being reported as a solid intersection.
@@ -236,7 +245,7 @@ def _pair_volume(pa, pb, depth):
                 ends = sorted([ro[0]@normal,(ro[0]+ro[2]*axis)@normal])
                 if ends[0]-ext >= max(vertices@normal)-EPS or ends[1]+ext <= min(vertices@normal)+EPS:
                     return 0.
-            for axis_id,key in enumerate(("bores","vertical_bores")):
+            for axis_id,key in enumerate(("bores","vertical_bores","longitudinal_bores")):
                 for bore in pipe.get(key,()):
                     centre=np.asarray(bore[:3],float)
                     bdir=np.eye(3)[axis_id]
@@ -269,6 +278,10 @@ def check(parts, bridge=None, obstacles=(), eps=EPS):
     refs = list(obstacles or ()) + list(_bridge_parts(bridge) if bridge else ())
     if not refs:
         refs = [p for p in rows if p.get("group","").startswith("11")]
+    tracks = [p for p in rows if p.get("group","").startswith("10_")]
+    if tracks and any(p.get("rail_fixed") for p in rows):
+        from ..mfg.bridge_reference import rail_blocks
+        refs.extend(rail_blocks(tracks))
     candidates = [rows[i] for i in active]+refs
     for i,j in _candidate_pairs(candidates,list(range(len(candidates))),eps):
         if i>=len(active):
@@ -297,7 +310,7 @@ def _bridge_parts(bridge):
     return getattr(bridge, "parts", ())
 
 
-def f06_proof():
+def f06_proof(*, include_native=True):
     """Audit the actual fabricated F06 vehicle before and after the tower fix."""
     from .graph_dsl import level3_fleet, fabricate, cad
     import json
@@ -307,9 +320,13 @@ def f06_proof():
     _,after_manifest=fabricate(spec)
     before=check(before_manifest['parts'])
     after=check(after_manifest['parts'])
-    cad_folder,_,_=cad(spec,False)
-    l3=json.loads((cad_folder/'occt.json').read_bytes())
-    links=json.loads((cad_folder/'contacts.json').read_bytes())
+    native=None
+    if include_native:
+        cad_folder,_,_=cad(spec,False)
+        l3=json.loads((cad_folder/'occt.json').read_bytes())
+        links=json.loads((cad_folder/'contacts.json').read_bytes())
+        native=dict(internal_mm3=l3['internal_mm3'],bridge_mm3=l3['bridge_mm3'],
+                    components=len(links['sizes']),solids=l3['solids'])
     def conflict_rows(report):
         return [x for x in report['clashes']
                 if 'ring tie' in (x['first_kind'],x['second_kind']) and
@@ -334,8 +351,7 @@ def f06_proof():
                 parts_before=len(before_manifest['parts']),
                 parts_after=len(after_manifest['parts']),
                 source_rows=[x['volume_mm3'] for x in before_rows],
-                l3=dict(internal_mm3=l3['internal_mm3'],bridge_mm3=l3['bridge_mm3'],
-                        components=len(links['sizes']),solids=l3['solids']),
+                l3=native,
                 engineering_release=False)
 
 

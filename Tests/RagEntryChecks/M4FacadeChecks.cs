@@ -36,6 +36,277 @@ internal static class M4FacadeChecks
         finally { M4FacadeBridgeService.TestTransport.Value = previous; }
     }
 
+    internal static async Task RunStage29Async()
+    {
+        var fixture = new M4OfflineFacade(Path.Combine(AppPaths.TempDirectory, "v4-" + Guid.NewGuid().ToString("N")[..8]));
+        var previous = M4FacadeBridgeService.TestTransport.Value;
+        try
+        {
+            M4FacadeBridgeService.TestTransport.Value = fixture.Send;
+            await CheckNormsAsync(fixture);
+            await CheckProductionAsync(fixture);
+            Check(fixture.Calls.All(c => c.Command is "adjudicate-norms" or "parse-dxf" or "design-universal" or "export-delivery"),
+                "Stage 29 unexpected command");
+        }
+        finally { M4FacadeBridgeService.TestTransport.Value = previous; }
+    }
+
+    private static async Task CheckNormsAsync(M4OfflineFacade fixture)
+    {
+        var service = new M4FacadeBridgeService();
+        var request = new M4NormAdjudicationRequest(35.4, 3) { Query = "护栏高度 防脱轨 静载" };
+        var normal = await service.AdjudicateNormsAsync(request);
+        var sent = fixture.Calls.Single();
+        Check(sent.Command == "adjudicate-norms" && sent.Request.EnumerateObject().Select(p => p.Name).ToHashSet().SetEquals(
+            ["span_m", "rail_count", "work_wind_m_s", "park_wind_m_s", "corrosion_env", "headroom_mm",
+             "owner_overrides", "query", "engineering_release"]) &&
+             !sent.Request.GetProperty("engineering_release").GetBoolean() &&
+             sent.Request.GetProperty("query").GetString() == request.Query, "Stage 29 snake_case request");
+        Check(normal is { Schema: "V4-NORM-CONTRACT-1", Status: "PASS", EngineeringRelease: false, StandardPacks.Length: 18,
+                Conflicts.Length: 0, Waivers.Length: 0, ContractSha256.Length: 64 } &&
+            normal.StandardPacks.Take(9).Sum(p => p.RuleCount) == 54 &&
+            normal.StandardPacks.Skip(9).Sum(p => p.RuleCount) == 28 &&
+            normal.StandardPacks.Count(p => p.Status == "TRANSITION_SUPERSEDED_2027_01_01") == 3 &&
+            normal.StandardPacks.Any(p => p.PackId == "GB_T_DRAWING_SPEC" && p.Status == "BASELINE_COMPOSITE") &&
+            normal.StandardPacks.Any(p => p.PackId == "V4_FASTENERS_GB_T_1231_3632_3098" && p.Code.Contains("1231—2024")) &&
+            normal.ProvenanceTiers["VERIFIED_FROM_LOCAL_PDF"] == 9 && normal.ProvenanceTiers["VERIFIED_PUBLIC_CATALOG"] == 9 &&
+            normal.GoverningLimits["headroom_max_mm"].GoverningValue == 2200 &&
+            normal.ClauseTraceability.Any(t => t.RuleId == "JT1430-05") &&
+            normal.RagHits.Any(h => h.RuleId == "JT1430-06" && h.Score > 0 && h.Snippet.Contains("静载")) &&
+            normal.Raw.GetProperty("contract_sha256").GetString() == normal.ContractSha256, "Stage 29 baseline packs and trace");
+        var stronger = request with
+        {
+            CorrosionEnv = "industrial", WorkWindMS = 14.5, ParkWindMS = 33, HeadroomMm = 2150,
+            OwnerOverrides = new Dictionary<string, double> { ["guard_height_mm"] = 1300, ["static_test_factor"] = 1.6 }
+        };
+        var tightened = await service.AdjudicateNormsAsync(stronger);
+        Check(tightened.Status == "PASS" && tightened.StandardPacks.Length == 18 && tightened.ContractSha256 != normal.ContractSha256 &&
+            tightened.Request is { WorkWindMS: 14.5, ParkWindMS: 33, HeadroomMm: 2150, CorrosionEnv: "industrial" } &&
+            tightened.GoverningLimits["guard_height_mm"] is { GoverningValue.Number: 1300, GoverningTier: "owner_contract", OverriddenClauses.Length: 1 } &&
+            tightened.GoverningLimits["static_load_factor"].GoverningValue == 1.6, "Stage 29 owner tightening");
+        foreach (var (key, floor, requested) in new[] { ("guard_height_mm", 1200d, 1199d), ("static_load_factor", 1.5, 1.49) })
+        {
+            var blocked = await service.AdjudicateNormsAsync(request with
+                { OwnerOverrides = new Dictionary<string, double> { [key] = requested } });
+            Check(blocked.Status == "CONFLICT_BLOCKED" && blocked.Conflicts is [{ Code: "CONFLICT_ILLEGAL_RELAXATION" } conflict] &&
+                conflict.Key == key && conflict.GoverningValue == floor && conflict.RequestedValue == requested &&
+                conflict.GoverningTier == "national_standard" && blocked.GoverningLimits[key].GoverningValue == floor &&
+                !blocked.EngineeringRelease, "Stage 29 illegal relaxation " + key);
+            Check(M4FacadeBridgeService.ReadReceipt<M4NormContractResponse>(blocked.Raw.GetRawText(), 1).Status == "CONFLICT_BLOCKED",
+                "Stage 29 completed negative receipt");
+        }
+        var safety = await service.AdjudicateNormsAsync(request with { OwnerOverrides = new() { ["no_residual_deformation"] = false } });
+        Check(safety.Status == "CONFLICT_BLOCKED" && safety.Conflicts is [{ RequestedValue.Flag: false, GoverningValue.Flag: true }] &&
+            safety.GoverningLimits["no_residual_deformation"].GoverningValue.Flag == true, "Stage 29 required safety flags");
+        var unwaived = await service.AdjudicateNormsAsync(request with { HeadroomMm = 2250 });
+        Check(unwaived.Status == "CONFLICT_BLOCKED" && unwaived.Waivers.Length == 0, "Stage 29 no implicit headroom waiver");
+        var none = await service.AdjudicateNormsAsync(request with { Query = "未收录的关键字" });
+        Check(none.RagHits.Length == 0 && none.Status == "PASS", "Stage 29 no invented search hits");
+        var calls = fixture.Calls.Count;
+        await RefusesAsync<OperationCanceledException>(() => service.AdjudicateNormsAsync(request, new CancellationToken(true)), "cancelled");
+        await RefusesAsync<InvalidDataException>(() => service.AdjudicateNormsAsync(request with { WorkWindMS = double.NaN }), "wind");
+        await RefusesAsync<InvalidDataException>(() => service.AdjudicateNormsAsync(request with { CorrosionEnv = "unknown" }), "environment");
+        await RefusesAsync<InvalidDataException>(() => service.AdjudicateNormsAsync(request with
+            { OwnerOverrides = new() { ["static_test_factor"] = 1.6, ["static_load_factor"] = 1.7 } }), "duplicate aliases");
+        Check(fixture.Calls.Count == calls, "Stage 29 invalid input reached transport");
+
+        void Reject(Action<JsonObject> corrupt, string label, int exit = 0)
+        {
+            var node = JsonNode.Parse(normal.Raw.GetRawText())!.AsObject();
+            corrupt(node);
+            try { M4FacadeBridgeService.ReadReceipt<M4NormContractResponse>(node.ToJsonString(), exit); }
+            catch (Exception ex) when (ex is InvalidDataException or JsonException) { return; }
+            throw new InvalidOperationException("Accepted invalid contract " + label);
+        }
+        Reject(n => n.Remove("engineering_release"), "missing release");
+        Reject(n => n["engineering_release"] = 1, "non-boolean release");
+        Reject(n => n["request"]!["engineering_release"] = "false", "nested release");
+        Reject(n => n["schema"] = "other", "schema");
+        Reject(n => n["request"]!.AsObject().Remove("headroom_mm"), "missing echo field");
+        Reject(n => n["governing_limits"]!["guard_height_mm"]!["governing_value"] = "1200", "untyped value");
+        Reject(n => n["rag_hits"]![0]!["clause_ref"] = "", "unattributed hit");
+        Reject(n => n["standard_packs"]!.AsArray().RemoveAt(0), "17 packs");
+        Reject(n => n["standard_packs"]![0]!["pack_id"] = n["standard_packs"]![1]!["pack_id"]!.ToString(), "duplicate pack");
+        Reject(n => n["standard_packs"]![0]!["layer"] = "v4_incremental", "layer");
+        Reject(n => n["provenance_tiers"]!["VERIFIED_PUBLIC_CATALOG"] = 8, "provenance");
+        Reject(n => n["contract_sha256"] = new string('z', 64), "digest");
+        Reject(n => n["status"] = "CONFLICT_BLOCKED", "status");
+        Reject(n => n["waivers"]!.AsArray().Add("pending"), "silent waiver");
+        Reject(_ => { }, "failed process claiming pass", 1);
+        fixture.EditResponse = (_, n) => n["request"]!["work_wind_m_s"] = 0;
+        await RefusesAsync<InvalidDataException>(() => service.AdjudicateNormsAsync(request), "mismatched receipt");
+        fixture.EditResponse = null;
+        Console.WriteLine("Stage 29.1–2 PASS 18 packs (9+9), tightening, both illegal relaxations, non-release and stale receipt guards");
+    }
+
+
+    private static async Task CheckProductionAsync(M4OfflineFacade fixture)
+    {
+        var opened = new List<string>();
+        var vm = new L4WorkbenchViewModel(opened.Add);
+        await vm.DesignCommand.ExecuteAsync();
+        Check(vm.CanExport && vm.FactoryReadings.All(x => x.Passed is null) &&
+            vm.DeliveryFiles.All(x => !x.OpenCommand.CanExecute(null)), "Stage 29 pending cards " + vm.Status);
+        vm.OwnerOverridesText = """{"guard_height_mm":1300,"static_test_factor":1.6}""";
+        Check(!vm.CanExport, "Stage 29 stale export before adjudication");
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        Check(vm.CanExport && vm.NormReview.Limits.Any(x => x.Key == "guard_height_mm" && x.Value.Contains("1300")),
+            "Stage 29 custom JSON " + vm.Status);
+        vm.GuardHeightMm = "1199";
+        var count = fixture.Calls.Count;
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        Check(fixture.Calls.Count == count && !vm.CanExport && vm.NormContract is null, "Stage 29 duplicate override");
+        vm.OwnerOverridesText = "";
+        vm.GuardHeightMm = "false";
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        Check(fixture.Calls.Count == count && !vm.CanExport, "Stage 29 guard input must be numeric");
+        vm.GuardHeightMm = "1199";
+        vm.OwnerOverridesText = "static_test_factor=1.49";
+        vm.HeadroomMm = "2250";
+        fixture.HistoricalHeadroomWaiver = true;
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        await vm.ExportCommand.ExecuteAsync();
+        Check(vm.NormContract is { Status: "CONFLICT_BLOCKED", Conflicts.Length: 2, Waivers.Length: 1 } &&
+            vm.NormReview.HasConflicts && vm.NormReview.HasWaivers && !vm.CanExport &&
+            !vm.BuildSwDualCommand.CanExecute(null) && !vm.RunSubmodelCommand.CanExecute(null) &&
+            fixture.Calls.Count == count + 1, "Stage 29 conflict takes priority and blocks handoff");
+        vm.GuardHeightMm = "";
+        vm.OwnerOverridesText = "";
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        Check(vm.NormContract?.Status == "WAIVER_REQUIRED" && vm.NormReview.HasWaivers &&
+            !vm.NormReview.HasConflicts && !vm.CanExport, "Stage 29 waiver gate");
+        fixture.HistoricalHeadroomWaiver = false;
+        vm.HeadroomMm = "2180";
+        vm.OwnerOverridesText = "guard_height_mm=1300\nno_residual_deformation=true";
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        await vm.ExportCommand.ExecuteAsync();
+        Check(vm.HasBundle && vm.FactoryChecks is { Schema: "V4-FACTORY-CHECKS-1", EngineeringRelease: false, OverallPass: true,
+                Dynamic125x: { Factor: 1.25, Utilization: 0.7 }, Static15x: { Factor: 1.5, HoldMinutes: 15, NoResidualDeformation: true },
+                BoltGroupGb50017: { BoltSpec: "M20 10.9S", PretensionKn: 155, SpacingOk: true }, WeldGb50661.EffectiveThroatMm: 4.2,
+                HangerInterfaceEnvelope.PulloutSafetyFactor: 2.4 } &&
+            vm.FactoryReadings.Count == 5 && vm.FactoryReadings.All(x => x.Passed == true) &&
+            vm.ManufacturingPack is { Schema: "V4-MFG-PACK-1", EngineeringRelease: false, PackSha256.Length: 64,
+                PlatesFabDxfFiles.Length: 5, FileSha256.Count: 7, SafetyModulesSummary.DriveMotorMounts.Count: 3 } &&
+            vm.SafetyModules.Count == 4 && vm.SafetyModules[2].Clause.Contains("IP65"), "Stage 29 typed delivery " + vm.Status);
+        var export = fixture.Calls.Last().Request.GetProperty("norm_contract");
+        Check(export.GetProperty("request").GetProperty("owner_overrides").GetProperty("guard_height_mm").GetDouble() == 1300 &&
+              export.GetProperty("contract_sha256").GetString() == vm.NormContract?.ContractSha256 &&
+              vm.FactoryChecks?.ContractSha256 == vm.NormContract?.ContractSha256 &&
+              vm.FactoryReadings[1].Metric.Contains("待卸载实测"), "Stage 29 export preserves adjudicated terms and evidence boundary");
+        var links = vm.DeliveryFiles;
+        Check(links.Count == 4 && links.All(l => l.OpenCommand.CanExecute(null)), "Stage 29 file readiness");
+        foreach (var link in links) link.OpenCommand.Execute(null);
+        var pack = vm.ManufacturingPack!;
+        var manufacturing = Path.Combine(vm.BundleFolder, "manufacturing");
+        Check(opened.SequenceEqual([Path.Combine(manufacturing, pack.CutListCsv), Path.Combine(manufacturing, pack.PurchasedBomCsv),
+                  Path.Combine(manufacturing, pack.PlatesFabDir),
+                  Path.Combine(vm.BundleFolder, "calculation.docx")]) &&
+              L4WorkbenchViewModel.ResolveDeliveryPath(vm.BundleFolder, opened[1], "purchased_bom.csv") == opened[1] &&
+              L4WorkbenchViewModel.ResolveDeliveryPath(vm.BundleFolder, @"manufacturing\cut_list.csv", "cut_list.csv") == opened[0],
+              "Stage 29 opens only local manufacturing roles via the injected opener");
+        foreach (var path in new[] { @"..\manufacturing\cut_list.csv", opened[1], opened[3] + ":fork",
+                     @"\\server\share\cut_list.csv", "cut_list.csv.lnk", "missing.csv", @"C:\cut_list.csv", @"E:\初始模型\cut_list.csv" })
+            Check(L4WorkbenchViewModel.ResolveDeliveryPath(vm.BundleFolder, path, "cut_list.csv") is null, "unsafe artifact");
+        var other = Path.Combine(AppPaths.TempDirectory, "outside-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(other);
+        var outside = Path.Combine(other, "cut_list.csv");
+        File.WriteAllText(outside, "offline");
+        Check(L4WorkbenchViewModel.ResolveDeliveryPath(vm.BundleFolder, outside, "cut_list.csv") is null,
+            "Stage 29 file exists outside current delivery");
+        var empty = Directory.CreateDirectory(Path.Combine(vm.BundleFolder, "empty", "plates_fab")).FullName;
+        File.WriteAllText(Path.Combine(empty, "drawing.dxf.lnk"), "offline");
+        Check(L4WorkbenchViewModel.ResolveDeliveryPath(vm.BundleFolder, empty, "plates_fab") is null,
+            "Stage 29 DXF folder without a real drawing");
+        File.Delete(opened[0]);
+        links[0].OpenCommand.Execute(null);
+        Check(!links[0].OpenCommand.CanExecute(null) && opened.Count == 4, "Stage 29 vanished file");
+        vm.HeadroomMm = "2150";
+        links[1].OpenCommand.Execute(null);
+        Check(!vm.HasBundle && !vm.CanExport && opened.Count == 4 && links.All(l => !l.OpenCommand.CanExecute(null)),
+            "Stage 29 old commands revoked");
+        await vm.AdjudicateNormsCommand.ExecuteAsync();
+        fixture.EditResponse = (command, n) =>
+        {
+            if (command != "export-delivery") return;
+            n["manufacturing_pack"]!["cut_list_csv"] = outside;
+            n["factory_checks"]!["static_1_5x"]!["no_residual_deformation"] = false;
+            n["factory_checks"]!["bolt_group_gb50017"]!["spacing_ok"] = false;
+        };
+        await vm.ExportCommand.ExecuteAsync();
+        Check(vm.HasBundle && !vm.DeliveryFiles[0].OpenCommand.CanExecute(null) &&
+              vm.FactoryReadings.Count(x => x.Passed == false) == 2 && vm.FactoryVerdict.Contains("未通过"),
+              "Stage 29 false aggregate and escaped path");
+        fixture.EditResponse = (_, n) =>
+        {
+            n["factory_checks"]!["static_1_5x"]!["utilization"] = null;
+            n["factory_checks"]!["bolt_group_gb50017"]!["bearing_util"] = null;
+            n["manufacturing_pack"] = JsonNode.Parse("""
+                {"schema":"V4-MFG-PACK-1","status":"NOT_PROVIDED","safety_modules_summary":{},"engineering_release":false}
+                """);
+        };
+        await vm.ExportCommand.ExecuteAsync();
+        Check(vm.HasBundle && vm.ManufacturingPack is null && vm.FactoryReadings.Count(r => r.Badge == "资料不足") == 2 &&
+            vm.FactoryVerdict.Contains("资料不足") && vm.SafetyModules.All(s => !s.HasData) &&
+            vm.DeliveryFiles.Count(l => l.OpenCommand.CanExecute(null)) == 1, "Stage 29 incomplete data cannot turn green");
+        fixture.EditResponse = (_, n) => n["factory_checks"]!["contract_sha256"] = new string('a', 64);
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle, "Stage 29 mismatch between checks and adjudication");
+        fixture.EditResponse = (_, n) =>
+        {
+            n["norm_contract"]!["contract_sha256"] = new string('a', 64);
+            n["factory_checks"]!["contract_sha256"] = new string('a', 64);
+        };
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle, "Stage 29 silently substituted contract");
+        fixture.EditResponse = (_, n) => n["norm_contract"]!["request"]!["owner_overrides"]!["guard_height_mm"] = 1200;
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle, "Stage 29 altered contract under unchanged digest");
+        fixture.EditResponse = (_, n) => n["factory_checks"]!["dynamic_1_25x"]!["utilization"] = JsonNode.Parse("1e999");
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle, "Stage 29 non-finite utilization");
+        fixture.EditResponse = (_, n) => n["manufacturing_pack"]!["safety_modules_summary"]!["anti_derail_hooks"]!["count"] = -1;
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle, "Stage 29 invalid safety module quantity");
+        foreach (var key in new[] { "norm_contract", "factory_checks", "manufacturing_pack" })
+        {
+            fixture.EditResponse = (_, n) => n[key]!.AsObject().Remove("engineering_release");
+            await vm.ExportCommand.ExecuteAsync();
+            Check(!vm.HasBundle && vm.DeliveryFiles.All(l => !l.OpenCommand.CanExecute(null)), "missing release " + key);
+        }
+        fixture.EditResponse = null;
+        fixture.LegacyOnly = true;
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.HasBundle && vm.DeliveryFiles.All(l => !l.OpenCommand.CanExecute(null)),
+            "Stage 29 cannot drop adjudicated terms on legacy export");
+        vm.Rails = 4;
+        Check(!vm.HasBundle && vm.NormContract is null && !vm.HasDesign, "Stage 29 stale rail count");
+        fixture.LegacyOnly = false;
+        vm = new L4WorkbenchViewModel(opened.Add);
+        await vm.DesignCommand.ExecuteAsync();
+        fixture.LegacyOnly = true;
+        await vm.ExportCommand.ExecuteAsync();
+        Check(vm.HasBundle && vm.FactoryChecks is null && vm.ManufacturingPack is null &&
+              vm.FactoryReadings.All(x => x.Passed is null) && vm.DeliveryFiles.All(l => !l.OpenCommand.CanExecute(null)),
+              "Stage 29 legacy export without V4 fields " + vm.Status);
+        fixture.LegacyOnly = false;
+        var implicitBlock = await new M4FacadeBridgeService().AdjudicateNormsAsync(
+            new M4NormAdjudicationRequest(double.Parse(vm.Span, System.Globalization.CultureInfo.InvariantCulture), vm.Rails)
+                { HeadroomMm = 2050, CorrosionEnv = "coastal", OwnerOverrides = new() { ["guard_height_mm"] = 1199 } });
+        fixture.EditResponse = (_, n) =>
+        {
+            n["norm_contract"] = JsonNode.Parse(implicitBlock.Raw.GetRawText());
+            n["factory_checks"]!["contract_sha256"] = implicitBlock.ContractSha256;
+            n["factory_checks"]!["norm_status"] = implicitBlock.Status;
+            n["factory_checks"]!["overall_pass"] = false;
+        };
+        await vm.ExportCommand.ExecuteAsync();
+        Check(!vm.CanExport && !vm.HasBundle && vm.NormReview.HasConflicts && vm.GuardHeightMm == "1199" &&
+            vm.HeadroomMm == "2050" && vm.CorrosionEnv == "coastal" && vm.DeliveryFiles.All(l => !l.OpenCommand.CanExecute(null)),
+            "Stage 29 conflict in an automatically adjudicated delivery");
+        fixture.EditResponse = null;
+        Console.WriteLine("Stage 29.3 PASS 5 checks, 4 safety modules, 4 path roles, missing, escaped and stale targets, legacy compatibility");
+    }
+
     private static async Task RefusesAsync<T>(Func<Task> attempt, string label) where T : Exception
     {
         try { await attempt(); }

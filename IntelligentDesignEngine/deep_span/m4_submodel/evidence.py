@@ -102,7 +102,7 @@ def _check_source(joint, source, parsed, data):
     files = cad["files_sha256"]
     key = source["key"]
     require(
-        cad["stage"] in ("R2-R2", "R2-R3") and cad["engineering_release"] is False
+        cad["stage"] in ("R2-R2", "R2-R3", "V4-PROD") and cad["engineering_release"] is False
         and cad["part_ids"] == sorted(part_ids) and cad["measured_planes"] == 2 * len(tubes)
         and 0 <= cad["max_plane_offset_mm"] < .01 and 0 <= cad["max_extent_error_mm"] <= .05
         and 0 <= cad["max_volume_relative_error"] <= 1e-4

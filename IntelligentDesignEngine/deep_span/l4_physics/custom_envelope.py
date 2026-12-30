@@ -12,6 +12,7 @@ import numpy as np
 from ..m1_physics import graph_dsl as dsl
 from ..m1_physics.graph_dsl import Level3Graph, Bridge
 from ..m1_physics import reconstruct
+from ..mfg.auto_envelope import floor_datum
 from ..m2_core import active_mf_agent as agent
 from ...section_geometry_parser import parse_section
 
@@ -60,6 +61,9 @@ class Envelope:
     vehicle_placement_region: dict
     topologies: tuple
     envelope_sha256: str
+    walkway_to_soffit_mm: float
+    normative_waivers: tuple
+    norm_contract: dict | None = None
     engineering_release: bool = False
 
     def record(self):
@@ -70,8 +74,11 @@ class Envelope:
 
 def build_envelope(name: str, span_m: float, rails: int, section="box",
                    obstacles=(), polyline=None, interface_lock=True,
-                   access=(500.0, 1800.0, 320.0)) -> Envelope:
+                   access=(500.0, 1800.0, 320.0), *, walkway_to_soffit_mm=None,
+                   floor_mm=None, norm_contract=None) -> Envelope:
     """Derive a deterministic envelope contract from a real 2-D profile."""
+    datum = floor_datum(dict(walkway_to_soffit_mm=walkway_to_soffit_mm,
+                             floor_mm=floor_mm, norm_contract=norm_contract))
     span_m = float(span_m)
     if not 15.0 <= span_m <= 50.0:
         raise ValueError("span must be between 15 and 50 m")
@@ -186,7 +193,9 @@ def build_envelope(name: str, span_m: float, rails: int, section="box",
                 accessible_region=accessible_region,
                 forbidden_region=forbidden_region,
                 vehicle_placement_region=vehicle_placement_region,
-                topologies=topologies, engineering_release=False)
+                topologies=topologies, engineering_release=False, norm_contract=norm_contract,
+                walkway_to_soffit_mm=datum["walkway_to_soffit_mm"],
+                normative_waivers=tuple(datum["normative_waivers"]))
     contract = dict(core)
     core.pop("schema")
     return Envelope(**core, envelope_sha256=_sha(contract))
@@ -224,7 +233,7 @@ def stock_custom_profile(envelope: Envelope):
         "source_kind": "vector", "kind": "custom", "unit": "mm", "soffit_y": 0.0,
         "rail_mid_x": float((max(envelope.rail_seats_mm) + min(envelope.rail_seats_mm)) / 2.0),
         "rail_gauge_mm": float(max(envelope.rail_seats_mm) - min(envelope.rail_seats_mm)),
-        "walkway_to_soffit_mm": float(envelope.access[1]),
+        "walkway_to_soffit_mm": envelope.walkway_to_soffit_mm,
         "contours": [{"id": f"{envelope.name}_profile",
                       "vertices": envelope.polyline, "zones": zones}],
         "obstacles": [{"id": f"{envelope.name}_obstacle_{i}", "vertices": poly}
@@ -234,7 +243,19 @@ def stock_custom_profile(envelope: Envelope):
 
     def layout(g, fields):
         dsl.h.ae.inferred_section = lambda _fields: custom
-        return original(g, fields)
+        args = dict(fields)
+        if envelope.norm_contract is not None:
+            if args.get("norm_contract",envelope.norm_contract)!=envelope.norm_contract:
+                raise ValueError("conflicting profile and fabrication norm contracts")
+            args["norm_contract"] = envelope.norm_contract
+        if ((args.get("norm_contract") or {}).get("request",{}).get("headroom_mm") is None and
+                not any(args.get(k) is not None for k in ("walkway_to_soffit_mm","floor_mm","headroom_mm"))):
+            args["walkway_to_soffit_mm"] = envelope.walkway_to_soffit_mm
+        elif envelope.normative_waivers:
+            # Never discard an outstanding sign-off from a custom section.
+            if floor_datum(args)["walkway_to_soffit_mm"] != envelope.walkway_to_soffit_mm:
+                raise ValueError("explicit floor conflicts with profile waiver")
+        return original(g, args)
 
     dsl.layout = layout
     try:

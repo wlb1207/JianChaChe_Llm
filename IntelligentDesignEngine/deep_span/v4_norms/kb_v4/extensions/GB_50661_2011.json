@@ -1,0 +1,73 @@
+{
+  "schema": "V4-NORM-EXTENSION-1",
+  "engineering_release": false,
+  "pack_id": "GB_50661_2011",
+  "code": "GB 50661—2011",
+  "provenance_tier": "VERIFIED_FROM_LOCAL_PDF",
+  "evidence_basis": "evidence_rule_id 对应基线 verified 目录中的已核验摘录，按封存摘要核对。构件名称表示本项目实现，数量与布置须按实车另验。",
+  "rules": [
+    {
+      "id": "GB50661-EXT-GRADE",
+      "standard_code": "GB 50661—2011",
+      "evidence_rule_id": "GB50661-01",
+      "clause": "5.1.5",
+      "topic": "动载疲劳焊缝质量等级选择",
+      "keywords": [
+        "焊缝等级",
+        "焊缝质量等级",
+        "一级焊缝",
+        "二级焊缝",
+        "对接焊缝",
+        "角焊缝",
+        "疲劳"
+      ],
+      "summary": "需疲劳验算的动载构件，横向等强对接焊缝受拉按一级，受压不低于二级。直接动载且需疲劳验算的一般角焊缝不低于二级，特殊部位另核。",
+      "key_limits": [
+        "横向等强受拉对接焊缝一级",
+        "一般动载疲劳角焊缝不低于二级"
+      ],
+      "numeric_limits": {
+        "fatigue_transverse_tension_grade": 1,
+        "fatigue_fillet_grade_max": 2
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    },
+    {
+      "id": "GB50661-EXT-FILLET",
+      "standard_code": "GB 50661—2011",
+      "evidence_rule_id": "GB50661-04",
+      "clause": "5.4.2 表5.4.2",
+      "topic": "按板厚及动载确定最小焊脚尺寸",
+      "keywords": [
+        "最小焊脚",
+        "焊脚尺寸",
+        "角焊缝",
+        "母材厚度",
+        "动载",
+        "板厚",
+        "焊缝长度"
+      ],
+      "summary": "依据预热和焊材条件选择计算板厚 t。t ≤ 6 mm 时静载取 3 mm、动载取 5 mm，其他板厚按区间取值。薄壁件须另核薄件厚度及棱边限制。",
+      "key_limits": [
+        "t ≤ 6 mm 时静载 3 mm、动载 5 mm",
+        "6 < t ≤ 12 mm 取 5 mm",
+        "12 < t ≤ 20 mm 取 6 mm",
+        "t > 20 mm 取 8 mm",
+        "计算长度 ≥ max(8 hf, 40 mm)"
+      ],
+      "numeric_limits": {
+        "t1_mm": 6,
+        "t2_mm": 12,
+        "t3_mm": 20,
+        "fillet_thin_static_mm": 3,
+        "fillet_thin_dynamic_mm": 5,
+        "fillet_medium_mm": 5,
+        "fillet_thick_mm": 6,
+        "fillet_heavy_mm": 8,
+        "fillet_length_ratio": 8,
+        "fillet_length_min_mm": 40
+      },
+      "provenance_tier": "VERIFIED_FROM_LOCAL_PDF"
+    }
+  ]
+}

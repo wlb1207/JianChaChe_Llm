@@ -28,6 +28,7 @@ from .transfer import check_pair, recover_transfer, select_cycle
 CASES = {ROOT: "w2_root", STAY: "w2_stay", SPLICE: "w2_splice"}
 DOCS = REPO / "docs"
 R2 = DOCS / "l4_wave2" / "r2_flagships"
+V4 = DOCS / "v4_flagships"
 FLAGSHIPS = {"fish": "M1_L3_FISHBELLY_35_4M", "custom": "C02_DEEP_TWIN_OBS_38M"}
 MAX_FRAME_DU_MM = 1e-5
 MAX_FRAME_DROT_RAD = 1e-7
@@ -69,14 +70,24 @@ def vehicle_key(key):
     raise ValueError(f"unknown R2 vehicle {key}")
 
 
+def active_docs(key, identity=None):
+    short = vehicle_key(key)
+    v4_m2 = V4 / f"{short}_m2.json"
+    if v4_m2.is_file():
+        if identity is None or ac.read(v4_m2).get("physics_sha256") == identity:
+            return V4
+    return R2
+
+
 def _reconstruct(key, bolt_preload_n):
     from ..m4_cad_sw import r2_physics as r2
 
     key = vehicle_key(key)
     spec, data = r2.prepare(key)
     _, shop, items, _, identity = data
-    ref = ac.read(R2 / f"{key}_m2.json")
-    archive = ac.read(R2 / f"{key}_integrated.json")
+    base = active_docs(key, identity)
+    ref = ac.read(base / f"{key}_m2.json")
+    archive = ac.read(base / f"{key}_integrated.json")
     if (ref["vehicle"] != spec.name or spec.name != FLAGSHIPS[key] or archive["vehicle"] != spec.name
             or ref["engineering_release"] is not False or archive["engineering_release"] is not False
             or not archive["all_passed"] or ref["failures"] or shop.get("geometry_revision") != "R1"
@@ -87,7 +98,7 @@ def _reconstruct(key, bolt_preload_n):
                                        include_splice=True, bolt_preload_n=bolt_preload_n)
     if tuple(j.joint_kind for j in joints) != tuple(CASES):
         raise ValueError("missing representative R2 joints")
-    checks = read_r2_ledger(R2, key, spec.name, shop, items, joints)
+    checks = read_r2_ledger(base, key, spec.name, shop, items, joints)
     return spec, data, joints, ref, archive, checks
 
 
@@ -100,7 +111,11 @@ def _native_file(archive, history, graph):
     from ansys.mapdl import reader
 
     folder = Path(archive["folder"])
-    if (folder.parent != Path(DEFAULT_ANSYS_RUNS_DIR) / "r2_flagships"
+    allowed_parents = (
+        Path(DEFAULT_ANSYS_RUNS_DIR) / "r2_flagships",
+        Path(DEFAULT_ANSYS_RUNS_DIR) / "v4_flagships",
+    )
+    if (folder.parent not in allowed_parents
             or folder.name != archive["vehicle"] + "_" + archive["input_sha256"][:12]
             or folder.resolve() != folder):
         raise ValueError("foreign R2 solver directory")
@@ -214,8 +229,11 @@ def prepare_flagship(vehicle, *, verify_native=False, bolt_preload_n=DEFAULT_PRE
     key = vehicle_key(vehicle)
     spec, data, joints, record, archive, checks = _reconstruct(key, bolt_preload_n)
     graph = data[3]
-    audit = ac.read(R2 / f"{key}_occt.json")
+    base = active_docs(key, record["physics_sha256"])
+    audit = ac.read(base / f"{key}_occt.json")
     solver_graph, deck = r2.solver_inputs(spec, data, audit, integrated=True)
+    if archive.get("run_id") and solver_graph.get("run_id") != archive["run_id"]:
+        solver_graph = dict(solver_graph, run_id=archive["run_id"])
     if (hashlib.sha256(deck).hexdigest() != archive["input_sha256"]
             or ac.seal(solver_graph) != archive["graph_sha256"]
             or ac.seal(stock_record(spec)) != joints[0].structural_graph_sha256

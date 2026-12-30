@@ -23,7 +23,7 @@ def takeoff(parts):
             def area(a):
                 return abs(np.cross(a,np.roll(a,1,axis=0)).sum(0)@d)/2
             vol=area(a)-sum(map(area,extra[0]))
-        rho={"Q355B":7.85,"6061-T6":2.70,"G10":1.85}[p["material"]]
+        rho={"Q355B":7.85,"Q460C":7.85,"304_SS":7.93,"6061-T6":2.70,"6082-T6":2.70,"G10":1.85,"EPDM":1.15}[p["material"]]
         out.append(dict(p,cut_geometry=p["shape"],centroid_mm=np.mean(bounds(p),0),
                         total_mass_kg=vol*rho*1.e-6,volume_mm3=vol))
     return out

@@ -19,6 +19,9 @@ def deck(m):
           "TYPE,1"]
     for mid,name in enumerate(m['grades'],1):
         p=REG[name]
+        if p.family=="nonstructural":
+            require(all(e["mat"]!=mid for e in m["beams"]), "equipment may only use MASS21")
+            continue
         rows.extend([f"MP,EX,{mid},{p.E_mpa}",f"MP,PRXY,{mid},{p.nu}",f"MP,DENS,{mid},{p.rho_t_mm3:.12E}"])
     def node(i,p):
         rows.append(f"N,{i},"+",".join(f"{x:.9f}" for x in p))

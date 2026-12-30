@@ -1,0 +1,63 @@
+{
+  "schema": "V4-ANSYS-PROOF-125-150-1",
+  "vehicle": "M1_L3_FISHBELLY_35_4M",
+  "run_id": "v4prod",
+  "folder": "E:\\ANSYS_APDL_Workspace\\runs\\v4_flagships\\M1_L3_FISHBELLY_35_4M_proof125_150_ed838beab9b7",
+  "input_sha256": "ed838beab9b724b2221ae516ad67c0415cdd8e8dc97df26e0083b9fda1e0d1ad",
+  "error_count": 0,
+  "warning_count": 0,
+  "wlb_pending": 0,
+  "dynamic_1_25x": {
+    "clause": "JT/T 1430—2022 附录A A.4.3",
+    "cases_checked": 29,
+    "governing": {
+      "case": "DYN_125_LC6RW+1S+1",
+      "kind": "LC6R",
+      "factor": 1.25,
+      "member": "P02587",
+      "grade": "Q355B",
+      "max_stress_mpa": 128.871,
+      "allowable_mpa": 231.1,
+      "yield_mpa": 355.0,
+      "allow_util": 0.5576,
+      "yield_util": 0.363
+    },
+    "passed": true
+  },
+  "static_1_5x": {
+    "clause": "JT/T 1430—2022 附录A A.4.4",
+    "hold_minutes": 15,
+    "cases_checked": 29,
+    "governing": {
+      "case": "STAT_150_LC6RW+1S+1",
+      "kind": "LC6R",
+      "factor": 1.5,
+      "member": "P02587",
+      "grade": "Q355B",
+      "max_stress_mpa": 137.548,
+      "allowable_mpa": 231.1,
+      "yield_mpa": 355.0,
+      "allow_util": 0.5952,
+      "yield_util": 0.3875
+    },
+    "elastic_no_residual_deformation": true,
+    "passed": true
+  },
+  "archive": {
+    "files": [
+      {
+        "file": "frame.rst",
+        "ticket": "11a6115655debd7b677096791383296eb17932aafd6bb92bd10be00740c5095d.json",
+        "sha256": "f991c37fbade29cec45dee337f651a6870404c5fa4893bbb7408bdd278bae87e",
+        "bytes": 75104256,
+        "slot": "3fa366e07a4140b28de103ceb97b8674",
+        "readback": true,
+        "engineering_release": false
+      }
+    ],
+    "pending": 0,
+    "audit_sha256": "1a083fae9049d8329fd532f08d81b0dfcb9be1ba89ba3739e70bcf15ba5f4140",
+    "engineering_release": false
+  },
+  "engineering_release": false
+}

@@ -29,7 +29,7 @@ from .unified_facade import load_evolution_events_from_json
 
 
 def _ensure_utf8_stdio() -> None:
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if callable(reconfigure):
             try:
@@ -222,12 +222,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("command", nargs="?", choices=(
         "parse-dxf", "import-pdf", "parse-pdf", "analyze-envelope", "design-universal", "steering",
-        "steer-design", "steer_design", "evolution-panel", "export-delivery",
+        "steer-design", "steer_design", "evolution-panel", "export-delivery", "adjudicate-norms",
         "verify-replay", "cad-manifest", "submodel-extract", "cad-support", "build-sw-dual", "run-submodel"))
     parser.add_argument("--confirm-live-cad", action="store_true", default=None)
     parser.add_argument("--confirm-live-solver", action="store_true", default=None)
     parser.add_argument("--span-m", type=float)
     parser.add_argument("--rail-count", type=int)
+    parser.add_argument("--work-wind-m-s", type=float)
+    parser.add_argument("--park-wind-m-s", type=float)
+    parser.add_argument("--headroom-mm", type=float)
+    parser.add_argument("--corrosion-env")
+    parser.add_argument("--query")
+    parser.add_argument("--owner-overrides", help="JSON object containing owner limits")
+    parser.add_argument("--manufacturing-dir", "--manufacturing-pack-dir", dest="manufacturing_dir")
+    parser.add_argument("--factory-inputs", help="JSON object containing supplementary proof or connection data")
     parser.add_argument("--soffit-clearance-mm", type=float)
     parser.add_argument("--blind-isolation", action="store_true", default=None)
     parser.add_argument("--run-uq", action=argparse.BooleanOptionalAction, default=None)
@@ -239,6 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--pdf-path")
     parser.add_argument("--unit-hint")
     parser.add_argument("--source-sha256")
+    parser.add_argument("--expected-manifest-sha256")
     for name in ("dxf-path", "section", "name", "steering-text", "surrogate-events-path",
                  "output-dir", "manifest-path", "framing-mode", "portal-stays", "brace-topology"):
         parser.add_argument("--" + name)
@@ -247,6 +256,8 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument("--" + name, type=_read_json)
     parser.add_argument("--design-json", help="Sealed design-universal response (JSON)")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--stdin", action="store_const", const="-", dest="request_json",
+                       help="Read one UTF-8 JSON request from stdin.")
     group.add_argument(
         "--offline-self-check",
         action="store_true",
@@ -255,7 +266,7 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--request-json",
         type=str,
-        help="UTF-8 request file. Use - for JSON stdin.",
+        help="UTF-8 request file, inline JSON object, or - for stdin.",
     )
     parser.add_argument(
         "--evolution-events-json",
@@ -293,8 +304,14 @@ def _dispatch(args):
     options = {k: v for k, v in vars(args).items() if v is not None and k not in {
         "command", "request_json", "offline_self_check", "no_mock_readback", "pretty",
         "evolution_events_json", "design_json"}}
+    for key in ("owner_overrides", "factory_inputs"):
+        if key in options:
+            options[key] = _read_json(options[key])
+            if not isinstance(options[key], dict):
+                raise ValueError(key + " must be a JSON object")
     if args.request_json and args.request_json != "-":
-        raw = _read_json(Path(args.request_json).read_text(encoding="utf-8-sig"))
+        value = args.request_json
+        raw = _read_json(value if value.lstrip().startswith("{") else Path(value).read_text(encoding="utf-8-sig"))
     elif args.request_json == "-" or (not options and not args.design_json and
                                        not args.evolution_events_json and not sys.stdin.isatty()):
         raw = _read_json(sys.stdin.read() or "{}")
@@ -317,8 +334,9 @@ def _dispatch(args):
     # Isolate third-party console output from the UTF-8 JSON channel.
     with contextlib.redirect_stdout(io.StringIO()):
         result = UnifiedChiefFacade().execute(command, {**raw, **options})
-    failed = result.get("verified") is False or result.get("decision_status") == "UNRECOGNIZED_CLAUSES"
-    result = dict(result, status="FAIL" if failed else "PASS")
+    if command != "adjudicate-norms":
+        failed = result.get("verified") is False or result.get("decision_status") == "UNRECOGNIZED_CLAUSES"
+        result = dict(result, status="FAIL" if failed else "PASS")
     from .contracts import require_research_only, _to_plain
     require_research_only(result)
     return _to_plain(result)
@@ -347,11 +365,13 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(canonical_json(err_payload) + "\n")
         return 2
 
-    if args.pretty:
+    if args.pretty and result.get("schema") != "V4-NORM-CONTRACT-1":
         sys.stdout.write(json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
     else:
         sys.stdout.write(canonical_json(result) + "\n")
-    return 0 if result.get("status") == "PASS" else 1
+    # A blocked request is a successful adjudication. Its signed domain status
+    # must reach the desktop caller unchanged, including its conflict list.
+    return 0 if result.get("status") == "PASS" or result.get("schema") == "V4-NORM-CONTRACT-1" else 1
 
 
 if __name__ == "__main__":

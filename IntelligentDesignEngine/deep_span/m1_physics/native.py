@@ -83,6 +83,9 @@ def deck(g,spec):
     cards,beam_ids=beam_materials(g)
     for (grade,scale),mid in cards.items():
         m=reg[grade]
+        if m.family=="nonstructural":
+            require(mid not in beam_ids, "equipment may only use MASS21")
+            continue
         rows.extend([f'MP,EX,{mid},{m.E_mpa}',f'MP,PRXY,{mid},{m.nu}',f'MP,DENS,{mid},{m.rho_t_mm3*scale:.13E}'])
     def node(i,x):
         rows.append(f'N,{i},'+','.join(f'{v:.9f}' for v in x))

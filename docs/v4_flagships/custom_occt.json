@@ -1,0 +1,154 @@
+{
+  "run_id": "v4prod",
+  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v4_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_18ee7114ac8d\\C02_DEEP_TWIN_OBS_38M.step",
+  "physics_sha256": "d613166b9ce25af2e0424ba7bab065d66926c89de94311b8e26584afe9d2430c",
+  "occt": {
+    "barrier_mm": null,
+    "bridge_mm3": 0.0,
+    "clearance_mm": 255.0,
+    "common_tests": 1096,
+    "cut_sha256": "c9bfd9bf15db67002fa9016dddf37e5ee3ac08cd87cf156c6aa96a197e7310f4",
+    "engineering_release": false,
+    "external": [],
+    "groups": [
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "01_Main_Chords",
+        "solids": 20,
+        "xcaf_bodies": 20,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "02_Webs_and_Lower_Bracing",
+        "solids": 351,
+        "xcaf_bodies": 351,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "03_Portal_and_Bogies",
+        "solids": 500,
+        "xcaf_bodies": 500,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#D4DCE2",
+        "engineering_release": false,
+        "name": "04_Walkway_Deck_and_Ribs",
+        "solids": 137,
+        "xcaf_bodies": 137,
+        "xcaf_color": "#D4DCE2",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "05_Stair_Treads_P17",
+        "solids": 329,
+        "xcaf_bodies": 329,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#A1A9B0",
+        "engineering_release": false,
+        "name": "06_Guardrails_and_Kickplates",
+        "solids": 242,
+        "xcaf_bodies": 242,
+        "xcaf_color": "#A1A9B0",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "07_End_Towers_and_Ladders",
+        "solids": 606,
+        "xcaf_bodies": 606,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#707B86",
+        "engineering_release": false,
+        "name": "08_Splice_Flanges_and_Bolts",
+        "solids": 432,
+        "xcaf_bodies": 432,
+        "xcaf_color": "#707B86",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "09_Joint_Gussets_and_Stays",
+        "solids": 192,
+        "xcaf_bodies": 192,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#173955",
+        "engineering_release": false,
+        "name": "10_Rail_Track_Ref",
+        "solids": 24,
+        "xcaf_bodies": 24,
+        "xcaf_color": "#173955",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#C4C6C8",
+        "engineering_release": false,
+        "name": "11_Bridge_Ref",
+        "solids": 11,
+        "xcaf_bodies": 11,
+        "xcaf_color": "#C4C6C8",
+        "xcaf_visible": true
+      }
+    ],
+    "including_bogie_mm": 50.0,
+    "internal": [],
+    "internal_mm3": 0.0,
+    "parts_sha256": "18ee7114ac8df0a736f9fd3b44a3d7daec70aae05ee2b1c1081589741d4aee31",
+    "reference_pairs": [],
+    "reference_reference_mm3": 0.0,
+    "service_clearances": [
+      {
+        "distance_mm": 606.97386624789,
+        "duct": "P02835",
+        "kind": "ramp handrail",
+        "part": "P00540"
+      },
+      {
+        "distance_mm": 667.5353975382418,
+        "duct": "P02840",
+        "kind": "ramp handrail",
+        "part": "P00562"
+      }
+    ],
+    "solids": 2844,
+    "step_sha256": "24cbdcb7b643a4c391d82d96ac0ea8538718c80942428fdb3b82a103d3b7cbfb",
+    "xcaf": {
+      "engineering_release": false,
+      "free_roots": 1,
+      "nested_assemblies": 0,
+      "top_level": 11,
+      "visible_components": 11
+    }
+  },
+  "sizes": [
+    2809
+  ],
+  "isolated": [],
+  "route_hits": [],
+  "endpoints": [
+    true,
+    true
+  ],
+  "engineering_release": false
+}

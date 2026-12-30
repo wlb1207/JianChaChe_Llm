@@ -1,0 +1,96 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 9,
+  "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+  "primary_code": "GB/T 5226.1—2019 / GB/T 4208—2017",
+  "title": "机械电气安全 机械电气设备第1部分 & 外壳防护等级（IP代码）",
+  "status": "CURRENT",
+  "published_date": "2019-06-04 / 2017-07-31",
+  "effective_date": "2020-01-01 / 2018-02-01 (含2024年第1号修改单)",
+  "superseded_by": null,
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%205226.1-2019",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "control_cabinet_ip_min": 54,
+    "motor_ip_min": 65,
+    "estop_required_each_station": true,
+    "wind_interlock_required": true
+  },
+  "code": "GB/T 5226.1—2019 / GB/T 4208—2017",
+  "title_en": "Electrical safety of machinery, electrical equipment and enclosure protection (IP code)",
+  "standards": [
+    {
+      "code": "GB/T 5226.1—2019",
+      "title": "机械电气安全 机械电气设备 第1部分：通用技术条件",
+      "effective_date": "2020-01-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BEE78AD7B1CEAA7CD32A4747974489A4"
+    },
+    {
+      "code": "GB/T 4208—2017",
+      "title": "外壳防护等级（IP代码）",
+      "effective_date": "2018-02-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=09CCED55688D4116ED89659C1E7526F8"
+    }
+  ],
+  "revision_notice": "GB/T 4208—2017 按阶段 0 记录纳入 2024 年第 1 号修改单，采购时核对试验条件。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "rules": [
+    {
+      "id": "V4-ESTOP",
+      "standard_code": "GB/T 5226.1—2019",
+      "clause": "目录主题 · 机械电气安全",
+      "topic": "每个操作点急停及风速联锁",
+      "keywords": [
+        "急停",
+        "紧急停止",
+        "风速测量",
+        "风速联锁",
+        "切断电源",
+        "紧急制动",
+        "操作点"
+      ],
+      "summary": "结合检查车专用安全要求，每个操作点设置急停，风速达到设定值时切断电源或紧急制动。",
+      "key_limits": [
+        "每操作点均设急停",
+        "设置风速联锁"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "estop_required_each_station": true,
+        "wind_interlock_required": true
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-IP",
+      "standard_code": "GB/T 4208—2017",
+      "clause": "目录主题 · 外壳防护等级与采购",
+      "topic": "控制柜 IP54 和电机 IP65 外壳防护",
+      "keywords": [
+        "IP54",
+        "IP65",
+        "IP等级",
+        "控制柜",
+        "电动机",
+        "电机",
+        "外壳",
+        "防尘",
+        "防水",
+        "防护等级",
+        "按钮盒"
+      ],
+      "summary": "GB/T 4208 定义 IP 代码，采购下限来自 JT/T 1430。分开核对固体异物及进水防护，浸水试验不能代替喷水试验证据。",
+      "key_limits": [
+        "电气控制柜 ≥ IP54",
+        "电机 ≥ IP65"
+      ],
+      "numeric_limits": {
+        "control_cabinet_ip_min": 54,
+        "motor_ip_min": 65
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

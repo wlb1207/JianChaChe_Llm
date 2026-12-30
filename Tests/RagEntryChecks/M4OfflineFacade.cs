@@ -7,7 +7,7 @@ using LlmWpfPrototype.Services.Design;
 
 // Replay historical receipts and synthetic extensions at the stdio boundary.
 // Never write into the recorded case or invoke a native program.
-internal sealed class M4OfflineFacade
+internal sealed partial class M4OfflineFacade
 {
     internal static JsonDocument ParseText(string stage, JsonElement input)
     {
@@ -307,6 +307,9 @@ internal sealed class M4OfflineFacade
         JsonNode response;
         switch (command)
         {
+            case "adjudicate-norms":
+                response = Adjudicate(input);
+                break;
             case "build-sw-dual":
             case "run-submodel":
                 response = NativeResponse(command, input);
@@ -365,6 +368,8 @@ internal sealed class M4OfflineFacade
                 response = Recorded("delivery/receipt.json");
                 response["paths"] = new JsonObject { ["manifest_json"] = Path.Combine(Demo, "delivery", "replay_manifest.json") };
                 response["dual_assembly_paths"] = Assemblies.DeepClone();
+                response["design_id"] = input.GetProperty("design").GetProperty("selected_design_id").GetString();
+                if (!LegacyOnly) AddProduction(input, response.AsObject());
                 break;
             case "cad-support":
                 response = _initial["cad_support_domain"]!.DeepClone();

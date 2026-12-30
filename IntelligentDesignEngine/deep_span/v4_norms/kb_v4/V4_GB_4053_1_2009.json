@@ -1,0 +1,134 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 1,
+  "pack_id": "V4_GB_4053_1_2009",
+  "primary_code": "GB 4053.1—2009",
+  "title": "固定式钢梯及平台安全要求 第1部分：钢直梯",
+  "status": "TRANSITION_SUPERSEDED_2027_01_01",
+  "published_date": "2009-03-31",
+  "effective_date": "2009-12-01",
+  "superseded_by": "GB 4053.1—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第1部分：直梯》）",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.1",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "ladder_width_min_mm": 400,
+    "ladder_width_max_mm": 600,
+    "ladder_rung_pitch_min_mm": 225,
+    "ladder_rung_pitch_max_mm": 300,
+    "cage_required_height_mm": 3000,
+    "cage_start_height_min_mm": 2100,
+    "cage_start_height_max_mm": 3000,
+    "cage_diameter_min_mm": 650,
+    "cage_diameter_max_mm": 800
+  },
+  "code": "GB 4053.1—2009",
+  "title_en": "Safety requirements for fixed steel ladders and platform - Part 1: Steel vertical ladders",
+  "standards": [
+    {
+      "code": "GB 4053.1—2009",
+      "title": "固定式钢梯及平台安全要求 第1部分：钢直梯",
+      "effective_date": "2009-12-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B95561654AF2AFF4ECACA13DF591F882"
+    }
+  ],
+  "revision_notice": "GB 4053.1—2025 于 2027-01-01 实施，届时复核尺寸、护笼及防坠要求。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DC0D95A90557AA12F08006480CB6F9DA",
+  "rules": [
+    {
+      "id": "V4-LADDER-WIDTH",
+      "standard_code": "GB 4053.1—2009",
+      "clause": "目录主题 · 钢直梯梯宽",
+      "topic": "钢直梯通行净宽",
+      "keywords": [
+        "直梯",
+        "钢直梯",
+        "梯宽",
+        "梯梁",
+        "内侧净宽",
+        "净空"
+      ],
+      "summary": "以两梯梁内缘之间的净距核查通道，不计入外伸支座。",
+      "key_limits": [
+        "400 mm ≤ 梯宽 ≤ 600 mm"
+      ],
+      "numeric_limits": {
+        "ladder_width_min_mm": 400,
+        "ladder_width_max_mm": 600
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-LADDER-PITCH",
+      "standard_code": "GB 4053.1—2009",
+      "clause": "目录主题 · 踏棍间距",
+      "topic": "钢直梯踏棍节距",
+      "keywords": [
+        "踏棍",
+        "踏杆",
+        "间距",
+        "节距",
+        "直梯",
+        "爬梯"
+      ],
+      "summary": "按相邻踏棍中心距检查梯段，检查底部和顶部过渡。",
+      "key_limits": [
+        "225 mm ≤ 踏棍间距 ≤ 300 mm"
+      ],
+      "numeric_limits": {
+        "ladder_rung_pitch_min_mm": 225,
+        "ladder_rung_pitch_max_mm": 300
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-CAGE-START",
+      "standard_code": "GB 4053.1—2009",
+      "clause": "目录主题 · 护笼设置及起高",
+      "topic": "钢直梯护笼触发高度与下缘标高",
+      "keywords": [
+        "直梯",
+        "护笼",
+        "爬梯",
+        "防坠",
+        "护笼起高",
+        "攀登高度"
+      ],
+      "summary": "项目保守取垂高达到 3000 mm 即核查护笼。起高以攀登起点至护笼下缘计。",
+      "key_limits": [
+        "梯高 ≥ 3000 mm 时核查护笼",
+        "2100 mm ≤ 护笼起高 ≤ 3000 mm"
+      ],
+      "numeric_limits": {
+        "cage_required_height_mm": 3000,
+        "cage_start_height_min_mm": 2100,
+        "cage_start_height_max_mm": 3000
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-CAGE-DIAMETER",
+      "standard_code": "GB 4053.1—2009",
+      "clause": "目录主题 · 护笼净空",
+      "topic": "直梯护笼直径",
+      "keywords": [
+        "护笼",
+        "直径",
+        "笼径",
+        "内径",
+        "钢直梯"
+      ],
+      "summary": "检查护笼有效直径及相邻结构侵入情况。",
+      "key_limits": [
+        "650 mm ≤ 护笼直径 ≤ 800 mm"
+      ],
+      "numeric_limits": {
+        "cage_diameter_min_mm": 650,
+        "cage_diameter_max_mm": 800
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

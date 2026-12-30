@@ -24,7 +24,7 @@ DEFAULT_TMP_DIR = r"E:\SolidWorks_CAD_Workspace\tmp"
 SW_PYTHON = r"E:\SolidWorks_CAD_Workspace\.venv\Scripts\python.exe"
 SW_EXE = r"D:\sw\SOLIDWORKS\SLDWORKS.exe"
 MATERIALS = {"Q355B": 7850, "Q460C": 7850, "6082-T6": 2700,
-             "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400}
+             "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "EPDM": 1150, "reference": 2400}
 
 UNITS_MMGS = "MMGS"
 SW_VERSION_TARGET = "SOLIDWORKS 2018 SP0"
@@ -197,6 +197,21 @@ class SwPartSpec:
     # x, y, diameter, depth from positive Z end face. Counterbores may be nested.
     holes_mm: tuple[tuple[float, float, float, float], ...] = ()
     removed_volume_mm3: float = 0.0
+    part_no: str = ""
+    standard_code: str = ""
+    section_spec: str = ""
+    stock_length_mm: float = 0.
+    cut_angles_deg: tuple[float, float] = (0.,0.)
+    weld_grade: str = ""
+    coating_spec: str = ""
+    fastener_grade: str = ""
+    tolerance_spec: str = ""
+    norm_clause_ids: tuple[str, ...] = ()
+    ref_only: bool = False
+    bom_exclude: bool = False
+    reference_name: str = ""
+    fixing_count: int = 0
+    plate_end_axis: int | None = None
     part_sha256: str = ""
     engineering_release: bool = False
 
@@ -259,6 +274,34 @@ class SwPartSpec:
         _require(self.instance_count >= 1 and len(self.instance_ids) == self.instance_count, "instance_count mismatch")
         if self.part_sha256:
             _validate_sha256(self.part_sha256, "part_sha256")
+        ref = self.group.startswith(("10_","11_"))
+        legacy_r2 = (
+            not any((self.part_no, self.standard_code, self.section_spec, self.weld_grade,
+                     self.coating_spec, self.fastener_grade, self.tolerance_spec, self.norm_clause_ids,
+                     self.reference_name))
+            and self.stock_length_mm == 0.0 and self.cut_angles_deg == (0., 0.)
+            and not self.ref_only and not self.bom_exclude
+            and self.plate_end_axis is None
+        )
+        if not legacy_r2:
+            from .manufacturing import norm_gates
+            if self.kind in norm_gates.DRAWING_PLATES:
+                _require(self.plate_end_axis in (0,1) and len(self.contours_mm)==1, "missing drawing datum")
+                norm_gates.drilled_plate_gate(self.kind,self.contours_mm[0],self.holes_mm,
+                                              self.extrusion_mm,self.plate_end_axis)
+            _require(self.ref_only is ref and self.bom_exclude is ref and
+                     bool(self.reference_name)==ref,"inconsistent reference/BOM role")
+            _require(all((self.part_no,self.standard_code,self.section_spec,self.weld_grade,
+                          self.coating_spec,self.fastener_grade,self.tolerance_spec,self.norm_clause_ids))
+                     and all(isinstance(v,str) and v.strip() for v in self.norm_clause_ids)
+                     and _is_finite_number(self.stock_length_mm) and self.stock_length_mm>0
+                     and len(self.cut_angles_deg)==2 and all(_is_finite_number(a) and
+                        0<=a<=90 for a in self.cut_angles_deg) and self.fixing_count>=0,
+                     "incomplete manufacturing properties")
+
+    def custom_properties_map(self) -> dict[str, str]:
+        from .manufacturing import part_properties
+        return part_properties(self)
 
     def to_dict(self) -> dict[str, Any]:
         return _to_plain(self)
@@ -283,6 +326,7 @@ class SwComponentInstance:
     transform_4x4: tuple[tuple[float, float, float, float], ...]
     world_bounds_mm: tuple[tuple[float, float, float], tuple[float, float, float]]
     grounded: bool = False
+    mate_parent_id: str = ""
 
     def __post_init__(self) -> None:
         _require(bool(self.instance_id.strip()), "instance_id must be non-empty")
@@ -432,6 +476,7 @@ class SwAssemblyManifest:
 
     def custom_properties_map(self) -> dict[str, str]:
         """Return canonical SolidWorks custom file properties bound to this manifest."""
+        from .manufacturing import assembly_properties
         props: dict[str, str] = {
             "design_id": self.design_id,
             "structural_graph_sha256": self.structural_graph_sha256,
@@ -443,6 +488,7 @@ class SwAssemblyManifest:
         }
         if self.physics_sha256 is not None:
             props["physics_sha256"] = self.physics_sha256
+        props.update(assembly_properties(self.design_id,self.parts,all(p.ref_only for p in self.parts)))
         return props
 
     @classmethod

@@ -116,6 +116,8 @@ def model(spec,l,items):
         remap={old:new for new,old in enumerate(keep,1)}
         g['nodes']=g['nodes'][np.asarray(keep)-1]
         g['masses']=g['masses'][np.asarray(keep)-1]
+        for item in g["ledger"]:
+            item["distribution"]=[(remap[i],w) for i,w in item["distribution"]]
         g['supports']=[remap[x] for x in g.get('supports',[])]
         g['rigid']=[(remap[i],remap[j]) for i,j in g.get('rigid',[])]
         for beam in g['beams']:
@@ -157,6 +159,11 @@ def model(spec,l,items):
         validate_rigid_links(g)
         compile_joints(g,l,items,reg)
     loads = _cut_envelopes(items) if r1 else items
+    if any(item.get("safety_module") for item in items):
+        from .loads_extended import safety_weight_audit
+        g["safety_weight"] = safety_weight_audit(g,items)
+        g["safety_modules_summary"] = g["safety_weight"]["safety_modules_summary"]
+        g["normative_waivers"] = l.get("normative_waivers",[])
     g['cases'],g['info']=load_book(spec,g,l,loads)
     if r1:
         # M2 retains existing proof states. Build them from the same envelope

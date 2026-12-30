@@ -1,0 +1,86 @@
+{
+  "engineering_release": false,
+  "span_m": 35.4,
+  "rail_count": 3,
+  "headroom_mm": 2180,
+  "clear_width_mm": 1000,
+  "guard_height_mm": 1300,
+  "kickplate_height_mm": 150,
+  "entrance_kickplate_height_mm": 100,
+  "guard_gap_mm": 490,
+  "guard_horizontal_load_n_per_m": 1000,
+  "ladder_present": true,
+  "ladder_height_mm": 3600,
+  "ladder_width_mm": 500,
+  "ladder_rung_pitch_mm": 250,
+  "cage_present": true,
+  "cage_start_height_mm": 2250,
+  "cage_diameter_mm": 720,
+  "work_wind_m_s": 15,
+  "park_wind_m_s": 35,
+  "site_reference_wind_m_s": 29,
+  "park_wind_pa": 850,
+  "hanger_pullout_safety_factor": 2.1,
+  "rated_payload_kn": 15,
+  "point_load_kn": 3.5,
+  "dynamic_load_factor": 1.25,
+  "static_load_factor": 1.5,
+  "dynamic_cycles": 3,
+  "static_hold_minutes": 15,
+  "no_residual_deformation": true,
+  "transport_segments": [
+    {
+      "length_mm": 12000,
+      "width_mm": 2300,
+      "height_mm": 3800
+    },
+    {
+      "length_mm": 11500,
+      "width_mm": 2300,
+      "height_mm": 3800
+    },
+    {
+      "length_mm": 11900,
+      "width_mm": 2300,
+      "height_mm": 3800
+    }
+  ],
+  "bolt_grade": "10.9S",
+  "bolt_nominal_diameter_mm": 20,
+  "bolt_hole_diameter_mm": 22,
+  "bolt_end_distance_mm": 44,
+  "bolt_edge_distance_mm": 33,
+  "bolt_pitch_mm": 66,
+  "bolt_pretension_kn": 155,
+  "wrench_clearance_mm": 50,
+  "zinc_chromate": true,
+  "bolt_coating": true,
+  "corrosion_env": "inland",
+  "coating_dft_um": 240,
+  "weld_thickness_mm": 16,
+  "weld_dynamic": true,
+  "fillet_weld_mm": 6,
+  "weld_grade": 2,
+  "control_cabinet_ip": "IP54",
+  "motor_ip": "IP65",
+  "button_box_ip": "IP54",
+  "estop_each_station": true,
+  "wind_interlock": true,
+  "safety_modules_summary": {
+    "anti_derail_hooks": {
+      "count": 6
+    },
+    "wind_lock_clamps": {
+      "count": 3
+    },
+    "drive_motor_mounts": {
+      "count": 3
+    },
+    "end_buffers_and_limits": {
+      "count": 6
+    }
+  },
+  "rail_brake": true,
+  "independent_brake": true,
+  "emergency_recovery": true
+}

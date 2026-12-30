@@ -408,7 +408,184 @@ internal sealed record M4ClauseWarning(bool Present, string[] Clauses, bool Reje
 public sealed record M4ReplayVerdict(bool Verified, bool ProvenanceChainValid, bool ManifestSealValid,
     bool NonReleaseValid, int FilesChecked, int FilesValid, string[] Errors) : M4Response;
 public sealed record M4DeliveryBundle(string DesignId, int BomLines, Dictionary<string, string> Paths,
-    M4ReplayVerdict Replay) : M4ArtifactResponse;
+    M4ReplayVerdict Replay) : M4ArtifactResponse
+{
+    public M4NormContractResponse? NormContract { get; init; }
+    public M4FactoryChecksSummary? FactoryChecks { get; init; }
+    public M4ManufacturingPackSummary? ManufacturingPack { get; init; }
+}
+
+// Wind speed and the target headroom belong to adjudication only. The design
+// request carries pressures and a separately reviewed section envelope.
+public sealed record M4NormAdjudicationRequest([property: JsonRequired] double SpanM = 35.4,
+    [property: JsonRequired] int RailCount = 3)
+{
+    [JsonRequired, JsonPropertyName("work_wind_m_s")] public double WorkWindMS { get; init; } = 13.8;
+    [JsonRequired, JsonPropertyName("park_wind_m_s")] public double ParkWindMS { get; init; } = 30;
+    [JsonRequired] public string CorrosionEnv { get; init; } = "inland";
+    [JsonRequired] public double HeadroomMm { get; init; } = 2180;
+    [JsonRequired] public M4OwnerOverrides OwnerOverrides { get; init; } = new();
+    public string Query { get; init; } = "";
+    // The echo inside a contract omits this property. The outgoing request always includes it.
+    [JsonPropertyName("engineering_release")]
+    public bool EngineeringRelease
+    {
+        get => false;
+        init { if (value) throw new JsonException("规范仲裁不允许工程放行。"); }
+    }
+}
+
+// Mandatory safety provisions use booleans. Do not turn a required flag into a
+// numeric limit or accept strings such as "false" as confirmed evidence.
+[JsonConverter(typeof(M4NormValueConverter))]
+public readonly record struct M4NormValue
+{
+    public double? Number { get; private init; }
+    public bool? Flag { get; private init; }
+    public bool IsValid => Flag.HasValue || Number is { } n && double.IsFinite(n);
+    public static implicit operator M4NormValue(double value) => new() { Number = value };
+    public static implicit operator M4NormValue(bool value) => new() { Flag = value };
+    public override string ToString() => Flag is { } flag ? flag ? "是" : "否" :
+        Number?.ToString("G", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+}
+
+public sealed class M4NormValueConverter : JsonConverter<M4NormValue>
+{
+    public override M4NormValue Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+        reader.TokenType switch
+        {
+            JsonTokenType.True or JsonTokenType.False => (M4NormValue)reader.GetBoolean(),
+            JsonTokenType.Number when reader.TryGetDouble(out var n) && double.IsFinite(n) => (M4NormValue)n,
+            _ => throw new JsonException("条款值须为有限数值或布尔值。")
+        };
+
+    public override void Write(Utf8JsonWriter writer, M4NormValue value, JsonSerializerOptions options)
+    {
+        if (value.Flag is { } flag) writer.WriteBooleanValue(flag);
+        else if (value.Number is { } n && double.IsFinite(n)) writer.WriteNumberValue(n);
+        else throw new JsonException("条款值无效。");
+    }
+}
+
+public sealed class M4OwnerOverrides : Dictionary<string, M4NormValue>
+{
+    public static implicit operator M4OwnerOverrides(Dictionary<string, double> values)
+    {
+        var result = new M4OwnerOverrides();
+        foreach (var (key, value) in values) result.Add(key, value);
+        return result;
+    }
+}
+
+public sealed record M4StandardPack(string PackId, string Code, string Title, string Layer, string Status,
+    string? EffectiveDate, string? SupersededBy, string? CatalogUrl, string ProvenanceTier,
+    [property: JsonRequired] int RuleCount);
+
+public sealed record M4GoverningLimit(string Key, [property: JsonRequired] M4NormValue GoverningValue,
+    string Unit, string Direction, string GoverningTier, string GoverningSourceId, string StandardCode,
+    string ClauseRef, string ProvenanceTier, JsonElement[] OverriddenClauses);
+
+public sealed record M4ClauseTrace(string ItemId, string Category, string Parameter, string StandardCode,
+    string ClauseRef, string RuleId, string LimitText, string ProvenanceTier);
+
+public sealed record M4RagHit(string RuleId, string PackId, string StandardCode, string ClauseRef,
+    string Topic, [property: JsonRequired] double Score, string ProvenanceTier, string Snippet);
+
+public sealed record M4NormConflict(string Code, string Key, [property: JsonRequired] M4NormValue RequestedValue,
+    [property: JsonRequired] M4NormValue GoverningValue, string RequestedTier, string GoverningTier,
+    string GoverningSourceId, string StandardCode, string ClauseRef, string Reason);
+
+public sealed record M4NormContractResponse : M4Response
+{
+    public const string LocalPdf = "VERIFIED_FROM_LOCAL_PDF";
+    public const string PublicCatalog = "VERIFIED_PUBLIC_CATALOG";
+    public required string Schema { get; init; }
+    public required string Status { get; init; }
+    public required M4NormAdjudicationRequest Request { get; init; }
+    public required M4StandardPack[] StandardPacks { get; init; }
+    public required Dictionary<string, M4GoverningLimit> GoverningLimits { get; init; }
+    public required M4ClauseTrace[] ClauseTraceability { get; init; }
+    public required M4RagHit[] RagHits { get; init; }
+    public required M4NormConflict[] Conflicts { get; init; }
+    // V4 freezes the array and its status semantics, but leaves the individual waiver payload open.
+    public required JsonElement[] Waivers { get; init; }
+    public required Dictionary<string, int> ProvenanceTiers { get; init; }
+    public required string ContractSha256 { get; init; }
+}
+
+// A missing field violates the contract. An explicit null metric is a negative
+// receipt with insufficient input data, never a measured zero.
+public sealed record M4DynamicLoadCheck([property: JsonRequired] double Factor, string Clause,
+    [property: JsonRequired] double? MaxStressMpa, [property: JsonRequired] double? AllowableMpa,
+    [property: JsonRequired] double? Utilization, [property: JsonRequired] bool Passed)
+{
+    public double? UtilizationLimit { get; init; }
+    public string? Method { get; init; }
+}
+public sealed record M4StaticLoadCheck([property: JsonRequired] double Factor, [property: JsonRequired] double HoldMinutes,
+    string Clause, [property: JsonRequired] double? MaxStressMpa, [property: JsonRequired] double? YieldMpa,
+    [property: JsonRequired] bool NoResidualDeformation, [property: JsonRequired] double? Utilization,
+    [property: JsonRequired] bool Passed)
+{
+    public string? ResidualEvidence { get; init; }
+    public bool UnloadingTestRequired { get; init; }
+}
+public sealed record M4BoltGroupCheck(string BoltSpec, string Standard, [property: JsonRequired] double PretensionKn,
+    [property: JsonRequired] double? ShearUtil, [property: JsonRequired] double? TensionUtil,
+    [property: JsonRequired] double? BearingUtil, [property: JsonRequired] double? PryingUtil,
+    [property: JsonRequired] bool SpacingOk, [property: JsonRequired] bool Passed)
+{
+    public double? FrictionInteractionUtil { get; init; }
+    public double? BearingInteractionUtil { get; init; }
+    public string? Status { get; init; }
+}
+public sealed record M4WeldCheck(string Standard, [property: JsonRequired] double? MinFilletMm,
+    [property: JsonRequired] double? EffectiveThroatMm, [property: JsonRequired] double? StressUtil,
+    [property: JsonRequired] bool Passed)
+{
+    public string? Status { get; init; }
+}
+public sealed record M4HangerEnvelope(string Standard, [property: JsonRequired] double? MaxWheelLoadKn,
+    [property: JsonRequired] double? MaxHangerTensionKn, [property: JsonRequired] double? MaxHangerShearKn,
+    [property: JsonRequired] double? PulloutSafetyFactor, [property: JsonRequired] bool Passed)
+{
+    public double? RequiredSafetyFactor { get; init; }
+    public double? WheelLoadLimitKn { get; init; }
+    public string? Status { get; init; }
+}
+
+public sealed record M4FactoryChecksSummary : M4Response
+{
+    public required string Schema { get; init; }
+    public string? ContractSha256 { get; init; }
+    public string? NormStatus { get; init; }
+    [JsonPropertyName("dynamic_1_25x")] public required M4DynamicLoadCheck Dynamic125x { get; init; }
+    [JsonPropertyName("static_1_5x")] public required M4StaticLoadCheck Static15x { get; init; }
+    public required M4BoltGroupCheck BoltGroupGb50017 { get; init; }
+    public required M4WeldCheck WeldGb50661 { get; init; }
+    public required M4HangerEnvelope HangerInterfaceEnvelope { get; init; }
+    public required bool OverallPass { get; init; }
+}
+
+public sealed record M4SafetyModule([property: JsonRequired] int Count, [property: JsonRequired] double MassKg,
+    string Clause);
+public sealed record M4SafetyModulesSummary(M4SafetyModule AntiDerailHooks, M4SafetyModule WindLockClamps,
+    M4SafetyModule DriveMotorMounts, M4SafetyModule EndBuffersAndLimits);
+
+public sealed record M4ManufacturingPackSummary : M4Response
+{
+    public required string Schema { get; init; }
+    public string? Status { get; init; }
+    public string? Reason { get; init; }
+    public string CutListCsv { get; init; } = "";
+    public string PurchasedBomCsv { get; init; } = "";
+    public string PlatesFabDir { get; init; } = "";
+    public string[] PlatesFabDxfFiles { get; init; } = [];
+    public M4SafetyModulesSummary? SafetyModulesSummary { get; init; }
+    public Dictionary<string, string> FileSha256 { get; init; } = [];
+    public string PackSha256 { get; init; } = "";
+}
+
 public sealed record M4CadSummary(int UniqueParts, int Instances, double MassKg,
     string ManifestSha256, bool RequiresLiveSwReadback) : M4Response;
 public sealed record M4CadManifest(M4CadSummary Summary, CadSupportDomainVerdict CadSupportDomain,

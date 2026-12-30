@@ -1,0 +1,3743 @@
+{
+  "vehicle": "M1_L3_FISHBELLY_35_4M",
+  "run_id": "v4prod",
+  "folder": "E:\\ANSYS_APDL_Workspace\\runs\\v4_flagships\\M1_L3_FISHBELLY_35_4M_44fc1085d6b3",
+  "input_sha256": "44fc1085d6b30042b6f58164ceadec4d341f25a53487d06e00056f961bc7060a",
+  "physics_sha256": "e04088bd7054e9953bc9d0b498482f80ee25cb66ed730760468301a0d13be972",
+  "parts_sha256": "95bf69b8ed36fb2277e72c340b2cbd473e269990ec6bedf4197d8e81ad0a040e",
+  "graph_sha256": "b96e707ab849dcb0ca9a623cc4f9e663f2018af0999ee168f44528dd6fe47020",
+  "material_cards": 125,
+  "files_sha256": {
+    "frame.err": "2be117f9e835e59d51005b6235c558fd6102d2302cbf2f1b1e79cbe59e953f7f",
+    "frame.inp": "44fc1085d6b30042b6f58164ceadec4d341f25a53487d06e00056f961bc7060a",
+    "frame.out": "2552bf779e0da897d6c60783655b02012820418e1826b6b33940e356187b58fe",
+    "frame.rst": "4a9698915567f233ab0bce78a7264903e3bb1244f6e0fc7dd7ac5c39a15c9a22",
+    "graph.json": "b96e707ab849dcb0ca9a623cc4f9e663f2018af0999ee168f44528dd6fe47020",
+    "launch.json": "882e73229fad92607386bc024df08b76835b449c8ba75f64e7f9dd002987444d",
+    "mass.txt": "1a7847211f254118a73ebb2a260ea065eec49d4c8fb1a7961c3c43bc5ccc5fdf",
+    "modal.rst": "b132da90a22f8f025660af99f2358d935378962cb6fb8fe3b501c1360c519b50",
+    "modalpre.rst": "67fcf5f54864e01ead0d368bb222c309736a24ac6ca21676252d8061afb3056c",
+    "static0.rst": "9a0ccf01291f57c17f0f24833dbcc4bd3b48b74acfa60c39185f623870d6f3e1",
+    "static1.rst": "857a55c71866d32afdcbf0efe0b88c7856d22e42491a863e3b8bda5225b05da1",
+    "static10.rst": "0596e2be5933c348108081c5a765b1d4e94365f61be237a0238903744a9b8a50",
+    "static100.rst": "160815a2fe388f8b30d42826fb3a23fbae1c889df01e591ee4d07153470522ee",
+    "static101.rst": "9e5bdf01d8ec651b544bee39e349cc2427eb46081661aabf448aebd35e2cff06",
+    "static102.rst": "a8759003f47ac7be872697fcdff6c6b325bf764c5e2d0d94e0e10c87aa95e312",
+    "static103.rst": "a015cb122c88b0b40dc4946ff7dbbed22ddb8fb4cd38dc73df79d41cea960e50",
+    "static104.rst": "67de71c51b0bf343779c92a179d92bc4c4167fca73f786a85fb28d4e4e72dd2e",
+    "static105.rst": "443e0b344ac985225b03ce497c715a0e7349936b458555ca64d590ce5cc3b950",
+    "static106.rst": "b26673af0a6d97ea1740284e53adf3c4dc51dfd65a1bc7cccbca423fabaaeeb0",
+    "static107.rst": "6e707b917d91d0096d9d43e9e8123b2ee781b723a5de733b5bf7047c97cad347",
+    "static108.rst": "53444237a8c4332b22016f6eef03927c841df687aad22ea25a8944852d94575b",
+    "static109.rst": "50c38c2877b58bb6708cbb896ff4e4f5b026491440f597163c4f9f7c74ef24cc",
+    "static11.rst": "1949708a5838cb1b1d5111c7fa95b26e786388d8101ef01dfe65b1332a616e79",
+    "static110.rst": "b6a53e6134576e3a5646b7be187b8965b2501c184e3494e1ad543a7ce2b56beb",
+    "static111.rst": "9be09b8ba3917f6493cfff617609f3e179aa7d7d7ce2b328f6094353a3b7cf7f",
+    "static112.rst": "a051c01cf742590eff339ff46e4a8929246e6d16c48214535b1c45a2fa4a352e",
+    "static113.rst": "ebdcfd951b7f9c87d059fe8d1994cd136e97e18d0c8d2a7f64d9cea510e39c99",
+    "static114.rst": "aa62c0c3cacbcc2ff006e9aecd1956ac29405e7b3840d5163e6534a2bb083b40",
+    "static115.rst": "e78df84be6d7acbacae8d03be6c65c2f5a203cac456dfbd339633b83197c119e",
+    "static116.rst": "f4f6dd98c31aa163e7baf07f8cf2ef831711267c5020562c42a59b9ee155a5b7",
+    "static117.rst": "86327e78540ce5fafd7a5706c28627d645b00ceaf14cfd35efa008cbcc155c76",
+    "static118.rst": "3af9eb2de41ce799a558eeaf8e3360daa19f8c24fde289784dac47ca40804dab",
+    "static119.rst": "b3080552fdee7f0dd16fcdaa5f3a17574f7940030ffc4c5ca48fc00d884f6908",
+    "static12.rst": "da8aa7d0381b8eaa02645e930376912a49f355baf3d0a44eed0115f4dc9094f4",
+    "static120.rst": "7a45b43e21ebc13841eed42c873b22c8250789f2288162c5400709f5020b0236",
+    "static121.rst": "82b2efbcd490845f592e330a8db0710e41307782d0544449d8c99b64b8ed9d00",
+    "static122.rst": "70a6a691fafbe3de84d7e625e71d716cd917aaeea208fa7e4f5ef951abeff3ee",
+    "static123.rst": "dca29e8b3b0cccf9912f52d7d03964ffd13a52bdb5520cb08a966fa978604a44",
+    "static124.rst": "2c8ffbe4bfab0aa068c083c3549a462436379f803f77e764c77c38a051ac3a44",
+    "static125.rst": "fb63f3892d3e2ffe9efa15947077665f8b75d9eb37724aaab5790e94e58c3c8f",
+    "static126.rst": "ac424bb5b2197cf3336808b2af03c14027531a8d13ac964d1b09701912559a42",
+    "static127.rst": "44ad2a2c9a2e04191e8508978460fffedfc5951c64bf7e1899bbc74be4a913a0",
+    "static128.rst": "ed09c756ff49e81c5df206b1a4627b0aa99f8ea707b313b64420fb710355b4e8",
+    "static129.rst": "bc9e240d67de3925fa000b53e2c9dbcb5c994f7eae1c1c6384e437d49d98239f",
+    "static13.rst": "481139fbbf13b64c9c22b05f30e3ccb8796e1acf3b299f7d582539395f6a1812",
+    "static130.rst": "9d713c7697d8c0a0535ccc33226e94314de4278522fa2fd0b9d20edf129dd9d6",
+    "static131.rst": "63c88dcdcd4406ea8b8d0dc3c26f9c9c19e8f229565489b1dcea08407295aebd",
+    "static132.rst": "b5ebdeab2e721e73e62b0ca4e92b8c109c6c6feb7cc301471e14b3ab4cc26048",
+    "static133.rst": "3f02f519a5d4a0cee1d75b22e854e01c553ec276e530f7c65135e6f1cda8b26f",
+    "static134.rst": "ee539216291b8946018405ca9f611089ecc1dce7f0340a7c99d24bbe4598d6d9",
+    "static135.rst": "cea4b6d6f29e0c65a3799b2adad769100b2d7f029228f0364c7ae027eab10041",
+    "static136.rst": "964e7836c0d732e4f0b2ad99426aa88f787371de5cc46a43eeb7040915409047",
+    "static137.rst": "e3e71a957dba140a6eeb6d5f08aa1d3a5c38b7fc944b1739ef1676cafd68f6bb",
+    "static138.rst": "2bacd75eaf93e1f123d41a5ef7f2332f68e298428eb7b6c10c1f03865ab349d9",
+    "static139.rst": "9287202ed7b95b6cb20425d34c4a2324cff716bd822addf7c1a328746a1b4857",
+    "static14.rst": "e340edf3ba306e7071f403070405f5c7caacdb106b582a50f8529641b4fe40aa",
+    "static140.rst": "02f9ba0e03961bee65e1faa9ec2264654d1756a3c7651f9b742bd8d9010b6a40",
+    "static141.rst": "eb30c3bdfe56cde3d829a0581dc73f9f1c8b8cb3f1c3c8479aebbc1b9d926d24",
+    "static142.rst": "28a594e10d3d0b9d49e0a7740cc037306d56a8259e5e9a0af26e29910d1e1025",
+    "static143.rst": "9308b6653e4ded4f351e234e70061a5d364d3dfde2db751b073a8bb83a83a2a4",
+    "static144.rst": "bb5966d344cf2311fb02ea1c4d96c26ac539d58ffbee5040412f2706b15c7a06",
+    "static145.rst": "f8284c87ab6846f975e185cf5184e8387bebe32b2ecd956870d7454983b6d0d4",
+    "static146.rst": "9b53fb1ae58bdff74faf3c46b13d4473359bcab6a093898b8f09c7af0e581d65",
+    "static147.rst": "657d4773f88d7d089ae6ef172d2fcd7f9fc1fe6e3632e8c3434aaf61139f14a6",
+    "static148.rst": "54518c47000b52701981352fdb135f1a89c5064b0c9de0d30a76be708a5767bf",
+    "static149.rst": "55a1fdcb2108284353843c24a8185fe2d2ba3e6555aad212b48e07382e5644a2",
+    "static15.rst": "95525e506e499e5964b552278fad9796d881bb690e340fcf88c8ae86d6cb2ce2",
+    "static150.rst": "78196af1a8f7eb0b9586410a753f1d35740782a296359f3f6097ff4e6a421fb5",
+    "static151.rst": "b10debc2b1c9bfacd4610a5e7c260593f04d8fbdfe55737b4bd424986b41ed0e",
+    "static152.rst": "7aa35bf9b6eb755859e2035bb0912949051661d6b5ebb2c102bd485ec8c5f375",
+    "static153.rst": "d22429b206c13b3fdacee898b1d147b7c875a6d5ce8b9403413d136a321f2e56",
+    "static154.rst": "6403566cde65d98abf0861d53167c8dd062a93299dd5e514b3c3d0c5234df846",
+    "static155.rst": "c7e3d57ff472b0fa650d3732f7c9303a54491992c91a2762ca49cf3b92a1dd7d",
+    "static156.rst": "1443eebaae57c4e3801d05fe6e2f71520cb5bf814b86116e7a219187074cd216",
+    "static157.rst": "69021a6891409eb6d46bf00a26e6a669791e43be81067e2b19777d3d0eba49e0",
+    "static158.rst": "ad3acc9b92c270f557f2147045100d61b8a8e487bc447fa0e71fc085ac50efb8",
+    "static159.rst": "72addb61a8aea53d931173ac3efd833d1aab41770a031238478a7a4fb97b25b4",
+    "static16.rst": "19bb70180f4cd88b4e6025d12652a0a8ec625851c226b8be6b56ea36b7a28410",
+    "static160.rst": "a611fe2947c8c142fd41db115a218d9e5f1b4f0571d656d39ae0ceebdd7cda16",
+    "static161.rst": "28ee7894f18abb7cc30fd89bec1decd50dad92fb1ad65acd607cff566c622ca9",
+    "static162.rst": "8311421cd88450c232c29d25e14949c09d232ba469abd276b679a67352116b09",
+    "static163.rst": "4d8cb08d29a461e3e23c790eea261a06a2e17cb13803d7fd90999ae71da0bbfd",
+    "static164.rst": "fbecb08d5a38097e765977a74afdd3cead670d4b52e262b65657d890d9454eac",
+    "static165.rst": "ac0945cbff578c7f19899cb89767cd54bcc199c67c58368841f0b57966182b28",
+    "static166.rst": "f89bf4d4e2000b0c97668b7bc077226b21fa1c792b57cd28563a1f713672dfde",
+    "static167.rst": "f2688a5883fa6f6005fce364c5a1d96e0c8123528ceef2ea87a0423a13594703",
+    "static168.rst": "bf9decb7b3b0402e35834452fd692cea960b154e65aa7ffaa41b20878b3f95e4",
+    "static169.rst": "97f61680dc308a1b8e856192a70eee0b45691abb7ff5cd0da5752dc75814a224",
+    "static17.rst": "2b61ea0fee7632dd915f42723ff4e01949c3e6c1f0c68abc7d003166deb09660",
+    "static170.rst": "918dfa49c6cfa141bdeae6e497014a962799e6f781a1672916188e6973f45e60",
+    "static171.rst": "d527383f3cf64fa69cc3c55c5507beb40a8c395f9114e62c829620580c691cba",
+    "static172.rst": "4543ca62d9cb510ebe461e62def9ddc61eb431c122649cd7e69d0de28ee20539",
+    "static173.rst": "a78978518626bbdd449ba7c6a0ead05dc54344921d228767eb75ae11c1c5e162",
+    "static174.rst": "c49febb1b369d6f43f1344e302b72e3959f62cb3b2e1ecd1841ad5d299347343",
+    "static175.rst": "a3b2c73377996fc08b7f7f9eefe255639def24e8b0b575142755e3e254b63708",
+    "static176.rst": "39f85e2ffa59e89831e447194f5e1ea8937202a1871424def9ae7924bd6333aa",
+    "static177.rst": "919d7851d057c462a41475f5ced3cf02424a37a5c85c388638aa06e855875200",
+    "static178.rst": "34c8c1a5bf3571689112f42a5be40cd206d7ebc761cb55a38c0e9dd6f36b36df",
+    "static179.rst": "70e66405753440d9d1bc9acd249f50d51d0ddfd1b87d42da2a40112e4e2392ce",
+    "static18.rst": "3a3b9fba6c75abd1613bb59d8d9ab7dd617b2e591bb579726dab6b929b0c2b09",
+    "static180.rst": "a3a495165af9c1235758e61997155127dbc1b9b3cf27a1c87a956865650649f7",
+    "static181.rst": "d1b6d1b489c82e9f444d206c3c350f402054c65851515c4fb0484be65a6b5983",
+    "static182.rst": "2bdb852753739f62c4caea8929223986354f7986375d51d3171c7ada58c8b414",
+    "static183.rst": "f99a976981711c4333f47c4478a421c81fa736fe02c09bfa4afa66ffa080ef3f",
+    "static184.rst": "8c2a6aae0122c1e87fab51fee67ce15f044cf2534f88d5d5f4a3aae52c42a866",
+    "static185.rst": "95daf0e37ce6c42f886eb28a582f0d080bc4cbcbdbd1ea2639f8cbaa185a0a8c",
+    "static186.rst": "53b5f1f1c6b29205d6e3a595fb2f477eb43bcc568f9a16a6a14f9b4c855127c4",
+    "static187.rst": "b2325fd964291f8f8408fc0b828dd5cd2dc53fbece637c35492cdcbead580885",
+    "static188.rst": "0f191bf5d099052074bb9fa5f9fd4a56bc5894110a9a8633af2f4a6c25b0e4b7",
+    "static189.rst": "c5d138b377f09bc6c9db4e707f702de3fa7ec37ea1e725b1db4c6aa38f6c86ed",
+    "static19.rst": "4294a56dab4cdadad58aa848a7cf3a28673b718487637f09e38bd0188206197d",
+    "static190.rst": "3f12e98b6fa0bc5e1e97109f5bf533a089d990ed472a9f0fb2275d80f20d8e2d",
+    "static191.rst": "33d050fda59e67b2c6c26e86527ee45182cc572c5b8d98918967f9b21f26a6fb",
+    "static192.rst": "43b99d49744c0a20665fe48ee32a44739caac97c49159ebe0a0baa4cf7096c3b",
+    "static193.rst": "f0103dfc2b1ba7f06d79a960ef31b47e3777cfa5d7f628f21559df082e808a4f",
+    "static194.rst": "e90011ab4b9d51086031a863cb8c17d0568260bc68a5de0126eb921866fbe569",
+    "static195.rst": "374df53d495fd00f2ca7487dd09dabc80cf5f6482b905931f6a26c79af0b3d87",
+    "static196.rst": "1b9e2f15c19ebb5bc5143c0bf6d7994aba9e05ecbd770a07f456cddfa88d2716",
+    "static197.rst": "59a839ec32a4a451ea25d2eac8aa8006b2a9c3292e9579aa344f37bf63cfd579",
+    "static198.rst": "b6f0ede94993a6f870dfd4a2ffc8924efae6a32381fcf5d4baf6fbf60a47a906",
+    "static199.rst": "d12840ad098b2d0fd49f3262a2a1dc371f8ca7f231029bc835d885174f1a791a",
+    "static2.rst": "71832a79b50c444e7b7d7cb7caf37e0b64a1cea20faa82c10d40021c38f6b5eb",
+    "static20.rst": "a18846a3af44b26f0a454ef732a02326ccc18e6e0ce427e3d04931acb35bdfb4",
+    "static200.rst": "6a72bf1252d37e61e9cd111aa07d81def7070bef3f928e6cb471ebaa6fe83b33",
+    "static201.rst": "59ff4a4201beaa9a46bf882534f207ca42b627cae1d5f307d2653b0955c12602",
+    "static202.rst": "b8e72ec97721b251cc4971c31d8e8b46aacba1e47b2b688cb3aae5f4333b1070",
+    "static203.rst": "012061a5b8d14f2648c4659dcaa61e22e77bbbddb5660f028eb61423b0594537",
+    "static204.rst": "916b88fc8f26ce542254af52358eb06014cf2a220401f7273271efa70e30cd0d",
+    "static205.rst": "3f333b73e48047cf019d37e3dd72519037a8ac7861bf6d02e46f4fc2ec543630",
+    "static206.rst": "348810ff22c66b3df69b383fefe3a7bb442f9d20c0f18b98d5074e276c69282e",
+    "static207.rst": "fb15baa41ff495578e615bb628ad689804db42d42d4e487b3c97f8c13571e586",
+    "static208.rst": "b85e4738e173e99786ec5645892d712538c1ae960e157f10d8a79d0870aa8b2b",
+    "static209.rst": "d3df9dce0384457bb1f5750e03d94034f21a995915d1c1e2177f94e3419276c1",
+    "static21.rst": "6a341afea7a51138f7777abfa40817c913413be5c665806afc1269851ee44b65",
+    "static210.rst": "3c9b58d9b9285fda979016c7a92a48bccbd93b9175a44e6edbbe1a53b2c4a398",
+    "static211.rst": "bee378386e6565e95b52eb802163911e4e11ae319cd0bb15c20d38d94ef37ffb",
+    "static212.rst": "920a0f7c65b93179fba986588225b74a87df496dcf13c8718596f5a1bcebdf32",
+    "static213.rst": "ef66ec1cdf72ccdacc1cecfa7962115cae3650fb800d6853a5f5fc68a009c3f7",
+    "static214.rst": "731ed5cc70627885e187c263c671931a6206096aa27038ed5a1df765b7ce3453",
+    "static215.rst": "4ac4453b4ca2cc5e0e25d83514c137bb65fe5d348217ae483fcf8067c3b00b83",
+    "static216.rst": "4a9698915567f233ab0bce78a7264903e3bb1244f6e0fc7dd7ac5c39a15c9a22",
+    "static22.rst": "30c27f83d6a5146bca68440abf1b21e1ec626b457f14e7eb5e967bf609537b8d",
+    "static23.rst": "8843609fb93ebd8647390cd3d04db82b3932863f19a0291edce7389d219c2c28",
+    "static24.rst": "d349b37d7aeecb93dafa663b42cbd98c9596bc6d52f7b3de77190b129b6687fc",
+    "static25.rst": "caa316cb134d5b769539349afa5fce04756885fd8f06e0faf6d8fe60ecd222ca",
+    "static26.rst": "c354afa68607454c8fe324610a04c701e0fd4a8a15bda258dc11775387c85975",
+    "static27.rst": "7c0b23a1c7233ae40a9f6ef62216f1c2823c73098e93bbb550203f60b505f1ff",
+    "static28.rst": "f94f8314ec56fa11ec8f2398dd7d027858a2a21dd47533f94df033aa7976b308",
+    "static29.rst": "879c97aef945dc5013eff4b545dc38ee6683f985f50069cb5f43d3b9f696455c",
+    "static3.rst": "071e24757cc3555698b9dd90e8f10601a44d4c9c4411c0d7bb29af4706df6bda",
+    "static30.rst": "cb8060fcf24f84f5d2a304083cf7c46593970e5fa2b8cdeed6ece7d00f133eb7",
+    "static31.rst": "cfbb1c021dc0afd3f9a0f7c4a85c57830e8ef48247900dd4b7a5e015738760a7",
+    "static32.rst": "477ec781edd2f104ac5482834ae64dbef55651f6676b3ec314a57acea03f47c4",
+    "static33.rst": "3208e16d8ed9a301b9618f0914634e923a557709ed6b41509171f0803fd5359d",
+    "static34.rst": "8867f52715ad60b2e5d3f64a194b746d6ef4915c8ba6ee8d4eb445495f0d0d12",
+    "static35.rst": "4b2962a4bf9181e31a0076abfc277b853af4fc349a1517a7322abf92818f259a",
+    "static36.rst": "9f90f8a4dec014286db0e32be0752d94cb6090f7465acab93a92521d328edd5b",
+    "static37.rst": "d7f059163261917400e6bf007508de2bf4189d0f50a1083cc607283409b0eeae",
+    "static38.rst": "3c233e59745d6cbdfdb97e6837dc398faa83b130d1202c825c0a61eb52c05d97",
+    "static39.rst": "89c42c7006684524dcfe51b4ec5f4f6e63ba9ea7eaedd9891eeacb8d8fa78f10",
+    "static4.rst": "ea09d9282c366553689f8e6888270a9ae0b83535bb89375f405303c05495e884",
+    "static40.rst": "8095c5a66428f68e7685d4a8cc421ec5ce0792691d97f1a4388edb82bf6f1580",
+    "static41.rst": "6b0cac774c2c629f84906f76b5f97d87d333f3f31c269ae8f9b66c928ea03e8a",
+    "static42.rst": "579a9234ffa554f5e4e5c2c56f01378381f78f6ea26578c7f1aca7d522c6c81d",
+    "static43.rst": "07e5a249f198cfdddfdf010f18add8058533802ea577cb7179fcb7b9ea5f8a9e",
+    "static44.rst": "a329b95d2da805ead879fcdadeb15716acef89965c9cc83438d1997cb4e717f8",
+    "static45.rst": "2be8ba07c55bd671ee0d6dd578c3ec40c70dcf3fc50b691bc494afaedaa9c8e5",
+    "static46.rst": "3533d0345d1a1bbc9ce10f43f9996bc7183db14e26de66bd9f9eba4df0b01fd1",
+    "static47.rst": "2331aaab860ac54154050e01dacbafa3225ebd3019ca5b1478ccdaf6a78c1632",
+    "static48.rst": "66b3e5dbb31e9a75c46af968b3550dab7d3c20f5ca75ac1063b45328ad8a44de",
+    "static49.rst": "054d68ef10586d272ae198aa0b312681de246bbb74a9eeef025df3a86d838748",
+    "static5.rst": "20b00715e71f6013448c418df4731498bd89defba282806ec67399c069466fb4",
+    "static50.rst": "5556479572bb439e04b4425eff34434733e2453924cf162370c702abe4190255",
+    "static51.rst": "7dcf2f8bf6d75ebc584de9ae1d5b640aae44ddd03f5e18e3d353d72683db03b3",
+    "static52.rst": "9104b3c777864ecc2eecea9d4cdcc5e5e6d164034f23db334856e9061a323305",
+    "static53.rst": "dd5b8010090ddcd964b4efc8782d2bd04df98534aa73be3047b253bb5bb89008",
+    "static54.rst": "8444f8f392db0d821961c4ba4bca64a91f960d26aea5f434c8c4cddd520de5ef",
+    "static55.rst": "e3cdd83b8ebbb4999be244d13e94aeb84520d857767366197d43ddd1fdfa813e",
+    "static56.rst": "8e4729b40585e4c1b985b4ea71dba79bdd8d182d61ccbc9ce218f40aa0e298bb",
+    "static57.rst": "d810c83b588d76ad63ae1b70386b9f571baabc51a8d39e897cbdcf4447a5325c",
+    "static58.rst": "221aa9c69d54ca3eac5c868c3ccdef7ac5777ba691f51e64e96d60392d821372",
+    "static59.rst": "f73b2a109307c15351697284e928d211561125c29d70277417561d8c5f62b837",
+    "static6.rst": "2aee7e93d18ba41b2ea483c390b1ad77751d12fb3d68642cb08765f56143e024",
+    "static60.rst": "359f096bc6151f4079c2d78b2f4e973a44ddda29474263b094566a398dc42601",
+    "static61.rst": "2222323e47617594963dadf7ee9e39f863c5bdcb33d84c325a0aca973b977e84",
+    "static62.rst": "4d58f669dc67963e1991b54364b02f2421f744703a0062052b51291270fecdf1",
+    "static63.rst": "3f5cd686a48a5cb7114d9696f12b90f37a67f04767a83dc29a8f8b4973930ff0",
+    "static64.rst": "15cfab8c48523241db6da0cecfcb7f6cbef4f926a42e7ddc504859d04277a0dd",
+    "static65.rst": "157b5952a5f961fadfbf12a3bb7e1c35854f2a465bc6edb1e7cf216c32f0d128",
+    "static66.rst": "d4ea754fbbea22ece25f3a35b462d7ce2e56faf68a96037f5eb5c7b79461fa2b",
+    "static67.rst": "f2cf019dcc40b6b4bf66245a4182397ce781494328579060037e4844d521d241",
+    "static68.rst": "9ba214d852a684f411e2b596fb793f7579fc2ffc7798d606b6fdedc6c32f5a3b",
+    "static69.rst": "e3124bce16ccb1f0545d200f226a8badd383a8154c59fa020137b1f733841246",
+    "static7.rst": "36e9bdd11db911b5ec0d99ae2bf410e35c96f9c41eeb94283d54e91b86cbd01f",
+    "static70.rst": "cabb0125b9557d07b793b8214430cb9cc877b78579dcafff4b1f681ff32f0ee2",
+    "static71.rst": "62ce8e5f17c069fa6109d783e070dcbe9952069d23502e0993d9c3af06d79fb1",
+    "static72.rst": "37ae75838eba03664dc0a07f043fb6061f4224981febc5ccbccc868a33989bf2",
+    "static73.rst": "89e84d93bc95bde60a0b32c8318f437b3a4938798a9350b66ef83d845ae87dbb",
+    "static74.rst": "829cb58bc61f68faaa487834bc57426b1a657f4d1d80e65e87a6e7622a3f111f",
+    "static75.rst": "d7f26406f7babe1fad62aa50faaadd7f6474e8d6ed6d5657110d7eb2cfb335a8",
+    "static76.rst": "c7975c14471168d8e62a89fba453d6be18aaf3d1c35a3bd44d0121beb538eb8a",
+    "static77.rst": "7fde4158aa63afd19d7f242c01545a8539530c10fd8666a4318fdd1678b0edd3",
+    "static78.rst": "d1ca84cb5f1a4bb01c38247ff84d0e5b1505f207b1b703a6c8be17c14c47d408",
+    "static79.rst": "b8d5ff90fd3924d82a86aab34ae2667a5b8e6b46684d86bab8b6a6a6e41e65a8",
+    "static8.rst": "acb0798f282157bdaf0991c8eda0c4f0d7edd648dc924be0dd094e8c74c0930c",
+    "static80.rst": "a25542bce2b1c33c0709c6076747c565602ff833715c4328e497ebd831e70ae8",
+    "static81.rst": "22f2a89d91b4974b3982597755bf31ae9c18d23af5e22471e61dc56c554f31e6",
+    "static82.rst": "457bb5bf431d68d2417d03bc0f6d279c723ef8aec8989bc9479f96c42560118f",
+    "static83.rst": "d2e0cc1de5fb6c7dea4e7312e42e3baa85f3a6d353a661168090b82758760904",
+    "static84.rst": "59e520fd3a8263a6b2a9c5cef58724ac4cac10d720fd656997b943b1ca71b556",
+    "static85.rst": "af217166c2787d63655178839e91df37852e5786f37b572cbaaa46130391c706",
+    "static86.rst": "03ea3c78b22c64e0d23918dd6cc4137bb133a0a5266d6a4f5355195c978990de",
+    "static87.rst": "28d82a3e67ba7125da2b8aac4127bfed3bc0538aa4643017926a81ce83c7878a",
+    "static88.rst": "4106ca8f25ef5a7a99763f0e5dc2e66da504fe9017c2329bd26297aa9465fc2d",
+    "static89.rst": "0f7d4908b3f400872f8b454e39ca1cc24298d4f457dd2110f76ce5168a16dcb3",
+    "static9.rst": "0344d8881dc6f2f9533cde62606dc600ff4cfd8d84e7d8e8f830de006d18440c",
+    "static90.rst": "3df16c1f0e8158d90387c49d82d5a55fd1f684a8b912769ccd42b7341cea726e",
+    "static91.rst": "e2d249c687672c56161ffc814576d9b74342c51d6c58315129235bde3bed5fa6",
+    "static92.rst": "bf1e684766879f11fdcf48c8cf688c1579387ea2852e767fa4ae8f1f5dddd8f8",
+    "static93.rst": "9a0cce8447e766713d3f1c9a55b8e27829db70b0c156ade1f819def9ecf38617",
+    "static94.rst": "8bc43529dd419e3a4fbe1e98e178a7f7782bedff6ab19891cb69d072a587826a",
+    "static95.rst": "65e7bd5637c02374d8f826fb082c65808faeda9c95d8ad9ae2074bed73070dee",
+    "static96.rst": "1e9491fb25d73fa06b460074ea287baf2490c10f3e436f261be49c9a3e78dce4",
+    "static97.rst": "3fd81d816e3914a173f7795f0a9ad1cab79992a2943b8cd05aba6067bff433e4",
+    "static98.rst": "222f342225e3151516158e9afeaeb77778f6f878849b773817a19cf5b45ab69e",
+    "static99.rst": "26d66c86e478aae924500a55c19661ddcbf8d32f40820d6c33acd117bf24f460"
+  },
+  "log": {
+    "error_count": 0,
+    "warning_count": 0,
+    "exit_code": 0,
+    "solver": "ANSYS 18.0",
+    "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc"
+  },
+  "paired": {
+    "kg": {
+      "m2": 17925.36487058748,
+      "native": 17925.36487201334,
+      "error_pct": 7.954414904531859e-09,
+      "limit_pct": 0.0001,
+      "passed": true
+    },
+    "f1": {
+      "m2": 0.5333475121356367,
+      "native": 0.5335535223769405,
+      "error_pct": 0.038610979529496436,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "f2": {
+      "m2": 1.1969125355687902,
+      "native": 1.1991069584521903,
+      "error_pct": 0.1830047659995837,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "f3": {
+      "m2": 1.8111490410354332,
+      "native": 1.8161630949899317,
+      "error_pct": 0.27607949794433706,
+      "limit_pct": 2.0,
+      "passed": true
+    },
+    "peak": {
+      "m2": 1.4338322929242397,
+      "native": 1.4284105971398602,
+      "error_pct": 0.3795614366930211,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "stress_mpa": {
+      "m2": 121.93028754386506,
+      "native": 121.93028516796763,
+      "error_pct": 1.9485703939281507e-06,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "live_arm": {
+      "m2": 0.5871882610811252,
+      "native": 0.5871882611177276,
+      "error_pct": 6.233502602981389e-09,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "live_bay": {
+      "m2": 0.05199526733984478,
+      "native": 0.051995267343184305,
+      "error_pct": 6.422740117528747e-09,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "arm_mm": {
+      "m2": 18.851679122009525,
+      "native": 18.851679123184645,
+      "error_pct": 6.233502602981389e-09,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "bay_mm": {
+      "m2": 0.9489136289521674,
+      "native": 0.9489136290131135,
+      "error_pct": 6.422729015298501e-09,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "rail_kn": {
+      "m2": 66.85104779702698,
+      "native": 66.85104777425346,
+      "error_pct": 3.406606108313781e-08,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "seat_kn": {
+      "m2": 33.245855494061914,
+      "native": 33.24585548322926,
+      "error_pct": 3.258346925605338e-08,
+      "limit_pct": 5.0,
+      "passed": true
+    },
+    "lambda_cr": {
+      "m2": 8.056196827162077,
+      "native": 8.056145274758327,
+      "error_pct": 0.0006399140282553617,
+      "limit_pct": 10.0,
+      "passed": true
+    }
+  },
+  "max_paired_error_pct": 0.3795614366930211,
+  "max_buckling_error_pct": 0.05236673056001617,
+  "signed_buckling": [
+    {
+      "state": "0/D",
+      "m2": 27.78302292989219,
+      "native": 27.78729725935315,
+      "error_pct": 0.015382314519707396
+    },
+    {
+      "state": "0/RATED",
+      "m2": 18.24505166420142,
+      "native": 18.24619001686646,
+      "error_pct": 0.006238851310813587
+    },
+    {
+      "state": "0/PATCH",
+      "m2": 28.077939732147314,
+      "native": 28.08242509500556,
+      "error_pct": 0.015972135038455626
+    },
+    {
+      "state": "0/BRAKE-1D",
+      "m2": 37.648302348754,
+      "native": 37.6375122810439,
+      "error_pct": 0.02866838708555086
+    },
+    {
+      "state": "0/BRAKE-1",
+      "m2": 21.99411941208235,
+      "native": 21.992459724522266,
+      "error_pct": 0.007546620891307754
+    },
+    {
+      "state": "0/ASYNC-1D",
+      "m2": 27.74955997730186,
+      "native": 27.75393189140099,
+      "error_pct": 0.01575241344626832
+    },
+    {
+      "state": "0/ASYNC-1",
+      "m2": 18.23766326792416,
+      "native": 18.23882049901073,
+      "error_pct": 0.006344878971931145
+    },
+    {
+      "state": "0/BRAKE+1D",
+      "m2": 37.640960066962386,
+      "native": 37.630122536659464,
+      "error_pct": 0.028800146192353715
+    },
+    {
+      "state": "0/BRAKE+1",
+      "m2": 21.98689180081869,
+      "native": 21.985188990814972,
+      "error_pct": 0.007745259794811332
+    },
+    {
+      "state": "0/ASYNC+1D",
+      "m2": 27.751405478177187,
+      "native": 27.755731089256404,
+      "error_pct": 0.015584569058213482
+    },
+    {
+      "state": "0/ASYNC+1",
+      "m2": 18.239103401300426,
+      "native": 18.24024662039652,
+      "error_pct": 0.006267563810324894
+    },
+    {
+      "state": "0/DW-1S-1",
+      "m2": 26.383202797787387,
+      "native": 26.385232951602926,
+      "error_pct": 0.007694280430503575
+    },
+    {
+      "state": "0/LC2LW-1S-1",
+      "m2": 20.43235084413138,
+      "native": 20.435234595331124,
+      "error_pct": 0.014111661827465038
+    },
+    {
+      "state": "0/LC2RW-1S-1",
+      "m2": 13.117326277996716,
+      "native": 13.117199924649173,
+      "error_pct": 0.0009632646317037086
+    },
+    {
+      "state": "0/LC3W-1S-1",
+      "m2": 17.62959471779649,
+      "native": 17.629844749589083,
+      "error_pct": 0.0014182302575216355
+    },
+    {
+      "state": "0/LC4W-1S-1",
+      "m2": 17.62895473468539,
+      "native": 17.629206804990325,
+      "error_pct": 0.0014298448462457536
+    },
+    {
+      "state": "0/LC5W-1S-1",
+      "m2": 37.61304849548792,
+      "native": 37.59336208085858,
+      "error_pct": 0.05236673056001617
+    },
+    {
+      "state": "0/LC6LW-1S-1",
+      "m2": 13.30911614882208,
+      "native": 13.310016486318954,
+      "error_pct": 0.006764360493471955
+    },
+    {
+      "state": "0/LC6RW-1S-1",
+      "m2": 8.349197762605572,
+      "native": 8.349138073880459,
+      "error_pct": 0.0007149088275371085
+    },
+    {
+      "state": "0/DW-1S+1",
+      "m2": 26.763931596041186,
+      "native": 26.766573142584246,
+      "error_pct": 0.009868826050274393
+    },
+    {
+      "state": "0/LC2LW-1S+1",
+      "m2": 20.312548846136547,
+      "native": 20.315079638783107,
+      "error_pct": 0.012457704776747125
+    },
+    {
+      "state": "0/LC2RW-1S+1",
+      "m2": 13.245545821082723,
+      "native": 13.24562428471065,
+      "error_pct": 0.0005923739511137782
+    },
+    {
+      "state": "0/LC3W-1S+1",
+      "m2": 17.834080657374063,
+      "native": 17.834635478470567,
+      "error_pct": 0.003110919184046157
+    },
+    {
+      "state": "0/LC4W-1S+1",
+      "m2": 17.83345940957183,
+      "native": 17.8340170564194,
+      "error_pct": 0.0031268717855525985
+    },
+    {
+      "state": "0/LC5W-1S+1",
+      "m2": 38.120642832799064,
+      "native": 38.10158560356231,
+      "error_pct": 0.05001689282708721
+    },
+    {
+      "state": "0/LC6LW-1S+1",
+      "m2": 13.217192504407043,
+      "native": 13.217831640069468,
+      "error_pct": 0.0048354047761267616
+    },
+    {
+      "state": "0/LC6RW-1S+1",
+      "m2": 8.409166889567857,
+      "native": 8.409226689976567,
+      "error_pct": 0.0007111285129424161
+    },
+    {
+      "state": "0/DW+1S-1",
+      "m2": 28.51872688197906,
+      "native": 28.524537447742972,
+      "error_pct": 0.020370411876291517
+    },
+    {
+      "state": "0/LC2LW+1S-1",
+      "m2": 20.02973005751305,
+      "native": 20.03111809874052,
+      "error_pct": 0.006929424611390456
+    },
+    {
+      "state": "0/LC2RW+1S-1",
+      "m2": 13.608068062312453,
+      "native": 13.608748318383196,
+      "error_pct": 0.004998667436761917
+    },
+    {
+      "state": "0/LC3W+1S-1",
+      "m2": 18.568846904095377,
+      "native": 18.570569149699274,
+      "error_pct": 0.009274059346342511
+    },
+    {
+      "state": "0/LC4W+1S-1",
+      "m2": 18.568075319077877,
+      "native": 18.56979972127362,
+      "error_pct": 0.009286057047597218
+    },
+    {
+      "state": "0/LC5W+1S-1",
+      "m2": 44.21418529870334,
+      "native": 44.21362903669814,
+      "error_pct": 0.0012581233825859073
+    },
+    {
+      "state": "0/LC6LW+1S-1",
+      "m2": 13.062472059833683,
+      "native": 13.062705829279373,
+      "error_pct": 0.001789594351631063
+    },
+    {
+      "state": "0/LC6RW+1S-1",
+      "m2": 8.528207922606825,
+      "native": 8.528472955836257,
+      "error_pct": 0.0031076281862496558
+    },
+    {
+      "state": "0/DW+1S+1",
+      "m2": 28.813896017146433,
+      "native": 28.82029969637144,
+      "error_pct": 0.02221933599744208
+    },
+    {
+      "state": "0/LC2LW+1S+1",
+      "m2": 19.85908432905753,
+      "native": 19.8600829296075,
+      "error_pct": 0.005028179154686896
+    },
+    {
+      "state": "0/LC2RW+1S+1",
+      "m2": 13.728312373328173,
+      "native": 13.72924226654987,
+      "error_pct": 0.00677308480426797
+    },
+    {
+      "state": "0/LC3W+1S+1",
+      "m2": 18.755909481469352,
+      "native": 18.75799353369391,
+      "error_pct": 0.011110208673514865
+    },
+    {
+      "state": "0/LC4W+1S+1",
+      "m2": 18.755165479807257,
+      "native": 18.75725256415262,
+      "error_pct": 0.011126812619410842
+    },
+    {
+      "state": "0/LC5W+1S+1",
+      "m2": 44.5435109908688,
+      "native": 44.54455709080923,
+      "error_pct": 0.0023484349351399203
+    },
+    {
+      "state": "0/LC6LW+1S+1",
+      "m2": 12.962952991080469,
+      "native": 12.962950589684558,
+      "error_pct": 1.8525071854291753e-05
+    },
+    {
+      "state": "0/LC6RW+1S+1",
+      "m2": 8.584176424091773,
+      "native": 8.584576197033664,
+      "error_pct": 0.004656874523756294
+    },
+    {
+      "state": "0/105RATED",
+      "m2": 17.91237330022356,
+      "native": 17.91346429007019,
+      "error_pct": 0.0060903342254947646
+    },
+    {
+      "state": "0/105BRAKE-1",
+      "m2": 21.529910425879503,
+      "native": 21.52838025706585,
+      "error_pct": 0.007107682024276585
+    },
+    {
+      "state": "0/105ASYNC-1",
+      "m2": 17.90543290797092,
+      "native": 17.90654140137173,
+      "error_pct": 0.006190438320630154
+    },
+    {
+      "state": "0/105BRAKE+1",
+      "m2": 21.52276960919551,
+      "native": 21.521196807797626,
+      "error_pct": 0.007308150248008793
+    },
+    {
+      "state": "0/105ASYNC+1",
+      "m2": 17.906841611687238,
+      "native": 17.907936938993295,
+      "error_pct": 0.006116434906988655
+    },
+    {
+      "state": "0/105LC2LW-1S-1",
+      "m2": 19.984271989227043,
+      "native": 19.98697766983097,
+      "error_pct": 0.013537217325321205
+    },
+    {
+      "state": "0/105LC2RW-1S-1",
+      "m2": 12.765219043732955,
+      "native": 12.765105027854654,
+      "error_pct": 0.0008931840204340347
+    },
+    {
+      "state": "0/105LC3W-1S-1",
+      "m2": 17.320181376059292,
+      "native": 17.32041468938355,
+      "error_pct": 0.0013470423684602828
+    },
+    {
+      "state": "0/105LC4W-1S-1",
+      "m2": 17.31948947628979,
+      "native": 17.31972487167807,
+      "error_pct": 0.0013591173648741517
+    },
+    {
+      "state": "0/105LC6LW-1S-1",
+      "m2": 12.848312136635682,
+      "native": 12.84915579648673,
+      "error_pct": 0.006565877668618381
+    },
+    {
+      "state": "0/105LC6RW-1S-1",
+      "m2": 8.056196827247549,
+      "native": 8.056145275156567,
+      "error_pct": 0.000639910145872058
+    },
+    {
+      "state": "0/105LC2LW-1S+1",
+      "m2": 19.85899356573804,
+      "native": 19.861337373254447,
+      "error_pct": 0.01180085445586787
+    },
+    {
+      "state": "0/105LC2RW-1S+1",
+      "m2": 12.887311833695913,
+      "native": 12.887396245746112,
+      "error_pct": 0.0006549969333580208
+    },
+    {
+      "state": "0/105LC3W-1S+1",
+      "m2": 17.518577230753866,
+      "native": 17.519107816695726,
+      "error_pct": 0.0030286128004375357
+    },
+    {
+      "state": "0/105LC4W-1S+1",
+      "m2": 17.51790430514837,
+      "native": 17.518437767542363,
+      "error_pct": 0.0030451482093907245
+    },
+    {
+      "state": "0/105LC6LW-1S+1",
+      "m2": 12.761008344273362,
+      "native": 12.761600071394007,
+      "error_pct": 0.00463677843949295
+    },
+    {
+      "state": "0/105LC6RW-1S+1",
+      "m2": 8.112707331537887,
+      "native": 8.112770310324143,
+      "error_pct": 0.0007762919920883959
+    },
+    {
+      "state": "0/105LC2LW+1S-1",
+      "m2": 19.567697262086735,
+      "native": 19.568944025808108,
+      "error_pct": 0.006371134383786892
+    },
+    {
+      "state": "0/105LC2RW+1S-1",
+      "m2": 13.225886814008236,
+      "native": 13.226536807879027,
+      "error_pct": 0.004914316424875498
+    },
+    {
+      "state": "0/105LC3W+1S-1",
+      "m2": 18.222863243011723,
+      "native": 18.224514236445028,
+      "error_pct": 0.009059190340465761
+    },
+    {
+      "state": "0/105LC4W+1S-1",
+      "m2": 18.22203219473127,
+      "native": 18.22368539232498,
+      "error_pct": 0.009071697398854717
+    },
+    {
+      "state": "0/105LC6LW+1S-1",
+      "m2": 12.617939507455693,
+      "native": 12.618160797470345,
+      "error_pct": 0.0017537422307700723
+    },
+    {
+      "state": "0/105LC6RW+1S-1",
+      "m2": 8.221669585121461,
+      "native": 8.22192007977425,
+      "error_pct": 0.003046668544071096
+    },
+    {
+      "state": "0/105LC2LW+1S+1",
+      "m2": 19.39952134653286,
+      "native": 19.400390494842895,
+      "error_pct": 0.004480055750766265
+    },
+    {
+      "state": "0/105LC2RW+1S+1",
+      "m2": 13.340224919751805,
+      "native": 13.341115303487035,
+      "error_pct": 0.006673982759131114
+    },
+    {
+      "state": "0/105LC3W+1S+1",
+      "m2": 18.404597789433623,
+      "native": 18.40660166870247,
+      "error_pct": 0.010886742185856058
+    },
+    {
+      "state": "0/105LC4W+1S+1",
+      "m2": 18.4037949448043,
+      "native": 18.405801919995525,
+      "error_pct": 0.01090403558589026
+    },
+    {
+      "state": "0/105LC6LW+1S+1",
+      "m2": 12.523690748871992,
+      "native": 12.523683919713855,
+      "error_pct": 5.45299464693727e-05
+    },
+    {
+      "state": "0/105LC6RW+1S+1",
+      "m2": 8.274417812969554,
+      "native": 8.274796838865418,
+      "error_pct": 0.004580485820315783
+    },
+    {
+      "state": "0.4/D",
+      "m2": 27.783022930088816,
+      "native": 27.787297258589923,
+      "error_pct": 0.015382311065847976
+    },
+    {
+      "state": "0.4/RATED",
+      "m2": 18.24505166398327,
+      "native": 18.24619001265798,
+      "error_pct": 0.006238829442872795
+    },
+    {
+      "state": "0.4/PATCH",
+      "m2": 28.077939732148486,
+      "native": 28.082425095404034,
+      "error_pct": 0.01597213645299078
+    },
+    {
+      "state": "0.4/BRAKE-1D",
+      "m2": 37.64830234881596,
+      "native": 37.637512282798234,
+      "error_pct": 0.028668382587704322
+    },
+    {
+      "state": "0.4/BRAKE-1",
+      "m2": 21.994119411993537,
+      "native": 21.992459723127407,
+      "error_pct": 0.007546626830401415
+    },
+    {
+      "state": "0.4/ASYNC-1D",
+      "m2": 27.74955997711132,
+      "native": 27.753931888332033,
+      "error_pct": 0.015752403076807475
+    },
+    {
+      "state": "0.4/ASYNC-1",
+      "m2": 18.23766326774736,
+      "native": 18.238820504570946,
+      "error_pct": 0.006344910424960215
+    },
+    {
+      "state": "0.4/BRAKE+1D",
+      "m2": 37.640960067200716,
+      "native": 37.63012254222892,
+      "error_pct": 0.02880013202093412
+    },
+    {
+      "state": "0.4/BRAKE+1",
+      "m2": 21.98689180095341,
+      "native": 21.985188988729597,
+      "error_pct": 0.007745269893666418
+    },
+    {
+      "state": "0.4/ASYNC+1D",
+      "m2": 27.751405478367765,
+      "native": 27.755731084569458,
+      "error_pct": 0.015584551487812792
+    },
+    {
+      "state": "0.4/ASYNC+1",
+      "m2": 18.239103401251082,
+      "native": 18.240246622328364,
+      "error_pct": 0.006267574671292575
+    },
+    {
+      "state": "0.4/DW-1S-1",
+      "m2": 26.38320279767664,
+      "native": 26.38523295392316,
+      "error_pct": 0.007694289643256358
+    },
+    {
+      "state": "0.4/LC2LW-1S-1",
+      "m2": 20.432350844257083,
+      "native": 20.435234601294415,
+      "error_pct": 0.014111690389639886
+    },
+    {
+      "state": "0.4/LC2RW-1S-1",
+      "m2": 13.117326277886965,
+      "native": 13.117199925637754,
+      "error_pct": 0.0009632562584016569
+    },
+    {
+      "state": "0.4/LC3W-1S-1",
+      "m2": 17.629594717507253,
+      "native": 17.6298447501456,
+      "error_pct": 0.0014182350547731204
+    },
+    {
+      "state": "0.4/LC4W-1S-1",
+      "m2": 17.628954734820404,
+      "native": 17.62920679966236,
+      "error_pct": 0.0014298138584445397
+    },
+    {
+      "state": "0.4/LC5W-1S-1",
+      "m2": 37.613048495009245,
+      "native": 37.59336208151121,
+      "error_pct": 0.05236672754980187
+    },
+    {
+      "state": "0.4/LC6LW-1S-1",
+      "m2": 13.309116148838863,
+      "native": 13.310016484860958,
+      "error_pct": 0.006764349413990178
+    },
+    {
+      "state": "0.4/LC6RW-1S-1",
+      "m2": 8.349197762676823,
+      "native": 8.34913807324729,
+      "error_pct": 0.0007149172646103708
+    },
+    {
+      "state": "0.4/DW-1S+1",
+      "m2": 26.76393159594955,
+      "native": 26.7665731457462,
+      "error_pct": 0.009868838204529773
+    },
+    {
+      "state": "0.4/LC2LW-1S+1",
+      "m2": 20.312548846064093,
+      "native": 20.315079637332136,
+      "error_pct": 0.012457697991952177
+    },
+    {
+      "state": "0.4/LC2RW-1S+1",
+      "m2": 13.24554582111018,
+      "native": 13.245624282585643,
+      "error_pct": 0.0005923577008459802
+    },
+    {
+      "state": "0.4/LC3W-1S+1",
+      "m2": 17.834080657403547,
+      "native": 17.834635483951963,
+      "error_pct": 0.0031109497523273966
+    },
+    {
+      "state": "0.4/LC4W-1S+1",
+      "m2": 17.833459409783494,
+      "native": 17.834017053829633,
+      "error_pct": 0.0031268560776620546
+    },
+    {
+      "state": "0.4/LC5W-1S+1",
+      "m2": 38.1206428329307,
+      "native": 38.101585609269485,
+      "error_pct": 0.05001687818624312
+    },
+    {
+      "state": "0.4/LC6LW-1S+1",
+      "m2": 13.217192504428207,
+      "native": 13.217831639222013,
+      "error_pct": 0.00483539820487211
+    },
+    {
+      "state": "0.4/LC6RW-1S+1",
+      "m2": 8.409166889657557,
+      "native": 8.409226690660608,
+      "error_pct": 0.0007111355805999864
+    },
+    {
+      "state": "0.4/DW+1S-1",
+      "m2": 28.51872688219542,
+      "native": 28.524537448312277,
+      "error_pct": 0.020370413113224295
+    },
+    {
+      "state": "0.4/LC2LW+1S-1",
+      "m2": 20.02973005743989,
+      "native": 20.031118098385566,
+      "error_pct": 0.006929423204715679
+    },
+    {
+      "state": "0.4/LC2RW+1S-1",
+      "m2": 13.608068061961458,
+      "native": 13.608748318226564,
+      "error_pct": 0.0049986688650527356
+    },
+    {
+      "state": "0.4/LC3W+1S-1",
+      "m2": 18.56884690447058,
+      "native": 18.57056915142735,
+      "error_pct": 0.009274066630526878
+    },
+    {
+      "state": "0.4/LC4W+1S-1",
+      "m2": 18.56807531915598,
+      "native": 18.56979972883857,
+      "error_pct": 0.009286097361149714
+    },
+    {
+      "state": "0.4/LC5W+1S-1",
+      "m2": 44.214185297996266,
+      "native": 44.213629047741925,
+      "error_pct": 0.0012580968048014896
+    },
+    {
+      "state": "0.4/LC6LW+1S-1",
+      "m2": 13.062472059942687,
+      "native": 13.062705829872938,
+      "error_pct": 0.0017895980610416196
+    },
+    {
+      "state": "0.4/LC6RW+1S-1",
+      "m2": 8.528207922570024,
+      "native": 8.528472956407244,
+      "error_pct": 0.0031076353126158196
+    },
+    {
+      "state": "0.4/DW+1S+1",
+      "m2": 28.81389601756938,
+      "native": 28.82029970007577,
+      "error_pct": 0.02221934738024789
+    },
+    {
+      "state": "0.4/LC2LW+1S+1",
+      "m2": 19.859084329001785,
+      "native": 19.86008293092802,
+      "error_pct": 0.005028186084155006
+    },
+    {
+      "state": "0.4/LC2RW+1S+1",
+      "m2": 13.728312373366816,
+      "native": 13.729242266210454,
+      "error_pct": 0.006773082050759438
+    },
+    {
+      "state": "0.4/LC3W+1S+1",
+      "m2": 18.7559094817107,
+      "native": 18.75799353541523,
+      "error_pct": 0.011110216562326691
+    },
+    {
+      "state": "0.4/LC4W+1S+1",
+      "m2": 18.755165479200503,
+      "native": 18.757252570491698,
+      "error_pct": 0.011126849645759496
+    },
+    {
+      "state": "0.4/LC5W+1S+1",
+      "m2": 44.54351099074085,
+      "native": 44.544557094979524,
+      "error_pct": 0.0023484445842547608
+    },
+    {
+      "state": "0.4/LC6LW+1S+1",
+      "m2": 12.962952991000412,
+      "native": 12.962950590240744,
+      "error_pct": 1.8520163691526648e-05
+    },
+    {
+      "state": "0.4/LC6RW+1S+1",
+      "m2": 8.584176423993124,
+      "native": 8.58457619694269,
+      "error_pct": 0.0046568746131958605
+    },
+    {
+      "state": "0.4/105RATED",
+      "m2": 17.912373300363917,
+      "native": 17.913464288359176,
+      "error_pct": 0.006090323890994842
+    },
+    {
+      "state": "0.4/105BRAKE-1",
+      "m2": 21.52991042576709,
+      "native": 21.528380256947386,
+      "error_pct": 0.007107682052431841
+    },
+    {
+      "state": "0.4/105ASYNC-1",
+      "m2": 17.905432908161735,
+      "native": 17.906541399333527,
+      "error_pct": 0.006190425873264793
+    },
+    {
+      "state": "0.4/105BRAKE+1",
+      "m2": 21.52276960932679,
+      "native": 21.521196808666517,
+      "error_pct": 0.007308146820350636
+    },
+    {
+      "state": "0.4/105ASYNC+1",
+      "m2": 17.906841611623246,
+      "native": 17.90793694069972,
+      "error_pct": 0.006116444792614306
+    },
+    {
+      "state": "0.4/105LC2LW-1S-1",
+      "m2": 19.984271989301853,
+      "native": 19.986977673020004,
+      "error_pct": 0.013537232904414775
+    },
+    {
+      "state": "0.4/105LC2RW-1S-1",
+      "m2": 12.765219043423224,
+      "native": 12.7651050322558,
+      "error_pct": 0.0008931471157991311
+    },
+    {
+      "state": "0.4/105LC3W-1S-1",
+      "m2": 17.320181376370677,
+      "native": 17.320414684393732,
+      "error_pct": 0.001347011762176109
+    },
+    {
+      "state": "0.4/105LC4W-1S-1",
+      "m2": 17.319489476211718,
+      "native": 17.319724869400133,
+      "error_pct": 0.0013591046635563764
+    },
+    {
+      "state": "0.4/105LC6LW-1S-1",
+      "m2": 12.848312136655089,
+      "native": 12.849155796237936,
+      "error_pct": 0.006565875581443503
+    },
+    {
+      "state": "0.4/105LC6RW-1S-1",
+      "m2": 8.0561968272082,
+      "native": 8.056145276340049,
+      "error_pct": 0.0006398949669250698
+    },
+    {
+      "state": "0.4/105LC2LW-1S+1",
+      "m2": 19.858993565869167,
+      "native": 19.86133737522585,
+      "error_pct": 0.01180086372032374
+    },
+    {
+      "state": "0.4/105LC2RW-1S+1",
+      "m2": 12.887311833496009,
+      "native": 12.887396245391662,
+      "error_pct": 0.0006549957341728252
+    },
+    {
+      "state": "0.4/105LC3W-1S+1",
+      "m2": 17.51857723061959,
+      "native": 17.519107812796506,
+      "error_pct": 0.0030285913106053997
+    },
+    {
+      "state": "0.4/105LC4W-1S+1",
+      "m2": 17.51790430509806,
+      "native": 17.518437774911614,
+      "error_pct": 0.0030451905609907293
+    },
+    {
+      "state": "0.4/105LC6LW-1S+1",
+      "m2": 12.761008344374146,
+      "native": 12.761600070911655,
+      "error_pct": 0.004636773870214661
+    },
+    {
+      "state": "0.4/105LC6RW-1S+1",
+      "m2": 8.112707331606215,
+      "native": 8.112770311453955,
+      "error_pct": 0.0007763050761000478
+    },
+    {
+      "state": "0.4/105LC2LW+1S-1",
+      "m2": 19.567697262199207,
+      "native": 19.568944023846644,
+      "error_pct": 0.006371123786330646
+    },
+    {
+      "state": "0.4/105LC2RW+1S-1",
+      "m2": 13.22588681393264,
+      "native": 13.226536807711383,
+      "error_pct": 0.004914315728998808
+    },
+    {
+      "state": "0.4/105LC3W+1S-1",
+      "m2": 18.222863243116183,
+      "native": 18.22451424004082,
+      "error_pct": 0.00905920949600958
+    },
+    {
+      "state": "0.4/105LC4W+1S-1",
+      "m2": 18.22203219483186,
+      "native": 18.223685390809877,
+      "error_pct": 0.00907168853370166
+    },
+    {
+      "state": "0.4/105LC6LW+1S-1",
+      "m2": 12.617939507496676,
+      "native": 12.618160797797941,
+      "error_pct": 0.0017537445021642561
+    },
+    {
+      "state": "0.4/105LC6RW+1S-1",
+      "m2": 8.221669585279265,
+      "native": 8.221920080646427,
+      "error_pct": 0.003046677232387829
+    },
+    {
+      "state": "0.4/105LC2LW+1S+1",
+      "m2": 19.399521346713378,
+      "native": 19.400390493445187,
+      "error_pct": 0.004480047616062244
+    },
+    {
+      "state": "0.4/105LC2RW+1S+1",
+      "m2": 13.340224919904493,
+      "native": 13.341115307507625,
+      "error_pct": 0.006674011749463471
+    },
+    {
+      "state": "0.4/105LC3W+1S+1",
+      "m2": 18.40459778942135,
+      "native": 18.406601671915837,
+      "error_pct": 0.010886759708317317
+    },
+    {
+      "state": "0.4/105LC4W+1S+1",
+      "m2": 18.403794944729338,
+      "native": 18.405801921554783,
+      "error_pct": 0.010904044463799778
+    },
+    {
+      "state": "0.4/105LC6LW+1S+1",
+      "m2": 12.523690748705219,
+      "native": 12.523683919821327,
+      "error_pct": 5.452775666547893e-05
+    },
+    {
+      "state": "0.4/105LC6RW+1S+1",
+      "m2": 8.274417812972969,
+      "native": 8.274796838026704,
+      "error_pct": 0.0045804756437450855
+    },
+    {
+      "state": "-0.4/D",
+      "m2": 27.783022930412255,
+      "native": 27.78729726881143,
+      "error_pct": 0.015382346681014347
+    },
+    {
+      "state": "-0.4/RATED",
+      "m2": 18.245051663908864,
+      "native": 18.24619001622586,
+      "error_pct": 0.006238849403539248
+    },
+    {
+      "state": "-0.4/PATCH",
+      "m2": 28.077939732146003,
+      "native": 28.082425093403995,
+      "error_pct": 0.015972129340946495
+    },
+    {
+      "state": "-0.4/BRAKE-1D",
+      "m2": 37.64830234862398,
+      "native": 37.6375122830973,
+      "error_pct": 0.028668381282792588
+    },
+    {
+      "state": "-0.4/BRAKE-1",
+      "m2": 21.994119411818378,
+      "native": 21.992459722234464,
+      "error_pct": 0.007546630094479312
+    },
+    {
+      "state": "-0.4/ASYNC-1D",
+      "m2": 27.749559977059082,
+      "native": 27.753931877944034,
+      "error_pct": 0.015752365841992244
+    },
+    {
+      "state": "-0.4/ASYNC-1",
+      "m2": 18.237663267813335,
+      "native": 18.238820502105067,
+      "error_pct": 0.006344896544152601
+    },
+    {
+      "state": "-0.4/BRAKE+1D",
+      "m2": 37.64096006730262,
+      "native": 37.63012254127035,
+      "error_pct": 0.028800134839812586
+    },
+    {
+      "state": "-0.4/BRAKE+1",
+      "m2": 21.98689180114887,
+      "native": 21.985188985572382,
+      "error_pct": 0.0077452851444892445
+    },
+    {
+      "state": "-0.4/ASYNC+1D",
+      "m2": 27.751405478067625,
+      "native": 27.755731095351603,
+      "error_pct": 0.015584591409678605
+    },
+    {
+      "state": "-0.4/ASYNC+1",
+      "m2": 18.239103401446634,
+      "native": 18.240246622199347,
+      "error_pct": 0.006267572891927031
+    },
+    {
+      "state": "-0.4/DW-1S-1",
+      "m2": 26.383202797195423,
+      "native": 26.385232955929016,
+      "error_pct": 0.007694299068661259
+    },
+    {
+      "state": "-0.4/LC2LW-1S-1",
+      "m2": 20.4323508440812,
+      "native": 20.435234599120765,
+      "error_pct": 0.014111680615058741
+    },
+    {
+      "state": "-0.4/LC2RW-1S-1",
+      "m2": 13.11732627786492,
+      "native": 13.117199927845157,
+      "error_pct": 0.0009632392618863506
+    },
+    {
+      "state": "-0.4/LC3W-1S-1",
+      "m2": 17.62959471747052,
+      "native": 17.62984474771469,
+      "error_pct": 0.0014182214746916166
+    },
+    {
+      "state": "-0.4/LC4W-1S-1",
+      "m2": 17.628954734784145,
+      "native": 17.629206800230815,
+      "error_pct": 0.0014298172885895966
+    },
+    {
+      "state": "-0.4/LC5W-1S-1",
+      "m2": 37.61304849509137,
+      "native": 37.593362087992425,
+      "error_pct": 0.05236671051891406
+    },
+    {
+      "state": "-0.4/LC6LW-1S-1",
+      "m2": 13.309116148788046,
+      "native": 13.310016486480675,
+      "error_pct": 0.006764361964117782
+    },
+    {
+      "state": "-0.4/LC6RW-1S-1",
+      "m2": 8.34919776259659,
+      "native": 8.349138072554018,
+      "error_pct": 0.0007149246072257753
+    },
+    {
+      "state": "-0.4/DW-1S+1",
+      "m2": 26.76393159597361,
+      "native": 26.766573144551973,
+      "error_pct": 0.00986883365344804
+    },
+    {
+      "state": "-0.4/LC2LW-1S+1",
+      "m2": 20.312548846161423,
+      "native": 20.31507963806864,
+      "error_pct": 0.012457701137791322
+    },
+    {
+      "state": "-0.4/LC2RW-1S+1",
+      "m2": 13.245545821188312,
+      "native": 13.245624283015863,
+      "error_pct": 0.0005923603589752524
+    },
+    {
+      "state": "-0.4/LC3W-1S+1",
+      "m2": 17.83408065738002,
+      "native": 17.834635484188407,
+      "error_pct": 0.003110951209950308
+    },
+    {
+      "state": "-0.4/LC4W-1S+1",
+      "m2": 17.833459409561538,
+      "native": 17.834017051740854,
+      "error_pct": 0.003126845610268436
+    },
+    {
+      "state": "-0.4/LC5W-1S+1",
+      "m2": 38.12064283299365,
+      "native": 38.10158561143159,
+      "error_pct": 0.050016872674052415
+    },
+    {
+      "state": "-0.4/LC6LW-1S+1",
+      "m2": 13.217192504497406,
+      "native": 13.21783163836568,
+      "error_pct": 0.004835391203039663
+    },
+    {
+      "state": "-0.4/LC6RW-1S+1",
+      "m2": 8.40916688976286,
+      "native": 8.409226689435759,
+      "error_pct": 0.0007111197629416921
+    },
+    {
+      "state": "-0.4/DW+1S-1",
+      "m2": 28.51872688177035,
+      "native": 28.524537445269967,
+      "error_pct": 0.020370403940006554
+    },
+    {
+      "state": "-0.4/LC2LW+1S-1",
+      "m2": 20.02973005757873,
+      "native": 20.031118097321126,
+      "error_pct": 0.006929417198053844
+    },
+    {
+      "state": "-0.4/LC2RW+1S-1",
+      "m2": 13.60806806211465,
+      "native": 13.608748318467963,
+      "error_pct": 0.004998669513123222
+    },
+    {
+      "state": "-0.4/LC3W+1S-1",
+      "m2": 18.568846904114476,
+      "native": 18.57056914664247,
+      "error_pct": 0.009274042784546133
+    },
+    {
+      "state": "-0.4/LC4W+1S-1",
+      "m2": 18.568075319127686,
+      "native": 18.569799722618257,
+      "error_pct": 0.00928606401968679
+    },
+    {
+      "state": "-0.4/LC5W+1S-1",
+      "m2": 44.214185298493575,
+      "native": 44.21362904633791,
+      "error_pct": 0.0012581011051615576
+    },
+    {
+      "state": "-0.4/LC6LW+1S-1",
+      "m2": 13.062472059939076,
+      "native": 13.06270582950152,
+      "error_pct": 0.0017895952453828023
+    },
+    {
+      "state": "-0.4/LC6RW+1S-1",
+      "m2": 8.52820792257139,
+      "native": 8.528472955189054,
+      "error_pct": 0.0031076210132430226
+    },
+    {
+      "state": "-0.4/DW+1S+1",
+      "m2": 28.813896017197454,
+      "native": 28.820299701498897,
+      "error_pct": 0.022219353607588754
+    },
+    {
+      "state": "-0.4/LC2LW+1S+1",
+      "m2": 19.85908432898128,
+      "native": 19.860082933557113,
+      "error_pct": 0.005028199424816915
+    },
+    {
+      "state": "-0.4/LC2RW+1S+1",
+      "m2": 13.72831237343353,
+      "native": 13.729242266780682,
+      "error_pct": 0.006773085717937111
+    },
+    {
+      "state": "-0.4/LC3W+1S+1",
+      "m2": 18.75590948179889,
+      "native": 18.757993538784174,
+      "error_pct": 0.011110234050215606
+    },
+    {
+      "state": "-0.4/LC4W+1S+1",
+      "m2": 18.755165479523267,
+      "native": 18.757252569437444,
+      "error_pct": 0.01112684230513139
+    },
+    {
+      "state": "-0.4/LC5W+1S+1",
+      "m2": 44.54351099098513,
+      "native": 44.5445570939693,
+      "error_pct": 0.0023484417680075254
+    },
+    {
+      "state": "-0.4/LC6LW+1S+1",
+      "m2": 12.962952990870264,
+      "native": 12.96295058977168,
+      "error_pct": 1.8522778177931798e-05
+    },
+    {
+      "state": "-0.4/LC6RW+1S+1",
+      "m2": 8.584176424019176,
+      "native": 8.584576197296137,
+      "error_pct": 0.004656878426756439
+    },
+    {
+      "state": "-0.4/105RATED",
+      "m2": 17.912373300342352,
+      "native": 17.913464290567255,
+      "error_pct": 0.006090336336994628
+    },
+    {
+      "state": "-0.4/105BRAKE-1",
+      "m2": 21.529910425946973,
+      "native": 21.52838025755275,
+      "error_pct": 0.007107680075857381
+    },
+    {
+      "state": "-0.4/105ASYNC-1",
+      "m2": 17.90543290821019,
+      "native": 17.906541403876414,
+      "error_pct": 0.00619045097107751
+    },
+    {
+      "state": "-0.4/105BRAKE+1",
+      "m2": 21.522769609092958,
+      "native": 21.52119680567961,
+      "error_pct": 0.007308159613739207
+    },
+    {
+      "state": "-0.4/105ASYNC+1",
+      "m2": 17.906841611708764,
+      "native": 17.907936933814,
+      "error_pct": 0.006116405866762875
+    },
+    {
+      "state": "-0.4/105LC2LW-1S-1",
+      "m2": 19.98427198920251,
+      "native": 19.986977669568116,
+      "error_pct": 0.01353721613310821
+    },
+    {
+      "state": "-0.4/105LC2RW-1S-1",
+      "m2": 12.765219043570546,
+      "native": 12.765105027297436,
+      "error_pct": 0.00089318711335995
+    },
+    {
+      "state": "-0.4/105LC3W-1S-1",
+      "m2": 17.320181376212332,
+      "native": 17.320414688030652,
+      "error_pct": 0.0013470336739818123
+    },
+    {
+      "state": "-0.4/105LC4W-1S-1",
+      "m2": 17.319489476375963,
+      "native": 17.3197248721929,
+      "error_pct": 0.0013591198397944204
+    },
+    {
+      "state": "-0.4/105LC6LW-1S-1",
+      "m2": 12.848312136576434,
+      "native": 12.849155795403599,
+      "error_pct": 0.006565869700692062
+    },
+    {
+      "state": "-0.4/105LC6RW-1S-1",
+      "m2": 8.056196827162077,
+      "native": 8.056145274758327,
+      "error_pct": 0.0006399140282553617
+    },
+    {
+      "state": "-0.4/105LC2LW-1S+1",
+      "m2": 19.858993565820118,
+      "native": 19.86133737554283,
+      "error_pct": 0.011800865563060814
+    },
+    {
+      "state": "-0.4/105LC2RW-1S+1",
+      "m2": 12.887311833654303,
+      "native": 12.88739624383628,
+      "error_pct": 0.0006549824369428414
+    },
+    {
+      "state": "-0.4/105LC3W-1S+1",
+      "m2": 17.518577230418128,
+      "native": 17.519107818051822,
+      "error_pct": 0.0030286224572906306
+    },
+    {
+      "state": "-0.4/105LC4W-1S+1",
+      "m2": 17.5179043052567,
+      "native": 17.518437769915565,
+      "error_pct": 0.003045161137493757
+    },
+    {
+      "state": "-0.4/105LC6LW-1S+1",
+      "m2": 12.761008344359537,
+      "native": 12.76160007161044,
+      "error_pct": 0.004636779460120977
+    },
+    {
+      "state": "-0.4/105LC6RW-1S+1",
+      "m2": 8.112707331709114,
+      "native": 8.11277030989433,
+      "error_pct": 0.0007762845835701526
+    },
+    {
+      "state": "-0.4/105LC2LW+1S-1",
+      "m2": 19.567697262073334,
+      "native": 19.568944021573298,
+      "error_pct": 0.006371112813186031
+    },
+    {
+      "state": "-0.4/105LC2RW+1S-1",
+      "m2": 13.225886813885051,
+      "native": 13.226536807534163,
+      "error_pct": 0.00491431474898274
+    },
+    {
+      "state": "-0.4/105LC3W+1S-1",
+      "m2": 18.222863243185866,
+      "native": 18.22451423609357,
+      "error_pct": 0.009059187456594842
+    },
+    {
+      "state": "-0.4/105LC4W+1S-1",
+      "m2": 18.222032194606456,
+      "native": 18.223685382082987,
+      "error_pct": 0.009071641887303805
+    },
+    {
+      "state": "-0.4/105LC6LW+1S-1",
+      "m2": 12.617939507485039,
+      "native": 12.61816079727492,
+      "error_pct": 0.0017537404494727404
+    },
+    {
+      "state": "-0.4/105LC6RW+1S-1",
+      "m2": 8.221669585220909,
+      "native": 8.221920079396849,
+      "error_pct": 0.00304666274448806
+    },
+    {
+      "state": "-0.4/105LC2LW+1S+1",
+      "m2": 19.39952134646856,
+      "native": 19.400390494214935,
+      "error_pct": 0.004480052845501348
+    },
+    {
+      "state": "-0.4/105LC2RW+1S+1",
+      "m2": 13.340224919478144,
+      "native": 13.341115306374467,
+      "error_pct": 0.0066740064520565134
+    },
+    {
+      "state": "-0.4/105LC3W+1S+1",
+      "m2": 18.404597789323457,
+      "native": 18.40660166877417,
+      "error_pct": 0.010886743173843527
+    },
+    {
+      "state": "-0.4/105LC4W+1S+1",
+      "m2": 18.40379494459737,
+      "native": 18.405801923500054,
+      "error_pct": 0.010904055748439667
+    },
+    {
+      "state": "-0.4/105LC6LW+1S+1",
+      "m2": 12.523690748915199,
+      "native": 12.523683919719204,
+      "error_pct": 5.453024876089785e-05
+    },
+    {
+      "state": "-0.4/105LC6RW+1S+1",
+      "m2": 8.274417812882728,
+      "native": 8.27479683860988,
+      "error_pct": 0.004580483781591038
+    }
+  ],
+  "summary": {
+    "stress_mpa": 121.93028516796763,
+    "stress_case": "0/105LC6RW+1S+1",
+    "stress_kind": "portal stay",
+    "peak_util": 0.5276083304542087,
+    "header_mpa": 53.891517639160156,
+    "rail_kn": 66.85104777425346,
+    "seat_kn": 33.24585548322926,
+    "wheel_kn": 22.16593065771225,
+    "lambda_cr": 8.056145274758327,
+    "buckling_case": "-0.4/105LC6RW-1S-1",
+    "buckling_member": {
+      "part": "P02942",
+      "kind": "tower post",
+      "element": 1470,
+      "axial_n": -8331.90234375,
+      "work_share": 0.08446811279966064,
+      "max_compression_element": 322,
+      "max_compression_n": 164993.328125
+    },
+    "f1_walk_hz": 0.5335535223769405,
+    "f1_brake_hz": 0.9308407214945548,
+    "broadband_margin": 4.571589402860139,
+    "narrowband_peak_acc": 0.6911028671075751,
+    "broadband_peak_acc": 1.4284105971398602,
+    "band_edge_amplification": 2.066856708492743,
+    "broadband_pass": true,
+    "live_arm": {
+      "ratio": 0.5871882611177276,
+      "mm": 18.851679123184645,
+      "case": "-0.4/105LC6RW-1S+1",
+      "max_mm": 18.851679123184645
+    },
+    "live_bay": {
+      "ratio": 0.051995267343184305,
+      "mm": 0.9489136290131135,
+      "case": "-0.4/105LC6RW-1S+1",
+      "max_mm": 0.9489136290131135
+    },
+    "total_arm": {
+      "ratio": 0.8067735925493265,
+      "mm": 41.442345902073804,
+      "case": "0.4/105LC6RW+1S+1",
+      "max_mm": 41.442345902073804
+    },
+    "total_bay": {
+      "ratio": 0.04027802099895041,
+      "mm": 1.47014776646169,
+      "case": "-0.4/105LC6RW+1S+1",
+      "max_mm": 1.47014776646169
+    }
+  },
+  "section_force_check": {
+    "cases": [
+      {
+        "case": "0/D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.69881696085734,
+        "peak_util": 0.34486723046671286,
+        "linearized_smisc_31_40": 79.69881439208984
+      },
+      {
+        "case": "0/RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.05646518326581,
+        "peak_util": 0.38968613233780103,
+        "linearized_smisc_31_40": 90.05646514892578
+      },
+      {
+        "case": "0/PATCH",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.11894799925503,
+        "peak_util": 0.34235806144203823,
+        "linearized_smisc_31_40": 79.11894989013672
+      },
+      {
+        "case": "0/BRAKE-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72614783353865,
+        "peak_util": 0.3839296747448665,
+        "linearized_smisc_31_40": 88.72615051269531
+      },
+      {
+        "case": "0/BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.01629782693385,
+        "peak_util": 0.4457650273774723,
+        "linearized_smisc_31_40": 103.01629638671875
+      },
+      {
+        "case": "0/ASYNC-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.77431479221833,
+        "peak_util": 0.42740941061107024,
+        "linearized_smisc_31_40": 98.7743148803711
+      },
+      {
+        "case": "0/ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.13196334434546,
+        "peak_util": 0.4722283139088943,
+        "linearized_smisc_31_40": 109.13196563720703
+      },
+      {
+        "case": "0/BRAKE+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 88.27599269053695,
+        "peak_util": 0.3819817944203243,
+        "linearized_smisc_31_40": 88.27599334716797
+      },
+      {
+        "case": "0/BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 102.58901524634867,
+        "peak_util": 0.44391611962937544,
+        "linearized_smisc_31_40": 102.5890121459961
+      },
+      {
+        "case": "0/ASYNC+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 98.44145365421971,
+        "peak_util": 0.4259690768248365,
+        "linearized_smisc_31_40": 98.44145202636719
+      },
+      {
+        "case": "0/ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 108.80436942704391,
+        "peak_util": 0.47081077207721295,
+        "linearized_smisc_31_40": 108.80436706542969
+      },
+      {
+        "case": "0/DW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 81.09778632454035,
+        "peak_util": 0.35092075432514214,
+        "linearized_smisc_31_40": 81.09779357910156
+      },
+      {
+        "case": "0/LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.25219385469345,
+        "peak_util": 0.41216873152182365,
+        "linearized_smisc_31_40": 95.25218963623047
+      },
+      {
+        "case": "0/LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 91.21318114258503,
+        "peak_util": 0.3946913939532022,
+        "linearized_smisc_31_40": 91.21318054199219
+      },
+      {
+        "case": "0/LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.4687697364379,
+        "peak_util": 0.3957973593095539,
+        "linearized_smisc_31_40": 91.4687728881836
+      },
+      {
+        "case": "0/LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 92.89882541447122,
+        "peak_util": 0.4019853977259681,
+        "linearized_smisc_31_40": 92.8988265991211
+      },
+      {
+        "case": "0/LC5W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 79.62771278638292,
+        "peak_util": 0.34455955338114636,
+        "linearized_smisc_31_40": 79.62771606445312
+      },
+      {
+        "case": "0/LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 113.55917821525921,
+        "peak_util": 0.49138545311665605,
+        "linearized_smisc_31_40": 113.55917358398438
+      },
+      {
+        "case": "0/LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 108.32604393206452,
+        "peak_util": 0.4687409949461901,
+        "linearized_smisc_31_40": 108.32604217529297
+      },
+      {
+        "case": "0/DW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 78.44083277250147,
+        "peak_util": 0.33942376794678264,
+        "linearized_smisc_31_40": 78.44083404541016
+      },
+      {
+        "case": "0/LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.95970526920536,
+        "peak_util": 0.3979217017274139,
+        "linearized_smisc_31_40": 91.95970916748047
+      },
+      {
+        "case": "0/LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.58172686203093,
+        "peak_util": 0.4006132707141105,
+        "linearized_smisc_31_40": 92.58172607421875
+      },
+      {
+        "case": "0/LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.44165074972494,
+        "peak_util": 0.3826986185622023,
+        "linearized_smisc_31_40": 88.441650390625
+      },
+      {
+        "case": "0/LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 89.75237646584088,
+        "peak_util": 0.3883703005878013,
+        "linearized_smisc_31_40": 89.75237274169922
+      },
+      {
+        "case": "0/LC5W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 77.2372653437956,
+        "peak_util": 0.3342157738805521,
+        "linearized_smisc_31_40": 77.23725891113281
+      },
+      {
+        "case": "0/LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 109.95464773260073,
+        "peak_util": 0.4757881771207301,
+        "linearized_smisc_31_40": 109.95464324951172
+      },
+      {
+        "case": "0/LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 111.07221468911982,
+        "peak_util": 0.48062403586810826,
+        "linearized_smisc_31_40": 111.07221221923828
+      },
+      {
+        "case": "0/DW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 82.72035913527704,
+        "peak_util": 0.3579418396160841,
+        "linearized_smisc_31_40": 82.7203598022461
+      },
+      {
+        "case": "0/LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.43869905046333,
+        "peak_util": 0.38268584617249385,
+        "linearized_smisc_31_40": 88.4386978149414
+      },
+      {
+        "case": "0/LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.30645502299264,
+        "peak_util": 0.4210577889354939,
+        "linearized_smisc_31_40": 97.30644989013672
+      },
+      {
+        "case": "0/LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 92.8725740319203,
+        "peak_util": 0.40187180455179705,
+        "linearized_smisc_31_40": 92.87257385253906
+      },
+      {
+        "case": "0/LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 94.4283460511036,
+        "peak_util": 0.4086038340592973,
+        "linearized_smisc_31_40": 94.42835235595703
+      },
+      {
+        "case": "0/LC5W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 81.80531590186551,
+        "peak_util": 0.3539823275718975,
+        "linearized_smisc_31_40": 81.80531311035156
+      },
+      {
+        "case": "0/LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 105.3036415537504,
+        "peak_util": 0.4556626635817845,
+        "linearized_smisc_31_40": 105.30364227294922
+      },
+      {
+        "case": "0/LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 116.39388270076574,
+        "peak_util": 0.5036515910894234,
+        "linearized_smisc_31_40": 116.39388275146484
+      },
+      {
+        "case": "0/DW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 85.48898504449795,
+        "peak_util": 0.36992204692556446,
+        "linearized_smisc_31_40": 85.4889907836914
+      },
+      {
+        "case": "0/LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.3415033104722,
+        "peak_util": 0.39524666079823545,
+        "linearized_smisc_31_40": 91.34150695800781
+      },
+      {
+        "case": "0/LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 100.7543363215015,
+        "peak_util": 0.4359772233730052,
+        "linearized_smisc_31_40": 100.75433349609375
+      },
+      {
+        "case": "0/LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.04792092136636,
+        "peak_util": 0.41561194686874237,
+        "linearized_smisc_31_40": 96.04792022705078
+      },
+      {
+        "case": "0/LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.71990588179871,
+        "peak_util": 0.42284684500994685,
+        "linearized_smisc_31_40": 97.71990203857422
+      },
+      {
+        "case": "0/LC5W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 84.29573555375,
+        "peak_util": 0.3647586999296842,
+        "linearized_smisc_31_40": 84.29573822021484
+      },
+      {
+        "case": "0/LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 102.69254828117775,
+        "peak_util": 0.4443641206455117,
+        "linearized_smisc_31_40": 102.69255065917969
+      },
+      {
+        "case": "0/LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 120.19498978726995,
+        "peak_util": 0.5200994798237557,
+        "linearized_smisc_31_40": 120.19499206542969
+      },
+      {
+        "case": "0/105RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.57435026639408,
+        "peak_util": 0.39192708899348366,
+        "linearized_smisc_31_40": 90.57434844970703
+      },
+      {
+        "case": "0/105BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.73080802530131,
+        "peak_util": 0.4488568066867214,
+        "linearized_smisc_31_40": 103.73080444335938
+      },
+      {
+        "case": "0/105ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.64984208813968,
+        "peak_util": 0.47446924313344735,
+        "linearized_smisc_31_40": 109.64984130859375
+      },
+      {
+        "case": "0/105BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 103.30466797783072,
+        "peak_util": 0.4470128428292113,
+        "linearized_smisc_31_40": 103.30467224121094
+      },
+      {
+        "case": "0/105ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 109.32251461893439,
+        "peak_util": 0.4730528542576131,
+        "linearized_smisc_31_40": 109.32251739501953
+      },
+      {
+        "case": "0/105LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.9599101191751,
+        "peak_util": 0.41523111258838213,
+        "linearized_smisc_31_40": 95.95990753173828
+      },
+      {
+        "case": "0/105LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.14016155480905,
+        "peak_util": 0.3987025597352188,
+        "linearized_smisc_31_40": 92.14016723632812
+      },
+      {
+        "case": "0/105LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.98732134622283,
+        "peak_util": 0.3980412001134696,
+        "linearized_smisc_31_40": 91.98731994628906
+      },
+      {
+        "case": "0/105LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 93.50985590511364,
+        "peak_util": 0.4046294067724519,
+        "linearized_smisc_31_40": 93.50984954833984
+      },
+      {
+        "case": "0/105LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 115.18225049146704,
+        "peak_util": 0.49840869966017765,
+        "linearized_smisc_31_40": 115.1822509765625
+      },
+      {
+        "case": "0/105LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 110.1086702559284,
+        "peak_util": 0.4764546527733812,
+        "linearized_smisc_31_40": 110.10867309570312
+      },
+      {
+        "case": "0/105LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 92.63565138221159,
+        "peak_util": 0.4008466091830878,
+        "linearized_smisc_31_40": 92.63565063476562
+      },
+      {
+        "case": "0/105LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 93.5284943980903,
+        "peak_util": 0.4047100579752934,
+        "linearized_smisc_31_40": 93.52849578857422
+      },
+      {
+        "case": "0/105LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.9416884679495,
+        "peak_util": 0.3848623473299416,
+        "linearized_smisc_31_40": 88.94168853759766
+      },
+      {
+        "case": "0/105LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 90.33918701283075,
+        "peak_util": 0.3909095067625736,
+        "linearized_smisc_31_40": 90.33917999267578
+      },
+      {
+        "case": "0/105LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 111.53033903810261,
+        "peak_util": 0.4826063999917898,
+        "linearized_smisc_31_40": 111.53034210205078
+      },
+      {
+        "case": "0/105LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 112.80751673887018,
+        "peak_util": 0.48813291535642656,
+        "linearized_smisc_31_40": 112.8075180053711
+      },
+      {
+        "case": "0/105LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72461671988668,
+        "peak_util": 0.383923049415347,
+        "linearized_smisc_31_40": 88.724609375
+      },
+      {
+        "case": "0/105LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.03575738963478,
+        "peak_util": 0.4242135758962994,
+        "linearized_smisc_31_40": 98.03575897216797
+      },
+      {
+        "case": "0/105LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 93.38018705476074,
+        "peak_util": 0.4040683126558232,
+        "linearized_smisc_31_40": 93.38018798828125
+      },
+      {
+        "case": "0/105LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 95.01375052511197,
+        "peak_util": 0.41113695597192546,
+        "linearized_smisc_31_40": 95.01374816894531
+      },
+      {
+        "case": "0/105LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 106.9267144893955,
+        "peak_util": 0.4626859129787776,
+        "linearized_smisc_31_40": 106.92671203613281
+      },
+      {
+        "case": "0/105LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 118.07755850591334,
+        "peak_util": 0.5109370770485216,
+        "linearized_smisc_31_40": 118.07756042480469
+      },
+      {
+        "case": "0/105LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.63412719797164,
+        "peak_util": 0.3965128827259699,
+        "linearized_smisc_31_40": 91.63412475585938
+      },
+      {
+        "case": "0/105LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 101.51760429826561,
+        "peak_util": 0.43927998398211,
+        "linearized_smisc_31_40": 101.5176010131836
+      },
+      {
+        "case": "0/105LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.57587018802445,
+        "peak_util": 0.4178964525660946,
+        "linearized_smisc_31_40": 96.57586669921875
+      },
+      {
+        "case": "0/105LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.33145240987652,
+        "peak_util": 0.42549308701807237,
+        "linearized_smisc_31_40": 98.33145141601562
+      },
+      {
+        "case": "0/105LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 104.42960959641981,
+        "peak_util": 0.4518806127062735,
+        "linearized_smisc_31_40": 104.42961120605469
+      },
+      {
+        "case": "0/105LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 121.93028516796763,
+        "peak_util": 0.5276083304542087,
+        "linearized_smisc_31_40": 121.93029022216797
+      },
+      {
+        "case": "0.4/D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.69881696085734,
+        "peak_util": 0.34486723046671286,
+        "linearized_smisc_31_40": 79.69881439208984
+      },
+      {
+        "case": "0.4/RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.05646518326581,
+        "peak_util": 0.38968613233780103,
+        "linearized_smisc_31_40": 90.05646514892578
+      },
+      {
+        "case": "0.4/PATCH",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.11894799925503,
+        "peak_util": 0.34235806144203823,
+        "linearized_smisc_31_40": 79.11894989013672
+      },
+      {
+        "case": "0.4/BRAKE-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72614783353865,
+        "peak_util": 0.3839296747448665,
+        "linearized_smisc_31_40": 88.72615051269531
+      },
+      {
+        "case": "0.4/BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.01629782693385,
+        "peak_util": 0.4457650273774723,
+        "linearized_smisc_31_40": 103.01629638671875
+      },
+      {
+        "case": "0.4/ASYNC-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.77431479221833,
+        "peak_util": 0.42740941061107024,
+        "linearized_smisc_31_40": 98.7743148803711
+      },
+      {
+        "case": "0.4/ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.13196334434546,
+        "peak_util": 0.4722283139088943,
+        "linearized_smisc_31_40": 109.13196563720703
+      },
+      {
+        "case": "0.4/BRAKE+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 88.27599269053695,
+        "peak_util": 0.3819817944203243,
+        "linearized_smisc_31_40": 88.27599334716797
+      },
+      {
+        "case": "0.4/BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 102.58901524634867,
+        "peak_util": 0.44391611962937544,
+        "linearized_smisc_31_40": 102.5890121459961
+      },
+      {
+        "case": "0.4/ASYNC+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 98.44145365421971,
+        "peak_util": 0.4259690768248365,
+        "linearized_smisc_31_40": 98.44145202636719
+      },
+      {
+        "case": "0.4/ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 108.80436942704391,
+        "peak_util": 0.47081077207721295,
+        "linearized_smisc_31_40": 108.80436706542969
+      },
+      {
+        "case": "0.4/DW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 81.09778632454035,
+        "peak_util": 0.35092075432514214,
+        "linearized_smisc_31_40": 81.09779357910156
+      },
+      {
+        "case": "0.4/LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.25219385469345,
+        "peak_util": 0.41216873152182365,
+        "linearized_smisc_31_40": 95.25218963623047
+      },
+      {
+        "case": "0.4/LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 91.21318114258503,
+        "peak_util": 0.3946913939532022,
+        "linearized_smisc_31_40": 91.21318054199219
+      },
+      {
+        "case": "0.4/LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.4687697364379,
+        "peak_util": 0.3957973593095539,
+        "linearized_smisc_31_40": 91.4687728881836
+      },
+      {
+        "case": "0.4/LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 92.89882541447122,
+        "peak_util": 0.4019853977259681,
+        "linearized_smisc_31_40": 92.8988265991211
+      },
+      {
+        "case": "0.4/LC5W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 79.62771278638292,
+        "peak_util": 0.34455955338114636,
+        "linearized_smisc_31_40": 79.62771606445312
+      },
+      {
+        "case": "0.4/LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 113.55917821525921,
+        "peak_util": 0.49138545311665605,
+        "linearized_smisc_31_40": 113.55917358398438
+      },
+      {
+        "case": "0.4/LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 108.32604393206452,
+        "peak_util": 0.4687409949461901,
+        "linearized_smisc_31_40": 108.32604217529297
+      },
+      {
+        "case": "0.4/DW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 78.44083277250147,
+        "peak_util": 0.33942376794678264,
+        "linearized_smisc_31_40": 78.44083404541016
+      },
+      {
+        "case": "0.4/LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.95970526920536,
+        "peak_util": 0.3979217017274139,
+        "linearized_smisc_31_40": 91.95970916748047
+      },
+      {
+        "case": "0.4/LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.58172686203093,
+        "peak_util": 0.4006132707141105,
+        "linearized_smisc_31_40": 92.58172607421875
+      },
+      {
+        "case": "0.4/LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.44165074972494,
+        "peak_util": 0.3826986185622023,
+        "linearized_smisc_31_40": 88.441650390625
+      },
+      {
+        "case": "0.4/LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 89.75237646584088,
+        "peak_util": 0.3883703005878013,
+        "linearized_smisc_31_40": 89.75237274169922
+      },
+      {
+        "case": "0.4/LC5W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 77.2372653437956,
+        "peak_util": 0.3342157738805521,
+        "linearized_smisc_31_40": 77.23725891113281
+      },
+      {
+        "case": "0.4/LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 109.95464773260073,
+        "peak_util": 0.4757881771207301,
+        "linearized_smisc_31_40": 109.95464324951172
+      },
+      {
+        "case": "0.4/LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 111.07221468911982,
+        "peak_util": 0.48062403586810826,
+        "linearized_smisc_31_40": 111.07221221923828
+      },
+      {
+        "case": "0.4/DW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 82.72035913527704,
+        "peak_util": 0.3579418396160841,
+        "linearized_smisc_31_40": 82.7203598022461
+      },
+      {
+        "case": "0.4/LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.43869905046333,
+        "peak_util": 0.38268584617249385,
+        "linearized_smisc_31_40": 88.4386978149414
+      },
+      {
+        "case": "0.4/LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.30645502299264,
+        "peak_util": 0.4210577889354939,
+        "linearized_smisc_31_40": 97.30644989013672
+      },
+      {
+        "case": "0.4/LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 92.8725740319203,
+        "peak_util": 0.40187180455179705,
+        "linearized_smisc_31_40": 92.87257385253906
+      },
+      {
+        "case": "0.4/LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 94.4283460511036,
+        "peak_util": 0.4086038340592973,
+        "linearized_smisc_31_40": 94.42835235595703
+      },
+      {
+        "case": "0.4/LC5W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 81.80531590186551,
+        "peak_util": 0.3539823275718975,
+        "linearized_smisc_31_40": 81.80531311035156
+      },
+      {
+        "case": "0.4/LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 105.3036415537504,
+        "peak_util": 0.4556626635817845,
+        "linearized_smisc_31_40": 105.30364227294922
+      },
+      {
+        "case": "0.4/LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 116.39388270076574,
+        "peak_util": 0.5036515910894234,
+        "linearized_smisc_31_40": 116.39388275146484
+      },
+      {
+        "case": "0.4/DW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 85.48898504449795,
+        "peak_util": 0.36992204692556446,
+        "linearized_smisc_31_40": 85.4889907836914
+      },
+      {
+        "case": "0.4/LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.3415033104722,
+        "peak_util": 0.39524666079823545,
+        "linearized_smisc_31_40": 91.34150695800781
+      },
+      {
+        "case": "0.4/LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 100.7543363215015,
+        "peak_util": 0.4359772233730052,
+        "linearized_smisc_31_40": 100.75433349609375
+      },
+      {
+        "case": "0.4/LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.04792092136636,
+        "peak_util": 0.41561194686874237,
+        "linearized_smisc_31_40": 96.04792022705078
+      },
+      {
+        "case": "0.4/LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.71990588179871,
+        "peak_util": 0.42284684500994685,
+        "linearized_smisc_31_40": 97.71990203857422
+      },
+      {
+        "case": "0.4/LC5W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 84.29573555375,
+        "peak_util": 0.3647586999296842,
+        "linearized_smisc_31_40": 84.29573822021484
+      },
+      {
+        "case": "0.4/LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 102.69254828117775,
+        "peak_util": 0.4443641206455117,
+        "linearized_smisc_31_40": 102.69255065917969
+      },
+      {
+        "case": "0.4/LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 120.19498978726995,
+        "peak_util": 0.5200994798237557,
+        "linearized_smisc_31_40": 120.19499206542969
+      },
+      {
+        "case": "0.4/105RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.57435026639408,
+        "peak_util": 0.39192708899348366,
+        "linearized_smisc_31_40": 90.57434844970703
+      },
+      {
+        "case": "0.4/105BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.73080802530131,
+        "peak_util": 0.4488568066867214,
+        "linearized_smisc_31_40": 103.73080444335938
+      },
+      {
+        "case": "0.4/105ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.64984208813968,
+        "peak_util": 0.47446924313344735,
+        "linearized_smisc_31_40": 109.64984130859375
+      },
+      {
+        "case": "0.4/105BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 103.30466797783072,
+        "peak_util": 0.4470128428292113,
+        "linearized_smisc_31_40": 103.30467224121094
+      },
+      {
+        "case": "0.4/105ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 109.32251461893439,
+        "peak_util": 0.4730528542576131,
+        "linearized_smisc_31_40": 109.32251739501953
+      },
+      {
+        "case": "0.4/105LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.9599101191751,
+        "peak_util": 0.41523111258838213,
+        "linearized_smisc_31_40": 95.95990753173828
+      },
+      {
+        "case": "0.4/105LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.14016155480905,
+        "peak_util": 0.3987025597352188,
+        "linearized_smisc_31_40": 92.14016723632812
+      },
+      {
+        "case": "0.4/105LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.98732134622283,
+        "peak_util": 0.3980412001134696,
+        "linearized_smisc_31_40": 91.98731994628906
+      },
+      {
+        "case": "0.4/105LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 93.50985590511364,
+        "peak_util": 0.4046294067724519,
+        "linearized_smisc_31_40": 93.50984954833984
+      },
+      {
+        "case": "0.4/105LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 115.18225049146704,
+        "peak_util": 0.49840869966017765,
+        "linearized_smisc_31_40": 115.1822509765625
+      },
+      {
+        "case": "0.4/105LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 110.1086702559284,
+        "peak_util": 0.4764546527733812,
+        "linearized_smisc_31_40": 110.10867309570312
+      },
+      {
+        "case": "0.4/105LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 92.63565138221159,
+        "peak_util": 0.4008466091830878,
+        "linearized_smisc_31_40": 92.63565063476562
+      },
+      {
+        "case": "0.4/105LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 93.5284943980903,
+        "peak_util": 0.4047100579752934,
+        "linearized_smisc_31_40": 93.52849578857422
+      },
+      {
+        "case": "0.4/105LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.9416884679495,
+        "peak_util": 0.3848623473299416,
+        "linearized_smisc_31_40": 88.94168853759766
+      },
+      {
+        "case": "0.4/105LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 90.33918701283075,
+        "peak_util": 0.3909095067625736,
+        "linearized_smisc_31_40": 90.33917999267578
+      },
+      {
+        "case": "0.4/105LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 111.53033903810261,
+        "peak_util": 0.4826063999917898,
+        "linearized_smisc_31_40": 111.53034210205078
+      },
+      {
+        "case": "0.4/105LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 112.80751673887018,
+        "peak_util": 0.48813291535642656,
+        "linearized_smisc_31_40": 112.8075180053711
+      },
+      {
+        "case": "0.4/105LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72461671988668,
+        "peak_util": 0.383923049415347,
+        "linearized_smisc_31_40": 88.724609375
+      },
+      {
+        "case": "0.4/105LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.03575738963478,
+        "peak_util": 0.4242135758962994,
+        "linearized_smisc_31_40": 98.03575897216797
+      },
+      {
+        "case": "0.4/105LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 93.38018705476074,
+        "peak_util": 0.4040683126558232,
+        "linearized_smisc_31_40": 93.38018798828125
+      },
+      {
+        "case": "0.4/105LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 95.01375052511197,
+        "peak_util": 0.41113695597192546,
+        "linearized_smisc_31_40": 95.01374816894531
+      },
+      {
+        "case": "0.4/105LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 106.9267144893955,
+        "peak_util": 0.4626859129787776,
+        "linearized_smisc_31_40": 106.92671203613281
+      },
+      {
+        "case": "0.4/105LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 118.07755850591334,
+        "peak_util": 0.5109370770485216,
+        "linearized_smisc_31_40": 118.07756042480469
+      },
+      {
+        "case": "0.4/105LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.63412719797164,
+        "peak_util": 0.3965128827259699,
+        "linearized_smisc_31_40": 91.63412475585938
+      },
+      {
+        "case": "0.4/105LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 101.51760429826561,
+        "peak_util": 0.43927998398211,
+        "linearized_smisc_31_40": 101.5176010131836
+      },
+      {
+        "case": "0.4/105LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.57587018802445,
+        "peak_util": 0.4178964525660946,
+        "linearized_smisc_31_40": 96.57586669921875
+      },
+      {
+        "case": "0.4/105LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.33145240987652,
+        "peak_util": 0.42549308701807237,
+        "linearized_smisc_31_40": 98.33145141601562
+      },
+      {
+        "case": "0.4/105LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 104.42960959641981,
+        "peak_util": 0.4518806127062735,
+        "linearized_smisc_31_40": 104.42961120605469
+      },
+      {
+        "case": "0.4/105LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 121.93028516796763,
+        "peak_util": 0.5276083304542087,
+        "linearized_smisc_31_40": 121.93029022216797
+      },
+      {
+        "case": "-0.4/D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.69881696085734,
+        "peak_util": 0.34486723046671286,
+        "linearized_smisc_31_40": 79.69881439208984
+      },
+      {
+        "case": "-0.4/RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.05646518326581,
+        "peak_util": 0.38968613233780103,
+        "linearized_smisc_31_40": 90.05646514892578
+      },
+      {
+        "case": "-0.4/PATCH",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 79.11894799925503,
+        "peak_util": 0.34235806144203823,
+        "linearized_smisc_31_40": 79.11894989013672
+      },
+      {
+        "case": "-0.4/BRAKE-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72614783353865,
+        "peak_util": 0.3839296747448665,
+        "linearized_smisc_31_40": 88.72615051269531
+      },
+      {
+        "case": "-0.4/BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.01629782693385,
+        "peak_util": 0.4457650273774723,
+        "linearized_smisc_31_40": 103.01629638671875
+      },
+      {
+        "case": "-0.4/ASYNC-1D",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.77431479221833,
+        "peak_util": 0.42740941061107024,
+        "linearized_smisc_31_40": 98.7743148803711
+      },
+      {
+        "case": "-0.4/ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.13196334434546,
+        "peak_util": 0.4722283139088943,
+        "linearized_smisc_31_40": 109.13196563720703
+      },
+      {
+        "case": "-0.4/BRAKE+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 88.27599269053695,
+        "peak_util": 0.3819817944203243,
+        "linearized_smisc_31_40": 88.27599334716797
+      },
+      {
+        "case": "-0.4/BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 102.58901524634867,
+        "peak_util": 0.44391611962937544,
+        "linearized_smisc_31_40": 102.5890121459961
+      },
+      {
+        "case": "-0.4/ASYNC+1D",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 98.44145365421971,
+        "peak_util": 0.4259690768248365,
+        "linearized_smisc_31_40": 98.44145202636719
+      },
+      {
+        "case": "-0.4/ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 108.80436942704391,
+        "peak_util": 0.47081077207721295,
+        "linearized_smisc_31_40": 108.80436706542969
+      },
+      {
+        "case": "-0.4/DW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 81.09778632454035,
+        "peak_util": 0.35092075432514214,
+        "linearized_smisc_31_40": 81.09779357910156
+      },
+      {
+        "case": "-0.4/LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.25219385469345,
+        "peak_util": 0.41216873152182365,
+        "linearized_smisc_31_40": 95.25218963623047
+      },
+      {
+        "case": "-0.4/LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 91.21318114258503,
+        "peak_util": 0.3946913939532022,
+        "linearized_smisc_31_40": 91.21318054199219
+      },
+      {
+        "case": "-0.4/LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.4687697364379,
+        "peak_util": 0.3957973593095539,
+        "linearized_smisc_31_40": 91.4687728881836
+      },
+      {
+        "case": "-0.4/LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 92.89882541447122,
+        "peak_util": 0.4019853977259681,
+        "linearized_smisc_31_40": 92.8988265991211
+      },
+      {
+        "case": "-0.4/LC5W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 79.62771278638292,
+        "peak_util": 0.34455955338114636,
+        "linearized_smisc_31_40": 79.62771606445312
+      },
+      {
+        "case": "-0.4/LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 113.55917821525921,
+        "peak_util": 0.49138545311665605,
+        "linearized_smisc_31_40": 113.55917358398438
+      },
+      {
+        "case": "-0.4/LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 108.32604393206452,
+        "peak_util": 0.4687409949461901,
+        "linearized_smisc_31_40": 108.32604217529297
+      },
+      {
+        "case": "-0.4/DW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 78.44083277250147,
+        "peak_util": 0.33942376794678264,
+        "linearized_smisc_31_40": 78.44083404541016
+      },
+      {
+        "case": "-0.4/LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.95970526920536,
+        "peak_util": 0.3979217017274139,
+        "linearized_smisc_31_40": 91.95970916748047
+      },
+      {
+        "case": "-0.4/LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.58172686203093,
+        "peak_util": 0.4006132707141105,
+        "linearized_smisc_31_40": 92.58172607421875
+      },
+      {
+        "case": "-0.4/LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.44165074972494,
+        "peak_util": 0.3826986185622023,
+        "linearized_smisc_31_40": 88.441650390625
+      },
+      {
+        "case": "-0.4/LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 89.75237646584088,
+        "peak_util": 0.3883703005878013,
+        "linearized_smisc_31_40": 89.75237274169922
+      },
+      {
+        "case": "-0.4/LC5W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 77.2372653437956,
+        "peak_util": 0.3342157738805521,
+        "linearized_smisc_31_40": 77.23725891113281
+      },
+      {
+        "case": "-0.4/LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 109.95464773260073,
+        "peak_util": 0.4757881771207301,
+        "linearized_smisc_31_40": 109.95464324951172
+      },
+      {
+        "case": "-0.4/LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 111.07221468911982,
+        "peak_util": 0.48062403586810826,
+        "linearized_smisc_31_40": 111.07221221923828
+      },
+      {
+        "case": "-0.4/DW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 82.72035913527704,
+        "peak_util": 0.3579418396160841,
+        "linearized_smisc_31_40": 82.7203598022461
+      },
+      {
+        "case": "-0.4/LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.43869905046333,
+        "peak_util": 0.38268584617249385,
+        "linearized_smisc_31_40": 88.4386978149414
+      },
+      {
+        "case": "-0.4/LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.30645502299264,
+        "peak_util": 0.4210577889354939,
+        "linearized_smisc_31_40": 97.30644989013672
+      },
+      {
+        "case": "-0.4/LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 92.8725740319203,
+        "peak_util": 0.40187180455179705,
+        "linearized_smisc_31_40": 92.87257385253906
+      },
+      {
+        "case": "-0.4/LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 94.4283460511036,
+        "peak_util": 0.4086038340592973,
+        "linearized_smisc_31_40": 94.42835235595703
+      },
+      {
+        "case": "-0.4/LC5W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 81.80531590186551,
+        "peak_util": 0.3539823275718975,
+        "linearized_smisc_31_40": 81.80531311035156
+      },
+      {
+        "case": "-0.4/LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 105.3036415537504,
+        "peak_util": 0.4556626635817845,
+        "linearized_smisc_31_40": 105.30364227294922
+      },
+      {
+        "case": "-0.4/LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 116.39388270076574,
+        "peak_util": 0.5036515910894234,
+        "linearized_smisc_31_40": 116.39388275146484
+      },
+      {
+        "case": "-0.4/DW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 85.48898504449795,
+        "peak_util": 0.36992204692556446,
+        "linearized_smisc_31_40": 85.4889907836914
+      },
+      {
+        "case": "-0.4/LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.3415033104722,
+        "peak_util": 0.39524666079823545,
+        "linearized_smisc_31_40": 91.34150695800781
+      },
+      {
+        "case": "-0.4/LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 100.7543363215015,
+        "peak_util": 0.4359772233730052,
+        "linearized_smisc_31_40": 100.75433349609375
+      },
+      {
+        "case": "-0.4/LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.04792092136636,
+        "peak_util": 0.41561194686874237,
+        "linearized_smisc_31_40": 96.04792022705078
+      },
+      {
+        "case": "-0.4/LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 97.71990588179871,
+        "peak_util": 0.42284684500994685,
+        "linearized_smisc_31_40": 97.71990203857422
+      },
+      {
+        "case": "-0.4/LC5W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 84.29573555375,
+        "peak_util": 0.3647586999296842,
+        "linearized_smisc_31_40": 84.29573822021484
+      },
+      {
+        "case": "-0.4/LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 102.69254828117775,
+        "peak_util": 0.4443641206455117,
+        "linearized_smisc_31_40": 102.69255065917969
+      },
+      {
+        "case": "-0.4/LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 120.19498978726995,
+        "peak_util": 0.5200994798237557,
+        "linearized_smisc_31_40": 120.19499206542969
+      },
+      {
+        "case": "-0.4/105RATED",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 90.57435026639408,
+        "peak_util": 0.39192708899348366,
+        "linearized_smisc_31_40": 90.57434844970703
+      },
+      {
+        "case": "-0.4/105BRAKE-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 103.73080802530131,
+        "peak_util": 0.4488568066867214,
+        "linearized_smisc_31_40": 103.73080444335938
+      },
+      {
+        "case": "-0.4/105ASYNC-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 109.64984208813968,
+        "peak_util": 0.47446924313344735,
+        "linearized_smisc_31_40": 109.64984130859375
+      },
+      {
+        "case": "-0.4/105BRAKE+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 103.30466797783072,
+        "peak_util": 0.4470128428292113,
+        "linearized_smisc_31_40": 103.30467224121094
+      },
+      {
+        "case": "-0.4/105ASYNC+1",
+        "element": 1558,
+        "member": "P02594",
+        "end": "J",
+        "stress_mpa": 109.32251461893439,
+        "peak_util": 0.4730528542576131,
+        "linearized_smisc_31_40": 109.32251739501953
+      },
+      {
+        "case": "-0.4/105LC2LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 95.9599101191751,
+        "peak_util": 0.41523111258838213,
+        "linearized_smisc_31_40": 95.95990753173828
+      },
+      {
+        "case": "-0.4/105LC2RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 92.14016155480905,
+        "peak_util": 0.3987025597352188,
+        "linearized_smisc_31_40": 92.14016723632812
+      },
+      {
+        "case": "-0.4/105LC3W-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 91.98732134622283,
+        "peak_util": 0.3980412001134696,
+        "linearized_smisc_31_40": 91.98731994628906
+      },
+      {
+        "case": "-0.4/105LC4W-1S-1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 93.50985590511364,
+        "peak_util": 0.4046294067724519,
+        "linearized_smisc_31_40": 93.50984954833984
+      },
+      {
+        "case": "-0.4/105LC6LW-1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 115.18225049146704,
+        "peak_util": 0.49840869966017765,
+        "linearized_smisc_31_40": 115.1822509765625
+      },
+      {
+        "case": "-0.4/105LC6RW-1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 110.1086702559284,
+        "peak_util": 0.4764546527733812,
+        "linearized_smisc_31_40": 110.10867309570312
+      },
+      {
+        "case": "-0.4/105LC2LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 92.63565138221159,
+        "peak_util": 0.4008466091830878,
+        "linearized_smisc_31_40": 92.63565063476562
+      },
+      {
+        "case": "-0.4/105LC2RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "I",
+        "stress_mpa": 93.5284943980903,
+        "peak_util": 0.4047100579752934,
+        "linearized_smisc_31_40": 93.52849578857422
+      },
+      {
+        "case": "-0.4/105LC3W-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 88.9416884679495,
+        "peak_util": 0.3848623473299416,
+        "linearized_smisc_31_40": 88.94168853759766
+      },
+      {
+        "case": "-0.4/105LC4W-1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "J",
+        "stress_mpa": 90.33918701283075,
+        "peak_util": 0.3909095067625736,
+        "linearized_smisc_31_40": 90.33917999267578
+      },
+      {
+        "case": "-0.4/105LC6LW-1S+1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 111.53033903810261,
+        "peak_util": 0.4826063999917898,
+        "linearized_smisc_31_40": 111.53034210205078
+      },
+      {
+        "case": "-0.4/105LC6RW-1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 112.80751673887018,
+        "peak_util": 0.48813291535642656,
+        "linearized_smisc_31_40": 112.8075180053711
+      },
+      {
+        "case": "-0.4/105LC2LW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 88.72461671988668,
+        "peak_util": 0.383923049415347,
+        "linearized_smisc_31_40": 88.724609375
+      },
+      {
+        "case": "-0.4/105LC2RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.03575738963478,
+        "peak_util": 0.4242135758962994,
+        "linearized_smisc_31_40": 98.03575897216797
+      },
+      {
+        "case": "-0.4/105LC3W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 93.38018705476074,
+        "peak_util": 0.4040683126558232,
+        "linearized_smisc_31_40": 93.38018798828125
+      },
+      {
+        "case": "-0.4/105LC4W+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 95.01375052511197,
+        "peak_util": 0.41113695597192546,
+        "linearized_smisc_31_40": 95.01374816894531
+      },
+      {
+        "case": "-0.4/105LC6LW+1S-1",
+        "element": 1551,
+        "member": "P02579",
+        "end": "J",
+        "stress_mpa": 106.9267144893955,
+        "peak_util": 0.4626859129787776,
+        "linearized_smisc_31_40": 106.92671203613281
+      },
+      {
+        "case": "-0.4/105LC6RW+1S-1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 118.07755850591334,
+        "peak_util": 0.5109370770485216,
+        "linearized_smisc_31_40": 118.07756042480469
+      },
+      {
+        "case": "-0.4/105LC2LW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 91.63412719797164,
+        "peak_util": 0.3965128827259699,
+        "linearized_smisc_31_40": 91.63412475585938
+      },
+      {
+        "case": "-0.4/105LC2RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 101.51760429826561,
+        "peak_util": 0.43927998398211,
+        "linearized_smisc_31_40": 101.5176010131836
+      },
+      {
+        "case": "-0.4/105LC3W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 96.57587018802445,
+        "peak_util": 0.4178964525660946,
+        "linearized_smisc_31_40": 96.57586669921875
+      },
+      {
+        "case": "-0.4/105LC4W+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 98.33145240987652,
+        "peak_util": 0.42549308701807237,
+        "linearized_smisc_31_40": 98.33145141601562
+      },
+      {
+        "case": "-0.4/105LC6LW+1S+1",
+        "element": 1548,
+        "member": "P02572",
+        "end": "I",
+        "stress_mpa": 104.42960959641981,
+        "peak_util": 0.4518806127062735,
+        "linearized_smisc_31_40": 104.42961120605469
+      },
+      {
+        "case": "-0.4/105LC6RW+1S+1",
+        "element": 1555,
+        "member": "P02587",
+        "end": "J",
+        "stress_mpa": 121.93028516796763,
+        "peak_util": 0.5276083304542087,
+        "linearized_smisc_31_40": 121.93029022216797
+      }
+    ],
+    "peak": {
+      "case": "0/105LC6RW+1S+1",
+      "element": 1555,
+      "member": "P02587",
+      "end": "J",
+      "stress_mpa": 121.93028516796763,
+      "peak_util": 0.5276083304542087,
+      "linearized_smisc_31_40": 121.93029022216797
+    },
+    "tower_park": {
+      "case": "0/LC5W+1S+1",
+      "member": "P02942",
+      "element": 1466,
+      "moment_knm": 1.116775875,
+      "end": "J"
+    },
+    "peak_util": 0.5276083304542087,
+    "extraction": "SMISC 1-3, 14-16. abs(N)/A + abs(My)/Wy + abs(Mz)/Wz at I and J",
+    "max_linearized_difference_mpa": 7.344886682858487e-06,
+    "engineering_release": false
+  },
+  "modal_basis": "M2_integrated_RHS",
+  "archive": {
+    "files": [
+      {
+        "file": "modal.rst",
+        "ticket": "e32e5d7d77e80f0eed2b50bd1b39df1b940970afc388dc571ef77138570a0485.json",
+        "sha256": "b132da90a22f8f025660af99f2358d935378962cb6fb8fe3b501c1360c519b50",
+        "bytes": 54591488,
+        "slot": "3ee849c8f59e4a1ca9d73d46886449c3",
+        "readback": true,
+        "engineering_release": false
+      },
+      {
+        "file": "modalpre.rst",
+        "ticket": "905e954f4452d89b5a397db88516856c7a58e61aa3053620893a9d53a42e34c7.json",
+        "sha256": "67fcf5f54864e01ead0d368bb222c309736a24ac6ca21676252d8061afb3056c",
+        "bytes": 19333120,
+        "slot": "3f78b60405484160b5452be4c677481e",
+        "readback": true,
+        "engineering_release": false
+      },
+      {
+        "file": "static0.rst",
+        "ticket": "5380740a6c1918660fa64b46ea6c5a9ae918987e2fbdd86aab215ba3e905551f.json",
+        "sha256": "9a0ccf01291f57c17f0f24833dbcc4bd3b48b74acfa60c39185f623870d6f3e1",
+        "bytes": 274923520,
+        "slot": "3f7aee3b72e04e76bfbebdadbe9a89c4",
+        "readback": true,
+        "engineering_release": false
+      }
+    ],
+    "pending": 0,
+    "audit_sha256": "18aa8e7e55cb73eb3e095a5c14863e1d0adeb0ec08b2258a48ad957529ef8262",
+    "engineering_release": false
+  },
+  "wlb_before": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 960,
+    "reserve": {
+      ".rst": 1925,
+      ".mode": 1233,
+      ".full": 1211,
+      ".esav": 90,
+      ".emat": 123,
+      ".r001": 158
+    }
+  },
+  "wlb_after": {
+    "wlb": true,
+    "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+    "archive": "F:\\ANSYS_Archive\\Auto",
+    "minimum_mib": 16,
+    "formats": [
+      ".rst",
+      ".mode",
+      ".full",
+      ".esav",
+      ".emat",
+      ".r001"
+    ],
+    "pending": 0,
+    "completed": 963,
+    "reserve": {
+      ".rst": 1922,
+      ".mode": 1233,
+      ".full": 1211,
+      ".esav": 90,
+      ".emat": 123,
+      ".r001": 158
+    }
+  },
+  "all_passed": true,
+  "engineering_release": false
+}

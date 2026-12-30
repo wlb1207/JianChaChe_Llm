@@ -17,6 +17,9 @@ import zipfile
 
 from . import figures
 from .bom_and_drawing import safe_file_stem
+from .factory_checks import run_factory_checks, validate_factory_checks
+from .manufacturing import missing_pack
+from .norm_bridge import LOCAL, PUBLIC, contract_for_bundle
 from .schema import (
     BomCostCarbonSummary,
     CalculationBookArtifact,
@@ -27,8 +30,10 @@ from .schema import (
     NON_RELEASE_BANNER_ZH,
     SUBMODEL_SCREENING_NOTICE,
     enforce_non_release,
+    enforce_research_tree,
     extract_dfm_weld_angle_deg,
     extract_submodel_metrics,
+    find_vendor_markers,
     require,
     sha256_file,
 )
@@ -74,17 +79,23 @@ def _w_paragraph(
     align: str | None = None,
     shade_hex: str | None = None,
     keep_next: bool = False,
+    page_break_before: bool = False,
     compact: bool = False,
+    after_table: bool = False,
 ) -> str:
     ppr_parts: list[str] = []
     if style:
         ppr_parts.append(f'<w:pStyle w:val="{_xml_clean(style)}"/>')
     if keep_next:
         ppr_parts.append("<w:keepNext/>")
+    if page_break_before:
+        ppr_parts.append("<w:pageBreakBefore/>")
     if shade_hex:
         ppr_parts.append(f'<w:shd w:val="clear" w:color="auto" w:fill="{_xml_clean(shade_hex)}"/>')
     if compact:
         ppr_parts.append('<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>')
+    elif after_table:
+        ppr_parts.append('<w:spacing w:before="90"/>')
     if align:
         ppr_parts.append(f'<w:jc w:val="{_xml_clean(align)}"/>')
     ppr = f"<w:pPr>{''.join(ppr_parts)}</w:pPr>" if ppr_parts else ""
@@ -105,10 +116,13 @@ def _w_paragraph(
     )
 
 
-def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]], *, compact=False) -> str:
+def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]], *, compact=False,
+             widths=None, signature=False) -> str:
     col_count = max(1, len(headers))
-    col_width_twips = int(9000 / col_count)
-    grid_cols = "".join(f'<w:gridCol w:w="{col_width_twips}"/>' for _ in range(col_count))
+    sizes = widths or [1] * col_count
+    require(len(sizes) == col_count and min(sizes) > 0, "table widths do not match columns")
+    sizes = [int(9000 * size / sum(sizes)) for size in sizes]
+    grid_cols = "".join(f'<w:gridCol w:w="{width}"/>' for width in sizes)
     tbl_pr = (
         "<w:tblPr>"
         '<w:tblStyle w:val="TableGrid"/>'
@@ -121,35 +135,40 @@ def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]], *, compact=F
         '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
         '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
         "</w:tblBorders>"
-        "</w:tblPr>"
+        + ('<w:tblLayout w:type="fixed"/>' if widths else "")
+        + "</w:tblPr>"
     )
 
-    def _cell(val: Any, *, header: bool = False) -> str:
-        shade = "1E293B" if header else "FFFFFF"
+    def _cell(val: Any, column: int, *, header: bool = False, alt=False, keep=False) -> str:
+        shade = "1E293B" if header else "F1F5F9" if alt else "FFFFFF"
         color = "FFFFFF" if header else "0F172A"
         tc_pr = (
             "<w:tcPr>"
-            f'<w:tcW w:w="{col_width_twips}" w:type="dxa"/>'
+            f'<w:tcW w:w="{sizes[column]}" w:type="dxa"/>'
             f'<w:shd w:val="clear" w:color="auto" w:fill="{shade}"/>'
             "<w:tcMar>"
             '<w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/>'
             '<w:left w:w="90" w:type="dxa"/><w:right w:w="90" w:type="dxa"/>'
             "</w:tcMar>"
+            '<w:vAlign w:val="center"/>'
             "</w:tcPr>"
         )
-        para = _w_paragraph(str(val), bold=header, color_hex=color, size_half_pt=18, keep_next=header,
+        para = _w_paragraph(str(val), bold=header, color_hex=color, size_half_pt=18, keep_next=header or keep,
                             compact=compact)
         return f"<w:tc>{tc_pr}{para}</w:tc>"
 
     tr_xml: list[str] = [
         "<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>"
-        + "".join(_cell(h, header=True) for h in headers)
+        + "".join(_cell(h, i, header=True) for i, h in enumerate(headers))
         + "</w:tr>"
     ]
-    for row in rows:
+    for index, row in enumerate(rows):
         padded = list(row) + [""] * max(0, col_count - len(row))
-        tr_xml.append("<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
-                      "".join(_cell(v, header=False) for v in padded[:col_count]) + "</w:tr>")
+        height = '<w:trHeight w:val="1040" w:hRule="atLeast"/>' if signature else ""
+        tr_xml.append("<w:tr><w:trPr><w:cantSplit/>" + height + "</w:trPr>" +
+                      "".join(_cell(v, i, alt=widths and index % 2 and not signature,
+                                    keep=(signature or compact and len(rows) <= 3) and index < len(rows) - 1)
+                              for i, v in enumerate(padded[:col_count])) + "</w:tr>")
     return f"<w:tbl>{tbl_pr}<w:tblGrid>{grid_cols}</w:tblGrid>{''.join(tr_xml)}</w:tbl>"
 
 
@@ -316,6 +335,7 @@ def _write_deterministic_docx(docx_path: Path, xml_parts: dict[str, str | bytes]
                     part.startswith(b"\x89PNG\r\n\x1a\n") and part[-8:-4] == b"IEND", "invalid inline PNG")
         else:
             ET.fromstring(part)
+            require(not find_vendor_markers(part), "non-neutral OOXML content")
 
     with zipfile.ZipFile(docx_path, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         for name in ordered_names:
@@ -392,10 +412,436 @@ def _figures_and_checks(bundle, body, markdown):
     return figures.media(bundle)
 
 
+def _value(number, digits=3):
+    if number is None:
+        return "待核"
+    if type(number) is bool:
+        return "是" if number else "否"
+    if isinstance(number, (int, float)):
+        if number == 0:
+            return "0"
+        if abs(number) < 10**-digits:
+            return f"{number:.2g}"
+        return f"{number:.{digits}f}".rstrip("0").rstrip(".")
+    return str(number)
+
+
+def _trace_rows(bundle, contract, checks, pack):
+    """Compare actual observations only. A requested limit is never a measurement."""
+    d, s = checks["dynamic_1_25x"], checks["static_1_5x"]
+    b, w = checks["bolt_group_gb50017"], checks["weld_gb50661"]
+    h = checks["hanger_interface_envelope"]
+    phy = bundle.physics_216_summary
+    observed = {**bundle.odd_summary, **phy, **bundle.odd_summary.get("measured_dimensions", {}),
+                **pack.get("declared_values", {})}
+    observed.update(headroom_mm=bundle.clear_headroom_mm, rated_payload_min_kn=bundle.rated_capacity_kn,
+                    highway_transport_length_max_mm=max(bundle.segment_lengths_mm),
+                    work_wind_pa=bundle.wind_work_pa, park_wind_pa=bundle.wind_park_pa,
+                    stress_utilization=phy.get("strength_util"), point_load_min_kn=d["point_load_kn"],
+                    dynamic_load_factor=d["factor"], static_load_factor=s["factor"],
+                    dynamic_cycles=d["cycles"], static_hold_minutes=s["hold_minutes"],
+                    hanger_pullout_safety_factor_min=h["pullout_safety_factor"],
+                    fillet_min_mm=w["fillet_mm"],
+                    m20_hole_diameter_mm=b["supplied_hole_diameter_mm"] if b["bolt_count"] else None,
+                    m20_10_9s_pretension_kn=b["supplied_pretension_kn"] if b["bolt_count"] else None)
+    for key, dim in (("bolt_end_dist_ratio_d0", "end_distance_mm"),
+                     ("bolt_edge_dist_ratio_d0", "edge_distance_mm"),
+                     ("bolt_pitch_min_ratio_d0", "pitch_mm")):
+        joints = b.get("locations", [b])
+        observed[key] = (min(j[dim] / j["supplied_hole_diameter_mm"] for j in joints)
+                         if all(j[dim] is not None and j["supplied_hole_diameter_mm"] for j in joints) else None)
+    for key, module in pack.get("safety_modules_summary", {}).items():
+        if module.get("count") is not None:
+            observed[key] = module["count"] > 0
+    fields = [
+        ("headroom_min_mm", "走道净高下限", "headroom_mm"),
+        ("headroom_max_mm", "走道净高上限", "headroom_mm"),
+        ("clear_width_min_mm", "净宽下限", "clear_width_mm"),
+        ("clear_width_max_mm", "净宽上限", "clear_width_mm"),
+        ("guard_height_mm", "护栏高度"), ("kickplate_height_mm", "踢脚板高度"),
+        ("entrance_kickplate_height_mm", "入口踢脚板高度"),
+        ("guard_gap_max_mm", "栏杆间隙", "guard_gap_mm"),
+        ("ladder_width_min_mm", "直梯宽度下限"), ("ladder_width_max_mm", "直梯宽度上限"),
+        ("ladder_rung_pitch_min_mm", "梯棍间距下限"), ("ladder_rung_pitch_max_mm", "梯棍间距上限"),
+        ("cage_start_height_min_mm", "护笼起高下限"), ("cage_start_height_max_mm", "护笼起高上限"),
+        ("cage_diameter_min_mm", "护笼直径下限"), ("cage_diameter_max_mm", "护笼直径上限"),
+        ("work_wind_m_s", "作业抗风能力"), ("park_wind_m_s", "驻车抗风能力"),
+        ("work_wind_pa", "作业风压"), ("park_wind_pa", "驻车风压"),
+        ("point_load_min_kn", "试验集中载荷"), ("rated_payload_min_kn", "整车额定载荷"),
+        ("stress_utilization", "工作强度利用率"), ("dynamic_load_factor", "动载倍率"),
+        ("dynamic_cycles", "计划动载循环"), ("static_load_factor", "静载倍率"),
+        ("static_hold_minutes", "计划持荷时间"),
+        ("m20_10_9s_pretension_kn", "设计预拉力"), ("m20_hole_diameter_mm", "标准孔直径"),
+        ("bolt_end_dist_ratio_d0", "端距 / d0"), ("bolt_edge_dist_ratio_d0", "边距 / d0"),
+        ("bolt_pitch_min_ratio_d0", "孔距 / d0"), ("fillet_min_mm", "角焊脚基本下限"),
+        ("hanger_pullout_safety_factor_min", "单杆抗拔系数"),
+        ("highway_transport_length_max_mm", "最大运输段长"),
+        ("coating_dft_um", "涂层干膜厚度"), ("control_cabinet_ip_min", "控制柜防护", "control_cabinet_ip"),
+        ("button_box_ip_min", "按钮盒防护", "button_box_ip"),
+        ("motor_ip_min", "电机防护", "motor_ip"), ("anti_derail_hooks", "防脱轨装置"),
+        ("wind_lock_clamps", "驻车防风锁定"), ("drive_motor_mounts", "驱动电机座"),
+        ("end_buffers_and_limits", "缓冲与限位")]
+    rows = []
+    for key, label, *source in fields:
+        row = contract["governing_limits"].get(key)
+        if not row or (key.startswith("cage_") and key not in observed):
+            continue
+        value = observed.get(key, observed.get(source[0]) if source else None)
+        limit, op = row["governing_value"], row["direction"]
+        unit = "" if row["unit"] in ("—", "1") else row["unit"]
+        if key == "fillet_min_mm" and w["min_fillet_mm"] is not None:
+            limit = max(limit, w["min_fillet_mm"])
+        actual, margin, verdict = _value(value), "—", "待核"
+        symbol = {"min": "≥", "max": "≤", "lt": "<", "gt": ">", "eq": "=", "required": ""}.get(op, "")
+        threshold = "必须配置" if op == "required" else f"{symbol} {_value(limit)} {unit}".strip()
+        if unit == "IP":
+            threshold = f"≥ IP{limit:g}"
+            if value is not None:
+                ip = int(str(value).upper().removeprefix("IP"))
+                actual = f"IP{ip}"
+                verdict = "符合" if ip//10 >= limit//10 and ip%10 >= limit%10 else "不符"
+        elif value is not None and op == "required":
+            verdict = "已列项" if value is True else "缺项"
+        elif type(value) in (float, int) and type(limit) in (float, int):
+            diff = value-limit if op not in ("max", "lt") else limit-value
+            if op == "eq":
+                diff = -abs(diff)
+            margin = _value(diff)
+            ok = diff > 0 if op in ("lt", "gt") else diff >= 0
+            verdict = "符合" if ok else "超限"
+        code = row["standard_code"].split(" / ")[0]
+        ref = row["clause_ref"] if row["provenance_tier"] != PUBLIC else "目录参数"
+        if key == "fillet_min_mm" and w["min_fillet_mm"] is not None:
+            code, ref = "GB 50661—2011", "表5.4.2"
+        rows.append((label, f"{code} {ref}", threshold, actual, margin, verdict))
+    return rows
+
+
+def append_review(bundle, body, markdown, *, norm_contract=None, factory_checks=None, manufacturing_pack=None):
+    """Common V4 review appendices for the standalone and desktop books."""
+    contract = contract_for_bundle(bundle, norm_contract)
+    checks = (run_factory_checks(bundle, contract) if factory_checks is None else
+              validate_factory_checks(factory_checks, contract))
+    pack = missing_pack() if manufacturing_pack is None else manufacturing_pack
+    enforce_non_release(pack.get("engineering_release"), "manufacturing_pack")
+    enforce_research_tree(pack, "manufacturing_pack")
+    tables = 0
+
+    def title(text, level=1, *, new_page=False):
+        body.append(_w_paragraph(text, style=f"Heading{level}", page_break_before=new_page))
+        markdown.append("#" * (level+1) + " " + text + "\n")
+
+    def paragraph(text, *, alert=False, small=False, together=False):
+        body.append(_w_paragraph(text, color_hex="991B1B" if alert else "334155", bold=alert,
+                                 size_half_pt=17 if small else 20, keep_next=together,
+                                 after_table=bool(body and body[-1].endswith("</w:tbl>"))))
+        markdown.append(("**" + text + "**" if alert else text) + "\n")
+
+    def table(headers, rows, widths, *, signature=False):
+        nonlocal tables
+        tables += 1
+        body.append(_w_table(headers, rows, compact=True, widths=widths, signature=signature))
+        markdown.append(_md_table(headers, rows) + "\n")
+
+    def verdict(check):
+        if check["passed"]:
+            return "计算通过"
+        if check.get("status") == "REANALYSIS_REQUIRED":
+            return "须重算"
+        if check.get("status") == "INSUFFICIENT_DATA" or check.get("method") in (
+                "LOAD_RATIO_ESTIMATE", "INSUFFICIENT_DATA") or check.get("utilization", 1) is None:
+            return "资料不足"
+        return "未通过"
+
+    def pair(obj, a, b):
+        return f"{_value(obj.get(a))} / {_value(obj.get(b))}"
+
+    d, s = checks["dynamic_1_25x"], checks["static_1_5x"]
+    b, w = checks["bolt_group_gb50017"], checks["weld_gb50661"]
+    h = checks["hanger_interface_envelope"]
+    matrix = _trace_rows(bundle, contract, checks, pack)
+    exceeded = [row[0] for row in matrix if row[-1] in ("超限", "不符", "缺项")]
+    pending = [row[0] for row in matrix if row[-1] == "待核"]
+    title("附录 A　RAG 规范仲裁与冲突拦截摘要", new_page=True)
+    summary = "五项计算通过" if checks["overall_pass"] else "尚未全部通过"
+    paragraph(f"18 套国标与行标条款溯源审查版　仲裁状态 {contract['status']}，出厂校核{summary}。",
+              alert=not checks["overall_pass"])
+    paragraph(f"contract_sha256　{contract['contract_sha256']}", small=True)
+    tiers = contract["provenance_tiers"]
+    paragraph(f"本地原文与规则索引 {LOCAL} 共 {tiers[LOCAL]} 套。公开目录 {PUBLIC} 共 {tiers[PUBLIC]} 套。"
+              "成组标准按知识包计数。目录核验仅确认版本及项目筛查依据，正式引用前须复核标准原文。")
+    rows = []
+    for i, entry in enumerate(contract["standard_packs"], 1):
+        status = entry["status"]
+        state = ("过渡期" if status.startswith("TRANSITION") else "组合包" if status == "BASELINE_COMPOSITE"
+                 else "待换版" if "UPCOMING" in status else
+                 "现行" if status == "CURRENT" else status)
+        rows.append((f"{i:02d}", entry["code"], entry["title"],
+                     "本地" if entry["provenance_tier"] == LOCAL else "目录", state))
+    table(("序号", "标准编号与版本", "名称或适用主题", "来源", "状态"), rows, (7, 36, 39, 8, 10))
+    for entry in contract["standard_packs"]:
+        if entry.get("superseded_by"):
+            paragraph(entry["code"].split(" / ")[0] + " 换版提示　" + str(entry["superseded_by"]), small=True)
+    title("冲突拦截与豁免清单", 2)
+    issues = []
+    for kind, key in (("拦截", "conflicts"), ("待签", "waivers")):
+        for row in contract[key]:
+            issues.append((kind, row.get("key", "—"), _value(row.get("requested_value")),
+                           _value(row.get("governing_value")), row.get("reason", row.get("code", "待复核"))))
+    if issues:
+        table(("处理", "参数", "申请值", "控制值", "理由"), issues, (10, 24, 13, 13, 40))
+        for item in contract["conflicts"]:
+            paragraph(f"{item['code']}　{item['standard_code']} {item['clause_ref']}", alert=True, small=True)
+    else:
+        paragraph("本次未发现放宽请求或待签豁免。")
+    paragraph(f"拦截 {len(contract['conflicts'])} 项，待签豁免 {len(contract['waivers'])} 项。"
+              "业主、企业、国标及历史案例按生效限值从严仲裁，同值按层级选取依据。未自动批准任何豁免。")
+    if pack.get("normative_waivers"):
+        paragraph("制造包另附下列待签事项。", alert=True, together=True)
+        table(("依据", "参数", "实值", "限值"),
+              [(item.get("clause", "待核"), item.get("parameter", "待核"),
+                _value(item.get("actual_mm")), _value(item.get("limit_mm"))) for item in pack["normative_waivers"]],
+              (42, 28, 15, 15))
+    if contract["rag_hits"]:
+        title("离线检索命中条款", 2)
+        table(("规则编号", "条号或目录", "主题"),
+              [(x["rule_id"], x["clause_ref"], x["topic"]) for x in contract["rag_hits"][:5]], (22, 34, 44))
+    title("附录 B　全车关键参数 ↔ 国标条款号溯源矩阵表")
+    paragraph("数值和裕度采用仲裁限值栏的单位。下限裕度取实值减限值，上限反向计算。"
+              "负值表示超限，严格不等式的零裕度也不通过。缺少实模或试验值时标为待核。")
+    table(("关键参数", "标准与条款号", "仲裁限值", "实算/实模值", "裕度", "判定"),
+          matrix, (18, 29, 16, 15, 11, 11))
+    if exceeded:
+        paragraph("实算或申报值未满足限值的项目包括" + "、".join(exceeded) + "。请复核设计及制造记录。", alert=True)
+    if pack.get("declared_values"):
+        paragraph("涂层与电气防护取自下料表和外购清单的声明值。干膜实测及设备防护检验记录须另核。", small=True)
+    measured = bundle.odd_summary.get("measured_dimensions", {})
+    if measured:
+        widths = measured.get("width_sections_mm", {})
+        paragraph("几何值取自本次装配模型。门架斜撑、踢脚板和腰杆处的横向净宽依次为 "
+                  + "、".join(_value(widths.get(k)) for k in ("knee", "toe board", "waist rail"))
+                  + " mm。净高取踏板至梁底基准面距离，局部通道净空另核。", small=True)
+        guard_desc = (f"装配清单复核 {measured['guards_checked']} 处护栏，取各处最小高度与最大间距。"
+                      "中间横杆取轴线标高，上下边界取扶手及踢脚板顶面。"
+                      if "guards_checked" in measured else
+                      f"两端平台共抽取 {measured.get('platform_sides', 0)} 个侧面。护栏和踢脚板高度自格栅顶面量起，"
+                      "中间横梁间隙按相邻构件边缘的垂直净距计。")
+        paragraph(guard_desc + "直梯宽度按梯棍横向跨度筛查，梯棍间距取轴线差。"
+                  "几何筛查不包含开启行程和制造偏差。", small=True)
+        if measured.get("ladder_count"):
+            threshold = contract["governing_limits"].get("cage_required_height_mm", {}).get("governing_value")
+            paragraph(f"直梯 {measured['ladder_count']} 部，最大攀爬高度 {_value(measured['max_ladder_climb_mm'])} mm，"
+                      f"已设护笼 {measured['cage_count']} 部。攀爬高度超过 {_value(threshold)} mm 时须设护笼。", small=True)
+    tightened = [(key, _value(row["governing_value"]), row["governing_source_id"])
+                 for key, row in contract["governing_limits"].items() if row["governing_tier"] == "owner_contract"]
+    if tightened:
+        title("业主合同控制项", 2)
+        table(("参数", "生效限值", "来源编号"), tightened, (35, 18, 47))
+
+    title("附录 C　出厂级载荷与连接校核")
+    paragraph(f"factory_checks_sha256　{checks['factory_checks_sha256']}", small=True, together=True)
+    title("C.1　1.25× 动载与 1.5× 静载承载能力试验", 2)
+    paragraph(f"按 JT/T 1430—2022 附录 A，集中载荷 P 和均布载荷 Q 分别取 {_value(d['point_load_kn'])}、"
+              f"{_value(d['distributed_load_kn'])} kN。集中载荷下限为 {_value(d['point_load_min_kn'])} kN。"
+              f"自重 G 为 {_value(d['dead_load_kn'])} kN。竖向合力取 φ[G + λ(P + Q)]。", together=True)
+    table(("条款", "倍率 λ", "系数 φ", "λP / λQ（kN）", "合力（kN）", "计划试验"),
+          [("A.4.3", _value(d["factor"]), _value(d["dynamic_coefficient"], 4),
+            pair(d, "factored_point_kn", "factored_distributed_kn"), _value(d["total_load_kn"]), f"{d['cycles']} 次循环"),
+           ("A.4.4", _value(s["factor"]), "1", pair(s, "factored_point_kn", "factored_distributed_kn"),
+            _value(s["total_load_kn"]), f"持荷 {s['hold_minutes']:g} min")], (13, 12, 13, 23, 18, 21))
+    title("最大等效应力与材料限值", 2)
+    table(("工况", "峰值（MPa）", "判据（MPa）", "利用比", "判定"),
+          [("动载", _value(d["max_stress_mpa"]), "≤ 许用应力 " + _value(d["allowable_mpa"]),
+            _value(d["utilization"], 4), verdict(d)),
+           ("静载", _value(s["max_stress_mpa"]), "< 屈服强度 " + _value(s["yield_mpa"]),
+            _value(s["utilization"], 4), verdict(s))], (13, 19, 34, 15, 19))
+    if d["method"] == "SIGNED_BEAM_ENVELOPE":
+        paragraph(f"集中载荷共检查 {d['point_positions']} 个加载位置，覆盖走道与平台节点及偏心面荷载。"
+                  "均布载荷按走道分担宽度分配。"
+                  f"动载 {d['states']} 组，控制杆件 {d['critical_member']}，工况 {d['critical_case']}。"
+                  f"静载 {s['states']} 组，控制杆件 {s['critical_member']}，工况 {s['critical_case']}。")
+        paragraph("梁端按轴力与双向弯矩取最大正应力，横剪与扭剪叠加后按 √(σ² + 3τ²) 取等效应力包络。"
+                  "全车按参与计算的杆件中最低材料限值筛查，节点局部应力另核。")
+    elif any(x["method"] == "LOAD_RATIO_ESTIMATE" for x in (d, s)):
+        paragraph("仅有工作应力峰值。表中比例外推值用于估算，缺少对应加载位置的响应，不能判定试验通过。", alert=True)
+    else:
+        paragraph("按分项应力包络或输入的相应试验工况应力计算，须复核控制位置与荷载来源。")
+    if not d["loads_ok"]:
+        paragraph("集中或额定载荷未达到仲裁下限、均布加载不足或缺少完整的加载数据。", alert=True)
+    if d["cycles"] < d["required_cycles"] or s["hold_minutes"] < s["required_hold_minutes"]:
+        paragraph(f"试验方案未满足动载至少 {d['required_cycles']} 次、静载持荷至少 "
+                  f"{s['required_hold_minutes']:g} min 的要求。", alert=True)
+    if s["residual_deformation_mm"] is not None:
+        note = "输入的卸载残余变形为 " + _value(s["residual_deformation_mm"], 6) + " mm。"
+    else:
+        note = "未提供卸载挠度差实测值。弹性预测不能替代卸载实测。"
+    paragraph("静载须严格低于材料屈服强度，卸载后应无残余变形。"
+              f"{note}校核结果 no_residual_deformation = {str(s['no_residual_deformation']).lower()}。", alert=True)
+
+    title("C.2　10.9S M20 高强螺栓群与拼接法兰", 2)
+    paragraph("按 GB 50017—2017 第 11 章与 GB/T 1231—2024，标准孔 d0 = 22 mm，预拉力 P = 155 kN。"
+              "摩擦型受剪承载力取 0.9 n_f μP，受拉取 0.8P。直接承受动载的连接按 11.5.4 采用摩擦型。")
+    connection = {"friction": "摩擦型", "bearing": "承压型"}.get(b.get("connection_type"), "待核")
+    paragraph(f"本次控制连接按{connection}验算。表中同时列出两种抗剪及拉剪组合利用比，板件承压单独校核。"
+              "直接动载不得采用承压型。", alert=b.get("connection_allowed") is False)
+    paragraph(f"控制法兰 {b['station_id']}，共核对 {b.get('checked_count', 1)} 组。"
+              f"单组螺栓 {_value(b['bolt_count'] or None)} 个，轴力 / 剪力 {pair(b, 'axial_kn', 'shear_kn')} kN，"
+              f"双向弯矩 {pair(b, 'moment_knm', 'secondary_moment_knm')} kN·m。")
+    if b.get("states"):
+        paragraph(f"法兰按构件端力换算至板面，包络 {b['states']} 组行走、制动、驻车与试验工况。"
+                  f"控制法兰扭矩为 {_value(b['torsion_knm'])} kN·m，单栓扭剪分量上限 "
+                  f"{_value(b.get('torsional_shear_kn'))} kN，与平动剪力按绝对值叠加。", small=True)
+    table(("项目", "计算值", "项目", "计算值"),
+          [("摩擦型抗剪利用比", _value(b["friction_shear_util"]), "承压型抗剪利用比", _value(b["bearing_shear_util"])),
+           ("抗拉利用比", _value(b["tension_util"]), "板件承压利用比", _value(b["bearing_util"])),
+           ("撬力放大系数", _value(b["prying_factor"]), "撬力利用比 prying_util", _value(b["prying_util"])),
+           ("摩擦型拉剪组合", _value(b.get("friction_interaction_util")),
+            "承压型拉剪组合", _value(b.get("bearing_interaction_util"))),
+           ("抗滑移系数 μ", _value(b["slip_factor"]), "综合判定", verdict(b))], (33, 15, 36, 16))
+    title("各组孔端距、边距与中心距最小值", 2)
+    spacing = []
+    for label, key, field in (("端距", "end", "end_distance_mm"), ("边距", "edge", "edge_distance_mm"),
+                              ("孔距", "pitch", "pitch_mm")):
+        joints = b.get("locations", [b])
+        control = min(joints, key=lambda j: (j[field] is not None, j[field] or 0.))
+        val, minimum = control[field], control["minimum_mm"][key]
+        ratio = minimum / 22
+        text = f"{ratio:.1f}" if ratio.is_integer() else _value(ratio)
+        spacing.append((label, control["station_id"], f"≥ {text} d0", _value(minimum), _value(val),
+                        "待核" if val is None else "符合" if val >= minimum else "不符"))
+    table(("项目", "控制法兰", "下限", "要求（mm）", "实值（mm）", "判定"), spacing, (12, 17, 19, 19, 20, 13))
+    if b.get("spacing_failures"):
+        paragraph("孔位不合格或缺少尺寸的法兰　" + "、".join(b["spacing_failures"]), alert=True)
+    if not b["bolt_spec_ok"]:
+        paragraph("实配螺栓、孔径或预拉力与 10.9S M20 标准孔设计条件不符。利用比仅供复核。", alert=True)
+    paragraph("螺栓群按形心分配轴力与弯矩。撬力取输入放大系数或 1 + 板条力臂 / 支点边距。"
+              "摩擦型拉剪利用比相加，承压型取拉剪利用比平方和的平方根。"
+              "弯矩、轴力与剪力取分量包络时，峰值可能分属不同工况。接触面抗滑移、预紧及法兰刚度须另行验证。")
+    paragraph("承压型对照按 M20 螺纹有效面积 245 mm²，抗剪及抗拉设计强度分别取 310、500 MPa。"
+              f"板件承压按直径 20 mm、板厚 {_value(b['plate_thickness_mm'])} mm、"
+              f"承压设计强度 {_value(b['bearing_strength_mpa'])} MPa 计算，拉剪并存时承压限值除以 1.2。", small=True)
+    title("C.3　GB 50661—2011 与 GB 50017—2017 角焊缝", 2)
+    if "locations" in w:
+        missing = sum(row["status"] == "INSUFFICIENT_DATA" for row in w["locations"])
+        paragraph(f"共核查 {w['checked_count']} 处，未通过 {w['failed_count']} 处，其中资料不足 {missing} 处。"
+                  f"下表列出控制位置 {w['station_id']} 的参数，分项记录见出厂校核回执。", small=True)
+    paragraph("按表 5.4.2 和表 11.3.5 取最小焊脚尺寸。直接动载采用连续焊缝，焊脚不小于 5 mm。"
+              "有效厚度 h_e = 0.7 h_f，每条计算长度扣除 2 h_f，组合应力取 √[(σ_f / β_f)² + τ_f²]。")
+    table(("校核量", "计算值", "校核量", "计算值"),
+          [("母材厚度（mm）", _value(w["base_thickness_mm"]), "最小焊脚 h_f,min（mm）", _value(w["min_fillet_mm"])),
+           ("焊脚 h_f（mm）", _value(w["fillet_mm"]), "有效厚度 h_e（mm）", _value(w["effective_throat_mm"])),
+           ("计算长度（mm）", _value(w["effective_length_mm"]), "正面增大系数 β_f", _value(w["beta_f"])),
+           ("正应力（MPa）", _value(w.get("normal_stress_mpa")), "剪应力（MPa）", _value(w.get("shear_stress_mpa"))),
+           ("拉剪组合利用比", _value(w["stress_util"]), "综合判定", verdict(w))], (32, 16, 36, 16))
+    if w["status"] == "INSUFFICIENT_DATA":
+        paragraph(f"焊接资料不全。按最小焊脚反算的有效厚度下限为 {_value(w['min_effective_throat_mm'])} mm。"
+                  "须补齐焊脚、焊长、内力和焊材设计强度后方可判断拉剪组合是否通过。", alert=True)
+    grade_label = {1: "一级", 2: "二级", 3: "三级"}
+    grade = grade_label.get(w["quality_grade"], "待核")
+    paragraph(f"无损检测等级要求　{w['ndt_standard']}。{w['ndt_requirement']}"
+              f"本处要求不低于{grade_label[w['required_quality_grade_max']]}，申报等级为{grade}。本次未核验探伤报告。")
+    title("C.4　轨道轮压与梁底吊杆 / 预埋件反力包络表", 2)
+    paragraph(f"{h['standard']}。按 {h['case_count']} 个已提供的反力工况取包络。"
+              f"每轨按 {h['hangers_per_rail']} 根吊杆承担竖向力，侧向风力按 {h['wind_resisting_hangers']} 根分担。"
+              "未提供分配资料时，每个方向按单根承担全部对应荷载预筛。")
+    table(("接口量", "包络值", "单位", "控制工况或说明"),
+          [(label, _value(h[field]), "kN", h["controlling_cases"].get(key, detail)) for label, field, key, detail in (
+              ("最大单轮轮压", "max_wheel_load_kn", "wheel", "由上游轮压或支座反力计算"),
+              ("单轨多轮竖向合力", "max_multi_wheel_load_kn", "multi_wheel", "同工况两座求和"),
+              ("最大上拔分力", "max_uplift_kn", "uplift", "未出现负反力" if h["max_uplift_kn"] == 0 else "负反力取绝对值"),
+              ("驻车风侧向分力", "max_park_lateral_kn", "park_wind", "驻车风荷载合力"),
+              ("单杆最大拉拔力", "max_hanger_tension_kn", "tension", "竖向包络控制"),
+              ("单杆最大剪力", "max_hanger_shear_kn", "shear", "按侧向分配"),
+              ("所需抗拔承载力", "required_pullout_capacity_kn", "min_capacity", "按最低安全系数反算"),
+              ("提供的抗拔承载力", "pullout_capacity_kn", "capacity", "须由桥梁设计院确认"))]
+          + [("抗拔安全系数", _value(h["pullout_safety_factor"]), "—",
+              f"≥ {h['required_safety_factor']:.1f}，{verdict(h)}")], (29, 16, 12, 43))
+    if h.get("rail_envelopes"):
+        title("各轨支点反力与吊杆需求", 2)
+        table(("轨号", "横坐标（mm）", "单轮", "多轮合力", "上拔", "单杆拉力", "多轮控制工况"),
+              [(r["rail_index"], _value(r["rail_x_mm"]), _value(r["max_wheel_load_kn"]),
+                _value(r["max_multi_wheel_load_kn"]), _value(r["max_uplift_kn"]),
+                _value(r["max_hanger_tension_kn"]), r["vertical_case"] or "—") for r in h["rail_envelopes"]],
+              (8, 17, 10, 14, 10, 14, 27))
+        paragraph("横坐标采用模型基准，力的单位为 kN。多轮合力由同一工况下的两座反力相加，各列峰值不一定同时发生。",
+                  small=True)
+    paragraph("按 JT/T 1430—2022 附录 B B.3.1 复核驻车风。支座换算单轮力采用每座 4 轮和 1.15 不均匀系数。"
+              f"单轮上限 {_value(h['wheel_load_limit_kn'])} kN。抗拔安全系数为单杆抗拔承载力与拉拔力之比。")
+    if h["effective_wind_area_m2"] is not None:
+        paragraph(f"驻车风压 {_value(h['park_wind_pa'])} Pa，计入阻力系数的迎风面积 "
+                  f"{_value(h['effective_wind_area_m2'])} m²。侧向风力与模型反力记录取较大值。", small=True)
+    if h.get("vertical_wind_reanalysis_required"):
+        paragraph(f"原模型驻车风压为 {_value(h['modeled_park_wind_pa'])} Pa。加严风压仅用于侧向力预估，"
+                  "各支点竖向反力和抗倾覆须按新风压重新分析。", alert=True, small=True)
+    paragraph("桥梁设计院须复核吊杆间距、轨道连续性、群锚效应、混凝土边距及抗拔与抗剪组合。"
+              "表中所需抗拔承载力用于接口提资，不能替代预埋件承载力证明。")
+
+
+    title("附录 D　车间制造、防腐涂装与公差工艺要求")
+    env = contract["request"]["corrosion_env"]
+    dft = contract["governing_limits"].get("coating_dft_um", {}).get("governing_value")
+    environment = {"inland": "内陆", "coastal": "沿海", "industrial": "工业"}.get(env, env)
+    paragraph(f"本次按{environment}环境审查，干膜厚度控制值为 {_value(dft)} μm。"
+              "以下厚度为阶段 0 项目筛查值。应按实际腐蚀等级、设计耐久年限和涂层配套复核。")
+    table(("工序", "依据", "车间检查与记录"),
+          [("分段与下料", "GB 1589—2016", "逐段核对外廓、运输车辆及限界。核对料号、数量、切角和材料质保书。"),
+           ("防腐涂装", "JT/T 722—2023", "干膜厚度按内陆 240 μm、沿海 320 μm、工业 280 μm 筛查。记录表面处理和分层测厚。"),
+           ("机加工未注公差", "GB/T 1804—2000 m/K", "线性尺寸取 m 级。几何公差 K 级按 GB/T 1184 另核，图样单独标注优先。"),
+           ("焊接一般公差", "GB/T 19804—2005 B/F", "长度与角度取 B 级，直线度、平面度及平行度取 F 级。焊后复测。"),
+           ("电气与联锁", "GB/T 5226.1—2019 / GB/T 4208—2017", "控制柜及按钮盒至少 IP54，电机至少 IP65。核验各站急停和测风联锁。")],
+          (21, 31, 48))
+    title("四大机械安全机构配置表", 2)
+    modules = pack.get("safety_modules_summary", {})
+    paragraph("制造下料包状态 " + pack["status"] + "。" + pack.get("reason", "数量及质量来自制造包清单，须核对实物和动作试验。"))
+    if pack["status"] == "INCLUDED":
+        paragraph(f"下料表 {_value(pack.get('cut_rows'))} 行，外购清单 {_value(pack.get('purchased_rows'))} 行，"
+                  f"板件 DXF 共 {len(pack['plates_fab_dxf_files'])} 张。制造包原始校核状态 "
+                  f"{pack.get('normative_status', '未声明')}。", small=True)
+        paragraph("pack_sha256　" + pack["pack_sha256"], small=True)
+    module_rows = []
+    for key, label, clause, check in (
+        ("anti_derail_hooks", "防脱轨钩板", "6.1.4", "核对包络、间隙与防脱功能"),
+        ("wind_lock_clamps", "防风锁轨夹", "6.1.3", "驻车夹紧、解锁及防风联锁"),
+        ("drive_motor_mounts", "驱动电机座", "6.1.2", "独立制动及电机防护"),
+        ("end_buffers_and_limits", "端部缓冲与限位", "6.3、6.4", "机械止挡、电气限位及急停")):
+        data = modules.get(key, {})
+        module_rows.append((label, data.get("clause", "JT/T 1430—2022 " + clause),
+                            _value(data.get("count")), _value(data.get("mass_kg")), check))
+    table(("机构", "依据", "数量", "质量（kg）", "复核要点"), module_rows, (21, 29, 10, 14, 26))
+
+    title("附录 E　法定注册结构/机械工程师签审栏", new_page=True)
+    paragraph("engineering_release: false　本文件为研究验证稿，投产前须经注册工程师正式签审与型式试验。",
+              alert=True, together=True)
+    paragraph(f"方案编号　{bundle.design_id}　　规范仲裁 {contract['status']}　　出厂校核{summary}。", small=True)
+    title("签审前复核清单", 2)
+    capacity = h["required_pullout_capacity_kn"]
+    anchor = ("补齐支点反力与单杆拉拔力。" if capacity is None else
+              f"按单杆抗拔需求 {_value(capacity)} kN 核对承载力及群锚计算。")
+    table(("复核对象", "本版记录", "签审前所需证据"), [
+        ("条款与豁免", f"拦截 {len(contract['conflicts'])} 项，待签 {len(contract['waivers'])} 项",
+         "复核适用版本、项目加严值和例外处理记录。"),
+        ("实模与申报值", f"不符 {len(exceeded)} 项，待核 {len(pending)} 项", "按附录 B 补齐实测数据及整改记录。"),
+        ("动载与静载", f"动载{verdict(d)}，静载{verdict(s)}", "核对试验记录、持荷时间和卸载前后挠度差。"),
+        ("螺栓连接", verdict(b), "核对接触面抗滑移试验、预拉力与终拧记录。"),
+        ("焊接与探伤", verdict(w), "核对焊接工艺评定、焊脚实测和无损检测报告。"),
+        ("吊杆与预埋件", verdict(h), anchor),
+        ("制造与防护", "已附制造包" if pack["status"] == "INCLUDED" else "待提供制造包",
+         "核对下料、外购、涂层厚度及四项安全机构动作试验。")], (22, 30, 48))
+    paragraph("签字前请用独立留存的清单哈希复核交付包，并填写姓名、专业、注册章号和日期。", together=True)
+    table(("职责", "姓名及签字", "注册专业与注册章号", "日期"),
+          [(role, "", "", "") for role in ("设计", "校核", "审核", "审定")], (14, 30, 34, 22), signature=True)
+    paragraph("未完成的复核项和豁免申请须逐项处理。签名及盖章由责任人填写。")
+    return tables
+
+
 def generate_calculation_book(
     bundle: DeliveryInputBundle,
     bom_summary: BomCostCarbonSummary,
     out_dir: str | Path,
+    *,
+    norm_contract=None,
+    factory_checks=None,
+    manufacturing_pack=None,
 ) -> CalculationBookArtifact:
     """Generate both Markdown (``.md``) and valid Word-openable OOXML (``.docx``) calculation books."""
     enforce_non_release(bundle.engineering_release, "generate_calculation_book.bundle")
@@ -764,6 +1210,8 @@ def generate_calculation_book(
         compact=True,
     )
 
+    table_count += append_review(bundle, docx_body, md_parts, norm_contract=norm_contract,
+                                 factory_checks=factory_checks, manufacturing_pack=manufacturing_pack)
     footer_md = (
         "---\n"
         f"**Cryptographic Provenance Footer** | `design_id`: `{bundle.design_id}` | "
@@ -777,6 +1225,7 @@ def generate_calculation_book(
 
     # Write Markdown file
     md_text = "\n".join(md_parts)
+    require(not find_vendor_markers(md_text), "non-neutral Markdown content")
     md_path = out_path / f"{stem}_calc_book.md"
     md_path.write_text(md_text, encoding="utf-8")
     md_sha = sha256_file(md_path)

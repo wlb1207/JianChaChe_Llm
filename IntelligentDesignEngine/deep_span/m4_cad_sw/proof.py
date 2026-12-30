@@ -291,7 +291,7 @@ def verify_node(b,node,receipt):
             and [k for k,v in rows.items() if v["fixed"]]==[node["anchor"]]
             and data["fixed_count"]==1 and all(v["constraint_status"]==3 and
             v["translation_mm"]<.01 and v["rotation_delta"]<=1.e-7 and
-            v["excluded"]==(k==REF) for k,v in rows.items()), "constraint gate "+name)
+            v["excluded"]==(k==REF or name==REF) for k,v in rows.items()), "constraint gate "+name)
     expected = []
     for key in rows:
         if key==node["anchor"]:
@@ -305,7 +305,7 @@ def verify_node(b,node,receipt):
             anchor = node["anchor"] if node["anchor"] in node["children"] else "$assembly"
             expected.extend([("Coincident",anchor,key)]*3)
         else:
-            expected.append(("Lock",node["anchor"],key))
+            expected.append(("Lock",node["safety_pairs"].get(key,node["anchor"]),key))
     def signature(kind,a,c):
         return (kind,*sorted((a,c)))
     records = data["creation"]["records"]
@@ -370,7 +370,7 @@ def gap_proof(b, occt, pure, measured=None):
             shape[2] = delta@shape[2]
             if shape[0]=="prism" and len(shape)>3:
                 shape[3] = [world(loop) for loop in shape[3]]
-        for field in ("bores","vertical_bores"):
+        for field in ("bores","vertical_bores","longitudinal_bores"):
             if field in row:
                 row[field] = [[*world(cut[:3]),*cut[3:]] for cut in row[field]]
         caps = pure["templates"][spec.part_key]["end_planes"]
@@ -420,18 +420,15 @@ def rectangle_intersection_area(vertices, rectangle):
 
 def reference_pairs(occt, reference, scene):
     """Account for positive 11-to-11 volumes separately from vehicle acceptance."""
-    from itertools import combinations
-    rows=[r for r in read(Path(occt["step"]).parent/"parts.json")["parts"] if r["group"].startswith("11_")]
+    from ..mfg.bridge_reference import check_reference_section
+    rows=[r for r in read(Path(occt["step"]).parent/"parts.json")["parts"] if r["group"].startswith(("10_","11_"))]
+    section=check_reference_section(rows)
     hangers=[r for r in rows if r["kind"]=="duct hanger"]
-    rows=[r for r in rows if r["kind"]!="duct hanger"]
-    require(rows[0]["kind"]=="concrete" and all(r["kind"] in ("sound screen","suspended duct") for r in rows[1:])
-            and all(r["shape"][0]=="prism" and r["shape"][2]==[0,0,3700] and not r["shape"][3]
-                    and all(p[2]==-1850. for p in r["shape"][1]) for r in rows), "reference section")
     def xy(r):
         return [p[:2] for p in r["shape"][1]]
     ducts=[r for r in rows if r["kind"]=="suspended duct"]
     require(len(hangers)==4*len(ducts),"service hanger count")
-    deck=xy(rows[0])
+    deck=xy(next(r for r in rows if r["kind"]=="concrete"))
     seats=Counter()
     for strap in hangers:
         a,b,c,d=xy(strap)
@@ -447,27 +444,11 @@ def reference_pairs(occt, reference, scene):
                and max(p[1] for p in xy(r))==a[1]]
         seats[duct["id"],z]+=1
     require(len(seats)==2*len(ducts) and all(n==2 for n in seats.values()),"duct support spacing")
-    expected = {}
-    for a,b in combinations(rows,2):
-        vol=rectangle_intersection_area(xy(a),xy(b))*3700.
-        if vol>0.:
-            expected[tuple(sorted([a["id"],b["id"]]))]=vol
-    def native(doc):
-        result=Counter()
-        for hit in doc["interference"]["all_pairs"]:
-            require(hit["group"]=="reference_reference","vehicle interference")
-            result[tuple(sorted(hit["ids"]))]+=hit["volume_mm3"]
-        return result
-    ref,all_hits = native(reference),native(scene)
-    compare = [dict(ids=list(pair),analytic_mm3=expected.get(pair,0.),
-                    reference_mm3=ref[pair],scene_mm3=all_hits[pair],
-                    agrees=all(math.isclose(v,expected.get(pair,0.),abs_tol=.001,rel_tol=1.e-7)
-                               for v in (ref[pair],all_hits[pair])))
-               for pair in sorted(set(expected)|set(ref)|set(all_hits))]
-    require(not expected and not ref and not all_hits and not compare,
-            "reference intersections differ from the R1 extrusion")
-    return dict(analytic_pairs=compare,all_agree=all(r["agrees"] for r in compare),
-                pair_sum_mm3=math.fsum(expected.values()),engineering_release=False)
+    require(section["reference_reference_mm3"]==0. and
+            not reference["interference"]["all_pairs"] and not scene["interference"]["all_pairs"],
+            "bridge or scene contains interfering pairs")
+    return dict(analytic_pairs=[],all_agree=True,
+                pair_sum_mm3=section["reference_reference_mm3"],engineering_release=False)
 
 
 def hanger_seats(occt, scene):
@@ -510,7 +491,8 @@ def material_cards(database):
         props={p.tag:float(p.attrib["value"]) for p in row.find("physicalproperties")}
         e,nu,xt,yld,shader,rgb=GRADE_DATA[grade]
         optical=row.find("swatchcolor/{*}Optical")
-        require(props==dict(DENS=MATERIALS[grade],EX=e,NUXY=nu,SIGXT=xt,SIGYLD=yld)
+        expected = dict(EX=e,NUXY=nu,DENS=MATERIALS[grade],SIGXT=xt,SIGYLD=yld)
+        require(props==expected
                 and row.find("shaders/cgshader2").attrib["name"]==shader
                 and "plastic" not in shader.lower() and
                 row.find("swatchcolor").attrib["RGB"]==rgb and

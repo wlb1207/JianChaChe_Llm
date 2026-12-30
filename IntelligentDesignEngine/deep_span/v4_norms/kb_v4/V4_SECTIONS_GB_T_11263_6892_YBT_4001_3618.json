@@ -1,0 +1,143 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 6,
+  "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+  "primary_code": "GB/T 11263—2024 / GB/T 6892—2023 / YB/T 4001.1—2019 / GB/T 3618—2006",
+  "title": "热轧H型钢、工业铝型材、钢格栅板与花纹铝板材料型材规范",
+  "status": "CURRENT",
+  "published_date": "2024-10-26 (11263); 2023-09-07 (6892); 2019-08-27 (4001.1); 2006-05-08 (3618)",
+  "effective_date": "2025-05-01 (11263); 2024-04-01 (6892); 2020-01-01 (4001.1); 2006-10-01 (3618)",
+  "supersedes_note": "GB/T 11263—2024 代替 GB/T 11263—2017；GB/T 6892—2023 代替 GB/T 6892—2015",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2011263-2024",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "track_beam_spec": "HN200x100x5.5x8",
+    "al_extrusion_grade": "6082-T6",
+    "steel_grating_spec": "G325/30/100",
+    "al_checker_plate_min_mm": 5
+  },
+  "code": "GB/T 11263—2024 / GB/T 6892—2023 / YB/T 4001.1—2019 / GB/T 3618—2006",
+  "title_en": "Hot-rolled H sections, aluminium extrusions, steel gratings and aluminium tread sheets",
+  "standards": [
+    {
+      "code": "GB/T 11263—2024",
+      "title": "热轧H型钢和剖分T型钢",
+      "effective_date": "2025-05-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=8894AAFBAE28DF71A29374720910304F"
+    },
+    {
+      "code": "GB/T 6892—2023",
+      "title": "一般工业用铝及铝合金挤压型材",
+      "effective_date": "2024-04-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=58108BA2613BD94536712DC11197ECD8"
+    },
+    {
+      "code": "YB/T 4001.1—2019",
+      "title": "钢格栅板及配套件 第1部分：钢格栅板",
+      "effective_date": "2020-01-01",
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=957D1F57029A8C7BE05397BE0A0A3C89"
+    },
+    {
+      "code": "GB/T 3618—2006",
+      "title": "铝及铝合金花纹板",
+      "effective_date": "2006-10-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7013C33A0A24B7220CFD7541757D7B63"
+    }
+  ],
+  "superseded_by": null,
+  "revision_notice": "GB/T 11263—2024 自 2025-05-01 替代 2017 版。GB/T 6892—2023 自 2024-04-01 替代 2015 版。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "rules": [
+    {
+      "id": "V4-TRACK",
+      "standard_code": "GB/T 11263—2024",
+      "clause": "目录主题 · 热轧型钢规格",
+      "topic": "轨道 H 型钢 HN200×100×5.5×8",
+      "keywords": [
+        "HN200",
+        "H型钢",
+        "轨道",
+        "HN200x100x5.5x8",
+        "腹板",
+        "翼缘"
+      ],
+      "summary": "采用阶段 0 轨道参考截面，按实物核对翼缘与走轮接触，另验支承和局部应力。",
+      "key_limits": [
+        "参考高×宽×腹厚×翼厚 = 200×100×5.5×8 mm"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "track_beam_spec": "HN200x100x5.5x8"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-EXTRUSION",
+      "standard_code": "GB/T 6892—2023",
+      "clause": "目录主题 · 工业铝合金挤压型材",
+      "topic": "6082-T6 铝型材",
+      "keywords": [
+        "6082-T6",
+        "铝型材",
+        "挤压型材",
+        "铝合金",
+        "热影响区"
+      ],
+      "summary": "核对型材牌号和状态，焊接热影响区强度另按铝结构规则复核。",
+      "key_limits": [
+        "项目候选牌号 6082-T6"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "al_extrusion_grade": "6082-T6"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-GRATING",
+      "standard_code": "YB/T 4001.1—2019",
+      "clause": "目录主题 · 钢格栅板",
+      "topic": "钢格栅板规格与支承",
+      "keywords": [
+        "格栅板",
+        "钢格栅",
+        "踏板",
+        "G325/30/100",
+        "钢格板"
+      ],
+      "summary": "平台格栅按承载扁钢方向、支承跨度和防滑条件选用。",
+      "key_limits": [
+        "参考规格 G325/30/100"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "steel_grating_spec": "G325/30/100"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-CHECKER",
+      "standard_code": "GB/T 3618—2006",
+      "clause": "目录主题 · 花纹铝板",
+      "topic": "防滑花纹铝板基板厚度",
+      "keywords": [
+        "花纹铝板",
+        "铝花纹板",
+        "基板",
+        "踏板",
+        "防滑",
+        "铝板"
+      ],
+      "summary": "基板厚度按项目下限筛查，不计凸纹。局部踩踏与支承跨度仍需单独校核。",
+      "key_limits": [
+        "基板厚度 ≥ 5 mm"
+      ],
+      "numeric_limits": {
+        "al_checker_plate_min_mm": 5
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

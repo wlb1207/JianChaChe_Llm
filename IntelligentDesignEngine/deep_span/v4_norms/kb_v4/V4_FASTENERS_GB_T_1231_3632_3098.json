@@ -1,0 +1,178 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 5,
+  "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+  "primary_code": "GB/T 1231—2024 / GB/T 3632—2008 / GB/T 3098.1—2010 / GB/T 3098.6—2023",
+  "title": "钢结构用高强度螺栓连接副与碳钢/不锈钢紧固件机械性能",
+  "status": "CURRENT",
+  "published_date": "2024 (GB/T 1231-2024); 2023 (GB/T 3098.6-2023)",
+  "effective_date": "2025-04-01 (GB/T 1231-2024); 2008-07-01 (3632); 2011-10-01 (3098.1); 2023-12-01 (3098.6)",
+  "supersedes_note": "GB/T 1231—2024 合并并废止了原 GB/T 1228—2006、GB/T 1229—2006、GB/T 1230—2006、GB/T 1231—2006",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%201231-2024",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "m20_10_9s_pretension_kn": 155,
+    "m20_hole_diameter_mm": 22,
+    "bolt_end_dist_ratio_d0": 2,
+    "bolt_edge_dist_ratio_d0": 1.5,
+    "bolt_pitch_min_ratio_d0": 3,
+    "wrench_clearance_min_mm": 45,
+    "stainless_grade_min": "A4-70"
+  },
+  "code": "GB/T 1231—2024 / GB/T 3632—2008 / GB/T 3098.1—2010 / GB/T 3098.6—2023",
+  "title_en": "High-strength structural bolting assemblies and mechanical properties of steel and stainless fasteners",
+  "standards": [
+    {
+      "code": "GB/T 1231—2024",
+      "title": "钢结构用高强度大六角头螺栓连接副",
+      "effective_date": "2025-04-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FBFA128C4099F6EDF37FA045E6F45BD7"
+    },
+    {
+      "code": "GB/T 3632—2008",
+      "title": "钢结构用扭剪型高强度螺栓连接副",
+      "effective_date": "2008-07-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=2EF39EB306D95D6DF6B852B35CAE3464"
+    },
+    {
+      "code": "GB/T 3098.1—2010",
+      "title": "紧固件机械性能 螺栓、螺钉和螺柱",
+      "effective_date": "2011-10-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BB6DB5A98B95CF4CEA43BAB678EB52F1"
+    },
+    {
+      "code": "GB/T 3098.6—2023",
+      "title": "紧固件机械性能 不锈钢螺栓、螺钉和螺柱",
+      "effective_date": "2023-12-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=72941F0478EAB038517980B204C02766"
+    }
+  ],
+  "superseded_by": null,
+  "revision_notice": "GB/T 1231—2024 于 2025-04-01 实施，合并替代 GB/T 1228、1229、1230、1231 的 2006 版。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "rules": [
+    {
+      "id": "V4-M20",
+      "standard_code": "GB/T 1231—2024",
+      "clause": "目录主题 · 钢结构大六角头连接副",
+      "topic": "M20 10.9S 高强螺栓预拉力与标准孔",
+      "keywords": [
+        "M20",
+        "10.9S",
+        "高强度螺栓",
+        "高强螺栓",
+        "大六角头",
+        "连接副",
+        "预拉力",
+        "预紧力",
+        "孔径",
+        "d0",
+        "155kN"
+      ],
+      "summary": "项目选用 10.9S M20 连接副。设计预拉力见 GB 50017 表 11.4.2-2，孔径按本项目标准孔选型。",
+      "key_limits": [
+        "M20 10.9S 预拉力设计值 155 kN",
+        "孔径 d0 = 22 mm，不能用公称直径代替"
+      ],
+      "numeric_limits": {
+        "m20_10_9s_pretension_kn": 155,
+        "m20_hole_diameter_mm": 22
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-WRENCH",
+      "standard_code": "GB/T 1231—2024",
+      "clause": "目录主题 · 装配可达性",
+      "topic": "扳手净空与螺栓排布",
+      "keywords": [
+        "扳手净空",
+        "安装空间",
+        "端距",
+        "边距",
+        "孔距",
+        "孔间距",
+        "螺栓群",
+        "螺栓排布"
+      ],
+      "summary": "净空按选用工具及操作空间复核。排布按 GB 50017 连接规则，端距沿受力方向量取。",
+      "key_limits": [
+        "扳手净空 ≥ 45 mm",
+        "端距 ≥ 2.0 d0，边距 ≥ 1.5 d0，孔距 ≥ 3.0 d0"
+      ],
+      "numeric_limits": {
+        "wrench_clearance_min_mm": 45,
+        "bolt_end_dist_ratio_d0": 2,
+        "bolt_edge_dist_ratio_d0": 1.5,
+        "bolt_pitch_min_ratio_d0": 3
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-TORSHEAR",
+      "standard_code": "GB/T 3632—2008",
+      "clause": "目录主题 · 扭剪型连接副",
+      "topic": "扭剪型高强度螺栓成套选用",
+      "keywords": [
+        "扭剪型",
+        "螺栓连接副",
+        "终拧",
+        "螺母",
+        "垫圈"
+      ],
+      "summary": "区分扭剪型与大六角头连接副，成套核查供货批次、工具与终拧记录。",
+      "key_limits": [
+        "按连接副类型核对，禁止混配"
+      ],
+      "numeric_limits": {},
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-STEEL-BOLT",
+      "standard_code": "GB/T 3098.1—2010",
+      "clause": "目录主题 · 紧固件机械性能",
+      "topic": "碳钢和合金钢紧固件性能等级",
+      "keywords": [
+        "碳钢",
+        "合金钢",
+        "紧固件",
+        "机械性能",
+        "螺柱",
+        "螺钉",
+        "性能等级"
+      ],
+      "summary": "按紧固件性能等级、直径与适用范围核对材料证明。高强连接另核专用标准和表面处理。",
+      "key_limits": [
+        "核对规格、等级和批次证明"
+      ],
+      "numeric_limits": {},
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-STAINLESS",
+      "standard_code": "GB/T 3098.6—2023",
+      "clause": "目录主题 · 不锈钢紧固件",
+      "topic": "A4-70 不锈钢螺栓与螺柱",
+      "keywords": [
+        "A4-70",
+        "A4",
+        "不锈钢",
+        "紧固件",
+        "螺钉",
+        "螺柱",
+        "防腐"
+      ],
+      "summary": "不锈钢件按项目 A4-70 起选。需单独核对环境、力学性能与电偶腐蚀。",
+      "key_limits": [
+        "不锈钢件选型下限 A4-70"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "stainless_grade_min": "A4-70"
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

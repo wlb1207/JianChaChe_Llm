@@ -19,6 +19,11 @@ import numpy as np
 
 from ..ansys_compiler import seal
 from ..mfg.mfg_assembly import prism_caps
+from ..mfg.bridge_reference import check_reference_section, nominal_references
+from ..mfg.norm_gates import audit_geometry, DRAWING_PLATES
+from ..mfg.safety_modules import safety_preflight, summary as safety_summary
+from .manufacturing import attributes
+from .mates import safety_links
 from ..elevation_v1.mechanistic_diagnosis import solid_properties
 from ..m1_physics.graph_dsl import Level3Graph, StructuralGraph, fabricate, grammar, stock_record
 from ..m1_physics.reconstruct import ZONE_NAMES, validate_level3
@@ -173,11 +178,26 @@ def _profile_loops(a, inners, origin, u, v):
                  for loop in [a, *inners])
 
 
-def _holes(part, center, u, v, n, depth, width, height):
-    """Project world X/Y drills onto a positive local Z cap, clipping them to the stock."""
+def _inside_plate(x, y, radius, outline):
+    """A full circle must lie inside the actual (possibly re-entrant) cut."""
+    inside = False
+    for (a,b),(c,d) in zip(outline, (*outline[1:],outline[0])):
+        dx,dy = c-a,d-b
+        if dx == dy == 0:
+            return False
+        t = max(0.,min(1., ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+        if math.hypot(a+t*dx-x,b+t*dy-y) <= radius:
+            return False
+        if (b>y) != (d>y) and x < a+(y-b)*dx/dy:
+            inside = not inside
+    return inside
+
+
+def _holes(part, center, u, v, n, depth, loops):
+    """Project world X/Y/Z drills onto a positive local Z cap, clipping them to the stock."""
     stock = depth / 2
     holes = []
-    for axis, key in enumerate(("bores", "vertical_bores")):
+    for axis, key in enumerate(("bores", "vertical_bores", "longitudinal_bores")):
         for x, y, z, travel, radius in part.get(key, ()):
             start = np.array([x, y, z]) - center
             if abs(abs(n[axis]) - 1) > 1e-7 or travel <= 0 or radius <= 0:
@@ -191,8 +211,8 @@ def _holes(part, center, u, v, n, depth, width, height):
     # Nested counterbores remove overlapping material exactly once.
     removed = 0.0
     for i, (x, y, dia, cut) in enumerate(unique):
-        if not (0 < cut <= depth + 1e-6 and 0 < dia and abs(x)+dia/2 < width/2
-                and abs(y)+dia/2 < height/2):
+        if not (0 < cut <= depth + 1e-6 and 0 < dia and loops
+                and _inside_plate(x,y,dia/2,loops[0])):
             raise PreflightError(f"Drill outside stock on {part['id']}")
         for a, b, d, _ in unique[:i]:
             if (x, y) != (a, b) and math.hypot(a-x, b-y) <= (dia+d)/2:
@@ -235,7 +255,8 @@ def _section_dims(profile, loops, height, thickness, depth, slopes, slopes_y):
                  + [(f"{boss_dim}@{boss}", round(depth, 8), "mm")])
 
 
-def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> dict[str, Any]:
+def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any],
+                           corrosion_env="inland") -> dict[str, Any]:
     part_id = str(part.get("id", "")).strip()
     if not part_id:
         raise PreflightError("Part missing non-empty 'id'")
@@ -261,7 +282,8 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
         if a.shape != (3,) or np.min(d) <= 1e-6:
             raise PreflightError(f"Zero-thickness or degenerate block on part {part_id}")
         order = list(np.argsort(-d, kind="stable"))
-        normal = 1 if part.get("vertical_bores") else 0 if part.get("bores") else order[-1]
+        normal = next((i for i,k in enumerate(("bores","vertical_bores","longitudinal_bores"))
+                       if part.get(k)), order[-1])
         order.remove(normal)
         n, u = np.eye(3)[normal], np.eye(3)[order[0]]
         v = np.cross(n, u)
@@ -356,13 +378,13 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
                 if np.max(abs(residual)) > 1e-6:
                     raise PreflightError("End plane reconstruction failed on "+part_id)
             # The R1 integral clips independent planes, including the inner void.
-            vol_mm3 = solid_properties(dict(part, bores=(), vertical_bores=()))[0]
+            vol_mm3 = solid_properties(dict(part, bores=(), vertical_bores=(), longitudinal_bores=()))[0]
     else:
         raise PreflightError(f"Unsupported shape type {typ!r} on part {part_id}")
 
     slopes = tuple(round(float(k), 12) for k in slopes)
     slopes_y = tuple(round(float(k), 12) for k in slopes_y)
-    holes, removed = _holes(part, world_origin, u, v, n, depth, sec_w, sec_h)
+    holes, removed = _holes(part, world_origin, u, v, n, depth, loops)
     if holes and (any(slopes) or any(slopes_y) or len(loops) != 1):
         raise PreflightError(f"Drilling angled or hollow stock unsupported on {part_id}")
     vol_mm3 -= removed
@@ -378,7 +400,21 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
     if not math.isfinite(unit_mass_kg) or unit_mass_kg <= 0.0:
         raise PreflightError(f"Non-positive mass computed for part {part_id}")
 
+    props = attributes(part,section_profile,(angle_a,angle_b),corrosion_env=corrosion_env)
+    if kind=="P17 folded tread":
+        # The extrusion is the tread width, not the sheet thickness. The
+        # bend radius and allowance need the shop's tooling confirmation.
+        props["section_spec"]=(f"PL 5 folded {depth:g} wide, legs {sec_w:.4f}x{sec_h:.4f}, "
+                               "bend allowance to confirm / "+props["standard_code"])
+    elif (section_profile=="CONTOUR_PLATE" and section_callout.endswith(" contour")
+          and "x" not in section_callout and not props["ref_only"]):
+        props["section_spec"] = (f"PL {sec_w:.4f}x{sec_h:.4f}x{depth:.4f} contour / "
+                                 + props["standard_code"])
+    if kind in DRAWING_PLATES:
+        load_axis = 0 if kind=="drive_motor_mount" else 1
+        props["plate_end_axis"] = 0 if abs(u[load_axis])>.999999 else 1
     dedup_key_payload = {
+        "manufacturing": props, "joint_callout": joint_callout,
         "kind": kind,
         "group": group,
         "zone": zone,
@@ -393,12 +429,16 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any]) -> di
         "local_shape_sig": local_shape_sig,
     }
     dedup_hash = canonical_sha256(dedup_key_payload)
-    part_key = f"PRT_{_slug(kind, 18)}_{section_profile.lower()}_{dedup_hash[:10]}"
+    prefix = props["reference_name"] or f"PRT_{_slug(kind, 18)}_{section_profile.lower()}"
+    part_key = f"{prefix}_{dedup_hash[:10]}"
 
     return {
         "part_id": part_id,
         "part_key": part_key,
         "dedup_hash": dedup_hash,
+        "manufacturing": props,
+        "mate_parent_id": part.get("mate_parent_id",""),
+        "vehicle_datum_id": part.get("vehicle_datum_id",""),
         "kind": kind,
         "group": group,
         "zone": zone,
@@ -495,6 +535,10 @@ def _synthesize_mates(
     """Verify single connected component from portal datum and emit explicit SW mates."""
     n = len(records)
     adj = _build_proximity_graph(records, tol_mm)
+    try:
+        safety_links(records, adj)
+    except ValueError as exc:
+        raise PreflightError(str(exc)) from exc
 
     visited = [False] * n
     visited[anchor_idx] = True
@@ -527,7 +571,8 @@ def _synthesize_mates(
         mates.append(SwMateSpec(f"M{len(mates)+1:05d}", "Lock",
                                 records[parent_idx]["part_id"], records[child_idx]["part_id"],
                                 "PartOrigin", "PartOrigin", round(gap, 6),
-                                connection_note="rigid link, AABB adjacency only"))
+                                connection_note=records[child_idx].get("mate_note",
+                                    "rigid link, AABB adjacency only")))
     return tuple(mates), {"Fix": 1, "Lock": len(tree_edges)}
 
 
@@ -571,6 +616,13 @@ def _canonical_cut_list(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "end_planes": p.get("end_planes") or [],
                 "rho_t_mm3": p.get("rho_t_mm3"),
                 "vertical_bores": p.get("vertical_bores") or [],
+                "longitudinal_bores": p.get("longitudinal_bores") or [],
+                "fixing_pattern": p.get("fixing_pattern"),
+                "mate_parent_id": p.get("mate_parent_id"),
+                "vehicle_datum_id": p.get("vehicle_datum_id"),
+                "reference_name": p.get("reference_name"),
+                "ref_only": p.get("ref_only",False),
+                "bom_exclude": p.get("bom_exclude",False),
             }
         )
     return rows
@@ -616,11 +668,12 @@ def compile_level3_graph_to_sw_ir(
     else:
         raw_parts = list(parts)
 
+    if include_reference_parts:
+        raise PreflightError("Bridge and track must use a separate reference_manifest")
     structural_parts = [
         p
         for p in raw_parts
-        if include_reference_parts
-        or (
+        if (
             not str(p.get("group", "")).startswith(("10_", "11_"))
             and str(p.get("material", "")).lower() != "reference"
         )
@@ -628,9 +681,29 @@ def compile_level3_graph_to_sw_ir(
     if not structural_parts:
         raise PreflightError("No structural fabrication parts available after filtering reference geometry")
 
+    if not any(p["kind"] in _PORTAL_ANCHOR_KINDS for p in structural_parts):
+        raise PreflightError("Missing portal datum anchor")
+    if layout is None:
+        raise PreflightError("Fabrication layout required for clearance and norm gates")
+    details = dict(source_details or {})
+    try:
+        if len(structural_parts)==len(raw_parts):
+            raw_parts.extend(nominal_references(layout,structural_parts))
+            details["reference_source"]="reconstructed from layout for vehicle-only input"
+        else:
+            details["reference_source"]="supplied shop inventory"
+        ordered = sorted(raw_parts,key=lambda p:p["id"])
+        checks = audit_geometry(layout, ordered)
+        details.update(normative_waivers=checks["normative_waivers"], norm_gates=checks,
+                       safety_preflight=safety_preflight(ordered,layout),
+                       bridge_reference=check_reference_section(ordered,layout),
+                       corrosion_env=(layout.get("norm_contract") or {}).get(
+                           "request",{}).get("corrosion_env","inland"), engineering_release=False)
+    except (ValueError,KeyError,AssertionError) as exc:
+        raise PreflightError(str(exc)) from exc
     return _compile_inventory(
         spec.name, structural_parts, spec.registry(), _extract_topology_tags(spec, l3_cfg),
-        structural_graph_sha256, physics_sha256, ws_root, connectivity_tol_mm, run_id, source_details)
+        structural_graph_sha256, physics_sha256, ws_root, connectivity_tol_mm, run_id, details)
 
 
 def _compile_inventory(
@@ -650,7 +723,9 @@ def _compile_inventory(
     # Deterministic cut-list hash over structural parts.
     cut_list_sha256 = canonical_sha256(_canonical_cut_list(structural_parts))
 
-    records = [_extract_part_geometry(p, registry) for p in sorted(structural_parts, key=lambda x: str(x.get("id", "")))]
+    corrosion = (source_details or {}).get("corrosion_env","inland")
+    records = [_extract_part_geometry(p, registry, corrosion)
+               for p in sorted(structural_parts, key=lambda x: str(x.get("id", "")))]
 
     # Reject duplicate part IDs.
     seen_ids: set[str] = set()
@@ -695,6 +770,8 @@ def _compile_inventory(
         part_specs.append(
             SwPartSpec(
                 part_key=part_key,
+                part_no="V4-"+proto["group"][:2]+"-"+proto["dedup_hash"][:12].upper(),
+                **proto["manufacturing"],
                 file_name=file_name,
                 part_path=part_path,
                 kind=proto["kind"],
@@ -747,6 +824,7 @@ def _compile_inventory(
                 transform_4x4=rec["transform_4x4"],
                 world_bounds_mm=rec["world_bounds_mm"],
                 grounded=rec["part_id"] == anchor_id,
+                mate_parent_id=rec["mate_parent_id"],
             )
         )
 
@@ -761,7 +839,9 @@ def _compile_inventory(
 
     preflight_summary = {
         "connected_components": 1,
-        "connection_test": "AABB proximity only",
+        "connection_test": "AABB proximity with explicit safety mounting chains",
+        "safety_modules_summary": safety_summary(
+            [dict(kind=r["kind"],total_mass_kg=r["unit_mass_kg"]) for r in records]),
         "positioning": "single datum with native AddMate5 mates",
         "net_mass_kg": expected_mass_kg,
         "gross_mass_kg": round(sum(r["unit_mass_kg"] + r["removed_volume_mm3"] *
@@ -849,6 +929,7 @@ def build_sw_plan(manifest: SwAssemblyManifest) -> dict[str, Any]:
                     "material_grade": p.material_grade,
                     "semantic_dimensions": [list(d) for d in p.semantic_dimensions],
                     "part_sha256": p.part_sha256,
+                    "custom_properties": p.custom_properties_map(),
                 }
                 for p in manifest.parts
             ],

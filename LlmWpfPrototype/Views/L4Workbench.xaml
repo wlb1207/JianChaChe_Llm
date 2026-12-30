@@ -81,6 +81,54 @@
             <Setter Property="BorderBrush" Value="#135E91"/>
             <Setter Property="Padding" Value="10,9"/>
         </Style>
+        <Style x:Key="PageChoice" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#405F7A"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tab" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#EFF5FB"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#DDEEFF"/>
+                                <Setter Property="Foreground" Value="#074E83"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Figure" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#135E91"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Border" x:Key="TableRow">
+            <Setter Property="BorderBrush" Value="#DEE8F1"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="6,10"/>
+        </Style>
+        <DataTemplate x:Key="CitationRow">
+            <Border Background="#F4F8FC" Padding="12,9" Margin="0,0,0,6" CornerRadius="6">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Score}" Margin="12,0,0,0"
+                                   Foreground="#066957" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Reference}" Foreground="#135E91" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Detail}" Margin="0,4,0,0" LineHeight="20" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Source}" Style="{StaticResource Label}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
         <Style TargetType="Slider">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Minimum" Value="0"/>
@@ -101,7 +149,7 @@
                 <WrapPanel VerticalAlignment="Center">
                     <TextBlock Text="L4  断面智能设计" FontSize="20" FontWeight="Bold" Margin="0,0,18,0"/>
                     <Border CornerRadius="5" Background="#FFF4D9" Padding="10,5">
-                        <TextBlock Text="研究级辅助设计　engineering_release: false" Foreground="#895316" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="研究验证稿 — 非工程放行文件　·　engineering_release: false" Foreground="#895316" FontWeight="SemiBold" FontSize="12"/>
                     </Border>
                     <CheckBox x:Name="BlindToggle" Margin="14,5,0,5" VerticalContentAlignment="Center"
                               IsChecked="{Binding BlindIsolation, Mode=TwoWay}" IsEnabled="{Binding Idle}"
@@ -111,6 +159,17 @@
                         <TextBlock Text="盲测零泄露隔离模式" Foreground="#135E91" FontWeight="SemiBold" FontSize="12"/>
                     </Border>
                 </WrapPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="White" Padding="16,6" BorderBrush="#DBE5EE" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Margin="10,0,6,0" Text="{Binding NormReview.State}" FontWeight="SemiBold"
+                           Foreground="{Binding NormReview.StateColor}"/>
+                <UniformGrid HorizontalAlignment="Left" Columns="3">
+                    <RadioButton x:Name="DesignPage" Style="{StaticResource PageChoice}" Content="断面与方案" IsChecked="True" Checked="Page_Checked"/>
+                    <RadioButton x:Name="NormPage" Style="{StaticResource PageChoice}" Content="规范仲裁 · 18 套" Checked="Page_Checked"/>
+                    <RadioButton x:Name="ProductionPage" Style="{StaticResource PageChoice}" Content="制造与出厂校核" Checked="Page_Checked"/>
+                </UniformGrid>
             </DockPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#DBE5EE" BorderThickness="0,1,0,0" Padding="22,11">
@@ -143,7 +202,26 @@
         </Border>
         <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       HorizontalContentAlignment="Stretch" Padding="10,14,10,2">
-            <Grid x:Name="Columns" MaxWidth="1740" SizeChanged="Columns_SizeChanged" IsEnabled="{Binding Idle}">
+          <StackPanel MaxWidth="1740">
+            <Border x:Name="NormConflictBanner" Margin="6,0,6,12" Background="#B4232B" Padding="17,13" CornerRadius="9"
+                    IsVisibleChanged="NormAlert_IsVisibleChanged" AutomationProperties.LiveSetting="Assertive"
+                    Visibility="{Binding NormReview.HasConflicts, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding NormReview.ConflictHeading}" Foreground="White" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding NormReview.ConflictText}" Foreground="White" LineHeight="22" Margin="0,5,0,0"/>
+                    <TextBlock Text="交付与真机操作已阻断。请修正条款后重新仲裁。" Foreground="White" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border x:Name="NormWaiverBanner" Margin="6,0,6,12" Background="#FFF1CE" BorderBrush="#D6880A"
+                    BorderThickness="1" Padding="17,12" CornerRadius="9" IsVisibleChanged="NormAlert_IsVisibleChanged"
+                    Visibility="{Binding NormReview.HasWaivers, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Text="须人工签字豁免 · 交付暂停" Foreground="#854000" FontSize="15" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding NormReview.WaiverText}" Foreground="#754009" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Grid x:Name="Columns" MaxWidth="1740" SizeChanged="Columns_SizeChanged" IsEnabled="{Binding Idle}"
+                  Visibility="{Binding IsChecked, ElementName=DesignPage, Converter={StaticResource VisibleWhen}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="1.35*"/>
@@ -646,6 +724,293 @@
                     </Border>
                 </StackPanel>
             </Grid>
+            <Grid x:Name="NormPanel" SizeChanged="Review_SizeChanged" IsEnabled="{Binding Idle}"
+                  Visibility="{Binding IsChecked, ElementName=NormPage, Converter={StaticResource VisibleWhen}}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="370"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border x:Name="NormInputs" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="规范仲裁条件" Style="{StaticResource Heading}" Margin="0,0,0,3"/>
+                        <TextBlock Text="跨度和轨数与断面页同步。风速仅用于仲裁，风压仍在荷载设置中填写。" Style="{StaticResource Label}"/>
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="跨度 (m)" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding Span, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="仲裁跨度"/>
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="轨道数" Style="{StaticResource Label}"/>
+                                <ComboBox ItemsSource="{Binding RailChoices}" SelectedItem="{Binding Rails}" AutomationProperties.Name="仲裁轨道数"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="作业风速 (m/s)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="WorkWindInput" Text="{Binding WorkWindMS, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="作业风速"/>
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="驻车风速 (m/s)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="ParkWindInput" Text="{Binding ParkWindMS, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="驻车风速"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="腐蚀环境" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="CorrosionInput" ItemsSource="{Binding CorrosionEnvironments}" DisplayMemberPath="Label"
+                                          SelectedValuePath="Code" SelectedValue="{Binding CorrosionEnv}" AutomationProperties.Name="腐蚀环境"/>
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="梁底净高目标 (mm)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="HeadroomInput" Text="{Binding HeadroomMm, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="梁底净高目标"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <Border Height="1" Background="#DFE8F0" Margin="0,17,0,13"/>
+                        <TextBlock Text="业主加严与试验条款" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock Text="选填，留空采用标准限值。" Style="{StaticResource Label}" Margin="0,2,0,0"/>
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="护栏高度 (mm)" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="GuardHeightInput" Text="{Binding GuardHeightMm, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="护栏高度"/>
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="静载试验系数" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="StaticFactorInput" Text="{Binding StaticTestFactor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="静载试验系数"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="其他条款 · 每行一组 键=值，或输入 JSON" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="OverridesInput" Text="{Binding OwnerOverridesText, UpdateSourceTrigger=PropertyChanged}"
+                                 MinLines="2" AcceptsReturn="True" AutomationProperties.Name="自定义业主条款"/>
+                        <TextBlock Text="条款检索关键词" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="NormQueryInput" Text="{Binding NormQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="条款检索关键词"/>
+                        <Button x:Name="AdjudicateNorms" Command="{Binding AdjudicateNormsCommand}" Style="{StaticResource Primary}"
+                                Margin="0,14,0,0" Content="执行规范仲裁"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="NormResults" Grid.Column="1">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock Text="{Binding NormReview.State}" Foreground="{Binding NormReview.StateColor}"
+                                           DockPanel.Dock="Right" FontWeight="Bold" Margin="10,0,0,0"/>
+                                <TextBlock Text="18 套国标 / 行标 RAG 约束与冲突仲裁" Style="{StaticResource Heading}" Margin="0"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding NormReview.Summary}" Style="{StaticResource Label}" Margin="0,4,0,11"
+                                       ToolTip="{Binding NormContract.ContractSha256}"/>
+                            <Border Background="#F1F7FC" CornerRadius="8" Padding="0,10">
+                                <UniformGrid Columns="4">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LocalPdfCount" Text="{Binding NormReview.LocalCount}" Style="{StaticResource Figure}"/>
+                                        <TextBlock Text="本地PDF核验" TextAlignment="Center" FontSize="12" Foreground="#46617C"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock x:Name="CatalogCount" Text="{Binding NormReview.CatalogCount}" Style="{StaticResource Figure}"/>
+                                        <TextBlock Text="官方目录核验" TextAlignment="Center" FontSize="12" Foreground="#46617C"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding NormReview.LimitCount}" Style="{StaticResource Figure}"/>
+                                        <TextBlock Text="主控限值" TextAlignment="Center" FontSize="12" Foreground="#46617C"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding NormReview.HitCount}" Style="{StaticResource Figure}"/>
+                                        <TextBlock Text="RAG 命中" TextAlignment="Center" FontSize="12" Foreground="#46617C"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NormReview.HasResult}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="条款录入与复核" Style="{StaticResource Heading}"/>
+                            <TextBlock Text="护栏高度可直接填入数值，也可在其他条款中输入 guard_height_mm=1300。同一项只填一次。" LineHeight="22"/>
+                            <Border Background="#F1F7FC" Padding="14,11" CornerRadius="6" Margin="0,13,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="如何核对依据" FontWeight="SemiBold" Foreground="#135E91"/>
+                                    <TextBlock Text="本地PDF核验可追溯到本地条款。官方目录核验用于核对标准版本与换版信息，采用限值前请复核标准正文。"
+                                               LineHeight="22" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="红色冲突须修正后再仲裁。琥珀色提示表示条款须人工签字豁免。" LineHeight="22"/>
+                            <TextBlock Text="交付计算书采用交付包内的规范契约，请核对仲裁摘要。" Style="{StaticResource Label}" Margin="0,9,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="NormDetails" Style="{StaticResource Card}" Visibility="{Binding NormReview.HasResult, Converter={StaticResource VisibleWhen}}">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <RadioButton x:Name="LimitsTab" IsChecked="True" Content="主控限值" Style="{StaticResource PageChoice}"/>
+                                <RadioButton x:Name="HitsTab" Content="RAG 命中" Style="{StaticResource PageChoice}"/>
+                                <RadioButton x:Name="PacksTab" Content="标准包状态" Style="{StaticResource PageChoice}"/>
+                                <RadioButton x:Name="TraceTab" Content="条款溯源" Style="{StaticResource PageChoice}"/>
+                            </WrapPanel>
+                            <StackPanel Visibility="{Binding IsChecked, ElementName=LimitsTab, Converter={StaticResource VisibleWhen}}">
+                                <Grid Background="#EFF4F9">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.72*"/><ColumnDefinition Width="1.65*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="控制项" Margin="8,7" FontWeight="SemiBold"/>
+                                    <TextBlock Text="限值" Grid.Column="1" Margin="4,7" FontWeight="SemiBold"/>
+                                    <TextBlock Text="主控依据" Grid.Column="2" Margin="4,7" FontWeight="SemiBold"/>
+                                </Grid>
+                                <ItemsControl x:Name="GoverningLimits" ItemsSource="{Binding NormReview.Limits}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource TableRow}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.72*"/><ColumnDefinition Width="1.65*"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Margin="2,0,8,0" ToolTip="{Binding Key}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#135E91" FontWeight="Bold" Margin="2,0,7,0" TextWrapping="Wrap"/>
+                                                    <StackPanel Grid.Column="2" Margin="4,0,0,0">
+                                                        <TextBlock Text="{Binding Clause}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Source}" Style="{StaticResource Label}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding IsChecked, ElementName=HitsTab, Converter={StaticResource VisibleWhen}}">
+                                <ItemsControl x:Name="RagHits" ItemsSource="{Binding NormReview.Hits}" ItemTemplate="{StaticResource CitationRow}"/>
+                                <TextBlock Text="当前关键词没有命中条款，可调整检索词后重试。"
+                                           Visibility="{Binding NormReview.NoHits, Converter={StaticResource VisibleWhen}}"/>
+                            </StackPanel>
+                            <ItemsControl x:Name="StandardPacks" ItemsSource="{Binding NormReview.Packs}"
+                                          Visibility="{Binding IsChecked, ElementName=PacksTab, Converter={StaticResource VisibleWhen}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,12,0">
+                                                    <TextBlock Text="{Binding Code}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Label}" Margin="0,3,0,0"/>
+                                                    <TextBlock Text="{Binding Revision}" Foreground="#925200" FontSize="12" LineHeight="19">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Revision}" Value="">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Status}" Foreground="#135E91" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Source}" Style="{StaticResource Label}" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl x:Name="ClauseTrace" ItemsSource="{Binding NormReview.Trace}" ItemTemplate="{StaticResource CitationRow}"
+                                          Visibility="{Binding IsChecked, ElementName=TraceTab, Converter={StaticResource VisibleWhen}}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <StackPanel x:Name="ProductionPanel" IsEnabled="{Binding Idle}"
+                        Visibility="{Binding IsChecked, ElementName=ProductionPage, Converter={StaticResource VisibleWhen}}">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button x:Name="ExportProduction" DockPanel.Dock="Right" Style="{StaticResource Primary}"
+                                VerticalAlignment="Center" Content="导出交付包" Command="{Binding ExportCommand}" Margin="14,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="生产制造交付与出厂校核" Style="{StaticResource Heading}" Margin="0"/>
+                            <TextBlock Text="{Binding ProductionNote}" Style="{StaticResource Label}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Grid x:Name="ProductionColumns" SizeChanged="Review_SizeChanged">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.14*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border x:Name="FactoryCard" Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock x:Name="OverallVerdict" DockPanel.Dock="Right" Text="{Binding FactoryVerdict}" Margin="14,0,0,0"
+                                           Foreground="{Binding FactoryColor}" FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text="出厂校核" Style="{StaticResource Heading}" Margin="0"/>
+                            </DockPanel>
+                            <ItemsControl x:Name="FactoryChecks" ItemsSource="{Binding FactoryReadings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource TableRow}" Padding="0,12">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Right" Background="{Binding Tint}" CornerRadius="5"
+                                                            Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Badge}" Foreground="{Binding Color}" FontWeight="Bold" FontSize="12"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                                                </DockPanel>
+                                                <StackPanel Visibility="{Binding HasMetrics, Converter={StaticResource VisibleWhen}}">
+                                                    <TextBlock Text="{Binding Metric}" Margin="0,5,0,0" LineHeight="21" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Reference}" Style="{StaticResource Label}" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="以上结果来自交付包中的计算记录，实物试验与签字验收需另行完成。"
+                                       Style="{StaticResource Label}" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <Border x:Name="SafetyCard" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="机械安全机构" Style="{StaticResource Heading}" Margin="0"/>
+                                <TextBlock Text="JT/T 1430 第 6 章" Style="{StaticResource Label}"/>
+                                <ItemsControl x:Name="SafetyModules" ItemsSource="{Binding SafetyModules}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource TableRow}" Padding="0,11">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Quantity}" DockPanel.Dock="Right" Foreground="#135E91" FontWeight="SemiBold" Margin="10,0,0,0"/>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Clause}" Style="{StaticResource Label}" Margin="0,3,0,0"
+                                                               Visibility="{Binding HasData, Converter={StaticResource VisibleWhen}}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="ManufacturingCard" Style="{StaticResource Card}" MouseEnter="DeliveryFiles_MouseEnter">
+                            <StackPanel>
+                                <TextBlock Text="本地交付文件" Style="{StaticResource Heading}" Margin="0"/>
+                                <TextBlock Text="仅可打开本次交付目录中的现有文件。悬停查看路径。" Style="{StaticResource Label}"/>
+                                <ItemsControl x:Name="DeliveryFiles" ItemsSource="{Binding DeliveryFiles}" Margin="-4,3,-4,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding OpenCommand}" Margin="4" Padding="7,10" ToolTip="{Binding DisplayPath}"
+                                                    ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding Title}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding FileLabel}" TextAlignment="Center" TextWrapping="Wrap" FontWeight="Normal" FontSize="12" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Background="#FFF4D9" Padding="8,7" CornerRadius="5" Margin="0,10,0,0">
+                                    <TextBlock Text="研究验证稿 — 非工程放行文件" Foreground="#875214" FontWeight="SemiBold" TextAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+          </StackPanel>
         </ScrollViewer>
     </DockPanel>
 </UserControl>

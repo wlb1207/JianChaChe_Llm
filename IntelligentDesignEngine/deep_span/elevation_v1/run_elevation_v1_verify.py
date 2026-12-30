@@ -160,10 +160,52 @@ def publish():
     save(EVIDENCE,doc)
     print(doc['sha256'])
 
-def offline(full=True):
+def _replay_binary(x):
+    """Re-extract the signed historical result with its own graph and case order."""
+    path=Path(x["folder"])
+    cad=Path(x["cad"])
+    g=read(path/"graph.json")
+    require(g["engineering_release"] is False and seal(g)==x["report"]["graph_sha256"]
+            and g["step"]==x["occt"]["step_sha256"] and g["bom"]==x["occt"]["cut_sha256"],
+            "archived graph binding")
+    parts=read(cad/"parts.json")
+    require(sha(cad/"parts.json")==x["occt"]["parts_sha256"] and
+            sha(cad/"cut.json")==g["bom"] and sha(cad/(g["job"]+".step"))==g["step"]
+            and parts["engineering_release"] is False and read(cad/"contacts.json")["step"]==g["step"],
+            "archived CAD binding")
+    # JSON sorted the case keys. The original result-set numbers define their order.
+    order=list(dict.fromkeys(row["case"].split("/",1)[1] for row in x["report"]["cases"]))
+    require(set(order)==set(g["cases"]),"archived load cases")
+    g["nodes"]=np.asarray(g["nodes"])
+    g["cases"]={k:np.asarray(g["cases"][k]) for k in order}
+    require(seal(extract(g,path))==seal(x["report"]),"binary replay")
+
+
+def _replay_tool_records(d):
+    """Bind every stored tool call and result to the next sealed request."""
+    for name,filename in (("initial","repair_final.json"),("agent","resumed.json")):
+        run=d[name]
+        require(run==read(RUN/filename) and run["result"]["passed"] and
+                len(run["refs"])==len(run["history"])+1,"historical tool run")
+        calls=[entry["call"] for entry in run["history"]]+[run["finish"]]
+        for i,(key,call) in enumerate(zip(run["refs"],calls,strict=True)):
+            rec=d["receipts"][key]
+            prompt=json.loads(rec["request"]["messages"][-1]["content"])
+            require(json.loads(ll.strip_fence(rec["raw"]))==call and
+                    prompt["history"]==run["history"][:i],"historical tool trace")
+
+
+def offline(full=True,*,historical=False):
     d=read(EVIDENCE)
     digest=d.pop('sha256')
-    require(seal(d)==digest and d['files']==files() and d['engineering_release'] is False,'artifact signature')
+    require(seal(d)==digest and d['engineering_release'] is False,'artifact signature')
+    if historical:
+        from ..mfg.history import verify_bindings
+        require(digest=="0d92dacfc176686700f8d950ce2f701a9b093da119be49559daa45bee5c656a2",
+                "unrecognized elevation archive")
+        binding=verify_bindings(ROOT,d["files"],files(),"182b74981738c3f08ad1bd5abc68eb63e3df3fcb")
+    else:
+        require(d['files']==files(),'artifact signature')
     require(seal(asdict(NORM))==seal(d['contract']) and consistency()==d['consistency'],'norm')
     for key,rec in d['receipts'].items():
         require(receipt(RUN/'receipts'/(key+'.json'))==rec,'public transcript')
@@ -177,8 +219,10 @@ def offline(full=True):
         require(read(path/'audit.json')==x['report'] and read(path/'archive.json')==x['archive']
                 and not x['archive']['pending'] and x['metrics']['passed'],'native receipts')
         require(sha(DOC/(JOBS[i]+'.step'))==x['report']['step'] and
-            clearance(read(Path(x['cad'])/'parts.json')['parts'])==x['clearance'],'STEP')
-        if full:
+            clearance(read(Path(x['cad'])/'parts.json')['parts'],historical=historical)==x['clearance'],'STEP')
+        if full and historical:
+            _replay_binary(x)
+        elif full:
             fresh=audit(i,False)
             require(fresh['archive']==x['archive'] and seal(fresh['report'])==seal(x['report']),'binary replay')
     require(d['factorial']==read(RUN/'factorial.json') and d['interactions']==read(RUN/'coupled.json'),'probe tables')
@@ -188,9 +232,13 @@ def offline(full=True):
         require(read(folder/'audit.json')==excluded['audit'] and read(folder/'archive.json')==excluded['archive']
             and not excluded['archive']['pending'],'superseded record')
     if full:
-        require(seal(repair(False))==seal(d['initial']) and seal(resume(False))==seal(d['agent']),'tool replay')
+        if historical:
+            _replay_tool_records(d)
+        else:
+            require(seal(repair(False))==seal(d['initial']) and seal(resume(False))==seal(d['agent']),'tool replay')
         require(reference_rows(d['vehicles'][0])==d['comparison'],'historical readback')
-    return obj(status='PASS',sha256=digest,native=4,receipts=len(d['receipts']),runs=len(runs),pending=0)
+    return obj(status='PASS',sha256=digest,native=4,receipts=len(d['receipts']),runs=len(runs),pending=0,
+               **(dict(historical=True,binding=binding) if historical else {}))
 def report(d):
     lines=['# Elevation 1 | Suspended bridge inspection vehicles','',
         '**Research only.** `engineering_release: false`. Four accepted ANSYS 18.0 batches. '

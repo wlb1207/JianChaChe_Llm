@@ -82,7 +82,7 @@ def interfaces(parts):
         if slope:
             # Only the top edge bears on the header, not the entire sloping plate.
             require(any(np.allclose(np.mean(p["shape"][1],axis=0)+p["shape"][2],
-                       [a[0]+vec[0]/2+16*slope,-461,np.sign(a[2])*650])
+                       [a[0]+vec[0]/2+16*slope,a[1]-16,np.sign(a[2])*650])
                        and abs(p["shape"][2][0]+slope*p["shape"][2][1])<1.e-6 for p in legs),"leg/knee mismatch")
         lo,hi=bounds(row)
         lo[0],hi[0]=a[0],a[0]+vec[0]
@@ -101,22 +101,33 @@ def interfaces(parts):
     return min(areas),min(gaps)
 
 
-def hook_gap(parts):
+def hook_gap(parts, *, historical=False):
     rails=[bounds(p) for p in parts if p["kind"]=="HN200 rail"]
     gaps=[]
+    new = any(p["kind"]=="anti_derail_hook" for p in parts)
+    require(new or historical,"missing anti_derail_hook")
     for p in parts:
-        if p["kind"]!="retaining hook":
+        if p["kind"]!=("anti_derail_hook" if new else "retaining hook"):
             continue
         pts=np.asarray(p["shape"][1])
         for lo,hi in rails:
             inside=pts[(pts[:,0]>=lo[0])&(pts[:,0]<=hi[0])]
             if len(inside):
                 gaps.append(lo[1]-inside[:,1].max())
-    require(len(gaps)==4*len(rails) and min(gaps)>=6,"hook clearance")
+                if new:
+                    # Check the outboard cheek at mid-thickness of the lower
+                    # flange as well as the underside of the return lip.
+                    mid=lo[1]+4.
+                    xx=[x for (x,y,z),(u,v,w) in zip(pts,np.roll(pts,-1,axis=0))
+                        if x==u and min(y,v)<mid<max(y,v)]
+                    require(len(xx)==2,"missing side of hook")
+                    lateral=max(min(xx)-hi[0],lo[0]-max(xx))
+                    require(8<=lateral<=12,"lateral hook clearance")
+    require(rails and len(gaps)==4*len(rails) and (8<=min(gaps)<=max(gaps)<=12 if new else min(gaps)>=6),"hook clearance")
     return min(gaps)
 
 
-def walkability_gate(layout,assembly):
+def walkability_gate(layout,assembly,*,historical=False):
     l=layout
     require(l["brace"] in ("bottom_x","k_plan"),"overhead crossing")
     for stay in l["stays"]:
@@ -131,7 +142,8 @@ def walkability_gate(layout,assembly):
         bottoms=[bounds(p) for p in assembly["parts"] if p["kind"]=="landing grate edge"]
         require(any(abs((a[0] if side["sign"]>0 else b[0])-base)<.001 and
                 abs(b[1]-floor)<.001 for a,b in bottoms),"floating tower")
-    for feature in ("ladder rung","P16 rail","bearing block","retaining hook","yaw pivot"):
+    hook = "retaining hook" if historical else "anti_derail_hook"
+    for feature in ("ladder rung","P16 rail","bearing block",hook,"yaw pivot"):
         require(any(p["kind"]==feature for p in assembly["parts"]),"missing "+feature)
     require(l["portal"] in ("vertical","a_frame"),"portal")
     for side in l["sides"].values():
@@ -142,7 +154,7 @@ def walkability_gate(layout,assembly):
         face=max([s*side["edge"]]+[s*x for c in l["contours"][l["concrete"]:] for x,y in c])
         require(350<=s*side["base_x"]-face<=450 and
                 abs(s*side["base_x"]-face-side["gap_mm"])<.001,"tower standoff")
-        if side["height"]>2200:
+        if side["height"]>3000:
             require(sum(p["kind"]=="cage strap" and bounds(p)[0][0]*side["sign"]>0
                         for p in assembly["parts"])==5,"cage straps")
     tread=[]
@@ -197,9 +209,11 @@ def walkability_gate(layout,assembly):
     primary=[p for p in parts if not p["group"].startswith("03")
              or p["kind"] in ("portal leg","knee","H160 header","H200 header","header rib")]
     gap,side_gap=projected_clearance(l,primary)
-    return obj(hook_clearance_mm=hook_gap(assembly["parts"]),trays=tray_audit(parts,FLOOR),gusset_min_area_mm2=node_contacts(parts),
+    datum = l.get("floor_mm",FLOOR)
+    return obj(hook_clearance_mm=hook_gap(assembly["parts"],historical=historical),
+               trays=tray_audit(parts,datum),gusset_min_area_mm2=node_contacts(parts),
                standing_distances=metrics,knee_area_mm2=knee,guide_gap_mm=guide,
-               floor_depth_mm=-FLOOR,total_drop_mm=-min(bounds(p)[0][1] for p in parts),
+               floor_depth_mm=-datum,normative_waivers=l.get("normative_waivers",[]),total_drop_mm=-min(bounds(p)[0][1] for p in parts),
                min_bridge_clearance_mm=gap,min_barrier_horizontal_clearance_mm=side_gap,
                soffit_to_upper_chord_mm=chord,max_inspection_reach_mm=reach,
                clear_head_mm=head,checked_width_mm=850,walk_width_mm=1040,

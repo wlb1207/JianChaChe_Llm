@@ -51,6 +51,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         EventsCommand = new AsyncRelayCommand(() => LoadPanelAsync(null), () => CanUseHistory);
         OpenEventsCommand = new AsyncRelayCommand(() => ChooseFile("演化事件|*.json") is { } file
             ? LoadPanelAsync(file) : Task.CompletedTask, () => CanUseHistory);
+        AdjudicateNormsCommand = new AsyncRelayCommand(() => RunAsync("检索条款并仲裁规范约束", AdjudicateNormsAsync), () => Idle);
         ExportCommand = new AsyncRelayCommand(() => RunAsync("生成材料清单、三视图、计算书与回放清单", ExportAsync), () => CanExport);
         VerifyCommand = new AsyncRelayCommand(() => RunAsync("核验封存档案", VerifyAsync));
         VerifyFileCommand = new AsyncRelayCommand(() => ChooseFile("回放清单|*.json") is { } file
@@ -64,6 +65,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         OpenBundleCommand = new RelayCommand(() => OpenLocal(BundleFolder));
         OpenPreviewCommand = new RelayCommand(() => OpenLocal(_previewPath));
         OpenWorkCommand = new RelayCommand(() => OpenLocal(WorkRoot));
+        SetProduction(null, null);
         SetAssemblies(null);
     }
 
@@ -150,7 +152,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     public string ReplayNote => _replayNote;
     public bool HasBundle => _bundle is not null;
     public bool HasDesign => _design is not null;
-    public bool CanExport => _design?.Ready == true && !_weightsChanged && !_steeringRefused && Idle;
+    public bool CanExport => _design?.Ready == true && !_weightsChanged && !_steeringRefused && NormsAllowHandoff && Idle;
     public bool CanSteer => _design is { Candidates.Length: > 0 } && Idle &&
                             (!string.IsNullOrWhiteSpace(Instruction) || _weightsChanged);
     public string BundleFolder => Path.GetDirectoryName(_bundle?.Paths?.GetValueOrDefault("manifest_json")) ?? "";
@@ -267,12 +269,17 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         nameof(LiveRunning), nameof(CancelLabel), nameof(SubmodelNote), nameof(HasSubmodelEvidence),
         nameof(SubmodelEvidence), nameof(JointReadings), nameof(HasUnrecognizedClauses), nameof(UnrecognizedClauses),
         nameof(ShowStoreSettings), nameof(UsePersistentStore), nameof(CountNote), nameof(PersistentSamples),
-        nameof(CausalSkillCards), nameof(BreakerBoundaries)
+        nameof(CausalSkillCards), nameof(BreakerBoundaries), nameof(NormReview), nameof(NormContract), nameof(ProductionNote),
+        nameof(FactoryChecks), nameof(ManufacturingPack),
+        nameof(FactoryReadings), nameof(SafetyModules), nameof(DeliveryFiles), nameof(FactoryVerdict), nameof(FactoryColor)
     ];
 
     private void Notify()
     {
+        InvalidateChangedSpan();
         foreach (var name in Notifications) OnPropertyChanged(name);
+        AdjudicateNormsCommand.RaiseCanExecuteChanged();
+        RefreshDeliveryFiles();
         DesignCommand.RaiseCanExecuteChanged();
         ConfirmSectionCommand.RaiseCanExecuteChanged();
         ManualSectionCommand.RaiseCanExecuteChanged();
@@ -315,7 +322,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
 
     private void ResetDelivery()
     {
-        _bundle = null;
+        SetProduction(null, null);
         _pendingLive = LiveTask.None;
         _cadNote = _jointNote = _replayNote = _buildNote = "";
         ResetSubmodel();
@@ -414,7 +421,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
             if (calculate || compileCad)
             {
                 await DesignAsync(ct);
-                if (compileCad && _design?.Ready == true) await CadAsync(ct);
+                if (compileCad && _design?.Ready == true && NormsAllowHandoff) await CadAsync(ct);
             }
             else
             {
@@ -602,11 +609,35 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
 
     private async Task ExportAsync(CancellationToken ct)
     {
-        if (_design is null) return;
-        _bundle = await _service.ExportDeliveryAsync(_design, Output("delivery"), ct);
-        if (_buildNote.Length == 0 && _bundle.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
-        _replayNote = "已封存，导出自检通过。";
-        Status = $"已保存到 {Path.GetFileName(BundleFolder)}。可再次独立验证回放。";
+        if (_design is not { } design || !NormsAllowHandoff) return;
+        var folder = Output("delivery");
+        var adjudicated = _normRequested ? NormContract : null;
+        SetProduction(null, null);
+        _replayNote = "";
+        Notify();
+        var bundle = adjudicated is null
+            ? await _service.ExportDeliveryAsync(design, folder, ct)
+            : await _service.ExportDeliveryAsync(design, folder, adjudicated, ct);
+        ct.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(_design, design) || _weightsChanged) return;
+        if (bundle.DesignId != design.SelectedDesignId)
+            throw new InvalidDataException("交付包与当前设计编号不一致。");
+        if (bundle.NormContract is { Status: not "PASS" } decision)
+        {
+            // Even a legacy export can return a new domain decision. Keep the
+            // blocking evidence visible without publishing any artifact paths.
+            _normRequested = true;
+            ShowBundleReview(decision);
+            ResetDelivery();
+            Status = NormReview.State + "，请在规范仲裁页核对条款。";
+            return;
+        }
+        SetProduction(bundle, folder);
+        if (_buildNote.Length == 0 && bundle.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
+        _replayNote = bundle.Replay is { Verified: true, NonReleaseValid: true }
+            ? "文件已封存，回放核验通过。" : "文件回放核验未通过，请核对清单。";
+        Status = $"已保存到 {Path.GetFileName(BundleFolder)}。{_replayNote}" +
+            (FactoryChecks is null ? "" : $"出厂校核　{FactoryVerdict}。");
     }
 
     private Task VerifyAsync(CancellationToken ct) =>

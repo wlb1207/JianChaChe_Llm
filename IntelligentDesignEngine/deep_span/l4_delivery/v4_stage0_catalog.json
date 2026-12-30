@@ -1,0 +1,201 @@
+{
+  "schema": "V4-NORM-CATALOG-STAGE0-1",
+  "verified_date": "2026-12-30",
+  "engineering_release": false,
+  "baseline_head": "870dbca805c8323b3ae8ca015942d2a3224cbd2b",
+  "policy": {
+    "no_fabricated_clauses": true,
+    "preserve_existing_9_packs_readonly": true,
+    "provenance_tiers": [
+      "VERIFIED_FROM_LOCAL_PDF",
+      "VERIFIED_PUBLIC_CATALOG"
+    ]
+  },
+  "existing_9_packs_readonly": [
+    "GB_4053_2_2009",
+    "GB_50017_2017",
+    "GB_50429_2007",
+    "GB_50661_2011",
+    "GB_T_1591_2018",
+    "GB_T_3811_2008",
+    "GB_T_6728_2025",
+    "GB_T_DRAWING_SPEC",
+    "JT_T_1430_2022"
+  ],
+  "incremental_9_packs_v4": [
+    {
+      "pack_index": 1,
+      "pack_id": "V4_GB_4053_1_2009",
+      "primary_code": "GB 4053.1—2009",
+      "title": "固定式钢梯及平台安全要求 第1部分：钢直梯",
+      "status": "TRANSITION_SUPERSEDED_2027_01_01",
+      "published_date": "2009-03-31",
+      "effective_date": "2009-12-01",
+      "superseded_by": "GB 4053.1—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第1部分：直梯》）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.1",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "ladder_width_min_mm": 400.0,
+        "ladder_width_max_mm": 600.0,
+        "ladder_rung_pitch_min_mm": 225.0,
+        "ladder_rung_pitch_max_mm": 300.0,
+        "cage_required_height_mm": 3000.0,
+        "cage_start_height_min_mm": 2100.0,
+        "cage_start_height_max_mm": 3000.0,
+        "cage_diameter_min_mm": 650.0,
+        "cage_diameter_max_mm": 800.0
+      }
+    },
+    {
+      "pack_index": 2,
+      "pack_id": "V4_GB_4053_3_2009",
+      "primary_code": "GB 4053.3—2009",
+      "title": "固定式钢梯及平台安全要求 第3部分：工业防护栏杆及钢平台",
+      "status": "TRANSITION_SUPERSEDED_2027_01_01",
+      "published_date": "2009-03-31",
+      "effective_date": "2009-12-01",
+      "superseded_by": "GB 4053.3—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第3部分：工业防护栏杆及平台》）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.3",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "guard_height_general_mm": 1050.0,
+        "guard_height_elevated_mm": 1200.0,
+        "kickplate_height_min_mm": 100.0,
+        "platform_headroom_min_mm": 2000.0,
+        "guard_horizontal_load_n_per_m": 1000.0
+      }
+    },
+    {
+      "pack_index": 3,
+      "pack_id": "V4_GB_1589_2016",
+      "primary_code": "GB 1589—2016",
+      "title": "汽车、挂车及汽车列车外廓尺寸、轴荷及质量限值",
+      "status": "CURRENT",
+      "published_date": "2016-07-26",
+      "effective_date": "2016-07-26",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%201589-2016",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "highway_transport_length_max_mm": 12500.0,
+        "highway_transport_width_max_mm": 2550.0,
+        "highway_transport_height_max_mm": 4000.0
+      }
+    },
+    {
+      "pack_index": 4,
+      "pack_id": "V4_JTG_D81_2017_JTT_646",
+      "primary_code": "JTG D81—2017 / JT/T 646.1—2025 / JT/T 646.4—2025",
+      "title": "公路交通安全设施设计规范 & 公路声屏障系列标准",
+      "status": "CURRENT",
+      "published_date": "2017-11-17 / 2025-08-29",
+      "effective_date": "2018-01-01 / 2025-12-01",
+      "superseded_by": null,
+      "supersedes_note": "JT/T 646.1—2025（总体技术要求）与 JT/T 646.2—2025、JT/T 646.4—2025（全封闭声屏障）已于2025-12-01实施并替代2016版；JT/T 646.3—2017 仍现行",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JT/T%20646",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "parapet_min_height_mm": 810.0,
+        "parapet_typical_ss_height_mm": 1100.0,
+        "parapet_base_width_typical_mm": 500.0,
+        "parapet_top_width_typical_mm": 220.0,
+        "sound_barrier_ref_bom_exclude": true
+      }
+    },
+    {
+      "pack_index": 5,
+      "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+      "primary_code": "GB/T 1231—2024 / GB/T 3632—2008 / GB/T 3098.1—2010 / GB/T 3098.6—2023",
+      "title": "钢结构用高强度螺栓连接副与碳钢/不锈钢紧固件机械性能",
+      "status": "CURRENT",
+      "published_date": "2024 (GB/T 1231-2024); 2023 (GB/T 3098.6-2023)",
+      "effective_date": "2025-04-01 (GB/T 1231-2024); 2008-07-01 (3632); 2011-10-01 (3098.1); 2023-12-01 (3098.6)",
+      "supersedes_note": "GB/T 1231—2024 合并并废止了原 GB/T 1228—2006、GB/T 1229—2006、GB/T 1230—2006、GB/T 1231—2006",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%201231-2024",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "m20_10_9s_pretension_kn": 155.0,
+        "m20_hole_diameter_mm": 22.0,
+        "bolt_end_dist_ratio_d0": 2.0,
+        "bolt_edge_dist_ratio_d0": 1.5,
+        "bolt_pitch_min_ratio_d0": 3.0,
+        "wrench_clearance_min_mm": 45.0,
+        "stainless_grade_min": "A4-70"
+      }
+    },
+    {
+      "pack_index": 6,
+      "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+      "primary_code": "GB/T 11263—2024 / GB/T 6892—2023 / YB/T 4001.1—2019 / GB/T 3618—2006",
+      "title": "热轧H型钢、工业铝型材、钢格栅板与花纹铝板材料型材规范",
+      "status": "CURRENT",
+      "published_date": "2024-10-26 (11263); 2023-09-07 (6892); 2019-08-27 (4001.1); 2006-05-08 (3618)",
+      "effective_date": "2025-05-01 (11263); 2024-04-01 (6892); 2020-01-01 (4001.1); 2006-10-01 (3618)",
+      "supersedes_note": "GB/T 11263—2024 代替 GB/T 11263—2017；GB/T 6892—2023 代替 GB/T 6892—2015",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2011263-2024",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "track_beam_spec": "HN200x100x5.5x8",
+        "al_extrusion_grade": "6082-T6",
+        "steel_grating_spec": "G325/30/100",
+        "al_checker_plate_min_mm": 5.0
+      }
+    },
+    {
+      "pack_index": 7,
+      "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+      "primary_code": "JT/T 722—2023 / GB/T 1804—2000 / GB/T 19804—2005",
+      "title": "公路桥梁钢结构防腐涂装技术条件与机加工/焊接一般公差",
+      "status": "CURRENT_WITH_UPCOMING_2027_REVISIONS",
+      "published_date": "2023-06-25 (722); 2000-07-24 (1804); 2005-06-08 (19804)",
+      "effective_date": "2023-09-25 (722); 2000-08-01 (1804); 2005-12-01 (19804)",
+      "superseded_by": "JT/T 722—2026（2027-02-01实施）；GB/T 19804—2026（2026-09-28发布，2027-04-01实施）",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%2019804",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "coating_dft_inland_um": 240.0,
+        "coating_dft_coastal_um": 320.0,
+        "coating_dft_industrial_um": 280.0,
+        "machining_linear_class": "m",
+        "machining_geom_class": "K",
+        "welding_linear_class": "B",
+        "welding_geom_class": "F"
+      }
+    },
+    {
+      "pack_index": 8,
+      "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+      "primary_code": "JTG D60—2015 / JTG/T 3360-01—2018",
+      "title": "公路桥涵设计通用规范 & 公路桥梁抗风设计规范",
+      "status": "CURRENT",
+      "published_date": "2015-09-09 / 2018-11-19",
+      "effective_date": "2015-12-01 / 2019-03-01",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JTG%20D60-2015",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "park_wind_m_s_baseline": 30.0,
+        "park_wind_pa_baseline": 800.0,
+        "hanger_pullout_safety_factor_min": 2.0
+      }
+    },
+    {
+      "pack_index": 9,
+      "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+      "primary_code": "GB/T 5226.1—2019 / GB/T 4208—2017",
+      "title": "机械电气安全 机械电气设备第1部分 & 外壳防护等级（IP代码）",
+      "status": "CURRENT",
+      "published_date": "2019-06-04 / 2017-07-31",
+      "effective_date": "2020-01-01 / 2018-02-01 (含2024年第1号修改单)",
+      "superseded_by": null,
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB/T%205226.1-2019",
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "public_engineering_limits": {
+        "control_cabinet_ip_min": 54.0,
+        "motor_ip_min": 65.0,
+        "estop_required_each_station": true,
+        "wind_interlock_required": true
+      }
+    }
+  ]
+}

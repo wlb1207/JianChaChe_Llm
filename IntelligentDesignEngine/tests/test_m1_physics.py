@@ -27,9 +27,72 @@ def fleet():
 
 @pytest.fixture(scope='module')
 def frame(fleet):
+    from IntelligentDesignEngine.deep_span.m1_physics.reconstruct import analysis_takeoff
     spec=fleet[4]
-    _,l,items=d.cad(spec)
-    return spec,l,model(spec,l,items)
+    l,stock=d.fabricate(spec)
+    return spec,l,model(spec,l,analysis_takeoff(stock["parts"]))
+
+
+def test_v4_safety_nodal_masses_dead_load_and_eccentric_moments(frame):
+    from IntelligentDesignEngine.deep_span.m1_physics.loads_extended import (
+        G, PHI4, load_book, safety_weight_audit)
+    from IntelligentDesignEngine.deep_span.m1_physics.reconstruct import analysis_takeoff
+    from IntelligentDesignEngine.deep_span.mfg.catalogue import BY_KIND
+    spec,layout,g=frame
+    _,shop=d.fabricate(spec)
+    items=analysis_takeoff(shop["parts"])
+    kits={p["id"]:p for p in items if p["kind"] in BY_KIND}
+    n=len(layout["rails"])
+    mass=sum(p["total_mass_kg"] for p in kits.values())
+    assert g["safety_weight"]["parts"]==len(kits)==48*n
+    assert mass==pytest.approx(g["safety_weight"]["mass_kg"])
+    # Independent stock calculation, with the two lips on the released
+    # fork, two M20 sets, four base holes and both motor chamfers.
+    steel,rubber,hole=7.85e-6,1.15e-6,np.pi*11**2
+    each={
+        "anti_derail_hooks":steel*((164*158-2*hole)*10+(164*178+38*14-2*hole)*16),
+        "wind_lock_clamps":steel*((164*168+16*4+26*4-2*hole)*16+
+                                  2*np.pi*(10**2*76+(17**2-10**2)*31)),
+        "drive_motor_mounts":steel*(10*16*236+(160*286-4*hole)*16+(180*138-38**2)*140),
+        "end_buffers_and_limits":steel*(94*176*10+(240*246-4*hole)*16)+rubber*np.pi*44**2*120}
+    assert set(g["safety_modules_summary"])==set(each)
+    for key,row in g["safety_modules_summary"].items():
+        count=n*(4 if key in ("anti_derail_hooks","wind_lock_clamps") else 2)
+        assert row["count"]==count and row["mass_kg"]==pytest.approx(each[key]*count,abs=1.e-7)
+    assert g["safety_weight"]["gravity_n"]==pytest.approx(G*mass)
+    assert g["safety_weight"]["rail_fixed_mass_kg"]==pytest.approx(
+        sum(p["total_mass_kg"] for p in kits.values() if p["rail_fixed"]))
+    assert g["kg"]==pytest.approx(sum(r["total_mass_kg"] for r in items))
+    assert not set(kits).intersection(b["part"] for b in g["beams"])
+    assert {p["id"] for p in items}=={p["id"] for p in g["ledger"]}
+    nonkit=[p for p in g["ledger"] if p["id"] not in kits]
+    base=dict(g,ledger=nonkit,kg=g["kg"]-mass)
+    base_loads,_=load_book(spec,base,layout,[p for p in items if p["id"] not in kits])
+    nodal=np.zeros_like(g["masses"])
+    for p in nonkit:
+        if not p["beam"]:
+            for i,w in p["distribution"]:
+                nodal[i-1]+=p["kg"]*w
+    expected=np.zeros_like(g["cases"]["D"])
+    for p in kits.values():
+        cg=np.asarray(p["centroid_mm"])
+        i,=[j-1 for j in g["supports"] if abs(g["nodes"][j-1,0]-p["rail_x_mm"])<100
+            and np.sign(g["nodes"][j-1,2])==np.sign(cg[2])]
+        nodal[i]+=p["total_mass_kg"]
+        force=np.array([0.,-G*PHI4*p["total_mass_kg"],0.])
+        expected[i]+=np.r_[force,np.cross(cg-g["nodes"][i],force)]
+    np.testing.assert_allclose(g["masses"],nodal,rtol=0,atol=1.e-7)
+    np.testing.assert_allclose(g["cases"]["D"]-base_loads["D"],expected,rtol=0,atol=1.e-6)
+    assert np.max(abs(expected[:,3:]))>1.
+    from IntelligentDesignEngine.deep_span.m1_physics.deformed_clearance import motions
+    displacement=np.zeros((1,len(g["nodes"]),6))
+    displacement[:,:,1]=3.
+    for part,(_,delta) in zip(kits.values(),motions(kits.values(),g,displacement),strict=True):
+        assert np.all(delta[:,:,1]==(0. if part["rail_fixed"] else 3.))
+    with pytest.raises(ValueError,match="nodal mass"):
+        safety_weight_audit(dict(g,masses=g["masses"]+1.),items)
+    with pytest.raises(ValueError,match="duplicate ledger"):
+        safety_weight_audit(dict(g,ledger=[*g["ledger"],g["ledger"][0]]),items)
 
 
 def test_compression_length_check_uses_the_same_reduced_member_resistance():
@@ -230,7 +293,7 @@ def test_turns_and_portals(frame):
     for rail in g['rails']:
         assert any(abs(row['end'][0]-rail)<1e-6 for row in steps)
     dims=portal(d.fabricate(spec)[1]['parts'])
-    assert (dims['standing_mm'],dims['width_mm'],dims['guide_mm'],dims['hook_mm'])==(1830,880,14,6)
+    assert (dims['standing_mm'],dims['width_mm'],dims['guide_mm'],dims['hook_mm'])==(1830,880,14,10)
 
 
 def test_mac_permuted_signed_modes():
@@ -323,11 +386,25 @@ def test_level3_rewrite_operators_and_interface_lock(fleet):
 
 
 def test_f06_exact_ring_tie_before_after_proof():
-    proof=f06_proof()
+    proof=f06_proof(include_native=False)
+    assert proof['l3'] is None
     assert proof['before']['clash_count']>0
     assert proof['before']['internal_mm3']>0
     assert proof['after']['clash_count']==0 and proof['after']['internal_mm3']==0
     assert len(proof['source_rows'])==proof['before']['clash_count']
+
+
+@pytest.mark.parametrize("name,digest,step",[
+    ("M1_L3_F06_ZERO_CLASH","dcdd30b0717ffb11835703d4a1ec59fb39feeee8a1561a9e8f6d7e90dcb00927",
+     "6baaefe0ad7bf6f4ba5f3b17ae9cc6595b6f8dab127317bc411eb9382ea57cc5"),
+    ("M1_35_4M_P5_SWAY_OPT","712cc814dd407cfe32594bed7b0deb34dc27fb606d364f373bb5f95b4be7ad41",
+     "df99c805f29e9ba9f661a8686a69be48fd0f23a4ee4ff3f3b9fb471b56e6996d")])
+def test_archived_step_is_independent_of_current_geometry(fleet,name,digest,step):
+    spec=next(s for s in fleet+d.level3_fleet() if s.name==name)
+    archive=d.archived_cad(spec,digest)
+    assert archive["historical"] and archive["step_sha256"]==step
+    assert archive["internal_mm3"]==archive["bridge_mm3"]==0.
+    assert archive["parts_sha256"]!=d.seal(d.fabricate(spec)[1])
 
 
 def test_broadband_frf_and_stiffness_floor(frame):

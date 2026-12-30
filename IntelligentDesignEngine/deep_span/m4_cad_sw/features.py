@@ -42,6 +42,7 @@ GRADE_DATA = {
     "6061-T6":   (69e9,.33,260e6,240e6,"satinfinishaluminum","C3CDD3"),
     "304_SS":    (193e9,.30,515e6,205e6,"PolishedSteel","A8B4C0"),
     "G10":       (20e9,.20,276e6,200e6,"GlassFibre","E18A23"),
+    "EPDM":      (6.1e6,.49,10e6,5e6,"Rubber","606870"),
     "reference": (33e9,.20,2.9e6,2e6,"concrete","C4C6C8"),
 }
 
@@ -60,7 +61,10 @@ def material_database(directory: Path):
         ex,nu,ultimate,proof,shader,color = GRADE_DATA[grade]
         gloss = (.68,.42) if grade in ("6082-T6","6061-T6","304_SS") else (.49,.34)
         desc = grade
-        if grade=="G10":
+        if grade=="EPDM":
+            desc = "EPDM buffer, density only. No strength or stiffness qualification"
+            gloss = (.20,.18)
+        elif grade=="G10":
             desc = "G10 isotropic equivalent. SIGYLD is a registry limit"
             gloss = (.24,.22)
         elif grade=="reference":

@@ -21,6 +21,7 @@ def portal(rows):
 
 def path(l,spec):
     left,right=l['sides'].values()
+    datum=l.get('floor_mm',h.FLOOR)
     a=spec.access
     x,y=left['base_x'],left['base_y']
     # Shoulders along Z for X travel. A full yaw disk covers both quarter turns.
@@ -52,16 +53,16 @@ def path(l,spec):
     for side in (-1,1):
         flight=stair[side]
         if side==1:
-            add('flat approach',flight[0][0]-setback,h.FLOOR)
+            add('flat approach',flight[0][0]-setback,datum)
         for j in (range(len(flight)-1,-1,-1) if side==-1 else range(len(flight))):
             u,v,top=flight[j]
             pos=u-side*setback
-            bottom=flight[j-1][2]+2 if j else h.FLOOR
+            bottom=flight[j-1][2]+2 if j else datum
             add('tread',pos,top+2 if side==-1 else bottom)
             add('riser',pos,bottom if side==-1 else top+2)
         if side==-1:
             for rail in l['rails']:
-                add('portal',rail,h.FLOOR)
+                add('portal',rail,datum)
     add('working deck',right['base_x']+485,right['base_y']+2)
     add('step down',right['base_x']+485,right['base_y'])
     out=[]

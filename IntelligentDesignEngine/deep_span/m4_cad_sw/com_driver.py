@@ -443,10 +443,7 @@ class SolidWorks2018ComBackend:
         try:
             _units(doc, True)
             model_part(sw, doc, part, database, self.log)
-            self._set_custom_properties(doc, {
-                "part_key": part.part_key, "part_sha256": part.part_sha256,
-                "material_grade": part.material_grade, "section_callout": part.section_callout,
-                "engineering_release": "false", "units": UNITS_MMGS})
+            self._set_custom_properties(doc,part.custom_properties_map())
             self.log("part_rebuild", part=part.part_key)
             audit = _rebuild(doc)
             physical = inspect_part(doc, part)
@@ -514,6 +511,8 @@ class SolidWorks2018ComBackend:
                         doc.ClearSelection2(True)
                     xf = math_util.CreateTransform(VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, sw_arr))
                     comp.Transform2 = checked(xf, "CreateTransform")
+                    if inst.group.startswith(("10_","11_")):
+                        comp.ExcludeFromBOM = True
                     if inst.grounded:
                         checked(comp.Select4(False, null_dispatch(), False), "select datum component")
                         get(doc, "FixComponent")
@@ -523,10 +522,11 @@ class SolidWorks2018ComBackend:
                     max_rotation, max_translation = max(rotation, max_rotation), max(translation, max_translation)
                     if get(comp, "Name2") != inst.component_name:
                         raise RuntimeError(f"Component mapping {get(comp,'Name2')} != {inst.component_name}")
-                for key, comp in inserted.items():
-                    datum = manifest.datum_anchor_id
-                    if key != datum:
-                        records.append(mates.lock(doc, inserted[datum], comp, datum, key))
+                for inst in manifest.instances:
+                    datum = inst.mate_parent_id or manifest.datum_anchor_id
+                    if not inst.grounded:
+                        key = inst.instance_id
+                        records.append(mates.lock(doc, inserted[datum], inserted[key], datum, key))
             self.details["add_mate5"] = records
             self.details["placement"] = {"count": len(manifest.instances), "max_rotation_delta": max_rotation,
                                          "max_translation_mm": max_translation}
@@ -611,6 +611,8 @@ class SolidWorks2018ComBackend:
             inst = expected[name]
             names.append(name)
             part = parts[inst.part_key]
+            if bool(get(comp,"ExcludeFromBOM")) != part.bom_exclude:
+                raise RuntimeError("BOM exclusion drift "+name)
             if Path(get(comp, "GetPathName")).resolve() != Path(part.part_path).resolve():
                 raise RuntimeError(f"External reference drift {name}")
             raw, rotation, translation = _pose(comp, inst)
@@ -627,6 +629,9 @@ class SolidWorks2018ComBackend:
             if part.part_key not in seen:
                 pdoc = checked(get(comp, "GetModelDoc2"), f"loaded part {name}")
                 _units(pdoc)
+                expected_props = part.custom_properties_map()
+                if self._read_custom_properties(pdoc,tuple(expected_props)) != expected_props:
+                    raise RuntimeError("Part manufacturing properties changed "+name)
                 self.details["parts"][part.part_key]["reopened"] = inspect_part(pdoc, part)
                 seen.add(part.part_key)
         self.details["readback"] = dict(unique_parts=len(seen), fixed_instances=fixed_instances,
@@ -757,6 +762,7 @@ class MockSolidWorksBackend:
             "volume_mm3": part.volume_mm3,
             "material_grade": part.material_grade,
             "semantic_dimensions": list(part.semantic_dimensions),
+            "custom_properties": part.custom_properties_map(),
             "engineering_release": False,
         }
         self.lifecycle_log.append(f"build_part:{part.part_key}")
@@ -780,6 +786,8 @@ class MockSolidWorksBackend:
         for part in manifest.parts:
             if str(require_non_c_drive_path(part.part_path, label="part_path")) not in self.virtual_disk:
                 raise RuntimeError(f"Missing built part template on virtual disk: {part.part_path}")
+            if self.virtual_disk[str(Path(part.part_path))]["custom_properties"] != part.custom_properties_map():
+                raise RuntimeError("Part manufacturing properties changed "+part.part_key)
 
         # Verify mate graph integrity against placed assembly instances.
         inst_ids = {inst.instance_id for inst in manifest.instances}

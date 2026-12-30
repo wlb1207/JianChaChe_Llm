@@ -9,6 +9,7 @@ from scipy.sparse import csc_matrix
 from ..elevation_v1 import mechanistic_diagnosis as md
 from ..m1_physics import graph_dsl as dsl
 from ..m2_core import mechanics
+from ..mfg.norm_gates import bolt_spacing_gate
 from . import consistent_buckling as cb
 
 MAX_SEGMENT_MM = 12500.0
@@ -34,6 +35,7 @@ class DfmAuditReport:
     insulated_joint_checks: tuple
     governing_weld_joint: dict | None = None
     governing_wall_thickness_pair: dict | None = None
+    bolt_spacing_checks: tuple = ()
     engineering_release: bool = False
 
     def record(self):
@@ -290,13 +292,24 @@ def audit_dfm(g, basis, fields, spec, *, max_segment_mm=MAX_SEGMENT_MM, resultan
     min_angle = float(np.min(angles))
     ratio, thickness_pairs, thickness_governing = wall_thickness_ratio(g, return_details=True)
     insulated = _insulated_joint_checks(g, spec)
+    spacing = []
+    for joint in g.get("splices",()):
+        checks=joint.get("bolt_spacing",())
+        if len(checks)!=2 or {p["plate"] for p in checks}!={s["plate"] for s in joint["strips"]}:
+            raise ValueError("missing splice drilling evidence")
+        for p in checks:
+            measured=bolt_spacing_gate(p["end_mm"],p["edge_mm"],p["pitch_mm"],p["d0_mm"])
+            if dict(plate=p["plate"],**measured)!=p:
+                raise ValueError("inconsistent splice drilling evidence")
+            spacing.append(p)
     insulated_pass = all(x["insulated"] and x["bolt_pitch_mm"] >= 8 and x["end_plate_clearance_mm"] >= 4
                          for x in insulated)
     passed = bool(all(length <= max_segment_mm + 1e-6 for length in lengths) and
                   min_angle >= 30.0 and ratio <= 2.5 and insulated_pass)
     weld_governing = min(angle_details, key=lambda item: item["weld_access_angle_deg"]) if angle_details else None
     return DfmAuditReport(passed, lengths, tuple(asdict(x) for x in stations),
-                          min_angle, ratio, insulated, weld_governing, thickness_governing), dict(
+                          min_angle, ratio, insulated, weld_governing, thickness_governing,
+                          bolt_spacing_checks=tuple(spacing)), dict(
                               x_mm=x, moment_nmm=moment,
                               angles_deg=angles.tolist(), angle_details=angle_details,
                               thickness_pairs=thickness_pairs,

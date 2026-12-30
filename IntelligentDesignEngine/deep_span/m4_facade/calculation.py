@@ -5,7 +5,7 @@ from ..l4_delivery import calc_book as book
 from .contracts import PROVENANCE_KEYS
 
 
-def calculation_book(bundle, bom, design, folder):
+def calculation_book(bundle, bom, design, folder, *, norm_contract=None, factory_checks=None, manufacturing_pack=None):
     """Summarize a sealed custom run with its actual reaction ledger and load corners."""
     body, markdown = [], []
     c = design["selected"]
@@ -175,9 +175,14 @@ def calculation_book(bundle, bom, design, folder):
     paragraph("本次未执行实体样机试验、原生 CAD 关闭重开验证或外部有限元求解。"
               "尚需复核节点、疲劳、制造公差与现场条件。", bold=True, color_hex="991B1B")
 
+    book.append_review(bundle, body, markdown, norm_contract=norm_contract, factory_checks=factory_checks,
+                       manufacturing_pack=manufacturing_pack)
     md_path = folder / "calculation.md"
     docx_path = folder / "calculation.docx"
-    md_path.write_text("\n".join(markdown), encoding="utf-8")
+    text = "\n".join(markdown)
+    if book.find_vendor_markers(text):
+        raise ValueError("non-neutral Markdown content")
+    md_path.write_text(text, encoding="utf-8")
     sect = ('<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>'
             '<w:headerReference w:type="even" r:id="rId2"/><w:footerReference w:type="even" r:id="rId3"/>'
             '<w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/>'

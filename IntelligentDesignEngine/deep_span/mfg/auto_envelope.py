@@ -6,7 +6,31 @@ from ...section_geometry_parser import box_section,Contour
 from ..p3.semantic_contract import obj
 from ..ansys_compiler import require
 
-FLOOR = -2250.
+from .norm_gates import headroom_gate
+
+FLOOR = -2180.
+
+
+def floor_datum(fields, envelope=None):
+    """Explicit project dimensions take precedence over a parser's default."""
+    values = [float(fields[k])*sign for k,sign in
+              (("walkway_to_soffit_mm",1),("headroom_mm",1),("floor_mm",-1))
+              if fields.get(k) is not None]
+    contract = fields.get("norm_contract") or {}
+    requested = contract.get("request",{}).get("headroom_mm")
+    if requested is not None:
+        values.append(float(requested))
+    if values:
+        require(all(v==values[0] for v in values), "conflicting floor and walkway dimensions")
+        height = values[0]
+        surveyed = getattr(envelope, "walkway_to_soffit_mm", None)
+        if surveyed is not None and surveyed>2200. and surveyed!=height:
+            raise ValueError("conflicting over-limit walkway in bridge profile")
+    else:
+        height = getattr(envelope, "walkway_to_soffit_mm", None)
+        if height is None:
+            height = -FLOOR
+    return headroom_gate(height, fields.get("norm_contract"))
 
 
 def inferred_section(a):
@@ -16,7 +40,7 @@ def inferred_section(a):
     web = a.get("web_top_mm") or b+2*min(wing-300,(h-450)/.69)
     e = box_section(deck_total_width_mm=w,bottom_width_mm=b,girder_height_mm=h,
         rail_gauge_mm=a["gauge_mm"],center_offset_mm=a["offset_mm"],web_top_width_mm=web,
-        walkway_to_soffit_mm=-FLOOR,obstacle_height_mm=a["right_barrier_mm"],min_clearance_mm=180)
+        walkway_to_soffit_mm=floor_datum(a)['walkway_to_soffit_mm'],obstacle_height_mm=a["right_barrier_mm"],min_clearance_mm=180)
     require(e.contours and e.bottom_segments_mm,"invalid inferred section")
     if a["left_barrier_mm"]:
         x = e.contours[0].bounds[0]
@@ -78,8 +102,17 @@ def stair_to_flange(l, side, a, floor, datum):
     return flight
 
 
-def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=1500.,boarding_flap=False):
+# The existing surveyed-grid adapter clones positional defaults via FunctionType.
+def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=1500.,boarding_flap=False,
+                   floor_mm=None,walkway_to_soffit_mm=None,norm_contract=None):
     """The direct option ends each flight at the tower. Legacy paths keep their landing."""
+    a = dict(a)
+    for key,value in (("floor_mm",floor_mm),("walkway_to_soffit_mm",walkway_to_soffit_mm),
+                      ("norm_contract",norm_contract)):
+        if value is not None:
+            a[key] = value
+    datum_meta = floor_datum(a,envelope)
+    datum = datum_meta["floor_mm"]
     direct = a.get("direct_ramp_to_tower",direct_ramp_to_tower)
     width = float(a.get("tower_width_mm",tower_width_mm))
     flap = a.get("boarding_flap",boarding_flap)
@@ -119,10 +152,10 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
             pitch=min(270,max(240,web/(n-1)))
             if n*pitch>run+1.e-6:
                 continue
-            rise=min(195,(landing-FLOOR)/n)
+            rise=min(195,(landing-datum)/n)
             if rise<140:
                 continue
-            stairs=[(toe+s*pitch*i,toe+s*pitch*(i+1),FLOOR+(i+1)*rise) for i in range(n)]
+            stairs=[(toe+s*pitch*i,toe+s*pitch*(i+1),datum+(i+1)*rise) for i in range(n)]
             if min(underside(surface,x)-y for u,v,y in stairs for x in (u,v))<1950-1.e-6:
                 continue
             options.append((abs(stairs[-1][2]-landing)*5+abs((n-1)*pitch-web)+abs(rise-175)*.1,stairs))
@@ -132,7 +165,7 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
         # forward edges then follow the underside at 1950 mm and each tread's
         # back edge is at most one rise deeper.
         for n in range(2,math.floor(run/240)+3):
-            rise=(landing-FLOOR)/n
+            rise=(landing-datum)/n
             if not 140<=rise<=195:
                 continue
             pitch=max(240,rise*web/root)
@@ -140,7 +173,7 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
             if pitch>270 or shift<0 or shift>pitch or n*pitch-shift>run+120:
                 continue
             start=toe-s*shift
-            test=[(start+s*pitch*i,start+s*pitch*(i+1),FLOOR+(i+1)*rise) for i in range(n)]
+            test=[(start+s*pitch*i,start+s*pitch*(i+1),datum+(i+1)*rise) for i in range(n)]
             if min(underside(surface,u)-h for u,v,h in test)<1950-.00001:
                 continue
             if abs(start-rails[0 if s<0 else -1])<240:
@@ -152,7 +185,7 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
         face=max([s*edge]+[max(s*x for x,y in o.vertices) for o in obstacles])
         base=s*(face+400)
         if not direct:
-            paths.extend(((elbow,FLOOR,x0,y0,stairs),(x0,y0,base,y0,[])))
+            paths.extend(((elbow,datum,x0,y0,stairs),(x0,y0,base,y0,[])))
         platform=deck+obstacle-(800 if obstacle else 400)
         height=platform-y0
         require(1600<=height<=4200,"tower requires a new access design")
@@ -198,20 +231,22 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
             gap = sign*(side["base_x"]-side["edge"])
             require(gap>=250.,"tower inside bridge")
             floor = underside(surface,side["web_toe"]+sign*side["web_run"])-access.landing_gap
-            flight = stair_to_flange(dict(rails=rails,surface=surface),side,access,floor,FLOOR)
+            flight = stair_to_flange(dict(rails=rails,surface=surface),side,access,floor,datum)
             height = a.get("towers",(None,None))[i] or side["platform"]-floor
             require(1950.<=height<=4400.,"tower height")
             side.update(base_y=floor,toe=flight[0][0],height=height,platform=floor+height,
                         tiers=math.ceil(height/1250),gap_mm=gap,boarding_flap=flap)
-            paths.append((side["toe"],FLOOR,side["base_x"],floor,flight))
+            paths.append((side["toe"],datum,side["base_x"],floor,flight))
             cuts[0 if i==0 else -1] = side["base_x"]+sign*(0 if separate_towers else width)
         require(max(np.diff(cuts))<=12500.000001,"transport module length")
-    paths.append((sides["left"]["toe"],FLOOR,sides["right"]["toe"],FLOOR,[]))
+    paths.append((sides["left"]["toe"],datum,sides["right"]["toe"],datum,[]))
     paths.sort(key=lambda r:min(r[0],r[2]))
     return obj(rails=rails,paths=paths,sides=sides,surface=surface,
         contours=[c.vertices for c in (*e.contours,*e.obstacles)],concrete=len(e.contours),
         cuts=cuts,detach_towers=separate_towers,brace="bottom_x",stays=[],portal=a.get("portal","vertical"),
-        source="supplied" if envelope else "inferred",section_status=e.status)
+        source="supplied" if envelope else "inferred",section_status=e.status,
+        **({"norm_contract":a["norm_contract"]} if a.get("norm_contract") is not None else {}),
+        **datum_meta)
 
 
 def reference_contours(layout):

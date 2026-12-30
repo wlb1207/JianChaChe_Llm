@@ -60,11 +60,14 @@ def intake(name,brief,live,bridge=None):
     return obj(fields=a,defaults=assumed,norm=c.lock().status,receipts=session.receipts,brief_hash=seal(brief))
 
 
-def design_from_brief(brief_text,bridge_envelope=None,live=True):
-    from .run_mfg_v2_showcase import run_case
+def design_from_brief(brief_text,bridge_envelope=None,live=True,*,historical=False):
+    from .run_mfg_v2_showcase import run_case, replay_published_case
     name = "mfg_"+seal([brief_text,str(bridge_envelope)])[:16]
     if bridge_envelope is None:
         name=next((k for k,v in BRIEFS.items() if brief_text==v),name)
+    if historical:
+        require(not live and bridge_envelope is None and name in BRIEFS,"only published offline briefs")
+        return replay_published_case(name,brief_text)
     return run_case(name,brief_text,live,bridge_envelope)
 
 

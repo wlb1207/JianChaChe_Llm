@@ -3,6 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using LlmWpfPrototype.Models;
 
@@ -22,6 +23,50 @@ public sealed class M4FacadeBridgeService
 
     // A scoped transport keeps offline checks on the same serializer and evidence gates as stdio.
     internal static readonly AsyncLocal<Func<string, JsonElement, (string Text, int ExitCode)>?> TestTransport = new();
+
+    public async Task<M4NormContractResponse> AdjudicateNormsAsync(M4NormAdjudicationRequest request,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ct.ThrowIfCancellationRequested();
+        if (!ValidNormInputs(request))
+            throw new InvalidDataException("请核对跨度、轨道数、风速、腐蚀环境、净高和业主条款。");
+        // Freeze the submitted conditions across the asynchronous round trip.
+        // The engine echoes canonical load-factor keys even for older aliases.
+        var values = new M4OwnerOverrides();
+        foreach (var (name, value) in request.OwnerOverrides)
+        {
+            var key = name.Trim() switch
+            {
+                "static_test_factor" or "static_factor" => "static_load_factor",
+                "dynamic_test_factor" or "dynamic_factor" => "dynamic_load_factor",
+                "guard_height_min_mm" => "guard_height_mm",
+                var other => other
+            };
+            if (!values.TryAdd(key, value))
+                throw new InvalidDataException("请勿重复填写同一条款。");
+        }
+        request = request with { OwnerOverrides = values };
+        var result = await InvokeAsync<M4NormContractResponse>("adjudicate-norms", request, ct).ConfigureAwait(false);
+        var echo = result.Request;
+        if (echo.SpanM != request.SpanM || echo.RailCount != request.RailCount ||
+            echo.WorkWindMS != request.WorkWindMS || echo.ParkWindMS != request.ParkWindMS ||
+            echo.CorrosionEnv != request.CorrosionEnv || echo.HeadroomMm != request.HeadroomMm ||
+            echo.OwnerOverrides.Count != request.OwnerOverrides.Count ||
+            request.OwnerOverrides.Any(p => !echo.OwnerOverrides.TryGetValue(p.Key, out var value) || value != p.Value))
+            throw new InvalidDataException("规范回执与本次提交的条件不一致。");
+        return result;
+    }
+
+    private static bool ValidNormInputs(M4NormAdjudicationRequest request) =>
+        request.RailCount is >= 2 and <= 4 && double.IsFinite(request.SpanM) && request.SpanM > 0 &&
+        double.IsFinite(request.WorkWindMS) && request.WorkWindMS > 0 &&
+        double.IsFinite(request.ParkWindMS) && request.ParkWindMS > 0 &&
+        double.IsFinite(request.HeadroomMm) && request.HeadroomMm > 0 &&
+        request.CorrosionEnv is "inland" or "industrial" or "coastal" &&
+        request.Query is not null && request.OwnerOverrides is not null && request.OwnerOverrides.All(pair =>
+            !string.IsNullOrWhiteSpace(pair.Key) && pair.Value.IsValid &&
+            pair.Key.Trim() is not ("engineering_release" or "allow_live_solvers" or "live_compute_claimed" or "live_sw_readback_passed"));
 
     public Task<CadSupportDomainVerdict> AssessCadSupportAsync(string braceTopology,
         bool customAngleMode = false, string? framingMode = null, string? portalStays = null,
@@ -162,6 +207,25 @@ public sealed class M4FacadeBridgeService
 
     public Task<M4DeliveryBundle> ExportDeliveryAsync(M4UniversalDesign design, string outputDir,
         CancellationToken ct = default) => HandoffAsync<M4DeliveryBundle>("export-delivery", design, outputDir, ct);
+
+    public async Task<M4DeliveryBundle> ExportDeliveryAsync(M4UniversalDesign design, string outputDir,
+        M4NormContractResponse contract, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(contract);
+        ct.ThrowIfCancellationRequested();
+        RequireResearchOnly(contract.Raw);
+        // Forward the original object, preserving extensions and hash inputs.
+        // Never authorize a handoff using a reconstructed or edited summary.
+        var original = ReadReceipt<M4NormContractResponse>(contract.Raw.GetRawText());
+        if (original.Status != "PASS" || contract.Status != "PASS" || original.ContractSha256 != contract.ContractSha256)
+            throw new InvalidDataException("规范仲裁未通过或契约已变化，禁止导出。");
+        var bundle = await HandoffAsync<M4DeliveryBundle>("export-delivery", design, outputDir, ct, original.Raw)
+            .ConfigureAwait(false);
+        if (bundle.NormContract is not { Status: "PASS" } echo || echo.ContractSha256 != original.ContractSha256 ||
+            !JsonNode.DeepEquals(JsonNode.Parse(original.Raw.GetRawText()), JsonNode.Parse(echo.Raw.GetRawText())))
+            throw new InvalidDataException("交付包未沿用本次仲裁契约，已阻止打开交付文件。");
+        return bundle;
+    }
 
     public Task<M4CadManifest> CadManifestAsync(M4UniversalDesign design, string outputDir,
         CancellationToken ct = default) => HandoffAsync<M4CadManifest>("cad-manifest", design, outputDir, ct);
@@ -328,10 +392,10 @@ public sealed class M4FacadeBridgeService
         new { manifestPath = AppPaths.RequireWorkPath(manifestPath), expectedProvenance }, ct);
 
     private static Task<T> HandoffAsync<T>(string command, M4UniversalDesign design, string outputDir,
-        CancellationToken ct) where T : M4Response
+        CancellationToken ct, JsonElement? normContract = null) where T : M4Response
     {
         if (!design.Ready) throw new InvalidOperationException("全部物理与制造检查通过后方可导出研究资料。");
-        return InvokeAsync<T>(command, new { design = design.Raw, outputDir = AppPaths.RequireWorkPath(outputDir) }, ct);
+        return InvokeAsync<T>(command, new { design = design.Raw, outputDir = AppPaths.RequireWorkPath(outputDir), normContract }, ct);
     }
 
     private static ProcessStartInfo CreateStartInfo(string command)
@@ -349,6 +413,7 @@ public sealed class M4FacadeBridgeService
         };
         foreach (var token in new[] { "-B", "-X", "utf8", "-m", Module, command })
             psi.ArgumentList.Add(token);
+        if (command == "adjudicate-norms") psi.ArgumentList.Add("--stdin");
         // Inherit only OS runtime variables. Model credentials and user Python overrides stay out.
         psi.Environment.Clear();
         foreach (var key in new[] { "SystemRoot", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "NUMBER_OF_PROCESSORS",
@@ -385,6 +450,8 @@ public sealed class M4FacadeBridgeService
         ct.ThrowIfCancellationRequested();
         if (IsHeavy(command) && string.IsNullOrWhiteSpace(text))
             throw new InvalidDataException("当前后端未返回真机回执。请核对引擎版本和工作目录，勿重复提交。");
+        if (command == "adjudicate-norms" && string.IsNullOrWhiteSpace(text))
+            throw new InvalidDataException("设计引擎未返回规范契约，请确认本地 V4 门面支持 adjudicate-norms。");
         if (string.IsNullOrWhiteSpace(text))
             throw new InvalidDataException(command == "parse-pdf"
                 ? "当前引擎未返回 PDF 识别结果。请升级识别模块或手动输入闭合轮廓。"
@@ -420,9 +487,16 @@ public sealed class M4FacadeBridgeService
             var message = ResearchScope.NeutralText(error.ToString());
             if (message.Contains("unexpected keyword argument 'soffit_clearance_mm'", StringComparison.Ordinal))
                 throw new InvalidDataException("当前引擎不支持编辑梁底净空。请升级断面模块后再确认。");
+            if (message.Contains("norm_contract does not match bundle.", StringComparison.Ordinal))
+                throw new InvalidDataException("仲裁条件与交付方案的几何尺寸不一致。请核对跨度、轨道数和梁底净高后重新仲裁。");
             throw new InvalidDataException(message);
         }
-        if (exitCode != 0 && !(typeof(T) == typeof(M4ReplayVerdict) && exitCode == 1))
+        // The CLI may use exit 1 for a completed negative decision. Only accept it
+        // with the corresponding arrays, schema and non-release markers checked below.
+        var normDecision = typeof(T) == typeof(M4NormContractResponse) &&
+            root.TryGetProperty("status", out var normStatus) &&
+            normStatus.GetString() is "CONFLICT_BLOCKED" or "WAIVER_REQUIRED";
+        if (exitCode != 0 && !(exitCode == 1 && (typeof(T) == typeof(M4ReplayVerdict) || normDecision)))
             throw new InvalidDataException($"设计引擎异常退出（{exitCode}）。");
         T result;
         try { result = root.Deserialize<T>(Json) ?? throw new InvalidDataException("无法读取门面回执。"); }
@@ -432,6 +506,9 @@ public sealed class M4FacadeBridgeService
             return (T)(M4Response)SteeringRefusal(root, warning);
         }
         result.Raw = root.Clone();
+        if (result is M4NormContractResponse norms) ValidateNormContract(norms);
+        if (result is M4DeliveryBundle bundle) ValidateDeliverySections(bundle);
+        if (result is M4FactoryChecksSummary or M4ManufacturingPackSummary) ValidateProductionSection(result);
         if (result is M4SteeringResult turn)
         {
             if (turn.Design is null) throw new InvalidDataException("指令回执缺少更新的方案。");
@@ -450,6 +527,86 @@ public sealed class M4FacadeBridgeService
                 if (!File.Exists(AppPaths.RequireWorkPath(path.Value.GetString() ?? "")))
                     throw new InvalidDataException("未能读回导出文件。");
         return result;
+    }
+
+    private static bool IsSha256(string? value) => value is { Length: 64 } && value.All(Uri.IsHexDigit);
+
+    private static void ValidateNormContract(M4NormContractResponse norms)
+    {
+        const string pdf = M4NormContractResponse.LocalPdf, catalog = M4NormContractResponse.PublicCatalog;
+        if (norms.Schema != "V4-NORM-CONTRACT-1" || !IsSha256(norms.ContractSha256) ||
+            norms.Request is null || !ValidNormInputs(norms.Request) ||
+            norms.StandardPacks is not { Length: 18 } packs ||
+            packs.Any(p => p is null || string.IsNullOrWhiteSpace(p.PackId) || string.IsNullOrWhiteSpace(p.Code) ||
+                string.IsNullOrWhiteSpace(p.Title) || string.IsNullOrWhiteSpace(p.Status) || p.RuleCount < 0) ||
+            packs.Select(p => p.PackId).Distinct(StringComparer.Ordinal).Count() != 18 ||
+            packs.Count(p => p.Layer == "baseline_v1_readonly" && p.ProvenanceTier == pdf) != 9 ||
+            packs.Count(p => p.Layer == "v4_incremental" && p.ProvenanceTier == catalog) != 9 ||
+            norms.ProvenanceTiers is not { Count: 2 } tiers ||
+            tiers.GetValueOrDefault(pdf) != 9 || tiers.GetValueOrDefault(catalog) != 9)
+            throw new InvalidDataException("规范契约版本、摘要或 18 套标准包的分层溯源不完整。");
+        if (norms.GoverningLimits is not { Count: > 0 } || norms.GoverningLimits.Any(p =>
+                p.Value is null || p.Value.Key != p.Key || string.IsNullOrWhiteSpace(p.Key) ||
+                !p.Value.GoverningValue.IsValid || p.Value.OverriddenClauses is null ||
+                string.IsNullOrWhiteSpace(p.Value.StandardCode) || string.IsNullOrWhiteSpace(p.Value.ClauseRef)) ||
+            norms.ClauseTraceability is not { Length: > 0 } || norms.ClauseTraceability.Any(t => t is null ||
+                string.IsNullOrWhiteSpace(t.Parameter) || string.IsNullOrWhiteSpace(t.LimitText) ||
+                string.IsNullOrWhiteSpace(t.StandardCode) || string.IsNullOrWhiteSpace(t.ClauseRef)) ||
+            norms.RagHits is null || norms.RagHits.Any(h => h is null || !double.IsFinite(h.Score) ||
+                string.IsNullOrWhiteSpace(h.StandardCode) || string.IsNullOrWhiteSpace(h.ClauseRef) ||
+                string.IsNullOrWhiteSpace(h.Snippet) && string.IsNullOrWhiteSpace(h.Topic)) ||
+            norms.Conflicts is null || norms.Conflicts.Any(c => c is null || string.IsNullOrWhiteSpace(c.Code) ||
+                string.IsNullOrWhiteSpace(c.Key) || !c.RequestedValue.IsValid || !c.GoverningValue.IsValid) ||
+            norms.Waivers is null || norms.Status != (norms.Conflicts.Length > 0 ? "CONFLICT_BLOCKED" :
+                norms.Waivers.Length > 0 ? "WAIVER_REQUIRED" : "PASS"))
+            throw new InvalidDataException("规范仲裁状态与限值、冲突或豁免记录不一致。");
+    }
+
+    private static void ValidateDeliverySections(M4DeliveryBundle bundle)
+    {
+        if (bundle.NormContract is { } norms)
+        {
+            norms.Raw = bundle.Raw.GetProperty("norm_contract");
+            ValidateNormContract(norms);
+        }
+        if (bundle.FactoryChecks is { } checks)
+        {
+            checks.Raw = bundle.Raw.GetProperty("factory_checks");
+            ValidateProductionSection(checks);
+            if (checks.ContractSha256 is not null && checks.ContractSha256 != bundle.NormContract?.ContractSha256 ||
+                checks.NormStatus is not (null or "NOT_SUPPLIED") && checks.NormStatus != bundle.NormContract?.Status)
+                throw new InvalidDataException("出厂校核与交付包的规范依据不一致。");
+        }
+        if (bundle.ManufacturingPack is { } pack)
+        {
+            pack.Raw = bundle.Raw.GetProperty("manufacturing_pack");
+            ValidateProductionSection(pack);
+        }
+    }
+
+    private static void ValidateProductionSection(M4Response section)
+    {
+        static bool Finite(params double?[] numbers) => numbers.All(n => n is null || double.IsFinite(n.Value));
+        static bool Module(M4SafetyModule? item) => item is { Count: >= 0, MassKg: >= 0 } &&
+            double.IsFinite(item.MassKg) && !string.IsNullOrWhiteSpace(item.Clause);
+        if (section is M4FactoryChecksSummary { Schema: "V4-FACTORY-CHECKS-1", Dynamic125x: { } d,
+                Static15x: { } s, BoltGroupGb50017: { } b, WeldGb50661: { } w, HangerInterfaceEnvelope: { } h } &&
+            Finite(d.Factor, d.MaxStressMpa, d.AllowableMpa, d.Utilization, d.UtilizationLimit,
+                s.Factor, s.HoldMinutes, s.MaxStressMpa, s.YieldMpa, s.Utilization, b.PretensionKn,
+                b.ShearUtil, b.TensionUtil, b.BearingUtil, b.PryingUtil, b.FrictionInteractionUtil,
+                b.BearingInteractionUtil, w.MinFilletMm, w.EffectiveThroatMm, w.StressUtil,
+                h.MaxWheelLoadKn, h.MaxHangerTensionKn, h.MaxHangerShearKn, h.PulloutSafetyFactor,
+                h.WheelLoadLimitKn, h.RequiredSafetyFactor))
+            return;
+        if (section is M4ManufacturingPackSummary { Schema: "V4-MFG-PACK-1", Status: "NOT_PROVIDED" })
+            return;
+        if (section is M4ManufacturingPackSummary { Schema: "V4-MFG-PACK-1", Status: null or "INCLUDED",
+                CutListCsv.Length: > 0, PurchasedBomCsv.Length: > 0, PlatesFabDir.Length: > 0, PlatesFabDxfFiles: not null,
+                SafetyModulesSummary: { } modules } pack && IsSha256(pack.PackSha256) &&
+            pack.Raw.TryGetProperty("plates_fab_dxf_files", out _) && Module(modules.AntiDerailHooks) &&
+            Module(modules.WindLockClamps) && Module(modules.DriveMotorMounts) && Module(modules.EndBuffersAndLimits))
+            return;
+        throw new InvalidDataException("出厂校核或制造清单版本不符，或缺少必要的交付记录。");
     }
 
     private static M4SteeringResult SteeringRefusal(JsonElement root, M4ClauseWarning warning)

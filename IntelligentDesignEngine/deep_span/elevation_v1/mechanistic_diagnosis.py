@@ -32,7 +32,7 @@ def _prism_integral(row, loop):
 def _drilling(row):
     """Net removal of through holes and concentric counterbores, clipped to stock."""
     volume, moment = 0., np.zeros(3)
-    for axis,key in enumerate(("bores","vertical_bores")):
+    for axis,key in enumerate(("bores","vertical_bores","longitudinal_bores")):
         holes = {}
         for x,y,z,travel,radius in row.get(key,()):
             p = np.array([x,y,z],float)
@@ -127,6 +127,16 @@ def line(p,mpp):
     kg=L*area*p["rho_t_mm3"]*1000
     require(mpp or abs(kg-p["total_mass_kg"])<.001,"member mass "+p["id"])
     return obj(id=p["id"],kind=k,a=a,b=b,z=z,section=[kind,*dims],mass=kg,mat=mat)
+
+
+def _safety_seat(part, supports, xyz):
+    """One lump at the owning truck station. Retain actual CG for r cross F."""
+    x = part["rail_x_mm"]
+    z = math.copysign(845.,part["centroid_mm"][2])
+    seat = min(supports,key=lambda k:math.hypot(xyz[k-1,0]-x,xyz[k-1,2]-z))
+    require(abs(xyz[seat-1,2]-z)<1.e-5 and abs(xyz[seat-1,0]-x)<100.,
+            "missing safety equipment support "+part["id"])
+    return [(seat,1.)]
 
 
 def _ssot_mesh(items,rails,mpp):
@@ -230,9 +240,12 @@ def _ssot_mesh(items,rails,mpp):
             for t,u in zip(sorted(cuts[i]),sorted(cuts[i])[1:]):
                 allocation.extend([(index[i,r],(u-t)/2) for r in (t,u)])
         else:
-            dist,ids = tree.query(pos,k=4)
-            weights = 1./np.maximum(dist,1.)**2
-            allocation = [(masters[i],float(w)) for i,w in zip(ids,weights/weights.sum())]
+            if p.get("safety_module"):
+                allocation = _safety_seat(p,supports,xyz)
+            else:
+                dist,ids = tree.query(pos,k=4)
+                weights = 1./np.maximum(dist,1.)**2
+                allocation = [(masters[i],float(w)) for i,w in zip(ids,weights/weights.sum())]
             for node,w in allocation:
                 masses[node-1] += w*kg
         ledger.append(obj(id=p["id"],beam=beam,kg=kg,pos=pos,distribution=allocation))
@@ -377,6 +390,8 @@ def mesh(items,rails,mpp):
             ix=[i for i in tray_nodes if abs(xyz[i-1,0]-pos[0])<=1600]
             require(ix,"unsupported tray")
             allocation=[(i,1/len(ix)) for i in ix]
+        if p.get("safety_module"):
+            allocation = _safety_seat(p,supports,xyz)
         beam=p["id"] in effective
         if not beam:
             for i,w in allocation:
@@ -417,7 +432,7 @@ def load_book(g,v,l,items,mpp):
         for z,frac in zip((-650,650),zsplit):
             if mid:
                 for x in np.linspace(-.25,.25,9)*fields["gauge_mm"]:
-                    live.append(([x,-2180,z],rated*frac*mid/9))
+                    live.append(([x,l.get("floor_mm",FLOOR),z],rated*frac*mid/9))
             for key,fraction in zip(("left","right"),(left,right)):
                 if fraction:
                     s=l["sides"][key]

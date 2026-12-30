@@ -19,6 +19,10 @@ from .bom_and_drawing import (
     safe_file_stem,
 )
 from .calc_book import generate_calculation_book
+from .factory_checks import run_factory_checks, validate_factory_checks
+from .manufacturing import (MANIFEST, check_pack_source, collect_pack, inventory, missing_pack, pack_summary,
+                            read_json)
+from .norm_bridge import contract_for_bundle, validate_contract
 from .schema import (
     DeliveryInputBundle,
     DeliveryPackageReceipt,
@@ -28,19 +32,36 @@ from .schema import (
     ReplayArchiveManifest,
     ReplayFileEntry,
     ReplayVerificationResult,
+    canonical_bytes,
     compute_provenance_chain_sha256,
     enforce_non_release,
+    enforce_research_tree,
     extract_dfm_weld_angle_deg,
     extract_submodel_metrics,
     require,
+    safe_relative_path,
     seal_payload,
     sha256_file,
-    to_plain,
     validate_sha256,
+    verify_payload_seal,
 )
 
 
 DEFAULT_REPLAY_TIMESTAMP_UTC: str = "2026-01-01T00:00:00Z"
+REVIEW_FILES = {"norm_contract": "norm_contract.json", "factory_checks": "factory_checks.json"}
+
+
+def write_review_files(root, contract, checks):
+    """One canonical, relocatable byte image per receipt. The file hash also covers the LF."""
+    validate_contract(contract)
+    validate_factory_checks(checks, contract)
+    files = {}
+    for key, data in (("norm_contract", contract), ("factory_checks", checks)):
+        path = Path(root) / REVIEW_FILES[key]
+        with path.open("xb") as stream:
+            stream.write(canonical_bytes(data) + b"\n")
+        files[key + "_json"] = path
+    return files
 
 
 def _infer_role(path: Path) -> str:
@@ -113,11 +134,15 @@ def seal_replay_archive(
     *,
     manifest_filename: str = "replay_manifest.json",
     created_utc: str = DEFAULT_REPLAY_TIMESTAMP_UTC,
+    norm_contract: Mapping | None = None,
+    factory_checks: Mapping | None = None,
+    manufacturing_pack: Mapping | None = None,
 ) -> tuple[ReplayArchiveManifest, Path]:
     """Seal an existing directory of solved/verified artifacts into an ``L4-REPLAY-1`` manifest."""
     enforce_non_release(bundle.engineering_release, "seal_replay_archive")
     archive_root = Path(out_dir).resolve()
     archive_root.mkdir(parents=True, exist_ok=True)
+    require(Path(safe_relative_path(manifest_filename)).name == manifest_filename, "unsafe manifest filename")
 
     pairs: list[tuple[str, Path]] = []
     if isinstance(artifact_paths, Mapping):
@@ -134,6 +159,7 @@ def seal_replay_archive(
     seen_rel: set[str] = set()
     for role, path_obj in pairs:
         resolved = path_obj.resolve()
+        require(resolved == path_obj.absolute(), "linked replay artifact")
         if not resolved.is_file():
             raise FileNotFoundError(f"Artifact file missing when sealing replay archive: {resolved}")
         try:
@@ -142,14 +168,13 @@ def seal_replay_archive(
             raise ValueError(
                 f"Replay archive artifact {resolved} must reside inside archive root {archive_root}"
             ) from exc
-        require(rel not in seen_rel, f"Duplicate archive file entry: {rel}")
+        require(rel != manifest_filename and rel not in seen_rel, f"Duplicate archive file entry: {rel}")
         seen_rel.add(rel)
 
         # Guard: if any sealed JSON file declares engineering_release=True, refuse to seal!
         if resolved.suffix.lower() == ".json":
-            parsed = json.loads(resolved.read_text(encoding="utf-8"))
-            if isinstance(parsed, Mapping) and "engineering_release" in parsed:
-                enforce_non_release(parsed["engineering_release"], f"artifact:{rel}")
+            parsed = read_json(resolved)
+            enforce_research_tree(parsed, f"artifact:{rel}")
 
         entries.append(
             ReplayFileEntry(
@@ -161,6 +186,23 @@ def seal_replay_archive(
             )
         )
 
+    if (norm_contract is not None or factory_checks is not None or manufacturing_pack is not None or
+            set(REVIEW_FILES.values()).intersection(seen_rel) or any(k.startswith("manufacturing/") for k in seen_rel)):
+        require(set(REVIEW_FILES.values()) <= seen_rel, "missing V4 receipt files")
+        if norm_contract is None:
+            norm_contract = read_json(archive_root / REVIEW_FILES["norm_contract"])
+        if factory_checks is None:
+            factory_checks = read_json(archive_root / REVIEW_FILES["factory_checks"])
+        contract_for_bundle(bundle, norm_contract)
+        validate_factory_checks(factory_checks, norm_contract)
+        if manufacturing_pack is None:
+            if "manufacturing/" + MANIFEST in seen_rel:
+                folder = archive_root / "manufacturing"
+                meta, _ = inventory(folder)
+                manufacturing_pack = pack_summary(meta, folder / MANIFEST)
+            else:
+                manufacturing_pack = missing_pack()
+        check_pack_source(manufacturing_pack, bundle)
     manifest = ReplayArchiveManifest(
         design_id=bundle.design_id,
         structural_graph_sha256=bundle.structural_graph_sha256,
@@ -171,6 +213,9 @@ def seal_replay_archive(
         files=tuple(entries),
         key_metrics_snapshot=_build_metrics_snapshot(bundle),
         created_utc=created_utc,
+        norm_contract=norm_contract,
+        factory_checks=factory_checks,
+        manufacturing_pack=manufacturing_pack,
         schema=REPLAY_SCHEMA,
         mode=REPLAY_MODE,
         live_compute_claimed=False,
@@ -180,6 +225,9 @@ def seal_replay_archive(
     )
 
     manifest_path = archive_root / manifest_filename
+    require(manifest_path.resolve() == manifest_path, "linked replay manifest")
+    if norm_contract is not None:
+        _verify_v4(manifest.to_dict(), archive_root, check_receipt=False)
     manifest_path.write_text(
         json.dumps(manifest.to_dict(), indent=2, ensure_ascii=False, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -243,12 +291,103 @@ def _check_bundle_snapshot_consistency(
     return mismatches
 
 
+def _verify_v4(raw, root, *, check_receipt):
+    """Bind redundant receipts and the full manufacturing inventory to the outer seal."""
+    indexed = {entry["relative_path"]: entry["sha256"] for entry in raw["files"]}
+    if not (any(k in raw for k in (*REVIEW_FILES, "manufacturing_pack"))
+            or set(REVIEW_FILES.values()) & indexed.keys()
+            or (root / "manufacturing").exists()
+            or any((root / f).is_file() for f in REVIEW_FILES.values())):
+        if "design.json" in indexed and (root / "receipt.json").is_file():
+            receipt = read_json(root / "receipt.json")
+            require(not any(k in receipt for k in REVIEW_FILES), "V4 receipts omitted from replay_manifest.json")
+        return
+    contract = validate_contract(raw.get("norm_contract"))
+    validate_factory_checks(raw["factory_checks"], contract)
+    for key, rel in REVIEW_FILES.items():
+        require(rel in indexed, "unsealed receipt: " + rel)
+        require((root / rel).read_bytes() == canonical_bytes(raw[key]) + b"\n",
+                "receipt bytes differ from replay manifest: " + rel)
+    # Recompute only the pure-stdlib checks from the sealed response values.
+    # Never re-import a provider or start a solver while replaying an archive.
+    bundles = [e["relative_path"] for e in raw["files"] if e["role"] == "bundle_json"]
+    if "design.json" in indexed or "bundle.json" in indexed:
+        require(bundles == ["bundle.json"], "missing V4 bundle.json")
+    bundle = None
+    if bundles:
+        require(len(bundles) == 1, "duplicate bundle_json")
+        bundle = DeliveryInputBundle.from_dict(read_json(root / bundles[0]))
+        require(run_factory_checks(bundle, contract) == raw["factory_checks"],
+                "factory_checks.json does not match " + bundles[0])
+    pack = raw["manufacturing_pack"]
+    enforce_non_release(pack.get("engineering_release"), "manufacturing_pack")
+    sealed = {k.removeprefix("manufacturing/"): v for k, v in indexed.items() if k.startswith("manufacturing/")}
+    if pack["status"] == "INCLUDED":
+        folder = root / "manufacturing"
+        meta, hashes = inventory(folder)
+        expected = pack_summary(meta, folder / MANIFEST)
+        require(pack == expected, "manufacturing_pack differs from " + MANIFEST)
+        if bundle is not None:
+            check_pack_source(pack, bundle)
+        if "design.json" in indexed and "manifest_sha256" in meta:
+            cad = read_json(root / "design.json")["selected"]["cad_summary"]
+            require(meta["manifest_sha256"] == cad["manifest_sha256"],
+                    MANIFEST + " does not match the sealed design CAD manifest")
+        require(meta.get("file_sha256") == hashes, "incomplete manufacturing file_sha256")
+        for key, digest in {**hashes, MANIFEST: expected["manifest_file_sha256"]}.items():
+            require(sealed.get(key) == digest, "missing or altered sealed file: manufacturing/" + key)
+        require(set(sealed) == set(hashes) | {MANIFEST}, "inconsistent manufacturing inventory")
+    else:
+        require(pack["status"] == "NOT_PROVIDED" and not sealed and not (root / "manufacturing").exists(),
+                "unsealed manufacturing files or invalid status")
+    # A desktop receipt refers back to the completed manifest. It cannot be
+    # listed as a child without a hash cycle. Verify its own seal and anchors.
+    if check_receipt and "design.json" in indexed:
+        path = root / "receipt.json"
+        require(path.is_file() and path.resolve() == path, "missing receipt.json")
+        try:
+            receipt = read_json(path)
+        except (OSError, ValueError) as exc:
+            raise ValueError("corrupt receipt.json") from exc
+        require(isinstance(receipt, Mapping), "invalid receipt.json object")
+        enforce_research_tree(receipt, "receipt.json")
+        # A self-consistent hash on a rewritten receipt is insufficient.
+        # Reconstruct the successful verdict and paths from the verified archive.
+        roles = {entry["role"]: entry["relative_path"] for entry in raw["files"]}
+        require(len(roles) == len(indexed) and "bom_json" in roles, "invalid receipt.json file roles")
+        roles.update(manifest_json="replay_manifest.json", receipt_json="receipt.json")
+        proof = ReplayVerificationResult(
+            verified=True, manifest_path=roles["manifest_json"], design_id=raw["design_id"],
+            provenance_chain_valid=True, manifest_seal_valid=True, non_release_valid=True,
+            mode_disclosure_valid=True, files_checked=len(indexed), files_valid=len(indexed)).to_dict()
+        provenance = {k: raw[k] for k in ("structural_graph_sha256", "geometry_sha256", "physics_sha256",
+                                          "evidence_sha256", "engineering_release")}
+        require(verify_payload_seal(receipt, "receipt_sha256") and
+                path.read_bytes() == canonical_bytes(receipt) + b"\n" and
+                receipt.get("schema") == "M4-DELIVERY-1" and receipt.get("design_id") == raw["design_id"] and
+                receipt.get("engineering_release") is False and receipt.get("replay") == proof and
+                receipt.get("provenance") == provenance and receipt.get("paths") == roles and
+                receipt.get("uq_summary") == bundle.to_dict()["uq_100_summary"] and
+                receipt.get("bom_lines") == read_json(root / roles["bom_json"])["total_line_count"] and
+                receipt.get("manifest_sha256") == raw["manifest_sha256"] and
+                all(receipt.get(k) == raw[k] for k in (*REVIEW_FILES, "manufacturing_pack")),
+                "invalid or mismatched receipt.json")
+
+
 def verify_replay_archive(
     manifest_path: str | Path,
     *,
     expected_provenance: Mapping[str, str] | None = None,
+    expected_manifest_sha256: str | None = None,
 ) -> ReplayVerificationResult:
     """Strictly verify a sealed ``L4-REPLAY-1`` manifest and every archived file on disk."""
+    return _verify_archive(manifest_path, expected_provenance, expected_manifest_sha256, check_receipt=True)
+
+
+verify_replay_manifest = verify_replay_archive
+
+
+def _verify_archive(manifest_path, expected_provenance, expected_manifest_sha256=None, *, check_receipt):
     mpath = Path(manifest_path)
     errors: list[str] = []
     missing_files: list[str] = []
@@ -272,8 +411,8 @@ def verify_replay_archive(
         )
 
     try:
-        raw = json.loads(mpath.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        raw = read_json(mpath)
+    except (OSError, ValueError) as exc:
         return ReplayVerificationResult(
             verified=False,
             manifest_path=str(mpath),
@@ -376,7 +515,10 @@ def verify_replay_archive(
     try:
         validate_sha256(declared_seal, "manifest_sha256")
         recomputed_seal = seal_payload(raw, exclude_keys=("manifest_sha256",))
-        if declared_seal == recomputed_seal:
+        if expected_manifest_sha256 is not None and declared_seal != expected_manifest_sha256:
+            tampered_fields.append("manifest_sha256")
+            errors.append("Manifest differs from the trusted manifest_sha256")
+        elif declared_seal == recomputed_seal:
             manifest_seal_valid = True
         else:
             tampered_fields.append("manifest_sha256")
@@ -390,6 +532,7 @@ def verify_replay_archive(
     raw_files = raw.get("files")
     files_checked = 0
     files_valid = 0
+    seen = set()
 
     if not isinstance(raw_files, list) or len(raw_files) == 0:
         tampered_fields.append("files")
@@ -409,13 +552,18 @@ def verify_replay_archive(
                 tampered_fields.append(f"files[{idx}].engineering_release")
                 errors.append(f"File entry {rel!r} has engineering_release != False")
 
-            rel_path_obj = Path(rel)
-            if not rel or rel_path_obj.is_absolute() or ".." in rel_path_obj.parts:
+            try:
+                rel_path_obj = Path(safe_relative_path(rel))
+                key = rel_path_obj.as_posix().casefold()
+                require(key not in seen, "duplicate archive path")
+                seen.add(key)
+                target = (archive_root / rel_path_obj).resolve()
+                require(target == archive_root / rel_path_obj, "linked archive file")
+            except (OSError, RuntimeError, ValueError):
                 tampered_fields.append(f"files[{idx}].relative_path")
                 errors.append(f"Unsafe path in manifest: {rel!r}")
                 continue
 
-            target = (archive_root / rel_path_obj).resolve()
             try:
                 target.relative_to(archive_root)
             except ValueError:
@@ -428,8 +576,12 @@ def verify_replay_archive(
                 errors.append(f"Archived file missing: {rel}")
                 continue
 
-            actual_size = target.stat().st_size
-            actual_sha = sha256_file(target)
+            try:
+                actual_size = target.stat().st_size
+                actual_sha = sha256_file(target)
+            except OSError:
+                errors.append(f"Cannot read archived file: {rel}")
+                continue
             file_ok = True
             if expected_size != actual_size:
                 hash_mismatches.append(f"{rel} (size {actual_size} != {expected_size})")
@@ -443,26 +595,34 @@ def verify_replay_archive(
             # Deep check on JSON artifacts: non-release + provenance + metrics consistency
             if target.suffix.lower() == ".json":
                 try:
-                    parsed_art = json.loads(target.read_text(encoding="utf-8"))
-                except json.JSONDecodeError as exc:
+                    parsed_art = read_json(target)
+                except (OSError, ValueError) as exc:
                     tampered_fields.append(f"{rel}:json")
                     errors.append(f"Corrupted JSON artifact {rel}: {exc}")
                     file_ok = False
                     parsed_art = None
+                try:
+                    enforce_research_tree(parsed_art, rel)
+                except ValueError:
+                    non_release_valid = False
+                    tampered_fields.append(f"{rel}:engineering_release")
+                    errors.append(f"JSON artifact {rel} has engineering_release != False")
+                    file_ok = False
                 if isinstance(parsed_art, Mapping):
-                    if "engineering_release" in parsed_art and parsed_art["engineering_release"] is not False:
-                        non_release_valid = False
-                        tampered_fields.append(f"{rel}:engineering_release")
-                        errors.append(f"JSON artifact {rel} has engineering_release != False")
-                        file_ok = False
                     for pk in ("design_id", "structural_graph_sha256", "geometry_sha256", "physics_sha256", "evidence_sha256"):
+                        if pk == "design_id" and rel == "manufacturing/" + MANIFEST:
+                            # The sealed bundle separately records the CAD assembly identity.
+                            continue
                         if pk in parsed_art and str(parsed_art[pk]) != str(raw.get(pk, "")):
                             provenance_valid = False
                             tampered_fields.append(f"{rel}:{pk}")
                             errors.append(f"JSON artifact {rel} provenance mismatch on {pk}")
                             file_ok = False
                     if isinstance(snap, Mapping) and "physics_216_summary" in parsed_art:
-                        snap_diffs = _check_bundle_snapshot_consistency(parsed_art, snap)
+                        try:
+                            snap_diffs = _check_bundle_snapshot_consistency(parsed_art, snap)
+                        except (ValueError, TypeError, OverflowError):
+                            snap_diffs = ["key_metrics_snapshot"]
                         for diff_field in snap_diffs:
                             tampered_fields.append(diff_field)
                             errors.append(f"Metric mismatch between manifest and {rel}: {diff_field}")
@@ -470,6 +630,22 @@ def verify_replay_archive(
 
             if file_ok:
                 files_valid += 1
+
+        try:
+            enforce_research_tree(raw, "replay_manifest")
+        except ValueError:
+            non_release_valid = False
+            errors.append("Nested engineering_release must be false")
+        if not errors:
+            try:
+                _verify_v4(raw, archive_root, check_receipt=check_receipt)
+            except (KeyError, AttributeError, OSError, TypeError, ValueError, RuntimeError, ArithmeticError) as exc:
+                errors.append(f"V4 replay verification failed: {exc}")
+                tampered_fields.append("v4_receipts")
+                if "receipt.json" in str(exc):
+                    (hash_mismatches if (archive_root / "receipt.json").is_file() else missing_files).append("receipt.json")
+                    if "engineering_release" in str(exc):
+                        non_release_valid = False
 
     verified = bool(
         provenance_valid
@@ -510,12 +686,31 @@ def build_full_delivery_package(
     *,
     extra_evidence_files: Mapping[str, str | Path] | None = None,
     created_utc: str = DEFAULT_REPLAY_TIMESTAMP_UTC,
+    norm_contract: Mapping | None = None,
+    norm_request: Mapping | None = None,
+    manufacturing_dir: str | Path | None = None,
+    factory_inputs: Mapping | None = None,
 ) -> DeliveryPackageReceipt:
     """Orchestrate full L4 delivery generation (BOM, 2D SVG+DXF, Calc Book MD+DOCX, Replay Seal & Verify)."""
     enforce_non_release(bundle.engineering_release, "build_full_delivery_package")
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     stem = safe_file_stem(bundle.design_id)
+    # Legacy seven-file archives stay readable. Explicit V4 inputs opt the
+    # standalone L4 builder into the same sidecar inventory as export-delivery.
+    review = {}
+    sidecars = {}
+    if any(x is not None for x in (norm_contract, norm_request, manufacturing_dir, factory_inputs)):
+        from dataclasses import replace
+        if factory_inputs is not None:
+            bundle = replace(bundle, odd_summary=dict(bundle.odd_summary, factory_inputs=factory_inputs))
+        contract = contract_for_bundle(bundle, norm_contract, **(norm_request or {}))
+        checks = run_factory_checks(bundle, contract)
+        pack, pack_files = (collect_pack(manufacturing_dir, out_path) if manufacturing_dir is not None
+                            else (missing_pack(), {}))
+        check_pack_source(pack, bundle)
+        review = dict(norm_contract=contract, factory_checks=checks, manufacturing_pack=pack)
+        sidecars = {**write_review_files(out_path, contract, checks), **pack_files}
 
     # 1) Persist canonical input bundle snapshot
     bundle_path = out_path / f"{stem}_bundle.json"
@@ -527,7 +722,7 @@ def build_full_delivery_package(
     # 2) Generate BOM CSV+JSON, 2D SVG+DXF, and Calculation Book MD+DOCX
     bom_summary = generate_bom_and_cost(bundle, out_path)
     drawing_2d = generate_2d_general_arrangement(bundle, out_path)
-    calc_book = generate_calculation_book(bundle, bom_summary, out_path)
+    calc_book = generate_calculation_book(bundle, bom_summary, out_path, **review)
 
     # 3) Seal and immediately verify replay archive
     archive_files: dict[str, Path] = {
@@ -538,9 +733,11 @@ def build_full_delivery_package(
         "drawing_dxf": Path(drawing_2d.dxf_path),
         "calc_book_md": Path(calc_book.markdown_path),
         "calc_book_docx": Path(calc_book.docx_path),
+        **sidecars,
     }
     if extra_evidence_files:
         for role, p in extra_evidence_files.items():
+            require(str(role) not in archive_files, "duplicate evidence role")
             archive_files[str(role)] = Path(p)
 
     replay_manifest, manifest_path = seal_replay_archive(
@@ -549,6 +746,7 @@ def build_full_delivery_package(
         out_path,
         manifest_filename=f"{stem}_replay_manifest.json",
         created_utc=created_utc,
+        **review,
     )
     replay_verification = verify_replay_archive(
         manifest_path,

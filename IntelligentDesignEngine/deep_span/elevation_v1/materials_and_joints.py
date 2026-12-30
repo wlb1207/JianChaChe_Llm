@@ -28,6 +28,9 @@ class MaterialRegistry(dict):
             self[name]=Material('aluminum' if '-' in name else 'steel',r['elasticModulusMpa'],
                 r['poissonRatio'],r['densityKgPerM3']*1e-12,fy,allow,r['unitPriceRmbPerTonne']/1000,haz)
         self['Q690D']=Material('steel',206000,.30,7.85e-9,690,450,10.8,1)
+        # Density-only purchased stop. Never a structural beam or selectable zone.
+        from ..mfg.safety_modules import RUBBER_DENSITY_KG_M3
+        self['EPDM']=Material('nonstructural',0,0,RUBBER_DENSITY_KG_M3*1.e-12,0,0,0,1)
         self['G10']=Material('isolator',20000,.20,1.85e-9,200,80,45,1)
 
     def register_custom_material(self,name,**kw):

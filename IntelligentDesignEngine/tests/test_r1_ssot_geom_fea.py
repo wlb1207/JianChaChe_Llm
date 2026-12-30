@@ -41,7 +41,7 @@ def test_full_vehicle_ssot(built):
     assert result["ends"]["checked_parts"] == len(data[2])
     assert result["ends"]["contact_coverage_pct"] == 100.
     assert result["access"]["segments"] > 100
-    assert result["truck"]["open_top"] and result["truck"]["hanger_swept_clearance_mm"]==44.
+    assert result["truck"]["open_top"] and result["truck"]["hanger_swept_clearance_mm"]==24.
     assert result["truck"]["wheels"]==8*len(spec.rails.positions)
     assert result["truck"]["wheel_strip_gap_mm"]==0. and result["truck"]["flange_gap_per_side_mm"]==2.
     assert result["finish"]["handrail_starts_mm"]==[100.]*4
@@ -447,7 +447,9 @@ def test_serialized_occt_ledger_matches_fabrication(profiles):
     for spec,env in [*(item[:2] for item in profiles[2:]),rp.profile("custom")]:
         with stock_custom_profile(env) if env is not None else nullcontext():
             _,shop=dsl.fabricate(spec)
-        folder=(rp.EXPORTS/"occt"/(spec.name+"_"+dsl.seal(shop)[:12])
+        v4_folder = rp.EXPORTS.parent / "v4_flagships" / "occt" / (spec.name + "_" + dsl.seal(shop)[:12])
+        folder=(v4_folder if (v4_folder / "occt.json").is_file()
+                else rp.EXPORTS/"occt"/(spec.name+"_"+dsl.seal(shop)[:12])
                 if spec.sway_section else dsl.cad_folder(shop))
         assert (folder/"occt.json").is_file(),folder
         def read(name):

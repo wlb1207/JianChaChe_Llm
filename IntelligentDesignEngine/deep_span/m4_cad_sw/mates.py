@@ -6,10 +6,40 @@ import math
 
 from .features import checked, get, ref
 from .hierarchy import require
+from .manufacturing import catalogue
 
 COINCIDENT, CONCENTRIC, DISTANCE, LOCK = 0, 1, 5, 16
 LABEL = {COINCIDENT:"Coincident", CONCENTRIC:"Concentric", DISTANCE:"Distance", LOCK:"Lock"}
 FULLY_CONSTRAINED = 3
+
+def safety_links(records, adj):
+    """Replace incidental proximity by directed physical connections in place."""
+    ids = {p["part_id"]:i for i,p in enumerate(records)}
+    children = {i for i,p in enumerate(records) if p["kind"] in catalogue.BY_KIND}
+    for i,edges in enumerate(adj):
+        adj[i] = [] if i in children else [(k,d) for k,d in edges if k not in children]
+    for i in sorted(children):
+        row = records[i]
+        parent = ids.get(row["mate_parent_id"])
+        datum = parent is None and row["kind"]=="rail_end_seat"
+        if datum:
+            parent = ids.get(row["vehicle_datum_id"])
+        require(parent is not None and records[parent]["kind"] in catalogue.SAFETY_PARENT[row["kind"]],
+                "invalid safety mate parent "+row["part_id"])
+        base = records[parent]
+        gap = math.sqrt(sum(max(0.,a-d,c-b)**2 for a,b,c,d in zip(
+            *row["world_bounds_mm"], *base["world_bounds_mm"])))
+        if datum:
+            # This constraint defines the surveyed operating position only.
+            # The seat bears on the excluded rail in the bridge scene.
+            require(abs(base["world_origin_mm"][0]-row["world_origin_mm"][0])<100.,
+                    "rail end datum on wrong track")
+        else:
+            require(gap<=1.e-5,"separated mounting faces "+row["part_id"])
+        row["mate_parent_id"] = base["part_id"]
+        row["mate_note"] = ("fixed rail end station in registered track frame" if datum
+                            else "safety equipment mounting interface")
+        adj[parent].append((i,gap))
 
 
 def add(doc, kind, first, second, *, interface, distance_mm=0., flip=False, lock_rotation=False):

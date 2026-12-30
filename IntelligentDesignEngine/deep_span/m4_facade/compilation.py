@@ -153,6 +153,14 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
     h = dsl.h
     floor_y = -section.walkway_to_soffit_mm
 
+    def bind_stock(fn, **bindings):
+        # The stock FunctionType binder carries positional defaults only.
+        # Retain Track 2's optional keyword-only parameters on the private copy.
+        local = h.bind(fn, **bindings)
+        if fn.__kwdefaults__:
+            local.__kwdefaults__ = dict(fn.__kwdefaults__)
+        return local
+
     # Use the measured rail grid for partitioning as well as for the final supports.
     def grid(start, end, count):
         positions = spec.rails.positions
@@ -171,7 +179,7 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
     layout_bindings = {"np": SimpleNamespace(linspace=grid, diff=np.diff), "FLOOR": floor_y}
     if elbow_pitch_mm is not None:
         layout_bindings["stair_to_flange"] = elbow_bay
-    local_layout = h.bind(h.layout, **layout_bindings)
+    local_layout = bind_stock(h.layout, **layout_bindings)
     headroom = SimpleNamespace(layout=local_layout, FLOOR=floor_y,
                                ae=SimpleNamespace(inferred_section=lambda _: section, underside=h.ae.underside))
     surveyed_layout = h.bind(dsl.layout, h=headroom)
@@ -183,10 +191,12 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
 
     shop_bindings = SimpleNamespace(**vars(h))
     shop_bindings.generate = h.bind(h.generate, tray=h.bind(h.tray, FLOOR=floor_y))
-    fabricate_stock = h.bind(dsl.fabricate, layout=layout, h=shop_bindings)
+    fabricate_stock = bind_stock(dsl.fabricate, layout=layout, h=shop_bindings)
+    datum = {k: v for k, v in (("floor_mm", floor_y), ("walkway_to_soffit_mm", -floor_y))
+             if k in (fabricate_stock.__kwdefaults__ or {})}
 
     def fabricate(graph):
-        measured, shop = fabricate_stock(graph)
+        measured, shop = fabricate_stock(graph, **datum)
         # R1 ends are cut to both chord faces. The former lap plate would
         # duplicate a direct joint and is explicitly obsolete in the R1 audit.
         plates = [] if measured.get("ssot") else _k_toe_gussets(graph, measured, shop["parts"])

@@ -1,0 +1,164 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 4,
+  "pack_id": "V4_JTG_D81_2017_JTT_646",
+  "primary_code": "JTG D81—2017 / JT/T 646.1—2025 / JT/T 646.4—2025",
+  "title": "公路交通安全设施设计规范 & 公路声屏障系列标准",
+  "status": "CURRENT",
+  "published_date": "2017-11-17 / 2025-08-29",
+  "effective_date": "2018-01-01 / 2025-12-01",
+  "superseded_by": null,
+  "supersedes_note": "JT/T 646.1—2025（总体技术要求）与 JT/T 646.2—2025、JT/T 646.4—2025（全封闭声屏障）已于2025-12-01实施并替代2016版；JT/T 646.3—2017 仍现行",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=JT/T%20646",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "parapet_min_height_mm": 810,
+    "parapet_typical_ss_height_mm": 1100,
+    "parapet_base_width_typical_mm": 500,
+    "parapet_top_width_typical_mm": 220,
+    "sound_barrier_ref_bom_exclude": true
+  },
+  "code": "JTG D81—2017 / JT/T 646.1—2025 / JT/T 646.2—2025 / JT/T 646.4—2025",
+  "title_en": "Design specifications for highway safety facilities and highway noise barriers",
+  "standards": [
+    {
+      "code": "JTG D81—2017",
+      "title": "公路交通安全设施设计规范",
+      "effective_date": "2018-01-01",
+      "catalog_url": "https://jtst.mot.gov.cn/hb/search/stdHBDetailed?id=17055bc55d2cf9e4f9a232fb075bacfc"
+    },
+    {
+      "code": "JT/T 646.1—2025",
+      "title": "公路声屏障 第1部分：总体技术要求",
+      "effective_date": "2025-12-01",
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=3E9724FEC77992D9E06397BE0A0A2E6B"
+    },
+    {
+      "code": "JT/T 646.2—2025",
+      "title": "公路声屏障 第2部分：材料技术要求及检测方法",
+      "effective_date": "2025-12-01",
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=3E9724FEC77A92D9E06397BE0A0A2E6B"
+    },
+    {
+      "code": "JT/T 646.4—2025",
+      "title": "公路声屏障 第4部分：全封闭声屏障技术要求",
+      "effective_date": "2025-12-01",
+      "catalog_url": "https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=3E9724FEC77B92D9E06397BE0A0A2E6B"
+    }
+  ],
+  "revision_notice": "JT/T 646.1、.2、.4 新版自 2025-12-01 实施，.2 为材料与检测，直立断面按项目实测。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "role": "Ref_Only",
+  "bom": "Exclude",
+  "rules": [
+    {
+      "id": "V4-PARAPET",
+      "standard_code": "JTG D81—2017",
+      "clause": "目录主题 · 防撞护栏参考断面",
+      "topic": "桥面防撞护栏参考几何",
+      "keywords": [
+        "防撞护栏",
+        "桥面",
+        "护栏",
+        "SS级",
+        "混凝土",
+        "参考断面",
+        "防撞墙"
+      ],
+      "summary": "按项目代表断面预留桥侧空间，基座和顶面宽度取实桥图复核。仅作碰撞及净空参考。",
+      "key_limits": [
+        "参考高度下界 810 mm，SS 典型高度 1100 mm",
+        "典型底宽 500 mm，顶宽 220 mm",
+        "Ref_Only / BOM=Exclude"
+      ],
+      "numeric_limits": {
+        "parapet_min_height_mm": 810,
+        "parapet_typical_ss_height_mm": 1100,
+        "parapet_base_width_typical_mm": 500,
+        "parapet_top_width_typical_mm": 220
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "role": "Ref_Only",
+      "bom": "Exclude"
+    },
+    {
+      "id": "V4-BARRIER-UPRIGHT",
+      "standard_code": "JT/T 646.1—2025",
+      "clause": "目录主题 · 声屏障总体要求",
+      "topic": "直立声屏障参考断面",
+      "keywords": [
+        "声屏障",
+        "直立式",
+        "立柱",
+        "屏体",
+        "基座",
+        "桥面",
+        "净空"
+      ],
+      "summary": "参照实测基座偏距、立柱高度及屏体厚度形成直立断面。缺尺寸时保留待测项。",
+      "key_limits": [
+        "Ref_Only / BOM=Exclude",
+        "不得用防撞墙高度代替屏体高度"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "sound_barrier_ref_bom_exclude": true
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "role": "Ref_Only",
+      "bom": "Exclude"
+    },
+    {
+      "id": "V4-BARRIER-PANEL",
+      "standard_code": "JT/T 646.2—2025",
+      "clause": "目录主题 · 声屏障材料与检测",
+      "topic": "声屏障板及材料接口",
+      "keywords": [
+        "声屏障",
+        "材料",
+        "检测",
+        "屏板",
+        "厚度"
+      ],
+      "summary": "材料与检测资料用于确认屏体外廓和安装接口，板厚及偏距取项目资料。",
+      "key_limits": [
+        "Ref_Only / BOM=Exclude"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "sound_barrier_ref_bom_exclude": true
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "role": "Ref_Only",
+      "bom": "Exclude"
+    },
+    {
+      "id": "V4-BARRIER-CLOSED",
+      "standard_code": "JT/T 646.4—2025",
+      "clause": "目录主题 · 全封闭声屏障",
+      "topic": "全封闭声屏障参考断面",
+      "keywords": [
+        "全封闭声屏障",
+        "顶棚",
+        "拱顶",
+        "横梁",
+        "净空",
+        "立柱"
+      ],
+      "summary": "按实桥立柱、顶棚下缘和横梁标高构造封闭包络，核查检查车进出与极限位置。",
+      "key_limits": [
+        "Ref_Only / BOM=Exclude",
+        "净宽、净高与拱顶标高须实测"
+      ],
+      "numeric_limits": {},
+      "requirements": {
+        "sound_barrier_ref_bom_exclude": true
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+      "role": "Ref_Only",
+      "bom": "Exclude"
+    }
+  ]
+}

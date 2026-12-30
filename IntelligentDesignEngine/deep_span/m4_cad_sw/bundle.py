@@ -60,7 +60,25 @@ class Bundle:
         require(Path(m.step_export_file).parent == folder, "foreign manifest")
         self.package = pack = read(folder/"package.json")
         self.reference = r = manifest("reference.json") if "reference" in pack else None
-        require(build_package(m, r) == pack, "package structure or signatures changed")
+        expected_pack = build_package(m, r)
+        if expected_pack != pack and all("safety_pairs" not in n for n in pack.get("tree", ())):
+            from .schema import canonical_sha256
+            stripped = {k: v for k, v in expected_pack.items() if k != "sha256"}
+            def _strip(nodes):
+                out = []
+                for n in nodes:
+                    require(not n.get("safety_pairs"), "non-empty safety_pairs in legacy package")
+                    out.append({k: v for k, v in n.items() if k != "safety_pairs"})
+                return out
+            stripped["tree"] = _strip(stripped["tree"])
+            if "reference_tree" in stripped:
+                stripped["reference_tree"] = _strip(stripped["reference_tree"])
+            if "scene" in stripped:
+                require(not stripped["scene"].get("safety_pairs"), "non-empty scene safety_pairs")
+                stripped["scene"] = {k: v for k, v in stripped["scene"].items() if k != "safety_pairs"}
+            stripped["sha256"] = canonical_sha256(stripped)
+            expected_pack = stripped
+        require(expected_pack == pack, "package structure or signatures changed")
         self.instances, self.parts, self.paths = {}, {}, {}
         self.nodes = list(pack["tree"])
         if r:
@@ -105,6 +123,10 @@ class Bundle:
 
     def part_keys(self, nodes):
         return {self.instances[i].part_key for node in nodes for i in node["parts"]}
+
+    def export_manufacturing_pack(self, output_dir=None):
+        from .mfg_pack import export_manufacturing_pack
+        return export_manufacturing_pack(self.model,output_dir or self.folder)
 
 
 if __name__ == "__main__":

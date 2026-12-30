@@ -5,8 +5,8 @@
 """Independent OCCT fusion audit for the load-bearing and full assemblies.
 
 Every reported intersection comes from the stock OCCT Boolean operation on
-the actual STEP solids.  The five movable hatch-gate kinds are excluded from
-Layer A and remain in Layer B, where their separate solids are reported.
+the actual STEP solids. The moving frame, stationary rail end assemblies
+and complete mechanical inventory have separate physical boundaries.
 """
 from pathlib import Path
 from collections import Counter
@@ -20,7 +20,9 @@ from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
 from OCP.TopTools import TopTools_ListOfShape
 
 GATE_KINDS=frozenset(("gate pin","spring hinge","hinge leaf",
-                      "hatch safety bar","gate latch"))
+                      "hatch safety bar","gate latch","gate hinge stile",
+                      "gate latch stile","gate toe"))
+STOP_KINDS=frozenset(("rail_end_seat","rail_end_buffer_bracket","rail_end_rubber_buffer"))
 
 
 def _fuse_once(shapes):
@@ -149,16 +151,40 @@ def audit(cad):
     index=json.loads((cad/"index.json").read_bytes())
     rows=index["rows"]
     sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    proof=json.loads((cad/"occt.json").read_bytes())
+    if proof["step_sha256"]!=sha:
+        raise ValueError("STEP/clearance proof mismatch")
     solids=cq.importers.importStep(str(path)).solids().vals()
     if sha!=index["step"] or len(solids)!=len(rows):
         raise ValueError("STEP/index mismatch")
     vehicle=lambda r: r.get("group","")[:2] not in ("10","11")
+    contacts=json.loads((cad/"contacts.json").read_bytes()) if (cad/"contacts.json").exists() else {}
+    fixed=[r for r in rows if vehicle(r) and r.get("rail_fixed")]
+    if {r["id"] for r in fixed}!={r["id"] for r in rows if r["kind"] in STOP_KINDS}:
+        raise ValueError("unclassified rail stop")
+    stops={}
+    if fixed:
+        # A stationary stop is connected via the rail. Verify each complete
+        # unit separately, and retain it in the full overlap audit.
+        paths={seat:rail for seat,rail,strip,wheel in contacts["rail_contact_paths"]}
+        seats=[r for r in fixed if r["kind"]=="rail_end_seat"]
+        if len(fixed)!=3*len(seats) or paths!={r["id"]:r["mate_parent_id"] for r in seats}:
+            raise ValueError("missing rail stop path")
+        for seat in seats:
+            bracket,=[r for r in fixed if r["mate_parent_id"]==seat["id"]]
+            block,=[r for r in fixed if r["mate_parent_id"]==bracket["id"]]
+            if {seat["kind"],bracket["kind"],block["kind"]}!=STOP_KINDS:
+                raise ValueError("invalid rail stop chain")
+            ids={seat["id"],bracket["id"],block["id"]}
+            result=_fuse_report(_layer(rows,solids,lambda r:r["id"] in ids),"fixed_"+seat["id"])
+            if not result["one_solid"]:
+                raise ValueError("disconnected or interfering rail stop "+seat["id"])
+            stops[seat["id"]]=result
     layer_a=_fuse_report(_layer(rows,solids,
-                       lambda r: vehicle(r) and r.get("kind") not in GATE_KINDS),
+                       lambda r: vehicle(r) and not r.get("rail_fixed") and r.get("kind") not in GATE_KINDS),
                        "A_load_bearing_vehicle_structure")
     layer_b=_fuse_report(_layer(rows,solids,vehicle),
                          "B_full_vehicle_mechanical_assembly")
-    contacts=json.loads((cad/"contacts.json").read_bytes()) if (cad/"contacts.json").exists() else {}
     non_weld=[r for r in rows if vehicle(r) and r.get("joint")!="weld"]
     breakdown=Counter((r.get("kind"),r.get("joint")) for r in non_weld)
     gate_parts=[]
@@ -169,19 +195,21 @@ def audit(cad):
     diagnosis=dict(contact_graph_components=len(contacts.get("sizes",[])),
         contact_graph_sizes=contacts.get("sizes",[]),
         movable_gate_kinds=sorted(GATE_KINDS),movable_gate_parts=gate_parts,
-        layer_a_exclusion_count=len(gate_parts),
+        stationary_parts=[r["id"] for r in fixed],layer_a_exclusion_count=len(gate_parts)+len(fixed),
         non_welded_breakdown={f"{k[0]}|{k[1]}":v for k,v in breakdown.items()},
         solid_attribution={"layer_a":layer_a.get("solid_attribution",[]),
                            "layer_b":layer_b.get("solid_attribution",[])})
     return dict(engineering_release=False,source=sha,
-        criterion="Layer A excludes only the five movable hatch-gate kinds and must be one valid solid with zero unclassified overlap. Layer B includes all vehicle parts and reports exact solid attribution.",
+        criterion="Layer A checks the moving frame without the entrance gates. Each fixed rail stop must be a single valid solid. Layer B includes the complete inventory.",
+        stationary_rail_stops=stops,
         gate_kinds=sorted(GATE_KINDS),layer_a=layer_a,layer_b=layer_b,
         welded_primary=layer_a,welded_primary_solids=layer_a.get("output_solids"),
         welded_primary_valid=layer_a.get("valid"),
         welded_primary_relative_volume_error=layer_a.get("relative_volume_error"),
         welded_primary_internal_mm3=layer_a.get("internal_mm3"),
         full_vehicle=layer_b,full_vehicle_solids=layer_b.get("output_solids"),
-        full_vehicle_internal_mm3=layer_b.get("internal_mm3"),bridge_mm3=0.0,
+        full_vehicle_internal_mm3=layer_b.get("internal_mm3"),bridge_mm3=proof["bridge_mm3"],
+        reference_reference_mm3=proof.get("reference_reference_mm3"),
         contact_graph_components=len(contacts.get("sizes",[])),
         components=len(contacts.get("sizes",[])) or 1,diagnosis=diagnosis,
         worker=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())

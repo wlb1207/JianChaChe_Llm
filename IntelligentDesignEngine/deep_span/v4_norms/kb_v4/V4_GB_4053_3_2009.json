@@ -1,0 +1,84 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 2,
+  "pack_id": "V4_GB_4053_3_2009",
+  "primary_code": "GB 4053.3—2009",
+  "title": "固定式钢梯及平台安全要求 第3部分：工业防护栏杆及钢平台",
+  "status": "TRANSITION_SUPERSEDED_2027_01_01",
+  "published_date": "2009-03-31",
+  "effective_date": "2009-12-01",
+  "superseded_by": "GB 4053.3—2025（2025-12-31发布，2027-01-01实施，更名为《固定式金属梯及平台安全要求 第3部分：工业防护栏杆及平台》）",
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%204053.3",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "guard_height_general_mm": 1050,
+    "guard_height_elevated_mm": 1200,
+    "kickplate_height_min_mm": 100,
+    "platform_headroom_min_mm": 2000,
+    "guard_horizontal_load_n_per_m": 1000
+  },
+  "code": "GB 4053.3—2009",
+  "title_en": "Safety requirements for fixed steel ladders and platform - Part 3: Industrial guardrails and steel platform",
+  "standards": [
+    {
+      "code": "GB 4053.3—2009",
+      "title": "固定式钢梯及平台安全要求 第3部分：工业防护栏杆及钢平台",
+      "effective_date": "2009-12-01",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=7246DDDD86CB3106DD016A28B5FE4CFB"
+    }
+  ],
+  "revision_notice": "GB 4053.3—2025 于 2027-01-01 实施，届时复核平台与栏杆适用范围。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=B2347CB475C3122D963C78375B49C915",
+  "rules": [
+    {
+      "id": "V4-GUARD",
+      "standard_code": "GB 4053.3—2009",
+      "clause": "目录主题 · 工业防护栏杆",
+      "topic": "固定平台防护栏杆高度及水平荷载",
+      "keywords": [
+        "钢平台",
+        "防护栏杆",
+        "栏杆高度",
+        "护栏",
+        "水平荷载"
+      ],
+      "summary": "一般与高处平台分别选用参考高度。车上栏杆还须核对专用检查车标准。",
+      "key_limits": [
+        "一般栏杆 1050 mm，高处栏杆 1200 mm",
+        "项目水平线荷载 1000 N/m"
+      ],
+      "numeric_limits": {
+        "guard_height_general_mm": 1050,
+        "guard_height_elevated_mm": 1200,
+        "guard_horizontal_load_n_per_m": 1000
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    },
+    {
+      "id": "V4-PLATFORM",
+      "standard_code": "GB 4053.3—2009",
+      "clause": "目录主题 · 钢平台防护与通行",
+      "topic": "固定钢平台踢脚板与头部净空",
+      "keywords": [
+        "平台净高",
+        "踢脚板",
+        "挡脚板",
+        "钢平台",
+        "通行"
+      ],
+      "summary": "钢平台独立核对通行净高。区分固定平台与悬挂式检查车的桁架净高。",
+      "key_limits": [
+        "平台踢脚板 ≥ 100 mm",
+        "固定平台净高 ≥ 2000 mm"
+      ],
+      "numeric_limits": {
+        "kickplate_height_min_mm": 100,
+        "platform_headroom_min_mm": 2000
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}

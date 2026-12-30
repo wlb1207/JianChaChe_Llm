@@ -8,7 +8,7 @@ enforces ``engineering_release = False`` and vendor neutrality.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, field, fields, is_dataclass
 import hashlib
 import json
 import math
@@ -89,6 +89,27 @@ def enforce_non_release(value: bool, context: str = "l4_delivery") -> None:
             f"Permanent safety invariant violated in {context}: "
             f"engineering_release must be False, got {value!r}."
         )
+
+
+def enforce_research_tree(value: Any, context: str) -> None:
+    """Also enforce the non-release contract inside nested receipts and lists."""
+    if isinstance(value, Mapping):
+        if "engineering_release" in value:
+            enforce_non_release(value["engineering_release"], context)
+        for child in value.values():
+            enforce_research_tree(child, context)
+    elif isinstance(value, (tuple, list)):
+        for child in value:
+            enforce_research_tree(child, context)
+
+
+def safe_relative_path(value: str) -> str:
+    """A portable POSIX archive name, without alternate streams or Windows drive aliases."""
+    rel = require_non_empty_str(value, "relative_path").replace("\\", "/")
+    require(":" not in rel and "\0" not in rel and
+            all(part not in ("", ".", "..") and part == part.rstrip(" .") for part in rel.split("/")),
+            f"Unsafe relative_path: {rel!r}")
+    return rel
 
 
 def is_finite_number(val: Any) -> bool:
@@ -190,7 +211,8 @@ def to_plain(obj: Any) -> Any:
     if isinstance(obj, Path):
         return obj.as_posix()
     if is_dataclass(obj) and not isinstance(obj, type):
-        return {f.name: to_plain(getattr(obj, f.name)) for f in fields(obj)}
+        return {f.name: to_plain(getattr(obj, f.name)) for f in fields(obj)
+                if not f.metadata.get("omit_none") or getattr(obj, f.name) is not None}
     if isinstance(obj, Mapping):
         return {str(k): to_plain(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
     if isinstance(obj, (tuple, list)):
@@ -1232,8 +1254,7 @@ class ReplayFileEntry:
 
     def __post_init__(self) -> None:
         enforce_non_release(self.engineering_release, "ReplayFileEntry")
-        rel = require_non_empty_str(self.relative_path, "relative_path").replace("\\", "/")
-        require(not rel.startswith("/") and ".." not in Path(rel).parts, f"Unsafe relative_path: {rel!r}")
+        rel = safe_relative_path(self.relative_path)
         object.__setattr__(self, "relative_path", rel)
         object.__setattr__(self, "role", require_non_empty_str(self.role, "role"))
         require(isinstance(self.size_bytes, int) and self.size_bytes >= 0, "size_bytes must be non-negative int")
@@ -1263,6 +1284,9 @@ class ReplayArchiveManifest:
     manifest_sha256: str = ""
     vendor_neutral: bool = True
     engineering_release: bool = False
+    norm_contract: Mapping[str, Any] | None = field(default=None, metadata={"omit_none": True})
+    factory_checks: Mapping[str, Any] | None = field(default=None, metadata={"omit_none": True})
+    manufacturing_pack: Mapping[str, Any] | None = field(default=None, metadata={"omit_none": True})
 
     def __post_init__(self) -> None:
         enforce_non_release(self.engineering_release, "ReplayArchiveManifest")
@@ -1284,12 +1308,19 @@ class ReplayArchiveManifest:
 
         file_entries = tuple(sorted(self.files, key=lambda f: f.relative_path))
         require(len(file_entries) >= 1, "ReplayArchiveManifest must contain at least one file")
-        seen_paths = {f.relative_path for f in file_entries}
+        seen_paths = {f.relative_path.casefold() for f in file_entries}
         require(len(seen_paths) == len(file_entries), "Duplicate relative_path in ReplayArchiveManifest")
         object.__setattr__(self, "files", file_entries)
         object.__setattr__(self, "key_metrics_snapshot", freeze_value(dict(self.key_metrics_snapshot)))
         object.__setattr__(self, "created_utc", require_non_empty_str(self.created_utc, "created_utc"))
         object.__setattr__(self, "replay_disclosure", require_non_empty_str(self.replay_disclosure, "replay_disclosure"))
+        for key in ("norm_contract", "factory_checks", "manufacturing_pack"):
+            payload = getattr(self, key)
+            if payload is not None:
+                enforce_non_release(payload.get("engineering_release"), key)
+                enforce_research_tree(payload, key)
+                require(not find_vendor_markers(canonical_json(payload)), "non-neutral " + key)
+                object.__setattr__(self, key, freeze_value(payload))
 
         if not self.manifest_sha256:
             object.__setattr__(

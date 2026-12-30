@@ -498,7 +498,7 @@ def test_flagship_uses_r2_recipe_and_real_cut_fields(frame, jobs):
         assert joint.fabrication_sha256 in job.deck
         assert not job.source["native_rst_verified"] and job.field_table is None
         check = job.source["cad_readback"]
-        assert check["stage"] in ("R2-R2", "R2-R3") and len(check["files_sha256"]) == 5
+        assert check["stage"] in ("R2-R2", "R2-R3", "V4-PROD") and len(check["files_sha256"]) == 5
         assert len(check["part_ids"]) == {ROOT: 3, STAY: 6, SPLICE: 12}[joint.joint_kind]
         assert check["measured_planes"] == (10 if joint.joint_kind == STAY else 4)
         assert check["max_plane_offset_mm"] < 1e-5 and check["max_extent_error_mm"] < 1e-5
@@ -1593,7 +1593,7 @@ def test_cad_endpoint_and_stack_mismatch_detection(frame, jobs):
     from IntelligentDesignEngine.deep_span.m4_submodel import global_frames as gf, r2_readback
 
     joint = jobs[SPLICE].joint
-    path = gf.R2 / f"{joint.design_id}_mates_gaps.json"
+    path = gf.active_docs(joint.design_id) / f"{joint.design_id}_mates_gaps.json"
     mates = json.loads(path.read_bytes())
     seat = next(s for s in mates["splices"]["scene"] if s["x_mm"] == joint.joint_origin_global_mm[0])
     seat["sides"][0]["seats"].pop(joint.bolt_parts[0])

@@ -15,14 +15,16 @@ from .schema import DEFAULT_WORKSPACE_ROOT, MATERIALS, canonical_sha256, require
 
 
 def _plate_pair_points(y, z):
-    return [(y+i, z+j) for i in (-28., 28.) for j in (-68., 68.)]
+    return [(y+i, z+j) for i in (-36., 36.) for j in (-68., 68.)]
 
 
 def _flange(shop, x, y, z, height, sign, material):
     """M20 end-plate stock dimensions and hole pattern from mfg_assembly.splice."""
-    p = shop.plate(8, "bolted splice flange", x-9+sign*9, y-height/2, z-91,
-                   18, height, 182, joint="M20", mat=material)
+    p = shop.plate(8, "bolted splice flange", x-9+sign*9, y-height/2, z-102,
+                   18, height, 204, joint="M20", mat=material)
     p["bores"] = [(x-20, a, b, 40, 11) for a, b in _plate_pair_points(y, z)]
+    from ..mfg.norm_gates import flange_gate
+    flange_gate(p)
     return p
 
 
@@ -126,6 +128,7 @@ def vehicle_manifest(spec, envelope=None, bolted=False, run_id=""):
     details = {"kind": "Level3Graph", "stock": dsl.stock_record(spec),
                "graph_nodes": len(graph["nodes"]), "graph_beams": len(graph["beams"]),
                "stock_net_kg": float(sum(p["total_mass_kg"] for p in stock)),
+               "safety_weight": graph["safety_weight"],
                "stock_cut_list_sha256": canonical_sha256(_canonical_cut_list(rows)),
                "physics": "M2 mechanics.prepare R1, net of intersecting drills",
                "span_mm": spec.bridge.span, "engineering_release": False}
@@ -147,23 +150,37 @@ def vehicle_manifest(spec, envelope=None, bolted=False, run_id=""):
         details["modules_mm"] = [[float(a), float(b), bool(steps)]
                                   for a, _, b, _, steps in dsl.h.modules(layout)]
         details["parts_sha256"] = dsl.seal(shop)
-    return compile_level3_graph_to_sw_ir(spec, layout=layout, parts=rows, physics_sha256=physics,
-                                         run_id=run_id, source_details=details)
+    model=compile_level3_graph_to_sw_ir(spec, layout=layout, parts=shop["parts"], physics_sha256=physics,
+                                        run_id=run_id, source_details=details)
+    if abs(model.expected_mass_kg-graph["kg"])>1.e-6:
+        raise PreflightError("vehicle mass differs from FEA")
+    measured=model.preflight_summary["safety_modules_summary"]
+    for key,datum in graph["safety_modules_summary"].items():
+        if measured[key]["count"]!=datum["count"] or abs(measured[key]["mass_kg"]-datum["mass_kg"])>1.e-6:
+            raise PreflightError("safety module mass differs from FEA "+key)
+    return model
+
+
+def export_manufacturing_pack(spec, output_dir, envelope=None):
+    """Offline route. Retains the R2 native STEP provenance gate for live work."""
+    from .mfg_pack import export_manufacturing_pack as export
+    from .schema import SwAssemblyManifest
+    model = spec if isinstance(spec,SwAssemblyManifest) else vehicle_manifest(spec,envelope)
+    return export(model,output_dir)
 
 
 def reference_manifest(vehicle, rows):
     """Keep rail/bridge inventory outside the mass model and outside the vehicle BOM."""
     from .hierarchy import REF
+    from ..mfg.bridge_reference import check_reference_section
     refs = [p for p in rows if p["group"].startswith(("10_", "11_"))]
-    if not refs or any(tuple(p["shape"][2]) != (0, 0, 40 if p["kind"]=="duct hanger" else 3700)
-                       for p in refs if p["group"].startswith("11_")):
-        raise PreflightError("Expected the R1 3.7 m reference section")
+    section = check_reference_section(refs)
     tags = dict(framing_mode="reference", web_topology={}, portal_stays="none",
                 interface_lock=True, material_zones={p["id"]: p["material"] for p in refs})
     return _compile_inventory(
         REF, refs, {}, tags, vehicle.structural_graph_sha256, vehicle.physics_sha256,
         require_non_c_drive_path(DEFAULT_WORKSPACE_ROOT), 2., "",
-        dict(kind="reference", source=vehicle.cut_list_sha256, engineering_release=False),
+        dict(kind="reference", source=vehicle.cut_list_sha256, section=section, engineering_release=False),
         reference_parent=vehicle)
 
 
@@ -175,8 +192,14 @@ def r2_manifests(key, run_id=""):
     spec, env = r.profile(key)
     vehicle = vehicle_manifest(spec, env, run_id=run_id)
     source = vehicle.preflight_summary["source_details"]
-    record = r.ac.read(r.DOCS/(key+"_m2.json"))
-    proof = r.ac.read(r.DOCS/(key+"_occt.json"))
+    v4_docs = r.Path(__file__).resolve().parents[3] / "docs" / "v4_flagships"
+    docs_dir = r.DOCS
+    if (v4_docs / f"{key}_m2.json").is_file():
+        v4_rec = r.ac.read(v4_docs / f"{key}_m2.json")
+        if v4_rec.get("physics_sha256") == vehicle.physics_sha256:
+            docs_dir = v4_docs
+    record = r.ac.read(docs_dir/(key+"_m2.json"))
+    proof = r.ac.read(docs_dir/(key+"_occt.json"))
     step = r.Path(proof["step"])
     root = step.parent
     if not (vehicle.physics_sha256 == record["physics_sha256"] == proof["physics_sha256"]
@@ -190,7 +213,8 @@ def r2_manifests(key, run_id=""):
         raise PreflightError("R2 physics, cut list or STEP provenance mismatch")
     rows = r.ac.read(root/"parts.json")["parts"]
     reference = reference_manifest(vehicle, rows)
-    inserts = sum(i.kind in ("sound screen","suspended duct") for i in reference.instances)
+    inserts = len({p["survey_index"] for p in rows if p["group"].startswith("11_")
+                   and p["kind"]!="concrete"})
     if (sum(i.kind=="concrete" for i in reference.instances)!=1 or
             inserts!=len(record["contours"])-1 or
             (env is not None and inserts!=len(spec.bridge.obstacles))):

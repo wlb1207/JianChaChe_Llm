@@ -1,0 +1,141 @@
+{
+  "run_id": "v4prod",
+  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v4_flagships\\occt\\M1_L3_FISHBELLY_35_4M_95bf69b8ed36\\M1_L3_FISHBELLY_35_4M.step",
+  "physics_sha256": "e04088bd7054e9953bc9d0b498482f80ee25cb66ed730760468301a0d13be972",
+  "occt": {
+    "barrier_mm": 399.99999999996,
+    "bridge_mm3": 0.0,
+    "clearance_mm": 255.0,
+    "common_tests": 898,
+    "cut_sha256": "21c23816f535dc38763726290dc52d5f76017e2a1a1e921c8624d076b0f3be4f",
+    "engineering_release": false,
+    "external": [],
+    "groups": [
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "01_Main_Chords",
+        "solids": 24,
+        "xcaf_bodies": 24,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "02_Webs_and_Lower_Bracing",
+        "solids": 446,
+        "xcaf_bodies": 446,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "03_Portal_and_Bogies",
+        "solids": 250,
+        "xcaf_bodies": 250,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#D4DCE2",
+        "engineering_release": false,
+        "name": "04_Walkway_Deck_and_Ribs",
+        "solids": 127,
+        "xcaf_bodies": 127,
+        "xcaf_color": "#D4DCE2",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "05_Stair_Treads_P17",
+        "solids": 366,
+        "xcaf_bodies": 366,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#A1A9B0",
+        "engineering_release": false,
+        "name": "06_Guardrails_and_Kickplates",
+        "solids": 272,
+        "xcaf_bodies": 272,
+        "xcaf_color": "#A1A9B0",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "07_End_Towers_and_Ladders",
+        "solids": 651,
+        "xcaf_bodies": 651,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#707B86",
+        "engineering_release": false,
+        "name": "08_Splice_Flanges_and_Bolts",
+        "solids": 504,
+        "xcaf_bodies": 504,
+        "xcaf_color": "#707B86",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#929BA4",
+        "engineering_release": false,
+        "name": "09_Joint_Gussets_and_Stays",
+        "solids": 594,
+        "xcaf_bodies": 594,
+        "xcaf_color": "#929BA4",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#173955",
+        "engineering_release": false,
+        "name": "10_Rail_Track_Ref",
+        "solids": 12,
+        "xcaf_bodies": 12,
+        "xcaf_color": "#173955",
+        "xcaf_visible": true
+      },
+      {
+        "color": "#C4C6C8",
+        "engineering_release": false,
+        "name": "11_Bridge_Ref",
+        "solids": 13,
+        "xcaf_bodies": 13,
+        "xcaf_color": "#C4C6C8",
+        "xcaf_visible": true
+      }
+    ],
+    "including_bogie_mm": 50.0,
+    "internal": [],
+    "internal_mm3": 0.0,
+    "parts_sha256": "95bf69b8ed36fb2277e72c340b2cbd473e269990ec6bedf4197d8e81ad0a040e",
+    "reference_pairs": [],
+    "reference_reference_mm3": 0.0,
+    "service_clearances": [],
+    "solids": 3259,
+    "step_sha256": "8161ecb39a91f5c8146feddadd2e4d0e871fbb0643df17336f0d572fa5f35e89",
+    "xcaf": {
+      "engineering_release": false,
+      "free_roots": 1,
+      "nested_assemblies": 0,
+      "top_level": 11,
+      "visible_components": 11
+    }
+  },
+  "sizes": [
+    3234
+  ],
+  "isolated": [],
+  "route_hits": [],
+  "endpoints": [
+    true,
+    true
+  ],
+  "engineering_release": false
+}

@@ -8,6 +8,7 @@ from IntelligentDesignEngine.deep_span.mfg.run_mfg_v2_showcase import (
 from IntelligentDesignEngine.deep_span.mfg.mfg_assembly import assembly, Shop
 from IntelligentDesignEngine.deep_span.mfg.auto_envelope import section_layout, inferred_section
 from IntelligentDesignEngine.deep_span.mfg.walkability_gate import walkability_gate, bounds, interfaces
+from IntelligentDesignEngine.deep_span.mfg import norm_gates as ng
 
 
 def sample(w):
@@ -35,8 +36,107 @@ class ManufacturingChecks(unittest.TestCase):
                 self.assertGreaterEqual(checks["checked_width_mm"],850)
                 self.assertGreaterEqual(checks["soffit_to_upper_chord_mm"],900)
                 self.assertGreaterEqual(checks["min_bridge_clearance_mm"],180)
+                self.assertEqual(checks["floor_depth_mm"],2180.)
+                # Nearest tread-to-web distance includes horizontal reach at the risers.
                 self.assertLessEqual(checks["max_inspection_reach_mm"],2250.001)
                 self.assertTrue(all(s["height"]<=3300 for s in l["sides"].values()))
+
+    def test_v4_explicit_walkway_and_floor_are_never_silent(self):
+        from IntelligentDesignEngine.deep_span.elevation_v1.headroom_reconfig import bind
+        bound=bind(section_layout)
+        self.assertEqual(bound(self.a)["floor_mm"],-2180.)
+        self.assertEqual(bound(self.a,floor_mm=-2250.)["normative_status"],"WAIVER_REQUIRED")
+        self.assertEqual(self.l["floor_mm"],-2180.)
+        self.assertEqual(self.model["normative_waivers"],[])
+        for value in (1800,2180,2200):
+            self.assertEqual(ng.headroom_gate(value)["normative_status"],"PASS")
+        for value in (1799.999,False,float("nan"),float("inf")):
+            with self.assertRaises(ValueError):
+                ng.headroom_gate(value)
+        for kw in (dict(floor_mm=-2250.),dict(walkway_to_soffit_mm=2250.)):
+            layout=section_layout(self.a,**kw)
+            self.assertEqual(layout["floor_mm"],-2250.)
+            self.assertEqual(layout["normative_status"],"WAIVER_REQUIRED")
+            w,=layout["normative_waivers"]
+            self.assertEqual(w["clause"],"JT/T 1430—2022 4.3 表2")
+            self.assertIs(w["requires_human_signoff"],True)
+            self.assertEqual((w["actual_mm"],w["limit_mm"]),(2250.,2200.))
+        model=assembly(self.a,layout)
+        self.assertEqual(model["normative_waivers"],[w])
+        self.assertIs(model["engineering_release"],False)
+        with self.assertRaisesRegex(ValueError,"layout headroom"):
+            assembly(dict(self.a,floor_mm=-2250),self.l)
+        with self.assertRaisesRegex(ValueError,"waiver"):
+            ng.audit_geometry(dict(layout,normative_waivers=[]),model["parts"])
+        with self.assertRaisesRegex(ValueError,"conflicting"):
+            section_layout(self.a,walkway_to_soffit_mm=2250.,floor_mm=-2180.)
+
+    def test_v4_guardrail_closed_open_limits_and_actual_leaf(self):
+        self.assertEqual(ng.guardrail_gate(1200,150,[549.99,350])["clause"],ng.GUARD)
+        self.assertTrue(ng.guardrail_gate(1200,100,[400,500],entrance=True)["passed"])
+        for height,toe,gaps,entrance in ((1199,150,[450,450],False),(1200,149,[400,400],False),
+                (1200,99,[400,400],True),(1200,150,[400,550],False),(1200,150,[],False)):
+            with self.assertRaisesRegex(ValueError,"6.2.2"):
+                ng.guardrail_gate(height,toe,gaps,entrance=entrance)
+        audit=self.model["norm_gates"]
+        self.assertGreaterEqual(audit["min_guard_height_mm"],1200.)
+        self.assertEqual(audit["min_kickplate_mm"],150.)
+        self.assertEqual(audit["min_entrance_kickplate_mm"],100.)
+        self.assertLess(audit["max_midrail_gap_mm"],550.)
+        for kind in ("gate toe","hatch safety bar","hatch toe","ramp handrail"):
+            bad=[p for p in self.model["parts"] if p["kind"]!=kind]
+            with self.assertRaisesRegex(ValueError,"6.2.2"):
+                ng.audit_geometry(self.l,bad)
+
+    def test_v4_ladder_and_cage_boundaries(self):
+        self.assertFalse(ng.ladder_gate(400,225,3000)["cage_required"])
+        for start,diameter in ((2100,650),(3000,800)):
+            row=ng.ladder_gate(600,300,3000.01,cage_start_mm=start,cage_diameter_mm=diameter)
+            self.assertTrue(row["cage_required"])
+            self.assertEqual(row["clause"],ng.LADDER)
+        for w,p,h,s,d in ((399,250,3000,None,None),(601,250,3000,None,None),
+                (550,224,3000,None,None),(550,301,3000,None,None),
+                (550,255,3001,None,None),(550,255,3001,2100,None),
+                (550,255,3100,2099,700),(550,255,3100,3001,700),
+                (550,255,3100,2500,649),(550,255,3100,2500,801)):
+            with self.assertRaisesRegex(ValueError,"4053.1"):
+                ng.ladder_gate(w,p,h,cage_start_mm=s,cage_diameter_mm=d)
+        for row in self.model["norm_gates"]["ladders"]:
+            self.assertEqual(row["width_mm"],550.)
+            self.assertTrue(225<=row["rung_pitch_mm"]<=300)
+            if row["cage_required"]:
+                self.assertEqual((row["cage_start_mm"],row["cage_diameter_mm"]),(2100.,744.))
+
+    def test_v4_drill_geometry_and_inclusive_limits(self):
+        self.assertEqual(ng.bolt_spacing_gate(44.,33.,66.)["clause"],ng.FLANGE)
+        for args in ((43.99,33,66),(44,32.99,66),(44,33,65.99),(44,33,66,20)):
+            with self.assertRaisesRegex(ValueError,"50017"):
+                ng.bolt_spacing_gate(*args)
+        plate=copy.deepcopy(next(p for p in self.model["parts"] if p["kind"]=="matched flange"))
+        self.assertTrue(ng.flange_gate(plate)["passed"])
+        x,y,z,h,r=plate["bores"][0]
+        plate["bores"][0]=(x,plate["shape"][1][1]+43.99,z,h,r)
+        with self.assertRaisesRegex(ValueError,"end_distance"):
+            ng.flange_gate(plate)
+        # The re-entrant notch violates the edge distance although the
+        # bounding rectangle would be large enough for this bolt group.
+        loop=[(0,0),(200,0),(200,180),(0,180),(0,60),(35,60),(35,35),(0,35)]
+        with self.assertRaisesRegex(ValueError,"edge_distance"):
+            ng.drilled_plate_gate("anti_derail_hook",loop,[(55,50,22,16),(55,120,22,16)],16,1)
+
+    def test_v4_fixed_stops_need_a_real_rail_path(self):
+        from IntelligentDesignEngine.deep_span.mfg.contacts import rail_paths
+        names=["machined wheel","rail_end_seat","rail_end_seat","HN200 rail","running strip"]
+        rows=[dict(id=str(i),kind=k,box=((-1,0,0),(1,1,1)),mate_parent_id="3",
+                   rail_fixed="seat" in k) for i,k in enumerate(names)]
+        joints={(1,3),(2,3),(3,4),(4,0)}
+        cluster=np.array([0,1,2])
+        paths=rail_paths(rows,cluster,lambda i,j:(i,j) in joints)
+        self.assertEqual(paths,[["1","3","4","0"],["2","3","4","0"]])
+        self.assertEqual(len(set(cluster)),1)
+        for missing in joints:
+            with self.assertRaises(ValueError):
+                rail_paths(rows,np.array([0,1,2]),lambda i,j:(i,j) in joints-{missing})
 
     def test_obstacle_independence(self):
         a=sample(36300)
@@ -117,11 +217,13 @@ class ManufacturingChecks(unittest.TestCase):
             self.assertEqual(r["components"],1)
             self.assertEqual(len(r["cad"]["groups"]),11)
 
-    def test_catalog_and_through_truss(self):
+    def test_historical_2250_waiver_catalog_and_through_truss(self):
+        from IntelligentDesignEngine.deep_span.mfg.norm_gates import headroom_gate
         for k,r in self.cases.items():
             rows=read(paths(k)[1])["items"]
             self.assertEqual(r["gate"]["clear_head_mm"],1805)
             self.assertEqual(r["gate"]["floor_depth_mm"],2250)
+            self.assertEqual(headroom_gate(r["gate"]["floor_depth_mm"])["normative_status"],"WAIVER_REQUIRED")
             self.assertLessEqual(r["gate"]["total_drop_mm"],2250+700+100)
             for p in rows:
                 kind=p["kind"]
@@ -160,8 +262,8 @@ class ManufacturingChecks(unittest.TestCase):
         for k in BRIEFS:
             b=read(paths(k)[1])
             parts=[dict(r,shape=r["cut_geometry"]) for r in b["items"]+b["references"]]
-            self.assertGreaterEqual(hook_gap(parts),6)
-            self.assertAlmostEqual(hook_gap(parts),self.cases[k]["gate"]["hook_clearance_mm"])
+            self.assertGreaterEqual(hook_gap(parts,historical=True),6)
+            self.assertAlmostEqual(hook_gap(parts,historical=True),self.cases[k]["gate"]["hook_clearance_mm"])
 
     def test_bearing_and_interfaces(self):
         for k,r in self.cases.items():
@@ -217,17 +319,20 @@ class ManufacturingChecks(unittest.TestCase):
                 self.assertGreaterEqual(min(c["rail_kn"]),max(6,.08*np.mean(c["rail_kn"])))
                 self.assertGreaterEqual(c["k_ot"],c["k_required"])
             rows=[dict(v,shape=v["cut_geometry"]) for v in read(paths(k)[1])["items"]]
-            self.assertEqual(tray_audit(rows,-2250),r["gate"]["trays"])
+            floor=-r["gate"]["floor_depth_mm"]
+            self.assertEqual(tray_audit(rows,floor),r["gate"]["trays"])
             if p["untrimmed_min_kn"]<6:
                 self.assertGreater(p["trim_mass_kg"],0)
                 with self.assertRaises(ValueError):
-                    tray_audit([x for x in rows if x["kind"]!="ballast tray"],-2250)
+                    tray_audit([x for x in rows if x["kind"]!="ballast tray"],floor)
 
     def test_natural_language_replay(self):
         from IntelligentDesignEngine.deep_span.mfg.nl_design_cli import design_from_brief
         k=next(iter(BRIEFS))
-        self.assertEqual(design_from_brief(BRIEFS[k],live=False)["cad"]["step_sha256"],
-                         self.cases[k]["cad"]["step_sha256"])
+        archive=design_from_brief(BRIEFS[k],live=False,historical=True)
+        self.assertTrue(archive["historical"])
+        self.assertEqual(archive["cad"]["step_sha256"],self.cases[k]["cad"]["step_sha256"])
+        self.assertTrue(archive["normative_waivers"][0]["requires_human_signoff"])
 
     def test_images(self):
         for name in FIGS:
@@ -236,7 +341,11 @@ class ManufacturingChecks(unittest.TestCase):
                 self.assertAlmostEqual(im.info["dpi"][0],300,places=1)
 
     def test_replay(self):
-        self.assertEqual(campaign(False)["status"],"PASS")
+        archive=campaign(False,historical=True)
+        self.assertEqual(archive["status"],"PASS")
+        self.assertEqual(archive["assemblies"],4)
+        self.assertFalse(archive["binding"]["matches_current_sources"])
+        self.assertTrue(all(archive["normative_waivers"].values()))
 
 
 if __name__=="__main__":

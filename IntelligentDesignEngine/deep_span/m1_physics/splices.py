@@ -11,7 +11,9 @@ from ..ansys_compiler import require
 
 def plate_stiffness(plates, beams, registry):
     """N/mm per bolt in series, then sum k*r² about both end-plate axes."""
+    from ..mfg.norm_gates import flange_gate
     left,right = plates
+    spacing = [dict(plate=plate["id"],**flange_gate(plate)) for plate in plates]
     holes = np.asarray(left["bores"],float)
     require(holes.shape==(4,5) and np.allclose(holes,right["bores"])
             and np.allclose(holes[:,4],11.) and all(p["joint"]=="M20" for p in plates),
@@ -36,7 +38,7 @@ def plate_stiffness(plates, beams, registry):
         strips.append(dict(plate=p["id"],reach_mm=reach,width_mm=effective,
                            thickness_mm=t,k_n_mm=k))
     k = 1./(1./bolt+sum(1./r["k_n_mm"] for r in strips))
-    return dict(strips=strips,bolt_k_n_mm=bolt,series_k_n_mm=k,
+    return dict(strips=strips,bolt_spacing=spacing,bolt_k_n_mm=bolt,series_k_n_mm=k,
                 kry_nmm_rad=k*float(offsets[:,1]@offsets[:,1]),
                 krz_nmm_rad=k*float(offsets[:,0]@offsets[:,0]))
 

@@ -353,11 +353,117 @@ def verify_case(key, *, publish=False, verify_files=False):
                 evidence_files=records,package_sha256=b.package["sha256"],engineering_release=False)
 
 
+def verify_v4_offline():
+    """Verify the sealed V4-PROD flagship campaign and historical R2-R3 file integrity without launching solvers/CAD."""
+    from ..l4_delivery.factory_checks import validate_factory_checks
+    from ..l4_delivery.replay_verifier import verify_replay_manifest
+    from ..l4_delivery.schema import find_vendor_markers
+    from . import occurrences, proof, r2_interfaces, r2_physics as r2, r2_worker
+    from .bundle import Bundle
+    v4_docs = ROOT / "docs" / "v4_flagships"
+    evidence_path = v4_docs / "v4_flagships_evidence.json"
+    raw_text = evidence_path.read_text("utf-8")
+    require(not find_vendor_markers(raw_text), "vendor marker in v4_flagships_evidence.json")
+    v4 = json.loads(raw_text)
+    check_engineering_release(v4)
+    require(v4["stage"] == "V4-PROD" and v4["run_id"] == "v4prod" and v4["engineering_release"] is False,
+            "unexpected V4 flagship evidence stage")
+    for name, sha in v4["file_hashes"].items():
+        require(digest(v4_docs / name) == sha, "V4 artifact changed " + name)
+
+    # Confirm historical R2-R3 published artifacts remain untouched and non-release.
+    r2_ref = read(DOCS / "r2_flagships_evidence.json")
+    check_engineering_release(r2_ref)
+    for name, sha in r2_ref["file_hashes"].items():
+        require(digest(DOCS / name) == sha, "historical R2-R3 artifact mutated " + name)
+
+    audit = ROOT / "LlmWpfPrototype/Research/Storage/archive_results.py"
+    status = json.loads(subprocess.check_output(
+        [str(SCIENCE), "-I", "-B", "-S", "-X", "utf8", str(audit), "--status"], cwd=ROOT
+    ))
+    require(status["wlb"] and status["pending"] == 0, "WLB not ready")
+    active = sum(p["active"] for p in check_idle())
+    require(active == 0, "active CAD/CAE session detected")
+
+    total_views = 0
+    for key, design_id in VEHICLES.items():
+        entry = v4["vehicles"][key]
+        spec, data = r2.prepare(key)
+        m_rec = read(v4_docs / f"{key}_m2.json")
+        occt_rec = read(v4_docs / f"{key}_occt.json")
+        int_rec = read(v4_docs / f"{key}_integrated.json")
+        proof_rec = read(v4_docs / f"{key}_proof_125_150.json")
+        contract = read(v4_docs / f"{key}_norm_contract.json")
+        factory = read(v4_docs / f"{key}_factory_checks.json")
+        require(
+            data[4] == m_rec["physics_sha256"] == occt_rec["physics_sha256"] == int_rec["physics_sha256"]
+            == entry["physics_sha256"]
+            and r2.ac.seal(data[1]) == m_rec["parts_sha256"] == entry["parts_sha256"]
+            and not m_rec["failures"] and m_rec["dfm"]["passed"]
+            and occt_rec["occt"]["internal_mm3"] == occt_rec["occt"]["bridge_mm3"]
+            == occt_rec["occt"]["reference_reference_mm3"] == 0.0,
+            f"V4 physics/OCCT mismatch on {key}",
+        )
+        orig_idocs, orig_irun = r2_interfaces.DOCS, r2_interfaces.RUN_ID
+        try:
+            r2_interfaces.DOCS, r2_interfaces.RUN_ID = v4_docs, "v4prod"
+            faces = r2_interfaces.verify(key, m_rec, occt_rec)
+        finally:
+            r2_interfaces.DOCS, r2_interfaces.RUN_ID = orig_idocs, orig_irun
+        require(faces["fe_distinct"] == entry["dfm_joint_map_pairs"], f"V4 tube_faces mismatch on {key}")
+        require(
+            int_rec["all_passed"] and int_rec["log"]["error_count"] == int_rec["log"]["warning_count"] == 0
+            and len(int_rec["signed_buckling"]) == 216 and int_rec["wlb_after"]["pending"] == 0
+            and proof_rec["error_count"] == proof_rec["warning_count"] == 0
+            and proof_rec["dynamic_1_25x"]["passed"] and proof_rec["static_1_5x"]["passed"],
+            f"V4 ANSYS 18.0 proof mismatch on {key}",
+        )
+        require(
+            contract["status"] == "PASS" and len(contract["standard_packs"]) == 18
+            and contract["engineering_release"] is False,
+            f"V4 18-norm contract mismatch on {key}",
+        )
+        validate_factory_checks(factory, contract)
+        b = Bundle(Path(entry["export_folder"]))
+        orig_wdocs = r2_worker.DOCS
+        try:
+            r2_worker.DOCS = v4_docs
+            sw, detail, _ = proof.document_summary(b, occt_rec)
+        finally:
+            r2_worker.DOCS = orig_wdocs
+        _, inv_csv = occurrences.compare(b, occt_rec, detail["documents"])
+        require((v4_docs / f"{design_id}_occurrences.csv").read_text("utf-8") == inv_csv,
+                f"V4 occurrences mismatch on {key}")
+        for doc_name in (design_id, b.scene):
+            occurrences.splice_readback(b, detail["documents"][doc_name]["leaves"])
+        step_info = proof.step_evidence(b)
+        require(step_info["sha256"] == entry["step"]["sha256"], f"V4 STEP hash drift on {key}")
+        require(len(entry["views"]) == 13, f"expected 13 V4 views on {key}")
+        for vname, vmeta in entry["views"].items():
+            require(digest(Path(vmeta["bmp"])) == vmeta["sha256"], f"V4 view drift {key}:{vname}")
+        total_views += len(entry["views"])
+        replay_audit = verify_replay_manifest(Path(entry["manufacturing_pack"]["replay_manifest"]))
+        require(replay_audit.verified and replay_audit.files_valid == replay_audit.files_checked,
+                f"V4 delivery replay verify failed on {key}")
+        print(
+            "OFFLINE V4", design_id, sw["parts"], "parts", sw["mate_count_scene"], "mates",
+            len(entry["views"]), "views", f"replay={replay_audit.files_valid}/{replay_audit.files_checked}",
+            flush=True,
+        )
+    print(
+        f"PASS V4-PROD offline (2 flagships, 18 norm packs, {total_views} native views, "
+        f"pending {status['pending']}, active {active}, engineering_release=false)"
+    )
+    return 0
+
+
 def offline():
     """Replay all checks from local files without launching any solver, OCCT or CAD."""
     from .chronology import trace
     lock_temp()
     require(Path(sys.executable).resolve()==SCIENCE,"scientific interpreter required")
+    if (ROOT / "docs" / "v4_flagships" / "v4_flagships_evidence.json").is_file():
+        return verify_v4_offline()
     state=serialized_gate()
     reference=read(DOCS/"r2_flagships_evidence.json")
     for name,sha in reference["source_hashes"].items():

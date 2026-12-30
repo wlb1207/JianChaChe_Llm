@@ -119,8 +119,9 @@ def read_restored(driver,part,target,hit):
     doc,mask=_open(driver.sw,target,SW_DOC_PART)
     try:
         _units(doc)
-        props=driver._read_custom_properties(doc,("part_sha256","part_key","engineering_release"))
-        require(props==dict(part_sha256=part.part_sha256,part_key=part.part_key,engineering_release="false"),
+        expected=part.custom_properties_map()
+        props=driver._read_custom_properties(doc,tuple(expected))
+        require(props==expected,
                 "foreign cached part "+part.part_key)
         audit=_rebuild(doc)
         values=inspect_part(doc,part)

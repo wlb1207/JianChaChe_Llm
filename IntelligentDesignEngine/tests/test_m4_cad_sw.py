@@ -64,6 +64,214 @@ def l3_fleet_fabricated():
     return out
 
 
+@pytest.fixture(scope="module",params=["fish","custom"])
+def v4_vehicle(request):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import campaign, r2_physics
+    spec,env = r2_physics.profile(request.param)
+    return request.param,campaign.vehicle_manifest(spec,env)
+
+
+def test_v4_reference_survey_mate_chains_and_property_writer(v4_vehicle):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import builder, campaign, hierarchy, r2_physics
+    from IntelligentDesignEngine.deep_span.mfg.catalogue import BY_KIND, SAFETY_PARENT, DUCT, PARAPET
+    from IntelligentDesignEngine.deep_span.mfg.bridge_reference import check_reference_section
+    from IntelligentDesignEngine.deep_span.l4_physics.custom_envelope import stock_custom_profile
+    key,m=v4_vehicle
+    spec,env=r2_physics.profile(key)
+    with stock_custom_profile(env) if env else nullcontext():
+        layout,shop=fabricate(spec)
+    all_rows=shop["parts"]
+    ref=campaign.reference_manifest(m,all_rows)
+    package=hierarchy.build_package(m,ref)
+    details=m.preflight_summary["source_details"]
+    assert details["bridge_reference"]==check_reference_section(all_rows,layout)
+    assert details["bridge_reference"]["reference_reference_mm3"]==0.
+    assert details["safety_preflight"]["minimum_free_mm"]>0
+    assert details["norm_gates"]["walkway_to_soffit_mm"]==2180.
+    assert all(p.ref_only and p.bom_exclude and p.part_key.startswith(p.reference_name) for p in ref.parts)
+    assert not any(p.ref_only or p.bom_exclude for p in m.parts)
+    assert m.expected_mass_kg==pytest.approx(sum(p["total_mass_kg"] for p in takeoff(all_rows)),abs=1.e-6)
+    assert len(ref.instances)+len(m.instances)==len(all_rows)
+    if key=="fish":
+        walls=[p for p in all_rows if p["kind"]=="parapet base"]
+        assert len(walls)==2
+        for wall in walls:
+            a,b,c,e=wall["shape"][1]
+            assert (b[0]-a[0],c[0]-e[0],c[1]-a[1])==(500.,220.,1100.)
+        assert sum(i.kind=="sound barrier post" for i in ref.instances)==6
+        assert sum(i.kind=="sound screen" for i in ref.instances)==4
+        assert sum(i.component_name.startswith(PARAPET) for i in ref.instances)==12
+    else:
+        assert sum(i.kind=="suspended duct" for i in ref.instances)==2
+        assert sum(i.kind=="duct hanger" for i in ref.instances)==8
+        assert sum(i.component_name.startswith(DUCT) for i in ref.instances)==10
+    with pytest.raises(ValueError,match="survey"):
+        check_reference_section([p for p in all_rows if p["kind"] not in
+                                 ("sound screen","duct hanger")],layout)
+    with pytest.raises(ValueError,match="BOM"):
+        campaign.reference_manifest(m,[dict(p,Ref_Only=False) if p["kind"]=="concrete" else p
+                                       for p in all_rows])
+    _assert_connected_mate_graph(m)
+    mounted={i.instance_id:i.mate_parent_id for i in m.instances if i.kind in BY_KIND}
+    assert len(mounted)==details["safety_preflight"]["parts_checked"]
+    assert mounted=={k:v for node in package["tree"] for k,v in node["safety_pairs"].items()}
+    by_id={i.instance_id:i for i in m.instances}
+    for child,parent in mounted.items():
+        assert by_id[parent].kind in SAFETY_PARENT[by_id[child].kind]
+        visited={child}
+        while parent in mounted:
+            assert parent not in visited
+            visited.add(parent)
+            parent=mounted[parent]
+        assert by_id[parent].kind in ("truck cheek","compact header")
+    nodes=package["tree"]+package["reference_tree"]+[package["scene"]]
+    bundle=SimpleNamespace(model=m,reference=ref,package=package,by_name={n["name"]:n for n in nodes},
+                           instances={i.instance_id:i for model in (m,ref) for i in model.instances},
+                           parts={p.part_key:p for model in (m,ref) for p in model.parts})
+    required=set("PartNo MaterialGrade SectionSpec CutAnglesDeg WeldGrade CoatingSpec FastenerGrade "
+                 "ToleranceSpec NormClauseIds RefOnly BOMExclude Ref_Only BOM".split())
+    def inspect(properties,reference):
+        assert required<=properties.keys() and all(properties[k] for k in required)
+        assert properties["engineering_release"]=="false"
+        assert properties["Ref_Only"]==properties["RefOnly"]==properties["BOMExclude"]==str(reference)
+        assert properties["BOM"]==("Exclude" if reference else "Include")
+        actual={}
+        def write(k,t,v,mode):
+            actual[k]=v
+            return 0
+        extension=SimpleNamespace(CustomPropertyManager=lambda config:SimpleNamespace(Add3=write))
+        # No backend is constructed. Exercise just the document-property protocol.
+        SolidWorks2018ComBackend._set_custom_properties(SimpleNamespace(Extension=extension),properties)
+        assert actual==properties
+    for node in nodes:
+        inspect(builder.properties(bundle,node),node["name"]==hierarchy.REF)
+    for part in bundle.parts.values():
+        inspect(part.custom_properties_map(),part.ref_only)
+    assert "10.9S / GB/T 1231—2024" in m.custom_properties_map()["FastenerGrade"]
+    assert "GB/T 6728—2025" in m.custom_properties_map()["SectionSpec"]
+    assert "GB/T 11263—2024" in ref.custom_properties_map()["SectionSpec"]
+    assert "GB 50661—2011" in m.custom_properties_map()["WeldGrade"]
+    assert "JT/T 722—2023" in m.custom_properties_map()["CoatingSpec"]
+
+
+def test_v4_vehicle_only_preflight_restores_only_excluded_references(l3_fleet_fabricated):
+    spec,layout,shop=next(iter(l3_fleet_fabricated.values()))
+    rows=[p for p in shop["parts"] if not p.get("ref_only")]
+    vehicle=compile_level3_graph_to_sw_ir(spec,layout=layout,parts=rows)
+    details=vehicle.preflight_summary["source_details"]
+    assert len(vehicle.instances)==len(rows)
+    assert details["bridge_reference"]["track_solid_count"]==6*len(layout["rails"])
+    assert details["safety_preflight"]["clearance_mm"]==shop["safety_preflight"]["clearance_mm"]
+    assert details["reference_source"].startswith("reconstructed")
+    with pytest.raises(PreflightError,match="rail reference set"):
+        compile_level3_graph_to_sw_ir(spec,layout=layout,
+            parts=[p for p in shop["parts"] if p["kind"]!="running strip"])
+
+
+def _r12_entities(path):
+    raw = path.read_bytes()
+    assert raw.isascii()
+    lines = raw.decode("ascii").splitlines()
+    assert len(lines)%2==0
+    pairs = [(int(a),b) for a,b in zip(lines[::2],lines[1::2])]
+    assert (1,"AC1009") in pairs and pairs[-1]==(0,"EOF")
+    start = pairs.index((2,"ENTITIES"))+1
+    entities = []
+    for code,value in pairs[start:]:
+        if code==0:
+            if value=="ENDSEC":
+                break
+            entities.append({})
+        entities[-1][code]=value
+    return entities
+
+
+def test_v4_manufacturing_pack(v4_vehicle,tmp_path):
+    import csv
+    import hashlib
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import mfg_pack as pack
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import campaign
+    from IntelligentDesignEngine.deep_span.mfg.catalogue import MODULES
+    key,m=v4_vehicle
+    d = campaign.export_manufacturing_pack(m,tmp_path)
+    root = tmp_path/"manufacturing"
+    assert pack.verify_manufacturing_pack(root)==d==pack.export_manufacturing_pack(m,root)
+    # The private worker starts with only the standard library. Verify that
+    # an independent export from the serialized vehicle produces identical bytes.
+    sealed=tmp_path/"vehicle_manifest.json"
+    sealed.write_text(m.to_json(),encoding="utf8")
+    plain=subprocess.run([sys.executable,"-I","-B","-S","-X","utf8",pack.__file__,
+                          str(sealed),str(tmp_path/"isolated")],check=True,capture_output=True)
+    assert plain.stdout.decode("ascii").strip()==d["pack_sha256"]
+    assert pack.verify_manufacturing_pack(tmp_path/"isolated")==d
+    assert d["schema"]=="V4-MFG-PACK-1" and d["engineering_release"] is False
+    assert d["safety_weight"]["mass_kg"]==pytest.approx(sum(
+        v["mass_kg"] for v in d["safety_modules_summary"].values()),abs=1.e-6)
+    assert d["bridge_reference"]["reference_reference_mm3"]==0.
+    doc = json.loads((root/pack.MANIFEST).read_text("utf8"))
+    seal = doc.pop("pack_sha256")
+    assert seal==canonical_sha256(doc)
+    assert all(hashlib.sha256((root/f).read_bytes()).hexdigest()==v for f,v in d["file_sha256"].items())
+    for module,(clause,kinds) in MODULES.items():
+        row = d["safety_modules_summary"][module]
+        assert row["clause"]==clause
+        assert row["count"]==sum(p.kind==kinds[0] for p in m.instances)>0
+        assert row["mass_kg"]==pytest.approx(sum(p.unit_mass_kg*p.instance_count
+                                                for p in m.parts if p.kind in kinds))
+    def rows(file,fields):
+        path = root/file
+        assert path.read_bytes().startswith(b"\xef\xbb\xbf")
+        with path.open(encoding="utf-8-sig",newline="") as f:
+            table = csv.DictReader(f)
+            assert table.fieldnames==fields
+            return list(table)
+    cut=rows(d["cut_list_csv"],("part_key,part_no,zone,section_spec,standard_code,material_grade,length_mm,"
+        "cut_angle_start_deg,cut_angle_end_deg,qty,unit_mass_kg,total_mass_kg,weld_grade,coating_spec,clause_ids").split(","))
+    buy=rows(d["purchased_bom_csv"],("item_code,name,category,spec_model,standard_code,grade_or_rating,qty,"
+        "unit,unit_mass_kg,total_mass_kg,clause_ids,notes").split(","))
+    parts = {p.part_key:p for p in m.parts}
+    assert len({r["part_key"] for r in cut})==len(cut)==d["cut_rows"]
+    assert all(not parts[r["part_key"]].ref_only and int(r["qty"])==parts[r["part_key"]].instance_count
+               and parts[r["part_key"]].part_no==r["part_no"] for r in cut)
+    assert sum(float(r["total_mass_kg"] or 0.) for r in cut+buy)==pytest.approx(m.expected_mass_kg,abs=1.e-6)
+    assert sum(int(r["qty"]) for r in buy if "10.9S" in r["grade_or_rating"])==sum(
+        i.kind in ("M20 shank","lock bolt shank") for i in m.instances)
+    for word in ("IP54","IP65","风速仪","A4-70","轨端橡胶缓冲器","GB/T 1231—2024"):
+        assert word in str(buy)
+    assert "Ref_Bridge" not in str(cut+buy) and "HN200" not in str(cut+buy)
+    assert len(d["plates_fab_dxf_files"])==len(d["plate_details"])>=6
+    assert {v["family"] for v in d["plate_details"].values()}>={
+        "splice_flange","node_gusset","anti_derail_hook","wind_lock_clamp","drive_motor_mount"}
+    for name,meta in d["plate_details"].items():
+        p=parts[meta["part_key"]]
+        entities = _r12_entities(root/name)
+        assert entities[0][0]=="POLYLINE" and int(entities[0][70])&1
+        points=[(float(v[10]),float(v[20])) for v in entities if v[0]=="VERTEX"]
+        holes=[(float(v[10]),float(v[20]),float(v[40])*2) for v in entities if v[0]=="CIRCLE"]
+        assert points==list(p.contours_mm[0]) and holes==[h[:3] for h in p.holes_mm]
+        assert len(holes)>=2 and {h[2] for h in holes}=={22.}
+        notes=" ".join(v[1] for v in entities if v[0]=="TEXT")
+        assert all(t in notes for t in ("BLANK ","QTY ","END ","EDGE ","PITCH ","GB 50017","DEBURR",p.part_no))
+        x0,y0=map(min,zip(*points))
+        for i,(x,y,d0) in enumerate(holes,1):
+            assert f"H{i}   X {x-x0:.4f}   Y {y-y0:.4f}" in notes
+        assert meta["end_mm"]>=44 and meta["edge_mm"]>=33 and meta["pitch_mm"]>=66
+    print(key,d["cut_rows"],len(buy),len(d["plate_details"]),d["mass_balance_kg"],seal)
+    path=root/d["plates_fab_dxf_files"][0]
+    good=path.read_bytes()
+    try:
+        path.write_bytes(good.replace(b"AC1009",b"AC0000"))
+        with pytest.raises(ValueError,match="digest"):
+            pack.verify_manufacturing_pack(root)
+        with pytest.raises(ValueError,match="digest"):
+            pack.export_manufacturing_pack(m,root)
+    finally:
+        path.write_bytes(good)
+    assert pack.verify_manufacturing_pack(root)==d
+
+
 def _assert_connected_mate_graph(manifest: SwAssemblyManifest) -> None:
     """Verify explicit mates form a single connected graph grounded at datum_anchor_id."""
     adj: dict[str, set[str]] = {inst.instance_id: set() for inst in manifest.instances}
@@ -674,7 +882,8 @@ def test_smoke_contract_tamper_and_transform_roundtrip():
     assert SwAssemblyManifest.from_json(m.to_json()).to_json() == m.to_json()
     assert all(mate.mate_type in ("Fix", "Lock") for mate in m.mates)
     assert len(m.parts) == len(m.instances) == 3
-    assert m.expected_mass_kg == pytest.approx(26.432444991695, abs=1e-6)
+    # The 204 mm flange adds 22 mm of stock. The four through drills are unchanged.
+    assert m.expected_mass_kg == pytest.approx(26.432444991695 + 22*18*160*7.85e-6, abs=1e-6)
     assert len({k for k in m.custom_properties_map() if k.endswith("_sha256")}) == 4
     flange, = [p for p in m.parts if p.bore_count]
     assert len(flange.holes_mm) == 4
@@ -696,30 +905,35 @@ def test_smoke_contract_tamper_and_transform_roundtrip():
             _pose(target, inst)
 
 
-def test_generated_six_grade_plus_scene_library_and_e_only_paths():
+def test_generated_grade_library_with_density_only_buffer_and_e_only_paths(tmp_path, monkeypatch):
     from xml.etree import ElementTree as et
     from IntelligentDesignEngine.deep_span.m4_cad_sw.features import material_database
-    from IntelligentDesignEngine.deep_span.m4_cad_sw.schema import DEFAULT_MODELS_DIR
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import features
+    monkeypatch.setattr(features, "DEFAULT_MODELS_DIR", str(tmp_path))
 
     for bad in (r"D:\unrelated\file.STEP", r"E:\other", r"E:\SolidWorks_CAD_Workspace\..\other"):
         with pytest.raises(ValueError, match="inside"):
             require_non_c_drive_path(bad)
-    folder = Path(DEFAULT_MODELS_DIR) / ("unit_"+uuid.uuid4().hex)
+    folder = tmp_path / "grade_cards"
     try:
         path = material_database(folder)
         assert path.read_bytes().startswith(b"\xff\xfe")
         assert {item.get("name"): float(item.find("physicalproperties/DENS").get("value"))
                 for item in et.parse(path).iter("material")} == {
                     "Q355B": 7850, "Q460C": 7850, "6082-T6": 2700,
-                    "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400}
+                    "6061-T6": 2700, "304_SS": 7930, "G10": 1850, "reference": 2400, "EPDM": 1150}
         grades={"Q355B":(206,.28,470,355),"Q460C":(206,.28,550,460),
                 "6082-T6":(70,.33,310,260),"6061-T6":(69,.33,260,240),
                 "304_SS":(193,.30,515,205),"G10":(20,.20,276,200),
                 "reference":(33,.20,2.9,2)}
         materials=list(et.parse(path).iter("material"))
-        assert len(materials)==len(grades)
+        assert len(materials)==len(grades)+1
         for item in materials:
             name=item.attrib["name"]
+            if name=="EPDM":
+                assert tuple(float(item.find("physicalproperties").find(k).attrib["value"]) for k in ("EX","NUXY","DENS","SIGXT","SIGYLD"))==(6.1e6,.49,1150.,10e6,5e6)
+                assert item.find("shaders/cgshader2").attrib["name"]=="Rubber"
+                continue
             e,nu,xt,yld=grades[name]
             props=item.find("physicalproperties")
             assert tuple(float(props.find(k).attrib["value"]) for k in ("EX","NUXY","SIGXT","SIGYLD"))==(

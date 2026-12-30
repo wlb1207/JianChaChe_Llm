@@ -349,6 +349,7 @@ def layout(g,f):
         for side in l['sides'].values():
             side["flange_seat"]=True
         return l
+    datum = l['floor_mm']
     l['paths']=[]
     for i,s in enumerate(l['sides'].values()):
         sign=s['sign']
@@ -361,12 +362,12 @@ def layout(g,f):
         floor=root-a.landing_gap
         run=abs(s['base_x']-toe)
         options=[]
-        for n in range(2,int((floor-h.FLOOR)/a.rise_min)+1):
-            rise=(floor-h.FLOOR)/n
+        for n in range(2,int((floor-datum)/a.rise_min)+1):
+            rise=(floor-datum)/n
             pitch=max(a.pitch_min,s['web_run']/(n-1))
             if not a.rise_min<=rise<=a.rise_max or pitch>a.pitch_max or run-n*pitch<340:
                 continue
-            steps=[(toe+sign*j*pitch,toe+sign*(j+1)*pitch,h.FLOOR+(j+1)*rise) for j in range(n)]
+            steps=[(toe+sign*j*pitch,toe+sign*(j+1)*pitch,datum+(j+1)*rise) for j in range(n)]
             margin=min(h.ae.underside(l['surface'],u-sign*(a.body[0]+2*a.fabrication_mm+4))-y
                        for u,v,y in steps)
             options.append((margin-abs(rise-170)*.05,steps))
@@ -376,10 +377,10 @@ def layout(g,f):
         height=g.towers[i] or s['platform']-floor
         require(1950<=height<=4400,'tower height')
         s.update(base_y=floor,toe=toe,height=height,platform=floor+height,tiers=math.ceil(height/1250))
-        l['paths'].append((toe,h.FLOOR,end,floor,stairs))
+        l['paths'].append((toe,datum,end,floor,stairs))
         l['paths'].append((end,floor,s['base_x'],floor,[]))
         l['cuts'][0 if i==0 else -1]=s['base_x']+sign*(0 if l['detach_towers'] else s['width'])
-    l['paths'].append((l['sides']['left']['toe'],h.FLOOR,l['sides']['right']['toe'],h.FLOOR,[]))
+    l['paths'].append((l['sides']['left']['toe'],datum,l['sides']['right']['toe'],datum,[]))
     l['paths'].sort(key=lambda t:min(t[0],t[2]))
     return l
 
@@ -408,7 +409,8 @@ def open_access(parts,l):
     stations=h.ma.tower_stations(s["width"])
     pivot=np.array([s['base_x']-stations["gate"],s['platform']+980,stations["pin"]])
     for row in parts:
-        if row['kind'] not in ('hinge leaf','hatch safety bar') or np.mean(bounds(row),0)[0]>0:
+        if row['kind'] not in ('hinge leaf','hatch safety bar','gate hinge stile',
+                               'gate latch stile','gate toe') or np.mean(bounds(row),0)[0]>0:
             continue
         typ,a,d,*holes=row['shape']
         rot=np.array([[0,0,-1],[0,1,0],[1,0,0]])
@@ -460,9 +462,13 @@ def insulate_edges(rows,l,reg):
             row['shop_callout']='Trim at transition only, G10 4 mm, M12 insulated sleeves and washers'
 
 
-def fabricate(g):
+# The isolated M3 bind() adapter forwards __defaults__ but not __kwdefaults__.
+def fabricate(g,floor_mm=None,walkway_to_soffit_mm=None,norm_contract=None):
     grammar(g)
     f,v=g.bindings()
+    f.update({key:value for key,value in (
+        ("walkway_to_soffit_mm",walkway_to_soffit_mm),("floor_mm",floor_mm),
+        ("norm_contract",norm_contract)) if value is not None})
     l=layout(g,f)
     reg=g.registry()
     zones=dict(g.zones)
@@ -510,10 +516,17 @@ def fabricate(g):
             m['parts'].append(part)
     from .reconstruct import append_level3_parts
     m['parts'], level3 = append_level3_parts(g,l,m['parts'])
+    if isinstance(g,Composition) or g.selectors or not l.get("ssot"):
+        from ..mfg.safety_modules import safety_preflight
+        m["safety_preflight"]=safety_preflight(m["parts"],l)
     stock=stock_record(g)
     if level3.get('enabled'):
         m.update(level3=level3,interface_audit=level3.get('interface',{}))
     m.update(case=g.name,stock=stock,design_sha256=seal(stock),zones=zones)
+    from ..mfg.safety_modules import summary
+    from ..elevation_v1.mechanistic_diagnosis import takeoff
+    m["safety_modules_summary"] = summary(takeoff([p for p in m["parts"] if p.get("safety_module")]))
+    m["engineering_release"] = False
     if l.get('ssot'):
         m.update(engineering_release=False, geometry_revision="R1")
     return l,m
@@ -638,12 +651,41 @@ def cad(g,live=False,preflight=True):
     require(seal(m)==h.sha(folder/'parts.json'),'changed cut geometry')
     worker=h.Path(h.__file__).with_name('_occt.py')
     result=h.bind(h.show.cad,WORKER=worker)(folder,live)
+    return folder,l,_verify_cad(g,m,folder,result)
+
+
+def _verify_cad(g,m,folder,result):
     links=read(folder/'contacts.json')
     cut=read(folder/'cut.json')
     require(result['parts_sha256']==seal(m) and result['step_sha256']==links['step']==cut['step_sha256']
             ==h.sha(folder/(g.name+'.step')) and h.sha(folder/'cut.json')==result['cut_sha256'],'CAD binding')
     require(result['internal_mm3']==result['bridge_mm3']==0 and links['sizes']==[len(cut['items'])],'solid failure')
-    return folder,l,cut['items']
+    stops={p["id"]:p["mate_parent_id"] for p in m["parts"] if p["kind"]=="rail_end_seat"}
+    if stops:
+        paths=links.get("rail_contact_paths",[])
+        require(result.get("reference_reference_mm3")==0 and result.get("reference_pairs")==[] and
+                len(paths)==len(stops) and {a:b for a,b,_,_ in paths}==stops,
+                "missing or failed rail stop or reference proof")
+    return cut['items']
+
+
+def archived_cad(g,parts_sha256):
+    """Check a pinned historical STEP independently of the current shop geometry."""
+    import re
+    require(re.fullmatch("[0-9a-f]{64}",parts_sha256) and re.fullmatch("[A-Za-z0-9_-]+",g.name),
+            "invalid archive identity")
+    root=RUN.parent/'r1_ssot_occt' if isinstance(g,Level3Graph) else RUN/'cad'
+    folder=root/(g.name+'_'+parts_sha256[:12])
+    require(folder.resolve()==folder and h.sha(folder/'parts.json')==parts_sha256,"archived stock mismatch")
+    m=read(folder/'parts.json')
+    result=read(folder/'occt.json')
+    require(seal(m)==parts_sha256 and cad_folder(m)==folder and
+            m['design_sha256']==seal(m['stock'])==seal(stock_record(g)) and
+            m['engineering_release'] is result['engineering_release'] is False,"foreign CAD archive")
+    items=_verify_cad(g,m,folder,result)
+    return dict(case=g.name,parts_sha256=parts_sha256,step_sha256=result['step_sha256'],
+                item_count=len(items),solids=result['solids'],internal_mm3=result['internal_mm3'],
+                bridge_mm3=result['bridge_mm3'],historical=True,engineering_release=False)
 
 
 if __name__=='__main__':

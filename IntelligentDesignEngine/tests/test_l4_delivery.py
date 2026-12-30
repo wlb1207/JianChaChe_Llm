@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import ast
 import csv
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -40,6 +41,7 @@ from IntelligentDesignEngine.deep_span.l4_delivery import (
     ReplayVerificationResult,
     SpliceStationSpec,
     VALID_SECTION_TYPES,
+    adjudicate_normative_contract,
     build_delivery_bundle_from_upstream,
     build_full_delivery_package,
     canonical_json,
@@ -51,11 +53,13 @@ from IntelligentDesignEngine.deep_span.l4_delivery import (
     generate_2d_general_arrangement,
     generate_bom_and_cost,
     generate_calculation_book,
+    run_factory_checks,
     seal_payload,
     seal_replay_archive,
     sha256_file,
     verify_payload_seal,
     verify_replay_archive,
+    verify_replay_manifest,
 )
 
 
@@ -892,7 +896,8 @@ def test_zero_heavy_imports_and_strict_vendor_neutrality_across_all_artifacts(tm
     pkg_dir = Path(__file__).resolve().parents[1] / "deep_span" / "l4_delivery"
     py_files = sorted(pkg_dir.glob("*.py"))
     assert {p.stem for p in py_files} == {
-        "__init__", "adapters", "bom_and_drawing", "calc_book", "figures", "replay_verifier", "schema"
+        "__init__", "adapters", "bom_and_drawing", "calc_book", "factory_checks", "figures",
+        "manufacturing", "norm_bridge", "replay_verifier", "schema"
     }
 
     forbidden_imports = {
@@ -1884,10 +1889,14 @@ def test_portable_pdf_delivery_examples_replay_against_source(tmp_path, stem, ce
 
     root = Path(__file__).resolve().parents[2] / "docs/l4_wave2/sample_sections"
     with zipfile.ZipFile(root / (stem + "_delivery.zip")) as package:
-        assert len(package.namelist()) == len(set(package.namelist())) == 11
+        names = package.namelist()
+        assert len(names) == len(set(names)) == 29
         for item in package.infolist():
-            assert Path(item.filename).name == item.filename and item.file_size < 5_000_000
-            (tmp_path / item.filename).write_bytes(package.read(item))
+            rel = Path(item.filename)
+            assert not rel.is_absolute() and ".." not in rel.parts and item.file_size < 5_000_000
+            dest = tmp_path / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(package.read(item))
     design = json.loads((tmp_path / "design.json").read_bytes())
     env = json.loads((tmp_path / "envelope.json").read_bytes())
     receipt = json.loads((tmp_path / "receipt.json").read_bytes())
@@ -1897,7 +1906,9 @@ def test_portable_pdf_delivery_examples_replay_against_source(tmp_path, stem, ce
     assert env["pdf_source"]["source_sha256"] == hashlib.sha256((root / (stem + ".pdf")).read_bytes()).hexdigest()
     assert len(env.get("interior_voids_mm", ())) == cells and len(env["obstacles"]) == ducts
     audit = verify_replay_archive(tmp_path / "replay_manifest.json", expected_provenance=design["provenance"])
-    assert audit.verified and audit.files_valid == audit.files_checked == 9
+    assert audit.verified and audit.files_valid == audit.files_checked == 27
+    assert receipt["norm_contract"]["status"] == "PASS" and len(receipt["norm_contract"]["standard_packs"]) == 18
+    assert receipt["manufacturing_pack"]["status"] == "INCLUDED"
     summary = receipt["uq_summary"]
     assert summary["states_evaluated"] == 528 and summary["sample_count"] == 4
     assert summary["survival_count"] == survivors and summary["all_corners_passed"] == (survivors == 4)
@@ -1909,4 +1920,506 @@ def test_portable_pdf_delivery_examples_replay_against_source(tmp_path, stem, ce
     ascii_dxf = (tmp_path / receipt["paths"]["drawing_dxf"]).read_text("ascii")
     assert ("8\nSECTION_VOIDS\n" in ascii_dxf) == bool(cells)
     assert ("8\nSECTION_OBSTACLES\n" in ascii_dxf) == bool(ducts)
+
+
+def _v4_inputs():
+    """A hand-calculable proof envelope with independently specified joint forces."""
+    return dict(dead_load_kn=100, point_load_kn=3.5, rated_capacity_kn=15, dynamic_coefficient=1.1,
+                dead_stress_mpa=100, point_stress_mpa=10, distributed_stress_mpa=30,
+                allowable_stress_mpa=235, yield_mpa=355,
+                bolt_group=dict(bolt_count=4, pitch_mm=80, end_distance_mm=44, edge_distance_mm=33,
+                                plate_thickness_mm=20, prying_factor=1.15, moment_knm=3, axial_kn=20, shear_kn=40),
+                weld=dict(base_thickness_mm=16, fillet_mm=6, length_mm=180, tension_kn=50,
+                          shear_kn=30, strength_mpa=160),
+                hanger=dict(wheel_loads_kn=[8, 10, 8, 10], wheel_load_limit_kn=15,
+                            park_wind_force_kn=30, hangers_per_rail=2, pullout_capacity_kn=40))
+
+
+def test_v4_factory_five_independent_numeric_checks_and_seal():
+    metrics = _v4_inputs()
+    c = run_factory_checks(metrics)
+    assert c["schema"] == "V4-FACTORY-CHECKS-1" and c["engineering_release"] is False and c["overall_pass"]
+    assert verify_payload_seal(c, "factory_checks_sha256") and not find_vendor_markers(canonical_json(c))
+    assert c == run_factory_checks(dict(reversed(list(metrics.items()))))
+    d, s = c["dynamic_1_25x"], c["static_1_5x"]
+    assert d["factor"] == 1.25 and d["cycles"] == 3 and "A.4.3" in d["clause"]
+    assert (d["factored_point_kn"], d["factored_distributed_kn"]) == (4.375, 18.75)
+    assert d["total_load_kn"] == pytest.approx(135.4375)
+    assert d["max_stress_mpa"] == 165 and d["utilization"] == pytest.approx(165/235)
+    assert s["factor"] == 1.5 and s["hold_minutes"] == 15 and "A.4.4" in s["clause"]
+    assert (s["factored_point_kn"], s["factored_distributed_kn"], s["total_load_kn"]) == (5.25, 22.5, 127.75)
+    assert s["max_stress_mpa"] == 160 and s["utilization"] == pytest.approx(160/355)
+    assert s["no_residual_deformation"] and s["unloading_test_required"]
+    assert s["residual_evidence"] == "ELASTIC_PREDICTION_ONLY"
+    measured = run_factory_checks(dict(metrics, residual_deformation_mm=0))["static_1_5x"]
+    assert measured["residual_evidence"] == "MEASURED" and not measured["unloading_test_required"]
+    assert measured["passed"]
+    b = c["bolt_group_gb50017"]
+    assert b["bolt_spec"] == "M20 10.9S" and b["pretension_kn"] == 155 and b["hole_diameter_mm"] == 22
+    assert b["spacing_ok"] and b["minimum_mm"] == {"end": 44, "edge": 33, "pitch": 66}
+    nt = 20/4 + 3000/(2*80)
+    assert b["friction_shear_util"] == b["shear_util"] == pytest.approx(10 / (.9*.35*155))
+    assert b["bearing_shear_util"] == pytest.approx(10000 / (245*310))
+    assert b["tension_util"] == pytest.approx(nt / (155*.8))
+    assert b["prying_util"] == pytest.approx(1.15*nt / (155*.8))
+    assert b["bearing_util"] == pytest.approx(1.2*10000 / (20*20*470))
+    w = c["weld_gb50661"]
+    assert w["min_fillet_mm"] == 6 and w["effective_throat_mm"] == 4.2 and w["effective_length_mm"] == 168
+    assert w["stress_util"] == pytest.approx(math.hypot(50000, 30000)/(4.2*168*160))
+    assert "7.5.2" in w["ndt_standard"] and "NB/T 47013.5" in w["ndt_standard"] and not w["ndt_verified"]
+    h = c["hanger_interface_envelope"]
+    assert (h["max_wheel_load_kn"], h["max_multi_wheel_load_kn"], h["max_uplift_kn"]) == (10, 36, 0)
+    assert (h["max_hanger_tension_kn"], h["max_hanger_shear_kn"]) == (18, 30)
+    assert h["pullout_safety_factor"] == pytest.approx(40/18) and h["required_pullout_capacity_kn"] == 36
+    h["pullout_capacity_kn"] += 1
+    assert not verify_payload_seal(c, "factory_checks_sha256")
+
+
+@pytest.mark.parametrize("field,value,check", [
+    ("point_load_kn", 3.499, "dynamic_1_25x"),
+    ("rated_capacity_kn", 14.99, "static_1_5x"),
+    ("distributed_load_kn", 14.99, "static_1_5x"),
+    ("dynamic_cycles", 2, "dynamic_1_25x"),
+    ("allowable_stress_mpa", 164.999, "dynamic_1_25x"),
+    ("hold_minutes", 14.999, "static_1_5x"),
+    ("yield_mpa", 160, "static_1_5x"),
+    ("yield_mpa", 159, "static_1_5x"),
+    ("residual_deformation_mm", -.01, "static_1_5x"),
+    ("no_residual_deformation", False, "static_1_5x"),
+    ("bolt_group.end_distance_mm", 43.99, "bolt_group_gb50017"),
+    ("bolt_group.edge_distance_mm", 32.99, "bolt_group_gb50017"),
+    ("bolt_group.pitch_mm", 65.99, "bolt_group_gb50017"),
+    ("bolt_group.hole_diameter_mm", 24, "bolt_group_gb50017"),
+    ("bolt_group.pretension_kn", 154, "bolt_group_gb50017"),
+    ("bolt_group.bolt_grade", "8.8S", "bolt_group_gb50017"),
+    ("bolt_group.moment_knm", -50, "bolt_group_gb50017"),
+    ("bolt_group.shear_kn", 330, "bolt_group_gb50017"),
+    ("bolt_group.axial_kn", 510, "bolt_group_gb50017"),
+    ("bolt_group.plate_thickness_mm", 1, "bolt_group_gb50017"),
+    ("bolt_group.prying_factor", 5.3, "bolt_group_gb50017"),
+    ("bolt_group.connection_type", "bearing", "bolt_group_gb50017"),
+    ("weld.fillet_mm", 5.99, "weld_gb50661"),
+    ("weld.continuous", False, "weld_gb50661"),
+    ("weld.length_mm", 59, "weld_gb50661"),
+    ("weld.gap_mm", 1.51, "weld_gb50661"),
+    ("weld.tension_kn", 130, "weld_gb50661"),
+    ("weld.shear_kn", 150, "weld_gb50661"),
+    ("hanger.pullout_capacity_kn", 35.99, "hanger_interface_envelope"),
+    ("hanger.wheel_load_limit_kn", 9.99, "hanger_interface_envelope"),
+])
+def test_v4_factory_failure_is_localized(field, value, check):
+    metrics = _v4_inputs()
+    target = metrics
+    if "." in field:
+        sub, field = field.split(".")
+        target = metrics[sub]
+    target[field] = value
+    c = run_factory_checks(metrics)
+    assert not c[check]["passed"] and not c["overall_pass"]
+    assert c["engineering_release"] is False and verify_payload_seal(c, "factory_checks_sha256")
+    if check == "static_1_5x":
+        assert c[check]["no_residual_deformation"] is False
+
+
+def test_v4_inclusive_limits_and_combined_failure():
+    m = _v4_inputs()
+    m.update(allowable_stress_mpa=165, yield_mpa=160.001)
+    m["bolt_group"].update(pitch_mm=66, connection_type="bearing", direct_dynamic=False)
+    m["hanger"]["pullout_capacity_kn"] = 36
+    c = run_factory_checks(m)
+    b = c["bolt_group_gb50017"]
+    assert c["overall_pass"] and b["spacing_ok"] and b["shear_util"] == b["bearing_shear_util"]
+    assert c["dynamic_1_25x"]["utilization"] == 1 and c["hanger_interface_envelope"]["pullout_safety_factor"] == 2
+    m["bolt_group"].update(connection_type="friction", shear_kn=155, moment_knm=5)
+    b = run_factory_checks(m)["bolt_group_gb50017"]
+    assert max(b["prying_util"], b["shear_util"]) < 1 < b["friction_interaction_util"]
+    assert not b["passed"]
+
+
+def test_v4_asymmetric_holes_and_multiple_joints_retain_the_controlling_location():
+    m = _v4_inputs()
+    base = m.pop("bolt_group")
+    base.update(bolt_positions_mm=[(0, 0), (80, 0), (0, 80), (80, 80)], station_id="S1")
+    m["bolt_groups"] = [base, dict(base, station_id="S2", edge_distance_mm=32),
+                        dict(base, station_id="S3", axial_kn=700)]
+    b = run_factory_checks(m)["bolt_group_gb50017"]
+    assert b["locations"][0]["max_bolt_tension_kn"] == pytest.approx(23.75)
+    assert b["checked_count"] == 3 and b["failed_count"] == 2 and b["station_id"] == "S3"
+    assert b["spacing_failures"] == ["S2"] and not b["spacing_ok"]
+    base.update(bolt_positions_mm=[(-40, -40), (40, -40), (-40, 40), (40, 40)],
+                secondary_moment_knm=1.6, flange_dims_mm=[168, 146, 20])
+    b = run_factory_checks(m)["bolt_group_gb50017"]["locations"][0]
+    assert b["max_bolt_tension_kn"] == pytest.approx(33.75) and b["spacing_ok"]
+
+
+def test_v4_signed_simultaneous_reactions_do_not_mix_unrelated_peak_wheels():
+    m = _v4_inputs()
+    m["hanger"] = dict(hangers_per_rail=2, wind_resisting_hangers=3, wheel_load_limit_kn=15,
+                       pullout_capacity_kn=70, park_wind_force_kn=1)
+    m.update(park_wind_force_kn=42, wheel_load_limit_kn=12, reaction_cases=[
+        dict(label="travel", seat_kn=[40, -8, 7, 16], rail_kn=[32, 23]),
+        dict(label="park", seat_kn=[20, 12, 30, 30], wind_n=-36000, overturning_group="k_park")])
+    h = run_factory_checks(m)["hanger_interface_envelope"]
+    assert h["passed"] and h["case_count"] == 2 and h["wheel_load_limit_kn"] == 12
+    assert h["max_wheel_load_kn"] == pytest.approx(11.5)
+    assert (h["max_multi_wheel_load_kn"], h["max_uplift_kn"], h["max_park_lateral_kn"]) == (60, 8, 42)
+    assert h["controlling_cases"] == dict(wheel="travel", multi_wheel="park", uplift="travel")
+    assert (h["max_hanger_tension_kn"], h["max_hanger_shear_kn"]) == (30, 14)
+    first, second = h["rail_envelopes"]
+    assert (first["max_multi_wheel_load_kn"], first["max_uplift_kn"], first["max_hanger_tension_kn"]) == (32, 8, 16)
+    assert (first["wheel_case"], first["uplift_case"], first["required_pullout_capacity_kn"]) == ("travel", "travel", 32)
+    assert second["vertical_case"] == "park" and second["max_multi_wheel_load_kn"] == 60
+    assert second["max_uplift_kn"] == 0 and second["uplift_case"] is None
+    m["reaction_cases"][0]["rail_kn"][0] += 1
+    with pytest.raises(ValueError, match="imbalance"):
+        run_factory_checks(m)
+
+
+def test_v4_higher_parking_pressure_requires_new_vertical_reaction_history():
+    metrics = _v4_inputs()
+    metrics.update(wind_park_pa=800, effective_wind_area_m2=50, rail_positions_mm=[-3000, 3000],
+                   reaction_cases=[dict(label="park", seat_kn=[15, 14, 12, 14])])
+    c = adjudicate_normative_contract(owner_overrides={"park_wind_pa": 1000})
+    h = run_factory_checks(metrics, c)["hanger_interface_envelope"]
+    assert h["vertical_wind_reanalysis_required"] and not h["passed"]
+    assert h["status"] == "REANALYSIS_REQUIRED" and h["max_park_lateral_kn"] == 50
+    assert [row["rail_x_mm"] for row in h["rail_envelopes"]] == [-3000, 3000]
+    metrics["wind_park_pa"] = 1000
+    assert run_factory_checks(metrics, c)["hanger_interface_envelope"]["passed"]
+    metrics["rail_positions_mm"].append(4000)
+    with pytest.raises(ValueError, match="rail count"):
+        run_factory_checks(metrics, c)
+
+
+def test_v4_incomplete_or_legacy_metrics_never_invent_a_measured_pass():
+    m = _v4_inputs()
+    for k in ("dead_stress_mpa", "point_stress_mpa", "distributed_stress_mpa", "bolt_group", "weld"):
+        del m[k]
+    m["max_stress_mpa"] = 20
+    del m["hanger"]["pullout_capacity_kn"]
+    c = run_factory_checks(m)
+    for key in ("dynamic_1_25x", "static_1_5x"):
+        assert c[key]["method"] == "LOAD_RATIO_ESTIMATE" and not c[key]["passed"]
+    for key in ("bolt_group_gb50017", "weld_gb50661", "hanger_interface_envelope"):
+        assert c[key]["status"] == "INSUFFICIENT_DATA" and not c[key]["passed"]
+    assert not c["overall_pass"] and c["hanger_interface_envelope"]["pullout_safety_factor"] is None
+    assert not run_factory_checks({})["overall_pass"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"engineering_release": True, "factory_inputs": {"engineering_release": False}},
+    {"factory_inputs": {"hanger": {"engineering_release": 1}}}, {"point_load_kn": True},
+    {"dead_load_kn": float("nan")}, {"yield_mpa": float("inf")}, {"dynamic_coefficient": .99},
+    {"bolt_group": {"prying_factor": .75}}, {"reaction_cases": [{"seat_kn": [1, 2, 3]}]},
+])
+def test_v4_factory_rejects_malformed_or_releasable_input(bad):
+    with pytest.raises(ValueError):
+        run_factory_checks({**_v4_inputs(), **bad})
+
+
+def test_v4_factory_honors_the_sealed_limits_and_never_grants_a_waiver():
+    m = _v4_inputs()
+    strict = adjudicate_normative_contract(owner_overrides={
+        "dynamic_load_factor": 1.35, "static_hold_minutes": 20, "dynamic_cycles": 5,
+        "bolt_end_dist_ratio_d0": 2.1, "fillet_min_mm": 7, "hanger_pullout_safety_factor_min": 2.5})
+    checks = run_factory_checks(m, strict)
+    assert checks["contract_sha256"] == strict["contract_sha256"]
+    assert checks["dynamic_1_25x"]["max_stress_mpa"] == pytest.approx(169.4)
+    assert checks["dynamic_1_25x"]["cycles"] == 5 and checks["static_1_5x"]["hold_minutes"] == 20
+    assert not checks["bolt_group_gb50017"]["spacing_ok"] and not checks["weld_gb50661"]["passed"]
+    assert not checks["hanger_interface_envelope"]["passed"]
+    for req, status in ((dict(owner_overrides={"guard_height_mm": 1000}), "CONFLICT_BLOCKED"),
+                        (dict(headroom_mm=2275, allow_historical_waiver=True), "WAIVER_REQUIRED")):
+        c = run_factory_checks(m, adjudicate_normative_contract(req))
+        assert c["norm_status"] == status and c["static_1_5x"]["passed"] and not c["overall_pass"]
+    strict["governing_limits"]["dynamic_load_factor"]["governing_value"] = 1.
+    with pytest.raises(ValueError, match="contract_sha256"):
+        run_factory_checks(m, strict)
+
+
+def _v4_pack(folder):
+    plates = folder / "plates_fab"
+    plates.mkdir(parents=True)
+    (folder / "cut_list.csv").write_text(
+        "part_key,part_no,zone,section_spec,standard_code,material_grade,length_mm,cut_angle_start_deg,"
+        "cut_angle_end_deg,qty,unit_mass_kg,total_mass_kg,weld_grade,coating_spec,clause_ids\n"
+        "K1,T1,桁架,80x80x5,GB/T 6728—2025,Q355B,1200,90,90,2,14,28,二级,320 μm,JT1430-02\n",
+        encoding="utf-8-sig")
+    (folder / "purchased_bom.csv").write_text(
+        "item_code,name,category,spec_model,standard_code,grade_or_rating,qty,unit,unit_mass_kg,"
+        "total_mass_kg,clause_ids,notes\nB1,高强螺栓,紧固,M20,GB/T 1231—2024,10.9S,4,套,0.3,1.2,GB50017-08,复检\n",
+        encoding="utf-8-sig")
+    names = ["flange", "gusset", "hook", "motor", "wind_clamp"]
+    for i, name in enumerate(names):
+        (plates / (name + ".dxf")).write_bytes(
+            f"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n{i+1}\n21\n5\n0\nENDSEC\n0\nEOF\n".encode())
+    modules = {key: dict(count=2, mass_kg=3.2, clause="JT/T 1430—2022 " + ref)
+               for key, ref in (("anti_derail_hooks", "6.1.4"), ("wind_lock_clamps", "6.1.3"),
+                                ("drive_motor_mounts", "6.1.2"), ("end_buffers_and_limits", "6.3、6.4"))}
+    paths = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+    meta = dict(schema="V4-MFG-PACK-1", engineering_release=False,
+                cut_list_csv="cut_list.csv", purchased_bom_csv="purchased_bom.csv", plates_fab_dir="plates_fab",
+                plates_fab_dxf_files=[s for s in paths if s.endswith(".dxf")], safety_modules_summary=modules,
+                file_sha256={name: sha256_file(folder / name) for name in paths})
+    meta["pack_sha256"] = seal_payload(meta, exclude_keys=("pack_sha256",))
+    (folder / "manufacturing_pack_manifest.json").write_bytes(canonical_json(meta).encode() + b"\n")
+    return meta
+
+
+def _v4_review(tmp_path):
+    src = tmp_path / "source" / "manufacturing"
+    meta = _v4_pack(src)
+    bundle = replace(_make_sample_bundle(), rated_capacity_kn=15)
+    receipt = build_full_delivery_package(
+        bundle, tmp_path / "review", manufacturing_dir=src.parent, factory_inputs=_v4_inputs(),
+        norm_request=dict(corrosion_env="coastal", query="护栏高度 防脱轨 螺栓 10.9S",
+                          owner_overrides={"guard_height_mm": 1300}))
+    return receipt, src, meta
+
+
+def test_v4_review_docx_and_md_include_governing_values_provenance_and_signatures(tmp_path):
+    receipt, _, _ = _v4_review(tmp_path)
+    manifest = receipt.replay_manifest.to_dict()
+    c, f = manifest["norm_contract"], manifest["factory_checks"]
+    assert len(c["standard_packs"]) == 18 and f["contract_sha256"] == c["contract_sha256"]
+    assert c["status"] == "PASS" and len(c["rag_hits"]) > 0
+    assert c["governing_limits"]["guard_height_mm"]["governing_value"] == 1300
+    assert c["governing_limits"]["coating_dft_um"]["governing_value"] == 320
+    md = Path(receipt.calc_book.markdown_path).read_text("utf-8-sig")
+    with zipfile.ZipFile(receipt.calc_book.docx_path) as doc:
+        assert doc.testzip() is None
+        for name in doc.namelist():
+            if name.endswith((".rels", ".xml")):
+                ET.fromstring(doc.read(name))
+                assert not find_vendor_markers(doc.read(name).decode())
+        root = ET.fromstring(doc.read("word/document.xml"))
+    text = "".join(root.itertext())
+    for content in (text, md):
+        assert not find_vendor_markers(content)
+        assert all(row["code"] in content for row in c["standard_packs"])
+        for phrase in ("RAG 规范仲裁", "18 套", "VERIFIED_FROM_LOCAL_PDF", "VERIFIED_PUBLIC_CATALOG",
+                       "冲突拦截与豁免清单", "条款号溯源矩阵表", "仲裁限值", "实算/实模值", "裕度", "1300",
+                       "1.25×", "1.5×", "A.4.3", "A.4.4", "135.438", "127.75", "持荷 15 min", "卸载",
+                       "10.9S M20", "摩擦型抗剪", "承压型抗剪", "抗拉利用比", "板件承压", "撬力利用比",
+                       "GB 50661—2011", "h_e = 0.7 h_f", "NB/T 47013.3", "NB/T 47013.5",
+                       "预埋件反力包络表", "最大上拔分力", "单杆最大拉拔力", "抗拔安全系数",
+                       "JT/T 722—2023", "内陆 240 μm", "沿海 320 μm", "GB/T 1804—2000 m/K",
+                       "GB/T 19804—2005 B/F", "IP54", "IP65", "四大机械安全机构配置表", "防脱轨钩板",
+                       "防风锁轨夹", "驱动电机座", "端部缓冲与限位", "法定注册结构/机械工程师签审栏",
+                       "注册章号", "日期", "签审前复核清单", "研究验证稿", "正式签审与型式试验", "engineering_release: false",
+                       c["contract_sha256"], f["factory_checks_sha256"]):
+            assert phrase in content, phrase
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    rows = root.findall(".//w:tbl", ns)[-1].findall("w:tr", ns)
+    assert ["".join(row.find("w:tc", ns).itertext()) for row in rows] == ["职责", "设计", "校核", "审核", "审定"]
+    assert all(row.find(".//w:keepNext", ns) is not None for row in rows[:-1])
+    assert len(receipt.calc_book.sections) == 8
+
+
+def test_v4_review_shows_conflict_and_pending_waiver_without_release(tmp_path):
+    bundle = replace(_make_sample_bundle(), clear_headroom_mm=2275.)
+    receipt = build_full_delivery_package(bundle, tmp_path,
+        norm_request=dict(allow_historical_waiver=True, owner_overrides={"guard_height_mm": 1100}))
+    manifest = receipt.replay_manifest.to_dict()
+    assert manifest["norm_contract"]["status"] == "CONFLICT_BLOCKED"
+    assert manifest["manufacturing_pack"]["status"] == "NOT_PROVIDED"
+    assert not manifest["factory_checks"]["overall_pass"]
+    text = Path(receipt.calc_book.markdown_path).read_text("utf-8-sig")
+    assert "CONFLICT_ILLEGAL_RELAXATION" in text and "2275" in text and "待签" in text and "NOT_PROVIDED" in text
+    assert receipt.replay_verification.verified and not receipt.engineering_release
+
+
+def _replace_byte(path):
+    raw = path.read_bytes()
+    path.write_bytes(raw[:len(raw)//2] + bytes([raw[len(raw)//2] ^ 1]) + raw[len(raw)//2+1:])
+    return raw
+
+
+def _reseal_manifest(path, raw):
+    raw["manifest_sha256"] = seal_payload(raw, exclude_keys=("manifest_sha256",))
+    path.write_bytes(canonical_json(raw).encode() + b"\n")
+
+
+def test_v4_manifest_pin_one_byte_each_receipt_and_manufacturing_artifact(tmp_path):
+    receipt, src, meta = _v4_review(tmp_path)
+    path = Path(receipt.replay_verification.manifest_path)
+    manifest = json.loads(path.read_bytes())
+    pack = manifest["manufacturing_pack"]
+    assert pack["status"] == "INCLUDED" and pack["pack_sha256"] == meta["pack_sha256"]
+    assert pack["file_sha256"] == meta["file_sha256"] and len(pack["plates_fab_dxf_files"]) == 5
+    assert not find_vendor_markers(canonical_json(manifest)) and str(tmp_path) not in canonical_json(manifest)
+    checks = verify_replay_manifest(path, expected_manifest_sha256=manifest["manifest_sha256"])
+    assert checks.verified and checks.files_checked == checks.files_valid == 7 + 2 + 2 + 5 + 1
+    wrong = verify_replay_manifest(path, expected_manifest_sha256="0"*64)
+    assert not wrong.verified and "manifest_sha256" in wrong.tampered_fields
+    targets = {"norm_contract.json", "factory_checks.json", "manufacturing/manufacturing_pack_manifest.json",
+               *("manufacturing/" + key for key in meta["file_sha256"])}
+    indexed = {entry["relative_path"]: entry["sha256"] for entry in manifest["files"]}
+    assert targets <= indexed.keys()
+    for name in sorted(targets):
+        file = path.parent / name
+        assert indexed[name] == sha256_file(file)
+        if name.startswith("manufacturing/"):
+            assert file.read_bytes() == (src.parent / name).read_bytes()
+        raw = _replace_byte(file)
+        failure = verify_replay_manifest(path)
+        assert not failure.verified and name in failure.hash_mismatches
+        assert any(name in e for e in failure.errors)
+        file.write_bytes(raw)
+    assert verify_replay_manifest(path).verified
+    # Even an extra unlisted drawing and a re-sealed omission must be rejected.
+    extra = path.parent / "manufacturing/plates_fab/other.dxf"
+    extra.write_bytes(b"0\nEOF\n")
+    result = verify_replay_manifest(path)
+    assert not result.verified and "other.dxf" in str(result.errors)
+    extra.unlink()
+    removed = "manufacturing/plates_fab/hook.dxf"
+    manifest["files"] = [e for e in manifest["files"] if e["relative_path"] != removed]
+    _reseal_manifest(path, manifest)
+    result = verify_replay_manifest(path)
+    assert result.manifest_seal_valid and not result.verified and removed in str(result.errors)
+
+
+def test_v4_replay_cross_checks_the_bundle_even_if_inner_and_outer_hashes_were_recomputed(tmp_path):
+    receipt, _, _ = _v4_review(tmp_path)
+    path = Path(receipt.replay_verification.manifest_path)
+    archived = json.loads(path.read_bytes())
+    checks = archived["factory_checks"]
+    checks["static_1_5x"]["max_stress_mpa"] -= 10
+    checks["factory_checks_sha256"] = seal_payload(checks, exclude_keys=("factory_checks_sha256",))
+    file = path.parent / "factory_checks.json"
+    file.write_bytes(canonical_json(checks).encode() + b"\n")
+    entry = next(e for e in archived["files"] if e["relative_path"] == file.name)
+    entry.update(sha256=sha256_file(file), size_bytes=file.stat().st_size)
+    _reseal_manifest(path, archived)
+    result = verify_replay_manifest(path)
+    assert result.manifest_seal_valid and not result.verified and "factory_checks.json" in str(result.errors)
+
+
+@pytest.mark.parametrize("kind", ["wrong_hash", "wrong_pack", "missing", "release", "traversal", "vendor"])
+def test_v4_manufacturing_refuses_untrusted_input_before_copy(tmp_path, kind):
+    from IntelligentDesignEngine.deep_span.l4_delivery.manufacturing import collect_pack
+    src = tmp_path / "incoming"
+    meta = _v4_pack(src)
+    if kind == "wrong_hash":
+        _replace_byte(src / "purchased_bom.csv")
+    elif kind == "missing":
+        (src / "plates_fab/hook.dxf").unlink()
+    elif kind == "release":
+        meta["safety_modules_summary"]["wind_lock_clamps"]["engineering_release"] = True
+    elif kind == "traversal":
+        meta["cut_list_csv"] = "../cut_list.csv"
+    elif kind == "vendor":
+        file = src / "cut_list.csv"
+        file.write_bytes(file.read_bytes() + ("测试" + "有限" + "公司\n").encode())
+        meta["file_sha256"][file.name] = sha256_file(file)
+    meta["pack_sha256"] = "0"*64 if kind == "wrong_pack" else seal_payload(meta, exclude_keys=("pack_sha256",))
+    (src / "manufacturing_pack_manifest.json").write_bytes(canonical_json(meta).encode())
+    with pytest.raises(ValueError):
+        collect_pack(src, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_v4_bearing_and_friction_are_independent_and_torsion_increases_shear():
+    metrics = _v4_inputs()
+    group = metrics["bolt_group"]
+    group.update(shear_kn=210, direct_dynamic=False, connection_type="bearing")
+    check = run_factory_checks(metrics)["bolt_group_gb50017"]
+    assert check["friction_interaction_util"] > 1 > check["bearing_interaction_util"]
+    assert check["passed"] and check["tension_util"] == check["bearing_tension_util"]
+    group["connection_type"] = "friction"
+    assert not run_factory_checks(metrics)["bolt_group_gb50017"]["passed"]
+    group.update(torsion_knm=-10, shear_kn=0)
+    check = run_factory_checks(metrics)["bolt_group_gb50017"]
+    assert check["torsional_shear_kn"] == pytest.approx(10000/(4*math.hypot(40, 40)))
+    assert check["max_bolt_shear_kn"] == check["torsional_shear_kn"]
+
+
+@pytest.mark.parametrize("thickness,minimum", [(6, 5), (6.1, 5), (12, 5), (12.1, 6), (20, 6), (20.1, 8)])
+def test_v4_minimum_fillet_table_and_fatigue_quality(thickness, minimum):
+    m = _v4_inputs()
+    m["weld"].update(base_thickness_mm=thickness, fillet_mm=minimum, quality_grade=2)
+    w = run_factory_checks(m)["weld_gb50661"]
+    assert w["min_fillet_mm"] == minimum and w["passed"]
+    m["weld"]["quality_grade"] = 3
+    w = run_factory_checks(m)["weld_gb50661"]
+    assert w["stress_util"] < 1 and w["required_quality_grade_max"] == 2 and not w["passed"]
+
+
+def test_v4_bundle_and_json_use_the_same_receipt_and_rating(tmp_path):
+    bundle = replace(_make_sample_bundle(), rated_capacity_kn=15, odd_summary={"factory_inputs": _v4_inputs()})
+    expected = run_factory_checks(bundle)
+    assert expected == run_factory_checks(json.loads(canonical_json(bundle)))
+    assert expected["norm_status"] == "PASS"
+    changed = bundle.to_dict()
+    changed["odd_summary"]["factory_inputs"]["rated_capacity_kn"] = 30
+    with pytest.raises(ValueError, match="rated_capacity_kn"):
+        run_factory_checks(changed)
+    with pytest.raises(ValueError, match="geometry"):
+        build_full_delivery_package(bundle, tmp_path, norm_request={"headroom_mm": 1800})
+
+
+def test_v4_manufacturing_binds_cad_source_and_manifest_bytes_separately(tmp_path):
+    source = tmp_path / "parts"
+    meta = _v4_pack(source)
+    cad = _sha_tag("V4-IR")
+    bundle = replace(_make_sample_bundle(), odd_summary=dict(cad_design_id="CAD-ID", cad_manifest_sha256=cad))
+    meta.update(design_id="CAD-ID", manifest_sha256=cad, physics_sha256=bundle.physics_sha256)
+    meta["pack_sha256"] = seal_payload(meta, exclude_keys=("pack_sha256",))
+    path = source / "manufacturing_pack_manifest.json"
+    path.write_bytes(canonical_json(meta).encode() + b"\n")
+    receipt = build_full_delivery_package(bundle, tmp_path / "kit", manufacturing_dir=source)
+    got = receipt.replay_manifest.to_dict()["manufacturing_pack"]
+    assert got["manifest_sha256"] == cad != got["manifest_file_sha256"] == sha256_file(path)
+    assert got["design_id"] == "CAD-ID" != bundle.design_id and got["physics_sha256"] == bundle.physics_sha256
+    assert got["pack_sha256"] == meta["pack_sha256"]
+    assert got["cut_rows"] == got["purchased_rows"] == 1 and got["declared_values"]["coating_dft_um"] == 320
+    assert verify_replay_manifest(receipt.replay_verification.manifest_path).verified
+
+
+@pytest.mark.parametrize("key", ["manifest_sha256", "design_id", "physics_sha256"])
+def test_v4_even_a_resealed_manufacturing_pack_must_match_its_source(tmp_path, key):
+    source = tmp_path / "parts"
+    meta = _v4_pack(source)
+    bundle = replace(_make_sample_bundle(), odd_summary=dict(cad_design_id="CAD-ID", cad_manifest_sha256=_sha_tag("IR")))
+    meta[key] = _sha_tag("different-source")
+    meta["pack_sha256"] = seal_payload(meta, exclude_keys=("pack_sha256",))
+    (source / "manufacturing_pack_manifest.json").write_bytes(canonical_json(meta).encode() + b"\n")
+    with pytest.raises(ValueError, match=key):
+        build_full_delivery_package(bundle, tmp_path / "kit", manufacturing_dir=source)
+
+
+@pytest.mark.parametrize("issue", ["partial", "duplicate", "count", "mass", "rows"])
+def test_v4_import_rejects_inconsistent_manufacturing_evidence(tmp_path, issue):
+    from IntelligentDesignEngine.deep_span.l4_delivery.manufacturing import collect_pack
+    source = tmp_path / "parts"
+    meta = _v4_pack(source)
+    if issue == "partial":
+        del meta["file_sha256"]["cut_list.csv"]
+    elif issue == "duplicate":
+        meta["file_sha256"]["manufacturing/cut_list.csv"] = meta["file_sha256"]["cut_list.csv"]
+    elif issue == "count":
+        meta["safety_modules_summary"]["wind_lock_clamps"]["count"] = True
+    elif issue == "mass":
+        meta["safety_modules_summary"]["wind_lock_clamps"]["mass_kg"] = -1.
+    else:
+        meta["cut_rows"] = 2
+    meta["pack_sha256"] = seal_payload(meta, exclude_keys=("pack_sha256",))
+    (source / "manufacturing_pack_manifest.json").write_bytes(canonical_json(meta).encode() + b"\n")
+    with pytest.raises(ValueError):
+        collect_pack(source, tmp_path / "kit")
+
+
+@pytest.mark.parametrize("section,field", [
+    ("standard_packs", "catalog_url"), ("governing_limits", "clause_ref"),
+    ("clause_traceability", "rule_id"), ("rag_hits", "provenance_tier"), ("conflicts", "reason")])
+def test_v4_incomplete_normative_record_is_invalid_even_with_new_digest(section, field):
+    contract = adjudicate_normative_contract(query="护栏高度", owner_overrides={"guard_height_mm": 1100})
+    assert contract["status"] == "CONFLICT_BLOCKED" and contract["rag_hits"]
+    rows = contract[section]
+    row = rows["guard_height_mm"] if section == "governing_limits" else rows[0]
+    del row[field]
+    contract["contract_sha256"] = seal_payload(contract, exclude_keys=("contract_sha256",))
+    with pytest.raises(ValueError, match="norm_contract|governing limits"):
+        run_factory_checks(_v4_inputs(), contract)
 

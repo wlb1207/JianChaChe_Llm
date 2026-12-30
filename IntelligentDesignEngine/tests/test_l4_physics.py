@@ -144,6 +144,13 @@ def test_dfm_uses_real_moment_and_splice_changes_full_blocks(f04_data):
     spec, cap, data, basis = f04_data
     metrics, field, _ = mechanics.analyze(spec, data[3], basis=basis, adjoint=False)
     dfm, details = audit_dfm(data[3], basis, field, spec)
+    assert len(dfm.bolt_spacing_checks)==2*len(data[3]["splices"])>0
+    assert all(p["passed"] and p["end_mm"]>=44 and p["edge_mm"]>=33 and
+               p["pitch_mm"]>=66 and "50017" in p["clause"] for p in dfm.bolt_spacing_checks)
+    bad = [dict(p) for p in data[3]["splices"]]
+    bad[0]["bolt_spacing"]=[dict(p,end_mm=43.99) for p in bad[0]["bolt_spacing"]]
+    with pytest.raises(ValueError,match="end_distance"):
+        audit_dfm(dict(data[3],splices=bad),basis,field,spec)
     assert all(x <= 12500.0 + 1e-6 for x in dfm.segment_lengths_mm)
     assert dfm.splice_stations
     assert 0.0 <= dfm.splice_stations[0]["moment_ratio_vs_peak"] <= 1.0
@@ -228,6 +235,55 @@ def test_custom_c02_saved_stock_occt_and_zero_clash():
         assert Path(step["path"]).exists()
     else:
         assert "solid failure" in step.get("error", "")
+
+
+def test_v4_c02_floor_datum_and_signoff_propagate():
+    from IntelligentDesignEngine.deep_span.l4_physics.custom_envelope import stock_custom_profile
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_physics import profile
+    spec,env=profile("custom")
+    assert env.walkway_to_soffit_mm==2180 and not env.normative_waivers
+    assert env.access[1]==1800
+    kw=dict(polyline=env.polyline,obstacles=env.obstacles,access=env.access)
+    old=build_envelope(env.name,env.span_m,env.rails,**kw,floor_mm=-2250)
+    again=build_envelope(env.name,env.span_m,env.rails,**kw,walkway_to_soffit_mm=2250)
+    assert old.envelope_sha256==again.envelope_sha256!=env.envelope_sha256
+    assert old.normative_waivers[0]["clause"]=="JT/T 1430—2022 4.3 表2"
+    assert old.normative_waivers[0]["requires_human_signoff"] is True
+    with stock_custom_profile(old):
+        layout=dsl.layout(spec,spec.bindings()[0])
+        assert layout["floor_mm"]==-2250
+        assert tuple(layout["normative_waivers"])==old.normative_waivers
+        with pytest.raises(ValueError,match="waiver"):
+            dsl.layout(spec,dict(spec.bindings()[0],floor_mm=-2180))
+    with stock_custom_profile(env):
+        layout,m=dsl.fabricate(spec,floor_mm=-2250)
+        assert m["normative_waivers"]==layout["normative_waivers"]==list(old.normative_waivers)
+        assert m["norm_gates"]["walkway_to_soffit_mm"]==2250
+
+
+def test_v4_governing_limits_never_relax_or_ignore_blocked_contracts():
+    from IntelligentDesignEngine.deep_span.mfg.norm_gates import guardrail_gate
+    packs=[dict(pack_id=str(i),layer="baseline_v1_readonly" if i<9 else "v4_incremental")
+           for i in range(18)]
+    contract=dict(schema="V4-NORM-CONTRACT-1",status="PASS",engineering_release=False,
+                  standard_packs=packs,conflicts=[],waivers=[],request=dict(headroom_mm=2160),
+                  governing_limits=dict(guard_height_mm=dict(direction="min",governing_value=1300),
+                                        headroom_max_mm=dict(direction="max",governing_value=2170)))
+    env=build_envelope("tighter",26,2,norm_contract=contract)
+    assert env.walkway_to_soffit_mm==2160 and not env.normative_waivers
+    with pytest.raises(ValueError,match="guard_height"):
+        guardrail_gate(1200,150,[400,400],contract=contract)
+    assert guardrail_gate(1300,150,[400,400],contract=contract)["passed"]
+    for edit in (dict(status="CONFLICT_BLOCKED",conflicts=[dict(code="CONFLICT_ILLEGAL_RELAXATION")]),
+                 dict(engineering_release=True),dict(standard_packs=packs[:-1]),
+                 dict(status="PASS",waivers=[dict(clause="pending")]),
+                 dict(governing_limits=dict(headroom_max_mm=dict(direction="max",governing_value=2250)))):
+        with pytest.raises(ValueError):
+            build_envelope("blocked",26,2,norm_contract=dict(contract,**edit))
+    pending=dict(contract,status="WAIVER_REQUIRED",waivers=[dict(clause="pending")])
+    env=build_envelope("pending",26,2,norm_contract=pending)
+    assert env.normative_waivers[0]["requires_human_signoff"] is True
+    assert env.engineering_release is False
 
 
 def test_native_archives_are_real_full_graph_and_clean():

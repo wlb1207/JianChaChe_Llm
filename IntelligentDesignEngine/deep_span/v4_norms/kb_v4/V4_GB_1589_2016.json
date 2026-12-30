@@ -1,0 +1,64 @@
+{
+  "schema": "V4-NORM-PACK-1",
+  "engineering_release": false,
+  "pack_index": 3,
+  "pack_id": "V4_GB_1589_2016",
+  "primary_code": "GB 1589—2016",
+  "title": "汽车、挂车及汽车列车外廓尺寸、轴荷及质量限值",
+  "status": "CURRENT",
+  "published_date": "2016-07-26",
+  "effective_date": "2016-07-26",
+  "superseded_by": null,
+  "catalog_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%201589-2016",
+  "provenance_tier": "VERIFIED_PUBLIC_CATALOG",
+  "public_engineering_limits": {
+    "highway_transport_length_max_mm": 12500,
+    "highway_transport_width_max_mm": 2550,
+    "highway_transport_height_max_mm": 4000
+  },
+  "code": "GB 1589—2016",
+  "title_en": "Limits of dimensions, axle load and masses for motor vehicles, trailers and combination vehicles",
+  "standards": [
+    {
+      "code": "GB 1589—2016",
+      "title": "汽车、挂车及汽车列车外廓尺寸、轴荷及质量限值",
+      "effective_date": "2016-07-26",
+      "catalog_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4D4FEB86F718FA6C4E2F8A0BB0EC9AC2"
+    }
+  ],
+  "revision_notice": "阶段 0 采用 2016 版。补充提示 GB 1589—2026 将于 2027-07-01 实施。",
+  "verified_date": "2026-12-30",
+  "limits_basis": "阶段 0 公开工程参数，用于指定工况的筛查。目录仅证明版本与题名，须结合正版原文核对适用范围。",
+  "revision_url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=4D3012CFBFC22E978490A99C72BFCE77",
+  "rules": [
+    {
+      "id": "V4-TRANSPORT",
+      "standard_code": "GB 1589—2016",
+      "clause": "目录主题 · 公路运输外廓",
+      "topic": "运输分节长度、宽度和装车高度",
+      "keywords": [
+        "公路运输",
+        "运输分节",
+        "外廓",
+        "限界",
+        "分段",
+        "装车",
+        "车高",
+        "超限",
+        "车宽"
+      ],
+      "summary": "筛查每个运输单元的外廓，装载后须另核车型、车台高度、轴荷、总质量及线路许可。",
+      "key_limits": [
+        "长 ≤ 12500 mm",
+        "宽 ≤ 2550 mm",
+        "高 ≤ 4000 mm"
+      ],
+      "numeric_limits": {
+        "highway_transport_length_max_mm": 12500,
+        "highway_transport_width_max_mm": 2550,
+        "highway_transport_height_max_mm": 4000
+      },
+      "provenance_tier": "VERIFIED_PUBLIC_CATALOG"
+    }
+  ]
+}
