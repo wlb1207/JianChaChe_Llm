@@ -18,6 +18,7 @@ import random
 from typing import Any, Mapping, Sequence
 
 import numpy as np
+from scipy.special import betaincinv
 from scipy.stats import beta as beta_dist
 
 from .schema import (
@@ -26,6 +27,8 @@ from .schema import (
     CausalSkillCard,
     FailureDiagnosisVector,
     RetrievalRecommendation,
+    _action_name,
+    _require_digest,
     canonical_json,
     sha256_canonical,
 )
@@ -53,6 +56,55 @@ MATERIAL_REGIME_COORDS: Mapping[str, tuple[float, float]] = {
 
 class CausalLeakageError(ValueError):
     """Raised when causal ingestion or retrieval violates strict prefix isolation."""
+
+
+def _mechanism(mode: str, operators: tuple[str, ...]) -> str:
+    """Translate legacy diagnostic labels and levers into size-free physical intent."""
+    label = mode.lower()
+    moves = " ".join(operators).lower()
+    if "dfm" in label or "elbow" in label or "weld_angle" in label:
+        return "widen_elbow_bay_pitch"
+    if any(word in label for word in ("rail", "seat", "reaction", "overturn")):
+        return "rebalance_support_reactions"
+    if "clash" in label or "clearance" in label:
+        return "increase_clearance"
+    if "buckl" in label:
+        return "increase_buckling_resistance"
+    if "fragility" in label:
+        return "increase_splice_robustness"
+    # A complete bill of materials can mention both stays and depth, including
+    # disabled options. The governing mode takes precedence over those tokens.
+    if any(word in label for word in ("lateral", "sway", "broadband_y", "y_broadband")):
+        return "increase_lateral_portal_stiffness"
+    if "stress" in label or "deflect" in label:
+        return "add_haunch_depth"
+    if "broadband" in label or "resonance" in label:
+        if "haunch" in moves or "depth" in moves:
+            return "add_haunch_depth"
+        return "shift_resonance_out_of_band"
+    if "elbow" in moves:
+        return "widen_elbow_bay_pitch"
+    if "web_stiffener" in moves:
+        return "increase_buckling_resistance"
+    if "haunch" in moves or "depth" in moves:
+        return "add_haunch_depth"
+    if "spatial_xz" in moves or "spatial_stay" in moves:
+        return "increase_lateral_portal_stiffness"
+    return "review_load_path"
+
+
+def _template_operators(action: str) -> tuple[str, ...]:
+    """Project portable topology edits into the existing grammar where possible.
+
+    Never expose a source member name, alloy, dimension or catalogue entry as
+    a command. Other mechanisms require target-side parameter resolution.
+    """
+    token = {
+        "add_haunch_depth": "subgraph:haunch_delta",
+        "increase_lateral_portal_stiffness": "portal_stays:spatial_xz",
+        "increase_buckling_resistance": "subgraph:zonal_web_swap",
+    }.get(action, "mechanism:" + action)
+    return (token,)
 
 
 def encode_regime_continuous(fp: BridgeRegimeFingerprint) -> np.ndarray:
@@ -214,6 +266,7 @@ class NegativeTransferBreaker:
 
         self._states: dict[tuple[str, str], _BetaCredibilityState] = {}
         self._boundaries: list[AntiPatternBoundary] = []
+        self._feedback: set[tuple[int, str]] = set()
 
     def _get_or_create(self, skill_id: str, regime_cluster: str) -> _BetaCredibilityState:
         key = (skill_id, regime_cluster)
@@ -232,6 +285,7 @@ class NegativeTransferBreaker:
             "alpha": st.alpha,
             "beta": st.beta,
             "posterior_credibility": st.posterior_mean,
+            "credible_interval_95": tuple(float(v) for v in betaincinv(st.alpha, st.beta, [0.025, 0.975])),
             "prob_unreliable": st.prob_unreliable,
             "positive_events": st.positive_events,
             "negative_events": st.negative_events,
@@ -246,6 +300,26 @@ class NegativeTransferBreaker:
             return tuple(self._boundaries)
         return tuple(b for b in self._boundaries if b.skill_id == skill_id)
 
+    def record_failed_source(
+        self, *, bridge_id: str, arrival_index: int, regime: BridgeRegimeFingerprint,
+        diagnosis: FailureDiagnosisVector, action: str, target_regime: str,
+        physics_sha256: str, operators_sha256: str, delta: float, reason: str,
+        clashing: bool,
+    ) -> AntiPatternBoundary:
+        """Exclude the mechanism near this failed source, including future same-class cards."""
+        key = sha256_canonical([bridge_id, arrival_index, action, physics_sha256, operators_sha256])
+        boundary = AntiPatternBoundary(
+            boundary_id="AP_" + key[:16], skill_id="NEG_" + key[:16],
+            regime_cluster=regime.regime_cluster_id(), center_regime=regime,
+            center_diagnosis=diagnosis, exclusion_radius=self.default_exclusion_radius,
+            penalty_radius=self.default_penalty_radius, failure_reason=reason,
+            observed_violation_delta=delta, induced_clash=clashing, source_bridge_id=bridge_id,
+            arrival_index=arrival_index, severity=1. if clashing else min(1., max(.25, abs(delta))),
+            mechanism_action_class=action, target_regime=target_regime,
+            source_physics_sha256=physics_sha256, source_operators_sha256=operators_sha256)
+        self._boundaries.append(boundary)
+        return boundary
+
     def record_outcome(
         self,
         *,
@@ -257,8 +331,13 @@ class NegativeTransferBreaker:
         after_diagnosis: FailureDiagnosisVector,
         exclusion_radius: float | None = None,
         penalty_radius: float | None = None,
+        target_passed: bool | None = None,
     ) -> dict[str, Any]:
         """Update Beta credibility and record an AntiPatternBoundary on negative transfer."""
+        if type(arrival_index) is not int or arrival_index < 0 or not target_bridge_id:
+            raise ValueError("invalid transfer identity")
+        if target_passed is not None and type(target_passed) is not bool:
+            raise ValueError("target_passed must be bool")
         cluster = target_regime.regime_cluster_id()
         st = self._get_or_create(skill_id, cluster)
 
@@ -272,9 +351,13 @@ class NegativeTransferBreaker:
         broadband_z_worsened = (after_diagnosis.broadband_z_ratio - before_diagnosis.broadband_z_ratio) > 0.12 and after_diagnosis.broadband_z_ratio > 1.0
         violation_worsened = violation_delta > self.regression_tolerance
 
-        is_negative_transfer = bool(
-            induced_clash or violation_worsened or buckling_worsened or broadband_y_worsened or broadband_z_worsened
-        )
+        failed = (target_passed is False or after_diagnosis.has_clash
+                  or (getattr(after_diagnosis, "support_or_dfm_violation", None) or 0.) > 0.
+                  or max(after_diagnosis.broadband_y_ratio, after_diagnosis.broadband_z_ratio,
+                         after_diagnosis.stress_ratio, after_diagnosis.deflection_ratio,
+                         after_diagnosis.buckling_ratio) > 1.)
+        is_negative_transfer = bool(failed or violation_worsened or buckling_worsened
+                                    or broadband_y_worsened or broadband_z_worsened)
 
         boundary: AntiPatternBoundary | None = None
         if is_negative_transfer:
@@ -286,17 +369,13 @@ class NegativeTransferBreaker:
                 reason = "broadband_y_regression"
             elif broadband_z_worsened:
                 reason = "broadband_z_regression"
+            elif failed and not violation_worsened:
+                reason = "hard_gate_still_failed"
             else:
                 reason = "worsened_governing_violation"
 
             severity = min(1.0, max(0.25, abs(violation_delta) + (0.60 if induced_clash else 0.0)))
             beta_increment = (3.5 if induced_clash else 2.2) * (0.75 + 0.50 * severity)
-            st.beta += beta_increment
-            st.negative_events += 1
-            if induced_clash:
-                st.clash_events += 1
-            st.last_reason = reason
-
             excl = self.default_exclusion_radius if exclusion_radius is None else float(exclusion_radius)
             pen = self.default_penalty_radius if penalty_radius is None else float(penalty_radius)
             if pen < excl:
@@ -328,6 +407,11 @@ class NegativeTransferBreaker:
                 severity=severity,
                 engineering_release=False,
             )
+            st.beta += beta_increment
+            st.negative_events += 1
+            if induced_clash:
+                st.clash_events += 1
+            st.last_reason = reason
             self._boundaries.append(boundary)
 
             should_trip = (
@@ -345,6 +429,7 @@ class NegativeTransferBreaker:
             st.positive_events += 1
             st.last_reason = "verified_positive_transfer"
 
+        self._feedback.add((arrival_index, target_bridge_id))
         return {
             "skill_id": skill_id,
             "regime_cluster": cluster,
@@ -363,6 +448,8 @@ class NegativeTransferBreaker:
         query_regime: BridgeRegimeFingerprint,
         query_diagnosis: FailureDiagnosisVector,
         precision_diag: np.ndarray | None = None,
+        mechanism_action_class: str = "",
+        target_regime: str = "",
     ) -> dict[str, Any]:
         """Evaluate circuit-breaker state and distance-based AntiPatternBoundary penalty."""
         cluster = query_regime.regime_cluster_id()
@@ -383,7 +470,10 @@ class NegativeTransferBreaker:
         triggered: list[str] = []
         suppressed = False
         for boundary in self._boundaries:
-            if boundary.skill_id != skill_id:
+            same_mechanism = (boundary.mechanism_action_class
+                              and boundary.mechanism_action_class == mechanism_action_class
+                              and boundary.target_regime == target_regime)
+            if boundary.skill_id != skill_id and not same_mechanism:
                 continue
             r_dist = compute_regime_distance(query_regime, boundary.center_regime, precision_diag)
             d_dist = compute_diagnosis_distance(query_diagnosis, boundary.center_diagnosis)
@@ -436,7 +526,7 @@ class CausalSkillGraph:
         self._cards_by_id: dict[str, CausalSkillCard] = {}
         self._bridge_arrival: dict[str, int] = {}
         self._arrival_bridge: dict[int, str] = {}
-        self._seen_bridge_ops: set[tuple[str, tuple[str, ...]]] = set()
+        self._seen_bridge_ops: set[tuple[str, str]] = set()
         self._max_arrival_index: int = -1
 
     @property
@@ -459,11 +549,12 @@ class CausalSkillGraph:
 
     def _default_regime_bounds(self, fp: BridgeRegimeFingerprint) -> dict[str, tuple[float, float]]:
         return {
-            "span_to_depth_ratio": (max(1.0, fp.span_to_depth_ratio * 0.65), fp.span_to_depth_ratio * 1.45),
+            "span_to_depth_ratio": (fp.span_to_depth_ratio * 0.65, fp.span_to_depth_ratio * 1.45),
             "rail_count": (max(1.0, float(fp.rail_count) - 1.0), float(fp.rail_count) + 1.0),
             "asymmetry_ratio": (fp.asymmetry_ratio - 0.20, fp.asymmetry_ratio + 0.20),
             "barrier_height_ratio": (max(0.0, fp.barrier_height_ratio - 0.35), fp.barrier_height_ratio + 0.35),
             "slope_pct": (fp.slope_pct - 2.5, fp.slope_pct + 2.5),
+            "wind_exposure_ratio": (max(0., fp.wind_exposure_ratio-1.), fp.wind_exposure_ratio+1.),
         }
 
     def ingest_completed_bridge(
@@ -481,17 +572,50 @@ class CausalSkillGraph:
         before_violation: float | None = None,
         after_violation: float | None = None,
         skill_id: str | None = None,
-    ) -> CausalSkillCard:
-        """Strictly prefix-ordered ingestion of a verified, zero-clash causal skill card."""
+        source_passed: bool = True,
+        solver_converged: bool = True,
+        target_regime: str | None = None,
+        mechanism_action_class: str | None = None,
+        applicable_regime_bounds: Mapping[str, tuple[float, float]] | None = None,
+        parameter_ratios: Mapping[str, float] | None = None,
+    ) -> CausalSkillCard | AntiPatternBoundary:
+        """Ingest a completed result. A failed source can only produce a boundary.
+
+        Older callers attest to a passed source implicitly. An explicit failure
+        in either the old mechanism signature or the new flag always wins.
+        """
         if not isinstance(bridge_id, str) or not bridge_id.strip():
             raise ValueError("bridge_id must be a non-empty string.")
         if not isinstance(arrival_index, int) or isinstance(arrival_index, bool) or arrival_index < 0:
             raise ValueError(f"arrival_index must be an int >= 0, got {arrival_index!r}.")
-        if not verified_zero_clash:
+        _require_digest(source_physics_sha256)
+        if solver_converged is not True:
+            raise ValueError("unconverged source cannot be ingested")
+        if type(source_passed) is not bool or type(verified_zero_clash) is not bool:
+            raise ValueError("source_passed and verified_zero_clash must be bool")
+        signature = dict(mechanism_signature or {})
+        if signature.get("engineering_release", False) is not False:
+            raise ValueError("engineering_release must be false")
+        if signature.get("solver_converged", True) is not True:
+            raise ValueError("unconverged source cannot be ingested")
+        if signature.get("verified_zero_clash", True) is not True:
+            verified_zero_clash = False
+        for key in ("source_pass", "source_passed"):
+            if key in signature:
+                if type(signature[key]) is not bool:
+                    raise ValueError(f"{key} must be bool")
+                source_passed = source_passed and signature[key]
+        reported_after = signature.get("after_violation")
+        for value in (before_violation, after_violation, reported_after):
+            if value is not None and (isinstance(value, bool) or not math.isfinite(value)):
+                raise ValueError("violation must be finite")
+        if reported_after is not None:
+            after_violation = reported_after if after_violation is None else max(after_violation, reported_after)
+        if not verified_zero_clash and source_passed:
             raise ValueError(
                 f"Rejected promotion for bridge {bridge_id!r}: verified_zero_clash must be True."
             )
-        if before_violation is not None and after_violation is not None:
+        if source_passed and before_violation is not None and after_violation is not None:
             if float(after_violation) >= float(before_violation) - 1e-9:
                 raise ValueError(
                     f"Rejected non-improving skill promotion for {bridge_id!r}: "
@@ -518,11 +642,27 @@ class CausalSkillGraph:
         ops_tuple = tuple(str(op).strip() for op in operator_sequence if str(op).strip())
         if not ops_tuple:
             raise ValueError("operator_sequence must be non-empty.")
-        if (bridge_id, ops_tuple) in self._seen_bridge_ops:
+        ops_hash = sha256_canonical(ops_tuple)
+        if (bridge_id, ops_hash) in self._seen_bridge_ops:
             raise ValueError(f"Duplicate causal skill rejected for bridge={bridge_id!r}, ops={ops_tuple!r}.")
 
         cluster = regime_fingerprint.regime_cluster_id()
-        mech = dict(mechanism_signature) if mechanism_signature is not None else {
+        action = _action_name(mechanism_action_class or signature.get("mechanism_action_class")
+                              or _mechanism(failure_diagnosis.dominant_failure_mode, ops_tuple))
+        target = target_regime or signature.get("target_regime") or failure_diagnosis.dominant_failure_mode
+        if not source_passed or (after_violation is not None and after_violation > 0):
+            before = failure_diagnosis.governing_violation_score() if before_violation is None else before_violation
+            boundary = self.breaker.record_failed_source(
+                bridge_id=bridge_id, arrival_index=arrival_index, regime=regime_fingerprint,
+                diagnosis=failure_diagnosis, action=action, target_regime=target,
+                physics_sha256=source_physics_sha256, operators_sha256=ops_hash,
+                delta=after_violation-before if after_violation is not None else 0.,
+                reason="source_hard_gate_failed" if not source_passed else "residual_violation",
+                clashing=not verified_zero_clash)
+            self._register_source(bridge_id, arrival_index, ops_hash)
+            return boundary
+
+        mech = signature or {
             "target_failure_mode": failure_diagnosis.dominant_failure_mode,
             "dominant_mse_subsystem": failure_diagnosis.dominant_mse_subsystem,
             "operator_count": len(ops_tuple),
@@ -557,17 +697,24 @@ class CausalSkillGraph:
             source_physics_sha256=source_physics_sha256,
             is_placebo=False,
             placebo_source_skill_id="",
-            applicable_regime_bounds=self._default_regime_bounds(regime_fingerprint),
+            applicable_regime_bounds={**self._default_regime_bounds(regime_fingerprint),
+                                      **dict(applicable_regime_bounds or {})},
+            source_passed=source_passed, solver_converged=solver_converged, after_violation=after_violation,
+            mechanism_action_class=action, target_regime=target,
+            parameter_ratios=parameter_ratios if parameter_ratios is not None else signature.get("parameter_ratios", {}),
             engineering_release=False,
         )
 
         self._cards.append(card)
         self._cards_by_id[card.skill_id] = card
+        self._register_source(bridge_id, arrival_index, ops_hash)
+        return card
+
+    def _register_source(self, bridge_id: str, arrival_index: int, ops_hash: str) -> None:
         self._bridge_arrival[bridge_id] = arrival_index
         self._arrival_bridge[arrival_index] = bridge_id
-        self._seen_bridge_ops.add((bridge_id, ops_tuple))
+        self._seen_bridge_ops.add((bridge_id, ops_hash))
         self._max_arrival_index = max(self._max_arrival_index, arrival_index)
-        return card
 
     def _narrow_card_bounds(self, skill_id: str, boundary: AntiPatternBoundary) -> None:
         """Narrow a skill card's documented applicable_regime_bounds away from a failing bridge."""
@@ -576,6 +723,10 @@ class CausalSkillGraph:
             return
         src = card.regime_fingerprint
         fail = boundary.center_regime
+        # A failure already outside the admissible box gets its own tapered
+        # exclusion. Do not also shrink unrelated dimensions of a valid box.
+        if not card.applies_to(fail):
+            return
         new_bounds = {k: tuple(v) for k, v in card.applicable_regime_bounds.items()}
         for attr in ("span_to_depth_ratio", "asymmetry_ratio", "barrier_height_ratio", "slope_pct"):
             s_val = float(getattr(src, attr))
@@ -609,6 +760,7 @@ class CausalSkillGraph:
         after_diagnosis: FailureDiagnosisVector,
         exclusion_radius: float | None = None,
         penalty_radius: float | None = None,
+        target_passed: bool | None = None,
     ) -> dict[str, Any]:
         """Record online transfer outcome, updating Bayesian credibility and narrowing bounds on failure."""
         if skill_id not in self._cards_by_id:
@@ -622,6 +774,7 @@ class CausalSkillGraph:
             after_diagnosis=after_diagnosis,
             exclusion_radius=exclusion_radius,
             penalty_radius=penalty_radius,
+            target_passed=target_passed,
         )
         if result["is_negative_transfer"]:
             boundaries = self.breaker.list_boundaries(skill_id)
@@ -638,31 +791,40 @@ class CausalSkillGraph:
         current_arrival_index: int | None = None,
         exclude_bridge_id: str | None = None,
         strict_prefix: bool = True,
+        target_regime: str | None = None,
     ) -> tuple[RetrievalRecommendation, ...]:
         """Retrieve ranked Top-K structured causal skills weighted by physical similarity and credibility."""
         if top_k < 1:
             raise ValueError(f"top_k must be >= 1, got {top_k!r}.")
         if strict_prefix and current_arrival_index is not None:
             leaking = [c.skill_id for c in self._cards if c.arrival_index >= current_arrival_index]
+            leaking.extend(b.boundary_id for b in self.breaker.list_boundaries()
+                           if b.arrival_index >= current_arrival_index)
+            leaking.extend(bridge for idx, bridge in self.breaker._feedback if idx >= current_arrival_index)
             if leaking:
                 raise CausalLeakageError(
                     f"Prefix leakage detected at current_arrival_index={current_arrival_index}: "
                     f"graph contains future/same-step skills {leaking}."
                 )
         if strict_prefix and exclude_bridge_id:
-            same_bridge = [c.skill_id for c in self._cards if c.source_bridge_id == exclude_bridge_id]
-            if same_bridge:
+            if exclude_bridge_id in self._bridge_arrival or any(
+                    bridge == exclude_bridge_id for _, bridge in self.breaker._feedback):
                 raise CausalLeakageError(
                     f"Same-bridge leakage detected: target bridge {exclude_bridge_id!r} already in graph."
                 )
 
         precision = self._precision_diag()
         scored: list[tuple[float, dict[str, Any]]] = []
+        targets = {target_regime} if target_regime else {
+            query_diagnosis.dominant_failure_mode, query_regime.regime_cluster_id(),
+            getattr(query_diagnosis, "failure_regime", None)}
 
         for card in self._cards:
             if exclude_bridge_id and card.source_bridge_id == exclude_bridge_id:
                 continue
             if current_arrival_index is not None and card.arrival_index >= current_arrival_index:
+                continue
+            if card.target_regime not in targets or not card.applies_to(query_regime):
                 continue
 
             nt = self.breaker.evaluate_suppression(
@@ -670,6 +832,8 @@ class CausalSkillGraph:
                 query_regime=query_regime,
                 query_diagnosis=query_diagnosis,
                 precision_diag=precision,
+                mechanism_action_class=card.mechanism_action_class,
+                target_regime=card.target_regime,
             )
             if nt["suppressed"] or nt["circuit_open"]:
                 continue
@@ -691,7 +855,10 @@ class CausalSkillGraph:
             cred = nt["credibility"]
             post_cred = float(cred["posterior_credibility"])
             nt_pen = float(nt["negative_transfer_penalty"])
-            eff_score = float(phys_sim * post_cred * nt_pen)
+            # A broad posterior should not outrank a well-supported mechanism
+            # solely because its posterior mean is high.
+            lower, upper = cred["credible_interval_95"]
+            eff_score = float(phys_sim * (post_cred + lower) / 2. * nt_pen)
 
             matched_mechanism = {
                 "failure_mode_match": mode_match,
@@ -705,7 +872,11 @@ class CausalSkillGraph:
                 "diagnosis_cosine": round(d_cos, 6),
                 "negative_transfer_penalty": round(nt_pen, 6),
                 "triggered_boundary_ids": list(nt["triggered_boundary_ids"]),
-                "matched_levers": [op.split(":", 1)[0] for op in card.operator_sequence],
+                "matched_levers": [card.mechanism_action_class],
+                "target_regime": card.target_regime,
+                "mechanism_action_class": card.mechanism_action_class,
+                "credible_interval_95": [lower, upper],
+                "requires_target_verification": True,
             }
             scored.append(
                 (
@@ -735,7 +906,12 @@ class CausalSkillGraph:
                     source_bridge_id=card.source_bridge_id,
                     regime_cluster=card.regime_cluster,
                     dominant_failure_mode=card.failure_diagnosis.dominant_failure_mode,
-                    operator_sequence=card.operator_sequence,
+                    operator_sequence=_template_operators(card.mechanism_action_class),
+                    target_regime=card.target_regime,
+                    mechanism_action_class=card.mechanism_action_class,
+                    applicable_regime_bounds=card.applicable_regime_bounds,
+                    parameter_ratios=card.parameter_ratios,
+                    credible_interval_95=cred["credible_interval_95"],
                     expected_delta_vector=card.expected_delta_vector,
                     matched_mechanism=info["matched_mechanism"],
                     physical_similarity=info["phys_sim"],
@@ -898,13 +1074,13 @@ def build_shuffled_placebo_graph(
             is_placebo=True,
             placebo_source_skill_id=donor.skill_id,
             applicable_regime_bounds=dict(host.applicable_regime_bounds),
+            target_regime=host.target_regime,
+            mechanism_action_class=donor.mechanism_action_class,
+            parameter_ratios=donor.parameter_ratios,
             engineering_release=False,
         )
         placebo._cards.append(placebo_card)
         placebo._cards_by_id[placebo_card.skill_id] = placebo_card
-        placebo._bridge_arrival[host.source_bridge_id] = host.arrival_index
-        placebo._arrival_bridge[host.arrival_index] = host.source_bridge_id
-        placebo._seen_bridge_ops.add((host.source_bridge_id, donor.operator_sequence))
-        placebo._max_arrival_index = max(placebo._max_arrival_index, host.arrival_index)
+        placebo._register_source(host.source_bridge_id, host.arrival_index, sha256_canonical(donor.operator_sequence))
 
     return placebo

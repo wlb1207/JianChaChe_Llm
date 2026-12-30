@@ -6,7 +6,7 @@ from .contracts import PROVENANCE_KEYS
 
 
 def calculation_book(bundle, bom, design, folder):
-    """The frozen demonstration's fixed 216/100 headings do not represent a custom run."""
+    """Summarize a sealed custom run with its actual reaction ledger and load corners."""
     body, markdown = [], []
     c = design["selected"]
     m, ledger = c["metrics"], c["reaction_gate"]
@@ -27,8 +27,7 @@ def calculation_book(bundle, bom, design, folder):
         markdown.append("#" * (level + 1) + " " + text + "\n")
 
     def table(headers, rows):
-        word = book._w_table(headers, rows)
-        body.append(word.replace("<w:tr><w:tc>", "<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc>"))
+        body.append(book._w_table(headers, rows))
         markdown.append(book._md_table(headers, rows) + "\n")
 
     def page():
@@ -47,6 +46,7 @@ def calculation_book(bundle, bom, design, folder):
     table(("项目", "计算输入", "单位或说明"), [
         ("跨度", f"{bundle.span_mm / 1000:g}", "m"),
         ("轨位", "，".join(f"{x:g}" for x in bundle.rail_positions_mm), "mm"),
+        ("走道至梁底基准面", f"{bundle.clear_headroom_mm:g}", "mm，局部障碍另核"),
         ("梁底支承范围 / 梁高", f"{bundle.bridge_bottom_width_mm:g} / {bundle.bridge_height_mm:g}", "mm"),
         ("作业 / 额定荷载", f"{bundle.operating_load_kn:g} / {bundle.rated_capacity_kn:g}", "kN"),
         ("工作 / 停放风压", f"{bundle.wind_work_pa:g} / {bundle.wind_park_pa:g}", "Pa"),
@@ -73,6 +73,16 @@ def calculation_book(bundle, bom, design, folder):
     paragraph(f"与刚度方程 Ku − F 的支座残差逐项对照，最大偏差为 {ledger['max_residual_error_kn']:.2e} kN。"
               "逐工况反力见 design.json 的 reaction_gate.cases。")
 
+    page()
+    media = book._figures_and_checks(bundle, body, markdown)
+    if c.get("obstacle_checks"):
+        governing = min(c["obstacle_checks"], key=lambda row: row["residual_mm"])
+        heading("临时障碍净距", 2)
+        table(("控制障碍", "静态净距", "所需净距", "剩余净距"), [
+            (governing["obstacle_id"], f"{governing['available_mm']:.1f} mm",
+             f"{governing['required_mm']:g} mm", f"{governing['residual_mm']:.1f} mm")])
+        paragraph(f"按区域假定参考线，表中列出 {len(c['obstacle_checks'])} 处临时障碍中余量最小的一处。"
+                  "二维检查按构件投影计算，现场坐标与运动扫掠待核。")
     page()
     heading("3　结构、稳定性与动力响应")
     topology = {"uniform": "等高桁架", "haunched_root": "根部加腋桁架", "fish_belly": "鱼腹式桁架",
@@ -104,20 +114,34 @@ def calculation_book(bundle, bom, design, folder):
          "双向均须 ≤ 6.0" if i == 2 else "敏感性分析") for i in (1, 2, 3)])
     paragraph("峰值单位为 mm/s²/N。2% 阻尼用于筛选，1% 与 3% 用于说明输入敏感性。"
               + ("1% 阻尼下存在超过 6.0 的响应，须另行复核实际阻尼。" if m["broadband_acc_1pct"] > 6 else ""))
-    heading("4　代理模型与人工干预")
+    heading("4　代理初筛、荷载扰动与人工干预")
     pred = c["surrogate_screen"]
     panel = design["evolution_panel"]
     action = "域外弃权（ABSTAIN_OOD）" if pred["action"] == "ABSTAIN_OOD" else pred["action"]
     paragraph(f"ModalSpacePIGP 对本方案的初筛结果为{action}，概率评分 {pred['p_safe']:.3f} 不代表结构可靠度。"
-              f"演化面板汇总 {panel['accepted_count']} 条事件，状态为 {panel['overall_status']}。"
-              "本断面另行完成物理计算，未进行不确定性抽样。")
+              f"演化面板汇总 {panel['accepted_count']} 条事件，状态为 {panel['overall_status']}。")
+    uq = bundle.uq_100_summary
+    if uq["status"] == "COMPLETED":
+        paragraph(f"荷载角点复核共计算 {uq['states_evaluated']} 个组合，通过 {uq['survival_count']} / "
+                  f"{uq['sample_count']} 个角点。最大应力 {uq['worst_stress_mpa']:.2f} MPa，"
+                  f"最小单座反力 {uq['min_seat_kn']:.2f} kN。{uq['oos_protocol']}")
+        if warning := book._corner_alert(uq):
+            paragraph(warning, bold=True, color_hex="991B1B")
+    else:
+        paragraph(uq["reason"], color_hex="991B1B")
     card = design["steering_diff_card"]
-    changes = "，".join(f"{'腹杆' if k == 'web_bracing' else k}由 {v['before']} 改为 {v['after']}"
-                        for k, v in card["zone_diff"].items() if v["changed"])
+    labels = {"framing_mode": "主桁外形", "portal_stays": "门架斜撑", "web_topology": "腹杆布置",
+              "brace_topology": "腹杆布置", "inner_chord": "内弦杆", "outer_chord": "外弦杆",
+              "web_bracing": "腹杆截面", "lower_tie": "下拉杆", "tower_column": "端塔立柱",
+              "stay_section": "斜撑截面", "root_truss": "根部主桁", "mid_truss": "中部主桁",
+              "outer_truss": "外部主桁", "material_zones": "分区用材"}
+    changes = list(dict.fromkeys(labels[k] for k, v in card["zone_diff"].items() if v["changed"] and k in labels))
     paragraph(f"共评估 {card['evaluated_candidate_count']} 个候选，{card['compliant_candidate_count']} 个满足本轮全部约束。"
-              + (changes + "。" if changes else "") +
+              + ("调整了" + "、".join(changes) + "。" if changes else "") +
               f"当前方案与本轮基准方案的质量差为 {card['metric_deltas'].get('mass_kg', 0):+.2f} kg。"
-              "约束、权重及各轮排序见 design.json。")
+              "逐项改动及各轮排序见 design.json。")
+    if design.get("has_unrecognized_clauses"):
+        paragraph("尚未纳入验算的要求包括" + "、".join(design["unrecognized_clauses"]) + "。", color_hex="991B1B")
 
     page()
     heading("5　制造分段与材料清单")
@@ -155,6 +179,7 @@ def calculation_book(bundle, bom, design, folder):
     docx_path = folder / "calculation.docx"
     md_path.write_text("\n".join(markdown), encoding="utf-8")
     sect = ('<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>'
+            '<w:headerReference w:type="even" r:id="rId2"/><w:footerReference w:type="even" r:id="rId3"/>'
             '<w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/>'
             '<w:pgMar w:top="1270" w:right="1260" w:bottom="1270" w:left="1260" '
             'w:header="610" w:footer="610" w:gutter="0"/></w:sectPr>')
@@ -168,6 +193,7 @@ def calculation_book(bundle, bom, design, folder):
                    '<w:r><w:t xml:space="preserve"> / </w:t></w:r><w:fldSimple w:instr=" NUMPAGES "/>')
     foot = foot.replace("</w:p>", page_fields + "</w:p>")
     book._write_deterministic_docx(docx_path, {
+        **media,
         "[Content_Types].xml": book._build_content_types_xml(),
         "_rels/.rels": book._build_root_rels_xml(),
         "docProps/core.xml": book._build_core_props_xml(bundle),

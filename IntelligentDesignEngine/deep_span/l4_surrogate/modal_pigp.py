@@ -17,13 +17,16 @@ posterior updates (``update_online``).
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 import math
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, solve_triangular
 from scipy.optimize import minimize
 
+from .modal_tracking import ModalBranchTracker
 from .schema import (
     BROADBAND_BAND_HZ,
     DAMPING_RATIOS,
@@ -31,9 +34,12 @@ from .schema import (
     ENGINEERING_RELEASE,
     NOMINAL_DAMPING_RATIO,
     RESPONSE_CHANNELS,
+    SUPPORT_CHANNELS,
     ModalStateObservation,
     SafetyLimits,
     SurrogatePrediction,
+    canonical_sha256,
+    channel_passes,
     gate_sigma,
     require,
 )
@@ -54,6 +60,9 @@ _RESPONSE_FLOOR = {
     "broadband_z_acc": 0.05,
     "broadband_y_acc": 0.05,
     "lambda_cr": 0.05,
+    "min_rail_kn": 0.01,
+    "min_seat_kn": 0.01,
+    "min_overturning_margin": 0.001,
 }
 
 
@@ -163,7 +172,8 @@ class ARDMatern52GP:
         K_noisy = K + (self._noise_std * self._noise_std) * np.eye(n, dtype=float)
         L, jitter = _cholesky_with_jitter(K_noisy)
         alpha = cho_solve((L, True), self._y_norm, check_finite=False)
-        self._L = L
+        # cho_factor leaves unrelated data above the diagonal.
+        self._L = np.tril(L)
         self._jitter = jitter
         self._alpha = alpha
 
@@ -383,6 +393,17 @@ def _antithetic_normals(n_samples: int, n_cols: int, seed: int) -> np.ndarray:
     return np.vstack([half, -half])
 
 
+def _index_entry(obs: ModalStateObservation) -> dict[str, Any]:
+    """Bind the full measured payload, not just the physical design identity."""
+    require(obs.is_admissible_for_training(), "refusing to index clashing/unconverged observation")
+    return dict(observation_id=obs.observation_id, bridge_id=obs.bridge_id,
+                topology_family=obs.topology_family, physics_sha256=obs.physics_sha256,
+                observation_sha256=canonical_sha256(obs),
+                descriptors_sha256=canonical_sha256(descriptors_to_matrix([obs.descriptors])[0]),
+                unobserved_channels=list(obs.unobserved_channels),
+                solver_converged=True, zero_clash_verified=True, engineering_release=False)
+
+
 class ModalSpacePIGP:
     """Modal-space Physics-Informed GP with exact damped harmonic MC propagation.
 
@@ -413,6 +434,7 @@ class ModalSpacePIGP:
         max_lbfgs_iter: int = 35,
         refit_every: int = 10,
         calibrate_prior: bool = False,
+        mode_tracking: str = "mac",
     ) -> None:
         self.n_modes = int(n_modes)
         self.band_hz = (float(band_hz[0]), float(band_hz[1]))
@@ -423,6 +445,12 @@ class ModalSpacePIGP:
         self.mc_seed = int(mc_seed)
         self.max_lbfgs_iter = int(max_lbfgs_iter)
         self.refit_every = int(refit_every)
+        require(self.refit_every >= 1, "refit_every must be >= 1")
+        require(mode_tracking in ("mac", "index"), "mode_tracking must be 'mac' or 'index'")
+        self.mode_tracking = mode_tracking
+        self.tracker: ModalBranchTracker | None = None
+        self._observation_index: list[dict[str, Any]] = []
+        self._support_gps: dict[str, ARDMatern52GP] = {}
 
         self.prior = EulerTimoshenkoSpectralPrior(n_modes=self.n_modes)
         self.prior_scale = PriorScale(calibrate_prior)
@@ -456,10 +484,53 @@ class ModalSpacePIGP:
         self._state_std_scale: float = 1.0
         self._response_cal: dict[str, float] = {ch: 1.0 for ch in RESPONSE_CHANNELS}
         self._mc_Z = _antithetic_normals(self.n_mc_samples, 3 * self.n_modes + 3, self.mc_seed)
+        # Independent draws keep the original FRF ensemble fixed if a reaction
+        # channel is added or withdrawn. Rows still represent joint MC draws.
+        self._support_Z = _antithetic_normals(self.n_mc_samples, len(SUPPORT_CHANNELS), self.mc_seed + 1)
 
     @property
     def bank_size(self) -> int:
         return int(self._X_train.shape[0])
+
+    @property
+    def observation_index(self) -> tuple[dict[str, Any], ...]:
+        return tuple(deepcopy(self._observation_index))
+
+    @staticmethod
+    def training_hash(observations: Sequence[ModalStateObservation]) -> str:
+        """Calculate the expected cache key without fitting any GP."""
+        return canonical_sha256([_index_entry(obs) for obs in observations])
+
+    @property
+    def training_bank_sha256(self) -> str:
+        return canonical_sha256(self._observation_index)
+
+    @property
+    def unobserved_channels(self) -> tuple[str, ...]:
+        return tuple(ch for ch in SUPPORT_CHANNELS if ch not in self._support_gps)
+
+    @property
+    def channel_status(self) -> dict[str, str]:
+        return {ch: "TRAINED" if self.bank_size and ch not in self.unobserved_channels else "UNOBSERVED"
+                for ch in RESPONSE_CHANNELS}
+
+    def _configuration(self) -> dict[str, Any]:
+        return dict(n_modes=self.n_modes, band_hz=self.band_hz, damping_ratios=self.damping_ratios,
+                    n_mc_samples=self.n_mc_samples, frf_base_grid=self.frf_base_grid, mc_seed=self.mc_seed,
+                    max_lbfgs_iter=self.max_lbfgs_iter, refit_every=self.refit_every,
+                    calibrate_prior=self.prior_scale.enabled, mode_tracking=self.mode_tracking)
+
+    def save_cache(self, path: str | Path) -> str:
+        """Atomically persist the fitted posterior. Return its SHA-256 seal."""
+        from .cache import save_model
+        return save_model(self, path)
+
+    @classmethod
+    def load_cache(cls, path: str | Path, *, expected_bank_sha256: str | None = None,
+                   expected_payload_sha256: str | None = None) -> ModalSpacePIGP:
+        """Restore without optimizing, optionally pinning a bank and/or save_cache receipt."""
+        from .cache import load_model
+        return load_model(path, expected_bank_sha256, expected_payload_sha256)
 
     @property
     def calibration_multipliers(self) -> dict[str, float]:
@@ -503,9 +574,23 @@ class ModalSpacePIGP:
         return np.sqrt(np.min(d2, axis=1))
 
     @property
-    def state_gps(self):
+    def _modal_gps(self):
         return (*self._hz_gps, *self._pz_gps, *self._py_gps, self._log_stress_gp,
                 self._log_defl_gp, self._log_lambda_gp, *self._contrast_gps)
+
+    @property
+    def state_gps(self) -> tuple[ARDMatern52GP, ...]:
+        return (*self._modal_gps, *self._support_gps.values())
+
+    def _configure_outputs(self, paired: bool, observed: Sequence[str]) -> None:
+        self._contrast_gps = [
+            ARDMatern52GP(prior_std=0.14, min_y_std=1e-3, max_lbfgs_iter=self.max_lbfgs_iter,
+                          refit_every=self.refit_every) for _ in range(2*self.n_modes if paired else 0)]
+        self._support_gps = {
+            ch: ARDMatern52GP(min_y_std=_RESPONSE_FLOOR[ch], max_lbfgs_iter=self.max_lbfgs_iter,
+                              refit_every=self.refit_every) for ch in SUPPORT_CHANNELS if ch in observed
+        }
+        self._mc_Z = _antithetic_normals(self.n_mc_samples, len(self._modal_gps), self.mc_seed)
 
     def _prior_matrix(self, X):
         prior = self.prior.predict_batch(X)
@@ -530,44 +615,76 @@ class ModalSpacePIGP:
             require(len(o.hz) >= m, "insufficient observed modes")
             require(bool(self._contrast_gps) == (o.side_participation_z is not None),
                     "mixed single and paired landing coordinates")
+            if self.tracker is None:
+                hz, z, y = (np.asarray(a)[..., :m] for a in o.transfer_coordinates())
+            else:
+                hz, z, y = self.tracker.align(o)
             common, contrast = [], []
-            for axis in ("z", "y"):
+            for vector in (z, y):
                 if self._contrast_gps:
-                    a, b = np.abs(np.asarray(getattr(o, "side_participation_" + axis))[:, :m])
+                    a, b = np.abs(vector)
                     common.extend((a+b)/2)
                     contrast.extend((a-b)/2)
                 else:
-                    common.extend(getattr(o, "participation_" + axis)[:m])
-            frequencies = np.log(o.hz[:m]) if self.prior_scale.enabled else o.hz[:m]
+                    common.extend(np.abs(vector))
+            frequencies = np.log(hz) if self.prior_scale.enabled else hz
             targets.append([*frequencies, *common, math.log(o.stress_mpa),
                             math.log(o.live_deflection_ratio), math.log(o.lambda_cr), *contrast])
         return X, np.asarray(targets)
 
     def fit(self, observations: Sequence[ModalStateObservation]) -> ModalSpacePIGP:
-        """Estimate prior gains and all state GPs from this training fold only."""
+        """Cold fit a new fold. Only update_online may reuse a previous fold's state."""
+        if self.bank_size:
+            # Do not carry over optimized scales, a MAC reference, or fitted
+            # response calibration when the same instance starts a new fold.
+            fresh = ModalSpacePIGP(**self._configuration()).fit(observations)
+            vars(self).update(vars(fresh))
+            return self
         obs_list = list(observations)
         require(len(obs_list) > 0, "cannot fit ModalSpacePIGP on empty observation sequence")
         paired = obs_list[0].side_participation_z is not None
-        self._contrast_gps = [
-            ARDMatern52GP(prior_std=0.14, min_y_std=1e-3, max_lbfgs_iter=self.max_lbfgs_iter,
-                          refit_every=self.refit_every) for _ in range(2*self.n_modes if paired else 0)]
-        self._mc_Z = _antithetic_normals(self.n_mc_samples, len(self.state_gps), self.mc_seed)
+        index = [_index_entry(o) for o in obs_list]
+        require(all((o.side_participation_z is not None) == paired for o in obs_list),
+                "mixed single and paired landing coordinates")
+        require(all(len(o.hz) >= self.n_modes for o in obs_list), "insufficient observed modes")
+        # A mixed historical bank is still missing safety evidence. Refit on
+        # a fully measured bank to enable that channel, never fill in a prior.
+        observed = [ch for ch in SUPPORT_CHANNELS if all(getattr(o, ch) is not None for o in obs_list)]
+        self._configure_outputs(paired, observed)
+        self.tracker = (ModalBranchTracker.fit(obs_list, self.n_modes) if self.mode_tracking == "mac" else None)
         X, targets = self._extract_state_targets(obs_list)
         residuals = targets - self.prior_scale.fit(self._prior_matrix(X), targets)
-        for gp, col in zip(self.state_gps, residuals.T, strict=True):
+        for gp, col in zip(self._modal_gps, residuals.T, strict=True):
             gp.fit(X, col)
+        for ch, gp in self._support_gps.items():
+            gp.fit(X, np.array([getattr(o, ch) for o in obs_list]))
+        self._observation_index = index
         self._X_train = X.copy()
         self._refresh_support_stats()
         return self
 
     def update_online(self, observation: ModalStateObservation) -> ModalSpacePIGP:
         """Update from one verified result, retaining the seed-bank prior calibration."""
-        if not self.bank_size and observation.side_participation_z is not None:
+        if not self.bank_size:
             return self.fit([observation])
+        entry = _index_entry(observation)
         X, targets = self._extract_state_targets([observation])
         residuals = targets - self.prior_scale(self._prior_matrix(X))
-        for gp, val in zip(self.state_gps, residuals[0], strict=True):
-            gp.update_online(X[0], float(val))
+        support = {ch: gp for ch, gp in self._support_gps.items() if getattr(observation, ch) is not None}
+        # Online GP updates allocate new arrays. Keep the old references until
+        # all rank-one steps (or periodic warm L-BFGS-B refits) have succeeded.
+        states = [(gp, vars(gp).copy()) for gp in self.state_gps]
+        try:
+            for gp, val in zip(self._modal_gps, residuals[0], strict=True):
+                gp.update_online(X[0], float(val))
+            for ch, gp in support.items():
+                gp.update_online(X[0], getattr(observation, ch))
+        except Exception:
+            for gp, state in states:
+                vars(gp).update(state)
+            raise
+        self._support_gps = support
+        self._observation_index.append(entry)
         self._X_train = np.vstack((self._X_train, X))
         self._refresh_support_stats()
         return self
@@ -581,6 +698,7 @@ class ModalSpacePIGP:
     ) -> list[SurrogatePrediction]:
         """Predict full calibrated distributions & Monte Carlo safety probabilities."""
         lim = DEFAULT_SAFETY_LIMITS if limits is None else limits
+        missing_by_row: dict[int, tuple[str, ...]] = {}
 
         if isinstance(items, np.ndarray):
             X = descriptors_to_matrix(items)
@@ -589,6 +707,7 @@ class ModalSpacePIGP:
             ]
         elif isinstance(items, ModalStateObservation):
             X = descriptors_to_matrix([items.descriptors])
+            missing_by_row[0] = items.unobserved_channels
             meta_list = [(items.observation_id, items.bridge_id, items.topology_family, items.stress_limit_mpa)]
         elif isinstance(items, Mapping):
             X = descriptors_to_matrix([items])
@@ -600,6 +719,7 @@ class ModalSpacePIGP:
             meta_list = []
             for item in seq:
                 if isinstance(item, ModalStateObservation):
+                    missing_by_row[len(descs)] = item.unobserved_channels
                     descs.append(item.descriptors)
                     meta_list.append((item.observation_id, item.bridge_id, item.topology_family, item.stress_limit_mpa))
                 else:
@@ -610,7 +730,8 @@ class ModalSpacePIGP:
         n_q = X.shape[0]
         m = self.n_modes
         support_dists = self._support_distances(X)
-        posterior = [gp.predict(X) for gp in self.state_gps]
+        posterior = [gp.predict(X) for gp in self._modal_gps]
+        support = {ch: gp.predict(X) for ch, gp in self._support_gps.items()}
         mu = self.prior_scale(self._prior_matrix(X)) + np.column_stack([v[0] for v in posterior])
         sd = np.column_stack([v[1] for v in posterior]) * self._state_std_scale
         mu_hz, sd_hz = mu[:, :m], sd[:, :m]
@@ -655,23 +776,24 @@ class ModalSpacePIGP:
                 "lambda_cr": lam_raw,
             }
 
-            # Apply training-only response calibration multipliers consistently to the sample ensemble.
-            cal_samples: dict[str, np.ndarray] = {}
+            for j, ch in enumerate(SUPPORT_CHANNELS):
+                if ch in support:
+                    means, stds = support[ch]
+                    raw_samples[ch] = means[idx] + stds[idx] * self._state_std_scale * self._support_Z[:, j]
+
+            joint_safe = np.ones(self.n_mc_samples, dtype=bool)
             mean_dict: dict[str, float] = {}
             std_dict: dict[str, float] = {}
             q025_dict: dict[str, float] = {}
             q975_dict: dict[str, float] = {}
             ch_p_safe: dict[str, float] = {}
 
-            for ch in RESPONSE_CHANNELS:
-                arr = raw_samples[ch]
+            for ch, arr in raw_samples.items():
                 mu_val = float(np.mean(arr))
                 c_mult = float(self._response_cal[ch])
-                if c_mult > 1.0:
-                    adj = np.maximum(mu_val + c_mult * (arr - mu_val), 1e-6 if ch != "broadband_z_acc" and ch != "broadband_y_acc" else 0.0)
-                else:
-                    adj = arr
-                cal_samples[ch] = adj
+                adj = mu_val + c_mult * (arr - mu_val) if c_mult > 1.0 else arr
+                if ch not in SUPPORT_CHANNELS:
+                    adj = np.maximum(adj, 0.0)
                 # Coverage calibration widens intervals without shifting point estimates.
                 mean_dict[ch] = mu_val
                 sd_val = max(float(np.std(adj)), _RESPONSE_FLOOR[ch])
@@ -680,19 +802,13 @@ class ModalSpacePIGP:
                 q025_dict[ch] = float(min(lo_q, mean_dict[ch] - 1.96 * _RESPONSE_FLOOR[ch]))
                 q975_dict[ch] = float(max(hi_q, mean_dict[ch] + 1.96 * _RESPONSE_FLOOR[ch]))
 
-                if ch == "lambda_cr":
-                    ch_p_safe[ch] = float(np.mean(adj >= ch_limits[ch]))
-                else:
-                    ch_p_safe[ch] = float(np.mean(adj <= ch_limits[ch]))
+                passed = channel_passes(ch, adj, ch_limits[ch])
+                ch_p_safe[ch] = float(np.mean(passed))
+                joint_safe &= passed
 
-            joint_safe = (
-                (cal_samples["stress_mpa"] <= ch_limits["stress_mpa"])
-                & (cal_samples["live_deflection_ratio"] <= ch_limits["live_deflection_ratio"])
-                & (cal_samples["broadband_z_acc"] <= ch_limits["broadband_z_acc"])
-                & (cal_samples["broadband_y_acc"] <= ch_limits["broadband_y_acc"])
-                & (cal_samples["lambda_cr"] >= ch_limits["lambda_cr"])
-            )
-            p_safe = float(np.mean(joint_safe))
+            # Zero is a conservative lower bound when the joint event is
+            # unobserved. The screener must abstain before either decision.
+            p_safe = 0.0 if self.unobserved_channels else float(np.mean(joint_safe))
             p_unsafe = float(1.0 - p_safe)
 
             # Damping sensitivity telemetry across 1.0%, 2.0%, 3.0%.
@@ -709,10 +825,10 @@ class ModalSpacePIGP:
                 }
 
             norm_sigma = max(gate_sigma(ch, mean_dict[ch], std_dict[ch], ch_limits[ch])
-                             for ch in RESPONSE_CHANNELS)
+                             for ch in raw_samples)
             sup_dist = None if support_dists is None else float(support_dists[idx])
 
-            ood_flags: list[str] = []
+            ood_flags = [f"UNOBSERVED:{ch}" for ch in self.unobserved_channels]
             if self.bank_size == 0:
                 ood_flags.append("empty_bank")
             elif self.bank_size < 4:
@@ -740,7 +856,7 @@ class ModalSpacePIGP:
                     support_distance=sup_dist,
                     ood_flags=tuple(ood_flags),
                     engineering_release=ENGINEERING_RELEASE,
-                )
+                ).with_unobserved(missing_by_row.get(idx, ()))
             )
         return predictions
 

@@ -1122,3 +1122,296 @@ def test_pdf_m4_cli_draft_confirmation_and_provenance(tmp_path):
     assert verify_l4_envelope_sha256(env)
     with pytest.raises(ValueError, match="confirmation"):
         facade.design_universal(envelope=env)
+
+
+def _raw_dxf(blocks, entities, units=4):
+    def to_pairs(items):
+        return "".join(f"{k}\n{v}\n" for k, v in items)
+    return to_pairs([(0, "SECTION"), (2, "HEADER"), (9, "$INSUNITS"), (70, units), (0, "ENDSEC"),
+                     (0, "SECTION"), (2, "BLOCKS"), *blocks, (0, "ENDSEC"),
+                     (0, "SECTION"), (2, "ENTITIES"), *entities, (0, "ENDSEC"), (0, "EOF")])
+
+
+def _box_tags(layer, verts):
+    return [(0, "LWPOLYLINE"), (8, layer), (90, len(verts)), (70, 1),
+            *(tag for x, y in verts for tag in ((10, x), (20, y)))]
+
+
+def test_nested_insert_rotation_mirror_inherited_layer_and_gbk(tmp_path):
+    blocks = [(0, "BLOCK"), (2, "A"), (10, 1), (20, 1),
+              *_box_tags("0", [(1, 1), (1, 7), (2, 7), (2, 1)]), (0, "ENDBLK"),
+              (0, "BLOCK"), (2, "B"), (10, 2), (20, 3),
+              (0, "INSERT"), (2, "a"), (8, "0"), (10, 2), (20, 3), (50, 90), (41, 2), (42, -2),
+              (0, "ENDBLK"), (0, "BLOCK"), (2, "PIN"), (0, "POINT"), (10, 0), (20, 0), (0, "ENDBLK")]
+    entities = [(0, "INSERT"), (2, "b"), (8, "主梁"), (10, -6), (20, 0),
+                (0, "INSERT"), (2, "PIN"), (8, "RAILS"), (10, -3), (20, 0), (70, 3), (44, 3),
+                *_box_tags("图框", [(-15, -8), (15, -8), (15, 6), (-15, 6)])]
+    source = _raw_dxf(blocks, entities, 6)
+    p = tmp_path / "块参照.dxf"
+    p.write_bytes(source.encode("gbk"))
+    drawing = parse_dxf_file(p, strict=True)
+    assert drawing.entity_counts["INSERT"] == 3 and drawing.entity_counts["POINT"] == 3
+    assert drawing.rail_markers_x_mm == (-3000, 0, 3000)
+    assert drawing.bridge_section.layer == "主梁"
+    assert drawing.bridge_section.bounds_mm["xmin_mm"] == pytest.approx(-6000)
+    assert drawing.bridge_section.bounds_mm["xmax_mm"] == pytest.approx(6000)
+    assert drawing.bridge_section.bounds_mm["ymax_mm"] == pytest.approx(2000)
+    assert not drawing.obstacles and drawing.engineering_release is False
+
+
+def test_block_cycle_external_reference_and_oversize_array_rejected():
+    insert = [(0, "INSERT"), (2, "A"), (10, 0), (20, 0)]
+    for blocks, entities in (([], insert),
+                             ([(0, "BLOCK"), (2, "A"), *insert, (0, "ENDBLK")], insert),
+                             ([(0, "BLOCK"), (2, "A"), (0, "ENDBLK")], insert+[(70, 400), (71, 400)])):
+        with pytest.raises(DxfParseError, match="INSERT"):
+            parse_dxf(_raw_dxf(blocks, entities))
+
+
+def test_rational_spline_ellipse_and_legacy_fit_points(monkeypatch):
+    from IntelligentDesignEngine.deep_span.l4_dxf import _dxf_geometry as geom
+    monkeypatch.setattr(geom, "_optional_math", lambda: None)
+    section = [(0, "SPLINE"), (8, "GIRDER"), (70, 4), (71, 2), (72, 6), (73, 3),
+               *((40, t) for t in (0, 0, 0, 1, 1, 1)), (41, 1), (41, .5), (41, 1),
+               (10, -9000), (20, 0), (10, 0), (20, -1200), (10, 9000), (20, 0)]
+    for a, b in [((9000, 0), (9000, 3100)), ((9000, 3100), (-9000, 3100)), ((-9000, 3100), (-9000, 0))]:
+        section.extend([(0, "LINE"), (8, "GIRDER"), (10, a[0]), (20, a[1]), (11, b[0]), (21, b[1])])
+    ellipse = [(0, "ELLIPSE"), (8, "DUCT"), (10, 700), (20, -1250), (11, 800), (21, 0),
+               (40, .375), (41, 0), (42, 6.283185307179586)]
+    doc = parse_dxf(_raw_dxf([], section+ellipse), chord_tol_mm=1, strict=True)
+    assert doc.bridge_section.has_arcs and doc.bridge_section.bounds_mm["ymin_mm"] == pytest.approx(-400)
+    duct, = doc.obstacles
+    assert duct.has_arcs and duct.source_kind == "ELLIPSE" and len(duct.vertices) >= 40
+    assert abs(duct.signed_area_mm2) == pytest.approx(3.14159265*800*300, rel=.005)
+    assert duct.bounds_mm["ymax_mm"] == pytest.approx(-950)
+    assert duct.bounds_mm["xmin_mm"] == pytest.approx(-100)
+    fit = [(0, "SPLINE"), (8, "BRIDGE"), (70, 1), (71, 3)]
+    for x, y in ((-8000, 0), (8000, 0), (9600, 2650), (-9600, 2650)):
+        fit.extend([(11, x), (21, y)])
+    doc = parse_dxf(_raw_dxf([], fit), strict=True)
+    assert len(doc.bridge_section.vertices) > 10 and any("fit points" in w for w in doc.warnings)
+    with pytest.raises(DxfParseError, match="SPLINE"):
+        parse_dxf(_raw_dxf([], section[:6] + [(40, 0)] + section[6:]))
+    with pytest.raises(DxfParseError, match="ELLIPSE"):
+        parse_dxf(_raw_dxf([], ellipse[:-3]+[(40, 0.)]))
+
+
+@pytest.mark.parametrize("name,width,height,rails,voids,ducts", [
+    ("sample_box_girder_32m.pdf", 32000, 3680, [-6000, 0, 6000], 2, 0),
+    ("sample_five_rib_t_beam_28m.pdf", 28000, 3200, [-5600, 5600], 0, 1),
+])
+def test_vector_samples_offline_cli_and_dependency_free_readback(name, width, height, rails, voids, ducts):
+    import json
+    import subprocess
+    import sys
+    from IntelligentDesignEngine.deep_span.l4_dxf import _pdf_stream, parse_bridge_pdf
+    root = Path(__file__).resolve().parents[2]
+    sample = root / "docs/l4_wave2/sample_sections" / name
+    raw = sample.read_bytes()
+    assert b"/ToUnicode" in raw and b"/Subtype /Image" not in raw
+    page = _pdf_stream._read_python(raw, 0)
+    assert not page.incomplete and any("桥宽" in text for text in page.texts)
+    assert any("梁高" in text for text in page.texts)
+    draft = parse_bridge_pdf(sample)
+    assert draft.mode == "VECTOR_EXTRACTED" and draft.girder_depth_mm == pytest.approx(height)
+    assert len(draft.interior_voids_mm) == voids and len(draft.obstacles_mm) == ducts
+    if ducts:
+        assert draft.obstacles_mm[0][0] == pytest.approx((800., -215.))
+    env = draft.confirm(human_confirmed=True, span_m=width/1000, rails=len(rails),
+                        confirmed_envelope={"soffit_clearance_mm": 2275})
+    assert verify_l4_envelope_sha256(env) and env["rail_seats_mm"] == rails
+    assert env["soffit_clearance_mm"] == 2275 and not env["engineering_release"]
+    assert len(env.get("interior_voids_mm", ())) == voids and len(env["obstacles"]) == ducts
+    assert render_envelope_svg(env).count('class="section-void"') == voids
+    assert len(env["vehicle_placement_region"]["support_segments_mm"]) == (1 if voids else 5)
+    command = [sys.executable, "-B", "-X", "utf8", "-m", "IntelligentDesignEngine.deep_span.m4_facade.cli",
+               "parse-pdf", "--request-json", "-"]
+    result = subprocess.run(command, cwd=root, input=json.dumps(dict(pdf_path=str(sample))),
+                            capture_output=True, encoding="utf8", timeout=60)
+    assert result.returncode == 0, result.stdout[:400]
+    answer = json.loads(result.stdout)
+    assert answer["parse_mode"] == "VECTOR_EXTRACTED" and answer["requires_human_confirmation"]
+    assert answer["rail_markers_x_mm"] == rails and answer["mm_per_point"] == 40
+    assert answer["confirmed_envelope"] is None and answer["engineering_release"] is False
+    assert answer["source_sha256"] == hashlib.sha256(raw).hexdigest()
+
+
+def test_unicode_cmap_gbk_and_utf16_dimensions():
+    from IntelligentDesignEngine.deep_span.l4_dxf._pdf_codecs import cmap, decode_text
+    table = cmap(b"1 beginbfchar <01> <6865> endbfchar 2 beginbfrange "
+                 b"<02><03>[<5BBD><0020>] <10><19><0030> endbfrange")
+    assert decode_text(bytes.fromhex("0102031312101010"), table) == "桥宽 32000"
+    for encoding in ("gbk", "utf-16", "utf-16-be", "utf-16-le"):
+        assert decode_text("梁高 3450 毫米".encode(encoding)) == "梁高 3450 毫米"
+    with pytest.raises(ValueError):
+        cmap(b"1 beginbfrange <00000000> <FFFFFFFF> <0041> endbfrange")
+
+
+@pytest.mark.parametrize("kind", range(5))
+def test_pdf_all_png_row_filters_and_truncation(kind):
+    from IntelligentDesignEngine.deep_span.l4_dxf._pdf_codecs import undo_predictor
+    header = b"/DecodeParms << /Predictor 15 /Colors 1 /Columns 3 /BitsPerComponent 8 >>"
+    # Original rows [10,20,30] and [12,26,43]. Predictions include the preceding row.
+    encoded = ([12, 26, 43], [12, 14, 17], [2, 6, 13], [7, 10, 15], [2, 6, 13])[kind]
+    data = bytes([0, 10, 20, 30, kind, *encoded])
+    assert undo_predictor(header, data) == bytes([10, 20, 30, 12, 26, 43])
+    with pytest.raises(ValueError):
+        undo_predictor(header, data[:-1])
+
+
+def test_pdf_object_stream_font_predictor_and_viewport_together(tmp_path, monkeypatch):
+    import zlib
+    from IntelligentDesignEngine.deep_span.l4_dxf import parse_bridge_pdf, _pdf_backends
+    monkeypatch.setattr(_pdf_backends, "read_optional", lambda data, index, page: page)
+    def stream(data, attrs=b""):
+        raw = zlib.compress(data)
+        return (b"<< /Length %d /Filter /FlateDecode " % len(raw)+attrs+b" >>\nstream\n"+raw+b"\nendstream")
+    # One page and a CID font compressed in ObjStm. Chinese glyphs do not use Unicode CIDs.
+    p = b"<</Type/Page/Parent 2 0 R/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>> "
+    f = b"<</Type/Font/Subtype/Type0/ToUnicode 6 0 R>>"
+    index = b"3 0 4 %d " % len(p)
+    instructions = (b"q 70 75 355 124 re W n "
+                    b"20 230 460 50 re S BT /F1 10 Tf 100 270 Td (B=43000 mm) Tj ET " +
+                    _PDF_DECK+b"BT /F1 10 Tf 160 172 Td <0102> Tj ( 32000 mm) Tj ET Q")
+    objects = {1: b"<</Type/Catalog/Pages 2 0 R>>",
+               2: b"<</Type/Pages/Count 1/Kids[3 0 R]/MediaBox[0 0 500 300]>>",
+               5: stream(b"\0"+instructions, b"/DecodeParms 8 0 R"),
+               6: stream(b"2 beginbfchar <01><6865><02><5BBD> endbfchar"),
+               7: stream(index+p+f, b"/Type /ObjStm /N 2 /First %d" % len(index)),
+               8: b"<< /Predictor 15 /Columns %d >>" % len(instructions)}
+    path = tmp_path / "viewport.pdf"
+    path.write_bytes(b"%PDF-1.6\n"+b"".join(b"%d 0 obj\n" % n+o+b"\nendobj\n" for n, o in objects.items())+b"%%EOF")
+    draft = parse_bridge_pdf(path)
+    assert draft.mode == "VECTOR_EXTRACTED" and draft.mm_per_point == 100
+    assert [a["value_mm"] for a in draft.dimension_annotations if a["kind"] == "width"] == [32000]
+    assert draft.rail_markers_x_mm == (-5000., 5000.)
+
+
+def test_mixed_layers_preserve_recess_service_and_explicit_obstacle_ignore_frame_and_cells():
+    shape = [(-12000, 0), (-6000, 0), (-6000, 2200), (6000, 2200), (6000, 0), (12000, 0),
+             (12000, 3700), (-12000, 3700)]
+    drawing = write_ascii_dxf(lwpolylines=[
+        dict(layer="主梁", vertices=shape, closed=True),
+        dict(layer="0", vertices=[(-20000, -4000), (20000, -4000), (20000, 6000), (-20000, 6000)], closed=True),
+        dict(layer="0", vertices=[(-9000, 400), (-7000, 400), (-7000, 3000), (-9000, 3000)], closed=True),
+        dict(layer="0", vertices=[(-800, 800), (800, 800), (800, 1500), (-800, 1500)], closed=True),
+        dict(layer="主梁_管廊", vertices=[(7200, 50), (8200, 50), (8200, 200), (7200, 200)], closed=True)],
+        circles=[dict(center=(x, 0), radius=40, layer="BRIDGE_RAIL") for x in (-8500, 8500)])
+    parsed = parse_dxf(drawing, strict=True)
+    assert [p.layer for p in parsed.obstacles] == ["0", "主梁_管廊"]
+    assert parsed.obstacles[0].bounds_mm["xmin_mm"] == -800
+    assert parsed.rail_markers_x_mm == (-8500., 8500.)
+    assert any("internal section void" in w for w in parsed.warnings)
+    assert len(parsed.interior_voids_mm) == 1
+    assert parsed.interior_voids_mm[0][0] == (-9000., 400.)
+    assert any("drawing frame" in w for w in parsed.warnings)
+
+
+def test_frozen_insert_and_off_layer_suppressed_before_expansion(tmp_path):
+    ref = [(0, "BLOCK"), (2, "C"), (0, "CIRCLE"), (8, "0"), (10, 0), (20, 0), (40, 60), (0, "ENDBLK")]
+    outlines = [(0, "LWPOLYLINE"), (8, "主梁"), (90, 4), (70, 1), (10,-10000),(20,0),(10,10000),(20,0),
+                (10,10000),(20,2500),(10,-10000),(20,2500)]
+    for i, layer in enumerate(("OLD_DUCT", "off", "电缆槽")):
+        outlines += [(0,"INSERT"),(8,layer),(2,"C"),(10,500*i),(20,-400)]
+    tables = "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n" \
+             "0\nLAYER\n2\nold_duct\n70\n1\n62\n7\n0\nLAYER\n2\nOFF\n70\n0\n62\n-1\n" \
+             "0\nENDTAB\n0\nENDSEC\n"
+    text = _raw_dxf(ref, outlines).replace("0\nSECTION\n2\nBLOCKS", tables+"0\nSECTION\n2\nBLOCKS")
+    source = tmp_path / "旧版断面.dxf"
+    source.write_bytes(text.encode("gb18030"))
+    parsed = parse_dxf_file(source, strict=True)
+    assert parsed.source_sha256 == hashlib.sha256(source.read_bytes()).hexdigest()
+    assert [p.layer for p in parsed.obstacles] == ["电缆槽"]
+    escaped = parse_dxf(text.replace("主梁", r"\U+4E3B\U+6881"), strict=True)
+    assert escaped.bridge_section.layer == "主梁" and escaped.obstacles == parsed.obstacles
+
+
+def test_optional_joined_labels_cannot_erase_conflicting_measurements(tmp_path, monkeypatch):
+    from IntelligentDesignEngine.deep_span.l4_dxf import parse_bridge_pdf, _pdf_backends, _pdf_stream
+
+    def joined(data, index):
+        page = _pdf_stream._read_python(data, index)
+        page.texts = ["".join(page.texts)]
+        return page
+
+    monkeypatch.setattr(_pdf_backends, "_fitz", joined)
+    path = _pdf_fixture(tmp_path / "joined.pdf", _PDF_DECK + b"BT (width 32000mm) Tj (depth 2300mm) Tj ET")
+    draft = parse_bridge_pdf(path)
+    assert draft.scale_source == "conflicting_dimensions" and draft.mm_per_point is None
+    assert draft.mode == "PARTIAL_VECTOR_NEEDS_REVIEW" and draft.proposed_envelope is None
+
+
+def test_unlabelled_sheet_in_layer_zero_never_replaces_girder_with_frame():
+    sheet = [(-22000, -11500), (22000, -11500), (22000, 16500), (-22000, 16500)]
+    box = [(-7800, 0), (7800, 0), (12000, 2700), (16000, 2900), (16000, 3200),
+           (-16000, 3200), (-16000, 2900), (-12000, 2700)]
+    cell = [(-5200, 300), (5200, 300), (7900, 2700), (-7900, 2700)]
+    tray = [(-250, -500), (250, -500), (250, -80), (-250, -80)]
+    tags = [tag for ring in [sheet, box, cell, tray] for tag in _box_tags("0", ring)]
+    parsed = parse_dxf(_raw_dxf([], tags), strict=True)
+    assert parsed.bridge_section.bounds_mm["xmax_mm"] == 16000
+    assert parsed.interior_voids_mm == (tuple(cell),)
+    assert len(parsed.obstacles) == 1 and parsed.obstacles[0].vertices == tuple(tray)
+    assert any("drawing frame" in message for message in parsed.warnings)
+    flat = [(-14000, 0), (14000, 0), (14000, 3000), (-14000, 3000)]
+    parsed = parse_dxf(_raw_dxf([], _box_tags("0", flat)+_box_tags("0", cell)), strict=True)
+    assert parsed.bridge_section.vertices == tuple(flat)
+
+
+def test_external_block_with_definition_is_never_resolved():
+    blocks = [(0, "BLOCK"), (2, "EXTERNAL"), (70, 4), (1, "xref.dwg"),
+              *_box_tags("0", [(0, 0), (5, 0), (5, 5), (0, 5)]), (0, "ENDBLK")]
+    with pytest.raises(DxfParseError, match="external references"):
+        parse_dxf(_raw_dxf(blocks, [(0, "INSERT"), (2, "EXTERNAL"), (10, 0), (20, 0)]))
+
+
+def test_binary_section_with_optional_low_level_reader_and_unsupported_fallback(tmp_path, monkeypatch):
+    import importlib.util
+    import struct
+    from IntelligentDesignEngine.deep_span.l4_dxf import _dxf_geometry
+
+    tags = [(0, "SECTION"), (2, "HEADER"), (9, "$ACADVER"), (1, "AC1027"),
+            (9, "$INSUNITS"), (70, 4), (0, "ENDSEC"), (0, "SECTION"), (2, "ENTITIES"),
+            *_box_tags("主梁", [(-12000, 0), (12000, 0), (12000, 3000), (-12000, 3000)]),
+            (0, "ENDSEC"), (0, "EOF")]
+    raw = bytearray(b"AutoCAD Binary DXF\r\n\x1a\x00")
+    for key, val in tags:
+        raw.extend(struct.pack("<H", key))
+        fmt = {10: "d", 20: "d", 70: "h", 90: "i"}.get(key)
+        raw.extend(struct.pack("<"+fmt, val) if fmt else str(val).encode("utf8")+b"\0")
+    path = tmp_path / "二进制断面.dxf"
+    path.write_bytes(raw)
+    if importlib.util.find_spec("ezdxf") is not None:
+        result = parse_dxf_file(path, strict=True)
+        assert result.bridge_section.layer == "主梁"
+        assert result.bridge_section.bounds_mm["xmin_mm"] == -12000
+        assert result.source_sha256 == hashlib.sha256(raw).hexdigest()
+        assert any("Binary DXF" in w for w in result.warnings)
+        with pytest.raises(DxfParseError, match="Binary DXF"):
+            parse_dxf(bytes(raw[:-6]), strict=True)
+
+    def absent(name):
+        raise ImportError(name)
+    monkeypatch.setattr(_dxf_geometry.importlib, "import_module", absent)
+    with pytest.raises(DxfParseError, match="ezdxf"):
+        parse_dxf_file(path)
+
+
+@pytest.mark.parametrize("measurement,unit", [
+    ("Deck width: 32000 mm", None),
+    ("桥面全宽为３２米，梁高为３８００㎜", None),
+    ("桥宽=32000，梁高=3800", "mm"),
+    ("桥宽为32m，梁高3800", "mm"),
+])
+def test_pdf_large_detached_title_panel_and_chinese_units(tmp_path, measurement, unit):
+    from IntelligentDesignEngine.deep_span.l4_dxf import parse_bridge_pdf
+    text = (b"\xfe\xff" + measurement.encode("utf-16-be")).hex().encode()
+    marks = b"BT /F1 10 Tf 20 200 Td <" + text + b"> Tj ET"
+    sheet = b"8 8 484 284 re S 200 10 285 52 re S "
+    source = _pdf_fixture(tmp_path / "title.pdf", sheet + _PDF_DECK + marks)
+    page = parse_bridge_pdf(source, unit_hint=unit)
+    assert page.mode == "VECTOR_EXTRACTED" and page.mm_per_point == 100
+    assert page.girder_depth_mm == 3800 and page.soffit_span_mm == 16000
+    assert len(page.obstacles_mm) == 2 and page.rail_markers_x_mm == (-5000., 5000.)
+    assert [(a["kind"], a["value_mm"]) for a in page.dimension_annotations if a["kind"] == "width"] == [
+        ("width", 32000)]

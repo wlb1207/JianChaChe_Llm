@@ -1,6 +1,8 @@
 {
   "engineering_release": false,
   "interpreter": "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
+  "run_id": "r2r3",
+  "scope": "Rechecked on the main checkout. Offline storage suites are separate from vehicle pytest.",
   "archive_checks": {
     "suite": "Tests/PairedV3Checks/archive_checks.py",
     "sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
@@ -11,7 +13,7 @@
     "skipped": 0,
     "flagged_sha256": {},
     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stderr_sha256": "4b1cca1b276c9ca73637b4939ad593184295907e479a3ddf0eca8f14323a95a9"
+    "stderr_sha256": "b3b074fc7af12988c216082cb13e1f3152c9126b911b84671d0af2c7521fde43"
   },
   "storage_entry_checks": {
     "suite": "Tests/PairedV3Checks/storage_entry_checks.py",
@@ -24,13 +26,28 @@
     "passed": 9,
     "skipped": 0,
     "flagged_sha256": {
-      "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
-      "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+      "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e",
+      "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
     },
     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stderr_sha256": "f80fbb70cae259f938557590ae40e3acd4821cade7026b5adaf1e1158832755d"
+    "stderr_sha256": "c6db2e7b22073354bfee2cce2d73f65bb4d56c333ec294b9ffda37f56f7e0adb"
   },
   "authoritative_recheck": {
     "LlmWpfPrototype/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
-  }
+  },
+  "baseline_inventory": {
+    "commit": "b787360",
+    "path": "docs/l4_wave2/r2_flagships/storage_checks.json",
+    "record_sha256": "e169a96daacbae73468a25ba597ceec84797f398b52544134549f0f15eaeaadb",
+    "failed_tests": [
+      "test_direct_solver_inventory"
+    ],
+    "flagged_sha256": {
+      "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
+      "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+    },
+    "matches_baseline_suite_and_findings": true,
+    "engineering_release": false
+  },
+  "time_utc": "2026-12-29T19:17:30.426222+00:00"
 }

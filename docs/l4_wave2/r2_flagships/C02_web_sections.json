@@ -1,0 +1,110 @@
+{
+  "vehicle": "C02_DEEP_TWIN_OBS_38M",
+  "run_id": "r2r3",
+  "selected": [
+    60,
+    60,
+    4
+  ],
+  "trials": [
+    {
+      "size": [
+        50,
+        40,
+        4
+      ],
+      "kg": 14076.538097723293,
+      "physics_sha256": "121b20ccf66cebf266c40b74267ca7a2252e0ae424cf93573eba8ae7c8d9c48b",
+      "parts_sha256": "c68ccee3a43ca687721f1869b6b0b8730c4c36719b2dc8d572b16a489307bc2c",
+      "peak": 4.4204921489034374,
+      "stress_mpa": 90.93771459493749,
+      "min_rail_kn": 13.073593536142896,
+      "angle_deg": 31.94997144633316,
+      "maximum_slenderness": 174.81529858585026,
+      "outside": 8,
+      "maximum_util": 0.564282090314512,
+      "challenge_count": 168,
+      "challenge_max": 235.9985186139094,
+      "challenge_util": 0.963156459305434,
+      "challenge_outside": 102,
+      "base_passed": false,
+      "robust": false,
+      "engineering_release": false
+    },
+    {
+      "size": [
+        50,
+        50,
+        4
+      ],
+      "kg": 14222.364198562642,
+      "physics_sha256": "92e635479d0b657a5b976d4c6f0e4fe10ba88cf979a2f640f7603e09d654ed10",
+      "parts_sha256": "8b752eee7770ce3f3296a3ac822e646c9e53fce092ab6bab03f737292bca60c4",
+      "peak": 4.317563680748443,
+      "stress_mpa": 91.39900971123032,
+      "min_rail_kn": 13.307195509088022,
+      "angle_deg": 31.94997144633316,
+      "maximum_slenderness": 141.15649195621322,
+      "outside": 0,
+      "maximum_util": 0.3688735143946769,
+      "challenge_count": 168,
+      "challenge_max": 190.55954063449977,
+      "challenge_util": 0.6107955538479866,
+      "challenge_outside": 10,
+      "base_passed": true,
+      "robust": false,
+      "engineering_release": false
+    },
+    {
+      "size": [
+        60,
+        60,
+        4
+      ],
+      "kg": 14505.775205699974,
+      "physics_sha256": "c2a5c82554202586d1935910d5dfbb4dac12a296380d8a7497b20df5eb8de71f",
+      "parts_sha256": "77a6427fa8ca3d3c63f626b238de25ec32288c9a357984771c98a8c714530e3c",
+      "peak": 4.148859968367982,
+      "stress_mpa": 92.07523441388383,
+      "min_rail_kn": 13.76947330320071,
+      "angle_deg": 31.94997144633316,
+      "maximum_slenderness": 115.6740093437595,
+      "outside": 0,
+      "maximum_util": 0.24501271699116262,
+      "challenge_count": 168,
+      "challenge_max": 156.1585002462042,
+      "challenge_util": 0.3883825856770496,
+      "challenge_outside": 0,
+      "base_passed": true,
+      "robust": true,
+      "engineering_release": false
+    },
+    {
+      "size": [
+        60,
+        60,
+        5
+      ],
+      "kg": 14844.21887418809,
+      "physics_sha256": "e15be585bde69c081bdc0685fb78f58403722e336789422294a7751b02dec1f0",
+      "parts_sha256": "31af102c39d4700df043cc462957c7d0a0cb82bc33da8e723f177ee14b164404",
+      "peak": 4.131709280494162,
+      "stress_mpa": 93.79346107143787,
+      "min_rail_kn": 14.357098313810916,
+      "angle_deg": 31.94997144633316,
+      "maximum_slenderness": 117.59232400997591,
+      "outside": 0,
+      "maximum_util": 0.2209835812160552,
+      "challenge_count": 168,
+      "challenge_max": 158.74820162316968,
+      "challenge_util": 0.3518001313545402,
+      "challenge_outside": 0,
+      "base_passed": true,
+      "robust": true,
+      "engineering_release": false
+    }
+  ],
+  "factor": 1.3499877901018635,
+  "previous_sha256": "5c9b87cbb12058fc3d3b62986a06fcfb58061f6d4e7a04b5ad51b0b40f312f4c",
+  "engineering_release": false
+}

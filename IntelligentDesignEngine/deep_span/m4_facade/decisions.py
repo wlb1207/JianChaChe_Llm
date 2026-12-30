@@ -46,7 +46,7 @@ def _events(path, events):
     return checked
 
 
-def evolution(facade, *, surrogate_events_path=None, evolution_events=None):
+def evolution(facade, *, surrogate_events_path=None, evolution_events=None, persistent_store_path=None):
     rows = _events(surrogate_events_path, evolution_events)
     result = facade.build_evolution_panel(rows, strict=True).to_dict()
     heldout = [r for r in rows if r.get("error_scope") == "heldout_probe_mae"]
@@ -59,6 +59,14 @@ def evolution(facade, *, surrogate_events_path=None, evolution_events=None):
         sigma_curve=[dict(event_id=r["event_id"], before=r["sigma_before"], after=r["sigma_after"])
                      for r in rows],
     )
+    if persistent_store_path is not None:
+        import hashlib
+        from ..l4_surrogate.study_data import DOE_NAME
+        from .envelopes import WAVE1
+        from .model_cache import local_file, read_observations
+        store = local_file(persistent_store_path)
+        digest = hashlib.sha256((WAVE1 / DOE_NAME).read_bytes()).hexdigest()
+        result["persistent_sample_count"] = len(read_observations(store, digest))
     return result
 
 
@@ -89,14 +97,16 @@ def _carry(previous, fresh):
             constraints.append(limit)
     obstacles = [TemporaryObstacleSpec(**o) for o in active["temporary_obstacles"]]
     return dict(extra_locks=locks, extra_blacklist=blacklist, extra_constraints=constraints,
-                extra_obstacles=[o for o in obstacles if o not in fresh.temporary_obstacles])
+                extra_obstacles=obstacles)
 
 
 def _material_scope(text):
     """Give the shared compiler canonical zone names for bilingual grade edits."""
-    from ..l4_steering.compiler import _detect_material_in_clause
+    from ..l4_steering.compiler import _detect_material_in_clause, _unknown_grade
     clauses = re.split(r"([,，。；;])", text)
     for i, clause in enumerate(clauses):
+        if _unknown_grade(clause):
+            continue
         if not (_detect_material_in_clause(clause.lower()) or re.search(
                 r"材质|材料|钢材|\bmaterial\b|\bgrade\b", clause, re.I)):
             continue
@@ -112,8 +122,11 @@ def _material_scope(text):
 
 def _scope_grade_locks(text):
     """Lock a requested grade via its substitution constraint, not the old section."""
+    from ..l4_steering.compiler import _unknown_grade
     clauses = re.split(r"([,，。；;])", text)
     for i, clause in enumerate(clauses):
+        if _unknown_grade(clause):
+            continue
         if (re.search(r"材料|材质|钢材|\bmaterial\b|\bgrade\b", clause, re.I)
                 and not re.search(r"截面|登车|接口|轮距|外形|拓扑|解锁|取消|\b(section|interface|unlock|topology)\b",
                                   clause, re.I)):
@@ -124,7 +137,7 @@ def _scope_grade_locks(text):
 def _extra_entries(text, baseline, material_zones, blacklisted_sections):
     from ..l4_steering import (CatalogBlacklistEntry, M1_CANONICAL_ZONES,
                                map_steering_zones_to_m1_zones)
-    from ..l4_steering.compiler import _detect_material_in_clause, _matches_zone_keywords
+    from ..l4_steering.compiler import _detect_material_in_clause, _matches_zone_keywords, _unknown_grade
     if not isinstance(blacklisted_sections, (list, tuple)):
         raise ValueError("blacklisted_sections must be a list")
     entries = []
@@ -135,7 +148,11 @@ def _extra_entries(text, baseline, material_zones, blacklisted_sections):
     if material_zones is not None and not isinstance(material_zones, Mapping):
         raise ValueError("material_zones must be an object")
     materials = map_steering_zones_to_m1_zones(material_zones or {}, strict=True)
-    for clause in re.split(r"[,，。；;]", text.lower()):
+    sources = {}
+    for original in re.split(r"[,，。；;]", text):
+        clause = original.lower()
+        if _unknown_grade(clause):
+            continue
         if not (re.search(r"锁定|固定|保持|\block\b|\bfix\b", clause)
                 and re.search(r"材质|材料|钢材|material|grade", clause)
                 and not re.search(r"解锁|取消|unlock", clause)):
@@ -144,19 +161,20 @@ def _extra_entries(text, baseline, material_zones, blacklisted_sections):
         targets = map_steering_zones_to_m1_zones(_matches_zone_keywords(clause)) or M1_CANONICAL_ZONES
         for zone in targets:
             value = grade or baseline.get("material_zones", {}).get(zone)
-            if value:
-                materials.setdefault(zone, value)
+            if value and zone not in materials:
+                materials[zone] = value
+                sources[zone] = _scope_grade_locks(original).strip()
     for zone, grade in materials.items():
         if not isinstance(grade, str) or not grade.strip():
             raise ValueError("Material grade must be a non-empty identifier")
         entries.append(CatalogBlacklistEntry(
             "material", "NON_" + grade, affected_zones=(zone,), preferred_substitutes=(grade,),
-            reason="material_substitution", source_quote="material_zones"))
+            reason="material_substitution", source_quote=sources.get(zone, "material_zones")))
     return entries
 
 
 def decide(text, baseline, candidates, weights=None, explicit_weights=None, *, previous=None,
-           material_zones=None, blacklisted_sections=()):
+           material_zones=None, blacklisted_sections=(), llm_parser=None):
     from ..l4_steering import compile_steering_instruction, apply_steering_to_candidates
     require_research_only([baseline, candidates])
     text = _material_scope(neutral_copy(text))
@@ -165,20 +183,22 @@ def decide(text, baseline, candidates, weights=None, explicit_weights=None, *, p
         text = _scope_grade_locks(text)
     contract = compile_steering_instruction(
         text, baseline_design=baseline, baseline_weights=steering_weights(weights),
-        extra_blacklist=extra,
+        extra_blacklist=extra, llm_parser=llm_parser,
         explicit_weights=steering_weights(explicit_weights) if explicit_weights is not None else None)
-    if previous is not None:
+    if previous is not None and contract.decision_status != "UNRECOGNIZED_CLAUSES":
         carry = _carry(previous, contract)
         if any(carry.values()):
             carry["extra_blacklist"].extend(extra)
             # The current weights already reflect prior preference boosts.
             contract = compile_steering_instruction(
                 text, baseline_design=baseline, baseline_weights=steering_weights(weights),
-                explicit_weights=contract.objective_weights, **carry)
+                explicit_weights=contract.objective_weights, llm_parser=llm_parser, **carry)
     card = apply_steering_to_candidates(contract, baseline, candidates)
     if not (contract.verify_seal() and card.verify_seal()):
         raise ValueError("steering receipt did not verify")
     return dict(schema="M4-STEERING-1", decision_status=card.decision_status,
+                unrecognized_clauses=list(contract.unrecognized_clauses),
+                has_unrecognized_clauses=contract.has_unrecognized_clauses, warning_zh=contract.warning_zh,
                 steering_contract=contract.to_dict(), facade_request_patch=contract.to_facade_request_patch(),
                 steering_diff_card=card.to_dict(), weights=universal_weights(card.objective_weights),
                 selected_design_id=card.selected_design_id, engineering_release=False)

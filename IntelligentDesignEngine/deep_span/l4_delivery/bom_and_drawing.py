@@ -689,14 +689,22 @@ class _AsciiDxfWriter:
         )
         self.entity_count += 1
 
-    def add_text(self, layer: str, x: float, y: float, height: float, text: str) -> None:
-        clean = text.replace("\r", " ").replace("\n", " ").strip()
-        self._track(x, y)
-        self._track(x + max(1.0, len(clean)) * height * 0.65, y + height)
+    def add_text(self, layer: str, x: float, y: float, height: float, text: str, *, anchor="start") -> None:
+        clean = " ".join(text.splitlines()).strip().replace("—", "-").replace("–", "-")
+        # AC1009 readers otherwise interpret UTF-8 bytes as the active ANSI code page.
+        units = clean.encode("utf-16-le")
+        encoded = "".join(chr(cp) if 32 <= cp < 127 else f"\\U+{cp:04X}"
+                          for cp in (int.from_bytes(units[i:i+2], "little") for i in range(0, len(units), 2)))
+        halign = {"start": 0, "middle": 1, "end": 2}[anchor]
+        width = max(1, len(clean)) * height * 1.1
+        left = x - width * halign / 2
+        self._track(left, y)
+        self._track(left + width, y + height)
+        align = f"72\n{halign}\n11\n{x:.3f}\n21\n{y:.3f}\n31\n0.000\n" if halign else ""
         self._entities.append(
             f"0\nTEXT\n8\n{layer}\n"
             f"10\n{x:.3f}\n20\n{y:.3f}\n30\n0.000\n"
-            f"40\n{height:.3f}\n1\n{clean}\n"
+            f"40\n{height:.3f}\n1\n{encoded}\n{align}"
         )
         self.entity_count += 1
 
@@ -716,8 +724,8 @@ class _AsciiDxfWriter:
         tick = text_h * 0.45
         self.add_line(layer, x1 - tick, y_dim - tick, x1 + tick, y_dim + tick)
         self.add_line(layer, x2 - tick, y_dim - tick, x2 + tick, y_dim + tick)
-        xm = 0.5 * (x1 + x2) - 0.30 * len(label) * text_h
-        self.add_text(layer, xm, y_dim + text_h * 0.35, text_h, label)
+        size = min(text_h, .93 * abs(x2 - x1) / max(1, len(label)))
+        self.add_text(layer, 0.5 * (x1 + x2), y_dim + text_h * 0.35, size, label, anchor="middle")
 
     def add_dimension_vertical(
         self,
@@ -738,6 +746,66 @@ class _AsciiDxfWriter:
         ym = 0.5 * (y1 + y2) - 0.35 * text_h
         self.add_text(layer, x_dim + text_h * 0.4, ym, text_h, label)
 
+    def add_section_detail(self, bundle: DeliveryInputBundle) -> None:
+        """1:1 A–A below the existing views. Only translation is allowed in model space."""
+        ring = bundle.bridge_envelope_xy_mm
+        lo, hi = min(x for x, _ in ring), max(x for x, _ in ring)
+        bottom, top = min(y for _, y in ring), max(y for _, y in ring)
+        mid = (hi + lo) / 2
+        span = bundle.span_mm
+        h = max(115., min(250., max(span, hi-lo) / 145.))
+        upper = max(y for curve in (ring, *bundle.obstacles_xy_mm) for _, y in curve)
+        lower = min(y for curve in (ring, *bundle.obstacles_xy_mm) for _, y in curve)
+        shift = self._min_y - upper - 14*h
+        left, right = mid - span/2, mid + span/2
+        seats = sorted(bundle.rail_positions_mm)
+
+        def length(v):
+            return f"{v:.3f}".rstrip("0").rstrip(".")
+
+        self.add_text("SECTION_AA", min(lo, left), upper + shift + 9*h, h*1.35,
+                      "SECTION A-A   /   SOFFIT AND TRACKS   /   1:1   /   mm")
+        self.add_polyline_closed("SECTION_AA", tuple((x, y+shift) for x, y in ring))
+        for cell in bundle.odd_summary.get("interior_voids_mm", ()):
+            self.add_polyline_closed("SECTION_VOIDS", tuple((x, y+shift) for x, y in cell))
+        for shape in bundle.obstacles_xy_mm:
+            self.add_polyline_closed("SECTION_OBSTACLES", tuple((x, y+shift) for x, y in shape))
+        for i, x in enumerate(seats, 1):
+            y = bottom + shift
+            self.add_circle("SECTION_RAILS", x, y, h*.53)
+            self.add_line("SECTION_RAILS", x-h, y, x+h, y)
+            self.add_text("SECTION_RAILS", x+h*.65, lower+shift-1.6*h, h*.8, f"R{i}")
+        self.add_dimension_horizontal("DIM_SPAN", left, right, top+shift, upper+shift+5*h,
+                                      f"SPAN = {length(span)} mm", h)
+        if not math.isclose(hi-lo, span, abs_tol=.01):
+            self.add_dimension_horizontal("DIM_WIDTH", lo, hi, top+shift, upper+shift+2*h,
+                                          f"WIDTH = {length(hi-lo)} mm", h)
+        self.add_dimension_vertical("DIM_HEIGHT", bottom+shift, top+shift, hi, max(hi, right)+3*h,
+                                    f"HEIGHT = {length(top-bottom)} mm", h)
+        self.add_dimension_horizontal("DIM_GAUGE", seats[0], seats[-1], bottom+shift, lower+shift-6*h,
+                                      f"GAUGE = {length(seats[-1]-seats[0])} mm", h)
+        if len(seats) > 2:
+            for a, b in zip(seats, seats[1:]):
+                label = length(b-a)
+                self.add_dimension_horizontal("DIM_TRACK_PITCH", a, b, bottom+shift, lower+shift-3.5*h,
+                                              label, min(.8*h, (b-a)/(len(label)+1)))
+        x0 = min(lo, left)
+        x2 = max(hi, right, x0 + 83*h)
+        x1 = x0 + .56*(x2-x0)
+        y = lower + shift - 15*h
+        self.add_polyline_closed("TITLE_BLOCK", ((x0, y), (x2, y), (x2, y+6*h), (x0, y+6*h)))
+        self.add_line("TITLE_BLOCK", x1, y, x1, y+6*h)
+        for offset in (2, 4):
+            self.add_line("TITLE_BLOCK", x0, y+offset*h, x2, y+offset*h)
+        fields = (("BRIDGE INSPECTION VEHICLE   /   A-A", "L4   /   SECTION DETAIL   /   mm"),
+                  (safe_file_stem(bundle.design_id), "GEOM  " + bundle.geometry_sha256[:16]),
+                  ("RESEARCH ONLY   /   NO FABRICATION", "engineering_release: false"))
+        for i, row in enumerate(fields):
+            for x, end, label in zip((x0, x1), (x1, x2), row):
+                size = min(.94*h, (end-x-2*h)/max(1, len(label)))
+                self.add_text("NON_RELEASE_NOTICE" if i == 2 else "TITLE_BLOCK",
+                              x+h, y+(4.56-2*i)*h, size, label)
+
     def render(self) -> str:
         extmin_x = 0.0 if not math.isfinite(self._min_x) else self._min_x
         extmin_y = 0.0 if not math.isfinite(self._min_y) else self._min_y
@@ -753,6 +821,9 @@ class _AsciiDxfWriter:
             ("SPLICE_STATIONS", 6),
             ("INSULATED_JOINTS", 3),
             ("DIMENSIONS", 2),
+            ("DIM_SPAN", 2), ("DIM_HEIGHT", 2), ("DIM_GAUGE", 2),
+            ("DIM_WIDTH", 2), ("DIM_TRACK_PITCH", 3),
+            ("SECTION_AA", 7), ("SECTION_RAILS", 4), ("SECTION_OBSTACLES", 1), ("SECTION_VOIDS", 8),
             ("TITLE_BLOCK", 7),
             ("NON_RELEASE_NOTICE", 1),
         )
@@ -960,6 +1031,9 @@ def generate_2d_general_arrangement(
         f'<polygon points="{env_pts_str}" fill="#e2e8f0" fill-opacity="0.55" '
         f'stroke="#475569" stroke-width="1.6" stroke-dasharray="8,4"/>'
     )
+    for cell in bundle.odd_summary.get("interior_voids_mm", ()):
+        coords = " ".join(f"{fx(x):.2f},{fy(y):.2f}" for x, y in cell)
+        svg_lines.append(f'<polygon points="{coords}" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>')
     for r_x in bundle.rail_positions_mm:
         svg_lines.append(
             f'<circle cx="{fx(r_x):.2f}" cy="{fy(0.0):.2f}" r="4.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>'
@@ -1178,21 +1252,25 @@ def generate_2d_general_arrangement(
     x_end_origin = x_max + gap
 
     # View titles
-    dxf.add_text("TITLE_BLOCK", x_min, y_max + 2.2 * text_h, text_h * 1.2, "FRONT VIEW (X-Y, mm)")
+    gauge_y = y_max + 1100 + text_h
+    title_y = gauge_y + 2.1 * text_h
+    dxf.add_text("TITLE_BLOCK", x_min, title_y, text_h * 1.2, "FRONT VIEW (X-Y, mm)")
     dxf.add_text("TITLE_BLOCK", x_min, y_plan_origin + plan_d + 1.2 * text_h, text_h * 1.2, "PLAN VIEW (X-Z, mm)")
-    dxf.add_text("TITLE_BLOCK", x_end_origin, y_max + 2.2 * text_h, text_h * 1.2, "END VIEW (Z-Y, mm)")
+    dxf.add_text("TITLE_BLOCK", x_end_origin, title_y, text_h * 1.2, "END VIEW (Z-Y, mm)")
 
     # Prominent non-release banner
     dxf.add_text(
         "NON_RELEASE_NOTICE",
         x_min,
-        y_max + 4.4 * text_h,
-        text_h * 1.35,
-        f"{NON_RELEASE_BANNER_EN} | design_id={bundle.design_id} | graph={short_graph_hash}",
+        title_y + 2.2 * text_h,
+        text_h * 1.1,
+        NON_RELEASE_BANNER_EN,
     )
 
     # Bridge envelope & obstacles in Front View
     dxf.add_polyline_closed("BRIDGE_ENVELOPE", bundle.bridge_envelope_xy_mm)
+    for cell in bundle.odd_summary.get("interior_voids_mm", ()):
+        dxf.add_polyline_closed("SECTION_VOIDS", cell)
     for obs in bundle.obstacles_xy_mm:
         dxf.add_polyline_closed("OBSTACLES", obs)
     for r_x in bundle.rail_positions_mm:
@@ -1258,7 +1336,7 @@ def generate_2d_general_arrangement(
         r_lo,
         r_hi,
         0.0,
-        y_max + 1000.0,
+        gauge_y,
         f"RAIL GAUGE = {bundle.rail_gauge_mm:.0f} mm",
         text_h,
     )
@@ -1275,7 +1353,7 @@ def generate_2d_general_arrangement(
     # Title block rectangle & text in DXF (bottom right below End View)
     tb_x0 = x_end_origin
     tb_y0 = y_plan_origin
-    tb_w = max(plan_d + 3500.0, 9000.0)
+    tb_w = max(plan_d + 3500.0, 10000.0, 48 * text_h)
     tb_h = max(plan_d, 4200.0)
     dxf.add_polyline_closed(
         "TITLE_BLOCK",
@@ -1294,11 +1372,13 @@ def generate_2d_general_arrangement(
     step_y = tb_h / (len(dxf_tb_lines) + 1.5)
     for i, line_txt in enumerate(dxf_tb_lines):
         lyr = "NON_RELEASE_NOTICE" if "ENGINEERING_RELEASE" in line_txt else "TITLE_BLOCK"
-        dxf.add_text(lyr, tb_x0 + 250.0, tb_y0 + tb_h - (i + 1.2) * step_y, text_h * 0.8, line_txt)
+        size = min(.8 * text_h, .64 * step_y, (tb_w - 500.) / (1.08 * len(line_txt)))
+        dxf.add_text(lyr, tb_x0 + 250.0, tb_y0 + tb_h - (i + 1.35) * step_y, size, line_txt)
 
+    dxf.add_section_detail(bundle)
     dxf_text = dxf.render()
     dxf_path = out_path / f"{stem}_ga_2d.dxf"
-    dxf_path.write_text(dxf_text, encoding="utf-8")
+    dxf_path.write_text(dxf_text, encoding="ascii", newline="\n")
     dxf_sha = sha256_file(dxf_path)
 
     return Drawing2DArtifact(

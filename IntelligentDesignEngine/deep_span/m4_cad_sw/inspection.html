@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'">
-<title>R2-R2 · Native assembly inspection</title>
+<title>R2-R3 · 检查车原生装配复核</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -18,7 +18,7 @@
   --flag:light-dark(#8b4709,#f2ba80);--steel:light-dark(#2d598b,#b8d5f7);
 }}
 :root{
-  font:15px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)
+  font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)
 }
 *{box-sizing:border-box}
 body{width:min(96rem,94%);margin:1.6rem auto 3rem}
@@ -56,8 +56,8 @@ nav span{display:block;color:var(--quiet);font-variant-numeric:tabular-nums;font
 main:has(.view:target) .view:not(:target){display:none}
 .view{margin:1.15rem 0;scroll-margin-top:18rem}
 @supports selector(:has(*)){
-  main:not(:has(.view:target)) .view:not(#v09){display:none}
-  main:not(:has(.view:target)) nav a[href="#v09"],@@SELECTORS@@{
+  main:not(:has(.view:target)) .view:not(#v01){display:none}
+  main:not(:has(.view:target)) nav a[href="#v01"],@@SELECTORS@@{
     border-bottom-color:var(--accent);background:var(--selected);font-weight:600
   }
 }
@@ -68,6 +68,15 @@ figure a{display:block}
 figure a:focus-visible{outline-offset:3px}
 .data{font-size:.94rem}
 .file,code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+.sweep{width:100%;display:block;font:13px system-ui;fill:var(--quiet)}
+.windline{stroke-width:3.6;stroke-linecap:round}
+.windline:hover{stroke:var(--flag);stroke-width:5.5}
+.forward{color:var(--steel)}
+.reverse{color:var(--accent)}
+.legend{font-size:.94rem;line-height:1.7;color:var(--quiet);margin:.7rem 0}
+.legend b{margin-right:.75rem}
+.legend b:nth-child(2){color:var(--steel)}
+details p+p{margin-top:.4rem}
 details,footer{border-top:1px solid var(--line);padding:.8rem 0}
 summary{cursor:pointer;font-weight:550}
 code{display:block;margin:.2rem 0 .7rem;font-size:.89rem;user-select:all}
@@ -95,31 +104,50 @@ footer{padding-top:1.1rem}
 </head>
 <body>
 <header>
-  <div><div class="stage">R2-R2 &nbsp; / &nbsp; SolidWorks 2018 SP0</div><h1>Bridge inspection vehicles</h1></div>
-  <div class="flag">Engineering release · false</div>
+  <div><div class="stage">R2-R3 &nbsp; / &nbsp; SolidWorks 2018 SP0</div><h1>桥梁检查车 · 双车原生视图</h1></div>
+  <div class="flag">工程放行关闭 · engineering_release: false</div>
 </header>
 <main>
 <div class="pair overview">@@OVERVIEW@@</div>
-<nav aria-label="Compare the two assemblies by detail">@@NAV@@</nav>
+<nav aria-label="切换两台检查车的对照视角">@@NAV@@</nav>
 @@VIEWS@@
 <details>
-<summary>Assembly paths and inspection records</summary>
+<summary>总装、STEP 路径与复开记录</summary>
 <div class="pair">@@FILES@@</div>
 </details>
-<details>
-<summary class="flag">Open engineering items</summary>
+<details open>
+<summary>沿跨度的风力分配与端塔弯矩</summary>
+<p class="hint"><strong class="forward">上半图为 +X 风</strong>，<strong class="reverse">下半图为 −X 风</strong>。
+横轴为距轨道中心的 X 坐标（m），竖线长度为各截面承担该方向总风力的百分比。浅底标出两端塔。悬停查看有效面积和份额。
+<a href="wind_screens.csv">受风截面</a> · <a href="wind_nodes.csv">节点分配</a></p>
+<div class="pair">@@WIND@@</div>
+</details>
+<details open>
+<summary class="flag">阻尼敏感性、稳定性与打开警告</summary>
+<p class="legend"><b class="flag">━ 1% 阻尼</b><b>━ 2% 阻尼</b>底色区为规定频带 1.35–3.30 Hz，虚线为 2% 限值。
+横轴为频率 Hz，纵轴为两端平台单位力加速度 mm/(s²·N)。曲线取三组原生计算、Y 与 Z 两方向的包络。<a href="frequency_response.csv">频响数据</a></p>
 <div class="pair">
 @@REVIEWS@@
 </div>
 </details>
 </main>
 <footer>
-<a href="R2_report.md">Inspection report</a>
-<a href="dfm_joint_map.csv">Joint angles</a>
-<a href="ansys_vs_m2.csv">ANSYS comparison</a>
-<a href="bracing_comparison.json">Bracing study</a>
-<a href="signed_buckling.csv">Buckling by load case</a>
-<a href="r2_flagships_evidence.json">Evidence and hashes</a>
+<a href="R2_report.md">复核报告</a>
+<a href="dfm_joint_map.csv">焊接夹角</a>
+<a href="rhs_contacts.csv">管件贴合面</a>
+<a href="ansys_vs_m2.csv">原生对标</a>
+<a href="member_stability.csv">板件与压杆</a>
+<a href="signed_static.csv">逐步静力</a>
+<a href="wind_attribution.csv">等风力对照</a>
+<a href="tower_moments.json">端塔合弯矩</a>
+<a href="wind_nodes.csv">受风节点</a>
+<a href="M1_band_sections.json">M1 截面比选</a>
+<a href="support_gaps.csv">支座游隙</a>
+<a href="support_states.csv">逐座反力</a>
+<a href="C02_web_sections.json">交叉腹杆比选</a>
+<a href="bracing_comparison.json">支撑变体</a>
+<a href="signed_buckling.csv">逐步屈曲</a>
+<a href="r2_flagships_evidence.json">证据与哈希</a>
 </footer>
 </body>
 </html>

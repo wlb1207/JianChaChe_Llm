@@ -19,6 +19,7 @@ from .walkability_gate import walkability_gate
 from .mfg_assembly import assembly
 
 WORKER=Path(__file__).with_name("_cadquery_mfg_worker.py")
+WORKER_PYTHON=UV.parents[1]/"python.exe"
 EVIDENCE=DOCS/"deep_span_mfg_v2_evidence.json"
 REPORT=DOCS/"deep_span_mfg_v2_report.md"
 
@@ -46,7 +47,7 @@ def cad(folder,live):
         temp.mkdir(exist_ok=True)
         env=environment(temp)
         require(not any("KEY" in k or "TOKEN" in k for k in env),"process isolation")
-        cmd=[str(UV),"run","--offline","--no-project","--python",str(UV.parents[1]/"python.exe"),
+        cmd=[str(UV),"run","--offline","--no-project","--python",str(WORKER_PYTHON),
              "--script",str(WORKER),str(folder)]
         with (folder/"worker.log").open("ab") as out:
             proc=subprocess.run(cmd,cwd=folder,env=env,stdin=subprocess.DEVNULL,stdout=out,
@@ -57,7 +58,7 @@ def cad(folder,live):
 
 def contact(folder,live):
     if live and not (folder/"contacts.json").exists():
-        cmd=[str(UV),"run","--offline","--no-project","--python",str(UV.parents[1]/"python.exe"),
+        cmd=[str(UV),"run","--offline","--no-project","--python",str(WORKER_PYTHON),
              "--script",str(WORKER),str(folder),"--contact"]
         with (folder/"worker.log").open("ab") as out:
             proc=subprocess.run(cmd,cwd=folder,env=environment(folder/"tmp"),stdin=subprocess.DEVNULL,

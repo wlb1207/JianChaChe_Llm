@@ -13,16 +13,21 @@ from .lobo_benchmark import (_evaluate_predictions, calibration_split, training_
 from .protocol import (BENCH, FILES, MODELS, ONLINE, POLICY, TARGETS, ablation_rows, csv_bytes,
                        lobo_rows, panel_summary, policy, probe_error, protocol_hash, source_hashes, stream_split,
                        summarize_doe, summarize_streams, trial_name)
-from .schema import (DEFAULT_SAFETY_LIMITS as LIMITS, RESPONSE_CHANNELS as CHANNELS,
+from .schema import (DEFAULT_SAFETY_LIMITS as LIMITS, BASE_RESPONSE_CHANNELS as CHANNELS, SUPPORT_CHANNELS,
                      EvolutionEvent, LoboBenchmarkReport, LoboFoldMetrics, ScreeningDecision,
                      SurrogatePrediction, canonical_sha256, gate_sigma, require,
                      validate_sha256, verify_seal)
 from .spectral_prior import (DESCRIPTOR_NAMES, EulerTimoshenkoSpectralPrior,
                              descriptors_to_matrix, prior_response_matrix)
 from .study_data import (BRIDGES, DOCS, HEAD, N_WALKING, digest, ingest, json_bytes,
-                         unpack_repeat, verify_doe)
+                         recorded_gate, unpack_repeat, verify_doe)
 
 MODAL = "ModalSpacePIGP"
+
+# Published L4-B-REAL-1 campaign. The seal commits to *all* source digests,
+# thresholds, observations, predictions, timings and artifact digests. Never
+# accept an edited/resealed campaign under the historical replay exception.
+_WAVE1B_SEAL = "b9f9c4b2b8189d2fa820d43675b66a6a86c78e45f3715de6970aeccbcc533d53"
 
 
 def transfer_controls(observations, *, check_reference=False):
@@ -101,7 +106,7 @@ def _support(X, Q):
     return np.sqrt(np.min(squared, axis=1) / max(1, np.count_nonzero(sd > 1e-9)))
 
 
-def _prior_checks(X, train):
+def _prior_checks(X, train, *, historical=False):
     """Reconstruct both affine calibrations from the prescribed training set alone."""
     n = len(train[0].hz)
     prior = EulerTimoshenkoSpectralPrior(n_modes=n)
@@ -111,8 +116,15 @@ def _prior_checks(X, train):
     template = np.column_stack((np.log(state.hz), state.participation_z, state.participation_y,
                                 np.log(state.stress_mpa), np.log(state.live_deflection_ratio),
                                 np.log(state.lambda_cr), np.zeros((len(train), 2*n))))
-    parts = [np.abs(np.array([getattr(o, "side_participation_" + ax) for o in train])) for ax in "zy"]
-    modal = np.column_stack((np.log([o.hz for o in train]), *(p.mean(axis=1) for p in parts),
+    if historical:
+        coordinates = [o.transfer_coordinates() for o in train]
+    else:
+        from .modal_tracking import ModalBranchTracker
+        tracker = ModalBranchTracker.fit(train, n)
+        coordinates = [tracker.align(o) for o in train]
+    hz, z, y = zip(*coordinates, strict=True)
+    parts = (np.abs(z), np.abs(y))
+    modal = np.column_stack((np.log(hz), *(p.mean(axis=1) for p in parts),
                              np.log(targets[:, [0, 1, 4]]), *((p[:, 0]-p[:, 1])/2 for p in parts)))
     values = {"RawSpectralPriorModel": dict(training_rmse=np.sqrt(((targets-response)**2).mean(0)))}
     for name, A, B in (("DirectPIGPModel", response, targets), (MODAL, template, modal)):
@@ -128,7 +140,8 @@ def _scaler(name, fit, train, X):
             and fit["feature_names"] == list(DESCRIPTOR_NAMES), "training inventory")
     _same(fit["feature_mean"], X.mean(0).tolist(), "feature mean")
     _same(fit["feature_scale"], np.where(sd > 1e-9, sd, 1.).tolist(), "feature scale")
-    n_ard = {MODAL: 5*len(train[0].hz)+3, "PureGPModel": 5, "DirectPIGPModel": 5}.get(name, 0)
+    n_support = sum(all(getattr(o, k) is not None for o in train) for k in SUPPORT_CHANNELS)
+    n_ard = {MODAL: 5*len(train[0].hz)+3+n_support, "PureGPModel": 5, "DirectPIGPModel": 5}.get(name, 0)
     require(fit["n_ard"] == n_ard, "ARD fit count")
 
 
@@ -152,6 +165,9 @@ def _calibration(trace, fold, train):
     """Verify all inner IDs, fit/validation hashes and 95th percentile scaling."""
     require(trace["calibration_s"] > 0, "missing calibration time")
     groups = calibration_split(fold["train_bridge_ids"], BENCH["max_inner_groups"])
+    channels = CHANNELS
+    if fold["model_name"] == MODAL and all(not o.unobserved_channels for o in train):
+        channels += SUPPORT_CHANNELS
     residuals = []
     require(len(groups) == len(trace["inner"]), "inner fold count")
     for inner, group in zip(trace["inner"], groups, strict=True):
@@ -166,7 +182,7 @@ def _calibration(trace, fold, train):
                 descriptors_to_matrix([o.descriptors for o in fit]))
         z = np.asarray(inner["residual_z"], dtype=float)
         means, std = (np.asarray(inner[k], dtype=float) for k in ("validation_mean", "validation_std"))
-        truth = np.array([[o.response_dict()[k] for k in CHANNELS] for o in valid])
+        truth = np.array([[o.response_dict()[k] for k in channels] for o in valid])
         require(z.shape == means.shape == std.shape == truth.shape and np.min(std) >= 0
                 and np.isfinite(z).all() and np.min(z) >= 0
                 and np.allclose(z, abs(truth-means) / np.maximum(std, 1e-9), atol=1e-12, rtol=1e-12),
@@ -175,11 +191,11 @@ def _calibration(trace, fold, train):
     residuals = np.vstack(residuals)
     require(len(residuals) == len(train), "inner validation count")
     q = np.quantile(residuals, 0.95, axis=0, method="higher")
-    mult = dict(zip(CHANNELS, np.clip(q/1.96, 1., 3.5).tolist(), strict=True))
+    mult = dict(zip(channels, np.clip(q/1.96, 1., 3.5).tolist(), strict=True))
     _same(fold["calibration_multipliers"], mult, "training-only calibration")
 
 
-def _prediction(raw, name, distance, obs=None):
+def _prediction(raw, name, distance, obs=None, *, historical=False):
     require(verify_seal(raw), "prediction seal")
     p = SurrogatePrediction(**raw)
     require(p.model_name == name, "prediction model")
@@ -187,15 +203,22 @@ def _prediction(raw, name, distance, obs=None):
         require((p.bridge_id, p.observation_id, p.topology_family)
                 == (obs.bridge_id, obs.observation_id, obs.topology_family), "prediction alignment")
     scales = LIMITS.as_channel_dict(obs.stress_limit_mpa if obs is not None else None)
-    sigma = max(gate_sigma(k, p.mean[k], p.std[k], scales[k]) for k in CHANNELS)
+    sigma = max(gate_sigma(k, p.mean[k], p.std[k], scales[k]) for k in p.mean)
     _same(p.normalized_sigma, sigma, "normalized sigma")
     _same(p.support_distance, distance, "training support")
-    require(list(p.ood_flags) == (["support_distance_ood"] if distance > 1.85 else []), "OOD flags")
+    missing = p.unobserved_channels if name == MODAL and not historical else ()
+    expected_flags = [f"UNOBSERVED:{ch}" for ch in missing]
+    if distance > 1.85:
+        expected_flags.append("support_distance_ood")
+    require(list(p.ood_flags) == expected_flags, "OOD flags")
     if name == MODAL:
         require(p.modal_hz_mean and len(p.modal_hz_mean) == len(p.modal_hz_std) == N_WALKING
                 and min(p.modal_hz_mean) > 0 and min(p.modal_hz_std) >= 0, "posterior modes")
-        require(p.p_safe <= min(p.channel_p_safe.values()) + 1e-12 and
-                p.p_safe >= 1.-sum(1.-v for v in p.channel_p_safe.values())-1e-12, "joint MC probability")
+        if missing:
+            require(p.p_safe == 0., "unobserved channel cannot certify safety")
+        else:
+            require(p.p_safe <= min(p.channel_p_safe.values()) + 1e-12 and
+                    p.p_safe >= 1.-sum(1.-v for v in p.channel_p_safe.values())-1e-12, "joint MC probability")
         for v in [*p.channel_p_safe.values(), p.p_safe]:
             require(math.isclose(v*ONLINE["n_mc_samples"], round(v*ONLINE["n_mc_samples"]), abs_tol=1e-9),
                     "MC resolution")
@@ -210,13 +233,14 @@ def _prediction(raw, name, distance, obs=None):
     return p
 
 
-def _metrics(observations, predictions):
+def _metrics(observations, predictions, *, historical):
     return _evaluate_predictions(observations, predictions, limits=LIMITS,
+                                 historical_five=historical,
                                  p_safe_threshold=BENCH["p_safe_threshold"],
                                  sigma_ood_threshold=BENCH["sigma_ood_threshold"])
 
 
-def verify_lobo(lobo, observations):
+def verify_lobo(lobo, observations, *, historical=False):
     report = lobo["report"]
     require(lobo["settings"] == BENCH and lobo["wall_s"] > 0 and verify_seal(report, "report_sha256"),
             "LOBO report settings or seal")
@@ -239,7 +263,7 @@ def verify_lobo(lobo, observations):
         require(test_ids == (bridge,) and len(train_ids) == len(BRIDGES)-1, "outer group leakage")
         X = descriptors_to_matrix([o.descriptors for o in train])
         distances = _support(X, descriptors_to_matrix([o.descriptors for o in test]))
-        prior = _prior_checks(X, train)
+        prior = _prior_checks(X, train, historical=historical)
         actual.extend(test)
         for name in MODELS:
             fold, trace = folds[i], lobo["traces"][i]
@@ -251,24 +275,27 @@ def verify_lobo(lobo, observations):
                     and fold["train_bridge_ids"] == list(train_ids), "outer fold identity")
             _fit(name, trace["fit"], train, X, prior)
             _calibration(trace, fold, train)
-            pred = [_prediction(p, name, d, o)
+            pred = [_prediction(p, name, d, o, historical=historical)
                     for p, d, o in zip(trace["predictions"], distances, test, strict=True)]
             if name == MODAL:
                 calibrations[bridge] = (trace, fold)
             pooled[name].extend(pred)
-            expected = _metrics(test, pred)
+            expected = _metrics(test, pred, historical=historical)
             _same(trace["channel_safety"], expected.pop("channel_safety"), "per-fold channel safety")
             _same({k: fold[k] for k in expected}, expected, "per-fold metrics")
     require(len(actual) == len(observations), "incomplete outer testing")
     for name in MODELS:
-        expected = dict(**_metrics(actual, pooled[name]), n_observations=len(actual), n_folds=len(BRIDGES),
+        expected = dict(**_metrics(actual, pooled[name], historical=historical),
+                        n_observations=len(actual), n_folds=len(BRIDGES),
                         engineering_release=False)
         _same(report["model_summaries"][name], expected, "pooled " + name)
     return calibrations
 
 
-def _classify(p, over_mass, bank, settings):
+def _classify(p, over_mass, bank, settings, *, historical=False):
     """Independently replay the two-stage decision *before* looking at a receipt."""
+    if not historical and p.unobserved_channels:
+        return "ABSTAIN_OOD", [f"UNOBSERVED:{ch}" for ch in p.unobserved_channels]
     ready = bank >= settings["min_bank_for_decision"]
     sigma, distance = settings["sigma_ood_threshold"], settings["support_distance_threshold"]
     if (ready and p.p_safe >= settings["p_safe_pass_threshold"] and p.normalized_sigma <= sigma
@@ -322,23 +349,23 @@ def _receipt(result, r, obs, wall, seen):
             and other.physics_sha256 == obs.physics_sha256 and other.bridge_id == obs.bridge_id
             and fresh["load_sha256"] == r["load_sha256"]
             and fresh["structural_graph_sha256"] == r["structural_graph_sha256"]
-            and other.response_dict() == result["responses"] and other.is_mechanically_safe() is r["mechanically_safe"]
+            and other.response_dict() == result["responses"] and recorded_gate(other) is r["mechanically_safe"]
             and len(roots) == len(set(labels)) == 24 and other.lambda_cr == min(roots)
             and result["governing_state"] == state["governing_state"] == labels[roots.index(min(roots))],
             "repeat response seal or state mismatch")
     _same(result["responses"], obs.response_dict(), "repeat solve", rtol=1e-6, atol=1e-8)
 
 
-def _event(step, obs, before, bank, rate, probes, last_probe, settings):
+def _event(step, obs, before, bank, rate, probes, last_probe, settings, *, historical):
     ev = step["event"]
     obj = EvolutionEvent(**{f.name: ev[f.name] for f in fields(EvolutionEvent)})
     require(verify_seal(obj) and ev == obj.to_m4_facade_dict(), "evolution event seal/projection")
     telemetry = step["telemetry"]
-    after = _prediction(telemetry["posterior"], MODAL, 0.)
+    after = _prediction(telemetry["posterior"], MODAL, 0., historical=historical)
     _same(telemetry["probe_before"], last_probe, "probe continuity")
     key = canonical_sha256([trial_name(obs.bridge_id), obs.physics_sha256, bank])[:16]
     status = "EVOLVED_IN_DOMAIN"
-    if after.normalized_sigma > settings["sigma_ood_threshold"]:
+    if (not historical and after.unobserved_channels) or after.normalized_sigma > settings["sigma_ood_threshold"]:
         status = "ABSTAIN_OOD"
     elif bank < settings["min_bank_for_evolved"] or rate > settings["evolved_abstention_cap"]:
         status = "CALIBRATING"
@@ -353,7 +380,9 @@ def _event(step, obs, before, bank, rate, probes, last_probe, settings):
     def assimilation(prediction):
         limits = LIMITS.as_channel_dict(obs.stress_limit_mpa)
         truth = step["on"]["responses"]
-        return sum(abs(prediction.mean[k]-truth[k])/limits[k] for k in CHANNELS)/len(CHANNELS)
+        errors = [abs(prediction.mean[k]-truth[k])/(limits[k] or 1.) for k in CHANNELS+SUPPORT_CHANNELS
+                  if k in prediction.mean and k in truth]
+        return sum(errors)/len(errors)
     expected = dict(before_sigma=before.normalized_sigma, after_sigma=after.normalized_sigma,
                     p_safe_before=before.p_safe, p_safe_after=after.p_safe, abstention_rate=rate,
                     heldout_mae_before=probe_error(telemetry["probe_before"], probes),
@@ -371,7 +400,7 @@ def _check_seed_prediction(pred, reference):
         _same(getattr(pred, key), reference[key], "pre-update " + key, rtol=1e-7, atol=1e-9)
 
 
-def verify_streams(streams, observations, records, calibrations, *, bridges=BRIDGES):
+def verify_streams(streams, observations, records, calibrations, *, bridges=BRIDGES, historical=False):
     require([s["bridge_id"] for s in streams] == list(bridges), "screening bridge inventory")
     indexed = {r["observation_id"]: r for r in records}
     seen = {r["payload_sha256"] for r in records}
@@ -407,16 +436,16 @@ def verify_streams(streams, observations, records, calibrations, *, bridges=BRID
                     and step["off_first"] is ((i-1+BRIDGES.index(bridge)) % 2 == 0)
                     and step["on_wall_s"] > 0, "paired candidate order or pre-solve query")
             x = descriptors_to_matrix([o.descriptors])
-            frozen = _prediction(step["frozen_prediction"], MODAL, _support(seed, x)[0])
+            frozen = _prediction(step["frozen_prediction"], MODAL, _support(seed, x)[0], historical=historical)
             _check_seed_prediction(frozen, reference[oid])
-            require(step["frozen_action"] == _classify(frozen, over_mass, len(seed), settings)[0],
+            require(step["frozen_action"] == _classify(frozen, over_mass, len(seed), settings, historical=historical)[0],
                     "frozen decision")
             d = step["decision"]
-            pred = _prediction(d["prediction"], MODAL, _support(bank, x)[0], o)
+            pred = _prediction(d["prediction"], MODAL, _support(bank, x)[0], o, historical=historical)
             if len(bank) == len(seed):
                 _check_seed_prediction(pred, reference[oid])
             decision = ScreeningDecision(**dict(d, prediction=pred))
-            action, reasons = _classify(pred, over_mass, len(bank), settings)
+            action, reasons = _classify(pred, over_mass, len(bank), settings, historical=historical)
             abstain = action == "ABSTAIN_OOD"
             history.append(abstain)
             window = history[-settings["abstention_window"]:]
@@ -436,7 +465,8 @@ def verify_streams(streams, observations, records, calibrations, *, bridges=BRID
             if abstain:
                 _receipt(step["on"], rec, o, step["on_wall_s"], seen)
                 bank = np.vstack((bank, x))
-                last_probe = _event(step, o, pred, len(bank), rate, probes, last_probe, settings)
+                last_probe = _event(step, o, pred, len(bank), rate, probes, last_probe, settings,
+                                    historical=historical)
                 events.append(step["event"])
             else:
                 require(decision.evolution_event_id is None and step["telemetry"] == {},
@@ -449,19 +479,34 @@ def verify_streams(streams, observations, records, calibrations, *, bridges=BRID
     return events
 
 
-def verify_offline(folder=DOCS):
-    """Verify the entire artifact set from bytes, including reported metrics and panel ingress."""
+def verify_offline(folder=DOCS, *, require_current_sources=False):
+    """Verify published evidence. Report source drift separately from historical replay."""
     from .report import report_text
     folder = Path(folder)
     files = {k: (folder/name).read_bytes() for k, name in FILES.items()}
     evidence = json.loads(files["evidence"])
     require(evidence["schema"] == "L4-B-REAL-1" and evidence["head"] == HEAD
             and evidence["engineering_release"] is False and verify_seal(evidence), "evidence seal or origin")
+    historical = evidence["payload_sha256"] == _WAVE1B_SEAL
+    limits = LIMITS.to_dict()
+    if historical:
+        # Git text=auto may have checked out the LF artifacts as CRLF.
+        # Restore only uniform line endings, then verify every original hash.
+        for k, raw in files.items():
+            if raw.count(b"\n") == raw.count(b"\r\n"):
+                files[k] = raw.replace(b"\r\n", b"\n")
+        limits = {k: v for k, v in limits.items() if k not in SUPPORT_CHANNELS}
     require(evidence["artifacts_sha256"] == {FILES[k]: digest(v) for k, v in files.items() if k != "evidence"},
             "artifact SHA-256 mismatch")
-    require(evidence["sources"] == source_hashes(), "implementation changed since campaign")
-    require(evidence["protocol_sha256"] == protocol_hash(evidence["sources"]), "model protocol changed")
-    require(evidence["limits"] == LIMITS.to_dict() and evidence["online"] == ONLINE
+    sources = source_hashes()
+    if historical:
+        root = Path(__file__).resolve().parent.parent
+        sources = {name: digest((root / name).read_bytes().replace(b"\r\n", b"\n")) for name in sources}
+    changed = sorted(k for k in sources.keys() | evidence["sources"].keys()
+                     if sources.get(k) != evidence["sources"].get(k))
+    require(not changed or (historical and not require_current_sources), "implementation changed since campaign")
+    require(evidence["protocol_sha256"] == protocol_hash(evidence["sources"], limits=limits), "model protocol changed")
+    require(evidence["limits"] == limits and evidence["online"] == ONLINE
             and evidence["targets"] == TARGETS and evidence["policy"] == POLICY
             and evidence["runtime"]["workers"] == 1 and evidence["runtime"]["native_launches"] == 0,
             "protocol drift")
@@ -473,10 +518,12 @@ def verify_offline(folder=DOCS):
     _same(evidence["doe"], summarize_doe(payload, worst), "DOE")
     _same(evidence["transfer_controls"], controls, "transfer controls")
     lobo = evidence["lobo"]
-    calibrations = verify_lobo(lobo, obs)
+    if not historical:
+        require(all(not o.unobserved_channels for o in obs), "eight-channel evidence required for new campaigns")
+    calibrations = verify_lobo(lobo, obs, historical=historical)
     require(files["lobo"] == csv_bytes(lobo_rows(lobo)), "LOBO CSV mismatch")
     streams = evidence["streams"]
-    events = verify_streams(streams, obs, payload["records"], calibrations)
+    events = verify_streams(streams, obs, payload["records"], calibrations, historical=historical)
     require(files["events"] == json_bytes(events), "event ledger mismatch")
     panel = panel_summary(json.loads(files["events"]))
     _same(evidence["panel"], panel, "facade panel")
@@ -485,6 +532,7 @@ def verify_offline(folder=DOCS):
     require(files["ablation"] == csv_bytes(ablation_rows(summary)), "ablation CSV mismatch")
     require(files["report"] == report_text(evidence).encode("utf-8"), "report mismatch")
     return dict(designs=len(obs), groups=len(BRIDGES), models=len(MODELS),
+                historical_replay=historical, current_sources_match=not changed, changed_sources=changed,
                 outer_folds=len(lobo["traces"]), transfer_checks=len(obs)*6,
                 off_calls=summary["pooled"]["off_solver_calls"], on_calls=summary["pooled"]["on_solver_calls"],
                 events=len(events), rejected=panel["rejected_count"], engineering_release=False)

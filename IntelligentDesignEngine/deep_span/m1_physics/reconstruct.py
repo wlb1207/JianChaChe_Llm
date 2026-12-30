@@ -77,6 +77,9 @@ def validate_level3(g):
     require(stays in STAY_MODES, "portal stays")
     require(len(section) == 3 and 2 * section[2] < min(section[:2]), "stay section")
     require(isinstance(g.boarding_flap,bool) and 950.<=g.tower_width_mm<=1500., "tower options")
+    require(600.<=g.ramp_pitch_mm<=1500. and len(g.x_web_section)==3
+            and 0<2*g.x_web_section[2]<min(g.x_web_section[:2]) and g.x_web_section[1]<=80.,
+            "ramp stock or pitch")
     require(_enabled_zones(g.sway_zones)<=set(ZONE_NAMES) and
             _enabled_zones(g.bottom_zones)<=set(ZONE_NAMES), "zonal bracing")
     if g.sway_section:
@@ -212,7 +215,8 @@ def _runs(l, vh, g):
         zone = zones[j]
         datum = (lower[j], y+1200.)
         slope = ((lower[j+1]-lower[j])/(b-a), (end_y-y)/(b-a))
-        runs.append(dict(a=a, b=b, datum=datum, slope=slope, zone=zone,
+        runs.append(dict(a=a,b=b,datum=datum,slope=slope,zone=zone,
+                         pitch_mm=g.ramp_pitch_mm if steps else 1500.,
                          section=getattr(g,zone), left=plates[j], right=plates[j+1],
                          first=j==0, last=j==len(modules)-1))
     return runs
@@ -232,7 +236,12 @@ def _stations(run, rails):
         anchors = [(a+b)/2]
     result = anchors[:1]
     for x, y in zip(anchors, anchors[1:]):
-        result.extend(np.linspace(x, y, math.ceil((y-x)/1500.)+1)[1:])
+        # Subdivide steep haunch panels before generating the diagonals,
+        # their crossing plates, joists and lower ties. Limit the panel
+        # pitch in the horizontal projection of each inclined chord.
+        slope = max(map(abs,run["slope"]))
+        pitch = min(run.get("pitch_mm",1500.),1500. if slope<.7 else 930.)
+        result.extend(np.linspace(x, y, math.ceil((y-x)/pitch)+1)[1:])
     require(all(a+130 < p < b-130 for p in result), "end frame or rail too close")
     return result
 
@@ -277,7 +286,7 @@ def _web_panel(shop, run, g, x0, x1, z, panel_index):
     pattern = _zone_map(g.web_topology)[zone]
     p = lambda x, top: _point_at(run, x, top, z)
     planes = (_chord_plane(run, False), _chord_plane(run, True))
-    section = g.web if pattern != "x_brace" else (50, 40, 4)
+    section = g.web if pattern != "x_brace" else g.x_web_section
     # Separate the footprints along the chord, never normal to it. Both ends
     # are fully welded onto the same finite faces as the adjacent uprights.
     margin = max(70., (g.web[0]+section[0])/2+20.)
@@ -320,7 +329,7 @@ def _bracing(shop, run, g, positions):
             # remain present. No offcut is used as an independent brace.
             continue
         kind = options[i % len(options)]
-        section = (60, min(60,g.tie[1]), 5) if kind=="bottom X" else (50, min(60,g.tie[1]), 5)
+        section = (60,60,5) if g.tie[1]>=60 else (50,50,4)
         if kind=="sway X" and g.sway_section:
             section = g.sway_section
         spread = 430.
@@ -343,7 +352,7 @@ def level3_truss(shop, l, vh, g):
             for top in (False,True):
                 # Extend the *analytical* axis to the centre of the receiving
                 # tower post. The physical hollow stock stops at the flange.
-                extension = TOWER_FACE+TOWER_POST/2
+                extension = TOWER_FACE+TOWER_POST/2+l.get("tower_pad_mm",0.)
                 p = _point_at(run, a-extension*run["first"], top, z)
                 q = _point_at(run, b+extension*run["last"], top, z)
                 row = _tube(shop, 1, zone+" chord", p, q, run["section"],
@@ -367,7 +376,8 @@ def level3_truss(shop, l, vh, g):
     l["web_stations_mm"] = list(map(float,all_stations))
 
 
-def _flange_pair(shop, left, right, top, z, post_wall=4.):
+def _flange_pair(shop, left, right, top, z, post_wall=4., tower_pad=0.):
+    begin = len(shop.parts)
     run = left or right
     x = left["b"] if left else right["a"]
     t = left["right"] if left else right["left"]
@@ -388,7 +398,9 @@ def _flange_pair(shop, left, right, top, z, post_wall=4.):
         if receiver is None:
             # Internal PL10 diaphragms at both bolt rows back the post wall.
             # All four edges bear inside the RHS. The outside wall remains
-            # continuous and sits directly on the flange at x = out.
+            # continuous behind the dielectric, if fitted.
+            plate["tower_pad_mm"]=tower_pad
+            out+=sign*tower_pad
             clear = TOWER_POST-2*post_wall
             for dy in (-60.,60.):
                 backing = shop.plate(8,"tower backing diaphragm",
@@ -418,6 +430,11 @@ def _flange_pair(shop, left, right, top, z, post_wall=4.):
                    for i in range(6)]
             cap = shop.part(8,kind,["prism",pts,(travel,0,0),[]],travel,"M20 AF30",joint="M20")
             cap["bores"] = [(x+start-1,yy,zz,travel+2,10.)]
+    # Retain fastener ownership through takeoff, including drilled plate mass.
+    # Only a chord-to-chord pair creates a rotational release in the frame.
+    for p in shop.parts[begin:]:
+        p["flange_joint"] = [float(x),float(y),float(z)]
+        p["terminal_flange"] = not (left and right)
 
 
 def level3_splice(shop, l, vh, g):
@@ -425,7 +442,7 @@ def level3_splice(shop, l, vh, g):
     for left,right in zip([None]+runs,runs+[None]):
         for z in TRUSS:
             for top in (False,True):
-                _flange_pair(shop,left,right,top,z,vh.tower_post[2])
+                _flange_pair(shop,left,right,top,z,vh.tower_post[2],l.get("tower_pad_mm",0.))
 
 
 def _add_stays(shop, l, g, run, rail, z, header_y):
@@ -445,7 +462,7 @@ def _add_stays(shop, l, g, run, rail, z, header_y):
             _tube(shop,9,"portal stay",a,b,section,"portal",np.cross(Z,b-a),
                   (chord,leg),portal_stay_mode="transverse_x")
     if g.portal_stays in ("longitudinal_z","spatial_xz"):
-        a = np.array([rail,-825.,z])
+        a = np.array([rail,-770.,z])
         b = np.array([rail,header_y,side*940.])
         _tube(shop,9,"portal stay",a,b,section,"portal",np.cross(X,b-a),
               ((a+side*g.leg[1]/2*Z,-side*Z),(b-Y*g.portal.depth/2,Y)),
@@ -460,8 +477,8 @@ def level3_bogies(shop, l, vh, g):
         rail = float(track)
         run = next(r for r in runs if r["a"] < rail < r["b"])
         p = g.portal
-        header_y = -260.-p.depth/2
-        underside = -260.-p.depth
+        header_y = h.header_top(p)-p.depth/2
+        underside = h.header_top(p)-p.depth
         for z in TRUSS:
             a = _point_at(run,rail,True,z)
             b = np.array([rail,header_y,z])

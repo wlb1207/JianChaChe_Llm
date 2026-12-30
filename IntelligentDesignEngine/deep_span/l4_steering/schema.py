@@ -240,11 +240,13 @@ DEFAULT_OBJECTIVE_WEIGHTS: dict[str, float] = {
 STATUS_READY: str = "READY"
 STATUS_NEEDS_USER_DECISION: str = "NEEDS_USER_DECISION"
 STATUS_PENDING_AUTH: str = "PENDING_HUMAN_AUTHORIZATION"
+STATUS_UNRECOGNIZED_CLAUSES: str = "UNRECOGNIZED_CLAUSES"
 
 VALID_STEERING_STATUSES: tuple[str, ...] = (
     STATUS_READY,
     STATUS_NEEDS_USER_DECISION,
     STATUS_PENDING_AUTH,
+    STATUS_UNRECOGNIZED_CLAUSES,
 )
 
 VALID_OPERATORS: tuple[str, ...] = ("<=", ">=", "<", ">", "==")
@@ -727,6 +729,9 @@ class SteeringDeltaContract:
     decision_status: str
     parsed_directives: tuple[str, ...]
     contract_sha256: str
+    unrecognized_clauses: tuple[str, ...] = ()
+    has_unrecognized_clauses: bool = False
+    warning_zh: str = ""
     schema_version: str = STEERING_SCHEMA_VERSION
     engineering_release: bool = False
 
@@ -758,6 +763,10 @@ class SteeringDeltaContract:
                 "contract with unresolved conflicts cannot have status READY",
             )
         _validate_sha256(self.contract_sha256, "contract_sha256")
+        _require(len({o.obstacle_id for o in self.temporary_obstacles}) == len(self.temporary_obstacles),
+                 "duplicate temporary obstacle ID")
+        _require(self.has_unrecognized_clauses is bool(self.unrecognized_clauses),
+                 "inconsistent unrecognized clause flag")
 
     def payload_for_hash(self) -> dict[str, Any]:
         return {
@@ -773,6 +782,9 @@ class SteeringDeltaContract:
             "conflicts": [cf.to_dict() for cf in self.conflicts],
             "decision_status": self.decision_status,
             "parsed_directives": list(self.parsed_directives),
+            "unrecognized_clauses": list(self.unrecognized_clauses),
+            "has_unrecognized_clauses": self.has_unrecognized_clauses,
+            "warning_zh": self.warning_zh,
             "engineering_release": self.engineering_release,
         }
 
@@ -941,9 +953,14 @@ def seal_steering_contract(
     conflicts: tuple[SteeringConflict, ...],
     decision_status: str,
     parsed_directives: tuple[str, ...],
+    unrecognized_clauses: tuple[str, ...] = (),
 ) -> SteeringDeltaContract:
     """Create and SHA-256-seal a ``SteeringDeltaContract``."""
     norm_weights = normalize_objective_weights(objective_weights)
+    warning = (("未识别到有效工程条款，已停止自动选型。"
+                if decision_status == STATUS_UNRECOGNIZED_CLAUSES else "部分要求未纳入本次筛选。")
+               + "请人工核对或补充可计算的指标和单位。" + "、".join(unrecognized_clauses)
+               if unrecognized_clauses else "")
     payload = {
         "schema_version": STEERING_SCHEMA_VERSION,
         "raw_instruction": raw_instruction,
@@ -957,6 +974,9 @@ def seal_steering_contract(
         "conflicts": [cf.to_dict() for cf in conflicts],
         "decision_status": decision_status,
         "parsed_directives": list(parsed_directives),
+        "unrecognized_clauses": list(unrecognized_clauses),
+        "has_unrecognized_clauses": bool(unrecognized_clauses),
+        "warning_zh": warning,
         "engineering_release": False,
     }
     digest = canonical_sha256(payload)
@@ -973,6 +993,9 @@ def seal_steering_contract(
         conflicts=conflicts,
         decision_status=decision_status,
         parsed_directives=parsed_directives,
+        unrecognized_clauses=unrecognized_clauses,
+        has_unrecognized_clauses=bool(unrecognized_clauses),
+        warning_zh=warning,
         contract_sha256=digest,
         schema_version=STEERING_SCHEMA_VERSION,
         engineering_release=False,

@@ -1327,3 +1327,173 @@ def test_d03_real_t1_alignment_and_m4_facade_candidate_pipeline() -> None:
     assert any("t1_safety_violation:walking_floor_ok=False" in r for r in unsafe_reasons)
     assert any("interface_lock_violation" in r for r in unsafe_reasons)
     assert any("zone_lock_violation:web_topology" in r for r in unsafe_reasons)
+
+
+@pytest.mark.parametrize("text", [
+    "疲劳寿命不得低于 200 万次", "最大挠度不超过 3 mm", "最低固有频率不得小于 2.4 Hz",
+    "改用 Q899D 钢材", "采用 7075-T6 铝合金", "挠度比上限 5mm",
+    "Fatigue life above 2 million cycles", "无损检测按特别规定执行",
+])
+def test_unrecognized_engineering_order_blocks_even_with_explicit_weights(text):
+    from IntelligentDesignEngine.deep_span.l4_steering import STATUS_UNRECOGNIZED_CLAUSES
+    contract = compile_steering_instruction(text, baseline_design=_baseline_design(),
+                                            explicit_weights=DEFAULT_OBJECTIVE_WEIGHTS)
+    assert contract.decision_status == STATUS_UNRECOGNIZED_CLAUSES
+    assert contract.verify_seal() and contract.has_unrecognized_clauses
+    assert contract.to_dict()["unrecognized_clauses"] == [text]
+    assert "已停止自动选型" in contract.warning_zh
+    assert not contract.constraint_overrides and not contract.blacklist_entries
+    card = apply_steering_to_candidates(contract, _baseline_design(), _candidate_pool())
+    assert card.selected_design_id is None and card.decision_status == STATUS_UNRECOGNIZED_CLAUSES
+    assert not dataclasses.replace(contract, unrecognized_clauses=("变更",)).verify_seal()
+
+
+def test_warning_preserves_partial_requirements_and_does_not_discard_valid_caps():
+    text = "轮压不得超过 13 kN，并且疲劳寿命 200 万次；挠度 ≤ 3 毫米，最低固有频率 ≥ 2.5 Hz，采用 Q987B"
+    contract = compile_steering_instruction(text)
+    assert contract.verify_seal() and contract.decision_status == STATUS_READY
+    assert contract.to_dict()["unrecognized_clauses"] == [
+        "疲劳寿命 200 万次", "挠度 ≤ 3 毫米", "最低固有频率 ≥ 2.5 Hz", "采用 Q987B"]
+    assert "部分要求" in contract.warning_zh
+    assert [(c.metric, c.threshold, c.unit) for c in contract.constraint_overrides] == [("wheel_load_kn", 13, "kN")]
+    assert compile_steering_instruction("综合评价").to_dict()["has_unrecognized_clauses"] is False
+    with pytest.raises(ValueError):
+        compile_steering_instruction(" ，； ")
+
+
+def test_parser_hook_is_typed_and_missing_measurements_never_pass():
+    calls = []
+    def parse(clause):
+        calls.append(clause)
+        return dict(metric="max_deflection_mm", operator="<=", threshold=3., unit="mm")
+    contract = compile_steering_instruction("安全优先，挠度不超过 3 mm", llm_parser=parse)
+    assert calls == ["挠度不超过 3 mm"]
+    assert not contract.has_unrecognized_clauses and contract.constraint_overrides[0].is_hard
+    pool = _candidate_pool()
+    card = apply_steering_to_candidates(contract, _baseline_design(), pool)
+    assert card.selected_design_id is None and card.decision_status == STATUS_NEEDS_USER_DECISION
+    assert all("missing_metric:max_deflection_mm" in v for v in card.rejected_candidate_reasons.values())
+    for c in pool:
+        c["metrics"]["max_deflection_mm"] = 2.5
+    assert apply_steering_to_candidates(contract, _baseline_design(), pool).decision_status == STATUS_READY
+    for bad in (lambda _: {"decision_status": "READY"},
+                lambda _: dict(metric="first_natural_freq_hz", operator=">=", threshold=3, unit="mm"),
+                lambda _: dict(metric="max_deflection_mm", operator="<=", threshold=True, unit="mm"),
+                lambda _: 1/0):
+        failed = compile_steering_instruction("挠度 ≤ 3 mm", llm_parser=bad)
+        assert failed.decision_status == "UNRECOGNIZED_CLAUSES" and failed.verify_seal()
+
+
+def test_s02_margin_is_not_a_second_obstacle_or_a_second_directive():
+    for text in ("右端塔下方新增电缆槽 180 mm 余量 60 mm", "右端塔下方新增电缆槽 0.18 米，余量 60 毫米"):
+        c = compile_steering_instruction(text)
+        assert len(c.temporary_obstacles) == 1
+        obs, = c.temporary_obstacles
+        assert obs.zone == "right_tower_under" and obs.required_clearance_mm == 240
+        assert not c.unrecognized_clauses and c.decision_status == STATUS_READY
+        # An ID-specific survey supersedes a more general region value.
+        row = _candidate_pool()[0]
+        row["obstacle_clearances_mm"] = {obs.obstacle_id: 239., obs.zone: 600.}
+        card = apply_steering_to_candidates(c, _baseline_design(), [row])
+        assert card.selected_design_id is None
+        row["obstacle_clearances_mm"][obs.obstacle_id] = 240.
+        assert apply_steering_to_candidates(c, _baseline_design(), [row]).selected_design_id == row["design_id"]
+
+
+def test_replayed_weights_preserve_real_cues_and_neutral_headings_do_not_become_requirements():
+    mixed = compile_steering_instruction("轻量化优先，疲劳寿命200万次", explicit_weights=DEFAULT_OBJECTIVE_WEIGHTS)
+    assert mixed.decision_status == STATUS_READY and mixed.unrecognized_clauses == ("疲劳寿命200万次",)
+    assert mixed.objective_weights == DEFAULT_OBJECTIVE_WEIGHTS
+    recognized = compile_steering_instruction("项目单位，项目单位，轻量化优先", explicit_weights=mixed.objective_weights)
+    assert recognized.decision_status == STATUS_READY and not recognized.unrecognized_clauses
+    assert compile_steering_instruction("项目单位").decision_status == "UNRECOGNIZED_CLAUSES"
+    assert compile_steering_instruction("Keep boarding interface locked and reduce weight.").mass_explicitly_prioritized
+
+
+@pytest.mark.parametrize("text, fragment", [
+    ("轮压不得超过12 kN且防腐涂层厚度120 μm", "防腐涂层厚度120 μm"),
+    ("减重优先并要求噪声不超过45分贝", "要求噪声不超过45分贝"),
+    ("轻量化优先，材料牌号改为 ABC900", "材料牌号改为 ABC900"),
+    ("安全优先，采用42CrMo钢材", "采用42CrMo钢材"),
+    ("Prioritize safety and limit noise to 45 dB", "limit noise to 45 dB"),
+])
+def test_unlisted_requirements_survive_combined_clauses(text, fragment):
+    contract = compile_steering_instruction(text)
+    assert contract.unrecognized_clauses == (fragment,)
+    assert contract.decision_status == STATUS_READY and contract.verify_seal()
+
+
+def test_postfixed_margins_and_symmetric_tower_order():
+    c = compile_steering_instruction("左端塔与右端塔下方各新增电缆槽 180mm，预留60mm余量")
+    obs, = c.temporary_obstacles
+    assert obs.zone == "both_towers_under" and obs.required_clearance_mm == 240
+    assert c.unrecognized_clauses == () and c.decision_status == STATUS_READY
+
+
+@pytest.mark.parametrize("bad", ["余量 -60 mm", "余量六十毫米", "余量 5 cm", "余量 60 mm 余量 35 mm"])
+def test_incomplete_or_ambiguous_obstacle_margin_never_defaults_to_50_mm(bad):
+    text = f"右端塔下方新增电缆槽 180 mm {bad}"
+    contract = compile_steering_instruction(text)
+    assert not contract.temporary_obstacles and contract.unrecognized_clauses == (text,)
+    assert contract.decision_status == "UNRECOGNIZED_CLAUSES"
+    assert contract.verify_seal()
+
+
+def test_site_obstacle_without_position_explicitly_requests_region():
+    c = compile_steering_instruction("新增电缆槽 180 mm，余量 60 mm")
+    assert c.decision_status == STATUS_NEEDS_USER_DECISION
+    assert c.temporary_obstacles[0].required_clearance_mm == 240
+    assert c.conflicts[0].code == "OBSTACLE_LOCATION_REQUIRED"
+    assert c.verify_seal() and "位置" in c.conflicts[0].summary
+
+
+@pytest.mark.parametrize("order, operator", [
+    ("轮压≥12 kN", ">="),
+    ("轮压不得大于12千牛", "<="),
+    ("轮压不能低于12 kN", ">="),
+    ("轮压小于12kN", "<"),
+    ("wheel load at least 12 kN", ">="),
+    ("wheel load not more than 12 kN", "<="),
+])
+def test_engineering_bound_keeps_direction_and_literal_source(order, operator):
+    c = compile_steering_instruction(order)
+    cap, = c.constraint_overrides
+    assert (cap.metric, cap.operator, cap.threshold, cap.unit) == ("wheel_load_kn", operator, 12, "kN")
+    assert cap.source_quote == order
+    assert not c.has_unrecognized_clauses and c.verify_seal()
+
+
+@pytest.mark.parametrize("order", [
+    "轮压不超过12 MPa", "轮压不得低于 -12 kN", "应力上限 8 kN", "挠度比上限 L/800", "疲劳应力 ≤ 90 MPa",
+])
+def test_mismatched_measurement_is_not_an_implicit_threshold(order):
+    c = compile_steering_instruction(order)
+    assert c.decision_status == "UNRECOGNIZED_CLAUSES" and c.unrecognized_clauses == (order,)
+    assert not c.constraint_overrides and c.verify_seal()
+
+
+def test_mixed_non_numeric_directive_and_both_towers_with_natural_margin():
+    c = compile_steering_instruction("轮压小于 12 kN 并遵循最新焊接规程")
+    assert c.unrecognized_clauses == ("遵循最新焊接规程",) and c.constraint_overrides[0].operator == "<"
+    c = compile_steering_instruction("应力利用率≤82%")
+    assert [(v.metric, v.threshold) for v in c.constraint_overrides] == [("strength_util", .82)]
+    c = compile_steering_instruction("综合评价，挠度不超过3mm")
+    assert c.decision_status == "READY" and c.has_unrecognized_clauses
+    c = compile_steering_instruction("左端塔和右端塔下方各新增电缆槽 180mm，留出净空60mm")
+    o, = c.temporary_obstacles
+    assert o.zone == "both_towers_under" and o.required_clearance_mm == 240
+    assert not c.constraint_overrides and not c.unrecognized_clauses and c.verify_seal()
+
+
+def test_tower_requires_its_own_measurement_even_if_the_side_wall_clears():
+    c = compile_steering_instruction("右端塔下方新增电缆槽180mm，余量60mm")
+    row = _candidate_pool()[0]
+    row["obstacle_clearances_mm"] = {"cable_trough": 500, "right_side": 1000}
+    result = apply_steering_to_candidates(c, _baseline_design(), [row])
+    assert result.selected_design_id is None
+    assert "missing_obstacle_clearance:right_tower_under" in result.rejected_candidate_reasons[row["design_id"]]
+    both = compile_steering_instruction("两端塔下方新增电缆槽180mm，余量60mm")
+    row["obstacle_clearances_mm"] = {"left_tower_under": 240., "right_tower_under": 239.}
+    assert apply_steering_to_candidates(both, _baseline_design(), [row]).selected_design_id is None
+    row["obstacle_clearances_mm"]["right_tower_under"] = 280.
+    assert apply_steering_to_candidates(both, _baseline_design(), [row]).selected_design_id == row["design_id"]

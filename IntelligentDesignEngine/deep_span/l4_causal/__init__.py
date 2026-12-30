@@ -51,6 +51,8 @@ from .skill_graph import (
     encode_regime_continuous,
 )
 
+from .experience_store import ExperienceSnapshot, PersistentExperienceStore
+
 __all__ = [
     "ENGINEERING_RELEASE",
     "BROADBAND_BAND_HZ",
@@ -63,8 +65,10 @@ __all__ = [
     "CausalSkillGraph",
     "CounterfactualStatsReport",
     "CrossBackboneSummary",
+    "ExperienceSnapshot",
     "FailureDiagnosisVector",
     "NegativeTransferBreaker",
+    "PersistentExperienceStore",
     "PrefixLeakageError",
     "PrefixStreamScheduler",
     "PreregistrationIntegrityError",

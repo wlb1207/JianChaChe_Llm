@@ -638,6 +638,8 @@ class UniversalDesignRequest:
     rail_seats_mm: tuple | list | None = None
     unit_override: str | None = None
     soffit_clearance_mm: float | None = None
+    persistent_store_path: str | Path | None = None
+    blind_isolation: bool = False
     rated_kn: float = 15.0
     operating_load_kn: float | None = None
     wind_pa: float = 200.0
@@ -650,6 +652,9 @@ class UniversalDesignRequest:
     search_budget: int = 12
 
     def __post_init__(self) -> None:
+        if self.soffit_clearance_mm is not None:
+            _require(_is_finite_number(self.soffit_clearance_mm) and self.soffit_clearance_mm >= 1800,
+                     "soffit_clearance_mm must allow at least the 1800 mm standing envelope")
         require_research_only(self.to_dict())
         _require(_is_finite_number(self.span_m) and 15 <= self.span_m <= 50, "span_m must be in [15, 50]")
         _require(type(self.rail_count) is int and self.rail_count in (2, 3, 4), "rail_count must be 2, 3 or 4")
@@ -657,6 +662,13 @@ class UniversalDesignRequest:
                  "search_budget must be 6, 12 or 24")
         _require(self.interface_lock is True, "boarding interface must remain locked")
         _require(type(self.custom_angle_mode) is bool, "custom_angle_mode must be boolean")
+        _require(type(self.blind_isolation) is bool, "blind_isolation must be boolean")
+        if self.persistent_store_path is not None:
+            _require(isinstance(self.persistent_store_path, (str, Path))
+                     and Path(self.persistent_store_path).suffix.lower() == ".json",
+                     "persistent_store_path must be a local JSON path")
+            from .envelopes import output_folder
+            output_folder(self.persistent_store_path)
         _require(isinstance(self.name, str) and 0 < len(self.name.strip()) <= 96, "invalid bridge name")
         _require(self.name == neutral_copy(self.name) and not re.search(r"[\x00-\x1f]", self.name), "use a neutral plain-text section name")
         _require(isinstance(self.steering_text, str), "steering_text must be a string")
@@ -677,9 +689,6 @@ class UniversalDesignRequest:
         if self.operating_load_kn is not None:
             _require(_is_finite_number(self.operating_load_kn) and 0 < self.operating_load_kn <= self.rated_kn,
                      "operating_load_kn must be positive and no greater than the rated capacity")
-        if self.soffit_clearance_mm is not None:
-            _require(_is_finite_number(self.soffit_clearance_mm) and self.soffit_clearance_mm > 0,
-                     "invalid soffit_clearance_mm")
         _require(_is_finite_number(self.slope_pct), "invalid slope_pct")
         _require(not (self.web_topology is not None and self.brace_topology is not None),
                  "choose one of web_topology or brace_topology")

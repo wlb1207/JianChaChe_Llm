@@ -18,6 +18,8 @@ using LlmWpfPrototype.Services.Simulation;
 using LlmWpfPrototype.ViewModels;
 
 Console.OutputEncoding = Encoding.UTF8;
+// Some SDKs forward --nologo to the test executable. It must never disable the offline transports.
+args = args.Where(arg => arg != "--nologo").ToArray();
 AppPaths.InitializeProcessStorage(testHost: true);
 Require(Path.TrimEndingDirectorySeparator(AppPaths.BaseDirectory) == Path.TrimEndingDirectorySeparator(AppPaths.ProjectRoot),
     "Use a separate test output outside the application source tree.");
@@ -721,9 +723,11 @@ if (args.Contains("--live-shared-crosssection", StringComparer.Ordinal))
     return;
 }
 
-var offlineM4 = Environment.GetEnvironmentVariable("JC_M4_OFFLINE") == "1" && args.Length == 0;
+var offlineM4 = Environment.GetEnvironmentVariable("JC_M4_OFFLINE") == "1";
 if (offlineM4)
 {
+    if (Environment.GetEnvironmentVariable("JC_RAG_ISOLATED_CAD") == "1")
+        OfflineKnowledgeSnapshot.Prepare();
     Console.WriteLine("Offline C# transport for parser-prompt and normalize-requirement");
     CrossSectionSharedController.ParserTransportForTests.Value = M4OfflineFacade.ParseText;
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 import math
 import numpy as np
-from scipy.sparse import csc_matrix, lil_matrix
+from scipy.sparse import csc_matrix
 
 from ..elevation_v1 import mechanistic_diagnosis as md
 from ..m1_physics import graph_dsl as dsl
@@ -40,48 +40,46 @@ class DfmAuditReport:
         return asdict(self)
 
 
-def _u_from_field(field, basis):
-    R = np.asarray(basis["R"], dtype=float)
-    dofs = np.asarray(basis["dofs"], dtype=int)
-    out = np.zeros(int(dofs.max()) + 1)
-    for node in range(len(R)):
-        out[dofs[node]] = np.linalg.solve(R[node], field[node])
+def master_displacements(basis, fields):
+    """Recover independent DOFs from the full R1 displacement field."""
+    R,dofs=basis["R"],basis["dofs"]
+    local=np.einsum("nij,snj->nis",np.linalg.inv(R),fields,optimize=True)
+    out=np.zeros((basis["K"].shape[0],len(fields)))
+    out[dofs]=local
+    if not np.allclose(local,out[dofs],rtol=1.e-8,atol=1.e-7):
+        raise ValueError("inconsistent rigid links or flange DOFs")
     return out
 
 
-def _resultants_for_state(g, basis, field):
-    U = _u_from_field(field, basis)
-    S = np.asarray(basis["S"])
-    out = []
-    for idx, e in enumerate(g["beams"]):
-        i, j = int(e["i"]) - 1, int(e["j"]) - 1
-        q = np.r_[U[basis["dofs"][i]], U[basis["dofs"][j]]]
-        stress = np.asarray([S[idx, end] @ q for end in (0, 1)])
-        section = e["section"]
-        A, Iy, Iz, _ = md.section(section)
-        if section[0] == "I":
-            width, height = float(section[1]), float(section[3])
-        elif section[0] == "CTUBE":
-            width = height = 2.0 * float(section[2])
-        else:
-            width, height = float(section[1]), float(section[2])
-        scale = np.array([A, Iy / max(height / 2.0, 1e-12),
-                          Iz / max(width / 2.0, 1e-12)])
-        out.append(stress * scale)
-    return np.asarray(out)
+def signed_resultants(g, basis, fields):
+    """Element x end x (N, My, Mz) x case. End I is positive in compression."""
+    U=master_displacements(basis,fields)
+    parts=np.einsum("easj,ejc->easc",basis["S"],U[basis["ix"]],optimize=True)
+    units=[]
+    for e in g["beams"]:
+        section=e["section"]
+        A,Iy,Iz,_=md.section(section)
+        w,h=section[1:3]
+        if section[0]=="I":
+            h=section[3]
+        elif section[0]=="CTUBE":
+            w=h=2*section[2]
+        units.append([A,2*Iy/h,2*Iz/w])
+    return parts*np.asarray(units)[:,None,:,None]
 
 
-def bending_moment_envelope(g, basis, fields):
+def _resultants_for_state(g,basis,field):
+    return signed_resultants(g,basis,[field])[...,0]
+
+
+def bending_moment_envelope(g,basis,fields,resultants=None):
     """Compute M(x) from the exact M2 end resultants for every analyzed state."""
-    moments = []
-    for field in np.asarray(fields):
-        resultants = _resultants_for_state(g, basis, field)
-        moments.append(np.linalg.norm(resultants[:, :, 1:3], axis=2).max(axis=1))
-    values = np.max(np.asarray(moments), axis=0)
-    nodes = np.asarray(g["nodes"], dtype=float)
-    x = np.asarray([(nodes[int(e["i"]) - 1, 0] + nodes[int(e["j"]) - 1, 0]) / 2.0
-                    for e in g["beams"]])
-    return x, values
+    if resultants is None:
+        resultants=signed_resultants(g,basis,fields)
+    values=np.hypot(resultants[:,:,1],resultants[:,:,2]).max(axis=(1,2))
+    nodes=np.asarray(g["nodes"],dtype=float)
+    x=np.array([(nodes[e["i"]-1,0]+nodes[e["j"]-1,0])/2. for e in g["beams"]])
+    return x,values
 
 
 def _rigid_components(g):
@@ -93,7 +91,7 @@ def _rigid_components(g):
             node = parent[node]
         return node
 
-    for link in g.get("rigid", ()):
+    for link in [*g.get("rigid", ()), *((p["i"],p["j"]) for p in g.get("splices",()))]:
         a, b = int(link[0]), int(link[1])
         ra, rb = root(a), root(b)
         if ra != rb:
@@ -102,69 +100,72 @@ def _rigid_components(g):
 
 
 def _primary_member(edge):
-    zone = str(edge.get("zone", ""))
-    kind = str(edge.get("kind", "")).lower()
-    # DFM joint checks cover the primary load path.  ``knee``, ``base tie``
-    # and the end-tower/boarding accessories are connection and access
-    # hardware with their own local detailing rules.  Including them here
-    # would compare a main HREC chord to a 3 mm guard/tie member and would
-    # make a transport splice audit depend on a non-primary access detail.
-    if kind in {"knee", "portal stay", "base tie", "ring tie", "landing rail", "landing post",
-                "landing return", "p16 post", "p16 rail", "p16 return"}:
-        return False
-    return zone in {"root_truss", "mid_truss", "outer_truss", "portal"}
+    return edge.get("zone","") in {"root_truss","mid_truss","outer_truss","portal",
+                                   "end_tower","deck_walkway"}
+
+
+def _connection(g,a,b,node_a,node_b,flanges):
+    """A shared FE joint alone does not prove two tube faces meet."""
+    left,right=a.get("kind"),b.get("kind")
+    if (node_a,node_b) in flanges:
+        return "bolted chord flanges"
+    for e,other,node in ((a,b,node_a),(b,a,node_b)):
+        if e.get("crossing_plate") and e["j"]==node:
+            if e["through_id"] in (other.get("part"),other.get("through_id")):
+                return "crossing plate"
+    if g.get("geometry_revision")=="R1":
+        from ..m1_physics.ssot_audit import _TUBE_SEATS, CHORDS
+        kinds={left,right}
+        if kinds.issubset(CHORDS):
+            return "direct tube weld"  # a flange exemption needs compiled hardware
+        if kinds & CHORDS and kinds & {"tower post","sill end shoe"}:
+            return "tower end flange"
+        if kinds & CHORDS and "portal leg" in kinds:
+            return "portal base plate"
+        if left not in _TUBE_SEATS.get(right,()) and right not in _TUBE_SEATS.get(left,()):
+            # Two tubes both terminate on a third receiver, e.g. diagonals
+            # on opposite faces of a post. There is no tube-to-tube weld.
+            return "separate faces"
+        if "floor joist" in kinds and a.get("grade")!=b.get("grade"):
+            return "insulated saddle"
+    return "direct tube weld"
+
+
+def joint_inventory(g):
+    nodes=np.asarray(g["nodes"],dtype=float)
+    root=_rigid_components(g)
+    flanges={(p[k],p[m]) for p in g.get("splices",()) for k,m in (("i","j"),("j","i"))}
+    attached={}
+    for idx,e in enumerate(g["beams"]):
+        if not _primary_member(e):
+            continue
+        for node,other in ((e["i"],e["j"]),(e["j"],e["i"])):
+            d=nodes[other-1]-nodes[node-1]
+            length=np.linalg.norm(d)
+            if not np.isfinite(length) or length<1.e-7:
+                raise ValueError("zero length member at weld")
+            attached.setdefault(root(node),[]).append((idx,d/length,e,node))
+    for joint,rows in attached.items():
+        for i,(aa,u,a,na) in enumerate(rows):
+            for bb,v,b,nb in rows[i+1:]:
+                if aa==bb or ("part" in a and a["part"]==b.get("part")):
+                    continue
+                dot=float(np.clip(u@v,-1.,1.))
+                connection=_connection(g,a,b,na,nb,flanges)
+                if connection=="direct tube weld" and dot<=-1.+1.e-12:
+                    continue  # inline continuation only, never discard an acute branch
+                theta=math.degrees(math.acos(dot))
+                yield dict(joint_component=int(joint),beam_i=aa,beam_j=bb,node_i=int(na),node_j=int(nb),
+                           part_i=a.get("part"),part_j=b.get("part"),connection=connection,
+                           kind_i=a.get("kind",""),kind_j=b.get("kind",""),
+                           zone_i=a.get("zone",""),zone_j=b.get("zone",""),
+                           dot=dot,theta_deg=theta,weld_access_angle_deg=min(theta,180.-theta))
 
 
 def member_intersection_angles(g, *, return_details=False):
-    """Return real branching weld-access angles after rigid-link contraction.
-
-    Beam endpoints in the M1 graph are often coupled through rigid links.  A
-    raw beam-node degree therefore sees only two collinear chord pieces and
-    reports their 180-degree continuation as a false zero-degree weld angle.
-    The DFM joint is the contracted rigid-link component.  Inline continuations
-    and same-direction overlap are excluded, while every remaining primary
-    member pair is measured in its actual 3-D direction.
-    """
-    nodes = np.asarray(g["nodes"], dtype=float)
-    root = _rigid_components(g)
-    attached = {}
-    for idx, e in enumerate(g["beams"]):
-        if not _primary_member(e):
-            continue
-        for node, other in ((int(e["i"]), int(e["j"])), (int(e["j"]), int(e["i"]))):
-            vector = nodes[other - 1] - nodes[node - 1]
-            vector /= np.linalg.norm(vector)
-            attached.setdefault(root(node), []).append((idx, vector, e, node, other))
-    angles = []
-    details = []
-    for joint_node, rows in attached.items():
-        for i in range(len(rows)):
-            for j in range(i + 1, len(rows)):
-                if rows[i][0] == rows[j][0]:
-                    continue
-                dot = float(np.dot(rows[i][1], rows[j][1]))
-                if dot <= -0.995 or dot >= 0.995:
-                    continue
-                theta = math.degrees(math.acos(float(np.clip(dot, -1.0, 1.0))))
-                if not 0.0 < theta < 175.0:
-                    continue
-                access = min(theta, 180.0 - theta)
-                angles.append(access)
-                details.append({
-                    "joint_component": int(joint_node),
-                    "beam_i": int(rows[i][0]), "beam_j": int(rows[j][0]),
-                    "node_i": int(rows[i][3]), "node_j": int(rows[j][3]),
-                    "kind_i": rows[i][2].get("kind", ""),
-                    "kind_j": rows[j][2].get("kind", ""),
-                    "zone_i": rows[i][2].get("zone", ""),
-                    "zone_j": rows[j][2].get("zone", ""),
-                    "dot": dot, "theta_deg": theta,
-                    "weld_access_angle_deg": access,
-                })
-    values = np.asarray(angles, dtype=float)
-    if return_details:
-        return values, tuple(details)
-    return values
+    details=tuple(row for row in joint_inventory(g) if row["connection"]=="direct tube weld")
+    values=np.asarray([r["weld_access_angle_deg"] for r in details],dtype=float)
+    return (values,details) if return_details else values
 
 
 def _wall_thickness(e):
@@ -182,31 +183,14 @@ def _wall_thickness(e):
 
 def wall_thickness_ratio(g, *, return_details=False):
     """Compare thicknesses only for adjacent primary members at a real joint."""
-    root = _rigid_components(g)
-    attached = {}
-    for idx, edge in enumerate(g["beams"]):
-        if not _primary_member(edge):
+    pairs=[]
+    for row in joint_inventory(g):
+        if row["connection"]!="direct tube weld":
             continue
-        for node in (int(edge["i"]), int(edge["j"])):
-            attached.setdefault(root(node), []).append((idx, edge))
-    pairs = []
-    for joint_node, rows in attached.items():
-        for i in range(len(rows)):
-            for j in range(i + 1, len(rows)):
-                if rows[i][0] == rows[j][0]:
-                    continue
-                left, right = rows[i][1], rows[j][1]
-                t_left, t_right = _wall_thickness(left), _wall_thickness(right)
-                if t_left <= 0.0 or t_right <= 0.0:
-                    continue
-                pairs.append({
-                    "joint_component": int(joint_node),
-                    "beam_i": int(rows[i][0]), "beam_j": int(rows[j][0]),
-                    "kind_i": left.get("kind", ""), "kind_j": right.get("kind", ""),
-                    "zone_i": left.get("zone", ""), "zone_j": right.get("zone", ""),
-                    "thickness_i_mm": float(t_left), "thickness_j_mm": float(t_right),
-                    "ratio": float(max(t_left, t_right) / min(t_left, t_right)),
-                })
+        t,u=(_wall_thickness(g["beams"][row[key]]) for key in ("beam_i","beam_j"))
+        if min(t,u)<=0:
+            raise ValueError("missing wall thickness")
+        pairs.append(dict(row,thickness_i_mm=t,thickness_j_mm=u,ratio=max(t,u)/min(t,u)))
     if not pairs:
         value, governing = 1.0, None
     else:
@@ -272,77 +256,38 @@ def _insulated_joint_checks(g, spec):
     return tuple(checks)
 
 
-def choose_splice_stations(g, x_mm, moment_nmm, max_segment_mm=MAX_SEGMENT_MM):
-    nodes = np.asarray(g["nodes"], dtype=float)
-    main_nodes = []
-    main_node_ids = set()
-    for edge in g["beams"]:
-        zone = str(edge.get("zone", ""))
-        if "truss" in zone:
-            i, j = int(edge["i"]), int(edge["j"])
-            main_nodes.extend((nodes[i - 1, 0], nodes[j - 1, 0]))
-            main_node_ids.update((i, j))
-    if not main_nodes:
-        main_nodes = nodes[:, 0].tolist()
-    x_min = float(np.min(main_nodes))
-    x_max = float(np.max(main_nodes))
-    peak = max(float(np.max(moment_nmm)), 1e-12)
-    total_length = x_max - x_min
-    minimum_segments = int(math.ceil(total_length / float(max_segment_mm)))
-    if minimum_segments < 1:
-        raise ValueError("invalid transport span")
-
-    # The stock graph has non-uniform bay locations.  The mathematical minimum
-    # number of modules can therefore have an empty legal interval even though
-    # a slightly finer partition has real connected joints.  Try increasing
-    # the module count, retaining the <=12.5 m constraint at every attempt.
-    for segment_count in range(minimum_segments, minimum_segments + 9):
-        stations = []
-        current = x_min
-        failed = False
-        for station_index in range(1, segment_count):
-            lower = x_max - (segment_count - station_index) * float(max_segment_mm)
-            upper = current + float(max_segment_mm)
-            node_candidates = []
-            for node_id in sorted(main_node_ids):
-                x = float(nodes[node_id - 1, 0])
-                if x <= current + 100.0 or x > upper + 1e-6 or x < lower - 1e-6:
-                    continue
-                node_candidates.append((node_id, x))
-            if not node_candidates:
-                failed = True
-                break
-            ideal = x_min + total_length * station_index / segment_count
-            # Choose the minimum measured moment among legal physical joints.
-            # Distance to the equal-length target breaks ties deterministically.
-            node_id, x = min(
-                node_candidates,
-                key=lambda row: (float(moment_nmm[int(np.argmin(np.abs(x_mm - row[1])))]),
-                                 abs(row[1] - ideal), row[0]))
-            moment = float(moment_nmm[int(np.argmin(np.abs(x_mm - x)))])
-            stations.append(SpliceStation(x, x - current, x_max - x,
-                                          moment, float(moment / peak), node_id))
-            current = x
-        if failed:
-            continue
-        boundaries = [x_min] + [s.x_mm for s in stations] + [x_max]
-        lengths = tuple(float(b - a) for a, b in zip(boundaries, boundaries[1:]))
-        if any(length > max_segment_mm + 1e-6 for length in lengths):
-            continue
-        fixed = []
-        for idx, s in enumerate(stations):
-            a, b = boundaries[idx], boundaries[idx + 2]
-            fixed.append(SpliceStation(s.x_mm, s.x_mm - a, b - s.x_mm,
-                                       s.moment_nmm, s.moment_ratio_vs_peak, s.node_id))
-        return tuple(fixed), lengths
-    raise ValueError("no real beam bay available for transport splice")
+def choose_splice_stations(g, x_mm, moment_nmm, max_segment_mm=MAX_SEGMENT_MM, *, fields=None):
+    """Read the CAD transport plan. Report local end moments, never move a cut."""
+    cuts = np.asarray(g["transport_cuts_mm"],float)
+    lengths = np.diff(cuts)
+    if not len(lengths) or not np.isfinite(cuts).all() or min(lengths)<=0:
+        raise ValueError("invalid CAD transport boundaries")
+    peak = max(float(np.max(moment_nmm)),1.e-12)
+    stations=[]
+    for j,x in enumerate(cuts[1:-1],1):
+        group=[p for p in g["splices"] if abs(p["x_mm"]-x)<1.e-6]
+        if len(group)!=4 or any(abs(g["nodes"][p["i"]-1][0]-x)>1.e-6 for p in group):
+            raise ValueError("transport cut is not a four-chord flange")
+        if fields is None:
+            moment,node=max((float(moment_nmm[idx]),p["i"]) for p in group for idx in p["elements"])
+        else:
+            def face(p):
+                drift=fields[:,p["i"]-1,4:6]-fields[:,p["j"]-1,4:6]
+                return float(np.hypot(drift[:,0]*p["kry_nmm_rad"],
+                                      drift[:,1]*p["krz_nmm_rad"]).max())
+            moment,node=max((face(p),p["i"]) for p in group)
+        stations.append(SpliceStation(float(x),float(lengths[j-1]),float(lengths[j]),
+                                      moment,moment/peak,node))
+    return tuple(stations),tuple(map(float,lengths))
 
 
-def audit_dfm(g, basis, fields, spec, *, max_segment_mm=MAX_SEGMENT_MM):
-    x, moment = bending_moment_envelope(g, basis, fields)
-    stations, lengths = choose_splice_stations(g, x, moment, max_segment_mm)
+def audit_dfm(g, basis, fields, spec, *, max_segment_mm=MAX_SEGMENT_MM, resultants=None):
+    x, moment = bending_moment_envelope(g, basis, fields, resultants)
+    stations, lengths = choose_splice_stations(g, x, moment, max_segment_mm, fields=fields)
     angles, angle_details = member_intersection_angles(g, return_details=True)
-    min_angle = float(np.min(angles)) if len(angles) else math.inf
+    if not len(angles):
+        raise ValueError("no direct weld checked")
+    min_angle = float(np.min(angles))
     ratio, thickness_pairs, thickness_governing = wall_thickness_ratio(g, return_details=True)
     insulated = _insulated_joint_checks(g, spec)
     insulated_pass = all(x["insulated"] and x["bolt_pitch_mm"] >= 8 and x["end_plate_clearance_mm"] >= 4
@@ -358,88 +303,87 @@ def audit_dfm(g, basis, fields, spec, *, max_segment_mm=MAX_SEGMENT_MM):
                               engineering_release=False)
 
 
-def apply_splice_effects(g, basis, spec, stations, parts=(), *, compliance=0.35):
-    """Reduce real beam EI and add hardware mass at actual graph nodes."""
-    if compliance <= 0:
-        raise ValueError("splice compliance must be positive")
-    nodes = np.asarray(g["nodes"], dtype=float)
-    K = cb._effective_stiffness(g, basis).tolil(copy=True)
-    K0 = K.tocsc()
-    affected = []
-    factor = 1.0 / (1.0 + float(compliance))
-    normalized_stations = tuple(
-        s if isinstance(s, SpliceStation) else SpliceStation(**s) for s in stations)
-    for eidx, e in enumerate(g["beams"]):
-        x0 = nodes[int(e["i"]) - 1, 0]
-        x1 = nodes[int(e["j"]) - 1, 0]
-        if any(min(x0, x1) - 200.0 <= s.x_mm <= max(x0, x1) + 200.0
-               for s in normalized_stations):
-            delta = cb.element_global_tangent(g, basis, e, spec.registry()) * (factor - 1.0)
-            edofs = np.r_[basis["dofs"][int(e["i"]) - 1], basis["dofs"][int(e["j"]) - 1]]
-            for i, di in enumerate(edofs):
-                for j, dj in enumerate(edofs):
-                    K[di, dj] += delta[i, j]
-            affected.append(int(eidx))
-    # Use the candidate's real material registry.  The stock mechanistic
-    # helper defaults to the global registry, which cannot represent a legal
-    # custom material grade such as C1-HS-study.
-    frame = mechanics.h.bind(md.frame, REG=spec.registry())
-    M = frame(g)[1].tolil(copy=True)
-    R = np.asarray(basis["R"])
-    hardware = 0.0
-    hardware_details = []
-    for station in normalized_stations:
-        node = int(station.node_id) - 1
-        local_mass = 0.0
-        for part in parts:
-            kind = str(part.get("kind", "")).lower()
-            if any(token in kind for token in ("flange", "bolt", "nut", "washer", "sleeve")):
-                center = np.asarray(part.get("centroid_mm", [math.inf] * 3), dtype=float)
-                if abs(center[0] - station.x_mm) <= 250.0:
-                    local_mass += float(part.get("total_mass_kg", 0.0))
-        if local_mass <= 0.0:
-            # The stock shop list has no splice hardware until a splice is
-            # requested.  Build the lumped mass from the connected real beam
-            # section and the documented bolted end-plate catalogue geometry.
-            connected = [e for e in g["beams"]
-                         if int(e["i"]) == station.node_id or int(e["j"]) == station.node_id]
-            if not connected:
-                raise ValueError("splice station is not a connected graph node")
-            beam = connected[0]
-            section = beam["section"]
-            width = float(section[1]) if section[0] in ("HREC", "RECT") else float(section[2])
-            thickness = max(_wall_thickness(beam), 6.0)
-            flange_length = 600.0
-            bolt_count, bolt_diameter, bolt_grip = 8.0, 24.0, 80.0
-            flange_volume = 2.0 * width * flange_length * thickness
-            bolt_volume = bolt_count * math.pi * (bolt_diameter / 2.0) ** 2 * bolt_grip
-            rho = float(spec.registry()[beam["grade"]].rho_t_mm3) * 1e9
-            local_mass = (flange_volume + bolt_volume) * rho * 1e-6
-            hardware_details.append(dict(node_id=station.node_id, x_mm=station.x_mm,
-                                         flange_length_mm=flange_length,
-                                         flange_thickness_mm=thickness,
-                                         bolt_count=int(bolt_count),
-                                         bolt_diameter_mm=bolt_diameter,
-                                         mass_kg=local_mass,
-                                         source="catalogue_end_plate_and_bolt_geometry"))
-        if local_mass <= 0:
-            continue
-        hardware += local_mass
-        dofs = np.asarray(basis["dofs"])[node]
-        block = R[node, :3].T @ R[node, :3] * local_mass / 1000.0
-        for i, di in enumerate(dofs):
-            for j, dj in enumerate(dofs):
-                M[di, dj] += block[i, j]
-    return dict(K=K.tocsc(), M=M.tocsc(), affected_elements=tuple(affected),
-                stiffness_factor=factor, hardware_mass_kg=hardware,
-                hardware_details=tuple(hardware_details),
-                measurable_model=True, engineering_release=False)
+def plate_flexibility(joint):
+    """Resolve elastic displacement at one bolt between the bolt and two plates.
+
+    For the same hole positions, k_series/k_bolt is also the rotational
+    stiffness relative to the same bolt group with rigid end plates.
+    This dimensionless diagnostic is never a beam stiffness multiplier.
+    """
+    strips=joint["strips"]
+    if len(strips)!=2:
+        raise ValueError("two end plate strips required")
+    k=[joint["bolt_k_n_mm"],*(s["k_n_mm"] for s in strips)]
+    if any(not 0.<v<math.inf for v in k):
+        raise ValueError("nonphysical plate or bolt stiffness")
+    fractions=[joint["series_k_n_mm"]/v for v in k]
+    if not math.isclose(math.fsum(fractions),1.,rel_tol=1.e-10):
+        raise ValueError("plate and bolt compliance mismatch")
+    return dict(ratio_to_rigid_plates=fractions[0],left_plate_share=fractions[1],
+                right_plate_share=fractions[2])
+
+
+def apply_splice_effects(g, basis, spec, stations, parts=(), *, compliance=1.):
+    """Assemble ONLY two relative rotational springs per real chord joint.
+
+    md.frame supplies an unmodified elastic matrix and the inertia assembled
+    from the re-seated cut ledger. Diagnostic callers receive the exact same
+    assembled matrices, never a second copy of the mass or stiffness.
+    """
+    if not np.isfinite(compliance) or compliance<=0:
+        raise ValueError("invalid joint compliance")
+    if stations is not None:
+        supplied=[float(s.x_mm if isinstance(s,SpliceStation) else s["x_mm"]) for s in stations]
+        if supplied!=g["transport_cuts_mm"][1:-1]:
+            raise ValueError("non-CAD splice stations")
+    joints=g["splices"]
+    if "unspliced_K" in basis:
+        K=basis["unspliced_K"]
+        M=basis["M"]
+        a,b,values=[],[],[]
+        for p in joints:
+            dofs=basis["dofs"]
+            i,j=p["i"]-1,p["j"]-1
+            if not np.array_equal(dofs[i,:4],dofs[j,:4]):
+                raise ValueError("released translation or twist")
+            for axis,key in ((4,"kry_nmm_rad"),(5,"krz_nmm_rad")):
+                u,v=dofs[i,axis],dofs[j,axis]
+                k=p[key]/compliance
+                if u==v or not math.isfinite(k) or k<=0:
+                    raise ValueError("invalid rotational spring")
+                a.extend((u,u,v,v))
+                b.extend((u,v,u,v))
+                values.extend((k,-k,-k,k))
+        K=K+csc_matrix((values,(a,b)),shape=K.shape)
+    else:
+        if compliance!=1.:
+            raise ValueError("recompile the frame for a changed compliance")
+        # mechanics.factor has already passed through the branch above.
+        K=cb._effective_stiffness(g,basis)
+        M=mechanics.h.bind(md.frame,REG=spec.registry())(g)[1]
+        if parts:
+            masses={p["id"]:p["total_mass_kg"] for p in parts}
+            if any(abs(math.fsum(masses[k] for k in j["hardware_ids"])-j["mass_kg"])>1.e-6
+                   for j in joints):
+                raise ValueError("flange mass changed")
+    affected=tuple(sorted({idx for j in joints for idx in j["elements"]}))
+    if any(not g["beams"][i]["kind"].endswith(" chord") for i in affected):
+        raise ValueError("non-chord splice")
+    result=dict(K=K,M=M,affected_elements=affected,
+                hardware_mass_kg=math.fsum(p["mass_kg"] for p in joints),
+                hardware_details=tuple(joints),measurable_model=True,engineering_release=False)
+    if "unspliced_K" not in basis and joints:
+        # Retain the reporting field for L4 callers. It is deliberately
+        # absent from the solver branch and from the APDL instructions.
+        result.update(stiffness_factor=min(plate_flexibility(p)["ratio_to_rigid_plates"]
+                                           for p in joints),
+                      stiffness_reference="min Ktheta / Ktheta with rigid end plates, diagnostic only")
+    return result
 
 
 def splice_apdl_metadata(effect):
     return dict(affected_elements=list(effect["affected_elements"]),
-                stiffness_factor=effect["stiffness_factor"],
                 hardware_mass_kg=effect["hardware_mass_kg"],
-                native_requirement="full graph deck must use the same reduced EI sections and MASS21 at these nodes",
+                joints=effect["hardware_details"],
+                native_requirement="CP UX UY UZ ROTX, COMBIN14 ROTY and ROTZ, cut-ledger MASS21",
                 engineering_release=False)
-

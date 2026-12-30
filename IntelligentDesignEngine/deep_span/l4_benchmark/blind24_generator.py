@@ -267,7 +267,7 @@ def prepare(case, spec):
     fabricate = h.bind(dsl.fabricate, layout=locked)
     build = h.bind(mech.prepare, dsl=SimpleNamespace(fabricate=fabricate))
     data = build(spec)
-    if len([p for p in data[1]["parts"] if p["group"].startswith("11")]) != 1 + len(env.obstacles):
+    if len([p for p in data[1]["parts"] if p["group"].startswith("11") and p.get("kind") != "duct hanger"]) != 1 + len(env.obstacles):
         raise ValueError("Missing obstacle prism")
     return data
 

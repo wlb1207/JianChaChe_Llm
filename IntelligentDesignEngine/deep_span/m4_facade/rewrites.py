@@ -24,6 +24,7 @@ STOCK = {
 STOCK_ACTIONS = frozenset(op for group in STOCK.values() for op in group)
 FIELDS = {"root_truss": "root", "mid_truss": "mid", "outer_truss": "outer", "tower_column": "leg",
           "web_bracing": "web", "lower_tie": "tie", "stay_section": "stay_section"}
+LOCK_FIELDS = {**FIELDS, "outer_chord": "outer", "inner_chord": "mid", "brace_topology": "web_topology"}
 
 
 def _default(req):
@@ -99,13 +100,14 @@ def _edit(req, parent, patch, entries, moves):
     recipe = {**_default(req), **parent["recipe"]}
     actions = {T3_ACTIONS[op][1]: op for op in recipe.get("actions", ())}
     locks = patch["contract_caps"].get("locked_zones", ())
-    locked_fields = {FIELDS[k] for k in locks if k in FIELDS}
+    locked_fields = {LOCK_FIELDS.get(k, k) for k in locks}
     for key in moves:
         if key.startswith("depth_") and key[6:].isdigit() and int(key[6:]) in DEPTHS:
             recipe["depth_mm"] = int(key[6:])
             continue
         if key == "web_topology_pratt":
-            recipe["web_topology"] = "pratt"
+            if "web_topology" not in locked_fields:
+                recipe["web_topology"] = "pratt"
             continue
         if key not in T3_ACTIONS:
             continue
@@ -163,6 +165,31 @@ def rewrites(req, parent, choice, diagnosis, recommendations):
     patch = choice["facade_request_patch"]
     entries = choice["steering_contract"]["blacklist_entries"]
     regime = diagnosis["regime"]
+    if regime == "clash" and choice["steering_contract"].get("temporary_obstacles"):
+        # Re-cut the approach within the stock pitch interval and trim the truss
+        # depth. Neither operation moves the fixed towers, seats or survey datum.
+        # On the surveyed tower approaches a longer pitch opens the outside
+        # corner. Test that extreme first, then probe both other stock pitches.
+        for pitch in (270, 240, 255):
+            for depth in (1700, 1800, 1850, 1900):
+                child = _edit(req, parent, patch, entries, ("depth_" + str(depth),))
+                child["elbow_pitch_mm"] = pitch
+                yield child, "avoid_temporary_obstacle", None
+    dfm_audit = parent.get("dfm_audit") or {}
+    if dfm_audit.get("max_wall_thickness_ratio", 0.0) > 2.5:
+        pair = dfm_audit.get("governing_wall_thickness_pair") or {}
+        if "portal stay" in (pair.get("kind_i"), pair.get("kind_j")):
+            yield _edit(req, parent, patch, entries, ("stay_section_60x60x5",)), "dfm_wall_thickness_ratio", None
+    if regime == "dfm_weld_angle" and parent["recipe"].get("elbow_pitch_mm") == 240:
+        # At minimum tread pitch the governing joint can move from the elbow
+        # to the outer diagonal. Re-cut that bay and try a lighter outer chord
+        # before another topology change. Recheck both dynamics and weld access.
+        governing = parent.get("dfm_audit", {}).get("governing_weld_joint") or {}
+        if {governing.get(k) for k in ("kind_i", "kind_j")} == {"outer chord", "gravity diagonal"}:
+            for depth in (1800, 1700):
+                for stock in (("outer_100_5",), ()):
+                    moves = ("depth_" + str(depth), *stock)
+                    yield _edit(req, parent, patch, entries, moves), "outer_diagonal_dfm", None
     for rec in recommendations:
         if rec.circuit_open or rec.is_placebo or not rec.matched_mechanism["failure_mode_match"]:
             continue

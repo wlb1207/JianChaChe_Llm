@@ -585,6 +585,9 @@ def test_generate_calculation_book_markdown_and_valid_docx(tmp_path: Path, inclu
         parsed_parts: dict[str, ET.Element] = {}
         raw_parts: dict[str, str] = {}
         for part_name in sorted(names):
+            if part_name in {"word/media/section.png", "word/media/limits.png"}:
+                _verify_png(zf.read(part_name))
+                continue
             xml_str = zf.read(part_name).decode("utf-8")
             raw_parts[part_name] = xml_str
             parsed_parts[part_name] = ET.fromstring(xml_str)
@@ -888,7 +891,9 @@ def test_zero_heavy_imports_and_strict_vendor_neutrality_across_all_artifacts(tm
     # A) AST import audit across all l4_delivery/*.py modules (pure Python stdlib ONLY)
     pkg_dir = Path(__file__).resolve().parents[1] / "deep_span" / "l4_delivery"
     py_files = sorted(pkg_dir.glob("*.py"))
-    assert len(py_files) == 6
+    assert {p.stem for p in py_files} == {
+        "__init__", "adapters", "bom_and_drawing", "calc_book", "figures", "replay_verifier", "schema"
+    }
 
     forbidden_imports = {
         "l4_physics",
@@ -955,6 +960,10 @@ def test_zero_heavy_imports_and_strict_vendor_neutrality_across_all_artifacts(tm
         tmp_path / f"{bundle.design_id}_bundle.json",
         tmp_path / f"{bundle.design_id}_delivery_receipt.json",
     ]
+    portable = json.loads(text_artifacts[-1].read_bytes())
+    assert portable["output_dir"] == "." and str(tmp_path) not in str(portable)
+    assert portable["calc_book"]["docx_path"] == Path(receipt.calc_book.docx_path).name
+    assert verify_payload_seal(portable, "receipt_sha256")
     for path in text_artifacts:
         content = path.read_text(encoding="utf-8")
         markers = find_vendor_markers(content, extra_forbidden=extra_forbidden)
@@ -965,7 +974,10 @@ def test_zero_heavy_imports_and_strict_vendor_neutrality_across_all_artifacts(tm
     # Inspect every unzipped XML member inside the generated .docx
     docx_path = Path(receipt.calc_book.docx_path)
     with zipfile.ZipFile(docx_path, "r") as zf:
-        all_docx_xml = "\n".join(zf.read(name).decode("utf-8") for name in zf.namelist())
+        all_docx_xml = "\n".join(zf.read(name).decode("utf-8") for name in zf.namelist()
+                                 if name not in {"word/media/section.png", "word/media/limits.png"})
+        for name in ("word/media/section.png", "word/media/limits.png"):
+            _verify_png(zf.read(name))
     docx_markers = find_vendor_markers(all_docx_xml, extra_forbidden=extra_forbidden)
     assert not docx_markers, f"Vendor/corporate marker {docx_markers} found inside .docx"
     assert "engineering_release: false" in all_docx_xml
@@ -1759,4 +1771,142 @@ def test_d04_buckling_2200_gate_sections_fallbacks_and_release_guards(tmp_path: 
     conflict_up["submodel_report"]["structural_graph_sha256"] = "e" * 64
     with pytest.raises(ValueError, match="Conflicting structural_graph_sha256"):
         build_delivery_bundle_from_upstream(**conflict_up)
+
+
+def _verify_png(data):
+    """Independently verify PNG structure, checksums and sizes, with no imaging dependency."""
+    import struct
+    import zlib
+    assert data.startswith(b"\x89PNG\r\n\x1a\n")
+    pos, compressed, kinds = 8, bytearray(), []
+    while pos < len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos+8])
+        pos += 8
+        payload = data[pos:pos+length]
+        assert zlib.crc32(kind + payload) == int.from_bytes(data[pos+length:pos+length+4], "big")
+        if kind == b"IHDR":
+            w, h = struct.unpack(">II", payload[:8])
+            assert w == 1800 and h in (540, 560)
+        if kind == b"IDAT":
+            compressed.extend(payload)
+        kinds.append(kind)
+        pos += length+4
+    assert kinds[0] == b"IHDR" and kinds[-1] == b"IEND" and pos == len(data)
+    assert not {b"tEXt", b"iTXt", b"zTXt"}.intersection(kinds)
+    assert len(set(zlib.decompress(compressed))) > 4
+
+
+def test_real_data_charts_relationships_and_load_sensitive_limits(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from IntelligentDesignEngine.deep_span.l4_delivery import figures
+    import sys
+
+    bundle = _make_sample_bundle()
+    report = generate_calculation_book(bundle, generate_bom_and_cost(bundle, tmp_path), tmp_path)
+    with zipfile.ZipFile(report.docx_path) as doc:
+        body = ET.fromstring(doc.read("word/document.xml"))
+        rels = {e.attrib["Id"]: e.attrib for e in ET.fromstring(doc.read("word/_rels/document.xml.rels"))}
+        drawings = body.findall(".//{*}drawing")
+        assert len(drawings) == 2
+        for drawing, name in zip(drawings, figures.FILES):
+            ref = drawing.find(".//{*}blip").get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
+            assert rels[ref]["Target"] == "media/" + name and rels[ref]["Type"].endswith("/image")
+            assert "TargetMode" not in rels[ref]
+            _verify_png(doc.read("word/media/" + name))
+        prose = "".join(body.itertext())
+        for keyword in ("GB/T 3811", "GB 50017", "φ A f", "1.35–3.30 Hz", "支反力与抗倾覆", "M稳 / M倾"):
+            assert keyword in prose
+    assert dict(figures.ratios(bundle.physics_216_summary))["宽频 Y 向"] == pytest.approx(3.45/6.)
+    changed = replace(bundle, physics_216_summary=dict(bundle.physics_216_summary, broadband_y_acc_2pct=6.18),
+                      provenance_sha256="")
+    assert figures.limits(changed) != figures.limits(bundle)
+    assert figures.section(changed) == figures.section(bundle)
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    for png in figures.media(bundle).values():
+        _verify_png(png)
+
+
+def test_dimension_layers_are_measurable_in_model_space(tmp_path):
+    bundle = _make_sample_bundle()
+    result = generate_2d_general_arrangement(bundle, tmp_path)
+    lines = Path(result.dxf_path).read_text(encoding="utf8").splitlines()
+    objects = []
+    for key, value in zip(lines[::2], lines[1::2]):
+        if key == "0":
+            objects.append({})
+        objects[-1][key] = value
+
+    def distances(layer, axis):
+        return [abs(float(e[str(axis+1)])-float(e[str(axis)])) for e in objects
+                if e.get("8") == layer and e["0"] == "LINE"]
+
+    assert max(distances("DIM_SPAN", 10)) == pytest.approx(28000.)
+    assert max(distances("DIM_HEIGHT", 20)) == pytest.approx(2850.)
+    assert max(distances("DIM_GAUGE", 10)) == pytest.approx(4800.)
+    assert sum(e.get("8") == "SECTION_RAILS" and e["0"] == "CIRCLE" for e in objects) == 2
+    assert sum(e.get("8") == "SECTION_AA" and e["0"] == "LINE" for e in objects) == 4
+    assert any(e.get("1") == "engineering_release: false" for e in objects)
+
+
+@pytest.mark.parametrize("uq, expected", [
+    ({"status": "NOT_RUN", "sample_count": 0, "reason": "关闭角点计算，可设置 run_uq=true"},
+     ("未运行", "run_uq=true")),
+    ({"status": "COMPLETED", "method": "wind_live_corners", "sample_count": 4,
+      "survival_count": 3, "worst_stress_mpa": 143.81, "min_ritz_lambda": 2.032,
+      "limits": {"ritz_lambda_min": 2.20}, "failed_checks": ["ritz_lambda", "seat_kn"]},
+     ("4 组风压与活载角点评估", "3 / 4 (75.0%)", "143.81", "2.032，低于 2.20", "Ritz 屈曲系数、单座反力未通过角点筛查",
+      "不能据此估计可靠度")),
+])
+def test_book_uses_supplied_cases_and_uq_protocol_without_fabricated_passes(tmp_path, uq, expected):
+    from dataclasses import replace
+    bundle = replace(_make_sample_bundle(), physics_216_summary={"passed_cases": 131, "total_cases": 132},
+                     uq_100_summary=uq, provenance_sha256="")
+    book = generate_calculation_book(bundle, generate_bom_and_cost(bundle, tmp_path), tmp_path)
+    md = Path(book.markdown_path).read_text(encoding="utf8")
+    assert "132 工况" in md and "131 / 132 | 所有组合通过 | FAIL" in md
+    assert "216 工况" not in md and "100 点样本外" not in md
+    for line in md.splitlines():
+        if any(key in line for key in ("最大等效应力 (MPa)", "几何防干涉审计", "活载挠度比 (L/delta ratio)")):
+            assert "待核" in line and "PASS" not in line
+    assert all(token in md for token in expected)
+
+
+@pytest.mark.parametrize("stem, cells, ducts, survivors", [
+    ("sample_box_girder_32m", 2, 0, 4),
+    ("sample_five_rib_t_beam_28m", 0, 1, 4),
+])
+def test_portable_pdf_delivery_examples_replay_against_source(tmp_path, stem, cells, ducts, survivors):
+    import hashlib
+    import json
+    import zipfile
+    from IntelligentDesignEngine.deep_span.l4_dxf import verify_l4_envelope_sha256
+    from IntelligentDesignEngine.deep_span.m4_facade.contracts import verify_response_seal
+
+    root = Path(__file__).resolve().parents[2] / "docs/l4_wave2/sample_sections"
+    with zipfile.ZipFile(root / (stem + "_delivery.zip")) as package:
+        assert len(package.namelist()) == len(set(package.namelist())) == 11
+        for item in package.infolist():
+            assert Path(item.filename).name == item.filename and item.file_size < 5_000_000
+            (tmp_path / item.filename).write_bytes(package.read(item))
+    design = json.loads((tmp_path / "design.json").read_bytes())
+    env = json.loads((tmp_path / "envelope.json").read_bytes())
+    receipt = json.loads((tmp_path / "receipt.json").read_bytes())
+    assert verify_response_seal(design) and verify_l4_envelope_sha256(env) and env == design["envelope"]
+    assert design["engineering_release"] is receipt["engineering_release"] is False
+    assert design["decision_status"] == "READY" and design["dual_assembly_paths"]["planned_only"] is True
+    assert env["pdf_source"]["source_sha256"] == hashlib.sha256((root / (stem + ".pdf")).read_bytes()).hexdigest()
+    assert len(env.get("interior_voids_mm", ())) == cells and len(env["obstacles"]) == ducts
+    audit = verify_replay_archive(tmp_path / "replay_manifest.json", expected_provenance=design["provenance"])
+    assert audit.verified and audit.files_valid == audit.files_checked == 9
+    summary = receipt["uq_summary"]
+    assert summary["states_evaluated"] == 528 and summary["sample_count"] == 4
+    assert summary["survival_count"] == survivors and summary["all_corners_passed"] == (survivors == 4)
+    with zipfile.ZipFile(tmp_path / receipt["paths"]["calc_book_docx"]) as book:
+        doc = book.read("word/document.xml").decode("utf8")
+        assert doc.count("<w:drawing>") == 2 and "engineering_release: false" in doc
+        assert ("Ritz 屈曲系数未通过" in doc) == (survivors < 4)
+        assert ("临时障碍净距" in doc) == bool(design["steering_contract"]["temporary_obstacles"])
+    ascii_dxf = (tmp_path / receipt["paths"]["drawing_dxf"]).read_text("ascii")
+    assert ("8\nSECTION_VOIDS\n" in ascii_dxf) == bool(cells)
+    assert ("8\nSECTION_OBSTACLES\n" in ascii_dxf) == bool(ducts)
 

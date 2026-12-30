@@ -20,12 +20,15 @@ def owner_map(b):
     return owners
 
 
-def angle_map(graph, flags, leaves, stations):
-    """Recover the rays at each flagged FE node and locate both physical SolidWorks cuts."""
+def angle_map(graph, flags, leaves, stations, *, qualified=False):
+    """Recover each weld angle from both member axes and locate the two native cuts."""
     records = []
+    masters=dict(graph.get("rigid",()))
     for flag in flags:
         node = flag["node_i"]
-        require(node == flag["node_j"] and 1 <= node <= len(graph["nodes"]),
+        other=flag["node_j"]
+        require(masters.get(node,node)==masters.get(other,other) and
+                min(node,other)>=1 and max(node,other)<=len(graph["nodes"]),
                 "DFM node is not shared")
         point = graph["nodes"][node-1]
         rays, pair = [], []
@@ -34,12 +37,14 @@ def angle_map(graph, flags, leaves, stations):
             require(0 <= index < len(graph["beams"]), "invalid DFM beam index")
             beam = graph["beams"][index]
             part = beam["part"]
-            require(node in (beam["i"], beam["j"]) and part in leaves and
+            start=flag["node_"+side]
+            require(start in (beam["i"], beam["j"]) and part in leaves and
+                    flag.get("part_"+side,part)==part and
                     beam["kind"] == flag["kind_"+side] == leaves[part]["kind"],
                     "DFM beam to cut mapping")
-            tip = beam["i"] + beam["j"] - node
+            tip = beam["i"] + beam["j"] - start
             require(1 <= tip <= len(graph["nodes"]), "invalid DFM end")
-            vector = [v-u for u, v in zip(point, graph["nodes"][tip-1])]
+            vector = [v-u for u, v in zip(graph["nodes"][start-1], graph["nodes"][tip-1])]
             length = math.hypot(*vector)
             require(length > 0, "zero length DFM ray")
             rays.append([x/length for x in vector])
@@ -47,9 +52,10 @@ def angle_map(graph, flags, leaves, stations):
                              occurrence=leaves[part]["component"], beam_index=index))
         cosine = abs(math.fsum(a*b for a,b in zip(*rays)))
         acute = math.degrees(math.acos(min(1.,cosine)))
-        require(abs(acute-flag["weld_access_angle_deg"]) < 1.e-7 and 0. < acute < 30.,
+        require(abs(acute-flag["weld_access_angle_deg"]) < 1.e-7 and
+                (acute>=30. and flag["connection"]=="direct tube weld" if qualified else 0.<acute<30.),
                 "DFM angle disagrees with native graph")
-        records.append(dict(node=node, xyz_mm=point, beams=pair, engineering_release=False,
+        records.append(dict(node=node,other_node=other,xyz_mm=point,beams=pair,engineering_release=False,
                             angle_deg=flag["weld_access_angle_deg"], replay_deg=acute,
                             transport_station=any(abs(point[0]-x) < 1.e-6 for x in stations)))
     pairs = {tuple(sorted(b["part"] for b in r["beams"])) for r in records}

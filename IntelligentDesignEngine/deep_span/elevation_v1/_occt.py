@@ -109,7 +109,8 @@ def compile_step(folder,rows,path):
             row["volume"]=s.Volume()
             row["box"]=box(s)
             solids.append(s)
-        color="#E8EBEE" if name.startswith("11") else "#5B6770" if name[:2] in ("03","08","10") else "#C2CDD8"
+        color={"04":"#D4DCE2","06":"#A1A9B0","08":"#707B86",
+               "10":"#173955","11":"#C4C6C8"}.get(name[:2],"#929BA4")
         assembly.add(cq.Compound.makeCompound(solids),name=name,
                      color=cq.Color(*(v/255 for v in bytes.fromhex(color[1:]))))
         groups.append(dict(name=name,color=color,solids=len(solids),engineering_release=False))
@@ -180,11 +181,14 @@ def inspect(folder,path):
     checked=0
     allgap=gap=1.e9
     barrier=1.e9
+    ducts=[]
     internal,external,reference_pairs=[],[],[]
     for j,s in enumerate(shapes):
         if rows[j]["group"].startswith("11"):
             # Test actual imported references against rails, hangers and
-            # other reference bodies, including the recessed crown inserts.
+            # other reference bodies including each under-wing service.
+            duct=rows[j]["kind"]=="suspended duct"
+            nearest=None
             for i in range(len(bom),j):
                 if (np.minimum(high[i],high[j])-np.maximum(low[i],low[j])).min()>1.e-5:
                     vol=common(shapes[i],s)
@@ -194,17 +198,23 @@ def inspect(folder,path):
                 delta=np.maximum(low[i]-high[j],low[j]-high[i])
                 if rows[j]["kind"]=="sound screen" and min(high[j,1],high[i,1])>=max(low[i,1],low[j,1]):
                     barrier=min(barrier,float(max(0,delta[0])))
-                if max(delta)>=gap:
+                if max(delta)>=gap and (not duct or nearest and max(delta)>=nearest["distance_mm"]):
                     continue
                 dist=BRepExtrema_DistShapeShape(shapes[i].wrapped,s.wrapped)
                 check(dist.IsDone(),"distance query")
                 allgap=min(allgap,dist.Value())
+                if duct and (nearest is None or dist.Value()<nearest["distance_mm"]):
+                    nearest=dict(duct=rows[j]["id"],part=r["id"],kind=r["kind"],
+                                 distance_mm=dist.Value())
                 if not r["group"].startswith("03") or r["kind"] in ("compact header","H200 header","knee","portal leg","header rib"):
                     gap=min(gap,dist.Value())
                 if max(delta)<0:
                     vol=common(shapes[i],s)
                     if vol>0:
                         external.append([r["id"],rows[j]["id"],vol])
+            if duct:
+                check(nearest is not None and nearest["distance_mm"]>0.,"duct clearance")
+                ducts.append(nearest)
             continue
         delta=np.minimum(high[j],high[:j])-np.maximum(low[j],low[:j])
         for i in np.flatnonzero(delta.min(1)>1.e-5):
@@ -218,7 +228,8 @@ def inspect(folder,path):
          internal_mm3=math.fsum(x[-1] for x in internal),common_tests=checked,
          reference_reference_mm3=math.fsum(x[-1] for x in reference_pairs),reference_pairs=reference_pairs,
          bridge_mm3=math.fsum(x[-1] for x in external),external=external,clearance_mm=gap,including_bogie_mm=allgap,
-         barrier_mm=barrier if barrier<1.e9 else None,cut_sha256=sha(folder/"cut.json"),
+         barrier_mm=barrier if barrier<1.e9 else None,service_clearances=ducts,
+         cut_sha256=sha(folder/"cut.json"),
          step_sha256=index["step"],parts_sha256=index["input"])
     print("done",len(internal),len(external),gap,barrier,flush=True)
     contact_audit(folder,shapes)
@@ -299,8 +310,82 @@ def contact_audit(folder,existing=None):
     print("components",len(groups),flush=True)
 
 
+def tube_faces(folder,output):
+    """Independent all-pairs RHS interface audit on the imported solids.
+
+    Do not prune by graph connectivity. Measure every candidate pair, and
+    distinguish side/end contact from paired miter caps using face normals.
+    """
+    index=json.loads((folder/"index.json").read_bytes())
+    path=next(folder.glob("*.step"))
+    check(index["step"]==sha(path) and index["input"]==sha(folder/"parts.json"),"RHS index")
+    shapes=cq.importers.importStep(str(path)).solids().vals()
+    tubes=[]
+    for r,s in zip(index["rows"],shapes,strict=True):
+        if not r.get("section","").startswith("RHS "):
+            continue
+        check(r["shape"][0]=="prism" and np.allclose(r["box"],box(s),rtol=0,atol=.0001)
+              and math.isclose(s.Volume(),r["volume"],rel_tol=2.e-7),"RHS identity "+r["id"])
+        travel=np.array(r["shape"][2],float)
+        axis=travel/np.linalg.norm(travel)
+        faces=[]
+        for f in s.Faces():
+            if f.geomType()!="PLANE":
+                continue
+            normal=np.array(f.normalAt().toTuple())
+            center=np.array(f.Center().toTuple())
+            faces.append((f,normal,center,float(normal@axis)))
+        check(len(faces)>=10 and len([v for v in faces if abs(v[-1])>.00001])==2,
+              "RHS end-plane count "+r["id"])
+        tubes.append((r,s,axis,faces))
+    print("RHS",len(tubes),"import and end normals",flush=True)
+    low,high=np.array([box(t[1]) for t in tubes]).transpose(1,0,2)
+    tested=0
+    contacts=[]
+    for j,(b,t,v,right) in enumerate(tubes):
+        delta=np.minimum(high[:j],high[j])-np.maximum(low[:j],low[j])
+        for i in np.flatnonzero(delta.min(1)>=-.0001):
+            a,s,u,left=tubes[i]
+            d=BRepExtrema_DistShapeShape(s.wrapped,t.wrapped)
+            check(d.IsDone() and math.isfinite(d.Value()),"RHS distance")
+            tested+=1
+            if d.Value()>.0001:
+                continue
+            angle=math.degrees(math.acos(min(1.,abs(float(u@v)))))
+            patches=[]
+            for f,n,p,nu in left:
+                for h,m,q,mv in right:
+                    if n@m>-.99999999 or abs((p-q)@n)>1.e-5:
+                        continue
+                    common=BRepAlgoAPI_Common(f.wrapped,h.wrapped)
+                    common.SetRunParallel(False)
+                    common.SetFuzzyValue(1.e-6)
+                    common.Build()
+                    check(common.IsDone(),"RHS face common")
+                    area=math.fsum(face.Area() for face in cq.Shape.cast(common.Shape()).Faces())
+                    if area<1.e-5:
+                        continue
+                    is_end=abs(nu)>.00001,abs(mv)>.00001
+                    mode=("butt" if all(is_end) else "branch" if any(is_end) else "side")
+                    included=None
+                    if mode=="butt":
+                        rays=float(u@v)*math.copysign(1.,nu*mv)
+                        included=math.degrees(math.acos(max(-1.,min(1.,rays))))
+                    patches.append(dict(interface=mode,area_mm2=area,end_ray_deg=included,
+                                        normal_a_axis=nu,normal_b_axis=mv))
+            contacts.append(dict(a=a["id"],b=b["id"],kind_a=a["kind"],kind_b=b["kind"],
+                                 angle_deg=angle,distance_mm=d.Value(),patches=patches))
+    check(output.parent.resolve()==folder.resolve() and output.suffix==".json" and not output.exists(),
+          "invalid face output")
+    save(output,step_sha256=index["step"],index_sha256=sha(folder/"index.json"),
+         parts_sha256=index["input"],tubes=len(tubes),tested=tested,pairs=contacts)
+    print("RHS candidates",tested,"contacts",len(contacts),flush=True)
+
+
 if __name__=="__main__" and len(sys.argv)==2:
     main()
 elif __name__=="__main__" and sys.argv[-1]=="--contact":
     contact_audit(Path(sys.argv[1]))
+elif __name__=="__main__" and len(sys.argv)==4 and sys.argv[-1]=="--tube-faces":
+    tube_faces(Path(sys.argv[1]),Path(sys.argv[2]))
 

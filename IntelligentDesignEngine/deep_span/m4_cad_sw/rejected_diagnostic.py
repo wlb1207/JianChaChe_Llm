@@ -1,4 +1,4 @@
-"""Retain the failed C02 cubic sensitivity study. This path cannot issue an acceptance."""
+"""Archive a rejected C02 conditioning trial. This path cannot issue an acceptance."""
 from __future__ import annotations
 
 import re
@@ -18,7 +18,7 @@ def archive_rejected():
     Limit this reader to the single known diagnostic and record all warnings.
     """
     key = "custom"
-    folder = RUN/(CUSTOM+"_639614a1f98f")
+    folder = RUN/(CUSTOM+"_cde2ec11084b")
     require(folder.resolve()==folder and not (folder/"frame.lock").exists(),"diagnostic folder")
     launch = ac.read(folder/"launch.json")
     require(launch["exit_code"]==0 and launch["engineering_release"] is False and
@@ -42,15 +42,23 @@ def archive_rejected():
             and counts["error_count"]==0 and counts["warning_count"]>0 and messages and
             set(messages)=={"Coefficient ratio exceeds 1.0e8 - Check results."},
             "diagnostic contains other faults, retain originals")
-    del out
+    bounds=re.search(r"Range of element maximum matrix coefficients in global coordinates\s+"
+                     r"Maximum = ([0-9.E+\-]+) at element (\d+)\.\s+"
+                     r"Minimum = ([0-9.E+\-]+) at element (\d+)\.",out)
+    require(bounds and float(bounds[1])/float(bounds[3])>1.e8,"missing conditioning diagnostic")
+    coefficients=dict(maximum=float(bounds[1]),maximum_element=int(bounds[2]),
+                      minimum=float(bounds[3]),minimum_element=int(bounds[4]),
+                      ratio=float(bounds[1])/float(bounds[3]))
+    del out,bounds
     spec,data = prepare(key)
     m2 = ac.read(DOCS/"custom_m2.json")
     g = native.solver_graph(data[3])
     stored = ac.read(folder/"graph.json")
     require(stored["physics_sha256"]==m2["physics_sha256"]==data[4] and
-            stored["modal_basis"]=="M2_linear_HREC" and
+            stored["run_id"]==m2["run_id"]=="r2r3" and "modal_basis" not in stored and
+            "seat_segments" not in stored and stored["spring"]==7500. and
             native.deck(dict(g,**{k:stored[k] for k in ("spec","cut","step","physics_sha256",
-                   "signed_order","modal_basis")}),spec)==(folder/"frame.inp").read_bytes(),
+                   "signed_order","run_id")}),spec)==(folder/"frame.inp").read_bytes(),
             "rejected diagnostic input changed")
     n = len(g["nodes"])
     cases = []
@@ -93,12 +101,13 @@ def archive_rejected():
                 graph_sha256=ac.seal(stored),mass_kg=mass,files_sha256=files,
                 engineering_release=False,accepted=False,all_passed=False,physics_sha256=data[4],
                 err_messages=len(messages),warning=messages[0],folder=str(folder),
-                purpose="Rejected cubic interpolation diagnostic, archived for traceability only")
+                purpose="Rejected C02 single seat element conditioning trial, archive only",
+                run_id=stored["run_id"],coefficients=coefficients)
     ticket = ac.archive(folder,report,True)
     after = ac.status()
     require(after["wlb"] and after["pending"]==ticket["pending"]==0 and
             all(f["readback"] for f in ticket["files"]),"diagnostic archival")
-    save(DOCS/"custom_cubic_rejected.json",dict(report,archive=ticket,wlb_after=after))
+    save(DOCS/"custom_seat_rejected.json",dict(report,archive=ticket,wlb_after=after))
     print("Rejected study preserved",counts,".err messages",len(messages),
           "receipts",len(ticket["files"]),"pending",after["pending"],flush=True)
 

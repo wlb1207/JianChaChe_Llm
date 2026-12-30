@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
@@ -25,6 +26,8 @@ def enforce_non_release(value: bool, context: str = "schema") -> None:
 
 
 def _require_finite(value: float, name: str) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be numeric, got bool.")
     fval = float(value)
     if not math.isfinite(fval):
         raise ValueError(f"{name} must be finite, got {value!r}.")
@@ -70,6 +73,8 @@ def _freeze_str_mapping(mapping: Mapping[str, str], name: str) -> Mapping[str, s
 
 def _freeze_any_value(value: Any) -> Any:
     if isinstance(value, Mapping):
+        if "engineering_release" in value:
+            enforce_non_release(value["engineering_release"], "nested payload")
         return MappingProxyType({str(k): _freeze_any_value(value[k]) for k in sorted(value.keys(), key=str)})
     if isinstance(value, (list, tuple)):
         return tuple(_freeze_any_value(v) for v in value)
@@ -246,7 +251,10 @@ class FailureDiagnosisVector:
             total_w += w
         if total_w <= 0.0:
             raise ValueError("mse_subsystem_weights must have positive sum.")
-        norm_weights = {k: v / total_w for k, v in raw_weights.items()}
+        # A second normalization after a JSON round trip can change a bit and
+        # invalidate an otherwise identical signed experience record.
+        norm_weights = (raw_weights if abs(total_w-1.) <= 1e-15 else
+                        {k: v / total_w for k, v in raw_weights.items()})
         object.__setattr__(self, "mse_subsystem_weights", MappingProxyType(norm_weights))
 
     @property
@@ -308,6 +316,10 @@ class AntiPatternBoundary:
     arrival_index: int
     severity: float
     engineering_release: bool = False
+    mechanism_action_class: str = ""
+    target_regime: str = ""
+    source_physics_sha256: str = ""
+    source_operators_sha256: str = ""
 
     def __post_init__(self) -> None:
         enforce_non_release(self.engineering_release, "AntiPatternBoundary")
@@ -332,6 +344,11 @@ class AntiPatternBoundary:
             raise ValueError(f"arrival_index must be an int >= 0, got {self.arrival_index!r}.")
         sev = _require_positive(self.severity, "severity")
         object.__setattr__(self, "severity", min(1.0, sev))
+        if self.mechanism_action_class:
+            _action_name(self.mechanism_action_class)
+            _require_non_empty_str(self.target_regime, "target_regime")
+            _require_digest(self.source_physics_sha256)
+            _require_digest(self.source_operators_sha256)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -348,11 +365,48 @@ class AntiPatternBoundary:
             "source_bridge_id": self.source_bridge_id,
             "arrival_index": self.arrival_index,
             "severity": self.severity,
+            "mechanism_action_class": self.mechanism_action_class,
+            "target_regime": self.target_regime,
+            "source_physics_sha256": self.source_physics_sha256,
+            "source_operators_sha256": self.source_operators_sha256,
             "engineering_release": False,
         }
 
     def content_sha256(self) -> str:
         return sha256_canonical(self.to_dict())
+
+
+REGIME_BOUND_FIELDS = frozenset(("span_to_depth_ratio", "rail_count", "asymmetry_ratio",
+                                 "barrier_height_ratio", "slope_pct", "wind_exposure_ratio"))
+
+
+def _require_digest(value: str) -> None:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+        raise ValueError("expected a lowercase SHA-256 digest")
+
+
+def _action_name(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z]+(?:_[a-z]+)*", value):
+        raise ValueError("mechanism and parameter names must be physical identifiers without sizes")
+    return value
+
+
+def _ratios(mapping: Mapping[str, float]) -> Mapping[str, float]:
+    """Dimensionless multipliers. An empty map means the direction alone was verified."""
+    return MappingProxyType({_action_name(k): _require_positive(v, k) for k, v in sorted(mapping.items())})
+
+
+def _bounds(mapping: Mapping[str, tuple[float, float]]) -> Mapping[str, tuple[float, float]]:
+    bounds = {}
+    for k in sorted(mapping):
+        if k not in REGIME_BOUND_FIELDS:
+            raise ValueError(f"Unknown regime bound {k!r}")
+        lo, hi = mapping[k]
+        lo, hi = _require_finite(lo, k), _require_finite(hi, k)
+        if lo > hi:
+            raise ValueError(f"Invalid regime bound for {k!r}: {lo} > {hi}.")
+        bounds[k] = (lo, hi)
+    return MappingProxyType(bounds)
 
 
 @dataclass(frozen=True)
@@ -374,6 +428,12 @@ class CausalSkillCard:
     placebo_source_skill_id: str = ""
     applicable_regime_bounds: Mapping[str, tuple[float, float]] = field(default_factory=dict)
     engineering_release: bool = False
+    target_regime: str = ""
+    mechanism_action_class: str = "review_load_path"
+    parameter_ratios: Mapping[str, float] = field(default_factory=dict)
+    source_passed: bool = True
+    solver_converged: bool = True
+    after_violation: float | None = None
 
     def __post_init__(self) -> None:
         enforce_non_release(self.engineering_release, "CausalSkillCard")
@@ -396,19 +456,28 @@ class CausalSkillCard:
         if not isinstance(self.mechanism_signature, Mapping) or not self.mechanism_signature:
             raise ValueError("mechanism_signature must be a non-empty structured mapping.")
         object.__setattr__(self, "mechanism_signature", _freeze_any_value(self.mechanism_signature))
-        object.__setattr__(self, "verified_zero_clash", bool(self.verified_zero_clash))
-        object.__setattr__(self, "source_physics_sha256", _require_non_empty_str(self.source_physics_sha256, "source_physics_sha256"))
+        if (self.source_passed is not True or self.solver_converged is not True
+                or self.verified_zero_clash is not True or any(
+                    self.mechanism_signature.get(k, True) is not True
+                    for k in ("source_pass", "source_passed", "solver_converged", "verified_zero_clash"))):
+            raise ValueError("positive skills require hard-gate success, convergence and verified_zero_clash")
+        for residual in (self.after_violation, self.mechanism_signature.get("after_violation")):
+            if residual is not None and _require_finite(residual, "after_violation") > 0:
+                raise ValueError("positive skill cannot retain after_violation")
+        _require_digest(self.source_physics_sha256)
+        object.__setattr__(self, "target_regime", _require_non_empty_str(
+            self.target_regime or self.failure_diagnosis.dominant_failure_mode, "target_regime"))
+        _action_name(self.mechanism_action_class)
+        object.__setattr__(self, "parameter_ratios", _ratios(self.parameter_ratios))
         object.__setattr__(self, "is_placebo", bool(self.is_placebo))
         object.__setattr__(self, "placebo_source_skill_id", str(self.placebo_source_skill_id))
-        bounds: dict[str, tuple[float, float]] = {}
-        for k in sorted(self.applicable_regime_bounds.keys()):
-            lo, hi = self.applicable_regime_bounds[k]
-            lo_f = _require_finite(lo, f"applicable_regime_bounds[{k!r}][0]")
-            hi_f = _require_finite(hi, f"applicable_regime_bounds[{k!r}][1]")
-            if lo_f > hi_f:
-                raise ValueError(f"Invalid regime bound for {k!r}: {lo_f} > {hi_f}.")
-            bounds[str(k)] = (lo_f, hi_f)
-        object.__setattr__(self, "applicable_regime_bounds", MappingProxyType(bounds))
+        object.__setattr__(self, "applicable_regime_bounds", _bounds(self.applicable_regime_bounds))
+        if not self.applies_to(self.regime_fingerprint):
+            raise ValueError("applicable_regime_bounds exclude source fingerprint")
+
+    def applies_to(self, fingerprint: BridgeRegimeFingerprint) -> bool:
+        return all(lo-1e-12 <= getattr(fingerprint, name) <= hi+1e-12
+                   for name, (lo, hi) in self.applicable_regime_bounds.items())
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -423,6 +492,12 @@ class CausalSkillCard:
             "mechanism_signature": canonical_normalize(self.mechanism_signature),
             "verified_zero_clash": self.verified_zero_clash,
             "source_physics_sha256": self.source_physics_sha256,
+            "source_passed": self.source_passed,
+            "solver_converged": self.solver_converged,
+            "after_violation": self.after_violation,
+            "target_regime": self.target_regime,
+            "mechanism_action_class": self.mechanism_action_class,
+            "parameter_ratios": dict(self.parameter_ratios),
             "is_placebo": self.is_placebo,
             "placebo_source_skill_id": self.placebo_source_skill_id,
             "applicable_regime_bounds": {k: list(v) for k, v in self.applicable_regime_bounds.items()},
@@ -457,6 +532,11 @@ class RetrievalRecommendation:
     is_placebo: bool = False
     advisory_only: bool = True
     engineering_release: bool = False
+    target_regime: str = ""
+    mechanism_action_class: str = "review_load_path"
+    applicable_regime_bounds: Mapping[str, tuple[float, float]] = field(default_factory=dict)
+    parameter_ratios: Mapping[str, float] = field(default_factory=dict)
+    credible_interval_95: tuple[float, float] = (0., 1.)
 
     def __post_init__(self) -> None:
         enforce_non_release(self.engineering_release, "RetrievalRecommendation")
@@ -488,7 +568,23 @@ class RetrievalRecommendation:
         object.__setattr__(self, "effective_score", _require_finite(self.effective_score, "effective_score"))
         object.__setattr__(self, "circuit_open", bool(self.circuit_open))
         object.__setattr__(self, "is_placebo", bool(self.is_placebo))
-        object.__setattr__(self, "advisory_only", bool(self.advisory_only))
+        if self.advisory_only is not True:
+            raise ValueError("causal recommendations must be advisory_only")
+        object.__setattr__(self, "target_regime", self.target_regime or self.dominant_failure_mode)
+        _action_name(self.mechanism_action_class)
+        object.__setattr__(self, "applicable_regime_bounds", _bounds(self.applicable_regime_bounds))
+        object.__setattr__(self, "parameter_ratios", _ratios(self.parameter_ratios))
+        lo, hi = self.credible_interval_95
+        if not 0. <= lo <= hi <= 1.:
+            raise ValueError("invalid 95% credible interval")
+        object.__setattr__(self, "credible_interval_95", (lo, hi))
+
+    def instantiate(self, target_parameters: Mapping[str, float]) -> dict[str, float]:
+        """Scale only target-local values. The caller must recheck geometry and all gates."""
+        if self.circuit_open or self.is_placebo:
+            raise ValueError("cannot instantiate a suppressed or placebo recommendation")
+        return {k: _require_finite(_require_positive(target_parameters[k], k) * ratio, k)
+                for k, ratio in self.parameter_ratios.items()}
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -511,6 +607,11 @@ class RetrievalRecommendation:
             "circuit_open": self.circuit_open,
             "is_placebo": self.is_placebo,
             "advisory_only": self.advisory_only,
+            "target_regime": self.target_regime,
+            "mechanism_action_class": self.mechanism_action_class,
+            "parameter_ratios": dict(self.parameter_ratios),
+            "applicable_regime_bounds": {k: list(v) for k, v in self.applicable_regime_bounds.items()},
+            "credible_interval_95": list(self.credible_interval_95),
             "engineering_release": False,
         }
 

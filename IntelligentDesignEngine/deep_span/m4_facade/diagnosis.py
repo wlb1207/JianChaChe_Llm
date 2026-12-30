@@ -18,6 +18,8 @@ MODES = dict(z_broadband_resonance="Z_BROADBAND_RESONANCE", dfm_weld_angle="DFM_
 
 def diagnose(row, *, steering=False, repeated=False):
     issues = failure_regimes(row)
+    if "temporary_obstacle_clash" in row.get("failures", ()):
+        issues = ("clash",) + tuple(k for k in issues if k != "clash")
     if "FRF_Y" in row.get("failures", ()) or row.get("metrics", {}).get("broadband_y_acc_2pct", 0) > 6:
         issues += ("y_broadband_resonance",)
     regime = issues[0] if issues else ("steering" if steering else "feasible"

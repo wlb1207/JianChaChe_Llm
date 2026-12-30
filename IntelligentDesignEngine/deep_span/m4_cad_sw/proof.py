@@ -8,16 +8,92 @@ from pathlib import Path
 from .bundle import read, digest, write
 from .hierarchy import require, REF
 from .r2_worker import VEHICLES, DOCS
-from .views import R2_VIEWS, SCENE_VIEWS, detail_plan
+from .views import R2_VIEWS, SCENE_VIEWS, detail_plan, orientation, projected_bounds, tower_extremes
 
 
 def qualification(key,m,occt,raw=None):
+    from .r2_worker import RUN_ID
+    from ..m1_physics.stability_checks import RHS_STOCK
     a,stats = m["ssot"],m["metrics"]
+    require(not m["failures"] and m["vehicle"]==VEHICLES[key],"M2 gates")
+    dfm=m["dfm"]
+    joints=m["splices"]
+    require(m["run_id"]==RUN_ID and dfm["passed"] and stats["dfm_passed"]
+            and 30.<=dfm["min_weld_angle_deg"]==min(v["weld_access_angle_deg"] for v in m["direct_welds"])
+            and not m["angles_below_30"] and dfm["max_wall_thickness_ratio"]<=2.5
+            and [s["x_mm"] for s in dfm["splice_stations"]]==m["cuts"][1:-1]
+            and dfm["segment_lengths_mm"]==[b-a for a,b in zip(m["cuts"],m["cuts"][1:])]
+            and max(dfm["segment_lengths_mm"])<=12500. and joints
+            and all(sum(p["x_mm"]==x for p in joints)==4 for x in m["cuts"][1:-1])
+            and all(min(p["kry_nmm_rad"],p["krz_nmm_rad"],p["mass_kg"])>0.
+                    and len(p["hardware_ids"])==18 for p in joints)
+            and m["splice_kg"]==math.fsum(p["mass_kg"] for p in joints),"DFM and flange gates")
+    stability,support=stats["stability"],stats["support"]
+    sizes=read(DOCS/"steel_schedule_source.json")
+    schedule=m["stock"]["schedule"]
+    def size_code(dims):
+        h,b,t=dims
+        return ("F" if h==b else "J")+f"{h:g}×{b:g}×{t:g}"
+    require(sizes["standard"]=="GB/T 6728-2025"
+            and {size_code(d) for d in RHS_STOCK}==set(sizes["matched_design_sizes"])
+            and sum(r["count"] for r in schedule)==m["stock"]["count"]
+            and all(tuple(r["size_mm"]) in RHS_STOCK and r["count"]>0 for r in schedule),
+            "stock schedule gates")
+    from ..m1_physics.stability_checks import slenderness_screen
+    require(stability["slenderness"]==slenderness_screen(stability["members"]) and
+            stability["slenderness"]["passed"] and not stability["slenderness"]["failed_parts"],
+            "compression length check")
+    require(stability["passed"] and len(stability["members"])==stability["cuts"]
+            and all(0.<v["phi"]<=1. and 0.<=v["column_ratio"]<=1. and 0.<v["wall_ratio"]<=1.
+                    for v in stability["members"]) and support["passed"]
+            and [s["gap_mm"] for s in support["scenarios"]]==[0.,.5,1.,2.]
+            and all(v["states"]==216 and not v["open_states"] and
+                    v["worst_rail"]["min_rail_kn"]>=6. and v["worst_seat"]["min_seat_kn"]>0.
+                    for v in support["scenarios"])
+            and m["stock"]["passed"] and not m["stock"]["unlisted"]
+            and all(v["listed"] for v in m["stock"]["schedule"])
+            and a["truck"]["open_top"] and a["truck"]["wheel_strip_gap_mm"]==0.
+            and a["truck"]["hanger_swept_clearance_mm"]>0 and max(a["finish"]["rear_toe_offsets_mm"])==0.
+            and a["finish"]["shank_tip_to_seat_mm"]>=50.,"member, support or stock gates")
+    require(len(stats["signed_static"])==216 and stats["wind"]["impact"]>1.
+            and set(stats["wind"]["screens"])=={"1","-1"} and all(
+                v["node_count"]==len(v["nodes"])>4 and 0<v["max_node_fraction"]<.1 and
+                all(v["zone_fractions"][z]>0 for z in ("left tower","span","right tower"))
+                for v in stats["wind"]["screens"].values()),"distributed wind coverage")
+    effect=stats["wind_attribution"]
+    parked=[c for c in stats["signed_static"] if c["impact"]==1.]
+    require(len(parked)==len(effect["cases"])==12 and
+            [c["sign"] for c in effect["audit"]]==[1,-1] and
+            all(len(set(c["tower_nodes"]))==2 and len(c["residual_per_n"])==6
+                and max(map(abs,c["residual_per_n"]))<1.e-8 and
+                c["distributed_nodes"]==stats["wind"]["screens"][str(c["sign"])]["node_count"]
+                for c in effect["audit"]) and
+            all(a["state"]==b["state"] and a["wind_n"]==b["wind_n"] and a["pair_knm"]>0.
+                and math.isclose(a["distributed_knm"],b["tower"]["moment_knm"],rel_tol=1.e-7)
+                for a,b in zip(effect["cases"],parked,strict=True)) and
+            all(effect[k]==max(c[k] for c in effect["cases"]) for k in ("pair_knm","distributed_knm")),
+            "LC5 equal-wrench attribution")
+    contacts=stats["signed_contacts"]
+    order=[(s["gap_mm"],c["state"]) for s in support["scenarios"] for c in stats["signed_static"]]
+    require([(r["gap_mm"],r["state"]) for r in contacts]==order and len(contacts)==864 and
+            all(len(support["seat_node_ids"])==len(r["seat_kn"])==len(r["opening_mm"])==
+                len(r["travel_mm"])==len(r["guide_kn"])==len(r["linear_seat_kn"])==2*len(r["rail_kn"])
+                and min(r["seat_kn"])>0. and min(r["rail_kn"])>=6. and abs(r["net_change_n"])<.01
+                and max(map(abs,r["opening_mm"]))<1.e-6 and max(map(abs,r["travel_mm"]))<=r["gap_mm"]+1.e-7
+                and all(abs(total-sum(r["seat_kn"][2*i:2*i+2]))<1.e-8 for i,total in enumerate(r["rail_kn"]))
+                for r in contacts),"incomplete signed contact history")
+    eigen=stats["spatial_stability"]
+    require(eigen["method"]==stats["kg_method"] and eigen["internal_dofs"]>0
+            and eigen["states"]==216 and 0.<=eigen["condensation_error"]<1.e-6
+            and eigen["root_residuals"].keys()==stats["kg_states"].keys()
+            and all(0.<=v<1.e-5 for v in eigen["root_residuals"].values())
+            and stats["kg_states"][stats["kg_state"]]==stats["lambda_cr"],
+            "incomplete spatial buckling solution")
     size = a["total_parts"]
     require(m["vehicle"]==VEHICLES[key] and not m["failures"] and m["engineering_release"] is False
             and not a["engineering_release"] and m["spec"]["interface_lock"] is True
             and all(math.isfinite(v) and v<=1 for v in m["ratios"].values())
-            and stats["peak"]<=6 and stats["rail_kn"]>0 and stats["seat_kn"]>0
+            and stats["peak"]<=(5.5 if key=="fish" else 6.) and stats["rail_kn"]>0 and stats["seat_kn"]>0
             and max(stats[k] for k in ("peak_util","live_arm","live_bay"))<=1
             and stats["k_nom"]>=1.50 and min(stats["k_105"],stats["k_park"])>=1.25
             and stats["lambda_cr"]>=2.2 and not stats["kg_screened"]
@@ -44,7 +120,8 @@ def qualification(key,m,occt,raw=None):
     if key=="custom":
         require(raw and m["spec"]["bridge"]==raw["spec"]["bridge"] and
                 m["spec"]["bridge"]["span"]==38000 and m["contours"]==raw["contours"] and
-                len(m["contours"])==3 and 24.<m["dfm"]["min_weld_angle_deg"]
+                len(m["contours"])==3 and len(a["access"]["duct_over_body_mm"])==2
+                and min(a["access"]["duct_over_body_mm"])>0.
                 and len(m["rails"])==4 and m["rails"]==raw["rails"] and
                 m["spec"]["web_topology"]==["x_brace"]*3 and m["spec"]["portal_stays"]=="spatial_xz"
                 and raw["metrics"]["peak"]>6. and raw["metrics"]["rail_kn"]<0
@@ -97,7 +174,41 @@ def verify_archive(item, *, verify_files=False):
             require(digest(folder/name)==signature, "RST or log changed "+name)
 
 
-def verify_native(item, m, *, verify_files=False):
+def replay_spectra(folder,graph,item,actual,response=None):
+    """Read both load-step roots and both modal boundaries from native RSTs.
+
+    This replay does not trust two ledgers agreeing with one another. Re-form
+    the receptance from all 36 native modes at every requested damping level.
+    """
+    import numpy as np
+    from ..m1_physics import results
+    from .r2_physics import ac,screen
+    g=dict(graph,nodes=np.asarray(graph["nodes"],dtype=float))
+    for j,(a,b) in enumerate(zip(actual["cases"],item["signed_buckling"],strict=True),1):
+        rs=results.reader.read_binary(str(folder/f"static{j}.rst"))
+        require(a["case"]==b["state"] and a["set"]==j and
+                np.array_equal(rs.time_values,a["roots"]) and
+                0.<b["native"]==a["lambda_cr"]==rs.time_values[0]<=rs.time_values[1],
+                "binary eigenbuckling history "+str(j))
+        del rs
+    for stem,state,n in (("modalpre","braking",12),("modal","walking",36)):
+        rst=results.reader.read_binary(str(folder/(stem+".rst")))
+        hz=rst.time_values
+        require(len(hz)==n and np.array_equal(hz,actual["native"][state]["hz"]),
+                "binary modal frequencies "+state)
+    phi=np.stack([ac._dof(rst,j,len(g["nodes"])) for j in range(36)],axis=2)
+    if response is not None:
+        from .crosscheck import response_grid
+        require(np.allclose(response_grid(g,hz,phi),response,rtol=0.,atol=1.e-9),
+                "inspection plot differs from binary modes")
+    extended=dict(results._frf_band(g,phi,hz,1.20,3.50),band_hz=[1.20,3.50])
+    require(extended==item["extended_frf"] and results.frf_broadband(g,phi,hz)==item["frf"]
+            and all(screen.widened(g,hz[:p],phi[:,:,:p])==item["native_on_m2_grid"][str(p)]
+                    for p in (18,36)),"binary directional response")
+
+
+def verify_native(item, m, *, verify_files=False,response=None):
+    from ..m1_physics.signed_audit import static_agreement,deck_loads
     from .r2_physics import LIMITS
     from .r2_worker import absolute_gates
     absolute_gates(item)
@@ -110,11 +221,33 @@ def verify_native(item, m, *, verify_files=False):
     verify_archive(item,verify_files=verify_files)
     actual = read(folder/"audit.json")
     audit_values(item, m, actual)
+    if item["vehicle"]=="C02_DEEP_TWIN_OBS_38M":
+        c=actual["seat_check"]
+        require(item["seat_check"]==c and c["segments"]==2 and c["n_seats"]==8 and
+                c["k_each_n_mm"]/2==c["equivalent_n_mm"]==7500. and c["passed"] and
+                [r["case"] for r in c["cases"]]==[r["case"] for r in actual["cases"]] and
+                all(0.<=r["max_motion_error_mm"]<1.e-7 and 0.<=r["max_force_error_n"]<.01
+                    for r in c["cases"]),"unverified seat subdivision")
+    signed=m["metrics"]["signed_static"]
+    require(item["run_id"]==m["run_id"] and item["deck_loads"]["passed"] and
+            item["deck_loads"]["blocks"]==434 and
+            item["signed_static"]==static_agreement(signed,actual),"signed load evidence")
+    if verify_files:
+        import numpy as np
+        graph=read(folder/"graph.json")
+        graph["cases"]={k:np.asarray(v) for k,v in graph["cases"].items()}
+        graph["cases"]={key:graph["cases"][key] for key in
+                        (name.split("/",1)[1] for name in graph["signed_order"])}
+        require(deck_loads(graph,(folder/"frame.inp").read_bytes(),signed)==item["deck_loads"]
+                and graph["splices"]==m["splices"] and graph["wind_screens"]==m["metrics"]["wind"]["screens"],
+                "signed deck or model changed")
+        replay_spectra(folder,graph,item,actual,response)
     require(actual["graph_sha256"]==item["graph_sha256"] and
             float((folder/"mass.txt").read_text("ascii"))*1000 == actual["mass_kg"] and
             actual["files_sha256"]==item["files_sha256"] and len(actual["cases"])==216 and
             len(item["signed_buckling"])==216 and all(
-                r["error_pct"] == 100*abs(r["m2"]/r["native"]-1) for r in item["signed_buckling"]) and
+                r["error_pct"] == 100*abs(r["m2"]/r["native"]-1)<LIMITS["lambda_cr"]
+                for r in item["signed_buckling"]) and
             {v["case"]:v["lambda_cr"] for v in actual["cases"]}==
             {v["state"]:v["native"] for v in item["signed_buckling"]} and
             {v["state"]:v["m2"] for v in item["signed_buckling"]}==m["metrics"]["kg_states"],
@@ -127,7 +260,10 @@ def verify_native(item, m, *, verify_files=False):
         diff = abs(row["m2"]/row["native"]-1.)*100.
         require(row["m2"]==value and row["native"]>0 and row["limit_pct"]==limit and
                 row["error_pct"]==diff and row["passed"]==(diff<limit),"inconsistent delta "+k)
-    require(item["all_passed"]==all(row["passed"] for row in pairs.values()),"false parity flag")
+    require(item["all_passed"] and all(row["passed"] for row in pairs.values()),"false parity flag")
+    require(all(item["signed_static"]["maxima"][key+"_error_pct"]<LIMITS[metric]
+                for key,metric in (("stress","stress_mpa"),("seat","seat_kn"))),
+            "per-state stress or bearing reaction tolerance")
     deck=(folder/"frame.inp").read_text("ascii")
     basis=item.get("modal_basis","RATED_prestress")
     require("BEAM,RECT" not in deck and deck.count("ANTYPE,BUCKLE,NEW")==216
@@ -286,11 +422,31 @@ def reference_pairs(occt, reference, scene):
     """Account for positive 11-to-11 volumes separately from vehicle acceptance."""
     from itertools import combinations
     rows=[r for r in read(Path(occt["step"]).parent/"parts.json")["parts"] if r["group"].startswith("11_")]
-    require(rows[0]["kind"]=="concrete" and all(r["kind"]=="sound screen" for r in rows[1:])
+    hangers=[r for r in rows if r["kind"]=="duct hanger"]
+    rows=[r for r in rows if r["kind"]!="duct hanger"]
+    require(rows[0]["kind"]=="concrete" and all(r["kind"] in ("sound screen","suspended duct") for r in rows[1:])
             and all(r["shape"][0]=="prism" and r["shape"][2]==[0,0,3700] and not r["shape"][3]
                     and all(p[2]==-1850. for p in r["shape"][1]) for r in rows), "reference section")
     def xy(r):
         return [p[:2] for p in r["shape"][1]]
+    ducts=[r for r in rows if r["kind"]=="suspended duct"]
+    require(len(hangers)==4*len(ducts),"service hanger count")
+    deck=xy(rows[0])
+    seats=Counter()
+    for strap in hangers:
+        a,b,c,d=xy(strap)
+        z=strap["shape"][1][0][2]
+        require(strap["shape"][2]==[0,0,40] and z in (-1220.,1180.)
+                and a[1]==b[1]<min(c[1],d[1]) and b[0]-a[0]==40.
+                and a[0]==d[0] and b[0]==c[0],"invalid hanger")
+        for x,y in (c,d):
+            roof=min(v+(x-u)*(w-v)/(t-u) for (u,v),(t,w) in zip(deck,deck[1:]+deck[:1])
+                     if min(u,t)<=x<=max(u,t) and t!=u)
+            require(abs(roof-y)<1.e-6,"duct hanger soffit seat")
+        duct,=[r for r in ducts if min(p[0] for p in xy(r))<a[0]<b[0]<max(p[0] for p in xy(r))
+               and max(p[1] for p in xy(r))==a[1]]
+        seats[duct["id"],z]+=1
+    require(len(seats)==2*len(ducts) and all(n==2 for n in seats.values()),"duct support spacing")
     expected = {}
     for a,b in combinations(rows,2):
         vol=rectangle_intersection_area(xy(a),xy(b))*3700.
@@ -420,7 +576,7 @@ def document_summary(b,occt):
             scene["components"][REF]["excluded"] and scene["components"][REF]["fixed"] and
             not scene["components"][m.design_id]["fixed"],"scene hierarchy")
     require(all(abs(ref["components"][i.instance_id]["optical"][7]-.65)<1.e-5
-                for i in b.reference.instances if i.group.startswith("11_")), "concrete transparency")
+                for i in b.reference.instances if i.kind=="concrete"), "concrete transparency")
     for model,ids in ((pure,cars),(ref,refs),(scene,cars|refs)):
         require(set(model["leaves"])==ids and
                 set(model["templates"])=={b.instances[k].part_key for k in ids}, "incomplete leaves")
@@ -488,6 +644,63 @@ def document_summary(b,occt):
     return stats,dict(documents=documents,parts=parts,engineering_release=False),gap
 
 
+def detail_framing(b,key,frame):
+    """Check the native transform and the intended parts inside a close-up.
+
+    The adjoining chords and the bridge may extend outside the close-up.
+    For the portal, include both cheeks and the hanger soles at every Z.
+    """
+    f=frame["focus"]
+    target=b.instances[f["focus"]]
+    x,y,z=target.world_origin_mm
+    ids=[target]
+    if key in R2_VIEWS[4:6]:
+        ids=[p for p in b.model.instances if p.kind=="bolted splice flange" and
+             abs(p.world_origin_mm[0]-x)<60. and (key==R2_VIEWS[5] or (
+             abs(p.world_origin_mm[1]-y)<60. and abs(p.world_origin_mm[2]-z)<60.))]
+        require(len(ids)==(2 if key==R2_VIEWS[4] else 8),"incomplete visible flange group")
+    if key==R2_VIEWS[8]:
+        ids=[p for p in b.instances.values() if p.kind in (
+             "machined wheel","wheel flange","truck cheek","side cheek cross plate",
+             "hanger sole","HN200 rail") and abs(p.world_origin_mm[0]-f["center_mm"][0])<200.]
+        require(Counter(p.kind for p in ids)=={"machined wheel":8,"wheel flange":16,
+                "truck cheek":4,"side cheek cross plate":4,"hanger sole":3,"HN200 rail":1},
+                "incomplete wheel and rail frame")
+    if key==R2_VIEWS[-1]:
+        ids=tower_extremes(b.model.instances)
+        require(sum(p.kind=="P16 post cap" for p in ids)==4,"tower top caps")
+    require(target in ids,"focus not in projected group")
+    axes=orientation(f["eye"])
+    tr=frame["transform"]
+    w,h=f["output_px"]
+    _,top,right,bottom=frame["box"]
+    visible=bottom-top
+    expected=[axes[a][j]*(1 if a==0 else -1) for j in range(3) for a in range(3)]
+    center=[sum(v*d for v,d in zip(f["center_mm"],axis))/1000. for axis in axes]
+    height=f["height_mm"]/1000.
+    require(visible>0 and height>0 and max(abs(u-v) for u,v in zip(expected,tr[:9]))<1.e-6
+            and abs(tr[9]+center[0]*tr[12]-(right*.5-3.5))<1.
+            and abs(tr[10]-center[1]*tr[12]-visible*.5)<1.
+            and abs(tr[12]*height/visible-(1.75 if w<h else 1.))<.004,
+            "native detail transform "+key)
+    (cx,dx),(cy,dy)=projected_bounds(ids,axes)
+    rect=[.5+(cx-center[0]-dx*.5)/height*h/w,.5-(cy-center[1]+dy*.5)/height,
+          .5+(cx-center[0]+dx*.5)/height*h/w,.5-(cy-center[1]-dy*.5)/height]
+    require(min(rect[0],rect[1],1.-rect[2],1.-rect[3])>.02,"detail cropped "+key)
+    audit=dict(projected_parts=len(ids),normalized_bounds=rect,engineering_release=False)
+    if key==R2_VIEWS[8]:
+        def span(kind):
+            return projected_bounds([p for p in ids if p.kind==kind],axes)[1]
+        mid,size=span("hanger sole")
+        low=mid-size*.5
+        mid,size=span("truck cheek")
+        high=mid+size*.5
+        require(low-high>.020,"hanger masks the truck opening")
+        audit["projected_opening_mm"]=(low-high)*1000.
+        audit["opening_y"]=.5-((low+high)*.5-center[1])/height
+    return audit
+
+
 def screenshots(b, publish=False):
     """Lossless native BMP to PNG. Verify all pixels and the separate documentation copy."""
     import shutil
@@ -525,6 +738,7 @@ def screenshots(b, publish=False):
             require(bounds and n>.003*img.width*img.height and min(ImageStat.Stat(pixels).stddev)>5.,
                     "blank native view "+key)
             x0,y0,x1,y1=bounds
+            focus_check=None
             if key in R2_VIEWS[:4]:
                 require(min(x0,y0,pixels.width-x1,pixels.height-y1)>=3
                         and x1-x0>pixels.width*.32 and y1-y0>pixels.height*.045,"full view framing "+key)
@@ -533,8 +747,18 @@ def screenshots(b, publish=False):
                 require(focus==plan[key] and focus["focus"] in b.instances and
                         0<focus["height_mm"]<(6500 if key==R2_VIEWS[-1] else 2400)
                         and focus["output_px"]==list(img.size), "missing physical focus "+key)
+                focus_check=detail_framing(b,key,frame)
+                if key==R2_VIEWS[8]:
+                    # Independent pixel witnesses either side of the dark rail.
+                    for sign in (-1,1):
+                        col=round(.5*img.width+sign*105.*img.height/focus["height_mm"])
+                        row=round(focus_check["opening_y"]*img.height)
+                        require(mask.crop((col-5,row-5,col+6,row+6)).getbbox() is None,
+                                "open U truck obscured in native bitmap")
                 if key==R2_VIEWS[-1]:
-                    require(y0>=.01*img.height and img.width<img.height, "tower guard framing")
+                    middle=mask.crop((int(.40*img.width),0,int(.80*img.width),img.height)).getbbox()
+                    require(y0>=.02*img.height and img.width<img.height and middle and
+                            middle[3]<=.98*img.height,"tower guard framing")
             if publish:
                 tmp=png.with_suffix(".partial")
                 pixels.save(tmp,format="PNG")
@@ -550,7 +774,7 @@ def screenshots(b, publish=False):
             require(doc.is_file() and digest(doc)==digest(png),"PNG copy mismatch "+key)
             items.append(dict(name=key,png=str(png),copy=doc.relative_to(DOCS).as_posix(),sha256=digest(doc),size_px=img.size,
                               source_bmp_sha256=digest(path),bounds_px=bounds,foreground_px=n,
-                              camera=frame,engineering_release=False))
+                              camera=frame,focus_check=focus_check,engineering_release=False))
     require(len({x["sha256"] for x in items})==10,"duplicate native view")
     return items
 

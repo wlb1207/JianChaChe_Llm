@@ -30,6 +30,57 @@ def ordered(rows):
 
 def solver_history():
     rows = []
+    # Preserve the initial 25 kN/mm trial separately. It is a real STEP
+    # check but it never qualified as an ANSYS input for this revision.
+    candidate=read(DOCS/"C02_guide_candidate_occt.json")
+    candidate_step=Path(candidate["step"])
+    trial=candidate_step.parent
+    earlier=read(DOCS/"C02_50x40_comparison.json")
+    selected=Path(earlier["occt"]["step"]).parent
+    stock=read(trial/"parts.json")
+    current=read(selected/"parts.json")
+    require(trial!=selected and candidate["accepted"] is False and candidate["run_id"]==RUN_ID
+            and stock["stock"]["rails"]["kn_mm"]==candidate["kn_mm"]==25.
+            and current["stock"]["rails"]["kn_mm"]==15.
+            and current["parts"]==stock["parts"]
+            and read(trial/"occt.json")==candidate["occt"]
+            and digest(candidate_step)==candidate["occt"]["step_sha256"]
+            and digest(trial/"parts.json")==candidate["occt"]["parts_sha256"],
+            "untraced C02 guide sensitivity")
+    witness=[trial/(s+".json") for s in ("parts","walk","occt","contacts","access","cut","index")]
+    rows.append(dict(id="custom_seat25",engine="OCCT",operation="rejected stiffness candidate",
+                     start_utc=min(map(stamp,witness)),end_utc=max(map(stamp,witness)),
+                     evidence={f.name:digest(f) for f in witness},path=str(trial),accepted=False))
+    previous=read(DOCS/"M1_band_comparison.json")
+    for key,entry in (("custom_web50x40",earlier),("fish_band",previous)):
+        step=entry["occt"]
+        folder=Path(step["step"]).parent
+        witness=[folder/(s+".json") for s in ("parts","walk","occt","contacts","access","cut","index")]
+        require(entry["accepted"] is False and entry["run_id"]==RUN_ID and
+                step["occt"]==read(folder/"occt.json") and
+                step["occt"]["step_sha256"]==digest(Path(step["step"])),"superseded STEP "+key)
+        rows.append(dict(id=key,engine="OCCT",operation="superseded stock",
+                         start_utc=min(map(stamp,witness)),end_utc=max(map(stamp,witness)),
+                         evidence={f.name:digest(f) for f in witness},path=str(folder),accepted=False))
+        for case,item in entry["studies"].items():
+            root=Path(item["folder"])
+            ticket=root/"archive.json"
+            proof=read(ticket)
+            require(root==Path(SCIENCE).parents[2]/"runs"/"r2_flagships"/root.name and
+                    item["input_sha256"]==digest(root/"frame.inp")==read(root/"launch.json")["input_sha256"]
+                    and proof==item["archive"] and proof["pending"]==0 and
+                    all(f["readback"] for f in proof["files"]),"superseded study "+key)
+            rows.append(dict(id=key,engine="ANSYS 18.0",operation=case,accepted=False,
+                             start_utc=stamp(root/"frame.inp"),end_utc=stamp(ticket),
+                             output_utc=stamp(root/"frame.out"),receipt_sha256=digest(ticket),
+                             archive_files=len(proof["files"]),archive_bytes=sum(f["bytes"] for f in proof["files"]),
+                             pending=proof["pending"],path=str(root),warnings=item["log"]["warning_count"]))
+    folder=Path(previous["prototype"]["path"])
+    witness=[folder/(s+".json") for s in ("parts","walk","occt","contacts","access","cut","index")]
+    require(previous["prototype"]["occt"]==read(folder/"occt.json"),"previous M1 prototype")
+    rows.append(dict(id="prototype_band",engine="OCCT",operation="superseded prototype",
+                     start_utc=min(map(stamp,witness)),end_utc=max(map(stamp,witness)),
+                     evidence={f.name:digest(f) for f in witness},path=str(folder),accepted=False))
     extra=read(DOCS/"additional_occt.json")["cases"]
     require(set(extra)=={"raw","f06","prototype","legacy"},"incomplete supplemental STEP cases")
     for key,item in extra.items():
@@ -61,8 +112,40 @@ def solver_history():
                              output_utc=stamp(root/"frame.out"),receipt_sha256=digest(ticket),
                              archive_files=len(proof["files"]),archive_bytes=sum(f["bytes"] for f in proof["files"]),
                              pending=proof["pending"],path=str(root)))
+    rejected=read(DOCS/"custom_seat_rejected.json")
+    root=Path(rejected["folder"])
+    ticket=root/"archive.json"
+    receipt=read(ticket)
+    require(rejected["accepted"] is False and rejected["run_id"]==RUN_ID and
+            root==Path(SCIENCE).parents[2]/"runs"/"r2_flagships"/root.name and
+            rejected["warning_count"]>0 and rejected["error_count"]==0 and
+            read(root/"launch.json")["input_sha256"]==digest(root/"frame.inp") and
+            receipt==rejected["archive"] and receipt["pending"]==0 and receipt["files"] and
+            all(f["readback"] for f in receipt["files"]),"untraced seat conditioning trial")
+    rows.append(dict(id="custom",engine="ANSYS 18.0",operation="single COMBIN14 per seat",
+                     start_utc=stamp(root/"frame.inp"),end_utc=stamp(ticket),accepted=False,
+                     output_utc=stamp(root/"frame.out"),receipt_sha256=digest(ticket),
+                     archive_files=len(receipt["files"]),archive_bytes=sum(f["bytes"] for f in receipt["files"]),
+                     pending=receipt["pending"],path=str(root),warnings=rejected["warning_count"]))
     ordered(rows)
-    require([r["engine"] for r in rows]==["OCCT"]*(len(extra)+len(VEHICLES))+["ANSYS 18.0"]*6,"solver order")
+    require(sum(r["engine"]=="OCCT" for r in rows)==len(extra)+len(VEHICLES)+4
+            and sum(r["engine"]=="ANSYS 18.0" for r in rows)==7+len(earlier["studies"])+len(previous["studies"])
+            and len({r["path"] for r in rows})==len(rows),"solver order")
+    ends={r["id"]:r["end_utc"] for r in rows if r["engine"]=="OCCT"}
+    require(all(ends[r["id"]]<=r["start_utc"] for r in rows if r["engine"]=="ANSYS 18.0"
+                and r["operation"]!="single COMBIN14 per seat") and
+            ends["custom_web50x40"]<=next(r["start_utc"] for r in rows
+                                        if r["operation"]=="single COMBIN14 per seat"),"solve before STEP")
+    for key in VEHICLES:
+        item=read(DOCS/(key+"_tube_faces.json"))
+        path=Path(item["raw"])
+        require(item["run_id"]==RUN_ID and item["raw_sha256"]==digest(path) and
+                utc(item["start"])>=ends[key] and utc(item["start"])<=stamp(path)<=utc(item["end"]),
+                "untraced RHS interface readback")
+        rows.append(dict(id=key,engine="OCCT",operation="all RHS face pairs",
+                         start_utc=utc(item["start"]),end_utc=utc(item["end"]),
+                         evidence={path.name:item["raw_sha256"]},path=str(path.parent)))
+    ordered(rows)
     return rows
 
 
@@ -145,12 +228,26 @@ def trace():
                 for s in candidates:
                     s["delivered"]=(s is candidates[-1])
             rejected=[]
+            superseded={s["pid"] for s in sessions if s["operation"]=="views"
+                        and s.get("delivered") is False}
             for diagnostic in sorted((path.parent/"diagnostics").glob("rejected*views*.json")):
                 rec=read(diagnostic)
-                require(rec["accepted"] is False and not rec["engineering_release"],
+                directory=diagnostic.with_suffix("")
+                require(rec["accepted"] is False and not rec["engineering_release"]
+                        and rec["pid"] in superseded and rec["run_id"]==RUN_ID
+                        and Path(rec["folder"])==directory==directory.resolve(),
                         "ambiguous capture disposition")
+                old=read(directory/"captures.json")
+                names={Path(view["bmp"]).name for view in old.values()}
+                require(len(old)==len(names)==10 and all(n.endswith(".bmp") for n in names)
+                        and read(directory/"session_views.json")["session"]["pid"]==rec["pid"]
+                        and set(rec["source_snapshots"])==names|{"captures.json","session_views.json"}
+                        and all(digest(directory/n)==h for n,h in rec["source_snapshots"].items()),
+                        "missing pre-correction native views")
+                superseded.remove(rec["pid"])
                 rejected.append(dict(path=str(diagnostic),sha256=digest(diagnostic),
-                                     reason=rec["reason"],accepted=False))
+                                     pid=rec["pid"],reason=rec["reason"],accepted=False))
+            require(not superseded,"unaccounted native views")
             logs[key]["rejected_views"]=rejected
         rows.extend(sessions)
         required.difference_update((key,r["operation"]) for r in sessions if r["completed"])

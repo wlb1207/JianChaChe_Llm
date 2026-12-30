@@ -9,7 +9,7 @@ provides canonical SHA-256 sealing.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 import hashlib
 import json
 import math
@@ -25,7 +25,8 @@ BROADBAND_BAND_HZ: tuple[float, float] = (1.35, 3.30)
 DAMPING_RATIOS: tuple[float, float, float] = (0.01, 0.02, 0.03)
 NOMINAL_DAMPING_RATIO: float = 0.02
 
-RESPONSE_CHANNELS: tuple[str, ...] = (
+# The frozen Wave 1B comparators only have the five original targets.
+BASE_RESPONSE_CHANNELS: tuple[str, ...] = (
     "stress_mpa",
     "live_deflection_ratio",
     "broadband_z_acc",
@@ -33,8 +34,9 @@ RESPONSE_CHANNELS: tuple[str, ...] = (
     "lambda_cr",
 )
 
-# Channel direction: True means higher is safer (lower-bounded safety gate).
-LOWER_BOUNDED_CHANNELS: frozenset[str] = frozenset({"lambda_cr"})
+SUPPORT_CHANNELS = ("min_rail_kn", "min_seat_kn", "min_overturning_margin")
+RESPONSE_CHANNELS = BASE_RESPONSE_CHANNELS + SUPPORT_CHANNELS
+LOWER_BOUNDED_CHANNELS = frozenset(("lambda_cr", *SUPPORT_CHANNELS))
 
 VALID_EVOLUTION_BADGES: tuple[str, ...] = (
     "CALIBRATING",
@@ -60,6 +62,20 @@ def require(condition: bool, message: str) -> None:
 def is_finite_number(val: Any) -> bool:
     """Return True iff ``val`` is a real finite int/float (excluding bool)."""
     return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val))
+
+
+def overturning_margin(k_nom: float, k_105: float, k_park: float) -> float:
+    """Worst normalized reserve across rated, 105% proof and parked states."""
+    require(all(is_finite_number(k) for k in (k_nom, k_105, k_park)),
+            "all three overturning factors must be finite")
+    return min(k_nom / 1.50, k_105 / 1.50, k_park / 1.25)
+
+
+def channel_passes(channel: str, value: Any, limit: float) -> Any:
+    """Use exactly the same inequalities for observations and whole MC draws."""
+    if channel == "min_seat_kn":
+        return value > limit
+    return value >= limit if channel in LOWER_BOUNDED_CHANNELS else value <= limit
 
 
 def validate_sha256(value: str, label: str = "sha256") -> None:
@@ -146,6 +162,9 @@ class SafetyLimits:
     max_broadband_y_acc: float = 6.0
     min_lambda_cr: float = 2.2
     engineering_release: bool = False
+    min_rail_kn: float = 6.0
+    min_seat_kn: float = 0.0
+    min_overturning_margin: float = 1.0
 
     def __post_init__(self) -> None:
         require(self.engineering_release is False, "engineering_release must be False")
@@ -158,6 +177,9 @@ class SafetyLimits:
         ):
             val = getattr(self, field_name)
             require(is_finite_number(val) and float(val) > 0.0, f"{field_name} must be positive finite")
+        for name, floor in zip(SUPPORT_CHANNELS, (6.0, 0.0, 1.0), strict=True):
+            value = getattr(self, name)
+            require(is_finite_number(value) and value >= floor, f"{name} cannot be below {floor}")
 
     def as_channel_dict(self, stress_limit_override: float | None = None) -> dict[str, float]:
         """Return limits keyed by ``RESPONSE_CHANNELS``."""
@@ -169,6 +191,7 @@ class SafetyLimits:
             "broadband_z_acc": float(self.max_broadband_z_acc),
             "broadband_y_acc": float(self.max_broadband_y_acc),
             "lambda_cr": float(self.min_lambda_cr),
+            **{ch: float(getattr(self, ch)) for ch in SUPPORT_CHANNELS},
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -188,6 +211,9 @@ def gate_sigma(channel: str, mean: float, std: float, limit: float) -> float:
     required multiplier must not make an equally precise design more OOD.
     Use fractional uncertainty above the threshold and retain the limit below.
     """
+    # A zero kN seat limit is a sign test. Use a 1 kN reference near zero.
+    if channel == "min_seat_kn":
+        return float(std / max(1., abs(mean), limit))
     scale = max(limit, mean) if channel in LOWER_BOUNDED_CHANNELS else limit
     return float(std / scale)
 
@@ -221,6 +247,9 @@ class ModalStateObservation:
     engineering_release: bool = False
     side_participation_z: tuple[tuple[float, ...], ...] | None = None
     side_participation_y: tuple[tuple[float, ...], ...] | None = None
+    min_rail_kn: float | None = None
+    min_seat_kn: float | None = None
+    min_overturning_margin: float | None = None
 
     def __post_init__(self) -> None:
         require(self.engineering_release is False, "engineering_release must be False")
@@ -284,6 +313,9 @@ class ModalStateObservation:
 
         require(isinstance(self.solver_converged, bool), "solver_converged must be bool")
         require(isinstance(self.zero_clash_verified, bool), "zero_clash_verified must be bool")
+        for ch in SUPPORT_CHANNELS:
+            value = getattr(self, ch)
+            require(value is None or is_finite_number(value), f"{ch} must be finite or unobserved")
 
         if not self.physics_sha256:
             digest = canonical_sha256(
@@ -295,6 +327,9 @@ class ModalStateObservation:
                     "hz": self.hz,
                     "participation_z": self.participation_z,
                     "participation_y": self.participation_y,
+                    "side_participation_z": self.side_participation_z,
+                    "side_participation_y": self.side_participation_y,
+                    **{ch: getattr(self, ch) for ch in SUPPORT_CHANNELS},
                     "stress_mpa": self.stress_mpa,
                     "live_deflection_ratio": self.live_deflection_ratio,
                     "lambda_cr": self.lambda_cr,
@@ -314,15 +349,17 @@ class ModalStateObservation:
         return (self.hz, self.side_participation_z or self.participation_z,
                 self.side_participation_y or self.participation_y)
 
+    @property
+    def unobserved_channels(self) -> tuple[str, ...]:
+        return tuple(ch for ch in SUPPORT_CHANNELS if getattr(self, ch) is None)
+
+    @property
+    def channel_status(self) -> dict[str, str]:
+        return {ch: "UNOBSERVED" if getattr(self, ch) is None else "OBSERVED" for ch in RESPONSE_CHANNELS}
+
     def response_dict(self) -> dict[str, float]:
-        """Return the 5 governing response quantities keyed by ``RESPONSE_CHANNELS``."""
-        return {
-            "stress_mpa": float(self.stress_mpa),
-            "live_deflection_ratio": float(self.live_deflection_ratio),
-            "broadband_z_acc": float(self.broadband_z_acc),
-            "broadband_y_acc": float(self.broadband_y_acc),
-            "lambda_cr": float(self.lambda_cr),
-        }
+        """Return measured targets only. Missing reactions never acquire invented labels."""
+        return {ch: float(getattr(self, ch)) for ch in RESPONSE_CHANNELS if getattr(self, ch) is not None}
 
     def is_admissible_for_training(self) -> bool:
         """True iff solver converged and geometry passed zero-clash guard.
@@ -334,15 +371,11 @@ class ModalStateObservation:
         return bool(self.solver_converged and self.zero_clash_verified)
 
     def is_mechanically_safe(self, limits: SafetyLimits | None = None) -> bool:
-        """Return True iff all 5 structural & broadband dynamic gates pass."""
+        """Require complete evidence and all eight gates, including positive seat contact."""
         lim = DEFAULT_SAFETY_LIMITS if limits is None else limits
         ch_lim = lim.as_channel_dict(stress_limit_override=self.stress_limit_mpa)
-        return bool(
-            self.stress_mpa <= ch_lim["stress_mpa"]
-            and self.live_deflection_ratio <= ch_lim["live_deflection_ratio"]
-            and self.broadband_z_acc <= ch_lim["broadband_z_acc"]
-            and self.broadband_y_acc <= ch_lim["broadband_y_acc"]
-            and self.lambda_cr >= ch_lim["lambda_cr"]
+        return not self.unobserved_channels and all(
+            channel_passes(ch, getattr(self, ch), ch_lim[ch]) for ch in RESPONSE_CHANNELS
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -379,17 +412,19 @@ class SurrogatePrediction:
     def __post_init__(self) -> None:
         require(self.engineering_release is False, "engineering_release must be False")
         require(bool(self.model_name.strip()), "model_name must be non-empty")
-        expected = set(RESPONSE_CHANNELS)
+        expected = set(self.mean)
+        require(set(BASE_RESPONSE_CHANNELS) <= expected <= set(RESPONSE_CHANNELS),
+                "missing base or unknown prediction channel")
         for field_name in ("mean", "std", "q025", "q975", "channel_p_safe"):
             mp = getattr(self, field_name)
-            require(isinstance(mp, Mapping) and set(mp.keys()) == expected, f"{field_name} must cover {RESPONSE_CHANNELS}")
+            require(isinstance(mp, Mapping) and set(mp.keys()) == expected, f"{field_name} must match mean channels")
             for ch, val in mp.items():
                 require(is_finite_number(val), f"{field_name}[{ch}] must be finite")
                 if field_name == "std":
                     require(float(val) >= 0.0, f"std[{ch}] must be >= 0")
                 if field_name == "channel_p_safe":
                     require(0.0 <= float(val) <= 1.0, f"channel_p_safe[{ch}] must be in [0, 1]")
-        for ch in RESPONSE_CHANNELS:
+        for ch in expected:
             require(
                 float(self.q025[ch]) <= float(self.q975[ch]) + 1e-12,
                 f"q025[{ch}] must be <= q975[{ch}]",
@@ -410,6 +445,28 @@ class SurrogatePrediction:
             object.__setattr__(self, "payload_sha256", seal_payload(to_plain(self)))
         else:
             validate_sha256(self.payload_sha256, "payload_sha256")
+
+    @property
+    def unobserved_channels(self) -> tuple[str, ...]:
+        return tuple(ch for ch in SUPPORT_CHANNELS if ch not in self.mean)
+
+    @property
+    def channel_status(self) -> dict[str, str]:
+        return {ch: "PREDICTED" if ch in self.mean else "UNOBSERVED" for ch in RESPONSE_CHANNELS}
+
+    def with_unobserved(self, channels: tuple[str, ...]) -> SurrogatePrediction:
+        """Veto an incomplete historical query after prediction, using only the availability mask."""
+        if not channels:
+            return self
+        require(set(channels) <= set(SUPPORT_CHANNELS), "unknown support channel")
+        missing = set(channels) | set(self.unobserved_channels)
+        flags = tuple(f"UNOBSERVED:{ch}" for ch in SUPPORT_CHANNELS if ch in missing)
+        flags += tuple(flag for flag in self.ood_flags if not flag.startswith("UNOBSERVED:"))
+        if flags == self.ood_flags and not missing.intersection(self.mean) and self.p_safe == 0.:
+            return self
+        outputs = {name: {ch: v for ch, v in getattr(self, name).items() if ch not in missing}
+                   for name in ("mean", "std", "q025", "q975", "channel_p_safe")}
+        return replace(self, **outputs, ood_flags=flags, p_safe=0., p_unsafe=1., payload_sha256="")
 
     def to_dict(self) -> dict[str, Any]:
         return to_plain(self)
@@ -624,7 +681,8 @@ class LoboFoldMetrics:
             f"bridge leakage detected in LoboFoldMetrics: {self.held_out_bridge_id!r} in train_bridge_ids",
         )
         require(self.n_train > 0 and self.n_test > 0, "n_train and n_test must be > 0")
-        expected = set(RESPONSE_CHANNELS)
+        expected = set(self.channel_mae)
+        require(expected in (set(BASE_RESPONSE_CHANNELS), set(RESPONSE_CHANNELS)), "invalid LOBO channels")
         for name in ("channel_mae", "channel_rmse", "channel_r2", "channel_picp_95"):
             mp = getattr(self, name)
             require(isinstance(mp, Mapping) and set(mp.keys()) == expected, f"{name} must cover all response channels")

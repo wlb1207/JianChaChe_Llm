@@ -38,7 +38,17 @@ def recipes(req):
     yield dict(support, web_wall_mm=10, depth_mm=1900, section_set="deep_web")
 
 
-def _survey(env):
+def _survey(env, req=None):
+    # The access tuple describes a person. The survey describes the elevation
+    # of the walkway. Keep both independent, including on a sealed replay.
+    requested = getattr(req, "soffit_clearance_mm", None)
+    measured = env.get("soffit_clearance_mm", requested)
+    if measured is None:
+        measured = -dsl.h.FLOOR
+    if (type(measured) not in (int, float) or not np.isfinite(measured)
+            or measured < env["access"][1]
+            or requested is not None and abs(requested - measured) > 1.e-6):
+        raise ValueError("invalid or conflicting soffit_clearance_mm for the standing envelope")
     placement = env["vehicle_placement_region"]
     seats = tuple(map(float, env["rail_seats_mm"]))
     x0 = (seats[0] + seats[-1]) / 2
@@ -72,7 +82,7 @@ def _survey(env):
     section = parse_section({
         "source_kind": "vector", "kind": "custom", "unit": "mm", "soffit_y": 0.0,
         "rail_mid_x": 0.0, "rail_gauge_mm": seats[-1] - seats[0],
-        "walkway_to_soffit_mm": float(env["access"][1]),
+        "walkway_to_soffit_mm": float(measured),
         "contours": [{"id": "survey", "vertices": profile, "zones": zones}],
         "obstacles": [{"id": f"obstacle_{i}", "vertices": o} for i, o in enumerate(obstacles)]})
     if not section.contours or not section.bottom_segments_mm:
@@ -128,8 +138,20 @@ def _k_toe_gussets(spec, layout, parts):
     return shop.parts
 
 
+def _load_bindings(floor):
+    """Use the same live-load application plane in nominal, proof and UQ cases."""
+    bind = dsl.h.bind
+    constants = SimpleNamespace(**dict(vars(dsl.h), FLOOR=floor))
+    loads = SimpleNamespace(load_book=bind(mechanics.le.load_book, h=constants))
+    boundary = SimpleNamespace(model=bind(mechanics.db.model, load_book=loads.load_book))
+    proof = bind(mechanics.add_proof_cases, le=loads)
+    system = bind(mechanics.system, db=boundary, add_proof_cases=proof)
+    return system, bind(mechanics.perturbed, le=loads, add_proof_cases=proof)
+
+
 def _prepare(spec, section, *, elbow_pitch_mm=None):
     h = dsl.h
+    floor_y = -section.walkway_to_soffit_mm
 
     # Use the measured rail grid for partitioning as well as for the final supports.
     def grid(start, end, count):
@@ -138,7 +160,7 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
             raise ValueError("inconsistent support gauge")
         return np.array(positions)
 
-    def elbow_bay(layout, side, access, floor, datum=h.FLOOR):
+    def elbow_bay(layout, side, access, floor, datum=floor_y):
         # Select a different permitted flight within the *original* bounds.
         # The fixed flange, tower, supported approach, body sweep and level
         # checks still run in the stock R1 constructor for both sides.
@@ -146,11 +168,11 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
             raise ValueError("elbow bay pitch outside locked access limits")
         return h.ae.stair_to_flange(layout, side, replace(access, pitch_max=elbow_pitch_mm), floor, datum)
 
-    layout_bindings = {"np": SimpleNamespace(linspace=grid, diff=np.diff)}
+    layout_bindings = {"np": SimpleNamespace(linspace=grid, diff=np.diff), "FLOOR": floor_y}
     if elbow_pitch_mm is not None:
         layout_bindings["stair_to_flange"] = elbow_bay
     local_layout = h.bind(h.layout, **layout_bindings)
-    headroom = SimpleNamespace(layout=local_layout, FLOOR=h.FLOOR,
+    headroom = SimpleNamespace(layout=local_layout, FLOOR=floor_y,
                                ae=SimpleNamespace(inferred_section=lambda _: section, underside=h.ae.underside))
     surveyed_layout = h.bind(dsl.layout, h=headroom)
 
@@ -159,7 +181,9 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
         # identity and avoid adding their solid extrusions a second time.
         return surveyed_layout(replace(graph, bridge=replace(graph.bridge, obstacles=())), fields)
 
-    fabricate_stock = h.bind(dsl.fabricate, layout=layout)
+    shop_bindings = SimpleNamespace(**vars(h))
+    shop_bindings.generate = h.bind(h.generate, tray=h.bind(h.tray, FLOOR=floor_y))
+    fabricate_stock = h.bind(dsl.fabricate, layout=layout, h=shop_bindings)
 
     def fabricate(graph):
         measured, shop = fabricate_stock(graph)
@@ -171,7 +195,8 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
             shop["toe_gussets"] = [p["id"] for p in plates]
         return measured, shop
 
-    prepare = h.bind(mechanics.prepare, dsl=SimpleNamespace(fabricate=fabricate))
+    system, _ = _load_bindings(floor_y)
+    prepare = h.bind(mechanics.prepare, dsl=SimpleNamespace(fabricate=fabricate), system=system)
     data = prepare(spec)
     if len(data[0]["contours"]) != 1 + len(spec.bridge.obstacles):
         raise ValueError("incomplete obstacle handoff")
@@ -181,11 +206,12 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
 def compile_scheme(facade, req, env, recipe):
     from .rewrites import grammar_actions
     actions = grammar_actions(recipe)
-    section, profile, obstacles, seats, lo, hi, origin = _survey(env)
+    section, profile, obstacles, seats, lo, hi, origin = _survey(env, req)
     # Keep caller names out of internal IDs, path components and historical family lookup.
     name = "L4_" + env["envelope_sha256"][:16]
     envelope = custom_envelope.build_envelope(name, req.span_m, req.rail_count, polyline=profile,
-                                               access=tuple(env["access"]), interface_lock=True)
+                                               access=(env["access"][0], section.walkway_to_soffit_mm,
+                                                       env["access"][2]), interface_lock=True)
     envelope = replace(envelope, rail_seats_mm=seats, obstacles=obstacles)
     bridge = dsl.Bridge(req.span_m * 1000.0, hi - lo, max(y for _, y in profile), (lo + hi) / 2,
                         (0, 0), req.slope_pct, req.wind_pa, req.park_pa, req.wheel_limit_kn, 0, obstacles)

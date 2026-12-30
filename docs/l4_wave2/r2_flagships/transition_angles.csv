@@ -1,0 +1,219 @@
+vehicle,joint_component,beam_i,beam_j,node_i,node_j,part_i,part_j,connection,kind_i,kind_j,zone_i,zone_j,dot,theta_deg,weld_access_angle_deg,engineering_release
+M1_L3_FISHBELLY_35_4M,1015,34,140,36,1015,P00001,P00206,bolted chord flanges,outer chord,mid chord,outer_truss,mid_truss,-0.9258497360874858,157.7968387132796,22.203161286720388,False
+M1_L3_FISHBELLY_35_4M,1017,69,145,72,1017,P00002,P00207,bolted chord flanges,outer chord,mid chord,outer_truss,mid_truss,-0.8822524180679933,151.9152764706235,28.084723529376504,False
+M1_L3_FISHBELLY_35_4M,1016,104,150,108,1016,P00070,P00215,bolted chord flanges,outer chord,mid chord,outer_truss,mid_truss,-0.9258497360874858,157.7968387132796,22.203161286720388,False
+M1_L3_FISHBELLY_35_4M,1018,139,155,144,1018,P00071,P00216,bolted chord flanges,outer chord,mid chord,outer_truss,mid_truss,-0.8822524180679933,151.9152764706235,28.084723529376504,False
+M1_L3_FISHBELLY_35_4M,1019,144,160,149,1019,P00206,P00231,bolted chord flanges,mid chord,root chord,mid_truss,root_truss,-0.9932296706438078,173.3290473281072,6.670952671892792,False
+M1_L3_FISHBELLY_35_4M,1021,149,183,154,1021,P00207,P00232,bolted chord flanges,mid chord,root chord,mid_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1020,154,208,159,1020,P00215,P00255,bolted chord flanges,mid chord,root chord,mid_truss,root_truss,-0.9932296706438078,173.3290473281072,6.670952671892792,False
+M1_L3_FISHBELLY_35_4M,1022,159,231,164,1022,P00216,P00256,bolted chord flanges,mid chord,root chord,mid_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1023,182,256,187,1023,P00231,P00322,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,192,757,1234,192,192,P00234,P02437,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1025,207,279,212,1025,P00232,P00323,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1024,230,304,235,1024,P00255,P00346,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,240,787,1237,240,240,P00258,P02444,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1026,255,327,260,1026,P00256,P00347,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1027,278,352,283,1027,P00322,P00413,bolted chord flanges,root chord,mid chord,root_truss,mid_truss,-0.9932296706438078,173.3290473281072,6.670952671892792,False
+M1_L3_FISHBELLY_35_4M,300,877,1240,300,300,P00329,P02451,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1029,303,357,308,1029,P00323,P00414,bolted chord flanges,root chord,mid chord,root_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1028,326,362,331,1028,P00346,P00422,bolted chord flanges,root chord,mid chord,root_truss,mid_truss,-0.9932296706438078,173.3290473281072,6.670952671892792,False
+M1_L3_FISHBELLY_35_4M,348,907,1243,348,348,P00353,P02458,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1030,351,367,356,1030,P00347,P00423,bolted chord flanges,root chord,mid chord,root_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,1031,356,372,361,1031,P00413,P00438,bolted chord flanges,mid chord,outer chord,mid_truss,outer_truss,-0.9258497360874858,157.7968387132796,22.203161286720388,False
+M1_L3_FISHBELLY_35_4M,1033,361,407,366,1033,P00414,P00439,bolted chord flanges,mid chord,outer chord,mid_truss,outer_truss,-0.8822524180679933,151.9152764706235,28.084723529376504,False
+M1_L3_FISHBELLY_35_4M,1032,366,442,371,1032,P00422,P00507,bolted chord flanges,mid chord,outer chord,mid_truss,outer_truss,-0.9258497360874858,157.7968387132796,22.203161286720388,False
+M1_L3_FISHBELLY_35_4M,1034,371,477,376,1034,P00423,P00508,bolted chord flanges,mid chord,outer chord,mid_truss,outer_truss,-0.8822524180679933,151.9152764706235,28.084723529376504,False
+M1_L3_FISHBELLY_35_4M,529,538,539,529,529,P00017,P00019,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,530,542,543,530,530,P00022,P00024,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,531,546,547,531,531,P00027,P00029,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,532,550,551,532,532,P00032,P00034,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,533,554,555,533,533,P00037,P00039,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,534,558,559,534,534,P00042,P00044,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,535,562,563,535,535,P00047,P00049,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,536,566,567,536,536,P00052,P00054,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,537,570,571,537,537,P00057,P00059,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,538,574,575,538,538,P00062,P00064,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,539,578,579,539,539,P00067,P00069,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,552,606,607,552,552,P00086,P00088,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,553,610,611,553,553,P00091,P00093,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,554,614,615,554,554,P00096,P00098,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,555,618,619,555,555,P00101,P00103,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,556,622,623,556,556,P00106,P00108,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,557,626,627,557,557,P00111,P00113,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,558,630,631,558,558,P00116,P00118,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,559,634,635,559,559,P00121,P00123,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,560,638,639,560,560,P00126,P00128,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,561,642,643,561,561,P00131,P00133,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,562,646,647,562,562,P00136,P00138,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,587,686,687,587,587,P00153,P00155,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,588,690,691,588,588,P00158,P00160,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,589,694,695,589,589,P00163,P00165,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,590,698,699,590,590,P00168,P00170,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,591,702,703,591,591,P00173,P00175,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,592,706,707,592,592,P00178,P00180,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,593,710,711,593,593,P00183,P00185,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,594,714,715,594,594,P00188,P00190,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,595,718,719,595,595,P00193,P00195,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,596,722,723,596,596,P00198,P00200,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,597,726,727,597,597,P00203,P00205,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,600,734,735,600,600,P00212,P00214,crossing plate,gravity diagonal,gravity diagonal,mid_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,603,742,743,603,603,P00221,P00223,crossing plate,gravity diagonal,gravity diagonal,mid_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,608,752,753,608,608,P00228,P00230,crossing plate,bottom X,bottom X,mid_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,641,840,841,641,641,P00289,P00291,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,642,844,845,642,642,P00294,P00296,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,643,848,849,643,643,P00299,P00301,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,644,852,853,644,644,P00304,P00306,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,645,856,857,645,645,P00309,P00311,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,646,860,861,646,646,P00314,P00316,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,647,864,865,647,647,P00319,P00321,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,680,952,953,680,680,P00380,P00382,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,681,956,957,681,681,P00385,P00387,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,682,960,961,682,682,P00390,P00392,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,683,964,965,683,683,P00395,P00397,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,684,968,969,684,684,P00400,P00402,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,685,972,973,685,685,P00405,P00407,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,686,976,977,686,686,P00410,P00412,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,689,984,985,689,689,P00419,P00421,crossing plate,gravity diagonal,gravity diagonal,mid_truss,mid_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,692,992,993,692,692,P00428,P00430,crossing plate,gravity diagonal,gravity diagonal,mid_truss,mid_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,697,1002,1003,697,697,P00435,P00437,crossing plate,bottom X,bottom X,mid_truss,mid_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,710,1030,1031,710,710,P00454,P00456,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,711,1034,1035,711,711,P00459,P00461,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,712,1038,1039,712,712,P00464,P00466,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,713,1042,1043,713,713,P00469,P00471,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,714,1046,1047,714,714,P00474,P00476,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,715,1050,1051,715,715,P00479,P00481,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,716,1054,1055,716,716,P00484,P00486,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,717,1058,1059,717,717,P00489,P00491,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,718,1062,1063,718,718,P00494,P00496,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,719,1066,1067,719,719,P00499,P00501,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,720,1070,1071,720,720,P00504,P00506,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,733,1098,1099,733,733,P00523,P00525,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,734,1102,1103,734,734,P00528,P00530,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,735,1106,1107,735,735,P00533,P00535,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,736,1110,1111,736,736,P00538,P00540,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,737,1114,1115,737,737,P00543,P00545,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,738,1118,1119,738,738,P00548,P00550,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,739,1122,1123,739,739,P00553,P00555,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,740,1126,1127,740,740,P00558,P00560,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+M1_L3_FISHBELLY_35_4M,741,1130,1131,741,741,P00563,P00565,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,742,1134,1135,742,742,P00568,P00570,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,743,1138,1139,743,743,P00573,P00575,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,768,1178,1179,768,768,P00590,P00592,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,769,1182,1183,769,769,P00595,P00597,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,770,1186,1187,770,770,P00600,P00602,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,771,1190,1191,771,771,P00605,P00607,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,772,1194,1195,772,772,P00610,P00612,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,773,1198,1199,773,773,P00615,P00617,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,774,1202,1203,774,774,P00620,P00622,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,775,1206,1207,775,775,P00625,P00627,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,776,1210,1211,776,776,P00630,P00632,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+M1_L3_FISHBELLY_35_4M,777,1214,1215,777,777,P00635,P00637,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,778,1218,1219,778,778,P00640,P00642,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,805,1296,1297,805,805,P02467,P02470,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,843,1332,1333,843,843,P02486,P02489,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,901,1407,1408,901,901,P02772,P02775,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+M1_L3_FISHBELLY_35_4M,949,1452,1453,949,949,P02794,P02797,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,817,99,128,104,817,P00134,P00177,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,106,533,987,106,106,P00136,P01953,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,819,109,157,114,819,P00135,P00178,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,818,117,190,122,818,P00149,P00234,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,124,547,990,124,124,P00151,P01960,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,820,127,219,132,820,P00150,P00235,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,821,156,252,161,821,P00177,P00346,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,169,582,993,169,169,P00181,P01967,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,183,590,999,183,183,P00185,P01981,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,823,189,263,194,823,P00178,P00347,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,822,218,276,223,822,P00234,P00367,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,231,638,996,231,231,P00238,P01974,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,245,646,1002,245,245,P00242,P01988,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,824,251,287,256,824,P00235,P00368,bolted chord flanges,root chord,root chord,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,272,758,1005,272,272,P00349,P01995,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,296,778,1008,296,296,P00370,P02002,separate faces,vertical web,portal leg,root_truss,portal,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,405,410,411,405,405,P00013,P00015,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,406,414,415,406,406,P00018,P00020,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,407,418,419,407,407,P00023,P00025,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,408,422,423,408,408,P00028,P00030,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,409,426,427,409,409,P00033,P00035,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,410,430,431,410,410,P00038,P00040,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,411,434,435,411,411,P00043,P00045,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,420,454,455,420,420,P00058,P00060,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,421,458,459,421,421,P00063,P00065,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,422,462,463,422,422,P00068,P00070,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,423,466,467,423,423,P00073,P00075,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,424,470,471,424,424,P00078,P00080,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,425,474,475,425,425,P00083,P00085,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,426,478,479,426,426,P00088,P00090,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,443,506,507,443,443,P00101,P00103,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,444,510,511,444,444,P00106,P00108,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,445,514,515,445,445,P00111,P00113,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,446,518,519,446,446,P00116,P00118,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,447,522,523,447,447,P00121,P00123,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,448,526,527,448,448,P00126,P00128,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,449,530,531,449,449,P00131,P00133,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,453,540,541,453,453,P00141,P00143,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,454,544,545,454,454,P00146,P00148,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,458,554,555,458,458,P00156,P00158,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,459,558,559,459,459,P00161,P00163,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,466,571,572,466,466,P00169,P00171,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,467,575,576,467,467,P00174,P00176,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,478,599,600,478,478,P00191,P00193,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,479,603,604,479,479,P00196,P00198,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,480,607,608,480,480,P00201,P00203,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,481,611,612,481,481,P00206,P00208,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,482,615,616,482,482,P00211,P00213,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,483,619,620,483,483,P00216,P00218,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,484,623,624,484,484,P00221,P00223,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,485,627,628,485,485,P00226,P00228,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,486,631,632,486,486,P00231,P00233,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,497,655,656,497,497,P00248,P00250,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,498,659,660,498,498,P00253,P00255,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,499,663,664,499,499,P00258,P00260,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,500,667,668,500,500,P00263,P00265,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,501,671,672,501,501,P00268,P00270,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,502,675,676,502,502,P00273,P00275,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,503,679,680,503,503,P00278,P00280,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,504,683,684,504,504,P00283,P00285,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,505,687,688,505,505,P00288,P00290,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,526,721,722,526,526,P00303,P00305,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,527,725,726,527,527,P00308,P00310,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,528,729,730,528,528,P00313,P00315,crossing plate,bottom X,bottom X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,529,733,734,529,529,P00318,P00320,crossing plate,sway X,sway X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,530,737,738,530,530,P00323,P00325,crossing plate,bottom X,bottom X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,531,741,742,531,531,P00328,P00330,crossing plate,sway X,sway X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,532,745,746,532,532,P00333,P00335,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,533,749,750,533,533,P00338,P00340,crossing plate,sway X,sway X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,534,753,754,534,534,P00343,P00345,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,539,765,766,539,539,P00354,P00356,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,540,769,770,540,540,P00359,P00361,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,541,773,774,541,541,P00364,P00366,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,546,785,786,546,546,P00375,P00377,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,547,789,790,547,547,P00380,P00382,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,548,793,794,548,548,P00385,P00387,crossing plate,gravity diagonal,gravity diagonal,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,557,809,810,557,557,P00394,P00396,crossing plate,bottom X,bottom X,root_truss,root_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,558,813,814,558,558,P00399,P00401,crossing plate,sway X,sway X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,559,817,818,559,559,P00404,P00406,crossing plate,bottom X,bottom X,root_truss,root_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,568,837,838,568,568,P00419,P00421,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,569,841,842,569,569,P00424,P00426,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,570,845,846,570,570,P00429,P00431,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,571,849,850,571,571,P00434,P00436,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+C02_DEEP_TWIN_OBS_38M,572,853,854,572,572,P00439,P00441,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,573,857,858,573,573,P00444,P00446,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,574,861,862,574,574,P00449,P00451,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,583,881,882,583,583,P00464,P00466,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,584,885,886,584,584,P00469,P00471,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,585,889,890,585,585,P00474,P00476,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,586,893,894,586,586,P00479,P00481,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+C02_DEEP_TWIN_OBS_38M,587,897,898,587,587,P00484,P00486,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,588,901,902,588,588,P00489,P00491,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-0.9999999999999999,179.99999914622634,8.537736562175269e-07,False
+C02_DEEP_TWIN_OBS_38M,589,905,906,589,589,P00494,P00496,crossing plate,gravity diagonal,gravity diagonal,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,606,933,934,606,606,P00507,P00509,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,607,937,938,607,607,P00512,P00514,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,608,941,942,608,608,P00517,P00519,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-0.9999999999999998,179.99999879258172,1.2074182791366184e-06,False
+C02_DEEP_TWIN_OBS_38M,609,945,946,609,609,P00522,P00524,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,610,949,950,610,610,P00527,P00529,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,611,953,954,611,611,P00532,P00534,crossing plate,sway X,sway X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,612,957,958,612,612,P00537,P00539,crossing plate,bottom X,bottom X,outer_truss,outer_truss,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,663,1050,1051,663,663,P02011,P02014,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,691,1077,1078,691,691,P02027,P02030,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,739,1142,1143,739,739,P02301,P02304,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False
+C02_DEEP_TWIN_OBS_38M,767,1169,1170,767,767,P02317,P02320,separate faces,sill end shoe,tower post,end_tower,end_tower,-1.0,180.0,0.0,False

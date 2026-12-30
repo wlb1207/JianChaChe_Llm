@@ -1,13 +1,37 @@
 using System.Windows;
 using System.Windows.Controls;
+using LlmWpfPrototype.Services.Design;
+using LlmWpfPrototype.ViewModels;
 
 namespace LlmWpfPrototype.Views;
 
 public partial class L4Workbench : System.Windows.Controls.UserControl
 {
-    public L4Workbench() => InitializeComponent();
+    public L4Workbench()
+    {
+        InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            M4FacadeBridgeService.NativeBusyChanged += RefreshLiveCommands;
+            RefreshLiveCommands();
+        };
+        Unloaded += (_, _) => M4FacadeBridgeService.NativeBusyChanged -= RefreshLiveCommands;
+    }
+
+    private void RefreshLiveCommands() =>
+        Dispatcher.InvokeAsync(() => (DataContext as L4WorkbenchViewModel)?.NotifyLiveCommands());
 
     private int _layout;
+
+    private void ClauseWarning_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (args.NewValue is true)
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (ClauseWarning.IsVisible) ClauseWarning.BringIntoView(new Rect(0, 0, ClauseWarning.ActualWidth,
+                    Math.Min(ClauseWarning.ActualHeight, Scroller.ViewportHeight)));
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
 
     private void TraceScroller_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {

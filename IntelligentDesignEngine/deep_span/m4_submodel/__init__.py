@@ -1,4 +1,4 @@
-"""M4 Level-3 innovative joint SHELL181 submodel compiler & Goodman fatigue screening engine.
+"""R2 shell submodels, as-welded IIW hot-spot ranges and Palmgren-Miner screening.
 
 Hard invariants:
 - ``engineering_release`` is permanently ``False`` across all schemas and reports.
@@ -12,11 +12,18 @@ from __future__ import annotations
 
 from .goodman_fatigue import (
     REFERENCE_SCREENING_MATERIALS,
+    assess_cycle,
     evaluate_goodman_safety,
     extrapolate_iiw_hotspot,
     parse_results_summary,
     parse_results_summary_and_assess,
     screen_singularity,
+)
+from .global_frames import FLAGSHIPS, extract_flagship_joints, prepare_flagship
+from .joints import DEFAULT_PRELOAD_N
+from .weld_fatigue import (
+    MinerTerm, WeldCycle, WeldFATCurve, WeldFatigueAssessment, assess_path_spectrum,
+    evaluate_weld_fatigue,
 )
 from .schema import (
     DEFAULT_ANSYS_RUNS_DIR,
@@ -54,6 +61,18 @@ from .shell181_compiler import (
 )
 
 __all__ = [
+    "FLAGSHIPS",
+    "DEFAULT_PRELOAD_N",
+    "compile_flagships",
+    "MinerTerm",
+    "WeldCycle",
+    "WeldFATCurve",
+    "WeldFatigueAssessment",
+    "assess_cycle",
+    "assess_path_spectrum",
+    "evaluate_weld_fatigue",
+    "extract_flagship_joints",
+    "prepare_flagship",
     "DEFAULT_ANSYS_RUNS_DIR",
     "DEFAULT_ANSYS_TMP_DIR",
     "DEFAULT_ANSYS_WORKSPACE",
@@ -91,3 +110,12 @@ __all__ = [
     "require_non_c_drive_path",
     "screen_singularity",
 ]
+
+
+def compile_flagships(vehicle="both", *, spectrum=None, fat_class_mpa=90.,
+                      bolt_preload_n=DEFAULT_PRELOAD_N):
+    """Compile verified R2 configurations in memory. Native runs require explicit CLI opt-in."""
+    from .run_m4_submodel_verify import compile_flagships as compile_jobs
+
+    return compile_jobs(vehicle, spectrum=spectrum, fat_class_mpa=fat_class_mpa,
+                        bolt_preload_n=bolt_preload_n)

@@ -3,8 +3,7 @@
 Provides a pure-Python, desktop-ready JSON contract and offline facade layer
 bridging frozen ``m1_physics``, ``m1_governance``, ``m2_vision``,
 ``m3_nlp_nego`` (``t1_alignment``), and ``m4_cad_sw`` modules for downstream
-``LlmWpfPrototype`` (C# WPF) integration, with lazy L4 physics imports for universal design and no live
-ANSYS/OCCT/SolidWorks/LLM processes.
+``LlmWpfPrototype`` (C# WPF) integration. Native handoffs require explicit command-specific consent.
 
 Hard invariants:
 - ``engineering_release`` is permanently ``False`` across all DTOs and receipts.

@@ -1,123 +1,137 @@
 {
-  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_52da5ab9b3c9\\C02_DEEP_TWIN_OBS_38M.step",
-  "physics_sha256": "688e12469245e614fd8544d3bf978028f82cba1649ef2fb23fe0e3204479818d",
+  "step": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_77a6427fa8ca\\C02_DEEP_TWIN_OBS_38M.step",
+  "physics_sha256": "c2a5c82554202586d1935910d5dfbb4dac12a296380d8a7497b20df5eb8de71f",
   "occt": {
-    "barrier_mm": 1295.0,
+    "barrier_mm": null,
     "bridge_mm3": 0.0,
-    "clearance_mm": 260.0,
-    "common_tests": 870,
-    "cut_sha256": "6e16f94e83a49b43cdd2ac80997fa5f90940df986f43c4740a15712bf5be0849",
+    "clearance_mm": 255.0,
+    "common_tests": 872,
+    "cut_sha256": "265b6288a37d805d22ba7309a3746e26ae795db1c8118ab7c0309b0052831797",
     "engineering_release": false,
     "external": [],
     "groups": [
       {
-        "color": "#C2CDD8",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "01_Main_Chords",
         "solids": 20,
         "xcaf_bodies": 20,
-        "xcaf_color": "#C2CDD8",
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "02_Webs_and_Lower_Bracing",
-        "solids": 291,
-        "xcaf_bodies": 291,
-        "xcaf_color": "#C2CDD8",
+        "solids": 351,
+        "xcaf_bodies": 351,
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#5B6770",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "03_Portal_and_Bogies",
         "solids": 324,
         "xcaf_bodies": 324,
-        "xcaf_color": "#5B6770",
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#D4DCE2",
         "engineering_release": false,
         "name": "04_Walkway_Deck_and_Ribs",
-        "solids": 132,
-        "xcaf_bodies": 132,
-        "xcaf_color": "#C2CDD8",
+        "solids": 137,
+        "xcaf_bodies": 137,
+        "xcaf_color": "#D4DCE2",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "05_Stair_Treads_P17",
-        "solids": 309,
-        "xcaf_bodies": 309,
-        "xcaf_color": "#C2CDD8",
+        "solids": 329,
+        "xcaf_bodies": 329,
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#A1A9B0",
         "engineering_release": false,
         "name": "06_Guardrails_and_Kickplates",
-        "solids": 188,
-        "xcaf_bodies": 188,
-        "xcaf_color": "#C2CDD8",
+        "solids": 198,
+        "xcaf_bodies": 198,
+        "xcaf_color": "#A1A9B0",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "07_End_Towers_and_Ladders",
-        "solids": 572,
-        "xcaf_bodies": 572,
-        "xcaf_color": "#C2CDD8",
+        "solids": 580,
+        "xcaf_bodies": 580,
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#5B6770",
+        "color": "#707B86",
         "engineering_release": false,
         "name": "08_Splice_Flanges_and_Bolts",
         "solids": 432,
         "xcaf_bodies": 432,
-        "xcaf_color": "#5B6770",
+        "xcaf_color": "#707B86",
         "xcaf_visible": true
       },
       {
-        "color": "#C2CDD8",
+        "color": "#929BA4",
         "engineering_release": false,
         "name": "09_Joint_Gussets_and_Stays",
-        "solids": 162,
-        "xcaf_bodies": 162,
-        "xcaf_color": "#C2CDD8",
+        "solids": 192,
+        "xcaf_bodies": 192,
+        "xcaf_color": "#929BA4",
         "xcaf_visible": true
       },
       {
-        "color": "#5B6770",
+        "color": "#173955",
         "engineering_release": false,
         "name": "10_Rail_Track_Ref",
         "solids": 24,
         "xcaf_bodies": 24,
-        "xcaf_color": "#5B6770",
+        "xcaf_color": "#173955",
         "xcaf_visible": true
       },
       {
-        "color": "#E8EBEE",
+        "color": "#C4C6C8",
         "engineering_release": false,
         "name": "11_Bridge_Ref",
-        "solids": 3,
-        "xcaf_bodies": 3,
-        "xcaf_color": "#E8EBEE",
+        "solids": 11,
+        "xcaf_bodies": 11,
+        "xcaf_color": "#C4C6C8",
         "xcaf_visible": true
       }
     ],
-    "including_bogie_mm": 57.0,
+    "including_bogie_mm": 70.0,
     "internal": [],
     "internal_mm3": 0.0,
-    "parts_sha256": "52da5ab9b3c9f219b411d4ef100e1845228ab01854ed1ed9aeda03c568511fed",
+    "parts_sha256": "77a6427fa8ca3d3c63f626b238de25ec32288c9a357984771c98a8c714530e3c",
     "reference_pairs": [],
     "reference_reference_mm3": 0.0,
-    "solids": 2457,
-    "step_sha256": "0e0e03b9d0f0a5a4f2cd24b3376dfea268399146324350feccefaa5ab8858e21",
+    "service_clearances": [
+      {
+        "distance_mm": 721.7425415884094,
+        "duct": "P02589",
+        "kind": "outer chord",
+        "part": "P00002"
+      },
+      {
+        "distance_mm": 785.7272570665815,
+        "duct": "P02594",
+        "kind": "outer chord",
+        "part": "P00408"
+      }
+    ],
+    "solids": 2598,
+    "step_sha256": "b0ddabb2ea8e423680d715b1371e1a4504bc3b29a63b574320cc71808668318f",
     "xcaf": {
       "engineering_release": false,
       "free_roots": 1,
@@ -127,7 +141,7 @@
     }
   },
   "sizes": [
-    2430
+    2563
   ],
   "isolated": [],
   "route_hits": [],

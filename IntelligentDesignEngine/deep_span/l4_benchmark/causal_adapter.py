@@ -55,7 +55,7 @@ _ZONE_MAP = {
     "tower": "portal_legs", "end_tower": "portal_legs", "rail_equalizer": "portal_legs",
     "portal_stay": "portal_stays", "splice_joint": "splice_joints",
     "root": "root_chord", "mid": "mid_outer_chord", "outer": "mid_outer_chord",
-    "deck": "deck_walkway", "splice": "splice_joints", "web_bracing": "web_diagonals",
+    "deck": "deck_walkway", "splice": "splice_joints", "end_plates": "splice_joints", "web_bracing": "web_diagonals",
     "other": "deck_walkway",  # residual walkways and landing fittings in the M1 inventory
 }
 

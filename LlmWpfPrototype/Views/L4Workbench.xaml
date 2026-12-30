@@ -103,16 +103,42 @@
                     <Border CornerRadius="5" Background="#FFF4D9" Padding="10,5">
                         <TextBlock Text="研究级辅助设计　engineering_release: false" Foreground="#895316" FontWeight="SemiBold" FontSize="12"/>
                     </Border>
+                    <CheckBox x:Name="BlindToggle" Margin="14,5,0,5" VerticalContentAlignment="Center"
+                              IsChecked="{Binding BlindIsolation, Mode=TwoWay}" IsEnabled="{Binding Idle}"
+                              Content="科研盲测" ToolTip="隔离历史记录并冻结跨会话写入。切换后需要重新计算。"/>
+                    <Border x:Name="BlindBadge" CornerRadius="5" Background="#E3F2FC" Padding="9,5" Margin="9,0,0,0"
+                            Visibility="{Binding BlindIsolation, Converter={StaticResource VisibleWhen}}">
+                        <TextBlock Text="盲测零泄露隔离模式" Foreground="#135E91" FontWeight="SemiBold" FontSize="12"/>
+                    </Border>
                 </WrapPanel>
             </DockPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#DBE5EE" BorderThickness="0,1,0,0" Padding="22,11">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Command="{Binding CancelCommand}" Content="取消计算"
+                <Button x:Name="CancelOperation" DockPanel.Dock="Right" Command="{Binding CancelCommand}" Content="{Binding CancelLabel}"
                         Visibility="{Binding Busy, Converter={StaticResource VisibleWhen}}" Margin="10,0,0,0"/>
                 <ProgressBar DockPanel.Dock="Left" IsIndeterminate="{Binding Busy}" Width="76" Height="5" Margin="0,0,12,0"
                              Visibility="{Binding Busy, Converter={StaticResource VisibleWhen}}"/>
-                <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" TextTrimming="CharacterEllipsis" MaxHeight="60" LineHeight="20"/>
+                <ScrollViewer MaxHeight="82" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock x:Name="StatusLine" Text="{Binding Status}" ToolTip="{Binding Status}" LineHeight="20"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Border x:Name="LiveConfirmationPanel" DockPanel.Dock="Top" Padding="20,12" Background="#FFF5DC"
+                BorderBrush="#EEC06A" BorderThickness="0,0,0,1"
+                Visibility="{Binding HasLiveConfirmation, Converter={StaticResource VisibleWhen}}">
+            <DockPanel MaxWidth="1660">
+                <StackPanel DockPanel.Dock="Right" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <Button x:Name="ConfirmLive" Content="{Binding LiveConfirmLabel}" Style="{StaticResource Primary}"
+                            Command="{Binding ConfirmLiveCommand}" MinWidth="102"/>
+                    <Button x:Name="DismissLive" Content="暂不启动" Command="{Binding DismissLiveCommand}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LiveTitle}" Foreground="#754009" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding LiveDetail}" Margin="0,4,0,3" Foreground="#704512" LineHeight="20"/>
+                    <TextBlock Text="单任务串行 · 锁定本机 E 盘工作目录 · engineering_release: false" Foreground="#754009" FontWeight="SemiBold"/>
+                    <TextBlock Text="可取消接收结果。已启动的任务需安全退出后才能开始下一项。" Foreground="#76501F" FontSize="12" Margin="0,3,0,0"/>
+                </StackPanel>
             </DockPanel>
         </Border>
         <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
@@ -137,6 +163,11 @@
                             <ComboBox ItemsSource="{Binding SectionTypes}" SelectedItem="{Binding Section}" AutomationProperties.Name="断面来源"/>
                             <TextBlock Text="支持 PDF、DXF、CSV、JSON" Style="{StaticResource Label}"
                                        Visibility="{Binding IsStandardEntry, Converter={StaticResource VisibleWhen}}"/>
+                            <TextBlock Text="快速加载示例断面 · 矢量 PDF" Style="{StaticResource Label}" Margin="0,7,0,5"/>
+                            <UniformGrid Columns="2" Margin="0,0,0,5">
+                                <Button x:Name="SampleBox" Content="32 m 箱梁" Command="{Binding LoadBoxSampleCommand}" Margin="0,0,4,0"/>
+                                <Button x:Name="SampleRib" Content="28 m 五肋 T 梁" Command="{Binding LoadRibSampleCommand}" Margin="4,0,0,0"/>
+                            </UniformGrid>
                             <Border x:Name="SectionConfirmationPanel" Background="#FFF6E1" Padding="11,9" CornerRadius="6" Margin="0,9,0,4"
                                     Visibility="{Binding NeedsConfirmation, Converter={StaticResource VisibleWhen}}">
                                 <StackPanel>
@@ -167,7 +198,7 @@
                                          ToolTip="例如 [-6160,0,6160]。轨位留空时可先预览自动布置，再核对确认。"/>
                                 <TextBlock Text="桥体闭合轮廓 [[x,y],…] (mm)" Style="{StaticResource Label}"/>
                                 <TextBox Text="{Binding Polyline, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                                         MinHeight="54" MaxHeight="98" VerticalScrollBarVisibility="Auto"/>
+                                         MinHeight="54" MaxLines="5" VerticalScrollBarVisibility="Auto"/>
                                 <TextBlock Text="{Binding ObstacleCountText}" Style="{StaticResource Label}"/>
                                 <TextBox x:Name="DraftObstacles" Text="{Binding Obstacles, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="一组障碍物示例 [[[0,-80],[60,-80],[60,-10],[0,-10]]]，无障碍时填写 []"
@@ -249,6 +280,70 @@
                                 <Button x:Name="RunDesign" Grid.Column="1" Content="计算候选方案"
                                     Command="{Binding DesignCommand}" Style="{StaticResource Primary}" Margin="5,0,0,0"/>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="EvolutionCard" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ModalSpacePIGP 演化" Style="{StaticResource Heading}"/>
+                            <Border Background="#EEF5FA" Padding="8,9" CornerRadius="6" Margin="0,0,0,8">
+                                <UniformGrid Columns="3">
+                                    <StackPanel>
+                                        <TextBlock Text="累计样本" FontSize="12" Foreground="#47647F" TextAlignment="Center"/>
+                                        <TextBlock x:Name="SampleCount" Text="{Binding PersistentSamples}" FontSize="17" Foreground="#135E91" TextAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="因果技能卡" FontSize="12" Foreground="#47647F" TextAlignment="Center"/>
+                                        <TextBlock x:Name="SkillCount" Text="{Binding CausalSkillCards}" FontSize="17" Foreground="#135E91" TextAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="熔断边界" FontSize="12" Foreground="#47647F" TextAlignment="Center"/>
+                                        <TextBlock x:Name="BoundaryCount" Text="{Binding BreakerBoundaries}" FontSize="17" Foreground="#135E91" TextAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+                            <StackPanel x:Name="StoreSettings" Visibility="{Binding ShowStoreSettings, Converter={StaticResource VisibleWhen}}">
+                                <TextBlock Text="{Binding CountNote}" FontSize="12" LineHeight="18" Foreground="#526B81">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Margin" Value="0,0,0,8"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CountNote}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <CheckBox x:Name="StoreToggle" Content="启用跨会话进化库" FontWeight="SemiBold"
+                                          IsChecked="{Binding UsePersistentStore, Mode=TwoWay}" VerticalContentAlignment="Center"
+                                          ToolTip="勾选后指定本机工作目录中的进化库，清空路径可关闭。"/>
+                                <TextBlock Text="本机 E 盘 JSON 路径 · 留空关闭" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="StorePath" Text="{Binding PersistentStorePath, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="跨会话进化库路径" Margin="0,0,0,10" ToolTip="填写完整的 .json 路径即可启用，留空不指定进化库。"/>
+                            </StackPanel>
+                            <TextBlock Text="盲测期间不载入历史事件，跨会话写入已冻结。" Style="{StaticResource Label}" Margin="0,0,0,8"
+                                       Visibility="{Binding BlindIsolation, Converter={StaticResource VisibleWhen}}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="{Binding PanelColor}" Margin="0,0,7,0"/>
+                                <TextBlock Text="{Binding PanelStatus}" Foreground="{Binding PanelColor}" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PanelSource}" Style="{StaticResource Label}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding SigmaText}" Margin="0,5,0,2"/>
+                            <TextBlock Text="{Binding MaeText}" Margin="0,0,0,5"/>
+                            <Viewbox Stretch="Uniform" MaxHeight="92">
+                                <Canvas Width="500" Height="90" Background="#F6F9FC">
+                                    <Path Data="M5,8 L495,8 M5,45 L495,45 M5,83 L495,83" Stroke="#DFE8F0" StrokeThickness="1"/>
+                                    <Polyline Points="{Binding BeforeCurve}" Stroke="#8296AE" StrokeThickness="2.5"/>
+                                    <Polyline Points="{Binding AfterCurve}" Stroke="#098378" StrokeThickness="2.5"/>
+                                </Canvas>
+                            </Viewbox>
+                            <WrapPanel Margin="0,5,0,8">
+                                <TextBlock Text="留出集 MAE" FontSize="11.5" Foreground="#435C76" Margin="0,0,12,0"/>
+                                <TextBlock Text="● 更新前" FontSize="11.5" Foreground="#627993" Margin="0,0,12,0"/>
+                                <TextBlock Text="● 更新后" FontSize="11.5" Foreground="#08756C"/>
+                            </WrapPanel>
+                            <UniformGrid Columns="2" Visibility="{Binding ShowStoreSettings, Converter={StaticResource VisibleWhen}}">
+                                <Button Content="刷新默认事件" Command="{Binding EventsCommand}" Margin="0,0,4,0"/>
+                                <Button Content="载入事件" Command="{Binding OpenEventsCommand}" Margin="4,0,0,0"/>
+                            </UniformGrid>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -367,6 +462,25 @@
                                      MinHeight="55" MaxHeight="115" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
                             <TextBlock Text="例如  保持登车接口不变，RHS_50x80x4 断货，减重优先。" Style="{StaticResource Label}"/>
                             <Button Content="应用偏好与指令" Command="{Binding SteeringCommand}" IsEnabled="{Binding CanSteer}" Margin="0,4,0,10"/>
+                            <Border x:Name="ClauseWarning" Background="#FFF2BF" BorderBrush="#E1B341" BorderThickness="1"
+                                    CornerRadius="6" Padding="11,9" Margin="0,0,0,8" AutomationProperties.LiveSetting="Assertive"
+                                    IsVisibleChanged="ClauseWarning_IsVisibleChanged"
+                                    Visibility="{Binding HasUnrecognizedClauses, Converter={StaticResource VisibleWhen}}">
+                                <StackPanel>
+                                    <TextBlock Text="未识别的指令 · 以下要求未被采纳" FontWeight="SemiBold" Foreground="#734400"/>
+                                    <ItemsControl x:Name="ClauseList" ItemsSource="{Binding UnrecognizedClauses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,5,0,0">
+                                                    <TextBlock Text="●" Foreground="#966009" FontSize="9" Margin="0,4,8,0" VerticalAlignment="Top"/>
+                                                    <TextBlock Text="{Binding}" Foreground="#65400B" LineHeight="20" TextWrapping="Wrap"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="请补充部位、可计算的指标和单位后重新应用。" Foreground="#77541F" FontSize="12" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
                             <Border x:Name="AutoRedesignBadge" Background="#E1F5EF" CornerRadius="6" Padding="11,7" Margin="0,0,0,7"
                                     Visibility="{Binding ShowRedesignBadge, Converter={StaticResource VisibleWhen}}">
                                 <TextBlock Text="自动重设计 · 已根据中途指令合成新候选方案" Foreground="#08735C" FontWeight="SemiBold"/>
@@ -378,6 +492,43 @@
                     </Border>
                 </StackPanel>
                 <StackPanel x:Name="Evidence" Grid.Column="2">
+                    <Border x:Name="NativeActions" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="真机建装与局部壳复核" Style="{StaticResource Heading}"/>
+                            <TextBlock Text="校核通过后可用。两项任务串行执行，启动前需二次确认。" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                            <UniformGrid Columns="2">
+                                <Button x:Name="BuildSwDual" Command="{Binding BuildSwDualCommand}" Margin="0,0,4,0"
+                                        Content="构建双层总装" Style="{StaticResource Primary}" Padding="6,9"/>
+                                <Button x:Name="RunSubmodel" Command="{Binding RunSubmodelCommand}" Margin="4,0,0,0"
+                                        Content="局部壳复核" Padding="6,9"/>
+                            </UniformGrid>
+                            <TextBlock Text="真机任务进行中 · 另一项已锁定" Foreground="#135E91" FontWeight="SemiBold" Margin="0,9,0,0"
+                                       Visibility="{Binding LiveRunning, Converter={StaticResource VisibleWhen}}"/>
+                            <TextBlock Text="{Binding SubmodelNote}" Foreground="#415F78" LineHeight="19" FontSize="12" Margin="0,7,0,0"/>
+                            <ItemsControl x:Name="JointResults" ItemsSource="{Binding JointReadings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F1F6FA" CornerRadius="5" Padding="9,6" Margin="0,5,0,0"
+                                                ToolTip="{Binding Detail}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
+                                                <WrapPanel Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding Hotspot, StringFormat='热点 {0} MPa'}" Foreground="#375A75" FontSize="12" Margin="0,0,12,0"/>
+                                                    <TextBlock Text="{Binding Miner, StringFormat='Miner 损伤 {0}'}" Foreground="#375A75" FontSize="12" Margin="0,0,12,0"/>
+                                                    <TextBlock Text="{Binding Cycles, StringFormat='循环数 {0}'}" Foreground="#375A75" FontSize="12"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Expander x:Name="ShellEvidence" Header="查看局部壳证据路径" Margin="0,8,0,0"
+                                      Visibility="{Binding HasSubmodelEvidence, Converter={StaticResource VisibleWhen}}">
+                                <TextBox Text="{Binding SubmodelEvidence, Mode=OneWay}" IsReadOnly="True" FontSize="11.5"
+                                         AutomationProperties.Name="局部壳证据路径" Margin="0,6,0,0"/>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
                     <Border Style="{StaticResource Card}" x:Name="DualAssemblyCard">
                         <StackPanel>
                             <TextBlock Text="双层总装与检验" Style="{StaticResource Heading}"/>
@@ -477,34 +628,6 @@
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Mass, StringFormat=F2}" Width="49" TextAlignment="Right"/>
                                 <Slider AutomationProperties.Name="轻量化" Value="{Binding Mass, Mode=TwoWay}"/>
                             </DockPanel>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="ModalSpacePIGP 演化" Style="{StaticResource Heading}"/>
-                            <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="10" Height="10" Fill="{Binding PanelColor}" Margin="0,0,7,0"/>
-                                <TextBlock Text="{Binding PanelStatus}" Foreground="{Binding PanelColor}" FontWeight="SemiBold"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding PanelSource}" Style="{StaticResource Label}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding SigmaText}" Margin="0,5,0,2"/>
-                            <TextBlock Text="{Binding MaeText}" Margin="0,0,0,5"/>
-                            <Viewbox Stretch="Uniform" MaxHeight="92">
-                                <Canvas Width="500" Height="90" Background="#F6F9FC">
-                                    <Path Data="M5,8 L495,8 M5,45 L495,45 M5,83 L495,83" Stroke="#DFE8F0" StrokeThickness="1"/>
-                                    <Polyline Points="{Binding BeforeCurve}" Stroke="#8296AE" StrokeThickness="2.5"/>
-                                    <Polyline Points="{Binding AfterCurve}" Stroke="#098378" StrokeThickness="2.5"/>
-                                </Canvas>
-                            </Viewbox>
-                            <WrapPanel Margin="0,5,0,8">
-                                <TextBlock Text="留出集 MAE" FontSize="11.5" Foreground="#435C76" Margin="0,0,12,0"/>
-                                <TextBlock Text="● 更新前" FontSize="11.5" Foreground="#627993" Margin="0,0,12,0"/>
-                                <TextBlock Text="● 更新后" FontSize="11.5" Foreground="#08756C"/>
-                            </WrapPanel>
-                            <UniformGrid Columns="2">
-                                <Button Content="默认事件" Command="{Binding EventsCommand}" Margin="0,0,4,0"/>
-                                <Button Content="载入事件" Command="{Binding OpenEventsCommand}" Margin="4,0,0,0"/>
-                            </UniformGrid>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">

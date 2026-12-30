@@ -32,6 +32,67 @@ def frame(fleet):
     return spec,l,model(spec,l,items)
 
 
+def test_compression_length_check_uses_the_same_reduced_member_resistance():
+    from IntelligentDesignEngine.deep_span.m1_physics.stability_checks import slenderness_screen
+    high=dict(part="through",family="steel",compression_n=110.,column_ratio=.50001,slenderness=150.1)
+    low=dict(high,part="low",column_ratio=.5,slenderness=200.)
+    tension=dict(high,part="tie",compression_n=0.,column_ratio=0.,slenderness=210.)
+    result=slenderness_screen([low,high,tension])
+    assert not result["passed"] and result["failed_parts"]==["through"]
+    assert result["critical"]["slenderness_limit"]==150. and result["maximum"]["slenderness_limit"]==200.
+    assert result["excluded"]==1
+    assert slenderness_screen([low,dict(high,slenderness=150.)])["passed"]
+    assert not slenderness_screen([dict(low,slenderness=200.01)])["passed"]
+
+
+def test_spatial_initial_stress_matches_exact_rod_second_variation():
+    from scipy.linalg import expm_frechet
+    from IntelligentDesignEngine.deep_span.m1_physics import spatial_stability as ss
+    rng=np.random.default_rng(101)
+    for _ in range(5):
+        d,t,w,f,m=rng.standard_normal((5,3))
+        H=ss.stress_hessian(f,m)
+        assert np.array_equal(H,H.T)
+        x=np.concatenate((d,t,w))
+        axis=np.array([1.,0.,0.])
+        def work(q):
+            R,Rp=expm_frechet(ss.cross_matrix(q*t),ss.cross_matrix(q*w))
+            C=R.T@Rp
+            return f@(R.T@(axis+q*d)-axis)+m@np.array([C[2,1],C[0,2],C[1,0]])
+        def second(h):
+            return (work(h)+work(-h)-2*work(0.))/h**2
+        exact=(4*second(.001)-second(.002))/3.
+        assert x@H@x==pytest.approx(exact,rel=1.e-7,abs=1.e-8)
+
+
+def test_quadratic_timoshenko_pinned_column_converges_with_shear():
+    """At pinned ends d_y=(1+P/k)theta_z, hence P(1+P/k)=pi^2 EI/L^2."""
+    from scipy.linalg import eigh
+    from IntelligentDesignEngine.deep_span.m1_physics import spatial_stability as ss
+    L,EI,k=4.,2.,30.
+    ref=.5*k*(np.sqrt(1+4*np.pi**2*EI/(k*L**2))-1)
+    def root(n):
+        # Local order is end I, end J and quadratic midpoint.
+        K=np.zeros((4*n+2,4*n+2))
+        G=np.zeros_like(K)
+        props=np.diag([100.,k,k,1.,EI,EI])
+        sel=[1,5,7,11,13,17]
+        H=ss.stress_hessian(np.array([-1.,0.,0.]),np.zeros(3))
+        for xi in (-1./np.sqrt(3.),1./np.sqrt(3.)):
+            Q,B=ss.operators(np.array([L/n]),xi)
+            Q,B=Q[0][:,sel],B[0][:,sel]
+            for i in range(n):
+                ids=4*i+np.array([0,1,4,5,2,3])
+                K[np.ix_(ids,ids)]+=B.T@props@B*(L/(2*n))
+                G[np.ix_(ids,ids)]+=Q.T@H@Q*(L/(2*n))
+        free=np.delete(np.arange(len(K)),[0,4*n])
+        ix=np.ix_(free,free)
+        return 1./eigh(-G[ix],K[ix],eigvals_only=True)[-1]
+    coarse,fine=root(2),root(16)
+    assert abs(fine-ref)<abs(coarse-ref)/100.
+    assert fine==pytest.approx(ref,rel=1.e-5)
+
+
 def test_deformed_outer_tighter_than_nodes():
     # A 20 high cheek moves 3 upward below an obstacle over the middle of its span.
     # End nodes at x=0,100 cannot see either the soffit projection or the outer fibre.
@@ -245,7 +306,7 @@ def test_level3_fleet_has_real_reconstruction_members(fleet):
 def test_level3_rewrite_operators_and_interface_lock(fleet):
     g=d.level3_fleet()[0]
     q,a=rewrite_framing_and_haunch(g,root_depth_delta_mm=250)
-    assert q.framing_mode=='haunched_root' and a['changes']['root_depth_delta_mm']==(350,250.0)
+    assert q.framing_mode=='haunched_root' and a['changes']['root_depth_delta_mm']==(g.root_depth_delta_mm,250.0)
     q,a=rewrite_portal_stays(q,'longitudinal_z',(20,14,5))
     assert q.portal_stays=='longitudinal_z' and a['changes']['portal_stays']==('spatial_xz','longitudinal_z')
     q,a=rewrite_zonal_web_topology(q,('warren','k_brace','x_brace'))
@@ -298,6 +359,67 @@ def test_mse_breakdown_and_blas_tolerant_replay(frame):
     assert not _numerically_equal(left,{'a':np.array([1.0,2.1]),'side':'left','shape':[2,3]})
 
 
+def test_modal_fallback_density_is_tonnes_per_cubic_mm(frame):
+    from IntelligentDesignEngine.deep_span.m1_physics.dual_boundary import mse_breakdown,beam_section
+    g=frame[2]
+    e=dict(g["beams"][0])
+    e.pop("rho_t_mm3",None)
+    scale=e.get("mass_scale",1.)
+    one=dict(nodes=g["nodes"],masses=np.zeros(len(g["nodes"])),beams=[e])
+    q=np.zeros((len(g["nodes"]),6))
+    q[e["j"]-1,0]=1.
+    length=np.linalg.norm(g["nodes"][e["i"]-1]-g["nodes"][e["j"]-1])
+    mass=mse_breakdown(one,q)["modes"][0]["modal_mass_tonnes"]
+    assert mass==pytest.approx(length*beam_section(e["section"])[0]*scale*7.85e-9)
+
+
+@pytest.mark.parametrize("width,offset,lengths",[(200,0,{25.}),(220,10,{25.,30.}),(300,0,{30.})])
+def test_open_truck_bearing_seat_and_flange_clearance(width,offset,lengths):
+    from IntelligentDesignEngine.deep_span.elevation_v1 import headroom_reconfig as h
+    shop=h.Shop()
+    h._compact_bogie(shop,0.,d.Portal(width,90,12,offset))
+    blocks=[p for p in shop.parts if p["kind"]=="bearing block"]
+    assert len(blocks)==8 and {p["shape"][2][0] for p in blocks}==lengths
+    for part in blocks:
+        _,(x,_,z),(dx,_,dz)=part["shape"]
+        assert min(abs(x),abs(x+dx))-47.>=8.
+        assert max(abs(x-offset),abs(x+dx-offset))+20.<=width/2
+        assert part["bores"]==[(x-1.,-144.,z+dz/2,dx+2.,16.)]
+    with pytest.raises(ValueError,match="insufficient header seat"):
+        h._compact_bogie(h.Shop(),0.,d.Portal(200,90,12,1))
+
+
+def test_shielding_interpolation_and_outside_table():
+    from IntelligentDesignEngine.deep_span.m1_physics.wind import shielding
+    assert shielding(.2,1.)==pytest.approx(.75)
+    assert shielding(.25,1.5)==pytest.approx((.75+.59+.8+.63)/4)
+    assert shielding(.7,6.)==1.
+    assert shielding(.02,1.)==1.
+    with pytest.raises(ValueError):
+        shielding(0.,1.)
+
+
+@pytest.mark.parametrize("zone",("end_tower","outer_truss"))
+def test_mixed_end_tower_seat_shares_fea_axis(zone):
+    from IntelligentDesignEngine.deep_span.m2_core.mechanics import prepare
+    from IntelligentDesignEngine.deep_span.m1_physics import ssot_audit
+    spec,_=d.rewrite_zone_material_and_joints(d.level3_fleet()[0],zone,"6082-T6")
+    layout,shop,parts,g,_=prepare(spec)
+    assert layout["tower_pad_mm"]==8. and g["geometry_revision"]=="R1"
+    assert sum(p["kind"]=="tower isolation" for p in parts)==8
+    assert ssot_audit.audit_fea_mapping(spec,g,parts)["connected_components"]==1
+    for side in layout["sides"].values():
+        sign=side["sign"]
+        ends=[p for p in parts if p["kind"]=="outer chord" and side["base_x"] in p["module_mm"]]
+        assert len(ends)==4
+        for p in ends:
+            node=p["fea_axis"][int(sign>0)]
+            assert node[0]==pytest.approx(side["base_x"]+sign*68.)
+            i,=np.flatnonzero(np.linalg.norm(g["nodes"]-node,axis=1)<1.e-6)+1
+            assert any(e["kind"] in ("tower post","sill end shoe") and i in (e["i"],e["j"])
+                       for e in g["beams"])
+
+
 def test_isolated_fusion_audit_is_explicit_and_honest():
     data=d.read(EVIDENCE)['t1']['fusion_audit']
     assert len(data)==4
@@ -340,9 +462,9 @@ def test_symmetric_portal_operator_and_finite_seats(mode,count,z_count):
 
 def test_spatial_rewrite_acts_only_on_requested_zones():
     base=replace(d.level3_fleet()[0],portal_stays="none",sway_section=())
-    spec,audit=d.rewrite_anti_sway_z(base,("mid","outer"),stay_section=(100,70,8))
-    assert spec.sway_zones==("mid","outer") and spec.sway_section==(70,60,6)
-    assert spec.portal_stays=="spatial_xz" and spec.stay_section==(100,70,8)
+    spec,audit=d.rewrite_anti_sway_z(base,("mid","outer"),stay_section=(100,80,5))
+    assert spec.sway_zones==("mid","outer") and spec.sway_section==(80,60,5)
+    assert spec.portal_stays=="spatial_xz" and spec.stay_section==(100,80,5)
     assert audit["changes"]["portal_stays"]==("none","spatial_xz")
     assert base.bridge==spec.bridge and base.rails==spec.rails and base.arms==spec.arms
     assert base.portal_stays=="none" and not base.sway_section

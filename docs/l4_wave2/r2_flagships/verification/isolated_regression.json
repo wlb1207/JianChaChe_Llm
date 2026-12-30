@@ -1,0 +1,47 @@
+{
+  "started_utc": "2026-12-29T19:17:51.4844079Z",
+  "finished_utc": "2026-12-29T19:20:07.6181863Z",
+  "hash_checked_counts": {
+    "Tests\\RagEntryChecks": 8,
+    "LlmWpfPrototype": 203
+  },
+  "exit_code": 0,
+  "appoutput": "E:\\SolidWorks_CAD_Workspace\\tmp\\r2r3_dotnet\\LlmWpfPrototype\\.build_out\\bin\\LlmWpfPrototype\\Debug\\net8.0-windows",
+  "user_data_on_e": true,
+  "cad_isolated": true,
+  "m4_offline": true,
+  "engineering_release": false,
+  "run_id": "r2r3",
+  "working_directory": ".",
+  "source": "hash checked isolated Debug copy",
+  "warning": "Separate from vehicle pytest. Mock CAD and offline M4 facade. No live services.",
+  "builds": {
+    "RagEntryChecks": {
+      "warnings": 0,
+      "errors": 0,
+      "verified_sources": 8,
+      "hash_list_sha256": "473f56ca7a78c19d439a91c901c2584225394e09739180e00fa27e0b623bd2ab",
+      "log_sha256": "f02233853e6815a0a3801db5e9d3660aecbd766e6288b725b24abeff04bca344",
+      "dll_sha256": "50c332ed3d299ab74bea16a126edb2e5c4edf8e066cf87263fe8e3b3ff7bba5b"
+    },
+    "LlmWpfPrototype": {
+      "warnings": 0,
+      "errors": 0,
+      "verified_sources": 203,
+      "hash_list_sha256": "f99445ae15b11d82dcdc324bdbfc6c8ec9f3469bec8f2298c7d35ec9d00cd5e0",
+      "log_sha256": "f81f1225c9813a802cd81ebdeed92090bb01052ec95e7ba23b85ed170ba19f07",
+      "dll_sha256": "bb924e070b90a05f4dde5c0e1d143124169ef4069d0bb1480896b51c62e3ffa6"
+    }
+  },
+  "rag_log_sha256": "f1b3384317684a62f28573616cbb4ea666571fae0aa53023b39669a985f2f9eb",
+  "additional_dfm_tests": {
+    "passed": 3,
+    "failed": 0,
+    "tests": [
+      "test_dfm_uses_real_moment_and_splice_changes_full_blocks",
+      "test_weld_angle_rejection_is_geometric",
+      "test_inline_continuation_is_not_a_zero_degree_weld"
+    ],
+    "xml_sha256": "2d271f224d4721b5ed08ace82da2a172c3f161460dab414a20d0bf06fd5e1a6a"
+  }
+}

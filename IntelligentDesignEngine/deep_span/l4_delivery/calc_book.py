@@ -3,7 +3,7 @@
 Generates 《桥梁检查车结构智能设计计算说明书（研究验证稿）》 as BOTH Markdown
 (``.md``) and a valid, Word-openable ``.docx`` built solely with Python stdlib
 ``zipfile`` and standards-compliant WordprocessingML XML (zero ``python-docx``).
-Every part is verified parseable with ``xml.etree.ElementTree`` before returning.
+Every XML part is parsed before packaging the two embedded PNG drawings.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
 import zipfile
 
+from . import figures
 from .bom_and_drawing import safe_file_stem
 from .schema import (
     BomCostCarbonSummary,
@@ -72,12 +73,18 @@ def _w_paragraph(
     size_half_pt: int | None = None,
     align: str | None = None,
     shade_hex: str | None = None,
+    keep_next: bool = False,
+    compact: bool = False,
 ) -> str:
     ppr_parts: list[str] = []
     if style:
         ppr_parts.append(f'<w:pStyle w:val="{_xml_clean(style)}"/>')
+    if keep_next:
+        ppr_parts.append("<w:keepNext/>")
     if shade_hex:
         ppr_parts.append(f'<w:shd w:val="clear" w:color="auto" w:fill="{_xml_clean(shade_hex)}"/>')
+    if compact:
+        ppr_parts.append('<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>')
     if align:
         ppr_parts.append(f'<w:jc w:val="{_xml_clean(align)}"/>')
     ppr = f"<w:pPr>{''.join(ppr_parts)}</w:pPr>" if ppr_parts else ""
@@ -98,7 +105,7 @@ def _w_paragraph(
     )
 
 
-def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
+def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]], *, compact=False) -> str:
     col_count = max(1, len(headers))
     col_width_twips = int(9000 / col_count)
     grid_cols = "".join(f'<w:gridCol w:w="{col_width_twips}"/>' for _ in range(col_count))
@@ -130,17 +137,19 @@ def _w_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
             "</w:tcMar>"
             "</w:tcPr>"
         )
-        para = _w_paragraph(str(val), bold=header, color_hex=color, size_half_pt=18)
+        para = _w_paragraph(str(val), bold=header, color_hex=color, size_half_pt=18, keep_next=header,
+                            compact=compact)
         return f"<w:tc>{tc_pr}{para}</w:tc>"
 
     tr_xml: list[str] = [
-        "<w:tr><w:trPr><w:tblHeader/></w:trPr>"
+        "<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>"
         + "".join(_cell(h, header=True) for h in headers)
         + "</w:tr>"
     ]
     for row in rows:
         padded = list(row) + [""] * max(0, col_count - len(row))
-        tr_xml.append("<w:tr>" + "".join(_cell(v, header=False) for v in padded[:col_count]) + "</w:tr>")
+        tr_xml.append("<w:tr><w:trPr><w:cantSplit/></w:trPr>" +
+                      "".join(_cell(v, header=False) for v in padded[:col_count]) + "</w:tr>")
     return f"<w:tbl>{tbl_pr}<w:tblGrid>{grid_cols}</w:tblGrid>{''.join(tr_xml)}</w:tbl>"
 
 
@@ -164,6 +173,7 @@ def _build_content_types_xml() -> str:
         f'<Types xmlns="{_CT_NS}">'
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
         '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Default Extension="png" ContentType="image/png"/>'
         '<Override PartName="/word/document.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
         '<Override PartName="/word/styles.xml" '
@@ -205,6 +215,8 @@ def _build_document_rels_xml() -> str:
         '<Relationship Id="rId3" '
         'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" '
         'Target="footer1.xml"/>'
+        f'<Relationship Id="rId4" Type="{_R_NS}/image" Target="media/{figures.FILES[0]}"/>'
+        f'<Relationship Id="rId5" Type="{_R_NS}/image" Target="media/{figures.FILES[1]}"/>'
         "</Relationships>"
     )
 
@@ -294,19 +306,90 @@ def _build_footer_xml(bundle: DeliveryInputBundle) -> str:
     )
 
 
-def _write_deterministic_docx(docx_path: Path, xml_parts: dict[str, str]) -> tuple[str, ...]:
+def _write_deterministic_docx(docx_path: Path, xml_parts: dict[str, str | bytes]) -> tuple[str, ...]:
     """Validate every XML part with ``ElementTree`` and write a deterministic OOXML ``.docx``."""
     ordered_names = tuple(sorted(xml_parts.keys()))
     for name in ordered_names:
-        # Strict XML parseability check before packaging.
-        ET.fromstring(xml_parts[name])
+        part = xml_parts[name]
+        if isinstance(part, bytes):
+            require(name.startswith("word/media/") and name.endswith(".png") and
+                    part.startswith(b"\x89PNG\r\n\x1a\n") and part[-8:-4] == b"IEND", "invalid inline PNG")
+        else:
+            ET.fromstring(part)
 
     with zipfile.ZipFile(docx_path, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         for name in ordered_names:
             info = zipfile.ZipInfo(filename=name, date_time=_FIXED_ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
-            zf.writestr(info, xml_parts[name].encode("utf-8"))
+            part = xml_parts[name]
+            zf.writestr(info, part if isinstance(part, bytes) else part.encode("utf-8"))
     return ordered_names
+
+
+def _corner_alert(uq):
+    """Keep completion, observed failures and statistical interpretation separate."""
+    labels = {"ritz_lambda": "Ritz 屈曲系数", "stress_mpa": "峰值应力", "strength_util": "强度利用率",
+              "deflection_ratio": "挠度限值比", "wheel_kn": "轮压", "broadband": "宽频响应",
+              "seat_kn": "单座反力", "rail_kn": "单轨合力", "k_nom": "额定抗倾覆",
+              "k_105": "105% 抗倾覆", "k_park": "停放抗倾覆", "states": "计算组合数"}
+    failures = uq.get("failed_checks") or sorted({
+        k for item in uq.get("corners", ()) for k in item.get("failed_checks", ())})
+    if not failures:
+        return ""
+    names = "、".join(labels.get(key, key) for key in failures)
+    alert = f"{names}未通过角点筛查。"
+    limit = uq.get("limits", {}).get("ritz_lambda_min")
+    if "ritz_lambda" in failures and limit is not None and uq.get("min_ritz_lambda") is not None:
+        alert += f"最小 Ritz 屈曲系数 {uq['min_ritz_lambda']:.3f}，低于 {limit:.2f}，须复核相应组合。"
+    return alert
+
+
+def _figures_and_checks(bundle, body, markdown):
+    """Keep project screening thresholds separate from member-level code checks."""
+    phy = bundle.physics_216_summary
+    ratios = figures.ratios(phy)
+    title = "断面投影与验算依据"
+    body.append(_w_paragraph(title, style="Heading2"))
+    markdown.append("### " + title + "\n")
+    obstacle_key = "，橙色为障碍物" if bundle.obstacles_xy_mm else ""
+    captions = (
+        f"图 1　桥梁断面与检查车包络投影　蓝色为构件轴线，绿色为轨位{obstacle_key}。外轨距 {bundle.rail_gauge_mm:g} mm。",
+        "图 2　关键指标与限值之比　从上至下为应力、挠度、屈曲、轮压及 2% 阻尼宽频 Z、Y 向响应。")
+    for i, caption in enumerate(captions, 1):
+        body.extend((figures.drawing(i, caption), _w_paragraph(caption, align="center", size_half_pt=18,
+                                                            color_hex="38566A")))
+        markdown.append(caption + "\n")
+    description = "裕度为 1 减去图示比值。屈曲取下限除以计算值，其余取计算值除以上限。"
+    body.append(_w_paragraph(description, size_half_pt=18))
+    markdown.extend([description + "\n", _md_table(("指标", "限值比", "剩余裕度"), [
+        (label, f"{v:.3f}", f"{1-v:+.1%}") if v is not None else (label, "待核", "待核")
+        for label, v in ratios]) + "\n"])
+
+    def ratio(i):
+        value = ratios[i][1]
+        return "待核" if value is None else f"{value:.3f}"
+
+    def block(heading, formula, note):
+        p = _w_paragraph(heading + "　　" + formula, color_hex="143D57", bold=True,
+                         shade_hex="EAF2F6", size_half_pt=20, keep_next=True)
+        body.extend((p, _w_paragraph(note, size_half_pt=19)))
+        markdown.extend([f"**{heading}**　{formula}\n", note + "\n"])
+
+    block("GB/T 3811　许用应力法", "ησ = σmax / [σ] ≤ 1",
+          f"本模型峰值应力与项目限值之比为 {ratio(0)}。材料、载荷组合、剪应力与局部应力仍须逐项核对。")
+    block("GB 50017　轴心受压稳定", "ηN = N / (φ A f) ≤ 1",
+          f"须按杆件核定轴力、稳定系数、面积和强度设计值。整体屈曲限值比为 {ratio(2)}，轴压及压弯验算待核。")
+    lo, hi = phy.get("broadband_band_hz", (1.35, 3.30))
+    block(f"宽频限值　{lo:.2f}–{hi:.2f} Hz", "max |a(f) / F(f)| ≤ alim",
+          f"项目限值为 {phy.get('broadband_limit', 6.):g} mm/s²/N。2% 阻尼下，Z、Y 向峰值的限值比分别为 {ratio(4)}、{ratio(5)}。")
+    limits = phy.get("reaction_limits", {})
+    if all(key in limits for key in ("rail_kn", "k_nom", "k_105", "k_park")):
+        note = (f"单座须为正，单轨两座之和须 ≥ {limits['rail_kn']:g} kN。额定、105% 与停放抗倾覆系数下限依次为 "
+                f"{limits['k_nom']:.2f}、{limits['k_105']:.2f}、{limits['k_park']:.2f}。")
+    else:
+        note = "单座弹簧反力按轨道求和。需逐工况提供带符号的支反力、稳定力矩与倾覆力矩及项目限值后复核。"
+    block("支反力与抗倾覆", "Ri = ki (δi − ui)　　K = M稳 / M倾", note)
+    return figures.media(bundle)
 
 
 def generate_calculation_book(
@@ -351,11 +434,11 @@ def generate_calculation_book(
             md_parts.append(f"{'**' + text + '**' if bold else text}\n")
             docx_body.append(_w_paragraph(text, bold=bold))
 
-    def add_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> None:
+    def add_table(headers: Sequence[str], rows: Sequence[Sequence[Any]], *, compact=False) -> None:
         nonlocal table_count
         table_count += 1
         md_parts.append(_md_table(headers, rows) + "\n")
-        docx_body.append(_w_table(headers, rows))
+        docx_body.append(_w_table(headers, rows, compact=compact))
 
     # Document title & mandatory non-release banner
     md_parts.append(f"# {CALC_BOOK_TITLE}\n")
@@ -417,25 +500,48 @@ def generate_calculation_book(
     add_table(("结构分区 (Zone)", "牌号 (Material Grade)", "统计杆件数"), zone_rows)
 
     # ------------------------------------------------------------------
-    # Chapter 3: 216-Case Static, Buckling & Broadband 1.35-3.30 Hz Summary
+    # Chapter 3: The caller supplies the actual matrix; absent data have no verdict.
     # ------------------------------------------------------------------
-    add_heading1("第 3 章 216 工况静力、一致刚度屈曲与 1.35–3.30 Hz 宽频动力汇总")
     phy = bundle.physics_216_summary
+    count, passed = phy.get("total_cases"), phy.get("passed_cases")
     bb_band = phy.get("broadband_band_hz", [1.35, 3.30])
     bb_lim = phy.get("broadband_limit", 6.0)
-    buckling_limit = float(phy.get("buckling_lambda_min", 2.2))
+    band_label = f"{bb_band[0]:.2f}–{bb_band[1]:.2f} Hz"
+    buckling_limit = phy.get("buckling_lambda_min", 2.2)
+    matrix_known = type(count) is int and count > 0
+    coverage_known = matrix_known and type(passed) is int and 0 <= passed <= count
+    coverage = ("PASS" if passed == count else "FAIL") if coverage_known else "待核"
+    prefix = f"{count} 工况" if matrix_known else "工况数待核　"
+    add_heading1(f"第 3 章 {prefix}静力、一致刚度屈曲与 {band_label} 宽频动力汇总")
+    utilization = figures.ratios(phy)
+
+    def verdict(index):
+        ratio = utilization[index][1]
+        if ratio is None:
+            return "待核"
+        return "PASS" if ratio <= 1.0 else "FAIL"
+
+    def flag(value):
+        return "PASS" if value is True else "FAIL" if value is False else "待核"
+
     add_table(
         ("校核指标", "计算结果", "安全限值", "判定"),
         (
-            ("全工况覆盖数 (216-Case Matrix)", f"{phy.get('passed_cases', 216)} / {phy.get('total_cases', 216)}", "216 全通过", "PASS" if phy.get("passed_cases", 0) == phy.get("total_cases", 216) else "CHECK"),
-            ("最大等效应力 (MPa)", _fmt_num(phy.get("max_stress_mpa"), 2), f"<= {_fmt_num(phy.get('allowable_stress_mpa', 250.0), 1)} MPa", "PASS" if float(phy.get("max_stress_mpa", 0.0)) <= float(phy.get("allowable_stress_mpa", 250.0)) else "FAIL"),
-            ("活载挠度比 (L/delta ratio)", _fmt_num(phy.get("max_live_deflection_ratio"), 3), "<= 1.000", "PASS" if float(phy.get("max_live_deflection_ratio", 0.0)) <= 1.0 else "FAIL"),
-            ("一致几何刚度屈曲系数 lambda_cr", _fmt_num(phy.get("min_buckling_lambda_cr"), 3), f">= {buckling_limit:.3f} ({phy.get('buckling_method', 'consistent_Kg')})", "PASS" if float(phy.get("min_buckling_lambda_cr", 0.0)) >= buckling_limit else "FAIL"),
-            ("最大轮压 (kN)", _fmt_num(phy.get("max_wheel_load_kn"), 2), f"<= {_fmt_num(phy.get('wheel_load_limit_kn', 15.0), 1)} kN", "PASS" if float(phy.get("max_wheel_load_kn", 0.0)) <= float(phy.get("wheel_load_limit_kn", 15.0)) else "FAIL"),
-            ("一阶自振频率 f1 (Hz)", _fmt_num(phy.get("first_natural_freq_hz"), 3), f"宽频扫描带 {bb_band} Hz", "INFO"),
-            ("2% 阻尼宽频纵向峰值 bb_Z (1.35–3.30 Hz)", _fmt_num(phy.get("broadband_z_acc_2pct"), 3), f"<= {_fmt_num(bb_lim, 2)}", "PASS" if float(phy.get("broadband_z_acc_2pct", 0.0)) <= float(bb_lim) else "FAIL"),
-            ("2% 阻尼宽频竖向峰值 bb_Y (1.35–3.30 Hz)", _fmt_num(phy.get("broadband_y_acc_2pct"), 3), f"<= {_fmt_num(bb_lim, 2)}", "PASS" if float(phy.get("broadband_y_acc_2pct", 0.0)) <= float(bb_lim) else "FAIL"),
-            ("几何防干涉审计 (Zero-Clash)", str(phy.get("zero_clash_verified", True)), "True (0.0 mm^3 干涉)", "PASS" if phy.get("zero_clash_verified", False) else "FAIL"),
+            ("全工况覆盖数", f"{passed} / {count}" if coverage_known else "待核", "所有组合通过", coverage),
+            ("最大等效应力 (MPa)", _fmt_num(phy.get("max_stress_mpa")),
+             f"<= {_fmt_num(phy.get('allowable_stress_mpa'), 1)} MPa", verdict(0)),
+            ("活载挠度比 (L/delta ratio)", _fmt_num(phy.get("max_live_deflection_ratio"), 3), "<= 1.000", verdict(1)),
+            ("一致几何刚度屈曲系数 lambda_cr", _fmt_num(phy.get("min_buckling_lambda_cr"), 3),
+             f">= {_fmt_num(buckling_limit, 3)} ({phy.get('buckling_method', 'consistent_Kg')})", verdict(2)),
+            ("最大轮压 (kN)", _fmt_num(phy.get("max_wheel_load_kn")),
+             f"<= {_fmt_num(phy.get('wheel_load_limit_kn'), 1)} kN", verdict(3)),
+            ("一阶自振频率 f1 (Hz)", _fmt_num(phy.get("first_natural_freq_hz"), 3), f"宽频扫描带 {band_label}", "INFO"),
+            (f"2% 阻尼宽频纵向峰值 bb_Z ({band_label})", _fmt_num(phy.get("broadband_z_acc_2pct"), 3),
+             f"<= {_fmt_num(bb_lim)}", verdict(4)),
+            (f"2% 阻尼宽频竖向峰值 bb_Y ({band_label})", _fmt_num(phy.get("broadband_y_acc_2pct"), 3),
+             f"<= {_fmt_num(bb_lim)}", verdict(5)),
+            ("几何防干涉审计 (Zero-Clash)", str(phy.get("zero_clash_verified", "待核")),
+             "True (0.0 mm^3 干涉)", flag(phy.get("zero_clash_verified"))),
         ),
     )
 
@@ -464,25 +570,57 @@ def generate_calculation_book(
     )
 
     # ------------------------------------------------------------------
-    # Chapter 4: 100-Point OOS UQ Survival
+    media = _figures_and_checks(bundle, docx_body, md_parts)
+
+    # Chapter 4: Distinguish deterministic load corners from independent OOS trials.
     # ------------------------------------------------------------------
-    add_heading1("第 4 章 100 点样本外不确定性量化（OOS UQ）存活率评估")
     uq = bundle.uq_100_summary
-    surv_rate_pct = float(uq.get("survival_rate", 0.0)) * 100.0 if float(uq.get("survival_rate", 0.0)) <= 1.0 else float(uq.get("survival_rate", 0.0))
-    add_table(
-        ("UQ 评估项", "统计结果", "说明"),
-        (
-            ("样本外抽样点数 (OOS Samples)", str(uq.get("sample_count", 100)), str(uq.get("oos_protocol", "100-point independent LHS OOS"))),
-            ("通过样本数 / 存活率", f"{uq.get('survival_count', 0)} / {uq.get('sample_count', 100)} ({surv_rate_pct:.1f}%)", "满足静力+屈曲+宽频全约束"),
-            ("95 分位 / 最不利应力 (MPa)", f"{_fmt_num(uq.get('q95_stress_mpa'), 2)} / {_fmt_num(uq.get('worst_stress_mpa'), 2)}", "材料弹性模量/板厚/荷载联合扰动"),
-            ("95 分位 / 最不利宽频 bb_Z", f"{_fmt_num(uq.get('q95_broadband_z_acc'), 3)} / {_fmt_num(uq.get('worst_broadband_z_acc'), 3)}", "1.35–3.30 Hz 宽频鲁棒性"),
-            ("最不利宽频 bb_Y", _fmt_num(uq.get("worst_broadband_y_acc"), 3), "竖向激励最不利值"),
-            ("最不利一致屈曲系数 lambda_cr", _fmt_num(uq.get("worst_lambda_cr"), 3), "保守下界"),
-            ("不确定性扰动源", ", ".join(str(x) for x in uq.get("perturbation_sources", ("thickness", "E_modulus", "rail_error", "wind", "damping"))), "独立样本外扰动"),
-        ),
-    )
+    samples, survived = uq.get("sample_count"), uq.get("survival_count")
+    if uq.get("status") == "NOT_RUN" or type(samples) is not int or samples <= 0:
+        add_heading1("第 4 章 不确定性评估（未运行或无有效样本）")
+        add_para(uq.get("reason") or "未提供有效的 UQ 摘要。交付时可设置 run_uq=true 计算风压与活载角点。", alert=True)
+    else:
+        is_corner = uq.get("method") == "wind_live_corners"
+        protocol = uq.get("oos_protocol", "扰动方案待核")
+        fraction = "待核"
+        if type(survived) is int and 0 <= survived <= samples:
+            fraction = f"{survived} / {samples} ({survived / samples:.1%})"
+        if is_corner:
+            add_heading1(f"第 4 章 {samples} 组风压与活载角点评估")
+            add_para(protocol)
+            if warning := _corner_alert(uq):
+                add_para(warning, alert=True)
+            add_table(
+                ("角点评估项", "统计结果", "说明"),
+                (
+                    ("通过组合数 / 组合总数", fraction, "不能据此估计可靠度"),
+                    ("最不利应力 (MPa)", _fmt_num(uq.get("worst_stress_mpa")), "荷载组合包络"),
+                    ("最大挠度限值比", _fmt_num(uq.get("worst_deflection_ratio"), 3), "活载控制值"),
+                    ("最小单座 / 单轨反力 (kN)",
+                     f"{_fmt_num(uq.get('min_seat_kn'))} / {_fmt_num(uq.get('min_rail_kn'))}", "分别取最小值"),
+                    ("最小 Ritz 屈曲系数", _fmt_num(uq.get("min_ritz_lambda"), 3), "仅作筛选，未重算全自由度屈曲"),
+                ),
+            )
+        else:
+            add_heading1(f"第 4 章 {samples} 点样本外不确定性量化（OOS UQ）存活率评估")
+            add_table(
+                ("UQ 评估项", "统计结果", "说明"),
+                (
+                    ("样本外抽样点数 (OOS Samples)", str(samples), str(protocol)),
+                    ("通过样本数 / 存活率", fraction, "按提供的样本计数统计"),
+                    ("95 分位 / 最不利应力 (MPa)",
+                     f"{_fmt_num(uq.get('q95_stress_mpa'))} / {_fmt_num(uq.get('worst_stress_mpa'))}", "样本应力包络"),
+                    ("95 分位 / 最不利宽频 bb_Z",
+                     f"{_fmt_num(uq.get('q95_broadband_z_acc'), 3)} / {_fmt_num(uq.get('worst_broadband_z_acc'), 3)}",
+                     f"{band_label} 宽频鲁棒性"),
+                    ("最不利宽频 bb_Y", _fmt_num(uq.get("worst_broadband_y_acc"), 3), "竖向激励最不利值"),
+                    ("最不利一致屈曲系数 lambda_cr", _fmt_num(uq.get("worst_lambda_cr"), 3), "保守下界"),
+                    ("不确定性扰动源", ", ".join(str(x) for x in uq.get("perturbation_sources", ())) or "待核", "样本外扰动"),
+                ),
+            )
 
     # ------------------------------------------------------------------
+
     # Chapter 5: DFM 12.5 m Segmentation & Weld / Insulation Audit
     # ------------------------------------------------------------------
     add_heading1("第 5 章 DFM 12.5 m 公路分段、焊缝可达性与绝缘接头审计")
@@ -509,8 +647,8 @@ def generate_calculation_book(
             ("最小焊缝可达夹角 (deg)", _fmt_num(min_weld_angle, 2), f">= {_fmt_num(weld_angle_limit, 1)} deg", "PASS" if weld_angle_pass else "FAIL"),
             ("相邻主杆最大壁厚比", _fmt_num(dfm.get("max_wall_thickness_ratio"), 3), f"<= {_fmt_num(dfm.get('wall_thickness_ratio_limit', 2.5), 2)}", "PASS" if float(dfm.get("max_wall_thickness_ratio", 99.0)) <= float(dfm.get("wall_thickness_ratio_limit", 2.5)) else "FAIL"),
             ("异种金属 G10 绝缘节点审计", f"{len(bundle.insulated_joints)} 处（全部校验={all_insulated_verified}）", "4mm G10 + 8mm 过渡板 + 绝缘套筒", "PASS" if all_insulated_verified else "FAIL"),
-            ("拼接法兰柔度折减校核", str(dfm.get("splice_compliance_checked", True)), "计入真实拼接刚度折减与附重", "PASS" if dfm.get("splice_compliance_checked", True) else "CHECK"),
-            ("DFM 综合结论", str(dfm.get("passed", True)), "全部满足可制造可运输门限", "PASS" if dfm.get("passed", False) else "FAIL"),
+            ("拼接法兰柔度折减校核", str(dfm.get("splice_compliance_checked", "待核")), "计入真实拼接刚度折减与附重", flag(dfm.get("splice_compliance_checked"))),
+            ("DFM 综合结论", str(dfm.get("passed", "待核")), "全部满足可制造可运输门限", flag(dfm.get("passed"))),
         ),
     )
 
@@ -623,6 +761,7 @@ def generate_calculation_book(
             ("vendor_neutral", "true"),
             ("engineering_release", "false"),
         ),
+        compact=True,
     )
 
     footer_md = (
@@ -646,7 +785,9 @@ def generate_calculation_book(
     sect_pr = (
         "<w:sectPr>"
         '<w:headerReference w:type="default" r:id="rId2"/>'
+        '<w:headerReference w:type="even" r:id="rId2"/>'
         '<w:footerReference w:type="default" r:id="rId3"/>'
+        '<w:footerReference w:type="even" r:id="rId3"/>'
         '<w:pgSz w:w="11906" w:h="16838"/>'
         '<w:pgMar w:top="1440" w:right="1260" w:bottom="1440" w:left="1260" w:header="720" w:footer="720" w:gutter="0"/>'
         "</w:sectPr>"
@@ -661,6 +802,7 @@ def generate_calculation_book(
     )
 
     xml_parts = {
+        **media,
         "[Content_Types].xml": _build_content_types_xml(),
         "_rels/.rels": _build_root_rels_xml(),
         "docProps/core.xml": _build_core_props_xml(bundle),

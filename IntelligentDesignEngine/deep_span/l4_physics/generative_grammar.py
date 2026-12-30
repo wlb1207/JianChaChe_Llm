@@ -55,6 +55,11 @@ def _stability_gate(g, basis):
         ra, rb = root(a), root(b)
         if ra != rb:
             parent[ra] = rb
+    for splice in g.get("splices", ()):
+        a, b = int(splice["i"]), int(splice["j"])
+        ra, rb = root(a), root(b)
+        if ra != rb:
+            parent[ra] = rb
     roots = {root(i) for i in range(1, len(g["nodes"]) + 1)}
     if len(roots) != 1:
         raise MechanismRejected(f"disconnected structural graph components={len(roots)}")

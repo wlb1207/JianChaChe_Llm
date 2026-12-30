@@ -84,7 +84,7 @@ _TUBE_SEATS = {
     "ring tie":{"tower post"}, "tier diagonal":{"tower post"},
     "ring rail":{"tower post"}, "base tie":{"base sill","sill end cap"},
     "landing bearer":{"base sill"}, "landing return":{"tower post"},
-    "landing rail":{"waist rail","landing return","bolted splice flange"},
+    "landing rail":{"waist rail","landing return","landing rail seat"},
     "waist rail":{"waist rail","landing rail"},
     "floor joist":{"vertical web","alloy adapter"},
     "deck stringer":{"deck stringer","P17 stringer"},
@@ -103,7 +103,8 @@ _TUBE_SEATS = {
 # Non-prismatic joints have a defined bearing patch, journal or side face
 # rather than two annular ends. All required interfaces are measured.
 _PATCH_SEATS = {
-    "bolted splice flange":[{"bolted splice flange"},CHORDS|{"tower post","sill end shoe"}],
+    "bolted splice flange":[{"bolted splice flange"},CHORDS|{"tower post","sill end shoe","tower isolation"}],
+    "tower isolation":[{"bolted splice flange"},{"tower post","sill end shoe"}],
     "flange rib":[{"bolted splice flange"},CHORDS],
     "tower backing diaphragm":[{"tower post","sill end shoe"}],
     "crossing splice plate":[{"gravity diagonal","bottom X","sway X"}],
@@ -148,6 +149,7 @@ _PATCH_SEATS = {
     "steel landing":[{"isolation"},{"grating bearer","deck stringer"}],
     "toe cleat":[{"edge stringer"},{"toe board"}],
     "landing toe return":[{"landing toe"},{"toe board"},{"landing grate end"}],
+    "landing rail seat":[{"tower post"},{"landing rail"}],
     "landing toe":[{"landing grate edge","landing grate cross","landing grate end"}],
     "P16 toe":[{"P16 grate edge","P16 grate cross","P16 grate end"}],
 }
@@ -627,7 +629,11 @@ def audit_fea_mapping(spec,g,parts):
     source = {p["id"]:p for p in rows}
     proof = validate_rigid_links(g)
     xyz = np.asarray(g["nodes"])
-    links = [(e["i"],e["j"]) for e in g["beams"]]+list(g["rigid"])
+    from .splices import connections
+    pairs=connections(g)
+    require(all(np.array_equal(xyz[i-1],xyz[j-1]) for i,j in pairs),
+            "separated end plate kinematics")
+    links = [(e["i"],e["j"]) for e in g["beams"]]+list(g["rigid"])+pairs
     a,b = np.asarray(links,dtype=int).T-1
     adjacency = coo_matrix((np.ones(len(a)),(a,b)),shape=(len(xyz),)*2)
     components = connected_components(adjacency,directed=False)[0]
@@ -677,7 +683,7 @@ def audit_fea_mapping(spec,g,parts):
                 node = min(nodes,key=lambda i:np.linalg.norm(xyz[i-1]-point))
                 require(np.linalg.norm(xyz[node-1]-point)<1.e-5,"wrong joint "+pid)
                 if p["kind"] in PRIMARY:
-                    require(len(incident[node])>=2 or any(node in link for link in g["rigid"]),
+                    require(len(incident[node])>=2 or any(node in link for link in g["rigid"]+pairs),
                             "unshared primary node "+pid)
     require(np.sum(abs(lumped-g["masses"]))<1.e-3, "nodal mass assignment")
     total = math.fsum(supplied.values())
@@ -698,6 +704,69 @@ def audit_clash_fast(parts):
     result = clash_guard.check(parts)
     require(result["clash_count"]==0,"interference "+str(result["clashes"][:5]))
     return result
+
+def running_gear(parts):
+    """Measure the open truck section and running-strip seats at every rail.
+
+    Removing the Z restriction sweeps each hanger along the full travel.
+    The running surface and wheel-flange play use the actual stock extents.
+    """
+    boxes=defaultdict(list)
+    for p in parts:
+        boxes[p["kind"]].append(np.array(clash_guard._aabb_bounds(p)))
+    tracks=boxes["HN200 rail"]
+    wheels=boxes["machined wheel"]
+    require(tracks and len(wheels)==len(tracks)*8 and
+            len(boxes["truck cheek"])==len(tracks)*4 and
+            len(boxes["hanger sole"])==len(tracks)*3,"incomplete running gear")
+    throat=[]
+    for hanger in boxes["hanger sole"]:
+        for p in _vehicle(parts):
+            low,high=clash_guard._aabb_bounds(p)
+            if min(high[0],hanger[1,0])>max(low[0],hanger[0,0]):
+                throat.append(hanger[0,1]-high[1])
+    require(min(throat)>0.,"truck obstructs a hanger along travel")
+    seats,play=[],[]
+    for lo,hi in wheels:
+        strips=[r for r in boxes["running strip"] if lo[0]<r[0,0]<r[1,0]<hi[0]
+                and r[0,2]<lo[2] and hi[2]<r[1,2]]
+        flanges=[p for p in boxes["wheel flange"] if
+                 abs(p[:,2].mean()-(lo[2]+hi[2])/2)<1.e-6 and
+                 (abs(p[1,0]-lo[0])<1.e-6 or abs(p[0,0]-hi[0])<1.e-6)]
+        require(len(strips)==1 and len(flanges)==2,"wheel flange or strip seat")
+        seats.append(abs(lo[1]-strips[0][1,1]))
+        play.extend([strips[0][0,0]-lo[0],hi[0]-strips[0][1,0]])
+    require(max(seats)<1.e-6 and min(play)>0 and np.ptp(play)<1.e-6,
+            "wheel contact or lateral play")
+    return dict(wheels=len(seats),wheel_strip_gap_mm=max(seats),flange_gap_per_side_mm=min(play),
+                hanger_swept_clearance_mm=min(throat),open_top=True,engineering_release=False)
+
+
+def tower_finish(layout,parts):
+    rows=_vehicle(parts)
+    starts,extensions,flush=[],[],[]
+    for side in layout["sides"].values():
+        sign=side["sign"]
+        origin=side["base_x"]+sign*layout.get("tower_pad_mm",0.)
+        def limits(p):
+            return np.sort((np.array(clash_guard._aabb_bounds(p))[:,0]-origin)*sign)
+        def select(kind):
+            return [p for p in rows if p["kind"]==kind and _center(p)[0]*sign>0.]
+        top=[p for p in select("landing rail") if p["section"]!="RHS 30x30x3"]
+        pads=select("landing rail seat")
+        bolts=[p for p in select("M20 shank") if p.get("terminal_flange")]
+        require(len(top)==len(pads)==2 and len(bolts)==16,"missing tower hardware")
+        starts.extend(limits(p)[0] for p in top)
+        extensions.append(min(limits(p)[0] for p in pads)-max(limits(p)[1] for p in bolts))
+        for family in ("landing","P16"):
+            deck=max(limits(p)[1] for p in select(family+" grate edge"))
+            end=max(limits(p)[1] for p in select(family+" toe") if p["shape"][2][2]>1100.)
+            flush.append(abs(deck-end))
+    require(np.allclose(starts,100.,atol=1.e-6,rtol=0) and min(extensions)>=50.
+            and max(flush)<1.e-6,"handrail socket clearance or exposed grating")
+    return dict(handrail_starts_mm=starts,shank_tip_to_seat_mm=min(extensions),
+                rear_toe_offsets_mm=flush,engineering_release=False)
+
 
 def audit_access(spec,layout,parts):
     """Check stair dimensions and the swept standing envelope along both turns."""
@@ -729,18 +798,24 @@ def audit_access(spec,layout,parts):
     half = np.array([depth/2,0,width/2])
     turn = np.array([1.,0,1.])*math.hypot(depth/2,width/2)
     route = path(layout,spec)
+    services={j:[] for j,p in enumerate(parts) if p["kind"]=="suspended duct"}
     for index,segment in enumerate(route):
         p,q = segment["start"],segment["end"]
         radius = turn if segment["turn"] else half
         low = np.minimum(p,q)-radius-[tol,0,tol]
         high = np.maximum(p,q)+radius+[tol,height+tol,tol]
+        for j in services:
+            if (np.minimum(high,hi[j])-np.maximum(low,lo[j]))[[0,2]].min()>0.:
+                services[j].append(lo[j,1]-high[1])
         candidates = np.flatnonzero((np.minimum(high,hi)-np.maximum(low,lo)).min(1)>1.e-6)
         if len(candidates):
             body = Shop().plate(9,"access",*low,*(high-low))
             for j in candidates:
                 require(clash_guard._pair_volume(body,parts[j],0.)<=clash_guard.EPS,
                         f"body obstruction {index} "+parts[j]["id"])
+    require(all(v and min(v)>0. for v in services.values()),"duct bypasses or blocks the stair")
     return dict(portal=dims,segments=len(route),rise_mm=[min(risers),max(risers)],
+                duct_over_body_mm=[min(v) for v in services.values()],
                 pitch_mm=[min(pitches),max(pitches)],engineering_release=False)
 
 
@@ -832,6 +907,7 @@ def audit_flanges(parts):
             sign = plate["flange_side"]
             out = x+sign*plate["thickness_mm"]
             if plate["structural_zone"]=="end_tower":
+                out+=sign*plate.get("tower_pad_mm",0.)
                 wall = members[0].get("backing_wall_mm",0.)
                 require(0.<wall<40., "invalid post wall")
                 for p,dy in zip(sorted(members,key=lambda r:_center(r)[1]),(-60.,60.)):
@@ -929,7 +1005,8 @@ def audit_vehicle(spec,data):
                 ends=audit_end_contacts(parts),artifacts=audit_crowding_and_artifacts(parts),
                 stays=audit_stays(spec,layout,stock),
                 flanges=audit_flanges(parts),transport=audit_transport(parts,layout),
-                access=audit_access(spec,layout,parts),
+                access=audit_access(spec,layout,parts),truck=running_gear(parts),
+                finish=tower_finish(layout,parts),
                 mapping=audit_fea_mapping(spec,g,parts),clash=audit_clash_fast(parts))
 
 

@@ -14,6 +14,7 @@ from ..m2_core import mechanics, objectives_v2
 from ..m3_blind import screen, t3_physics
 from ..m4_cad_sw import PreflightError
 from .compilation import compile_scheme, geometry_sha, manifest_for
+from .obstacles import zone_clearances
 from .contracts import _to_plain, canonical_sha256, check_support_reactions
 
 
@@ -245,6 +246,8 @@ def evaluate(facade, req, env, recipe, *, prepared=None, observation=None):
     weights, _ = _energy(g, context, peak["mode"])
     metrics.update(governing_freq_hz=peak["drive"], governing_mode=peak["mode"])
     result = _to_plain(dict(
+        **zone_clearances(data[0], data[1]["parts"]),
+        walkway_to_soffit_mm=next(-p[1] for p in data[0]["paths"] if not p[4]),
         mse_subsystem_weights={k: value / 100 for k, value in weights.items()},
         design_id="L4-" + data[-1][:16], recipe=recipe, zones=zones, material_zones=dict(spec.zones),
         interface_lock=True, hard_gates=hard, hard_gates_passed=not failures and all(hard.values()),

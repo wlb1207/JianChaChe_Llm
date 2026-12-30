@@ -241,6 +241,7 @@ def solve(prepared, recipe, obs_id):
         load_sha256=mechanics.ac.seal([g["cases"], g["info"], g["settlement"]]),
         beam_grades=sorted({e["grade"] for e in g["beams"]}), mass_kg=g["kg"], mass_cap_kg=cap,
         descriptors=descriptors, modal_state=state, damping=damping, states=row["metrics"]["states"],
+        **{k: row["metrics"][k] for k in ("rail_kn", "seat_kn", "k_nom", "k_105", "k_park")},
         stress_limit_mpa=250., t3_verified=row["verified"], t3_failures=row["failures"],
         t3_ratios=row["ratios"], t3_ritz_lambda_cr=row["lambda_cr"], geometry_flags=row["l2"]["flags"],
         clearance=row["l2"]["clearance"], clash_guard=guard, stability=stable,

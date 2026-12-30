@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LlmWpfPrototype.Services;
@@ -38,7 +39,14 @@ internal sealed class M4OfflineFacade
     internal string Vector { get; }
     internal string Raster { get; }
     internal string Dxf => Path.Combine(Demo, "custom_31_6.dxf");
+    internal string SampleDirectory { get; }
+    internal string Store { get; }
+    internal string Evidence { get; }
     internal JsonObject Assemblies { get; }
+    internal JsonObject BuiltAssemblies { get; }
+    internal string[] UnknownClauses { get; set; } = [];
+    internal Action<string>? OnNativeDispatch { get; set; }
+    internal Action<string, JsonObject>? EditResponse { get; set; }
     internal bool LegacyOnly { get; set; }
     internal bool ChangeSeats { get; set; }
     internal bool ChangeClearance { get; set; }
@@ -57,6 +65,27 @@ internal sealed class M4OfflineFacade
         }
         Vector = Stub("截面示例.pdf");
         Raster = Stub("扫描断面.pdf");
+        if (Environment.GetEnvironmentVariable("JC_M4_SAMPLE_TEST_DIR") is { Length: > 0 } samples)
+        {
+            // Optional read-only integration check. Even here the parser stays behind TestTransport.
+            SampleDirectory = AppPaths.RequireWorkPath(samples);
+            foreach (var file in new[] { "sample_box_girder_32m.pdf", "sample_five_rib_t_beam_28m.pdf" })
+            {
+                using var stream = File.OpenRead(AppPaths.RequireWorkPath(Path.Combine(SampleDirectory, file)));
+                var prefix = new byte[5];
+                stream.ReadExactly(prefix);
+                if (!prefix.AsSpan().SequenceEqual("%PDF-"u8)) throw new InvalidDataException("Invalid PDF sample.");
+            }
+        }
+        else
+        {
+            SampleDirectory = Directory.CreateDirectory(Path.Combine(root, "sample_sections")).FullName;
+            Stub(Path.Combine("sample_sections", "sample_box_girder_32m.pdf"));
+            Stub(Path.Combine("sample_sections", "sample_five_rib_t_beam_28m.pdf"));
+        }
+        Store = Path.Combine(root, "evolution.json");
+        Evidence = Path.Combine(root, "joint_evidence.json");
+        File.WriteAllText(Evidence, """{"offline_fixture":true,"engineering_release":false}""");
         Assemblies = new()
         {
             ["pure_sldasm"] = Stub("Vehicle.SLDASM"),
@@ -64,6 +93,16 @@ internal sealed class M4OfflineFacade
             ["inspection_html"] = Stub("R2_inspection.html"),
             ["pure_self_interference_mm3"] = 0, ["vehicle_bridge_interference_mm3"] = 0.125,
             ["add_mate5_count"] = 36, ["fixed_per_doc"] = new JsonObject { ["纯车"] = 1, ["场景"] = 2 }
+        };
+        Directory.CreateDirectory(Path.Combine(root, "build"));
+        BuiltAssemblies = new()
+        {
+            ["pure_sldasm"] = Stub(Path.Combine("build", "Rebuilt.SLDASM")),
+            ["bridge_scene_sldasm"] = Stub(Path.Combine("build", "Rebuilt_BridgeScene.SLDASM")),
+            ["inspection_html"] = Stub(Path.Combine("build", "R2_inspection.html")),
+            ["pure_self_interference_mm3"] = 0.0625, ["vehicle_bridge_interference_mm3"] = 0,
+            ["add_mate5_count"] = 54, ["fixed_per_doc"] = new JsonObject { ["纯车"] = 1, ["场景"] = 2 },
+            ["planned_only"] = false, ["bom_excluded_ref"] = true, ["engineering_release"] = false
         };
     }
 
@@ -91,6 +130,35 @@ internal sealed class M4OfflineFacade
         ["polyline"] = _initial["envelope"]!["polyline"]!.DeepClone(), ["engineering_release"] = false
     };
 
+    // The vector parser supplies geometry only. The client must not depend on a fabricated
+    // span_m, a measured walkway clearance, a rail count or a pre-approved envelope.
+    private static JsonObject SampleDraft(string file)
+    {
+        var box = file switch
+        {
+            "sample_box_girder_32m.pdf" => true,
+            "sample_five_rib_t_beam_28m.pdf" => false,
+            _ => throw new InvalidDataException("Unexpected sample")
+        };
+        var ribs = new List<int[]> { new[] { -6900, 0 } };
+        foreach (var center in new[] { -4200, -1400, 1400, 4200 })
+            ribs.AddRange([[center - 750, 0], [center - 750, 2100], [center - 480, 2500],
+                [center + 480, 2500], [center + 750, 2100], [center + 750, 0]]);
+        ribs.AddRange([[6900, 0], [10210, 2550], [14000, 2750], [14000, 3200],
+            [-14000, 3200], [-14000, 2750], [-10210, 2550]]);
+        int[][] profile = box ? [[-8000, 0], [8000, 0], [11940, 3030], [16000, 3230],
+            [16000, 3680], [-16000, 3680], [-16000, 3230], [-11940, 3030]] : ribs.ToArray();
+        int[] rails = box ? [-6000, 0, 6000] : [-5600, 5600];
+        int[][][] obstacles = box ? [] : [[[800, -215], [2000, -215], [2000, -15], [800, -15]]];
+        return JsonSerializer.SerializeToNode(new
+        {
+            schema = "L4-PDF-DRAFT-1", parse_mode = "VECTOR_EXTRACTED", requires_human_confirmation = true,
+            deck_polygon_mm = profile, rail_markers_x_mm = rails, obstacles_mm = obstacles,
+            proposed_envelope = new { polyline = profile, rail_seats_mm = rails, obstacles },
+            engineering_release = false
+        })!.AsObject();
+    }
+
     internal JsonObject Design(bool steered = false)
     {
         var response = steered ? Recorded("steered_design.json") : _initial.DeepClone().AsObject();
@@ -101,16 +169,154 @@ internal sealed class M4OfflineFacade
         return response;
     }
 
+    private static void AddCounts(JsonNode panel)
+    {
+        panel["persistent_sample_count"] = 128;
+        panel["causal_skill_card_count"] = 17;
+        panel["breaker_boundary_count"] = 0;
+    }
+
+    internal static void UseQueryCounts(string command, JsonObject data)
+    {
+        if (command != "design-universal") return;
+        var panel = data["evolution_panel"]!.AsObject();
+        foreach (var key in new[] { "persistent_sample_count", "causal_skill_card_count", "breaker_boundary_count" })
+            panel.Remove(key);
+        data["surrogate_screen"]!["restored_observations"] = 9;
+        data["surrogate_screen"]!["persistence_enabled"] = true;
+        data["selected"]!["surrogate_screen"] = data["surrogate_screen"]!.DeepClone();
+        data["search_rounds"]![1]!["skill_query"] = new JsonObject { ["available_cards"] = 6, ["suppressed_boundaries"] = 2 };
+    }
+
+    private static void ApplyHistory(JsonNode design, JsonElement request)
+    {
+        foreach (var field in new[] { "blind_isolation", "persistent_store_path" })
+            if (request.TryGetProperty(field, out var option)) design["request"]![field] = JsonNode.Parse(option.GetRawText());
+        var panel = design["evolution_panel"]!;
+        if (request.TryGetProperty("persistent_store_path", out _)) AddCounts(panel);
+        if (request.TryGetProperty("blind_isolation", out var blind) && blind.GetBoolean())
+        {
+            panel["source"] = "stream";
+            panel["overall_status"] = "ABSTAIN_OOD";
+            panel["accepted_count"] = 0;
+            panel["events"] = new JsonArray();
+            panel["heldout_mae_curve"] = new JsonArray();
+            panel["sigma_curve"] = new JsonArray();
+            panel["mean_sigma_before"] = panel["mean_sigma_after"] = null;
+            design["surrogate_screen"]!["blind_isolation"] = true;
+            design["surrogate_screen"]!["persistence_enabled"] = false;
+            design["surrogate_screen"]!["restored_observations"] = 0;
+            design["selected"]!["surrogate_screen"] = design["surrogate_screen"]!.DeepClone();
+        }
+    }
+
+    private JsonObject NativeResponse(string command, JsonElement input)
+    {
+        var cad = command == "build-sw-dual";
+        if (!input.GetProperty(cad ? "confirm_live_cad" : "confirm_live_solver").GetBoolean() ||
+            input.TryGetProperty(cad ? "confirm_live_solver" : "confirm_live_cad", out _) ||
+            !AppPaths.IsWorkPath(input.GetProperty("output_dir").GetString()!) ||
+            input.GetProperty("engineering_release").GetBoolean())
+            throw new InvalidOperationException("Invalid native payload.");
+        var design = input.GetProperty("design");
+        M4FacadeBridgeService.RequireResearchOnly(design);
+        OnNativeDispatch?.Invoke(command);
+        var folder = AppPaths.RequireWorkPath(input.GetProperty("output_dir").GetString()!);
+        if (!folder.StartsWith(Path.TrimEndingDirectorySeparator(AppPaths.UserWorkspace) + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Receipt escaped test workspace.");
+        Directory.CreateDirectory(folder);
+        var receipt = Path.Combine(folder, command + ".json");
+        File.WriteAllText(receipt, """{"offline_fixture":true,"engineering_release":false}""");
+        // Exercise the native response shape without creating any native document or solver process.
+        var response = new JsonObject
+        {
+            ["status"] = "PASS", ["engineering_release"] = false,
+            ["schema"] = cad ? "M4-SW-DUAL-1" : "M4-SUBMODEL-1", ["command"] = command,
+            ["execution_mode"] = "native", ["offline_fixture"] = true, ["receipt_path"] = receipt,
+            ["provenance"] = JsonNode.Parse(design.GetProperty("provenance").GetRawText())
+        };
+        if (cad)
+        {
+            response["native_readback_verified"] = true;
+            var dual = BuiltAssemblies.DeepClone().AsObject();
+            var readback = new JsonArray();
+            foreach (var (key, metric, field) in new[]
+            {
+                ("pure_sldasm", "pure_self_interference_mm3", "vehicle"),
+                ("bridge_scene_sldasm", "vehicle_bridge_interference_mm3", "vehicle_bridge")
+            })
+            {
+                var path = dual[key]!.GetValue<string>();
+                var sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+                var record = Path.Combine(folder, key + ".json");
+                var volumes = new JsonObject { [field] = dual[metric]!.DeepClone() };
+                dual.Remove(metric);
+                File.WriteAllText(record, JsonSerializer.Serialize(new
+                {
+                    path, sha256, offline_fixture = true, engineering_release = false,
+                    evidence = new
+                    {
+                        reopened_from_disk = true, force_rebuild3 = true, needs_rebuild_after = 0,
+                        interference = new { volume_mm3 = volumes }, engineering_release = false
+                    }
+                }));
+                readback.Add(JsonSerializer.SerializeToNode(new
+                {
+                    path, receipt = record, file_sha256 = sha256, warning_mask = 0, engineering_release = false
+                }));
+            }
+            response["readback"] = readback;
+            response["dual_assembly_paths"] = dual;
+        }
+        else
+        {
+            response["element"] = "SHELL181";
+            response["analysis_run"] = true;
+            response["coverage_complete"] = true;
+            response["excluded_joints"] = new JsonArray();
+            var rows = new JsonArray();
+            void Report(string id, string kind, double stress, double damage) =>
+                rows.Add(JsonSerializer.SerializeToNode(new
+                {
+                    joint_id = id, workdir = Directory.CreateDirectory(Path.Combine(folder, id)).FullName,
+                    assessment = new
+                    {
+                        joint_kind = kind, hotspot = new { governing_sigma_hs_mpa = stress },
+                        structural_graph_sha256 = design.GetProperty("structural_graph_sha256").GetString(),
+                        governing_path = "toe_1", reference_screening_only = true,
+                        welded_fatigue = new
+                        {
+                            damage, total_cycles = 1, spectrum_assumption = "单次峰值与空载循环，仅供研究筛查。",
+                            reference_screening_only = true, engineering_release = false
+                        },
+                        engineering_release = false
+                    },
+                    engineering_release = false
+                }));
+            Report("m4_j01", "haunched_fishbelly_root_portal", 91.25, 0.0032);
+            Report("m4_j02", "spatial_xz_portal_stay_node", 103.8, 0.015);
+            Report("m4_j03", "dfm_bolted_splice_flange", 116.5, 0.026);
+            response["reports"] = rows;
+        }
+        return response;
+    }
+
     internal (string Text, int ExitCode) Send(string command, JsonElement input)
     {
         Calls.Add((command, input));
         JsonNode response;
         switch (command)
         {
+            case "build-sw-dual":
+            case "run-submodel":
+                response = NativeResponse(command, input);
+                break;
             case "parse-pdf":
-                if (input.GetProperty("pdf_path").GetString() == Raster)
+                var pdf = input.GetProperty("pdf_path").GetString();
+                if (pdf == Raster)
                     return ("""{"engineering_release":false,"error":"RASTER_ONLY_MANUAL_REQUIRED"}""", 2);
-                response = new JsonObject { ["pdf_section_draft"] = VectorDraft(), ["engineering_release"] = false };
+                response = Path.GetDirectoryName(pdf) == SampleDirectory ? SampleDraft(Path.GetFileName(pdf)!) :
+                    new JsonObject { ["pdf_section_draft"] = VectorDraft(), ["engineering_release"] = false };
                 break;
             case "parse-dxf":
                 var env = _initial["envelope"]!.DeepClone();
@@ -126,6 +332,7 @@ internal sealed class M4OfflineFacade
                     return ("""{"engineering_release":false,"error":"UniversalDesignRequest.__init__() got an unexpected keyword argument 'search_budget'"}""", 2);
                 response = Design();
                 response["envelope"] = JsonNode.Parse(input.GetProperty("envelope").GetRawText());
+                if (!LegacyOnly) ApplyHistory(response, input);
                 if (WrongResultEnvelope) response["envelope"]!["envelope_sha256"] = new string('a', 64);
                 break;
             case "steering":
@@ -133,6 +340,15 @@ internal sealed class M4OfflineFacade
                 response["steering_diff_card"]!["auto_redesigned_on_steer"] = Redesign;
                 response["design"] = Design(true);
                 response["design"]!["envelope"] = JsonNode.Parse(input.GetProperty("design").GetProperty("envelope").GetRawText());
+                response["design"]!["request"] = JsonNode.Parse(input.GetProperty("design").GetProperty("request").GetRawText());
+                ApplyHistory(response["design"]!, input.GetProperty("design").GetProperty("request"));
+                if (UnknownClauses.Length > 0)
+                {
+                    response["unrecognized_clauses"] = JsonSerializer.SerializeToNode(UnknownClauses);
+                    response["has_unrecognized_clauses"] = true;
+                    response["steering_diff_card"]!["unrecognized_clauses"] = JsonSerializer.SerializeToNode(UnknownClauses);
+                    response["steering_diff_card"]!["has_unrecognized_clauses"] = true;
+                }
                 break;
             case "cad-manifest":
                 var source = input.GetProperty("design");
@@ -162,9 +378,18 @@ internal sealed class M4OfflineFacade
                     response["material_zones"] = JsonNode.Parse(materials.GetRawText());
                 break;
             case "evolution-panel":
-                response = _initial["evolution_panel"]!;
+                if (LegacyOnly && input.TryGetProperty("persistent_store_path", out _))
+                    return ("""{"engineering_release":false,"error":"evolution_panel() got an unexpected keyword argument 'persistent_store_path'"}""", 2);
+                response = _initial["evolution_panel"]!.DeepClone();
+                if (!LegacyOnly && input.TryGetProperty("persistent_store_path", out _)) AddCounts(response);
                 break;
             default: throw new InvalidOperationException("Unexpected offline command: " + command);
+        }
+        EditResponse?.Invoke(command, response.AsObject());
+        if (response["decision_status"]?.ToString() == "UNRECOGNIZED_CLAUSES")
+        {
+            response["status"] = "FAIL";
+            return (response.ToJsonString(), 1);
         }
         return (response.ToJsonString(), 0);
     }

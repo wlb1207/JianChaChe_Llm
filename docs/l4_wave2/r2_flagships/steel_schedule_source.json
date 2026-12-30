@@ -1,0 +1,30 @@
+{
+  "standard": "GB/T 6728-2025",
+  "verified_on": "2026-12-29",
+  "edition_record": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D2862F3B35CBDC75C7262BEAEE5B47FD",
+  "dimension_tables": {
+    "J": "https://steel.cnacss.com/zh/gb/cold-j/",
+    "F": "https://steel.cnacss.com/zh/gb/cold-f/"
+  },
+  "scope": "Nominal square and rectangular steel tube sizes from the two vehicle schedules. Availability, mill tolerances, grade certification and aluminium are outside this size check.",
+  "matched_design_sizes": [
+    "F30×30×3",
+    "J40×30×3",
+    "F40×40×3",
+    "J50×40×4",
+    "F50×50×4",
+    "F60×60×3",
+    "F60×60×4",
+    "F60×60×5",
+    "J80×50×5",
+    "J80×60×5",
+    "F80×80×4",
+    "F80×80×6",
+    "J100×60×3",
+    "J100×80×5",
+    "J160×80×6",
+    "J160×80×8",
+    "J300×100×12"
+  ],
+  "engineering_release": false
+}

@@ -103,6 +103,7 @@ class StructuralGraph:
         v = h.VehicleDesign(f,len(r),truss_depth_mm=self.depth,root_chord=self.root,mid_chord=self.mid,
             outer_chord=self.outer,web_section=self.web,lower_tie=self.tie,ballast_layers=self.ballast,
             portal_leg=self.leg,bottom_bays=self.bottom,
+            tower_post=(80,80,getattr(self,"tower_wall_mm",4)),
             joint_details=h.JointDetails(self.diaphragm,self.doubler,sway_frame_bays=self.sway_bays))
         return f,v
 
@@ -189,6 +190,9 @@ class Level3Graph(StructuralGraph):
     tower_width_mm: float = 1500.
     boarding_flap: bool = False
     sway_section: tuple = ()  # optional RHS for Z restraint in enabled zones
+    x_web_section: tuple = (50,40,4)
+    ramp_pitch_mm: float = 1500.
+    tower_wall_mm: int = 4
 
 
 def detail(reg,a,b):
@@ -261,7 +265,7 @@ def rewrite_portal_stays(g, *args, **kwargs):
     return op(g, *args, **kwargs)
 
 
-def rewrite_anti_sway_z(g, zones=("root","mid","outer"), section=(70,60,6), stay_section=None):
+def rewrite_anti_sway_z(g, zones=("root","mid","outer"), section=(80,60,5), stay_section=None):
     """Pair the X frames with Z header struts and stronger lower-plane diagonals."""
     require(isinstance(g,Level3Graph),"spatial bracing needs a Level3Graph")
     return rewrite(g,"anti_sway_z",portal_stays="spatial_xz",
@@ -291,7 +295,8 @@ def grammar(g):
     require(r.kn_mm>=0 and 0<=r.error<=1 and (not r.error or r.kn_mm>0),'spring')
     require(g.rated_capacity_kn>=max(15,g.operating_load_kn) and g.operating_load_kn>0,'capacity')
     require(p.style in ('RHS','BOX') and 2*p.wall<min(p.width,p.depth) and p.wall>0
-            and 260+p.depth<=355 and p.width/2-abs(p.offset)>=max(80,g.leg[0]/2),'header bearing')
+            and p.depth<=(100 if isinstance(g,Level3Graph) else 95)
+            and p.width/2-abs(p.offset)>=max(80,g.leg[0]/2),'header bearing')
     require(len(g.arms)==len(g.towers)==len(b.barriers)==2 and min(b.barriers)>=0,'sides')
     require(g.access.body[1]>=1800 and g.access.body[2]>=500 and g.access.body[0]>0
             and g.access.fabrication_mm>0,'human envelope')
@@ -550,10 +555,11 @@ def level3_fleet():
         values.update(changes)
         return Level3Graph(**values)
     fish = promote(legacy[0], name='M1_L3_FISHBELLY_35_4M',
-                   root=(160,80,10), mid=(160,80,10), outer=(180,80,10),
-                   tie=(100,80,8), web=(50,80,8), leg=(120,80,8),
-                   framing_mode='fish_belly', root_depth_delta_mm=350,
-                   portal_stays='spatial_xz', stay_section=(79,59,5),
+                   root=(160,80,6), mid=(160,80,8), outer=(160,80,6),
+                   tie=(80,80,6),web=(50,80,5),leg=(160,80,6),portal=Portal(300,100,12),
+                   framing_mode='fish_belly',depth=1650,root_depth_delta_mm=580,
+                   ramp_pitch_mm=650.,x_web_section=(80,80,6),tower_wall_mm=6,
+                   portal_stays='spatial_xz', stay_section=(80,60,5),
                    web_topology=('k_brace','x_brace','x_brace'),
                    sway_zones=('root','mid','outer'), bottom_zones=('root','mid','outer'),
                    ballast=0,
@@ -573,7 +579,7 @@ def level3_fleet():
                    root=(160,80,10), mid=(200,80,8), outer=(200,80,12),
                    tie=(100,80,8), web=(50,80,8), leg=(120,80,8),
                    framing_mode='haunched_root', root_depth_delta_mm=300,
-                   portal_stays='spatial_xz', stay_section=(79,59,5),
+                   portal_stays='spatial_xz', stay_section=(80,60,5),
                    web_topology=('warren','x_brace','warren'),
                    sway_zones=('root','mid','outer'), bottom_zones=('root','mid','outer'),
                    ballast=0,

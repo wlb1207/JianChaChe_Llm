@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
+from dataclasses import replace
 
 import numpy as np
 
@@ -106,8 +107,12 @@ def vehicle_inputs():
     fish, _ = dsl.rewrite_zone_material_and_joints(fish, "deck_walkway", "6082-T6")
     # A paired standard-size stay seats inside the 80 mm leg and chord.
     # The auxiliary Z restraint is part of the graph and the takeoff.
-    fish, _ = dsl.rewrite_anti_sway_z(fish,stay_section=(100,70,8))
-    envelope, custom, _ = wave._custom_specs()[1]
+    fish, _ = dsl.rewrite_anti_sway_z(fish,section=(80,80,6),stay_section=(80,60,5))
+    # The second mode is just below the contractual band. Keep the same
+    # chord envelope and carry the larger midspan wall through both ends.
+    fish = replace(fish,root=fish.mid,outer=fish.mid,leg=fish.mid,root_depth_delta_mm=200)
+    from .r2_physics import profile
+    custom,envelope = profile("raw")
     return ((short, None, False), (wide, None, False), (fish, None, True),
             (custom, envelope, False))
 
@@ -150,8 +155,8 @@ def reference_manifest(vehicle, rows):
     """Keep rail/bridge inventory outside the mass model and outside the vehicle BOM."""
     from .hierarchy import REF
     refs = [p for p in rows if p["group"].startswith(("10_", "11_"))]
-    if not refs or any(p["shape"][2] != [0, 0, 3700] and
-                       tuple(p["shape"][2]) != (0, 0, 3700) for p in refs if p["group"].startswith("11_")):
+    if not refs or any(tuple(p["shape"][2]) != (0, 0, 40 if p["kind"]=="duct hanger" else 3700)
+                       for p in refs if p["group"].startswith("11_")):
         raise PreflightError("Expected the R1 3.7 m reference section")
     tags = dict(framing_mode="reference", web_topology={}, portal_stays="none",
                 interface_lock=True, material_zones={p["id"]: p["material"] for p in refs})
@@ -185,7 +190,7 @@ def r2_manifests(key, run_id=""):
         raise PreflightError("R2 physics, cut list or STEP provenance mismatch")
     rows = r.ac.read(root/"parts.json")["parts"]
     reference = reference_manifest(vehicle, rows)
-    inserts = sum(i.kind=="sound screen" for i in reference.instances)
+    inserts = sum(i.kind in ("sound screen","suspended duct") for i in reference.instances)
     if (sum(i.kind=="concrete" for i in reference.instances)!=1 or
             inserts!=len(record["contours"])-1 or
             (env is not None and inserts!=len(spec.bridge.obstacles))):

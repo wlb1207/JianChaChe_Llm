@@ -1,94 +1,9 @@
 {
-  "archive_bytes": 5622005760,
-  "archive_files": 20,
+  "archive_bytes": 15168176128,
+  "archive_files": 44,
   "cad_basis": "Private worker serial gate through stopped event, including rejected attempts",
   "engineering_release": false,
   "intervals": [
-    {
-      "end_utc": "2026-12-29T08:01:04.650+00:00",
-      "engine": "OCCT",
-      "evidence": {
-        "access.json": "73ef9e2e4baa2543cb93707ab5e97889827e11181c6e90d49e1955672ac55c35",
-        "contacts.json": "68457d507f44bf759bf02989112251c4909c3c1197020495da8f4e90a8065264",
-        "cut.json": "ed6e752b59dd44b8db7e1c0e371fcf6297f02ddb02e655894ac5e8a885868fdc",
-        "index.json": "1275b216a9564895c03b27723424e1d222903ab8362b106a991afb2f4bcc3deb",
-        "occt.json": "ad0c5a8b84c10b0e292694d5c1b46afc8d8edc642cafbf75363a55ee7f59a038",
-        "parts.json": "a95d9ef22a1ac529365e327a7ab22049c388a878a9395fa53501994d9a262ac6",
-        "walk.json": "14f2ca80956c21e7d2ab7a2f3f31aa441f61085d021387d3eec464d763eacb15"
-      },
-      "id": "fish",
-      "operation": "STEP and contacts",
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_a95d9ef22a1a",
-      "start_utc": "2026-12-29T07:58:01.659+00:00"
-    },
-    {
-      "end_utc": "2026-12-29T08:03:30.490+00:00",
-      "engine": "OCCT",
-      "evidence": {
-        "access.json": "4d6872a9e9eee33dc046e03ccf4454c09268e9b41155a71b78533c3c8dbd211b",
-        "contacts.json": "7be8d27fe63b1a57a005edba324caef55e5c2d5874119d1107adf88668ab20c2",
-        "cut.json": "6e16f94e83a49b43cdd2ac80997fa5f90940df986f43c4740a15712bf5be0849",
-        "index.json": "5f5b0309ee974a1370f7703e0b8757e357f5705d351498f8ad844538d93bf899",
-        "occt.json": "6ead28796178ca4b230402ea744fdae444158a55222fe7bcf13c15b8533f779d",
-        "parts.json": "52da5ab9b3c9f219b411d4ef100e1845228ab01854ed1ed9aeda03c568511fed",
-        "walk.json": "e2cbcfc66157e684b4b2ea713ba6f6e768536fdfd0315964bd390ffdc4a0bab3"
-      },
-      "id": "custom",
-      "operation": "STEP and contacts",
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_52da5ab9b3c9",
-      "start_utc": "2026-12-29T08:01:11.702+00:00"
-    },
-    {
-      "end_utc": "2026-12-29T08:06:00.977+00:00",
-      "engine": "OCCT",
-      "evidence": {
-        "access.json": "dfed3477b534c187a491ab55f2ba8b646e8229cc775539fc8c956d1d8b40be13",
-        "contacts.json": "12a42e118fb792acbfdf40cb074ecef1db82cf47d19735d19199e3b6476d46db",
-        "cut.json": "aa3f2023b813616167e98f9100bc2a71fd2e903068151ce541896ecd6f900bdf",
-        "index.json": "7964f37d8cc68c7186bb840d1d5894c58e7cee0e19053ca009bdd783f84cd531",
-        "occt.json": "0b7dbb3880b9c74f8cb214266977990f9aedd31aa4c2233ee5a7931f55f035e9",
-        "parts.json": "d076ebef15d2fa8d6491e3f80f525496d0b1e8b3f9e8c63a61ce5eb329093fd8",
-        "walk.json": "e21baa0e61fb8040149a8a2e5e5d6923ca02dada0afab89e8a6c24a616e656ad"
-      },
-      "id": "raw",
-      "operation": "supplemental STEP",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\C02_DEEP_TWIN_OBS_38M_d076ebef15d2",
-      "start_utc": "2026-12-29T08:03:39.921+00:00"
-    },
-    {
-      "end_utc": "2026-12-29T08:07:58.999+00:00",
-      "engine": "OCCT",
-      "evidence": {
-        "access.json": "46e3ffaa7b7cf2beb213f94bfaaa4bb8c21b73f89b889d8d569c9bafe9c8ab54",
-        "contacts.json": "6ad3442da77f614073ee010a8d592c4afcc375ac79b12713983d1b860783986a",
-        "cut.json": "cd57f0f8f4751c1cdf601db3cb69a7bf9b5ceb48d78bd985c7f0db58b75475f9",
-        "index.json": "3b01be16abf6f38dc6eac5ada2700362d4b148603c9c083e3ee6d0c02fcf15cb",
-        "occt.json": "dc8f7b76f95a9673de5866fcc2b6cc75a754aca252b54cfa077dab2c91c98842",
-        "parts.json": "9d499e4aed13ef69b4df78be7164e4da76b2f96c1e4af3ade65cabffdc904373",
-        "walk.json": "2a20a6a9d23bf3ea6dafccd8392ecdbd91b9388a2dfe37620caa3f8a8285f968"
-      },
-      "id": "f06",
-      "operation": "supplemental STEP",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\M1_L3_F06_ZERO_CLASH_9d499e4aed13",
-      "start_utc": "2026-12-29T08:06:02.577+00:00"
-    },
-    {
-      "end_utc": "2026-12-29T08:10:50.082+00:00",
-      "engine": "OCCT",
-      "evidence": {
-        "access.json": "c76df66aabe78b279b027d53f030bc590b834753dd8f642ccfc7f6a87197dfe2",
-        "contacts.json": "7014a9633412f29efb105b0f8157d8222fbc33034c3a47e48d8af93d70733c6f",
-        "cut.json": "15758fd5244ed8a9bbcc35697ebce021bd2ffcf9236e633f6418ba76e1d4bfcd",
-        "index.json": "69ddd728c999b9f695b0c34b48ca23a72b1ee9e247740bb6cbf5f16d249d1972",
-        "occt.json": "68a634513e3a14005681078a61abfb9f47211624affce4ed5d49587ef86c7954",
-        "parts.json": "e05e96df47e4449a299711afec3b280bd6c8cfb9b2ebdd3c2220a7bc3bad7aba",
-        "walk.json": "6ae7cb071faec0c07dcd171f8af7ee98e786936f1dbb2efbc9f1ebb30789e240"
-      },
-      "id": "prototype",
-      "operation": "supplemental STEP",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\M1_L3_FISHBELLY_35_4M_e05e96df47e4",
-      "start_utc": "2026-12-29T08:08:06.217+00:00"
-    },
     {
       "end_utc": "2026-12-29T08:13:24.288+00:00",
       "engine": "OCCT",
@@ -107,271 +22,533 @@
       "start_utc": "2026-12-29T08:11:24.092+00:00"
     },
     {
-      "archive_bytes": 1326579712,
+      "accepted": false,
+      "end_utc": "2026-12-29T15:03:35.689+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "ee9afd5630a03b3b5192252215b6a8f484733d081ca89fcf1dd3c3cfc69cfa1b",
+        "contacts.json": "7aac33a8f747e96bb077eaa77e675bb9946450af9b233754d5cfab69a13edadd",
+        "cut.json": "841b08c28f153838ca971267fb9efa51683bdf5746f2a2badb88feb2b2ee4896",
+        "index.json": "1a0e224e6d2380afd17a94de88af9bf4f0125638b1091fbfc8c5cf814bc26123",
+        "occt.json": "e47cb38aea303bb01abe19ac23fc2a6b8123b8bd7a91bfb9c7d3dbbccbb25553",
+        "parts.json": "068bdbe66e98cd0e67b731d4d18b667d2917089ef7e3c44a2f68ba78c460dfe6",
+        "walk.json": "b8cf426cf88e77fc18a71169a42815fd8a5de4f258b8e1614cd888e72d65208d"
+      },
+      "id": "fish_band",
+      "operation": "superseded stock",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_068bdbe66e98",
+      "start_utc": "2026-12-29T14:59:05.469+00:00"
+    },
+    {
+      "accepted": false,
+      "end_utc": "2026-12-29T15:07:13.544+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "b4dbd90c5c70165adfb6b3c53fad37859222f521a88b6589f48256140a94d8ff",
+        "contacts.json": "275bef1286f57f3db49233584a2d87090c8004fb0228d7adaf9771739554631b",
+        "cut.json": "cfc5af6e6b6925ef90b2222efcfe798ffdef04cba6e13adc5d885f10d255dac2",
+        "index.json": "295896a2d6ea0edc17243f7cafc9f293938480d9975789468ac06588a446c0c4",
+        "occt.json": "4c1e745955605c2b591c5a44ee49403816cfba4aea0f496620aec72b166ebad0",
+        "parts.json": "78560d029e87ad85676da112311ef89c1de3024e4c023e771467fc0269b1a63b",
+        "walk.json": "ae143122aa16cdc82386fea45ac7ac2a4dfcfe051fa6a9a80228bbeb933d81ed"
+      },
+      "id": "custom_seat25",
+      "operation": "rejected stiffness candidate",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_78560d029e87",
+      "start_utc": "2026-12-29T15:03:41.921+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T15:10:49.181+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "c3627ecf836e270e19ceed739cfd0d1f4e06267ea3fe132789d8bce32ae9249a",
+        "contacts.json": "ccb45aa1550ebbb6acb9f1d4c0c8b778e028be93d08382b8f61fb5426d75f44d",
+        "cut.json": "e0e015a6898878f3b56cefa01ad25628d2995d6a8c4d1d8245cbeb8513b8df90",
+        "index.json": "5ae9bc67302260e06a29a61bc4f0391916382a361999a02a516c3219b4f10926",
+        "occt.json": "8d98d32b2a0c11c34d4b4685c815e8fd48c9011657bf7babf02d1bf4178bf83a",
+        "parts.json": "a2c1d6533d58893cf1e8376c8c645dbf4ad50b3c223cecffe26d54ab5dcb6b43",
+        "walk.json": "467e3518e80b00f28119ab4a58c95e21de33c5e4ab3e95a724f00e36756c16e4"
+      },
+      "id": "raw",
+      "operation": "supplemental STEP",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\C02_DEEP_TWIN_OBS_38M_a2c1d6533d58",
+      "start_utc": "2026-12-29T15:07:29.642+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T15:13:19.217+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "40204e9229fbf3885442cece9b20848667d713e46aa80aa066251d99ce2ac8cc",
+        "contacts.json": "b3ddecdbc8d69d3a96afe355893fec814d13c80a7334e0dd7d8306b81eb70ca2",
+        "cut.json": "211d74c7364f2805869ec1a8e117302a84384914cf446b3133754ee6fb5500f4",
+        "index.json": "045f4d9e43aea24294db098a134e4d4a09518dbd589a7b0cd0939f052236dd8f",
+        "occt.json": "84b841fbbf1ed11195ae93d641b030dc460a7ab62c5abf9d5e6fbccbaa44aef5",
+        "parts.json": "dcdd30b0717ffb11835703d4a1ec59fb39feeee8a1561a9e8f6d7e90dcb00927",
+        "walk.json": "2a20a6a9d23bf3ea6dafccd8392ecdbd91b9388a2dfe37620caa3f8a8285f968"
+      },
+      "id": "f06",
+      "operation": "supplemental STEP",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\M1_L3_F06_ZERO_CLASH_dcdd30b0717f",
+      "start_utc": "2026-12-29T15:10:51.959+00:00"
+    },
+    {
+      "accepted": false,
+      "end_utc": "2026-12-29T15:17:17.679+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "411202688dbc0c9e22686036dd04f2f5fde72e75c2dea36b3baa10824886f5d4",
+        "contacts.json": "6d2611aaaafe4f00efe2a24b7ce9ba7dda96f0380edfba7ccfeed4a26ac7ea73",
+        "cut.json": "6f9f2f29c9aebae3643422448e00cbf43cd126872dbbdd622ae376d8fafa3805",
+        "index.json": "30176927b9b3a07700f9348ea919391e6cbdcb5330ea725bcf7a9c6255871762",
+        "occt.json": "6bc3ba1c431c385afa25920287c1624c5f5b8f832e423ad728a10d9df40192fd",
+        "parts.json": "f3df36087653c7cf083e597f550a42e1babad367c69a0b704f9449ee61c37a03",
+        "walk.json": "4a52bd356fcd738539f588af8fe513b6a71cacb105fff7517dc32acc018cd1b1"
+      },
+      "id": "prototype_band",
+      "operation": "superseded prototype",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\M1_L3_FISHBELLY_35_4M_f3df36087653",
+      "start_utc": "2026-12-29T15:13:24.412+00:00"
+    },
+    {
+      "accepted": false,
+      "end_utc": "2026-12-29T15:23:50.725+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "3da77e81911dba7b10a434246fc12dac5f50fbfe331357aa2d6c5ba6ac1b695f",
+        "contacts.json": "570296a12c8079f10a8972b3a9dd7f58ed971ef15888d97046ae34b1ace167d6",
+        "cut.json": "b37d7a45f026c534abb9118dbe2cbf9a44375647ef3d0a66d53196f7ae911697",
+        "index.json": "73999899a94d6af048cb2c98483080439c558801c6e35ded4826f3b8662c9055",
+        "occt.json": "e8d1d28db8b4cc00c7bf53c6af2be69d6ac6b10f5d04b7cff55833fbd69d43d7",
+        "parts.json": "c68ccee3a43ca687721f1869b6b0b8730c4c36719b2dc8d572b16a489307bc2c",
+        "walk.json": "ae143122aa16cdc82386fea45ac7ac2a4dfcfe051fa6a9a80228bbeb933d81ed"
+      },
+      "id": "custom_web50x40",
+      "operation": "superseded stock",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_c68ccee3a43c",
+      "start_utc": "2026-12-29T15:20:39.340+00:00"
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 1765474304,
       "archive_files": 4,
-      "end_utc": "2026-12-29T08:23:20.487+00:00",
+      "end_utc": "2026-12-29T15:36:58.517+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish_band",
+      "operation": "native",
+      "output_utc": "2026-12-29T15:33:32.322+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_00585a0fbd3d",
+      "pending": 0,
+      "receipt_sha256": "7e1f7ebc74d8e44cfeeffda9356590ce063daedaf3c7622d563f88e2e7de7d5e",
+      "start_utc": "2026-12-29T15:24:26.701+00:00",
+      "warnings": 0
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 1431306240,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T15:45:35.856+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom",
+      "operation": "single COMBIN14 per seat",
+      "output_utc": "2026-12-29T15:43:15.669+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_cde2ec11084b",
+      "pending": 0,
+      "receipt_sha256": "0f4e381042ebb0af17bfe8083009a65dd2de5b4106c73dde2025189ad79488a5",
+      "start_utc": "2026-12-29T15:37:12.666+00:00",
+      "warnings": 219
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 1431896064,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T15:58:06.328+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom_web50x40",
+      "operation": "native",
+      "output_utc": "2026-12-29T15:55:37.350+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_f85b4653bd08",
+      "pending": 0,
+      "receipt_sha256": "f8be04930f8d7bbae384ac233b4fb81c38a3f3e5826ce2ff0ad9ca409af0fde3",
+      "start_utc": "2026-12-29T15:50:23.437+00:00",
+      "warnings": 0
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 1765474304,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T16:07:46.536+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish_band",
+      "operation": "paired",
+      "output_utc": "2026-12-29T16:04:44.752+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_92bbe8f3a079",
+      "pending": 0,
+      "receipt_sha256": "02c373e4cd3a21fdf3e718ec7b40371b7691550bcadc98c187660623ec363621",
+      "start_utc": "2026-12-29T15:58:29.946+00:00",
+      "warnings": 0
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 1431896064,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T16:15:21.738+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "custom_web50x40",
+      "operation": "paired",
+      "output_utc": "2026-12-29T16:13:05.502+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_3ee021627d3e",
+      "pending": 0,
+      "receipt_sha256": "9874cb4014fbacf9ee73e93c69af3bbe74fca8501531e208472fd667e1aad9a8",
+      "start_utc": "2026-12-29T16:07:58.566+00:00",
+      "warnings": 0
+    },
+    {
+      "accepted": false,
+      "archive_bytes": 342491136,
+      "archive_files": 3,
+      "end_utc": "2026-12-29T16:22:19.727+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish_band",
+      "operation": "integrated",
+      "output_utc": "2026-12-29T16:20:22.894+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_d524857e0be2",
+      "pending": 0,
+      "receipt_sha256": "3ebd3459ba76270229ae532563f1993018d144739bf41d788bdf6a2bcbe386c4",
+      "start_utc": "2026-12-29T16:15:42.151+00:00",
+      "warnings": 0
+    },
+    {
+      "end_utc": "2026-12-29T16:36:52.248+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "9be45384a887093c6175c49e18a87b70d00c7393848f945fa070cebfe3240ad9",
+        "contacts.json": "5668517caf3e041d6df6343a01d7dfa724291b7f7fc5ee12ea73f9b109fe164c",
+        "cut.json": "d98ab8a4a85833c07bfa99c6326757b5f88ed5a908780c6924fa3ae505d34c25",
+        "index.json": "6c54bc6f7d82f66c00a6619ee38fe04a59196f94af2a8344acbf21178077624a",
+        "occt.json": "6f8876293230435f04a557a0c9084aeb67319f9e6b51d0620e7be6187f7f375e",
+        "parts.json": "911f5e5bbf9759572034795f4c3fede42f57cfa89bda27b8ba776fe4753cce94",
+        "walk.json": "b8cf426cf88e77fc18a71169a42815fd8a5de4f258b8e1614cd888e72d65208d"
+      },
+      "id": "fish",
+      "operation": "STEP and contacts",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_911f5e5bbf97",
+      "start_utc": "2026-12-29T16:33:21.044+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T16:39:21.782+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "3e9e65765cfc455f3aee29b10df43cd938bc3f4c5f92bb99a3dc80baae122c8e",
+        "contacts.json": "7cfa11d67e9faeb461f57f0eb0edca33cd6e39269ed4ad54c13ab46ce51408aa",
+        "cut.json": "265b6288a37d805d22ba7309a3746e26ae795db1c8118ab7c0309b0052831797",
+        "index.json": "cfccd2e9d2973fa36f8f2b357fd261c896b7736da1ae290e26aa3e3200cf8550",
+        "occt.json": "27925a3b850c96b949cdf9151b5b20ea62a0d3b9d42420df458ac0e980724a6e",
+        "parts.json": "77a6427fa8ca3d3c63f626b238de25ec32288c9a357984771c98a8c714530e3c",
+        "walk.json": "ae143122aa16cdc82386fea45ac7ac2a4dfcfe051fa6a9a80228bbeb933d81ed"
+      },
+      "id": "custom",
+      "operation": "STEP and contacts",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_77a6427fa8ca",
+      "start_utc": "2026-12-29T16:36:56.612+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T16:42:46.606+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "access.json": "e573c095b9484588bf4a3df9a48d8f89a1b0dc1b1dc8db174b86cc85f8e99003",
+        "contacts.json": "aa4bf9bbc4689898c6c67de1589e6902fffdca03f327ea2dcf4d56e17571ba50",
+        "cut.json": "807040f8880d59583d9e79a1f3fb270d13904d00b0aa70e5733526c8d8d4850b",
+        "index.json": "966b5b487c7bb5fc099e2b2ce399e183ecc49f89053fb28de973a80cf885761f",
+        "occt.json": "9d9eb32500ed20cfe12ea97ff19eb2c1dfd64d7c167fb7d84abd4d5b4e42f2bb",
+        "parts.json": "e86fa1933107fecabe8f56f53b22ab3b31b6dc9fffafac0924d952e22cbed0ba",
+        "walk.json": "4a52bd356fcd738539f588af8fe513b6a71cacb105fff7517dc32acc018cd1b1"
+      },
+      "id": "prototype",
+      "operation": "supplemental STEP",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r1_ssot_occt\\M1_L3_FISHBELLY_35_4M_e86fa1933107",
+      "start_utc": "2026-12-29T16:39:35.625+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T16:44:30.263+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "r2r3_tube_faces_31f74e082441.json": "a29f82f4797b9ef069d336599836e664b84838ca15f709e8f5c17d3e46564a73"
+      },
+      "id": "fish",
+      "operation": "all RHS face pairs",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\M1_L3_FISHBELLY_35_4M_911f5e5bbf97",
+      "start_utc": "2026-12-29T16:42:54.989+00:00"
+    },
+    {
+      "end_utc": "2026-12-29T16:45:52.505+00:00",
+      "engine": "OCCT",
+      "evidence": {
+        "r2r3_tube_faces_31f74e082441.json": "82669350ae0eeaa757e54c3a635ad47af7db4b2868825eb594c2024349d1b38e"
+      },
+      "id": "custom",
+      "operation": "all RHS face pairs",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\occt\\C02_DEEP_TWIN_OBS_38M_77a6427fa8ca",
+      "start_utc": "2026-12-29T16:44:30.748+00:00"
+    },
+    {
+      "archive_bytes": 1765670912,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T16:54:59.558+00:00",
       "engine": "ANSYS 18.0",
       "id": "fish",
       "operation": "native",
-      "output_utc": "2026-12-29T08:21:08.624+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_a2a6ecb89beb",
+      "output_utc": "2026-12-29T16:52:18.178+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_1b3f5a3d9903",
       "pending": 0,
-      "receipt_sha256": "f93bc105d30fdfc29bf2a03cc171f24e469a10c479f07d45a00468945e983c62",
-      "start_utc": "2026-12-29T08:16:08.803+00:00"
+      "receipt_sha256": "598d9be922319f000fe4114e1b575c1b9cf94c00d260b97bebddf2da760ef428",
+      "start_utc": "2026-12-29T16:46:35.089+00:00"
     },
     {
-      "archive_bytes": 1326579712,
+      "archive_bytes": 1431896064,
       "archive_files": 4,
-      "end_utc": "2026-12-29T08:30:14.595+00:00",
-      "engine": "ANSYS 18.0",
-      "id": "fish",
-      "operation": "paired",
-      "output_utc": "2026-12-29T08:28:15.903+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_3fc1423e67a0",
-      "pending": 0,
-      "receipt_sha256": "f266c522a154363dd41fb54893f6dd81d52f2c7623194c918e63550cb82d61ae",
-      "start_utc": "2026-12-29T08:23:37.108+00:00"
-    },
-    {
-      "archive_bytes": 243204096,
-      "archive_files": 2,
-      "end_utc": "2026-12-29T08:59:28.895+00:00",
-      "engine": "ANSYS 18.0",
-      "id": "fish",
-      "operation": "integrated",
-      "output_utc": "2026-12-29T08:58:19.286+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_aa67b33cba5a",
-      "pending": 0,
-      "receipt_sha256": "e650ea91dd24100fbd3a213f96193bd6924c86f5e2381c271a37cddc67b3cae2",
-      "start_utc": "2026-12-29T08:54:49.209+00:00"
-    },
-    {
-      "archive_bytes": 1248788480,
-      "archive_files": 4,
-      "end_utc": "2026-12-29T09:05:37.042+00:00",
+      "end_utc": "2026-12-29T17:02:03.410+00:00",
       "engine": "ANSYS 18.0",
       "id": "custom",
       "operation": "native",
-      "output_utc": "2026-12-29T09:04:03.978+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_05320a177f1a",
+      "output_utc": "2026-12-29T16:59:54.252+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_def3a9627d68",
       "pending": 0,
-      "receipt_sha256": "82c8a650cc67cfe0626fdd345b60263ef9912747e3229c48a59dba14dc4ab73d",
-      "start_utc": "2026-12-29T08:59:44.029+00:00"
+      "receipt_sha256": "31cd6d873f124f8cdefd1eeb3632f1161127e66fadca69da833c9a3b15866373",
+      "start_utc": "2026-12-29T16:55:11.686+00:00"
     },
     {
-      "archive_bytes": 1248788480,
+      "archive_bytes": 1765670912,
       "archive_files": 4,
-      "end_utc": "2026-12-29T09:11:20.917+00:00",
+      "end_utc": "2026-12-29T17:10:46.456+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish",
+      "operation": "paired",
+      "output_utc": "2026-12-29T17:08:01.023+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_419f466161b5",
+      "pending": 0,
+      "receipt_sha256": "2accfd0c82a412dcfd10f3042444428b6e0829443dc46cdc335afa99025a8122",
+      "start_utc": "2026-12-29T17:02:24.136+00:00"
+    },
+    {
+      "archive_bytes": 1431896064,
+      "archive_files": 4,
+      "end_utc": "2026-12-29T17:17:44.364+00:00",
       "engine": "ANSYS 18.0",
       "id": "custom",
       "operation": "paired",
-      "output_utc": "2026-12-29T09:09:47.613+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_0a6a709bb366",
+      "output_utc": "2026-12-29T17:15:35.838+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_3ea2034c4596",
       "pending": 0,
-      "receipt_sha256": "25460d956d915cfa29e26c0e0965ce7851c652f6583447e8ae156b941083f32f",
-      "start_utc": "2026-12-29T09:05:51.396+00:00"
+      "receipt_sha256": "fdf92a0709075b8afbdca353e825f44bbf73cfc20c89374561d66af9b557c278",
+      "start_utc": "2026-12-29T17:10:58.328+00:00"
     },
     {
-      "archive_bytes": 228065280,
+      "archive_bytes": 342687744,
+      "archive_files": 3,
+      "end_utc": "2026-12-29T17:24:21.017+00:00",
+      "engine": "ANSYS 18.0",
+      "id": "fish",
+      "operation": "integrated",
+      "output_utc": "2026-12-29T17:22:31.884+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\M1_L3_FISHBELLY_35_4M_d187fe34faeb",
+      "pending": 0,
+      "receipt_sha256": "a5dda6e0b33abb923ae6474e6f9ff1b079aad4f961c9ff72ebb70ad7b4517b16",
+      "start_utc": "2026-12-29T17:18:05.247+00:00"
+    },
+    {
+      "archive_bytes": 261816320,
       "archive_files": 2,
-      "end_utc": "2026-12-29T09:15:44.994+00:00",
+      "end_utc": "2026-12-29T17:29:36.626+00:00",
       "engine": "ANSYS 18.0",
       "id": "custom",
       "operation": "integrated",
-      "output_utc": "2026-12-29T09:14:49.958+00:00",
-      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_c293ce7b39d3",
+      "output_utc": "2026-12-29T17:28:17.072+00:00",
+      "path": "E:\\ANSYS_APDL_Workspace\\runs\\r2_flagships\\C02_DEEP_TWIN_OBS_38M_cd5922be3134",
       "pending": 0,
-      "receipt_sha256": "cc4b1611fbf4a81a96f0c8b44dd89d1dfd244eada2c502bd870a611fb11f4c1a",
-      "start_utc": "2026-12-29T09:11:34.646+00:00"
-    },
-    {
-      "completed": false,
-      "end_utc": "2026-12-29T09:19:30.380+00:00",
-      "engine": "SolidWorks 2018",
-      "exited": true,
-      "failures": [
-        "appearance readback S00001 [0.3764705882352941, 0.47058823529411764, 0.5450980392156862, 1.0, 1.0, 0.47, 0.33, 0.0, 0.0]"
-      ],
-      "id": "smoke",
-      "operation": "build",
-      "parent_pid": 39820,
-      "pending": 0,
-      "pid": 48180,
-      "start_utc": "2026-12-29T09:18:50.700+00:00"
+      "receipt_sha256": "7fd2038c550f46106c353c373450551a3a6cf2929eab81e1f99407022c920f05",
+      "start_utc": "2026-12-29T17:24:32.814+00:00"
     },
     {
       "completed": true,
-      "end_utc": "2026-12-29T09:21:56.511+00:00",
+      "end_utc": "2026-12-29T17:40:54.622+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "smoke",
       "operation": "build",
-      "parent_pid": 36836,
+      "parent_pid": 48988,
       "pending": 0,
-      "pid": 32800,
-      "start_utc": "2026-12-29T09:21:29.716+00:00"
+      "pid": 35176,
+      "start_utc": "2026-12-29T17:40:11.227+00:00"
     },
     {
       "completed": true,
-      "end_utc": "2026-12-29T09:22:32.347+00:00",
+      "end_utc": "2026-12-29T17:41:28.394+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "control",
       "operation": "build",
-      "parent_pid": 45696,
+      "parent_pid": 8360,
       "pending": 0,
-      "pid": 48340,
-      "start_utc": "2026-12-29T09:21:58.092+00:00"
+      "pid": 20900,
+      "start_utc": "2026-12-29T17:40:56.559+00:00"
     },
     {
       "completed": true,
-      "end_utc": "2026-12-29T09:23:03.372+00:00",
+      "end_utc": "2026-12-29T17:41:56.702+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "compound",
       "operation": "build",
-      "parent_pid": 26940,
+      "parent_pid": 40004,
       "pending": 0,
-      "pid": 44524,
-      "start_utc": "2026-12-29T09:22:33.947+00:00"
+      "pid": 49168,
+      "start_utc": "2026-12-29T17:41:30.034+00:00"
     },
     {
       "completed": true,
-      "end_utc": "2026-12-29T09:24:04.573+00:00",
+      "end_utc": "2026-12-29T17:42:57.443+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "fish",
       "operation": "pilot",
-      "parent_pid": 48816,
+      "parent_pid": 24668,
       "pending": 0,
-      "pid": 32652,
-      "start_utc": "2026-12-29T09:23:15.413+00:00"
+      "pid": 47784,
+      "start_utc": "2026-12-29T17:42:10.444+00:00"
     },
     {
       "completed": true,
-      "end_utc": "2026-12-29T09:59:06.261+00:00",
+      "end_utc": "2026-12-29T18:22:25.147+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "fish",
       "operation": "build",
-      "parent_pid": 35964,
+      "parent_pid": 3684,
       "pending": 0,
-      "pid": 30836,
-      "start_utc": "2026-12-29T09:24:08.418+00:00"
+      "pid": 26356,
+      "start_utc": "2026-12-29T17:43:01.763+00:00"
     },
     {
       "completed": true,
       "delivered": true,
-      "end_utc": "2026-12-29T10:00:16.593+00:00",
+      "end_utc": "2026-12-29T18:23:53.881+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "fish",
       "operation": "step",
-      "parent_pid": 46728,
+      "parent_pid": 26100,
       "pending": 0,
-      "pid": 17532,
-      "start_utc": "2026-12-29T09:59:10.063+00:00"
-    },
-    {
-      "completed": true,
-      "delivered": true,
-      "end_utc": "2026-12-29T10:02:19.814+00:00",
-      "engine": "SolidWorks 2018",
-      "exited": true,
-      "failures": [],
-      "id": "fish",
-      "operation": "views",
-      "parent_pid": 46840,
-      "pending": 0,
-      "pid": 28320,
-      "start_utc": "2026-12-29T10:00:20.030+00:00"
-    },
-    {
-      "completed": true,
-      "end_utc": "2026-12-29T10:37:13.701+00:00",
-      "engine": "SolidWorks 2018",
-      "exited": true,
-      "failures": [],
-      "id": "custom",
-      "operation": "build",
-      "parent_pid": 42796,
-      "pending": 0,
-      "pid": 49280,
-      "start_utc": "2026-12-29T10:02:34.241+00:00"
-    },
-    {
-      "completed": true,
-      "delivered": true,
-      "end_utc": "2026-12-29T10:38:35.504+00:00",
-      "engine": "SolidWorks 2018",
-      "exited": true,
-      "failures": [],
-      "id": "custom",
-      "operation": "step",
-      "parent_pid": 15488,
-      "pending": 0,
-      "pid": 48724,
-      "start_utc": "2026-12-29T10:37:19.047+00:00"
+      "pid": 49720,
+      "start_utc": "2026-12-29T18:22:32.264+00:00"
     },
     {
       "completed": true,
       "delivered": false,
-      "end_utc": "2026-12-29T10:40:45.150+00:00",
+      "end_utc": "2026-12-29T18:26:17.742+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "views",
+      "parent_pid": 8452,
+      "pending": 0,
+      "pid": 12576,
+      "start_utc": "2026-12-29T18:23:57.819+00:00"
+    },
+    {
+      "completed": true,
+      "end_utc": "2026-12-29T19:02:03.462+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "custom",
-      "operation": "views",
-      "parent_pid": 20220,
+      "operation": "build",
+      "parent_pid": 11796,
       "pending": 0,
-      "pid": 13268,
-      "start_utc": "2026-12-29T10:38:40.033+00:00"
+      "pid": 45776,
+      "start_utc": "2026-12-29T18:26:33.472+00:00"
     },
     {
       "completed": true,
       "delivered": true,
-      "end_utc": "2026-12-29T11:07:33.671+00:00",
+      "end_utc": "2026-12-29T19:03:24.186+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "custom",
+      "operation": "step",
+      "parent_pid": 36680,
+      "pending": 0,
+      "pid": 43456,
+      "start_utc": "2026-12-29T19:02:09.118+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T19:05:32.871+00:00",
       "engine": "SolidWorks 2018",
       "exited": true,
       "failures": [],
       "id": "custom",
       "operation": "views",
-      "parent_pid": 46396,
+      "parent_pid": 47224,
       "pending": 0,
-      "pid": 28116,
-      "start_utc": "2026-12-29T11:05:28.125+00:00"
+      "pid": 52180,
+      "start_utc": "2026-12-29T19:03:29.527+00:00"
+    },
+    {
+      "completed": true,
+      "delivered": true,
+      "end_utc": "2026-12-29T19:08:16.545+00:00",
+      "engine": "SolidWorks 2018",
+      "exited": true,
+      "failures": [],
+      "id": "fish",
+      "operation": "views",
+      "parent_pid": 28076,
+      "pending": 0,
+      "pid": 50816,
+      "start_utc": "2026-12-29T19:06:01.886+00:00"
     }
   ],
   "logs": {
     "compound": {
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r2\\COMPOUND_CAP_6ea189adf58c\\events.jsonl",
-      "sha256": "ffc2ceaebe9ee520e62279c7d1f9de1a2268612118abb608ec8752d4ce54ca75"
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\COMPOUND_CAP_6ea189adf58c\\events.jsonl",
+      "sha256": "a3c9c3ab596877795188a6619d8fe74ea26441f85ad26be130c0527ba70562b0"
     },
     "control": {
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r2\\INTERFERENCE_CONTROL_9727d1120820\\events.jsonl",
-      "sha256": "ddf6c984b936f34acd3940c5e4ded5e8008b38021998788ee2e468d93968b80f"
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\INTERFERENCE_CONTROL_9727d1120820\\events.jsonl",
+      "sha256": "c40ac134c77f2df84bb3c7a1d2f05349acb2fd46f13fdefb39b3efc187bd121a"
     },
     "custom": {
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r2\\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\\events.jsonl",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\\events.jsonl",
       "process_observations": [],
       "rejected_views": [],
-      "sha256": "70a59ffc4bda9cb778fe98b737b698b348847522e347017af0d44bd875624360"
+      "sha256": "9f6b9a818140946a031449f262928d410b310c068d2faeb4c122eb59698340c1"
     },
     "fish": {
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r2\\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\\events.jsonl",
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\\events.jsonl",
       "process_observations": [],
-      "rejected_views": [],
-      "sha256": "1abba1d5615f59a56ea2c2d2f141f2486f1f355ddf0b14e08bf261768f1ac5d0"
+      "rejected_views": [
+        {
+          "accepted": false,
+          "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\\diagnostics\\rejected_views_12576.json",
+          "pid": 12576,
+          "reason": "The original 1410px visible viewport clipped the upper guard and bottom of view 10, while the front hanger overlapped the far cheeks in projection in view 09. Keep the original bitmaps. Recapture from the same native assembly with dynamic portrait framing, grouped geometry bounds and a lower rail sightline.",
+          "sha256": "b7fff1784f001e52e991a0b437bee28b4691dc750a4a45feb5786f091d4ce477"
+        }
+      ],
+      "sha256": "bcde6bcd51af213021147f029b4e86d198d4c1402dbb71ec134bfbf20e7cf404"
     },
     "smoke": {
-      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r2\\SMOKE_3_71c61ebe6b90\\events.jsonl",
-      "sha256": "b9b709d9c77c08d51a9e223a2e9849f1a5fd9cda1c10afab2bf57b028d03d40d"
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\SMOKE_3_71c61ebe6b90\\events.jsonl",
+      "sha256": "e6633e78d3d9474f23dfb30eeaf9ebc3e8bf13040730a4888638182daf2d0c76"
     }
   },
   "solver_basis": "File write times for STEP checks, solver input, solver output and archive receipt"

@@ -18,10 +18,13 @@ from .lobo_benchmark import (
     load_observations_from_l4_physics_json,
     observations_from_l4_physics_records,
     run_lobo_benchmark,
+    support_targets_from_metrics,
     validate_lobo_split,
 )
 from .modal_pigp import ARDMatern52GP, ModalSpacePIGP
+from .modal_tracking import ModalBranchTracker, modal_assurance_criterion
 from .schema import (
+    BASE_RESPONSE_CHANNELS,
     BROADBAND_BAND_HZ,
     DAMPING_RATIOS,
     DEFAULT_SAFETY_LIMITS,
@@ -29,6 +32,7 @@ from .schema import (
     L4_SURROGATE_SCHEMA,
     NOMINAL_DAMPING_RATIO,
     RESPONSE_CHANNELS,
+    SUPPORT_CHANNELS,
     VALID_EVOLUTION_BADGES,
     VALID_SCREENING_ACTIONS,
     EvolutionEvent,
@@ -41,6 +45,7 @@ from .schema import (
     SurrogatePrediction,
     canonical_json,
     canonical_sha256,
+    overturning_margin,
     seal_payload,
     verify_seal,
 )
@@ -62,6 +67,7 @@ from .spectral_prior import (
 __all__ = [
     "ALL_BENCHMARK_MODEL_NAMES",
     "ARDMatern52GP",
+    "BASE_RESPONSE_CHANNELS",
     "AUX_DESCRIPTOR_DEFAULTS",
     "BROADBAND_BAND_HZ",
     "CORE_DESCRIPTOR_NAMES",
@@ -76,11 +82,13 @@ __all__ = [
     "L4_SURROGATE_SCHEMA",
     "LoboBenchmarkReport",
     "LoboFoldMetrics",
+    "ModalBranchTracker",
     "ModalSpacePIGP",
     "ModalStateObservation",
     "NOMINAL_DAMPING_RATIO",
     "PureGPModel",
     "RESPONSE_CHANNELS",
+    "SUPPORT_CHANNELS",
     "RandomForestModel",
     "RawSpectralPriorModel",
     "RidgePolyModel",
@@ -99,11 +107,14 @@ __all__ = [
     "exact_broadband_frf_single",
     "exact_harmonic_transfer_peaks",
     "load_observations_from_l4_physics_json",
+    "modal_assurance_criterion",
     "observations_from_l4_physics_records",
+    "overturning_margin",
     "prior_response_matrix",
     "run_lobo_benchmark",
     "run_screening_ablation",
     "seal_payload",
+    "support_targets_from_metrics",
     "validate_lobo_split",
     "verify_seal",
 ]

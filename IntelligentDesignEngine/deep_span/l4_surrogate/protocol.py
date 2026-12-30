@@ -6,7 +6,8 @@ import csv
 import io
 from pathlib import Path
 
-from .schema import DEFAULT_SAFETY_LIMITS, RESPONSE_CHANNELS, canonical_sha256, require
+from .schema import (RESPONSE_CHANNELS, DEFAULT_SAFETY_LIMITS,
+                     canonical_sha256, require)
 from .study_data import BRIDGES, DOE_NAME, N_WALKING, digest
 
 SEED = 20261228
@@ -43,13 +44,15 @@ def source_hashes():
     return {p.relative_to(root.parent).as_posix(): digest(p.read_bytes()) for p in paths}
 
 
-def protocol_hash(sources):
+def protocol_hash(sources, *, limits=None):
     """Commit to modeling and decision logic independently of outcomes and clocks."""
     names = ("baselines.py", "lobo_benchmark.py", "modal_pigp.py", "schema.py",
              "screening_active.py", "spectral_prior.py", "protocol.py")
+    if "l4_surrogate/modal_tracking.py" in sources:
+        names += ("modal_tracking.py",)
     logic = {name: sources["l4_surrogate/" + name] for name in names}
     return canonical_sha256([logic, BRIDGES, MODELS, BENCH, ONLINE, POLICY, TARGETS,
-                             DEFAULT_SAFETY_LIMITS.to_dict()])
+                             DEFAULT_SAFETY_LIMITS.to_dict() if limits is None else limits])
 
 
 def stream_split(observations, bridge):
@@ -75,7 +78,10 @@ def policy(n_train):
 
 def normalized_mae(means, observation):
     limits = DEFAULT_SAFETY_LIMITS.as_channel_dict(observation.stress_limit_mpa)
-    return sum(abs(means[k]-v)/limits[k] for k, v in observation.response_dict().items()) / len(limits)
+    truth = observation.response_dict()
+    errors = [abs(means[k]-truth[k])/(limits[k] or 1.) for k in RESPONSE_CHANNELS
+              if k in truth and k in means]
+    return sum(errors) / len(errors)
 
 
 def probe_error(predicted, probes):
@@ -196,7 +202,8 @@ def lobo_rows(lobo):
     rows = []
     report = lobo["report"]
     def add(name, bridge, metrics, n, train_count, train_ids):
-        for ch in (*RESPONSE_CHANNELS, "pooled"):
+        channels = [k for k in RESPONSE_CHANNELS if k in metrics["channel_mae"]]
+        for ch in (*channels, "pooled"):
             if ch == "pooled":
                 scores = {k: metrics["pooled_"+k] for k in ("mae", "rmse", "r2", "picp_95")}
                 safety = {k: metrics[k] for k in ("unsafe_count", "safe_pass_count",

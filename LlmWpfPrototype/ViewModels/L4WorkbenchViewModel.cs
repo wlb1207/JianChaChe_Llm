@@ -31,12 +31,14 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
 
     public L4WorkbenchViewModel() : this(null) { }
 
-    internal L4WorkbenchViewModel(Action<string>? openArtifact)
+    internal L4WorkbenchViewModel(Action<string>? openArtifact, string? sampleDirectory = null)
     {
         _openArtifact = openArtifact ?? OpenLocal;
         OpenCommand = new AsyncRelayCommand(OpenAsync);
-        CloseCommand = new RelayCommand(() => { _operation?.Cancel(); IsOpen = false; });
-        CancelCommand = new RelayCommand(() => _operation?.Cancel());
+        CloseCommand = new RelayCommand(() => { CancelCurrent(); IsOpen = false; });
+        CancelCommand = new RelayCommand(CancelCurrent);
+        LoadBoxSampleCommand = new AsyncRelayCommand(() => LoadSampleAsync("sample_box_girder_32m.pdf", sampleDirectory), () => Idle);
+        LoadRibSampleCommand = new AsyncRelayCommand(() => LoadSampleAsync("sample_five_rib_t_beam_28m.pdf", sampleDirectory), () => Idle);
         BrowseSectionCommand = new AsyncRelayCommand(() => ChooseFile(M4SectionAdapter.FileFilter) is { } file
             ? ImportSectionFileAsync(file) : Task.CompletedTask);
         ManualSectionCommand = new RelayCommand(StartManualEntry, () => Idle && CanEnterManually);
@@ -46,15 +48,19 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         DesignCommand = new AsyncRelayCommand(() => RunAsync("计算候选方案和逐工况反力", DesignAsync),
             () => Idle && !NeedsConfirmation);
         SteeringCommand = new AsyncRelayCommand(() => RunAsync("核对锁定条件与候选方案", SteerAsync), () => CanSteer);
-        EventsCommand = new AsyncRelayCommand(() => LoadPanelAsync(null));
+        EventsCommand = new AsyncRelayCommand(() => LoadPanelAsync(null), () => CanUseHistory);
         OpenEventsCommand = new AsyncRelayCommand(() => ChooseFile("演化事件|*.json") is { } file
-            ? LoadPanelAsync(file) : Task.CompletedTask);
-        ExportCommand = new AsyncRelayCommand(() => RunAsync("生成材料清单、三视图、计算书与回放清单", ExportAsync));
+            ? LoadPanelAsync(file) : Task.CompletedTask, () => CanUseHistory);
+        ExportCommand = new AsyncRelayCommand(() => RunAsync("生成材料清单、三视图、计算书与回放清单", ExportAsync), () => CanExport);
         VerifyCommand = new AsyncRelayCommand(() => RunAsync("核验封存档案", VerifyAsync));
         VerifyFileCommand = new AsyncRelayCommand(() => ChooseFile("回放清单|*.json") is { } file
             ? RunAsync("核验所选档案", ct => VerifyFileAsync(file, null, ct)) : Task.CompletedTask);
-        CadCommand = new AsyncRelayCommand(() => RunAsync("编译 CAD 装配清单", CadAsync));
-        JointCommand = new AsyncRelayCommand(() => RunAsync("提取 SHELL181 节点", JointsAsync));
+        CadCommand = new AsyncRelayCommand(() => RunAsync("编译 CAD 装配清单", CadAsync), () => CanExport);
+        JointCommand = new AsyncRelayCommand(() => RunAsync("提取 SHELL181 节点", JointsAsync), () => CanExport);
+        BuildSwDualCommand = new RelayCommand(() => RequestLive(LiveTask.Cad), () => CanRequestLive);
+        RunSubmodelCommand = new RelayCommand(() => RequestLive(LiveTask.Shell), () => CanRequestLive);
+        ConfirmLiveCommand = new AsyncRelayCommand(ConfirmLiveAsync, () => CanConfirmLive);
+        DismissLiveCommand = new RelayCommand(DismissLive, () => HasLiveConfirmation);
         OpenBundleCommand = new RelayCommand(() => OpenLocal(BundleFolder));
         OpenPreviewCommand = new RelayCommand(() => OpenLocal(_previewPath));
         OpenWorkCommand = new RelayCommand(() => OpenLocal(WorkRoot));
@@ -121,7 +127,16 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     public double Clearance { get => _clearance; set => Weight(ref _clearance, value); }
     public double Cost { get => _cost; set => Weight(ref _cost, value); }
     public double Mass { get => _mass; set => Weight(ref _mass, value); }
-    public string Instruction { get => _instruction; set { SetProperty(ref _instruction, value); Notify(); } }
+    public string Instruction
+    {
+        get => _instruction;
+        set
+        {
+            if (!SetProperty(ref _instruction, value)) return;
+            _pendingLive = LiveTask.None;
+            Notify();
+        }
+    }
 
     public bool HasPreview => SectionShape != Geometry.Empty;
     public bool HasSvg => _previewPath.Length > 0;
@@ -135,16 +150,18 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     public string ReplayNote => _replayNote;
     public bool HasBundle => _bundle is not null;
     public bool HasDesign => _design is not null;
-    public bool CanExport => _design?.Ready == true && !_weightsChanged && Idle;
+    public bool CanExport => _design?.Ready == true && !_weightsChanged && !_steeringRefused && Idle;
     public bool CanSteer => _design is { Candidates.Length: > 0 } && Idle &&
                             (!string.IsNullOrWhiteSpace(Instruction) || _weightsChanged);
     public string BundleFolder => Path.GetDirectoryName(_bundle?.Paths?.GetValueOrDefault("manifest_json")) ?? "";
     public string BundleNote => _bundle is null ? "校核通过后可导出 BOM、三视图、计算书和回放清单。"
         : $"{_bundle.BomLines} 项 BOM　CSV / JSON　 SVG / DXF　 Word / Markdown";
-    public string DesignHeadline => _design is null ? "待计算" : _design.Ready
+    public string DesignHeadline => _design is null ? "待计算" : _steeringRefused ? "指令未采纳"
+        : HasUnrecognizedClauses ? "有未采纳的指令" : _design.Ready
         ? "物理校核通过" : _design.DecisionStatus switch
         {
             "PENDING_HUMAN_AUTHORIZATION" => "需人工确认",
+            "UNRECOGNIZED_CLAUSES" => "指令未识别",
             "UNSUPPORTED" => "超出编译范围",
             _ => "需调整条件"
         };
@@ -178,6 +195,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     {
         get
         {
+            if (_steeringRefused) return "本次未更新方案。请修改指令后重新应用。";
             if (_diffCard is not { } card) return "完成一轮计算后，可锁定部位、排除缺货规格或调整权重。";
             static string Label(string zone) => zone switch
             {
@@ -190,13 +208,14 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
                 return $"{Label(zone)}　{pair.GetProperty("before")} → {pair.GetProperty("after")}";
             }
             var changed = card.ChangedZones.Length == 0 ? "无构件变更" : string.Join("\n", card.ChangedZones.Select(Change));
-            var locks = card.PreservedLockedZones.Length == 0 ? "接口锁定" : "保留" + string.Join("、", card.PreservedLockedZones.Select(Label));
+            var locks = card.PreservedLockedZones.Length == 0 ? "" : "保留" + string.Join("、", card.PreservedLockedZones.Select(Label));
             var delta = card.MetricDeltas.GetValueOrDefault("mass_kg");
             var reason = card.Conflicts.Select(x => x.TryGetProperty("message", out var msg) ? msg.GetString() : x.ToString())
                 .Concat(card.RejectedCandidateReasons.Values.SelectMany(x => x))
                 .Select(x => x?.StartsWith("blacklist_violation:", StringComparison.Ordinal) == true
                     ? "已排除缺货规格 " + x.Split(':')[1].Split('@')[0] : x).Distinct().Take(3);
-            return ResearchScope.NeutralText($"{card.DecisionStatus}　合规 {card.CompliantCandidateCount} / {card.EvaluatedCandidateCount}　{locks}\n" +
+            var scope = HasUnrecognizedClauses ? "仅按已识别条件筛选" : card.DecisionStatus;
+            return ResearchScope.NeutralText($"{scope}　合规 {card.CompliantCandidateCount} / {card.EvaluatedCandidateCount}　{locks}\n" +
                 $"{card.BaselineDesignId} → {card.SelectedDesignId ?? "待决策"}\n" +
                 $"{changed}\n质量变化 {delta:+0.0;-0.0;0.0} kg" +
                 (reason.Any() ? "\n" + string.Join("\n", reason) : ""));
@@ -243,7 +262,12 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         nameof(NeedsConfirmation), nameof(IsStandardEntry), nameof(CanEnterManually), nameof(CanConfirmSection),
         nameof(HasDraftFields), nameof(ParseMode), nameof(ObstacleCountText), nameof(ConfirmationNote), nameof(ClearanceLabel),
         nameof(SearchTimeline), nameof(SearchSummary), nameof(ShowRedesignBadge), nameof(AssemblyFiles),
-        nameof(AssemblyNote), nameof(HasAssemblyPaths), nameof(InterferenceReadings)
+        nameof(AssemblyNote), nameof(HasAssemblyPaths), nameof(InterferenceReadings),
+        nameof(HasLiveConfirmation), nameof(LiveTitle), nameof(LiveDetail), nameof(LiveConfirmLabel),
+        nameof(LiveRunning), nameof(CancelLabel), nameof(SubmodelNote), nameof(HasSubmodelEvidence),
+        nameof(SubmodelEvidence), nameof(JointReadings), nameof(HasUnrecognizedClauses), nameof(UnrecognizedClauses),
+        nameof(ShowStoreSettings), nameof(UsePersistentStore), nameof(CountNote), nameof(PersistentSamples),
+        nameof(CausalSkillCards), nameof(BreakerBoundaries)
     ];
 
     private void Notify()
@@ -253,6 +277,14 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         ConfirmSectionCommand.RaiseCanExecuteChanged();
         ManualSectionCommand.RaiseCanExecuteChanged();
         SteeringCommand.RaiseCanExecuteChanged();
+        CadCommand.RaiseCanExecuteChanged();
+        JointCommand.RaiseCanExecuteChanged();
+        ExportCommand.RaiseCanExecuteChanged();
+        LoadBoxSampleCommand.RaiseCanExecuteChanged();
+        LoadRibSampleCommand.RaiseCanExecuteChanged();
+        EventsCommand.RaiseCanExecuteChanged();
+        OpenEventsCommand.RaiseCanExecuteChanged();
+        NotifyLiveCommands();
     }
 
     private void Input<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
@@ -284,7 +316,9 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     private void ResetDelivery()
     {
         _bundle = null;
-        _cadNote = _jointNote = _replayNote = "";
+        _pendingLive = LiveTask.None;
+        _cadNote = _jointNote = _replayNote = _buildNote = "";
+        ResetSubmodel();
         if (_assemblies is not null) SetAssemblies(null);
     }
 
@@ -292,6 +326,8 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     {
         _design = null;
         _diffCard = null;
+        _steeringRefused = false;
+        UnrecognizedClauses = [];
         ShowRedesignBadge = false;
         SearchTimeline = [];
         _weightsChanged = false;
@@ -321,7 +357,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     public async Task OpenAsync()
     {
         IsOpen = true;
-        if (_panel is null && !Busy) await LoadPanelAsync(null);
+        if (_panel is null && CanUseHistory) await LoadPanelAsync(null);
     }
 
     internal void RequestContour(string reason)
@@ -383,28 +419,32 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
             else
             {
                 await PreviewAsync(ct);
-                _panel ??= await _service.EvolutionPanelAsync(ct: ct);
+                if (!BlindIsolation)
+                    _panel ??= await _service.EvolutionPanelAsync(ct: ct, persistentStorePath: PersistentStorePath);
                 Status = "已读入画布轮廓、轨位和材料。请核对作业荷载、额定容量和风压。";
             }
         });
     }
 
-    private async Task RunAsync(string status, Func<CancellationToken, Task> action)
+    private async Task RunAsync(string status, Func<CancellationToken, Task> action, LiveTask live = LiveTask.None)
     {
         if (Busy) return;
+        _pendingLive = LiveTask.None;
+        _runningLive = live;
         using var cancel = new CancellationTokenSource();
         _operation = cancel;
         Busy = true;
         Status = status + "…";
         try { await action(cancel.Token); }
-        catch (OperationCanceledException) { Status = "已取消本次计算。"; }
+        catch (OperationCanceledException) { Status = LiveRunning ? "已取消接收本次真机结果。请核对工作目录。" : "已取消本次计算。"; }
         catch (Exception ex) { Status = "本次操作未完成。" + ex.Message; }
-        finally { _operation = null; Busy = false; }
+        finally { _operation = null; _runningLive = LiveTask.None; Busy = false; }
     }
 
     private Task LoadPanelAsync(string? path) => RunAsync("逐条校验演化记录", async ct =>
     {
-        var panel = await _service.EvolutionPanelAsync(path, ct);
+        var panel = await _service.EvolutionPanelAsync(path, ct, BlindIsolation, PersistentStorePath);
+        ct.ThrowIfCancellationRequested();
         if (_design is not null && (_eventFile != path ||
             _design.EvolutionPanel.EventsSha256 != panel.EventsSha256))
         {
@@ -459,7 +499,8 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
             Obstacles = string.IsNullOrWhiteSpace(Obstacles) ? [] : Read<double[][][]>(Obstacles, "障碍物"),
             RailSeatsMm = string.IsNullOrWhiteSpace(RailSeats) ? null : Read<double[]>(RailSeats, "轨位"),
             MaterialZones = string.IsNullOrWhiteSpace(Materials) ? null : Read<Dictionary<string, string>>(Materials, "材料分区"),
-            Weights = Weights(), SurrogateEventsPath = _eventFile,
+            Weights = Weights(), SurrogateEventsPath = BlindIsolation ? null : _eventFile,
+            BlindIsolation = BlindIsolation, PersistentStorePath = BlindIsolation ? null : PersistentStorePath,
             BraceTopology = Web, FramingMode = Frame == "自动" ? null : Frame, PortalStays = Stays,
             RatedKn = capacity, OperatingLoadKn = load, WindPa = Number(Wind, "工作风压"),
             ParkPa = Number(Park, "停放风压"), SlopePct = Number(Slope, "横坡")
@@ -530,11 +571,13 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         }
         _design = design;
         _panel = design.EvolutionPanel;
+        _steeringRefused = false;
         _weightsChanged = false;
         ResetDelivery();
         UpdateTrace(design, steering);
         SetAssemblies(steering?.AssemblyEvidence ?? design.AssemblyEvidence);
         Status = design.Ready ? design.CadSupportDomain.Explanation : DesignHeadline + "，请查看候选诊断。";
+        if (HasUnrecognizedClauses) Status = "存在未识别的指令，黄色提示中的要求未纳入本次筛选。";
         Notify();
     }
 
@@ -544,6 +587,15 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         var response = await _service.SteerAsync(baseline, string.IsNullOrWhiteSpace(Instruction)
             ? "按新的五轴权重排序" : Instruction, _weightsChanged ? Weights() : null, ct);
         ct.ThrowIfCancellationRequested();
+        if (response.Design is null)
+        {
+            _steeringRefused = true;
+            ShowRedesignBadge = false;
+            ResetDelivery();
+            SetWarnings(response.HasUnrecognizedClauses, response.UnrecognizedClauses);
+            Status = "未识别指令，保留上次方案。请查看黄色提示并重新输入。";
+            return;
+        }
         M4SectionAdapter.RequireSameEnvelope(baseline.Envelope, response.Design.Envelope);
         Accept(response.Design, response);
     }
@@ -552,7 +604,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     {
         if (_design is null) return;
         _bundle = await _service.ExportDeliveryAsync(_design, Output("delivery"), ct);
-        if (_bundle.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
+        if (_buildNote.Length == 0 && _bundle.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
         _replayNote = "已封存，导出自检通过。";
         Status = $"已保存到 {Path.GetFileName(BundleFolder)}。可再次独立验证回放。";
     }
@@ -571,9 +623,9 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     private async Task CadAsync(CancellationToken ct)
     {
         var result = await _service.CadManifestAsync(_design!, Output("cad"), ct);
-        if (result.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
-        _cadNote = $"{result.Summary.UniqueParts} 种零件，{result.Summary.Instances:N0} 个实例，未原生回读。";
-        Status = "CAD 清单已生成，尚未在原生软件中重建。";
+        if (_buildNote.Length == 0 && result.AssemblyEvidence is { } evidence) SetAssemblies(evidence);
+        _cadNote = $"{result.Summary.UniqueParts} 种零件，{result.Summary.Instances:N0} 个实例。";
+        Status = "CAD 清单已生成。本次仅编译清单。";
     }
 
     private async Task JointsAsync(CancellationToken ct)

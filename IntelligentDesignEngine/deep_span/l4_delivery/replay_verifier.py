@@ -579,9 +579,21 @@ def build_full_delivery_package(
         vendor_neutral=True,
         engineering_release=False,
     )
+    # The caller needs local paths. A transferable artifact must not disclose a
+    # workstation, account, project or vendor name from its parent folders.
+    from dataclasses import replace
+    portable = replace(
+        receipt, output_dir=".", receipt_sha256="",
+        bom_summary=replace(bom_summary, csv_path=Path(bom_summary.csv_path).name,
+                            json_path=Path(bom_summary.json_path).name, summary_sha256=""),
+        drawing_2d=replace(drawing_2d, svg_path=Path(drawing_2d.svg_path).name,
+                           dxf_path=Path(drawing_2d.dxf_path).name, artifact_sha256=""),
+        calc_book=replace(calc_book, markdown_path=Path(calc_book.markdown_path).name,
+                          docx_path=Path(calc_book.docx_path).name, artifact_sha256=""),
+        replay_verification=replace(replay_verification, manifest_path=Path(manifest_path).name, result_sha256=""))
     receipt_path = out_path / f"{stem}_delivery_receipt.json"
     receipt_path.write_text(
-        json.dumps(receipt.to_dict(), indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+        json.dumps(portable.to_dict(), indent=2, ensure_ascii=False, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     return receipt

@@ -53,7 +53,7 @@ def _json_section(path):
         return dict(envelope=data)
     if "polyline" not in data or set(data) - {
             "polyline", "obstacles", "rail_seats_mm", "span_m", "name", "rail_count", "rails",
-            "engineering_release", "interface_lock"}:
+            "engineering_release", "interface_lock", "soffit_clearance_mm"}:
         raise ValueError("Expected manual section points or a signed L4-ENVELOPE-1")
     return data
 
@@ -71,6 +71,12 @@ def _pdf(path, options, folder):
     confirm = options.pop("human_confirmed", False)
     if type(confirm) is not bool:
         raise ValueError("human_confirmed must be boolean")
+    if "soffit_clearance_mm" in options:
+        reviewed = dict(options.get("confirmed_envelope") or {})
+        if "soffit_clearance_mm" in reviewed:
+            raise ValueError("Duplicate soffit_clearance_mm")
+        reviewed["soffit_clearance_mm"] = options.pop("soffit_clearance_mm")
+        options["confirmed_envelope"] = reviewed
     if set(options) - {"name", "span_m", "rail_count", "rails", "confirmed_envelope"}:
         raise ValueError("Unexpected PDF input. Supply edited fields in confirmed_envelope")
     result = draft.to_dict()

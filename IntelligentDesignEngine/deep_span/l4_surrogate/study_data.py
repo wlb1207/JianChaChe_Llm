@@ -13,7 +13,8 @@ import zlib
 import numpy as np
 
 from .lobo_benchmark import observations_from_l4_physics_records
-from .schema import DAMPING_RATIOS, canonical_sha256, require, validate_sha256, verify_seal
+from .schema import (BASE_RESPONSE_CHANNELS, DAMPING_RATIOS, DEFAULT_SAFETY_LIMITS, SUPPORT_CHANNELS,
+                     canonical_sha256, channel_passes, require, validate_sha256, verify_seal)
 from .spectral_prior import DESCRIPTOR_NAMES, exact_harmonic_transfer_peaks
 
 DOCS = Path(__file__).resolve().parents[3] / "docs" / "l4_wave1"
@@ -140,6 +141,17 @@ def _verify_geometry(rec, raw):
             "physical descriptor inconsistency")
 
 
+def recorded_gate(obs):
+    """Replay the recorded five-channel label only for unextended Wave 1B rows.
+
+    This is a provenance check. Live screening always requires all eight gates.
+    """
+    if obs.unobserved_channels == SUPPORT_CHANNELS:
+        limits = DEFAULT_SAFETY_LIMITS.as_channel_dict(obs.stress_limit_mpa)
+        return all(channel_passes(k, getattr(obs, k), limits[k]) for k in BASE_RESPONSE_CHANNELS)
+    return obs.is_mechanically_safe()
+
+
 def verify_record(rec, obs, *, transfer=True):
     require(verify_seal(rec), "DOE record seal")
     require(rec["engineering_release"] is False and rec["solver_converged"] is True
@@ -176,7 +188,7 @@ def verify_record(rec, obs, *, transfer=True):
     require(rec["stress_limit_mpa"] == obs.stress_limit_mpa == 250.
             and obs.live_deflection_ratio == max(state["static_deflection"].values())
             and obs.stress_mpa == state["static_stress_mpa"]
-            and obs.is_mechanically_safe() is rec["mechanically_safe"], "mechanical gate")
+            and recorded_gate(obs) is rec["mechanically_safe"], "mechanical gate")
     require(rec["t3_verified"] == (not rec["t3_failures"]) == (max(rec["t3_ratios"].values()) <= 1)
             and set(rec["t3_failures"]) == {k for k,v in rec["t3_ratios"].items() if v > 1},
             "T3 verdict")
@@ -217,7 +229,7 @@ def verify_doe(payload, *, transfer=True):
             and {r["spec"]["portal_stays"] for r in records} == set(STAYS)
             and {"Q355B", "Q460C", "6082-T6"} <= {g for r in records for g in r["beam_grades"]},
             "missing material or topology")
-    require({o.is_mechanically_safe() for o in obs} == {True, False}, "missing safety class")
+    require({recorded_gate(o) for o in obs} == {True, False}, "missing safety class")
     require(all(len({tuple(r["spec"][k]) for r in records}) > 1 for k in ("root", "mid", "outer", "leg"))
             and len({r["spec"]["rails"]["kn_mm"] for r in records}) > 1
             and len({r["spec"]["depth"] for r in records}) > 1, "missing section or support variation")

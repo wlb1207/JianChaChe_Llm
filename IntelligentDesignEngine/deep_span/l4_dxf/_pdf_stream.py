@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import math
 import re
 import zlib
+from ._pdf_codecs import cmap, decode_text, undo_predictor
 
 _MAX_EXPANDED = 32 * 1024 * 1024
 _HEADER = re.compile(rb"(?<!\d)(\d+)\s+(\d+)\s+obj\b")
@@ -58,6 +59,17 @@ def _objects(data):
     return objects
 
 
+def _expand_parameters(objects):
+    """Parameter dictionaries may themselves be indirect objects in an ObjStm."""
+    for key, (header, stream) in objects.items():
+        refs = _refs(_attr(header, b"DecodeParms"))
+        if refs and refs[0] in objects and not header.endswith(objects[refs[0]][0]):
+            params = objects[refs[0]][0]
+            if len(params) > 4096:
+                raise ValueError("Oversized DecodeParms")
+            objects[key] = header + b" " + params, stream
+
+
 def _decode(obj, remaining):
     header, data = obj
     for codec in re.findall(rb"/(\w+)", _attr(header, b"Filter")):
@@ -66,6 +78,8 @@ def _decode(obj, remaining):
             data = decoder.decompress(data, remaining + 1)
             if not decoder.eof:
                 raise ValueError("Truncated or oversized compressed PDF content")
+            if b"/DecodeParms" in header:
+                data = undo_predictor(header, data)
         elif codec in (b"ASCII85Decode", b"A85"):
             data = base64.a85decode(data.strip(), adobe=True)
         elif codec in (b"ASCIIHexDecode", b"AHx"):
@@ -77,6 +91,10 @@ def _decode(obj, remaining):
     if len(data) > remaining:
         raise ValueError("PDF content limit")
     return data
+
+
+class _String(bytes):
+    """Preserve raw character codes until the active font is known."""
 
 
 def _tokens(data):
@@ -101,12 +119,14 @@ def _tokens(data):
                 pos += 1
             if level:
                 raise ValueError("Unterminated PDF text")
-            raw = re.sub(rb"\\([0-7]{1,3}|.)", lambda m: bytes([int(m[1], 8) % 256])
-                         if m[1][0] in b"01234567" else m[1], data[start:pos - 1], flags=re.S)
-            value = _text(raw)
+            escapes = {b"n": b"\n", b"r": b"\r", b"t": b"\t", b"b": b"\b", b"f": b"\f",
+                       b"\n": b"", b"\r": b"", b"\r\n": b""}
+            value = _String(re.sub(rb"\\([0-7]{1,3}|\r\n|.)", lambda m: bytes([int(m[1], 8) % 256])
+                            if m[1][0] in b"01234567" else escapes.get(m[1], m[1]),
+                            data[start:pos - 1], flags=re.S))
         elif value.startswith(b"<") and value != b"<<":
             hex_string = b"".join(value[1:-1].split())
-            value = _text(bytes.fromhex((hex_string + b"0" * (len(hex_string) % 2)).decode()))
+            value = _String(bytes.fromhex((hex_string + b"0" * (len(hex_string) % 2)).decode()))
         elif re.fullmatch(_NUMBER, value):
             value = float(value)
             if not math.isfinite(value):
@@ -114,10 +134,32 @@ def _tokens(data):
         yield value
 
 
-def _text(data):
-    encoding = ("utf-16" if data.startswith((b"\xfe\xff", b"\xff\xfe"))
-                else "utf-16-be" if b"\0" in data else "latin-1")
-    return data.decode(encoding, errors="replace")
+def _box(points):
+    x, y = zip(*points)
+    return min(x), min(y), max(x), max(y)
+
+
+def _intersect(a, b):
+    return max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+
+
+def _inside(point, clip):
+    return all(clip[i] - 1e-5 <= point[i] <= clip[i+2] + 1e-5 for i in (0, 1))
+
+
+def _clip_line(p, q, clip):
+    start, end = 0., 1.
+    for i in (0, 1):
+        d = q[i] - p[i]
+        if abs(d) < 1e-12:
+            if not clip[i] <= p[i] <= clip[i+2]:
+                return None
+            continue
+        a, b = sorted(((clip[i] - p[i]) / d, (clip[i+2] - p[i]) / d))
+        start, end = max(start, a), min(end, b)
+        if start >= end:
+            return None
+    return [tuple(u + t*(v-u) for u, v in zip(p, q)) for t in (start, end)]
 
 
 def _point(matrix, x, y):
@@ -144,23 +186,67 @@ class Page:
     incomplete: bool = False
     remaining: int = _MAX_EXPANDED
     tokens_left: int = 750000
+    backend: str = "python"
+    fonts: dict = field(default_factory=dict)
+    clipped_text: bool = False
+    text_left: int = 4 * 1024**2
 
-    def paint(self, data, matrix, objects, resources, depth=0):
+    def add_path(self, points, closed, clip):
+        if len(points) < 2 or clip[0] >= clip[2] or clip[1] >= clip[3]:
+            return
+        if len(self.paths) >= 20000 or len(points) > 10000:
+            raise ValueError("PDF path limit")
+        if all(_inside(p, clip) for p in points):
+            self.paths.append((points, closed))
+            return
+        # Clipping cannot close a cut-open beam. Retain only visible strokes.
+        for p, q in zip(points, points[1:] + (points[:1] if closed else [])):
+            line = _clip_line(p, q, clip)
+            if line:
+                if len(self.paths) >= 20000:
+                    raise ValueError("PDF clipped path limit")
+                self.paths.append((line, False))
+                if closed:
+                    self.incomplete = True
+
+    def _font(self, name, resources, objects):
+        refs = _refs(_attr(resources, re.escape(name[1:])))
+        if not refs:
+            return None, b""
+        number = refs[0]
+        if number not in self.fonts:
+            header = objects[number][0]
+            refs = _refs(_attr(header, b"ToUnicode"))
+            codes = None
+            if refs:
+                data = _decode(objects[refs[0]], self.remaining)
+                self.remaining -= len(data)
+                codes = cmap(data)
+                if sum(len(m or {}) for m, _ in self.fonts.values()) + len(codes) > 300000:
+                    raise ValueError("PDF font limit")
+            self.fonts[number] = (codes, _attr(header, b"Encoding"))
+        return self.fonts[number]
+
+    def paint(self, data, matrix, objects, resources, depth=0, clip=None):
         if depth > 8 or self.remaining < 0:
             raise ValueError("PDF nesting limit")
         args, stack, paths, current = [], [], [], []
+        clip = clip or (0., 0., self.width, self.height)
+        pending = None
+        font, text_matrix = (None, b""), None
+        append_text, leading, mode = False, 0., 0
         for token in _tokens(data):
             self.tokens_left -= 1
             if (self.tokens_left < 0 or len(stack) > 1024 or len(self.texts) > 30000 or
                     len(self.paths) + len(paths) > 20000 or len(current) > 10000 or len(args) > 8192):
                 raise ValueError("PDF geometry limit")
-            if isinstance(token, (str, float)) or token.startswith(b"/") or token in (b"[", b"]"):
+            if isinstance(token, (_String, float)) or token.startswith(b"/") or token in (b"[", b"]"):
                 args.append(token)
                 continue
             if token == b"q":
-                stack.append(matrix)
+                stack.append((matrix, clip, font, leading, mode))
             elif token == b"Q":
-                matrix = stack.pop()
+                matrix, clip, font, leading, mode = stack.pop()
             elif token == b"cm":
                 matrix = _compose(matrix, args[-6:])
             elif token in (b"m", b"re"):
@@ -197,14 +283,50 @@ class Page:
                             continue
                         closed = (token != b"S" and (token != b"s" or path is current)
                                   or math.dist(path[0], path[-1]) < 1e-5)
-                        self.paths.append((path, closed))
+                        self.add_path(path, closed, clip)
+                if pending is not None:
+                    clip, pending = pending, None
                 paths, current = [], []
+            elif token == b"Tf":
+                font = self._font(args[-2], resources, objects)
+            elif token == b"BT":
+                text_matrix, append_text = _IDENTITY, False
+            elif token == b"Tm":
+                text_matrix, append_text = args[-6:], False
+            elif token in (b"Td", b"TD"):
+                text_matrix = _compose(text_matrix or _IDENTITY, (1, 0, 0, 1, *args[-2:]))
+                append_text = False
+                if token == b"TD":
+                    leading = -args[-1]
+            elif token == b"Tr":
+                mode = int(args[-1])
+            elif token == b"TL":
+                leading = args[-1]
+            elif token == b"T*":
+                text_matrix = _compose(text_matrix or _IDENTITY, (1, 0, 0, 1, 0, -leading))
+                append_text = False
             elif token in (b"Tj", b"TJ", b"'", b'"'):
-                self.texts.append("".join(x for x in args if isinstance(x, str)))
+                if token in (b"'", b'"'):
+                    text_matrix = _compose(text_matrix or _IDENTITY, (1, 0, 0, 1, 0, -leading))
+                    append_text = False
+                if mode not in (3, 7) and (text_matrix is None or _inside(_point(matrix, *text_matrix[-2:]), clip)):
+                    label = "".join(decode_text(x, *font) for x in args if isinstance(x, _String))
+                    self.text_left -= len(label)
+                    if len(label) > 65536 or self.text_left < 0:
+                        raise ValueError("PDF text limit")
+                    complete = append_text and re.search(r"\d\s*(?:mm|cm|m|毫米|厘米|米)\s*$", self.texts[-1], re.I)
+                    if append_text and not complete and len(self.texts[-1]) + len(label) <= 65536:
+                        self.texts[-1] += label
+                    else:
+                        self.texts.append(label)
+                    append_text = True
+                else:
+                    self.clipped_text, append_text = True, False
             elif token in (b"W", b"W*"):
-                # Non-trivial clipping is outside the supported graphics subset.
-                clip = current if len(current) == 5 and not paths else ()
-                if not clip or set(clip) != {(0, 0), (self.width, 0), (self.width, self.height), (0, self.height)}:
+                if (not paths and len(set(current)) == 4 and len({x for x, _ in current}) == 2
+                        and len({y for _, y in current}) == 2):
+                    pending = _intersect(clip, _box(current))
+                else:
                     self.incomplete = True
             elif token == b"BI":
                 self.image = True
@@ -218,8 +340,14 @@ class Page:
                     form = tuple(map(float, re.findall(_NUMBER, _attr(obj[0], b"Matrix"))))
                     content = _decode(obj, self.remaining)
                     self.remaining -= len(content)
-                    self.paint(content, _compose(matrix, form or _IDENTITY), objects,
-                               _resources(obj[0], objects) or resources, depth + 1)
+                    transform = _compose(matrix, form or _IDENTITY)
+                    bounds = list(map(float, re.findall(_NUMBER, _attr(obj[0], b"BBox"))))
+                    frame = clip
+                    if len(bounds) == 4:
+                        frame = _intersect(clip, _box([_point(transform, x, y)
+                                                       for x in bounds[::2] for y in bounds[1::2]]))
+                    self.paint(content, transform, objects,
+                               _resources(obj[0], objects) or resources, depth + 1, frame)
                 else:
                     self.incomplete = True
             args = []
@@ -230,17 +358,22 @@ class Page:
 def _resources(header, objects):
     if b"/Resources" not in header:
         return b""
-    for key in (b"Resources", b"XObject"):
+    refs = _refs(_attr(header, b"Resources"))
+    if refs:
+        header = objects[refs[0]][0]
+    sections = [header]
+    for key in (b"XObject", b"Font"):
         refs = _refs(_attr(header, key))
         if refs:
-            header = objects[refs[0]][0]
-    return header
+            sections.append(objects[refs[0]][0])
+    return b" ".join(sections)
 
 
-def read_page(data: bytes, index: int) -> Page:
+def _read_python(data: bytes, index: int, *, reader=None) -> Page:
     if not data.lstrip().startswith(b"%PDF-") or re.search(rb"/Encrypt\b", data):
         raise ValueError("Expected an unencrypted PDF")
     objects = _objects(data)
+    _expand_parameters(objects)
     remaining = _MAX_EXPANDED
     for header, stream in list(objects.values()):
         if _attr(header, b"Type") != b"/ObjStm":
@@ -257,7 +390,11 @@ def read_page(data: bytes, index: int) -> Page:
             stop = offset + values[i+3] if i+3 < len(values) else len(content)
             if (not offset <= offset + values[i+1] <= stop <= len(content) or len(objects) >= 50000):
                 raise ValueError("Invalid PDF compressed object bounds")
-            objects[values[i]] = content[offset + values[i+1]:stop], b""
+            if values[i] <= 0 or values[i+1] < 0 or (i and values[i+1] <= values[i-1]):
+                raise ValueError("Invalid compressed object offset")
+            objects.setdefault(values[i], (content[offset + values[i+1]:stop], b""))
+
+    _expand_parameters(objects)
 
     def resolve(value):
         refs = _refs(value)
@@ -313,7 +450,21 @@ def read_page(data: bytes, index: int) -> Page:
             chunk = _decode(objects[ref], page.remaining)
             page.remaining -= len(chunk)
             chunks.append(chunk)
-        page.paint(b"\n".join(chunks), matrix, objects, props.get(b"Resources", b""))
+        contents = b"\n".join(chunks)
+        if reader is not None:
+            stream = reader.pages[index].get_contents()
+            if stream is not None:
+                contents = stream.get_data()
+                if len(contents) > remaining:
+                    raise ValueError("PDF content limit")
+            page.backend = "pypdf"
+        page.paint(contents, matrix, objects, props.get(b"Resources", b""))
     except (ValueError, TypeError, IndexError, KeyError, zlib.error, OverflowError):
         page.incomplete = True
     return page
+
+
+def read_page(data: bytes, index: int) -> Page:
+    from ._pdf_backends import read_optional
+    fallback = _read_python(data, index)
+    return read_optional(data, index, fallback)

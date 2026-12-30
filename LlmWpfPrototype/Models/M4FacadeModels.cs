@@ -19,6 +19,12 @@ public sealed record M4DesignRequest(double SpanM, int RailCount)
     public IReadOnlyDictionary<string, double>? Weights { get; init; }
     public string? SteeringText { get; init; }
     public string? SurrogateEventsPath { get; init; }
+    // Omit the disabled switch so legacy UniversalDesignRequest constructors still work.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BlindIsolation { get; init; }
+    public string? PersistentStorePath { get; init; }
+    // Omitting both event sources makes the facade load the historical default stream.
+    public JsonElement[]? EvolutionEvents => BlindIsolation ? [] : null;
     public string? BraceTopology { get; init; }
     public string? FramingMode { get; init; }
     public string? PortalStays { get; init; }
@@ -118,11 +124,14 @@ internal sealed class M4ObstaclePolygonsConverter : JsonConverter<double[][][]>
 
 public sealed record M4DualAssemblyPaths
 {
+    public bool? PlannedOnly { get; init; }
+    public bool? BomExcludedRef { get; init; }
     public string? PureSldasm { get; init; }
     public string? BridgeSceneSldasm { get; init; }
     public string? InspectionHtml { get; init; }
     public double? PureSelfInterferenceMm3 { get; init; }
     public double? VehicleBridgeInterferenceMm3 { get; init; }
+    public double? VehicleVsBridgeInterferenceMm3 { get; init; }
     public int? AddMate5Count { get; init; }
     public JsonElement? FixedPerDoc { get; init; }
 }
@@ -133,6 +142,7 @@ public abstract record M4ArtifactResponse : M4Response
     // Some receipts report verification counts alongside the path block.
     public double? PureSelfInterferenceMm3 { get; init; }
     public double? VehicleBridgeInterferenceMm3 { get; init; }
+    public double? VehicleVsBridgeInterferenceMm3 { get; init; }
     public int? AddMate5Count { get; init; }
     public JsonElement? FixedPerDoc { get; init; }
 
@@ -140,13 +150,14 @@ public abstract record M4ArtifactResponse : M4Response
     {
         get
         {
-            if (DualAssemblyPaths is null && PureSelfInterferenceMm3 is null && VehicleBridgeInterferenceMm3 is null &&
+            if (DualAssemblyPaths is null && PureSelfInterferenceMm3 is null && VehicleBridgeInterferenceMm3 is null && VehicleVsBridgeInterferenceMm3 is null &&
                 AddMate5Count is null && FixedPerDoc is null) return null;
             var paths = DualAssemblyPaths ?? new M4DualAssemblyPaths();
             return paths with
             {
                 PureSelfInterferenceMm3 = paths.PureSelfInterferenceMm3 ?? PureSelfInterferenceMm3,
-                VehicleBridgeInterferenceMm3 = paths.VehicleBridgeInterferenceMm3 ?? VehicleBridgeInterferenceMm3,
+                VehicleBridgeInterferenceMm3 = paths.VehicleBridgeInterferenceMm3 ?? paths.VehicleVsBridgeInterferenceMm3 ??
+                    VehicleBridgeInterferenceMm3 ?? VehicleVsBridgeInterferenceMm3,
                 AddMate5Count = paths.AddMate5Count ?? AddMate5Count,
                 FixedPerDoc = paths.FixedPerDoc ?? FixedPerDoc
             };
@@ -162,8 +173,11 @@ public sealed record M4SearchMetrics(double? BroadbandPeak, double? StressMpa, d
     public double? BucklingLambda { get; init; }
 }
 
+public sealed record M4SkillQuery(int? AvailableCards, int? SuppressedBoundaries);
+
 public sealed record M4SearchRound
 {
+    public M4SkillQuery? SkillQuery { get; init; }
     public int? RoundIndex { get; init; }
     public int? Round { get; init; }
     public string? FailureRegime { get; init; }
@@ -187,6 +201,9 @@ public sealed record M4SearchRound
 public sealed record M4TelemetryPoint(string EventId, double Before, double After);
 public sealed record EvolutionPanelState : M4Response
 {
+    public int? PersistentSampleCount { get; init; }
+    public int? CausalSkillCardCount { get; init; }
+    public int? BreakerBoundaryCount { get; init; }
     public required string OverallStatus { get; init; }
     public required string Source { get; init; }
     public required string EventsSha256 { get; init; }
@@ -204,6 +221,9 @@ public sealed record EvolutionPanelState : M4Response
 
 public sealed record SteeringDiffCard : M4Response
 {
+    public string[]? UnrecognizedClauses { get; init; }
+    public bool HasUnrecognizedClauses { get; init; }
+    public string? Status { get; init; }
     public bool? AutoRedesignedOnSteer { get; init; }
     public required string DecisionStatus { get; init; }
     public string? SelectedDesignId { get; init; }
@@ -219,7 +239,12 @@ public sealed record SteeringDiffCard : M4Response
     public required JsonElement ZoneDiff { get; init; }
 }
 
-public sealed record M4Screen(string Action, double PSafe, double NormalizedSigma, int BankSize) : M4Response;
+public sealed record M4Screen(string Action, double PSafe, double NormalizedSigma, int BankSize) : M4Response
+{
+    public bool? BlindIsolation { get; init; }
+    public bool? PersistenceEnabled { get; init; }
+    public int? RestoredObservations { get; init; }
+}
 public sealed record M4ReactionCase(string Label, string Boundary, double SettlementMm,
     double[] RailKn, double[] SeatKn, string? OverturningGroup, double? OverturningFactor,
     double MaxResidualErrorKn);
@@ -332,11 +357,53 @@ public sealed record M4UniversalDesign : M4ArtifactResponse
         field.GetString() == hash;
 }
 
-public sealed record M4SteeringResult(SteeringDiffCard SteeringDiffCard,
-    JsonElement FacadeRequestPatch, M4UniversalDesign Design) : M4ArtifactResponse
+public sealed record M4SteeringResult(SteeringDiffCard? SteeringDiffCard,
+    JsonElement FacadeRequestPatch, M4UniversalDesign? Design) : M4ArtifactResponse
 {
+    public string[]? UnrecognizedClauses { get; init; }
+    public bool HasUnrecognizedClauses { get; init; }
+    public string? Status { get; init; }
+    public string? DecisionStatus { get; init; }
     public bool? AutoRedesignedOnSteer { get; init; }
     public M4SearchRound[]? SearchRounds { get; init; }
+}
+
+internal sealed record M4ClauseWarning(bool Present, string[] Clauses, bool Rejected)
+{
+    // Read only the current turn. Earlier warnings in steering_history must not be replayed.
+    internal static M4ClauseWarning Read(JsonElement turn)
+    {
+        var flagged = false;
+        var rejected = false;
+        var clauses = new List<string>();
+        void Inspect(JsonElement node)
+        {
+            if (node.ValueKind != JsonValueKind.Object) return;
+            foreach (var field in node.EnumerateObject())
+            {
+                var value = field.Value;
+                switch (field.Name)
+                {
+                    case "unrecognized_clauses" when value.ValueKind == JsonValueKind.Array:
+                        foreach (var clause in value.EnumerateArray())
+                            if (clause.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(clause.GetString()))
+                                clauses.Add(clause.GetString()!.Trim());
+                        break;
+                    case "has_unrecognized_clauses":
+                        flagged |= value.ValueKind == JsonValueKind.True;
+                        break;
+                    case "status" or "decision_status" or "error_code" or "error_type" or "error":
+                        rejected |= value.ValueKind == JsonValueKind.String && value.ValueEquals("UNRECOGNIZED_CLAUSES");
+                        break;
+                    case "steering_contract" or "steering_diff_card" or "design":
+                        Inspect(value);
+                        break;
+                }
+            }
+        }
+        Inspect(turn);
+        return new(rejected || flagged || clauses.Count > 0, clauses.Distinct(StringComparer.Ordinal).ToArray(), rejected);
+    }
 }
 public sealed record M4ReplayVerdict(bool Verified, bool ProvenanceChainValid, bool ManifestSealValid,
     bool NonReleaseValid, int FilesChecked, int FilesValid, string[] Errors) : M4Response;
@@ -348,3 +415,67 @@ public sealed record M4CadManifest(M4CadSummary Summary, CadSupportDomainVerdict
     Dictionary<string, string> Paths) : M4ArtifactResponse;
 public sealed record M4JointExtraction(string Element, bool AnalysisRun, JsonElement[] Joints,
     Dictionary<string, string> Paths) : M4Response;
+
+public sealed record M4CadReadback(string Path, string Receipt, string FileSha256, int? WarningMask) : M4Response;
+
+public sealed record M4DualBuildResult : M4ArtifactResponse
+{
+    public string? DesignId { get; init; }
+    public string? ReceiptPath { get; init; }
+    public string? ExecutionMode { get; init; }
+    public bool? NativeReadbackVerified { get; init; }
+    public bool? PlannedOnly { get; init; }
+    public M4CadReadback[]? Readback { get; init; }
+}
+
+public sealed record M4JointSummary(string JointKind, double? HotspotMpa, double? MinerDamage)
+{
+    public long? TotalCycles { get; init; }
+    public string? SpectrumAssumption { get; init; }
+    public string? GoverningPath { get; init; }
+}
+public sealed record M4ExcludedJoint(string JointId, string? Reason);
+public sealed record M4Hotspot(double? GoverningSigmaHsMpa);
+public sealed record M4WeldFatigue(double? Damage, long? TotalCycles, string? SpectrumAssumption);
+public sealed record M4JointAssessment(string? JointKind, M4Hotspot? Hotspot,
+    M4WeldFatigue? WeldFatigue, double? MinerDamage)
+{
+    public M4WeldFatigue? WeldedFatigue { get; init; }
+    public string? GoverningPath { get; init; }
+    public string? StructuralGraphSha256 { get; init; }
+}
+public sealed record M4SubmodelReport(string JointId, string? Workdir, M4JointAssessment? Assessment,
+    M4WeldFatigue? WeldFatigue, double? HotspotMpa, double? MinerDamage)
+{
+    public M4WeldFatigue? WeldedFatigue { get; init; }
+    private M4WeldFatigue? Fatigue => Assessment?.WeldedFatigue ?? WeldedFatigue ?? Assessment?.WeldFatigue ?? WeldFatigue;
+    // Never infer a Miner sum from a Goodman factor or an unaveraged peak stress.
+    [JsonIgnore] public M4JointSummary Summary => new(Assessment?.JointKind ?? JointId,
+        Assessment?.Hotspot?.GoverningSigmaHsMpa ?? HotspotMpa,
+        Fatigue?.Damage ?? Assessment?.MinerDamage ?? MinerDamage)
+    {
+        TotalCycles = Fatigue?.TotalCycles, SpectrumAssumption = Fatigue?.SpectrumAssumption,
+        GoverningPath = Assessment?.GoverningPath
+    };
+}
+
+public sealed record M4SubmodelResult : M4Response
+{
+    public string? DesignId { get; init; }
+    public string? ExecutionMode { get; init; }
+    public string? ReceiptPath { get; init; }
+    public string? Element { get; init; }
+    public bool? AnalysisRun { get; init; }
+    public bool? CoverageComplete { get; init; }
+    public M4ExcludedJoint[]? ExcludedJoints { get; init; }
+    public M4JointSummary[]? Joints { get; init; }
+    public M4SubmodelReport[]? Reports { get; init; }
+    public string? EvidencePath { get; init; }
+    public Dictionary<string, string>? Paths { get; init; }
+    [JsonIgnore] public M4JointSummary[] Summary => Reports is { Length: > 0 }
+        ? Reports.Select(r => r.Summary).ToArray() : Joints ?? [];
+    [JsonIgnore] public string[] EvidencePaths => new[] { ReceiptPath, EvidencePath }
+        .Concat(Paths?.Values.AsEnumerable() ?? [])
+        .Concat(Reports?.Select(r => r.Workdir) ?? [])
+        .OfType<string>().Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+}

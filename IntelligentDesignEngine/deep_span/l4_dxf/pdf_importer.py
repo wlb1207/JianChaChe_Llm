@@ -13,10 +13,11 @@ import math
 from pathlib import Path
 import re
 from typing import Mapping
+import unicodedata
 
 from ._labels import neutral_label
 from ._pdf_stream import read_page
-from .dxf_parser import (UNIT_TO_MM, is_polygon_self_intersecting, parse_dxf,
+from .dxf_parser import (UNIT_TO_MM, _cavity, _rectangular_frame, is_polygon_self_intersecting, parse_dxf,
                          polygon_signed_area, write_ascii_dxf)
 from .envelope_adapter import (EnvelopeValidationError, _canonical_sha256,
                                _extract_soffit_support_segments, _select_rail_seats,
@@ -27,8 +28,10 @@ PARTIAL_VECTOR_NEEDS_REVIEW = "PARTIAL_VECTOR_NEEDS_REVIEW"
 RASTER_ONLY_MANUAL_REQUIRED = "RASTER_ONLY_MANUAL_REQUIRED"
 
 _DIMENSION = re.compile(
-    r"(?<![\d.])(\d{1,3}(?:[ ,]\d{3})+|\d+(?:\.\d+)?)\s*(mm|cm|m|毫米|米)(?![a-z])", re.I)
+    r"(?<![\d.])(\d{1,3}(?:[ ,]\d{3})+|\d+(?:\.\d+)?)\s*(mm|cm|m|毫米|厘米|米)(?![a-z])", re.I)
 _SCALE = re.compile(r"(?<![\d.])1\s*[:：]\s*(\d+(?:\.\d+)?)\b")
+_MEASURE = re.compile(r"(桥面全宽|全宽|桥宽|总宽|桥面宽|梁宽|梁高|梁体高度|跨度|width|depth|height|span)"
+                      r"\s*(?:为|[=:])?\s*(\d{1,3}(?:[ ,]\d{3})+|\d+(?:\.\d+)?)", re.I)
 
 
 def _bounds(points):
@@ -39,16 +42,29 @@ def _bounds(points):
 def _annotations(texts, hint):
     result = []
     for text in texts:
+        text = unicodedata.normalize("NFKC", text)
+        labelled = set()
         for match in _DIMENSION.finditer(text):
+            labelled.add(match.start())
             units = match[2].lower()
-            unit = {"毫米": "mm", "米": "m"}.get(units, units)
+            unit = {"毫米": "mm", "厘米": "cm", "米": "m"}.get(units, units)
             value = float(match[1].replace(",", "").replace(" ", "")) * UNIT_TO_MM[unit]
-            context = text[max(0, match.start()-18):match.start()].lower().strip(" :=：")
-            kind = ("width" if context.endswith(("width", "deck", "全宽", "桥宽", "b"))
-                    else "depth" if context.endswith(("depth", "height", "梁高", "h"))
+            context = text[max(0, match.start()-18):match.start()].lower().strip(" :=：为")
+            kind = ("width" if context.endswith(("width", "deck", "全宽", "桥宽", "总宽", "桥面宽", "梁宽", "b"))
+                    else "depth" if context.endswith(("depth", "height", "梁高", "梁体高度", "h"))
                     else "span" if context.endswith(("span", "跨度")) else "dimension")
             if 0 < value < 1.e8:
                 result.append(dict(kind=kind, value_mm=round(value, 6), unit=unit))
+        if hint:
+            for match in _MEASURE.finditer(text):
+                if match.start(2) in labelled or re.match(r"\s*[a-zA-Z%°]", text[match.end():]):
+                    continue
+                key = match[1].lower()
+                kind = ("depth" if key in ("depth", "height", "梁高", "梁体高度")
+                        else "span" if key in ("跨度", "span") else "width")
+                value = float(match[2].replace(",", "").replace(" ", "")) * UNIT_TO_MM[hint]
+                if 0 < value < 1.e8:
+                    result.append(dict(kind=kind, value_mm=round(value, 6), unit=hint))
         if hint and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", text):
             value = float(text) * UNIT_TO_MM[hint]
             if 0 < value < 1.e8:
@@ -118,17 +134,53 @@ def _paths(page):
             rings.append(p[:-1])
         else:
             open_paths.append(p)
-    valid = []
+    valid, seen = [], set()
     for p in rings:
         x, y, u, v = _bounds(p)
-        if len(p) == 4 and u-x >= .94*page.width and v-y >= .94*page.height:
+        if (len(set(i for i, _ in p)) == 2 and len(set(j for _, j in p)) == 2
+                and u-x >= .70*page.width and v-y >= .55*page.height):
             continue  # Border of the sheet.
         area = polygon_signed_area(p)
         if abs(area) > 1.e-8 and len(p) <= 2000:
-            valid.append(p if area > 0 else p[::-1])
+            p = p if area > 0 else p[::-1]
+            i = p.index(min(p))
+            key = tuple(p[i:]+p[:i])
+            if key not in seen:
+                valid.append(p)
+                seen.add(key)
         else:
             page.incomplete = True
     return valid, open_paths
+
+
+def _section_outlines(page, rings):
+    """Exclude detached rectangular title panels in the outer sheet margins.
+
+    A service inside the obstacle search band is never dropped by this rule.
+    A rectangular girder without a more central profiled section stays eligible.
+    """
+    choices = []
+    for ring in rings:
+        x, y, u, v = _bounds(ring)
+        if u - x >= 1.6 * (v - y) > 0:
+            choices.append((abs(polygon_signed_area(ring)), ring))
+    choices.sort(reverse=True)
+    for _, shape in choices:
+        left, bottom, right, top = _bounds(shape)
+        if (len(shape) <= 4 or right - left < .35 * page.width or
+                not .25 * page.height <= (bottom + top) / 2 <= .75 * page.height):
+            continue
+        depth = top - bottom
+
+        def is_stamp(ring):
+            if not _rectangular_frame(ring):
+                return False
+            _, y, _, v = _bounds(ring)
+            return (v < min(.25 * page.height, bottom - depth)
+                    or y > max(.75 * page.height, top + depth))
+
+        return [(area, p) for area, p in choices if not is_stamp(p)]
+    return choices
 
 
 @dataclass(frozen=True)
@@ -150,6 +202,8 @@ class PdfSectionDraft:
     dimension_annotations: tuple = ()
     mm_per_point: float | None = None
     scale_source: str | None = None
+    extraction_backend: str = "python"
+    interior_voids_mm: tuple = ()
     requires_human_confirmation: bool = True
     engineering_release: bool = False
 
@@ -204,19 +258,14 @@ def parse_bridge_pdf(pdf_path, *, page_index=0, unit_hint=None) -> PdfSectionDra
     except (IndexError, KeyError, OverflowError) as exc:
         raise ValueError("Invalid PDF page structure") from exc
     base = dict(source_sha256=hashlib.sha256(data).hexdigest(), page_index=page_index,
-                page_width_pt=page.width, page_height_pt=page.height)
+                page_width_pt=page.width, page_height_pt=page.height, extraction_backend=page.backend)
     rings, lines = _paths(page)
     if not rings and not lines and not page.incomplete:
         return PdfSectionDraft(RASTER_ONLY_MANUAL_REQUIRED, **base,
                                guidance="未检测到可用矢量线条。请提供矢量 PDF、DXF 或手工录入实测断面和轨位。")
     annotations = _annotations(page.texts, unit_hint)
     base["dimension_annotations"] = tuple(annotations)
-    choices = []
-    for p in rings:
-        x, y, u, v = _bounds(p)
-        if u - x >= 1.6 * (v - y) > 0:
-            choices.append((abs(polygon_signed_area(p)), p))
-    choices.sort(reverse=True)
+    choices = _section_outlines(page, rings)
     if not choices or is_polygon_self_intersecting(choices[0][1]):
         return PdfSectionDraft(PARTIAL_VECTOR_NEEDS_REVIEW, **base,
                                guidance="未识别出有效闭合主梁轮廓。请手工校核断面或导入实测折线。")
@@ -238,8 +287,8 @@ def parse_bridge_pdf(pdf_path, *, page_index=0, unit_hint=None) -> PdfSectionDra
     measured = all(any(a == x and b == u for (x, _), (u, _) in zip(profile, profile[1:] + profile[:1]))
                    for a, b, _ in segments)
     xmin, _, xmax, _ = _bounds(profile)
-    obstacles, parapets, markers = [], [], set()
-    ambiguous = (page.incomplete or not measured or (len(choices) > 1 and choices[1][0] > .4 * area)
+    obstacles, parapets, markers, voids = [], [], set(), []
+    ambiguous = (page.incomplete or not measured
                  or not 15000 <= xmax - xmin <= 50000)
     for p in rings:
         if p is deck or p == deck:
@@ -247,6 +296,9 @@ def parse_bridge_pdf(pdf_path, *, page_index=0, unit_hint=None) -> PdfSectionDra
         points = mm(p)
         a, b, c, d = _bounds(points)
         if a > xmax or c < xmin or b > depth*2 or d < -depth:
+            continue
+        if _cavity(p, deck):
+            voids.append(points)
             continue
         # Small round rail symbols and short vertical ticks terminate at the soffit.
         if (len(p) >= 8 and .7 <= (c-a)/max(d-b, 1.e-6) <= 1.4
@@ -271,7 +323,7 @@ def parse_bridge_pdf(pdf_path, *, page_index=0, unit_hint=None) -> PdfSectionDra
                  "请核实比例、梁底、悬臂、障碍物和轨位，确认跨度及轨道数后再设计。",
         deck_polygon_mm=profile, soffit_span_mm=round(hi-lo, 6) if measured else None,
         girder_depth_mm=depth, cantilever_bounds_mm=((xmin, lo), (hi, xmax)) if measured else (),
-        parapet_bounds_mm=tuple(parapets), obstacles_mm=tuple(obstacles),
+        parapet_bounds_mm=tuple(parapets), obstacles_mm=tuple(obstacles), interior_voids_mm=tuple(voids),
         rail_markers_x_mm=tuple(sorted(markers)), mm_per_point=scale, scale_source=source)
 
 
@@ -294,7 +346,8 @@ def confirm_pdf_envelope(draft: PdfSectionDraft, *, human_confirmed: bool, span_
         raise EnvelopeValidationError("Raster scans require a separately entered manual section")
     if confirmed_envelope is None:
         confirmed_envelope = {}
-    allowed = {"polyline", "obstacles", "rail_seats_mm", "name", "span_m", "rails", "rail_count"}
+    allowed = {"polyline", "obstacles", "rail_seats_mm", "name", "span_m", "rails", "rail_count",
+               "soffit_clearance_mm"}
     if not isinstance(confirmed_envelope, Mapping) or set(confirmed_envelope) - allowed:
         raise EnvelopeValidationError("Only editable envelope fields are accepted")
     fields = {**(draft.proposed_envelope or {}), **confirmed_envelope}
@@ -315,6 +368,10 @@ def confirm_pdf_envelope(draft: PdfSectionDraft, *, human_confirmed: bool, span_
     for polygon in obstacles:
         rings.append(dict(layer="OBSTACLE", vertices=_points(polygon, 3), closed=True))
     parsed = parse_dxf(write_ascii_dxf(lwpolylines=rings), strict=True)
+    # A manually redrawn exterior can change the datum or the scale. Retain
+    # extracted cells for drawings only while the surveyed exterior is intact.
+    if draft.interior_voids_mm and tuple(map(tuple, fields["polyline"])) == draft.deck_polygon_mm:
+        parsed = replace(parsed, interior_voids_mm=tuple(sorted(draft.interior_voids_mm)))
     seats = fields.get("rail_seats_mm")
     if seats is not None:
         if (not isinstance(seats, (list, tuple)) or len(seats) != counts[0] or
@@ -331,10 +388,16 @@ def confirm_pdf_envelope(draft: PdfSectionDraft, *, human_confirmed: bool, span_
         valid = _select_rail_seats(intervals, counts[0], env["support_domain"]["min_rail_spacing_mm"],
                                    parsed.rail_markers_x_mm)
         env = build_dxf_envelope(replace(parsed, rail_markers_x_mm=valid), **options).to_l4_envelope_dict()
+    if "soffit_clearance_mm" in fields:
+        height = fields["soffit_clearance_mm"]
+        if type(height) not in (float, int) or not math.isfinite(height) or height < env["access"][1]:
+            raise EnvelopeValidationError("Invalid reviewed soffit_clearance_mm")
+        env["soffit_clearance_mm"] = float(height)
     env["pdf_source"] = dict(source_sha256=draft.source_sha256, page_index=draft.page_index,
                              parse_mode=draft.parse_mode, human_confirmed=True,
                              reviewed_geometry_sha256=_canonical_sha256({
-                                 key: env[key] for key in ("polyline", "obstacles", "rail_seats_mm")}),
+                                 key: env[key] for key in ("polyline", "obstacles", "interior_voids_mm", "rail_seats_mm",
+                                                           "soffit_clearance_mm") if key in env}),
                              engineering_release=False)
     del env["envelope_sha256"]
     env["envelope_sha256"] = _canonical_sha256(env)

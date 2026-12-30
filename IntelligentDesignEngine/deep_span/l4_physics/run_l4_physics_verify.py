@@ -198,13 +198,17 @@ def _custom_specs():
     definitions = (("C01_ASYM_DUCT_26M", "F04", 26.0, 3,
                     ((-10300, 2930), (-9300, 2930), (-9300, 3180), (-10300, 3180))),
                    ("C02_DEEP_TWIN_OBS_38M", "F06", 38.0, 4,
-                    ((-15000, 3330), (-14000, 3330), (-14000, 3580), (-15000, 3580)),
-                    ((12000, 3330), (13000, 3330), (13000, 3580), (12000, 3580))))
+                    # Survey datum before the 1.4 depth transform. Both services
+                    # are wholly beneath the inclined cantilevers, above the ramps.
+                    ((-15400, 2800), (-14400, 2800), (-14400, 3050), (-15400, 3050)),
+                    ((13000, 2800), (14000, 2800), (14000, 3050), (13000, 3050))))
     out = []
     for definition in definitions:
         name, base_id, span, rails, *obstacle_lists = definition
         base, cap = protocol.brief(base_id)
-        profile = list(mechanics.prepare(base)[0]["contours"][0])
+        # The survey is a layout datum. Do not build an unrelated FE model
+        # or a set of wind screens just to obtain this contour.
+        profile = list(dsl.layout(base, base.bindings()[0])["contours"][0])
         depth_scale = 1.4
         profile = [(float(x), float(y) * depth_scale) for x, y in profile]
         profile[3] = (profile[3][0] + 200.0, profile[3][1])
@@ -278,9 +282,7 @@ def _candidate_record(name, spec, cap, envelope=None, *, native_eligible=False,
             record["status"] = "L2_PASS"
         else:
             record["status"] = "L2_FAIL_HONEST"
-        # Apply physical splice effects for the DFM audit ledger.  The returned
-        # K/M are used only for the effect audit unless a native promotion is
-        # actually earned by every L2 gate.
+        # Recover the joint ledger from the same coupled M2 frame used above.
         from ..elevation_v1 import mechanistic_diagnosis as md
         parts = md.takeoff(data[1]["parts"])
         effect = apply_splice_effects(data[3], basis, spec,

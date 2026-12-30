@@ -11,6 +11,7 @@ internal static class M4SectionAdapter
     public const string FileFilter = "断面图与测点|*.pdf;*.dxf;*.csv;*.json|矢量 PDF|*.pdf|DXF 断面|*.dxf|测点 CSV|*.csv|断面 JSON|*.json";
     public const string RasterOnly = "RASTER_ONLY_MANUAL_REQUIRED";
     public const string ManualPolygon = "MANUAL_POLYGON_REQUIRED";
+    internal const double StandingHeightMm = 1800; // UniversalDesignRequest.soffit_clearance_mm lower bound
     public static string? FileType(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".pdf" => "PDF 文件", ".dxf" => "DXF 文件", ".csv" => "CSV 测点", ".json" => "断面 JSON", _ => null
@@ -149,8 +150,8 @@ internal static class M4SectionAdapter
         if (draft.RequiresManualPolygon || draft.ParseMode is RasterOnly or ManualPolygon)
             throw new InvalidDataException("识别结果需要手动输入闭合轮廓，不能直接启动设计。");
         if (draft.SpanM is not (>= 15 and <= 50)) throw new InvalidDataException("跨度须在 15 至 50 m 之间。");
-        if (draft.SoffitClearanceMm is not double h || !double.IsFinite(h) || h <= 0)
-            throw new InvalidDataException("请填写正数梁底净空，单位 mm。");
+        if (draft.SoffitClearanceMm is not double h || !double.IsFinite(h) || h < StandingHeightMm)
+            throw new InvalidDataException($"梁底净空须满足引擎下限 {StandingHeightMm} mm。请按图纸核实。");
         if (draft.RailCount is not (2 or 3 or 4) || draft.RailSeatsMm is not { } seats ||
             seats.Length != draft.RailCount || !seats.All(double.IsFinite) || !seats.Zip(seats.Skip(1)).All(p => p.First < p.Second))
             throw new InvalidDataException("请按从左到右的顺序填写与轨道数一致的 2、3 或 4 个轨位。");

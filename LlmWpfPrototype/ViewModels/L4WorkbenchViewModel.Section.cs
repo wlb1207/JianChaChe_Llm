@@ -15,6 +15,8 @@ public sealed partial class L4WorkbenchViewModel
     private string _fileName = "", _soffitClearance = "", _draftIssue = "";
     private int? _obstacleCount;
     private bool _obstaclesEdited;
+    public AsyncRelayCommand LoadBoxSampleCommand { get; }
+    public AsyncRelayCommand LoadRibSampleCommand { get; }
     private bool ObstacleCountMismatch => !_obstaclesEdited && _draft?.ObstacleCount is { } count &&
         (_draft.Obstacles?.Length ?? 0) != count;
 
@@ -24,7 +26,8 @@ public sealed partial class L4WorkbenchViewModel
     public bool IsStandardEntry => !NeedsConfirmation;
     public bool HasDraftFields => _draft is { RequiresManualPolygon: false };
     public bool CanEnterManually => NeedsConfirmation && !HasDraftFields;
-    public bool CanConfirmSection => Idle && HasDraftFields && _draftIssue.Length == 0;
+    public bool CanConfirmSection => Idle && CanReviewDraft;
+    private bool CanReviewDraft => HasDraftFields && _draftIssue.Length == 0;
     public string ParseMode => _draft?.ParseMode ?? "等待读取";
     public string SoffitClearance { get => _soffitClearance; set => Input(ref _soffitClearance, value); }
     public string ClearanceLabel => _draft is { UsesClearanceMinimum: true } && RequestedClearanceIsMinimum()
@@ -45,7 +48,49 @@ public sealed partial class L4WorkbenchViewModel
         _ => "请按图纸核对比例、梁底净空、轨位和障碍物。确认后才会启动搜索。"
     };
 
-    public async Task ImportSectionFileAsync(string path)
+    private async Task LoadSampleAsync(string fileName, string? sampleDirectory)
+    {
+        if (Busy) return;
+        try
+        {
+            var path = FindSample(fileName, sampleDirectory);
+            if (path is null)
+            {
+                Status = $"示例断面尚未就绪，请将 {fileName} 放入主仓 docs/l4_wave2/sample_sections/，或选择“导入断面”。";
+                return;
+            }
+            await ImportSectionFileAsync(path, sample: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status = "暂时无法读取示例断面，请核对 E 盘路径，或选择“导入断面”。";
+        }
+    }
+
+    private static string? FindSample(string fileName, string? directory)
+    {
+        static string Samples(string root) => Path.Combine(root, "docs", "l4_wave2", "sample_sections");
+        string? Existing(string folder)
+        {
+            var file = Path.Combine(folder, fileName);
+            return AppPaths.IsWorkPath(file) && File.Exists(file) ? file : null;
+        }
+        if (directory is not null) return Existing(directory);
+        if (AppPaths.RepositoryRoot is { } repo && Existing(Samples(repo)) is { } local) return local;
+
+        // An isolated build may predate the samples. Accept only one matching main checkout.
+        const string parent = @"E:\反力架\反力架";
+        if (!Directory.Exists(parent)) return null;
+        var matches = Directory.EnumerateDirectories(parent, "*v2")
+            .Where(root => AppPaths.IsWorkPath(root) && Directory.Exists(Path.Combine(root, "IntelligentDesignEngine"))
+                && File.Exists(Path.Combine(root, "LlmWpfPrototype", "LlmWpfPrototype.csproj")))
+            .Select(root => Existing(Samples(root))).Where(file => file is not null).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
+    public Task ImportSectionFileAsync(string path) => ImportSectionFileAsync(path, sample: false);
+
+    private async Task ImportSectionFileAsync(string path, bool sample)
     {
         if (Busy) return;
         IsOpen = true;
@@ -62,8 +107,22 @@ public sealed partial class L4WorkbenchViewModel
             };
             var (draft, preview) = await M4SectionAdapter.ImportAsync(_service, path, hints, Output("section"), ct);
             ct.ThrowIfCancellationRequested();
+            // L4-PDF-DRAFT-1 provides the measured outer polygon but may omit span and clearance.
+            // Only the two examples use deck width as the proposed span. The displayed access
+            // minimum is not a measurement and RequestedClearance() will not send it as one.
+            if (sample && !draft.RequiresManualPolygon && draft.Polyline is { Length: >= 3 } points &&
+                points.All(p => p is { Length: 2 } && double.IsFinite(p[0])))
+            {
+                draft = draft with
+                {
+                    SpanM = draft.SpanM ?? (points.Max(p => p[0]) - points.Min(p => p[0])) / 1000d,
+                    SoffitClearanceMm = draft.SoffitClearanceMm ?? M4SectionAdapter.StandingHeightMm,
+                    UsesClearanceMinimum = draft.UsesClearanceMinimum || draft.SoffitClearanceMm is null
+                };
+            }
             ApplyDraft(draft, preview);
-            Status = ConfirmationNote;
+            Status = sample && CanReviewDraft ? "示例断面已载入。请核对横向跨度、净空和轨位后再确认。"
+                : ConfirmationNote;
         });
     }
 

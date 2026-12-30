@@ -1,11 +1,12 @@
 """Offline deterministic pytest suite for L4 Causal Skill Graph & Blind-24 Protocol.
 
-Pure Python/NumPy/SciPy synthetic tests (< 15s runtime), zero heavy solvers, zero live APIs.
+Python/NumPy/SciPy synthetic and archived tests, zero heavy solvers, zero live APIs.
 """
 from __future__ import annotations
 
 import ast
-from dataclasses import FrozenInstanceError, replace
+from dataclasses import FrozenInstanceError, dataclass, replace
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -27,6 +28,7 @@ from IntelligentDesignEngine.deep_span.l4_causal import (
     CrossBackboneSummary,
     FailureDiagnosisVector,
     NegativeTransferBreaker,
+    PersistentExperienceStore,
     PrefixLeakageError,
     PrefixStreamScheduler,
     PreregistrationIntegrityError,
@@ -51,6 +53,7 @@ from IntelligentDesignEngine.deep_span.l4_causal import (
 
 REGIME_SPECS: dict[str, dict[str, Any]] = {
     "broadband_z_resonance": {
+        "template": ("subgraph:haunch_delta",),
         "base_ops": ("depth_profile:fish_belly", "chord_flange:upsize_t24", "web_topology:k_brace"),
         "expected_delta": {
             "broadband_z_ratio": -0.46,
@@ -76,6 +79,7 @@ REGIME_SPECS: dict[str, dict[str, Any]] = {
         "slope_base": 1.2,
     },
     "broadband_y_sway": {
+        "template": ("portal_stays:spatial_xz",),
         "base_ops": ("portal_stays:spatial_xz", "sway_bays:add_2", "diaphragm_plate:thicken_t16"),
         "expected_delta": {
             "broadband_z_ratio": -0.05,
@@ -101,6 +105,7 @@ REGIME_SPECS: dict[str, dict[str, Any]] = {
         "slope_base": 2.4,
     },
     "local_buckling": {
+        "template": ("subgraph:zonal_web_swap",),
         "base_ops": ("web_stiffener:longitudinal_double", "material_zone:root_Q460C", "plate_thickness:web_t20"),
         "expected_delta": {
             "broadband_z_ratio": -0.06,
@@ -126,6 +131,7 @@ REGIME_SPECS: dict[str, dict[str, Any]] = {
         "slope_base": 1.6,
     },
     "uq_fragility": {
+        "template": ("mechanism:increase_splice_robustness",),
         "base_ops": ("splice_joint:bolted_haunch", "deck_material:6082-T6", "clearance_margin:widen_80mm"),
         "expected_delta": {
             "broadband_z_ratio": -0.10,
@@ -222,7 +228,8 @@ def _evaluate_synthetic_remedy(
 ) -> dict[str, Any]:
     """Deterministic physical response model: matched operators cure failure mode; mismatched fail/regress."""
     diag: FailureDiagnosisVector = bridge["diagnosis"]
-    true_ops: tuple[str, ...] = bridge["true_ops"]
+    # Score the transferable mechanism, never equality to source stock sizes.
+    true_ops = REGIME_SPECS[bridge["mode"]]["template"]
     before_v = diag.governing_violation_score()
 
     noise = float(rng.normal(0.0, 0.025))
@@ -438,7 +445,12 @@ def test_causal_skill_graph_beats_placebo_and_none_on_blind24_3orders():
                 )
 
                 applied_ops: tuple[str, ...] | None = None
-                if arm_id == "M_TrueCausalSkill" and len(graph.cards) > 0:
+                matching_prefix = any(c.target_regime == bridge["mode"] and c.applies_to(bridge["regime"])
+                                      for c in graph.cards)
+                if not matching_prefix:
+                    assert not graph.retrieve(query_regime=bridge["regime"], query_diagnosis=bridge["diagnosis"],
+                                              current_arrival_index=arrival_idx, exclude_bridge_id=bid)
+                if arm_id == "M_TrueCausalSkill" and matching_prefix:
                     recs = graph.retrieve(
                         query_regime=bridge["regime"],
                         query_diagnosis=bridge["diagnosis"],
@@ -455,7 +467,7 @@ def test_causal_skill_graph_beats_placebo_and_none_on_blind24_3orders():
                     assert "dominant_mse_subsystem_match" in top_rec.matched_mechanism
                     applied_ops = top_rec.operator_sequence
 
-                elif arm_id == "M_Shuffled" and len(graph.cards) > 0:
+                elif arm_id == "M_Shuffled" and matching_prefix:
                     placebo_graph = build_shuffled_placebo_graph(graph, seed=20261228 + arrival_idx)
                     true_summary = graph.payload_token_summary()
                     plac_summary = placebo_graph.payload_token_summary()
@@ -510,8 +522,16 @@ def test_causal_skill_graph_beats_placebo_and_none_on_blind24_3orders():
                 scheduler.record_completion(rec_obj)
                 trials.append(rec_obj)
 
-                # Post-completion strict prefix ingestion of verified solved bridge skill.
+                # A distinct, paired synthetic intervention is revealed only
+                # after completion, identically for both memory arms. The
+                # scored trial may have failed or applied different operators.
                 if arm_id in ("M_TrueCausalSkill", "M_Shuffled"):
+                    before = bridge["diagnosis"]
+                    after = replace(before, broadband_z_ratio=0.60*before.broadband_z_ratio,
+                                    broadband_y_ratio=0.60*before.broadband_y_ratio,
+                                    buckling_ratio=0.60*before.buckling_ratio, uq_fragility=0.)
+                    residual = after.governing_violation_score()
+                    assert residual == 0.
                     graph.ingest_completed_bridge(
                         bid,
                         arrival_idx,
@@ -520,9 +540,9 @@ def test_causal_skill_graph_beats_placebo_and_none_on_blind24_3orders():
                         operator_sequence=bridge["true_ops"],
                         expected_delta_vector=bridge["expected_delta"],
                         verified_zero_clash=True,
-                        source_physics_sha256=sha256_canonical({"bridge": bid, "order": order_id}),
-                        before_violation=outcome["before_violation"],
-                        after_violation=outcome["after_violation"] - 0.05,
+                        source_physics_sha256=sha256_canonical([bid, bridge["true_ops"], after]),
+                        before_violation=before.governing_violation_score(),
+                        after_violation=residual, source_passed=residual == 0.,
                     )
 
     audit = scheduler.audit_schedule_integrity()
@@ -651,7 +671,8 @@ def test_negative_transfer_breaker_suppresses_failing_regime_but_keeps_valid_reg
         verified_zero_clash=True,
         source_physics_sha256="1" * 64,
         before_violation=0.58,
-        after_violation=0.05,
+        after_violation=0.0,
+        source_passed=True,
     )
     orig_upper_slender = card.applicable_regime_bounds["span_to_depth_ratio"][1]
 
@@ -1529,3 +1550,358 @@ def test_zero_heavy_or_forbidden_imports():
         timeout=15,
     )
     assert proc.stdout.strip() == "OK"
+
+
+def _source(index: int, **changes) -> dict:
+    exemplar = _make_synthetic_blind24_bridges(2)["SYN_B02"]
+    name = f"source-{index}"
+    values = dict(bridge_id=name, arrival_index=index,
+                  regime_fingerprint=replace(exemplar["regime"], bridge_id=name),
+                  failure_diagnosis=exemplar["diagnosis"],
+                  operator_sequence=("t3:leg_140", "t3:root_160", "portal_stays:spatial_xz"),
+                  expected_delta_vector=exemplar["expected_delta"],
+                  verified_zero_clash=True, solver_converged=True, source_passed=True,
+                  source_physics_sha256=sha256_canonical([name, index]),
+                  before_violation=0.58, after_violation=0.,
+                  mechanism_action_class="increase_lateral_portal_stiffness",
+                  parameter_ratios={"portal_stiffness": 1.15})
+    return dict(values, **changes)
+
+
+@pytest.mark.parametrize("failure", [
+    {"source_passed": False}, {"after_violation": 0.05}, {"after_violation": 1.e-14},
+    {"mechanism_signature": {"source_pass": False}},
+    {"mechanism_signature": {"after_violation": .01}},
+    {"source_passed": False, "verified_zero_clash": False, "after_violation": 0.7},
+])
+def test_failed_source_is_only_a_mechanism_boundary(failure):
+    graph = CausalSkillGraph()
+    inputs = _source(0, **failure)
+    boundary = graph.ingest_completed_bridge(**inputs)
+    assert isinstance(boundary, AntiPatternBoundary) and graph.cards == ()
+    assert graph.ingested_bridge_ids == ("source-0",)
+    assert graph.breaker.list_boundaries() == (boundary,)
+    assert boundary.source_physics_sha256 == inputs["source_physics_sha256"]
+    assert boundary.mechanism_action_class == inputs["mechanism_action_class"]
+    assert "leg_140" not in canonical_json(boundary) and not boundary.engineering_release
+    query = dict(query_regime=replace(inputs["regime_fingerprint"], bridge_id="new"),
+                 query_diagnosis=inputs["failure_diagnosis"])
+    with pytest.raises(CausalLeakageError, match="Prefix"):
+        graph.retrieve(**query, current_arrival_index=0)
+    with pytest.raises(CausalLeakageError, match="Same-bridge"):
+        graph.retrieve(**query, exclude_bridge_id="source-0")
+    with pytest.raises(ValueError, match="Duplicate"):
+        graph.ingest_completed_bridge(**inputs)
+    # An unrelated skill ID cannot bypass the same failed mechanism.
+    graph.ingest_completed_bridge(**_source(1, skill_id="new-id"))
+    assert not graph.retrieve(**query, current_arrival_index=2)
+    good = graph.ingest_completed_bridge(**_source(2, mechanism_action_class="add_haunch_depth",
+                                                  parameter_ratios={"haunch_depth": 1.1}))
+    assert [r.skill_id for r in graph.retrieve(**query)] == [good.skill_id]
+
+
+def test_blind24_archived_55_failed_promotions_replay_without_any_positive_card():
+    """Replay only the sealed arrival, retrieval and promotion metadata, without new solves."""
+    path = Path(__file__).resolve().parents[2] / "docs/l4_wave3/l4_c_deterministic_evidence.json"
+    evidence = json.loads(path.read_bytes())
+    seal = evidence.pop("sha256")
+    assert seal == hashlib.sha256(json.dumps(evidence, sort_keys=True, separators=(",", ":"),
+                                              ensure_ascii=False).encode()).hexdigest()
+    cohort = path.with_name("l4_c_blind24_cohort.json")
+    raw = cohort.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(raw).hexdigest() == evidence["file_hashes"][cohort.name]
+    regimes = {r["bridge_id"]: r["regime"] for r in json.loads(raw)["bridges"]}
+    ledger = {row["physics_sha256"]: row["reading"] for row in evidence["evaluation_ledger"]
+              if row.get("reading")}
+    graphs, seen, b15 = {}, set(), {}
+    old_nonempty = 0
+    for trace in evidence["trials"]:
+        trial = trace["trial"]
+        if trial["arm_id"] != "Causal_Rule_Heuristic":
+            continue
+        order, idx, bridge = trial["order_id"], trial["arrival_index"], trial["bridge_id"]
+        graph = graphs.setdefault(order, CausalSkillGraph())
+        assert (order, idx) not in seen and (idx == 0 or (order, idx-1) in seen)
+        seen.add((order, idx))
+        start = trace["candidates"][0]
+        assert start["kind"] == "fixed_start"
+        initial = ledger[start["physics_sha256"]]
+        assert initial["bridge_id"] == bridge
+        fp = dict(regimes[bridge])
+        fp.pop("regime_cluster")
+        diag = dict(initial["diagnosis"])
+        diag.pop("failure_regime")
+        query = BridgeRegimeFingerprint(**fp)
+        diagnosis = FailureDiagnosisVector(**diag)
+        # Only the initial diagnosis and previous bridges are available here.
+        assert graph.retrieve(query_regime=query, query_diagnosis=diagnosis,
+                              current_arrival_index=idx, exclude_bridge_id=bridge) == ()
+        old_nonempty += bool(trace["recommendations"])
+        if bridge == "B15":
+            b15[order] = trace["memory"]["applied"]["source_bridge_id"]
+            if order == "Order_A":
+                assert trace["memory"]["outcome"]["violation_delta"] > 0.
+        record = trace["memory"].get("promoted")
+        if not record:
+            continue
+        assert (record["source_bridge_id"], record["arrival_index"]) == (bridge, idx)
+        measured = ledger[record["source_physics_sha256"]]
+        assert not measured["verified"] and measured["zero_clash"] and measured["violation"] > 0.
+        assert record["mechanism_signature"]["source_pass"] is False
+        assert record["regime_fingerprint"] == regimes[bridge]
+        assert record["failure_diagnosis"] == initial["diagnosis"]
+        result = graph.ingest_completed_bridge(
+            record["source_bridge_id"], record["arrival_index"],
+            regime_fingerprint=query, failure_diagnosis=diagnosis,
+            operator_sequence=record["operator_sequence"], expected_delta_vector=record["expected_delta_vector"],
+            verified_zero_clash=record["verified_zero_clash"], source_physics_sha256=record["source_physics_sha256"],
+            mechanism_signature=record["mechanism_signature"])
+        assert isinstance(result, AntiPatternBoundary)
+        assert not graph.cards
+    assert (len(graphs), len(seen), old_nonempty) == (3, 72, 68)
+    assert b15 == {"Order_A": "B13", "Order_B": "B16", "Order_C": "B16"}
+    assert sum(len(g.breaker.list_boundaries()) for g in graphs.values()) == evidence["memory"]["promotions"] == 55
+
+
+def test_target_parameterization_bounds_and_bayesian_ranking():
+    graph = CausalSkillGraph()
+    first = graph.ingest_completed_bridge(**_source(0, skill_id="A"))
+    second = graph.ingest_completed_bridge(**_source(1, skill_id="B",
+        applicable_regime_bounds={"span_to_depth_ratio": (7., 9.5)}))
+    diag = first.failure_diagnosis
+    query = replace(first.regime_fingerprint, bridge_id="target")
+    args = dict(query_regime=query, query_diagnosis=diag)
+    original = graph.retrieve(**args)
+    assert [r.skill_id for r in original] == ["A", "B"]
+    assert "root_160" in canonical_json(first) and "root_160" not in canonical_json(original)
+    assert "leg_140" not in canonical_json(original)
+    assert original[0].mechanism_action_class == "increase_lateral_portal_stiffness"
+    assert original[0].target_regime == diag.dominant_failure_mode
+    assert original[0].instantiate({"portal_stiffness": 200.}) == {"portal_stiffness": pytest.approx(230.)}
+    assert original[0].instantiate({"portal_stiffness": 100.}) == {"portal_stiffness": pytest.approx(115.)}
+    assert not graph.retrieve(**dict(args, query_regime=replace(query, span_to_depth_ratio=90.)))
+    assert not graph.retrieve(**args, target_regime="unrelated")
+    assert [r.skill_id for r in graph.retrieve(
+        **dict(args, query_regime=replace(query, span_to_depth_ratio=10.)))] == ["A"]
+    for i in range(3):
+        graph.record_transfer_outcome(skill_id=second.skill_id, target_bridge_id=f"ok-{i}",
+            arrival_index=i+2, target_regime=query, before_diagnosis=diag,
+            after_diagnosis=replace(diag, broadband_y_ratio=.7), target_passed=True)
+    with pytest.raises(CausalLeakageError, match="Prefix"):
+        graph.retrieve(**args, current_arrival_index=4)
+    top, other = graph.retrieve(**args, current_arrival_index=5)
+    assert top.skill_id == "B" and top.credible_interval_95[0] > other.credible_interval_95[0]
+    assert top.effective_score == pytest.approx(top.physical_similarity*top.negative_transfer_penalty*
+                                               (top.posterior_credibility+top.credible_interval_95[0])/2.)
+    outcome = graph.record_transfer_outcome(skill_id=second.skill_id, target_bridge_id="bad",
+        arrival_index=5, target_regime=query, before_diagnosis=diag,
+        after_diagnosis=replace(diag, broadband_y_ratio=.7), target_passed=False)
+    assert outcome["is_negative_transfer"] and outcome["credibility"]["positive_events"] == 3
+    assert [r.skill_id for r in graph.retrieve(**args)] == ["A"]
+
+
+@pytest.mark.parametrize("mode,action", [
+    ("Y_BROADBAND_RESONANCE", "increase_lateral_portal_stiffness"),
+    ("Z_BROADBAND_RESONANCE", "add_haunch_depth"),
+    ("DFM_WELD_ANGLE", "widen_elbow_bay_pitch"),
+    ("NEGATIVE_RAIL_REACTION", "rebalance_support_reactions"),
+])
+def test_portable_mechanism_inference_and_extended_diagnosis_restart(mode, action, tmp_path):
+    @dataclass(frozen=True)
+    class Extended(FailureDiagnosisVector):
+        failure_regime: str = "topological_switch_required"
+        support_or_dfm_violation: float = .32
+
+        def governing_violation_score(self):
+            return super().governing_violation_score() + self.support_or_dfm_violation
+
+    params = _source(0, operator_sequence=("t3:portal_stays_none", "t3:depth_900", "t3:tie_100"),
+                     mechanism_action_class=None, parameter_ratios={})
+    diag = Extended(**dict(params["failure_diagnosis"].to_dict(), dominant_failure_mode=mode))
+    params.update(failure_diagnosis=diag)
+    graph = CausalSkillGraph()
+    card = graph.ingest_completed_bridge(**params)
+    assert card.mechanism_action_class == action
+    store = PersistentExperienceStore(tmp_path)
+    seal = store.save(graph)
+    restored = store.load().graph
+    assert store.save(restored) == seal
+    saved = restored.cards[0].failure_diagnosis
+    assert saved.governing_violation_score() == diag.governing_violation_score()
+    assert saved.failure_regime == diag.failure_regime
+    query = replace(card.regime_fingerprint, bridge_id="other")
+    rec, = restored.retrieve(query_regime=query, query_diagnosis=diag, current_arrival_index=1)
+    assert rec.mechanism_action_class == action and rec.instantiate({}) == {}
+    assert not any(op.startswith("t3:") for op in rec.operator_sequence)
+    outcome = restored.record_transfer_outcome(skill_id=card.skill_id, target_bridge_id="other",
+        arrival_index=1, target_regime=query, before_diagnosis=saved,
+        after_diagnosis=replace(saved, broadband_y_ratio=.75, support_or_dfm_violation=.01))
+    assert outcome["is_negative_transfer"] and not outcome["credibility"]["positive_events"]
+
+
+def test_unverified_and_invalid_templates_are_rejected_before_mutation():
+    graph = CausalSkillGraph()
+    for changed in (dict(solver_converged=False), dict(source_passed="False"),
+                    dict(mechanism_signature={"solver_converged": False}),
+                    dict(mechanism_signature={"verified_zero_clash": False}),
+                    dict(parameter_ratios={"leg_140": 1.2}), dict(parameter_ratios={"pitch": True}),
+                    dict(mechanism_action_class="t3:leg_140"), dict(after_violation=float("nan")),
+                    dict(applicable_regime_bounds={"span_to_depth_ratio": (50., 60.)})):
+        with pytest.raises(ValueError):
+            graph.ingest_completed_bridge(**_source(0, **changed))
+        assert not graph.cards and not graph.ingested_bridge_ids and not graph.breaker.list_boundaries()
+    card = graph.ingest_completed_bridge(**_source(0))
+    with pytest.raises(ValueError):
+        replace(card, after_violation=1.e-9)
+    with pytest.raises(ValueError):
+        replace(card, source_passed=False)
+
+
+def test_store_round_trip_in_new_process_rejects_tampering_and_keeps_prefix(tmp_path):
+    from IntelligentDesignEngine.deep_span.l4_surrogate import ModalSpacePIGP
+    from IntelligentDesignEngine.deep_span.l4_surrogate.study_data import DOCS, DOE_NAME, ingest
+
+    rows = ingest(json.loads((DOCS / DOE_NAME).read_bytes())["records"][:6])
+    model = ModalSpacePIGP(n_modes=18, n_mc_samples=8, max_lbfgs_iter=2, calibrate_prior=True).fit(rows)
+    graph = CausalSkillGraph(breaker=NegativeTransferBreaker(max_negative_events=1, prior_alpha=3.))
+    card = graph.ingest_completed_bridge(**_source(0))
+    graph.ingest_completed_bridge(**_source(1, source_passed=False, mechanism_action_class="add_haunch_depth"))
+    query = replace(card.regime_fingerprint, bridge_id="feedback")
+    diag = card.failure_diagnosis
+    graph.record_transfer_outcome(skill_id=card.skill_id, target_bridge_id="feedback", arrival_index=2,
+        target_regime=query, before_diagnosis=diag, after_diagnosis=replace(diag, broadband_y_ratio=1.9))
+    folder = tmp_path / "experience"
+    store = PersistentExperienceStore(folder)
+    assert not store.load().graph.cards and not folder.exists()
+    digest = store.save(graph, model)
+    raw = store.path.read_bytes()
+    assert digest == json.loads(raw)["payload_sha256"]
+    assert store.path.name == "experience_store.json" and len(list(folder.iterdir())) == 1
+    model.save_cache(tmp_path / "model.json")
+    code = """
+from pathlib import Path
+import sys
+from IntelligentDesignEngine.deep_span.l4_causal import PersistentExperienceStore
+from IntelligentDesignEngine.deep_span.l4_surrogate import ModalSpacePIGP
+root = Path(sys.argv[1])
+snapshot = PersistentExperienceStore(root/'experience').load()
+model = ModalSpacePIGP.load_cache(root/'model.json', expected_bank_sha256=snapshot.training_bank_sha256)
+assert snapshot.observation_index == model.observation_index
+assert len(snapshot.graph.cards) == 1 and len(snapshot.graph.breaker.list_boundaries()) == 2
+print(snapshot.training_bank_sha256)
+"""
+    process = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", code, str(tmp_path)],
+                             check=True, cwd=Path(__file__).resolve().parents[2],
+                             capture_output=True, text=True, timeout=45)
+    assert process.stdout.strip() == model.training_bank_sha256
+    snapshot = PersistentExperienceStore(folder).load(expected_bank_sha256=model.training_bank_sha256)
+    restored, index = snapshot
+    assert restored.cards == graph.cards and index == model.observation_index
+    assert restored.breaker.list_boundaries() == graph.breaker.list_boundaries()
+    assert restored.ingested_bridge_ids == graph.ingested_bridge_ids
+    cred = restored.breaker.get_credibility(card.skill_id, query.regime_cluster_id())
+    assert cred["circuit_open"] and cred == graph.breaker.get_credibility(card.skill_id, query.regime_cluster_id())
+    assert not restored.retrieve(query_regime=query, query_diagnosis=diag)
+    with pytest.raises(ValueError, match="Duplicate"):
+        restored.ingest_completed_bridge(**_source(1, source_passed=False))
+    with pytest.raises(CausalLeakageError):
+        restored.retrieve(query_regime=query, query_diagnosis=diag, current_arrival_index=2)
+    assert store.save(restored, observation_index=index) == digest and store.path.read_bytes() == raw
+    with pytest.raises(ValueError, match="placebo"):
+        store.save(build_shuffled_placebo_graph(graph), model)
+    with pytest.raises(ValueError, match="unverified"):
+        store.save(graph, observation_index=(dict(index[0], zero_clash_verified=False),))
+    assert store.path.read_bytes() == raw
+    with pytest.raises(ValueError, match="training bank"):
+        store.load(expected_bank_sha256="f"*64)
+    for field in (b'"source_passed":true', b'"circuit_open":true', b'"zero_clash_verified":true'):
+        assert field in raw
+        store.path.write_bytes(raw.replace(field, field.replace(b"true", b"false"), 1))
+        with pytest.raises(ValueError, match="SHA-256"):
+            store.load()
+
+
+def test_atomic_session_restores_model_and_rejects_stale_bank(tmp_path):
+    from IntelligentDesignEngine.deep_span.l4_surrogate import ModalSpacePIGP, TwoStageSafetyScreener
+    from IntelligentDesignEngine.deep_span.l4_surrogate.study_data import DOCS, DOE_NAME, ingest
+
+    rows = ingest(json.loads((DOCS / DOE_NAME).read_bytes())["records"][:8])
+    graph = CausalSkillGraph()
+    graph.ingest_completed_bridge(**_source(0))
+    screen = TwoStageSafetyScreener(ModalSpacePIGP(n_modes=18, n_mc_samples=16, max_lbfgs_iter=2))
+    screen.seed_bank(rows[:6])
+    screen.screen_and_step(rows[6], solver_callback=lambda obs: obs)
+    expected = screen.surrogate.predict(rows[7]).to_json()
+    digest = ModalSpacePIGP.training_hash(rows[:7])
+    store = PersistentExperienceStore(tmp_path)
+    assert store.load_session()[1] is None
+    store.save(graph, screen.surrogate)
+    assert store.load_session()[1] is None
+    seal = store.save_session(graph, screen)
+    assert store.save(graph) == seal
+    assert store.load(expected_payload_sha256=seal).graph.cards == graph.cards
+    graph.ingest_completed_bridge(**_source(1, source_passed=False))
+    new_seal = store.save(graph)
+    reopened = PersistentExperienceStore(tmp_path)
+    with pytest.raises(ValueError, match="unexpected payload SHA-256"):
+        reopened.load_session(expected_payload_sha256=seal, expected_bank_sha256=digest)
+    assert reopened.load().training_bank_sha256 == digest
+    saved_graph, saved_screen = reopened.load_session(expected_bank_sha256=digest,
+                                                       expected_payload_sha256=new_seal)
+    assert saved_graph.cards == graph.cards and saved_graph.breaker.list_boundaries() == graph.breaker.list_boundaries()
+    assert saved_screen.surrogate.predict(rows[7]).to_json() == expected
+    assert saved_screen.decisions == screen.decisions and saved_screen.evolution_events == screen.evolution_events
+    backfill = [*rows[:6], replace(rows[6], min_rail_kn=8., min_seat_kn=1., min_overturning_margin=1.)]
+    with pytest.raises(ValueError, match="training bank"):
+        reopened.load_session(expected_bank_sha256=ModalSpacePIGP.training_hash(backfill))
+    with pytest.raises(ValueError, match="stale training bank"):
+        saved_screen.seed_bank(backfill)
+    assert saved_screen.surrogate.training_bank_sha256 == digest
+    raw = store.path.read_bytes()
+    assert raw.count(b'"observation_index"') == 1 and b'"cholesky_lower"' in raw
+    store.path.write_bytes(raw.replace(b'"cholesky_lower"', b'"corrupt_lower"', 1))
+    with pytest.raises(ValueError, match="SHA-256"):
+        reopened.load_session()
+
+
+def test_store_blind_isolation_does_not_even_probe_paths(tmp_path, monkeypatch):
+    store = PersistentExperienceStore(tmp_path / "visible")
+    graph = CausalSkillGraph()
+    graph.ingest_completed_bridge(**_source(0))
+    store.save(graph)
+    original = store.path.read_bytes()
+    missing = tmp_path / "absent"
+    with monkeypatch.context() as guard:
+        def forbidden(*args, **kwargs):
+            raise AssertionError("blind run touched cross-session storage")
+        for name in ("open", "resolve", "stat", "read_bytes", "write_bytes", "mkdir", "exists"):
+            guard.setattr(Path, name, forbidden)
+        for directory in (store.path.parent, missing):
+            isolated = PersistentExperienceStore(directory, blind_isolation=True)
+            assert isolated.save(graph) is None
+            assert isolated.save_session(graph, None) is None
+            fresh, posterior = isolated.load_session(expected_bank_sha256="a"*64)
+            assert not fresh.cards and posterior is None
+            snapshot = isolated.load()
+            assert not snapshot.graph.cards and not snapshot.observation_index
+            assert not snapshot.graph.breaker.list_boundaries()
+    assert not missing.exists() and store.path.read_bytes() == original
+    for folder in ("C:/research", "F:/archive", "relative_store"):
+        with pytest.raises(ValueError):
+            PersistentExperienceStore(folder)
+
+
+def test_store_atomic_failure_preserves_previous_snapshot(tmp_path, monkeypatch):
+    from IntelligentDesignEngine.deep_span.l4_surrogate import _sealed
+    graph = CausalSkillGraph()
+    store = PersistentExperienceStore(tmp_path)
+    store.save(graph)
+    before = store.path.read_bytes()
+    graph.ingest_completed_bridge(**_source(0))
+    def interrupted(*args):
+        raise OSError("simulated interrupted commit")
+    monkeypatch.setattr(_sealed.os, "replace", interrupted)
+    with pytest.raises(OSError, match="interrupted"):
+        store.save(graph)
+    assert store.path.read_bytes() == before and not store.load().graph.cards
+    assert list(tmp_path.iterdir()) == [store.path]

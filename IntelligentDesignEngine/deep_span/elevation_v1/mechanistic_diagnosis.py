@@ -486,6 +486,10 @@ def frame(g,wall=0.,depth=0.):
     n=len(masters)*6
     rows=np.array([rigid.get(i,i) for i in range(1,len(xyz)+1)])
     dofs=6*np.array([idx[i] for i in rows])[:,None]+np.arange(6)
+    if g.get("splices"):
+        from ..m1_physics.splices import shared_dofs
+        dofs=shared_dofs(g,dofs)
+        n=int(dofs.max())+1
     R=np.tile(np.eye(6,dtype=dtype),(len(xyz),1,1))
     x,y,z=(xyz-xyz[rows-1]).T
     R[:,:3,3:]=np.stack([0*x,z,-y,-z,0*y,x,y,-x,0*z],1).reshape(-1,3,3)
@@ -529,10 +533,11 @@ def frame(g,wall=0.,depth=0.):
     basekg=norm(g["nodes"][j]-g["nodes"][i])*base*rho*inertia_factor
     loads=np.stack(list(g["cases"].values()),axis=2).astype(dtype)
     slope=np.array([v["slope_rad"] for v in g["info"].values()])
+    impact=np.array([v.get("impact",1.) for v in g["info"].values()])
     for ends in (i,j):
         np.add.at(mass,ends,kg/2)
-        np.add.at(loads[:,0],ends,(kg-basekg)[:,None]*4.903325*np.sin(slope))
-        np.add.at(loads[:,1],ends,-(kg-basekg)[:,None]*4.903325*np.cos(slope))
+        np.add.at(loads[:,0],ends,(kg-basekg)[:,None]*4.903325*impact*np.sin(slope))
+        np.add.at(loads[:,1],ends,-(kg-basekg)[:,None]*4.903325*impact*np.cos(slope))
     k=np.zeros_like(B)
     for a,c in ((0,E*A),(3,G*Jt)):
         k[:,a,a]=k[:,a+6,a+6]=c/L
@@ -556,6 +561,9 @@ def frame(g,wall=0.,depth=0.):
     end=k@B
     K=sparse(B.transpose(0,2,1)@end,ix)
     M=sparse((R[:,:3].transpose(0,2,1)@R[:,:3])*mass[:,None,None]/1000,dofs)
+    if g.get("splices"):
+        from ..l4_physics.dfm_logistics import apply_splice_effects
+        K=apply_splice_effects(g,dict(unspliced_K=K,M=M,dofs=dofs),None,None)["K"]
     supp=dofs[np.array(g["supports"])-1]
     free=np.setdiff1d(np.arange(n),np.r_[supp[:,:2].ravel(),supp[0,2]])
     F=np.zeros((n,loads.shape[2]),dtype=dtype)

@@ -69,6 +69,15 @@ R2_VIEWS = ("01_pure_iso", "02_pure_front", "03_bridge_iso", "04_bridge_front",
 SCENE_VIEWS = (R2_VIEWS[2], R2_VIEWS[3], R2_VIEWS[8])
 
 
+def tower_extremes(parts):
+    """Include the outer guard caps above the shorter hatch gate."""
+    kinds = {"ladder top tie", "hatch safety bar", "sill end shoe", "base sill",
+             "landing grate cross", "P16 grate cross", "sill end cap", "hatch guard",
+             "hatch cap", "hatch rail", "P16 post", "P16 post cap", "P16 rail",
+             "P16 return", "tower post", "landing toe"}
+    return [i for i in parts if i.world_origin_mm[0]>0. and i.kind in kinds]
+
+
 def detail_plan(model):
     from itertools import product
 
@@ -89,22 +98,26 @@ def detail_plan(model):
     bottom = choose("bottom X",lambda p:abs(p[0]),lambda p:p[1]<-2500 and p[2]>0)
     bogie = choose("machined wheel",lambda p:(p[0],-p[2]), lambda p:p[2]>0)
     gate = choose("hatch safety bar",lambda p:-p[0])
-    bogie_center = [rail, bogie.world_origin_mm[1]-18., bogie.world_origin_mm[2]]
+    bogie_center = [rail, bogie.world_origin_mm[1], bogie.world_origin_mm[2]]
     # Frame both flange levels at the left entrance, then the entire height
     # between the sill and the ladder top on the right, using the real cuts.
     doorway = [i for i in parts if i.kind=="bolted splice flange"
                and abs(i.world_origin_mm[0]-stations[0])<60.]
-    tower = [i for i in parts if i.world_origin_mm[0]>0. and i.kind in (
-        "ladder top tie", "hatch safety bar", "sill end shoe", "base sill",
-        "landing grate cross", "P16 grate cross", "sill end cap", "hatch guard", "hatch cap")]
+    tower = tower_extremes(parts)
 
     def framing(pieces, eye, aspect):
         axes = orientation(eye)
         coords = [p for i in pieces for p in product(*zip(*i.world_bounds_mm))]
         center = [(min(d)+max(d))*.5 for d in zip(*coords)]
-        extents = [max(abs(sum((x-y)*z for x,y,z in zip(p,center,axis))) for p in coords)
-                   for axis in axes[:2]]
-        height = 2.*max(extents[1],extents[0]/aspect)/.90
+        # A ramp and a guard have different overhangs. Recenter in the
+        # camera plane using the extreme projected corners on each axis.
+        extents = []
+        for axis in axes[:2]:
+            dots = [sum((x-y)*z for x,y,z in zip(p,center,axis)) for p in coords]
+            shift = .5*(min(dots)+max(dots))
+            center = [x+shift*z for x,z in zip(center,axis)]
+            extents.append(max(dots)-min(dots))
+        height = max(extents[1],extents[0]/aspect)/.90
         return center, height
 
     def camera(row,eye,height,offset=(0.,0.,0.),center=None,output=(2880,1728)):
@@ -115,21 +128,15 @@ def detail_plan(model):
     door_eye, tower_eye = (-.60,.34,1.), (.55,.53,1.)
     door_center, door_height = framing(doorway,door_eye,5./3.)
     tower_center, tower_height = framing(tower,tower_eye,.72)
-    # The upper guard on compact towers nearly fills the entire portrait frame
-    # in the v26 bitmap viewport. Leave clearance above its outside corner.
-    if tower_height < 5000.:
-        tower_height *= 1.16
     views = [
         camera(flange(1), (.56,.32,1.), 575.),
         camera(flange(0), door_eye, door_height, center=door_center),
-        camera(web, (.26,.13,1.), 1680. if deep_plate else 1610.,
-               (0.,-425. if deep_plate else -530.,0.)),
+        camera(web, (.26,.13,1.), 1680., (0.,-365. if deep_plate else -425.,0.)),
         # Clear the near bottom chord while looking across the tie and its seat.
         camera(bottom, (.72,-.48,1.), 1440., (190.,0.,-180.)),
-        # Stay on the rail centreline. Even a modest yaw lets the 881 mm
-        # leading web hide one wheel. Look down just enough to see the strip
-        # above the lower flange without covering the upper wheel rims.
-        camera(bogie, (0.,.033,1.), 368., center=bogie_center),
+        # Keep both wheels visible and separate the front hanger sole
+        # from the far cheek in projection over the entire 2640 mm depth.
+        camera(bogie, (0.,.0075,1.), 352., center=bogie_center),
         camera(gate, tower_eye, tower_height, center=tower_center, output=(2304,3200))]
     return dict(zip(R2_VIEWS[4:],views))
 
@@ -181,7 +188,10 @@ def focus_region(sw,doc,view,detail,instances,iso=False):
     # SaveBMP uses the complete graphics surface, while zoom uses the window
     # beside the feature tree. Project the requested centre after every zoom.
     target = (right*.50-3.5, h*.5)
-    target_scale = (3140. if portrait else h)/height
+    # v26 SaveBMP maps the portrait canvas through the landscape graphics
+    # surface. Scale by the measured visible height, including on a desktop
+    # that caps FrameHeight. A constant pixel count crops both tower ends.
+    target_scale = h*(1.75 if portrait else 1.)/height
     cx,cy=x,y
     region=h/target_scale
     for _ in range(3):

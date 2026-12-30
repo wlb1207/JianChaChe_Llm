@@ -1,19 +1,22 @@
 """Zero-dependency pure-Python ASCII DXF parser and writer for 2D bridge cross-sections.
 
 Supports ``LWPOLYLINE`` (including bulge arc segments), ``POLYLINE``/``VERTEX``/``SEQEND``,
-``LINE``, ``ARC``, ``CIRCLE``, and ``POINT`` entities from the ``ENTITIES`` section,
+``LINE``, ``ARC``, ``CIRCLE``, ``POINT``, rational ``SPLINE``, ``ELLIPSE``,
+and nested ``INSERT`` / ``BLOCK`` instances from model space,
 ``$INSUNITS`` normalization (mm/cm/m -> mm), layer-based semantic classification with
 geometric fallback, endpoint chaining within configurable snap tolerance, collinear and
 duplicate vertex cleanup, self-intersection detection, orientation normalization, and
-deterministic ASCII DXF synthesis for round-trip testing.
+deterministic ASCII DXF synthesis for round-trip testing. A binary file can
+also supply the same group codes via the optional low-level ezdxf reader.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
 from pathlib import Path
+import re
 from typing import Any, Mapping, Sequence
 
 PARSED_DXF_SCHEMA = "L4-DXF-PARSED-1"
@@ -73,6 +76,7 @@ DEFAULT_LAYER_ALIASES: dict[str, tuple[str, ...]] = {
         "障碍",
         "声屏障",
         "电缆槽",
+        "管廊",
         "管道",
         "护栏",
     ),
@@ -90,7 +94,7 @@ DEFAULT_LAYER_ALIASES: dict[str, tuple[str, ...]] = {
 
 
 class DxfParseError(ValueError):
-    """Raised when an ASCII DXF payload fails structural or strict validation."""
+    """Raised when a DXF payload fails structural or strict validation."""
 
 
 def _clean_float(value: float, ndigits: int = 6) -> float:
@@ -194,6 +198,45 @@ def _segments_intersect(
     if abs(d4) <= eps and _point_on_segment(b, c, d, eps):
         return True
     return False
+
+
+def _cavity(inner, deck):
+    """Strict ring containment. Recesses and touching services remain external."""
+    x, y = inner[0]
+    inside = False
+    perimeter = list(zip(deck, deck[1:] + deck[:1]))
+    for (a, b), (u, v) in perimeter:
+        if (b > y) != (v > y) and x < (u - a) * (y - b) / (v - b) + a:
+            inside = not inside
+    return inside and not any(
+        _segments_intersect(a, b, p, q) for a, b in zip(inner, inner[1:] + inner[:1])
+        for p, q in perimeter)
+
+
+def _rectangular_frame(ring):
+    return len(ring) == 4 and len({x for x, _ in ring}) == len({y for _, y in ring}) == 2
+
+
+def _unlabelled_section(polygons):
+    """Ignore sheet-shaped borders around a distinct wide section on layer 0.
+
+    Do not strip a rectangular girder around its own cells. A border needs a
+    sheet aspect ratio, with a wide, non-rectangular contour strictly inside.
+    """
+    largest = max(polygons, key=lambda p: abs(p.signed_area_mm2))
+    box = largest.bounds_mm
+    if (not _rectangular_frame(largest.vertices) or
+            box["xmax_mm"] - box["xmin_mm"] > 2.2 * (box["ymax_mm"] - box["ymin_mm"])):
+        return largest
+    candidates = []
+    for poly in polygons:
+        b = poly.bounds_mm
+        width, depth = b["xmax_mm"] - b["xmin_mm"], b["ymax_mm"] - b["ymin_mm"]
+        if (len(poly.vertices) > 4 and width >= 1.6 * depth and
+                width >= .35 * (box["xmax_mm"] - box["xmin_mm"]) and
+                _cavity(poly.vertices, largest.vertices)):
+            candidates.append(poly)
+    return max(candidates, key=lambda p: abs(p.signed_area_mm2), default=largest)
 
 
 def is_polygon_self_intersecting(points: Sequence[Point2D], eps: float = 1e-6) -> bool:
@@ -473,6 +516,7 @@ class ParsedDxf:
     is_valid: bool
     schema: str = PARSED_DXF_SCHEMA
     engineering_release: bool = False
+    interior_voids_mm: tuple[tuple[Point2D, ...], ...] = ()
 
     def __post_init__(self) -> None:
         if self.engineering_release is not False:
@@ -489,6 +533,7 @@ class ParsedDxf:
             "classification_mode": self.classification_mode,
             "bridge_section": self.bridge_section.to_dict() if self.bridge_section else None,
             "obstacles": [obs.to_dict() for obs in self.obstacles],
+            "interior_voids_mm": [[list(p) for p in ring] for ring in self.interior_voids_mm],
             "rail_markers_x_mm": list(self.rail_markers_x_mm),
             "open_chains": [c.to_dict() for c in self.open_chains],
             "invalid_polygons": [p.to_dict() for p in self.invalid_polygons],
@@ -647,7 +692,9 @@ def _classify_layer(
 ) -> str:
     norm = layer.strip().lower().replace("-", "_").replace(" ", "_")
     tokens = {t for t in norm.split("_") if t}
-    for role in ("bridge_section", "obstacles", "rails"):
+    # "桥面护栏" and "BRIDGE_RAIL" refer to the service, not a second girder.
+    # Guardrails must take precedence over the shorter substring "rail".
+    for role in ("obstacles", "rails", "bridge_section"):
         aliases = layer_aliases.get(role, ())
         for raw_alias in aliases:
             alias = raw_alias.strip().lower().replace("-", "_").replace(" ", "_")
@@ -752,7 +799,7 @@ def _chain_open_paths(
 
 
 def parse_dxf(
-    text: str,
+    text: str | bytes,
     *,
     source_name: str = "inline.dxf",
     unit_override: str | None = None,
@@ -765,21 +812,41 @@ def parse_dxf(
     layer_aliases: Mapping[str, Sequence[str]] | None = None,
     strict: bool = False,
 ) -> ParsedDxf:
-    """Parse an ASCII DXF string into validated, normalized 2D bridge geometry."""
-    if chord_tol_mm <= 0.0:
+    """Parse text or original file bytes into validated, normalized 2D geometry."""
+    from ._dxf_geometry import binary_tags, ellipse, expand_instances, spline
+
+    if not math.isfinite(chord_tol_mm) or chord_tol_mm <= 0.0:
         raise DxfParseError("chord_tol_mm must be positive")
-    if snap_tol_mm < 0.0:
+    if not math.isfinite(snap_tol_mm) or snap_tol_mm < 0.0:
         raise DxfParseError("snap_tol_mm must be non-negative")
 
     aliases = layer_aliases if layer_aliases is not None else DEFAULT_LAYER_ALIASES
-    source_sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    tags = _tokenize_dxf(text)
+    raw = text.encode("utf-8") if isinstance(text, str) else text
+    if not isinstance(raw, bytes) or len(raw) > 32 * 1024 * 1024:
+        raise DxfParseError("Expected DXF text or bytes of at most 32 MiB")
+    source_sha256 = hashlib.sha256(raw).hexdigest()
+    binary = raw.startswith(b"AutoCAD Binary DXF")
+    if binary:
+        tags = binary_tags(raw)
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            try:
+                text = raw.decode("gb18030")
+            except UnicodeDecodeError as exc:
+                raise DxfParseError("DXF text must be UTF-8 or GBK/GB18030") from exc
+        tags = _tokenize_dxf(text)
+    tags = [(code, re.sub(r"\\U\+([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), value)
+             if r"\U+" in value else value) for code, value in tags]
     sections = _extract_sections(tags)
 
     if "ENTITIES" not in sections:
         raise DxfParseError("DXF missing required ENTITIES section")
 
     warnings: list[str] = []
+    if binary:
+        warnings.append("Binary DXF decoded using ezdxf")
     errors: list[str] = []
     header_unit, effective_unit, scale = _resolve_units(
         sections.get("HEADER", ()),
@@ -787,8 +854,14 @@ def parse_dxf(
         warnings=warnings,
     )
 
-    entities = _group_entities(sections["ENTITIES"])
     entity_counts: dict[str, int] = {}
+    hidden = {_get_tag(row, 2).casefold() for kind, row in _group_entities(sections.get("TABLES", ()))
+              if kind == "LAYER" and (_parse_int(_get_tag(row, 62, "7"), "layer color") < 0
+                                      or _parse_int(_get_tag(row, 70, "0"), "layer flags") & 1)}
+    if hidden:
+        warnings.append(f"Skipped {len(hidden)} off or frozen drawing layers")
+    entities = expand_instances(_group_entities(sections["ENTITIES"]),
+                                _group_entities(sections.get("BLOCKS", ())), scale, entity_counts, warnings, hidden)
 
     raw_closed: list[tuple[str, list[Point2D], bool, str]] = []
     raw_open_by_layer: dict[str, list[tuple[list[Point2D], bool, str]]] = {}
@@ -796,8 +869,29 @@ def parse_dxf(
 
     idx = 0
     while idx < len(entities):
-        etype, etags = entities[idx]
+        etype, etags, transform = entities[idx]
         entity_counts[etype] = entity_counts.get(etype, 0) + 1
+        layer = _get_layer(etags)
+        local_tol = chord_tol_mm / transform.stretch
+        if re.search(r"(?:^|[-_ ])(?:dims?|dimensions?|title_?block|border|anno|defpoints|centerline)(?:$|[-_ ])"
+                     r"|^frame$|图框|尺寸标注|标题栏|中心线", layer, re.I):
+            idx += 1
+            if etype == "POLYLINE":
+                while idx < len(entities) and entities[idx][0] in ("VERTEX", "SEQEND"):
+                    idx += 1
+            continue
+
+        if etype in {"ELLIPSE", "SPLINE"}:
+            _validate_2d_extrusion(etags, etype)
+            pts, closed = (ellipse(etags, scale, local_tol) if etype == "ELLIPSE"
+                           else spline(etags, scale, local_tol, warnings))
+            pts = list(map(transform, pts))
+            if closed:
+                raw_closed.append((layer, pts, True, etype))
+            else:
+                raw_open_by_layer.setdefault(layer, []).append((pts, True, etype))
+            idx += 1
+            continue
 
         if etype == "LWPOLYLINE":
             _validate_2d_extrusion(etags, etype)
@@ -829,7 +923,8 @@ def parse_dxf(
             if len(verts) < 2:
                 errors.append(f"LWPOLYLINE on layer '{layer}' has fewer than 2 vertices")
             else:
-                pts, eff_closed, has_arcs = _expand_bulge_polyline(verts, closed, chord_tol_mm)
+                pts, eff_closed, has_arcs = _expand_bulge_polyline(verts, closed, local_tol)
+                pts = list(map(transform, pts))
                 if eff_closed:
                     raw_closed.append((layer, pts, has_arcs, "LWPOLYLINE"))
                 else:
@@ -847,7 +942,7 @@ def parse_dxf(
             found_seqend = False
             idx += 1
             while idx < len(entities):
-                sub_type, sub_tags = entities[idx]
+                sub_type, sub_tags, _ = entities[idx]
                 entity_counts[sub_type] = entity_counts.get(sub_type, 0) + 1
                 idx += 1
                 if sub_type == "SEQEND":
@@ -866,7 +961,8 @@ def parse_dxf(
             if len(verts) < 2:
                 errors.append(f"POLYLINE on layer '{layer}' has fewer than 2 vertices")
             else:
-                pts, eff_closed, has_arcs = _expand_bulge_polyline(verts, closed, chord_tol_mm)
+                pts, eff_closed, has_arcs = _expand_bulge_polyline(verts, closed, local_tol)
+                pts = list(map(transform, pts))
                 if eff_closed:
                     raw_closed.append((layer, pts, has_arcs, "POLYLINE"))
                 else:
@@ -879,6 +975,8 @@ def parse_dxf(
             y1 = _parse_float(_get_tag(etags, 20), "LINE y1") * scale
             x2 = _parse_float(_get_tag(etags, 11), "LINE x2") * scale
             y2 = _parse_float(_get_tag(etags, 21), "LINE y2") * scale
+            x1, y1 = transform((x1, y1))
+            x2, y2 = transform((x2, y2))
             role_hint = _classify_layer(layer, aliases)
             if role_hint == "rail":
                 rail_points_x.append(_clean_float(0.5 * (x1 + x2)))
@@ -906,8 +1004,9 @@ def parse_dxf(
                 radius=radius,
                 start_rad=math.radians(start_deg),
                 sweep_rad=math.radians(sweep_deg),
-                chord_tol_mm=chord_tol_mm,
+                chord_tol_mm=local_tol,
             )
+            pts = list(map(transform, pts))
             if sweep_deg >= 360.0 - 1e-6:
                 raw_closed.append((layer, pts[:-1], True, "ARC"))
             else:
@@ -927,8 +1026,9 @@ def parse_dxf(
                 radius=radius,
                 start_rad=0.0,
                 sweep_rad=2.0 * math.pi,
-                chord_tol_mm=chord_tol_mm,
+                chord_tol_mm=local_tol,
             )
+            pts = list(map(transform, pts))
             raw_closed.append((layer, pts[:-1], True, "CIRCLE"))
             idx += 1
 
@@ -936,7 +1036,8 @@ def parse_dxf(
             _validate_2d_extrusion(etags, etype)
             layer = _get_layer(etags)
             px = _parse_float(_get_tag(etags, 10), "POINT x") * scale
-            _parse_float(_get_tag(etags, 20), "POINT y")
+            py = _parse_float(_get_tag(etags, 20), "POINT y") * scale
+            px, _ = transform((px, py))
             role_hint = _classify_layer(layer, aliases)
             if role_hint == "rail":
                 rail_points_x.append(_clean_float(px))
@@ -1025,71 +1126,45 @@ def parse_dxf(
 
     bridge_section: DxfPolygon | None = None
     obstacles: list[DxfPolygon] = list(explicit_obstacles)
+    voids = set()
 
     if explicit_bridge:
-        explicit_bridge_sorted = sorted(
-            explicit_bridge, key=lambda p: abs(p.signed_area_mm2), reverse=True
-        )
-        bridge_section = explicit_bridge_sorted[0]
-        if len(explicit_bridge_sorted) > 1:
+        bridge_section = max(explicit_bridge, key=lambda p: abs(p.signed_area_mm2))
+        if len(explicit_bridge) > 1:
             warnings.append(
-                f"Multiple bridge_section polygons found ({len(explicit_bridge_sorted)}); selected largest area contour"
+                f"Multiple bridge_section polygons found ({len(explicit_bridge)}); selected largest area contour"
             )
-        if unclassified:
-            for poly in unclassified:
-                obstacles.append(
-                    DxfPolygon(
-                        layer=poly.layer,
-                        role="obstacle",
-                        source_kind=poly.source_kind,
-                        vertices=poly.vertices,
-                        signed_area_mm2=poly.signed_area_mm2,
-                        original_orientation=poly.original_orientation,
-                        is_self_intersecting=poly.is_self_intersecting,
-                        bounds_mm=poly.bounds_mm,
-                        has_arcs=poly.has_arcs,
-                    )
-                )
-            classification_mode = "hybrid"
-        else:
-            classification_mode = "layer_semantic"
+        classification_mode = "hybrid" if unclassified else "layer_semantic"
     elif unclassified:
-        unclassified_sorted = sorted(
-            unclassified, key=lambda p: abs(p.signed_area_mm2), reverse=True
-        )
-        primary = unclassified_sorted[0]
-        bridge_section = DxfPolygon(
-            layer=primary.layer,
-            role="bridge_section",
-            source_kind=primary.source_kind,
-            vertices=primary.vertices,
-            signed_area_mm2=primary.signed_area_mm2,
-            original_orientation=primary.original_orientation,
-            is_self_intersecting=primary.is_self_intersecting,
-            bounds_mm=primary.bounds_mm,
-            has_arcs=primary.has_arcs,
-        )
-        for poly in unclassified_sorted[1:]:
-            obstacles.append(
-                DxfPolygon(
-                    layer=poly.layer,
-                    role="obstacle",
-                    source_kind=poly.source_kind,
-                    vertices=poly.vertices,
-                    signed_area_mm2=poly.signed_area_mm2,
-                    original_orientation=poly.original_orientation,
-                    is_self_intersecting=poly.is_self_intersecting,
-                    bounds_mm=poly.bounds_mm,
-                    has_arcs=poly.has_arcs,
-                )
-            )
+        primary = _unlabelled_section(unclassified)
+        bridge_section = replace(primary, role="bridge_section")
+        unclassified.remove(primary)
         classification_mode = "geometric_fallback"
         warnings.append(
-            "No explicit bridge_section layer found; applied geometric area fallback (largest closed contour -> bridge_section)"
+            "No explicit bridge_section layer found; selected the largest section after drawing frame checks"
         )
     else:
         classification_mode = "unresolved"
         errors.append("No valid closed bridge cross-section polygon found in DXF ENTITIES")
+
+    if bridge_section:
+        # Never suppress a declared obstacle. An unlabelled ring wholly inside
+        # solid concrete is a cell, but a duct in a T-beam recess is external.
+        deck = bridge_section.vertices
+        for poly in explicit_bridge:
+            if poly is not bridge_section and _cavity(poly.vertices, deck):
+                voids.add(poly.vertices)
+        for poly in unclassified:
+            ring = poly.vertices
+            if _cavity(ring, deck):
+                voids.add(ring)
+                warnings.append(f"Excluded internal section void from obstacles on layer '{poly.layer}'")
+            elif _rectangular_frame(ring) and _cavity(deck, ring):
+                warnings.append(f"Ignored enclosing rectangular drawing frame on layer '{poly.layer}'")
+            elif ring == deck:
+                warnings.append("Ignored repeated bridge perimeter")
+            else:
+                obstacles.append(replace(poly, role="obstacle"))
 
     # Deterministic ordering of obstacles (left-to-right, bottom-to-top) and rail markers
     obstacles.sort(key=lambda p: (p.bounds_mm["xmin_mm"], p.bounds_mm["ymin_mm"], -abs(p.signed_area_mm2)))
@@ -1109,6 +1184,7 @@ def parse_dxf(
         classification_mode=classification_mode,
         bridge_section=bridge_section,
         obstacles=tuple(obstacles),
+        interior_voids_mm=tuple(sorted(voids)),
         rail_markers_x_mm=tuple(dedup_rails),
         open_chains=tuple(open_chains),
         invalid_polygons=tuple(invalid_polygons),
@@ -1125,11 +1201,12 @@ def parse_dxf(
 
 
 def parse_dxf_file(path: str | Path, **kwargs: Any) -> ParsedDxf:
-    """Read an ASCII DXF file from disk and parse it."""
+    """Preserve the byte digest across text encodings and binary DXF."""
     file_path = Path(path)
-    text = file_path.read_text(encoding="utf-8")
+    if file_path.stat().st_size > 32 * 1024 * 1024:
+        raise DxfParseError("Expected a DXF file of at most 32 MiB")
     kwargs.setdefault("source_name", file_path.name)
-    return parse_dxf(text, **kwargs)
+    return parse_dxf(file_path.read_bytes(), **kwargs)
 
 
 def _fmt(val: float) -> str:

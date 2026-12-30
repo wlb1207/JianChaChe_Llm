@@ -88,6 +88,12 @@ def section_layout(a,envelope=None,direct_ramp_to_tower=False,tower_width_mm=150
     e = envelope or inferred_section(a)
     sides = {}
     surface = list(segments(e))
+    # Include the underside of every suspended service in each tread's
+    # approach sweep. Above-deck barriers do not form a ceiling.
+    for obstruction in e.obstacles:
+        lo,bottom,hi,top = obstruction.bounds
+        if lo<hi and top<max(c.bounds[3] for c in e.contours):
+            surface.append(("suspended service",(lo,bottom),(hi,bottom)))
     require(surface and e.bottom_segments_mm and e.soffit_y==0,"missing normalized section")
     rails = np.linspace(-a["gauge_mm"]/2,a["gauge_mm"]/2,int(a["rails"])).tolist()
     require(all(any(lo+135<=x<=hi-135 for lo,hi in e.bottom_segments_mm) for x in rails),

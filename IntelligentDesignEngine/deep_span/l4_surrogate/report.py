@@ -8,7 +8,7 @@ import math
 import zlib
 
 from .protocol import FILES, TARGETS, lobo_rows
-from .schema import RESPONSE_CHANNELS
+from .schema import BASE_RESPONSE_CHANNELS, RESPONSE_CHANNELS
 from .study_data import BRIDGES
 
 
@@ -74,13 +74,17 @@ def report_text(e):
     pooled = [r for r in rows if r["channel"] == "pooled"]
     best, runner_up = sorted(pooled, key=lambda r: r["mae"])[:2]
     modal = next(r for r in pooled if r["model"] == "ModalSpacePIGP")
+    extended = "min_rail_kn" in e["limits"]
+    gates = "eight" if extended else "five"
+    channels = RESPONSE_CHANNELS if extended else BASE_RESPONSE_CHANNELS
+    matching = "training-only MAC pairing" if extended else "ordinal modes"
     steps = [step for trial in e["streams"] for step in trial["steps"]]
     passes = list(_pass_rows(steps))
     changed = sum(t["decision"]["action"] != t["frozen_action"] for t in steps)
     reasons = Counter(reason for t in steps if t["on"] is not None for reason in t["decision"]["reasons"])
     repeat = max(abs(t["on"]["responses"][ch]-t["off"]["responses"][ch]) /
                  max(1e-12, abs(t["off"]["responses"][ch]))
-                 for ch in RESPONSE_CHANNELS for t in steps if t["on"] is not None)
+                 for ch in channels for t in steps if t["on"] is not None)
     fp, fr = _outcomes(s)
     out = [
         "# Wave 1B · Bridge-grouped structural surrogate study", "",
@@ -92,7 +96,7 @@ def report_text(e):
         f'**The combined screening target was {_target(s)}.** ON used {s["on_solver_calls"]} solves '
         f'and OFF used {s["off_solver_calls"]}. Screening saved {s["calls_saved"]} calls '
         f'({_pct(s["savings_fraction"])}) against a target of at least '
-        f'{math.ceil(TARGETS["min_savings"]*s["off_solver_calls"])}. Under the five nominal gates, '
+        f'{math.ceil(TARGETS["min_savings"]*s["off_solver_calls"])}. Under the {gates} nominal gates, '
         f'false passes were {fp} and false rejections were {fr}. '
         f'Of the {len(passes)} automatic passes, {s["full_t3"]["unsafe_false_pass_count"]} failed '
         f'the broader T3 check. Retain the full reaction and stability checks before engineering review.', "",
@@ -114,12 +118,17 @@ def report_text(e):
         out += ["**None of the six models issued a joint LOBO pass.** The zero pooled false-pass "
                 "counts therefore provide no evidence about the reliability of automatic acceptance "
                 "on a new bridge. Online decisions below use a different bank after updates.", ""]
+    if extended:
+        out += ["Pooled error comparisons cover the five shared outputs. Only ModalSpacePIGP predicts "
+                "the three additional gates. They require minimum rail reaction ≥ 6 kN, minimum seat "
+                "reaction > 0 kN and min(k_nom/1.50, k_105/1.50, k_park/1.25) ≥ 1. "
+                "An unobserved gate forces abstention. Five-output comparators cannot grant a pass.", ""]
     out += [
         "Pooled MAE and RMSE use each channel's safety limit to remove units before pooling all errors. "
         "Pooled R² is the mean of defined channel R² values. PICP is the fraction of observations inside "
         "the nominal 95% predictive interval. A negative R² indicates higher squared error than the "
         "corresponding test mean. A zero denominator is shown as n/a. CSV values retain full precision.", "",
-        "The five nominal gates are stress ≤ 250 MPa, max live arm or bay utilization ≤ 1, "
+        f"The five {'shared' if extended else 'nominal'} gates are stress ≤ 250 MPa, max live arm or bay utilization ≤ 1, "
         "Z and Y accelerance ≤ 6 mm/s²/N each, and consistent buckling factor ≥ 2.2. "
         "For each channel, the false-pass test uses that channel's probability and normalized uncertainty. "
         "The pooled gate requires the joint probability and the worst uncertainty. Both require in-domain "
@@ -127,7 +136,7 @@ def report_text(e):
         "### Errors in each channel's own units", "",
     ]
     leaders = []
-    for channel in RESPONSE_CHANNELS:
+    for channel in BASE_RESPONSE_CHANNELS:
         group = [r for r in rows if r["channel"] == channel]
         lead = min(group, key=lambda r: r["mae"])
         leaders.append([channel, lead["model"], _number(lead["mae"]),
@@ -152,7 +161,7 @@ def report_text(e):
         out += [f'For buckling, {best_rmse["model"]} achieved the lowest RMSE '
                 f'({_number(best_rmse["rmse"])}) and the highest R² ({_number(best_r2["r2"])}).', ""]
     _table(out, ["Channel", *cols], [[r["channel"], r["model"], *_metrics(r)]
-                                     for ch in RESPONSE_CHANNELS for r in rows if r["channel"] == ch])
+                                     for ch in channels for r in rows if r["channel"] == ch])
     out += [
         "### Fitting and uncertainty", "",
         "RawSpectralPriorModel leaves the Euler–Timoshenko mean fixed and measures residual RMSE on the "
@@ -163,9 +172,9 @@ def report_text(e):
         "physical subset.", "",
         "The two physics-informed GPs estimate a nonnegative gain and offset per prior output on their "
         "own training rows. ModalSpacePIGP fits log frequency and the mean and half-difference of absolute "
-        "landing coordinates on each axis for 18 modes, plus three log static outputs. Its 93 independent "
+        f"landing coordinates on each axis for 18 modes, plus three log static outputs. Its {96 if extended else 93} independent "
         "ARD Matérn 5/2 GPs propagate 256 antithetic draws through the complex transfer function using "
-        "a resonant frequency stencil. Predictions use ordinal modes. Mode crossings and omitted "
+        f"a resonant frequency stencil. Predictions use {matching}. Mode crossings and omitted "
         "posterior correlations can affect peak and joint probability estimates.", "",
         "Outer training uses seed 20261228 and up to 35 optimization iterations. The inner approximation "
         "uses 128 draws, up to 24 iterations and 32 trees. Each held-out inner residual divided by its "
@@ -193,12 +202,12 @@ def report_text(e):
     _table(out, ["Policy and scoring", "Pass", "Prune", "Abstain", "False passes / unsafe",
                  "False rejects / feasible"], [[label, v["safe_pass"], v["safe_prune"], v["abstain"],
                                                  *_outcomes(v)]
-        for label, v in (("Frozen · five gates", s["frozen"]), ("Online · five gates", s),
+        for label, v in ((f"Frozen · {gates} gates", s["frozen"]), (f"Online · {gates} gates", s),
                          ("Online · full T3", s["full_t3"]))])
     if passes:
         out += ["### Independent OFF results for every automatic pass", ""]
-        _table(out, ["Design", "Predicted P_safe", "σ", "Five gates", "Full T3", "Failed T3 checks"], passes)
-        if any("rail" in row[-1] or "seat" in row[-1] for row in passes):
+        _table(out, ["Design", "Predicted P_safe", "σ", f"{gates.title()} gates", "Full T3", "Failed T3 checks"], passes)
+        if not extended and any("rail" in row[-1] or "seat" in row[-1] for row in passes):
             out += ["T3 requires minimum rail reaction of at least 6 kN and strictly positive seat "
                     "reaction. The five-channel prediction does not include either reaction. The "
                     "underlying rail utilization has a denominator floor of 0.000001 kN. Its capped "
@@ -213,7 +222,7 @@ def report_text(e):
     _table(out, ["Abstention reason", "Decisions"], sorted(reasons.items(), key=lambda p: (-p[1], p[0])))
     out += [
         "Full T3 is a separate reference verdict. Its checks include the original M2 Ritz estimate, "
-        "mass, component strength, reactions and overturning. A model of the five nominal responses "
+        f"mass, component strength, reactions and overturning. A model of the {gates} nominal responses "
         "does not certify these additional requirements.", "",
         f'The warm ON path includes descriptor preparation, prediction, callback verification, '
         f'posterior updates and per-update probe measurements. Seed fitting added {s["seed_fit_s"]:.3f} s. '
@@ -267,7 +276,7 @@ def report_text(e):
         "was activated.", "",
         "## Design and solver traceability", "",
         f'The DOE contains {d["unique_physics"]} distinct M2 design hashes. '
-        f'{d["n_mechanically_safe"]} meet the five gates and {d["count"]-d["n_mechanically_safe"]} '
+        f'{d["n_mechanically_safe"]} meet the {gates} gates and {d["count"]-d["n_mechanically_safe"]} '
         f'fail at least one. T3 accepted {d["n_t3_verified"]}. There were {d["exclusions"]} excluded '
         f'fabrication, identity, geometry or convergence attempts. All accepted rows passed the T3 '
         f'geometry flags with both recorded clash volumes equal to zero. The clearance test uses '

@@ -2,7 +2,7 @@
 import re
 from ansys.mapdl import reader
 import numpy as np
-from .native import ac,av,states,anchors,require,seal,read
+from .native import ac,av,states,anchors,seat_midpoints,require,seal,read
 from .dual_boundary import mass_mac,md
 from .loads_extended import governing_member
 from .mother_and_norms import dual_norm,stability,rated_evidence
@@ -123,6 +123,8 @@ def extract(spec,g,folder,fast):
     expected_et={1:188,2:21}
     if g.get('spring'):
         expected_et[3]=14
+    if g.get("splices"):
+        expected_et.update({4:14,5:14})
     require(dict(rst.mesh.ekey)==expected_et,'ET')
     mass=float(np.loadtxt(folder/'mass.txt'))*1000
     require(abs(mass/g['kg']-1)<1e-5,'mass discrepancy')
@@ -130,9 +132,14 @@ def extract(spec,g,folder,fast):
     limits=np.array([e['limit'] for e in g['beams']])
     seats=np.array(g['supports'])-1
     remap=dict(zip(anchors(g),g['supports']))
+    middle=seat_midpoints(g)
+    seat_rows=[]
     rows=[]
     for k,(d,key) in enumerate(history):
         u=fields[d,key]
+        for p in g.get("splices",()):
+            require(np.max(abs(u[p["i"]-1,:4]-u[p["j"]-1,:4]))<1.e-7,
+                    "native flange DOF coupling")
         meta=g['info'][key]
         rf,ids,dofs=rst.nodal_reaction_forces(k)
         expected={(i,1) for i in g['supports']}|{(i,2) for i in anchors(g)}
@@ -148,6 +155,16 @@ def extract(spec,g,folder,fast):
         if g['spring']:
             delta=d*np.repeat((-1.)**np.arange(len(g['rails'])),2)
             require(np.allclose(support,g['spring']*(delta-u[seats,1]),atol=.01),'seat equilibrium')
+            if middle:
+                node_ids,disp=rst.nodal_solution(k)
+                lookup=dict(zip(node_ids,disp[:,1]))
+                um=np.array([lookup[middle[a]] for a in anchors(g)])
+                us=u[seats,1]
+                um_err=float(max(abs(um-.5*(delta+us))))
+                residual_n=float(np.max(abs(support-2*g['spring']*np.stack((delta-um,um-us)))))
+                require(um_err<1.e-7 and residual_n<.01,'seat subdivision error')
+                seat_rows.append(dict(case=f'{d}/{key}',max_motion_error_mm=um_err,
+                                      max_force_error_n=residual_n))
         ems=np.asarray([row[:40] for row in ac.fem._read_elements(rst,k,'EMS',ne)])
         axial=ems[:,0]
         # BEAM188 SMISC 31-35,36-40. All four corner combinations.
@@ -204,6 +221,10 @@ def extract(spec,g,folder,fast):
         **counts,mass_kg=mass,rated=rated_evidence(spec,rows),summary=summary,
         native=native,frf=response,frf_broadband=broad,mse=mse,
         walking_stiffness_floor=floor)
+    if middle:
+        data["seat_check"]=dict(segments=2,k_each_n_mm=2*g["spring"],n_seats=len(middle),
+                                equivalent_n_mm=g["spring"],cases=seat_rows,
+                                passed=True,engineering_release=False)
     return data,U,np.stack(list(fields.values()))
 
 

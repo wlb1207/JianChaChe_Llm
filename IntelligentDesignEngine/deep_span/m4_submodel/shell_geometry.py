@@ -1,42 +1,56 @@
-"""Conforming four-sided midsurfaces in local X (span), Y (up), Z (travel).
+"""Mapped, conforming SHELL181 mesh generated in Python, in local X/Y/Z (mm).
 
-Every patch owns its physical outside direction. Shared directed edges own a
-single division count and end/start size ratio, including across T-junctions.
+The same explicit connectivity controls the deck, cut transfers, selections and
+independent RST checks. No post-mesh merges or automatic remeshing in MAPDL.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
-from .joints import ROOT, SPLICE, STAY
-from .schema import SubmodelJointSpec
+from .joints import SPLICE
+from .schema import Point, SubmodelJointSpec
 
-Point = tuple[float, float, float]
-Spacing = tuple[int, float]
 TOE_FRACTIONS = {"04T": 0.4, "09T": 0.9, "10T": 1.0, "14T": 1.4}
+X, Y, Z = np.eye(3)
+SIGNS = (-1, 1)
 
 
-def _point(p):
-    return tuple(round(float(x), 9) for x in p)
+def point(xyz):
+    return tuple(round(float(v), 7) for v in xyz)
 
 
-def _spacing(length, size, ratio=1.0) -> Spacing:
-    n = max(1, math.ceil(length / size - 1e-10))
-    return n, float(ratio) if n > 1 else 1.0
+def unit(vector):
+    return np.asarray(vector) / np.linalg.norm(vector)
 
 
-def _reverse(spacing):
-    return spacing[0], 1 / spacing[1]
+def grid(knots, size):
+    """Piecewise uniform grid with every supplied station retained exactly."""
+    v = np.unique(np.round(knots, 7))
+    if len(v) < 2 or size <= 0:
+        raise ValueError("degenerate grid")
+    counts = np.maximum(1, np.ceil(np.diff(v) / size - 1e-7).astype(int))
+    return np.concatenate([*(np.linspace(a, b, c, endpoint=False) for a, b, c in zip(v, v[1:], counts)), v[-1:]])
 
 
-@dataclass(frozen=True)
-class Quad:
-    region: str
-    corners: tuple[Point, ...]
-    outward: Point
+def within(values, low, high):
+    return values[(values >= low - 1e-6) & (values <= high + 1e-6)]
+
+
+def lerp(a, b, fraction):
+    return np.asarray(a) + np.asarray(fraction)[..., None] * np.subtract(b, a)
+
+
+def rectangle(origin, left, right, u, v):
+    return np.asarray(origin) + np.outer(u, left)[:, None, :] + np.outer(v, right)[None, :, :]
+
+
+def toe_grid(t, size):
+    """Both 0.9t and 1.0t have physical nodes, with no interpolation across faces."""
+    return grid([0, *(x * t for x in TOE_FRACTIONS.values())], min(size, .4 * t))
 
 
 @dataclass(frozen=True)
@@ -46,276 +60,189 @@ class Cut:
     center: Point
     part: str
     kind: str
+    group: str
+    normal: Point
+
+
+@dataclass(frozen=True)
+class ToePath:
+    """A single exterior shell face and fixed signed normal-stress direction."""
+
+    name: str
+    face: str
+    origin: Point
+    direction: Point
+    thickness_mm: float
+
+    def sample(self, tag):
+        return point(self.origin + np.multiply(self.direction, self.thickness_mm * TOE_FRACTIONS[tag]))
+
+    def component(self, tag):
+        return f"CM_TOE_{self.name}_{tag}"
+
+
+@dataclass(frozen=True)
+class Section:
+    name: str
+    thickness: float
+    material: str
+    offset: float = 0.0
+    offset_mode: str = ""
+
+
+@dataclass
+class Panel:
+    section: Section
+    face: str
+    xyz: np.ndarray
+    outward: Point
 
 
 class ShellGeometry:
-    """The same geometry drives meshing, cut transfer, readouts and screening."""
+    """Outward-wound, four-node mapped panels with a shared coordinate registry."""
 
     def __init__(self, joint: SubmodelJointSpec):
+        from .portal_mesh import portal
+        from .splice_mesh import splice
+
         self.spec = joint
-        self.quads: list[Quad] = []
-        self.edges: dict[tuple[Point, Point], Spacing] = {}
-        self.cuts: list[Cut] = []
-        self.sharp_edges = []
-        self.bolts = []
-        lo, hi = joint.cut_plane_bounds_mm
         h, w, self.t = joint.chord_section_mm
-        self.hy = (h - self.t) / 2
-        self.hz = (w - self.t) / 2
-        self.cuts.extend(
-            Cut(f"CM_CUT_CHORD_{side}", "X", (x, 0.0, 0.0), joint.chord_part, "chord")
-            for side, x in zip("LR", (lo[0], hi[0]))
-        )
-        if not math.isclose(-lo[0], hi[0]):
-            raise ValueError("expected symmetric chord cuts")
+        self.hy, self.hz = (h - self.t) / 2, (w - self.t) / 2
+        self.pitch = joint.mesh_size_mm
+        self.bolts = joint.bolt_centers_mm
+        self.sharp_edges = []
+        self.paths: list[ToePath] = []
+        self.panels: list[Panel] = []
+        self.cuts: list[Cut] = []
+        self.anchor = 1e-4 if joint.joint_kind == SPLICE else joint.flange_thickness_mm / 2
         if joint.joint_kind == SPLICE:
-            self.anchor = joint.flange_thickness_mm / 2
-            self.toe = 2 * self.anchor + joint.weld_leg_mm
+            splice(self)
         else:
-            leg_h, leg_w, self.t_leg = joint.leg_section_mm or joint.branch_section_mm
-            self.anchor = (leg_h - self.t_leg) / 2
-            self.hz_leg = (leg_w - self.t_leg) / 2
-            self.toe = self.anchor + self.t_leg / 2 + joint.weld_leg_mm
-            self.cuts.append(Cut("CM_CUT_LEG_TOP", "Y", (0.0, hi[1], 0.0), joint.leg_part, "portal leg"))
-        if self.toe + 8 * self.t >= hi[0]:
-            raise ValueError("cut too close to weld toe")
-        self.detail = min(0.73 * hi[0], self.toe + 23 * self.t)
-        if joint.joint_kind == STAY:
-            self._stay_dimensions()
-        self._build()
+            self.t_leg = joint.leg_section_mm[2]
+            self.anchor = (joint.leg_section_mm[0] - self.t_leg) / 2
+            self.hz_leg = (joint.leg_section_mm[1] - self.t_leg) / 2
+            portal(self)
+        self._assemble()
 
-    def _edge(self, a, b, spacing):
-        if a > b:
-            a, b, spacing = b, a, _reverse(spacing)
-        previous = self.edges.setdefault((a, b), spacing)
-        if previous[0] != spacing[0] or not math.isclose(previous[1], spacing[1]):
-            raise ValueError(f"incompatible mapped edges {a} -> {b}")
+    def panel(self, section, face, xyz, outward):
+        if xyz.ndim != 3 or min(xyz.shape[:2]) < 2 or xyz.shape[2] != 3:
+            raise ValueError(f"invalid {face} grid")
+        self.panels.append(Panel(section, face, xyz, point(unit(outward))))
 
-    def _patch(self, region, points, outside, u, v):
-        a, b, c, d = (_point(p) for p in points)
-        self._edge(a, b, u)
-        self._edge(d, c, u)
-        self._edge(a, d, v)
-        self._edge(b, c, v)
-        # A,P1,P2,P3,P4 uses the right-hand rule. Check every corner, even
-        # on the tapered haunch webs and the non-orthogonal seat transition.
-        corners = (a, b, c, d)
-        if np.dot(np.cross(np.subtract(b, a), np.subtract(d, a)), outside) < 0:
-            corners = (a, d, c, b)
-        xyz = np.asarray(corners)
-        normals = np.cross(np.roll(xyz, -1, axis=0) - xyz, np.roll(xyz, 1, axis=0) - xyz)
-        if np.min(normals @ outside) <= 1e-8:
-            raise ValueError(f"inverted or degenerate {region} surface")
-        self.quads.append(Quad(region, corners, _point(outside)))
+    def add_path(self, name, face, xyz, direction, t):
+        self.paths.append(ToePath(name, face, point(xyz), tuple(map(float, unit(direction))), float(t)))
 
-    def _panel(self, region, outside, uv_to_xyz, u, v):
-        for p, q, dp in u:
-            for r, s, dr in v:
-                self._patch(
-                    region, [uv_to_xyz(x, y) for x, y in ((p, r), (q, r), (q, s), (p, s))], outside, dp, dr
-                )
+    def add_chord_paths(self, prefix, sign, side, t, hy, hz, tangent, station):
+        """Separate adjacent wall traces at corners so shell normals are never averaged."""
+        normal = np.array([-tangent[1], tangent[0], 0.])
+        for corner, (sy, sz) in enumerate(((1, -1), (1, 1), (-1, 1), (-1, -1)), 1):
+            toe = station(sy, sz) + sy * hy * normal + sz * hz * Z
+            wall = "TOP" if sy > 0 else "BOT"
+            web = "POS" if sz > 0 else "NEG"
+            self.add_path(f"{side}_C{corner}", f"{prefix}_{wall}", toe, sign * tangent, t)
+            self.add_path(f"{side}_C{corner}W", f"{prefix}_{web}", toe, sign * tangent, t)
+        self.add_path(f"{side}_CROWN", f"{prefix}_TOP",
+                      station(1, 0) + hy * normal, sign * tangent, t)
 
-    def _stay_dimensions(self):
-        spec = self.spec
-        a, b = np.array(spec.stay_axis_mm)
-        angle = math.radians(spec.stay_angle_deg)
-        s, c = math.sin(angle), math.cos(angle)
-        self.sin, self.cos = s, c
-        # Reconstruct._stay_axes changes its orientation reference for
-        # nearly vertical members. Keep the fabricated H and W in that frame.
-        h, w, t = spec.branch_section_mm
-        if s >= 0.95:
-            h, w = w, h
-        self.hx_stay, self.hy_stay = (w - t) / 2, (h - t) / 2
-        if not self.hx_stay < self.anchor:
-            raise ValueError("stay wider than leg footprint")
-        z = spec.cut_plane_bounds_mm[0][2]
-        cut = a + (b - a) * ((z - a[2]) / (b[2] - a[2]))
-        self.cuts.append(Cut("CM_CUT_STAY_Z", "Z", _point(cut), spec.stay_part, "portal stay"))
-        # A short radiused, hollow transition lands on the chord web and
-        # finishes tangent to the actual YZ stay. It avoids a skew line contact.
-        setback = -a[2] - self.hz
-        self.radius = max(1.65 * self.hy_stay, (setback + c * self.hy_stay) / s)
-        axial = (self.radius * s - setback) / c
-        self.seat_y = a[1] + axial * s - self.radius * (1 - c)
-        self.collar_end = _point(a + np.array([0.0, s, -c]) * axial)
-        if abs(self.seat_y) + self.hy_stay >= self.hy or cut[1] <= self.collar_end[1]:
-            raise ValueError("stay transition outside chord or beyond stay cut")
+    def _assemble(self):
+        # All coordinates are rounded exactly once at model scale. No tolerance
+        # merge can connect opposite plates or join a bolt to a bore.
+        by_group = {}
+        normals = []
+        for p in self.panels:
+            xyz = p.xyz
+            block = np.stack([xyz[:-1, :-1], xyz[1:, :-1], xyz[1:, 1:], xyz[:-1, 1:]], axis=2).reshape(-1, 4, 3)
+            if np.dot(np.cross(block[0, 1] - block[0, 0], block[0, 3] - block[0, 0]), p.outward) < 0:
+                block = block[:, [0, 3, 2, 1]]
+            by_group.setdefault((p.face, p.section), []).append((block, p.outward))
+        # The compiler creates one component per face. A taper can introduce
+        # several sections on a single face, interleaved with other walls in
+        # the panel builder. Preserve face-major order for RST element IDs.
+        faces = tuple(dict.fromkeys(face for face, _ in by_group))
+        by_group = {k: by_group[k] for face in faces for k in by_group if k[0] == face}
+        self.sections = list(dict.fromkeys(section for _, section in by_group))
+        self.groups = {}
+        self.faces = {}
+        self.section_counts = {k: 0 for k in self.sections}
+        all_blocks = []
+        start = 0
+        for key, items in by_group.items():
+            face, sec = key
+            for block, outward in items:
+                all_blocks.append(block)
+                normals.append(np.broadcast_to(outward, (len(block), 3)))
+            n = sum(len(b) for b, _ in items)
+            self.groups[key] = slice(start, start + n)
+            self.section_counts[sec] += n
+            self.faces.setdefault(face, []).append(slice(start, start + n))
+            start += n
+        xyz = np.concatenate(all_blocks).round(7)
+        self.outward = np.concatenate(normals)
+        self.element_count = len(xyz)
+        self.nodes, inverse = np.unique(xyz.reshape(-1, 3), axis=0, return_inverse=True)
+        self.connectivity = inverse.reshape(-1, 4)
+        edges = np.roll(xyz, -1, axis=1) - xyz
+        lengths = np.linalg.norm(edges, axis=2)
+        areas = np.cross(edges, np.roll(edges, -1, axis=1))
+        oriented = np.einsum("nki,ni->nk", areas, self.outward)
+        if not np.isfinite(xyz).all() or oriented.min() <= 1e-7:
+            k = int(oriented.min(axis=1).argmin())
+            raise ValueError(f"non-convex shell element {k+1}: {xyz[k]}")
+        self.min_edge_mm = float(lengths.min())
+        self.max_edge_ratio = float((lengths.max(1) / lengths.min(1)).max())
+        # v180 quadrilateral ASPE uses the two rectangles through opposite
+        # edge midpoints. The longest/shortest edge ratio alone misses skew.
+        u = (edges[:, 0] - edges[:, 2]) / 2
+        v = (edges[:, 1] - edges[:, 3]) / 2
+        area = np.linalg.norm(np.cross(u, v), axis=1)
+        self.max_aspect_ratio = float((np.maximum((u * u).sum(1), (v * v).sum(1)) / area).max())
+        parallel = -np.sum(edges[:, :2] * edges[:, 2:], axis=2) / (lengths[:, :2] * lengths[:, 2:])
+        self.max_parallel_deviation_deg = float(np.rad2deg(np.arccos(np.clip(parallel.min(), -1., 1.))))
+        self.max_jacobian_ratio = float((oriented.max(1) / oriented.min(1)).max())
+        cosines = -np.sum(edges * np.roll(edges, -1, axis=1), axis=2)
+        cosines /= lengths * np.roll(lengths, -1, axis=1)
+        angles = np.rad2deg(np.arccos(np.clip(cosines, -1., 1.)))
+        self.min_corner_angle_deg = float(angles.min())
+        self.max_corner_angle_deg = float(angles.max())
+        if len(np.unique(np.sort(self.connectivity, axis=1), axis=0)) != self.element_count:
+            raise ValueError("duplicate shell element")
+        if len({p.name for p in self.paths}) != len(self.paths):
+            raise ValueError("duplicate weld path")
+        self._lookup = {tuple(v): i for i, v in enumerate(self.nodes.tolist())}
+        face_nodes = {f: set(self.face_indices(f).tolist()) for f in self.faces}
+        self.samples = {}
+        for path in self.paths:
+            for tag in TOE_FRACTIONS:
+                key = path.component(tag)
+                xyz = path.sample(tag)
+                # Rounding the origin and then adding a direction can change
+                # the last decimal on an inclined chord. Require a unique node.
+                idx = self._lookup.get(xyz)
+                if idx is None:
+                    possible = np.flatnonzero(np.max(abs(self.nodes - xyz), axis=1) < 1e-5)
+                    if len(possible) != 1:
+                        raise ValueError(f"missing physical sample {key} at {xyz}")
+                    idx = int(possible[0])
+                if idx not in face_nodes[path.face]:
+                    raise ValueError(f"sample {key} is not on {path.face}")
+                self.samples[key] = idx
+        self.cut_nodes = {}
+        for c in self.cuts:
+            member = np.unique(np.concatenate([self.face_indices(f) for f in self.faces
+                                                if f.startswith(c.group + "_")]))
+            ids = member[np.abs((self.nodes[member] - c.center) @ c.normal) < 1e-5]
+            if len(ids) < 4 or any(np.intersect1d(ids, v).size for v in self.cut_nodes.values()):
+                raise ValueError("missing or overlapping physical cuts")
+            self.cut_nodes[c.name] = ids
 
-    def _span_strips(self):
-        spec = self.spec
-        t, a, toe, end = self.t, self.anchor, self.toe, spec.cut_plane_bounds_mm[1][0]
-        # 0.2t divisions place 0.4t, 0.8t, 1.0t and 1.4t exactly. Interpolate
-        # 0.9t at the centre of its surface edge instead of a forced 0.1t sliver.
-        steps = max(1, math.ceil((t / 5) / spec.mesh_size_mm - 1e-9))
-        self.pitch = t / (5 * steps)
-        fine_end = toe + 1.4 * t
-        transition = toe + 7 * t
-        right = [
-            (a, toe, _spacing(toe - a, self.pitch * 1.25, 0.78)),
-            (toe, fine_end, (7 * steps, 1.0)),
-            (fine_end, transition, _spacing(transition - fine_end, 2 * self.pitch, 3.3)),
-        ]
-        far = min(9.0, 1.5 * t)
-        if spec.joint_kind == ROOT:
-            right.extend(
-                [
-                    (transition, self.detail, _spacing(self.detail - transition, far * 0.68, 1.6)),
-                    (self.detail, end, _spacing(end - self.detail, far, 1.3)),
-                ]
-            )
-        else:
-            right.append((transition, end, _spacing(end - transition, far * 0.78, 2.0)))
-        inner = []
-        if spec.joint_kind == STAY:
-            b = self.hx_stay
-            size = _spacing(a - b, 3.0, 0.52)
-            inner = [(-a, -b, _reverse(size)), (-b, b, _spacing(2 * b, 3.5)), (b, a, size)]
-        elif spec.joint_kind != SPLICE:
-            # Split at X=0 for symmetric spacing with explicit line directions.
-            bias = _spacing(a, 3.3, 0.4)
-            inner = [(-a, 0.0, _reverse(bias)), (0.0, a, bias)]
-        mirrored = [(-q, -p, _reverse(d)) for p, q, d in reversed(right)]
-        return mirrored + inner + right, inner
+    def face_indices(self, face):
+        return np.unique(np.concatenate([self.connectivity[s].ravel() for s in self.faces[face]]))
 
-    def _build(self):
-        spec, hy, hz = self.spec, self.hy, self.hz
-        xs, inner = self._span_strips()
-        zsize = _spacing(hz, min(3.4, 0.49 * self.t), 1.65)
-        zs = [(-hz, 0.0, _reverse(zsize)), (0.0, hz, zsize)]
-        ysize = _spacing(hy, min(4.5, self.t * 0.75), 0.65)
-        ys = [(-hy, 0.0, _reverse(ysize)), (0.0, hy, ysize)]
-        if spec.joint_kind == STAY:
-            y0, y1 = self.seat_y - self.hy_stay, self.seat_y + self.hy_stay
-            ys = [
-                (-hy, y0, _spacing(hy + y0, 3.4, 1.5)),
-                (y0, y1, _spacing(y1 - y0, 3.5)),
-                (y1, hy, _spacing(hy - y1, 3.4, 0.65)),
-            ]
-        for sign in (-1, 1):
-            self._panel("CHORD", (0, sign, 0), lambda x, z: (x, sign * hy, z), xs, zs)
-            self._panel("CHORD", (0, 0, sign), lambda x, y: (x, y, sign * hz), xs, ys)
-        if spec.joint_kind == SPLICE:
-            self._flanges(ys, zs)
-            return
-        self._leg(inner, zs)
-        if spec.joint_kind == ROOT:
-            self._haunch(xs, zs)
-        else:
-            self._stay(inner[1][2], ys[1][2])
+    def face_elements(self, face):
+        return np.concatenate([np.arange(s.start, s.stop) for s in self.faces[face]])
 
-    def _leg(self, inner, zs):
-        a, hy, hz = self.anchor, self.hy, self.hz
-        top = self.cuts[2].center[1]
-        knee = min(hy + 50.0, (hy + top) / 2)
-        ys = [(hy, knee, _spacing(knee - hy, 3.0, 2.6)), (knee, top, _spacing(top - knee, 7.0, 1.65))]
 
-        # Bring the two wall midsurfaces to one welded line over the first
-        # strip. No duplicate crown seam or sub-millimetre web remnant.
-        def width(y):
-            return hz if y == hy else self.hz_leg
-
-        for sign in (-1, 1):
-            self._panel("LEG", (0, 0, sign), lambda x, y: (x, y, sign * width(y)), inner, ys)
-            self._panel("LEG", (sign, 0, 0), lambda y, z: (sign * a, y, z * width(y) / hz), ys, zs)
-            self.sharp_edges.extend(
-                [
-                    ("LEG_X_ROOT", (sign * a, hy, -hz), (sign * a, hy, hz)),
-                    ("LEG_Z_ROOT", (-a, hy, sign * hz), (a, hy, sign * hz)),
-                ]
-            )
-
-    def _haunch(self, xs, zs):
-        hy, hz, limit = self.hy, self.hz, self.detail
-        depth = -self.spec.cut_plane_bounds_mm[0][1] - hy
-        # Closed tapered box, with actual end diaphragms at both ends.
-        flat = self.toe + 7 * self.t
-
-        def bottom(x):
-            return -hy - depth * (1 - 0.42 * max(0.0, abs(x) - flat) / (limit - flat))
-
-        strips = [(x, y, d) for x, y, d in xs if x >= -limit and y <= limit]
-        down = _spacing(depth, min(5.0, self.t * 0.82))
-        for sign in (-1, 1):
-            self._panel(
-                "HAUNCH",
-                (0, 0, sign),
-                lambda x, f: (x, -hy + f * (bottom(x) + hy), sign * hz),
-                strips,
-                [(0.0, 1.0, down)],
-            )
-            self._panel(
-                "HAUNCH", (sign, 0, 0), lambda y, z: (sign * limit, y, z), [(-hy, bottom(limit), down)], zs
-            )
-            self.sharp_edges.append(("HAUNCH_ROOT", (sign * limit, -hy, -hz), (sign * limit, -hy, hz)))
-        self._panel("HAUNCH", (0, -1, 0), lambda x, z: (x, bottom(x), z), strips, zs)
-
-    def _stay(self, dx, dy):
-        s, c, radius = self.sin, self.cos, self.radius
-        hx, hy = self.hx_stay, self.hy_stay
-        rings = []
-        for theta in np.linspace(0.0, math.radians(self.spec.stay_angle_deg), 7):
-            st, ct = math.sin(theta), math.cos(theta)
-            rings.append((self.seat_y + radius * (1 - ct), -self.hz - radius * st, ct, st))
-        cut = self.cuts[-1].center
-        rings.append((cut[1], cut[2], c, s))
-        for i, (left, right) in enumerate(zip(rings, rings[1:])):
-            stay = i == len(rings) - 2
-            tag = "STAY" if stay else "COLLAR"
-            length = math.dist(left[:2], right[:2])
-            ds = _spacing(length, 5.2 if stay else 3.8, 2.0 if stay else 1.0)
-
-            def point(x, v, ring):
-                y, z, ct, st = ring
-                return (x, y + v * ct, z + v * st)
-
-            for sign in (-1, 1):
-                for group, outside, width in (
-                    (
-                        [(-hx, sign * hy), (hx, sign * hy)],
-                        (0.0, sign * (left[2] + right[2]), sign * (left[3] + right[3])),
-                        dx,
-                    ),
-                    ([(sign * hx, -hy), (sign * hx, hy)], (sign, 0.0, 0.0), dy),
-                ):
-                    pts = [point(*p, left) for p in group] + [point(*p, right) for p in reversed(group)]
-                    self._patch(tag, pts, outside, width, ds)
-                    if not i:
-                        self.sharp_edges.append(("COLLAR_ROOT", pts[0], pts[1]))
-
-    def _flanges(self, ys, zs):
-        diameter = self.spec.bolt_diameter_mm
-        h, w, _ = self.spec.chord_section_mm
-        by, bz = h / 2 + 2 * diameter, w / 2 + 2 * diameter
-
-        def extend(spans, first, bolt):
-            edge = bolt + 1.5 * diameter
-            extra = [(first, bolt, _spacing(bolt - first, 5.0)), (bolt, edge, _spacing(edge - bolt, 5.0))]
-            return [(-q, -p, _reverse(n)) for p, q, n in reversed(extra)] + spans + extra
-
-        for sign in (-1, 1):
-            x = sign * self.anchor
-            # The exposed plate face is towards its own stub, away from X=0.
-            self._panel(
-                "FLANGE",
-                (sign, 0, 0),
-                lambda y, z: (x, y, z),
-                extend(ys, self.hy, by),
-                extend(zs, self.hz, bz),
-            )
-            for side in (-1, 1):
-                y, z = side * self.hy, side * self.hz
-                self.sharp_edges.extend(
-                    [
-                        ("FLANGE_ROOT", (x, y, -self.hz), (x, y, self.hz)),
-                        ("FLANGE_ROOT", (x, -self.hy, z), (x, self.hy, z)),
-                    ]
-                )
-        self.bolts = [(y, z) for y in (-by, 0.0, by) for z in (-bz, 0.0, bz) if y or z]
-
-    @property
-    def element_count(self):
-        def n(a, b):
-            return self.edges[tuple(sorted((a, b)))][0]
-
-        return sum(n(a, b) * n(b, c) for a, b, c, d in (q.corners for q in self.quads))
+@lru_cache(maxsize=8)
+def geometry_for(joint):
+    """Mesh reuse across multiple independently recovered load states."""
+    return ShellGeometry(joint)

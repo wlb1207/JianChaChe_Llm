@@ -8,6 +8,7 @@ from .graph_dsl import Level3Graph,h,require
 from ..elevation_v1 import mechanistic_diagnosis as md
 from ..unified.fast_solver import section as beam_section
 from .loads_extended import load_book
+from .splices import compile_joints, connections
 
 
 def extend_network(spec,g,items):
@@ -154,6 +155,7 @@ def model(spec,l,items):
              spring=spec.rails.kn_mm*500,settlement=spec.rails.error)
     if r1:
         validate_rigid_links(g)
+        compile_joints(g,l,items,reg)
     loads = _cut_envelopes(items) if r1 else items
     g['cases'],g['info']=load_book(spec,g,l,loads)
     if r1:
@@ -258,10 +260,12 @@ def mse_breakdown(g, phi, mode_indices=None, frequencies=None, matrices=None,
         require(K.shape[0]==K.shape[1] and M.shape==K.shape,'modal matrix shape')
     xyz=np.asarray(g['nodes'],dtype=float)
     beam_mass=np.zeros(len(xyz),dtype=float)
+    beam_kg=[]
     for e in g['beams']:
         _,_,L=_element_stiffness_timoshenko(e,xyz)
         A=beam_section(e['section'])[0]
-        kg=L*A*float(e.get('rho_t_mm3',7.85e-6))*1000.
+        kg=L*A*float(e.get('rho_t_mm3',7.85e-9))*1000.*e.get("mass_scale",1.)
+        beam_kg.append(kg)
         beam_mass[e['i']-1]+=kg/2.
         beam_mass[e['j']-1]+=kg/2.
     modal_mass=np.asarray(g['masses'],dtype=float)+beam_mass
@@ -269,8 +273,16 @@ def mse_breakdown(g, phi, mode_indices=None, frequencies=None, matrices=None,
         v=np.asarray(phi[:,:,k],dtype=float).reshape(-1)
         if len(v)==K.shape[0]:
             return v
-        require(K.shape[0]==len(v),'modal matrix and vector size')
-        return v
+        from .splices import shared_dofs
+        independent=sorted(set(range(1,len(xyz)+1))-set(dict(g.get("rigid",()))))
+        dofs=np.zeros((len(xyz),6),dtype=int)
+        dofs[np.array(independent)-1]=np.arange(6*len(independent)).reshape(-1,6)
+        dofs=shared_dofs(g,dofs)
+        require(K.shape[0]==dofs.max()+1,'modal matrix and vector size')
+        out=np.empty(K.shape[0])
+        indices=np.array(independent)-1
+        out[dofs[indices]]=phi[indices,:6,k]
+        return out
     all_rows=[]
     for k in modes_to_use:
         strain={}; axial_energy={}; kinetic={}
@@ -278,7 +290,9 @@ def mse_breakdown(g, phi, mode_indices=None, frequencies=None, matrices=None,
             qstiff0=float(vectors[:,k] @ (K @ vectors[:,k]))
             require(qstiff0>0.0,'modal quadratic stiffness')
             strain={'assembled':.5*qstiff0}; axial_energy={'assembled':0.0}; kinetic={'assembled':0.0}
-        for e in (() if compressed else g['beams']):
+        else:
+            kinetic["equipment"]=float(.5*np.dot(g["masses"],np.sum(phi[:,:3,k]**2,axis=1))/1000.)
+        for index,e in enumerate(() if compressed else g['beams']):
             i,j=e['i']-1,e['j']-1
             K_e,T,L=_element_stiffness_timoshenko(e,xyz)
             q=_local_modal_dofs(e,xyz,phi[:,:,k])
@@ -290,9 +304,9 @@ def mse_breakdown(g, phi, mode_indices=None, frequencies=None, matrices=None,
                                kind_zone.get(e.get('kind'),'other'))
             strain[zone]=strain.get(zone,0.)+se
             axial_energy[zone]=axial_energy.get(zone,0.)+ae
-            mass=.5*(modal_mass[i]+modal_mass[j])
-            midpoint=(phi[i,:3,k]+phi[j,:3,k])/2.
-            ke=float(.5*mass/1000.*np.dot(midpoint,midpoint))
+            # The endpoint masses are lumped once. Hardware at a many-way
+            # node must not acquire one copy per incident element.
+            ke=float(.25*beam_kg[index]/1000.*np.sum(phi[[i,j],:3,k]**2))
             kinetic[zone]=kinetic.get(zone,0.)+ke
         # The four-rail equalizer is a real vertical UY spring in the
         # assembled frame.  Its potential energy belongs in phi^T K phi and
@@ -301,6 +315,10 @@ def mse_breakdown(g, phi, mode_indices=None, frequencies=None, matrices=None,
             spring_energy=float(.5*float(g['spring'])*
                                 sum(float(phi[s-1,1,k])**2 for s in g['supports']))
             strain['rail_equalizer']=strain.get('rail_equalizer',0.)+spring_energy
+        for joint in g.get("splices",()) if not compressed else ():
+            rotation=phi[joint["i"]-1,4:6,k]-phi[joint["j"]-1,4:6,k]
+            energy=.5*sum(v*v*joint[key] for v,key in zip(rotation,("kry_nmm_rad","krz_nmm_rad")))
+            strain["end_plates"]=strain.get("end_plates",0.)+energy
         st=sum(strain.values())
         require(np.isfinite(st) and st>0.0,'modal strain energy')
         kt=sum(kinetic.values()) or 1.
@@ -369,7 +387,7 @@ def modal_strain_energy(g, phi, mode_indices=None, frequencies=None):
 
 def modes(g,spec):
     xyz=g['nodes']
-    link=[(b['i'],b['j']) for b in g['beams']]+list(g['rigid'])
+    link=[(b['i'],b['j']) for b in g['beams']]+list(g['rigid'])+connections(g)
     a,b=np.array(link).T-1
     require(connected_components(coo_matrix((np.ones(len(a)),(a,b)),shape=(len(xyz),)*2),directed=False)[0]==1,
             'disconnected load path')
@@ -397,7 +415,8 @@ def modes(g,spec):
         full=np.zeros((len(F),12))
         full[free]=V
         node_phi=np.einsum('nij,njk->nik',R,full[dofs])
-        D=np.tile(np.eye(6)[:,:3],(len(F)//6,1))
+        D=np.zeros((len(F),3))
+        D[dofs[:,:3]]=np.eye(3)
         eff=(full.T@(M@D))**2/np.diag(D.T@(M@D))
         out[state]=dict(hz=np.sqrt(lam)/(2*np.pi),Y=eff[:,1],Z=eff[:,2],
                         min_scaled_pivot=min(pivots),_phi=node_phi)

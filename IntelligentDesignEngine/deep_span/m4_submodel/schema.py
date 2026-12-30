@@ -15,9 +15,12 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-SCHEMA_VERSION = "M4-SUBMODEL-1"
+if TYPE_CHECKING:
+    from .weld_fatigue import WeldFatigueAssessment
+
+SCHEMA_VERSION = "M4-SUBMODEL-R2R3-2"
 
 DEFAULT_ANSYS_WORKSPACE = r"E:\ANSYS_APDL_Workspace"
 DEFAULT_ANSYS_RUNS_DIR = r"E:\ANSYS_APDL_Workspace\runs"
@@ -35,8 +38,9 @@ VALID_JOINT_KINDS = (
 )
 
 PROVENANCE_SCREENING_NOTICE = (
-    "Reference screening parameters only — NOT certified material S-N test data; "
-    "weld-toe hotspot & Goodman safety factor, NOT certified fatigue life"
+    "Reference screening only. As-welded steel uses full signed hot-spot ranges "
+    "and an assumed detail FAT class. Modified Goodman is confined to unwelded "
+    "parent material. No certified life or engineering release."
 )
 REFERENCE_SCREENING_WARNING_LABEL = "reference_screening_only (non-certified material data)"
 
@@ -200,6 +204,69 @@ class MaterialElasticProps:
         return _to_plain(self)
 
 
+Point = tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class FabricatedTube:
+    """R1 analytical endpoints, section orientation and physical end planes, in local mm."""
+
+    part: str
+    kind: str
+    section_mm: Point
+    axis_mm: tuple[Point, Point]
+    height_direction: Point
+    end_planes: tuple[tuple[Point, Point], tuple[Point, Point]]
+    material: str
+    mode: str = ""
+
+    def __post_init__(self):
+        _validate_vec3(self.section_mm, "tube section")
+        h, b, t = self.section_mm
+        _require(0 < 2 * t < min(h, b), "invalid tube wall")
+        _require(len(self.axis_mm) == len(self.end_planes) == 2, "missing R1 axes or planes")
+        for p in (*self.axis_mm, self.height_direction):
+            _validate_vec3(p, self.part)
+        for p, normal in self.end_planes:
+            _validate_vec3(p, self.part)
+            _validate_vec3(normal, self.part)
+            _require(math.isclose(math.hypot(*normal), 1.0, abs_tol=1e-7), "invalid end normal")
+        _require(math.dist(*self.axis_mm) > 0 and bool(self.part), "degenerate tube")
+        _require(math.isclose(math.hypot(*self.height_direction), 1.0, abs_tol=1e-7),
+                 "invalid section direction")
+        a, b = self.axis_mm
+        residual = math.fsum((b[i] - a[i]) * self.height_direction[i] for i in range(3))
+        _require(abs(residual) <= 1e-7 * math.dist(a, b), "RHS axis and height are not orthogonal")
+
+
+@dataclass(frozen=True)
+class FabricatedPlate:
+    """R1 polygon on the first face and its extrusion vector. Axis-aligned blocks are prisms too."""
+
+    part: str
+    kind: str
+    vertices_mm: tuple[Point, ...]
+    extrusion_mm: Point
+    material: str
+    parent: str = ""
+    side: int = 0
+
+    def __post_init__(self):
+        _require(len(self.vertices_mm) in (3, 4) and bool(self.part), "invalid R1 plate")
+        for point in (*self.vertices_mm, self.extrusion_mm):
+            _validate_vec3(point, self.part)
+        _require(self.thickness_mm > 0, "zero plate extrusion")
+
+    @property
+    def thickness_mm(self):
+        return math.hypot(*self.extrusion_mm)
+
+    @property
+    def bounds_mm(self):
+        return tuple(tuple(fn(p[i] for p in self.vertices_mm) + fn(0.0, self.extrusion_mm[i])
+                           for i in range(3)) for fn in (min, max))
+
+
 @dataclass(frozen=True)
 class SubmodelJointSpec:
     """Target Level-3 innovative joint specification for local ``SHELL181`` submodeling."""
@@ -218,7 +285,6 @@ class SubmodelJointSpec:
     chord_section_mm: tuple[float, float, float] = (160.0, 80.0, 10.0)
     branch_section_mm: tuple[float, float, float] = (120.0, 80.0, 8.0)
     secondary_thickness_mm: float = 8.0
-    collar_or_haunch_thickness_mm: float = 10.0
     haunch_depth_delta_mm: float = 0.0
     portal_stay_mode: str = "none"
     stay_angle_deg: float = 45.0
@@ -234,6 +300,35 @@ class SubmodelJointSpec:
     flange_thickness_mm: float = 0.0
     bolt_diameter_mm: float = 0.0
     segment_lengths_mm: tuple[float, ...] = ()
+    chords: tuple[FabricatedTube, ...] = ()
+    leg: FabricatedTube | None = None
+    stays: tuple[FabricatedTube, ...] = ()
+    plates: tuple[FabricatedPlate, ...] = ()
+    bolt_centers_mm: tuple[tuple[float, float], ...] = ()
+    bolt_parts: tuple[str, ...] = ()
+    bolt_material: str = ""
+    bore_diameter_mm: float = 0.0
+    washer_outer_diameter_mm: float = 0.0
+    bolt_preload_n: float = 0.0
+    friction_coefficient: float = 0.30
+    diaphragm_thickness_mm: float = 0.0
+    doubler_thickness_mm: float = 0.0
+    detail_materials: tuple[MaterialElasticProps, ...] = ()
+    fabrication_sha256: str = ""
+    dfm_screen_passed: bool | None = None
+    reference_screening_only: bool = True
+
+    @property
+    def ribs(self):
+        return tuple(p for p in self.plates if p.kind == "flange rib")
+
+    @property
+    def base_plate(self):
+        return next((p for p in self.plates if p.kind == "portal base plate"), None)
+
+    @property
+    def bolt_count(self):
+        return len(self.bolt_centers_mm)
 
     def __post_init__(self) -> None:
         _require(bool(self.design_id.strip()), "design_id must be non-empty")
@@ -284,11 +379,38 @@ class SubmodelJointSpec:
             _is_finite_number(self.secondary_thickness_mm) and self.secondary_thickness_mm > 0.0,
             "secondary_thickness_mm must be > 0",
         )
-        _require(
-            _is_finite_number(self.collar_or_haunch_thickness_mm)
-            and self.collar_or_haunch_thickness_mm > 0.0,
-            "collar_or_haunch_thickness_mm must be > 0",
-        )
+        _require(self.reference_screening_only is True, "reference screening only")
+        _validate_sha256(self.fabrication_sha256, "fabrication_sha256")
+        _require(bool(self.chords) and self.chord_part == self.chords[0].part
+                 and self.chord_section_mm == self.chords[0].section_mm, "R1 chord mismatch")
+        _require(self.dfm_screen_passed is None or type(self.dfm_screen_passed) is bool, "invalid DFM state")
+        _require(self.secondary_thickness_mm == self.branch_section_mm[2], "secondary wall mismatch")
+        stock = (*self.chords, *self.stays, *self.plates) + ((self.leg,) if self.leg else ())
+        part_ids = [p.part for p in stock] + list(self.bolt_parts)
+        _require(len(part_ids) == len(set(part_ids)), "duplicate R1 member")
+        grades = {p.grade for p in self.detail_materials}
+        _require(len(grades) == len(self.detail_materials) and {p.material for p in stock} <= grades,
+                 "unresolved R1 material")
+        for thickness in (self.diaphragm_thickness_mm, self.doubler_thickness_mm):
+            _require(_is_finite_number(thickness) and thickness >= 0, "invalid stiffener")
+        if self.joint_kind != JOINT_KIND_DFM_BOLTED_SPLICE:
+            _require(self.leg is not None and self.leg_part == self.leg.part
+                     and self.leg_section_mm == self.leg.section_mm and len(self.chords) == 1,
+                     "R1 portal leg mismatch")
+            for name, count in (("portal base plate", 1),
+                                ("portal diaphragm", 2 if self.diaphragm_thickness_mm else 0),
+                                ("flange doubler", 1 if self.doubler_thickness_mm else 0),
+                                ("cheek doubler", 2 if self.doubler_thickness_mm else 0)):
+                _require(sum(p.kind == name for p in self.plates) == count, f"R1 {name} count")
+            _require(not self.bolt_count and not self.bolt_parts and not self.ribs,
+                     "unexpected fastener at portal")
+            lower, upper = self.base_plate.bounds_mm
+            _require(self.base_plate.thickness_mm == 16 and lower[1] == self.chord_section_mm[0]/2+self.doubler_thickness_mm
+                     and upper[1] == self.leg.end_planes[0][0][1] and lower[0] == -upper[0] and lower[2] == -upper[2],
+                     "R1 base plate geometry or seat mismatch")
+            if self.joint_kind == JOINT_KIND_HAUNCHED_FISHBELLY:
+                _require(not self.stays and self.branch_section_mm == self.leg_section_mm,
+                         "unexpected root extension")
         _require(
             _is_finite_number(self.haunch_depth_delta_mm) and self.haunch_depth_delta_mm >= 0.0,
             "haunch_depth_delta_mm must be finite and >= 0",
@@ -315,6 +437,15 @@ class SubmodelJointSpec:
                 self.leg_section_mm is not None and len(self.stay_axis_mm) == 2,
                 "spatial stay requires separate leg section and actual stay axis",
             )
+            _require(tuple(v.mode for v in self.stays) ==
+                     ("transverse_x", "transverse_x", "longitudinal_z")
+                     and self.stay_axis_mm == self.stays[2].axis_mm
+                     and self.stay_part == self.stays[2].part, "missing physical A or Z stay")
+            left, right, _ = self.stays
+            _require(tuple((-x, y, z) for x, y, z in left.axis_mm) == right.axis_mm
+                     and left.axis_mm[0][0] < 0 and left.axis_mm[1][0] == 0
+                     and all(v.section_mm == self.branch_section_mm for v in self.stays),
+                     "R1 A-frame or stay section mismatch")
             a, b = self.stay_axis_mm
             _validate_vec3(a, "stay root")
             _validate_vec3(b, "stay end")
@@ -328,6 +459,28 @@ class SubmodelJointSpec:
                 "stay angle or cut does not match the physical axis",
             )
         if self.joint_kind == JOINT_KIND_DFM_BOLTED_SPLICE:
+            _require(len(self.chords) == 2 and self.chords[0].part != self.chords[1].part,
+                     "two separate R1 members required")
+            _require(self.flange_thickness_mm in (20.0, 25.0) and self.bolt_diameter_mm == 20
+                     and self.bore_diameter_mm == 22 and self.bolt_count == len(self.bolt_parts) == len(set(self.bolt_parts)) == 4
+                     and any(p.grade == self.bolt_material and p.family == "steel" for p in self.detail_materials)
+                     and set(self.bolt_centers_mm) == {(y, z) for y in (-60, 60) for z in (-80, 80)},
+                     "R1 flange thickness, bore or M20 pattern mismatch")
+            flanges = [p for p in self.plates if p.kind == "bolted splice flange"]
+            _require(len(flanges) == 2 and {p.side for p in flanges} == {-1, 1}
+                     and all(p.thickness_mm == self.flange_thickness_mm for p in flanges),
+                     "missing R1 flange pair")
+            h, w, t = self.branch_section_mm
+            for plate in flanges:
+                expected = ((min(0, plate.side * t), -h / 2, -w / 2), (max(0, plate.side * t), h / 2, w / 2))
+                _require(plate.bounds_mm == expected, "R1 flange dimensions differ from plate stock")
+            _require(len(self.ribs) == 4 and all(r.thickness_mm == 10 for r in self.ribs)
+                     and all({r.side for r in self.ribs if r.parent == p.part} == {-1, 1}
+                             for p in flanges), "R1 PL10 rib mismatch")
+            _require(_is_finite_number(self.bolt_preload_n) and self.bolt_preload_n > 0
+                     and self.friction_coefficient == 0.30
+                     and self.bore_diameter_mm < self.washer_outer_diameter_mm < 50.0,
+                     "invalid M20 preload, washer or friction")
             _require(
                 self.material_props is not None and self.material_props.family == "steel",
                 "steel end plates require a steel chord",
@@ -596,7 +749,7 @@ class CustomSNMaterial:
 
 @dataclass(frozen=True)
 class GoodmanFatigueAssessment:
-    """Modified Goodman safety factor + GB/T 3811 K3/K4 & IIW FAT class reference screening."""
+    """Unwelded parent-material appendix only. Legacy reference ratios have no decision role."""
 
     material_grade: str
     sigma_max_mpa: float
@@ -758,8 +911,11 @@ class SubmodelAssessmentReport:
     peak_xyz_mm: tuple[float, float, float]
     reaction_equilibrium: ReactionEquilibriumCheck
     hotspot: HotspotExtrapolationResult
-    goodman: GoodmanFatigueAssessment
+    welded_fatigue: WeldFatigueAssessment
+    governing_path: str
+    parent_material_reference: GoodmanFatigueAssessment | None
     report_sha256: str
+    reference_screening_only: bool = True
     units: str = UNITS_MM_N_MPA_TONNE_S
     engineering_release: bool = False
 
@@ -767,6 +923,8 @@ class SubmodelAssessmentReport:
         _require(self.schema == SCHEMA_VERSION, f"schema must be {SCHEMA_VERSION!r}")
         _validate_sha256(self.structural_graph_sha256, "structural_graph_sha256")
         _validate_sha256(self.report_sha256, "report_sha256")
+        _require(self.reference_screening_only is True and self.welded_fatigue.engineering_release is False,
+                 "welded assessment is screening only")
         _require(
             self.joint_kind in VALID_JOINT_KINDS,
             f"unsupported joint_kind: {self.joint_kind!r}",

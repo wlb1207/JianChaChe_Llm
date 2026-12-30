@@ -37,6 +37,7 @@ from .baselines import (
 )
 from .modal_pigp import ModalSpacePIGP
 from .schema import (
+    BASE_RESPONSE_CHANNELS,
     BROADBAND_BAND_HZ,
     DAMPING_RATIOS,
     DEFAULT_SAFETY_LIMITS,
@@ -49,7 +50,9 @@ from .schema import (
     SafetyLimits,
     SurrogatePrediction,
     canonical_sha256,
+    channel_passes,
     gate_sigma,
+    overturning_margin,
     require,
 )
 from .spectral_prior import (
@@ -160,6 +163,8 @@ def predict_designs(model, observations, limits, **kwargs):
             descriptors, limits=replace(limits, max_stress_mpa=stress_limit), **kwargs)
         for i, pred in zip(ids, predictions, strict=True):
             obs = observations[i]
+            if isinstance(model, ModalSpacePIGP):
+                pred = pred.with_unobserved(obs.unobserved_channels)
             result[i] = replace(pred, observation_id=obs.observation_id, bridge_id=obs.bridge_id,
                                 topology_family=obs.topology_family, payload_sha256="")
     return result
@@ -188,6 +193,12 @@ def calibration_split(bridges, max_inner_groups):
     return [ordered[i::k] for i in range(k)]
 
 
+def _calibration_channels(model, train_obs):
+    """Only calibrate measured outputs available on every inner validation row."""
+    return (RESPONSE_CHANNELS if isinstance(model, ModalSpacePIGP)
+            and all(not o.unobserved_channels for o in train_obs) else BASE_RESPONSE_CHANNELS)
+
+
 def _compute_inner_calibration_multipliers(
     model_factory: Callable[[], Any],
     train_obs: Sequence[ModalStateObservation],
@@ -206,20 +217,25 @@ def _compute_inner_calibration_multipliers(
     """
     train_bridges = sorted({obs.bridge_id for obs in train_obs})
     require(held_out_bridge_id not in train_bridges, "held-out bridge leaked into inner calibration")
+    inner_model = model_factory()
+    channels = _calibration_channels(inner_model, train_obs)
     if len(train_bridges) < 2:
-        return {ch: 1.0 for ch in RESPONSE_CHANNELS}
+        return {ch: 1.0 for ch in channels}
 
     bridge_groups = calibration_split(train_bridges, max_inner_groups)
 
-    z_by_channel: dict[str, list[float]] = {ch: [] for ch in RESPONSE_CHANNELS}
+    # Baseline comparators have no support outputs. Never impute missing
+    # validation targets or use outer-test labels to choose a calibration.
+    z_by_channel: dict[str, list[float]] = {ch: [] for ch in channels}
 
-    for val_set in bridge_groups:
+    for i, val_set in enumerate(bridge_groups):
         inner_train = [o for o in train_obs if o.bridge_id not in val_set]
         inner_val = [o for o in train_obs if o.bridge_id in val_set]
         if not inner_train or not inner_val:
             continue
         validate_lobo_split(inner_train, inner_val)
-        inner_model = model_factory()
+        if i:
+            inner_model = model_factory()
         inner_model.fit(inner_train)
         preds = predict_designs(inner_model, inner_val, limits)
         if audit is not None:
@@ -228,20 +244,20 @@ def _compute_inner_calibration_multipliers(
                               validation_sha256=training_signature(inner_val),
                               fit_bridges=sorted({o.bridge_id for o in inner_train}),
                               validation_bridges=sorted(val_set),
-                              validation_mean=[[p.mean[ch] for ch in RESPONSE_CHANNELS] for p in preds],
-                              validation_std=[[p.std[ch] for ch in RESPONSE_CHANNELS] for p in preds],
+                              validation_mean=[[p.mean[ch] for ch in channels] for p in preds],
+                              validation_std=[[p.std[ch] for ch in channels] for p in preds],
                               residual_z=[], engineering_release=False))
         for pred, obs in zip(preds, inner_val):
             truth = obs.response_dict()
-            for ch in RESPONSE_CHANNELS:
+            for ch in channels:
                 err = abs(truth[ch] - pred.mean[ch])
                 sd = max(pred.std[ch], 1e-9)
                 z_by_channel[ch].append(err / sd)
             if audit is not None:
-                audit[-1]["residual_z"].append([z_by_channel[ch][-1] for ch in RESPONSE_CHANNELS])
+                audit[-1]["residual_z"].append([z_by_channel[ch][-1] for ch in channels])
 
     multipliers: dict[str, float] = {}
-    for ch in RESPONSE_CHANNELS:
+    for ch in channels:
         ratios = z_by_channel[ch]
         if not ratios:
             multipliers[ch] = 1.0
@@ -259,6 +275,7 @@ def _evaluate_predictions(
     limits: SafetyLimits,
     p_safe_threshold: float,
     sigma_ood_threshold: float,
+    historical_five: bool = False,
 ) -> dict[str, Any]:
     """Compute per-channel and pooled MAE / RMSE / R^2 / PICP_95 / unsafe false-pass metrics."""
     require(len(observations) == len(predictions) and len(observations) > 0, "aligned non-empty predictions required")
@@ -274,7 +291,10 @@ def _evaluate_predictions(
     all_covered: list[bool] = []
     ch_r2_vals: list[float] = []
 
-    for ch in RESPONSE_CHANNELS:
+    complete = all(not o.unobserved_channels for o in observations) and all(
+        not p.unobserved_channels for p in predictions)
+    channels = RESPONSE_CHANNELS if complete else BASE_RESPONSE_CHANNELS
+    for ch in channels:
         y_true = np.array([obs.response_dict()[ch] for obs in observations], dtype=float)
         y_pred = np.array([pred.mean[ch] for pred in predictions], dtype=float)
         q_lo = np.array([pred.q025[ch] for pred in predictions], dtype=float)
@@ -297,7 +317,7 @@ def _evaluate_predictions(
         ch_rmse[ch] = rmse
         ch_r2[ch] = r2
         ch_picp[ch] = picp
-        unsafe = y_true < scales if ch == "lambda_cr" else y_true > scales
+        unsafe = ~channel_passes(ch, y_true, scales)
         passed = np.array([
             not p.ood_flags and p.channel_p_safe[ch] >= p_safe_threshold
             and gate_sigma(ch, p.mean[ch], p.std[ch], limit) <= sigma_ood_threshold
@@ -307,6 +327,10 @@ def _evaluate_predictions(
                              unsafe_false_pass_count=n_fp,
                              unsafe_false_pass_rate=n_fp/n_unsafe if n_unsafe else None)
 
+        # Compare all six regressors over the same five response targets.
+        # Support scores remain visible separately and gate every live pass.
+        if ch not in BASE_RESPONSE_CHANNELS:
+            continue
         if r2 is not None:
             ch_r2_vals.append(r2)
         norm_err = err / scales
@@ -319,9 +343,16 @@ def _evaluate_predictions(
     unsafe_fp_cnt = 0
 
     for obs, pred in zip(observations, predictions):
-        truly_safe = obs.is_admissible_for_training() and obs.is_mechanically_safe(limits)
+        if historical_five:
+            # Only the immutable Wave 1B replay uses its original definition.
+            truth_limits = limits.as_channel_dict(obs.stress_limit_mpa)
+            truly_safe = obs.is_admissible_for_training() and all(
+                channel_passes(ch, getattr(obs, ch), truth_limits[ch]) for ch in BASE_RESPONSE_CHANNELS)
+        else:
+            truly_safe = obs.is_admissible_for_training() and obs.is_mechanically_safe(limits)
         predicted_safe_pass = (
-            not pred.ood_flags and pred.p_safe >= p_safe_threshold and pred.normalized_sigma <= sigma_ood_threshold
+            (historical_five or not pred.unobserved_channels) and not pred.ood_flags
+            and pred.p_safe >= p_safe_threshold and pred.normalized_sigma <= sigma_ood_threshold
         )
         if not truly_safe:
             unsafe_cnt += 1
@@ -423,6 +454,7 @@ def run_lobo_benchmark(
 
         for m_name in selected:
             inner = [] if fold_recorder is not None else None
+            model = outer_factories[m_name]()
             started = perf_counter()
             if calibrate_inner:
                 cal_mults = _compute_inner_calibration_multipliers(
@@ -434,11 +466,10 @@ def run_lobo_benchmark(
                     audit=inner,
                 )
             else:
-                cal_mults = {ch: 1.0 for ch in RESPONSE_CHANNELS}
+                cal_mults = {ch: 1.0 for ch in _calibration_channels(model, train_obs)}
 
             # Fresh unfitted model strictly on training bridges.
             calibration_s = perf_counter() - started
-            model = outer_factories[m_name]()
             model.fit(train_obs)
             model.set_calibration_multipliers(cal_mults)
             preds = predict_designs(model, test_obs, limits)
@@ -670,6 +701,51 @@ def _extract_axis_acc_from_mapping(
     return None
 
 
+def _support_targets(sources: Sequence[Mapping[str, Any]]) -> dict[str, float | None]:
+    """Read signed reactions and a complete stability envelope from the same record.
+
+    Lossy utilization ratios (in particular a capped rail ratio) are not readings.
+    Reject contradictory aliases rather than choosing a favorable result.
+    """
+    for src in sources:
+        require(isinstance(src, Mapping) and src.get("engineering_release", False) is False,
+                "support metrics must be a mapping with engineering_release=False")
+
+    def scalar(*names: str) -> float | None:
+        values = [_coerce_finite_float(src[k], k) for src in sources for k in names
+                  if src.get(k) is not None]
+        if not values:
+            return None
+        require(all(math.isclose(v, values[0], rel_tol=1e-12) for v in values),
+                f"conflicting {names[0]} readings")
+        return min(values)
+
+    margin = scalar("min_overturning_margin")
+    factors = tuple(scalar(name) for name in ("k_nom", "k_105", "k_park"))
+    if all(k is not None for k in factors):
+        derived = overturning_margin(*factors)
+        require(margin is None or math.isclose(margin, derived, rel_tol=1e-12),
+                "conflicting min_overturning_margin")
+        margin = derived if margin is None else min(margin, derived)
+    elif margin is not None:
+        # A direct envelope may accompany partial raw factors. A supplied
+        # minimum can never exceed any of the individual normalized margins.
+        for k, required in zip(factors, (1.50, 1.50, 1.25), strict=True):
+            if k is not None:
+                bound = k / required
+                require(margin <= bound or math.isclose(margin, bound, rel_tol=1e-12),
+                        "conflicting min_overturning_margin")
+                margin = min(margin, bound)
+    return dict(min_rail_kn=scalar("min_rail_kn", "rail_kn"),
+                min_seat_kn=scalar("min_seat_kn", "seat_kn"),
+                min_overturning_margin=margin)
+
+
+def support_targets_from_metrics(metrics: Mapping[str, Any]) -> dict[str, float | None]:
+    """Return the three ModalStateObservation kwargs for a facade metrics block."""
+    return _support_targets((metrics,))
+
+
 def observations_from_l4_physics_records(
     records: Iterable[Mapping[str, Any]],
     *,
@@ -760,6 +836,7 @@ def observations_from_l4_physics_records(
             ("record", rec),
             ("modal_state", modal_state),
             ("row", row),
+            ("metrics", metrics),
             ("result", result_block),
         ):
             if "engineering_release" in block:
@@ -769,6 +846,9 @@ def observations_from_l4_physics_records(
                 )
 
         sources: tuple[Mapping[str, Any], ...] = (rec, modal_state, row, metrics, result_block)
+        extra_metrics = [block["metrics"] for block in (rec, row, result_block)
+                         if isinstance(block.get("metrics"), Mapping) and block["metrics"] is not metrics]
+        support_targets = _support_targets((*sources, *extra_metrics))
 
         obs_id = str(
             rec.get("observation_id")
@@ -1258,6 +1338,7 @@ def observations_from_l4_physics_records(
             participation_y=part_y,
             side_participation_z=side_vectors("Z"),
             side_participation_y=side_vectors("Y"),
+            **support_targets,
             stress_mpa=stress_mpa,
             live_deflection_ratio=defl_ratio,
             lambda_cr=lambda_cr,

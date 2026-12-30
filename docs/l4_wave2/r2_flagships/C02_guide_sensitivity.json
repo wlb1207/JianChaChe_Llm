@@ -1,0 +1,89 @@
+{
+  "parts_sha256": "77a6427fa8ca3d3c63f626b238de25ec32288c9a357984771c98a8c714530e3c",
+  "selected_physics_sha256": "c2a5c82554202586d1935910d5dfbb4dac12a296380d8a7497b20df5eb8de71f",
+  "selected_kn_mm": 15.0,
+  "method": "M2 guide travel and vertical stiffness sensitivity. Only selected case sent to v180.",
+  "trials": [
+    {
+      "kn_mm": 25.0,
+      "spring_n_mm": 12500.0,
+      "peak": 5.100704190873365,
+      "hz": [
+        0.6817969042022821,
+        1.9217145748980953,
+        2.2193409895406235
+      ],
+      "stress_mpa": 92.25383912841389,
+      "rail_kn": 12.021653893050733,
+      "seat_kn": 6.008375138829603,
+      "worst_rail_kn": 5.527308324554188,
+      "worst_seat_kn": 2.761594436214845,
+      "max_component_mm": 35.920748663793454,
+      "total_arm_ratio": 0.5475392687553364,
+      "total_bay_ratio": 0.32138865942242084,
+      "failed_nominal": [],
+      "engineering_release": false
+    },
+    {
+      "kn_mm": 20.0,
+      "spring_n_mm": 10000.0,
+      "peak": 4.6402257385285965,
+      "hz": [
+        0.6557573335675602,
+        1.8812581225252862,
+        2.207538481124605
+      ],
+      "stress_mpa": 92.17232709558053,
+      "rail_kn": 15.264929006228313,
+      "seat_kn": 7.546879586521875,
+      "worst_rail_kn": 9.278282013334756,
+      "worst_seat_kn": 4.63710195982026,
+      "max_component_mm": 39.49260320290977,
+      "total_arm_ratio": 0.5738393278715778,
+      "total_bay_ratio": 0.3814917238311008,
+      "failed_nominal": [],
+      "engineering_release": false
+    },
+    {
+      "kn_mm": 15.0,
+      "spring_n_mm": 7500.0,
+      "peak": 4.148859968367982,
+      "hz": [
+        0.6206003037866055,
+        1.8228538750226053,
+        2.1950357956315787
+      ],
+      "stress_mpa": 92.07523441388383,
+      "rail_kn": 18.98729654453377,
+      "seat_kn": 9.23312790127128,
+      "worst_rail_kn": 13.76947330320071,
+      "worst_seat_kn": 6.882722840989164,
+      "max_component_mm": 45.03882402834674,
+      "total_arm_ratio": 0.622933410930918,
+      "total_bay_ratio": 0.48004657422987923,
+      "failed_nominal": [],
+      "engineering_release": false
+    },
+    {
+      "kn_mm": 10.0,
+      "spring_n_mm": 5000.0,
+      "peak": 4.659706301499033,
+      "hz": [
+        0.5702138346578887,
+        1.7285828865817177,
+        2.181368775703891
+      ],
+      "stress_mpa": 91.95736549952171,
+      "rail_kn": 22.901461203666265,
+      "seat_kn": 11.276114313850373,
+      "worst_rail_kn": 19.26841108649078,
+      "worst_seat_kn": 9.63221573683902,
+      "max_component_mm": 54.830658645335305,
+      "total_arm_ratio": 0.7182488324060385,
+      "total_bay_ratio": 0.6738576105416517,
+      "failed_nominal": [],
+      "engineering_release": false
+    }
+  ],
+  "engineering_release": false
+}

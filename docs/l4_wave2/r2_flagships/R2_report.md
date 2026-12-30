@@ -1,195 +1,387 @@
-# R2-R2 · Bridge inspection vehicles
+# R2-R3 桥梁检查车复核报告
 
-**Both vehicles pass the geometry, structural comparison and assembly checks. Engineering release remains false.** The 30° weld-access screen still flags both designs. Review the flagged pairs against their actual bolted or welded connections.
+**M1 与 C02 通过两车几何检查、DFM、原生求解对标及原生装配复开。工程放行保持关闭。**
 
-[Inspect 20 native views](R2_inspection.html) · [Evidence and hashes](r2_flagships_evidence.json) · [Test results](pytest.xml) · [Serial run history](serial_history.json)
+运行批次 `r2r3` · 基线 `b787360` · `engineering_release: false`
 
-The response limit is 6.0 in the 1.35–3.30 Hz band at 2% damping. The native peak below is the highest of three separate 36-mode studies.
+[20 张原生视图](R2_inspection.html) · [结果及哈希](r2_flagships_evidence.json) · [测试明细](pytest.xml) · [串行记录](serial_history.json) · [基线来源](b787360_baseline.json)
 
-| Vehicle | R1 mass (kg) | M2 peak | Highest native peak | Margin to 6.0 | Minimum native λcr | Wheels seated | Largest R1 gap after reopen (mm) |
+| 车型 | 纯车 kg | 2% 峰值 M2 / 原生最大 | 距目标余量 | 1% 原生最大 | 原生最小 λcr | 直接焊最小角 | 轮轨贴合 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | 18,011.7813 | 5.8475 | 5.9071 | 0.0929 | 10.6169 | 16/16 | 1.392e-09 |
-| C02 | 14,128.9197 | 5.2408 | 5.3271 | 0.6729 | 20.3829 | 32/32 | 2.36e-09 |
+| M1 | 17,505.693 | 1.2679 / 1.2729 | 4.2271 | 1.2995 | 8.1853 | 31.950° | 16/16 |
+| C02 | 14,505.775 | 4.1489 / 4.2249 | 1.7751 | 8.2991 | 16.5239 | 31.950° | 32/32 |
 
-## Geometry and fabrication
+宽频指 1.35–3.30 Hz 内左右平台分别施加单位合力后的同点加速度频响幅值，取 Y、Z 两向最大值，单位为 mm/s²/N。M1 按本轮目标 5.5 核验，C02 沿用 6.0。原生结果取三组 RST 的 36 阶模态包络。现场阻尼、激励谱、均衡器力程和轮轨安装误差仍需实测。
 
-The fabrication rows supply the cut list, the analysis axes, the STEP solids and the native part templates. The placement and contact audit uses the returned native transforms and measured end planes. A joint with a missing seat fails even when its interference volume is zero.
+## 与 b787360 的同口径对照
 
-| Check | M1 · 35.4 m | C02 · 38 m |
+| 车型 | 指标 | 原值 | 本轮 |
+|---|---|---:|---:|
+| M1 | 质量 kg | 18,011.7813 | 17,505.6930 |
+| M1 | 最大工作风力 kN | 4.2205 | 10.9098 |
+| M1 | 最大停放风力 kN | 10.8916 | 28.1542 |
+| M1 | 受风节点数，取两方向较少者 | 2 | 404 |
+| M1 | 单节点最大份额 % | 50.0000 | 1.6606 |
+| M1 | 工作重力动力系数 | 1.0000 | 1.1116 |
+| M1 | 停放端塔立柱弯矩 M2，kN·m | 2.0349 | 1.0658 |
+| M1 | 停放端塔立柱弯矩 Integrated RHS，kN·m | 2.0349 | 1.0658 |
+| M1 | 全部工况端塔立柱弯矩 Integrated RHS，kN·m | 2.0349 | 2.3630 |
+| M1 | 梁端正应力 M2，MPa | 85.4472 | 119.9072 |
+| M1 | 2% 宽频 M2 | 5.8475 | 1.2679 |
+| M1 | 2% 宽频原生最大 | 5.9071 | 1.2729 |
+| M1 | 1% 宽频原生最大 | 11.8103 | 1.2995 |
+| M1 | M2 最小 λcr | 10.8296 | 8.1854 |
+| M1 | 原生最小 λcr | 10.6169 | 8.1853 |
+| M1 | 直接焊最小夹角 ° | 29.1481 | 31.9500 |
+| M1 | 低于 30° 的直接焊对 | 8 | 0 |
+| M1 | DFM | False | True |
+| C02 | 质量 kg | 14,128.9197 | 14,505.7752 |
+| C02 | 最大工作风力 kN | 4.9730 | 14.8951 |
+| C02 | 最大停放风力 kN | 9.9461 | 29.7902 |
+| C02 | 受风节点数，取两方向较少者 | 2 | 314 |
+| C02 | 单节点最大份额 % | 50.0000 | 2.0744 |
+| C02 | 工作重力动力系数 | 1.0000 | 1.1116 |
+| C02 | 停放端塔立柱弯矩 M2，kN·m | 4.0372 | 0.3908 |
+| C02 | 停放端塔立柱弯矩 Integrated RHS，kN·m | 4.0372 | 0.3908 |
+| C02 | 全部工况端塔立柱弯矩 Integrated RHS，kN·m | 4.0372 | 1.2904 |
+| C02 | 梁端正应力 M2，MPa | 145.8794 | 92.0752 |
+| C02 | 2% 宽频 M2 | 5.2408 | 4.1489 |
+| C02 | 2% 宽频原生最大 | 5.3271 | 4.2249 |
+| C02 | 1% 宽频原生最大 | 10.4583 | 8.2991 |
+| C02 | M2 最小 λcr | 21.2144 | 16.5234 |
+| C02 | 原生最小 λcr | 20.3829 | 16.5239 |
+| C02 | 直接焊最小夹角 ° | 24.7795 | 31.9500 |
+| C02 | 低于 30° 的直接焊对 | 48 | 0 |
+| C02 | DFM | False | True |
+
+基线取自指定提交的两车结果文件、已存 Integrated RHS 静力 RST 及同版 M2 载荷重放。停放端塔弯矩取所有 LC5 状态、所有塔柱两端的 √(My²+Mz²) 最大值。按此口径 C02 复现 4.037 kN·m，未复现 4.42 kN·m。风力、节点分配、动力系数、截面、几何和拼接柔度同时变化，表中差值属于方案整体。
+
+对两版 Integrated RHS 分别复核全体 216 个工况。终版两车的端塔弯矩改由 105% 偏载控制，M1 的全工况峰值上升，C02 下降。[塔柱逐步合弯矩及双向弯矩分量](tower_moments.json)。
+
+M1 的宽频峰值下降，梁端正应力上升。两车最小屈曲系数较基线下降。原 DFM 混合统计法兰、节点板等连接，原表最小角为 M1 11.567°、C02 24.780°。表内按相同的直接焊口径重列基线。
+
+## 分布风载与工作动力
+
+按 [GB/T 3811—2008](https://qn1-next.xuetangonline.com/17425225161062.pdf#page=25) 4.2.1.1.6.3 b) 式（9）取一般轨道接缝假设，运行速度 0.20 m/s、接头高差 1.0 mm。工作自重、对应空载扣除项、额定和 105% 活载使用 φ₄ = 1.1 + 0.058v√h = 1.1116，停放取 1.0，风、制动及驱动不同步力独立施加。
+
+沿 ±X 分别计算。把实际切料分到最近节点截面，在 YZ 面对各构件外轮廓求并集。实面积除以本框外包矩形面积为充实率，平面构件取表 16 的 C = 1.7。按表 17 由前框充实率和间距比插值挡风系数 η。采用式（14）的分区近似，每框折减为 1 − r + rηf前，r 为与前框外包矩形重叠比例。两端塔、两斜坡和跨中分别起算，新露出区域承受全压。该简化可能高估分区交界处分离气流的作用，未做风洞标定。按受风面积传递轴向力和偏心力矩，并复核总力与压力中心。
+
+| 车型 / 方向 | 有效面积 m² | 加载节点 | 最大单点 % | 左塔 % | 左坡 % | 跨中 % | 右坡 % | 右塔 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| M1 / +1 | 20.6239 | 404 | 1.614 | 15.448 | 23.490 | 19.693 | 23.644 | 17.725 |
+| M1 / -1 | 20.7016 | 404 | 1.661 | 15.053 | 23.444 | 19.835 | 23.604 | 18.065 |
+| C02 / +1 | 21.9045 | 314 | 1.917 | 12.199 | 25.353 | 24.238 | 26.226 | 11.984 |
+| C02 / -1 | 21.5979 | 314 | 2.074 | 12.115 | 25.471 | 23.205 | 26.797 | 12.413 |
+
+工作风压为 M1 310 Pa、C02 400 Pa，停放均为 800 Pa。[逐框面积、充实率和挡风系数](wind_screens.csv) · [节点面积与偏心一阶矩](wind_nodes.csv)
+
+### 只改变受风节点的对照
+
+在终版结构上保持风力、压力中心、自重、坡度和支座高差不变。用静力叠加把分布风力等效移到迎风端塔的两个节点，计入移力偶，复算 12 个 LC5 状态。下表取塔柱端部合弯矩包络。两点加载只用于 M2 影响分析，六组原生输入均采用分布风。
+
+| 车型 | 两点等效 kN·m | 分布加载 kN·m | 峰值降幅 |
+|---|---:|---:|---:|
+| M1 | 6.2465 | 1.0658 | 82.94% |
+| C02 | 11.9922 | 0.3908 | 96.74% |
+
+[同合力与力矩下的逐步对照](wind_attribution.csv)
+
+## 构件局部稳定与轴压
+
+按 GB 50017—2017 第 7.3.1 条式（7.3.1-3）分别验算箱形钢管两向净宽厚比。取 max(B−2t,H−2t)/t ≤ 40√(235/fy)，忽略圆角对平板净宽的缩减。钢材按表 7.2.1-1 与附录 D 第 D.0.5 条选曲线。两面宽厚比均大于 20 时取 b，其余取偏保守的 c 与弱轴回转半径，计算长度系数为 1.0。连续弦杆取最长无腹杆支撑节间，交叉腹杆按整根对角线计算，节点板切分的两半同取整根长度。轴压利用率取各端各步最大压力除以 φAf。f 沿用构件材料卡及连接折减值。铝件另用弹模修正板件筛查和 a 曲线估计，未按钢材出具铝构件合格结论。
+
+| 车型 | 钢 / 铝受检构件 | 控制管壁 | 净宽厚比 / 限值 | 控制压杆 | 长细比 | 控制 φ | 轴力 / 承载力 kN | 压杆利用率 |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| M1 | 593 / 44 | P02502 | 31.333 / 32.545 | P00344 | 96.95 | 0.38212 | 49.121 / 105.970 | 0.4635 |
+| C02 | 524 / 0 | P02040 | 31.333 / 32.545 | P00038 | 111.50 | 0.31840 | 16.154 / 65.930 | 0.2450 |
+
+按 [GB 50017—2017 第 7.4 节](https://gf.cabr-fire.com/m/article-34500.htm)复核受压钢杆。两车跨度均低于 60 m，按主桁架压杆筛查长细比。轴压利用率超过 50% 时限值取 150，其余受压杆取 200。利用率按上文的折减强度计算，不依赖将腹杆归入次要支撑。
+
+| 车型 | 有压力的钢杆 | 最大长细比 | 控制杆 | 控制长细比 / 限值 | 超限数 |
+|---|---:|---:|---|---:|---:|
+| M1 | 429 | 135.60 | P02775 | 135.60 / 200 | 0 |
+| C02 | 386 | 115.67 | P00417 | 115.67 / 200 | 0 |
+
+[逐构件有效长度、轴力、工况、φ 及板件](member_stability.csv) · [采购截面明细](rhs_schedule.csv)
+
+### C02 交叉腹杆选型
+
+50×40×4 mm 方案通过数值对标后，附加长细比复核发现 8 件超限。这组的 2 份原生结果仅作[历史对照](C02_50x40_comparison.json)。固定桥形、轨位、工况和每轨均衡器刚度，逐组重算自重、投影风载、内力和模态。
+
+| 规格 mm | 质量 kg | 正应力 MPa | 2% 峰值 | 最大长细比 | 超限件 | 放大后最大利用率 | 放大后超限件 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 50×40×4 | 14076.54 | 90.94 | 4.4205 | 174.82 | 8 | 0.9632 | 102 |
+| 50×50×4 | 14222.36 | 91.40 | 4.3176 | 141.16 | 0 | 0.6108 | 10 |
+| 60×60×4 | 14505.78 | 92.08 | 4.1489 | 115.67 | 0 | 0.3884 | 0 |
+| 60×60×5 | 14844.22 | 93.79 | 4.1317 | 117.59 | 0 | 0.3518 | 0 |
+
+另将交叉斜腹杆计算长度统一放大到 1.3500 倍，复算 φ 和长细比。放大倍数取式（7.4.2-2）中双杆同压且内力比为 1 时的值。斜坡上两杆可能不等长、交点可能偏离中点，此列为选型敏感性分析。实际约束和面外稳定需另行验证。在同时通过两种筛查的规格中选取质量最小的 60×60×4 mm，详见[逐方案记录](C02_web_sections.json)。
+
+按 [GB/T 6728—2025](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=D2862F3B35CBDC75C7262BEAEE5B47FD) 冷弯空心型钢名义规格核对，参照[矩形管](https://steel.cnacss.com/zh/gb/cold-j/)与[方管](https://steel.cnacss.com/zh/gb/cold-f/)尺寸表。两车钢管均命中规格清单，门架斜撑选用 80×60×5 mm。采购仍须核对产品标准版次、圆角、壁厚偏差、材质证明和实际供货。铝合金件单列。[名义规格核对来源](steel_schedule_source.json)
+
+## 单向支座与轮缘游隙
+
+在行走和制动边界分别静力凝聚到导向和支承节点。竖向仅受压，横向每侧留指定间隙，接触后限位。用主动集逐步释放拉力约束，按 0、+0.4、−0.4 mm 交替轨面高差复核 216 个状态。原生对标使用线性支承，表内为附加接触敏感性试算。
+
+| 车型 | 单侧游隙 mm | 最小座反力 kN | 最小轨反力 kN | 最大侧向力 kN | 开离状态数 | 最不利座工况 |
+|---|---:|---:|---:|---:|---:|---|
+| M1 | 0.0 | 32.316 | 64.637 | 72.111 | 0/216 | -0.4/105LC6RW+1S+1 |
+| M1 | 0.5 | 32.316 | 64.637 | 57.773 | 0/216 | -0.4/105LC6RW+1S+1 |
+| M1 | 1.0 | 32.316 | 64.637 | 43.434 | 0/216 | -0.4/105LC6RW+1S+1 |
+| M1 | 2.0 | 32.316 | 64.637 | 37.077 | 0/216 | -0.4/105LC6RW+1S+1 |
+| C02 | 0.0 | 9.233 | 18.987 | 48.936 | 0/216 | 0.4/ASYNC-1D |
+| C02 | 0.5 | 8.442 | 16.887 | 32.990 | 0/216 | 0.4/105LC6RW+1S+1 |
+| C02 | 1.0 | 7.510 | 15.024 | 31.214 | 0/216 | 0.4/105LC6RW+1S+1 |
+| C02 | 2.0 | 6.883 | 13.769 | 31.214 | 0/216 | 0.4/105LC6RW+1S-1 |
+
+C02 刚性座对照组最小座反力 -12.370 kN，线性支座出现拉力的状态有 144 个，已淘汰。[游隙汇总](support_gaps.csv) · [1,728 个状态逐座反力、行程及开离量](support_states.csv) · [均衡刚度试算](C02_guide_sensitivity.json)
+
+### C02 均衡器刚度选择
+
+| 每轨 kN/mm | 单座 N/mm | 全游隙扫描最小轨反力 kN | 最小座反力 kN | 2% 峰值 | 最大平移分量 mm | 悬臂 / 跨中总挠度比 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 12500 | 5.527 | 2.762 | 5.1007 | 35.921 | 0.5475 / 0.3214 |
+| 20 | 10000 | 9.278 | 4.637 | 4.6402 | 39.493 | 0.5738 / 0.3815 |
+| 15 | 7500 | 13.769 | 6.883 | 4.1489 | 45.039 | 0.6229 / 0.4800 |
+| 10 | 5000 | 19.268 | 9.632 | 4.6597 | 54.831 | 0.7182 / 0.6739 |
+
+固定终版几何、质量、风和沉降，四档均按每轨两座建模。25 kN/mm 时，四档游隙中最小单轨反力为 5.527 kN。选定 15 kN/mm 后最小值为 13.769 kN，距 6 kN 门槛尚有 7.769 kN。均衡器数值为模型目标，须单独验证弹性元件、预载和可用行程。[原刚度 STEP 记录](C02_guide_candidate_occt.json)对应更换交叉腹杆前的几何。
+
+## 拼接、焊接与分段
+
+运输站点逐项读取 CAD 的 cuts 内点。除运输接头外，斜坡折点也设四弦法兰。每弦按两块端板、四块肋板、四套螺栓杆、头和螺母的净质量分配到两端，先移除原分配，全车只计一次。塔端贴板保持原支承路径。拼接端共同平动并共用绕 X 的扭转，绕 Y、Z 各设一根相对转动弹簧。螺栓轴向刚度与两端板悬臂条带的 3EI/a³ 串联后按 Σkr² 汇总。ANSYS 使用 CP、COMBIN14、MASS21，M2 装配对应的相对转角刚度。腹杆和横梁刚度保持原值。端板预紧、滑移、撬力及接触非线性仍需节点试验。
+
+| 车型 | CAD 与 DFM 内切点 X，mm | 最长段 mm | 弹性接头数 | 附件 kg | 直接焊对 | 最小角 | 最大壁厚比 | DFM |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| M1 | -8550.000 / 425.610 / 9650.000 | 10500.00 | 20 | 450.673 | 1828 | 31.950° | 2.40 | True |
+| C02 | -5554.720 / 5679.545 | 11545.45 | 16 | 370.190 | 1560 | 31.950° | 2.40 | True |
+
+以相同螺栓布置、两端板完全刚性为参照。表内比值仅用于解释端板柔度，不参与梁单元刚度缩放。每一行对应一组实际接头参数。
+
+| 两侧板厚 mm | 每侧悬臂长 mm | 有效条带宽 mm | 每栓串联刚度 kN/mm | Kθy kN·m/rad | Kθz kN·m/rad | 相对刚性端板 |
+|---|---:|---:|---:|---:|---:|---:|
+| 20 / 20 | 40 / 40 | 58 / 58 | 152.780 | 3911.16 | 2200.03 | 18.16% |
+| 25 / 25 | 40 / 40 | 58 / 58 | 242.159 | 6199.28 | 3487.09 | 33.59% |
+
+运输上限 12,500 mm。管与管直接焊接按锐侧夹角 ≥30°、壁厚比 ≤2.5 检查。端板、节点板、绝缘座及不同贴合面分开记录。C02 收紧斜坡腹杆节距并外展门架撑脚，两车最小直接焊角均由门架立柱与斜撑控制。真实焊趾轮廓、焊枪空间和工艺顺序需另行评定。
+
+[法兰刚度及质量](splice_schedule.csv) · [直接焊逐对回放](dfm_joint_map.csv) · [低于 30° 的非直接焊连接及构件号](transition_angles.csv)
+
+### STEP 实际贴合面复核
+
+将同一 STEP 再导入 OCCT，枚举外包框相交或相距不超过 0.0001 mm 的全部空心矩形管对。按面法向与管轴夹角区分端面和侧壁，再用共面布尔求交测量贴合面积。每对有限元直接焊均须找到正面积的端面与侧壁交集。仅共点或共边的管件不作为贴合面。两端面相接时单列对接及管轴向内夹角。测量面积不代表焊缝有效喉部面积。
+
+| 车型 | 管件 | 候选对 | 有限元直接焊去重 | 最小贴合 mm² | 端面与侧壁最小角 | 轴线差最大值 |
+|---|---:|---:|---:|---:|---:|---:|
+| M1 | 772 | 2416 | 922 | 444.00 | 31.9500° | 4.91e-08° |
+| C02 | 644 | 1780 | 788 | 444.00 | 31.9500° | 4.33e-08° |
+
+[全部矩形管贴合面与夹角](rhs_contacts.csv) · [M1 STEP 测量](fish_tube_faces.json) · [C02 STEP 测量](custom_tube_faces.json)
+
+## 几何、走行与通道
+
+| 项目 | M1 | C02 |
 |---|---:|---:|
-| Net vehicle occurrences | 2696 | 2430 |
-| Waist-rail contacts on posts | 128 | 112 |
-| Remaining waist brackets | 0 | 0 |
-| Landing returns | 4 | 4 |
-| Direct width between waist rails (mm) | 1160.0 | 1160.0 |
-| A-frames / X stays / Z stays | 4 / 8 / 4 | 8 / 16 / 8 |
-| Rib seats / diaphragm edges | 192 / 64 | 160 / 64 |
-| Flange plates / M20 stacks | 56 / 112 | 48 / 96 |
-| Shortest post pitch (mm) | 420.0 | 420.0 |
-| Longest transport module (mm) | 10500.00 | 11545.45 |
-| R1 end checks | 5151 | 4569 |
-| Connected components in STEP | 1 | 1 |
-| OCCT internal / vehicle–bridge / reference–reference (mm³) | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
-| Loaded clearance lower bounds, truck / structure (mm) | 56.14 / 259.11 | 57.00 / 246.78 |
-| Min. angle / pairs below 30° | 11.57° / 12 | 24.78° / 32 |
+| 纯车实例 | 3076 | 2563 |
+| RHS 规格核查件数 | 772 | 644 |
+| 端部贴合检查数 | 5883 | 4821 |
+| 法兰板 / M20 组 | 56 / 112 | 48 / 96 |
+| 扶手起点 u，mm | 100.0 | 100.0 |
+| 杆端至扶手座净距 mm | 51.0 | 51.0 |
+| 格栅外沿与踢脚板最大错台 mm | 0.0 | 0.0 |
+| 小车开口至吊装路径最小竖向净距 mm | 44.0 | 44.0 |
+| 门架站立净高 / 净宽 mm | 1825.0 / 880.0 | 1825.0 / 880.0 |
+| OCCT 回读实体 / 纯车连通分量 | 3091 / 1 | 2598 / 1 |
+| 内部 / 车桥 / 参考体相交 mm³ | 0.0 / 0.0 / 0.0 | 0.0 / 0.0 / 0.0 |
+| 加载包络下界，小车 / 结构 mm | 69.07 / 254.02 | 70.00 / 240.70 |
 
-### Rails, landings and flange seats
+端塔内扶手从 u=100 mm 处起步，PL8 靠座补齐贴合。外端踢脚板和格栅收齐。吊挂小车上方开口，HN200 上翼缘顶面连续留给吊杆。
 
-The 30 × 30 × 3 mm rails are centred at Z = ±595 mm. Their outer faces bear on the posts at ±610 mm. The change from ±540 mm increases the distance between the two inside faces from 1,050 to 1,160 mm. Other features can still govern the swept walking envelope. The ramps meet the towers directly. Each 4 mm landing toe plate fills |Z| = 606–610 mm, with an end return to the ramp skirt. The door rails share the ramp miter plane.
+C02 保留完整混凝土悬臂翼板。平移到轨道中心坐标后，左右悬吊管廊分别位于 X = −14,670 至 −13,670 mm、13,730 至 14,730 mm，Y = 3,920 至 4,270 mm。OCCT 对车体的最近距离为 721.74、785.73 mm，人员包络上方余量为 117.85、272.44 mm。净空仅覆盖所建姿态、扫掠体和变形假设。
 
-Each PL10 triangular rib follows a chord skin for 75 mm and bears on the flange back. The 10 mm thickness is centred across the chord. The gap from this strip to a 50 mm diameter wrench envelope around each M20 centre is 50 mm. The tower faces use two internal PL10 diaphragms per plate at the bolt levels. The four post walls support each diaphragm. Tool access for a particular socket, weld preparation and diaphragm installation sequence still require shop review.
+[另行核验的 4 个几何对照](additional_occt.json)与两台主车分开计数。对照包含刚性座原型、F06、950 mm 端塔翻板及历史构型。历史构型复用已存 STEP 并复核摘要和通道。
 
-### Bridge and access options
+### 门架与底平联对比
 
-C02 keeps the two supplied rectangular inserts in the rail coordinate system. Each replaces a 1,000 × 350 mm pocket in the concrete section. The union is unchanged. The original vertices remain in the bridge input. Including both coordinate systems and leaving the concrete uncut previously produced six positive-volume pairs. The section clipping check, STEP reimport and both native reference checks now agree on zero.
+| 车型 | M2 试算 | 门架撑 mm | 底平联 mm | 质量 kg | f₂ Hz | Z / Y 峰值 |
+|---|---|---|---|---:|---:|---:|
+| M1 | X pairs only | 80 × 60 × 5 | 原构型 | 17,296.080 | 1.22151 | 1.32225 / 1.30458 |
+| M1 | Spatial, standard lower braces | 80 × 60 × 5 | 原构型 | 17,312.959 | 1.23095 | 1.14931 / 1.25887 |
+| M1 | Selected | 80 × 60 × 5 | 80 × 80 × 6 | 17,505.693 | 1.23279 | 1.16550 / 1.26789 |
+| C02 | X pairs only | 80 × 60 × 5 | 原构型 | 14,423.492 | 1.81978 | 4.38882 / 0.44779 |
+| C02 | Spatial, standard lower braces | 80 × 60 × 5 | 原构型 | 14,457.251 | 1.82267 | 4.15412 / 0.44206 |
+| C02 | Selected | 80 × 60 × 5 | 80 × 60 × 5 | 14,505.775 | 1.82285 | 4.14886 / 0.44249 |
 
-At C02’s left elbow, the rail post at −8,515 mm now serves as the end frame. The next post is at −7,139.86 mm, giving the first full horizontal X bay 1,375.14 mm. C02’s minimum angle rises from 13.71° in the preceding revision to 24.78°. M1’s minimum is 11.57°. The [joint ledger](dfm_joint_map.csv) maps each flagged beam pair to its actual part, owner and occurrence. A beam-axis angle does not establish a weld preparation angle.
+[支撑变体的完整计算记录](bracing_comparison.json)。M1 由平面门架改为空间撑时，规定频带内峰值从 1.3223 降至 1.2589。继续将底平联增至 80×80×6 mm 后，质量增加 192.7 kg，峰值回升至 1.2679。增大底平联截面本身没有降低该频带的峰值，终版取值未作最轻化优化。
 
-Both delivered assemblies use 1,500 mm towers with the flap disabled. The separate 950 mm M1 variant includes two inward flaps, two pins, fourteen knuckles and four chains of 21 links each. Its deployed STEP has one component of 2,774 vehicle solids, zero internal and bridge overlap and 57.0 mm minimum measured clearance including the bogie. The deployed check leaves hinge travel, chain tension, handover to the bridge and personnel loading unqualified. [Supplemental STEP cases](additional_occt.json) also include the raw C02, F06 and legacy P5.
+### M1 二阶共振与根部加深量
 
-## Bracing and response
+首轮三组原生计算满足规定频带。将下限放宽到 1.20 Hz 时，Linear HREC 的 2% 峰值为 5.5487，超过 5.5。[该组三份原生结果和原几何](M1_band_comparison.json)保留作对照。
 
-Each leg has equal X reaches on either side of the rail, with matching frames front and rear. The spatial option adds header braces along Z. The lower-plane section can be set independently by zone. The following comparisons retain the same damping, frequency band and excitation. Only the selected rows were carried through all three native studies.
+固定桥形、登车接口、门架斜撑和跨中弦杆，比较根部与外跨弦杆、门架腿的壁厚及根部加深量。M2 另扫 1.00–3.50 Hz，将二阶共振纳入比较。下表各峰值为两端平台 Y、Z 向单位力加速度包络，单位为 mm/(s²·N)。
 
-| Vehicle | Configuration | Stay RHS (mm) | Lower sway RHS (mm) | Mass (kg) | f₂ (Hz) | Z peak | Y peak |
-|---|---|---|---|---:|---:|---:|---:|
-| M1 | X pairs only | 100 × 70 × 8 | Base | 17,880.018 | 1.33428 | 5.35638 | 0.34220 |
-| M1 | Spatial 79 x 59 x 5 | 79 × 59 × 5 | Base | 17,853.488 | 1.33299 | 5.01293 | 0.34144 |
-| M1 | Spatial, standard lower braces | 100 × 70 × 8 | Base | 17,915.744 | 1.35528 | 5.86224 | 0.32677 |
-| M1 | Selected | 100 × 70 × 8 | 70 × 60 × 6 | 18,011.781 | 1.35531 | 5.84747 | 0.32573 |
-| C02 | X pairs only | 79 × 59 × 5 | Base | 13,994.807 | 1.94129 | 5.59658 | 0.32602 |
-| C02 | Spatial, standard lower braces | 79 × 59 × 5 | Base | 14,031.924 | 1.94433 | 5.29755 | 0.32069 |
-| C02 | Selected | 79 × 59 × 5 | 70 × 60 × 6 | 14,128.920 | 1.94555 | 5.24081 | 0.31969 |
+| 壁厚 mm | 加深量 mm | 质量 kg | f₁ / f₂ Hz | 正应力 MPa | 悬臂挠度比 | 规定带 2% | 扩频 2% | 扩频 1% |
+|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| 6 | 580 | 16931.38 | 0.4967 / 1.2122 | 121.31 | 0.6035 | 2.1934 | 5.4975 | 10.9920 |
+| 8 | 580 | 17866.68 | 0.5067 / 1.2780 | 109.13 | 0.5188 | 1.9065 | 5.3322 | 10.6616 |
+| 8 | 400 | 17694.13 | 0.5245 / 1.2619 | 112.13 | 0.5436 | 1.5527 | 5.1923 | 10.3817 |
+| 8 | 300 | 17597.62 | 0.5340 / 1.2487 | 115.82 | 0.5630 | 1.3496 | 5.1225 | 10.2419 |
+| 8 | 200 | 17505.69 | 0.5430 / 1.2328 | 119.91 | 0.5872 | 1.2679 | 5.0620 | 10.1207 |
 
-With the selected portal sections held fixed, the lower-brace change shifts the Z peak by -0.25% on M1 and -1.07% on C02. M1’s second mode is close to the low end of the band. Moving a mode into the band can increase response even when stiffness increases. The selected M1 stay avoids relying on a peak just outside the scan. [Reproducible bracing comparisons](bracing_comparison.json)
+选用 8 mm 壁厚、根部加深 200 mm。扩频 2% 的最大响应出现在 1.2332 Hz。这组在表内的扩频峰值最低，悬臂挠度和应力高于同壁厚的 400 mm 方案。[M2 逐方案记录](M1_band_sections.json)。
 
-The raw C02 has a peak of 13.6745, minimum rail reaction -19.025 kN and minimum seat reaction -9.515 kN. The tuned graph retains the same bridge profile and four rail positions. The recorded base recipe is followed by the spatial bracing operator. The earlier C02 search CSV and rejected cubic run are retained as historical files only.
+## ANSYS 18.0 原生对标
 
-## ANSYS 18.0 and M2
+六组共 78 项指标均满足各自误差限。1,296 项有符号工况屈曲系数按同一状态逐项比较，每项相对误差严格小于 10%。各组含 216 个静力状态、两段模态加载和 216 段屈曲预加载。逐项回读 APDL 载荷分量、约束与沉降次序，核对 M2 数组摘要和 RST 反力平衡。
 
-Three native runs per vehicle share the signed 216-state inventory. Rated HREC includes rated prestress in the modal analysis. Linear HREC uses the same unprestressed modal basis as M2. Integrated RHS uses section integrals of the same hollow tubes. All three use quadratic BEAM188. The integrated stress check recovers axial force and both bending moments at each element end from the binary result and compares the extreme fibre stress with the solver’s linearized output.
-
-The peak is the larger of Y and Z over 1.35–3.30 Hz. The 2% value controls the 6.0 limit. Values at 1% and 3% show sensitivity. Each buckling minimum uses all signed states, including the three settlement signs. The percentage criterion applies to the minimum. The last column separately counts individual states differing by at least 10%.
-
-| Vehicle | Model | Errors / warnings | Mass Δ (%) | Y / Z at 2% | Peak at 1% / 3% | λcr | States ≥10% |
+| 车型 | 方案 | 错 / 警 | 主指标 | 最大相对误差 % | 最小 λcr | 216 步最大屈曲误差 % | 归档文件 / 待归档 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| M1 | Rated HREC | 0 / 0 | 7.58829e-09 | 0.3227 / 5.8419 | 11.6798 / 3.8967 | 10.7668 | 0 |
-| M1 | Linear HREC | 0 / 0 | 7.58829e-09 | 0.3251 / 5.9071 | 11.8103 / 3.9402 | 10.7686 | 0 |
-| M1 | Integrated RHS | 0 / 0 | 7.58829e-09 | 0.3252 / 5.8801 | 11.7565 / 3.9221 | 10.6169 | 0 |
-| C02 | Rated HREC | 0 / 0 | 7.63722e-10 | 0.3187 / 5.2579 | 10.3355 / 3.5936 | 20.5083 | 0 |
-| C02 | Linear HREC | 0 / 0 | 7.63722e-10 | 0.3197 / 5.3271 | 10.4583 / 3.6466 | 20.5802 | 0 |
-| C02 | Integrated RHS | 0 / 0 | 7.63722e-10 | 0.3197 / 5.3250 | 10.4559 / 3.6442 | 20.3829 | 0 |
+| M1 | Rated HREC | 0 / 0 | 13/13 | 2.16463 | 8.2965 | 1.33946 | 4 / 0 |
+| M1 | Linear HREC | 0 / 0 | 13/13 | 1.41520 | 8.3029 | 1.41551 | 4 / 0 |
+| M1 | Integrated RHS | 0 / 0 | 13/13 | 0.29984 | 8.1853 | 0.05620 | 3 / 0 |
+| C02 | Rated HREC | 0 / 0 | 13/13 | 1.80081 | 16.6120 | 0.57487 | 4 / 0 |
+| C02 | Linear HREC | 0 / 0 | 13/13 | 1.52504 | 16.7002 | 1.12126 | 4 / 0 |
+| C02 | Integrated RHS | 0 / 0 | 13/13 | 0.93121 | 16.5239 | 0.03146 | 2 / 0 |
 
-[All 78 comparisons](ansys_vs_m2.csv) · [1,296 signed buckling comparisons](signed_buckling.csv)
+[全部指标与逐项限值](ansys_vs_m2.csv) · [逐步屈曲](signed_buckling.csv) · [逐步静力](signed_static.csv)
 
-Relative differences use the native value as denominator. The upper bounds are exclusive. Mass must agree within 0.0001%, the first three frequencies within 2%, stress, live deflections, reactions and response within 5%, and the critical load factor within 10%. The material density factors in the beam cards conserve the mass of the actual trimmed stock. They do not modify the native CAD grade library.
+Rated HREC 用额定预应力模态，Linear HREC 使用线性模态，两组均使用空心矩形 HREC。Integrated RHS 按空心截面积分常数独立计算，以 SMISC 1–3、14–16 的 N、My、Mz 复核端部角点应力。λcr 为理想结构的线性特征屈曲系数，未纳入初始缺陷、残余应力或局部板壳屈曲。
+
+### 屈曲模型与被拒试算
+
+初次 M1 对标时，仅含轴力的几何刚度使 30/216 个工况超限，最大偏差 12.8463%。[初算逐项记录](axial_only_diagnostic.json)保留原始偏差。对照组保留这次 M1 原生输入和 RST，重新计算独立的 M2 解和误差。调整截面和根部加深量后，终版三组均重新求解。
+
+M2 以二次插值的三维铁木辛柯梁离散，保留跨中自由度。两点高斯积分处以静力位移恢复轴力、双向剪力、扭矩及双向弯矩，对旋转随动的剪切、轴向应变和曲率取二阶变分。刚臂偏置、法兰约束及支座边界沿用静力模型。求解 (K + λKᴳ)u = 0 的最小正根，不读取原生根值或振型作为计算输入。[三维梁应变表达式](https://e-archivo.uc3m.es/bitstreams/f0d1ad43-51b1-44ba-9d9b-52059f87b16f/download#page=3) · 积分规则参见《Mechanical APDL Theory Reference》2024 R2 第 13.188 节 BEAM188。原生版本由每个算例的 18.0 启动日志核实。
+
+| 车型 | 内部自由度 | 线性凝聚最大误差 | 全部根最大相对残差 | 逐步对标最大误差 % |
+|---|---:|---:|---:|---:|
+| M1 | 9258 | 1.06e-13 | 1.44e-08 | 1.4155 |
+| C02 | 7512 | 1.09e-13 | 1.15e-08 | 1.1213 |
+
+C02 首次试算使用每座一根 7,500 N/mm 弹簧。单元最大矩阵系数之比为 1.446e+08，出现 219 条警告。[该试算单独归档](custom_seat_rejected.json)，不计入六组验收。正式计算每座用两根 15,000 N/mm 的 COMBIN14 串联，中间节点无质量且无外载，静力凝聚后仍为 7,500 N/mm。未屏蔽求解器警告。三组共 648 步检查每步 8 座，中点相对两端位移平均值的最大偏差 4.44e-16 mm，两段内力对支反力最大绝对偏差 2.18e-11 N。
+
+### 阻尼敏感性与频带边界
+
+| 车型 | 原生方案 | 1% | 2% | 3% | 2% 主频 Hz / 方向 | 扩频 1% | 扩频 2% |
+|---|---|---:|---:|---:|---|---:|---:|
+| M1 | Rated HREC | 1.2533 | 1.2412 | 1.2217 | 3.3000 / Y | 10.0803 | 5.0418 |
+| M1 | Linear HREC | 1.2995 | 1.2729 | 1.2432 | 1.3500 / Z | 10.2263 | 5.1147 |
+| M1 | Integrated RHS | 1.2769 | 1.2641 | 1.2437 | 3.3000 / Y | 10.1804 | 5.0917 |
+| C02 | Rated HREC | 8.2991 | 4.2249 | 2.8925 | 2.2158 / Z | 8.2992 | 4.2249 |
+| C02 | Linear HREC | 8.2597 | 4.2131 | 2.8917 | 2.2119 / Z | 8.2599 | 4.2131 |
+| C02 | Integrated RHS | 8.2717 | 4.1879 | 2.8564 | 1.8261 / Z | 8.2718 | 4.1879 |
+
+前三列峰值按 1.35–3.30 Hz 计算。末两列扩至 1.20–3.50 Hz，检视带外近邻模态。M1 的 M2 第二阶为 1.2328 Hz，接近扩频下界。低阻尼或激励频率越界时需按实际激励重算，2% 结论仅适用于指定频带。[原生频响曲线数据](frequency_response.csv)按 0.0025 Hz 输出两端平台 Y、Z 方向包络，单位为 mm/(s²·N)。峰值计算另用包含原生模态频率的细网格。
 
 ### M1 · M1_L3_FISHBELLY_35_4M
 
-| Metric | M2 | Rated HREC | Linear HREC | Integrated RHS | Max Δ (%) | Limit (%) |
+| 指标 | M2 | Rated HREC | Linear HREC | Integrated RHS | 最大误差 % | 严格上限 % |
 |---|---:|---:|---:|---:|---:|---:|
-| MTOT,X · kg | 18011.781338 | 18011.781339 | 18011.781339 | 18011.781339 | 7.5883e-09 | 0.0001 |
-| f₁ · Hz | 0.577351 | 0.576293 | 0.580913 | 0.577565 | 0.61316 | 2 |
-| f₂ · Hz | 1.355308 | 1.362164 | 1.365921 | 1.357676 | 0.77698 | 2 |
-| f₃ · Hz | 1.861163 | 1.870288 | 1.874495 | 1.865560 | 0.71125 | 2 |
-| 1.35–3.30 Hz peak · 2% damping | 5.847466 | 5.841903 | 5.907142 | 5.880100 | 1.0102 | 5 |
-| Peak normal stress · MPa | 85.447240 | 84.626015 | 85.630226 | 85.447241 | 0.97042 | 5 |
-| Live arm · mm | 10.938269 | 10.895984 | 10.936810 | 10.938269 | 0.38808 | 5 |
-| Live bay · mm | 0.546665 | 0.534844 | 0.546931 | 0.546665 | 2.2103 | 5 |
-| Live arm / limit | 0.340703 | 0.339386 | 0.340658 | 0.340703 | 0.38808 | 5 |
-| Live bay / limit | 0.029954 | 0.029307 | 0.029969 | 0.029954 | 2.2103 | 5 |
-| Minimum rail · kN | 61.095229 | 61.095229 | 61.095229 | 61.095229 | 1.3677e-08 | 5 |
-| Minimum seat · kN | 27.126749 | 27.154304 | 27.180019 | 27.126749 | 0.19599 | 5 |
-| Consistent K_G / ANTYPE,BUCKLE | 10.829557 | 10.766815 | 10.768570 | 10.616936 | 2.0027 | 10 |
+| MTOT,X · kg | 17505.692960 | 17505.692962 | 17505.692962 | 17505.692962 | 8.1849e-09 | 0.0001 |
+| f₁ · Hz | 0.543026 | 0.537368 | 0.546069 | 0.543238 | 1.053 | 2 |
+| f₂ · Hz | 1.232791 | 1.235683 | 1.242242 | 1.235112 | 0.76081 | 2 |
+| f₃ · Hz | 1.862532 | 1.866074 | 1.876244 | 1.867915 | 0.73079 | 2 |
+| 1.35–3.30 Hz 峰值 · 2% 阻尼 | 1.267890 | 1.241171 | 1.272941 | 1.264100 | 2.1527 | 5 |
+| 最大正应力 MPa | 119.907178 | 120.284904 | 120.012154 | 119.907180 | 0.31403 | 5 |
+| 活载悬臂挠度 mm | 18.851742 | 18.759737 | 18.850536 | 18.851742 | 0.49044 | 5 |
+| 活载跨中挠度 mm | 0.948914 | 0.928808 | 0.949224 | 0.948914 | 2.1646 | 5 |
+| 悬臂活载挠度比 | 0.587190 | 0.584324 | 0.587153 | 0.587190 | 0.49044 | 5 |
+| 跨中活载挠度比 | 0.051995 | 0.050894 | 0.052012 | 0.051995 | 2.1646 | 5 |
+| 最小单轨反力 kN | 64.636937 | 64.636937 | 64.636937 | 64.636937 | 4.4223e-08 | 5 |
+| 最小座反力 kN | 32.316402 | 32.316415 | 32.316477 | 32.316402 | 0.00023097 | 5 |
+| 空间梁线性屈曲 λcr | 8.185366 | 8.296494 | 8.302868 | 8.185315 | 1.4152 | 10 |
 
-M2 controls at 0.4/105LC6RW-1S-1 for λcr. The governing stress utilization is 0.3697. The deck check gives 12.708 MPa and 0.326 mm sag. The nominal, overload and parked factors are 4.313, 4.111 and 100.952.
+M2 最小 λcr 出现在 `0/105LC6RW-1S-1`。梁端正应力控制构件为 P02455，工况为 `-0.4/105LC6RW+1S+1`，最大强度利用率 0.5189。独立铺板验算为 12.708 MPa、挠度 0.326 mm。额定、超载与停放抗倾覆系数分别为 4.038、3.855、26.546。
 
-[M2 and DFM](fish_m2.json) · [Rated HREC](fish_native.json) · [Linear HREC](fish_paired.json) · [Integrated RHS](fish_integrated.json) · [Modal projection](fish_projections.json) · [OCCT](fish_occt.json)
-
-- Rated HREC has total arm / bay deflection 21.469 / 0.913 mm and first braking frequency 1.0500 Hz. It reaches minimum λcr at -0.4/105LC6RW-1S-1. The largest individual difference is 7.373% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_a2a6ecb89beb`.
-- Linear HREC has total arm / bay deflection 21.547 / 0.886 mm and first braking frequency 1.0534 Hz. It reaches minimum λcr at 0/105LC6RW-1S-1. The largest individual difference is 6.972% at -0.4/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_3fc1423e67a0`.
-- Integrated RHS has total arm / bay deflection 21.550 / 0.887 mm and first braking frequency 1.0460 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.492% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_aa67b33cba5a`.
+- **Rated HREC** 的悬臂及跨中总挠度为 40.712 / 1.359 mm，制动一阶频率 0.9578 Hz。最大屈曲偏差 1.3395% 出现在 `0.4/105LC6RW-1S-1`。逐节点载荷差绝对值最大为 7.783e-10 N 或 N·mm，逐步应力及座反力最大相对差 1.119% / 0.05055%。平衡残差 ≤ 6.88e-05 N、0.669 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_1b3f5a3d9903`
+- **Linear HREC** 的悬臂及跨中总挠度为 40.930 / 1.429 mm，制动一阶频率 0.9634 Hz。最大屈曲偏差 1.4155% 出现在 `0.4/105LC6RW-1S+1`。逐节点载荷差绝对值最大为 7.783e-10 N 或 N·mm，逐步应力及座反力最大相对差 0.3354% / 0.1067%。平衡残差 ≤ 6.22e-05 N、0.633 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_419f466161b5`
+- **Integrated RHS** 的悬臂及跨中总挠度为 40.933 / 1.429 mm，制动一阶频率 0.9574 Hz。最大屈曲偏差 0.0562% 出现在 `-0.4/LC5W-1S-1`。逐节点载荷差绝对值最大为 7.783e-10 N 或 N·mm，逐步应力及座反力最大相对差 9.584e-06% / 5.195e-08%。平衡残差 ≤ 5.57e-05 N、0.629 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\M1_L3_FISHBELLY_35_4M_d187fe34faeb`
 
 ### C02 · C02_DEEP_TWIN_OBS_38M
 
-| Metric | M2 | Rated HREC | Linear HREC | Integrated RHS | Max Δ (%) | Limit (%) |
+| 指标 | M2 | Rated HREC | Linear HREC | Integrated RHS | 最大误差 % | 严格上限 % |
 |---|---:|---:|---:|---:|---:|---:|
-| MTOT,X · kg | 14128.919724 | 14128.919724 | 14128.919724 | 14128.919724 | 7.6372e-10 | 0.0001 |
-| f₁ · Hz | 0.693950 | 0.692575 | 0.697616 | 0.694294 | 0.52554 | 2 |
-| f₂ · Hz | 1.945548 | 1.947944 | 1.960225 | 1.953362 | 0.74875 | 2 |
-| f₃ · Hz | 2.192930 | 2.206773 | 2.205366 | 2.197592 | 0.62729 | 2 |
-| 1.35–3.30 Hz peak · 2% damping | 5.240809 | 5.257924 | 5.327138 | 5.324975 | 1.6206 | 5 |
-| Peak normal stress · MPa | 145.879383 | 145.496323 | 145.890991 | 145.879387 | 0.26328 | 5 |
-| Live arm · mm | 8.534901 | 8.510474 | 8.534205 | 8.534901 | 0.28702 | 5 |
-| Live bay · mm | 1.235384 | 1.243240 | 1.235042 | 1.235384 | 0.63196 | 5 |
-| Live arm / limit | 0.401548 | 0.400399 | 0.401515 | 0.401548 | 0.28702 | 5 |
-| Live bay / limit | 0.190425 | 0.191636 | 0.190373 | 0.190425 | 0.63196 | 5 |
-| Minimum rail · kN | 12.261135 | 12.444434 | 12.259044 | 12.261135 | 1.4729 | 5 |
-| Minimum seat · kN | 5.871611 | 5.965239 | 5.882649 | 5.871611 | 1.5695 | 5 |
-| Consistent K_G / ANTYPE,BUCKLE | 21.214422 | 20.508334 | 20.580194 | 20.382940 | 4.0793 | 10 |
+| MTOT,X · kg | 14505.775206 | 14505.775206 | 14505.775206 | 14505.775206 | 3.8602e-10 | 0.0001 |
+| f₁ · Hz | 0.620600 | 0.615951 | 0.623682 | 0.620862 | 0.75483 | 2 |
+| f₂ · Hz | 1.822854 | 1.819140 | 1.835429 | 1.828579 | 0.68511 | 2 |
+| f₃ · Hz | 2.195036 | 2.210687 | 2.206721 | 2.198100 | 0.70799 | 2 |
+| 1.35–3.30 Hz 峰值 · 2% 阻尼 | 4.148860 | 4.224943 | 4.213111 | 4.187858 | 1.8008 | 5 |
+| 最大正应力 MPa | 92.075234 | 92.400291 | 92.092690 | 92.075232 | 0.35179 | 5 |
+| 活载悬臂挠度 mm | 10.648918 | 10.604345 | 10.648473 | 10.648918 | 0.42032 | 5 |
+| 活载跨中挠度 mm | 2.118773 | 2.126191 | 2.118621 | 2.118773 | 0.34888 | 5 |
+| 悬臂活载挠度比 | 0.501008 | 0.498911 | 0.500987 | 0.501008 | 0.42032 | 5 |
+| 跨中活载挠度比 | 0.326593 | 0.327737 | 0.326570 | 0.326593 | 0.34888 | 5 |
+| 最小单轨反力 kN | 18.987297 | 19.157765 | 18.986636 | 18.987297 | 0.88982 | 5 |
+| 最小座反力 kN | 9.233128 | 9.317794 | 9.246663 | 9.233128 | 0.90865 | 5 |
+| 空间梁线性屈曲 λcr | 16.523423 | 16.611988 | 16.700187 | 16.523932 | 1.0585 | 10 |
 
-M2 controls at 0.4/105LC6RW-1S-1 for λcr. The governing stress utilization is 0.6312. The deck check gives 196.905 MPa and 7.341 mm sag. The nominal, overload and parked factors are 5.485, 5.229 and 141.146.
+M2 最小 λcr 出现在 `0.4/105LC6RW-1S-1`。梁端正应力控制构件为 P00047，工况为 `0.4/105LC6LW-1S-1`，最大强度利用率 0.3984。独立铺板验算为 196.905 MPa、挠度 7.341 mm。额定、超载与停放抗倾覆系数分别为 5.326、5.095、26.457。
 
-[M2 and DFM](custom_m2.json) · [Rated HREC](custom_native.json) · [Linear HREC](custom_paired.json) · [Integrated RHS](custom_integrated.json) · [Modal projection](custom_projections.json) · [OCCT](custom_occt.json)
-
-- Rated HREC has total arm / bay deflection 19.181 / 3.665 mm and first braking frequency 1.6445 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.375% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_05320a177f1a`.
-- Linear HREC has total arm / bay deflection 19.230 / 3.643 mm and first braking frequency 1.6513 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.316% at -0.4/BRAKE-1D. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_0a6a709bb366`.
-- Integrated RHS has total arm / bay deflection 19.232 / 3.644 mm and first braking frequency 1.6439 Hz. It reaches minimum λcr at 0.4/105LC6RW-1S-1. The largest individual difference is 8.392% at 0/PATCH. The run directory is `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_c293ce7b39d3`.
+- **Rated HREC** 的悬臂及跨中总挠度为 25.209 / 6.248 mm，制动一阶频率 1.5802 Hz。最大屈曲偏差 0.5749% 出现在 `-0.4/105LC6LW+1S+1`。逐节点载荷差绝对值最大为 7.609e-10 N 或 N·mm，逐步应力及座反力最大相对差 1.358% / 0.9086%。平衡残差 ≤ 3.06e-05 N、0.228 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_def3a9627d68`
+- **Linear HREC** 的悬臂及跨中总挠度为 25.320 / 6.228 mm，制动一阶频率 1.5874 Hz。最大屈曲偏差 1.1213% 出现在 `-0.4/105LC4W+1S+1`。逐节点载荷差绝对值最大为 7.609e-10 N 或 N·mm，逐步应力及座反力最大相对差 0.4248% / 0.4455%。平衡残差 ≤ 1.54e-05 N、0.144 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_3ea2034c4596`
+- **Integrated RHS** 的悬臂及跨中总挠度为 25.321 / 6.229 mm，制动一阶频率 1.5800 Hz。最大屈曲偏差 0.0315% 出现在 `0.4/LC5W-1S-1`。逐节点载荷差绝对值最大为 7.609e-10 N 或 N·mm，逐步应力及座反力最大相对差 8.75e-06% / 2.536e-08%。平衡残差 ≤ 3.77e-06 N、0.0839 N·mm。
+  运行目录 `E:\ANSYS_APDL_Workspace\runs\r2_flagships\C02_DEEP_TWIN_OBS_38M_cd5922be3134`
 
 ## SolidWorks 2018 SP0
 
-The interference positive control measured 8,000.000 mm³ for an expected 8,000 mm³. The three-part and compound-cut controls measured 0.0 and 0.0 mm³. The first splice pilot reopened with 48 components and 79 mates.
+干涉阳性对照的期望体积为 8,000 mm³，实测 8,000.000 mm³。三件装配及复合切口对照分别测得 0.0 和 0.0 mm³。首个螺栓组复开确认 48 个实例及 79 个配合。
 
-| Check | M1 | C02 |
+| 项目 | M1 | C02 |
 |---|---:|---:|
-| Vehicle parts / references | 2696 / 15 | 2430 / 27 |
-| Assembly documents with exactly one fixed child | 22 / 22 | 23 / 23 |
-| ForceRebuild3 errors / warnings | 0 / 0 | 0 / 0 |
-| File-open warning mask 32 (documents) | 20 | 21 |
-| Pure / entire scene mate totals | 3033 / 3050 | 2807 / 2836 |
-| Pure self-interference (mm³) | 0.0 | 0.0 |
-| Vehicle–bridge interference (mm³) | 0.0 | 0.0 |
-| Reference–reference interference (mm³) | 0.0 | 0.0 |
-| Running wheels / maximum gap (mm) | 16 / 0.000000 | 32 / 0.000000 |
-| Hanger soles on the soffit | 6 | 12 |
-| Native part files / cache hits | 348 / 0 | 351 / 89 |
-| Direct optical property readbacks | 2711 | 2457 |
-| Reopened pure mass (kg) | 18011.781338 | 14128.919724 |
-| SW vs R1 mass difference (%) | 3.9704e-10 | 3.2277e-09 |
-| Reimported STEP stock mass (kg) | 18011.781338 | 14128.919724 |
-| Measured cut planes / max residual (mm) | 796 / 1.22e-09 | 782 / 2.274e-09 |
-| Maximum pose drift (mm) | 1.834e-12 | 9.019e-13 |
-| Maximum flange or tool-seat residual (mm) | 4.617e-09 | 5.617e-09 |
+| 纯车 / 参考体实例数 | 3076 / 15 | 2563 / 35 |
+| 仅固定一个子项的文档 / 总文档 | 22 / 22 | 23 / 23 |
+| OpenDoc6 警告 32 文档数 | 18 | 21 |
+| ForceRebuild3 后特征错误 / 警告 | 0 / 0 | 0 / 0 |
+| 重建后 NeedsRebuild2 非零的文档数 | 0 | 0 |
+| 纯车 / 全场景配合数 | 3413 / 3430 | 2940 / 2977 |
+| 纯车内部干涉 (mm³) | 0.0 | 0.0 |
+| 车桥干涉 (mm³) | 0.0 | 0.0 |
+| 参考体间干涉 (mm³) | 0.0 | 0.0 |
+| 轮数 / 最大间隙 (mm) | 16 / 0.000000 | 32 / 0.000000 |
+| 吊座贴合数量 | 6 | 12 |
+| 原生零件文件 / 缓存命中 | 415 / 183 | 387 / 180 |
+| 光学属性读回次数 | 3091 | 2598 |
+| 复开纯车质量 (kg) | 17505.692960 | 14505.775206 |
+| SW 与 R1 质量偏差 (%) | 1.8633e-09 | 2.1441e-09 |
+| STEP 回读切料质量 (kg) | 17505.692960 | 14505.775206 |
+| 实测端面数 / 最大残差 (mm) | 1084 / 1.22e-09 | 902 / 2.274e-09 |
+| 最大位移漂移 (mm) | 1.834e-12 | 2.22e-12 |
+| 法兰或工具座面最大残差 (mm) | 4.617e-09 | 5.617e-09 |
 
-Each document has one fixed child. The bridge scene fixes the reference group. The vehicle stays separate and constrained. All readbacks use the reopened assembly, including the two faces of the running interface and the split fastener ownership. OpenDoc6 warning masks are reported separately from the subsequent ForceRebuild3 result. A zero interference volume does not validate rolling contact, travel or braking behaviour.
+各文档恰好固定一个直接子项。桥梁场景固定参考组，车辆通过配合定位。复开后读取轮轨接触面、螺栓归属和各级配合。按 [SolidWorks 2018 打开警告枚举](https://help.solidworks.com/2018/english/api/swconst/SOLIDWORKS.Interop.swconst~SOLIDWORKS.Interop.swconst.swFileLoadWarning_e.html)，OpenDoc6 警告 32 表示打开时提示需要重建。逐件调用 ForceRebuild3 后再审计特征树，并读取 NeedsRebuild2。回执保留首次打开时的警告。零体积干涉只覆盖当前姿态。
 
-The part cache keys cover local part geometry, material properties, native template, version and feature implementation. Copies have independent file identities. Each hit requires a hash match, cold open, rebuild, dimension and mass check. The original save receipt is retained for reused files.
+模板复用以局部几何、材料属性、原生模板、版本和特征实现共同标识。命中项仍核查文件摘要、独立身份、冷开重建、尺寸与质量。
 
-### M1 files
+### M1 文件
 
-- Pure assembly  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M.SLDASM`
-- Bridge scene  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM`
-- Exported pure STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\M1_L3_FISHBELLY_35_4M.STEP`
-- Grade library  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\M1_L3_FISHBELLY_35_4M_2a3e84654dd4\structural_grades.sldmat`
-- Independent OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\M1_L3_FISHBELLY_35_4M_a95d9ef22a1a\M1_L3_FISHBELLY_35_4M.step`
+- 纯车  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\M1_L3_FISHBELLY_35_4M.SLDASM`
+- 车桥场景  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM`
+- 纯车 STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r3\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\M1_L3_FISHBELLY_35_4M.STEP`
+- 材料库  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\structural_grades.sldmat`
+- 独立 OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\M1_L3_FISHBELLY_35_4M_911f5e5bbf97\M1_L3_FISHBELLY_35_4M.step`
 
-[Cut and occurrence ledger](M1_L3_FISHBELLY_35_4M_occurrences.csv) · [Mates and gaps](M1_L3_FISHBELLY_35_4M_mates_gaps.json) · [Cold readback](M1_L3_FISHBELLY_35_4M_sw_readback.json)
+[切料与实例](M1_L3_FISHBELLY_35_4M_occurrences.csv) · [配合及间隙](M1_L3_FISHBELLY_35_4M_mates_gaps.json) · [复开读回](M1_L3_FISHBELLY_35_4M_sw_readback.json)
 
-### C02 files
+### C02 文件
 
-- Pure assembly  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M.SLDASM`
-- Bridge scene  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM`
-- Exported pure STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\C02_DEEP_TWIN_OBS_38M.STEP`
-- Grade library  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r2\C02_DEEP_TWIN_OBS_38M_5b393988c1c6\structural_grades.sldmat`
-- Independent OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\C02_DEEP_TWIN_OBS_38M_52da5ab9b3c9\C02_DEEP_TWIN_OBS_38M.step`
+- 纯车  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\C02_DEEP_TWIN_OBS_38M.SLDASM`
+- 车桥场景  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM`
+- 纯车 STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\r2r3\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\C02_DEEP_TWIN_OBS_38M.STEP`
+- 材料库  `E:\SolidWorks_CAD_Workspace\models\r2_flagships\r2r3\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\structural_grades.sldmat`
+- 独立 OCCT STEP  `E:\SolidWorks_CAD_Workspace\exports\r2_flagships\occt\C02_DEEP_TWIN_OBS_38M_77a6427fa8ca\C02_DEEP_TWIN_OBS_38M.step`
 
-[Cut and occurrence ledger](C02_DEEP_TWIN_OBS_38M_occurrences.csv) · [Mates and gaps](C02_DEEP_TWIN_OBS_38M_mates_gaps.json) · [Cold readback](C02_DEEP_TWIN_OBS_38M_sw_readback.json)
+[切料与实例](C02_DEEP_TWIN_OBS_38M_occurrences.csv) · [配合及间隙](C02_DEEP_TWIN_OBS_38M_mates_gaps.json) · [复开读回](C02_DEEP_TWIN_OBS_38M_sw_readback.json)
 
-## Native material library
+## 材质与显示
 
-The library stores SI values. The assembly uses per-occurrence appearance settings. Structural members use painted grey, the aluminium deck uses brushed silver, guards and ladders use safety yellow, running surfaces use contrasting steel blues and G10 uses amber. The concrete reference has 65% transparency. The saved grade, density and optical properties are read back independently of the shaded images.
+主桁架、底平联、踢脚板和扶手统一为金属钢灰，法兰及节点板略深。铝踏面使用拉丝银，销轴、螺栓与滚轮使用亮银，绝缘垫为暗琥珀灰褐。HN200 深钢蓝与 65% 透明混凝土区分。M1 声屏障单独采用浅色半透明外观。M1 步道区为 6082-T6，C02 步道区保留 Q355B。实例外观与零件材料卡分别回读。
 
-| Grade | Density (kg/m³) | E (GPa) | ν | Tensile (MPa) | Yield or equivalent (MPa) | Shader |
+| 材料 | 密度 kg/m³ | E，GPa | ν | 抗拉 MPa | 屈服或等效值 MPa | 显示材质 |
 |---|---:|---:|---:|---:|---:|---|
 | Q355B | 7850 | 206 | 0.28 | 470 | 355 | SteelPlainCarbon |
 | Q460C | 7850 | 206 | 0.28 | 550 | 460 | satinfinishstainlesssteel |
@@ -199,48 +391,55 @@ The library stores SI values. The assembly uses per-occurrence appearance settin
 | G10 | 1850 | 20 | 0.2 | 276 | 200 | GlassFibre |
 | reference | 2400 | 33 | 0.2 | 2.9 | 2 | concrete |
 
-The steel rows use nominal thin-stock strengths from [GB/T 1591, strength by thickness](https://www.narsei.com/wp-content/uploads/2022/03/GB-T-1591-2018.pdf#page=14). The [T6 profile data](https://erules.veristar.com/dy/data/bv/pdf/561-NR_2021-06.pdf#page=49) and [304 sheet values](https://info.ornl.gov/sites/publications/Files/Pub175791.pdf#page=141) are reference-grade inputs. Verify thickness, product form and weld condition before design use. The G10 card uses a nominal 40 ksi tensile value and an isotropic equivalent with the project limit in the yield field. The concrete card uses the mean and lower-fractile tensile strengths of [C30/37](https://eurocodeapplied.com/design/en1992/concrete-design-properties). Neither nonmetal has a ductile steel yield point. The concrete never enters the vehicle mass.
+材料属性为名义值。按[结构钢板厚分组](https://www.narsei.com/wp-content/uploads/2022/03/GB-T-1591-2018.pdf#page=14)、[铝合金型材](https://erules.veristar.com/dy/data/bv/pdf/561-NR_2021-06.pdf#page=49)和[不锈钢板](https://info.ornl.gov/sites/publications/Files/Pub175791.pdf#page=141)分别核实交货状态。G10 采用等效各向同性参数，混凝土的两项强度使用抗拉参考值。二者的屈服栏均为等效字段。混凝土、轨道及其他桥梁参考体均排除在纯车质量之外。
 
-## Verification and limits
+## 回归与证据边界
 
-The four requested suites passed 170 tests with 0 skips and 0 failures. The [XML ledger](pytest.xml) records each test.
+四套回归共通过 195 项，跳过 0 项，失败 0 项。[查看逐项测试](pytest.xml)
 
-| Suite | Passed |
+| 套件 | 通过 |
 |---|---:|
-| test_m1_physics.py | 42 |
+| test_m1_physics.py | 52 |
 | test_m4_cad_sw.py | 46 |
 | test_r1_ssot_geom_fea.py | 49 |
-| test_r2_flagships.py | 33 |
+| test_r2_flagships.py | 48 |
 
-The [serial ledger](serial_history.json) includes 6 STEP checks, 6 native solver runs and 12 private CAD sessions. The last solver archive receipt was written at 2026-12-29T09:15:44.994+00:00. The first CAD worker entered its gate at 2026-12-29T09:18:50.700+00:00. Solver and STEP intervals use file timestamps. CAD intervals use the worker gate and process-stop events.
+[串行记录](serial_history.json)覆盖 12 次 STEP 检查、6 次终版原生求解、6 次未入选原生试算及 11 次私有 CAD 会话。最后一份求解回执为 2026-12-29T17:29:36.626+00:00，首个 CAD 会话进入时间为 2026-12-29T17:40:11.227+00:00。求解与 STEP 区间来自文件时间，CAD 区间来自进程事件。
 
-The E-drive runs submitted 20 large result files (5,622,005,760 bytes) through the archive adapter. SHA-256 and readback through the original paths were verified. WLB is connected with zero pending entries. No active CAD or solver process remained at the final check.
+E 盘计算，归档适配器提交 44 个大型结果文件，含拒收试算的 23 个，合计 15,168,176,128 字节。SHA-256 与原路径读回均通过。发布核验时 WLB 在线，待归档数为 0，无活跃 CAD 或求解进程。
 
-Windows still listed terminated process objects with signalled handles and zero threads. The PIDs were 20820.
+系统仍列出已终止、句柄已触发且线程数为零的进程对象，PID 为 20820。
 
-The ledger includes 1 interrupted attempts and 1 superseded capture or export sessions. Only the final verified files are linked below.
+流水记录中有 0 次中断、1 次被后续导出替换。仅链接最终验证过的文件。
 
-The [storage suite record](storage_checks.json) is separate from the requested vehicle tests. It predates the current vehicle run. archive_checks 26/26, storage_entry_checks 9/10.
+M1 首次竖幅取景未覆盖塔顶。按实际视口高度、栏杆端盖和底座外廓重新定位相机，同时降低轮轨视角，分开吊座与侧板的投影。重开原总装导出，初次视图、会话号及摘要保存在串行记录指向的 diagnostics 目录。
 
-The repository-wide storage inventory flags test_direct_solver_inventory. The affected files are outside the vehicle modules. This result is excluded from the four-suite vehicle count.
+[独立存储检查](storage_checks.json)与四套车辆测试分开统计。archive_checks 26/26、storage_entry_checks 9/10。
 
-At 1% damping at least one study exceeds 6.0. The 2% acceptance result depends on its damping assumption. Physical damping, connection flexibility and actual wheel load sharing remain unmeasured.
+存储检查未通过项为 test_direct_solver_inventory。涉及的仓库文件及哈希见独立记录，不计入车辆测试通过率。
 
-The evidence covers linear beam models, geometric checks and the documented configurations. Local stresses in welds, ribs and cutouts, fabrication sequence, fatigue, fail-safe access and full-scale validation remain open. Engineering release is false.
+与 `b787360` 中的存储回执对照，检查脚本、失败项和所列文件的 SHA-256 均与基线一致。以下路径位于本次改动范围之外。
 
-## Native inspection views
+- `ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py`
+- `LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py`
 
-Select a view to open the full-resolution PNG. The originals and pixel dimensions are listed with the corresponding assembly above.
+**低阻尼风险**　至少一个原生方案在 1% 阻尼下超过 6.0。现场使用前须核实模态阻尼、轮轨分载、连接刚度和激励谱。
 
-| Detail | M1 | C02 |
+结果适用于所列线性梁模型、几何体与检查工况。焊缝、开孔、加劲肋的局部应力，节点承载与疲劳、滚动接触、安全防护、工艺次序及实车验证仍需专项复核。保持 `engineering_release: false`。
+
+## 原生视口图
+
+点击缩略图打开无损 PNG。原始文件路径、像素尺寸及 SHA-256 见证据清单。
+
+| 视角 | M1 | C02 |
 |---|---|---|
-| 01 · Pure assembly, isometric | [![M1 Pure assembly, isometric](screenshots/M1_L3_FISHBELLY_35_4M_01_pure_iso.png)](screenshots/M1_L3_FISHBELLY_35_4M_01_pure_iso.png) | [![C02 Pure assembly, isometric](screenshots/C02_DEEP_TWIN_OBS_38M_01_pure_iso.png)](screenshots/C02_DEEP_TWIN_OBS_38M_01_pure_iso.png) |
-| 02 · Pure assembly, front elevation | [![M1 Pure assembly, front elevation](screenshots/M1_L3_FISHBELLY_35_4M_02_pure_front.png)](screenshots/M1_L3_FISHBELLY_35_4M_02_pure_front.png) | [![C02 Pure assembly, front elevation](screenshots/C02_DEEP_TWIN_OBS_38M_02_pure_front.png)](screenshots/C02_DEEP_TWIN_OBS_38M_02_pure_front.png) |
-| 03 · Bridge and rails, isometric | [![M1 Bridge and rails, isometric](screenshots/M1_L3_FISHBELLY_35_4M_03_bridge_iso.png)](screenshots/M1_L3_FISHBELLY_35_4M_03_bridge_iso.png) | [![C02 Bridge and rails, isometric](screenshots/C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png)](screenshots/C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png) |
-| 04 · Bridge and rails, front elevation | [![M1 Bridge and rails, front elevation](screenshots/M1_L3_FISHBELLY_35_4M_04_bridge_front.png)](screenshots/M1_L3_FISHBELLY_35_4M_04_bridge_front.png) | [![C02 Bridge and rails, front elevation](screenshots/C02_DEEP_TWIN_OBS_38M_04_bridge_front.png)](screenshots/C02_DEEP_TWIN_OBS_38M_04_bridge_front.png) |
-| 05 · Elbow flanges, ribs and fasteners | [![M1 Elbow flanges, ribs and fasteners](screenshots/M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png)](screenshots/M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png) | [![C02 Elbow flanges, ribs and fasteners](screenshots/C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png)](screenshots/C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png) |
-| 06 · Ramp and tower doorway | [![M1 Ramp and tower doorway](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png)](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png) | [![C02 Ramp and tower doorway](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png)](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png) |
-| 07 · Web cuts and crossing plate | [![M1 Web cuts and crossing plate](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png)](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png) | [![C02 Web cuts and crossing plate](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png)](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png) |
-| 08 · Lower ties and bottom bracing | [![M1 Lower ties and bottom bracing](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png)](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png) | [![C02 Lower ties and bottom bracing](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png)](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png) |
-| 09 · Double-flanged wheels on the HN200 rail | [![M1 Double-flanged wheels on the HN200 rail](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png)](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png) | [![C02 Double-flanged wheels on the HN200 rail](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png)](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png) |
-| 10 · Tower landing, ladder and gate | [![M1 Tower landing, ladder and gate](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png)](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png) | [![C02 Tower landing, ladder and gate](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png)](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png) |
+| 01 · 纯车总装 · 轴测 | [![M1 纯车总装 · 轴测](screenshots/M1_L3_FISHBELLY_35_4M_01_pure_iso.png)](screenshots/M1_L3_FISHBELLY_35_4M_01_pure_iso.png) | [![C02 纯车总装 · 轴测](screenshots/C02_DEEP_TWIN_OBS_38M_01_pure_iso.png)](screenshots/C02_DEEP_TWIN_OBS_38M_01_pure_iso.png) |
+| 02 · 纯车总装 · 正视 | [![M1 纯车总装 · 正视](screenshots/M1_L3_FISHBELLY_35_4M_02_pure_front.png)](screenshots/M1_L3_FISHBELLY_35_4M_02_pure_front.png) | [![C02 纯车总装 · 正视](screenshots/C02_DEEP_TWIN_OBS_38M_02_pure_front.png)](screenshots/C02_DEEP_TWIN_OBS_38M_02_pure_front.png) |
+| 03 · 车桥关系 · 轴测 | [![M1 车桥关系 · 轴测](screenshots/M1_L3_FISHBELLY_35_4M_03_bridge_iso.png)](screenshots/M1_L3_FISHBELLY_35_4M_03_bridge_iso.png) | [![C02 车桥关系 · 轴测](screenshots/C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png)](screenshots/C02_DEEP_TWIN_OBS_38M_03_bridge_iso.png) |
+| 04 · 车桥关系 · 正视 | [![M1 车桥关系 · 正视](screenshots/M1_L3_FISHBELLY_35_4M_04_bridge_front.png)](screenshots/M1_L3_FISHBELLY_35_4M_04_bridge_front.png) | [![C02 车桥关系 · 正视](screenshots/C02_DEEP_TWIN_OBS_38M_04_bridge_front.png)](screenshots/C02_DEEP_TWIN_OBS_38M_04_bridge_front.png) |
+| 05 · 折点法兰、肋板与紧固件 | [![M1 折点法兰、肋板与紧固件](screenshots/M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png)](screenshots/M1_L3_FISHBELLY_35_4M_05_closeup_chord_elbow_flange.png) | [![C02 折点法兰、肋板与紧固件](screenshots/C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png)](screenshots/C02_DEEP_TWIN_OBS_38M_05_closeup_chord_elbow_flange.png) |
+| 06 · 斜坡与端塔入口 | [![M1 斜坡与端塔入口](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png)](screenshots/M1_L3_FISHBELLY_35_4M_06_closeup_ramp_tower_doorway.png) | [![C02 斜坡与端塔入口](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png)](screenshots/C02_DEEP_TWIN_OBS_38M_06_closeup_ramp_tower_doorway.png) |
+| 07 · 腹杆相贯及节点板 | [![M1 腹杆相贯及节点板](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png)](screenshots/M1_L3_FISHBELLY_35_4M_07_closeup_web_miter_node.png) | [![C02 腹杆相贯及节点板](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png)](screenshots/C02_DEEP_TWIN_OBS_38M_07_closeup_web_miter_node.png) |
+| 08 · 横梁与底平联 | [![M1 横梁与底平联](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png)](screenshots/M1_L3_FISHBELLY_35_4M_08_closeup_bottom_bracing_seat.png) | [![C02 横梁与底平联](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png)](screenshots/C02_DEEP_TWIN_OBS_38M_08_closeup_bottom_bracing_seat.png) |
+| 09 · 开口式吊挂小车与 HN200 | [![M1 开口式吊挂小车与 HN200](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png)](screenshots/M1_L3_FISHBELLY_35_4M_09_closeup_portal_bogie.png) | [![C02 开口式吊挂小车与 HN200](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png)](screenshots/C02_DEEP_TWIN_OBS_38M_09_closeup_portal_bogie.png) |
+| 10 · 塔端平台、爬梯与安全门 | [![M1 塔端平台、爬梯与安全门](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png)](screenshots/M1_L3_FISHBELLY_35_4M_10_closeup_tower_ladder_hatch.png) | [![C02 塔端平台、爬梯与安全门](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png)](screenshots/C02_DEEP_TWIN_OBS_38M_10_closeup_tower_ladder_hatch.png) |

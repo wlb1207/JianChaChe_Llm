@@ -1,15 +1,7 @@
-"""IIW weld-toe hotspot extrapolation, singularity screening, and Modified Goodman fatigue engine.
+"""Signed IIW extrapolation, singularity checks and the unwelded parent-material appendix.
 
-Pure offline Python post-processing aligned with ``ansys-apdl-structural``:
-- IIW Type-A weld-toe linear (``0.4t / 1.0t``) and quadratic (``0.4t / 0.9t / 1.4t``)
-  structural hotspot stress extrapolation.
-- Stress singularity proximity screening (``>= 1.0 * t`` from rigid constraints / point loads).
-- Modified Goodman alternating/mean stress safety factor ``n_f`` with compressive mean
-  stress clamping ``max(sigma_m, 0)``, plus GB/T 3811 K3/K4 and IIW FAT class reference
-  screening.
-- Strict material provenance rule: refuses to fabricate certified S-N data; requires
-  either explicit ``custom_sn`` or ``reference_screening_only=True``.
-- Offline parser for ANSYS 18.0 ``results_summary.txt`` outputs.
+The historical Modified Goodman API is never used for a welded toe. The main
+assessment uses the full range on each fixed wall, with Palmgren-Miner damage.
 """
 
 from __future__ import annotations
@@ -34,7 +26,8 @@ from .schema import (
     SubmodelJointSpec,
     canonical_sha256,
 )
-from .shell_geometry import TOE_FRACTIONS, ShellGeometry
+from .shell_geometry import TOE_FRACTIONS, geometry_for
+from .weld_fatigue import WeldCycle, evaluate_weld_fatigue
 
 # Preliminary reference screening parameters ONLY (non-certified material data).
 # Welded steel FAT class (IIW Type-A load-carrying fillet weld hotspot) does NOT scale
@@ -305,7 +298,7 @@ def evaluate_goodman_safety(
     reference_screening_only: bool = True,
     custom_sn: CustomSNMaterial | None = None,
 ) -> GoodmanFatigueAssessment:
-    """Evaluate Modified Goodman safety factor and GB/T 3811 / IIW FAT reference screening.
+    """Unwelded parent-metal coupon only. The legacy ratios are informational.
 
     Strict provenance rule:
     - Refuses to execute when ``custom_sn is None`` and ``reference_screening_only=False``.
@@ -426,29 +419,20 @@ def evaluate_goodman_safety(
 
 
 def _joint_constraints(spec):
-    m = ShellGeometry(spec)
+    m = geometry_for(spec)
     for cut in m.cuts:
         if cut.name == "CM_CUT_STAY_Z":
-            _, y, z = cut.center
-            ring = [
-                (i * m.hx_stay, y + j * m.hy_stay * m.cos, z + j * m.hy_stay * m.sin)
-                for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))
-            ]
-            for a, b in zip(ring, ring[1:] + ring[:1]):
-                yield dict(name=cut.name, segment_mm=(a, b))
+            # The oblique normal plane is bounded by the actual cut ring.
+            for p in m.nodes[m.cut_nodes[cut.name]]:
+                yield dict(name=cut.name, point_mm=tuple(p))
         else:
             yield (cut.name, cut.axis, cut.center[_AXIS_INDEX[cut.axis]])
     for name, a, b in m.sharp_edges:
         yield dict(name=name, segment_mm=(a, b))
-    for y, z in m.bolts:
-        for sign in (-1, 1):
-            # Include the edge of each constrained washer footprint.
-            r = 0.75 * spec.bolt_diameter_mm
-            x = sign * m.anchor
-            for v in (-r, r):
-                yield dict(name="BOLT_PATCH", segment_mm=((x, y + v, z - r), (x, y + v, z + r)))
-                yield dict(name="BOLT_PATCH", segment_mm=((x, y - r, z + v), (x, y + r, z + v)))
-            yield dict(name="BOLT_CENTRE", point_mm=(x, y, z))
+    for i in range(1, len(m.bolts) + 1):
+        for side in "LR":
+            for p in m.nodes[m.face_indices(f"W_{side}{i}")]:
+                yield dict(name="WASHER_PATCH", point_mm=tuple(p))
 
 
 def _records(text):
@@ -524,46 +508,26 @@ def _read_state(row, cuts, counts, geom):
         raise ValueError("negative equivalent stress or displacement magnitude")
     face = max(peaks, key=lambda side: peaks[side]["seqv_mpa"])
     paths = {}
-    for side, prefix in (("R", ""), ("L", "L_")):
-        path = {}
-        for tag, factor in TOE_FRACTIONS.items():
-            stem = f"TOE_{prefix}{tag}"
-            nodes = []
-            for suffix in ("A", "B"):
-                x, y, z = _get(row, f"{stem}_{suffix}_XYZ", 3)
-                sx, eqv = _get(row, f"{stem}_{suffix}_SX_EQV", 2)
-                s1, s3 = _get(row, f"{stem}_{suffix}_S1_S3", 2)
-                if eqv < 0 or s1 < s3 or not s3 - 1e-4 <= sx <= s1 + 1e-4:
-                    raise ValueError(f"inconsistent outer-surface stress {stem}")
-                nodes.append((x, y, z, sx, eqv, s1, s3))
-            x, y, z, sx, eqv, s1, s3 = [sum(col) / 2 for col in zip(*nodes)]
-            count = counts["CM_" + stem]
-            if (
-                count not in (1, 2)
-                or (count == 1) != (nodes[0] == nodes[1])
-                or (tag != "09T" and count != 1)
-                or any(abs(p[2]) > 1e-5 for p in nodes)
-            ):
-                raise ValueError(f"ambiguous fixed-Z selection {stem}")
-            if geom:
-                target = (1 if side == "R" else -1) * (geom.toe + factor * geom.t)
-                dx = abs(nodes[0][0] - nodes[1][0])
-                expected_dx = geom.pitch if tag == "09T" and round(geom.t / (5 * geom.pitch)) % 2 else 0.0
-                if (
-                    abs(target - x) > 1e-5
-                    or any(abs(p[1] - geom.hy) > 1e-5 for p in nodes)
-                    or abs(dx - expected_dx) > 1e-5
-                ):
-                    raise ValueError(f"wrong IIW position {stem}")
-            values = (_get(row, stem + "_SX_MPA"), *_get(row, stem + "_SEQV_S1_S3_MPA", 3))
-            if any(
-                not math.isclose(a, b, rel_tol=1e-7, abs_tol=1e-6) for a, b in zip(values, (sx, eqv, s1, s3))
-            ):
-                raise ValueError(f"wrong surface interpolation {stem}")
-            path[tag] = dict(
-                xyz_mm=(x, y, z), sx_mpa=values[0], seqv_mpa=values[1], s1_mpa=values[2], s3_mpa=values[3]
-            )
-        paths[side] = path
+    for path in geom.paths:
+        out = paths[path.name] = {}
+        dx, dy, _ = path.direction
+        for tag in TOE_FRACTIONS:
+            key = path.component(tag)
+            stem = key[3:]
+            xyz = _get(row, stem + "_XYZ", 3)
+            if counts[key] != 1 or math.dist(xyz, path.sample(tag)) > 2e-5:
+                raise ValueError(f"wrong IIW position or count {stem}")
+            sx, sy, sxy = _get(row, stem + "_S", 3)
+            sn, vm = _get(row, stem + "_N_VM", 2)
+            s1, s3 = _get(row, stem + "_S1_S3", 2)
+            expected = dx**2 * sx + dy**2 * sy + 2 * dx * dy * sxy
+            if (vm < 0 or s1 < s3 or not s3 - 1e-4 <= sn <= s1 + 1e-4
+                    or not math.isclose(sn, expected, rel_tol=1e-7, abs_tol=1e-5)):
+                raise ValueError(f"inconsistent signed surface stress {stem}")
+            out[tag] = dict(xyz_mm=xyz, sx_mpa=sx, sy_mpa=sy, sxy_mpa=sxy,
+                            normal_mpa=sn, seqv_mpa=vm, s1_mpa=s1, s3_mpa=s3)
+    if not math.isclose(_get(row, "TIME_END"), _get(row, "LOAD_STEP"), abs_tol=1e-7):
+        raise ValueError("load step did not converge to end time")
     return dict(
         step=_get(row, "LOAD_STEP"),
         max_usum_mm=_get(row, "MAX_USUM_MM"),
@@ -572,6 +536,7 @@ def _read_state(row, cuts, counts, geom):
         peak_face=face,
         surface_peaks=peaks,
         paths=paths,
+        bolt_response=_bolt_response(row, geom) if geom.bolts else None,
         boundary_readback=bc,
         reactions=reactions,
         fsum_total_f_n=f,
@@ -584,128 +549,145 @@ def _read_state(row, cuts, counts, geom):
     )
 
 
+def _bolt_response(row, geom, preload=False):
+    prefix = "PRE_" if preload else ""
+    pressure, penetration = _get(row, prefix + "CONTACT", 2)
+    gap = _get(row, prefix + "GAP_MM")
+    axial = tuple(_get(row, f"{prefix}AXIAL_{i}_N") for i in range(1, 5))
+    # A screening rejection threshold, not a prediction of zero penetration.
+    if pressure < 0 or gap < 0 or not 0 <= penetration <= 0.01:
+        raise ValueError("invalid contact pressure or excessive penetration")
+    if preload and (pressure <= 0 or not math.isclose(_get(row, "PRE_TIME"), 1., abs_tol=1e-7)
+                    or not all(math.isclose(x, geom.spec.bolt_preload_n, rel_tol=.02) for x in axial)):
+        raise ValueError("preload readback differs from specified shank tension")
+    return dict(max_pressure_mpa=pressure, max_penetration_mm=penetration, max_reported_gap_mm=gap, axial_n=axial,
+                axial_change_from_target_n=tuple(v - geom.spec.bolt_preload_n for v in axial))
+
+
 def parse_results_summary(results_summary_text: str, joint_spec: SubmodelJointSpec | None = None):
-    """Fail closed on missing components, non-numerics and mixed readout lines."""
+    """Parse an R2-R3 export against its physical mesh. No inferred missing paths."""
     header, rows = _records(results_summary_text)
     if _get(header, "ENGINEERING_RELEASE") != 0:
         raise ValueError("engineering_release must remain false")
-    geom = ShellGeometry(joint_spec) if joint_spec else None
-    counts = {
-        k.removesuffix("_COUNT"): _positive_count(header, k)
-        for k in header
-        if k.startswith(("CM_CUT_", "CM_TOE_")) and k.endswith("_COUNT")
-    }
-    cuts = ["CM_CUT_CHORD_L", "CM_CUT_CHORD_R"]
-    if "AREA_LEG" in header:
-        cuts.append("CM_CUT_LEG_TOP")
-    if "AREA_STAY" in header:
-        cuts.append("CM_CUT_STAY_Z")
-    if geom and cuts != [cut.name for cut in geom.cuts]:
-        raise ValueError("missing expected cut or region")
-    required = (
-        set(cuts) | {"CM_CUT_ALL"} | {f"CM_TOE_{side}{tag}" for side in ("", "L_") for tag in TOE_FRACTIONS}
-    )
-    if required != set(counts) or counts["CM_CUT_ALL"] != sum(counts[k] for k in cuts):
-        raise ValueError(f"missing, unexpected or overlapping component counts {required ^ set(counts)}")
-    if len(rows) not in (1, 2) or [_get(row, "LOAD_STEP") for row in rows] != list(range(1, len(rows) + 1)):
-        raise ValueError("missing or out-of-order load steps")
-    if any("ENGINEERING_RELEASE" in row or any(k.startswith("CM_") for k in row) for row in rows):
+    if joint_spec is None:
+        raise ValueError("R2-R3 joint_spec required for physical readback")
+    m = geometry_for(joint_spec)
+    counts = {k.removesuffix("_COUNT"): _positive_count(header, k)
+              for k in header if k.startswith(("CM_CUT_", "CM_TOE_")) and k.endswith("_COUNT")}
+    cuts = list(m.cut_nodes)
+    expected = {k: len(v) for k, v in m.cut_nodes.items()}
+    expected["CM_CUT_ALL"] = sum(expected.values())
+    expected.update({key: 1 for key in m.samples})
+    if counts != expected:
+        raise ValueError("missing, wrong or overlapping component counts")
+    first = 2 if m.bolts else 1
+    if (len(rows) not in (1, 2)
+            or [_get(r, "LOAD_STEP") for r in rows] != list(range(first, first + len(rows)))):
+        raise ValueError("missing or out-of-order external load steps")
+    if any("ENGINEERING_RELEASE" in row or any(k.startswith(("CM_", "PRE_")) for k in row) for row in rows):
         raise ValueError("unexpected step metadata")
-    steps = tuple(_read_state(row, cuts, counts, geom) for row in rows)
-    mesh = dict(
-        nodes=_positive_count(header, "N_NODES"),
-        elements=_positive_count(header, "N_ELEMENTS"),
-        max_aspect_ratio=_get(header, "MAX_ASPECT_RATIO"),
-        sections={k[5:]: _get(header, k, 3) for k in header if k.startswith("AREA_")},
-        bolts={k: _get(header, k, 2) for k in header if k.startswith("BOLT_")},
-    )
+    mesh = dict(nodes=_positive_count(header, "N_NODES"), elements=_positive_count(header, "N_ELEMENTS"),
+                max_aspect_ratio=_get(header, "MAX_ASPECT_RATIO"),
+                sections={k: _get(header, k, 2) for k in header if k.startswith("SECTION_")},
+                bolts={k: _get(header, k, 3) for k in header if k.startswith("BOLT_")})
     if not 1 <= mesh["max_aspect_ratio"] < 12:
         raise ValueError("aspect ratio outside [1,12)")
-    if geom:
-        expected = {"CHORD": 1, "STAY": 2, "HAUNCH": 3, "COLLAR": 3, "LEG": 4, "FLANGE": 5}
-        regions = {q.region for q in geom.quads}
-        if mesh["elements"] != geom.element_count or set(mesh["sections"]) != regions:
-            raise ValueError("mapped element or section inventory mismatch")
-        for name, (areas, elements, sid) in mesh["sections"].items():
-            if sid != expected[name] or elements <= 0 or areas != sum(q.region == name for q in geom.quads):
-                raise ValueError(f"invalid mesh region {name}")
-        if sum(r[1] for r in mesh["sections"].values()) != mesh["elements"]:
-            raise ValueError("section element count mismatch")
-        if len(geom.bolts) != len(mesh["bolts"]) or any(a != 1 or b < 1 for a, b in mesh["bolts"].values()):
-            raise ValueError("incomplete bolt transfer")
-    return dict(**steps[0], steps=steps, component_counts=counts, mesh=mesh, engineering_release=False)
+    if (mesh["elements"] != m.element_count or mesh["nodes"] != len(m.nodes)
+            or mesh["sections"] != {f"SECTION_{i}": (m.section_counts[s], i)
+                                    for i, s in enumerate(m.sections, 1)}):
+        raise ValueError("shell mesh inventory mismatch")
+    if mesh["bolts"] != {f"BOLT_{i}": (2, len(m.face_indices(f"W_L{i}")), len(m.face_indices(f"W_R{i}")))
+                        for i in range(1, len(m.bolts) + 1)}:
+        raise ValueError("missing bolts or unpaired washers")
+    preload = None
+    if m.bolts:
+        rings = [sum(len(m.face_elements(f"W_{side}{i}")) for i in range(1, 5)) for side in "LR"]
+        surfaces = tuple(n + len(m.face_elements(f"FL_{side}")) for side, n in zip("LR", rings))
+        if (_get(header, "PAIR_COUNT", 2) != surfaces
+                or _get(header, "PRE_PIL_MPC", 3) != (4, 8, sum(rings))):
+            raise ValueError("missing flange contact, pilot or PRETS179 elements")
+        preload = _bolt_response(header, m, preload=True)
+    elif any(k.startswith(("PAIR_", "PRE_")) for k in header):
+        raise ValueError("unexpected bolt metadata")
+    steps = tuple(_read_state(row, cuts, counts, m) for row in rows)
+    if preload:
+        for state in steps:
+            response = state["bolt_response"]
+            # The change includes direct tension as well as possible prying.
+            response["axial_change_from_preload_n"] = tuple(
+                value-initial for value, initial in zip(response["axial_n"], preload["axial_n"], strict=True)
+            )
+    return dict(**steps[0], steps=steps, component_counts=counts, mesh=mesh, preload=preload,
+                fabrication_sha256=joint_spec.fabrication_sha256, engineering_release=False)
 
 
 def _equilibrium(step):
-    f = step["fsum_total_f_n"]
-    m = step["fsum_total_m_nmm"]
-    return ReactionEquilibriumCheck(
-        f,
-        m,
-        step["fsum_primary_f_n"],
-        step["fsum_primary_m_nmm"],
-        _maxabs(f),
-        _maxabs(m),
-        step["closure_pct"] < 1.0,
-    )
+    f, m = step["fsum_total_f_n"], step["fsum_total_m_nmm"]
+    return ReactionEquilibriumCheck(f, m, step["fsum_primary_f_n"], step["fsum_primary_m_nmm"],
+                                    _maxabs(f), _maxabs(m), step["closure_pct"] < 1.0)
 
 
-def _hotspot(row, side, spec, constraints, quadratic=True):
-    path = row["paths"][side]
-    return extrapolate_iiw_hotspot(
-        path["04T"]["sx_mpa"],
-        path["10T"]["sx_mpa"],
-        sigma_09t=path["09T"]["sx_mpa"] if quadratic else None,
-        sigma_14t=path["14T"]["sx_mpa"] if quadratic else None,
-        plate_thickness_mm=spec.plate_thickness_mm,
-        peak_xyz_mm=row["peak_xyz_mm"],
-        peak_seqv_mpa=row["peak_seqv_mpa"],
-        constraint_planes=constraints,
+def _hotspot(row, path, screen, quadratic):
+    values = row["paths"][path.name]
+    def stress(tag):
+        return values[tag]["normal_mpa"]
+    hot = extrapolate_iiw_hotspot(
+        stress("04T"), stress("10T"), sigma_09t=stress("09T") if quadratic else None,
+        sigma_14t=stress("14T") if quadratic else None, plate_thickness_mm=path.thickness_mm,
     )
+    return replace(hot, singularity_screening=screen, singularity_suspected=screen.singularity_suspected)
 
 
 def assess_cycle(
-    parsed, joint_spec, *, use_quadratic_if_available=True, reference_screening_only=True, custom_sn=None
+    parsed, joint_spec, *, use_quadratic_if_available=True, reference_screening_only=True, custom_sn=None,
+    fat_class_mpa=90., thickness_exponent=.30, cycles=1, case_name="working",
+    spectrum_assumption="One peak/tare excursion. Service counts have not been supplied.",
+    parent_material_stresses=None,
 ):
-    """Keep one stress component, side and extrapolation rule throughout a cycle."""
+    """Compare two states of the same surface trace. Goodman requires separate coupon data."""
     steps = parsed["steps"]
     if len(steps) != 2:
-        raise ValueError("two measured load steps required, no assumed stress ratio")
+        raise ValueError("two measured external load steps required")
     if steps[0]["boundary_readback"] == steps[1]["boundary_readback"]:
         raise ValueError("distinct peak and tare boundary fields required")
+    if parsed["fabrication_sha256"] != joint_spec.fabrication_sha256:
+        raise ValueError("mismatched fabricated joint")
+    if any(p.family != "steel" for p in joint_spec.detail_materials):
+        raise ValueError("steel reference curves cannot assess a dissimilar or aluminium joint")
+    if custom_sn is not None and parent_material_stresses is None:
+        raise ValueError("custom_sn only applies to separate unwelded parent material")
+    parent = None
+    if parent_material_stresses is not None:
+        parent = evaluate_goodman_safety(*parent_material_stresses, material_grade=joint_spec.material_grade,
+                                         custom_sn=custom_sn, reference_screening_only=True)
+    m = geometry_for(joint_spec)
     constraints = tuple(_joint_constraints(joint_spec))
-    by_side = {}
-    for side in ("L", "R"):
-        hot = [_hotspot(row, side, joint_spec, constraints, use_quadratic_if_available) for row in steps]
+    screens = [screen_singularity(row["peak_xyz_mm"], row["peak_seqv_mpa"], constraints, joint_spec.plate_thickness_mm)
+               for row in steps]
+    results = {}
+    for path in m.paths:
+        hot = [_hotspot(row, path, screen, use_quadratic_if_available)
+               for row, screen in zip(steps, screens, strict=True)]
         pair = [v.governing_sigma_hs_mpa for v in hot]
-        fatigue = evaluate_goodman_safety(
-            max(pair),
-            min(pair),
-            material_grade=joint_spec.material_grade,
-            reference_screening_only=reference_screening_only,
-            custom_sn=custom_sn,
+        fatigue = evaluate_weld_fatigue(
+            [WeldCycle(case_name, cycles, *pair)], thickness_mm=path.thickness_mm,
+            fat_class_mpa=fat_class_mpa, thickness_exponent=thickness_exponent,
+            spectrum_assumption=spectrum_assumption, reference_screening_only=reference_screening_only,
         )
-        by_side[side] = dict(peak=hot[0], tare=hot[1], goodman=fatigue)
-    side = max(by_side, key=lambda k: by_side[k]["goodman"].stress_range_mpa)
-    eq = _equilibrium(steps[0])
-    if not _equilibrium(steps[1]).equilibrium_ok:
-        eq = replace(eq, equilibrium_ok=False)
+        results[path.name] = dict(peak=hot[0], tare=hot[1], welded_fatigue=fatigue)
+    selected = max(results, key=lambda name: results[name]["welded_fatigue"].damage)
+    worst = max(steps, key=lambda r: r["closure_pct"])
     payload = dict(
-        schema=SCHEMA_VERSION,
-        design_id=joint_spec.design_id,
-        structural_graph_sha256=joint_spec.structural_graph_sha256,
-        joint_kind=joint_spec.joint_kind,
-        max_usum_mm=parsed["max_usum_mm"],
-        peak_seqv_mpa=parsed["peak_seqv_mpa"],
-        peak_xyz_mm=parsed["peak_xyz_mm"],
-        reaction_equilibrium=eq,
-        hotspot=by_side[side]["peak"],
-        goodman=by_side[side]["goodman"],
-        units=UNITS_MM_N_MPA_TONNE_S,
-        engineering_release=False,
+        schema=SCHEMA_VERSION, design_id=joint_spec.design_id,
+        structural_graph_sha256=joint_spec.structural_graph_sha256, joint_kind=joint_spec.joint_kind,
+        max_usum_mm=parsed["max_usum_mm"], peak_seqv_mpa=parsed["peak_seqv_mpa"],
+        peak_xyz_mm=parsed["peak_xyz_mm"], reaction_equilibrium=_equilibrium(worst),
+        hotspot=results[selected]["peak"], governing_path=selected,
+        welded_fatigue=results[selected]["welded_fatigue"], parent_material_reference=parent,
+        units=UNITS_MM_N_MPA_TONNE_S, engineering_release=False, reference_screening_only=True,
     )
     report = SubmodelAssessmentReport(**payload, report_sha256=canonical_sha256(payload))
-    return report, side, by_side
+    return report, selected, results
 
 
 def parse_results_summary_and_assess(
@@ -713,25 +695,14 @@ def parse_results_summary_and_assess(
     joint_spec: SubmodelJointSpec,
     *,
     min_load_results_summary_text: str | None = None,
-    use_quadratic_if_available: bool = True,
-    reference_screening_only: bool = True,
-    custom_sn: CustomSNMaterial | None = None,
+    **options,
 ) -> SubmodelAssessmentReport:
     parsed = parse_results_summary(results_summary_text, joint_spec)
     if min_load_results_summary_text is not None:
         tare = parse_results_summary(min_load_results_summary_text, joint_spec)
-        if (
-            len(parsed["steps"]) != 1
-            or len(tare["steps"]) != 1
-            or parsed["component_counts"] != tare["component_counts"]
-            or parsed["mesh"] != tare["mesh"]
-        ):
+        if (len(parsed["steps"]) != 1 or len(tare["steps"]) != 1
+                or parsed["component_counts"] != tare["component_counts"]
+                or parsed["mesh"] != tare["mesh"] or parsed["preload"] != tare["preload"]):
             raise ValueError("expected two matching single-step files")
         parsed["steps"] += tare["steps"]
-    return assess_cycle(
-        parsed,
-        joint_spec,
-        use_quadratic_if_available=use_quadratic_if_available,
-        reference_screening_only=reference_screening_only,
-        custom_sn=custom_sn,
-    )[0]
+    return assess_cycle(parsed, joint_spec, **options)[0]

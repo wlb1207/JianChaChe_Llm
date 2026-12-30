@@ -1,5 +1,6 @@
 {
-  "stage": "R2",
+  "stage": "R2-R3",
+  "run_id": "r2r3",
   "engineering_release": false,
   "command": [
     "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
@@ -15,37 +16,52 @@
     "OFFLINE smoke 0.0 mm3",
     "OFFLINE control 8000.000000000008 mm3",
     "OFFLINE compound 0.0 mm3",
-    "OFFLINE M1_L3_FISHBELLY_35_4M 2824 parts 3178 mates 10 views",
-    "OFFLINE C02_DEEP_TWIN_OBS_38M 2558 parts 2966 mates 10 views",
-    "PASS R2 offline, pending 0 active 0 engineering_release=false"
+    "M2 fish 216 spatial roots, 637 members, 864 contact states replayed",
+    "OFFLINE M1_L3_FISHBELLY_35_4M 3076 parts 3430 mates 10 views",
+    "M2 custom 216 spatial roots, 524 members, 864 contact states replayed",
+    "OFFLINE C02_DEEP_TWIN_OBS_38M 2563 parts 2977 mates 10 views",
+    "PASS R2-R3 offline, pending 0 active 0 engineering_release=false"
   ],
-  "stdout_sha256": "5fdcbd846d039a4d4fbef5a79ddf5460752225c133610855807e872a6ab8b4be",
+  "stdout_sha256": "4e8b11002c6eb6e9a81af005cc52a59ae3363a57478cec64ac3558a25862e004",
   "stderr_bytes": 0,
-  "started_utc": "2026-12-29T07:03:28.281694+00:00",
-  "ended_utc": "2026-12-29T07:06:08.767136+00:00",
+  "started_utc": "2026-12-29T19:40:03.784+00:00",
+  "ended_utc": "2026-12-29T19:48:46.521+00:00",
   "working_directory": ".",
   "branch": "feature-intelligent-design-v3",
-  "base_head": "ced5eb6175cf5cb8edbe8918eba0a48ef7f95928",
+  "base_head": "b78736008d244090f4b36efda67236736cdb8970",
   "evidence": "docs/l4_wave2/r2_flagships/r2_flagships_evidence.json",
-  "evidence_sha256": "b2945059359d0e8fd314872184c901aa17943e261e4a00caab6b157728c7db75",
-  "validated_artifacts": 48,
-  "validated_sources": 30,
-  "validated_local_links": 141,
+  "evidence_sha256": "1931e170c69f17915c7af3039ad7a03702018711e5277ae4d459c7f4547c6262",
+  "validated_artifacts": 78,
+  "validated_sources": 80,
+  "validated_local_links": 159,
+  "rhs_profiles": 1416,
+  "steel": 1372,
+  "section_readback_inputs": 8,
   "cases": {
     "custom": {
       "id": "C02_DEEP_TWIN_OBS_38M",
       "assembly_files": 23,
-      "leaf_rows": 2587,
+      "leaf_rows": 2598,
       "photos": 10,
       "all_hashes_match": true,
+      "outputs_sha256": {
+        "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\r2r3\\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\\C02_DEEP_TWIN_OBS_38M.SLDASM": "6c5b8464eebb2aee8b0c62ee17a14d84b3750f085d0e7eeff65d3992a1e6d786",
+        "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\r2r3\\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\\C02_DEEP_TWIN_OBS_38M_BridgeScene.SLDASM": "36841372d27abfe8d89ee1258384a48ef6a6f49b0a8e33c6bad62f39e63abfe4",
+        "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\C02_DEEP_TWIN_OBS_38M_f1c6b7910fbb\\C02_DEEP_TWIN_OBS_38M.STEP": "728663d383b864c0913fd23c62d6e23103ab14cf72016b5200c45cda1c85515e"
+      },
       "engineering_release": false
     },
     "fish": {
       "id": "M1_L3_FISHBELLY_35_4M",
       "assembly_files": 22,
-      "leaf_rows": 2839,
+      "leaf_rows": 3091,
       "photos": 10,
       "all_hashes_match": true,
+      "outputs_sha256": {
+        "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\r2r3\\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\\M1_L3_FISHBELLY_35_4M.SLDASM": "5aca29c4769553538ec879f9ad0cf09d596611858ca9024069d40567e2b8c3df",
+        "E:\\SolidWorks_CAD_Workspace\\models\\r2_flagships\\r2r3\\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\\M1_L3_FISHBELLY_35_4M_BridgeScene.SLDASM": "d883dde0a2dc5027bbc0421c7ea4a65568ea26232122c77af803d68d40c26f61",
+        "E:\\SolidWorks_CAD_Workspace\\exports\\r2_flagships\\r2r3\\M1_L3_FISHBELLY_35_4M_a89c8caf61a2\\M1_L3_FISHBELLY_35_4M.STEP": "219f00b51648a6a6d94c927b221be4df35619e949db084218b54069d025ef369"
+      },
       "engineering_release": false
     }
   },
@@ -53,14 +69,14 @@
     "engineering_release": false,
     "failed": 0,
     "files": {
-      "test_m1_physics": 35,
-      "test_m4_cad_sw": 44,
-      "test_r1_ssot_geom_fea": 40,
-      "test_r2_flagships": 30
+      "test_m1_physics": 52,
+      "test_m4_cad_sw": 46,
+      "test_r1_ssot_geom_fea": 49,
+      "test_r2_flagships": 48
     },
-    "passed": 149,
+    "passed": 195,
     "skipped": 0,
-    "xml_sha256": "8d3e16050d31667a280cf9bd05ce511caf5f8d45f35aacfb5248977376f87354"
+    "xml_sha256": "558d45f1db2201e48c2de1db23a33156ea468695e3b5a0f9c3d089b662cd1a43"
   },
   "storage_checks": {
     "archive_checks": {
@@ -70,7 +86,7 @@
       "returncode": 0,
       "sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
       "skipped": 0,
-      "stderr_sha256": "4b1cca1b276c9ca73637b4939ad593184295907e479a3ddf0eca8f14323a95a9",
+      "stderr_sha256": "b3b074fc7af12988c216082cb13e1f3152c9126b911b84671d0af2c7521fde43",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "suite": "Tests/PairedV3Checks/archive_checks.py",
       "total": 26
@@ -78,8 +94,24 @@
     "authoritative_recheck": {
       "LlmWpfPrototype/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
     },
+    "baseline_inventory": {
+      "commit": "b787360",
+      "engineering_release": false,
+      "failed_tests": [
+        "test_direct_solver_inventory"
+      ],
+      "flagged_sha256": {
+        "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
+        "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+      },
+      "matches_baseline_suite_and_findings": true,
+      "path": "docs/l4_wave2/r2_flagships/storage_checks.json",
+      "record_sha256": "e169a96daacbae73468a25ba597ceec84797f398b52544134549f0f15eaeaadb"
+    },
     "engineering_release": false,
     "interpreter": "E:\\ANSYS_APDL_Workspace\\.venv\\Scripts\\python.exe",
+    "run_id": "r2r3",
+    "scope": "Rechecked on the main checkout. Offline storage suites are separate from vehicle pytest.",
     "storage_entry_checks": {
       "failed_tests": [
         "test_direct_solver_inventory"
@@ -92,11 +124,12 @@
       "returncode": 1,
       "sha256": "033fde316d9057c0d655d7f800c89de14d85c00ba6bb69ba5a0d88de6d336eb4",
       "skipped": 0,
-      "stderr_sha256": "f80fbb70cae259f938557590ae40e3acd4821cade7026b5adaf1e1158832755d",
+      "stderr_sha256": "c6db2e7b22073354bfee2cce2d73f65bb4d56c333ec294b9ffda37f56f7e0adb",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "suite": "Tests/PairedV3Checks/storage_entry_checks.py",
       "total": 10
-    }
+    },
+    "time_utc": "2026-12-29T19:17:30.426222+00:00"
   },
   "wlb_before": {
     "wlb": true,
@@ -112,12 +145,12 @@
       ".r001"
     ],
     "pending": 0,
-    "completed": 878,
+    "completed": 942,
     "reserve": {
-      ".rst": 1982,
+      ".rst": 1931,
       ".mode": 1233,
       ".full": 1217,
-      ".esav": 107,
+      ".esav": 94,
       ".emat": 123,
       ".r001": 160
     }
@@ -136,25 +169,38 @@
       ".r001"
     ],
     "pending": 0,
-    "completed": 878,
+    "completed": 942,
     "reserve": {
-      ".rst": 1982,
+      ".rst": 1931,
       ".mode": 1233,
       ".full": 1217,
-      ".esav": 107,
+      ".esav": 94,
       ".emat": 123,
       ".r001": 160
     }
   },
-  "processes": [
-    {
-      "pid": 20820,
-      "ppid": 37836,
-      "name": "SLDWORKS.exe",
-      "threads": 0,
-      "signaled": true,
-      "exit_code": 259,
-      "active": false
-    }
-  ]
+  "processes": {
+    "before": [
+      {
+        "pid": 20820,
+        "ppid": 37836,
+        "name": "SLDWORKS.exe",
+        "threads": 0,
+        "signaled": true,
+        "exit_code": 259,
+        "active": false
+      }
+    ],
+    "after": [
+      {
+        "pid": 20820,
+        "ppid": 37836,
+        "name": "SLDWORKS.exe",
+        "threads": 0,
+        "signaled": true,
+        "exit_code": 259,
+        "active": false
+      }
+    ]
+  }
 }

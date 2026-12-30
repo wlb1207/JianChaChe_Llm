@@ -631,13 +631,16 @@ def tower(shop,side,vh):
                 row = tube("landing rail",0,y+off,sign*WAIST_Z,w-60,30)
                 trim_prism(row,[((x,y+off,sign*WAIST_Z),-s*np.array(side["waist_miter"])),
                                  ((X(w-60),y+off,sign*WAIST_Z),(s,0,0))])
-            tube("landing rail",20,y+1200,sign*555,w-80)
+            # Terminate at the inboard door-post face, 59 mm beyond the M20
+            # shank tip. A welded PL8 return bridges the 35 mm lateral offset.
+            plate("landing rail seat",92,y+1170,535 if sign>0 else -610,8,60,75)
+            tube("landing rail",100,y+1200,sign*555,w-160)
             # A 4 mm end return covers the complete ramp skirt thickness.
             plate("landing toe return",0,y,520 if sign>0 else -610,4,150,90)
-            plate("landing toe",4,y,LANDING_TOE_Z if sign>0 else -610,w-46,150,4)
+            plate("landing toe",4,y,LANDING_TOE_Z if sign>0 else -610,w-8,150,4)
         for off in (400,800,1200):
             cross("landing return",w-40,y+off,-610,610)
-        plate("landing toe",w-42,y,-610,4,150,1220)
+        plate("landing toe",w-4,y,-610,4,150,1220)
     for level,k in ([(H,"P16")] if seated else [(y,"landing"),(H,"P16")]):
         front = 60 if seated else 20
         rear = w-40 if seated else w-20
@@ -661,7 +664,13 @@ def tower(shop,side,vh):
                 ret = cross(k+" return",u,level+off,-570,570)
                 if seated:
                     frame(ret,(u,level+off,-590),(u,level+off,590))
-            plate(k+" toe",u-2,level,-570,4,150,1140)
+            if seated and u==rear:
+                # The rear post feet stay fully supported on the original deck.
+                plate(k+" toe",w-4,level,-610,4,150,1220)
+                for z in (-610,606):
+                    plate(k+" toe",w-20,level,z,16,150,4)
+            else:
+                plate(k+" toe",u-2,level,-570,4,150,1140)
     if side.get("boarding_flap"):
         _boarding_flap(shop,side,H)
     # Uprights rise through the clear deck aperture. Positive rear stand-off.

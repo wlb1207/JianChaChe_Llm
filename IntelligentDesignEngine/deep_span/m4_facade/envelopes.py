@@ -33,7 +33,7 @@ def output_folder(value: str | Path) -> Path:
         raise ValueError("directory links are not valid workspaces")
     if ("初始模型" in actual.parts or ".git" in actual.parts or
             any(actual.is_relative_to(p.resolve()) for p in
-                (WAVE1, ROOT / "docs/l4_wave2/cad_sw", ROOT / "docs/l4_wave2/submodel",
+                (WAVE1, ROOT / "docs/l4_wave2/r2_flagships", ROOT / "docs/l4_wave2/cad_sw", ROOT / "docs/l4_wave2/submodel",
                  ROOT / "IntelligentDesignEngine/deep_span"))):
         raise ValueError("protected directory")
     return actual
@@ -113,7 +113,9 @@ def build_contract(req: UniversalDesignRequest) -> dict:
         if env.get("requires_human_confirmation") or "pdf_source" in env:
             from ..l4_dxf.envelope_adapter import _canonical_sha256
             source = env.get("pdf_source")
-            geometry = {k: env[k] for k in ("polyline", "obstacles", "rail_seats_mm")}
+            geometry = {k: env[k] for k in ("polyline", "obstacles", "interior_voids_mm",
+                                            "rail_seats_mm", "soffit_clearance_mm")
+                        if k in env}
             if (env.get("requires_human_confirmation") or not isinstance(source, Mapping)
                     or source.get("human_confirmed") is not True
                     or source.get("parse_mode") not in (dxf.VECTOR_EXTRACTED, dxf.PARTIAL_VECTOR_NEEDS_REVIEW)
@@ -121,11 +123,32 @@ def build_contract(req: UniversalDesignRequest) -> dict:
                 raise ValueError("PDF geometry requires human confirmation")
         if (env["span_m"], env["rails"], env["interface_lock"]) != (req.span_m, req.rail_count, True):
             raise ValueError("requested span, rail count or lock conflicts with the sealed envelope")
-        if req.soffit_clearance_mm is not None and "soffit_clearance_mm" in env:
-            if abs(float(env["soffit_clearance_mm"]) - req.soffit_clearance_mm) > 1e-6:
+        if "soffit_clearance_mm" in env:
+            height = env["soffit_clearance_mm"]
+            if not _is_finite_number(height) or height < env["access"][1]:
+                raise ValueError("invalid soffit_clearance_mm for the standing envelope")
+            if req.soffit_clearance_mm is not None and abs(height - req.soffit_clearance_mm) > 1e-6:
                 raise ValueError("requested soffit_clearance_mm conflicts with the sealed envelope")
+        elif req.soffit_clearance_mm is not None:
+            from ..l4_dxf.envelope_adapter import _canonical_sha256
+            env["soffit_clearance_mm"] = req.soffit_clearance_mm
+            if "pdf_source" in env:
+                env["pdf_source"] = dict(env["pdf_source"], reviewed_geometry_sha256=_canonical_sha256({
+                    **geometry, "soffit_clearance_mm": req.soffit_clearance_mm}))
+            env.pop("envelope_sha256")
+            env["envelope_sha256"] = _canonical_sha256(env)
         # Re-validate polygons and marker clearance. A caller cannot bypass geometry by recomputing a hash.
         source = _parse_polygons(env["polyline"], env["obstacles"])
+        if "interior_voids_mm" in env:
+            from ..l4_dxf.dxf_parser import _cavity, is_polygon_self_intersecting, polygon_signed_area
+            voids = env["interior_voids_mm"]
+            if not isinstance(voids, (tuple, list)) or len(voids) > 256:
+                raise ValueError("invalid number of section voids")
+            for ring in voids:
+                points = _polygon(ring)
+                if (not polygon_signed_area(points) or is_polygon_self_intersecting(points)
+                        or not _cavity(points, source.bridge_section.vertices)):
+                    raise ValueError("invalid interior section void")
         rebuilt = dxf.build_dxf_envelope(replace(source, rail_markers_x_mm=tuple(env["rail_seats_mm"])),
                                          name=env["name"], span_m=req.span_m, rails=req.rail_count)
         for key in ("polyline", "obstacles", "access", "rail_seats_mm", "vehicle_placement_region"):
@@ -135,7 +158,7 @@ def build_contract(req: UniversalDesignRequest) -> dict:
     if req.dxf_path is not None:
         src = Path(req.dxf_path)
         if src.suffix.lower() != ".dxf" or src.stat().st_size > 32 * 1024 * 1024:
-            raise ValueError("expected an ASCII DXF of at most 32 MiB")
+            raise ValueError("expected a DXF of at most 32 MiB")
         parsed = dxf.parse_dxf_file(src, strict=True, unit_override=req.unit_override)
         if req.obstacles:
             extra = _parse_polygons(parsed.bridge_section.vertices, req.obstacles)

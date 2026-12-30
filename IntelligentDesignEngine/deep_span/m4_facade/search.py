@@ -9,6 +9,7 @@ from pathlib import PureWindowsPath
 from .contracts import (_to_plain, canonical_sha256, check_support_reactions, neutral_copy,
                         require_research_only)
 from .rewrites import grammar_actions, recipe_key, rewrites, seeds
+from .obstacles import check_obstacles
 
 
 def dual_paths(candidate=None):
@@ -95,7 +96,8 @@ class IterativeDesignSearchEngine:
     evidence record. Injected runs cannot be used for CAD or delivery.
     """
 
-    def __init__(self, facade=None, *, search_budget=12, evaluator=None, skill_graph=None):
+    def __init__(self, facade=None, *, search_budget=12, evaluator=None, skill_graph=None,
+                 llm_proposer=None):
         if type(search_budget) is not int or search_budget not in (6, 12, 24):
             raise ValueError("search_budget must be 6, 12 or 24")
         if facade is None:
@@ -105,18 +107,22 @@ class IterativeDesignSearchEngine:
         self.search_budget = search_budget
         self.evaluator = evaluator
         self.skill_graph = skill_graph
+        self.llm_proposer = llm_proposer if llm_proposer is not None else getattr(facade, "llm_proposer", None)
+        if self.llm_proposer is not None and not callable(self.llm_proposer):
+            raise ValueError("llm_proposer must be an injected transport")
 
     def search(self, request=None, **fields):
         from .universal import design, request_model
         raw = self.facade._request(request, fields)
         req = request_model(raw)
-        if isinstance(raw, dict) and "search_budget" in raw or req.search_budget != 12:
-            return design(self.facade, req, engine=self)
-        return design(self.facade, replace(req, search_budget=self.search_budget), engine=self)
+        if not (isinstance(raw, dict) and "search_budget" in raw) and req.search_budget == 12:
+            req = replace(req, search_budget=self.search_budget)
+        return design(self.facade, req, engine=self, llm_parser=getattr(self.facade, "llm_parser", None))
 
     def steer_design(self, steering_text, **kwargs):
         from .universal import steer
         kwargs.setdefault("search_budget", self.search_budget)
+        kwargs.setdefault("llm_parser", getattr(self.facade, "llm_parser", None))
         return steer(steering_text, facade=self.facade, engine=self, **kwargs)
 
     def run(self, req, body, choose, *, steering_baseline=None):
@@ -124,8 +130,12 @@ class IterativeDesignSearchEngine:
         from .screening import OnlineEvaluator
 
         env, pool = body["envelope"], body["candidates"]
+        choice = choose(steering_baseline or _baseline(pool), pool)
+        if choice["steering_contract"]["decision_status"] != "READY":
+            return choice
         actions = list(body.get("screening_history", ()))
-        evaluate = self.evaluator if self.evaluator is not None else OnlineEvaluator(pool, actions)
+        evaluate = self.evaluator if self.evaluator is not None else OnlineEvaluator(
+            pool, actions, persistent_store_path=req.persistent_store_path, blind_isolation=req.blind_isolation)
         if self.evaluator is not None:
             body["analysis_mode"] = "injected_offline"
         graph = self.skill_graph if self.skill_graph is not None else background_graph(
@@ -140,7 +150,6 @@ class IterativeDesignSearchEngine:
         physical = {c["physics_sha256"] for c in pool}
         events = list(body.get("evolution_events", ()))
         cursor = len(getattr(evaluate, "events", ()))
-        choice = choose(steering_baseline or _baseline(pool), pool)
         initial = len(pool)
 
         reserved = set()
@@ -153,6 +162,15 @@ class IterativeDesignSearchEngine:
             step["skill_query"] = dict(recommendations=[r.skill_id for r in recs],
                                        circuit_breaker=True, available_cards=len(graph.cards),
                                        suppressed_boundaries=len(graph.breaker.list_boundaries()))
+            if self.llm_proposer is not None and len(steps) + len(queue) < req.search_budget:
+                from .proposals import propose
+                recipe, attempts = propose(self.llm_proposer, req, parent, choice, diagnosis, seen)
+                step["proposal_attempts"] = attempts
+                if recipe is not None:
+                    seen.add(recipe_key(recipe))
+                    step["next_operator"] = "llm_topology_rewrite"
+                    queue.append((generation, recipe, step["next_operator"], parent, diagnosis, None))
+                    return
             for recipe, label, rec in rewrites(req, parent, choice, diagnosis, recs):
                 key = recipe_key(recipe)
                 if rec is not None and rec.skill_id in reserved:
@@ -214,7 +232,7 @@ class IterativeDesignSearchEngine:
                 if "predicted_metrics" in row:
                     step["predicted_metrics"] = row["predicted_metrics"]
             else:
-                row = _measured(row, req)
+                row = _measured(check_obstacles(row, choice["steering_contract"]), req)
                 pool.append(row)
                 choice = choose(steering_baseline or _baseline(pool), pool)
             rejected = choice["steering_diff_card"]["rejected_candidate_reasons"]

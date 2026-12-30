@@ -5,6 +5,13 @@ from scipy.spatial import cKDTree
 from ..unified.loads_gb3811 import G,FAMILY,projection
 from ..ansys_compiler import require
 from .graph_dsl import h
+from .wind import exposure
+
+# GB/T 3811-2008 4.2.1.1.6.3 b), Eq. (9). Design assumptions for a
+# general rail joint, pending a survey and a measured travel speed.
+TRAVEL_M_S = .20
+JOINT_STEP_MM = 1.
+PHI4 = 1.1 + .058 * TRAVEL_M_S * np.sqrt(JOINT_STEP_MM)
 
 
 def load_book(spec,g,l,items):
@@ -13,7 +20,9 @@ def load_book(spec,g,l,items):
     seats=np.asarray(g['supports'])-1
     b=spec.bridge
     kg=g['kg']
-    area,cp=projection(items)
+    if 'wind_screens' not in g:
+        g['wind_screens']=exposure(g,l,items)
+        g['silhouette']=projection(items)  # independent single-shadow comparison
     ledger=g['ledger']
     cg=np.average([p['pos'] for p in ledger],axis=0,weights=[p['kg'] for p in ledger])
     ids=np.array([i-1 for p in ledger for i,w in p['distribution']])
@@ -28,7 +37,10 @@ def load_book(spec,g,l,items):
     loads,info={},{}
     def state(tag,wind,slope,kind,kn,brake=0,async_sign=0,baseline=None,proof=False):
         angle=np.arctan(slope*b.slope/100)
-        acc=G*np.array([np.sin(angle),-np.cos(angle),brake])
+        impact=1. if kind=='LC5' else PHI4
+        # Scale gravity in the inclined frame, including the matched tare.
+        # Braking, drive mismatch and wind are independent horizontal loads.
+        acc=G*np.array([impact*np.sin(angle),-impact*np.cos(angle),brake])
         F=np.einsum('i,ijk->jk',acc,D)
         def apply(p,f):
             j=tree.query(p)[1]
@@ -58,12 +70,22 @@ def load_book(spec,g,l,items):
             f=w*acc/G
             apply(p,f)
             forces.append((p,f))
-        hx=wind*1.3*area*(b.park_pa if kind=='LC5' else b.work_pa)
+        screen=g['wind_screens'][str(wind or 1)]
+        area,cp,zcp=screen['area_m2'],screen['cp_y'],screen['cp_z']
+        pressure=wind*(b.park_pa if kind=='LC5' else b.work_pa)
+        q=pressure*screen['drag']
+        hx=q*area
         if hx:
-            side=l['sides']['left' if wind>0 else 'right']
-            for z in (-650,650):
-                apply([side['base_x']+side['sign']*1460,cp,z],np.array([hx/2,0,0]))
-            forces.append(([0,cp,0],np.array([hx,0,0])))
+            for row in screen['nodes']:
+                i=row['node']-1
+                F[i,0]+=q*row['area_m2']
+                F[i,4]+=q*row['my']
+                F[i,5]+=q*row['mz']
+            # Keep restoring and destabilizing wind on opposite sides of
+            # the wheel datum separate when forming the overturning ratio.
+            for plane in screen['planes']:
+                forces.append(([plane['x_mm'],plane['cp_y'],plane['cp_z']],
+                               np.array([q*plane['area_m2'],0,0])))
         if async_sign:
             for i,sign in ((0,1),(-1,-1)):
                 apply([l['rails'][i],-206,0],np.array([0,0,sign*async_sign*.025*kg*G]))
@@ -83,6 +105,8 @@ def load_book(spec,g,l,items):
         ratios=[x/y for x,y in moments if y>1e-6]
         loads[tag]=F
         info[tag]=dict(kind=kind,live_kn=kn,slope_rad=angle,wind_n=hx,area_m2=area,cp_y=cp,
+                       cp_z=zcp,wind_pa=pressure,drag=screen['drag'],impact=impact,
+                       wind_nodes=screen['node_count'] if hx else 0,
                        brake_g=brake,drive_g=.025*async_sign,baseline=baseline,proof=proof,
                        boundary='braking' if brake or kind=='LC5' else 'walking',
                        moments_nmm=moments,k_ot=min(ratios) if ratios else None)

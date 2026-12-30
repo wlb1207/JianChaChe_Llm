@@ -14,39 +14,50 @@ from .universal import checked_manifest, reconstruct
 from .projection import draw_views, members_from_ir
 
 
-def _bundle(facade, design):
+def _bundle(facade, design, *, run_uq=True):
+    from .corners import load_corners
     spec, data = reconstruct(facade, design)
     ir = checked_manifest(facade, design, spec, data)
     c = design["selected"]
+    x0, y0 = c["survey_origin_mm"]
+    voids = [[(x-x0, y-y0) for x, y in ring] for ring in design["envelope"].get("interior_voids_mm", ())]
     m, b = c["metrics"], spec.bridge
     rail = spec.rails.positions
+    walkway = next(-p[1] for p in data[0]["paths"] if not p[4])
+    uq = load_corners(spec, data, walkway, enabled=run_uq)
     phy = dict(m, physics_sha256=data[-1], passed_cases=m["states"], total_cases=m["states"],
                buckling_method=c["buckling"]["method"], min_buckling_lambda_cr=m["buckling_lambda"],
                max_live_deflection_ratio=m["deflection_ratio"], allowable_stress_mpa=250.0,
                max_wheel_load_kn=m["wheel_load_kn"], wheel_load_limit_kn=b.wheel_kn,
                broadband_limit=6.0, broadband_band_hz=[1.35, 3.30], buckling_lambda_min=2.2,
+               reaction_limits=c["reaction_gate"]["limits"], walkway_to_soffit_mm=walkway,
                zero_clash_verified=c["hard_gates"]["zero_clash"], engineering_release=False)
-    # DFM partitions the truss analysis graph. In the R1 shop model a
-    # centre-line ends at a joint while the cut tube ends at the flange face.
+    # DFM partitions the CAD transport cuts (`transport_cuts_mm`) when compiled
+    # with Track A splice boundaries; fall back to truss node X limits otherwise.
     graph = data[3]
-    xs = [float(graph["nodes"][int(beam[end])-1][0]) for beam in graph["beams"]
-          if "truss" in beam.get("zone", "") for end in ("i", "j")]
-    if not xs:
-        raise ValueError("Missing physical truss datums")
+    cuts = graph.get("transport_cuts_mm")
+    if cuts and len(cuts) >= 2:
+        dfm_truss_x = [float(cuts[0]), float(cuts[-1])]
+    else:
+        xs = [float(graph["nodes"][int(beam[end])-1][0]) for beam in graph["beams"]
+              if "truss" in beam.get("zone", "") for end in ("i", "j")]
+        if not xs:
+            raise ValueError("Missing physical truss datums")
+        dfm_truss_x = [min(xs), max(xs)]
     bundle = build_delivery_bundle_from_upstream(
         facade_response=design, cad_manifest=ir.to_dict(), members=members_from_ir(ir),
         dfm_audit=c["dfm_audit"], physics_summary=phy,
-        uq_summary=dict(status="NOT_RUN", sample_count=0, survival_count=0, engineering_release=False),
+        uq_summary=uq,
         bridge_name=design["envelope"]["name"], design_id=c["design_id"],
         section_kind=design["envelope"]["section_kind"], span_mm=b.span, rail_positions_mm=rail,
-        rail_gauge_mm=rail[-1] - rail[0], clear_headroom_mm=spec.access.body[1],
+        rail_gauge_mm=rail[-1] - rail[0], clear_headroom_mm=walkway,
         bridge_bottom_width_mm=b.bottom, bridge_height_mm=b.height,
         bridge_envelope_xy_mm=data[0]["contours"][0], obstacles_xy_mm=b.obstacles,
         node_coords_mm={i: node.tolist() for i, node in enumerate(data[3]["nodes"], 1)},
         operating_load_kn=spec.operating_load_kn, rated_capacity_kn=spec.rated_capacity_kn,
         wind_work_pa=b.work_pa, wind_park_pa=b.park_pa, slope_pct=b.slope, interface_lock=True,
-        odd_summary=dict(source="L4-ENVELOPE-1", survey_origin_mm=c["survey_origin_mm"],
-                         rail_count=len(rail), dfm_truss_x_mm=[min(xs), max(xs)], engineering_release=False),
+        odd_summary=dict(source="L4-ENVELOPE-1", survey_origin_mm=c["survey_origin_mm"], interior_voids_mm=voids,
+                         rail_count=len(rail), dfm_truss_x_mm=dfm_truss_x, engineering_release=False),
         **{k: design[k] for k in PROVENANCE_KEYS})
     if len(bundle.members) != len(ir.instances):
         raise ValueError("incomplete CAD to BOM transfer")
@@ -62,11 +73,11 @@ def verify(manifest_path, *, expected_provenance=None):
     return replace(receipt, manifest_path=path.name, result_sha256="").to_dict()
 
 
-def export(facade, design, output_dir):
+def export(facade, design, output_dir, *, run_uq=True):
     target = output_folder(output_dir)
     if target.exists() and any(target.iterdir()):
         raise FileExistsError("use a fresh output directory for every archive")
-    bundle, ir = _bundle(facade, design)
+    bundle, ir = _bundle(facade, design, run_uq=run_uq)
     from .calculation import calculation_book
     target.mkdir(parents=True, exist_ok=True)
     bom = generate_bom_and_cost(bundle, target)
@@ -85,7 +96,9 @@ def export(facade, design, output_dir):
     if not checked["verified"]:
         raise ValueError("delivery self-verification failed: " + str(checked["errors"]))
     files.update(manifest_json=path, receipt_json=target / "receipt.json")
+    from .contracts import _to_plain
     result = dict(schema="M4-DELIVERY-1", design_id=bundle.design_id, provenance=design["provenance"],
+                  uq_summary=_to_plain(bundle.uq_100_summary),
                   manifest_sha256=manifest.manifest_sha256, replay=checked, bom_lines=bom.total_line_count,
                   paths={k: p.name for k, p in files.items()}, engineering_release=False)
     write_new(files["receipt_json"], result)

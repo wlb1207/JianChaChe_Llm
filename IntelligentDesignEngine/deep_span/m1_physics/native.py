@@ -13,6 +13,14 @@ def anchors(g):
     return list(range(n,n+len(g['supports']))) if g['spring'] else g['supports']
 
 
+def seat_midpoints(g):
+    """Optional, massless FE subdivision. The support compliance is unchanged."""
+    count=g.get("seat_segments",1)
+    require(count in (1,2) and (count==1 or g["spring"]>0),"invalid seat subdivision")
+    a=anchors(g)
+    return {j:j+len(a) for j in a} if count==2 else {}
+
+
 def states(g):
     d=g['settlement']
     return [(delta,key) for delta in ([0,d,-d] if d else [0]) for key in g['cases']]
@@ -110,14 +118,22 @@ def deck(g,spec):
         if mass>0:
             rows.extend([f'R,{i},{mass/1000:.14E}',f'REAL,{i}',f'E,{i}'])
     rows.extend(f'CERIG,{a},{b},ALL' for b,a in g['rigid'])
+    from .splices import apdl
+    rows.extend(apdl(g))
+    middle=seat_midpoints(g)
     if g['spring']:
+        # Two equal serial COMBIN14s of 2k have an exact Schur complement k.
+        # No spurious mass or restraint, and no warnings are suppressed.
+        stiffness=g['spring']*g.get("seat_segments",1)
         rows.extend(['ET,3,COMBIN14','KEYOPT,3,2,2','TYPE,3',
-                     f"R,9000,{g['spring']}",'REAL,9000'])
+                     f"R,9000,{stiffness}",'REAL,9000'])
         pairs=list(zip(g['supports'],anchors(g)))
         anchor_coords={j:g['nodes'][i-1] for i,j in pairs}
-        extra={}
+        extra={j:(v,) for j,v in middle.items()}
         for _,j in pairs:
             node(j,anchor_coords[j])
+            if j in middle:
+                node(middle[j],anchor_coords[j])
     else:
         extra={}
     for support_index,(i,j) in enumerate(zip(g['supports'],anchors(g))):
@@ -136,7 +152,7 @@ def deck(g,spec):
                      (g['supports'][:1] if state=='walking' else g['supports']))
         if g['spring'] or (g.get('geometry_revision')=='R1' and g['settlement']):
             lines.extend(f'D,{i},UY,{d*(-1)**(j//2)}' for j,i in enumerate(anchors(g)))
-        lines.extend(f"F,{i+1},{('FX','FY','FZ','MX','MY','MZ')[j]},{F[i,j]:.14E}"
+        lines.extend(f"F,{i+1},{('FX','FY','FZ','MX','MY','MZ')[j]},{F[i,j]:.17E}"
                      for i,j in zip(*np.where(abs(F)>1.e-9)))
         return lines+['/GOPR','SOLVE']
     rows+=ac._static('OFF')

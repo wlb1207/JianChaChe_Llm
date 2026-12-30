@@ -11,7 +11,8 @@ strictly vendor-neutral, and permanently ``engineering_release=False``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 import math
 import re
 from typing import Any
@@ -28,6 +29,7 @@ from .schema import (
     STATUS_NEEDS_USER_DECISION,
     STATUS_PENDING_AUTH,
     STATUS_READY,
+    STATUS_UNRECOGNIZED_CLAUSES,
     WEB_TOPOLOGY_ZONES,
     CatalogBlacklistEntry,
     DynamicConstraintOverride,
@@ -54,7 +56,17 @@ from .schema import (
 # ---------------------------------------------------------------------------
 
 _CLAUSE_SPLIT_RE = re.compile(
-    r"(?:[。；;，\n]|,(?!\d)|(?<=[\u4e00-\u9fff0-9])(?:并且|同时|而且))+"
+    r"(?:[。；;，\n]|,(?!\d)|\.(?=\s+[A-Za-z])|(?:并且|同时|而且|且|还需|另外要求)|"
+    r"(?:以及|并(?!联|排|列)|和|、|\band\b)\s*(?=(?:须|需|要|应当|应按|遵循|执行|满足|保证|"
+    r"采用|改用|换用|验证|校核|符合|适当|提高|降低|防腐|噪声|耐久|抗震|焊接|ensure\b|comply\b|verify\b))|"
+    # An additional measured requirement may have no entry in our vocabulary.
+    # Keep lists of locked zones and coordinated nouns in their original clause.
+    r"(?<!左端塔)(?<!右端塔)(?:以及|并(?!联|排|列)|和|、|\band\b)\s*(?=[^，,；;。\n\d]{1,32}"
+    r"(?:不超过|不低于|不少于|至少|限值|上限|下限|[<>≤≥]|\d+(?:\.\d+)?\s*(?:[a-z%°μ]|毫米|厘米|米|吨|分贝)))|"
+    r"(?:且|并|以及|和|、|\band\b)\s*(?=(?:要求|保证|控制|最低|最高|最大|最小|限制)*"
+    r"(?:疲劳|寿命|挠度|固有|自振|一阶|频率|材料|牌号|轮压|减重|轻量化|安全优先|"
+    r"fatigue|deflection|(?:first\s+)?natural frequency|minimum|maximum|grade|"
+    r"(?:采用|换用|改用)?\s*(?:Q|SUS|AL)\d{3,4})))+", re.I
 )
 
 _LOCK_VERBS_RE = re.compile(
@@ -170,15 +182,25 @@ _OBSTACLE_TYPES: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 
 _OBSTACLE_LOCATIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    ("right_tower_under", "right", ("右端塔下面", "右端塔下方", "右塔下面", "右塔下方", "右侧端塔下", "under right tower", "right_tower_under")),
-    ("left_tower_under", "left", ("左端塔下面", "左端塔下方", "左塔下面", "左塔下方", "左侧端塔下", "under left tower", "left_tower_under")),
-    ("midspan_under", "under", ("跨中下方", "跨中下面", "主桁下方", "梁底下方", "under midspan", "midspan_under")),
+    ("both_towers_under", "both", ("两端塔下", "左右端塔下", "左端塔与右端塔下", "左端塔和右端塔下",
+                                   "左端塔、右端塔下", "右端塔与左端塔下", "右端塔和左端塔下", "右端塔、左端塔下",
+                                   "under both towers", "both_towers_under")),
+    ("right_tower_under", "right", ("右端塔下", "右塔下", "右侧端塔下", "under right tower", "under the right tower", "right_tower_under")),
+    ("left_tower_under", "left", ("左端塔下", "左塔下", "左侧端塔下", "under left tower", "under the left tower", "left_tower_under")),
+    ("midspan_under", "under", ("跨中下", "主跨下", "主桁下", "梁底下", "under midspan", "under the main span", "midspan_under")),
+    ("right_ramp", "right", ("右斜坡", "右侧斜坡", "右坡道", "right ramp", "right_ramp")),
+    ("left_ramp", "left", ("左斜坡", "左侧斜坡", "左坡道", "left ramp", "left_ramp")),
     ("left_side", "left", ("左侧", "左边", "左幅", "left side", "left_side", "on left")),
     ("right_side", "right", ("右侧", "右边", "右幅", "right side", "right_side", "on right")),
     ("both_sides", "both", ("两侧", "两边", "both sides", "both_sides")),
 )
 
-_DIM_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)\b", re.IGNORECASE)
+_DIM_RE = re.compile(r"(?<![-\d.])(\d+(?:\.\d+)?)\s*(mm|毫米|m|米)(?![a-z/])", re.IGNORECASE)
+_MARGIN_RE = re.compile(r"(?:(?:预留|另留|保留|留出|留足)?(?:安全)?(?:余量|留空|margin)|"
+                        r"(?:预留|留出|留足)(?:安全)?(?:净空|净距))\s*(?:至少|不小于|为|≥|>=|[:=])?"
+                        r"\s*(\d+(?:\.\d+)?)\s*(mm|毫米|米|m)(?![a-z/])", re.I)
+_MARGIN_AFTER_RE = re.compile(r"(?:预留|留出|另留|保留|留足|allow)\s*(\d+(?:\.\d+)?)\s*(mm|毫米|米|m)"
+                              r"\s*(?:安全)?(?:余量|净距|净空|margin)", re.I)
 
 
 def _normalize_section_code(raw: str) -> str:
@@ -436,14 +458,13 @@ def _extract_obstacle_clearances(design: Mapping[str, Any] | None) -> dict[str, 
                 out[str(k)] = float(v)
     # Optional barrier shorthand
     barriers = design.get("barriers_clearance_mm")
+    if isinstance(barriers, (list, tuple)) and len(barriers) == 2:
+        barriers = dict(zip(("left", "right"), barriers))
     if isinstance(barriers, Mapping):
-        if "left" in barriers and isinstance(barriers["left"], (int, float)):
-            out.setdefault("left_side", float(barriers["left"]))
-        if "right" in barriers and isinstance(barriers["right"], (int, float)):
-            out.setdefault("right_side", float(barriers["right"]))
-    elif isinstance(barriers, (list, tuple)) and len(barriers) == 2:
-        out.setdefault("left_side", float(barriers[0]))
-        out.setdefault("right_side", float(barriers[1]))
+        for side in ("left", "right"):
+            gap = barriers.get(side)
+            if type(gap) in (int, float) and math.isfinite(gap):
+                out.setdefault(side + "_side", float(gap))
     return out
 
 
@@ -499,9 +520,20 @@ def _detect_pinned_value(zone: str, clause_lower: str) -> Any:
 
 def _detect_material_in_clause(clause_lower: str) -> str | None:
     for canonical, aliases in _MATERIAL_ALIASES:
-        if any(alias in clause_lower for alias in aliases):
+        if any(re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", clause_lower)
+               for alias in aliases):
             return canonical
     return None
+
+
+def _unknown_grade(clause):
+    tokens = re.findall(r"(?<![a-z0-9])(?:(?:(?:Q|SUS|S|AL|AISI|SS|ZGMn|ZG)\d{3,4}|TC\d{1,3})[a-z0-9_-]*|"
+                        r"\d{4}[-_](?:T|H)\d{1,3})(?![a-z0-9])", clause, re.I)
+    if re.search(r"材料|钢材|材质|牌号|改用|换用|采用|\b(?:grade|steel|material)\b", clause, re.I):
+        tokens.extend(re.findall(r"(?<![a-z0-9])(?:[a-z]{1,8}[-_]?\d{2,5}[a-z0-9_-]*|"
+                                 r"\d{1,3}(?:Cr|Mn|Ni|Mo|Si)[a-z0-9]*|\d{2,3}号钢)(?![a-z0-9])",
+                                 _SECTION_CODE_RE.sub("", clause), re.I))
+    return any(not _detect_material_in_clause(token.lower()) for token in tokens)
 
 
 def _compare(actual: float, operator: str, threshold: float, tol: float = 1e-9) -> bool:
@@ -602,6 +634,35 @@ def _parse_locks_from_clause(
         parsed_directives.append(f"LOCK:{z}{val_suffix}")
 
 
+_COMPARATORS = (
+    (">=", r">=|≥|大于等于|不(?:得|能|应|可|允许)?(?:小于|低于|少于)|至少|下限(?:为)?|"
+           r"at\s+least|(?:no|not)\s+(?:lower|less)\s+than"),
+    ("<=", r"<=|≤|小于等于|不(?:得|能|应|可|允许)?(?:超过|大于|高于|多于)|至多|上限(?:为)?|"
+           r"at\s+most|(?:no|not)\s+(?:more|greater|higher)\s+than"),
+    (">", r">|大于|高于|greater\s+than|more\s+than"),
+    ("<", r"<|小于|低于|less\s+than"),
+    ("==", r"==|等于"),
+)
+
+
+def _bound(match, number, default):
+    """Read the comparator right before this number without altering its source quote."""
+    prefix = match.string[match.start():match.start(number)].rstrip()
+    for operator, pattern in _COMPARATORS:
+        if re.search(r"(?:" + pattern + r")$", prefix, re.I):
+            return operator
+    return default
+
+
+def _supported_value(match, number):
+    """Reject signs, ranges, fractions and foreign units left by optional-unit regexes."""
+    if not match or re.search(r"[-−－/]\s*$", match.string[:match.start(number)]):
+        return False
+    tail = match.string[match.end():].lstrip()
+    return not re.match(r"(?:[.,]\d|[\d/%°~～–—-]|(?:mm|cm|m|n|kg|g|kn|kpa|mpa|gpa|pa|hz|t|lb|kip|psi)(?![a-z])|"
+                        r"毫米|厘米|米|吨|千克|公斤|牛顿|千牛|兆帕|帕斯卡|赫兹)", tail, re.I)
+
+
 def _parse_constraints_from_clause(
     clause: str,
     overrides: list[DynamicConstraintOverride],
@@ -615,12 +676,12 @@ def _parse_constraints_from_clause(
         clause,
         re.IGNORECASE,
     )
-    if m_wheel:
-        op_raw, num_s, unit_raw = m_wheel.group(1), m_wheel.group(2), (m_wheel.group(3) or "kN")
+    if _supported_value(m_wheel, 2):
+        num_s, unit_raw = m_wheel.group(2), (m_wheel.group(3) or "kN")
         val = float(num_s)
         if unit_raw.lower() in ("t", "吨"):
             val = round(val * 9.80665, 3)
-        op = op_raw or "<="
+        op = _bound(m_wheel, 2, "<=")
         overrides.append(
             DynamicConstraintOverride(
                 metric="wheel_load_kn",
@@ -680,7 +741,7 @@ def _parse_constraints_from_clause(
             re.IGNORECASE,
         )
         if m_bb:
-            op = m_bb.group(1) or "<="
+            op = _bound(m_bb, 2, "<=")
             val = float(m_bb.group(2))
             overrides.append(
                 DynamicConstraintOverride(
@@ -753,7 +814,7 @@ def _parse_constraints_from_clause(
         re.IGNORECASE,
     )
     if m_cost_idx:
-        op = m_cost_idx.group(1) or "<="
+        op = _bound(m_cost_idx, 2, "<=")
         val = float(m_cost_idx.group(2))
         overrides.append(
             DynamicConstraintOverride(
@@ -769,12 +830,13 @@ def _parse_constraints_from_clause(
 
     # 5. Stress (MPa)
     m_stress = re.search(
-        r"(?:最大应力|许用应力|应力|max[\s_]*stress(?:_mpa)?|stress(?:_mpa)?)[^\d<>]{0,14}(<=|<|>=|>)?\s*(\d+(?:\.\d+)?)\s*(mpa)?",
+        r"(?:最大应力|许用应力|应力|max[\s_]*stress(?:_mpa)?|stress(?:_mpa)?)(?!利用率|\s+util)"
+        r"[^\d<>]{0,14}(<=|<|>=|>)?\s*(\d+(?:\.\d+)?)\s*(mpa|兆帕)?",
         clause,
         re.IGNORECASE,
     )
-    if m_stress:
-        op = m_stress.group(1) or "<="
+    if _supported_value(m_stress, 2) and not re.search(r"疲劳|fatigue", clause, re.I):
+        op = _bound(m_stress, 2, "<=")
         val = float(m_stress.group(2))
         overrides.append(
             DynamicConstraintOverride(
@@ -795,7 +857,7 @@ def _parse_constraints_from_clause(
         re.IGNORECASE,
     )
     if m_util:
-        op = m_util.group(1) or "<="
+        op = _bound(m_util, 2, "<=")
         val = float(m_util.group(2))
         if val > 1.5 and "%" in clause:
             val = round(val / 100.0, 4)
@@ -817,8 +879,8 @@ def _parse_constraints_from_clause(
         clause,
         re.IGNORECASE,
     )
-    if m_buck:
-        op = m_buck.group(1) or ">="
+    if _supported_value(m_buck, 2):
+        op = _bound(m_buck, 2, ">=")
         val = float(m_buck.group(2))
         overrides.append(
             DynamicConstraintOverride(
@@ -838,8 +900,8 @@ def _parse_constraints_from_clause(
         clause,
         re.IGNORECASE,
     )
-    if m_defl:
-        op = m_defl.group(1) or "<="
+    if _supported_value(m_defl, 2):
+        op = _bound(m_defl, 2, "<=")
         val = float(m_defl.group(2))
         overrides.append(
             DynamicConstraintOverride(
@@ -879,7 +941,8 @@ def _parse_constraints_from_clause(
             clause,
             re.IGNORECASE,
         )
-        if m_mass and (m_mass.group(1) or m_mass.group(2) or m_mass.group(5)):
+        if _supported_value(m_mass, 4) and (m_mass.group(1) or m_mass.group(2) or m_mass.group(5)):
+            op = _bound(m_mass, 4, "<=")
             val = float(m_mass.group(4))
             unit_raw = (m_mass.group(5) or ("t" if m_mass.group(1) else "kg")).lower()
             if unit_raw in ("t", "吨"):
@@ -887,14 +950,14 @@ def _parse_constraints_from_clause(
             overrides.append(
                 DynamicConstraintOverride(
                     metric="mass_kg",
-                    operator=m_mass.group(3) or "<=",
+                    operator=op,
                     threshold=val,
                     unit="kg",
                     is_hard=True,
                     source_quote=clause.strip(),
                 )
             )
-            parsed_directives.append(f"CONSTRAINT:mass_kg {m_mass.group(3) or '<='} {val} kg")
+            parsed_directives.append(f"CONSTRAINT:mass_kg {op} {val} kg")
 
     # 10. Lead time (days)
     m_lead = re.search(
@@ -904,17 +967,18 @@ def _parse_constraints_from_clause(
     )
     if m_lead:
         val = float(m_lead.group(2))
+        op = _bound(m_lead, 2, "<=")
         overrides.append(
             DynamicConstraintOverride(
                 metric="leadtime_days",
-                operator=m_lead.group(1) or "<=",
+                operator=op,
                 threshold=val,
                 unit="days",
                 is_hard=True,
                 source_quote=clause.strip(),
             )
         )
-        parsed_directives.append(f"CONSTRAINT:leadtime_days {m_lead.group(1) or '<='} {val} days")
+        parsed_directives.append(f"CONSTRAINT:leadtime_days {op} {val} days")
 
     # 11. Minimum clearance (mm) — avoid firing on obstacle dimension clauses
     has_obstacle_kw = any(kw in cl for _, kws, _ in _OBSTACLE_TYPES for kw in kws)
@@ -925,8 +989,8 @@ def _parse_constraints_from_clause(
             clause,
             re.IGNORECASE,
         )
-        if m_clr and (m_clr.group(1) or m_clr.group(4)):
-            op = m_clr.group(2) or ">="
+        if _supported_value(m_clr, 3) and (m_clr.group(1) or m_clr.group(4)):
+            op = _bound(m_clr, 3, ">=")
             val = float(m_clr.group(3))
             overrides.append(
                 DynamicConstraintOverride(
@@ -957,9 +1021,15 @@ def _parse_obstacles_from_clause(
     if obs_type is None:
         return
 
-    m_dim = _DIM_RE.search(clause)
-    if not m_dim:
+    # A supplied but malformed margin must never fall back to the default.
+    # Removing exactly one valid term also exposes double-specified margins.
+    m_margin = _MARGIN_AFTER_RE.search(clause) or _MARGIN_RE.search(clause)
+    body = clause if not m_margin else clause[:m_margin.start()] + " " + clause[m_margin.end():]
+    dimensions = list(_DIM_RE.finditer(body))
+    if (len(dimensions) != 1 or re.search(r"余量|留空|\bmargin\b|(?:预留|留出|留足)(?:安全)?(?:净空|净距)|[-−－]\s*\d", body, re.I)
+            or re.search(r"\d\s*[×xX*]\s*\d", body)):
         return
+    m_dim, = dimensions
     dim_val = float(m_dim.group(1))
     unit = m_dim.group(2).lower()
     if unit in ("m", "米"):
@@ -974,11 +1044,16 @@ def _parse_obstacles_from_clause(
             break
 
     margin_mm = 50.0
-    m_margin = re.search(r"(?:余量|留空|margin)\s*(\d+(?:\.\d+)?)\s*mm", clause, re.IGNORECASE)
     if m_margin:
-        margin_mm = float(m_margin.group(1))
+        margin_mm = float(m_margin.group(1)) * (1000 if m_margin.group(2).lower() in ("m", "米") else 1)
+    if not (dim_val > 0 and math.isfinite(dim_val + margin_mm)):
+        return
 
-    obs_id = f"OBS-{len(obstacles) + 1:02d}"
+    occupied = {o.obstacle_id for o in obstacles}
+    number = 1
+    while f"OBS-{number:02d}" in occupied:
+        number += 1
+    obs_id = f"OBS-{number:02d}"
     spec = TemporaryObstacleSpec(
         obstacle_id=obs_id,
         zone=zone,
@@ -990,7 +1065,10 @@ def _parse_obstacles_from_clause(
         explicit_interface_override=bool(_OBSTACLE_OVERRIDE_REASON_RE.search(clause)),
         source_quote=clause.strip(),
     )
-    obstacles.append(spec)
+    # Repeating an accepted order must preserve the measurement key, even
+    # when other zones were added in the intervening turns.
+    if not any(replace(spec, obstacle_id=o.obstacle_id) == o for o in obstacles):
+        obstacles.append(spec)
     parsed_directives.append(f"OBSTACLE:{zone}:{obs_type}={dim_val:.0f}mm(+{margin_mm:.0f}mm)")
 
 
@@ -1137,13 +1215,17 @@ def _parse_objective_weights(
     if re.search(r"造价优先|成本优先|降本优先|经济性优先|交期优先|工期优先|缩短交期|cost\s+first|prioritize\s+cost|fast\s+delivery", il):
         weights["cost_leadtime"] += 0.25
         directives.append("PREFERENCE:cost_leadtime+")
-    if re.search(r"轻量化优先|减重优先|越轻越好|重量最轻|lightweight|minimize\s+mass|prioritize\s+mass|mass\s+first", il):
+    if re.search(r"轻量化优先|减重优先|尽量减重|越轻越好|重量最轻|lightweight|minimize\s+mass|prioritize\s+mass|"
+                 r"mass\s+first|reduce\s+(?:the\s+)?weight\b", il):
         weights["mass"] += 0.25
         mass_explicitly_prioritized = True
         directives.append("PREFERENCE:mass+")
     if re.search(r"不追求极轻|不以减重为主|mass\s+is\s+secondary|not\s+mass[\s-]only", il):
         weights["mass"] = min(weights["mass"], 0.03)
         mass_explicitly_prioritized = False
+        directives.append("PREFERENCE:mass-")
+    if re.fullmatch(r"(?:综合评价|综合评估|均衡评价|balanced)[。.\s]*", il):
+        directives.append("PREFERENCE:balanced")
 
     # Gentle contextual coupling from active constraints/obstacles/stockouts
     if any(c.metric in ("broadband_acc_2pct", "broadband_acc_1pct", "deflection_ratio") for c in constraint_overrides):
@@ -1504,9 +1586,16 @@ def detect_steering_conflicts(
             )
         )
 
-    # Also ensure temporary_obstacles parameter is used cleanly (e.g. if an obstacle
-    # explicitly collides with a locked zero-clearance zone in future extensions).
-    _ = temporary_obstacles
+    for obs in temporary_obstacles:
+        if obs.zone == "site_general":
+            conflicts.append(SteeringConflict(
+                conflict_id=f"CONF-LOCATION-{len(conflicts) + 1:02d}",
+                code="OBSTACLE_LOCATION_REQUIRED", severity="DECISION_REQUIRED",
+                escalation_status=STATUS_NEEDS_USER_DECISION, authority_role=AUTHORITY_ROLE_ENGINEER,
+                summary=f"{obs.obstacle_id} 缺少位置。请注明左或右端塔下方、斜坡、桥侧或主跨下方。",
+                affected_metrics=("obstacle_clearances_mm",),
+                compromise_options=(dict(option_id="OPT-SPECIFY-LOCATION", label="补充障碍物位置后重算净距",
+                                         action="specify_obstacle_location", preserves_safety_floor=True),)))
     return tuple(conflicts)
 
 
@@ -1522,6 +1611,45 @@ def _rollup_decision_status(conflicts: Sequence[SteeringConflict]) -> str:
 # Public Compiler Entry Point
 # ---------------------------------------------------------------------------
 
+def _clauses(text):
+    clauses = []
+    for raw in _CLAUSE_SPLIT_RE.split(text):
+        clause = raw.strip()
+        if not clause:
+            continue
+        if ((_MARGIN_RE.fullmatch(clause) or _MARGIN_AFTER_RE.fullmatch(clause)
+                or re.match(r"^(?:预留|另留|保留|留出|留足)?(?:安全)?(?:余量|留空|margin)|"
+                            r"^(?:预留|留出|留足)(?:安全)?(?:净空|净距)", clause, re.I)) and clauses
+                and any(kw in clauses[-1].lower() for _, kws, _ in _OBSTACLE_TYPES for kw in kws)):
+            clauses[-1] += " " + clause
+        else:
+            clauses.append(clause)
+    # Neutralized organization headings carry no engineering requirement. A
+    # message consisting only of a heading must still fail closed.
+    return [c for c in clauses if c != "项目单位"] or clauses
+
+
+def _parse_extension(clause, parser):
+    """An optional parser may only add a hard, typed comparison, never a verdict."""
+    if parser is None:
+        return None
+    units = {"first_natural_freq_hz": "Hz", "max_deflection_mm": "mm",
+             "fatigue_life_cycles": "cycles", "wheel_load_kn": "kN",
+             "max_stress_mpa": "MPa", "mass_kg": "kg", "min_clearance_mm": "mm",
+             "strength_util": "ratio", "buckling_lambda": "factor"}
+    try:
+        data = parser(clause)
+        if (not isinstance(data, Mapping) or set(data) != {"metric", "operator", "threshold", "unit"}
+                or units[data["metric"]] != data["unit"] or type(data["threshold"]) not in (int, float)
+                or data["threshold"] <= 0 or _unknown_grade(clause)):
+            return None
+        return DynamicConstraintOverride(**data, source_quote=clause, is_hard=True)
+    except Exception:
+        # Transport failures, unknown units and invalid proposals stay visible
+        # as unrecognized source text. Never echo an exception containing credentials.
+        return None
+
+
 def compile_steering_instruction(
     instruction: str,
     *,
@@ -1533,6 +1661,7 @@ def compile_steering_instruction(
     extra_blacklist: Sequence[CatalogBlacklistEntry] = (),
     extra_constraints: Sequence[DynamicConstraintOverride] = (),
     extra_obstacles: Sequence[TemporaryObstacleSpec] = (),
+    llm_parser: Callable[[str], Mapping[str, Any] | None] | None = None,
 ) -> SteeringDeltaContract:
     """Parse a Chinese/English mid-iteration engineering change order into a sealed contract."""
     text = (instruction or "").strip()
@@ -1559,8 +1688,13 @@ def compile_steering_instruction(
     obstacles: list[TemporaryObstacleSpec] = list(extra_obstacles)
     parsed_directives: list[str] = []
 
-    clauses = [c.strip() for c in _CLAUSE_SPLIT_RE.split(text) if c.strip()]
+    unknown = []
+    clauses = _clauses(text)
+    if not clauses and not (extra_locks or extra_constraints or extra_blacklist or extra_obstacles or explicit_weights):
+        raise ValueError("请输入至少一条可核对的工程要求")
+    _, _, inline = _parse_objective_weights(text, None, (), (), (), None)
     for clause in clauses:
+        start = len(parsed_directives)
         _parse_locks_from_clause(
             clause=clause,
             baseline_zones=baseline_zones,
@@ -1576,6 +1710,37 @@ def compile_steering_instruction(
         _parse_obstacles_from_clause(clause, obstacles, parsed_directives)
         _parse_blacklist_from_clause(clause, blacklist, parsed_directives)
         _parse_constraints_from_clause(clause, overrides, parsed_directives)
+        _, _, cues = _parse_objective_weights(clause, None, (), (), (), None)
+        if "PREFERENCE:balanced" in cues and len(clauses) > 1 and explicit_weights is None:
+            parsed_directives.append("PREFERENCE:balanced")
+        if explicit_weights is not None:
+            # Replaying a turn may pin the already normalized weights. Retain
+            # recognition of its text without applying the preference twice.
+            parsed_directives.extend(f"RECOGNIZED:{cue}" for cue in cues)
+        numeric_weight = ("WEIGHTS:inline_numeric" in inline and
+                          re.search(r"(?:safety_margin|stiffness_broadband|clearance(?:_coverage)?|"
+                                    r"cost_leadtime|cost_fab|mass|安全裕度|安全|刚度抗振|抗振|刚度|净空|"
+                                    r"造价交期|造价|成本|质量|轻量化|自重)\s*[:=]\s*[\d.]+", clause, re.I))
+        supplied_grade = _detect_material_in_clause(clause.lower())
+        if numeric_weight and explicit_weights is not None:
+            parsed_directives.append("RECOGNIZED:WEIGHTS:inline_numeric")
+        grade_handled = any(e.target_kind == "material" and (
+            supplied_grade in e.preferred_substitutes if supplied_grade else
+            e.source_quote == clause and e.source_quote != "material_zones") for e in extra_blacklist)
+        unsupported = (re.search(r"疲劳|寿命|固有频率|自振频率|挠度(?!比)|fatigue|natural\s+freq|"
+                                 r"deflection(?![ _]+ratio)|(?:挠度比|deflection[ _]ratio).*\d\s*(?:mm|毫米)",
+                                 clause, re.I) or
+                       _unknown_grade(clause))
+        if grade_handled and len(parsed_directives) == start:
+            parsed_directives.append("MATERIAL:" + (supplied_grade or "KEEP_EXISTING"))
+        if unsupported or (len(parsed_directives) == start and not cues and not numeric_weight
+                           and not _SAFETY_BYPASS_RE.search(clause)):
+            proposal = _parse_extension(clause, llm_parser)
+            if proposal is None:
+                unknown.append(clause)
+            else:
+                overrides.append(proposal)
+                parsed_directives.append(f"LLM_CONSTRAINT:{proposal.metric} {proposal.operator} {proposal.threshold} {proposal.unit}")
 
     # Deduplicate parsed quotes preserving deterministic order
     zone_lock_mask = ZoneLockMask(
@@ -1606,6 +1771,9 @@ def compile_steering_instruction(
         lock_value_mismatches=lock_value_conflicts,
     )
     decision_status = _rollup_decision_status(conflicts)
+    if (decision_status == STATUS_READY and unknown and
+            not any(d != "WEIGHTS:explicit_override" for d in parsed_directives)):
+        decision_status = STATUS_UNRECOGNIZED_CLAUSES
 
     return seal_steering_contract(
         raw_instruction=text,
@@ -1619,6 +1787,7 @@ def compile_steering_instruction(
         conflicts=conflicts,
         decision_status=decision_status,
         parsed_directives=tuple(parsed_directives),
+        unrecognized_clauses=tuple(unknown),
     )
 
 
@@ -1635,9 +1804,15 @@ def _lookup_obstacle_clearance(
     obs: TemporaryObstacleSpec,
 ) -> float | None:
     clearances = _extract_obstacle_clearances(cand)
-    for key in (obs.zone, obs.obstacle_type, f"{obs.side}_side", obs.side):
+    # Side-wall and underside/ramp clearances are different measurements.
+    # Never substitute a generic type or side for an unmeasured tower.
+    for key in (obs.obstacle_id, obs.zone):
         if key in clearances:
             return clearances[key]
+    pair = {"both_towers_under": ("left_tower_under", "right_tower_under"),
+            "both_sides": ("left_side", "right_side")}.get(obs.zone)
+    if pair and all(k in clearances for k in pair):
+        return min(clearances[k] for k in pair)
     return None
 
 
@@ -1946,6 +2121,7 @@ def apply_steering_to_candidates(
     if contract.decision_status != STATUS_READY or contract.conflicts:
         rationale = [
             f"Pre-solver gate halted autonomous execution with status={contract.decision_status}.",
+            *([contract.warning_zh] if contract.warning_zh else []),
             *[f"[{cf.code}] {cf.summary}" for cf in contract.conflicts],
         ]
         return seal_steering_diff_card(
@@ -2189,6 +2365,7 @@ def run_steering_turn(
     previous_receipt: SteeringSessionReceipt | None = None,
     baseline_weights: Mapping[str, float] | None = None,
     explicit_weights: Mapping[str, float] | None = None,
+    llm_parser: Callable[[str], Mapping[str, Any] | None] | None = None,
 ) -> tuple[SteeringDeltaContract, SteeringDiffCard, SteeringSessionReceipt]:
     """End-to-end deterministic mid-iteration steering turn returning contract, diff card, and chained receipt."""
     contract = compile_steering_instruction(
@@ -2196,6 +2373,7 @@ def run_steering_turn(
         baseline_design=baseline_design,
         baseline_weights=baseline_weights,
         explicit_weights=explicit_weights,
+        llm_parser=llm_parser,
     )
     diff_card = apply_steering_to_candidates(
         contract=contract,

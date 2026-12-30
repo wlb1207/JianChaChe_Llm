@@ -288,6 +288,9 @@ def render_envelope_svg(
             f'    <polygon points="{pts_str}" fill="url(#section-hatch)" '
             'stroke="#0F2942" stroke-width="2.4" stroke-linejoin="round"/>'
         )
+        for ring in data.get("interior_voids_mm", data.get("dxf_metadata", {}).get("interior_voids_mm", ())):
+            lines.append(f'    <polygon class="section-void" points="{poly_points_attr(ring)}" '
+                         'fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>')
     lines.append("  </g>")
 
     # 6. Physical obstacles

@@ -10,6 +10,13 @@ from .unified_facade import UnifiedChiefFacade as OfflineChiefFacade
 class UnifiedChiefFacade(OfflineChiefFacade):
     """Both the frozen offline workflow and the opt-in L4 design endpoints."""
 
+    def __init__(self, *, llm_proposer=None, llm_parser=None, cad_runner=None, solver_runner=None, **options):
+        super().__init__(**options)
+        self.llm_proposer = llm_proposer
+        self.llm_parser = llm_parser
+        self.cad_runner = cad_runner
+        self.solver_runner = solver_runner
+
     def assess_cad_support_domain(self, spec_or_descriptor, **kwargs):
         if isinstance(spec_or_descriptor, Mapping):
             from .contracts import require_research_only
@@ -47,7 +54,7 @@ class UnifiedChiefFacade(OfflineChiefFacade):
 
     def design_universal(self, request=None, **inputs):
         from .universal import design
-        return design(self, self._request(request, inputs))
+        return design(self, self._request(request, inputs), llm_parser=self.llm_parser)
 
     def import_pdf(self, pdf_path, **options):
         from .imports import analyze_envelope
@@ -59,13 +66,16 @@ class UnifiedChiefFacade(OfflineChiefFacade):
 
     def steering(self, steering_text, **kwargs):
         from .universal import steer
+        kwargs.setdefault("llm_parser", self.llm_parser)
         return steer(steering_text, facade=self, **kwargs)
 
     steer_design = steering
 
-    def evolution_panel(self, *, surrogate_events_path=None, evolution_events=None):
+    def evolution_panel(self, *, surrogate_events_path=None, evolution_events=None, persistent_store_path=None):
         from .decisions import evolution
-        return evolution(self, surrogate_events_path=surrogate_events_path, evolution_events=evolution_events)
+        return evolution(self, surrogate_events_path=surrogate_events_path,
+                         evolution_events=evolution_events,
+                         persistent_store_path=persistent_store_path)
 
     def cad_manifest(self, design, *, output_dir=None):
         from .universal import cad_manifest
@@ -75,9 +85,19 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         from .universal import submodel_extract
         return submodel_extract(self, design, output_dir=output_dir)
 
-    def export_delivery(self, design, *, output_dir):
+    def build_sw_dual(self, design, *, output_dir, confirm_live_cad=False, runner=None):
+        from .live import run
+        return run(self, design, output_dir, cad=True, confirmed=confirm_live_cad,
+                   runner=self.cad_runner if runner is None else runner)
+
+    def run_submodel(self, design, *, output_dir, confirm_live_solver=False, runner=None):
+        from .live import run
+        return run(self, design, output_dir, cad=False, confirmed=confirm_live_solver,
+                   runner=self.solver_runner if runner is None else runner)
+
+    def export_delivery(self, design, *, output_dir, run_uq=True):
         from .delivery import export
-        return export(self, design, output_dir)
+        return export(self, design, output_dir, run_uq=run_uq)
 
     def verify_replay(self, manifest_path, *, expected_provenance=None):
         from .delivery import verify
@@ -89,6 +109,8 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         from .envelopes import output_folder
         require_research_only(payload)
         args = dict(payload)
+        if set(args) & {"runner", "engine", "facade", "llm_parser", "llm_proposer", "transport"}:
+            raise ValueError("runtime callbacks are not JSON fields")
         args.pop("engineering_release", None)
         args.pop("allow_live_solvers", None)
         if "output_dir" in args:
@@ -105,12 +127,17 @@ class UnifiedChiefFacade(OfflineChiefFacade):
         if command in ("steer-design", "steer_design"):
             command = "steering"
         operations = {"steering": self.steering, "evolution-panel": self.evolution_panel,
+                      "build-sw-dual": self.build_sw_dual, "run-submodel": self.run_submodel,
                       "export-delivery": self.export_delivery, "verify-replay": self.verify_replay,
                       "cad-manifest": self.cad_manifest, "submodel-extract": self.submodel_extract}
         if command not in operations:
             raise ValueError(f"unknown command: {command}")
         if command == "steering" and "instruction" in args:
+            if "steering_text" in args:
+                raise ValueError("duplicate instruction and steering_text")
             args["steering_text"] = args.pop("instruction")
         if command == "evolution-panel" and "events" in args:
+            if "evolution_events" in args:
+                raise ValueError("duplicate events and evolution_events")
             args["evolution_events"] = args.pop("events")
         return _to_plain(operations[command](**args))

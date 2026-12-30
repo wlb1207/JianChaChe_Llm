@@ -84,20 +84,26 @@ def diagnose(header_soffit_depth_mm=445,tread=2180):
     return dict(gap_mm=max(0,low-NORM.tread[1]),minimum=low,tread=tread,
         clear=tread-header_soffit_depth_mm,passed=bool(low<=tread<=NORM.tread[1]))
 
+def header_top(portal):
+    """Keep the 355 mm headroom datum and at least 20 mm of cheek bearing."""
+    return max(-260.,portal.depth-355.)
+
+
 def _compact_bogie(shop, x, portal):
     w,d,t,offset = portal.width,portal.depth,portal.wall,portal.offset
     axis = x+offset
     # The six transverse diaphragms fit the true box void at load stations.
     # BOX otherwise adds a generic set of shop diaphragms, duplicated here.
-    header = shop.sweep(3,"compact header",(axis,-260-d/2,-1040),(0,0,2080),
+    top = header_top(portal)
+    header = shop.sweep(3,"compact header",(axis,top-d/2,-1040),(0,0,2080),
                         (w,0,0),(0,d,0),"RHS",t)
     header.update(section=f"{portal.style} {w}x{d}x{t}",
-                  fea_axis=[[axis,-260-d/2,z] for z in (-1040.,1040.)],
+                  fea_axis=[[axis,top-d/2,z] for z in (-1040.,1040.)],
                   support_stations=[-845.,845.])
     for z in (-1048.,1040.):
-        shop.plate(3,"header end cap",axis-w/2,-260-d,z,w,d,8.)
+        shop.plate(3,"header end cap",axis-w/2,top-d,z,w,d,8.)
     for z in (*TRUSS,-845,845,-440,440):
-        shop.plate(3,"header rib",axis-w/2+t,-260-d+t,z-4,w-2*t,d-2*t,8)
+        shop.plate(3,"header rib",axis-w/2+t,top-d+t,z-4,w-2*t,d-2*t,8)
     for z in (-845.,845.):
         for sign in (-1,1):
             def at(r):
@@ -106,10 +112,20 @@ def _compact_bogie(shop, x, portal):
                 return shop.plate(3,kind,min(at(lo),at(hi)),y,center-width/2,
                                   hi-lo,h,width,joint=joint)
             edge = min(135.,w/2+sign*offset)
-            require(edge >= 105., "insufficient header seat")
             cheek = edge-20.
-            block("side cheek cross plate",55.,edge,-260,25,z,368,"rocker seat")
-            block("truck cheek",cheek,edge,-235,178,z,360,"weld")
+            # The 200 mm header fits the PL20 cheek with a 25 mm axial
+            # bearing seat. Keep 8 mm clear of the outer rim at x=47 mm
+            # and support the whole cheek on the header on both sides.
+            bearing_length = 30. if cheek>=85. else 25.
+            require(cheek-bearing_length>=55., "insufficient header seat")
+            # Open-top U truck. The only link across X is the box BELOW the
+            # lower flange. Each independent cheek tapers above its bearings.
+            block("side cheek cross plate",55.,edge,top,-235.-top,z,368,"rocker seat")
+            outline = [(at(cheek),v,z+u) for u,v in
+                       ((-180,-235),(180,-235),(180,-120),(130,-70),
+                        (-130,-70),(-180,-120))]
+            shop.part(3,"truck cheek",["prism",outline,(sign*20.,0,0),[]],
+                      360.,"PL20 open truck cheek")
             for station in (z-94,z+94):
                 def turned(kind,start,length,r,inside=0,joint="axle"):
                     return shop.rod(3,kind,(at(start),-144,station),(sign*length,0,0),
@@ -118,8 +134,9 @@ def _compact_bogie(shop, x, portal):
                 for start in (7.,42.):
                     turned("wheel flange",start,5.,70.,16.)
                 turned("axle",7.,cheek-7.,16.,joint="pin")
-                bearing = block("bearing block",cheek-30.,cheek,-179,70,station,66,"fit")
-                bearing["bores"] = [(min(at(cheek),at(cheek-30.))-1,-144,station,32.,16.)]
+                bearing = block("bearing block",cheek-bearing_length,cheek,-179,70,station,66,"fit")
+                bearing["bores"] = [(min(at(cheek),at(cheek-bearing_length))-1,
+                                     -144,station,bearing_length+2.,16.)]
             shop.rod(3,"guide roller",(at(21),-174,z),(0,68,0),17,8,joint="pin")
             shop.rod(3,"guide pin",(at(21),-184,z),(0,78,0),8,joint="pin")
             block("guide clevis",10.,cheek,-192,8,z,34,"weld")
@@ -245,15 +262,17 @@ def _floor_beam(shop,u,y,s,hybrid):
                 shop.sheet(5,"joist saddle",[(u-25,base),(u+25,base),
                            (u+25,top+s*25),(u-25,top-s*25)],sign*z-w/2,w)
         top = base
-    low = top-60
+    # Standard 50 square tube. Adjust the side pads and bottom datum, retaining
+    # the machined saddle and 4 + 8 mm insulating stack at their exact levels.
+    low = top-(62 if hybrid else 50)
     if hybrid:
         joint = "M12 insulated"
         for z,Z in ((-610,-606),(606,598)):
-            shop.plate(9,"joist isolation",u-25,low,z,50,60,4,mat="G10",joint=joint)
-            shop.plate(9,"alloy adapter",u-25,low,Z,50,60,8,joint=joint)
+            shop.plate(9,"joist isolation",u-25,low,z,50,62,4,mat="G10",joint=joint)
+            shop.plate(9,"alloy adapter",u-25,low,Z,50,62,8,joint=joint)
         shop.plate(9,"joist isolation",u-25,top-4,-598,50,4,1196,mat="G10",joint=joint)
         shop.plate(9,"alloy adapter",u-25,top-12,-598,50,8,1196,joint=joint)
-    span, height = (1196,48) if hybrid else (1220,60)
+    span, height = (1196,50) if hybrid else (1220,50)
     cy = low+height/2
     joist = shop.sweep(4,"floor joist",(u,cy,-span/2),(0,0,span),
                        (50,0,0),(0,height,0),"RHS",4,
@@ -373,6 +392,11 @@ def generate(a,l,zones,t):
                                                   portal=l["portal"]))
     require(l["portal"]==v.portal_style and len(l["rails"])==v.rails,"layout mismatch")
     shop=Shop()
+    mixed=REG[zones.end_tower].family!=REG[zones.outer_truss].family
+    if mixed and l.get("ssot"):
+        # Extend the sloping analytical axes along their own axes. This must
+        # be known BEFORE the shop computes the end shoe and its cut plane.
+        l["tower_pad_mm"]=8.
     truss(shop,l,v,profile)
     splice(shop,l,v)
     deck(shop,l,"aluminum_checkered" if REG[zones.deck_walkway].family=="aluminum" else "checkered",t)
@@ -380,9 +404,23 @@ def generate(a,l,zones,t):
     reinforce(shop,l,v)
     for side in l["sides"].values():
         begin=len(shop.parts)
-        mixed=REG[zones.end_tower].family!=REG[zones.outer_truss].family
         tower(shop,dict(side,base_x=side["base_x"]+8*side["sign"]*mixed),v)
-        if REG[zones.end_tower].family!=REG[zones.outer_truss].family:
+        if mixed and l.get("ssot"):
+            sign=side["sign"]
+            x=side["base_x"]
+            ends=[p for p in shop.parts[:begin] if p["kind"]=="outer chord"
+                  and x in p["module_mm"]]
+            require(len(ends)==4,"four insulated chord interfaces required")
+            for end in ends:
+                a,b=np.array(end["fea_axis"])
+                joint=a if sign<0 else b
+                require(abs(joint[0]-x-sign*68)<1.e-6,"tower axis offset")
+                _,y,z=a+(b-a)*((x-a[0])/(b[0]-a[0]))
+                # The backing plate is 20 mm thick. The dielectric spans
+                # exactly the 8 mm to the relocated 80 mm receiver face.
+                shop.plate(9,"tower isolation",min(x+20*sign,x+28*sign),
+                           y-70,z-40,8,140,80,mat="G10",joint="M12 insulated")
+        elif mixed:
             # Insulate both upper and lower chord ends from the alloy posts
             # and sills. Shorten the straight landing cut to seat each pad.
             for p in shop.parts[:begin]:
@@ -417,7 +455,24 @@ def generate(a,l,zones,t):
             require(L>520,"tray space")
             tray(shop,x,v.ballast_layers,L,v)
     for i,c in enumerate(ae.reference_contours(l)):
-        shop.sheet(11,"concrete" if i<l["concrete"] else "sound screen",c,-1850,3700,mat="reference",joint="reference")
+        kind="concrete" if i<l["concrete"] else "sound screen"
+        if kind=="sound screen" and max(y for x,y in c)<max(y for x,y in l["contours"][0]):
+            kind="suspended duct"
+        shop.sheet(11,kind,c,-1850,3700,mat="reference",joint="reference")
+        if kind=="suspended duct":
+            # Four independent straps when the duct hangs cleanly beneath a surveyed wing soffit.
+            surface=[seg for seg in l["surface"] if seg[0]=="wing_soffit"]
+            lo,hi=min(x for x,y in c),max(x for x,y in c)
+            top=max(y for x,y in c)
+            if (hi-lo>=240. and surface and all(
+                    any(p[0]-1e-6<=x<=q[0]+1e-6 and q[0]>p[0] for _,p,q in surface)
+                    for u in (lo+100.,hi-140.) for x in (u,u+40.))):
+                for u in (lo+100.,hi-140.):
+                    left,right=[ae.underside(surface,p) for p in (u,u+40.)]
+                    require(min(left,right)>top,"duct intersects deck")
+                    for z in (-1220.,1180.):
+                        shop.sheet(11,"duct hanger",[(u,top),(u+40.,top),(u+40.,right),(u,left)],
+                                   z,40.,mat="reference",joint="reference")
     return obj(parts=shop.parts,stock=v.record(),design_sha256=v.digest(),
                wheels=sum(p["kind"]=="machined wheel" for p in shop.parts))
  

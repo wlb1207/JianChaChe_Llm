@@ -18,7 +18,9 @@ Also provides ``run_screening_ablation`` for budget-matched ON vs OFF audits.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 import math
+from pathlib import Path
 import time
 from typing import Any
 
@@ -28,6 +30,7 @@ from .schema import (
     DEFAULT_SAFETY_LIMITS,
     ENGINEERING_RELEASE,
     RESPONSE_CHANNELS,
+    SUPPORT_CHANNELS,
     EvolutionEvent,
     ModalStateObservation,
     SafetyLimits,
@@ -54,6 +57,7 @@ def _extract_candidate_meta(
             candidate.prescription_id,
         )
     require(isinstance(candidate, Mapping), f"unsupported candidate type: {type(candidate).__name__}")
+    require(candidate.get("engineering_release", False) is False, "engineering_release must be False")
     obs_id = str(candidate.get("observation_id") or f"cand_{index:04d}")
     bridge_id = str(candidate.get("bridge_id") or "bridge_unknown")
     topo = str(candidate.get("topology_family") or "unspecified_topology")
@@ -66,6 +70,31 @@ def _extract_candidate_meta(
     return obs_id, bridge_id, topo, {str(k): float(v) for k, v in descs.items()}, stress_override, presc
 
 
+def _missing_query_channels(candidate: ModalStateObservation | Mapping[str, Any]) -> tuple[str, ...]:
+    """Use availability only. A legacy DOE mapping can predate the optional keys entirely."""
+    if isinstance(candidate, ModalStateObservation):
+        return candidate.unobserved_channels
+    explicit = candidate.get("unobserved_channels", ())
+    status = candidate.get("channel_status", {})
+    missing = {k for k in SUPPORT_CHANNELS if k in explicit or status.get(k) == "UNOBSERVED"
+               or (k in candidate and candidate[k] is None)}
+    if any(k in candidate for k in ("modal_state", "hz", "participation_z", "mechanically_safe", "t3_failures")):
+        blocks = [candidate]
+        for key in ("modal_state", "row", "result", "metrics"):
+            blocks.extend(b[key] for b in tuple(blocks) if isinstance(b.get(key), Mapping))
+
+        def present(key):
+            return any(block.get(key) is not None for block in blocks)
+
+        if not (present("min_rail_kn") or present("rail_kn")):
+            missing.add("min_rail_kn")
+        if not (present("min_seat_kn") or present("seat_kn")):
+            missing.add("min_seat_kn")
+        if not (present("min_overturning_margin") or all(present(k) for k in ("k_nom", "k_105", "k_park"))):
+            missing.add("min_overturning_margin")
+    return tuple(k for k in SUPPORT_CHANNELS if k in missing)
+
+
 def _normalized_error(
     prediction: SurrogatePrediction,
     observation: ModalStateObservation,
@@ -74,7 +103,8 @@ def _normalized_error(
     """Dimensionless mean absolute error normalized by per-channel safety limits."""
     ch_limits = limits.as_channel_dict(stress_limit_override=observation.stress_limit_mpa)
     truth = observation.response_dict()
-    errs = [abs(prediction.mean[ch] - truth[ch]) / ch_limits[ch] for ch in RESPONSE_CHANNELS]
+    errs = [abs(prediction.mean[ch] - truth[ch]) / (ch_limits[ch] or 1.)
+            for ch in RESPONSE_CHANNELS if ch in truth and ch in prediction.mean]
     return float(sum(errs) / len(errs))
 
 
@@ -135,14 +165,35 @@ class TwoStageSafetyScreener:
 
         self._step_counter: int = 0
         self._abstain_history: list[bool] = []
-        self._ingested_hashes: set[str] = set()
+        self._ingested_hashes = {r["physics_sha256"] for r in self.surrogate.observation_index}
         self.decisions: list[ScreeningDecision] = []
         self.evolution_events: list[EvolutionEvent] = []
         self.rejected_observations: list[dict[str, Any]] = []
 
+    def save_cache(self, path: str | Path) -> str:
+        """Save policy, admission history, events and fitted GP state together."""
+        from .cache import save_screener
+        return save_screener(self, path)
+
+    @classmethod
+    def load_cache(cls, path: str | Path, *, expected_bank_sha256: str | None = None,
+                   expected_payload_sha256: str | None = None) -> TwoStageSafetyScreener:
+        from .cache import load_screener
+        return load_screener(path, expected_bank_sha256, expected_payload_sha256)
+
+    def update_online(self, observation: ModalStateObservation) -> TwoStageSafetyScreener:
+        """Admit a verified result or replay it once, without fabricating a decision or event."""
+        require(observation.is_admissible_for_training(), "unconverged or clashing observation")
+        require(observation.physics_sha256 not in self._ingested_hashes, "duplicate_physics_sha256")
+        self.surrogate.update_online(observation)
+        self._ingested_hashes.add(observation.physics_sha256)
+        return self
+
     def seed_bank(self, initial_observations: Sequence[ModalStateObservation]) -> int:
         """Fit initial surrogate strictly on converged, zero-clash seed observations."""
         admissible: list[ModalStateObservation] = []
+        known = {r["physics_sha256"]: r["observation_sha256"]
+                 for r in self.surrogate.observation_index}
         for obs in initial_observations:
             if obs.engineering_release is not False:
                 raise ValueError("engineering_release must be False")
@@ -156,12 +207,18 @@ class TwoStageSafetyScreener:
                     }
                 )
                 continue
-            if obs.physics_sha256 in self._ingested_hashes:
+            if obs.physics_sha256 in known:
+                require(known[obs.physics_sha256] == canonical_sha256(obs),
+                        "stale training bank: changed result for existing physics SHA-256, refit required")
                 continue
-            self._ingested_hashes.add(obs.physics_sha256)
+            known[obs.physics_sha256] = canonical_sha256(obs)
             admissible.append(obs)
-        if admissible:
+        if admissible and not self.surrogate.bank_size:
             self.surrogate.fit(admissible)
+            self._ingested_hashes = set(known)
+        else:
+            for obs in admissible:
+                self.update_online(obs)
         return len(admissible)
 
     @property
@@ -175,17 +232,15 @@ class TwoStageSafetyScreener:
     def _effective_limits(self, stress_override: float | None) -> SafetyLimits:
         if stress_override is None or math.isclose(stress_override, self.limits.max_stress_mpa):
             return self.limits
-        return SafetyLimits(
-            max_stress_mpa=stress_override,
-            max_live_deflection_ratio=self.limits.max_live_deflection_ratio,
-            max_broadband_z_acc=self.limits.max_broadband_z_acc,
-            max_broadband_y_acc=self.limits.max_broadband_y_acc,
-            min_lambda_cr=self.limits.min_lambda_cr,
-            engineering_release=False,
-        )
+        return replace(self.limits, max_stress_mpa=stress_override)
 
     def classify_prediction(self, pred: SurrogatePrediction) -> tuple[str, tuple[str, ...]]:
         """Classify a ``SurrogatePrediction`` into ``SAFE_PASS | SAFE_PRUNE | ABSTAIN_OOD``."""
+        missing = set(pred.unobserved_channels) | set(self.surrogate.unobserved_channels)
+        missing.update(flag.removeprefix("UNOBSERVED:") for flag in pred.ood_flags
+                       if flag.startswith("UNOBSERVED:"))
+        if missing:
+            return "ABSTAIN_OOD", tuple(f"UNOBSERVED:{ch}" for ch in RESPONSE_CHANNELS if ch in missing)
         bank_ready = self.surrogate.bank_size >= self.min_bank_for_decision
         sigma_ok = pred.normalized_sigma <= self.sigma_ood_threshold
         sup_ok = (
@@ -226,9 +281,8 @@ class TwoStageSafetyScreener:
         trace: dict | None = None,
     ) -> ScreeningDecision:
         """Screen one candidate; on ``ABSTAIN_OOD``, call solver and update online if valid."""
-        self._step_counter += 1
         obs_id, bridge_id, topo, descs, stress_override, cand_presc = _extract_candidate_meta(
-            candidate, self._step_counter
+            candidate, self._step_counter + 1
         )
         eff_limits = self._effective_limits(stress_override)
 
@@ -255,11 +309,15 @@ class TwoStageSafetyScreener:
             engineering_release=False,
         )
 
+        # Historical records may be incomplete even when the bank is complete.
+        # Keep pre-solve descriptor-only requests distinct from an explicit null.
+        pred = pred.with_unobserved(_missing_query_channels(candidate))
         action, reasons = self.classify_prediction(pred)
         if action == "SAFE_PASS" and isinstance(candidate, Mapping) and candidate.get("over_mass_cap"):
             # The bill of materials is available before analysis. A model of
-            # five other channels cannot certify a known mass-cap violation.
+            # the mechanical channels cannot certify a known mass-cap violation.
             action, reasons = "ABSTAIN_OOD", ("presolve_mass_cap_exceeded",)
+        self._step_counter += 1
         self._abstain_history.append(action == "ABSTAIN_OOD")
         decision_key = canonical_sha256([self.trial_id, self._step_counter, obs_id, action])[:16]
         decision_id = f"DEC_{decision_key}"
@@ -353,8 +411,7 @@ class TwoStageSafetyScreener:
             error_scope = "assimilated point, not out-of-fold"
 
         # Online posterior update.
-        self.surrogate.update_online(solved_obs)
-        self._ingested_hashes.add(solved_obs.physics_sha256)
+        self.update_online(solved_obs)
 
         # Post-update telemetry.
         after_pred = self.surrogate.predict(solved_obs.descriptors, limits=obs_limits)
@@ -369,7 +426,7 @@ class TwoStageSafetyScreener:
             heldout_mae_after = assimilated_mae_after
 
         abst_rate = self.current_abstention_rate
-        if after_sigma > self.sigma_ood_threshold:
+        if after_pred.unobserved_channels or after_sigma > self.sigma_ood_threshold:
             badge = "ABSTAIN_OOD"
         elif self.surrogate.bank_size < self.min_bank_for_evolved or abst_rate > self.evolved_abstention_cap:
             badge = "CALIBRATING"

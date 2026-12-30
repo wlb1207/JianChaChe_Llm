@@ -28,7 +28,7 @@ from .schema import (
     DEFAULT_SAFETY_LIMITS,
     ENGINEERING_RELEASE,
     NOMINAL_DAMPING_RATIO,
-    RESPONSE_CHANNELS,
+    BASE_RESPONSE_CHANNELS as RESPONSE_CHANNELS,
     ModalStateObservation,
     SafetyLimits,
     SurrogatePrediction,

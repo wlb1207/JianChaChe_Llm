@@ -1051,11 +1051,18 @@ def test_industrial_finish_contrast_and_role():
     assert steel==render("vertical web")==render("tower post")
     deck=render("aluminum checker","6082-T6","04_")
     assert min(deck[:3])>max(steel[:3]) and deck[5]>steel[5]
-    yellow=render("waist rail")
-    assert yellow==render("ladder rung")==render("landing rail")
-    assert yellow[0]>.95 and yellow[1]>.7 and yellow[2]<.1
+    guard=render("waist rail")
+    assert guard==render("ladder rung")==render("landing rail")==render("toe board")
+    assert steel==render("sway X")==render("bottom X")==render("lower tie")
+    for color in (steel,guard,render("bolted splice flange")):
+        assert max(color[:3])-min(color[:3]) < .09 and color[5]>.5
+    assert render("bolted splice flange")[0]<steel[0]<guard[0]
+    assert render("P16 grate edge")==deck
+    assert render("machined wheel")==render("hex nut")==render("guide pin")==render("M20 shank")
+    assert render("machined wheel")[5]>deck[5]
     amber=render("insulating sleeve","G10")
-    assert amber[0]>amber[1]>amber[2] and amber!=yellow
+    assert .5>amber[0]>amber[1]>amber[2] and amber!=guard
+    assert .40<render("sound screen","reference","11_")[7]<.65
     assert render("concrete","reference","11_")[7]==.65
     assert render("HN200 rail")!=render("running strip")
     for kind in ("HN200 rail","running strip"):

@@ -30,6 +30,40 @@ def tube_graph():
                 cases={"RATED":np.zeros((2,6))},info={"RATED":{"boundary":"walking"}})
 
 
+def test_native_response_samples_cover_both_landings_and_have_the_correct_damping_units():
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.crosscheck import response_grid
+    g=dict(nodes=np.array([[-3.,0,0],[-2.,0,0],[2.,0,0],[3.,0,0]]),
+           beams=[dict(i=i,j=i+1,kind="landing bearer") for i in (1,3)])
+    hz=np.arange(2.,38.)
+    phi=np.zeros((4,6,36))
+    # Unit modal amplitude averaged at the right landing. At resonance
+    # |a/F| = P²/(2*zeta). Average the nodes before squaring the projection.
+    phi[2:,1,0]=(.75,1.25)
+    data=np.asarray(response_grid(g,hz,phi))
+    assert data.shape==(921,4)
+    assert data[0,0]==1.2 and data[-1,0]==3.5
+    np.testing.assert_allclose(data[320],[2.,50.,25.,50./3.])
+    phi[:2,2,0]=2.
+    np.testing.assert_allclose(response_grid(g,hz,phi)[320],[2.,200.,100.,200./3.])
+    with pytest.raises(ValueError,match="modal plot range"):
+        response_grid(g,hz[:18],phi[:,:,:18])
+
+
+def test_subdivided_seat_has_the_original_compliance_and_no_internal_constraint():
+    g=dict(tube_graph(),spring=7500.,seat_segments=2)
+    mid=native.seat_midpoints(g)
+    assert mid=={7:9,8:10}
+    lines=native.deck(g,profile("custom")[0]).decode("ascii").splitlines()
+    stiffness,=[float(s.split(",")[2]) for s in lines if s.startswith("R,9000,")]
+    assert stiffness/2.==g["spring"]
+    for i,j in zip(g["supports"],native.anchors(g)):
+        assert lines.count(f"E,{i},{mid[j]}")==lines.count(f"E,{mid[j]},{j}")==1
+        assert f"E,{i},{j}" not in lines
+        assert not any(s.startswith(f"D,{mid[j]},") for s in lines)
+    with pytest.raises(ValueError,match="seat subdivision"):
+        native.deck(dict(g,seat_segments=0),profile("custom")[0])
+
+
 def test_card_identity_and_deck_preserve_material_and_r1_density():
     g = tube_graph()
     before = deepcopy(g["beams"])
@@ -143,16 +177,17 @@ def test_3d_cap_replay_catches_wrong_end_and_wrong_gradient():
 
 
 @pytest.mark.parametrize(("key","n","segments","rails","joints"),[
-    ("fish",2696,4,2,7),("custom",2430,3,4,6)])
+    ("fish",3076,4,2,7),("custom",2563,3,4,6)])
 def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails,joints):
     spec,env = profile(key)
-    m = campaign.vehicle_manifest(spec,env)
+    m,r,package = campaign.r2_manifests(key)
     from IntelligentDesignEngine.deep_span.m4_cad_sw.com_driver import _check_single_document, sw_transform
     from IntelligentDesignEngine.deep_span.m4_cad_sw.occurrences import splice_readback
     with pytest.raises(ValueError,match="hierarchical R2"):
         _check_single_document(m)
     _check_single_document(campaign.smoke_manifest())
     tree = hierarchy.tree_for(m)
+    assert tree==package["tree"]
     assert hierarchy.verify_tree(m,tree)==n
     assert tree[-1]["anchor"]=="SubAsm_01_MainSpan_Seg1" and len(tree[-1]["children"])==10
     assert len([s for s in tree if s["name"].startswith(hierarchy.SPANS)])==segments
@@ -206,6 +241,13 @@ def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails
              abs(i.world_origin_mm[0]-rail)<50 and
              i.world_origin_mm[2]==camera["center_mm"][2]]
     assert len(visible)==2
+    cheeks=[i for i in by_id.values() if i.kind=="truck cheek" and abs(i.world_origin_mm[0]-rail)<200]
+    soles=[i for i in r.instances if i.kind=="hanger sole" and abs(i.world_origin_mm[0]-rail)<200]
+    assert len(cheeks)==4 and len(soles)==3
+    axis=views.orientation(camera["eye"])
+    a,b=views.projected_bounds(cheeks,axis)[1]
+    c,d=views.projected_bounds(soles,axis)[1]
+    assert c-d/2-(a+b/2)>.020
     for wheel in visible:
         delta=np.array(wheel.world_origin_mm)-camera["center_mm"]
         assert max(abs(np.array(views.orientation(camera["eye"]))[:2]@delta))+70 < .45*camera["height_mm"]
@@ -220,11 +262,12 @@ def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails
             assert w<h
             for item in m.instances:
                 if item.world_origin_mm[0]<0 or item.kind not in (
-                    "sill end cap","landing grate cross","hatch safety bar","ladder top tie"):
+                    "sill end cap","landing grate cross","hatch safety bar","ladder top tie",
+                    "P16 post cap","P16 post","P16 rail","hatch rail","tower post"):
                     continue
                 corners = np.array(list(product(*zip(*item.world_bounds_mm))))
                 samples = (corners - p["center_mm"]) @ mat.T / p["height_mm"]
-                assert max(abs(samples[:,0]))<w/(2*h) and max(abs(samples[:,1]))<.5
+                assert max(abs(samples[:,0]))<.47*w/h and max(abs(samples[:,1]))<.47
     damaged=deepcopy(tree)
     damaged[0]["parts"].append(damaged[1]["parts"][0])
     with pytest.raises(ValueError, match="inventory"):
@@ -236,7 +279,29 @@ def test_flagship_tree_real_transport_ownership_and_cameras(key,n,segments,rails
     if key=="custom":
         seed,original = profile("raw")
         assert env.record()==original.record() and spec.bridge==seed.bridge and spec.interface_lock
+        assert spec.rails.kn_mm==15. and spec.rails.error==.4
         assert spec.portal_stays=="spatial_xz" and set(spec.web_topology)=={"x_brace"}
+
+
+@pytest.mark.parametrize("key",["fish","custom"])
+def test_native_framing_covers_the_tower_caps_and_shows_an_open_truck(key):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_worker import bundle_for
+    bundle=bundle_for(key)
+    frames=read(bundle.folder/"captures.json")
+    plan=views.detail_plan(bundle.model)
+    for name,defined in plan.items():
+        frame=frames[name]
+        assert frame["focus"]==defined
+        info=proof.detail_framing(bundle,name,frame)
+        x,y,u,v=info["normalized_bounds"]
+        assert .02<x<u<.98 and .02<y<v<.98
+        if name.startswith("09"):
+            assert info["projected_opening_mm"]>20.
+    portrait=deepcopy(frames[views.R2_VIEWS[-1]])
+    portrait["transform"][12]*=1.25
+    with pytest.raises(ValueError,match="native detail transform"):
+        proof.detail_framing(bundle,views.R2_VIEWS[-1],portrait)
 
 
 def test_dfm_map_retains_multiple_elements_on_same_pair_and_validates_angles():
@@ -443,6 +508,40 @@ def test_wheel_seating_uses_actual_centres_and_hanger_elevations(monkeypatch):
         builder.rail_contacts(rows)
 
 
+def test_face_receipt_uses_a_resolvable_repo_script_without_the_checkout_name():
+    from pathlib import Path
+    from IntelligentDesignEngine.deep_span.l4_delivery.schema import find_vendor_markers
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_interfaces as faces
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_physics import dsl
+    for key in ("fish", "custom"):
+        path=proof.DOCS/(key+"_tube_faces.json")
+        assert not find_vendor_markers(path.read_text("utf8"))
+        item=read(path)
+        cmd=list(item["command"])
+        i=cmd.index("--script")+1
+        assert cmd[i].startswith("{repo}/")
+        cmd[i]=str(faces.ROOT/cmd[i].removeprefix("{repo}/"))
+        assert cmd==faces.command_for(dsl.h.show.UV,Path(item["raw"]))
+        assert Path(cmd[i]).resolve()==faces.WORKER
+
+
+@pytest.mark.parametrize("key",["fish","custom"])
+def test_every_primary_weld_has_a_step_end_to_wall_patch_and_all_branch_angles_pass(key):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.r2_interfaces import verify
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    m=read(proof.DOCS/(key+"_m2.json"))
+    occt=read(proof.DOCS/(key+"_occt.json"))
+    result=verify(key,m,occt)
+    assert result["min_branch_deg"]>=30. and result["min_primary_contact_mm2"]>0.
+    assert result["fe_distinct"]==len({tuple(sorted((r["part_i"],r["part_j"]))) for r in m["direct_welds"]})
+    assert result["max_axis_error_deg"]<1.e-6
+    bad=deepcopy(m)
+    bad["direct_welds"][0]["weld_access_angle_deg"]=29.9
+    with pytest.raises(ValueError):
+        verify(key,bad,occt)
+
+
 @pytest.mark.parametrize("key",["fish","custom"])
 def test_both_hrec_models_and_integrated_section_use_the_current_stock(key):
     from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_worker
@@ -456,6 +555,23 @@ def test_both_hrec_models_and_integrated_section_use_the_current_stock(key):
         assert rec["parts_sha256"]==m["parts_sha256"] and rec["physics_sha256"]==m["physics_sha256"]
         assert rec["log"]["exit_code"]==rec["log"]["error_count"]==rec["log"]["warning_count"]==0
         assert len(rec["signed_buckling"])==216 and rec["all_passed"]
+        assert max(s["error_pct"] for s in rec["signed_buckling"])<10.
+        assert len(rec["paired"])==13 and all(r["passed"] for r in rec["paired"].values())
+        assert rec["signed_static"]["states"]==216 and rec["deck_loads"]["blocks"]==434
+        assert rec["deck_loads"]["max_nodal_abs_n_or_nmm"]<=1.01e-9
+        assert rec["run_id"]==r2_worker.RUN_ID=="r2r3"
+        if key=="custom":
+            seat=rec["seat_check"]
+            assert seat["n_seats"]==8 and seat["k_each_n_mm"]/2.==seat["equivalent_n_mm"]==7500.
+            assert [r["case"] for r in seat["cases"]]==[r["state"] for r in rec["signed_buckling"]]
+            assert max(v["max_force_error_n"] for v in seat["cases"])<.01
+            assert max(v["max_motion_error_mm"] for v in seat["cases"])<1.e-7
+        assert rec["summary"]["broadband_peak_acc"]<=(5.5 if key=="fish" else 6.)
+        assert rec["extended_frf"]["band_hz"]==[1.2,3.5]
+        if key=="fish":
+            assert max(rec["extended_frf"][axis+"2"]["m36"]["acc"] for axis in "YZ")<=5.5
+        for name,metric in (("seat","seat_kn"),("stress","stress_mpa")):
+            assert rec["signed_static"]["maxima"][name+"_error_pct"]<LIMITS[metric]
         assert rec["paired"]["kg"]["error_pct"]<.0001
         assert rec["archive"]["pending"]==rec["wlb_after"]["pending"]==0
         assert rec["archive"]["files"] and all(x["readback"] for x in rec["archive"]["files"])
@@ -467,8 +583,47 @@ def test_both_hrec_models_and_integrated_section_use_the_current_stock(key):
         hashes.add(rec["input_sha256"])
     assert len(hashes)==3
     if key=="custom":
-        assert m["dfm"]["min_weld_angle_deg"]>24. and len(m["contours"])==3
-    assert not m["dfm"]["passed"] and m["angles_below_30"]
+        assert len(m["contours"])==3
+    assert m["dfm"]["passed"] and not m["angles_below_30"]
+    assert m["dfm"]["min_weld_angle_deg"]>=30.
+    assert m["stock"]["passed"] and not m["stock"]["unlisted"]
+    assert m["metrics"]["stability"]["passed"] and m["metrics"]["support"]["passed"]
+    assert not m["metrics"]["stability"]["slenderness"]["failed_parts"]
+    effect=m["metrics"]["wind_attribution"]
+    assert len(effect["cases"])==12 and effect["pair_knm"]>effect["distributed_knm"]
+    assert effect["distributed_knm"]==pytest.approx(m["metrics"]["tower_park"]["moment_knm"])
+    for side in effect["audit"]:
+        assert len(set(side["tower_nodes"]))==2 and side["distributed_nodes"]>100
+        assert max(map(abs,side["residual_per_n"]))<1.e-8
+    history=m["metrics"]["signed_contacts"]
+    assert len(history)==864
+    for gap in (0.,.5,1.,2.):
+        states=[row for row in history if row["gap_mm"]==gap]
+        assert len(states)==216 and min(min(s["rail_kn"]) for s in states)>=6.
+        assert max(max(s["opening_mm"]) for s in states)<1.e-6
+        assert max(max(map(abs,s["travel_mm"])) for s in states)<=gap+1.e-7
+        assert max(abs(sum(s["linear_seat_kn"])-sum(s["seat_kn"])) for s in states)<1.e-5
+    if key=="custom":
+        from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_sections
+        study=r2_sections.verify(m)
+        assert study["trials"][0]["outside"]==8 and len(study["rejected"]["failed_parts"])==8
+        selected,=[t for t in study["trials"] if t["size"]==m["spec"]["x_web_section"]]
+        assert selected["robust"] and not selected["outside"] and not selected["challenge_outside"]
+    else:
+        from IntelligentDesignEngine.deep_span.m4_cad_sw import r2_band
+        study,prior=r2_band.verify(m)
+        assert prior["physics_sha256"]!=m["physics_sha256"]
+        assert study["prior_extended_2pct"]["paired"]>5.5
+        first,last=study["trials"][0],study["trials"][-1]
+        assert last["f1"]>first["f1"] and last["expanded_peak"]<first["expanded_peak"]
+        assert last["expanded_peak"]<=5.5 and last["expanded_1pct"]>5.5
+    eigen=m["metrics"]["spatial_stability"]
+    assert eigen["states"]==len(eigen["root_residuals"])==216
+    assert eigen["condensation_error"]<1.e-6
+    assert max(eigen["root_residuals"].values())<1.e-5
+    assert all(v>0 for v in m["metrics"]["kg_states"].values())
+    assert all(p["connection"]!="direct tube weld" for p in m["transitions_below_30"])
+    assert [p["x_mm"] for p in m["dfm"]["splice_stations"]]==m["cuts"][1:-1]
 
 
 def test_current_profiles_reject_reintroduced_stubs_and_scene_overlap():
@@ -484,3 +639,137 @@ def test_current_profiles_reject_reintroduced_stubs_and_scene_overlap():
     occ["occt"]["reference_reference_mm3"]=1.e-8
     with pytest.raises(ValueError,match="OCCT"):
         proof.qualification("custom",m,occ,raw)
+
+
+@pytest.mark.parametrize("key,n",[("fish",20),("custom",16)])
+def test_nominal_bolt_and_two_elastic_plates_reproduce_both_angular_springs(key,n):
+    from IntelligentDesignEngine.deep_span.l4_physics.dfm_logistics import plate_flexibility
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    rows=read(proof.DOCS/(key+"_m2.json"))["splices"]
+    assert len(rows)==n and {p["thickness_mm"] for j in rows for p in j["strips"]}=={20.,25.}
+    for j in rows:
+        grip=sum(p["thickness_mm"] for p in j["strips"])
+        bolt_compliance=(grip+20.)/(206000.*245.)
+        plate_compliance=[]
+        for strip in j["strips"]:
+            inertia=strip["width_mm"]*strip["thickness_mm"]**3/12
+            plate_compliance.append(strip["reach_mm"]**3/(3.*206000.*inertia))
+        total=bolt_compliance+sum(plate_compliance)
+        # The actual four M20 holes are located at y=±60 and z=±80 mm.
+        assert j["kry_nmm_rad"]==pytest.approx(4.*80.**2/total)
+        assert j["krz_nmm_rad"]==pytest.approx(4.*60.**2/total)
+        shares=plate_flexibility(j)
+        assert shares["ratio_to_rigid_plates"]==pytest.approx(bolt_compliance/total)
+        assert sum(shares.values())==pytest.approx(1.)
+        with pytest.raises(ValueError,match="compliance"):
+            plate_flexibility(dict(j,series_k_n_mm=1.02/total))
+
+
+def test_chord_spring_only_adds_two_rotational_pairs_and_never_duplicates_mass():
+    from scipy.sparse import diags
+    from IntelligentDesignEngine.deep_span.m1_physics import splices
+    from IntelligentDesignEngine.deep_span.l4_physics.dfm_logistics import apply_splice_effects
+    joint=dict(i=1,j=2,kry_nmm_rad=1234.,krz_nmm_rad=5678.,mass_kg=22.,elements=[0,2])
+    g=dict(transport_cuts_mm=[-500.,0.,500.],splices=[joint],
+           beams=[dict(kind=k) for k in ("mid chord","gravity diagonal","outer chord","base tie")])
+    dofs=splices.shared_dofs(g,np.arange(24).reshape(4,6))
+    n=dofs.max()+1
+    K=diags(np.arange(1,n+1,dtype=float),format="csc")
+    M=diags(np.arange(2,n+2,dtype=float),format="csc")
+    basis=dict(dofs=dofs,unspliced_K=K,M=M)
+    effects=apply_splice_effects(g,basis,None,[dict(x_mm=0.)])
+    assert "stiffness_factor" not in effects
+    assert effects["hardware_mass_kg"]==22. and effects["affected_elements"]==(0,2)
+    assert effects["M"] is M
+    delta=(effects["K"]-K).toarray()
+    assert np.count_nonzero(delta)==8 and np.array_equal(delta,delta.T)
+    for axis,k in ((4,1234.),(5,5678.)):
+        ids=dofs[:2,axis]
+        assert np.array_equal(delta[np.ix_(ids,ids)],[[k,-k],[-k,k]])
+    assert np.allclose(delta@np.ones(n),0.)
+    assert np.allclose((apply_splice_effects(g,basis,None,None,compliance=2.)["K"]-K).toarray(),
+                       delta/2.)
+    rows=splices.apdl(g)
+    assert [s.split(",")[2] for s in rows if s.startswith("CP,")]==["UX","UY","UZ","ROTX"]
+    assert "KEYOPT,4,2,5" in rows and "KEYOPT,5,2,6" in rows and rows.count("E,1,2")==2
+    with pytest.raises(ValueError,match="non-CAD"):
+        apply_splice_effects(g,basis,None,[dict(x_mm=1.)])
+    joint["elements"]=[0,1]
+    with pytest.raises(ValueError,match="non-chord"):
+        apply_splice_effects(g,basis,None,None)
+
+
+def test_dfm_does_not_exempt_direct_acute_weld_or_infer_an_absent_flange():
+    from IntelligentDesignEngine.deep_span.l4_physics import dfm_logistics as dfm
+    spec=profile("custom")[0]
+    beam=dict(i=1,zone="outer_truss",grade="Q355B",section=["HREC",80.,60.,5.,5.,5.,5.])
+    g=dict(geometry_revision="R1",nodes=[[0.,0.,0.],[1000.,0.,0.],[1000.,500.,0.]],
+           beams=[dict(beam,j=2,kind="outer chord",part="A"),
+                  dict(beam,j=3,kind="gravity diagonal",part="B")],
+           transport_cuts_mm=[0.,1000.],splices=[])
+    def audit():
+        return dfm.audit_dfm(g,None,np.zeros((1,3,6)),spec,resultants=np.ones((2,1,3,2)))[0]
+    assert not audit().passed and audit().min_weld_angle_deg==pytest.approx(math.degrees(math.atan(.5)))
+    g["beams"][1]["kind"]="outer chord"
+    assert not audit().passed
+    g["nodes"][2][1]=800.
+    assert audit().passed
+    g["transport_cuts_mm"].insert(1,500.)
+    with pytest.raises(ValueError,match="four-chord"):
+        audit()
+
+
+def test_wall_limit_weak_axis_curve_and_a_real_open_seat():
+    from IntelligentDesignEngine.deep_span.m1_physics.stability_checks import box_limits,solve_stops
+    material=profile("custom")[0].registry()["Q355B"]
+    def plate(h,L):
+        return box_limits(["HREC",h,60.,3.,3.,3.,3.],material,L,231.1)
+    short,long,thin=plate(100.,900.),plate(100.,2900.),plate(120.,900.)
+    assert short["wall_limit"]==pytest.approx(40.*math.sqrt(235./355.))
+    assert short["wall_ratio"]<1.<thin["wall_ratio"]
+    assert 0.<long["phi"]<short["phi"]<1. and long["curve"]=="c"
+    assert long["capacity_n"]==pytest.approx(long["phi"]*long["area_mm2"]*231.1)
+    wide=box_limits(["HREC",100.,80.,3.,3.,3.,3.],material,2650.,231.1)
+    x=wide["slenderness"]/math.pi*math.sqrt(355./material.E_mpa)
+    a=.965+.300*x+x*x
+    assert wide["curve"]=="b" and x>.215
+    assert wide["phi"]==pytest.approx((a-math.sqrt(a*a-4*x*x))/(2*x*x))
+    u,reaction=solve_stops(np.eye(4),np.array([-3.,.5,4.,-2.]),np.zeros(2),2.)
+    assert u==pytest.approx([-2.,.5,4.,0.])
+    assert reaction==pytest.approx([1.,0.,0.,2.])
+
+
+def test_signed_load_replay_rejects_redistributed_resultant_and_restraint_changes():
+    from IntelligentDesignEngine.deep_span.m1_physics.signed_audit import deck_loads,force_digest
+    g=tube_graph()
+    g["cases"]["RATED"][:,0]=[2.,3.]
+    static=[dict(state=f"{d}/{key}",force_sha256=force_digest(g["cases"][key]))
+            for d,key in native.states(g)]
+    raw=native.deck(g,profile("fish")[0])
+    assert deck_loads(g,raw,static)["blocks"]==8
+    swapped=raw.replace(b"F,1,FX,",b"F,3,FX,",1).replace(b"F,2,FX,",b"F,1,FX,",1)
+    swapped=swapped.replace(b"F,3,FX,",b"F,2,FX,",1)
+    with pytest.raises(ValueError,match="force or moment mismatch"):
+        deck_loads(g,swapped,static)
+    with pytest.raises(ValueError,match="restraint or settlement"):
+        deck_loads(g,raw.replace(b"D,1,UY,-0.4",b"D,1,UY,-0.5",1),static)
+
+
+@pytest.mark.parametrize("key",["fish","custom"])
+def test_qualification_rejects_silent_dfm_stock_stability_and_contact_bypasses(key):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.bundle import read
+    m,occ,raw=(read(proof.DOCS/name) for name in (key+"_m2.json",key+"_occt.json","raw_m2.json"))
+    for obj,field,bad in ((m["dfm"],"passed",False),(m["splices"][0],"kry_nmm_rad",0.),
+                          (m["dfm"]["splice_stations"][0],"x_mm",99.),
+                          (m["direct_welds"][0],"weld_access_angle_deg",29.999),
+                          (m["stock"]["schedule"][0],"listed",False),
+                          (m["stock"]["schedule"][-1],"size_mm",[79.,59.,5.]),
+                          (m["metrics"]["stability"]["members"][0],"wall_ratio",1.01),
+                          (m["metrics"]["support"]["scenarios"][-1]["worst_rail"],"min_rail_kn",5.99),
+                          (m["metrics"]["support"]["scenarios"][-1],"open_states",1)):
+        original=obj[field]
+        obj[field]=bad
+        with pytest.raises(ValueError,match="gates"):
+            proof.qualification(key,m,occ,raw)
+        obj[field]=original
+    proof.qualification(key,m,occ,raw)

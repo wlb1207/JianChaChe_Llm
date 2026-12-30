@@ -1,0 +1,140 @@
+{
+  "source": "b787360",
+  "vehicles": {
+    "fish": {
+      "source_sha256": {
+        "fish_m2.json": "6f729bbab5d0c5aa22b5d0c4061b0074d15b73f700f18f766977495c3cadc606",
+        "fish_native.json": "cb2097758283a1f5174407db2913bb8114bcdc676e1c534e11db59ebc6755ee2",
+        "fish_paired.json": "7bbb926fdef269c273653f35c782ab570a8b7cb0b1b30b130350c7375141c908",
+        "fish_integrated.json": "71beb6d16c6f54ff0bbe90a6ca30b2782b0d37806f09addd940102dc9233894b"
+      },
+      "vehicle": "M1_L3_FISHBELLY_35_4M",
+      "physics_sha256": "45f6388b0541ef2f4603580665166f79d57df9e3ef6248770c54c71bcaaced4f",
+      "work_n": 4220.505815392619,
+      "park_n": 10891.627910690631,
+      "wind_nodes": 2,
+      "largest_fraction": 0.5,
+      "impact": 1.0,
+      "kg": 18011.781338100616,
+      "stress_mpa": 85.44723991025293,
+      "peak": 5.847466124819565,
+      "hotspot": {
+        "element": 874,
+        "end": "I",
+        "part": "P02086",
+        "kind": "portal leg",
+        "zone": "portal",
+        "case": "0.4/105LC6RW+1S+1"
+      },
+      "lambda_cr": 10.829557241810996,
+      "integrated_static_sha256": "945e9c59db9c32496eb064008208c0b33a69c4c647583d8d2120e353ba176450",
+      "integrated_tower_park": {
+        "case": "0/LC5W-1S+1",
+        "member": "P02401",
+        "element": 1038,
+        "moment_knm": 2.034912625,
+        "end": "I"
+      },
+      "native_peak": 5.907141940975632,
+      "native_1pct": 11.810303851126507,
+      "native_lambda": 10.616936166844848,
+      "dfm_passed": false,
+      "old_all_pair_min_deg": 11.567439851032532,
+      "direct_min": {
+        "joint_component": 567,
+        "beam_i": 862,
+        "beam_j": 1149,
+        "node_i": 567,
+        "node_j": 567,
+        "part_i": "P02065",
+        "part_j": "P02070",
+        "connection": "direct tube weld",
+        "kind_i": "portal leg",
+        "kind_j": "portal stay",
+        "zone_i": "portal",
+        "zone_j": "portal",
+        "dot": -0.8733638743282575,
+        "theta_deg": 150.85192815428695,
+        "weld_access_angle_deg": 29.148071845713048
+      },
+      "acute_direct": 8,
+      "engineering_release": false,
+      "m2_tower_park": {
+        "moment_knm": 2.0349126015671293,
+        "element": 1038,
+        "member": "P02401",
+        "case": "-0.4/LC5W-1S+1",
+        "end": "I"
+      },
+      "graph_sha256": "adf4fec3f51553f47383c08a4c675b1ad4e3fbcb23a8d4c249aaef9c14033abf"
+    },
+    "custom": {
+      "source_sha256": {
+        "custom_m2.json": "da9df2372eeef3db210ff29b44951312cb11f7b0b8b29e48901e7fb7a48a2ec4",
+        "custom_native.json": "d7b075a6ac41d9d586196c4c95c11fbab72d19c89473e6f43e4a334ecc669c7d",
+        "custom_paired.json": "aa88209cadf16d39f512d964e286ad4a1969a2e2a03928f42e9be3ecc9eac64d",
+        "custom_integrated.json": "0f619004f43e8e7e3356f21f4c05fea8237977290b0a93f66145abbf77ecdce2"
+      },
+      "vehicle": "C02_DEEP_TWIN_OBS_38M",
+      "physics_sha256": "688e12469245e614fd8544d3bf978028f82cba1649ef2fb23fe0e3204479818d",
+      "work_n": 4973.038768664924,
+      "park_n": 9946.077537329847,
+      "wind_nodes": 2,
+      "largest_fraction": 0.5,
+      "impact": 1.0,
+      "kg": 14128.919724465595,
+      "stress_mpa": 145.87938330950143,
+      "peak": 5.240808948240195,
+      "hotspot": {
+        "element": 1018,
+        "end": "I",
+        "part": "P02193",
+        "kind": "tower post",
+        "zone": "end_tower",
+        "case": "-0.4/LC5W-1S+1"
+      },
+      "lambda_cr": 21.214421945470836,
+      "integrated_static_sha256": "f7453af1d01b2870cd6c1c0bd6c88b83a737a80468329a8156a4abf46f8e7be6",
+      "integrated_tower_park": {
+        "case": "0.4/LC5W+1S-1",
+        "member": "P01891",
+        "element": 899,
+        "moment_knm": 4.03720625,
+        "end": "I"
+      },
+      "native_peak": 5.327138023898912,
+      "native_1pct": 10.458303222885556,
+      "native_lambda": 20.382939971605705,
+      "dfm_passed": false,
+      "old_all_pair_min_deg": 24.779549433770836,
+      "direct_min": {
+        "joint_component": 4,
+        "beam_i": 2,
+        "beam_j": 344,
+        "node_i": 4,
+        "node_j": 4,
+        "part_i": "P00001",
+        "part_j": "P00010",
+        "connection": "direct tube weld",
+        "kind_i": "outer chord",
+        "kind_j": "gravity diagonal",
+        "zone_i": "outer_truss",
+        "zone_j": "outer_truss",
+        "dot": 0.9079271356169143,
+        "theta_deg": 24.779549433770836,
+        "weld_access_angle_deg": 24.779549433770836
+      },
+      "acute_direct": 48,
+      "engineering_release": false,
+      "m2_tower_park": {
+        "moment_knm": 4.0372063131612235,
+        "element": 899,
+        "member": "P01891",
+        "case": "0.4/LC5W+1S-1",
+        "end": "I"
+      },
+      "graph_sha256": "737e90c433a02377ee5d78defadff46126454af9da2f85c100f86a1b6e636df4"
+    }
+  },
+  "engineering_release": false
+}

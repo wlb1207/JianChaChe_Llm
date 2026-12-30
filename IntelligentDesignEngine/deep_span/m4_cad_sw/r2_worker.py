@@ -24,7 +24,7 @@ from .session import check_idle, exclusive_session, lock_temp, wait_stopped
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT/"docs/l4_wave2/r2_flagships"
 SCIENCE = Path(r"E:\ANSYS_APDL_Workspace\.venv\Scripts\python.exe")
-RUN_ID = "r2r2"
+RUN_ID = "r2r3"
 PROBE = "SubAsm_07_Splice_Bolts_J01"
 VEHICLES = {"fish":"M1_L3_FISHBELLY_35_4M","custom":"C02_DEEP_TWIN_OBS_38M"}
 IDS = dict(smoke="SMOKE_3",control="INTERFERENCE_CONTROL",compound="COMPOUND_CAP",**VEHICLES)
@@ -33,16 +33,18 @@ IDS = dict(smoke="SMOKE_3",control="INTERFERENCE_CONTROL",compound="COMPOUND_CAP
 def absolute_gates(item):
     """Check absolute engineering targets independently of relative agreement."""
     m=item["summary"]
+    target=5.5 if item.get("vehicle")==VEHICLES["fish"] else 6.
     require(0.<m["stress_mpa"]<=250. and 0.<m["peak_util"]<=1. and
             all(0.<=m[k]["ratio"]<=1. for k in ("live_arm","live_bay","total_arm","total_bay")) and
             m["rail_kn"]>=6. and m["seat_kn"]>0. and m["lambda_cr"]>=2.2
             and min(m["f1_walk_hz"],m["f1_brake_hz"])>0. and m["broadband_pass"] and
             item["frf"]["band_hz"]==[1.35,3.3] and
-            0.<m["broadband_peak_acc"]==max(item["frf"][a+"2"]["m36"]["acc"] for a in "YZ")<=6.,
+            0.<m["broadband_peak_acc"]==max(item["frf"][a+"2"]["m36"]["acc"] for a in "YZ")<=target,
             "native absolute response limits")
 
 
 def serialized_gate():
+    from .r2_interfaces import verify as verify_faces
     require(Path(sys.executable).resolve()==SCIENCE,"ANSYS interpreter")
     state = check_idle()
     audit = ROOT/"LlmWpfPrototype/Research/Storage/archive_results.py"
@@ -52,7 +54,13 @@ def serialized_gate():
     input_hashes = {}
     for key, design in VEHICLES.items():
         q = read(DOCS/(key+"_m2.json"))
-        require(not q["failures"] and q["vehicle"]==design, "M2 qualification")
+        require(not q["failures"] and q["vehicle"]==design and q["run_id"]==RUN_ID
+                and q["dfm"]["passed"] and q["dfm"]["min_weld_angle_deg"]>=30.
+                and not q["angles_below_30"] and q["stock"]["passed"]
+                and q["metrics"]["support"]["passed"] and q["metrics"]["stability"]["passed"]
+                and q["metrics"]["stability"]["slenderness"]["passed"],
+                "M2 qualification")
+        verify_faces(key,q,read(DOCS/(key+"_occt.json")))
         for suffix in ("_native", "_paired", "_integrated"):
             rec = read(DOCS/(key+suffix+".json"))
             absolute_gates(rec)
@@ -68,7 +76,9 @@ def serialized_gate():
                     all(row["readback"] and (root/row["file"]).is_symlink() and
                         (root/row["file"]).stat().st_size==row["bytes"] for row in archive["files"]),
                     "native log, graph or archive verification "+design)
-            require(rec["summary"]["broadband_peak_acc"]<=6. and len(rec["signed_buckling"])==216
+            require(rec["run_id"]==RUN_ID and rec["deck_loads"]["passed"]
+                    and len(rec["paired"])==13 and len(rec["signed_buckling"])==216
+                    and all(s["error_pct"]<10. for s in rec["signed_buckling"])
                     and rec["all_passed"] and all(r["passed"] and r["error_pct"]<r["limit_pct"]
                                                   for r in rec["paired"].values()),"native gate "+suffix)
             if suffix=="_integrated":

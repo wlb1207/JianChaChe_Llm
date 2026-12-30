@@ -539,6 +539,10 @@ class DxfEnvelope:
             "source_dxf_envelope_sha256": self.envelope_sha256,
             "engineering_release": False,
         }
+        # A drafting reference only. Internal cells never become accessible
+        # space, additional collision solids or load-bearing soffits.
+        if self.dxf_metadata.get("interior_voids_mm"):
+            payload["interior_voids_mm"] = copy.deepcopy(self.dxf_metadata["interior_voids_mm"])
         payload["envelope_sha256"] = _canonical_sha256(payload)
         return payload
 
@@ -795,6 +799,8 @@ def build_dxf_envelope(
         "obstacle_count": len(obstacles_tuple),
         "has_arcs": bridge_poly.has_arcs or any(o.has_arcs for o in parsed_dxf.obstacles),
     }
+    if parsed_dxf.interior_voids_mm:
+        dxf_metadata["interior_voids_mm"] = parsed_dxf.interior_voids_mm
 
     bounds = {
         "xmin_mm": xmin,

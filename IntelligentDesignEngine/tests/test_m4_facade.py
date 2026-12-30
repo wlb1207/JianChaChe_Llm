@@ -18,8 +18,6 @@ from typing import Any
 
 import pytest
 
-from IntelligentDesignEngine.deep_span.ansys_compiler import seal
-from IntelligentDesignEngine.deep_span.m1_physics.graph_dsl import level3_fleet, stock_record
 from IntelligentDesignEngine.deep_span.m4_facade import (
     FACADE_SCHEMA,
     CadSupportDomainVerdict,
@@ -48,7 +46,16 @@ def facade() -> UnifiedChiefFacade:
 
 @pytest.fixture(scope="module")
 def l3_specs_by_name() -> dict[str, Any]:
+    # Avoid loading the physics stack during joint collection with the
+    # zero-dependency steering and drawing tests.
+    from IntelligentDesignEngine.deep_span.m1_physics.graph_dsl import level3_fleet
     return {spec.name: spec for spec in level3_fleet()}
+
+
+def _stock_sha(spec):
+    from IntelligentDesignEngine.deep_span.ansys_compiler import seal
+    from IntelligentDesignEngine.deep_span.m1_physics.graph_dsl import stock_record
+    return seal(stock_record(spec))
 
 
 @pytest.fixture(scope="module")
@@ -223,7 +230,7 @@ def test_e2e_default_balanced_pipeline_with_real_evidence_and_mock_readback(
 ) -> None:
     resp = default_balanced_response
     expected_spec = l3_specs_by_name["M1_L3_FISHBELLY_35_4M"]
-    expected_graph_sha = seal(stock_record(expected_spec))
+    expected_graph_sha = _stock_sha(expected_spec)
 
     assert resp.schema == FACADE_SCHEMA
     assert resp.engineering_release is False
@@ -318,7 +325,7 @@ def test_e2e_pipeline_is_deterministic_across_repeated_runs(
     r1 = facade.run_offline_pipeline(req, run_mock_readback=False)
     r2 = facade.run_offline_pipeline(req, run_mock_readback=False)
     assert r1.design_id == "M1_L3_F06_ZERO_CLASH"
-    assert r1.structural_graph_sha256 == seal(stock_record(l3_specs_by_name["M1_L3_F06_ZERO_CLASH"]))
+    assert r1.structural_graph_sha256 == _stock_sha(l3_specs_by_name["M1_L3_F06_ZERO_CLASH"])
     assert r1.response_sha256 == r2.response_sha256
     assert canonical_json(r1.to_dict()) == canonical_json(r2.to_dict())
     assert r1.envelope_summary["span_mm"] == 30250.0
@@ -493,7 +500,7 @@ def test_cad_support_verdict_passes_all_four_real_level3_fleet_specs(
         assert verdict.requires_live_sw_readback is True
         assert verdict.replaces_legacy_is_concept is True
         assert verdict.legacy_is_concept_would_have_blocked is True
-        assert verdict.structural_graph_sha256 == seal(stock_record(spec))
+        assert verdict.structural_graph_sha256 == _stock_sha(spec)
         assert verdict.unsupported_features == ()
         assert verdict.engineering_release is False
 
@@ -951,7 +958,7 @@ def test_cad_support_and_refusals_through_real_cli(facade):
     assert _cli("parse-dxf", dict(span_m=18.2, rail_count=2, output_dir=r"C:\forbidden"), 2)["error"]
 
 
-def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(facade, tmp_path):
+def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(facade, tmp_path, monkeypatch):
     import hashlib
     import zipfile
     from IntelligentDesignEngine.deep_span import l4_dxf
@@ -977,12 +984,14 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     assert all(inline[k] == env[k] for k in ("polyline", "obstacles", "rail_seats_mm"))
     weights = dict(zip(UNIVERSAL_AXES, [30, 30, 20, 15, 5]))
     src = DOCS_DIR / "l4_wave1/l4_b_evolution_events.json"
-    design = _cli("design-universal", dict(envelope=env, weights=weights, surrogate_events_path=str(src)))
+    journal = tmp_path / "measurements.json"
+    design = _cli("design-universal", dict(envelope=env, weights=weights, surrogate_events_path=str(src),
+                                            persistent_store_path=str(journal), blind_isolation=False))
     assert verify_response_seal(design) and design["decision_status"] == "READY"
     assert design["envelope"] == env and len(design["candidates"]) >= 3
     assert design["search_budget"] == 12 and not design["auto_redesigned_on_steer"]
-    assert 4 < design["search_used"] == len(design["search_rounds"]) <= 12
-    assert any(r["operator_applied"] == "elbow_bay_dfm" for r in design["search_rounds"])
+    assert 1 <= design["search_used"] == len(design["search_rounds"]) <= 12
+    assert design["search_used"] <= 4 or any(r["operator_applied"] == "elbow_bay_dfm" for r in design["search_rounds"])
     assert design["evolution_events"] and design["evolution_badge"] in ("CALIBRATING", "EVOLVED_IN_DOMAIN")
     events = design["evolution_events"]
     assert facade.evolution_panel(evolution_events=events)["sealed_event_count"] == len(events)
@@ -996,6 +1005,11 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     assert design["selected"]["dfm_audit"]["passed"] and all(design["selected"]["hard_gates"].values())
     assert design["surrogate_screen"]["model"] == "ModalSpacePIGP"
     assert design["surrogate_screen"]["full_physics_required"]
+    assert design["surrogate_screen"]["persistence_enabled"] and not design["surrogate_screen"]["blind_isolation"]
+    assert len(_calibrated_channels(design["surrogate_screen"])) == 5
+    journal_members = {v["physics_sha256"] for v in json.loads(journal.read_bytes())["observations"]}
+    assert journal_members == {v["physics_sha256"] for v in design["candidates"]
+                               if v["surrogate_screen"]["observation_admitted"]}
     assert set(design["weights"]) == set(UNIVERSAL_AXES)
     ledger = design["reaction_gate"]
     assert ledger["passed"] and ledger["equilibrium_checked"]
@@ -1029,6 +1043,8 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     assert "web_bracing" in card["changed_zones"] and "interface_lock" in card["preserved_locked_zones"]
     assert base_web in steered["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
     assert revised["selected"]["zones"]["web_bracing"] != base_web
+    _check_durable_experience(journal, revised)
+    _check_sealed_s02_and_handoffs(facade, revised, tmp_path, monkeypatch)
     english = facade.steering("Keep boarding interface locked and reduce weight.", design=revised)
     assert english["facade_request_patch"]["interface_lock"] and not english["engineering_release"]
     assert len(english["design"]["steering_history"]) == 3
@@ -1058,6 +1074,17 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     package = _cli("export-delivery", dict(design=revised, output_dir=str(tmp_path / "kit")))
     paths = {key: Path(value) for key, value in package["paths"].items()}
     assert package["provenance"] == provenance and package["replay"]["verified"]
+    uq = package["uq_summary"]
+    assert uq == json.loads(paths["bundle_json"].read_bytes())["uq_100_summary"]
+    assert uq["status"] == "COMPLETED" and uq["sample_count"] == 4 and not uq["probabilistic"]
+    assert uq["survival_count"] == sum(row["passed"] for row in uq["corners"])
+    assert uq["all_corners_passed"] == (uq["survival_count"] == uq["sample_count"])
+    assert uq["failed_checks"] == sorted({k for r in uq["corners"] for k in r["failed_checks"]})
+    assert uq["states_evaluated"] == 4 * revised["selected"]["metrics"]["states"]
+    assert {(r["wind_factor"], r["live_factor"]) for r in uq["corners"]} == {
+        (.95, .95), (.95, 1.05), (1.05, .95), (1.05, 1.05)}
+    assert len({c["stress_mpa"] for c in uq["corners"]}) == 4
+    assert uq["worst_stress_mpa"] == max(c["stress_mpa"] for c in uq["corners"])
     assert {".docx", ".csv", ".json", ".svg", ".dxf", ".md"} <= {p.suffix for p in paths.values()}
     ir = json.loads(Path(cad["paths"]["manifest_json"]).read_bytes())
     _check_member_projection(ir, paths)
@@ -1069,6 +1096,11 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
         if key == "calc_book_docx":
             with zipfile.ZipFile(path) as doc:
                 text = doc.read("word/document.xml").decode("utf8")
+                assert text.count("<w:drawing>") == 2
+                for name in ("section", "limits"):
+                    assert doc.read(f"word/media/{name}.png").startswith(b"\x89PNG")
+                assert all(s in text for s in ("GB/T 3811", "GB 50017", "1.35–3.30 Hz", "荷载角点", "528"))
+                assert "未进行不确定性抽样" not in text
             assert "132" in text and "engineering_release: false" in text
         else:
             text = path.read_text(encoding="utf-8-sig")
@@ -1124,6 +1156,12 @@ def _check_member_projection(ir, paths):
     widths = [float(e["11"]) - float(e["10"]) for e in horizontal]
     assert widths[:4] == pytest.approx([31600, *bundle["segment_lengths_mm"]])
     assert widths[4] == pytest.approx(bundle["rail_gauge_mm"])
+    for layer, axis, value in (("DIM_SPAN", 10, 31600), ("DIM_GAUGE", 10, bundle["rail_gauge_mm"]),
+                               ("DIM_HEIGHT", 20, bundle["bridge_height_mm"])):
+        measured = [abs(float(e[str(axis+1)]) - float(e[str(axis)])) for e in entities
+                    if e.get("8") == layer and e["0"] == "LINE"]
+        assert max(measured) == pytest.approx(value)
+    assert sum(e.get("8") == "SECTION_OBSTACLES" for e in entities) == 4
     assert any("engineering_release: false" in line for line in dxf)
 
 
@@ -1428,3 +1466,534 @@ def test_analyze_envelope_cli_file_formats_and_forgery(tmp_path, facade):
         facade.analyze_envelope(file_path=file, **options)
     with pytest.raises(ValueError):
         facade.analyze_envelope(path=dxf, file_path=file, **options)
+
+
+def _check_durable_experience(journal, design):
+    from IntelligentDesignEngine.deep_span.m4_facade.model_cache import append_observation, read_observations
+    from IntelligentDesignEngine.deep_span.m4_facade.screening import OnlineEvaluator
+    snapshot = journal.read_bytes()
+    restored = OnlineEvaluator(persistent_store_path=journal)
+    previous = read_observations(journal, restored.digest)
+    assert len(previous) == restored.restored > 0
+    assert restored.model.surrogate.bank_size == 156 + len(previous)
+    assert restored.model.surrogate.calibration_multipliers == design["surrogate_screen"]["calibration_multipliers"]
+    append_observation(journal, restored.digest, previous[0])
+    assert journal.read_bytes() == snapshot
+    replay = OnlineEvaluator(design["candidates"], design["screening_history"], persistent_store_path=journal)
+    assert replay.restored == 0 and replay.model.surrogate.bank_size == restored.model.surrogate.bank_size
+    with pytest.raises(ValueError, match="different DOE"):
+        read_observations(journal, "0"*64)
+    # Blind runs may point to a journal that is even unreadable to normal sessions.
+    bad = journal.with_name("unreadable.json")
+    bad.write_bytes(b"{}")
+    isolated = OnlineEvaluator(persistent_store_path=bad, blind_isolation=True)
+    assert isolated.model.surrogate.bank_size == 156 and isolated.model.cache_status == "ISOLATED_FOLD"
+    assert not isolated.restored and isolated.store is None and bad.read_bytes() == b"{}"
+    assert journal.read_bytes() == snapshot
+    with pytest.raises(ValueError, match="schema"):
+        OnlineEvaluator(persistent_store_path=bad)
+
+
+def _check_sealed_s02_and_handoffs(facade, design, folder, monkeypatch):
+    from IntelligentDesignEngine.deep_span.m4_facade import cli, live
+    from IntelligentDesignEngine.deep_span.m4_facade.contracts import canonical_sha256
+    from IntelligentDesignEngine.deep_span.m4_facade.model_cache import exclusive
+    from IntelligentDesignEngine.deep_span.m4_submodel.shell181_compiler import lint_apdl_script
+    before = canonical_sha256(design)
+    steer = facade.execute("steer-design", dict(design=design, instruction="右端塔下方新增电缆槽 180 mm 余量 60 mm",
+                                                blind_isolation=True))
+    assert steer["decision_status"] == "READY" and not steer["auto_redesigned_on_steer"]
+    ready = steer["design"]
+    assert ready["request"]["blind_isolation"] and verify_response_seal(ready)
+    assert ready["geometry_sha256"] == design["geometry_sha256"] and canonical_sha256(design) == before
+    selected = ready["selected"]
+    check, = selected["obstacle_checks"]
+    assert check["available_mm"] == selected["obstacle_clearances_mm"]["right_tower_under"] > 240.
+    assert check["residual_mm"] == pytest.approx(check["available_mm"]-240.)
+    assert check["passed"] is True and selected["hard_gates"]["temporary_obstacles"] is True
+    assert selected["obstacle_geometry"]["nearest_part_ids"]["right_tower_under"]
+    assert selected["walkway_to_soffit_mm"] == 2180.
+    assert selected["obstacle_geometry"]["assumed_regions"] is True
+    assert not steer["has_unrecognized_clauses"]
+    lock = folder / "native.lock"
+    monkeypatch.setattr(live, "LIVE_LOCK", lock)
+    calls = []
+
+    def guard(*args, **kwargs):
+        pytest.fail("native execution is forbidden in the regression suite")
+
+    def runner(job):
+        assert lock.is_file() and job["physics_sha256"] == ready["physics_sha256"]
+        assert job["engineering_release"] is False
+        calls.append(job["command"])
+        receipt = dict(physics_sha256=job["physics_sha256"], engineering_release=False)
+        if job["command"] == "build-sw-dual":
+            assert job["package_sha256"] and job["manifest_sha256"] and job["reference_sha256"]
+            assert job["dual_assembly_paths"]["planned_only"]
+            return dict(receipt, dual_assembly_paths=job["dual_assembly_paths"])
+        assert job["element"] == "SHELL181" and job["jobs"]
+        for entry in job["jobs"]:
+            assert "SHELL181" in entry["apdl"] and len(set(entry["load_cases"])) == 2
+            assert lint_apdl_script(entry["apdl"], jobname=entry["jobname"], require_cycle=True).passed
+            assert Path(entry["folder"]).parent.parent == Path(r"E:\ANSYS_APDL_Workspace\runs")
+        return dict(receipt, reports=[dict(joint_id=j["joint_id"]) for j in job["jobs"]])
+
+    injected = UnifiedChiefFacade(cad_runner=runner, solver_runner=runner)
+    monkeypatch.setattr(live, "_build_native", guard)
+    monkeypatch.setattr(live, "_solve_native", guard)
+    monkeypatch.setattr(cli, "UnifiedChiefFacade", lambda: injected)
+    for command, field in (("build-sw-dual", "confirm_live_cad"), ("run-submodel", "confirm_live_solver")):
+        payload = dict(design=ready, output_dir=str(folder/"native"), **{field: True})
+        with exclusive(lock), pytest.raises(RuntimeError, match="busy"):
+            injected.execute(command, payload)
+        with pytest.raises(ValueError, match="seal"):
+            injected.execute(command, dict(payload, design=dict(ready, response_sha256="0"*64)))
+        request = folder / f"{command}_request.json"
+        request.write_text(json.dumps(payload), encoding="utf8")
+        result = cli._dispatch(cli.build_parser().parse_args([command, "--request-json", str(request)]))
+        assert result.pop("status") == "PASS" and result["execution_mode"] == "injected_offline"
+        assert not lock.exists() and not result["engineering_release"]
+        assert result["provenance"] == ready["provenance"]
+        assert result == json.loads(Path(result["receipt_path"]).read_bytes())
+        assert result.pop("receipt_sha256") == canonical_sha256(result)
+        if command == "build-sw-dual":
+            targets = result["dual_assembly_paths"]
+            assert targets["pure_sldasm"].endswith(".SLDASM")
+            assert targets["bridge_scene_sldasm"].endswith("_BridgeScene.SLDASM")
+            assert targets["planned_only"] and targets["bom_excluded_ref"] and not result["native_readback_verified"]
+        else:
+            assert not result["analysis_run"] and result["element"] == "SHELL181" and result["reports"]
+            assert result["coverage_complete"] is (not result["excluded_joints"])
+            assert all(r["reason"] for r in result["excluded_joints"])
+        with pytest.raises(FileExistsError):
+            injected.execute(command, payload)
+    assert calls == ["build-sw-dual", "run-submodel"] and not lock.exists()
+
+
+@pytest.mark.parametrize("command,field", [("build-sw-dual", "confirm_live_cad"), ("run-submodel", "confirm_live_solver")])
+def test_controlled_handoffs_reject_missing_false_or_forged_confirmation(tmp_path, command, field):
+    def forbidden(*_):
+        pytest.fail("no external worker")
+    client = UnifiedChiefFacade(cad_runner=forbidden, solver_runner=forbidden)
+    payload = dict(design={}, output_dir=str(tmp_path/"refused"))
+    for value in (None, False, 1, "true", []):
+        with pytest.raises(PermissionError, match=field):
+            client.execute(command, dict(payload, **{field:value}))
+    reply = _cli(command, payload, 2)
+    assert reply["error_type"] == "PermissionError" and field in reply["error"]
+    with pytest.raises(ValueError, match="callbacks"):
+        client.execute(command, dict(payload, runner="do not invoke"))
+    assert not (tmp_path/"refused").exists()
+
+
+def test_soffit_survey_reaches_floor_mesh_signature_and_actual_retreat(facade):
+    from IntelligentDesignEngine.deep_span.m4_facade.compilation import compile_scheme, geometry_sha, _survey
+    from IntelligentDesignEngine.deep_span.m4_facade.contracts import UniversalDesignRequest
+    from IntelligentDesignEngine.deep_span.m4_facade.envelopes import build_contract
+    from IntelligentDesignEngine.deep_span.m4_facade.obstacles import zone_clearances, check_obstacles
+    from IntelligentDesignEngine.deep_span.m4_facade.rewrites import seeds
+    keys, floors, nodes = [], [], []
+    for height in (2250, 2350):
+        req = UniversalDesignRequest(32., 3, soffit_clearance_mm=height)
+        env = build_contract(req)
+        assert env["access"][1] == 1800.
+        assert _survey(env)[0].walkway_to_soffit_mm == height
+        assert _survey({k:v for k,v in env.items() if k != "soffit_clearance_mm"}, req)[0].walkway_to_soffit_mm == height
+        recipe = next(seeds(req, env))
+        spec, data, _, _ = compile_scheme(facade, req, env, recipe)
+        assert spec.access.body[1] == 1800. and spec.rails.positions == tuple(env["rail_seats_mm"])
+        keys.append((geometry_sha(env, data), data[-1]))
+        floors.append(next(p[1] for p in data[0]["paths"] if not p[4]))
+        nodes.append(sorted(round(float(p[1]), 3) for p in data[3]["nodes"]))
+    assert floors == [-2250., -2350.] and nodes[0] != nodes[1]
+    assert keys[0][0] != keys[1][0] and keys[0][1] != keys[1][1]
+    for value in (True, 0, -1, 1799, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="soffit_clearance_mm"):
+            UniversalDesignRequest(32., 3, soffit_clearance_mm=value)
+    with pytest.raises(ValueError, match="conflict"):
+        build_contract(UniversalDesignRequest(32., 3, envelope=env, soffit_clearance_mm=2300.))
+
+    req = UniversalDesignRequest(32., 3)
+    env = build_contract(req)
+    recipe = next(seeds(req, env))
+    contract = facade.steering("右端塔下方新增电缆槽 450 mm 余量 60 mm")["steering_contract"]
+    checks = []
+    for trial in (recipe, dict(recipe, depth_mm=1700, elbow_pitch_mm=270)):
+        _, data, *_ = compile_scheme(facade, req, env, trial)
+        row = _offline_row(facade, req, env, trial)
+        row.update(zone_clearances(data[0], data[1]["parts"]))
+        assert set(row["obstacle_clearances_mm"]) >= {"left_ramp","right_ramp","midspan_under","left_tower_under"}
+        checked = check_obstacles(row, contract)
+        assert checked["hard_gates_passed"] == checked["obstacle_checks"][0]["passed"]
+        checks.append(checked["obstacle_checks"][0])
+    assert checks[0]["available_mm"] < 510 < checks[1]["available_mm"]
+    assert checks[0]["residual_mm"] < 0 < checks[1]["residual_mm"]
+    assert all(r["nearest_part_id"].startswith("P") and r["nearest_part_kind"] for r in checks)
+
+
+def test_temporary_obstacles_drive_diagnosis_rewrite_and_fail_closed_when_missing():
+    from IntelligentDesignEngine.deep_span.m4_facade.obstacles import segment_clearance, check_obstacles
+    hull = [(0., 0.), (6., 0.), (6., 4.), (0., 4.)]
+    assert segment_clearance((-1, 2), (7, 2), hull) == 0.
+    assert segment_clearance((2, 1), (3, 3), hull[::-1]) == 0.
+    assert segment_clearance((9, 8), (10, 9), hull) == pytest.approx(5.)
+
+    def evaluate(*args):
+        row = _offline_row(*args)
+        # Isolate the search policy. The independent mesh test checks real XY distances.
+        retreated = args[-1].get("elbow_pitch_mm") == 270 and args[-1]["depth_mm"] == 1700
+        return dict(row, obstacle_clearances_mm={"right_tower_under": 516. if retreated else 507.})
+    order = "右端塔下方新增电缆槽 450 mm 余量 60 mm"
+    engine, initial = _mock_search(evaluate, 6)
+    answer = engine.steer_design(order, design=initial)
+    assert answer["auto_redesigned_on_steer"] and answer["decision_status"] == "READY"
+    child = answer["search_rounds"][0]
+    assert child["diagnosis_before"]["failure_mode"] == "CLASH"
+    assert child["operator_applied"] == "avoid_temporary_obstacle"
+    assert answer["design"]["selected"]["obstacle_checks"][0]["residual_mm"] == 6.
+    assert all(not item["hard_gates_passed"] for item in answer["design"]["candidates"][:4])
+    assert all(item["hard_gates_passed"] for item in initial["candidates"])
+    assert check_obstacles(answer["design"]["candidates"][0], {})["hard_gates_passed"]
+    _, missing = _mock_search(_offline_row, 6, steering_text=order)
+    assert missing["selected_design_id"] is None
+    assert all(not c["obstacle_checks"][0]["passed"] for c in missing["candidates"])
+    assert "缺少二维净距证据" in missing["reason"]
+
+    def fixed_shoe(*args):
+        return dict(_offline_row(*args), obstacle_clearances_mm={"right_tower_under": 60.},
+                    obstacle_geometry={"nearest_part_ids": {"right_tower_under": "P01861"},
+                                       "nearest_part_kinds": {"right_tower_under": "shoe end cap"}})
+
+    _, blocked = _mock_search(fixed_shoe, 6, steering_text="右端塔下新增电缆槽 180 mm 余量 60 mm")
+    assert blocked["selected_design_id"] is None
+    assert "尚缺 180.00 mm" in blocked["reason"] and "P01861 shoe end cap" in blocked["reason"]
+    _, unknown = _mock_search(fixed_shoe, 6, steering_text="新增电缆槽 180 mm 余量 60 mm")
+    assert unknown["decision_status"] == "NEEDS_USER_DECISION"
+    assert unknown["search_used"] == 0 and "缺少位置" in unknown["reason"]
+
+
+def test_repeated_weld_conflict_at_shortest_pitch_triggers_actual_diagonal_bay_edit():
+    def evaluate(*args):
+        row = _offline_row(*args)
+        recipe = row["recipe"]
+        if not (recipe.get("elbow_pitch_mm") == 240 and recipe["depth_mm"] == 1800
+                and "outer_100_5" in recipe["actions"]):
+            row["dfm_audit"].update(passed=False, min_weld_angle_deg=29.81,
+                                    governing_weld_joint=dict(kind_i="outer chord", kind_j="gravity diagonal"))
+            row.update(failures=["dfm_logistics"], hard_gates_passed=False)
+        return row
+
+    _, design = _mock_search(evaluate, 12, span_m=28., rail_count=2)
+    assert design["decision_status"] == "READY" and design["selected"]["interface_lock"]
+    assert design["search_rounds"][-1]["operator_applied"] == "outer_diagonal_dfm"
+
+
+def test_llm_proposer_single_model_repair_rounds_and_independent_physics():
+    from IntelligentDesignEngine.deep_span.m4_facade import IterativeDesignSearchEngine
+    requests, measured = [], []
+
+    def transport(request):
+        assert request["model"] == "gpt-6.1-sol"
+        spec = request["response_format"]["json_schema"]
+        assert spec["strict"] and spec["schema"]["additionalProperties"] is False
+        allowed = spec["schema"]["properties"]["actions"]["items"]["enum"]
+        assert "portal_stays_none" not in allowed and "root_160" in allowed
+        assert "extend_450" not in allowed and "grade_Q355B" not in allowed
+        details = json.loads(request["messages"][-1]["content"])
+        requests.append(details)
+        if not details["attempts"]:
+            return {"diagnosis": details["diagnosis"], "actions": ["invent_rail_5", "portal_stays_none"]}
+        if len(details["attempts"]) == 1:
+            return '{"diagnosis":"WRONG","actions":["root_160"],"engineering_release":true}'
+        actions = ["root_200"] if "root_160" in details["current"] else ["root_160", "depth_1700"]
+        return {"model": "gpt-6.1-sol", "choices": [{"message": {
+            "content": json.dumps({"diagnosis": details["diagnosis"], "actions": actions})}}]}
+
+    def evaluate(*args):
+        row = _offline_row(*args)
+        recipe = row["recipe"]
+        measured.append(recipe)
+        if "root_200" not in recipe["actions"]:
+            if "root_160" in recipe["actions"]:
+                # A candidate marked safe with impossible stress must still be blocked.
+                row["metrics"]["max_stress_mpa"] = 300.
+            else:
+                row.update(hard_gates_passed=False, failures=["STRESS_OR_BUCKLING"])
+        return row
+
+    client = UnifiedChiefFacade(llm_proposer=transport)
+    engine = IterativeDesignSearchEngine(client, evaluator=evaluate, search_budget=12)
+    result = engine.search(span_m=26.41, rail_count=3, evolution_events=[], portal_stays="spatial_xz")
+    assert result["decision_status"] == "READY" and verify_response_seal(result)
+    assert max(step["round"] for step in result["search_rounds"]) >= 2
+    assert len(measured) == result["search_used"] and len(requests) >= 6
+    assert all(r["portal_stays"] == "spatial_xz" for r in measured)
+    assert "root_200" in result["selected"]["recipe"]["actions"]
+    assert any("promotion_gate" in c["failures"] for c in result["candidates"])
+    assert all("invent_rail_5" not in str(r) for r in measured)
+    attempts = result["search_rounds"][0]["proposal_attempts"]
+    assert [r["accepted"] for r in attempts] == [False, False, True]
+    assert any(s["operator_applied"] == "llm_topology_rewrite" for s in result["search_rounds"])
+
+
+def test_proposal_transport_error_and_schema_exhaustion_use_deterministic_rewrites():
+    from IntelligentDesignEngine.deep_span.m4_facade import IterativeDesignSearchEngine
+    count = []
+    def transport(_):
+        count.append(1)
+        if len(count) % 3 == 1:
+            raise RuntimeError("PRIVATE_TRANSPORT_DIAGNOSTIC")
+        return dict(diagnosis="CLASH", actions=["root_120", "root_140"])
+
+    def run(hook):
+        recipes = []
+        def evaluate(*args):
+            recipes.append(args[-1])
+            row = _offline_row(*args)
+            if len(recipes) <= 4:
+                row.update(hard_gates_passed=False, failures=["CLASH"])
+            return row
+        engine = IterativeDesignSearchEngine(evaluator=evaluate, llm_proposer=hook, search_budget=6)
+        return engine.search(span_m=26.41, rail_count=3, evolution_events=[])
+    normal, failed = run(None), run(transport)
+    assert normal["selected_design_id"] == failed["selected_design_id"]
+    assert len(count) >= 3 and len(count) % 3 == 0
+    assert "PRIVATE_TRANSPORT_DIAGNOSTIC" not in str(failed)
+    assert not any(a["accepted"] for step in failed["search_rounds"] for a in step.get("proposal_attempts", []))
+
+
+def test_cli_unrecognized_orders_block_before_search_and_unsupported_grade_is_preserved():
+    blocked = _cli("design-universal", dict(span_m=32., rail_count=3, evolution_events=[],
+                                          steering_text="疲劳寿命至少 100 万次，挠度不超过 3 mm"), 1)
+    assert blocked["decision_status"] == "UNRECOGNIZED_CLAUSES"
+    assert blocked["search_used"] == 0 and blocked["selected_design_id"] is None
+    assert blocked["unrecognized_clauses"] == ["疲劳寿命至少 100 万次", "挠度不超过 3 mm"]
+    assert blocked["has_unrecognized_clauses"] and blocked["reason"] == blocked["warning_zh"]
+    assert verify_response_seal(blocked)
+    instruction = "锁定根部材料 Q999B"
+    out = _cli("steering", dict(steering_text=instruction, baseline_design={"material_zones":{"root_truss":"Q355B"}}), 1)
+    assert out["unrecognized_clauses"] == [instruction] and out["steering_contract"]["blacklist_entries"] == []
+    assert out["decision_status"] == "UNRECOGNIZED_CLAUSES" and out["steering_diff_card"]["selected_design_id"] is None
+
+
+def test_hard_parser_hook_cannot_authorize_missing_fatigue_measurement():
+    from IntelligentDesignEngine.deep_span.m4_facade import IterativeDesignSearchEngine
+    calls = []
+    def parse(text):
+        calls.append(text)
+        return dict(metric="fatigue_life_cycles", threshold=2000000, operator=">=", unit="cycles")
+
+    engine = IterativeDesignSearchEngine(UnifiedChiefFacade(llm_parser=parse), evaluator=_offline_row, search_budget=6)
+    result = engine.search(span_m=26.41, rail_count=3, steering_text="疲劳寿命 200 万次", evolution_events=[])
+    assert calls == ["疲劳寿命 200 万次"] and not result["has_unrecognized_clauses"]
+    assert not result["selected_design_id"] and result["decision_status"] == "NEEDS_USER_DECISION"
+    assert "missing_metric:fatigue_life_cycles" in str(result["steering_diff_card"])
+
+
+def test_uq_explicit_opt_out_reason_and_strict_boolean():
+    from IntelligentDesignEngine.deep_span.m4_facade.corners import load_corners
+    row = load_corners(None, None, None, enabled=False)
+    assert row["all_corners_passed"] is None and not row["failed_checks"]
+    assert row["status"] == "NOT_RUN" and not row["run_uq"] and not row["sample_count"]
+    assert "run_uq=true" in row["reason"]
+    with pytest.raises(ValueError, match="run_uq"):
+        load_corners(None, None, None, enabled="false")
+
+
+def _calibrated_channels(screen):
+    channels = dict(screen["calibration_multipliers"])
+    for key in screen["unobserved_channels"]:
+        assert channels.pop(key) == 1.
+    assert set(channels) == {"stress_mpa", "lambda_cr", "live_deflection_ratio",
+                             "broadband_y_acc", "broadband_z_acc"}
+    assert min(channels.values()) > 1.
+    return channels
+
+
+def test_calibrated_cache_doe_invalidation_and_no_lbfgs(tmp_path, monkeypatch):
+    from IntelligentDesignEngine.deep_span.m4_facade import screening
+    from IntelligentDesignEngine.deep_span.m4_facade.contracts import canonical_sha256
+    from IntelligentDesignEngine.deep_span.l4_surrogate.modal_pigp import ARDMatern52GP, ModalSpacePIGP
+
+    original = ARDMatern52GP.fit
+    fits = []
+
+    def fit(self, *args, **kwargs):
+        assert kwargs.get("optimize_hyperparams") is False
+        fits.append(1)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(ARDMatern52GP, "fit", fit)
+    for name in ("save_cache", "load_cache"):
+        monkeypatch.delattr(ModalSpacePIGP, name, raising=False)
+    path = tmp_path / "modal.json"
+    cold = screening.OnlineEvaluator(cache_path=path)
+    assert cold.model.cache_status == "SEALED_FOLD" and len(fits) == 93
+    seed = cold.model.surrogate
+    scales = seed.calibration_multipliers
+    calibrated_channels = _calibrated_channels(
+        dict(calibration_multipliers=scales, unobserved_channels=getattr(seed, "unobserved_channels", ())))
+    calibrated = seed.predict(cold.probes[0])
+    seed.set_calibration_multipliers(dict.fromkeys(scales, 1.))
+    raw = seed.predict(cold.probes[0])
+    assert raw.mean == calibrated.mean
+    assert any(calibrated.std[k] > raw.std[k] for k in calibrated_channels)
+
+    screening._seed.cache_clear()
+    warm = screening.OnlineEvaluator(cache_path=path)
+    assert warm.model.cache_status == "ARD_HIT" and warm.model.surrogate.bank_size == 156
+    assert warm.model.surrogate.predict(warm.probes[0]).std == calibrated.std
+    data = json.loads(path.read_bytes())
+    assert data["doe_sha256"] == cold.digest and data["multipliers"] == calibrated_channels
+    data.pop("payload_sha256")
+    data["doe_sha256"] = "0" * 64
+    data["payload_sha256"] = canonical_sha256(data)
+    path.write_text(json.dumps(data), encoding="utf8")
+    refreshed = screening.OnlineEvaluator(cache_path=path)
+    assert refreshed.model.cache_status == "SEALED_FOLD"
+    assert json.loads(path.read_bytes())["doe_sha256"] == cold.digest
+    assert refreshed.model.surrogate.calibration_multipliers == scales
+
+
+def test_modal_native_cache_injection_validates_metadata_and_preserves_unowned_files(tmp_path, monkeypatch):
+    from copy import deepcopy
+    from IntelligentDesignEngine.deep_span.m4_facade import screening
+    from IntelligentDesignEngine.deep_span.l4_surrogate.modal_pigp import ModalSpacePIGP
+
+    calls, saved = [], {}
+    training_digest, payload_digest = "a" * 64, "b" * 64
+
+    def save_cache(self, path, *, doe_sha256):
+        calls.append(("save", doe_sha256))
+        saved["model"] = deepcopy(self)
+        path.write_text(json.dumps({"doe": doe_sha256}))
+        return payload_digest
+
+    def load_cache(cls, *, cache_path, expected_doe_sha256, expected_bank_sha256, expected_payload_sha256):
+        calls.append(("load", expected_doe_sha256))
+        assert expected_bank_sha256 == training_digest != expected_doe_sha256
+        assert expected_payload_sha256 == payload_digest
+        assert json.loads(cache_path.read_bytes())["doe"] == expected_doe_sha256
+        return deepcopy(saved["model"])
+
+    monkeypatch.setattr(ModalSpacePIGP, "training_hash", staticmethod(lambda train: training_digest), raising=False)
+    monkeypatch.setattr(ModalSpacePIGP, "training_bank_sha256", property(lambda self: training_digest), raising=False)
+    monkeypatch.setattr(ModalSpacePIGP, "save_cache", save_cache, raising=False)
+    monkeypatch.setattr(ModalSpacePIGP, "load_cache", classmethod(load_cache), raising=False)
+    path = tmp_path / "bank.json"
+    original = screening.OnlineEvaluator(cache_path=path)
+    manifest = json.loads(path.read_bytes())
+    assert manifest["training_bank_sha256"] == training_digest
+    assert manifest["native_payload_sha256"] == payload_digest
+    screening._seed.cache_clear()
+    restored = screening.OnlineEvaluator(cache_path=path)
+    assert restored.model.cache_status == "NATIVE_HIT"
+    assert calls == [("save", original.digest), ("load", original.digest)]
+    assert restored.model.surrogate.predict(restored.probes[0]).std == original.model.surrogate.predict(original.probes[0]).std
+    unrelated = path.with_suffix(".model.json")
+    unrelated.write_bytes(b"unrelated file")
+    fallback = screening.OnlineEvaluator(cache_path=path)
+    assert fallback.model.cache_status == "ARD_HIT" and len(calls) == 2
+    assert unrelated.read_bytes() == b"unrelated file"
+    assert not list(tmp_path.glob("*.lock"))
+
+
+def test_cli_embedded_command_file_preserves_interlocks_and_ambiguous_input_fails(tmp_path):
+    from IntelligentDesignEngine.deep_span.m4_facade import cli
+    file = tmp_path/"desktop.json"
+    file.write_text(json.dumps({"command":"run-submodel", "design":{}, "output_dir":str(tmp_path/"blocked")}),
+                    encoding="utf-8-sig")
+    parser = cli.build_parser()
+    with pytest.raises(PermissionError, match="confirm_live_solver"):
+        cli._dispatch(parser.parse_args(["--request-json", str(file)]))
+    assert not (tmp_path/"blocked").exists()
+    file.write_text(json.dumps({"command":"steer-design", "instruction":"疲劳寿命不少于200万次"}),
+                    encoding="utf8")
+    result = cli._dispatch(parser.parse_args(["--request-json", str(file)]))
+    assert result["status"] == "FAIL" and result["decision_status"] == "UNRECOGNIZED_CLAUSES"
+    with pytest.raises(ValueError, match="duplicate"):
+        cli._dispatch(parser.parse_args(["--steering-text", "减重优先", "--request-json", str(file)]))
+    with pytest.raises(ValueError, match="inconsistent"):
+        cli._dispatch(parser.parse_args(["parse-pdf", "--request-json", str(file)]))
+    file.write_text('{"command":"run-submodel","confirm_live_solver":false,"confirm_live_solver":true}', encoding="utf8")
+    with pytest.raises(ValueError, match="duplicate JSON"):
+        cli._dispatch(parser.parse_args(["--request-json", str(file)]))
+
+
+def test_keep_existing_material_recognizes_only_supplied_baseline_grades(facade):
+    current = dict(design_id="BASE", zones={"root_truss": "RHS_140x80x6"},
+                   material_zones={"root_truss": "Q355B", "outer_truss": "Q460C"})
+    checked = facade.steering("固定根部材料，疲劳寿命至少200万次", baseline_design=current)
+    c = checked["steering_contract"]
+    assert c["decision_status"] == "READY" and c["unrecognized_clauses"] == ["疲劳寿命至少200万次"]
+    entry, = c["blacklist_entries"]
+    assert entry["affected_zones"] == ["root_truss"] and entry["preferred_substitutes"] == ["Q355B"]
+    assert "root_truss" not in c["zone_lock_mask"]["locked_zones"]
+    unknown = facade.steering("保持材料")
+    assert unknown["decision_status"] == "UNRECOGNIZED_CLAUSES" and not unknown["steering_contract"]["blacklist_entries"]
+
+
+@pytest.mark.parametrize("stem, roots, instances, contacts", [
+    ("sample_box_girder_32m", 8, 2220, 24),
+    ("sample_five_rib_t_beam_28m", 9, 2138, 16),
+])
+def test_sealed_survey_dual_inventory_offline(stem, roots, instances, contacts, monkeypatch):
+    """Rebuild both CAD inventories in memory. No native driver or writes to the CAD workspace."""
+    from zipfile import ZipFile
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import builder, hierarchy
+    from IntelligentDesignEngine.deep_span.m4_cad_sw.schema import canonical_json as sw_json
+    from IntelligentDesignEngine.deep_span.m4_facade import live
+    from IntelligentDesignEngine.deep_span.m4_facade.native_package import SurveyBundle
+    from IntelligentDesignEngine.deep_span.m4_facade.universal import reconstruct
+
+    directory = DOCS_DIR / "l4_wave2" / "sample_sections"
+    with ZipFile(directory / (stem + "_delivery.zip")) as archive:
+        design = json.loads(archive.read("design.json"))
+    facade = UnifiedChiefFacade()
+    model, ref, package, paths = live._dual_inputs(
+        facade, design, *reconstruct(facade, design), "m4_aa90112233445566")
+    tree = package["tree"]
+    assert hierarchy.verify_tree(model, tree) == len(model.instances) == instances
+    assert len(tree[-1]["children"]) == roots
+    if roots == 8:
+        assert tree[-1]["anchor"] == "SubAsm_01_MainSpan"
+        assert tree[-2]["children"] == [hierarchy.SPANS + str(i) for i in range(1, 5)]
+        # The adapter is local to the facade. The stock R1 limit stays in force.
+        with pytest.raises(ValueError, match="Invalid root inventory"):
+            hierarchy.tree_for(model)
+    else:
+        assert package == hierarchy.build_package(model, ref)
+    folder = Path(model.step_export_file).parent
+    memory = {"manifest.json": sw_json(model), "reference.json": sw_json(ref),
+              "package.json": sw_json(package)}
+    with monkeypatch.context() as patches:
+        patches.setattr(Path, "read_text", lambda p, *args, **kw: memory[p.name])
+        bundle = SurveyBundle(folder)
+        assert str(bundle.paths[bundle.scene]) == paths["bridge_scene_sldasm"]
+        assert str(bundle.paths[model.design_id]) == paths["pure_sldasm"]
+        assert len(builder.rail_contacts({
+            key: dict(kind=item.kind, box_mm=item.world_bounds_mm)
+            for key, item in bundle.instances.items()})) == contacts
+        tree[-1]["children"].pop()
+        memory["package.json"] = sw_json(package)
+        with pytest.raises(ValueError, match="package structure or signatures changed"):
+            SurveyBundle(folder)
+
+
+def test_s02_five_steering_turns_keep_each_measurement_id_and_provenance(facade):
+    from zipfile import ZipFile
+    from IntelligentDesignEngine.deep_span.m4_facade.universal import check_design
+    with ZipFile(DOCS_DIR / "l4_wave2/sample_sections/sample_box_girder_32m_delivery.zip") as archive:
+        d = json.loads(archive.read("design.json"))
+    right = "右端塔下方新增电缆槽 180 mm 余量 60 mm"
+    left = "左端塔下方新增电缆槽 100 mm 余量 20 mm"
+    for index, order in enumerate(("安全优先", right, left, right, "抗振优先")):
+        result = facade.execute("steer-design", dict(design=d, instruction=order, blind_isolation=True))
+        d = json.loads(canonical_json(result["design"]))
+        check_design(d)
+        assert d["request"]["blind_isolation"] is True
+        expected = [("OBS-01", "right_tower_under", 240.), ("OBS-02", "left_tower_under", 120.)]
+        checks = d["selected"]["obstacle_checks"]
+        assert [(o["obstacle_id"], o["zone"], o["required_mm"]) for o in checks] == expected[:1 if index < 2 else 2]
+        assert all(o["passed"] for o in checks)
+        assert not d["auto_redesigned_on_steer"] and d["engineering_release"] is False

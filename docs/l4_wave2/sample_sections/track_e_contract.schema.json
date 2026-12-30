@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Track E · 断面与封存设计调用契约",
+  "description": "根节点校验带 command 的单对象请求。使用位置命令时，直接引用相应的请求定义。输出定义用于校验需消费的字段，允许其他证据字段。封存摘要、文件位置和物理门限由 Python 端独立校验。",
+  "type": "object",
+  "required": ["command"],
+  "oneOf": [
+    {"$ref": "#/$defs/ParsePdf"},
+    {"$ref": "#/$defs/DesignUniversal"},
+    {"$ref": "#/$defs/SteerDesign"},
+    {"$ref": "#/$defs/ExportDelivery"},
+    {"$ref": "#/$defs/VerifyReplay"},
+    {"$ref": "#/$defs/BuildSwDual"},
+    {"$ref": "#/$defs/RunSubmodel"}
+  ],
+  "$defs": {
+    "Hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "Path": {"type": "string", "minLength": 1},
+    "Weights": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {"type": "number", "minimum": 0},
+      "propertyNames": {"enum": ["safety_margin", "stiffness_dynamic", "stiffness_broadband", "clearance_coverage", "clearance", "cost_fab", "cost_leadtime", "mass_lightweight", "mass"]}
+    },
+    "Polygon": {
+      "type": "array", "minItems": 3,
+      "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+    },
+    "Provenance": {
+      "type": "object",
+      "required": ["geometry_sha256", "physics_sha256", "structural_graph_sha256", "evidence_sha256", "engineering_release"],
+      "properties": {
+        "geometry_sha256": {"$ref": "#/$defs/Hash"},
+        "physics_sha256": {"$ref": "#/$defs/Hash"},
+        "structural_graph_sha256": {"$ref": "#/$defs/Hash"},
+        "evidence_sha256": {"$ref": "#/$defs/Hash"},
+        "engineering_release": {"const": false}
+      }
+    },
+    "Envelope": {
+      "type": "object",
+      "required": ["schema", "envelope_sha256", "polyline", "rail_seats_mm", "rails", "span_m", "engineering_release"],
+      "properties": {
+        "schema": {"const": "L4-ENVELOPE-1"},
+        "envelope_sha256": {"$ref": "#/$defs/Hash"},
+        "polyline": {"$ref": "#/$defs/Polygon"},
+        "rail_seats_mm": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "number"}},
+        "interior_voids_mm": {"type": "array", "items": {"$ref": "#/$defs/Polygon"}},
+        "obstacles": {"type": "array", "items": {"$ref": "#/$defs/Polygon"}},
+        "rails": {"enum": [2, 3, 4]},
+        "span_m": {"type": "number", "minimum": 15, "maximum": 50},
+        "interface_lock": {"const": true},
+        "soffit_clearance_mm": {"type": "number", "minimum": 1800},
+        "engineering_release": {"const": false}
+      }
+    },
+    "SealedDesign": {
+      "type": "object",
+      "required": ["schema", "response_sha256", "request", "envelope", "candidates", "steering_history", "decision_status", "engineering_release"],
+      "properties": {
+        "schema": {"const": "M4-UNIVERSAL-1"},
+        "response_sha256": {"$ref": "#/$defs/Hash"},
+        "request": {"type": "object"},
+        "envelope": {"$ref": "#/$defs/Envelope"},
+        "candidates": {"type": "array"},
+        "steering_history": {"type": "array"},
+        "decision_status": {"type": "string"},
+        "engineering_release": {"const": false}
+      }
+    },
+    "ReadyDesign": {
+      "allOf": [
+        {"$ref": "#/$defs/SealedDesign"},
+        {"$ref": "#/$defs/Provenance"},
+        {
+          "type": "object",
+          "required": ["selected", "selected_design_id", "provenance", "analysis_mode", "reaction_gate", "steering_contract"],
+          "properties": {
+            "decision_status": {"const": "READY"},
+            "analysis_mode": {"const": "in_process_signed_loads_no_external_solver"},
+            "selected_design_id": {"type": "string", "minLength": 1},
+            "selected": {"type": "object"},
+            "provenance": {"$ref": "#/$defs/Provenance"}
+          }
+        }
+      ]
+    },
+    "ParsePdf": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pdf_path"],
+      "properties": {
+        "command": {"const": "parse-pdf"},
+        "pdf_path": {"$ref": "#/$defs/Path"},
+        "page_index": {"type": "integer", "minimum": 0, "default": 0},
+        "unit_hint": {"enum": ["mm", "cm", "m"]},
+        "output_dir": {"$ref": "#/$defs/Path"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 96},
+        "source_sha256": {"$ref": "#/$defs/Hash"},
+        "human_confirmed": {"type": "boolean", "default": false},
+        "span_m": {"type": "number", "minimum": 15, "maximum": 50},
+        "rail_count": {"enum": [2, 3, 4]},
+        "rails": {"enum": [2, 3, 4]},
+        "confirmed_envelope": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "name": {"type": "string", "minLength": 1, "maxLength": 96},
+            "polyline": {"$ref": "#/$defs/Polygon"},
+            "obstacles": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/Polygon"}},
+            "rail_seats_mm": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "number"}},
+            "span_m": {"type": "number", "minimum": 15, "maximum": 50},
+            "rail_count": {"enum": [2, 3, 4]}, "rails": {"enum": [2, 3, 4]},
+            "soffit_clearance_mm": {"type": "number", "minimum": 1800}
+          }
+        },
+        "soffit_clearance_mm": {"type": "number", "minimum": 1800},
+        "engineering_release": {"const": false}
+      },
+      "if": {"anyOf": [{"required": ["confirmed_envelope"]}, {"required": ["soffit_clearance_mm"]}]},
+      "then": {"required": ["human_confirmed"], "properties": {"human_confirmed": {"const": true}}},
+      "not": {
+        "required": ["soffit_clearance_mm", "confirmed_envelope"],
+        "properties": {"confirmed_envelope": {"required": ["soffit_clearance_mm"]}}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["human_confirmed"], "properties": {"human_confirmed": {"const": true}}},
+          "then": {"allOf": [
+            {"anyOf": [{"required": ["span_m"]}, {"required": ["confirmed_envelope"], "properties": {"confirmed_envelope": {"required": ["span_m"]}}}]},
+            {"anyOf": [{"required": ["rails"]}, {"required": ["rail_count"]}, {"required": ["confirmed_envelope"],
+                         "properties": {"confirmed_envelope": {"anyOf": [{"required": ["rails"]}, {"required": ["rail_count"]}]}}}]}
+          ]}
+        }
+      ]
+    },
+    "ExperienceOptions": {
+      "type": "object",
+      "properties": {
+        "search_budget": {"enum": [6, 12, 24]},
+        "persistent_store_path": {"type": ["string", "null"], "pattern": "\\.[jJ][sS][oO][nN]$", "default": null},
+        "blind_isolation": {"type": "boolean", "description": "初次默认 false。续算时省略即沿用 design.request 中的值。"},
+        "engineering_release": {"const": false}
+      }
+    },
+    "DesignUniversal": {
+      "type": "object", "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/ExperienceOptions"},
+        {
+          "type": "object",
+          "anyOf": [{"required": ["envelope"]}, {"required": ["span_m", "rail_count"]}, {"required": ["span_m", "rails"]}],
+          "properties": {
+            "command": {"const": "design-universal"},
+            "section": {"type": "string"}, "section_kind": {"type": "string"},
+            "name": {"type": "string", "minLength": 1, "maxLength": 96},
+            "bridge_name": {"type": "string", "minLength": 1, "maxLength": 96},
+            "blind_isolation": {"type": "boolean", "default": false},
+            "interface_lock": {"const": true},
+            "allow_live_solvers": {"const": false},
+            "slope_pct": {"type": "number"},
+            "rated_kn": {"type": "number", "minimum": 15},
+            "operating_load_kn": {"type": ["number", "null"], "exclusiveMinimum": 0},
+            "wind_pa": {"type": "number", "exclusiveMinimum": 0},
+            "park_pa": {"type": "number", "exclusiveMinimum": 0},
+            "wheel_limit_kn": {"type": "number", "exclusiveMinimum": 0},
+            "custom_angle_mode": {"type": "boolean"},
+            "brace_topology": {"type": "string"}, "web_topology": {"type": ["string", "object", "array"]},
+            "framing_mode": {"type": "string"}, "portal_stays": {"type": "string"},
+            "weights": {"$ref": "#/$defs/Weights"}, "objective_weights": {"$ref": "#/$defs/Weights"},
+            "material_zones": {"type": "object", "additionalProperties": {"type": "string"}},
+            "surrogate_events_path": {"$ref": "#/$defs/Path"},
+            "evolution_events": {"type": "array", "items": {"type": "object"}},
+            "polyline": {"$ref": "#/$defs/Polygon"},
+            "dxf_path": {"$ref": "#/$defs/Path"},
+            "unit_override": {"enum": ["mm", "cm", "m"]},
+            "obstacles": {"type": "array", "items": {"$ref": "#/$defs/Polygon"}},
+            "rail_seats_mm": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "number"}},
+            "envelope": {"$ref": "#/$defs/Envelope"},
+            "span_m": {"type": "number", "minimum": 15, "maximum": 50},
+            "rail_count": {"enum": [2, 3, 4]},
+            "rails": {"enum": [2, 3, 4]},
+            "soffit_clearance_mm": {"type": ["number", "null"], "minimum": 1800},
+            "steering_text": {"type": "string"}
+          },
+          "if": {"required": ["envelope"]},
+          "then": {"properties": {"obstacles": {"maxItems": 0}}},
+          "not": {"anyOf": [
+            {"required": ["section", "section_kind"]}, {"required": ["name", "bridge_name"]},
+            {"required": ["weights", "objective_weights"]}, {"required": ["rail_count", "rails"]},
+            {"required": ["brace_topology", "web_topology"]}, {"required": ["surrogate_events_path", "evolution_events"]},
+            {"required": ["polyline", "envelope"]}, {"required": ["polyline", "dxf_path"]},
+            {"required": ["dxf_path", "envelope"]}, {"required": ["rail_seats_mm", "envelope"]}
+          ]}
+        }
+      ]
+    },
+    "SteerDesign": {
+      "type": "object", "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/ExperienceOptions"},
+        {
+          "type": "object",
+          "properties": {
+            "command": {"enum": ["steer-design", "steering", "steer_design"]},
+            "design": {"$ref": "#/$defs/SealedDesign"},
+            "weights": {"$ref": "#/$defs/Weights"},
+            "baseline_design": {"type": "object"}, "candidates": {"type": "array", "items": {"type": "object"}},
+            "material_zones": {"type": "object", "additionalProperties": {"type": "string"}},
+            "blacklisted_sections": {"type": "array", "items": {"type": "string"}},
+            "instruction": {"type": "string", "minLength": 1},
+            "steering_text": {"type": "string", "minLength": 1}
+          },
+          "oneOf": [{"required": ["instruction"]}, {"required": ["steering_text"]}],
+          "not": {"anyOf": [{"required": ["design", "baseline_design"]}, {"required": ["design", "candidates"]}]},
+          "dependentRequired": {"persistent_store_path": ["design"], "blind_isolation": ["design"]}
+        }
+      ]
+    },
+    "ReviewFlags": {
+      "type": "object",
+      "required": ["unrecognized_clauses", "has_unrecognized_clauses", "warning_zh", "decision_status", "engineering_release"],
+      "properties": {
+        "unrecognized_clauses": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "has_unrecognized_clauses": {"type": "boolean"},
+        "warning_zh": {"type": "string"},
+        "decision_status": {"type": "string"},
+        "engineering_release": {"const": false}
+      },
+      "if": {"properties": {"has_unrecognized_clauses": {"const": true}}},
+      "then": {"properties": {"unrecognized_clauses": {"minItems": 1}, "warning_zh": {"minLength": 1}}},
+      "else": {"properties": {"unrecognized_clauses": {"maxItems": 0}, "warning_zh": {"const": ""}}}
+    },
+    "ExportDelivery": {
+      "type": "object", "additionalProperties": false,
+      "required": ["design", "output_dir"],
+      "properties": {
+        "command": {"const": "export-delivery"},
+        "design": {"$ref": "#/$defs/ReadyDesign"},
+        "output_dir": {"$ref": "#/$defs/Path"},
+        "run_uq": {"type": "boolean", "default": true},
+        "engineering_release": {"const": false}
+      }
+    },
+    "VerifyReplay": {
+      "type": "object", "additionalProperties": false, "required": ["manifest_path"],
+      "properties": {
+        "command": {"const": "verify-replay"},
+        "manifest_path": {"$ref": "#/$defs/Path"},
+        "expected_provenance": {"$ref": "#/$defs/Provenance"},
+        "engineering_release": {"const": false}
+      }
+    },
+    "ObstacleCheck": {
+      "type": "object",
+      "required": ["obstacle_id", "zone", "available_mm", "required_mm", "residual_mm", "passed", "nearest_part_id", "nearest_part_kind", "engineering_release"],
+      "properties": {
+        "obstacle_id": {"type": "string"}, "zone": {"type": "string"},
+        "available_mm": {"type": ["number", "null"], "minimum": 0},
+        "required_mm": {"type": "number", "exclusiveMinimum": 0},
+        "residual_mm": {"type": ["number", "null"]},
+        "nearest_part_id": {"type": ["string", "null"]},
+        "nearest_part_kind": {"type": ["string", "null"]},
+        "passed": {"type": "boolean"}, "engineering_release": {"const": false}
+      },
+      "if": {"properties": {"passed": {"const": true}}},
+      "then": {"properties": {"available_mm": {"type": "number"}, "residual_mm": {"type": "number", "minimum": -1e-9}}}
+    },
+    "UqSummary": {
+      "type": "object",
+      "required": ["schema", "status", "method", "run_uq", "sample_count", "survival_count", "all_corners_passed", "failed_checks", "probabilistic", "signed_buckling_recomputed", "engineering_release"],
+      "properties": {
+        "schema": {"const": "M4-LOAD-CORNERS-1"}, "method": {"const": "wind_live_corners"},
+        "status": {"enum": ["COMPLETED", "NOT_RUN"]}, "run_uq": {"type": "boolean"},
+        "failed_checks": {"type": "array", "items": {"type": "string"}},
+        "probabilistic": {"const": false}, "signed_buckling_recomputed": {"const": false},
+        "engineering_release": {"const": false}
+      },
+      "if": {"properties": {"run_uq": {"const": true}}},
+      "then": {
+        "required": ["corners", "states_evaluated", "limits", "min_ritz_lambda", "min_seat_kn", "worst_stress_mpa"],
+        "properties": {
+          "status": {"const": "COMPLETED"}, "sample_count": {"const": 4},
+          "survival_count": {"type": "integer", "minimum": 0, "maximum": 4},
+          "all_corners_passed": {"type": "boolean"},
+          "states_evaluated": {"type": "integer", "minimum": 4},
+          "corners": {"type": "array", "minItems": 4, "maxItems": 4, "items": {
+            "type": "object", "required": ["wind_factor", "live_factor", "states", "passed", "failed_checks"],
+            "properties": {"wind_factor": {"enum": [0.95, 1.05]}, "live_factor": {"enum": [0.95, 1.05]},
+                           "states": {"type": "integer", "minimum": 1}, "passed": {"type": "boolean"},
+                           "failed_checks": {"type": "array", "items": {"type": "string"}}}
+          }}
+        },
+        "if": {"properties": {"all_corners_passed": {"const": true}}},
+        "then": {"properties": {"survival_count": {"const": 4}, "failed_checks": {"maxItems": 0}}},
+        "else": {"properties": {"survival_count": {"maximum": 3}, "failed_checks": {"minItems": 1}}}
+      },
+      "else": {
+        "required": ["reason"],
+        "properties": {"status": {"const": "NOT_RUN"}, "reason": {"type": "string", "minLength": 1},
+                       "sample_count": {"const": 0}, "survival_count": {"const": 0}, "all_corners_passed": {"type": "null"}}
+      }
+    },
+    "BuildSwDual": {
+      "type": "object", "additionalProperties": false,
+      "required": ["design", "output_dir", "confirm_live_cad"],
+      "properties": {
+        "command": {"const": "build-sw-dual"},
+        "design": {"$ref": "#/$defs/ReadyDesign"},
+        "output_dir": {"$ref": "#/$defs/Path"},
+        "confirm_live_cad": {"const": true},
+        "engineering_release": {"const": false}
+      }
+    },
+    "RunSubmodel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["design", "output_dir", "confirm_live_solver"],
+      "properties": {
+        "command": {"const": "run-submodel"},
+        "design": {"$ref": "#/$defs/ReadyDesign"},
+        "output_dir": {"$ref": "#/$defs/Path"},
+        "confirm_live_solver": {"const": true},
+        "engineering_release": {"const": false}
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "required": ["command", "schema", "execution_mode", "provenance", "receipt_path", "receipt_sha256", "engineering_release"],
+      "properties": {
+        "execution_mode": {"enum": ["native", "injected_offline"]},
+        "provenance": {"$ref": "#/$defs/Provenance"},
+        "receipt_path": {"$ref": "#/$defs/Path"},
+        "receipt_sha256": {"$ref": "#/$defs/Hash"},
+        "engineering_release": {"const": false}
+      }
+    },
+    "DualReceipt": {
+      "allOf": [
+        {"$ref": "#/$defs/Receipt"},
+        {
+          "type": "object",
+          "required": ["dual_assembly_paths", "native_readback_verified", "readback"],
+          "properties": {
+            "schema": {"const": "M4-SW-DUAL-1"},
+            "command": {"const": "build-sw-dual"},
+            "native_readback_verified": {"type": "boolean"},
+            "readback": {"type": "array"},
+            "dual_assembly_paths": {
+              "type": "object",
+              "required": ["pure_sldasm", "bridge_scene_sldasm", "inspection_html", "planned_only", "bom_excluded_ref", "engineering_release"],
+              "properties": {
+                "pure_sldasm": {"$ref": "#/$defs/Path"},
+                "bridge_scene_sldasm": {"$ref": "#/$defs/Path"},
+                "inspection_html": {"$ref": "#/$defs/Path"},
+                "planned_only": {"type": "boolean"},
+                "bom_excluded_ref": {"const": true},
+                "engineering_release": {"const": false}
+              }
+            }
+          },
+          "if": {"properties": {"execution_mode": {"const": "native"}}},
+          "then": {"properties": {"native_readback_verified": {"const": true}, "readback": {"minItems": 2}, "dual_assembly_paths": {"properties": {"planned_only": {"const": false}}}}},
+          "else": {"properties": {"native_readback_verified": {"const": false}, "dual_assembly_paths": {"properties": {"planned_only": {"const": true}}}}}
+        }
+      ]
+    },
+    "SubmodelReceipt": {
+      "allOf": [
+        {"$ref": "#/$defs/Receipt"},
+        {
+          "type": "object",
+          "required": ["element", "analysis_run", "reports", "coverage_complete", "excluded_joints", "boundary_source"],
+          "properties": {
+            "schema": {"const": "M4-SUBMODEL-1"},
+            "command": {"const": "run-submodel"},
+            "element": {"const": "SHELL181"},
+            "analysis_run": {"type": "boolean"},
+            "reports": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["joint_id"]}},
+            "coverage_complete": {"type": "boolean"},
+            "excluded_joints": {"type": "array", "items": {"type": "object", "required": ["joint_id", "reason"]}},
+            "boundary_source": {"const": "in_process_peak_and_matched_tare"}
+          },
+          "if": {"properties": {"execution_mode": {"const": "native"}}},
+          "then": {"properties": {"analysis_run": {"const": true}}},
+          "else": {"properties": {"analysis_run": {"const": false}}}
+        }
+      ]
+    }
+  }
+}

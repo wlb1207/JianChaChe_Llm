@@ -17,12 +17,17 @@ IDENTITY = [1.,0.,0., 0.,1.,0., 0.,0.,1., 0.,0.,0., 1.,0.,0.,0.]
 CONCRETE = [196/255.,198/255.,200/255.,.50,.78,.08,.12,.65,0.]
 
 # RGB and optical coefficients are separate from grade, density and mechanics.
-STEEL, SILVER, GUARD, TRACK, AMBER = "87939F","D5DDE4","FFCA05","173955","E48E22"
+STEEL, SILVER, GUARD, TRACK, AMBER = "929BA4","D4DCE2","A1A9B0","173955","78604A"
+JOINT, POLISHED = "707B86","DDE3E7"
+SCREEN = [184/255.,201/255.,211/255.,.52,.81,.22,.28,.52,0.]
+SERVICE = [102/255.,118/255.,132/255.,.42,.78,.46,.34,.12,0.]
 COLORS = {
     STEEL: ("root chord","mid chord","outer chord","vertical web","gravity diagonal",
             "portal leg","base sill","sill end shoe","tower post","tier diagonal",
-            "ring rail","ring tie","base tie","landing bearer","tower backing diaphragm"),
-    SILVER: ("aluminum checker","alloy adapter"),
+            "ring rail","ring tie","base tie","landing bearer","tower backing diaphragm",
+            "sway X","bottom X","lower tie","truck cheek","side cheek cross plate"),
+    SILVER: ("aluminum checker","alloy adapter","P17 folded tread","checker",
+             *[k+" grate "+p for k in ("landing","P16") for p in ("edge","end","cross","bearing")]),
     GUARD: ("hatch safety bar","gate latch","hatch guard","hatch rail","hatch cap",
             "waist rail","P16 rail","P16 post","P16 return","landing rail","landing return",
             "ladder stile","ladder rung","ladder top tie","cage hoop","cage return","cage strap",
@@ -30,16 +35,15 @@ COLORS = {
     TRACK: ("HN200 rail",), "315B77": ("running strip",),
     AMBER: ("isolation","insulating sleeve","insulating washer","joist isolation",
             "transition isolation","tower isolation"),
-    "CBD1D5": ("hex nut","bolt head","gate pin","guide pin","axle","hatch trim","machined wheel"),
-    "536B81": ("hanger sole","guide roller","M20 shank","wheel flange","bearing block"),
-    "A4AFB8": ("P17 folded tread","landing grate cross","landing grate bearing","checker",
-               "P16 grate cross","P16 grate bearing","floor joist","grating bearer"),
-    "60788B": ("flange rib","bolted splice flange","crossing splice plate","header rib","compact header"),
-    "567984": ("sway X","bottom X","lower tie"),
+    POLISHED: ("hex nut","bolt head","gate pin","guide pin","axle","machined wheel","guide roller",
+               "M20 shank","wheel flange","M12 nut","M12 bolt","flap hinge pin"),
+    JOINT: ("flange rib","bolted splice flange","crossing splice plate","header rib","compact header",
+            "hanger sole","bearing block","portal base plate","landing rail seat","knee"),
 }
-OPTICAL = {SILVER:(.48,.82,.77,.43), GUARD:(.52,.90,.30,.31),
+OPTICAL = {SILVER:(.48,.82,.77,.43), GUARD:(.45,.81,.59,.37),
+           STEEL:(.44,.80,.57,.38), JOINT:(.40,.79,.52,.35),
            TRACK:(.34,.74,.51,.39), AMBER:(.48,.81,.26,.22),
-           "CBD1D5":(.47,.84,.80,.47)}
+           POLISHED:(.48,.85,.88,.57)}
 SHADE = {kind:[*(int(rgb[j:j+2],16)/255. for j in (0,2,4)),
                *OPTICAL.get(rgb,(.43,.81,.47,.33)),0.,0.]
          for rgb,kinds in COLORS.items() for kind in kinds}
@@ -47,6 +51,10 @@ SHADE = {kind:[*(int(rgb[j:j+2],16)/255. for j in (0,2,4)),
 
 def appearance(instance, part):
     if instance.group.startswith("11_"):
+        if instance.kind=="sound screen":
+            return SCREEN
+        if instance.kind in ("suspended duct","duct hanger"):
+            return SERVICE
         return CONCRETE
     if part.material_grade=="G10":
         return SHADE["isolation"]

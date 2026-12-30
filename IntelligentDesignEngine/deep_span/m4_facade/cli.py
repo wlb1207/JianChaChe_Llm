@@ -2,7 +2,7 @@
 
 Designed for direct C# ``ProcessStartInfo`` invocation from ``LlmWpfPrototype``
 in T4-WPF. Emits compact deterministic UTF-8 JSON with ``"engineering_release": false``
-and NEVER launches ANSYS 18.0, OCCT/CadQuery, SolidWorks 2018, or live LLMs.
+and offline by default. Native jobs require distinct explicit confirmations.
 """
 
 from __future__ import annotations
@@ -191,7 +191,11 @@ def run_request_json(
     run_mock_readback: bool = True,
 ) -> dict[str, Any]:
     """Execute one JSON request file through ``UnifiedChiefFacade`` and return sealed JSON payload."""
-    raw = json.loads(Path(request_path).read_text(encoding="utf-8"))
+    raw = _read_json(Path(request_path).read_text(encoding="utf-8-sig"))
+    return _legacy_request(raw, evolution_events_path, run_mock_readback)
+
+
+def _legacy_request(raw, evolution_events_path, run_mock_readback):
     req = FacadeDesignRequest.from_dict(raw)
 
     events = None
@@ -214,14 +218,20 @@ def run_request_json(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m IntelligentDesignEngine.deep_span.m4_facade.cli",
-        description="Offline deterministic JSON-over-stdio facade CLI for DeepSpan M4 (engineering_release=false).",
+        description="JSON-over-stdio M4 facade, offline by default (engineering_release=false).",
     )
     parser.add_argument("command", nargs="?", choices=(
         "parse-dxf", "import-pdf", "parse-pdf", "analyze-envelope", "design-universal", "steering",
         "steer-design", "steer_design", "evolution-panel", "export-delivery",
-        "verify-replay", "cad-manifest", "submodel-extract", "cad-support"))
+        "verify-replay", "cad-manifest", "submodel-extract", "cad-support", "build-sw-dual", "run-submodel"))
+    parser.add_argument("--confirm-live-cad", action="store_true", default=None)
+    parser.add_argument("--confirm-live-solver", action="store_true", default=None)
     parser.add_argument("--span-m", type=float)
     parser.add_argument("--rail-count", type=int)
+    parser.add_argument("--soffit-clearance-mm", type=float)
+    parser.add_argument("--blind-isolation", action="store_true", default=None)
+    parser.add_argument("--run-uq", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--persistent-store-path")
     parser.add_argument("--page-index", type=int)
     parser.add_argument("--human-confirmed", action="store_true", default=None)
     parser.add_argument("--search-budget", type=int, choices=(6, 12, 24))
@@ -292,6 +302,9 @@ def _dispatch(args):
         raw = {}
     if not isinstance(raw, dict):
         raise ValueError("expected a JSON request object")
+    if (args.command is None and "command" not in raw and args.request_json
+            and args.request_json != "-" and not options and not args.design_json):
+        return _legacy_request(raw, args.evolution_events_json, not args.no_mock_readback)
     command = raw.pop("command", args.command)
     if command is None or (args.command and command != args.command):
         raise ValueError("missing or inconsistent facade command")
@@ -304,7 +317,8 @@ def _dispatch(args):
     # Isolate third-party console output from the UTF-8 JSON channel.
     with contextlib.redirect_stdout(io.StringIO()):
         result = UnifiedChiefFacade().execute(command, {**raw, **options})
-    result = dict(result, status="FAIL" if result.get("verified") is False else "PASS")
+    failed = result.get("verified") is False or result.get("decision_status") == "UNRECOGNIZED_CLAUSES"
+    result = dict(result, status="FAIL" if failed else "PASS")
     from .contracts import require_research_only, _to_plain
     require_research_only(result)
     return _to_plain(result)
@@ -318,16 +332,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.offline_self_check:
             result = run_offline_self_check()
-        elif args.command or not args.request_json or args.request_json == "-":
+        else:
             for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
                 os.environ[key] = "1"
             result = _dispatch(args)
-        else:
-            result = run_request_json(
-                args.request_json,
-                evolution_events_path=args.evolution_events_json,
-                run_mock_readback=not args.no_mock_readback,
-            )
     except Exception as exc:
         err_payload = {
             "schema": FACADE_SCHEMA,

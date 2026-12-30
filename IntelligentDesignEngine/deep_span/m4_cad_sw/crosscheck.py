@@ -9,6 +9,19 @@ from .r2_physics import (ac, prepare, RUN, DOCS, mechanics, dsl, require, save, 
 from .session import exclusive_session
 
 
+def response_grid(g,hz,phi):
+    """Plotting samples only. Pass/fail uses the denser native peak grids."""
+    require(len(hz)==phi.shape[2]==36 and hz[-1]>3.50,"modal plot range")
+    grid=np.linspace(1.20,3.50,921)
+    w=grid[:,None]
+    P=np.array([phi[ids,axis].mean(0) for axis in (1,2) for ids in mechanics.md.platform(g)])
+    curves=[]
+    for pct in (1,2,3):
+        H=-w*w/(hz**2-w*w+.02j*pct*w*hz)
+        curves.append(abs(H@(P*P).T).max(1))
+    return np.round(np.column_stack([grid,*curves]),10).tolist()
+
+
 def compare(key):
     spec,data = prepare(key)
     g=data[3]
@@ -33,7 +46,10 @@ def compare(key):
         rst=results.reader.read_binary(str(folder/"modal.rst"))
         u=np.stack([ac._dof(rst,j,n) for j in range(36)],2)
         hz=rst.time_values
-        v=u[indices,:6,:3].reshape(-1,3)
+        v=np.full((K.shape[0],3),np.nan)
+        v[dofs[indices]]=u[indices,:6,:3]
+        require(np.isfinite(v).all() and np.allclose(v[dofs[indices]],u[indices,:6,:3],
+                atol=1.e-7,rtol=1.e-7),"coupled end-plate modal DOFs")
         mass=np.diag(v.T@(M@v))
         stiffness=np.diag(v.T@(K@v))
         ratio=stiffness/(2*np.pi*hz[:3])**2
@@ -41,7 +57,11 @@ def compare(key):
                  rayleigh_hz=np.sqrt(stiffness/mass)/(2*np.pi),
                  nat18=screen.widened(g,hz[:18],u[:,:,:18]),
                  nat36=screen.widened(g,hz,u),modal_sha256=record["files_sha256"]["modal.rst"],
-                 engineering_release=False)
+                 response=response_grid(g,hz,u),engineering_release=False)
+        require(row["nat18"]==record["native_on_m2_grid"]["18"] and
+                row["nat36"]==record["native_on_m2_grid"]["36"] and
+                dict(results._frf_band(g,u,hz,1.20,3.50),band_hz=[1.20,3.50])==record["extended_frf"]
+                and results.frf_broadband(g,u,hz)==record["frf"],"binary modal projection replay")
         if stage=="integrated":
             require(abs(ratio-1).max()<.001,"section integrals or constraints differ from M2")
             raw=ac.read(folder/"audit.json")

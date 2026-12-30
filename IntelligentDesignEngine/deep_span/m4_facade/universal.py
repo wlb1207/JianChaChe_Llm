@@ -8,6 +8,7 @@ from .contracts import (PROVENANCE_KEYS, UNIVERSAL_SCHEMA, UniversalDesignReques
                         neutral_copy, verify_response_seal)
 from .decisions import decide, evolution
 from .envelopes import build_contract, output_folder, write_new
+from .obstacles import check_obstacles, clearance_failure
 
 
 def request_model(request):
@@ -53,14 +54,24 @@ def _select(body, choice):
         result.update(**provenance, provenance=dict(provenance, engineering_release=False),
                       selected=selected, cad_support_domain=selected["cad_support_domain"],
                       reaction_gate=selected["reaction_gate"], surrogate_screen=selected["surrogate_screen"])
+    else:
+        contract = choice["steering_contract"]
+        if contract["decision_status"] != "READY":
+            result["reason"] = (" ".join(c["summary"] for c in contract["conflicts"])
+                                or choice["warning_zh"])
+        else:
+            result["reason"] = (clearance_failure(body["candidates"], contract)
+                                or "本轮没有候选同时满足全部硬性门限和交互约束。")
     return _seal(result)
 
 
-def design(facade, request, *, engine=None):
-    from .compilation import descriptor
-
+def design(facade, request, *, engine=None, llm_parser=None):
     req = request_model(request)
     env = build_contract(req)
+    # Reject unconfirmed drawings and inconsistent sealed inputs before
+    # importing the structural compiler or any of its physics dependencies.
+    from .compilation import descriptor
+
     verdict = facade.assess_cad_support_domain(descriptor(req))
     telemetry = evolution(facade, surrogate_events_path=req.surrogate_events_path,
                           evolution_events=req.evolution_events)
@@ -81,10 +92,9 @@ def design(facade, request, *, engine=None):
     if not verdict.supported_by_sw_compiler:
         return _seal(dict(body, selected_design_id=None, decision_status="UNSUPPORTED", reason=verdict.reason))
     engine = engine or IterativeDesignSearchEngine(facade, search_budget=req.search_budget)
+    parser = _memo_parser(llm_parser)
     choice = engine.run(req, body, lambda base, pool: decide(
-        req.steering_text or "综合评价", base, pool, req.weights))
-    if not any(c["hard_gates_passed"] for c in candidates):
-        body["reason"] = "No candidate passed all mandatory gates"
+        req.steering_text or "综合评价", base, pool, req.weights, llm_parser=parser))
     return _select(body, choice)
 
 
@@ -115,13 +125,30 @@ def check_design(design, *, ready=True):
                 raise ValueError("invalid provenance: " + key)
 
 
+def _memo_parser(parser):
+    if parser is None:
+        return None
+    from functools import lru_cache
+    @lru_cache(maxsize=128)
+    def parse(clause):
+        try:
+            return parser(clause)
+        except Exception:
+            return None
+    return parse
+
+
 def steer(steering_text, *, design=None, baseline_design=None, candidates=None, weights=None,
-          facade=None, engine=None, search_budget=None, material_zones=None, blacklisted_sections=()):
+          facade=None, engine=None, search_budget=None, material_zones=None, blacklisted_sections=(),
+          llm_parser=None, persistent_store_path=None, blind_isolation=None):
     if not isinstance(steering_text, str) or not steering_text.strip():
         raise ValueError("steering_text is required")
+    parser = _memo_parser(llm_parser)
     if design is None:
+        if persistent_store_path is not None or blind_isolation is not None:
+            raise ValueError("experience options require a sealed design")
         return decide(steering_text, baseline_design or {}, candidates or [], explicit_weights=weights,
-                      material_zones=material_zones, blacklisted_sections=blacklisted_sections)
+                      material_zones=material_zones, blacklisted_sections=blacklisted_sections, llm_parser=parser)
     if baseline_design is not None or candidates is not None:
         raise ValueError("a sealed design supplies its own baseline and candidates")
     check_design(design, ready=False)
@@ -134,21 +161,30 @@ def steer(steering_text, *, design=None, baseline_design=None, candidates=None, 
 
     def choose(base, pool):
         return decide(steering_text, base, pool, design["weights"], weights, previous=previous,
-                      material_zones=material_zones, blacklisted_sections=blacklisted_sections)
+                      material_zones=material_zones, blacklisted_sections=blacklisted_sections, llm_parser=parser)
 
     choice = choose(baseline, design["candidates"])
     budget = design.get("search_budget", 12) if search_budget is None else search_budget
     engine = engine or IterativeDesignSearchEngine(facade, search_budget=budget)
     body = dict(design, candidates=list(design["candidates"]), auto_redesigned_on_steer=False,
                 compilation_failures=list(design["compilation_failures"]))
+    if persistent_store_path is not None or blind_isolation is not None:
+        options = {k: v for k, v in dict(persistent_store_path=persistent_store_path,
+                                         blind_isolation=blind_isolation).items() if v is not None}
+        body["request"] = dict(design["request"], **options)
+        request_model(dict(body["request"], envelope=design["envelope"]))
     body.pop("steering_trigger", None)
     contract = choice["steering_contract"]
+    if (contract["temporary_obstacles"] or any("obstacle_checks" in c for c in body["candidates"])):
+        body["candidates"] = [check_obstacles(c, contract) for c in body["candidates"]]
+        baseline = next(c for c in body["candidates"] if c["design_id"] == baseline["design_id"])
+        choice = choose(baseline, body["candidates"])
     rejected = choice["steering_diff_card"]["rejected_candidate_reasons"]
     if (contract["decision_status"] == "READY"
             and (choice["decision_status"] != "READY" or baseline["design_id"] in rejected)):
-        req = request_model(dict(design["request"], envelope=design["envelope"], search_budget=budget))
+        req = request_model(dict(body["request"], envelope=design["envelope"], search_budget=budget))
         build_contract(req)
-        body["request"] = dict(design["request"], search_budget=budget)
+        body["request"] = dict(body["request"], search_budget=budget)
         choice = engine.run(req, body, choose, steering_baseline=baseline)
     result = _select(body, choice)
     return dict(choice, design=result, auto_redesigned_on_steer=body["auto_redesigned_on_steer"],
@@ -169,6 +205,12 @@ def reconstruct(facade, design):
     elif recipe not in recipes(req):
         raise ValueError("unknown candidate recipe")
     spec, data, verdict, _ = compile_scheme(facade, req, env, recipe)
+    if design["steering_contract"]["temporary_obstacles"]:
+        from .obstacles import zone_clearances
+        surveyed = zone_clearances(data[0], data[1]["parts"])
+        if (any(selected.get(k) != v for k, v in surveyed.items())
+                or check_obstacles(selected, design["steering_contract"]) != selected):
+            raise ValueError("temporary obstacle evidence differs from recompiled geometry")
     from .analysis import validate_ledger
     if (not validate_ledger(selected["reaction_gate"], req.span_m, req.rail_count, data[3])
             or selected["buckling"]["evaluated_states"] != selected["reaction_gate"]["states"]):

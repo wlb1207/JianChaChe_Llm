@@ -9,7 +9,7 @@ import numpy as np
 from ..ansys_compiler import seal
 from ..m1_physics import graph_dsl
 from .schema import BoundaryDisplacementTransfer, CutBoundaryNodeDOF
-from .shell_geometry import ShellGeometry
+from .shell_geometry import geometry_for
 
 
 def _split_field(length, distance, v, rotation, phi):
@@ -40,7 +40,10 @@ def interpolate_beam(record):
         raise ValueError("expected a nondegenerate rectangular hollow beam")
     x = (b - a) / length
     y = np.cross(record["orientation_z"], x)
-    y /= np.linalg.norm(y)
+    norm = np.linalg.norm(y)
+    if not np.isfinite(norm) or norm <= 1e-12:
+        raise ValueError("invalid frame orientation")
+    y /= norm
     matrix = np.vstack((x, y, np.cross(x, y)))
     distance = np.dot(target - a, x)
     residual = target - a - x * distance
@@ -81,7 +84,7 @@ def _beam_at(graph, part, kind, target):
 
 def recover_transfer(joint, graph, field, load_case_id):
     stations, traces = [], []
-    for cut in ShellGeometry(joint).cuts:
+    for cut in geometry_for(joint).cuts:
         target = np.add(joint.joint_origin_global_mm, cut.center)
         member = _beam_at(graph, cut.part, cut.kind, target)
         ends = [member["i"] - 1, member["j"] - 1]
@@ -94,6 +97,7 @@ def recover_transfer(joint, graph, field, load_case_id):
             orientation_z=np.asarray(member["z"]).tolist(),
             target_global_mm=target.tolist(),
             ends_global_mm=graph["nodes"][ends].tolist(),
+            end_node_indices=[int(i) for i in ends],
             end_dof=field[ends].tolist(),
         )
         values = tuple(map(float, interpolate_beam(trace)))
@@ -106,40 +110,54 @@ def recover_transfer(joint, graph, field, load_case_id):
 
 
 def select_cycle(graph, history, nominal):
-    """Peak absolute normal stress over the actual native history, then its matched tare."""
+    """Largest working stress with matched tare. Retain the full envelope for audit."""
     from ..m2_core.mechanics import states
 
     all_states = states(graph)
     ids = [all_states.index(pair) for pair in history]
     envelope = nominal[:, :, ids].max(axis=(0, 1))
-    peak = history[int(envelope.argmax())]
-    delta, tag = peak
-    conditions = graph["info"][tag]
-    base = (delta, conditions["baseline"])
-    if base not in history or not conditions["live_kn"]:
-        raise ValueError(f"no measured matched tare for governing state {peak}")
-    tare = graph["info"][base[1]]
-    if tare["live_kn"] != 0 or any(
-        tare[k] != conditions[k] for k in ("wind_n", "slope_rad", "brake_g", "drive_g", "boundary")
-    ):
-        raise ValueError("tare must retain the same environmental actions and support state")
-    return (all_states.index(peak), all_states.index(base)), envelope
+    if not np.isfinite(envelope).all():
+        raise ValueError("invalid stress envelope")
+    for k in np.argsort(-envelope, kind="stable"):
+        peak = delta, tag = history[k]
+        conditions = graph["info"][tag]
+        base = (delta, conditions["baseline"])
+        if conditions["proof"] or conditions["live_kn"] <= 0 or base not in history:
+            continue
+        check_pair(graph, peak, base)
+        return (int(k), history.index(base)), envelope
+    raise ValueError("no working cycle with matched tare")
+
+
+def check_pair(graph, peak, base):
+    loaded, tare = (graph["info"][tag] for _, tag in (peak, base))
+    if (peak[0] != base[0] or loaded["baseline"] != base[1]
+            or loaded["proof"] or tare["proof"] or loaded["live_kn"] <= 0 or tare["live_kn"] != 0
+            or any(tare[k] != loaded[k] for k in ("wind_n", "slope_rad", "brake_g", "drive_g", "boundary"))):
+        raise ValueError("working pair requires matching environment, settlement and support state")
 
 
 @lru_cache(maxsize=4)
-def _fleet_transfer(joint):
+def _fleet_peak(design_id, graph_sha):
+    """Recover one peak field per design. Cuts at different joints reuse that field."""
     from ..m2_core import mechanics
 
-    spec = next((s for s in graph_dsl.level3_fleet() if s.name == joint.design_id), None)
-    if spec is None or seal(graph_dsl.stock_record(spec)) != joint.structural_graph_sha256:
-        raise ValueError("supply solved frame fields via recover_transfer for this design")
+    spec = next((s for s in graph_dsl.level3_fleet() if s.name == design_id), None)
+    if spec is None or seal(graph_dsl.stock_record(spec)) != graph_sha:
+        return None
     _, _, _, g, _ = mechanics.prepare(spec)
     _, fields, modal = mechanics.analyze(spec, g)
     history = mechanics.states(g)
     (peak, _), _ = select_cycle(g, history, modal["nominal"])
-    return recover_transfer(joint, g, fields[peak], "%s/%s" % history[peak])[0]
+    return g, fields[peak].copy(), "%s/%s" % history[peak]
 
 
 def default_boundary_transfer(joint_spec):
     """Compatibility helper for fleet compilation. Never create dummy motion."""
-    return _fleet_transfer(joint_spec)
+    field = _fleet_peak(joint_spec.design_id, joint_spec.structural_graph_sha256)
+    if field is not None:
+        return recover_transfer(joint_spec, *field)[0]
+    from .global_frames import FLAGSHIPS, flagship_transfer
+    if joint_spec.design_id in FLAGSHIPS.values():
+        return flagship_transfer(joint_spec)
+    raise ValueError("supply solved frame fields via recover_transfer for this design")

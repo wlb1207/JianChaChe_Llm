@@ -1,4 +1,4 @@
-"""Offline verification suite for ``l4_surrogate`` (pure NumPy/SciPy, < 15s).
+"""Offline verification suite for ``l4_surrogate`` (pure NumPy/SciPy).
 
 Verifies:
 1. Exact damped harmonic transfer function over [1.35, 3.30] Hz (1%, 2%, 3%)
@@ -19,9 +19,14 @@ Verifies:
 from __future__ import annotations
 
 import ast
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
+from statistics import median
+import subprocess
+import sys
+from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -40,22 +45,28 @@ from IntelligentDesignEngine.deep_span.l4_surrogate import (
     LoboBenchmarkReport,
     LoboFoldMetrics,
     ModalSpacePIGP,
+    ModalBranchTracker,
     ModalStateObservation,
     PureGPModel,
     RandomForestModel,
+    RESPONSE_CHANNELS,
     RawSpectralPriorModel,
     RidgePolyModel,
     SafetyLimits,
     ScreeningAblationReport,
     ScreeningDecision,
     SurrogatePrediction,
+    SUPPORT_CHANNELS,
     TwoStageSafetyScreener,
     exact_broadband_frf_single,
     exact_harmonic_transfer_peaks,
     load_observations_from_l4_physics_json,
+    modal_assurance_criterion,
     observations_from_l4_physics_records,
+    overturning_margin,
     run_lobo_benchmark,
     run_screening_ablation,
+    support_targets_from_metrics,
     validate_lobo_split,
     verify_seal,
 )
@@ -169,6 +180,11 @@ def _synthetic_true_physics(
         broadband_y_acc=float(frf["broadband_y_acc"]),
         broadband_z_by_damping=dict(frf["broadband_z_by_damping"]),
         broadband_y_by_damping=dict(frf["broadband_y_by_damping"]),
+        # Measured channels in this synthetic fixture. Missing-DOE cases are
+        # exercised separately and must never reach either automatic action.
+        min_rail_kn=11.0 - lr,
+        min_seat_kn=4.0 - cr,
+        min_overturning_margin=1.6 - 0.1 * lr,
         solver_converged=solver_converged,
         zero_clash_verified=zero_clash_verified,
         prescription_id=prescription_id,
@@ -944,6 +960,7 @@ def test_real_l4_physics_nested_record_ingestion_preserves_exact_values() -> Non
     assert obs.broadband_z_by_damping == {"1.0": 8.42, "2.0": 4.91, "3.0": 3.18}
     assert obs.broadband_y_by_damping == {"1.0": 5.88, "2.0": 3.44, "3.0": 2.27}
     assert obs.engineering_release is False
+    assert obs.unobserved_channels == SUPPORT_CHANNELS and not obs.is_mechanically_safe()
 
     # Prove none of the ingested targets were silently replaced by Euler-Timoshenko prior.
     prior_state = _SYNTH_PRIOR.predict_single(obs.descriptors)
@@ -1077,14 +1094,17 @@ def test_default_safety_limits_min_lambda_cr_aligned_to_t1_r2() -> None:
     assert SafetyLimits().min_lambda_cr == 2.2
     assert DEFAULT_SAFETY_LIMITS.as_channel_dict()["lambda_cr"] == 2.2
 
-    rec_below = _sample_real_l4_physics_nested_record()
+    # Isolate the buckling threshold by holding all seven other channels safe.
+    rec_below = _synthetic_support_record()
     rec_below["lambda_cr"] = 2.15
     obs_below = observations_from_l4_physics_records([rec_below])[0]
     assert obs_below.is_mechanically_safe(DEFAULT_SAFETY_LIMITS) is False
 
-    rec_above = _sample_real_l4_physics_nested_record()
+    rec_above = _synthetic_support_record()
     rec_above["lambda_cr"] = 2.25
     obs_above = observations_from_l4_physics_records([rec_above])[0]
+    assert not obs_above.unobserved_channels and not obs_below.unobserved_channels
+    assert replace(obs_above, lambda_cr=2.20).is_mechanically_safe(DEFAULT_SAFETY_LIMITS)
     assert obs_above.is_mechanically_safe(DEFAULT_SAFETY_LIMITS) is True
 
 
@@ -1214,6 +1234,10 @@ def test_wave1b_offline_real_evidence_and_strict_panel() -> None:
     assert replay["off_calls"] == replay["designs"]-28
     assert 0 < replay["events"] == replay["on_calls"] <= replay["off_calls"]
     assert replay["rejected"] == 0 and replay["engineering_release"] is False
+    assert replay["historical_replay"] and not replay["current_sources_match"]
+    assert "l4_surrogate/modal_pigp.py" in replay["changed_sources"]
+    with pytest.raises(ValueError, match="implementation changed"):
+        verify_offline(require_current_sources=True)
     loaded = load_observations_from_l4_physics_json(DOCS / DOE_NAME, strict=True, allow_prior_fallback=False)
     assert len(loaded) == replay["designs"]
     assert all(len(o.hz) == N_WALKING and o.is_admissible_for_training() for o in loaded)
@@ -1296,4 +1320,461 @@ def test_wave1b_load_provenance_and_scope_of_automatic_passes() -> None:
     assert sum(r[4] == "Fail" for r in passed) == summary["full_t3"]["unsafe_false_pass_count"]
     for row in passed:
         assert row[5] == (", ".join(by_id[row[0]]["t3_failures"]) or "—")
+
+
+def _synthetic_support_record():
+    """Add known test values only to synthetic cases, never to the archived DOE."""
+    return dict(_sample_real_l4_physics_nested_record(), rail_kn=8., seat_kn=1.,
+                k_nom=1.65, k_105=1.56, k_park=1.40)
+
+
+def _support_bank(**changes):
+    """All original gates have substantial clearance, so isolate the new three."""
+    rows = []
+    for i in range(8):
+        record = _synthetic_support_record()
+        record["candidate_id"] = f"contact-{i}"
+        record["descriptors"]["wind_load_ratio"] = i/10
+        record["participation_factors"] = {"Z": [0.05]*6, "Y": [0.04]*6}
+        record["effective_masses"] = {"Z": [0.05**2]*6, "Y": [0.04**2]*6}
+        obs, = observations_from_l4_physics_records([record])
+        frf = exact_broadband_frf_single(*obs.transfer_coordinates())
+        rows.append(replace(obs, physics_sha256="", **changes, **{
+            name: frf[name] for name in ("broadband_z_acc", "broadband_y_acc",
+                                          "broadband_z_by_damping", "broadband_y_by_damping")}))
+    return rows
+
+
+def test_support_adapter_limits_and_strict_seat_contact():
+    assert len(RESPONSE_CHANNELS) == 8
+    assert overturning_margin(1.50, 1.50, 1.25) == 1.
+    assert overturning_margin(1.80, 1.35, 2.0) == pytest.approx(.9)
+    assert overturning_margin(1.80, 1.80, 1.0) == pytest.approx(.8)
+    rec = _synthetic_support_record()
+    rec["row"] = {"metrics": {k: rec.pop(k) for k in ("rail_kn", "seat_kn", "k_nom", "k_105", "k_park")}}
+    obs, = observations_from_l4_physics_records([rec])
+    assert obs.min_overturning_margin == pytest.approx(1.04)
+    exact = replace(obs, min_rail_kn=6., min_seat_kn=1.e-14, min_overturning_margin=1.)
+    assert exact.is_mechanically_safe()
+    assert not replace(exact, min_seat_kn=0.).is_mechanically_safe()
+    assert not replace(exact, min_rail_kn=5.99999).is_mechanically_safe()
+    assert not replace(exact, min_overturning_margin=.99999).is_mechanically_safe()
+    rec["row"]["metrics"].pop("k_105")
+    partial, = observations_from_l4_physics_records([rec])
+    assert partial.min_overturning_margin is None and not partial.is_mechanically_safe()
+    metrics = rec["row"]["metrics"]
+    assert support_targets_from_metrics(metrics) == dict(min_rail_kn=8., min_seat_kn=1.,
+                                                        min_overturning_margin=None)
+    with pytest.raises(ValueError, match="conflicting"):
+        support_targets_from_metrics(dict(metrics, k_nom=1.05, min_overturning_margin=1.25))
+    with pytest.raises(ValueError, match="engineering_release"):
+        support_targets_from_metrics(dict(metrics, engineering_release=True))
+    with pytest.raises(ValueError, match="conflicting"):
+        observations_from_l4_physics_records([dict(rec, metrics={"rail_kn": 2.})])
+    with pytest.raises(ValueError, match="conflicting"):
+        observations_from_l4_physics_records([dict(rec, min_seat_kn=0.)])
+    for k in SUPPORT_CHANNELS:
+        with pytest.raises(ValueError, match="finite"):
+            replace(obs, **{k: float("nan")})
+        with pytest.raises(ValueError):
+            SafetyLimits(**{k: -1.})
+
+
+@pytest.mark.parametrize("channel,unsafe", [
+    ("min_rail_kn", 4.0), ("min_seat_kn", -0.1), ("min_overturning_margin", 0.8)])
+def test_joint_safety_includes_each_support_and_missing_always_abstains(channel, unsafe):
+    rows = _support_bank(**{channel: unsafe})
+    model = ModalSpacePIGP(n_mc_samples=64, max_lbfgs_iter=3).fit(rows)
+    model.set_calibration_multipliers({channel: 2.})
+    screener = TwoStageSafetyScreener(model)
+    pred = model.predict(rows[0].descriptors)
+    assert set(pred.channel_p_safe) == set(RESPONSE_CHANNELS)
+    assert pred.channel_p_safe[channel] == pred.p_safe == 0.
+    assert all(pred.channel_p_safe[ch] == 1. for ch in RESPONSE_CHANNELS if ch != channel)
+    assert screener.classify_prediction(pred)[0] == "SAFE_PRUNE"
+    old = replace(rows[0], **{channel: None}, physics_sha256="")
+    assert old.channel_status[channel] == "UNOBSERVED" and not old.is_mechanically_safe()
+    model.update_online(old)
+    missing = model.predict(rows[0])
+    assert missing.channel_status[channel] == "UNOBSERVED"
+    assert f"UNOBSERVED:{channel}" in missing.ood_flags and missing.p_safe == 0.
+    assert screener.classify_prediction(missing)[0] == "ABSTAIN_OOD"
+    assert screener.classify_prediction(pred)[0] == "ABSTAIN_OOD"  # stale full-channel prediction
+    mixed = ModalSpacePIGP(n_mc_samples=16, max_lbfgs_iter=2).fit([old, *rows[1:]])
+    assert mixed.unobserved_channels == (channel,)
+
+
+def test_historical_query_missing_one_target_vetoes_a_complete_bank_pass():
+    from IntelligentDesignEngine.deep_span.l4_surrogate.lobo_benchmark import predict_designs
+    rows = _support_bank()
+    model = ModalSpacePIGP(n_mc_samples=64, max_lbfgs_iter=3).fit(rows)
+    screen = TwoStageSafetyScreener(model)
+    legacy = replace(rows[0], min_seat_kn=None)
+    assert model.channel_status["min_seat_kn"] == "TRAINED"
+    assert screen.classify_prediction(model.predict(legacy.descriptors))[0] == "SAFE_PASS"
+    batch = model.predict_batch([rows[0], legacy])
+    assert batch[0].p_safe >= .95
+    pred, = predict_designs(model, [legacy], DEFAULT_SAFETY_LIMITS)
+    for value in (pred, batch[1], model.predict(legacy)):
+        assert value.p_safe == 0. and value.unobserved_channels == ("min_seat_kn",)
+        assert verify_seal(value) and value.channel_status["min_seat_kn"] == "UNOBSERVED"
+    predating_field = legacy.to_dict()
+    predating_field.pop("min_seat_kn")
+    for candidate in (legacy, legacy.to_dict(), predating_field):
+        decision = screen.screen_and_step(candidate, solver_callback=lambda _: rows[0])
+        assert decision.action == "ABSTAIN_OOD" and decision.reasons == ("UNOBSERVED:min_seat_kn",)
+        assert decision.solver_invoked and decision.rejection_reason == "duplicate_physics_sha256"
+    old_doe = {k: v for k, v in legacy.to_dict().items() if k not in SUPPORT_CHANNELS}
+    decision = screen.screen_and_step(old_doe, solver_callback=lambda _: rows[0])
+    assert decision.action == "ABSTAIN_OOD"
+    assert decision.reasons == tuple(f"UNOBSERVED:{k}" for k in SUPPORT_CHANNELS)
+    with pytest.raises(ValueError, match="engineering_release"):
+        screen.screen_and_step(dict(old_doe, engineering_release=True), solver_callback=lambda _: rows[0])
+    assert screen._step_counter == len(screen.decisions) == 4
+
+
+def test_joint_probability_is_draw_wise_intersection():
+    rows = _support_bank(min_rail_kn=6., min_seat_kn=0., min_overturning_margin=1.)
+    model = ModalSpacePIGP(n_mc_samples=128, max_lbfgs_iter=2).fit(rows)
+    pred = model.predict(rows[0])
+    assert all(pred.channel_p_safe[k] == .5 for k in SUPPORT_CHANNELS)
+    assert pred.p_safe == np.mean(np.all(model._support_Z > 0., axis=1))
+    assert pred.p_safe < .5
+
+
+def test_c01_d04_legacy_record_abstains_before_pruning_or_passing(tmp_path):
+    from IntelligentDesignEngine.deep_span.l4_surrogate.study_data import DOCS, DOE_NAME, ingest
+
+    data = json.loads((DOCS / DOE_NAME).read_bytes())["records"]
+    rec = next(r for r in data if r["observation_id"] == "C01_ASYM_DUCT_26M-D04")
+    assert rec["mechanically_safe"] and set(rec["t3_failures"]) == {"rail", "seat"}
+    target, = ingest([rec])
+    assert target.unobserved_channels == SUPPORT_CHANNELS and not target.is_mechanically_safe()
+    screen = TwoStageSafetyScreener(ModalSpacePIGP(n_modes=18, n_mc_samples=16, max_lbfgs_iter=2),
+                                   sigma_ood_threshold=1e6, support_distance_threshold=1e6)
+    screen.seed_bank(ingest(data[:8]))
+    screen.save_cache(tmp_path / "legacy.json")
+    restored = TwoStageSafetyScreener.load_cache(tmp_path / "legacy.json")
+    decision = restored.screen_and_step(target, solver_callback=lambda _: target)
+    assert decision.action == "ABSTAIN_OOD" and decision.solver_invoked
+    assert decision.p_safe == 0. and decision.observation_admitted
+    assert set(decision.reasons) == {"UNOBSERVED:" + ch for ch in SUPPORT_CHANNELS}
+    assert restored.evolution_events[-1].status == "ABSTAIN_OOD"
+    assert len(restored.surrogate.state_gps) == 93
+
+
+def _crossing(x: float, *, holdout=False):
+    """Two physical branches cross at the upper band edge. Eigensolver signs flip."""
+    hz = np.array([3.3 + .80*x, 3.3 - .65*x])
+    idx = np.argsort(hz)
+    hz = hz[idx]
+    z = np.array([[.64, .015], [-.57, .025]])[:, idx] * (-1 if x > 0 else 1)
+    y = np.array([[.025, .44], [.012, .51]])[:, idx] * (-1 if x > 0 else 1)
+    return _synthetic_spectrum(x, hz, z, y, holdout)
+
+
+def _synthetic_spectrum(x, hz, z, y, holdout):
+    row = _synthetic_support_record()
+    peaks = exact_harmonic_transfer_peaks(hz, z, y)
+    row["descriptors"]["wind_load_ratio"] = 1.+x
+    row.update(candidate_id=f"cross-{x}", bridge_id="held" if holdout else "train",
+               topology_family="frame-a" if x < 0 else "frame-b",
+               hz=hz.tolist(), omega_rad_s=(2*math.pi*hz).tolist(),
+               side_participation_factors={"Z": z.tolist(), "Y": y.tolist()},
+               participation_factors={a: abs(v).max(0).tolist() for a, v in (("Z", z), ("Y", y))},
+               effective_masses={a: (v*v).max(0).tolist() for a, v in (("Z", z), ("Y", y))},
+               damping={f"{100*d:.1f}": {"Z": {"acc": float(v[0][0])}, "Y": {"acc": float(v[1][0])}}
+                        for d, v in peaks.items()})
+    row.pop("strict_broadband")
+    return observations_from_l4_physics_records([row], n_modes=len(hz))[0]
+
+
+def test_mac_crossing_preserves_complex_transfer_and_improves_heldout_errors():
+    train = [_crossing(x) for x in (-.95, -.78, -.53, -.34, -.2, .2, .34, .53, .78, .95)]
+    held = [_crossing(x, holdout=True) for x in (-.16, -.10, -.06, 0., .06, .10, .16)]
+    tracker = ModalBranchTracker.fit(train, n_modes=2)
+    assert tracker.permutation(train[0]) == tracker.permutation(train[-1])[::-1]
+    np.testing.assert_allclose(modal_assurance_criterion(np.eye(2), -2*np.eye(2)), np.eye(2))
+    for obs in (*train, *held):
+        exact = exact_harmonic_transfer_peaks(*obs.transfer_coordinates())
+        paired = exact_harmonic_transfer_peaks(*tracker.align(obs))
+        for damping in DAMPING_RATIOS:
+            np.testing.assert_allclose(paired[damping], exact[damping], rtol=1e-13)
+    truth = np.array([[o.broadband_z_acc, o.broadband_y_acc] for o in held])
+    errors = {}
+    for method in ("index", "mac"):
+        model = ModalSpacePIGP(n_modes=2, mode_tracking=method, n_mc_samples=64,
+                               max_lbfgs_iter=20, calibrate_prior=True).fit(train)
+        preds = model.predict_batch([o.descriptors for o in held], include_damping_sensitivity=False)
+        means = np.array([[p.mean["broadband_z_acc"], p.mean["broadband_y_acc"]] for p in preds])
+        errors[method] = abs(means-truth).mean(0)
+    print("synthetic crossing Z/Y MAE", errors)
+    assert np.all(errors["mac"] < .5 * errors["index"]), errors
+
+
+def test_mac_parallel_and_cross_axis_branches_at_both_band_edges():
+    """Independent eigenvector signs, repeated directions and simultaneous crossings."""
+    def case(x, held=False):
+        f = np.array([.73, 1.36+.26*x, 1.36-.24*x, 2.2+.01*x, 3.25+.55*x, 3.32-.49*x, 3.5-.15*x, 5.4])
+        idx = np.argsort(f)
+        signs = np.random.default_rng(int((x+1)*4000)).choice([-1., 1.], len(f))
+        z = np.array([[.35, .54, .11, .1, .51, .02, .47, .04],
+                      [-.32, .47, .09, .05, -.4, .04, -.28, .02]])[:, idx] * signs
+        y = np.array([[.05, .009, .001, .06, .05, .52, .03, .03],
+                      [.02, .01, .004, .05, .02, .55, .034, .05]])[:, idx] * signs
+        return _synthetic_spectrum(x, f[idx], z, y, held), idx
+
+    rows = [case(x) for x in (-.95, -.75, -.60, -.39, -.2, .2, .39, .60, .75, .95)]
+    held = [case(x, True) for x in (-.16, -.11, -.04, 0., .03, .08, .11, .16)]
+    train = [o for o, _ in rows]
+    truth = np.array([(o.broadband_z_acc, o.broadband_y_acc) for o, _ in held])
+    errors = {}
+    for method in ("index", "mac"):
+        model = ModalSpacePIGP(n_modes=8, mode_tracking=method, n_mc_samples=64, max_lbfgs_iter=12,
+                               calibrate_prior=True).fit(train)
+        if method == "mac":
+            # Compare to physical identities, not to ascending frequency ranks.
+            identities = {tuple(order[list(model.tracker.permutation(o))]) for o, order in rows+held}
+            assert len(identities) == 1
+        pred = model.predict_batch([o.descriptors for o, _ in held], include_damping_sensitivity=False)
+        means = np.array([(p.mean["broadband_z_acc"], p.mean["broadband_y_acc"]) for p in pred])
+        errors[method] = np.abs(truth-means).mean(0)
+    assert np.all(errors["mac"] < .5 * errors["index"]), errors
+
+
+def _archived_branch_comparison(*, max_lbfgs_iter=35, n_mc_samples=256):
+    """Compare like-for-like on every archived bridge. No response calibration or solver."""
+    from IntelligentDesignEngine.deep_span.l4_surrogate.study_data import BRIDGES, DOCS, DOE_NAME, ingest
+
+    obs = ingest(json.loads((DOCS / DOE_NAME).read_bytes())["records"])
+    truth, estimates = [], {"index": [], "mac": []}
+    for bridge in BRIDGES:
+        train = [o for o in obs if o.bridge_id != bridge]
+        holdout = [o for o in obs if o.bridge_id == bridge]
+        assert train and holdout and len({o.bridge_id for o in train}) == len(BRIDGES)-1
+        truth.extend((o.broadband_z_acc, o.broadband_y_acc) for o in holdout)
+        for method, output in estimates.items():
+            model = ModalSpacePIGP(n_modes=18, max_lbfgs_iter=max_lbfgs_iter, n_mc_samples=n_mc_samples,
+                                   mode_tracking=method, calibrate_prior=True).fit(train)
+            predictions = model.predict_batch([o.descriptors for o in holdout],
+                                              include_damping_sensitivity=False)
+            assert all(p.unobserved_channels == SUPPORT_CHANNELS and p.p_safe == 0. for p in predictions)
+            output.extend((p.mean["broadband_z_acc"], p.mean["broadband_y_acc"]) for p in predictions)
+    assert len(truth) == len(obs) == 168
+    truth = np.asarray(truth)
+    total = ((truth-truth.mean(0))**2).sum(0)
+    return {method: dict(mae=np.abs(truth-p).mean(0), r2=1.-((truth-p)**2).sum(0)/total)
+            for method, p in estimates.items()}
+
+
+def test_mac_real_14_bridge_lobo_broadband_errors():
+    # Use a smaller optimizer/MC budget for CI. The helper defaults reproduce
+    # the full-budget descriptive comparison, not a new blind validation.
+    metrics = _archived_branch_comparison(max_lbfgs_iter=10, n_mc_samples=64)
+    print("archived 14-bridge LOBO Z/Y", metrics)
+    assert np.all(metrics["mac"]["mae"] < metrics["index"]["mae"]), metrics
+    assert np.all(metrics["mac"]["r2"] > metrics["index"]["r2"]), metrics
+
+
+def test_model_and_screen_cache_cold_reload_and_tamper_guards(tmp_path, monkeypatch):
+    train = [_crossing(x) for x in (-.9, -.6, -.3, .3, .6, .9)]
+    options = dict(n_modes=2, n_mc_samples=32, max_lbfgs_iter=8, calibrate_prior=True, refit_every=4)
+    model = ModalSpacePIGP(**options).fit(train)
+    calibration = {k: 1.05 + j/10 for j, k in enumerate(RESPONSE_CHANNELS)}
+    model.set_calibration_multipliers(calibration, state_std_scale=1.23)
+    screen = TwoStageSafetyScreener(model, limits=SafetyLimits(min_rail_kn=6.1), trial_id="reload",
+                                   min_bank_for_decision=10, min_bank_for_evolved=12)
+    update = _crossing(.17)
+    assert screen.screen_and_step(update, solver_callback=lambda x: x).observation_admitted
+    duplicate = screen.screen_and_step(update, solver_callback=lambda x: x)
+    assert duplicate.rejection_reason == "duplicate_physics_sha256"
+    digest = ModalSpacePIGP.training_hash([*train, update])
+    assert model.training_bank_sha256 == digest
+    # Even if an upstream design ID was reused, a changed response must miss.
+    assert ModalSpacePIGP.training_hash([*train, replace(update, min_seat_kn=-1.)]) != digest
+    probe = _crossing(-.07)
+    expected = model.predict(probe).to_json()
+    a, b = tmp_path / "gp.json", tmp_path / "screen.json"
+    for path, obj in ((a, model), (b, screen)):
+        seal = obj.save_cache(path)
+        raw = path.read_bytes()
+        assert seal == json.loads(raw)["payload_sha256"] and verify_seal(json.loads(raw))
+        assert obj.save_cache(path) == seal and raw == path.read_bytes()
+        checked = type(obj).load_cache(path, expected_bank_sha256=digest, expected_payload_sha256=seal)
+        assert checked.save_cache(path) == seal
+        # A valid replacement using a different calibration can share the
+        # training index. Only the separate save receipt distinguishes it.
+        changed_model = checked if isinstance(checked, ModalSpacePIGP) else checked.surrogate
+        changed_model.set_calibration_multipliers({"min_seat_kn": 2.5})
+        assert checked.save_cache(path) != seal and changed_model.training_bank_sha256 == digest
+        with pytest.raises(ValueError, match="unexpected payload SHA-256"):
+            type(obj).load_cache(path, expected_bank_sha256=digest, expected_payload_sha256=seal)
+        assert obj.save_cache(path) == seal
+        with pytest.raises(ValueError, match="training bank"):
+            type(obj).load_cache(path, expected_bank_sha256="a"*64)
+        for bad in (r"C:\forbidden\cache.json", "c:/cache.json", "c:cache.json"):
+            with pytest.raises(ValueError, match="C:"):
+                obj.save_cache(bad)
+            with pytest.raises(ValueError, match="C:"):
+                type(obj).load_cache(bad)
+
+    def no_fit(*args, **kwargs):
+        pytest.fail("cache restore / rank-one step unexpectedly called GP.fit")
+    monkeypatch.setattr(ARDMatern52GP, "fit", no_fit)
+    restored = ModalSpacePIGP.load_cache(a, expected_bank_sha256=digest)
+    second = TwoStageSafetyScreener.load_cache(b, expected_bank_sha256=digest)
+    assert second.trial_id == screen.trial_id and second.limits == screen.limits
+    assert second.decisions == screen.decisions and second.evolution_events == screen.evolution_events
+    assert second.rejected_observations == screen.rejected_observations
+    assert second.current_abstention_rate == screen.current_abstention_rate
+    for cached in (restored, second.surrogate):
+        assert cached.calibration_multipliers == calibration
+        assert cached.predict(probe).to_json() == expected
+        assert cached.observation_index == model.observation_index
+        for left, right in zip(cached.state_gps, model.state_gps, strict=True):
+            assert np.array_equal(left._L, right._L) and np.array_equal(left._alpha, right._alpha)
+            assert left._updates_since_refit == right._updates_since_refit == 1
+            assert np.array_equal(left.lengthscales, right.lengthscales)
+    assert second.seed_bank(train) == 0
+    with pytest.raises(ValueError, match="stale training bank"):
+        second.seed_bank([replace(update, min_seat_kn=-1.)])
+    assert second.surrogate.training_bank_sha256 == digest
+    assert second.screen_and_step(probe, solver_callback=lambda x: x) == screen.screen_and_step(
+        probe, solver_callback=lambda x: x)
+    assert screen.surrogate.calibration_multipliers == calibration
+
+    # A clean interpreter must recreate the same posterior, with no access to
+    # the original Python objects and no optimizer call.
+    check = """
+import json, sys
+from IntelligentDesignEngine.deep_span.l4_surrogate import ARDMatern52GP, TwoStageSafetyScreener
+def fail(*args, **kwargs):
+    raise AssertionError('cold reload retrained a GP')
+ARDMatern52GP.fit = fail
+obj = TwoStageSafetyScreener.load_cache(sys.argv[1], expected_bank_sha256=sys.argv[2])
+print(obj.surrogate.predict(json.loads(sys.argv[3])).payload_sha256)
+"""
+    result = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", check, str(b), digest,
+                             json.dumps(probe.descriptors)], check=True, capture_output=True, text=True,
+                            cwd=Path(__file__).resolve().parents[2], timeout=45)
+    assert result.stdout.strip() == restored.predict(probe.descriptors).payload_sha256
+
+    for path, obj in ((a, restored), (b, second)):
+        raw = path.read_bytes()
+        for corrupted in (raw + b" ", raw[:100], raw.replace(b'"engineering_release":false',
+                                                           b'"engineering_release":true', 1)):
+            path.write_bytes(corrupted)
+            with pytest.raises(ValueError, match="SHA-256"):
+                type(obj).load_cache(path)
+        path.write_bytes(raw)
+        payload = json.loads(raw)
+        state = payload.get("surrogate", payload)
+        state["calibration_multipliers"]["min_seat_kn"] += 1.
+        path.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+                        encoding="utf-8")
+        with pytest.raises(ValueError, match="SHA-256"):
+            type(obj).load_cache(path)
+
+
+def test_periodic_warm_refit_and_transactional_online_failure(monkeypatch):
+    rows = _support_bank()
+    model = ModalSpacePIGP(n_mc_samples=16, refit_every=2, max_lbfgs_iter=3).fit(rows[:6])
+    model.set_calibration_multipliers({"broadband_z_acc": 1.7, "min_seat_kn": 1.2})
+    multipliers = model.calibration_multipliers
+    signature = model.training_bank_sha256
+    before = model.predict(rows[-1]).to_json()
+    with monkeypatch.context() as scoped:
+        def fail(*args, **kwargs):
+            raise ArithmeticError("injected update failure")
+        scoped.setattr(model.state_gps[-1], "update_online", fail)
+        with pytest.raises(ArithmeticError):
+            model.update_online(rows[6])
+    assert model.predict(rows[-1]).to_json() == before and model.training_bank_sha256 == signature
+    assert all(gp.n_train == 6 for gp in model.state_gps)
+    fit = ARDMatern52GP.fit
+    starts = []
+    def count(gp, *args, **kwargs):
+        starts.append(gp.lengthscales)
+        return fit(gp, *args, **kwargs)
+    monkeypatch.setattr(ARDMatern52GP, "fit", count)
+    old_params = [gp.lengthscales for gp in model.state_gps]
+    model.update_online(rows[6])
+    assert not starts and model.calibration_multipliers == multipliers
+    model.update_online(rows[7])
+    assert len(starts) == len(model.state_gps)
+    assert all(np.array_equal(a, b) for a, b in zip(starts, old_params, strict=True))
+    assert all(gp._updates_since_refit == 0 and gp.n_train == 8 for gp in model.state_gps)
+    assert model.calibration_multipliers == multipliers
+
+
+def test_fresh_fold_drops_old_fit_but_online_replay_keeps_calibration(tmp_path):
+    bank = _support_bank()
+    config = dict(n_mc_samples=16, refit_every=5, max_lbfgs_iter=2, mode_tracking="index")
+    model = ModalSpacePIGP(**config).fit(bank[:6])
+    model.set_calibration_multipliers({"min_rail_kn": 1.5})
+    screen = TwoStageSafetyScreener(model)
+    assert screen.update_online(bank[6]) is screen
+    assert screen.surrogate.calibration_multipliers["min_rail_kn"] == 1.5
+    with pytest.raises(ValueError, match="duplicate"):
+        screen.update_online(bank[6])
+    with pytest.raises(ValueError, match="clashing"):
+        screen.update_online(replace(bank[7], zero_clash_verified=False))
+    assert not screen.decisions and not screen.evolution_events
+    screen.save_cache(tmp_path / "replay.json")
+    restored = TwoStageSafetyScreener.load_cache(tmp_path / "replay.json")
+    assert restored.surrogate.mode_tracking == "index" and restored.seed_bank(bank[:7]) == 0
+    assert restored.surrogate.calibration_multipliers == model.calibration_multipliers
+    assert restored.surrogate.predict(bank[7]) == model.predict(bank[7])
+    # Reusing an instance for a new independent fold is equivalent to a new fit.
+    new_fold = bank[2:]
+    cold = ModalSpacePIGP(**config).fit(new_fold)
+    assert model.fit(new_fold) is model
+    assert model.save_cache(tmp_path / "fold.json") == cold.save_cache(tmp_path / "cold.json")
+
+
+@pytest.mark.parametrize("n_seed", [24, 156])
+def test_single_step_rank_one_speed_vs_cold_fit_on_real_paired_bank(tmp_path, n_seed):
+    """Compare the same rows and GP inventory, without any simulated solver time."""
+    from IntelligentDesignEngine.deep_span.l4_surrogate.protocol import stream_split
+    from IntelligentDesignEngine.deep_span.l4_surrogate.study_data import DOCS, DOE_NAME, ingest
+    records = json.loads((DOCS / DOE_NAME).read_bytes())["records"]
+    if n_seed == 156:
+        full = ingest(records)
+        seed, stream, probes = stream_split(full, full[-1].bridge_id)
+        assert len(seed) == n_seed and len(probes) == 2
+        observations = [*seed, stream[0]]
+    else:
+        observations = ingest(records[:n_seed+1])
+    config = dict(n_modes=18, n_mc_samples=256 if n_seed == 156 else 16,
+                  max_lbfgs_iter=8, calibrate_prior=True)
+    model = ModalSpacePIGP(**config).fit(observations[:-1])
+    multipliers = {k: 1.+(i+1)/10 for i, k in enumerate(RESPONSE_CHANNELS)}
+    model.set_calibration_multipliers(multipliers, state_std_scale=1.1)
+    path = tmp_path / "warm-start.json"
+    assert len(model.state_gps) == 93
+    receipt = model.save_cache(path)
+    expected_bank = model.training_bank_sha256
+    warm, cold, reloads = [], [], []
+    for _ in range(3):
+        start = perf_counter()
+        online = ModalSpacePIGP.load_cache(path, expected_bank_sha256=expected_bank,
+                                           expected_payload_sha256=receipt)
+        reloads.append(perf_counter()-start)
+        start = perf_counter()
+        online.update_online(observations[-1])
+        warm.append(perf_counter()-start)
+        start = perf_counter()
+        batch = ModalSpacePIGP(**config).fit(observations)
+        cold.append(perf_counter()-start)
+        assert online.training_bank_sha256 == batch.training_bank_sha256
+        assert online.calibration_multipliers == multipliers and online._state_std_scale == 1.1
+        for original, updated in zip(model.state_gps, online.state_gps, strict=True):
+            assert np.array_equal(original._L, updated._L[:-1, :-1])
+            assert np.array_equal(original.lengthscales, updated.lengthscales)
+    combined = median(r+w for r, w in zip(reloads, warm, strict=True))
+    print(f"93 GPs, {n_seed}+1, median of 3: reload {median(reloads):.6f}s, warm {median(warm):.6f}s, "
+          f"cold {median(cold):.6f}s, speedup {median(cold)/median(warm):.2f}x, "
+          f"including reload {combined:.6f}s, {median(cold)/combined:.2f}x")
+    assert median(warm) < .5 * median(cold)
+    assert combined < .75 * median(cold)
 

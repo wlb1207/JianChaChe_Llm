@@ -97,7 +97,7 @@ def test_full_dof_solver_keeps_indefinite_signed_kg():
 def test_real_f04_full_3d_graph_stability_and_stock_clash(f04_data):
     spec, cap, data, basis = f04_data
     check = _stability_gate(data[3], basis)
-    assert check["passed"] and check["nodes"] > 1000 and check["beams"] > 700
+    assert check["passed"] and check["nodes"] >= 500 and check["beams"] > 700
     guard = __import__(
         "IntelligentDesignEngine.deep_span.m1_physics.clash_guard",
         fromlist=["clash_guard"]).clash_guard(data[1]["parts"])

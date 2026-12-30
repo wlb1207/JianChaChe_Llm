@@ -41,6 +41,12 @@ def test_full_vehicle_ssot(built):
     assert result["ends"]["checked_parts"] == len(data[2])
     assert result["ends"]["contact_coverage_pct"] == 100.
     assert result["access"]["segments"] > 100
+    assert result["truck"]["open_top"] and result["truck"]["hanger_swept_clearance_mm"]==44.
+    assert result["truck"]["wheels"]==8*len(spec.rails.positions)
+    assert result["truck"]["wheel_strip_gap_mm"]==0. and result["truck"]["flange_gap_per_side_mm"]==2.
+    assert result["finish"]["handrail_starts_mm"]==[100.]*4
+    assert result["finish"]["shank_tip_to_seat_mm"]>=50.
+    assert result["finish"]["rear_toe_offsets_mm"]==[0.]*4
     assert result["clash"]["clash_count"] == 0
     assert result["clash"]["bridge_mm3"] == result["clash"]["internal_mm3"] == 0
     issues = result["artifacts"]
@@ -104,7 +110,12 @@ def test_direct_ramp_and_closed_flange_inventory(built):
             x,y=np.array(poly).T
             return .5*abs(x@np.roll(y,1)-y@np.roll(x,1))
         assert len(inserts)==2 and all(area(r)==350000. for r in inserts)
-        assert area(concrete)+sum(map(area,inserts))==pytest.approx(area(profile))
+        np.testing.assert_array_equal(concrete,profile)
+        assert area(concrete)==pytest.approx(area(profile))
+        assert sum(p["kind"]=="suspended duct" for p in shop["parts"])==2
+        assert sum(p["kind"]=="duct hanger" for p in shop["parts"])==8
+        margins=audit.audit_access(spec,layout,shop["parts"])["duct_over_body_mm"]
+        assert len(margins)==2 and min(margins)>0.
         assert all(rectangle_intersection_area(concrete,r)==0. for r in inserts)
         assert rectangle_intersection_area(*inserts)==0.
 
@@ -128,10 +139,10 @@ def test_centerline_not_stock_extension_mass(built):
     assert all(q["reason"]=="paired tower web" and q["offset_mm"]==20. for q in g["rigid_evidence"])
     # A uniform translation in any axis must recover the exact assembled mass.
     frame = dsl.h.bind(md.frame,REG=spec.registry())
-    M = frame(g)[1]
+    _,M,*_,dofs = frame(g)
     for a in range(3):
         vector=np.zeros(M.shape[0])
-        vector[a::6]=1.
+        vector[dofs[:,a]]=1.
         assert 1000*(vector@M@vector)==pytest.approx(g["kg"],abs=1.e-3)
 
 
@@ -148,9 +159,43 @@ def test_miter_envelopes_for_all_wind_and_proof_states(built):
         spans.append(dict(cut_geometry=["block",lo,hi-lo]))
     area,cp=md.projection(spans)
     assert any(info["proof"] for info in g["info"].values())
-    for info in g["info"].values():
-        assert info["area_m2"]==pytest.approx(area,abs=1e-8)
-        assert info["cp_y"]==pytest.approx(cp,abs=1e-7)
+    assert g["silhouette"]==pytest.approx((area,cp),abs=1.e-7)
+    from IntelligentDesignEngine.deep_span.m1_physics.loads_extended import PHI4,G
+    assert PHI4==pytest.approx(1.1116)
+    # The M2 entry point also appends all 105% cases. Generate a complete
+    # zero-pressure companion rather than subtracting the base load book.
+    spec,data=built
+    _,calm=mechanics.perturbed(spec,data,0.,1.,g["settlement"])
+    calm_cases=calm["cases"]
+    assert list(calm_cases)==list(g["cases"])
+    assert all(row["wind_n"]==0. for row in calm["info"].values())
+    assert all(g["info"][k]["proof"]==calm["info"][k]["proof"] for k in calm_cases)
+    for key,info in g["info"].items():
+        assert info["impact"]==(1. if info["kind"]=="LC5" else PHI4)
+        if info["baseline"]:
+            tare=g["info"][info["baseline"]]
+            assert tare["wind_n"]==info["wind_n"] and tare["impact"]==info["impact"]
+        loads=g["cases"][key]
+        assert loads[:,1].sum()==pytest.approx(
+            -info["impact"]*(g["kg"]*G+1000.*info["live_kn"])*np.cos(info["slope_rad"]),abs=1.e-6)
+        if not info["wind_n"]:
+            continue
+        screen=g["wind_screens"][str(int(np.sign(info["wind_n"])))]
+        assert info["wind_nodes"]==len(screen["nodes"])>20
+        assert screen["max_node_fraction"]<.1
+        assert all(screen["zone_fractions"][z]>0 for z in ("left tower","span","right tower"))
+        assert sum(screen["zone_fractions"].values())==pytest.approx(1.)
+        assert info["wind_n"]==pytest.approx(info["wind_pa"]*1.7*sum(
+            p["gross_m2"]*p["solidity"]*p["factor"] for p in screen["planes"]))
+        assert all(0<p["factor"]<=1. for p in screen["planes"])
+        # Remove the separate guide couple to recover the actual incident wind.
+        F=loads-calm_cases[key]
+        seated=np.array(g["supports"])-1
+        F[seated,5]-=(-206-g["nodes"][seated,1])*info["wind_n"]/len(seated)
+        assert np.count_nonzero(abs(F[:,0])>1.e-8)==info["wind_nodes"]
+        np.testing.assert_allclose(F[:,:3].sum(0),[info["wind_n"],0,0],atol=1.e-6)
+        np.testing.assert_allclose((F[:,3:]+np.cross(g["nodes"],F[:,:3])).sum(0),
+            [0,info["wind_n"]*info["cp_z"],-info["wind_n"]*info["cp_y"]],atol=1.e-5)
 
 
 def test_split_x_and_true_miters(built):
