@@ -2,8 +2,10 @@
 
 Inputs may be a DeliveryInputBundle, its JSON image, or a metrics object. Optional
 factory_inputs contains loads, bolt_group (or bolt_groups), weld (or welds) and
-hanger. Positive axial force is tension. A modeled response, a load-scaled
-estimate and an unloading measurement are deliberately separate evidence.
+hanger. A bolt group can supply submodel_prying_evidence directly, or inherit a
+station-specific or default record from factory_inputs. Positive axial force is tension.
+A modeled response, a load-scaled estimate and an unloading measurement are
+deliberately separate evidence.
 """
 from __future__ import annotations
 
@@ -14,12 +16,16 @@ import re
 
 from .schema import (DELIVERY_SCHEMA, DeliveryInputBundle, canonical_json, canonical_sha256, enforce_non_release,
                      enforce_research_tree, find_vendor_markers, require, require_finite,
-                     require_non_negative, require_positive, verify_payload_seal)
+                     require_non_empty_str, require_non_negative, require_positive, verify_payload_seal)
 
 SCHEMA = "V4-FACTORY-CHECKS-1"
 CHECKS = ("dynamic_1_25x", "static_1_5x", "bolt_group_gb50017", "weld_gb50661",
           "hanger_interface_envelope")
 GRAVITY = 9.80665
+_PRYING_EVIDENCE = "submodel_prying_evidence"
+_PENDING = "ESCALATE_TO_SHELL181_SUBMODEL"
+_RESOLVED = "RESOLVED_BY_SHELL181_SUBMODEL"
+_STILL_FAIL = "STILL_FAIL_AFTER_SUBMODEL"
 
 
 def _num(data, key, *aliases, default=None, signed=False):
@@ -177,7 +183,7 @@ def _grid(b):
     return [((i - (cols-1)/2) * gauge, (j - (rows-1)/2) * pitch) for i in range(cols) for j in range(rows)]
 
 
-def _bolt(b, limits):
+def _bolt_actions(b, limits):
     """Rigid plane extension N/n + a*y + b*x on the actual bolt centroids, standard holes."""
     p, d0 = 155., 22.
     holes = _grid(b)
@@ -263,22 +269,151 @@ def _bolt(b, limits):
     shear_b = v / (planes * 245 * 310 / 1000)
     tension_b = tension / (245 * 500 / 1000)
     bearing = v * (1.2 if tension else 1.) / (20 * thickness * fc / 1000)
-    interaction = friction + tension_f * prying
-    bearing_interaction = math.hypot(shear_b, tension_b * prying)
     connection = b.get("connection_type", "friction")
     require(connection in ("friction", "bearing"), "unknown bolt connection_type")
     allowed = connection == "friction" or not _flag(b, "direct_dynamic", True)
     tension_util = tension_f if connection == "friction" else tension_b
-    governing = interaction if connection == "friction" else bearing_interaction
-    passed = bool(bolt_ok and spacing_ok and allowed and max(governing, bearing) <= 1.)
     return dict(answer, shear_util=friction if connection == "friction" else shear_b, friction_shear_util=friction,
                 bearing_shear_util=shear_b, friction_tension_util=tension_f, bearing_tension_util=tension_b,
-                tension_util=tension_util, bearing_util=bearing, prying_util=tension_util*prying,
-                governing_interaction_util=governing,
+                tension_util=tension_util, bearing_util=bearing,
                 max_bolt_tension_kn=tension, max_bolt_shear_kn=v, torsional_shear_kn=torsional_shear,
-                friction_interaction_util=interaction,
-                bearing_interaction_util=bearing_interaction, connection_type=connection,
-                connection_allowed=allowed, passed=passed, status="PASS" if passed else "FAIL")
+                connection_type=connection, connection_allowed=allowed)
+
+
+def _bolt_interaction(row, factor):
+    """Only the prying multiplier changes between the two evaluations."""
+    friction = row["friction_shear_util"] + row["friction_tension_util"] * factor
+    bearing = math.hypot(row["bearing_shear_util"], row["bearing_tension_util"] * factor)
+    interaction = friction if row["connection_type"] == "friction" else bearing
+    governing = max(interaction, row["bearing_util"])
+    passed = bool(row["bolt_spec_ok"] and row["spacing_ok"] and row["connection_allowed"] and governing <= 1.)
+    return dict(prying_factor=factor, prying_util=row["tension_util"] * factor,
+                friction_interaction_util=friction, bearing_interaction_util=bearing,
+                governing_interaction_util=interaction, governing_util=governing,
+                passed=passed, status="PASS" if passed else "FAIL")
+
+
+def _verified_prying_evidence(record):
+    """Validate a supplied receipt. No solver or external result file is opened here."""
+    require(isinstance(record, Mapping), "submodel_prying_evidence must be an object")
+    enforce_non_release(record.get("engineering_release"), _PRYING_EVIDENCE)
+    for key in ("ansys_zero_error", "shell181_contact_verified"):
+        require(record.get(key) is True, f"submodel_prying_evidence requires {key}=True")
+    factor = require_finite(record.get("prying_factor"), "submodel prying_factor")
+    require(factor >= 1., "submodel prying_factor must be >= 1")
+    digest = record.get("result_sha256")
+    require(isinstance(digest, str) and re.fullmatch(r"[0-9a-fA-F]{64}", digest) is not None,
+            "invalid submodel result_sha256")
+    evidence = dict(submodel_id=require_non_empty_str(record.get("submodel_id"), "submodel_id"),
+                    prying_factor=factor, result_sha256=digest.lower(), ansys_zero_error=True,
+                    shell181_contact_verified=True, engineering_release=False)
+    if "station_id" in record:
+        evidence["station_id"] = require_non_empty_str(record["station_id"], "station_id")
+    if "stiffened_flange_note" in record:
+        require(isinstance(record["stiffened_flange_note"], str), "invalid stiffened_flange_note")
+        evidence["stiffened_flange_note"] = record["stiffened_flange_note"]
+    if "max_bolt_tension_kn" in record:
+        evidence["max_bolt_tension_kn"] = require_non_negative(record["max_bolt_tension_kn"], "max_bolt_tension_kn")
+    # The bundle also archives the original input, including any extra metadata.
+    require(not find_vendor_markers(canonical_json(record)), "non-neutral submodel evidence")
+    return evidence
+
+
+def _prying_decision(row, factor, evidence, source):
+    """Compute the two stages from unchanged bolt actions, also used to verify sealed receipts."""
+    if "connection_type" in row:
+        require(require_finite(factor, "simplified_prying_factor") >= 1., "invalid simplified prying factor")
+        result = _bolt_interaction(row, factor)
+    else:
+        result = dict(prying_factor=factor, passed=False)
+    util = result.get("governing_util")
+    simplified = dict(simplified_prying_factor=factor, simplified_governing_util=util,
+                      simplified_passed=result["passed"])
+    escalation = dict(**simplified, status="NOT_EVALUATED" if util is None else "NOT_REQUIRED",
+                      evidence_used=False, engineering_release=False)
+    result.update(**simplified, multi_fidelity_escalation=escalation)
+    if evidence is not None:
+        station = row["station_id"]
+        require(source in ("bolt_group", "station_id", "default"), "invalid submodel evidence source")
+        require(evidence.get("station_id", station) == station, "submodel station_id mismatch")
+    if util is None or util <= 1.:
+        return result
+    if evidence is None:
+        escalation["status"] = _PENDING
+        return result
+
+    # Keep raw group actions, plate bearing, spacing, bolt grade and the direct
+    # dynamic restriction independent of the supplied stiffened-flange factor.
+    provenance = dict(submodel_prying_factor=evidence["prying_factor"],
+                      submodel_id=evidence["submodel_id"], submodel_result_sha256=evidence["result_sha256"])
+    result.update(_bolt_interaction(row, evidence["prying_factor"]), **provenance)
+    escalation.update(**provenance, evidence_used=True, evidence_source=source,
+                      submodel_prying_evidence=evidence, submodel_governing_util=result["governing_util"],
+                      status=_RESOLVED if result["passed"] else _STILL_FAIL)
+    return result
+
+
+def _bolt(b, limits, *, by_station=None):
+    row = _bolt_actions(b, limits)
+    station = row["station_id"]
+    evidence = source = None
+    if _PRYING_EVIDENCE in b:
+        evidence = _verified_prying_evidence(b[_PRYING_EVIDENCE])
+        source = "bolt_group"
+    elif by_station:
+        evidence = by_station.get(station, by_station.get("default"))
+        source = "station_id" if station in by_station else "default"
+    row.update(_prying_decision(row, row["prying_factor"], evidence, source))
+    return row
+
+
+def _bolt_rows(groups, data, limits):
+    records = data.get(_PRYING_EVIDENCE, {})
+    require(isinstance(records, Mapping), "submodel_prying_evidence must be keyed by station_id or default")
+    if "prying_factor" in records and len(groups) == 1:
+        if groups[0] is data:  # The legacy flat metrics form is itself a single group.
+            return [_bolt(data, limits)]
+        records = {"default": records}
+    by_station = {require_non_empty_str(k, "station_id"): _verified_prying_evidence(v)
+                  for k, v in records.items()}
+    require(len(by_station) == len(records), "duplicate submodel station_id")
+    require(not any(find_vendor_markers(k) for k in by_station), "non-neutral submodel station_id")
+    rows = []
+    for group in groups:
+        if group is data:
+            group = {k: v for k, v in group.items() if k != _PRYING_EVIDENCE}
+        rows.append(_bolt(group, limits, by_station=by_station))
+    return rows
+
+
+def _escalation_summary(rows):
+    counts = dict.fromkeys(("NOT_EVALUATED", "NOT_REQUIRED", _PENDING, _RESOLVED, _STILL_FAIL), 0)
+    for row in rows:
+        counts[row["multi_fidelity_escalation"]["status"]] += 1
+    return dict(total_groups=len(rows), status_counts=counts, pending_count=counts[_PENDING],
+                resolved_count=counts[_RESOLVED], still_failed_count=counts[_STILL_FAIL],
+                escalated_count=counts[_PENDING] + counts[_RESOLVED] + counts[_STILL_FAIL],
+                engineering_release=False)
+
+
+def _validate_escalations(checks):
+    group = checks["bolt_group_gb50017"]
+    rows = group.get("locations", [group])
+    if "multi_fidelity_escalation_summary" not in checks:
+        require(all("multi_fidelity_escalation" not in r and "submodel_id" not in r for r in (group, *rows)),
+                "missing escalation summary")
+        return  # Pre-escalation receipt, verified against its original bundle during archive replay.
+    for row in rows:
+        detail = row.get("multi_fidelity_escalation")
+        require(isinstance(detail, Mapping), "missing multi_fidelity_escalation")
+        evidence = _verified_prying_evidence(detail[_PRYING_EVIDENCE]) if _PRYING_EVIDENCE in detail else None
+        expected = _prying_decision(row, row.get("simplified_prying_factor"), evidence, detail.get("evidence_source"))
+        require(all(k in row and row[k] == v for k, v in expected.items()), "inconsistent bolt escalation")
+    require(checks["multi_fidelity_escalation_summary"] == _escalation_summary(rows),
+            "inconsistent escalation summary")
+    if "locations" in group:
+        expected = _governing(rows, ("governing_interaction_util", "bearing_util"))
+        require(canonical_json(group) == canonical_json(expected), "inconsistent governing bolt group")
 
 
 def _weld(w, limits):
@@ -480,13 +615,14 @@ def run_factory_checks(bundle_or_metrics, norm_contract=None):
         groups = ([dict(row, plate_thickness_mm=row["flange_dims_mm"][-1]) for row in stations]
                   if stations and base is data else [base])
     welds = data.get("welds", [data.get("weld", data)])
+    bolts = _bolt_rows(groups, data, limits)
     result = dict(schema=SCHEMA, engineering_release=False,
                   norm_status=(norm_contract or {}).get("status", "NOT_SUPPLIED"),
                   contract_sha256=(norm_contract or {}).get("contract_sha256"),
                   dynamic_1_25x=_load_check(data, loads, limits, dynamic=True),
                   static_1_5x=_load_check(data, loads, limits, dynamic=False),
-                  bolt_group_gb50017=_governing([_bolt(b, limits) for b in groups],
-                      ("governing_interaction_util", "bearing_util")),
+                  bolt_group_gb50017=_governing(bolts, ("governing_interaction_util", "bearing_util")),
+                  multi_fidelity_escalation_summary=_escalation_summary(bolts),
                   weld_gb50661=_governing([_weld(w, limits) for w in welds], ("stress_util",)),
                   hanger_interface_envelope=_hanger(data, limits))
     result["overall_pass"] = (result["norm_status"] in ("NOT_SUPPLIED", "PASS")
@@ -496,11 +632,16 @@ def run_factory_checks(bundle_or_metrics, norm_contract=None):
     return result
 
 
+# Preserve the established delivery entry point and expose the evaluation API.
+evaluate_factory_checks = run_factory_checks
+
+
 def validate_factory_checks(checks, contract):
     require(checks.get("schema") == SCHEMA and verify_payload_seal(checks, "factory_checks_sha256"),
             "invalid factory_checks_sha256 or schema")
     enforce_research_tree(checks, SCHEMA)
     enforce_non_release(checks.get("engineering_release"), SCHEMA)
+    _validate_escalations(checks)
     require(checks.get("contract_sha256") == contract["contract_sha256"] and
             checks.get("norm_status") == contract["status"], "factory_checks norm_contract mismatch")
     require(checks.get("overall_pass") is (contract["status"] == "PASS" and

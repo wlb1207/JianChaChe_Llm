@@ -317,7 +317,20 @@ def _verify_v4(raw, root, *, check_receipt):
     if bundles:
         require(len(bundles) == 1, "duplicate bundle_json")
         bundle = DeliveryInputBundle.from_dict(read_json(root / bundles[0]))
-        require(run_factory_checks(bundle, contract) == raw["factory_checks"],
+        expected = run_factory_checks(bundle, contract)
+        if "multi_fidelity_escalation_summary" not in raw["factory_checks"]:
+            # Historical V4 archives predate the second-stage receipt. Match their
+            # exact original schema and digest only when no submodel was used.
+            summary = expected.pop("multi_fidelity_escalation_summary")
+            require(not (summary["resolved_count"] or summary["still_failed_count"]),
+                    "factory_checks.json omits submodel evidence")
+            group = expected["bolt_group_gb50017"]
+            for row in (group, *group.get("locations", ())):
+                for key in ("multi_fidelity_escalation", "simplified_prying_factor", "simplified_passed",
+                            "simplified_governing_util", "governing_util"):
+                    row.pop(key, None)
+            expected["factory_checks_sha256"] = seal_payload(expected, exclude_keys=("factory_checks_sha256",))
+        require(expected == raw["factory_checks"],
                 "factory_checks.json does not match " + bundles[0])
     pack = raw["manufacturing_pack"]
     enforce_non_release(pack.get("engineering_release"), "manufacturing_pack")

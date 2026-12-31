@@ -158,9 +158,18 @@ def _portal(parts, spec, rail_x_mm, spatial):
     return origin, float(room), _tube(chord, origin, spec.root), leg, tuple(plates), stays
 
 
-def _splice(parts, spec, requested):
+def _splice(parts, spec, requested, station_id=None):
+    level, side_z = "lower", -1
+    if station_id is not None:
+        if requested is not None:
+            raise ValueError("choose a station ID or an X coordinate")
+        selected = _one((p for p in parts if p["kind"] == "bolted splice flange"
+                         and p["id"] == station_id and p["flange_side"] == -1), "factory flange")
+        level = selected["cap_level"]
+        side_z = np.sign(selected["shape"][1][2])
+        requested = selected["flange_station_mm"]
     stock = [p for p in parts if p["kind"] == "bolted splice flange"
-             and p["cap_level"] == "lower" and p["shape"][1][2] < 0]
+             and p["cap_level"] == level and p["shape"][1][2] * side_z > 0]
     positions = sorted({float(p["flange_station_mm"]) for p in stock})
     segments = tuple(map(float, np.diff(positions)))
     eligible = [q for q in stock if not q["tower_interface"]
@@ -190,7 +199,7 @@ def _splice(parts, spec, requested):
             raise ValueError("unaligned R1 bores")
         holes = bores
         tube = _one((p for p in parts if p["kind"] in CHORD_KINDS
-                     and p["chord_level"] == "lower"
+                     and p["chord_level"] == level
                      and _same(p["fea_axis"][int(sign < 0)], origin)), "receiving chord")
         chord = _tube(tube, origin, getattr(spec, tube["kind"].split()[0]))
         if not _same(chord.end_planes[int(sign < 0)][0][0], sign * t):
@@ -236,6 +245,7 @@ def extract_innovative_joints(
     include_splice: bool | None = None,
     rail_x_mm: float | None = None,
     splice_x_mm: float | None = None,
+    splice_station_id: str | None = None,
     parts=None,
     bolt_preload_n: float = DEFAULT_PRELOAD_N,
     washer_outer_diameter_mm: float = DEFAULT_WASHER_OD_MM,
@@ -314,8 +324,9 @@ def extract_innovative_joints(
                 stay_axis_mm=stay.axis_mm, stay_part=stay.part,
                 stay_angle_deg=math.degrees(math.atan2(b[1] - a[1], a[2] - b[2])), **common)
 
-    if include_splice or dfm is not None or splice_x_mm is not None or (include_splice is None and not joints):
-        detail = _splice(parts, spec, splice_x_mm)
+    if (include_splice or dfm is not None or splice_x_mm is not None or splice_station_id is not None
+            or (include_splice is None and not joints)):
+        detail = _splice(parts, spec, splice_x_mm, splice_station_id)
         h, w, _ = detail["branch"]
         if any(spec.registry()[q.material].family != "steel" for q in detail["chords"]):
             raise ValueError("requires two steel splice chords")

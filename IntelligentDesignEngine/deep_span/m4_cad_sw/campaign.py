@@ -119,7 +119,7 @@ def vehicle_inputs():
             (custom, envelope, False))
 
 
-def vehicle_manifest(spec, envelope=None, bolted=False, run_id=""):
+def vehicle_manifest(spec, envelope=None, bolted=False, run_id="", *, corrosion_env=None, contract=None):
     from ..l4_physics.custom_envelope import stock_custom_profile
 
     with stock_custom_profile(envelope) if envelope else nullcontext():
@@ -151,7 +151,8 @@ def vehicle_manifest(spec, envelope=None, bolted=False, run_id=""):
                                   for a, _, b, _, steps in dsl.h.modules(layout)]
         details["parts_sha256"] = dsl.seal(shop)
     model=compile_level3_graph_to_sw_ir(spec, layout=layout, parts=shop["parts"], physics_sha256=physics,
-                                        run_id=run_id, source_details=details)
+                                        run_id=run_id, source_details=details,
+                                        corrosion_env=corrosion_env, contract=contract)
     if abs(model.expected_mass_kg-graph["kg"])>1.e-6:
         raise PreflightError("vehicle mass differs from FEA")
     measured=model.preflight_summary["safety_modules_summary"]
@@ -161,11 +162,16 @@ def vehicle_manifest(spec, envelope=None, bolted=False, run_id=""):
     return model
 
 
-def export_manufacturing_pack(spec, output_dir, envelope=None):
+def export_manufacturing_pack(spec, output_dir, envelope=None, *, corrosion_env=None, contract=None):
     """Offline route. Retains the R2 native STEP provenance gate for live work."""
     from .mfg_pack import export_manufacturing_pack as export
     from .schema import SwAssemblyManifest
-    model = spec if isinstance(spec,SwAssemblyManifest) else vehicle_manifest(spec,envelope)
+    if isinstance(spec, SwAssemblyManifest):
+        if corrosion_env is not None or contract is not None:
+            raise ValueError("supply coating requirements before sealing the manifest")
+        model = spec
+    else:
+        model = vehicle_manifest(spec, envelope, corrosion_env=corrosion_env, contract=contract)
     return export(model,output_dir)
 
 

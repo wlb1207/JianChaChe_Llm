@@ -8,14 +8,14 @@ Design principles (strictly aligned with Section 6.2.2 of the thesis & engineeri
      are selected automatically from real 3D model extents (Lx, Ly, Lz) and verified via GetOutline().
      For JC-GD-NG top assembly (SW_Z=21m span, SW_Y=9.3m height, SW_X=2.14m depth), *Right projects
      the true U-shaped Z-Y bridge-car elevation cleanly inside the GB A0 sheet frame.
-  3. Sheet count is driven by information completeness: 4 core assembly/weldment sheets
-     (Top Assembly, Truss 1, Truss 2, Truss 3) PLUS associative A3 detail sheets for EVERY
-     truly modified part (|new - old| > 0.01 mm).
+  3. Legacy audits use four core assembly sheets and the changed part details. V4
+     manifests provide their own document inventory and manufacturing properties.
   4. Technical notes are generated deterministically from Config/dfm-manufacturing-rules.json
      (100% parity with C# DfmManufacturingRuleService, exact standard year & effective status,
      explicit 【待工艺确认】 markers for every unverified manufacturing detail).
   5. Supports:
        --plan-only            (0 SolidWorks COM calls; offline manifest & plan report)
+       --v4-manifest          (compiled manifest.json or *_sw_readback.json, optional --target filter)
        --execute-sw           (live SolidWorks 2018 COM associative .SLDDRW/.DWG/.PDF + BOM + B-Rep)
        --verify-param-update  (isolated sandbox 3D parameter mutation -> .SLDDRW rebuild -> 4-metric proof)
 """
@@ -30,10 +30,15 @@ import re
 import shutil
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+if __package__:
+    from . import v4_drawing_metadata as v4
+else:
+    import v4_drawing_metadata as v4
 
 SW_GB_TEMPLATES: Dict[str, Path] = {
     "A0": Path(r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2018\templates\gb_a0.drwdot"),
@@ -53,7 +58,7 @@ GB_SHEET_SIZE_M: Dict[str, Tuple[float, float]] = {
 
 SW_GB_BOM_TEMPLATE = Path(r"D:\sw\SOLIDWORKS\lang\chinese-simplified\gb-bom-material.sldbomtbt")
 SW_STD_BOM_TEMPLATE = Path(r"D:\sw\SOLIDWORKS\lang\chinese-simplified\bom-standard.sldbomtbt")
-DFM_RULES_PATH = Path(r"E:\反力架\反力架\三六重工v2\LlmWpfPrototype\Config\dfm-manufacturing-rules.json")
+DFM_RULES_PATH = Path(__file__).resolve().parents[2] / "LlmWpfPrototype/Config/dfm-manufacturing-rules.json"
 DEFAULT_OUTPUT_ROOT = Path(r"E:\SolidWorks_CAD_Workspace\exports\associative_2d_drawing_v1")
 
 GB_STANDARD_SCALES: Tuple[int, ...] = (1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200)
@@ -74,6 +79,15 @@ class SheetPlanItem:
     include_bom: bool
     bom_type: int  # 1=TopLevelOnly, 2=PartsOnly, 3=Indented
     changed_dimensions: List[Tuple[str, float, float]]
+    design_id: str = ""
+    part_key: str = ""
+    source_manifest_sha256: str = ""
+    custom_properties: Dict[str, str] = field(default_factory=dict)
+    prpsheet_links: Dict[str, str] = field(default_factory=dict)
+    length_mm: Optional[float] = None
+    length_source: str = ""
+    model_kind: str = ""
+    engineering_release: bool = field(default=False, init=False)
 
 
 @dataclass
@@ -111,6 +125,24 @@ def pick_gb_scale_denominator(
     return GB_STANDARD_SCALES[-1]
 
 
+def _detail_scale_with_depth(width_mm: float, height_mm: float, depth_mm: float, sheet_size: str) -> int:
+    """Reserve space for a first-angle lower view and its dimensions above the notes."""
+    base = pick_gb_scale_denominator(width_mm, height_mm, sheet_size, 0.58, 0.34)
+    sheet_height = GB_SHEET_SIZE_M[sheet_size][1] * 1000.0
+    # The lower view centre cannot go below 115 mm. Each outline includes
+    # 2% of sheet height as padding. Keep 15 mm clear for the dimension line.
+    padding = sheet_height * .02
+    for k in GB_STANDARD_SCALES:
+        if k < base:
+            continue
+        main_bottom = .70 * sheet_height - height_mm / (2 * k) - padding
+        centre = max(115., main_bottom - max(45., .62 * depth_mm / k + 30.))
+        half = depth_mm / (2 * k) + padding
+        if main_bottom - centre - half >= 15. and centre - half >= 68. + 15.:
+            return k
+    return GB_STANDARD_SCALES[-1]
+
+
 def choose_principal_view_from_extents(lx_mm: float, ly_mm: float, lz_mm: float) -> Tuple[str, str, float, float, float]:
     """Select the orthographic view projecting the widest x tallest silhouette of a 3D model.
 
@@ -129,8 +161,27 @@ def choose_principal_view_from_extents(lx_mm: float, ly_mm: float, lz_mm: float)
     return candidates[0]
 
 
-def infer_nominal_length_mm(stem: str, changed_dims: Sequence[Tuple[str, float, float]]) -> float:
-    """Estimate part max length in offline mode (never under-estimate long beams from section edits)."""
+def _edited_length(stem: str, changed_dims: Sequence[Tuple[str, float, float]]) -> Tuple[Optional[float], str]:
+    legacy = re.search(r"(\d{3,5}(?:\.\d+)?)$", stem)
+    for name, old, new in reversed(changed_dims):
+        if (name == "continuous_bbox_max_mm"
+                or re.search(r"(?i)^(?:length|memberlength|blanklength|长度)(?:@|$)", name)
+                or (legacy and abs(float(legacy[1]) - abs(old)) < .01
+                    and re.match(r"(?i)D1@(?:拉伸|Boss-Extrude)", name))):
+            return v4.drawing_length({"length_mm": abs(new)})[0], name
+    return None, ""
+
+
+def infer_nominal_length_mm(stem: str, changed_dims: Sequence[Tuple[str, float, float]], *,
+                            measured_length_mm: Optional[float] = None, custom_properties: Optional[Dict] = None) -> float:
+    """Use real measurements even when a shorter new length contradicts a legacy name."""
+    length, _ = v4.drawing_length({"measured_length_mm": measured_length_mm, "custom_properties": custom_properties})
+    if length is not None:
+        return length
+    edited, _ = _edited_length(stem, changed_dims)
+    if edited:
+        return edited
+    # Legacy-only fallback. Section edits alone give no evidence of a new beam length.
     vals: List[float] = [abs(c[2]) for c in changed_dims]
     # Extract trailing/embedded millimetre dimensions from Chinese part naming (e.g. 34-方管70×70×5×6575 -> 6575)
     for tok in re.findall(r"(?<![0-9.])(\d{3,5})(?![0-9.])", stem):
@@ -363,14 +414,103 @@ def resolve_part_rel_path(model_root: Path, part_name: str) -> Optional[str]:
     return matches[0] if matches else None
 
 
+def _part_title(number: str, length: Optional[float], source: str) -> str:
+    suffix = ""
+    if length is not None:
+        label = "毛坯" if source.startswith("BlankLength") else "外廓" if source == "measured_extent" else "L"
+        suffix = f" · {label}={length:.3f}".rstrip("0").rstrip(".") + " mm"
+    return f"变动零件详图：{number}{suffix}"
+
+
+def _measurement_index(data: Optional[dict]) -> dict:
+    result = {}
+    if data:
+        v4.require_research_only(data)
+    if data and "parts" in data:
+        for kind, key, row in v4.records({"parts": data["parts"]}):
+            length, source = v4.drawing_length({"brep": row}) if "length_mm" in row else v4.drawing_length(row)
+            if source not in ("brep", "measured_extent"):
+                continue
+            for token in (key, Path(v4.record_path(kind, key, row)).stem, v4.properties(row).get("PartNo")):
+                if token and result.setdefault(token.casefold(), (length, source)) != (length, source):
+                    raise ValueError("Ambiguous B-Rep measurement")
+    return result
+
+
+def _v4_sheet_plan(model_root: Path, manifest: dict, wanted: Optional[Sequence[str]], measurements: dict) -> List[SheetPlanItem]:
+    """A V4 inventory owns its assembly tree. Never append the four legacy assembly paths."""
+    root = model_root.resolve()
+    targets = {re.sub(r"(?i)\.sld(?:prt|asm)$", "", str(x).replace("\\", "/").split("/")[-1]).casefold()
+               for x in (wanted or [])}
+    matched = set()
+    plan: List[SheetPlanItem] = []
+    seen = set()
+    counts = {"part": 0, "subassembly": 0}
+    design = v4.design_id(manifest)
+    seal = v4.source_seal(manifest)
+    for kind, key, row in sorted(v4.records(manifest), key=lambda r: (r[0], r[1])):
+        part = kind == "part"
+        props = v4.properties(row)
+        raw = Path(v4.record_path(kind, key, row))
+        ids = {name.casefold() for name in (key, raw.stem, props.get("PartNo", "")) if name}
+        if targets and not ids.intersection(targets):
+            continue
+        if ids.intersection(targets, matched):
+            raise ValueError("Ambiguous V4 target identifier")
+        matched.update(ids.intersection(targets))
+        # Rebase recorded paths onto the caller's isolated model root, even for a
+        # manifest originally compiled on another machine.
+        if raw.is_absolute() or re.match(r"^[a-zA-Z]:/", raw.as_posix()):
+            raw = Path(raw.parent.name, raw.name) if raw.parent.name.lower() in ("parts", "subassemblies") else Path(raw.name)
+        path = (root / raw).resolve()
+        if not path.is_relative_to(root) or path in seen:
+            raise ValueError("Outside or duplicate V4 drawing target")
+        seen.add(path)
+        counts[kind] += 1
+        no = ("P" if part else "D") + f"{counts[kind]:02d}"
+        length, source = v4.drawing_length(row)
+        measured = {measurements[t] for t in ids if t in measurements}
+        if len(measured) > 1:
+            raise ValueError("Ambiguous B-Rep measurement")
+        if measured:
+            length, source = measured.pop()
+        label = props.get("PartNo") or row.get("kind") or no
+        sz = "A3" if part else "A2"
+        size_hint = length or max(v4.semantic_dimensions(row).values(), default=1200.0 if part else 3400.0)
+        k = pick_gb_scale_denominator(size_hint, 400.0 if part else 1750.0, sz, 0.64 if part else 0.50, 0.40)
+        plan.append(SheetPlanItem(
+            sheet_no=no, title=_part_title(label, length, source) if part else f"装配图：{label}",
+            sheet_size=sz, model_rel_path=str(path.relative_to(root)), model_abs_path=str(path),
+            is_changed_part_detail=part, recommended_scale_den=k, scale_label=f"1:{k}",
+            principal_view="AUTO_FROM_3D_BOX", views=["AUTO_PRINCIPAL", "Unfolded_Top", "Unfolded_Side", "*Isometric"],
+            include_bom=not part and props.get("BOM") != "Exclude", bom_type=0 if part else 2,
+            changed_dimensions=[], design_id=design, source_manifest_sha256=seal,
+            part_key=key, custom_properties=props, prpsheet_links=v4.sheet_links(props), length_mm=length, length_source=source,
+            model_kind=str(row.get("kind", "")).replace("_", " ") if part else "子装配图",
+        ))
+    if matched != targets:
+        raise ValueError("Unknown V4 target identifier")
+    if not plan:
+        raise ValueError("No matching V4 drawing targets")
+    return plan
+
+
 def build_sheet_plan(
     model_root: Path,
     audit_json: Optional[Dict[str, Any]] = None,
     n1: int = 4,
     n2: int = 6,
     explicit_changed_parts: Optional[Sequence[str]] = None,
+    *,
+    v4_manifest: Optional[dict | Path | str] = None,
+    brep_metrology: Optional[dict] = None,
 ) -> List[SheetPlanItem]:
     """Build an information-completeness-driven associative drawing sheet plan with accurate view orientation & scale."""
+    measurements = _measurement_index(brep_metrology or (audit_json or {}).get("brep_metrology"))
+    if v4_manifest is not None:
+        return _v4_sheet_plan(model_root, v4.read_manifest(v4_manifest), explicit_changed_parts, measurements)
+    if audit_json and (isinstance(audit_json.get("parts"), dict) or audit_json.get("schema_version") == "m4_cad_sw.r2"):
+        return _v4_sheet_plan(model_root, v4.read_manifest(audit_json), explicit_changed_parts, measurements)
     inner_delta_mm = float((audit_json or {}).get("inner_delta_mm") or 0.0)
     arm_delta_mm = float((audit_json or {}).get("arm_delta_mm") or 0.0)
     est_width_mm = 18886.7 + 1050.0 * (n1 - 4) + 2.0 * inner_delta_mm + 2.0 * (1035.85 * (n2 - 5) + arm_delta_mm * 0.848)
@@ -407,6 +547,7 @@ def build_sheet_plan(
         ))
 
     changed_map: Dict[str, List[Tuple[str, float, float]]] = {}
+    detail_metadata = {}
     if audit_json:
         for entry in audit_json.get("parts", []) or []:
             pname = str(entry.get("part", "")).strip()
@@ -415,6 +556,7 @@ def build_sheet_plan(
             rel = resolve_part_rel_path(model_root, pname)
             if not rel:
                 continue
+            detail_metadata[rel] = dict(entry)
             ch_list = [
                 (str(c[0]), float(c[1]), float(c[2]))
                 for c in (entry.get("changes", []) or [])
@@ -438,6 +580,7 @@ def build_sheet_plan(
                     continue
                 rel = rel_raw if (model_root / rel_raw).exists() else resolve_part_rel_path(model_root, Path(rel_raw).name)
                 if rel:
+                    detail_metadata.setdefault(rel, {}).update(entry)
                     changed_map.setdefault(rel, []).extend(real_applied)
 
         cont = audit_json.get("continuous_midspan")
@@ -466,6 +609,8 @@ def build_sheet_plan(
                 rel = part_raw if (model_root / part_raw).exists() else resolve_part_rel_path(model_root, Path(part_raw).name)
                 if rel:
                     entry = changed_map.setdefault(rel, [])
+                    if isinstance(raw_ep, dict):
+                        detail_metadata.setdefault(rel, {}).update(raw_ep)
                     for item in ep_edits:
                         if item not in entry:
                             entry.append(item)
@@ -479,11 +624,18 @@ def build_sheet_plan(
     for rel in sorted(changed_map.keys()):
         ch_dims = changed_map[rel]
         stem = Path(rel).stem
-        est_len = infer_nominal_length_mm(stem, ch_dims)
+        row = detail_metadata.get(rel, {})
+        props = v4.properties(row)
+        number = props.get("PartNo", "").casefold()
+        length, source = measurements.get(number, measurements.get(stem.casefold(), v4.drawing_length(row)))
+        if length is None:
+            length, source = _edited_length(stem, ch_dims)
+        est_len = length or infer_nominal_length_mm(stem, ch_dims)
+        label = props.get("PartNo") or (f"P{detail_idx:02d}" if length or props else stem)
         k = pick_gb_scale_denominator(est_len, 400.0, "A3", width_fill_ratio=0.64, height_fill_ratio=0.40)
         plan.append(SheetPlanItem(
             sheet_no=f"P{detail_idx:02d}",
-            title=f"变动零件详图：{stem}",
+            title=_part_title(label, length, source),
             sheet_size="A3",
             model_rel_path=rel,
             model_abs_path=str((model_root / rel).resolve()),
@@ -495,6 +647,7 @@ def build_sheet_plan(
             include_bom=False,
             bom_type=0,
             changed_dimensions=ch_dims,
+            custom_properties=props, prpsheet_links=v4.sheet_links(props), length_mm=length, length_source=source,
         ))
         detail_idx += 1
 
@@ -576,7 +729,75 @@ def _sw_helpers():
     return pythoncom, win32com, null_disp, _get, int_ref
 
 
-def _open_model_readonly_and_measure(sw: Any, model_path: Path) -> Tuple[Any, str, str, Tuple[float, float, float], Dict[str, int]]:
+def read_sw_custom_properties(doc: Any, config: str = "") -> Dict[str, str]:
+    """Read document then configuration properties, without writing to either manager."""
+    values = {}
+    for scope in dict.fromkeys(("", config)):
+        try:
+            manager = doc.Extension.CustomPropertyManager(scope)
+        except Exception:
+            # Some SW versions expose only the older document getter for this scope.
+            manager = None
+        for key in (*v4.V4_FIELDS, "engineering_release"):
+            value = None
+            if manager is not None:
+                try:
+                    # Generated ICustomPropertyManager wrappers return the out arguments.
+                    result = manager.Get5(key, False)
+                    if isinstance(result, tuple):
+                        value = result[2] or result[1]
+                except Exception:
+                    try:
+                        # Late-bound SW 2018 requires explicit by-reference VARIANTs.
+                        pc, win, *_ = _sw_helpers()
+                        raw, resolved = (win.client.VARIANT(pc.VT_BYREF | pc.VT_BSTR, "") for _ in range(2))
+                        valid = win.client.VARIANT(pc.VT_BYREF | pc.VT_BOOL, False)
+                        result = manager.Get5(key, False, raw, resolved, valid)
+                        value = (result[2] or result[1]) if isinstance(result, tuple) else resolved.value or raw.value
+                    except Exception:
+                        pass
+            if value in (None, ""):
+                try:
+                    value = doc.GetCustomInfoValue(scope, key)
+                except Exception:
+                    continue
+            if value is not None and str(value).strip() and "$PRP" not in str(value).upper():
+                if key == "engineering_release":
+                    v4.require_research_only({key: value})
+                else:
+                    values[key] = str(value).strip()
+    normalized = v4.properties(values)
+    # Do not claim that a complementary BOM/reference flag was read when it was inferred.
+    return {key: normalized[key] for key in values}
+
+
+def _brep_extents_mm(doc: Any) -> Tuple[float, float, float]:
+    """Exact local support distances across all solid bodies, in model axes."""
+    pc, win, *_ = _sw_helpers()
+    bodies = doc.GetBodies2(0, False)
+    if not bodies:
+        raise ValueError("No solid bodies")
+    spans = []
+    for axis in range(3):
+        ends = []
+        for sign in (-1, 1):
+            direction = [float(sign if i == axis else 0) for i in range(3)]
+            points = []
+            for body in bodies:
+                # SW 2018 GetExtremePoint has incorrect BYREF type info (see m4_cad_sw.com_driver).
+                out = [win.client.VARIANT(pc.VT_BYREF | pc.VT_R8, 0.0) for _ in range(3)]
+                if not body._oleobj_.Invoke(101, 0, 1, True, *direction, *out):
+                    raise ValueError("IBody2.GetExtremePoint failed")
+                points.append(float(out[axis].value))
+            ends.append((min if sign < 0 else max)(points))
+        span = (ends[1] - ends[0]) * 1000
+        if not math.isfinite(span) or span <= 0:
+            raise ValueError("Invalid B-Rep extent")
+        spans.append(round(span, 6))
+    return tuple(spans)
+
+
+def _open_model_readonly_and_measure(sw: Any, model_path: Path) -> Tuple[Any, str, str, Tuple[float, float, float], Dict[str, int], str]:
     """Open model strictly read-only, fully resolve components, read active config, 3D bounding box (mm) & counts.
 
     Caller MUST keep the returned doc open while creating views/BOM/PDF (so lightweight subassemblies render
@@ -600,6 +821,7 @@ def _open_model_readonly_and_measure(sw: Any, model_path: Path) -> Tuple[Any, st
         cfg_name = ""
 
     counts: Dict[str, int] = {}
+    method = "assembly_box"
     if is_asm:
         try:
             doc.ResolveAllLightWeightComponents(False)
@@ -620,11 +842,15 @@ def _open_model_readonly_and_measure(sw: Any, model_path: Path) -> Tuple[Any, st
             except Exception:
                 pass
     else:
-        bx = doc.GetPartBox(True)
-        lx = abs(float(bx[3]) - float(bx[0])) * 1000.0
-        ly = abs(float(bx[4]) - float(bx[1])) * 1000.0
-        lz = abs(float(bx[5]) - float(bx[2])) * 1000.0
-    return doc, title, cfg_name, (round(lx, 2), round(ly, 2), round(lz, 2)), counts
+        try:
+            lx, ly, lz = _brep_extents_mm(doc)
+            method = "brep"
+        except Exception:
+            # Only a layout estimate. Never present GetPartBox as a measured cut length.
+            bx = doc.GetPartBox(True)
+            lx, ly, lz = [round(abs(float(bx[i + 3]) - float(bx[i])) * 1000.0, 2) for i in range(3)]
+            method = "approximate_part_box"
+    return doc, title, cfg_name, (lx, ly, lz), counts, method
 
 
 def _hide_reference_geometry_on_drawing(drw: Any) -> None:
@@ -670,20 +896,71 @@ def _wrap_cjk_note(text: str, max_cjk_cols: int) -> str:
     return "\n".join(out_lines)
 
 
+_TITLE_ALIASES = {
+    "代号": "PartNo", "名称": "PartNo",
+    "图样名称": "PartNo", "图样代号": "PartNo", "零件号": "PartNo", "SW-File Name": "PartNo",
+    "SW-Title": "PartNo", "图号": "PartNo", "材料": "MaterialGrade", "材质": "MaterialGrade",
+    "Material": "MaterialGrade", "SW-Material": "MaterialGrade", "材料牌号": "MaterialGrade",
+    "未指定": "MaterialGrade", "截面规格": "SectionSpec", "切角": "CutAnglesDeg",
+    "焊接等级": "WeldGrade", "涂装": "CoatingSpec", "紧固件等级": "FastenerGrade",
+    "公差": "ToleranceSpec", "规范条款": "NormClauseIds",
+}
+_PROP_TOKEN = re.compile(r'\$PRP(?:SHEET)?\s*:\s*"([^"]+)"', re.I)
+
+
+def _linked_title_text(raw: str, linked: str, links: Dict[str, str]) -> str:
+    """Preserve formatting, prefixes and multiple property tokens in a single note."""
+    def substitute(match):
+        key = match[1]
+        return links.get(key, links.get(_TITLE_ALIASES.get(key, key), match[0]))
+
+    for text in (linked, raw):
+        if _PROP_TOKEN.search(text):
+            return _PROP_TOKEN.sub(substitute, text)
+    text = _strip_sw_markup(raw or linked)
+    if text == "材质 未指定" and "MaterialGrade" in links:
+        return "材质 " + links["MaterialGrade"]
+    return links.get(_TITLE_ALIASES.get(text, text), "")
+
+
 def _populate_gb_titleblock(
     drw: Any,
     item: SheetPlanItem,
     dfm_pkg: Dict[str, Any],
     scale_den: int,
-) -> None:
+    *,
+    model_values: Optional[Dict[str, str]] = None,
+    main_view_name: str = "",
+) -> Dict[str, Any]:
     """Populate GB title-block custom properties & replace template literal placeholders inside the new .SLDDRW."""
     _, _, _, _get, _ = _sw_helpers()
-    short_title = item.title.replace("变动零件详图：", "")
-    if len(short_title) > 22:
-        short_title = short_title[:22]
-    draw_code = f"JC4.2-{item.sheet_no}"
-    mat_code = str(dfm_pkg.get("primary_material") or "Q355B")
+    props = item.custom_properties
+    short_title = item.model_kind or props.get("PartNo") or item.title.replace("变动零件详图：", "")[:22]
+    draw_code = props.get("PartNo") or f"JC4.2-{item.sheet_no}"
+    mat_code = props.get("MaterialGrade") or ("待核对" if props or item.part_key else str(dfm_pkg.get("primary_material") or "Q355B"))
     scale_txt = f"1:{scale_den}"
+    # $PRPSHEET reads the model in the sheet's designated drawing view. A drawing
+    # property alone cannot satisfy that link. Record manifest-only fallbacks as $PRP.
+    actual = model_values or {}
+    links = {k: link if k in actual else f'$PRP:"{k}"' for k, link in item.prpsheet_links.items()}
+    display_links = dict(links)
+    if item.model_kind:
+        # The GB name cell is a description. The separate code cells remain model-linked.
+        display_links["名称"] = '$PRP:"图样名称"'
+    if item.part_key or props or item.length_mm:
+        # A missing V4 number must never restore a template's SW-File Name expression.
+        display_links.setdefault("PartNo", '$PRP:"图样代号"')
+        display_links.setdefault("MaterialGrade", '$PRP:"材料"')
+    failures = []
+    placed = set()
+    if props and main_view_name:
+        try:
+            sheet = _get(drw, "GetCurrentSheet")
+            sheet.CustomPropertyView = main_view_name
+            if sheet.CustomPropertyView != main_view_name:
+                failures.append("property_view")
+        except Exception:
+            failures.append("property_view")
     try:
         ext = _get(drw, "Extension")
         cpm = ext.CustomPropertyManager("")
@@ -695,13 +972,17 @@ def _populate_gb_titleblock(
             ("Material", mat_code),
             ("比例", scale_txt),
             ("SW-Title", short_title),
+            ("engineering_release", "false"),
+            *props.items(),
         ):
             try:
-                cpm.Add3(k, 30, v, 2)
+                if cpm.Add3(k, 30, v, 2) != 0 and k in props:
+                    failures.append(k)
             except Exception:
-                pass
+                if k in props:
+                    failures.append(k)
     except Exception:
-        pass
+        failures.append("drawing_properties")
     try:
         drw.EditTemplate()
         sheet_view = _get(drw, "GetFirstView")
@@ -710,6 +991,32 @@ def _populate_gb_titleblock(
             try:
                 raw_txt = str(_get(n, "GetText") or "")
                 prop_txt = str(n.PropertyLinkedText or "")
+                if display_links:
+                    expression = _linked_title_text(raw_txt, prop_txt, display_links)
+                    if expression:
+                        if expression != prop_txt:
+                            n.PropertyLinkedText = expression
+                        # Keep the native model link intact in the narrow GB cells.
+                        if item.part_key and (_PROP_TOKEN.search(expression) and
+                                              any(key in expression for key in ('"质量"', '"PartNo"', '"图样名称"'))):
+                            try:
+                                fmt = _get(n, "GetTextFormat")
+                                cap = 0.00165 if '"质量"' in expression else (0.0021 if len(draw_code) > 20 else 0.0026)
+                                fmt.CharHeight = min(float(fmt.CharHeight), cap)
+                                n.SetTextFormat(0, fmt)
+                            except Exception:
+                                failures.append("template_font")
+                        readback = str(n.PropertyLinkedText or "")
+                        for key, link in links.items():
+                            if link in expression:
+                                if link not in readback:
+                                    failures.append(key)
+                                elif key in actual:
+                                    placed.add(key)
+                        continue
+                    # A V4 template's other linked fields (including scale) must stay linked.
+                    if prop_txt or not re.fullmatch(r"1:\d+", raw_txt.strip()):
+                        continue
                 new_txt = None
                 if "图样名称" in raw_txt or "图样名称" in prop_txt:
                     new_txt = short_title
@@ -725,14 +1032,55 @@ def _populate_gb_titleblock(
                 if new_txt is not None:
                     n.SetText(new_txt)
             except Exception:
-                pass
+                failures.append("template_note")
     except Exception:
-        pass
+        failures.append("template")
     finally:
         try:
             drw.EditSheet()
         except Exception:
-            pass
+            failures.append("edit_sheet")
+    if props and not main_view_name:
+        failures.append("property_view")
+    return {
+        "links": links, "bound_prpsheet": sorted(placed),
+        "unplaced": sorted(set(links) - placed), "resolved_prpsheet": [],
+        "manifest_only": sorted(set(props) - actual.keys()), "errors": sorted(set(failures)),
+        "verified": False,
+    }
+
+
+def _verify_titleblock(drw: Any, binding: dict, model_values: dict) -> None:
+    """Verify displayed values after rebuild. Storing a link alone proves no resolution."""
+    if not binding["bound_prpsheet"]:
+        return
+    _, _, _, _get, _ = _sw_helpers()
+    resolved = set()
+    errors = set(binding["errors"])
+    try:
+        drw.EditTemplate()
+        sheet_view = _get(drw, "GetFirstView")
+        for note in _get(sheet_view, "GetNotes") or ():
+            linked = str(note.PropertyLinkedText or "")
+            fields = {key for key in binding["bound_prpsheet"] if binding["links"][key] in linked}
+            if not fields:
+                continue
+            displayed = _strip_sw_markup(_get(note, "GetText"))
+            expected = _PROP_TOKEN.sub(lambda m: model_values.get(m[1], m[0]), linked)
+            if _PROP_TOKEN.search(displayed) or displayed != _strip_sw_markup(expected):
+                errors.update("unresolved:" + key for key in fields)
+            else:
+                resolved.update(fields)
+    except Exception:
+        errors.add("template_readback")
+    finally:
+        try:
+            drw.EditSheet()
+        except Exception:
+            errors.add("edit_sheet")
+    errors.update("unresolved:" + k for k in set(binding["bound_prpsheet"]) - resolved)
+    binding.update(resolved_prpsheet=sorted(resolved), errors=sorted(errors),
+                   verified={"PartNo", "MaterialGrade"} <= resolved and not errors and not binding["manifest_only"])
 
 
 def _tidy_view_display_dimensions(view: Any, view_ol: Tuple[float, float, float, float]) -> None:
@@ -774,6 +1122,44 @@ def _tidy_view_display_dimensions(view: Any, view_ol: Tuple[float, float, float,
             pass
 
 
+def _import_v4_dimensions(sw: Any, drw: Any) -> dict:
+    """Import real drawing dimensions. Never substitute a model value for a missing annotation."""
+    _, _, _, get, _ = _sw_helpers()
+    previous = bool(get(sw, "CommandInProgress"))
+    try:
+        # With CommandInProgress set, v26 can silently return no annotations.
+        sw.CommandInProgress = False
+        imported = drw.InsertModelAnnotations3(0, 32768 | 524288, True, True, True, False) or ()
+    finally:
+        sw.CommandInProgress = previous
+    # InsertModelAnnotations3 returns IAnnotation. Read the actual display
+    # dimensions of each drawing view before filtering construction features.
+    drw.ForceRebuild3(True)
+    hidden, blanks, dimensions = [], [], []
+    view = get(drw, "GetFirstView")
+    while view is not None:
+        dimensions.extend(get(view, "GetDisplayDimensions") or ())
+        view = get(view, "GetNextView")
+    for dd in dimensions:
+        dim = dd.GetDimension2(0)
+        if dim is None:
+            continue
+        name = str(get(dim, "FullName"))
+        if re.match(r"^MiterCut\d+Extent\d+@", name):
+            # Cutter extrusion depth is not a physical dimension of this part.
+            ann = get(dd, "GetAnnotation")
+            ann.Visible = 3
+            if int(get(ann, "Visible")) == 3:
+                hidden.append(name)
+        elif name.startswith("BlankLength@"):
+            # Only the prefix changes. The live numeric expression stays attached.
+            dd.SetText(1, "建模坯长 ")
+            if get(dd, "GetOverride") or "建模坯长" not in dd.GetText(1):
+                raise RuntimeError("Ambiguous modeling blank dimension")
+            blanks.append(name)
+    return {"imported": len(imported), "hidden_tool_dimensions": hidden, "model_blank_dimensions": blanks}
+
+
 def _read_drawing_display_dimensions(drw: Any) -> Dict[str, float]:
     """Read live associative display dimensions (mm / deg) from every view in an open SolidWorks drawing."""
     _, _, _, _get, _ = _sw_helpers()
@@ -787,18 +1173,73 @@ def _read_drawing_display_dimensions(drw: Any) -> Dict[str, float]:
             dd_list = None
         for dd in (dd_list or []):
             try:
+                if _get(dd, "GetOverride") or int(_get(_get(dd, "GetAnnotation"), "Visible")) == 3:
+                    continue
                 d = dd.GetDimension2(0)
                 if d is not None:
                     full_name = str(_get(d, "FullName"))
                     raw = float(_get(d, "SystemValue"))
                     dtype = int(_get(d, "GetType"))
-                    # swDimensionType_e: 0 = linear (m -> mm), 1 = angular (rad -> deg)
+                    # swDimensionParamType_e: 0 = linear (m -> mm), 1 = angular (rad -> deg)
                     val = round(raw * 180.0 / math.pi, 3) if dtype == 1 else round(raw * 1000.0, 3)
                     dims[full_name] = val
             except Exception:
                 pass
         view = _get(view, "GetNextView")
     return dims
+
+
+def _projected_geometry(views: Sequence[Any], assembly: bool, model_doc: Any = None) -> dict:
+    """Measure independent projected vertex spans. SW view outlines contain padding."""
+    if __package__:
+        from .oem_style_sw_s01_exporter import _extract_view_vertices
+    else:
+        from oem_style_sw_s01_exporter import _extract_view_vertices
+    _, _, _, _get, _ = _sw_helpers()
+    spans = []
+    components = set()
+    if len(views) != 3 or any(v is None for v in views):
+        return {"views_mm": [], "geometry_method": "MISSING_VIEW", "body_count": None}
+    try:
+        transforms = {}
+        if assembly and model_doc is not None:
+            # A drawing occurrence can have a null Transform2. Its model occurrence
+            # supplies only the placement, never the geometry being measured.
+            for instance in model_doc.GetComponents(False) or ():
+                matrix = _get(instance, "Transform2")
+                if matrix is not None:
+                    transforms[str(_get(instance, "Name2"))] = list(_get(matrix, "ArrayData"))
+        visible = [list(_get(view, "GetVisibleComponents") or ()) for view in views]
+        if assembly:
+            for group in visible:
+                for component in group:
+                    name = str(_get(component, "Name2"))
+                    # SW 2018 adds a different root occurrence for each view.
+                    # Keep the full nested model path including instance suffixes.
+                    relative = name.partition("/")[2]
+                    components.add(relative if relative in transforms else name)
+        for view, group in zip(views, visible):
+            scale = float(_get(view, "ScaleDecimal"))
+            if not math.isfinite(scale) or scale <= 0:
+                raise ValueError("Invalid view scale")
+            points = []
+            for component in group:
+                points.extend(_extract_view_vertices(view, component, transforms, skip_comp_xform_if_unmapped=not assembly))
+            pair = []
+            for axis in ("sx", "sy"):
+                coordinates = [p[axis] for p in points]
+                span = (max(coordinates) - min(coordinates)) * 1000 / scale
+                if not math.isfinite(span) or span <= 0:
+                    raise ValueError("Inadequate projected vertices")
+                pair.append(round(span, 6))
+            spans.append(pair)
+    except Exception:
+        # Cylinders may have no silhouette vertices. The model box must never
+        # supply both sides of the geometry fidelity comparison.
+        return {"views_mm": None, "geometry_method": "VERTICES_UNAVAILABLE",
+                "body_count": len(components) if assembly and components else None}
+    return {"views_mm": spans, "geometry_method": "SW_PROJECTED_VERTICES",
+            "body_count": len(components) if assembly else None}
 
 
 def _check_view_overlaps(outlines: Dict[str, Tuple[float, float, float, float]], w_m: float, h_m: float) -> List[str]:
@@ -820,6 +1261,26 @@ def _check_view_overlaps(outlines: Dict[str, Tuple[float, float, float, float]],
     return issues
 
 
+def _sheet_from_readback(item: SheetPlanItem, live_props: dict, extents: tuple, method: str) -> SheetPlanItem:
+    """Refresh labels and BOM rules without updating the source document."""
+    base = item.custom_properties.copy()
+    if "BOM" in live_props or "Ref_Only" in live_props:
+        base.pop("BOM", None)
+        base.pop("Ref_Only", None)
+    props = v4.properties({**base, **live_props})
+    title, length, source = item.title, item.length_mm, item.length_source
+    if item.is_changed_part_detail:
+        if method == "brep":
+            length, source = v4.drawing_length({"measured_3d_extents_mm": extents})
+        if props or length:
+            title = _part_title(props.get("PartNo") or item.sheet_no, length, source)
+    elif props.get("PartNo"):
+        title = f"装配图：{props['PartNo']}"
+    eligible = item.include_bom or (bool(item.part_key) and not item.is_changed_part_detail)
+    return replace(item, title=title, custom_properties=props, prpsheet_links=v4.sheet_links(props),
+                   length_mm=length, length_source=source, include_bom=eligible and props.get("BOM") != "Exclude")
+
+
 def _export_single_sheet_live(
     sw: Any,
     item: SheetPlanItem,
@@ -828,6 +1289,8 @@ def _export_single_sheet_live(
     bom_tpl: str,
 ) -> Dict[str, Any]:
     """Create one associative .SLDDRW with real 3D-driven orientation/scale, BOM, DFM notes, .DWG & .PDF."""
+    started = time.perf_counter()
+    out_dir = out_dir.resolve()
     _, _, null_disp, _get, int_ref = _sw_helpers()
 
     tpl_path = SW_GB_TEMPLATES[item.sheet_size]
@@ -838,10 +1301,14 @@ def _export_single_sheet_live(
         raise FileNotFoundError(f"Target 3D model not found: {model_path}")
 
     # 1. Open source model read-only & fully resolved and keep it open until SaveAs completes
-    _, src_title, active_cfg, (lx, ly, lz), cad_comp_counts = _open_model_readonly_and_measure(sw, model_path)
+    doc, src_title, active_cfg, (lx, ly, lz), cad_comp_counts, method = _open_model_readonly_and_measure(sw, model_path)
     drw = None
     drw_title = ""
     try:
+        live_props = read_sw_custom_properties(doc, active_cfg)
+        conflicts = sorted(k for k in live_props if k in item.custom_properties and live_props[k] != item.custom_properties[k])
+        item = _sheet_from_readback(item, live_props, (lx, ly, lz), method)
+        props, length, source = item.custom_properties, item.length_mm, item.length_source
         en_view, zh_view, proj_w, proj_h, proj_d = choose_principal_view_from_extents(lx, ly, lz)
         rotate_90 = item.is_changed_part_detail and (proj_h > proj_w * 2.5)
         eff_w, eff_h = (proj_h, proj_w) if rotate_90 else (proj_w, proj_h)
@@ -850,7 +1317,9 @@ def _export_single_sheet_live(
         w_fill = 0.42 if not item.is_changed_part_detail else 0.58
         h_fill = 0.34 if not item.is_changed_part_detail else 0.34
         scale_den = pick_gb_scale_denominator(eff_w, eff_h, item.sheet_size, w_fill, h_fill)
-        if not item.is_changed_part_detail and proj_d > 0.0:
+        if item.is_changed_part_detail and item.part_key:
+            scale_den = _detail_scale_with_depth(eff_w, eff_h, proj_d, item.sheet_size)
+        elif not item.is_changed_part_detail and proj_d > 0.0:
             w_m_tmp, h_m_tmp = GB_SHEET_SIZE_M[item.sheet_size]
             req_total_w = (eff_w + proj_d) / (w_m_tmp * 1000.0 * 0.56)
             req_total_h = (eff_h + proj_d) / (h_m_tmp * 1000.0 * 0.56)
@@ -972,7 +1441,8 @@ def _export_single_sheet_live(
             iso_scale = float(scale_den * (1.85 if item.sheet_size == "A2" else (1.50 if item.include_bom else 1.55)))
             try:
                 iso_view.UseSheetScale = 0
-                iso_view.ScaleRatio = [1.0, iso_scale]
+                # A Python list is a VARIANT array. SW 2018 silently ignores it for ScaleRatio.
+                iso_view.ScaleDecimal = 1.0 / iso_scale
             except Exception:
                 pass
             if rotate_90:
@@ -990,7 +1460,7 @@ def _export_single_sheet_live(
             shrink = max(1.0, cur_w / avail_w, cur_h / avail_h)
             if shrink > 1.01:
                 try:
-                    iso_view.ScaleRatio = [1.0, iso_scale * shrink * 1.06]
+                    iso_view.ScaleDecimal = float(_get(iso_view, "ScaleDecimal")) / (shrink * 1.10)
                     drw.ForceRebuild3(True)
                 except Exception:
                     pass
@@ -1005,7 +1475,13 @@ def _export_single_sheet_live(
                 record_outline(iso_view)
 
         # 5. Insert native model-driven dimensions on changed-part detail sheets & tidy outside part outline
-        if item.is_changed_part_detail:
+        dimension_import = {}
+        if item.part_key and item.is_changed_part_detail:
+            drw.ActivateView("")
+            select_main()
+            dimension_import = _import_v4_dimensions(sw, drw)
+            drw.ClearSelection2(True)
+        elif item.is_changed_part_detail:
             select_main()
             try:
                 drw.InsertModelAnnotations3(0, 32776, True, True, False, True)
@@ -1096,7 +1572,13 @@ def _export_single_sheet_live(
 
         # 7. Place concise deterministic DFM notes dynamically below the lowest view outline (zero overlap!)
         rot_tag = " (旋转90°横排)" if rotate_90 else ""
-        if item.is_changed_part_detail:
+        if props or item.part_key:
+            note_body = "研究验证稿，非工程放行文件。制造信息见关联模型属性，工艺及检验要求须会签。"
+            if dimension_import.get("model_blank_dimensions"):
+                # A model dimension prefix can be lost when its read-only source
+                # reopens. Persist its meaning in a drawing-owned note as well.
+                note_body = "斜切件纵向标注为建模坯长，成品外廓见实测值，锯切长度见下料表。\n" + note_body
+        elif item.is_changed_part_detail:
             note_body = (
                 "变动零件详图口径：视图及标注直接由三维实体模型驱动（无人工覆盖标注）；\n"
                 + dfm_pkg["bom_semantics_disclaimer"]
@@ -1112,8 +1594,11 @@ def _export_single_sheet_live(
             note_body = dfm_pkg["note_block_text"]
 
         wrap_cols = 0 if item.sheet_size == "A0" else (62 if item.sheet_size == "A2" else 46)
+        extent_label = "图样关联三维实体外廓实测" if method == "brep" else "图样关联三维包围盒估计"
+        precision = 3 if item.part_key and method == "brep" else 1
+        spans = ", ".join(f"L{axis}={value:.{precision}f} mm" for axis, value in zip("xyz", (lx, ly, lz)))
         note_summary = _wrap_cjk_note(
-            f"图样关联三维实体外廓实测：Lx={lx:.1f} mm, Ly={ly:.1f} mm, Lz={lz:.1f} mm | 主视图={en_view}{rot_tag} | 比例=1:{scale_den}\n"
+            f"{extent_label}：{spans} | 主视图={en_view}{rot_tag} | 比例=1:{scale_den}\n"
             + note_body,
             wrap_cols,
         )
@@ -1137,7 +1622,7 @@ def _export_single_sheet_live(
             pass
 
         # Populate GB title block metadata & sync sheet scale before final rebuild
-        _populate_gb_titleblock(drw, item, dfm_pkg, scale_den)
+        binding = _populate_gb_titleblock(drw, item, dfm_pkg, scale_den, model_values=live_props, main_view_name=main_name)
 
         # Resolve any lightweight views, full rebuild & redraw before reading dims and saving PDF/DWG
         try:
@@ -1151,6 +1636,8 @@ def _export_single_sheet_live(
         except Exception:
             pass
 
+        _verify_titleblock(drw, binding, live_props)
+        projected = _projected_geometry((main_view, unfold_top, unfold_side), not item.is_changed_part_detail, doc)
         # Re-read view outlines after rebuild/rotation
         outlines.clear()
         for vv in (main_view, unfold_top, unfold_side, iso_view):
@@ -1164,7 +1651,8 @@ def _export_single_sheet_live(
         layout_issues = _check_view_overlaps(outlines, w_m, h_m)
 
         # 8. Native Extension.SaveAs with strict error verification
-        safe_stem = f"{item.sheet_no}_{Path(item.model_rel_path).stem}"
+        label = props.get("PartNo") or (item.sheet_no if length or props else Path(item.model_rel_path).stem)
+        safe_stem = item.sheet_no + "_" + re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", label).strip(" .")
         slddrw_path = out_dir / f"{safe_stem}.SLDDRW"
         dwg_path = out_dir / f"{safe_stem}.dwg"
         pdf_path = out_dir / f"{safe_stem}.pdf"
@@ -1190,7 +1678,14 @@ def _export_single_sheet_live(
             except Exception:
                 pass
 
+    artifacts = {"slddrw": slddrw_path, "dwg": dwg_path, "pdf": pdf_path}
     return {
+        "engineering_release": False, "design_id": item.design_id, "part_key": item.part_key or model_path.stem,
+        "source_manifest_sha256": item.source_manifest_sha256,
+        "wall_time_sec": round(time.perf_counter() - started, 6),
+        "artifact_sha256": {fmt: v4.file_sha256(path) for fmt, path in artifacts.items() if save_ok[fmt]},
+        "custom_properties": props, "model_readback": live_props, "manifest_differences": conflicts,
+        "title_block": binding, "length_mm": length, "length_source": source, "extent_method": method,
         "sheet_no": item.sheet_no,
         "title": item.title,
         "sheet_size": item.sheet_size,
@@ -1200,7 +1695,11 @@ def _export_single_sheet_live(
         "cad_active_component_groups": len(cad_comp_counts),
         "bom_rows": bom_rows_exported,
         "bom_csv": bom_csv_path,
+        "dimension_import": dimension_import,
         "live_display_dims_count": len(live_dims),
+        "live_display_dims": live_dims,
+        "drawing_bom_counts": drawing_bom_counts,
+        "view_outlines_m": outlines, **projected,
         "live_display_dims_sample": dict(list(live_dims.items())[:12]),
         "layout_issues": layout_issues,
         "slddrw": str(slddrw_path),
@@ -1264,6 +1763,7 @@ def _execute_live_solidworks_export(
 
         all_ok = all(all(r["save_ok"].values()) for r in results)
         return {
+            "engineering_release": False,
             "executed_live_sw": True,
             "all_saves_succeeded": all_ok,
             "exported_count": len(results),
@@ -1304,7 +1804,7 @@ def run_live_parameter_update_associativity_proof(
     """
     pythoncom, win32com, null_disp, _get, int_ref = _sw_helpers()
     pythoncom.CoInitialize()
-    sw = win32com.client.Dispatch("SldWorks.Application")
+    sw = _acquire_owned_sw()
     sw.Visible = True
     try:
         sw.CloseAllDocuments(True)
@@ -1440,6 +1940,7 @@ def run_live_parameter_update_associativity_proof(
     )
 
     proof = {
+        "engineering_release": False,
         "source_part": str(source_part_path),
         "sandbox_part": str(cloned_part),
         "mutated_dimension": dim_name,
@@ -1469,9 +1970,17 @@ def write_plan_report(
     dfm_pkg: Dict[str, Any],
     template_check: Dict[str, Any],
     live_result: Optional[Dict[str, Any]] = None,
+    v4_manifest_path: Optional[Path] = None,
 ) -> Tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    if live_result:
+        actual = {sheet["sheet_no"]: sheet for sheet in live_result.get("sheets", [])}
+        plan = [_sheet_from_readback(item, rec.get("model_readback", {}), tuple(rec["measured_3d_extents_mm"].values()),
+                                     rec.get("extent_method", ""))
+                if (rec := actual.get(item.sheet_no)) else item for item in plan]
     manifest = {
+        "engineering_release": False,
+        "v4_manifest": str(v4_manifest_path) if v4_manifest_path else None,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "mode": "live_solidworks_export" if live_result else "plan_only_offline",
         "model_root": str(model_root),
@@ -1481,9 +1990,10 @@ def write_plan_report(
         "core_assembly_sheets": sum(1 for s in plan if not s.is_changed_part_detail),
         "changed_part_detail_sheets": sum(1 for s in plan if s.is_changed_part_detail),
         "sheets": [asdict(s) for s in plan],
-        "dfm_package": dfm_pkg,
+        "dfm_package": dfm_pkg if not v4_manifest_path else None,
         "live_export": live_result,
     }
+    v4.require_research_only(manifest)
     json_path = out_dir / "associative_2d_manifest.json"
     json_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -1493,7 +2003,8 @@ def write_plan_report(
         f"- 生成时间：{manifest['generated_at']}",
         f"- 运行模式：`{manifest['mode']}`",
         f"- 目标三维装配根目录：`{model_root}`",
-        f"- 图纸总数：**{len(plan)} 张**（4 张核心总装/焊合关联图 + **{manifest['changed_part_detail_sheets']} 张真实变动零件详图**）",
+        f"- 图纸总数：**{len(plan)} 张**（{manifest['core_assembly_sheets']} 张装配图 + **{manifest['changed_part_detail_sheets']} 张零件详图**）",
+        "- 研究验证稿，engineering_release=false。",
         "",
         "## 1. 信息完整性驱动的关联图样清单",
         "",
@@ -1501,7 +2012,9 @@ def write_plan_report(
         "|---|---|---|---|---|---|---|---|",
     ]
     for s in plan:
-        ch_str = "；".join(f"{c[0]}: {c[1]:.1f}→{c[2]:.1f}" for c in s.changed_dimensions) or "装配体整体关联"
+        ch_str = "；".join(f"{c[0]}: {c[1]:.1f}→{c[2]:.1f}" for c in s.changed_dimensions)
+        if not ch_str:
+            ch_str = s.length_source or ("模型属性" if s.is_changed_part_detail else "装配体整体关联")
         md_lines.append(
             f"| {s.sheet_no} | {s.sheet_size} | {s.scale_label} | {s.principal_view} | {s.title} | `{s.model_rel_path}` | {'是' if s.include_bom else '否'} | {ch_str} |"
         )
@@ -1521,6 +2034,28 @@ def write_plan_report(
                 f"| {r['sheet_no']} | {ex['Lx']:.1f}×{ex['Ly']:.1f}×{ex['Lz']:.1f} | {r['principal_view']} | {r['scale']} | {r['bom_rows']} | {r['live_display_dims_count']} | {iss} | {st} |"
             )
 
+    if v4_manifest_path or any(s.custom_properties for s in plan):
+        md_lines.extend(["", "## V4 图签关联", "",
+                         '计划链接按 $PRPSHEET:"字段名" 生成。仅实机回读项可作为关联证据，未解析项须复核。', "",
+                         "| 图号 | PartNo | MaterialGrade | SectionSpec | BOM | Ref_Only | 计划链接数 |",
+                         "|---|---|---|---|---|---|---:|"])
+        for s in plan:
+            values = [s.custom_properties.get(k, "—").replace("|", r"\|") for k in
+                      ("PartNo", "MaterialGrade", "SectionSpec", "BOM", "Ref_Only")]
+            md_lines.append("| " + " | ".join([s.sheet_no, *values, str(len(s.prpsheet_links))]) + " |")
+        if live_result:
+            md_lines.extend(["", "| 图号 | 模型链接核验 | 已解析字段 | 与清单不一致的字段 |",
+                             "|---|---|---|---|"])
+            for rec in live_result.get("sheets", []):
+                binding = rec.get("title_block", {})
+                resolved = ", ".join(binding.get("resolved_prpsheet", [])) or "—"
+                differences = ", ".join(rec.get("manifest_differences", [])) or "—"
+                state = "已核验" if binding.get("verified") else "待复核"
+                md_lines.append(f"| {rec['sheet_no']} | {state} | {resolved} | {differences} |")
+        if v4_manifest_path:
+            md_path = out_dir / "associative_2d_plan_report.md"
+            md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+            return json_path, md_path
     md_lines.extend([
         "",
         "## 3. 确定性加工工艺技术要求（带标准年号与现行状态）",
@@ -1548,6 +2083,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="SolidWorks 2018 Associative 2D Engineering Drawing Exporter")
     ap.add_argument("--model-root", default="", help="Isolated SolidWorks model directory")
     ap.add_argument("--audit-json", default="", help="Optional *_audit.json emitted by generate_car.py")
+    ap.add_argument("--v4-manifest", default="", help="V4 manifest.json or *_sw_readback.json inventory")
+    ap.add_argument("--target", action="append", help="One V4 part key, PartNo or assembly name. Repeat to filter.")
     ap.add_argument("--brep-json", default="", help="Optional B-Rep metrology JSON (e.g. stage1 三维实测与坐标基准.json)")
     ap.add_argument("--out-dir", default=str(DEFAULT_OUTPUT_ROOT), help="Output directory")
     ap.add_argument("--n1", type=int, default=0)
@@ -1564,6 +2101,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--mutate-delta-mm", type=float, default=300.0)
     args = ap.parse_args(argv)
 
+    if args.plan_only and args.verify_param_update:
+        ap.error("--plan-only cannot run a parameter update")
     if args.verify_param_update:
         if not args.source_part:
             raise ValueError("--source-part is required for --verify-param-update")
@@ -1578,9 +2117,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 0 if aud["passed"] else 2
 
-    if not args.model_root:
-        raise ValueError("--model-root is required")
-    model_root = Path(args.model_root).resolve()
+    manifest_path = Path(args.v4_manifest).resolve() if args.v4_manifest else None
+    if not args.model_root and not (args.plan_only and manifest_path):
+        raise ValueError("--model-root is required except when planning an offline V4 manifest")
+    model_root = Path(args.model_root).resolve() if args.model_root else manifest_path.parent
     audit_path = Path(args.audit_json).resolve() if args.audit_json else None
     audit_data = json.loads(audit_path.read_text(encoding="utf-8")) if (audit_path and audit_path.exists()) else None
 
@@ -1591,8 +2131,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     col70_t = float(audit_data.get("col70_t", 5.0)) if audit_data else 5.0
 
     brep = audit_data.get("brep_metrology") if audit_data else None
-    if brep is None and args.brep_json and Path(args.brep_json).exists():
-        braw = json.loads(Path(args.brep_json).read_text(encoding="utf-8"))
+    braw = v4.read_manifest(args.brep_json) if args.brep_json else {}
+    if brep is None and braw:
         # Support stage1 三维实测与坐标基准.json ("v3" or "original" key)
         v3_blk = braw.get("current_v3") or braw.get("v3") or braw.get("original")
         if isinstance(v3_blk, dict) and "whole_loaded_model_dimensions_xyz_mm" in v3_blk:
@@ -1602,8 +2142,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     inner_delta_mm = float((audit_data or {}).get("inner_delta_mm") or 0.0)
     arm_delta_mm = float((audit_data or {}).get("arm_delta_mm") or 0.0)
     tpl_check = check_templates_present()
-    plan = build_sheet_plan(model_root, audit_data, n1=n1, n2=n2)
-    dfm_pkg = build_deterministic_dfm_notes(
+    if args.target and not manifest_path:
+        ap.error("--target requires --v4-manifest")
+    plan = build_sheet_plan(model_root, audit_data, n1=n1, n2=n2, v4_manifest=manifest_path, explicit_changed_parts=args.target,
+                            brep_metrology=braw if "parts" in braw else None)
+    dfm_pkg = {} if manifest_path else build_deterministic_dfm_notes(
         n1, n2, chord_bht, web_t, col70_t,
         primary_material=args.primary_material,
         walkway_material=args.walkway_material,
@@ -1618,7 +2161,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         live_res = _execute_live_solidworks_export(
             plan, dfm_pkg, Path(args.out_dir), selected_sheet_nos=sel, limit_sheets=(args.limit_sheets or None)
         )
-        if live_res.get("top_brep_metrology_mm") and brep is None:
+        if not manifest_path and live_res.get("top_brep_metrology_mm") and brep is None:
             dfm_pkg = build_deterministic_dfm_notes(
                 n1, n2, chord_bht, web_t, col70_t,
                 primary_material=args.primary_material,
@@ -1628,7 +2171,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 arm_delta_mm=arm_delta_mm,
             )
 
-    jpath, mpath = write_plan_report(model_root, audit_path, Path(args.out_dir), plan, dfm_pkg, tpl_check, live_res)
+    jpath, mpath = write_plan_report(model_root, audit_path, Path(args.out_dir), plan, dfm_pkg, tpl_check, live_res, manifest_path)
     print(f"OK mode={'LIVE_SW' if live_res else 'PLAN_ONLY'} sheets={len(plan)} manifest={jpath} report={mpath}")
     return 0
 

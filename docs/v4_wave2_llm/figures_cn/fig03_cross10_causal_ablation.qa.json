@@ -1,0 +1,134 @@
+{
+  "engineering_release": false,
+  "figure": "fig03_cross10_causal_ablation",
+  "versions": {
+    "python": "3.12.0",
+    "matplotlib": "3.11.2",
+    "pymupdf": "1.27.2.3"
+  },
+  "data": {
+    "pairs": [
+      [
+        0.0625,
+        0.0625
+      ],
+      [
+        0.03125,
+        0.0625
+      ],
+      [
+        0.01953125,
+        0.05859375
+      ]
+    ],
+    "alpha": 0.05,
+    "samples": 20000,
+    "first_pass": 8,
+    "failure_score": 5,
+    "budget": 4,
+    "evaluations": {
+      "因果记忆": 40,
+      "无记忆反馈": 40,
+      "乱序记忆": 40,
+      "NSGA-II": 40,
+      "单次提议": 20,
+      "强规则": 40
+    },
+    "source_sha256": {
+      "docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json": "beecb7f5c8dd4ed4ea0f90c4805b996309ad75adee3733ad285ed833976e876a"
+    },
+    "csv_rows": {
+      "a": 150,
+      "b": 72,
+      "c": 18
+    }
+  },
+  "exports": {
+    "pdf_mm": [
+      179.99999,
+      123.0
+    ],
+    "svg_texts": 126,
+    "pdf_fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHei-Bold"
+    ],
+    "panel_text": {
+      "text_boxes": {
+        "a": 58,
+        "b": 28,
+        "c": 40
+      },
+      "min_horizontal_pt": 4.8,
+      "min_vertical_pt": 5.104,
+      "label_offset_pt": [
+        0,
+        5.5
+      ]
+    },
+    "glyph_margin_pt": [
+      10.0,
+      10.799,
+      10.492,
+      12.661
+    ],
+    "pixel_size": [
+      4251,
+      2905
+    ],
+    "png_dpi": 600,
+    "lossless_pixel_match": true,
+    "raster_rgba_sha256": "f87b0e7a1fae3a60500ec1cbb8bd72a71bdd74b66366e6bad69bef0c8a631aa9",
+    "svg_pdf_text_sequence_equal": true,
+    "glyphs": 533,
+    "latin_tokens": [
+      "C",
+      "H",
+      "NSGA-II",
+      "a",
+      "b",
+      "c",
+      "m",
+      "p"
+    ],
+    "vendor_markers": []
+  },
+  "alignment": "PASS",
+  "validation": {
+    "PASS": 21,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "text_min_pt": 6.6,
+  "text_fail": 0,
+  "collision": {
+    "fail": 0,
+    "warn": 0,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "return_codes": {
+    "alignment": 0,
+    "validator": 0,
+    "pdf_text": 0,
+    "collision": 0
+  },
+  "files_sha256": {
+    "fig03_cross10_causal_ablation.alignment.json": "9cc7128ee9770efbc864a040706c740d128a1812e7c5a80598ef97adf83a3179",
+    "fig03_cross10_causal_ablation.alignment.svg": "d5d88cd250763127fd8b2df78be7cfdc8c8e4085686d3d6efec8fd65f60251b5",
+    "fig03_cross10_causal_ablation.collision-audit.json": "b3fcf0c18ca0eb8002502d926d60f947e1a73370be741da8c79a5ea9815bc794",
+    "fig03_cross10_causal_ablation.collision-audit.pdf": "d4a9c85f4e0f0c1eda353d7ef81ae37dff72503bb28be03aad317022ffbb0d6a",
+    "fig03_cross10_causal_ablation.pdf": "95dabcf6c19ef5d72b25d6a7302586efe2ea2d3484a20b172ce198739bb5b309",
+    "fig03_cross10_causal_ablation.png": "114d66bbe234cb54cb84117c81733476978e228c02b45912e62ed49cd595e798",
+    "fig03_cross10_causal_ablation.source-audit.json": "dbcb35b6d6ad05e8a04aacf267009298c21afde4c274c86d200a393ee0aaa026",
+    "fig03_cross10_causal_ablation.source-data.csv": "70133259bc553022108b895da474156c0f17b037d5622d30bd381be03132079f",
+    "fig03_cross10_causal_ablation.svg": "0a00e53bf19b38091d3f9898e8b442c81b56f006954477132e76997a4957c078",
+    "fig03_cross10_causal_ablation.text-audit.json": "c15fc81814698596702ce82182fe69cd06f294a576af6aac3cfd37df1216a54b"
+  },
+  "scripts_sha256": {
+    "plot_figures_cn.py": "8eb1a2691aec926f08d4fad157df51f3dddec4474210892d0af7429df2e45581",
+    "figure_sources.py": "6329c8f77ab795e9c7f9d6916f014ac70195d71f109955f8fa9dc1906bba1450",
+    "replay_manufacturing.py": "fcff7ba3e4938f314078076a8c478b2ff1bce1f9c9a95c7ccbf13dbd76920a09",
+    "figure_audit.py": "bf3d0e78e81d18284076f8490159766e6811abbee09a50b02fcdc8ae5ea8d63f"
+  }
+}

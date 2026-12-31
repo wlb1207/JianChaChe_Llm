@@ -16,7 +16,7 @@ from .bom_and_drawing import (
     safe_file_stem,
 )
 from .calc_book import CALC_BOOK_TITLE, generate_calculation_book
-from .factory_checks import run_factory_checks
+from .factory_checks import evaluate_factory_checks, run_factory_checks
 from .norm_bridge import adjudicate_normative_contract
 from .replay_verifier import (
     DEFAULT_REPLAY_TIMESTAMP_UTC,
@@ -114,6 +114,7 @@ __all__ = (
     "generate_2d_general_arrangement",
     "generate_calculation_book",
     "run_factory_checks",
+    "evaluate_factory_checks",
     "adjudicate_normative_contract",
     "seal_replay_archive",
     "verify_replay_archive",

@@ -750,7 +750,7 @@
                                 <TextBox x:Name="ParkWindInput" Text="{Binding ParkWindMS, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="驻车风速"/>
                             </StackPanel>
                             <StackPanel Margin="0,0,5,0">
-                                <TextBlock Text="腐蚀环境" Style="{StaticResource Label}"/>
+                                <TextBlock Text="腐蚀环境 / ISO 12944" Style="{StaticResource Label}"/>
                                 <ComboBox x:Name="CorrosionInput" ItemsSource="{Binding CorrosionEnvironments}" DisplayMemberPath="Label"
                                           SelectedValuePath="Code" SelectedValue="{Binding CorrosionEnv}" AutomationProperties.Name="腐蚀环境"/>
                             </StackPanel>

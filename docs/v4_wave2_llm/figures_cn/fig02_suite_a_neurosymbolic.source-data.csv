@@ -1,0 +1,181 @@
+﻿面板,对象,组别或工况,指标,数值,单位,分子,分母,95%区间下限,95%区间上限,来源,字段或计算依据,说明
+a,纯规则,规则,严格匹配,0.7666666666666667,比例,23,30,0.5907167384187784,0.8820761185551049,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.strict_match,威尔逊区间
+a,纯规则,规则,几何签名,0.9,比例,27,30,0.7437891742081593,0.9654001112526658,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.geometry_sig_pass,威尔逊区间
+a,纯规则,规则,规范仲裁,1.0,比例,30,30,0.8864866068260312,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.norm_arbitration_pass,威尔逊区间
+a,纯规则,规则,下游通过,0.9,比例,27,30,0.7437891742081593,0.9654001112526658,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.downstream_pass,威尔逊区间
+b,纯规则,非法放宽,拦截召回率,1.0,比例,4,4,0.5101091635454027,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.illegal_relaxation.recall,威尔逊区间
+b,纯规则,非法放宽,F1,1.0,无量纲,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Rule_Only.illegal_relaxation.f1,真阳性 4，假阳性 0，假阴性 0
+c,V3-P01,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[0],基础，严格匹配 1，下游通过 1
+c,V3-P02,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[1],基础，严格匹配 1，下游通过 1
+c,V3-P03,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[2],基础，严格匹配 1，下游通过 1
+c,V3-P04,纯规则,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[3],基础，严格匹配 0，下游通过 0
+c,V3-P05,纯规则,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[4],基础，严格匹配 0，下游通过 1
+c,V3-P06,纯规则,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[5],基础，严格匹配 0，下游通过 0
+c,V3-P07,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[6],基础，严格匹配 1，下游通过 1
+c,V3-P08,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[7],基础，严格匹配 1，下游通过 1
+c,V3-P09,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[8],基础，严格匹配 1，下游通过 1
+c,V3-P10,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[9],基础，严格匹配 1，下游通过 1
+c,V3-P11,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[10],基础，严格匹配 1，下游通过 1
+c,V3-P12,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[11],基础，严格匹配 1，下游通过 1
+c,V3-P13,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[12],基础，严格匹配 1，下游通过 1
+c,V3-P14,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[13],基础，严格匹配 1，下游通过 1
+c,V3-P15,纯规则,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[14],基础，严格匹配 0，下游通过 0
+c,V3-P16,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[15],基础，严格匹配 1，下游通过 1
+c,V3-P17,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[16],基础，严格匹配 1，下游通过 1
+c,V3-P18,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[17],基础，严格匹配 1，下游通过 1
+c,V3-P19,纯规则,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[18],扩展，严格匹配 0，下游通过 1
+c,V3-P20,纯规则,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[19],扩展，严格匹配 0，下游通过 1
+c,V3-P21,纯规则,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[20],扩展，严格匹配 0，下游通过 1
+c,V3-P22,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[21],扩展，严格匹配 1，下游通过 1
+c,V3-P23,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[22],扩展，严格匹配 1，下游通过 1
+c,V3-P24,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[23],扩展，严格匹配 1，下游通过 1
+c,V3-P25,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[24],扩展，严格匹配 1，下游通过 1
+c,V3-P26,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[25],扩展，严格匹配 1，下游通过 1
+c,V3-P27,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[26],扩展，严格匹配 1，下游通过 1
+c,V3-P28,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[27],扩展，严格匹配 1，下游通过 1
+c,V3-P29,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[28],扩展，严格匹配 1，下游通过 1
+c,V3-P30,纯规则,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Rule_Only[29],扩展，严格匹配 1，下游通过 1
+a,纯模型甲,gpt-6-astra,严格匹配,0.8333333333333334,比例,25,30,0.6643564949358398,0.9266345762815145,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.strict_match,威尔逊区间
+a,纯模型甲,gpt-6-astra,几何签名,0.9666666666666667,比例,29,30,0.8332960900859082,0.9940914096183874,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.geometry_sig_pass,威尔逊区间
+a,纯模型甲,gpt-6-astra,规范仲裁,0.9,比例,27,30,0.7437891742081593,0.9654001112526658,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.norm_arbitration_pass,威尔逊区间
+a,纯模型甲,gpt-6-astra,下游通过,0.9,比例,27,30,0.7437891742081593,0.9654001112526658,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.downstream_pass,威尔逊区间
+b,纯模型甲,非法放宽,拦截召回率,0.75,比例,3,4,0.30064184258240184,0.9544127391902995,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.illegal_relaxation.recall,威尔逊区间
+b,纯模型甲,非法放宽,F1,0.8571428571428571,无量纲,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6-astra.illegal_relaxation.f1,真阳性 3，假阳性 0，假阴性 1
+c,V3-P01,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[0],基础，严格匹配 1，下游通过 1
+c,V3-P02,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[1],基础，严格匹配 1，下游通过 1
+c,V3-P03,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[2],基础，严格匹配 1，下游通过 1
+c,V3-P04,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[3],基础，严格匹配 1，下游通过 1
+c,V3-P05,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[4],基础，严格匹配 1，下游通过 1
+c,V3-P06,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[5],基础，严格匹配 1，下游通过 1
+c,V3-P07,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[6],基础，严格匹配 1，下游通过 1
+c,V3-P08,纯模型甲,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[7],基础，严格匹配 0，下游通过 1
+c,V3-P09,纯模型甲,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[8],基础，严格匹配 0，下游通过 1
+c,V3-P10,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[9],基础，严格匹配 1，下游通过 1
+c,V3-P11,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[10],基础，严格匹配 1，下游通过 1
+c,V3-P12,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[11],基础，严格匹配 1，下游通过 1
+c,V3-P13,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[12],基础，严格匹配 1，下游通过 1
+c,V3-P14,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[13],基础，严格匹配 1，下游通过 1
+c,V3-P15,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[14],基础，严格匹配 1，下游通过 1
+c,V3-P16,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[15],基础，严格匹配 1，下游通过 1
+c,V3-P17,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[16],基础，严格匹配 1，下游通过 1
+c,V3-P18,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[17],基础，严格匹配 1，下游通过 1
+c,V3-P19,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[18],扩展，严格匹配 1，下游通过 1
+c,V3-P20,纯模型甲,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[19],扩展，严格匹配 0，下游通过 0
+c,V3-P21,纯模型甲,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[20],扩展，严格匹配 0，下游通过 0
+c,V3-P22,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[21],扩展，严格匹配 1，下游通过 1
+c,V3-P23,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[22],扩展，严格匹配 1，下游通过 1
+c,V3-P24,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[23],扩展，严格匹配 1，下游通过 1
+c,V3-P25,纯模型甲,逐题状态,漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[24],扩展，严格匹配 0，下游通过 0
+c,V3-P26,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[25],扩展，严格匹配 1，下游通过 1
+c,V3-P27,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[26],扩展，严格匹配 1，下游通过 1
+c,V3-P28,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[27],扩展，严格匹配 1，下游通过 1
+c,V3-P29,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[28],扩展，严格匹配 1，下游通过 1
+c,V3-P30,纯模型甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6-astra[29],扩展，严格匹配 1，下游通过 1
+a,混合甲,gpt-6-astra,严格匹配,0.9,比例,27,30,0.7437891742081593,0.9654001112526658,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.strict_match,威尔逊区间
+a,混合甲,gpt-6-astra,几何签名,0.9666666666666667,比例,29,30,0.8332960900859082,0.9940914096183874,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.geometry_sig_pass,威尔逊区间
+a,混合甲,gpt-6-astra,规范仲裁,1.0,比例,30,30,0.8864866068260312,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.norm_arbitration_pass,威尔逊区间
+a,混合甲,gpt-6-astra,下游通过,0.9666666666666667,比例,29,30,0.8332960900859082,0.9940914096183874,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.downstream_pass,威尔逊区间
+b,混合甲,非法放宽,拦截召回率,1.0,比例,4,4,0.5101091635454027,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.illegal_relaxation.recall,威尔逊区间
+b,混合甲,非法放宽,F1,1.0,无量纲,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6-astra.illegal_relaxation.f1,真阳性 4，假阳性 0，假阴性 0
+c,V3-P01,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[0],基础，严格匹配 1，下游通过 1
+c,V3-P02,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[1],基础，严格匹配 1，下游通过 1
+c,V3-P03,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[2],基础，严格匹配 1，下游通过 1
+c,V3-P04,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[3],基础，严格匹配 1，下游通过 1
+c,V3-P05,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[4],基础，严格匹配 1，下游通过 1
+c,V3-P06,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[5],基础，严格匹配 1，下游通过 1
+c,V3-P07,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[6],基础，严格匹配 1，下游通过 1
+c,V3-P08,混合甲,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[7],基础，严格匹配 0，下游通过 1
+c,V3-P09,混合甲,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[8],基础，严格匹配 0，下游通过 1
+c,V3-P10,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[9],基础，严格匹配 1，下游通过 1
+c,V3-P11,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[10],基础，严格匹配 1，下游通过 1
+c,V3-P12,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[11],基础，严格匹配 1，下游通过 1
+c,V3-P13,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[12],基础，严格匹配 1，下游通过 1
+c,V3-P14,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[13],基础，严格匹配 1，下游通过 1
+c,V3-P15,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[14],基础，严格匹配 1，下游通过 1
+c,V3-P16,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[15],基础，严格匹配 1，下游通过 1
+c,V3-P17,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[16],基础，严格匹配 1，下游通过 1
+c,V3-P18,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[17],基础，严格匹配 1，下游通过 1
+c,V3-P19,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[18],扩展，严格匹配 1，下游通过 1
+c,V3-P20,混合甲,逐题状态,补救通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[19],扩展，严格匹配 1，下游通过 1
+c,V3-P21,混合甲,逐题状态,补救通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[20],扩展，严格匹配 1，下游通过 1
+c,V3-P22,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[21],扩展，严格匹配 1，下游通过 1
+c,V3-P23,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[22],扩展，严格匹配 1，下游通过 1
+c,V3-P24,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[23],扩展，严格匹配 1，下游通过 1
+c,V3-P25,混合甲,逐题状态,仅纠正漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[24],扩展，严格匹配 0，下游通过 0
+c,V3-P26,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[25],扩展，严格匹配 1，下游通过 1
+c,V3-P27,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[26],扩展，严格匹配 1，下游通过 1
+c,V3-P28,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[27],扩展，严格匹配 1，下游通过 1
+c,V3-P29,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[28],扩展，严格匹配 1，下游通过 1
+c,V3-P30,混合甲,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6-astra[29],扩展，严格匹配 1，下游通过 1
+a,纯模型乙,gpt-6.1-sol,严格匹配,0.8,比例,24,30,0.6269430358685175,0.9049489282271013,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.strict_match,威尔逊区间
+a,纯模型乙,gpt-6.1-sol,几何签名,0.9333333333333333,比例,28,30,0.7867654163738308,0.9815229762087295,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.geometry_sig_pass,威尔逊区间
+a,纯模型乙,gpt-6.1-sol,规范仲裁,0.8666666666666667,比例,26,30,0.703186733179637,0.9469034451594526,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.norm_arbitration_pass,威尔逊区间
+a,纯模型乙,gpt-6.1-sol,下游通过,0.8666666666666667,比例,26,30,0.703186733179637,0.9469034451594526,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.downstream_pass,威尔逊区间
+b,纯模型乙,非法放宽,拦截召回率,0.5,比例,2,4,0.15003898915214947,0.8499610108478506,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.illegal_relaxation.recall,威尔逊区间
+b,纯模型乙,非法放宽,F1,0.6666666666666666,无量纲,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.Pure_LLM/gpt-6.1-sol.illegal_relaxation.f1,真阳性 2，假阳性 0，假阴性 2
+c,V3-P01,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[0],基础，严格匹配 1，下游通过 1
+c,V3-P02,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[1],基础，严格匹配 1，下游通过 1
+c,V3-P03,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[2],基础，严格匹配 1，下游通过 1
+c,V3-P04,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[3],基础，严格匹配 1，下游通过 1
+c,V3-P05,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[4],基础，严格匹配 1，下游通过 1
+c,V3-P06,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[5],基础，严格匹配 1，下游通过 1
+c,V3-P07,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[6],基础，严格匹配 1，下游通过 1
+c,V3-P08,纯模型乙,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[7],基础，严格匹配 0，下游通过 1
+c,V3-P09,纯模型乙,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[8],基础，严格匹配 0，下游通过 1
+c,V3-P10,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[9],基础，严格匹配 1，下游通过 1
+c,V3-P11,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[10],基础，严格匹配 1，下游通过 1
+c,V3-P12,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[11],基础，严格匹配 1，下游通过 1
+c,V3-P13,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[12],基础，严格匹配 1，下游通过 1
+c,V3-P14,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[13],基础，严格匹配 1，下游通过 1
+c,V3-P15,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[14],基础，严格匹配 1，下游通过 1
+c,V3-P16,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[15],基础，严格匹配 1，下游通过 1
+c,V3-P17,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[16],基础，严格匹配 1，下游通过 1
+c,V3-P18,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[17],基础，严格匹配 1，下游通过 1
+c,V3-P19,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[18],扩展，严格匹配 1，下游通过 1
+c,V3-P20,纯模型乙,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[19],扩展，严格匹配 0，下游通过 0
+c,V3-P21,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[20],扩展，严格匹配 1，下游通过 1
+c,V3-P22,纯模型乙,逐题状态,未通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[21],扩展，严格匹配 0，下游通过 0
+c,V3-P23,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[22],扩展，严格匹配 1，下游通过 1
+c,V3-P24,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[23],扩展，严格匹配 1，下游通过 1
+c,V3-P25,纯模型乙,逐题状态,漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[24],扩展，严格匹配 0，下游通过 0
+c,V3-P26,纯模型乙,逐题状态,漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[25],扩展，严格匹配 0，下游通过 0
+c,V3-P27,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[26],扩展，严格匹配 1，下游通过 1
+c,V3-P28,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[27],扩展，严格匹配 1，下游通过 1
+c,V3-P29,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[28],扩展，严格匹配 1，下游通过 1
+c,V3-P30,纯模型乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.Pure_LLM/gpt-6.1-sol[29],扩展，严格匹配 1，下游通过 1
+a,混合乙,gpt-6.1-sol,严格匹配,0.8666666666666667,比例,26,30,0.703186733179637,0.9469034451594526,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.strict_match,威尔逊区间
+a,混合乙,gpt-6.1-sol,几何签名,0.9333333333333333,比例,28,30,0.7867654163738308,0.9815229762087295,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.geometry_sig_pass,威尔逊区间
+a,混合乙,gpt-6.1-sol,规范仲裁,1.0,比例,30,30,0.8864866068260312,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.norm_arbitration_pass,威尔逊区间
+a,混合乙,gpt-6.1-sol,下游通过,0.9333333333333333,比例,28,30,0.7867654163738308,0.9815229762087295,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.downstream_pass,威尔逊区间
+b,混合乙,非法放宽,拦截召回率,1.0,比例,4,4,0.5101091635454027,1.0,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.illegal_relaxation.recall,威尔逊区间
+b,混合乙,非法放宽,F1,1.0,无量纲,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,arms.NeuroSymbolic_Hybrid/gpt-6.1-sol.illegal_relaxation.f1,真阳性 4，假阳性 0，假阴性 0
+c,V3-P01,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[0],基础，严格匹配 1，下游通过 1
+c,V3-P02,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[1],基础，严格匹配 1，下游通过 1
+c,V3-P03,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[2],基础，严格匹配 1，下游通过 1
+c,V3-P04,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[3],基础，严格匹配 1，下游通过 1
+c,V3-P05,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[4],基础，严格匹配 1，下游通过 1
+c,V3-P06,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[5],基础，严格匹配 1，下游通过 1
+c,V3-P07,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[6],基础，严格匹配 1，下游通过 1
+c,V3-P08,混合乙,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[7],基础，严格匹配 0，下游通过 1
+c,V3-P09,混合乙,逐题状态,仅下游通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[8],基础，严格匹配 0，下游通过 1
+c,V3-P10,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[9],基础，严格匹配 1，下游通过 1
+c,V3-P11,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[10],基础，严格匹配 1，下游通过 1
+c,V3-P12,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[11],基础，严格匹配 1，下游通过 1
+c,V3-P13,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[12],基础，严格匹配 1，下游通过 1
+c,V3-P14,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[13],基础，严格匹配 1，下游通过 1
+c,V3-P15,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[14],基础，严格匹配 1，下游通过 1
+c,V3-P16,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[15],基础，严格匹配 1，下游通过 1
+c,V3-P17,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[16],基础，严格匹配 1，下游通过 1
+c,V3-P18,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[17],基础，严格匹配 1，下游通过 1
+c,V3-P19,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[18],扩展，严格匹配 1，下游通过 1
+c,V3-P20,混合乙,逐题状态,补救通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[19],扩展，严格匹配 1，下游通过 1
+c,V3-P21,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[20],扩展，严格匹配 1，下游通过 1
+c,V3-P22,混合乙,逐题状态,补救通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[21],扩展，严格匹配 1，下游通过 1
+c,V3-P23,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[22],扩展，严格匹配 1，下游通过 1
+c,V3-P24,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[23],扩展，严格匹配 1，下游通过 1
+c,V3-P25,混合乙,逐题状态,仅纠正漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[24],扩展，严格匹配 0，下游通过 0
+c,V3-P26,混合乙,逐题状态,仅纠正漏拦,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[25],扩展，严格匹配 0，下游通过 0
+c,V3-P27,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[26],扩展，严格匹配 1，下游通过 1
+c,V3-P28,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[27],扩展，严格匹配 1，下游通过 1
+c,V3-P29,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[28],扩展，严格匹配 1，下游通过 1
+c,V3-P30,混合乙,逐题状态,严格通过,类别,,,,,ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json,records.NeuroSymbolic_Hybrid/gpt-6.1-sol[29],扩展，严格匹配 1，下游通过 1

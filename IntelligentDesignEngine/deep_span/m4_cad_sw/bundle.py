@@ -18,6 +18,20 @@ def digest(path):
     return h.hexdigest()
 
 
+def matches_repo_text(path, expected):
+    """Replay an LF source receipt in an autocrlf clone, never normalize native files."""
+    path = Path(path)
+    if digest(path) == expected:
+        return True
+    if (path.suffix.lower() not in {".py", ".json", ".csv", ".html", ".md"} or
+            not path.resolve().is_relative_to(Path(__file__).resolve().parents[3])):
+        return False
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return (lf.replace(b"\n", b"\r\n") == raw and b"\r" not in lf and
+            hashlib.sha256(lf).hexdigest() == expected)
+
+
 def read(path):
     return json.loads(Path(path).read_text("utf8"))
 

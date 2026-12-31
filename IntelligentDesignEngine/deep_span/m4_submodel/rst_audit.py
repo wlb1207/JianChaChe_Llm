@@ -162,6 +162,40 @@ def compare_clamp(records, parsed):
                "invalid tangential slip record")
 
 
+def pretension_controls(result):
+    """Read each PRETS179 node in bolt section order, independently of BEAM188 EMS."""
+    controls = sorted((int(e[3]), int(e[12])) for e, kind in zip(result.mesh.elem, result.mesh.etype)
+                      if kind == 179)
+    _check([s for s, _ in controls] == [101, 102, 103, 104], "unexpected pretension sections")
+    nodes = [n for _, n in controls]
+    lengths, reactions = [], []
+    for number in range(3):
+        ids, field = result.nodal_solution(number)
+        lengths.append(field[_indices(ids, nodes), 0].tolist())
+        values, ids, dofs = result.nodal_reaction_forces(number)
+        selected = (dofs == 1) & np.isin(ids, nodes)
+        _check(int(selected.sum()) == (4 if number else 0), "unexpected PRETS179 control restraints")
+        if number:
+            reactions.append(values[selected][_indices(ids[selected], nodes)].tolist())
+    return dict(control_nodes=nodes, extensions_mm=lengths, locked_reactions_n=reactions,
+                engineering_release=False)
+
+
+def compare_pretension_controls(history, binary, clamp):
+    """Step 1 is force-controlled. Steps 2/3 retain that extension and report control reactions."""
+    lengths = np.asarray(history["extensions_mm"], dtype=float)
+    reactions = np.asarray(history["locked_reactions_n"], dtype=float)
+    _check(history["engineering_release"] is False and len(set(history["control_nodes"])) == 4
+           and sorted(history["control_nodes"]) == binary["pretension_nodes"] and len(clamp) == 3
+           and lengths.shape == (3, 4) and reactions.shape == (2, 4) and np.all(lengths > 0),
+           "incomplete PRETS179 controls")
+    drift = float(np.max(np.abs(lengths[1:] - lengths[0])))
+    delta = float(np.max(np.abs(reactions - np.array([state["axial_n"] for state in clamp[1:]]))))
+    _check(drift <= 1e-9 and delta <= .01, "PRETS179 extension or axial reaction mismatch")
+    return dict(max_lock_drift_mm=drift, max_beam188_difference_n=delta,
+                history=history, engineering_release=False)
+
+
 def _reactions(result, number, model, field):
     values, numbers, dofs = result.nodal_reaction_forces(number)
     _check(list(result.result_dof(number))[:6] == ["UX", "UY", "UZ", "ROTX", "ROTY", "ROTZ"],

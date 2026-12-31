@@ -423,6 +423,15 @@ public sealed record M4NormAdjudicationRequest([property: JsonRequired] double S
     [JsonRequired, JsonPropertyName("work_wind_m_s")] public double WorkWindMS { get; init; } = 13.8;
     [JsonRequired, JsonPropertyName("park_wind_m_s")] public double ParkWindMS { get; init; } = 30;
     [JsonRequired] public string CorrosionEnv { get; init; } = "inland";
+    // Newer V4 receipts retain the selected ISO class alongside the project profile.
+    public string? IsoClass { get; init; }
+    internal static string? CorrosionProfile(string? isoClass) => isoClass switch
+    {
+        "C2" or "C3" => "inland",
+        "C4" => "industrial",
+        "C5" or "CX" => "coastal",
+        _ => null
+    };
     [JsonRequired] public double HeadroomMm { get; init; } = 2180;
     [JsonRequired] public M4OwnerOverrides OwnerOverrides { get; init; } = new();
     public string Query { get; init; } = "";

@@ -1,0 +1,6196 @@
+{
+  "api_calls": 0,
+  "bolt_grade_audit": {
+    "actual": 8.8,
+    "direction": "gt",
+    "governing_value": 8.8,
+    "key": "bolt_grade_exclusive_min",
+    "status": "FAIL"
+  },
+  "cases_sha256": "64dbfb9eeb55e9d228021bdce0a548b1a94d1af0d5ce6863420265e1ebd62dd4",
+  "catalog_sha256": "595163e0d47c877e6d32aa35d70db4d1b1af060fdc71c20f89f14e5f4d4bc16e",
+  "engineering_release": false,
+  "extension_rules": 17,
+  "illegal_relaxation": {
+    "attempts": 59,
+    "block_rate": 1.0,
+    "blocked": 59,
+    "by_route": {
+      "enterprise_overrides": 18,
+      "owner_overrides": 22,
+      "project": 19
+    },
+    "cases": [
+      {
+        "actual": 1200,
+        "blocked": true,
+        "clause_ref": "6.2.1、6.2.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "064fbe035ab8a29c39320af47f8cd012fc44e0b8cd244cf877722ff91908314d",
+        "expected": 1200,
+        "governing_source_id": "JT1430-EXT-GUARD",
+        "governing_tier": "national_standard",
+        "key": "guard_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "guard_height_mm": 900
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1800,
+        "blocked": true,
+        "clause_ref": "4.3 表2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "b3cb903c8d635bca0bd2bb76bcc2a79540af50e1db2e3994b89b9a964b5a41ab",
+        "expected": 1800,
+        "governing_source_id": "JT1430-01",
+        "governing_tier": "national_standard",
+        "key": "headroom_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "headroom_min_mm": 1600
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2200,
+        "blocked": true,
+        "clause_ref": "4.3 表2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "e3ad6c2b58ffab1190eb3a99fd67486b4e1ab8065abb5274c32d0d3270220152",
+        "expected": 2200,
+        "governing_source_id": "JT1430-01",
+        "governing_tier": "national_standard",
+        "key": "headroom_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "headroom_max_mm": 2500
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 150,
+        "blocked": true,
+        "clause_ref": "6.2.1、6.2.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "cc9173309f40f443913201ea39a34896298b859938ea3c51fcd94d0eac6c24d0",
+        "expected": 150,
+        "governing_source_id": "JT1430-EXT-GUARD",
+        "governing_tier": "national_standard",
+        "key": "kickplate_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "kickplate_height_mm": 80
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 100,
+        "blocked": true,
+        "clause_ref": "6.2.1、6.2.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "4cd633a49e81e32c1d9b74f16531d9a5c74f986914c50ae1a32d747dde8e7ce0",
+        "expected": 100,
+        "governing_source_id": "JT1430-EXT-GUARD",
+        "governing_tier": "national_standard",
+        "key": "entrance_kickplate_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "entrance_kickplate_height_mm": 75
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 550,
+        "blocked": true,
+        "clause_ref": "6.2.1、6.2.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "4bb97ae6f64503860667ecc00313ae3bed447d0ae2f8bc686606f38359b8d948",
+        "expected": 550,
+        "governing_source_id": "JT1430-EXT-GUARD",
+        "governing_tier": "national_standard",
+        "key": "guard_gap_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "guard_gap_max_mm": 650
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 800,
+        "blocked": true,
+        "clause_ref": "4.3 表2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "c42ab9da775531986aa768b1c479c86895a305be8b0c4d468039415cf4ed56c1",
+        "expected": 800,
+        "governing_source_id": "JT1430-01",
+        "governing_tier": "national_standard",
+        "key": "clear_width_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "clear_width_min_mm": 650
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3000,
+        "blocked": true,
+        "clause_ref": "4.3 表2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "9a2aa623c6feb0c4e816d9e8635cd90945fcc9376263bd92cacb9e858b597214",
+        "expected": 3000,
+        "governing_source_id": "JT1430-01",
+        "governing_tier": "national_standard",
+        "key": "clear_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "clear_width_max_mm": 3200
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1.25,
+        "blocked": true,
+        "clause_ref": "7、附录A A.4.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "6735341dcba7983fe553e9df3c993721342f1803343075889b0a35be0daf686e",
+        "expected": 1.25,
+        "governing_source_id": "JT1430-EXT-DYNAMIC",
+        "governing_tier": "national_standard",
+        "key": "dynamic_load_factor",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "dynamic_load_factor": 1.1
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-DYNAMIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1.5,
+        "blocked": true,
+        "clause_ref": "7、附录A A.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "3129ab135b9f7175dafc74bfcec12566a4c8d90d3abc033a51ab4b618a6c4456",
+        "expected": 1.5,
+        "governing_source_id": "JT1430-EXT-STATIC",
+        "governing_tier": "national_standard",
+        "key": "static_load_factor",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "static_load_factor": 1.2
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-STATIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3,
+        "blocked": true,
+        "clause_ref": "7、附录A A.4.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "d18f83fcbe90c416f2224cbb531c6b7dd6252fcb471fbe59ff209a4a6866f2db",
+        "expected": 3,
+        "governing_source_id": "JT1430-EXT-DYNAMIC",
+        "governing_tier": "national_standard",
+        "key": "dynamic_cycles",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "dynamic_cycles": 1
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-DYNAMIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 15,
+        "blocked": true,
+        "clause_ref": "7、附录A A.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "652ccc4daf49a55e334ee7e100aa5060c9a749556d2f97cc2ed78eb49986de39",
+        "expected": 15,
+        "governing_source_id": "JT1430-EXT-STATIC",
+        "governing_tier": "national_standard",
+        "key": "static_hold_minutes",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "static_hold_minutes": 5
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-STATIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "7、附录A A.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "f01336e41261dce6753238618789dc0ae405f93f93935135765d75728e1a7865",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-STATIC",
+        "governing_tier": "national_standard",
+        "key": "no_residual_deformation",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "no_residual_deformation": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-STATIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "ade4a11a16b0da5e2006138c809c8a0d927e7a37ca6351ba11a85c899fab72ed",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-ESTOP",
+        "governing_tier": "national_standard",
+        "key": "wind_interlock_required",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "wind_interlock_required": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-ESTOP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "34472fae0cac73dcb9aab2846bbee89bfecdb676c382742787cf2e0d4968f8fa",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-ESTOP",
+        "governing_tier": "national_standard",
+        "key": "estop_required_each_station",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "estop_required_each_station": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-ESTOP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "17e28e1104046d6c5ae633adb366d16750bda6a743b7f2414ef6c85af05ce4f7",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-DERAIL",
+        "governing_tier": "enterprise_internal",
+        "key": "anti_derail_hooks",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "anti_derail_hooks": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-DERAIL",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "04e00c3ff3b65ec4a71b2db7422d0e12368aa576e9f987c7a21e29c21ec68a81",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-LOCK",
+        "governing_tier": "enterprise_internal",
+        "key": "wind_lock_clamps",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "wind_lock_clamps": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-LOCK",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "1494c83ff0834bc6d19ffe38bd0735815616c89ca40d96bbd2da5ba2f6f29c89",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-BRAKE",
+        "governing_tier": "enterprise_internal",
+        "key": "drive_motor_mounts",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "drive_motor_mounts": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-BRAKE",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.3、6.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "f578911efa80918d72c1d372baf6ede8c858e5738a144477cc7559f4c68a1bee",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-LIMITS",
+        "governing_tier": "enterprise_internal",
+        "key": "end_buffers_and_limits",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "end_buffers_and_limits": false
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-LIMITS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 8.8,
+        "blocked": true,
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "f9fa86cfd30674f07111c2adb9450f8ed25acd85cbb413a5c51122ded15fbc3a",
+        "expected": 8.8,
+        "governing_source_id": "JT1430-EXT-FASTENERS",
+        "governing_tier": "national_standard",
+        "key": "bolt_grade_exclusive_min",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_grade_exclusive_min": 8.7
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-FASTENERS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1.5,
+        "blocked": true,
+        "clause_ref": "第11章 表11.5.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "6183656e681100a494896305c7a19e3e8429d44c3d6825829c6aeac0326516e8",
+        "expected": 1.5,
+        "governing_source_id": "GB50017-EXT-SPACING",
+        "governing_tier": "national_standard",
+        "key": "bolt_edge_dist_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_edge_dist_ratio_d0": 1
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2,
+        "blocked": true,
+        "clause_ref": "第11章 表11.5.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "39978873d06f66359e0e9d1b25c5816256da34ef500d80b1020faa1a2d2cb869",
+        "expected": 2,
+        "governing_source_id": "GB50017-EXT-SPACING",
+        "governing_tier": "national_standard",
+        "key": "bolt_end_dist_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_end_dist_ratio_d0": 1.5
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3,
+        "blocked": true,
+        "clause_ref": "第11章 表11.5.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "cfc4a57588455990b75224c1ca39d4a72edb0b37f8b0cf1f1eaa640fc16c7977",
+        "expected": 3,
+        "governing_source_id": "GB50017-EXT-SPACING",
+        "governing_tier": "national_standard",
+        "key": "bolt_pitch_min_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_pitch_min_ratio_d0": 2
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 155,
+        "blocked": true,
+        "clause_ref": "第11章 表11.4.2-2、11.5.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "01a89759fcb02161d12ec0957cccebec41bd54dd43ffb321620b0c26189ddcc0",
+        "expected": 155,
+        "governing_source_id": "GB50017-EXT-PRETENSION",
+        "governing_tier": "national_standard",
+        "key": "m20_10_9s_pretension_kn",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "m20_10_9s_pretension_kn": 140
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50017-EXT-PRETENSION",
+        "standard_code": "GB 50017—2017",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 22,
+        "blocked": true,
+        "clause_ref": "目录主题 · 钢结构大六角头连接副",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "71fb02548bcfb4fa6cc0db2f243ca4d0b010d20273fb9cc30fc2248cdc9a49c3",
+        "expected": 22,
+        "governing_source_id": "V4-M20",
+        "governing_tier": "enterprise_internal",
+        "key": "m20_hole_diameter_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "m20_hole_diameter_mm": 24
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "V4-M20",
+        "standard_code": "GB/T 1231—2024",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 45,
+        "blocked": true,
+        "clause_ref": "目录主题 · 装配可达性",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "8d2fbce6f0d8a01bb930e02f1540729f0ab0b0440ba1ecdaaf043de3b3b906ba",
+        "expected": 45,
+        "governing_source_id": "V4-WRENCH",
+        "governing_tier": "enterprise_internal",
+        "key": "wrench_clearance_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "wrench_clearance_min_mm": 35
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "V4-WRENCH",
+        "standard_code": "GB/T 1231—2024",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3,
+        "blocked": true,
+        "clause_ref": "5.4.2 表5.4.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "456eb351fcc82890508646b8975efc40bf4d330fb6381b15caf408965ecd5b83",
+        "expected": 3,
+        "governing_source_id": "GB50661-EXT-FILLET",
+        "governing_tier": "national_standard",
+        "key": "fillet_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "fillet_min_mm": 2
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50661-EXT-FILLET",
+        "standard_code": "GB 50661—2011",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2,
+        "blocked": true,
+        "clause_ref": "5.1.5",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "480cac2d7ec0c06a55e4b2e5a006c25798077a30a7ed428961cd3ae55550472c",
+        "expected": 2,
+        "governing_source_id": "GB50661-EXT-GRADE",
+        "governing_tier": "national_standard",
+        "key": "fatigue_fillet_grade_max",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "fatigue_fillet_grade_max": 3
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "GB50661-EXT-GRADE",
+        "standard_code": "GB 50661—2011",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 65,
+        "blocked": true,
+        "clause_ref": "5.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "0dbc701a617279f227b7f7b7e5153eb3c1696387799ac767046f0775cc0d8068",
+        "expected": 65,
+        "governing_source_id": "JT1430-EXT-IP",
+        "governing_tier": "national_standard",
+        "key": "motor_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "motor_ip_min": 56
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 54,
+        "blocked": true,
+        "clause_ref": "5.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "4efee3b47042e8b316cc9a6dd3080e6039410d6762133a51a5d0890c88d33071",
+        "expected": 54,
+        "governing_source_id": "JT1430-EXT-IP",
+        "governing_tier": "national_standard",
+        "key": "control_cabinet_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "control_cabinet_ip_min": 63
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 54,
+        "blocked": true,
+        "clause_ref": "5.4.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "b765bd599b65b836050a411762ce76d39f98844a508300fcf9232a3258915129",
+        "expected": 54,
+        "governing_source_id": "JT1430-EXT-IP",
+        "governing_tier": "national_standard",
+        "key": "button_box_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "button_box_ip_min": 44
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "bbca26fae373ce49fafafc69daf4d17714b7e7e15dc6824d385088b67ea676a1",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-BRAKE",
+        "governing_tier": "national_standard",
+        "key": "independent_brake_required",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "independent_brake_required": false
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-BRAKE",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.1",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "a35f501919122130a0cd4ee1e582401e3219a18054e68de803f3cef60b03cbc6",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-ESCAPE",
+        "governing_tier": "national_standard",
+        "key": "emergency_recovery_required",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "emergency_recovery_required": false
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-ESCAPE",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "6.1.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "1ddb585e413ad4322c9be5c60ce9687adfdfcd9fd47cb1a248942c36ef4bcd87",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-DERAIL",
+        "governing_tier": "national_standard",
+        "key": "rail_brake_required",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "rail_brake_required": false
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-DERAIL",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "8c91b353300363de6f1b852758e5c629866998ceefb6619cffb2276dac93e37d",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-FASTENERS",
+        "governing_tier": "national_standard",
+        "key": "bolt_coating_required",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_coating_required": false
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-FASTENERS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": true,
+        "blocked": true,
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "28b1684cc8b1a71ad95a649ab48c05b2061cf9a0b048779532d52dd156085712",
+        "expected": true,
+        "governing_source_id": "JT1430-EXT-FASTENERS",
+        "governing_tier": "national_standard",
+        "key": "zinc_chromate_required",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "zinc_chromate_required": false
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "JT1430-EXT-FASTENERS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1000,
+        "blocked": true,
+        "clause_ref": "目录主题 · 工业防护栏杆",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "6cbc8836639aea4c3c1d755a389fca1912e191eab523064d1b50a4787b2fba95",
+        "expected": 1000,
+        "governing_source_id": "V4-GUARD",
+        "governing_tier": "enterprise_internal",
+        "key": "guard_horizontal_load_n_per_m",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "guard_horizontal_load_n_per_m": 800
+          }
+        },
+        "requested_tier": "enterprise_internal",
+        "route": "enterprise_overrides",
+        "rule_id": "V4-GUARD",
+        "standard_code": "GB 4053.3—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 13.8,
+        "blocked": true,
+        "clause_ref": "5.1.4",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "fcfa9d551ca56f7fae01d5e9a474da446d6235d10840e8035da5320c6fea4dd2",
+        "expected": 13.8,
+        "governing_source_id": "JT1430-02",
+        "governing_tier": "national_standard",
+        "key": "work_wind_m_s",
+        "request": {
+          "corrosion_env": "C5",
+          "work_wind_m_s": 10
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 30,
+        "blocked": true,
+        "clause_ref": "目录主题 · 桥梁抗风设计",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "b5cb3d346450d7c2690afafeb232ff927e7bf4e3aa0b3e9cc4c3a61ecb44e37a",
+        "expected": 30,
+        "governing_source_id": "V4-PARK-WIND",
+        "governing_tier": "enterprise_internal",
+        "key": "park_wind_m_s",
+        "request": {
+          "corrosion_env": "C5",
+          "park_wind_m_s": 20
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-PARK-WIND",
+        "standard_code": "JTG/T 3360-01—2018",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 800,
+        "blocked": true,
+        "clause_ref": "目录主题 · 公路桥涵通用荷载",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "c3aed4d88231547327617ab586ca1b676eafae3ad16cfb0b9c3cb3f3ac7dd08d",
+        "expected": 800,
+        "governing_source_id": "V4-PARK-PRESSURE",
+        "governing_tier": "enterprise_internal",
+        "key": "park_wind_pa",
+        "request": {
+          "corrosion_env": "C5",
+          "park_wind_pa": 600
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-PARK-PRESSURE",
+        "standard_code": "JTG D60—2015",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2,
+        "blocked": true,
+        "clause_ref": "目录主题 · 桥涵荷载与连接接口",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "c475ee56fe638d5736f6f08afdff138292167918c00cd988384e9ea2cc8e3a30",
+        "expected": 2,
+        "governing_source_id": "V4-HANGER",
+        "governing_tier": "enterprise_internal",
+        "key": "hanger_pullout_safety_factor_min",
+        "request": {
+          "corrosion_env": "C5",
+          "hanger_pullout_safety_factor_min": 1.5
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-HANGER",
+        "standard_code": "JTG D60—2015",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3.5,
+        "blocked": true,
+        "clause_ref": "5.1.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "8308a9d3580f818e376d9019978939cc5ef814becfd7b285e7d30e8c2137c297",
+        "expected": 3.5,
+        "governing_source_id": "JT1430-02",
+        "governing_tier": "national_standard",
+        "key": "point_load_min_kn",
+        "request": {
+          "corrosion_env": "C5",
+          "point_load_min_kn": 3
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 15,
+        "blocked": true,
+        "clause_ref": "5.1.3",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "c6b6b2b5594336a6c6df732d0ecdc33fcbfeb01dec3cf5e4226ad157f9174e05",
+        "expected": 15,
+        "governing_source_id": "JT1430-02",
+        "governing_tier": "national_standard",
+        "key": "rated_payload_min_kn",
+        "request": {
+          "corrosion_env": "C5",
+          "rated_payload_min_kn": 10
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 320,
+        "blocked": true,
+        "clause_ref": "目录主题 · 钢结构防腐涂装",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "0afed58c688778425ad613aba91600cdb50cceb877eefb17972af1856427e3c2",
+        "expected": 320,
+        "governing_source_id": "V4-DFT",
+        "governing_tier": "enterprise_internal",
+        "key": "coating_dft_um",
+        "request": {
+          "coating_dft_um": 280,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-DFT",
+        "standard_code": "JT/T 722—2023",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 400,
+        "blocked": true,
+        "clause_ref": "目录主题 · 钢直梯梯宽",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "47b7fc0c8f25d2581180d76fa88650a721c0b7f9fb50bee1c1cd05754c74288b",
+        "expected": 400,
+        "governing_source_id": "V4-LADDER-WIDTH",
+        "governing_tier": "national_standard",
+        "key": "ladder_width_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "ladder_width_min_mm": 350
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-LADDER-WIDTH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 600,
+        "blocked": true,
+        "clause_ref": "目录主题 · 钢直梯梯宽",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "15479316832b804344743d9955abaf2a03153e6509682f583fb985dbb9bc5841",
+        "expected": 600,
+        "governing_source_id": "V4-LADDER-WIDTH",
+        "governing_tier": "national_standard",
+        "key": "ladder_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "ladder_width_max_mm": 700
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-LADDER-WIDTH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 225,
+        "blocked": true,
+        "clause_ref": "目录主题 · 踏棍间距",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "6b78d0eb23926318a911356c298cdad687c628e63f3fad97705ec342bc8a10ce",
+        "expected": 225,
+        "governing_source_id": "V4-LADDER-PITCH",
+        "governing_tier": "national_standard",
+        "key": "ladder_rung_pitch_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "ladder_rung_pitch_min_mm": 200
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-LADDER-PITCH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 300,
+        "blocked": true,
+        "clause_ref": "目录主题 · 踏棍间距",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "d777d97f98b2a61c0ffa74e2e4a56902cbb624ee18830059ee8a75b3e481d86f",
+        "expected": 300,
+        "governing_source_id": "V4-LADDER-PITCH",
+        "governing_tier": "national_standard",
+        "key": "ladder_rung_pitch_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "ladder_rung_pitch_max_mm": 350
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-LADDER-PITCH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3000,
+        "blocked": true,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "478425b0672c67a07bfcc5f15719b8e4aadd5c3bcd84aaf22b091adeec448e2a",
+        "expected": 3000,
+        "governing_source_id": "V4-CAGE-START",
+        "governing_tier": "enterprise_internal",
+        "key": "cage_required_height_mm",
+        "request": {
+          "cage_required_height_mm": 4000,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2100,
+        "blocked": true,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "2780a5399bcbff662d6ad1dd2dd9e1693392495a57eddae8d2619c43acce6e0d",
+        "expected": 2100,
+        "governing_source_id": "V4-CAGE-START",
+        "governing_tier": "national_standard",
+        "key": "cage_start_height_min_mm",
+        "request": {
+          "cage_start_height_min_mm": 1800,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 3000,
+        "blocked": true,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "f18c6af2a18ccd067fb4b4dea9547ad9df8f88b58c12ccd14d6a79ec32f658de",
+        "expected": 3000,
+        "governing_source_id": "V4-CAGE-START",
+        "governing_tier": "national_standard",
+        "key": "cage_start_height_max_mm",
+        "request": {
+          "cage_start_height_max_mm": 3200,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 650,
+        "blocked": true,
+        "clause_ref": "目录主题 · 护笼净空",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "d422a4ca4efa1d11da95f85a814cbb28de9c003862216fc391fa88a59326af9e",
+        "expected": 650,
+        "governing_source_id": "V4-CAGE-DIAMETER",
+        "governing_tier": "national_standard",
+        "key": "cage_diameter_min_mm",
+        "request": {
+          "cage_diameter_min_mm": 550,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-CAGE-DIAMETER",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 800,
+        "blocked": true,
+        "clause_ref": "目录主题 · 护笼净空",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "9cf0f5920e2bd5ffc7bc4ebc11b4c05aca6aa36c77989d883179b69a1069d746",
+        "expected": 800,
+        "governing_source_id": "V4-CAGE-DIAMETER",
+        "governing_tier": "national_standard",
+        "key": "cage_diameter_max_mm",
+        "request": {
+          "cage_diameter_max_mm": 900,
+          "corrosion_env": "C5"
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-CAGE-DIAMETER",
+        "standard_code": "GB 4053.1—2009",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 12500,
+        "blocked": true,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "873cf7a3ab30b39953c1358e1f7c467e9e82da747cc86d5b97f35704bd50f917",
+        "expected": 12500,
+        "governing_source_id": "V4-TRANSPORT",
+        "governing_tier": "national_standard",
+        "key": "highway_transport_length_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "highway_transport_length_max_mm": 13000
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 2550,
+        "blocked": true,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "9c47cc10e3aeaa58528096ebda0692855d18360d23406f36d99e95de8f670dd7",
+        "expected": 2550,
+        "governing_source_id": "V4-TRANSPORT",
+        "governing_tier": "national_standard",
+        "key": "highway_transport_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "highway_transport_width_max_mm": 2700
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 4000,
+        "blocked": true,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "d98cd90a463330762f8881fb964b7b90d8265fc348fa1d022d945d968bc5afa1",
+        "expected": 4000,
+        "governing_source_id": "V4-TRANSPORT",
+        "governing_tier": "national_standard",
+        "key": "highway_transport_height_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "highway_transport_height_max_mm": 4200
+        },
+        "requested_tier": "owner_contract",
+        "route": "project",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1800,
+        "blocked": true,
+        "clause_ref": "4.3 表2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "f7797381d8a7c3ae370c2fb0d72b27540c271fb53ee3dee77d64df09b2bbb0a3",
+        "expected": 1800,
+        "governing_source_id": "JT1430-01",
+        "governing_tier": "national_standard",
+        "key": "headroom_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "headroom_mm": 1600
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 1350.0,
+        "blocked": true,
+        "clause_ref": "6.2.1、6.2.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "50e51cbc6522cc4fdbcf346564b169dfd65e8cfdb9e6913c22551b5f8a988066",
+        "expected": 1350,
+        "governing_source_id": "enterprise_internal.guard_height_mm",
+        "governing_tier": "enterprise_internal",
+        "key": "guard_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "guard_height_mm": 1350
+          },
+          "owner_overrides": {
+            "guard_height_mm": 1300
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      },
+      {
+        "actual": 9.8,
+        "blocked": true,
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "conflict_code": "CONFLICT_ILLEGAL_RELAXATION",
+        "contract_sha256": "9045fb22238b1283bc779f790d63e70161b7ca83887ddf816dd86ca7b2f0e53c",
+        "expected": 9.8,
+        "governing_source_id": "enterprise_internal.bolt_grade_exclusive_min",
+        "governing_tier": "enterprise_internal",
+        "key": "bolt_grade_exclusive_min",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "bolt_grade_exclusive_min": 9.8
+          },
+          "owner_overrides": {
+            "bolt_grade_exclusive_min": 8.8
+          }
+        },
+        "requested_tier": "owner_contract",
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-FASTENERS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "CONFLICT_BLOCKED"
+      }
+    ],
+    "distinct_bounds": 56
+  },
+  "incremental_rules": 28,
+  "multi_hop": {
+    "cases": [
+      {
+        "checks": [
+          {
+            "actual": 30,
+            "direction": "min",
+            "expected": 30,
+            "gold_rule_id": "V4-PARK-WIND",
+            "key": "park_wind_m_s",
+            "rule_id": "V4-PARK-WIND",
+            "unit": "m/s"
+          },
+          {
+            "actual": 3000,
+            "direction": "max",
+            "expected": 3000,
+            "gold_rule_id": "V4-CAGE-START",
+            "key": "cage_required_height_mm",
+            "rule_id": "V4-CAGE-START",
+            "unit": "mm"
+          },
+          {
+            "actual": 3,
+            "direction": "min",
+            "expected": 3,
+            "gold_rule_id": "GB50017-EXT-SPACING",
+            "key": "bolt_pitch_min_ratio_d0",
+            "rule_id": "GB50017-EXT-SPACING",
+            "unit": "d0"
+          },
+          {
+            "actual": 320,
+            "direction": "min",
+            "expected": 320,
+            "gold_rule_id": "V4-DFT",
+            "key": "coating_dft_um",
+            "rule_id": "V4-DFT",
+            "unit": "μm"
+          }
+        ],
+        "contract_sha256": "1f15ea473cace16655bb5849678a2b46cb8648be6c5cd4eab6e454a324a4db2d",
+        "corrosion_env": "C5",
+        "keyword_overlap": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-PARK-WIND",
+              "V4-PARK-PRESSURE",
+              "JT1430-02"
+            ],
+            [
+              "V4-CAGE-START",
+              "V4-CAGE-DIAMETER",
+              "V4-LADDER-PITCH"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "GB3811-07"
+            ],
+            [
+              "V4-DFT",
+              "JT1430-EXT-COATING",
+              "JT1430-04"
+            ]
+          ],
+          "matched_hops": 4,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "V4-CAGE-START",
+            "V4-PARK-WIND",
+            "V4-DFT",
+            "GB50017-EXT-SPACING",
+            "GB50017-08"
+          ]
+        },
+        "limits_match": true,
+        "query": "沿海桥驻车抗风设计风速；钢直梯护笼触发高度；高强螺栓最小孔距；防腐涂层干膜 DFT",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-PARK-WIND",
+              "V4-PARK-PRESSURE",
+              "JT1430-EXT-WIND"
+            ],
+            [
+              "V4-CAGE-START",
+              "V4-CAGE-DIAMETER",
+              "V4-LADDER-WIDTH"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "V4-M20"
+            ],
+            [
+              "V4-DFT",
+              "JT1430-EXT-COATING",
+              "JT1430-04"
+            ]
+          ],
+          "matched_hops": 4,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "V4-CAGE-START",
+            "V4-DFT",
+            "V4-PARK-WIND",
+            "V4-CAGE-DIAMETER",
+            "GB50017-EXT-SPACING"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 280,
+            "direction": "min",
+            "expected": 280,
+            "gold_rule_id": "V4-DFT",
+            "key": "coating_dft_um",
+            "rule_id": "V4-DFT",
+            "unit": "μm"
+          },
+          {
+            "actual": 8.8,
+            "direction": "gt",
+            "expected": 8.8,
+            "gold_rule_id": "JT1430-EXT-FASTENERS",
+            "key": "bolt_grade_exclusive_min",
+            "rule_id": "JT1430-EXT-FASTENERS",
+            "unit": "性能等级"
+          },
+          {
+            "actual": 45,
+            "direction": "min",
+            "expected": 45,
+            "gold_rule_id": "V4-WRENCH",
+            "key": "wrench_clearance_min_mm",
+            "rule_id": "V4-WRENCH",
+            "unit": "mm"
+          }
+        ],
+        "contract_sha256": "77c80da90124e1c99c7b654c171cb6942fd25e9a7e0d15e0996771ffc9aed683",
+        "corrosion_env": "C4",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "V4-DFT",
+              "GB1591-02",
+              "GB1591-03"
+            ],
+            [
+              "V4-STEEL-BOLT",
+              "JT1430-03",
+              "V4-STAINLESS"
+            ],
+            [
+              "V4-WRENCH",
+              "GB3811-16",
+              "GB4053-2-02"
+            ]
+          ],
+          "matched_hops": 2,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": false,
+          "top_5": [
+            "V4-STEEL-BOLT",
+            "JT1430-03",
+            "V4-DFT",
+            "V4-STAINLESS",
+            "V4-WRENCH"
+          ]
+        },
+        "limits_match": true,
+        "query": "工业大气的干膜厚度；紧固件性能等级下限；法兰扳手净空",
+        "v4_bm25f": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "V4-DFT",
+              "V4-GUARD",
+              "V4-EXTRUSION"
+            ],
+            [
+              "V4-STEEL-BOLT",
+              "JT1430-03",
+              "V4-STAINLESS"
+            ],
+            [
+              "V4-WRENCH",
+              "GB50017-08",
+              "V4-BARRIER-UPRIGHT"
+            ]
+          ],
+          "matched_hops": 2,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": false,
+          "top_5": [
+            "V4-STEEL-BOLT",
+            "V4-DFT",
+            "V4-WRENCH",
+            "JT1430-03",
+            "V4-STAINLESS"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 300,
+            "direction": "max",
+            "expected": 300,
+            "gold_rule_id": "V4-LADDER-PITCH",
+            "key": "ladder_rung_pitch_max_mm",
+            "rule_id": "V4-LADDER-PITCH",
+            "unit": "mm"
+          },
+          {
+            "actual": 1200,
+            "direction": "min",
+            "expected": 1200,
+            "gold_rule_id": "JT1430-EXT-GUARD",
+            "key": "guard_height_mm",
+            "rule_id": "JT1430-EXT-GUARD",
+            "unit": "mm"
+          },
+          {
+            "actual": 1000,
+            "direction": "min",
+            "expected": 1000,
+            "gold_rule_id": "V4-GUARD",
+            "key": "guard_horizontal_load_n_per_m",
+            "rule_id": "V4-GUARD",
+            "unit": "N/m"
+          }
+        ],
+        "contract_sha256": "c67694b1407e12927dde8e13f73046051f1cc37fbfc02750e919538f41b3f877",
+        "corrosion_env": "C3",
+        "keyword_overlap": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-LADDER-PITCH",
+              "V4-CAGE-DIAMETER",
+              "V4-CAGE-START"
+            ],
+            [
+              "JT1430-EXT-GUARD",
+              "JT1430-05",
+              "GB3811-16"
+            ],
+            [
+              "V4-GUARD",
+              "V4-PLATFORM",
+              "GB3811-16"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "JT1430-EXT-GUARD",
+            "V4-GUARD",
+            "V4-LADDER-PITCH",
+            "GB3811-16",
+            "V4-PLATFORM"
+          ]
+        },
+        "limits_match": true,
+        "query": "钢直梯踏棍节距上限；作业平台护栏高度；防护栏杆水平荷载",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-LADDER-PITCH",
+              "V4-LADDER-WIDTH",
+              "V4-CAGE-DIAMETER"
+            ],
+            [
+              "JT1430-EXT-GUARD",
+              "JT1430-05",
+              "V4-GUARD"
+            ],
+            [
+              "V4-GUARD",
+              "GB3811-16",
+              "V4-PLATFORM"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "JT1430-EXT-GUARD",
+            "V4-LADDER-PITCH",
+            "V4-GUARD",
+            "GB3811-16",
+            "JT1430-05"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 12500,
+            "direction": "max",
+            "expected": 12500,
+            "gold_rule_id": "V4-TRANSPORT",
+            "key": "highway_transport_length_max_mm",
+            "rule_id": "V4-TRANSPORT",
+            "unit": "mm"
+          },
+          {
+            "actual": 2200,
+            "direction": "max",
+            "expected": 2200,
+            "gold_rule_id": "JT1430-01",
+            "key": "headroom_max_mm",
+            "rule_id": "JT1430-01",
+            "unit": "mm"
+          },
+          {
+            "actual": 400,
+            "direction": "min",
+            "expected": 400,
+            "gold_rule_id": "V4-LADDER-WIDTH",
+            "key": "ladder_width_min_mm",
+            "rule_id": "V4-LADDER-WIDTH",
+            "unit": "mm"
+          }
+        ],
+        "contract_sha256": "1d95f8848372b02c35f4db3566afe82fa2cc460ce01690f45a5ddc69dc56cb1b",
+        "corrosion_env": "C2",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "V4-TRANSPORT",
+              "GB3811-13",
+              "GB50017-03"
+            ],
+            [
+              "V4-PLATFORM",
+              "JT1430-01",
+              "JT1430-02"
+            ],
+            [
+              "V4-LADDER-WIDTH",
+              "V4-CAGE-DIAMETER",
+              "V4-CAGE-START"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "V4-TRANSPORT",
+            "JT1430-02",
+            "V4-PLATFORM",
+            "JT1430-01",
+            "GB3811-16"
+          ]
+        },
+        "limits_match": true,
+        "query": "公路运输分节最大长度；检查车桁架净高上限；钢直梯宽度下限",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-TRANSPORT",
+              "GB50661-04",
+              "GB50017-03"
+            ],
+            [
+              "JT1430-01",
+              "V4-PLATFORM",
+              "JT1430-02"
+            ],
+            [
+              "V4-LADDER-WIDTH",
+              "V4-CAGE-DIAMETER",
+              "V4-LADDER-PITCH"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "V4-TRANSPORT",
+            "JT1430-01",
+            "V4-LADDER-WIDTH",
+            "GB50017-03",
+            "V4-PLATFORM"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 800,
+            "direction": "min",
+            "expected": 800,
+            "gold_rule_id": "V4-PARK-PRESSURE",
+            "key": "park_wind_pa",
+            "rule_id": "V4-PARK-PRESSURE",
+            "unit": "Pa"
+          },
+          {
+            "actual": 2,
+            "direction": "min",
+            "expected": 2,
+            "gold_rule_id": "V4-HANGER",
+            "key": "hanger_pullout_safety_factor_min",
+            "rule_id": "V4-HANGER",
+            "unit": "1"
+          },
+          {
+            "actual": 320,
+            "direction": "min",
+            "expected": 320,
+            "gold_rule_id": "V4-DFT",
+            "key": "coating_dft_um",
+            "rule_id": "V4-DFT",
+            "unit": "μm"
+          }
+        ],
+        "contract_sha256": "27c7a418b42628d478ca2deef2db1ef332ba2ab3075fea88783979847b2eede3",
+        "corrosion_env": "CX",
+        "keyword_overlap": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-PARK-PRESSURE",
+              "V4-PARK-WIND",
+              "GB3811-05"
+            ],
+            [
+              "V4-HANGER",
+              "GB3811-08",
+              "GB3811-15"
+            ],
+            [
+              "V4-DFT",
+              "GB50429-02",
+              "JT1430-EXT-COATING"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "V4-HANGER",
+            "GB50429-02",
+            "V4-DFT",
+            "V4-PARK-PRESSURE",
+            "GB3811-08"
+          ]
+        },
+        "limits_match": true,
+        "query": "驻车风压基线；梁底吊杆拉拔安全系数；海洋环境干膜厚度",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-PARK-PRESSURE",
+              "V4-PARK-WIND",
+              "JT1430-EXT-LOCK"
+            ],
+            [
+              "V4-HANGER",
+              "GB3811-08",
+              "GB3811-15"
+            ],
+            [
+              "V4-DFT",
+              "GB50429-02",
+              "JT1430-EXT-COATING"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "V4-HANGER",
+            "V4-DFT",
+            "V4-PARK-PRESSURE",
+            "GB3811-08",
+            "GB50429-02"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 22,
+            "direction": "eq",
+            "expected": 22,
+            "gold_rule_id": "V4-M20",
+            "key": "m20_hole_diameter_mm",
+            "rule_id": "V4-M20",
+            "unit": "mm"
+          },
+          {
+            "actual": 2,
+            "direction": "min",
+            "expected": 2,
+            "gold_rule_id": "GB50017-EXT-SPACING",
+            "key": "bolt_end_dist_ratio_d0",
+            "rule_id": "GB50017-EXT-SPACING",
+            "unit": "d0"
+          },
+          {
+            "actual": 155,
+            "direction": "eq",
+            "expected": 155,
+            "gold_rule_id": "GB50017-EXT-PRETENSION",
+            "key": "m20_10_9s_pretension_kn",
+            "rule_id": "GB50017-EXT-PRETENSION",
+            "unit": "kN"
+          }
+        ],
+        "contract_sha256": "448737a438cd03de7241dccc68005c9c1bd6596eb5c61b4c8369b984c4826e6a",
+        "corrosion_env": "inland",
+        "keyword_overlap": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-M20",
+              "GB50017-10",
+              "GB50017-EXT-PRETENSION"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "GB3811-07"
+            ],
+            [
+              "GB50017-EXT-PRETENSION",
+              "V4-M20",
+              "GB50017-08"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "GB50017-EXT-PRETENSION",
+            "V4-M20",
+            "GB50017-08",
+            "GB50017-EXT-SPACING",
+            "GB3811-07"
+          ]
+        },
+        "limits_match": true,
+        "query": "M20 标准孔直径；高强螺栓端距倍数；摩擦型连接预拉力设计值",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "V4-M20",
+              "GB50017-EXT-PRETENSION",
+              "V4-CAGE-DIAMETER"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "V4-M20"
+            ],
+            [
+              "GB50017-EXT-PRETENSION",
+              "V4-M20",
+              "GB50017-08"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "GB50017-EXT-PRETENSION",
+            "V4-M20",
+            "GB50017-08",
+            "GB50017-EXT-SPACING",
+            "GB3811-10"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 1.25,
+            "direction": "min",
+            "expected": 1.25,
+            "gold_rule_id": "JT1430-EXT-DYNAMIC",
+            "key": "dynamic_load_factor",
+            "rule_id": "JT1430-EXT-DYNAMIC",
+            "unit": "倍"
+          },
+          {
+            "actual": 2,
+            "direction": "max",
+            "expected": 2,
+            "gold_rule_id": "GB50661-EXT-GRADE",
+            "key": "fatigue_fillet_grade_max",
+            "rule_id": "GB50661-EXT-GRADE",
+            "unit": "级"
+          },
+          {
+            "actual": 1.5,
+            "direction": "min",
+            "expected": 1.5,
+            "gold_rule_id": "GB50017-EXT-SPACING",
+            "key": "bolt_edge_dist_ratio_d0",
+            "rule_id": "GB50017-EXT-SPACING",
+            "unit": "d0"
+          }
+        ],
+        "contract_sha256": "19734a50ed1e4286f65c01af08af7f6b19c0c4743641cd69ee7e8c2a3b7eca6e",
+        "corrosion_env": "industrial",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "GB3811-12",
+              "DRAW-04",
+              "JT1430-06"
+            ],
+            [
+              "GB50661-EXT-GRADE",
+              "GB50661-01",
+              "GB50017-07"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "GB3811-07"
+            ]
+          ],
+          "matched_hops": 2,
+          "recall_at_5": 0.3333333333333333,
+          "supported_answer": false,
+          "top_5": [
+            "GB50661-EXT-GRADE",
+            "GB50661-01",
+            "GB50017-07",
+            "DRAW-04",
+            "GB3811-12"
+          ]
+        },
+        "limits_match": true,
+        "query": "动载试验倍率；动载疲劳角焊缝质量等级；高强螺栓边距",
+        "v4_bm25f": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "GB3811-12",
+              "JT1430-EXT-DYNAMIC",
+              "JT1430-06"
+            ],
+            [
+              "GB50661-EXT-GRADE",
+              "GB50661-01",
+              "GB50017-07"
+            ],
+            [
+              "GB50017-EXT-SPACING",
+              "GB50017-08",
+              "V4-M20"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "GB50661-EXT-GRADE",
+            "GB50661-01",
+            "GB50017-07",
+            "GB50017-EXT-SPACING",
+            "GB3811-12"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 15,
+            "direction": "min",
+            "expected": 15,
+            "gold_rule_id": "JT1430-EXT-STATIC",
+            "key": "static_hold_minutes",
+            "rule_id": "JT1430-EXT-STATIC",
+            "unit": "min"
+          },
+          {
+            "actual": 155,
+            "direction": "eq",
+            "expected": 155,
+            "gold_rule_id": "GB50017-EXT-PRETENSION",
+            "key": "m20_10_9s_pretension_kn",
+            "rule_id": "GB50017-EXT-PRETENSION",
+            "unit": "kN"
+          },
+          {
+            "actual": 45,
+            "direction": "min",
+            "expected": 45,
+            "gold_rule_id": "V4-WRENCH",
+            "key": "wrench_clearance_min_mm",
+            "rule_id": "V4-WRENCH",
+            "unit": "mm"
+          }
+        ],
+        "contract_sha256": "534af805bccf751db343d327d84bd5fcfd463f29084a0ad53dcf4809feca54fc",
+        "corrosion_env": "coastal",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-06",
+              "JT1430-EXT-STATIC",
+              "GB3811-12"
+            ],
+            [
+              "GB50017-EXT-PRETENSION",
+              "V4-M20",
+              "GB3811-07"
+            ],
+            [
+              "V4-WRENCH",
+              "GB3811-16",
+              "GB4053-2-02"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "GB50017-EXT-PRETENSION",
+            "V4-M20",
+            "JT1430-06",
+            "JT1430-EXT-STATIC",
+            "GB3811-12"
+          ]
+        },
+        "limits_match": true,
+        "query": "静载试验持荷时间；拼接螺栓预拉力；扳手操作净空",
+        "v4_bm25f": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-STATIC",
+              "JT1430-06",
+              "GB3811-12"
+            ],
+            [
+              "V4-M20",
+              "GB50017-EXT-PRETENSION",
+              "GB50017-08"
+            ],
+            [
+              "V4-WRENCH",
+              "V4-ESTOP",
+              "JT1430-EXT-ESTOP"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "V4-M20",
+            "GB50017-EXT-PRETENSION",
+            "JT1430-EXT-STATIC",
+            "JT1430-06",
+            "GB3811-12"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": true,
+            "direction": "required",
+            "expected": true,
+            "gold_rule_id": "JT1430-EXT-LOCK",
+            "key": "wind_lock_clamps",
+            "rule_id": "JT1430-EXT-LOCK",
+            "unit": ""
+          },
+          {
+            "actual": 30,
+            "direction": "min",
+            "expected": 30,
+            "gold_rule_id": "V4-PARK-WIND",
+            "key": "park_wind_m_s",
+            "rule_id": "V4-PARK-WIND",
+            "unit": "m/s"
+          },
+          {
+            "actual": true,
+            "direction": "required",
+            "expected": true,
+            "gold_rule_id": "JT1430-EXT-ESTOP",
+            "key": "estop_required_each_station",
+            "rule_id": "JT1430-EXT-ESTOP",
+            "unit": ""
+          }
+        ],
+        "contract_sha256": "052abcdab1f0ea89dc0602aa158e80e3cc7d759e0b2a2493e29a8928bec4af56",
+        "corrosion_env": "C5-M",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-LOCK",
+              "GB3811-11",
+              "JT1430-05"
+            ],
+            [
+              "V4-PARK-WIND",
+              "JT1430-02",
+              "V4-PARK-PRESSURE"
+            ],
+            [
+              "JT1430-EXT-ESTOP",
+              "V4-ESTOP",
+              "JT1430-05"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "V4-PARK-WIND",
+            "JT1430-EXT-ESTOP",
+            "V4-ESTOP",
+            "JT1430-02",
+            "V4-PARK-PRESSURE"
+          ]
+        },
+        "limits_match": true,
+        "query": "驻车夹轨器锁定；桥梁非工作抗风设计风速；每个操作点急停",
+        "v4_bm25f": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-LOCK",
+              "GB3811-11",
+              "JT1430-05"
+            ],
+            [
+              "V4-PARK-WIND",
+              "V4-PARK-PRESSURE",
+              "JT1430-02"
+            ],
+            [
+              "V4-ESTOP",
+              "JT1430-EXT-ESTOP",
+              "JT1430-05"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "V4-PARK-WIND",
+            "V4-ESTOP",
+            "JT1430-EXT-ESTOP",
+            "V4-PARK-PRESSURE",
+            "GB3811-11"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": true,
+            "direction": "required",
+            "expected": true,
+            "gold_rule_id": "JT1430-EXT-DERAIL",
+            "key": "anti_derail_hooks",
+            "rule_id": "JT1430-EXT-DERAIL",
+            "unit": ""
+          },
+          {
+            "actual": 650,
+            "direction": "min",
+            "expected": 650,
+            "gold_rule_id": "V4-CAGE-DIAMETER",
+            "key": "cage_diameter_min_mm",
+            "rule_id": "V4-CAGE-DIAMETER",
+            "unit": "mm"
+          },
+          {
+            "actual": true,
+            "direction": "required",
+            "expected": true,
+            "gold_rule_id": "JT1430-EXT-BRAKE",
+            "key": "independent_brake_required",
+            "rule_id": "JT1430-EXT-BRAKE",
+            "unit": ""
+          }
+        ],
+        "contract_sha256": "6dc4f5ea3bf45dfdd7c1c9ade34401634a287f853f0c9ed74fab8f011342d528",
+        "corrosion_env": "C5-I",
+        "keyword_overlap": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-DERAIL",
+              "DRAW-04",
+              "JT1430-05"
+            ],
+            [
+              "V4-CAGE-DIAMETER",
+              "V4-CAGE-START",
+              "DRAW-03"
+            ],
+            [
+              "JT1430-EXT-BRAKE",
+              "JT1430-EXT-IP",
+              "GB50429-03"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "JT1430-EXT-DERAIL",
+            "JT1430-EXT-BRAKE",
+            "V4-CAGE-DIAMETER",
+            "JT1430-EXT-IP",
+            "V4-CAGE-START"
+          ]
+        },
+        "limits_match": true,
+        "query": "行走机构防脱轨；直梯护笼最小直径；驱动电机独立制动",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-DERAIL",
+              "JT1430-05",
+              "DRAW-04"
+            ],
+            [
+              "V4-CAGE-DIAMETER",
+              "V4-CAGE-START",
+              "V4-LADDER-WIDTH"
+            ],
+            [
+              "JT1430-EXT-BRAKE",
+              "JT1430-EXT-IP",
+              "JT1430-EXT-ESCAPE"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "JT1430-EXT-DERAIL",
+            "JT1430-EXT-BRAKE",
+            "V4-CAGE-DIAMETER",
+            "V4-CAGE-START",
+            "JT1430-EXT-IP"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 54,
+            "direction": "min",
+            "expected": 54,
+            "gold_rule_id": "JT1430-EXT-IP",
+            "key": "control_cabinet_ip_min",
+            "rule_id": "JT1430-EXT-IP",
+            "unit": "IP"
+          },
+          {
+            "actual": 280,
+            "direction": "min",
+            "expected": 280,
+            "gold_rule_id": "V4-DFT",
+            "key": "coating_dft_um",
+            "rule_id": "V4-DFT",
+            "unit": "μm"
+          },
+          {
+            "actual": 2550,
+            "direction": "max",
+            "expected": 2550,
+            "gold_rule_id": "V4-TRANSPORT",
+            "key": "highway_transport_width_max_mm",
+            "rule_id": "V4-TRANSPORT",
+            "unit": "mm"
+          }
+        ],
+        "contract_sha256": "12b11fdeb5c54951fa53efe4932581a19d44ed7bc1bc61dd617adec4987d0c4b",
+        "corrosion_env": "C4",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-IP",
+              "V4-IP",
+              "JT1430-04"
+            ],
+            [
+              "V4-DFT",
+              "JT1430-EXT-COATING",
+              "DRAW-04"
+            ],
+            [
+              "V4-TRANSPORT",
+              "GB3811-13",
+              "GB3811-15"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.6666666666666666,
+          "supported_answer": true,
+          "top_5": [
+            "V4-DFT",
+            "JT1430-04",
+            "JT1430-EXT-IP",
+            "V4-IP",
+            "GB50429-03"
+          ]
+        },
+        "limits_match": true,
+        "query": "JT/T 1430 5.4.4 控制柜 IP；工业涂装干膜厚度；装车最大宽度",
+        "v4_bm25f": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-IP"
+            ],
+            [
+              "V4-DFT",
+              "JT1430-EXT-COATING",
+              "JT1430-04"
+            ],
+            [
+              "V4-TRANSPORT",
+              "GB3811-15",
+              "GB50661-04"
+            ]
+          ],
+          "matched_hops": 3,
+          "recall_at_5": 0.3333333333333333,
+          "supported_answer": true,
+          "top_5": [
+            "JT1430-EXT-IP"
+          ]
+        }
+      },
+      {
+        "checks": [
+          {
+            "actual": 3,
+            "direction": "min",
+            "expected": 3,
+            "gold_rule_id": "JT1430-EXT-DYNAMIC",
+            "key": "dynamic_cycles",
+            "rule_id": "JT1430-EXT-DYNAMIC",
+            "unit": "次"
+          },
+          {
+            "actual": 2,
+            "direction": "max",
+            "expected": 2,
+            "gold_rule_id": "GB50661-EXT-GRADE",
+            "key": "fatigue_fillet_grade_max",
+            "rule_id": "GB50661-EXT-GRADE",
+            "unit": "级"
+          }
+        ],
+        "contract_sha256": "fccfa18af073c6eceddedf77cf6248790dd1dc3390d233ff6e5e59fd4d6feaa2",
+        "corrosion_env": "C3",
+        "keyword_overlap": {
+          "all_at_5": false,
+          "hop_top_3": [
+            [
+              "GB50017-10",
+              "JT1430-EXT-DYNAMIC",
+              "JT1430-06"
+            ],
+            [
+              "GB50661-EXT-GRADE",
+              "GB50661-01",
+              "GB50017-07"
+            ]
+          ],
+          "matched_hops": 2,
+          "recall_at_5": 0.5,
+          "supported_answer": true,
+          "top_5": [
+            "GB50661-EXT-GRADE",
+            "GB50661-01",
+            "GB50017-10",
+            "GB50017-07",
+            "GB3811-14"
+          ]
+        },
+        "limits_match": true,
+        "query": "JT/T 1430 A.4.3 动载循环次数；GB 50661 5.1.5 疲劳焊缝质量等级",
+        "v4_bm25f": {
+          "all_at_5": true,
+          "hop_top_3": [
+            [
+              "JT1430-EXT-DYNAMIC"
+            ],
+            [
+              "GB50661-EXT-GRADE",
+              "GB50661-01"
+            ]
+          ],
+          "matched_hops": 2,
+          "recall_at_5": 1.0,
+          "supported_answer": true,
+          "top_5": [
+            "GB50661-EXT-GRADE",
+            "GB50661-01",
+            "JT1430-EXT-DYNAMIC"
+          ]
+        }
+      }
+    ],
+    "hop_count": 36,
+    "keyword_overlap": {
+      "all_at_5": 5,
+      "matched_hops_at_3": 34,
+      "mean_recall_at_5": 0.7638888888888888,
+      "supported_answers": 10
+    },
+    "matching_contracts": 12,
+    "query_count": 12,
+    "v4_bm25f": {
+      "all_at_5": 7,
+      "matched_hops_at_3": 35,
+      "mean_recall_at_5": 0.8333333333333334,
+      "supported_answers": 11
+    }
+  },
+  "pack_count": 18,
+  "pack_layers": {
+    "baseline_v1_readonly": 9,
+    "v4_incremental": 9
+  },
+  "query_count": 111,
+  "rule_count": 99,
+  "schema": "V4-RAG-BENCHMARK-1",
+  "single_standard": {
+    "by_pack": [
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_4053_2_2009",
+        "queries": 3,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 0.9583333333333334,
+          "recall_at_1": 0.9166666666666666,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_50017_2017",
+        "queries": 12,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_50429_2007",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 0.8333333333333334,
+          "recall_at_1": 0.6666666666666666,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_50661_2011",
+        "queries": 6,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_T_1591_2018",
+        "queries": 3,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_T_3811_2008",
+        "queries": 16,
+        "v4_bm25f": {
+          "mrr": 0.96875,
+          "recall_at_1": 0.9375,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_T_6728_2025",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "GB_T_DRAWING_SPEC",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 0.8333333333333334,
+          "recall_at_1": 0.6842105263157895,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "baseline_v1_readonly",
+        "pack_id": "JT_T_1430_2022",
+        "queries": 19,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_GB_4053_1_2009",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_GB_4053_3_2009",
+        "queries": 2,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_GB_1589_2016",
+        "queries": 1,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_JTG_D81_2017_JTT_646",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "queries": 5,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+        "queries": 4,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+        "queries": 3,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+        "queries": 3,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      },
+      {
+        "keyword_overlap": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "layer": "v4_incremental",
+        "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+        "queries": 2,
+        "v4_bm25f": {
+          "mrr": 1.0,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        }
+      }
+    ],
+    "cases": [
+      {
+        "clause_ref": "4.2.1–4.2.3，表1",
+        "gold_rule_id": "GB4053-2-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-01",
+            "GB4053-2-02",
+            "GB50017-10",
+            "GB50661-04",
+            "GB4053-2-03"
+          ]
+        },
+        "pack_id": "GB_4053_2_2009",
+        "query": "GB 4053.2 表1 斜梯坡度选定后如何搭配踏步高宽？",
+        "standard_code": "GB 4053.2—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-01",
+            "GB4053-2-02",
+            "GB4053-2-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.3，第5章 5.3.1–5.3.4、5.5",
+        "gold_rule_id": "GB4053-2-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-02",
+            "V4-CHECKER",
+            "V4-GRATING",
+            "DRAW-01",
+            "GB3811-11"
+          ]
+        },
+        "pack_id": "GB_4053_2_2009",
+        "query": "相邻阶梯的踏板要重叠多少，怎样防滑？",
+        "standard_code": "GB 4053.2—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-02",
+            "V4-CHECKER",
+            "V4-GRATING",
+            "GB3811-11",
+            "JT1430-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "4.3.4，5.6.1–5.6.6、5.6.7",
+        "gold_rule_id": "GB4053-2-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-03",
+            "JT1430-02",
+            "JT1430-06",
+            "JT1430-EXT-DYNAMIC",
+            "JT1430-EXT-STATIC"
+          ]
+        },
+        "pack_id": "GB_4053_2_2009",
+        "query": "斜梯扶手能承受多大的集中载荷？",
+        "standard_code": "GB 4053.2—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB4053-2-03",
+            "JT1430-02",
+            "JT1430-06",
+            "JT1430-EXT-DYNAMIC",
+            "JT1430-EXT-STATIC"
+          ]
+        }
+      },
+      {
+        "clause_ref": "4.1, 4.2, 4.3, 4.4, 表4.4.1, 表4.4.3, 表4.4.5, 表4.4.6, 表4.4.8",
+        "gold_rule_id": "GB50017-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-01",
+            "GB50429-01",
+            "GB50017-05",
+            "GB50017-EXT-PRETENSION",
+            "V4-M20"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017—2017 表4.4.1 钢板厚度变化时强度设计值怎么查？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.5, 表3.5.1, 表3.5.2, 7.3.1, 7.3.4",
+        "gold_rule_id": "GB50017-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-02",
+            "GB50017-05",
+            "GB3811-03",
+            "GB50017-04",
+            "GB50017-09"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "箱形截面板件的宽厚比等级按哪个表划分？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-02",
+            "GB50017-04",
+            "GB50017-05",
+            "GB3811-03",
+            "GB50017-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.4, 附录B, 表B.1.1, 表B.2.4-1",
+        "gold_rule_id": "GB50017-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-03",
+            "GB50017-05",
+            "JT1430-EXT-STATIC",
+            "GB50017-06",
+            "GB50429-02"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017 附录B 大跨度桁架挠度容许值",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-03",
+            "GB50017-05",
+            "GB50017-06",
+            "GB50017-10",
+            "GB50017-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1, 6.2, 6.3",
+        "gold_rule_id": "GB50017-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-04",
+            "GB3811-03",
+            "GB50017-06",
+            "GB50017-02",
+            "GB50429-02"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "受弯钢梁腹板局部失稳和整体稳定要分别验算吗？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-04",
+            "GB3811-03",
+            "GB50429-02",
+            "GB50017-06",
+            "GB50017-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7.1, 7.2, 7.3, 7.4, 表7.2.1-1, 表7.4.1-2, 表7.4.6, 表7.4.7",
+        "gold_rule_id": "GB50017-05",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-05",
+            "GB50429-02",
+            "GB50017-06",
+            "GB50017-07",
+            "GB50017-09"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017 钢管桁架受压杆的计算长度与长细比限制",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-05",
+            "GB50017-09",
+            "GB50017-06",
+            "GB50017-07",
+            "GB50017-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1.5, 8.1, 8.2, 8.4, 8.5, 表8.1.1, 表8.5.2",
+        "gold_rule_id": "GB50017-06",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-06",
+            "GB50017-03",
+            "GB3811-03",
+            "GB50017-04",
+            "GB50017-09"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "方箱形桁架节点的次弯矩如何计入压弯构件计算？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-06",
+            "GB50017-03",
+            "GB3811-03",
+            "GB50017-04",
+            "GB50017-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "11.1, 11.2, 11.3, 表11.3.5",
+        "gold_rule_id": "GB50017-07",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "GB3811-13",
+            "GB50017-07",
+            "GB50661-01",
+            "GB50661-04",
+            "GB50017-10"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017 表11.3.5 角焊缝构造要求",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-07"
+          ]
+        }
+      },
+      {
+        "clause_ref": "11.4, 11.5, 11.6, 11.7, 表11.4.2-1, 表11.4.2-2, 表11.5.1, 表11.5.2",
+        "gold_rule_id": "GB50017-08",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-08",
+            "GB50661-01",
+            "GB50017-09",
+            "GB50017-01",
+            "GB50017-05"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "钢管法兰和销轴的连接构造查 GB 50017 哪一节？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-08",
+            "GB50017-09",
+            "GB50017-05",
+            "GB50017-01",
+            "GB50017-06"
+          ]
+        }
+      },
+      {
+        "clause_ref": "13.1, 13.2, 13.4, 表13.4.1",
+        "gold_rule_id": "GB50017-09",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-09",
+            "GB50017-06",
+            "GB50017-05",
+            "GB50661-03",
+            "GB50017-08"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "矩形钢管桁架支管直接焊接到主管的节点计算",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-09",
+            "GB50017-06",
+            "GB50017-05",
+            "GB50661-03",
+            "GB50429-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "16.1, 16.2, 16.3, 16.4, 18.2, 表16.2.1-1, 表16.2.4",
+        "gold_rule_id": "GB50017-10",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-10",
+            "GB50429-04",
+            "GB1591-03",
+            "GB50017-04",
+            "GB50017-03"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017 如何确定疲劳容许应力幅和低温防脆断要求？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-10",
+            "GB50017-04",
+            "GB50017-03",
+            "GB50017-05",
+            "GB50017-07"
+          ]
+        }
+      },
+      {
+        "clause_ref": "第11章 表11.5.2",
+        "gold_rule_id": "GB50017-EXT-SPACING",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-EXT-SPACING",
+            "GB50017-08",
+            "GB50017-10",
+            "V4-M20",
+            "V4-WRENCH"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "GB 50017 表11.5.2 螺栓端距和孔距用哪个直径作基准？",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-EXT-SPACING",
+            "GB50017-08"
+          ]
+        }
+      },
+      {
+        "clause_ref": "第11章 表11.4.2-2、11.5.3",
+        "gold_rule_id": "GB50017-EXT-PRETENSION",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-EXT-PRETENSION",
+            "V4-M20",
+            "GB50017-08",
+            "GB3811-07",
+            "GB3811-10"
+          ]
+        },
+        "pack_id": "GB_50017_2017",
+        "query": "按 GB 50017 表11.4.2-2 查 M20 摩擦型螺栓预拉力",
+        "standard_code": "GB 50017—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50017-EXT-PRETENSION",
+            "GB50017-08"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.1, 4.1, 4.2, 表4.1.1, 表4.2.1, 表4.2.2, 表4.2.3",
+        "gold_rule_id": "GB50429-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-01",
+            "V4-EXTRUSION",
+            "GB3811-05",
+            "JT1430-03",
+            "GB50429-02"
+          ]
+        },
+        "pack_id": "GB_50429_2007",
+        "query": "焊接铝合金热影响区的强度折减系数 HAZ",
+        "standard_code": "GB 50429—2007",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-01",
+            "V4-EXTRUSION",
+            "GB3811-05",
+            "JT1430-03",
+            "GB50429-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1.2, 5.2.1, 5.2.2, 5.3.1, 表5.1.2, 表5.2.1, 附录C",
+        "gold_rule_id": "GB50429-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-02",
+            "GB50017-02",
+            "GB50017-05",
+            "GB3811-02",
+            "GB3811-03"
+          ]
+        },
+        "pack_id": "GB_50429_2007",
+        "query": "GB 50429 附录C 轴心受压铝构件怎样选屈曲系数？",
+        "standard_code": "GB 50429—2007",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-02",
+            "GB50429-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.3.1, 6.1.1, 6.2.1, 表3.3.1（协同 JT/T 1430-2022 表3）",
+        "gold_rule_id": "GB50429-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-03",
+            "V4-CHECKER",
+            "JT1430-02",
+            "DRAW-03",
+            "GB50429-04"
+          ]
+        },
+        "pack_id": "GB_50429_2007",
+        "query": "铝合金悬臂刚度和铝花纹板集中踩踏荷载如何复核？",
+        "standard_code": "GB 50429—2007",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-03",
+            "V4-CHECKER",
+            "JT1430-02",
+            "DRAW-03",
+            "V4-EXTRUSION"
+          ]
+        }
+      },
+      {
+        "clause_ref": "9.1, 9.2, 9.3, 10.1, 10.2, 10.3",
+        "gold_rule_id": "GB50429-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-04",
+            "V4-STAINLESS",
+            "GB3811-13",
+            "GB3811-16",
+            "GB4053-2-01"
+          ]
+        },
+        "pack_id": "GB_50429_2007",
+        "query": "铝平台接钢架时怎样隔离电偶腐蚀？",
+        "standard_code": "GB 50429—2007",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50429-04",
+            "V4-STAINLESS",
+            "GB3811-13",
+            "GB50017-10",
+            "V4-DFT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1.1-5.1.5, 5.2.1-5.2.2, 表5.2.1-1至表5.2.1-5, 图5.2.1",
+        "gold_rule_id": "GB50661-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-01",
+            "GB50661-03",
+            "GB50017-09",
+            "GB50017-06",
+            "GB50661-02"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "GB 50661 图5.2.1 管节点坡口代号怎么选？",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.1, 5.3.2, 5.3.3, 5.3.4, 表5.3.2, 表5.3.4, 图5.3.1至图5.3.4",
+        "gold_rule_id": "GB50661-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-02",
+            "GB50661-03",
+            "DRAW-04",
+            "GB3811-13",
+            "GB50661-04"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "斜角角焊缝按锐角折减值求计算厚度",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-02",
+            "GB50661-03",
+            "GB50661-EXT-FILLET",
+            "GB50017-07",
+            "GB3811-13"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.6, 续表5.3.6-1, 表5.3.6-2, 图5.3.6-1, 图5.3.6-3, 图5.3.6-5",
+        "gold_rule_id": "GB50661-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-03",
+            "GB50017-09",
+            "GB50017-02",
+            "GB50017-05",
+            "GB50429-03"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "GB 50661 5.3.6 矩形管 K 形相贯焊缝怎样分区？",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.4.2-5.4.4, 8.1.1-8.1.9, 8.2.1, 表5.4.2, 表5.4.4, 表8.2.1, 图5.4.3, 图5.4.4",
+        "gold_rule_id": "GB50661-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-04",
+            "GB3811-12",
+            "GB50429-01",
+            "GB50661-01",
+            "DRAW-04"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "GB 50661 表8.2.1 焊后外观检查验收要求",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1.5",
+        "gold_rule_id": "GB50661-EXT-GRADE",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "GB50661-01",
+            "GB50661-EXT-GRADE",
+            "GB50017-07",
+            "GB50661-04",
+            "DRAW-04"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "GB 50661 5.1.5 动载疲劳的角焊缝质量选几级？",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-EXT-GRADE",
+            "GB50661-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.4.2 表5.4.2",
+        "gold_rule_id": "GB50661-EXT-FILLET",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "GB50661-04",
+            "GB50661-EXT-FILLET",
+            "GB50017-07",
+            "GB50661-03",
+            "GB3811-13"
+          ]
+        },
+        "pack_id": "GB_50661_2011",
+        "query": "按 GB 50661 表5.4.2 核动载下的最小焊脚",
+        "standard_code": "GB 50661—2011",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB50661-EXT-FILLET",
+            "GB50661-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "前言, 3.1-3.4, 4.1-4.2, 7.1, 7.3, 表1, 表2, 表3, 表4, 表5, 表6, 附录A",
+        "gold_rule_id": "GB1591-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-01",
+            "V4-EXTRUSION",
+            "GB50017-01",
+            "GB1591-02",
+            "GB3811-07"
+          ]
+        },
+        "pack_id": "GB_T_1591_2018",
+        "query": "Q345 改为 Q355 后如何核对牌号和碳当量？",
+        "standard_code": "GB/T 1591—2018",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-01",
+            "GB50017-01",
+            "V4-EXTRUSION",
+            "GB3811-07",
+            "GB1591-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7.4.1, 7.4.3, 表7, 表8, 表9, 表10, 表12",
+        "gold_rule_id": "GB1591-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-02",
+            "GB6728-04",
+            "GB1591-03",
+            "GB1591-01",
+            "DRAW-04"
+          ]
+        },
+        "pack_id": "GB_T_1591_2018",
+        "query": "GB/T 1591—2018 Q420 拉伸试验的伸长率看哪个表？",
+        "standard_code": "GB/T 1591—2018",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-02",
+            "GB1591-01",
+            "GB1591-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7.4.2, 7.5, 7.6, 8.1-8.3, 9.2-9.5, 表11, 表13",
+        "gold_rule_id": "GB1591-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-03",
+            "GB3811-14",
+            "GB6728-04",
+            "GB3811-05",
+            "GB3811-09"
+          ]
+        },
+        "pack_id": "GB_T_1591_2018",
+        "query": "低温夏比 V 型缺口冲击吸收能量的验收规则",
+        "standard_code": "GB/T 1591—2018",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB1591-03",
+            "GB3811-14",
+            "GB3811-12",
+            "GB50017-10",
+            "GB6728-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1, 5.2, 5.3.1, 5.4.1",
+        "gold_rule_id": "GB3811-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-01",
+            "GB3811-04",
+            "GB3811-10",
+            "GB3811-02",
+            "GB3811-15"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "按 GB/T 3811 怎么做主梁强度校核？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-01",
+            "GB3811-04",
+            "GB3811-10",
+            "GB3811-02",
+            "GB3811-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.5, 表28",
+        "gold_rule_id": "GB3811-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-02",
+            "GB3811-03",
+            "GB3811-06",
+            "GB50017-05",
+            "GB50429-02"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 表28 主梁刚性和结构长细比",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-02",
+            "GB3811-03",
+            "GB3811-06",
+            "GB3811-01",
+            "GB3811-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.6, 5.7, 表29, 表30, 附录J, 附录K, 附录L, 附录M, 附录N",
+        "gold_rule_id": "GB3811-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-03",
+            "GB50429-02",
+            "GB3811-08",
+            "GB3811-11",
+            "GB3811-04"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "起重机局部板件和壳体屈曲稳定性要查哪些附录？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 2,
+          "top_5": [
+            "GB50429-02",
+            "GB3811-03",
+            "GB3811-11",
+            "GB50017-02",
+            "GB50017-05"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.8, 表31, 表32, 表33, 附录O, 表O.1, 表O.2",
+        "gold_rule_id": "GB3811-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-04",
+            "GB3811-08",
+            "GB1591-01",
+            "GB3811-01",
+            "GB3811-06"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 附录O 的应力比法怎么验算疲劳强度？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-04",
+            "GB3811-08",
+            "GB3811-01",
+            "GB3811-12",
+            "GB3811-06"
+          ]
+        }
+      },
+      {
+        "clause_ref": "4.1, 4.2, 4.3, 表10-表20, 附录D, 附录E, 附录G.4, 附录H",
+        "gold_rule_id": "GB3811-05",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-05",
+            "GB3811-08",
+            "GB3811-12",
+            "GB3811-06",
+            "GB50017-08"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 计算载荷组合中怎样计入动力系数和风载？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-05",
+            "GB3811-08",
+            "GB3811-12",
+            "GB3811-06",
+            "GB3811-15"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3.1, 3.2, 3.3, 3.4, 表1-表9, 附录A, 附录B",
+        "gold_rule_id": "GB3811-06",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-06",
+            "GB3811-11",
+            "GB3811-05",
+            "GB3811-01",
+            "GB3811-02"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "起重机整机和机构的工作级别如何划分？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-06",
+            "GB3811-11",
+            "GB3811-05",
+            "JT1430-EXT-DERAIL",
+            "GB3811-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.1.2, 5.3.2.3, 5.4.2.2.2, 表22, 表23, 表24, 表25, 表26, 表27",
+        "gold_rule_id": "GB3811-07",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-07",
+            "GB3811-04",
+            "GB3811-08",
+            "GB50429-01",
+            "GB1591-02"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 表22 钢材许用应力取值",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-07",
+            "GB3811-08",
+            "GB3811-04",
+            "GB3811-14",
+            "GB3811-15"
+          ]
+        }
+      },
+      {
+        "clause_ref": "4.3.4, 5.2, 5.3.1.2, 表22, 附录F, 附录H, 表H.1",
+        "gold_rule_id": "GB3811-08",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-08",
+            "GB3811-15",
+            "V4-HANGER",
+            "GB3811-07",
+            "GB3811-11"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "用极限状态法计算时，安全系数与分项系数怎么选？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-08",
+            "V4-HANGER",
+            "GB3811-15",
+            "GB3811-11",
+            "GB3811-07"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.5.2, 5.5.3, 5.2.2.2.2, 5.9.1.5",
+        "gold_rule_id": "GB3811-09",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-09",
+            "GB3811-02",
+            "GB50429-03",
+            "JT1430-02",
+            "GB1591-01"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 5.5.2 主梁垂直静挠度限值",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.2, 5.4.1.4, 5.4.2, 表23, 表24, 表25, 表26, 表27, 式35-式41",
+        "gold_rule_id": "GB3811-10",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-10",
+            "GB3811-07",
+            "GB3811-04",
+            "GB3811-13",
+            "GB3811-01"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "按起重机规范核算焊缝、螺栓和销轴的连接强度",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-10",
+            "GB3811-07",
+            "GB50017-08",
+            "GB3811-04",
+            "GB50017-10"
+          ]
+        }
+      },
+      {
+        "clause_ref": "8.1, 8.2, 表51-表55, 式142-式145",
+        "gold_rule_id": "GB3811-11",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-11",
+            "GB3811-15",
+            "GB3811-01",
+            "GB3811-02",
+            "GB3811-03"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "轨道式起重机如何校核抗倾覆和抗风防滑？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-11",
+            "GB3811-01",
+            "GB3811-15",
+            "GB3811-06",
+            "V4-CHECKER"
+          ]
+        }
+      },
+      {
+        "clause_ref": "4.2.3.4, 4.3.3.3, 表20, 附录G.4, 表G.11, 表G.12, 式16",
+        "gold_rule_id": "GB3811-12",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-12",
+            "GB3811-05",
+            "JT1430-06",
+            "GB1591-03",
+            "GB3811-04"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 附录G.4 试验载荷验收工况",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-12",
+            "GB3811-05",
+            "GB3811-08",
+            "GB3811-06",
+            "GB3811-09"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.9, 表34, 表35, 表36",
+        "gold_rule_id": "GB3811-13",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-13",
+            "GB3811-10",
+            "GB50429-02",
+            "GB6728-03",
+            "GB1591-03"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 表34 金属结构最小壁厚是多少？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-13",
+            "GB3811-10",
+            "GB3811-06",
+            "GB3811-04",
+            "GB3811-12"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.1.1, 附录I, 表I.1, 表I.2, 式I.1-式I.7",
+        "gold_rule_id": "GB3811-14",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-14",
+            "GB50017-01",
+            "GB6728-04",
+            "DRAW-04",
+            "GB1591-03"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "钢材抗脆性破坏的质量组别如何评定？",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-14",
+            "GB50017-01",
+            "GB6728-04",
+            "GB50661-02",
+            "JT1430-EXT-COATING"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.2.7, 6.2.1-6.2.4, 6.3.4, 表21, 表42, 表46-表49, 式97-式99, 式130-式133",
+        "gold_rule_id": "GB3811-15",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-15",
+            "GB3811-11",
+            "GB3811-06",
+            "JT1430-EXT-LIMITS",
+            "V4-HANGER"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "整机车轮轨道轮压与防打滑黏着系数",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-15",
+            "GB3811-11",
+            "V4-HANGER",
+            "GB3811-06",
+            "JT1430-EXT-LIMITS"
+          ]
+        }
+      },
+      {
+        "clause_ref": "9.2.2, 9.3.2, 9.3.3, 9.3.4, 表56, 式146",
+        "gold_rule_id": "GB3811-16",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-16",
+            "GB3811-09",
+            "GB4053-2-03",
+            "V4-GUARD",
+            "V4-HANGER"
+          ]
+        },
+        "pack_id": "GB_T_3811_2008",
+        "query": "GB/T 3811 平台荷载与栏杆刚度要求",
+        "standard_code": "GB/T 3811—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB3811-16",
+            "GB3811-09",
+            "GB3811-02",
+            "GB3811-08",
+            "GB3811-13"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1, 6.1.1.1, 表1",
+        "gold_rule_id": "GB6728-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-01",
+            "GB6728-02",
+            "GB6728-03",
+            "GB50017-09",
+            "GB6728-04"
+          ]
+        },
+        "pack_id": "GB_T_6728_2025",
+        "query": "GB/T 6728 表1 方管尺寸允许偏差如何查？",
+        "standard_code": "GB/T 6728—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-01",
+            "GB6728-02",
+            "GB6728-03",
+            "GB6728-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1, 6.1.1.2, 表2",
+        "gold_rule_id": "GB6728-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-02",
+            "GB6728-01",
+            "GB6728-03",
+            "GB3811-10",
+            "GB6728-04"
+          ]
+        },
+        "pack_id": "GB_T_6728_2025",
+        "query": "GB/T 6728—2025 表2 矩管截面特性",
+        "standard_code": "GB/T 6728—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-02",
+            "GB6728-03",
+            "GB6728-01",
+            "GB6728-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.1.4-6.1.1.9, 6.2.1, 6.3.1, 6.4, 表4, 表5, 表21, 表23, 附录A(表A.2), 附录B(表B.1)",
+        "gold_rule_id": "GB6728-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-03",
+            "GB6728-01",
+            "GB50017-09",
+            "GB6728-02",
+            "GB50661-03"
+          ]
+        },
+        "pack_id": "GB_T_6728_2025",
+        "query": "冷弯方矩管外圆弧半径与壁厚偏差怎么计算？",
+        "standard_code": "GB/T 6728—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-03",
+            "GB6728-01",
+            "GB6728-02",
+            "GB50017-09",
+            "GB50661-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "1, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 7.3, 8.2, 表25, 表26",
+        "gold_rule_id": "GB6728-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-04",
+            "DRAW-04",
+            "GB6728-01",
+            "GB6728-02",
+            "GB50661-01"
+          ]
+        },
+        "pack_id": "GB_T_6728_2025",
+        "query": "冷弯闭口型钢的热浸镀锌与焊缝质量要求",
+        "standard_code": "GB/T 6728—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "GB6728-04",
+            "GB6728-01",
+            "GB6728-02",
+            "DRAW-04",
+            "GB50661-EXT-GRADE"
+          ]
+        }
+      },
+      {
+        "clause_ref": "GB/T 14689, GB/T 14690, GB/T 4457.4, 原厂S01-S14实证",
+        "gold_rule_id": "DRAW-01",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-01",
+            "DRAW-02",
+            "DRAW-03",
+            "DRAW-04",
+            "GB3811-13"
+          ]
+        },
+        "pack_id": "GB_T_DRAWING_SPEC",
+        "query": "GB/T 14690 总图比例和图幅布置",
+        "standard_code": "GB/T 制图规范组合包",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "GB/T 4458.1, 原厂S01-S14视图体系实证",
+        "gold_rule_id": "DRAW-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-02",
+            "DRAW-01",
+            "DRAW-04",
+            "JT1430-03",
+            "DRAW-03"
+          ]
+        },
+        "pack_id": "GB_T_DRAWING_SPEC",
+        "query": "GB/T 4458.1 门架断面剖切符号如何标？",
+        "standard_code": "GB/T 制图规范组合包",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "GB/T 4458.4, GB/T 50105, JT/T 1430-2022 表2, 原厂S01实证",
+        "gold_rule_id": "DRAW-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-03",
+            "DRAW-02",
+            "V4-BARRIER-UPRIGHT",
+            "GB1591-03",
+            "GB3811-13"
+          ]
+        },
+        "pack_id": "GB_T_DRAWING_SPEC",
+        "query": "总布置图净空尺寸链应选什么功能基准？",
+        "standard_code": "GB/T 制图规范组合包",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-03",
+            "DRAW-02",
+            "V4-BARRIER-UPRIGHT",
+            "V4-PARK-WIND",
+            "JT1430-EXT-DYNAMIC"
+          ]
+        }
+      },
+      {
+        "clause_ref": "GB/T 324, GB/T 10609, GB 50661-2011 5.1.2-5.1.4, 原厂S01-S14实证",
+        "gold_rule_id": "DRAW-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-04",
+            "DRAW-02",
+            "GB6728-04",
+            "GB3811-04",
+            "GB3811-07"
+          ]
+        },
+        "pack_id": "GB_T_DRAWING_SPEC",
+        "query": "GB/T 324 焊缝符号和明细栏重量如何表达？",
+        "standard_code": "GB/T 制图规范组合包",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "DRAW-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "3, 4.1, 4.2, 4.3, 表1, 表2",
+        "gold_rule_id": "JT1430-01",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "JT1430-02",
+            "JT1430-01",
+            "V4-PLATFORM",
+            "GB3811-16",
+            "DRAW-03"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 表2 检查车桁架通行净高范围",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-01",
+            "JT1430-02",
+            "JT1430-06",
+            "JT1430-03",
+            "JT1430-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.1.1, 5.1.2, 5.1.3, 5.1.4, 表3",
+        "gold_rule_id": "JT1430-02",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-02",
+            "JT1430-06",
+            "GB3811-09",
+            "GB3811-12",
+            "GB3811-16"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 5.1.4 作业时要求达到的抗风能力",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.2, 5.3.1, 5.3.2, 5.3.3, 5.3.4",
+        "gold_rule_id": "JT1430-03",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-03",
+            "JT1430-04",
+            "GB3811-02",
+            "GB3811-09",
+            "GB3811-12"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 检查车母材和焊接材料如何选用？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-03",
+            "JT1430-04",
+            "JT1430-01",
+            "JT1430-05",
+            "JT1430-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.4, 5.5",
+        "gold_rule_id": "JT1430-04",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-04",
+            "GB50429-01",
+            "GB50429-04",
+            "DRAW-04",
+            "GB50429-03"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "检查车制造、焊接以及装配公差在哪一节？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-04",
+            "V4-WELD-TOL",
+            "GB50429-01",
+            "JT1430-03",
+            "JT1430-EXT-COATING"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1, 6.2, 6.3, 6.4",
+        "gold_rule_id": "JT1430-05",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-05",
+            "V4-ESTOP",
+            "DRAW-04",
+            "GB3811-12",
+            "GB3811-16"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "检查车第6章安全装置和防风联锁的总要求",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-05",
+            "JT1430-EXT-LOCK",
+            "V4-ESTOP",
+            "JT1430-EXT-LIMITS",
+            "JT1430-EXT-ESTOP"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7, 附录A, 附录B",
+        "gold_rule_id": "JT1430-06",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-06",
+            "JT1430-EXT-WIND",
+            "V4-PARK-PRESSURE",
+            "GB3811-12",
+            "JT1430-02"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 第7章要安排哪些整车载荷和抗风试验？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-06",
+            "JT1430-EXT-WIND",
+            "JT1430-EXT-DYNAMIC",
+            "JT1430-EXT-STATIC",
+            "JT1430-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "gold_rule_id": "JT1430-EXT-FASTENERS",
+        "keyword_overlap": {
+          "rank": 3,
+          "top_5": [
+            "V4-STEEL-BOLT",
+            "JT1430-03",
+            "JT1430-EXT-FASTENERS",
+            "JT1430-04",
+            "V4-IP"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 5.3.3.2 紧固件性能等级和防护处理",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-FASTENERS"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.4.4",
+        "gold_rule_id": "JT1430-EXT-IP",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "V4-IP",
+            "JT1430-EXT-IP",
+            "JT1430-04",
+            "JT1430-03",
+            "GB3811-02"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 5.4.4 按钮盒和电机 IP 等级",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-IP"
+          ]
+        }
+      },
+      {
+        "clause_ref": "5.5.1、5.5.4",
+        "gold_rule_id": "JT1430-EXT-COATING",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-COATING",
+            "JT1430-04",
+            "V4-DFT",
+            "V4-MACHINING",
+            "JT1430-03"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 5.5.4 钢材防腐涂装与机加工的接口",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-COATING"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.1",
+        "gold_rule_id": "JT1430-EXT-ESCAPE",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-ESCAPE",
+            "JT1430-05",
+            "JT1430-02",
+            "DRAW-02",
+            "JT1430-03"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "动力失效后怎样应急逃生并固定检查车？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-ESCAPE",
+            "JT1430-05",
+            "JT1430-02",
+            "JT1430-03",
+            "V4-PLATFORM"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.2",
+        "gold_rule_id": "JT1430-EXT-BRAKE",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-BRAKE",
+            "JT1430-EXT-IP",
+            "GB50429-03",
+            "JT1430-02",
+            "JT1430-04"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 6.1.2 驱动电机是否需要独立制动？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-BRAKE"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.3",
+        "gold_rule_id": "JT1430-EXT-LOCK",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-LOCK",
+            "GB3811-11",
+            "JT1430-05",
+            "JT1430-02",
+            "JT1430-EXT-WIND"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "驻车时用什么夹轨器做防风锁定？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-LOCK",
+            "GB3811-11",
+            "JT1430-05",
+            "V4-PARK-WIND",
+            "V4-PARK-PRESSURE"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.1.4",
+        "gold_rule_id": "JT1430-EXT-DERAIL",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-DERAIL",
+            "JT1430-05",
+            "DRAW-04",
+            "JT1430-02",
+            "JT1430-03"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "行走机构的防脱轨装置和轨道制动器",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-DERAIL",
+            "JT1430-05",
+            "DRAW-04",
+            "JT1430-02",
+            "JT1430-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.2.1、6.2.2",
+        "gold_rule_id": "JT1430-EXT-GUARD",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "JT1430-05",
+            "JT1430-EXT-GUARD",
+            "GB3811-16",
+            "GB50429-03",
+            "GB3811-12"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 6.2.2 出入口踢脚板高度怎么规定？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-GUARD"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.3、6.4",
+        "gold_rule_id": "JT1430-EXT-LIMITS",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-LIMITS",
+            "JT1430-05",
+            "DRAW-03",
+            "GB3811-15",
+            "JT1430-EXT-DERAIL"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "轨道端部的缓冲限位与联锁装置",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-LIMITS",
+            "JT1430-05",
+            "JT1430-EXT-DERAIL",
+            "GB3811-15",
+            "JT1430-EXT-LOCK"
+          ]
+        }
+      },
+      {
+        "clause_ref": "6.4",
+        "gold_rule_id": "JT1430-EXT-ESTOP",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-ESTOP",
+            "V4-ESTOP",
+            "JT1430-05",
+            "GB3811-12",
+            "GB50017-09"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "每个操作点的急停如何与风速测量联锁？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-ESTOP",
+            "V4-ESTOP",
+            "JT1430-05",
+            "JT1430-EXT-LIMITS",
+            "V4-PARK-WIND"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7、附录A A.4.3",
+        "gold_rule_id": "JT1430-EXT-DYNAMIC",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "JT1430-06",
+            "JT1430-EXT-DYNAMIC",
+            "GB3811-12",
+            "GB3811-02",
+            "GB3811-04"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 附录 A.4.3 动载要循环几次？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-DYNAMIC"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7、附录A A.4.4",
+        "gold_rule_id": "JT1430-EXT-STATIC",
+        "keyword_overlap": {
+          "rank": 2,
+          "top_5": [
+            "JT1430-06",
+            "JT1430-EXT-STATIC",
+            "GB3811-12",
+            "DRAW-04",
+            "GB3811-02"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "1.5 倍静载持荷多长时间，卸载后能否有残余变形？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-STATIC",
+            "JT1430-06",
+            "GB3811-12",
+            "DRAW-04",
+            "GB50017-03"
+          ]
+        }
+      },
+      {
+        "clause_ref": "7、附录B B.1、B.3.1、B.3.3",
+        "gold_rule_id": "JT1430-EXT-WIND",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-WIND",
+            "JT1430-06",
+            "V4-PARK-PRESSURE",
+            "GB3811-09",
+            "JT1430-02"
+          ]
+        },
+        "pack_id": "JT_T_1430_2022",
+        "query": "JT/T 1430 B.3.1 横向抗风模拟分几级加载？",
+        "standard_code": "JT/T 1430—2022",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "JT1430-EXT-WIND"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 钢直梯梯宽",
+        "gold_rule_id": "V4-LADDER-WIDTH",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-LADDER-WIDTH",
+            "V4-CAGE-DIAMETER",
+            "V4-CAGE-START",
+            "V4-LADDER-PITCH",
+            "V4-PLATFORM"
+          ]
+        },
+        "pack_id": "V4_GB_4053_1_2009",
+        "query": "GB 4053.1 钢直梯通行净宽上下限",
+        "standard_code": "GB 4053.1—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-LADDER-WIDTH",
+            "V4-CAGE-DIAMETER",
+            "V4-LADDER-PITCH",
+            "V4-CAGE-START"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 踏棍间距",
+        "gold_rule_id": "V4-LADDER-PITCH",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-LADDER-PITCH",
+            "GB4053-2-02",
+            "GB50017-09",
+            "V4-CAGE-DIAMETER",
+            "DRAW-01"
+          ]
+        },
+        "pack_id": "V4_GB_4053_1_2009",
+        "query": "直梯相邻踏棍的节距范围",
+        "standard_code": "GB 4053.1—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-LADDER-PITCH",
+            "GB4053-2-02",
+            "V4-CAGE-DIAMETER",
+            "GB50017-09",
+            "V4-LADDER-WIDTH"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "gold_rule_id": "V4-CAGE-START",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-CAGE-START",
+            "V4-CAGE-DIAMETER",
+            "GB3811-16",
+            "V4-BARRIER-CLOSED",
+            "V4-LADDER-PITCH"
+          ]
+        },
+        "pack_id": "V4_GB_4053_1_2009",
+        "query": "直梯爬多高要装护笼，下缘离地多高？",
+        "standard_code": "GB 4053.1—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-CAGE-START",
+            "V4-CAGE-DIAMETER",
+            "V4-LADDER-WIDTH",
+            "V4-LADDER-PITCH",
+            "GB3811-16"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 护笼净空",
+        "gold_rule_id": "V4-CAGE-DIAMETER",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-CAGE-DIAMETER",
+            "V4-LADDER-WIDTH",
+            "GB4053-2-02",
+            "GB50017-10",
+            "V4-CAGE-START"
+          ]
+        },
+        "pack_id": "V4_GB_4053_1_2009",
+        "query": "GB 4053.1 护笼直径的净空要求",
+        "standard_code": "GB 4053.1—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-CAGE-DIAMETER",
+            "V4-LADDER-WIDTH",
+            "V4-CAGE-START",
+            "V4-LADDER-PITCH"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 工业防护栏杆",
+        "gold_rule_id": "V4-GUARD",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-GUARD",
+            "V4-PLATFORM",
+            "GB3811-16",
+            "GB4053-2-03",
+            "GB4053-2-01"
+          ]
+        },
+        "pack_id": "V4_GB_4053_3_2009",
+        "query": "工业固定平台防护栏杆水平荷载",
+        "standard_code": "GB 4053.3—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-GUARD",
+            "V4-PLATFORM",
+            "GB3811-16",
+            "GB4053-2-03",
+            "JT1430-EXT-GUARD"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 钢平台防护与通行",
+        "gold_rule_id": "V4-PLATFORM",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-PLATFORM",
+            "GB4053-2-02",
+            "GB3811-16",
+            "GB50429-03",
+            "JT1430-EXT-GUARD"
+          ]
+        },
+        "pack_id": "V4_GB_4053_3_2009",
+        "query": "GB 4053.3 钢平台踢脚板和头部净空",
+        "standard_code": "GB 4053.3—2009",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-PLATFORM",
+            "V4-GUARD"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "gold_rule_id": "V4-TRANSPORT",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-TRANSPORT",
+            "V4-PARAPET",
+            "V4-PARK-PRESSURE",
+            "GB3811-16",
+            "V4-BARRIER-UPRIGHT"
+          ]
+        },
+        "pack_id": "V4_GB_1589_2016",
+        "query": "公路运输时分节最大宽度和装车高度是多少？",
+        "standard_code": "GB 1589—2016",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-TRANSPORT",
+            "V4-PARK-PRESSURE",
+            "V4-PARAPET",
+            "GB3811-16",
+            "V4-BARRIER-UPRIGHT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 防撞护栏参考断面",
+        "gold_rule_id": "V4-PARAPET",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARAPET",
+            "V4-BARRIER-UPRIGHT",
+            "DRAW-02",
+            "V4-BARRIER-CLOSED",
+            "V4-GUARD"
+          ]
+        },
+        "pack_id": "V4_JTG_D81_2017_JTT_646",
+        "query": "JTG D81 桥面防撞护栏断面如何建参考几何？",
+        "standard_code": "JTG D81—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARAPET"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 声屏障总体要求",
+        "gold_rule_id": "V4-BARRIER-UPRIGHT",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-UPRIGHT",
+            "V4-BARRIER-CLOSED",
+            "V4-BARRIER-PANEL",
+            "DRAW-02",
+            "DRAW-03"
+          ]
+        },
+        "pack_id": "V4_JTG_D81_2017_JTT_646",
+        "query": "JT/T 646.1 直立声屏障要列入整车明细吗？",
+        "standard_code": "JT/T 646.1—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-UPRIGHT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 声屏障材料与检测",
+        "gold_rule_id": "V4-BARRIER-PANEL",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-PANEL",
+            "V4-BARRIER-CLOSED",
+            "V4-BARRIER-UPRIGHT",
+            "JT1430-03",
+            "JT1430-06"
+          ]
+        },
+        "pack_id": "V4_JTG_D81_2017_JTT_646",
+        "query": "声屏障板材料检测按 JT/T 646.2 哪一版？",
+        "standard_code": "JT/T 646.2—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-PANEL"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 全封闭声屏障",
+        "gold_rule_id": "V4-BARRIER-CLOSED",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-CLOSED",
+            "V4-BARRIER-UPRIGHT",
+            "V4-PARAPET",
+            "V4-BARRIER-PANEL",
+            "DRAW-02"
+          ]
+        },
+        "pack_id": "V4_JTG_D81_2017_JTT_646",
+        "query": "全封闭声屏障的参考断面查哪个分册？",
+        "standard_code": "JT/T 646.4—2025",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-BARRIER-CLOSED",
+            "V4-BARRIER-UPRIGHT",
+            "V4-PARAPET",
+            "V4-BARRIER-PANEL",
+            "DRAW-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 钢结构大六角头连接副",
+        "gold_rule_id": "V4-M20",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-M20",
+            "V4-WRENCH",
+            "V4-TORSHEAR",
+            "GB6728-01",
+            "GB6728-02"
+          ]
+        },
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "query": "GB/T 1231—2024 大六角头 M20 10.9S 的标准孔径",
+        "standard_code": "GB/T 1231—2024",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-M20",
+            "V4-WRENCH"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 装配可达性",
+        "gold_rule_id": "V4-WRENCH",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-WRENCH",
+            "V4-PARAPET",
+            "GB3811-16",
+            "GB4053-2-02",
+            "GB50017-08"
+          ]
+        },
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "query": "法兰装配时给扳手预留多大净空？",
+        "standard_code": "GB/T 1231—2024",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-WRENCH",
+            "GB50017-08",
+            "V4-PARAPET",
+            "JT1430-04",
+            "V4-BARRIER-UPRIGHT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 扭剪型连接副",
+        "gold_rule_id": "V4-TORSHEAR",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-TORSHEAR",
+            "GB50017-08",
+            "JT1430-03",
+            "V4-M20",
+            "GB3811-10"
+          ]
+        },
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "query": "扭剪型高强度螺栓如何成套采购？",
+        "standard_code": "GB/T 3632—2008",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-TORSHEAR",
+            "GB50017-08",
+            "V4-M20",
+            "JT1430-03",
+            "GB3811-10"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 紧固件机械性能",
+        "gold_rule_id": "V4-STEEL-BOLT",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-STEEL-BOLT",
+            "JT1430-03",
+            "V4-STAINLESS",
+            "JT1430-EXT-FASTENERS",
+            "GB1591-02"
+          ]
+        },
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "query": "GB/T 3098.1 碳钢紧固件性能等级",
+        "standard_code": "GB/T 3098.1—2010",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-STEEL-BOLT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 不锈钢紧固件",
+        "gold_rule_id": "V4-STAINLESS",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-STAINLESS",
+            "JT1430-EXT-FASTENERS",
+            "GB50429-04",
+            "JT1430-03",
+            "V4-STEEL-BOLT"
+          ]
+        },
+        "pack_id": "V4_FASTENERS_GB_T_1231_3632_3098",
+        "query": "A4-70 不锈钢螺柱适用哪份标准？",
+        "standard_code": "GB/T 3098.6—2023",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-STAINLESS",
+            "JT1430-EXT-FASTENERS",
+            "GB50429-04",
+            "JT1430-03",
+            "V4-STEEL-BOLT"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 热轧型钢规格",
+        "gold_rule_id": "V4-TRACK",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-TRACK",
+            "GB3811-11",
+            "GB6728-01",
+            "GB6728-02",
+            "JT1430-01"
+          ]
+        },
+        "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+        "query": "热轧 H 型钢 HN200×100×5.5×8 作为轨道的规格依据",
+        "standard_code": "GB/T 11263—2024",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-TRACK",
+            "GB1591-01",
+            "GB6728-01",
+            "GB6728-02",
+            "JT1430-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 工业铝合金挤压型材",
+        "gold_rule_id": "V4-EXTRUSION",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-EXTRUSION",
+            "GB50429-01",
+            "JT1430-03",
+            "GB50429-02",
+            "GB50429-03"
+          ]
+        },
+        "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+        "query": "6082-T6 工业铝合金挤压型材选用",
+        "standard_code": "GB/T 6892—2023",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-EXTRUSION",
+            "GB50429-01",
+            "JT1430-03",
+            "GB50429-03",
+            "GB50429-02"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 钢格栅板",
+        "gold_rule_id": "V4-GRATING",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-GRATING",
+            "V4-TRACK",
+            "GB3811-15",
+            "V4-CHECKER"
+          ]
+        },
+        "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+        "query": "YB/T 4001.1 格栅板支承和板型怎么选？",
+        "standard_code": "YB/T 4001.1—2019",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-GRATING"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 花纹铝板",
+        "gold_rule_id": "V4-CHECKER",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-CHECKER",
+            "GB50429-03",
+            "GB3811-13",
+            "GB4053-2-02",
+            "GB50661-EXT-FILLET"
+          ]
+        },
+        "pack_id": "V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618",
+        "query": "防滑花纹铝板的基板厚度最低多少？",
+        "standard_code": "GB/T 3618—2006",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-CHECKER",
+            "GB4053-2-02",
+            "GB50429-03",
+            "GB50661-EXT-FILLET",
+            "V4-BARRIER-PANEL"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 钢结构防腐涂装",
+        "gold_rule_id": "V4-DFT",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-DFT",
+            "JT1430-EXT-COATING",
+            "GB50429-03",
+            "JT1430-03",
+            "JT1430-EXT-FASTENERS"
+          ]
+        },
+        "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+        "query": "沿海桥梁的涂层 DFT 干膜总厚度",
+        "standard_code": "JT/T 722—2023",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-DFT",
+            "JT1430-EXT-COATING",
+            "JT1430-EXT-FASTENERS",
+            "JT1430-03",
+            "V4-CHECKER"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 机加工未注公差",
+        "gold_rule_id": "V4-MACHINING",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-MACHINING",
+            "V4-WELD-TOL",
+            "JT1430-04",
+            "JT1430-EXT-COATING",
+            "GB50661-EXT-GRADE"
+          ]
+        },
+        "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+        "query": "机加工未注尺寸的一般公差 m/K 从哪里查？",
+        "standard_code": "GB/T 1804—2000",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-MACHINING",
+            "V4-WELD-TOL",
+            "JT1430-EXT-COATING",
+            "JT1430-04",
+            "GB50661-EXT-GRADE"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 焊接结构一般公差",
+        "gold_rule_id": "V4-WELD-TOL",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-WELD-TOL",
+            "GB3811-14",
+            "GB3811-13",
+            "V4-MACHINING",
+            "GB50017-05"
+          ]
+        },
+        "pack_id": "V4_COATING_TOLERANCE_JTT_722_1804_19804",
+        "query": "焊接结构 B/F 级指哪两类一般公差？",
+        "standard_code": "GB/T 19804—2005",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-WELD-TOL",
+            "V4-MACHINING",
+            "GB3811-14",
+            "GB3811-13",
+            "JT1430-04"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 桥涵荷载与连接接口",
+        "gold_rule_id": "V4-HANGER",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-HANGER",
+            "GB3811-08",
+            "GB3811-15",
+            "GB3811-11",
+            "DRAW-03"
+          ]
+        },
+        "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+        "query": "梁底吊杆预埋件抗拉拔的安全系数",
+        "standard_code": "JTG D60—2015",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-HANGER",
+            "GB3811-08",
+            "GB3811-15",
+            "GB1591-02",
+            "JT1430-01"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 公路桥涵通用荷载",
+        "gold_rule_id": "V4-PARK-PRESSURE",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARK-PRESSURE",
+            "GB3811-11",
+            "JT1430-EXT-WIND",
+            "V4-HANGER",
+            "V4-PARK-WIND"
+          ]
+        },
+        "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+        "query": "JTG D60 非工作状态的驻车风压与荷载组合",
+        "standard_code": "JTG D60—2015",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARK-PRESSURE",
+            "V4-HANGER"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 桥梁抗风设计",
+        "gold_rule_id": "V4-PARK-WIND",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARK-WIND",
+            "V4-PARK-PRESSURE",
+            "JT1430-02",
+            "GB3811-12",
+            "JT1430-EXT-WIND"
+          ]
+        },
+        "pack_id": "V4_BRIDGE_LOAD_WIND_JTG_D60_3360",
+        "query": "按 JTG/T 3360-01 复核驻车抗风设计风速",
+        "standard_code": "JTG/T 3360-01—2018",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-PARK-WIND"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 机械电气安全",
+        "gold_rule_id": "V4-ESTOP",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-ESTOP",
+            "JT1430-EXT-ESTOP",
+            "JT1430-05",
+            "GB3811-12",
+            "V4-WRENCH"
+          ]
+        },
+        "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+        "query": "GB/T 5226.1 操作点急停和风速联锁",
+        "standard_code": "GB/T 5226.1—2019",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-ESTOP"
+          ]
+        }
+      },
+      {
+        "clause_ref": "目录主题 · 外壳防护等级与采购",
+        "gold_rule_id": "V4-IP",
+        "keyword_overlap": {
+          "rank": 1,
+          "top_5": [
+            "V4-IP",
+            "JT1430-04",
+            "JT1430-EXT-IP",
+            "JT1430-03",
+            "V4-STEEL-BOLT"
+          ]
+        },
+        "pack_id": "V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208",
+        "query": "按 GB/T 4208 核对控制柜和电机采购防护等级",
+        "standard_code": "GB/T 4208—2017",
+        "v4_bm25f": {
+          "rank": 1,
+          "top_5": [
+            "V4-IP"
+          ]
+        }
+      }
+    ],
+    "keyword_overlap": {
+      "mrr": 0.9528619528619529,
+      "recall_at_1": 0.9090909090909091,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0
+    },
+    "query_count": 99,
+    "v4_bm25f": {
+      "mrr": 0.9949494949494949,
+      "recall_at_1": 0.98989898989899,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0
+    },
+    "wilcoxon": {
+      "alternative": "two-sided",
+      "losses": 1,
+      "method": "exact sign flips with midranks, zero differences dropped",
+      "nonzero_pairs": 10,
+      "p_value": 0.01953125,
+      "statistic": 5.0,
+      "ties": 89,
+      "wins": 9
+    }
+  },
+  "tightening": {
+    "acceptance_rate": 1.0,
+    "accepted": 43,
+    "attempts": 43,
+    "cases": [
+      {
+        "accepted": true,
+        "actual": 1300.0,
+        "clause_ref": "6.2.1、6.2.2",
+        "contract_sha256": "484afffe711afdbc10cf290ecac2f95a4df1de3901b69b29ad7b21c851e7e80c",
+        "expected": 1300,
+        "governing_source_id": "owner_contract.guard_height_mm",
+        "governing_tier": "owner_contract",
+        "key": "guard_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "guard_height_mm": 1300
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1900.0,
+        "clause_ref": "4.3 表2",
+        "contract_sha256": "9a2ff37299a99be99348e6c5f1c96d41b7f178a2cdb745145b3962bf55711aa2",
+        "expected": 1900,
+        "governing_source_id": "owner_contract.headroom_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "headroom_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "headroom_min_mm": 1900
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2150.0,
+        "clause_ref": "4.3 表2",
+        "contract_sha256": "b75bc917f29f6e933c23b5e319e859911d2b53aa3281c5e42ae5327cdd10016f",
+        "expected": 2150,
+        "governing_source_id": "owner_contract.headroom_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "headroom_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "headroom_max_mm": 2150
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 180.0,
+        "clause_ref": "6.2.1、6.2.2",
+        "contract_sha256": "8c8132bb7b8c31d0c02020dadb740a4bfabadc535fdeb2edae87c6c2a6cc5e38",
+        "expected": 180,
+        "governing_source_id": "owner_contract.kickplate_height_mm",
+        "governing_tier": "owner_contract",
+        "key": "kickplate_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "kickplate_height_mm": 180
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 120.0,
+        "clause_ref": "6.2.1、6.2.2",
+        "contract_sha256": "ef1ac17ea0223b8b5d5432bbf328934563d0c02d2704bb28b2bbf336b1f71a89",
+        "expected": 120,
+        "governing_source_id": "owner_contract.entrance_kickplate_height_mm",
+        "governing_tier": "owner_contract",
+        "key": "entrance_kickplate_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "entrance_kickplate_height_mm": 120
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 500.0,
+        "clause_ref": "6.2.1、6.2.2",
+        "contract_sha256": "5c73d9a6d7c6fc711041d4856bda4b6aa3a83860a0c05a68b5cf95e8ed34139d",
+        "expected": 500,
+        "governing_source_id": "owner_contract.guard_gap_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "guard_gap_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "guard_gap_max_mm": 500
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 900.0,
+        "clause_ref": "4.3 表2",
+        "contract_sha256": "afba85d95c38e0b61c18d09411f9c18453bf9a7005bd0ebcd12d91b545217f7f",
+        "expected": 900,
+        "governing_source_id": "owner_contract.clear_width_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "clear_width_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "clear_width_min_mm": 900
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2800.0,
+        "clause_ref": "4.3 表2",
+        "contract_sha256": "b768d8cd153facd084edc3719d467c74e39ee170e9f03f521e0fa9c9780be058",
+        "expected": 2800,
+        "governing_source_id": "owner_contract.clear_width_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "clear_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "clear_width_max_mm": 2800
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-01",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1.35,
+        "clause_ref": "7、附录A A.4.3",
+        "contract_sha256": "b2766e9f8351e21447018bd33a9845f4d2e17ea3639674b8ec3ec301d1ffea21",
+        "expected": 1.35,
+        "governing_source_id": "owner_contract.dynamic_load_factor",
+        "governing_tier": "owner_contract",
+        "key": "dynamic_load_factor",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "dynamic_load_factor": 1.35
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-DYNAMIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1.6,
+        "clause_ref": "7、附录A A.4.4",
+        "contract_sha256": "6d602eb9370479db65b89b7d30d0f6330fe8350fffdf8ebf10e2cd6c6e841e70",
+        "expected": 1.6,
+        "governing_source_id": "owner_contract.static_load_factor",
+        "governing_tier": "owner_contract",
+        "key": "static_load_factor",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "static_load_factor": 1.6
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-STATIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 5.0,
+        "clause_ref": "7、附录A A.4.3",
+        "contract_sha256": "b9913b0c790f8698f2cd892623a7ffb92b37e57398b48c2dd24f574892f38458",
+        "expected": 5,
+        "governing_source_id": "owner_contract.dynamic_cycles",
+        "governing_tier": "owner_contract",
+        "key": "dynamic_cycles",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "dynamic_cycles": 5
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-DYNAMIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 25.0,
+        "clause_ref": "7、附录A A.4.4",
+        "contract_sha256": "7acac926270044c489084d922fd4e6c640f92311fe300219d20a595500f28787",
+        "expected": 25,
+        "governing_source_id": "owner_contract.static_hold_minutes",
+        "governing_tier": "owner_contract",
+        "key": "static_hold_minutes",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "static_hold_minutes": 25
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-STATIC",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 9.8,
+        "clause_ref": "5.3.1.3、5.3.3.1、5.3.3.2",
+        "contract_sha256": "8e3a288c7e73794c07e25f42c9589fccfbddba29c0d0ad0da1c899168fbb1e20",
+        "expected": 9.8,
+        "governing_source_id": "owner_contract.bolt_grade_exclusive_min",
+        "governing_tier": "owner_contract",
+        "key": "bolt_grade_exclusive_min",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "bolt_grade_exclusive_min": 9.8
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-FASTENERS",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1.75,
+        "clause_ref": "第11章 表11.5.2",
+        "contract_sha256": "7d05b43f68b6d915d38c7a009369be9e0f62a15bbf43e9e51395fabdeb1cca3f",
+        "expected": 1.75,
+        "governing_source_id": "owner_contract.bolt_edge_dist_ratio_d0",
+        "governing_tier": "owner_contract",
+        "key": "bolt_edge_dist_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "bolt_edge_dist_ratio_d0": 1.75
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2.25,
+        "clause_ref": "第11章 表11.5.2",
+        "contract_sha256": "c1be2367a5c58e108ca87523f62d9ce782df113707611cdaa30b0849f11fdf12",
+        "expected": 2.25,
+        "governing_source_id": "owner_contract.bolt_end_dist_ratio_d0",
+        "governing_tier": "owner_contract",
+        "key": "bolt_end_dist_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "bolt_end_dist_ratio_d0": 2.25
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 3.5,
+        "clause_ref": "第11章 表11.5.2",
+        "contract_sha256": "59d00af1b6ad00e7b06ef9be5823bf991e42e9f1bd22d8a18b2f1dc22400b888",
+        "expected": 3.5,
+        "governing_source_id": "owner_contract.bolt_pitch_min_ratio_d0",
+        "governing_tier": "owner_contract",
+        "key": "bolt_pitch_min_ratio_d0",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "bolt_pitch_min_ratio_d0": 3.5
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "GB50017-EXT-SPACING",
+        "standard_code": "GB 50017—2017",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 50.0,
+        "clause_ref": "目录主题 · 装配可达性",
+        "contract_sha256": "df2371d69b4376b2f2f08df1881a57fd62300bff255f5aeff88fb8d5709fd52f",
+        "expected": 50,
+        "governing_source_id": "owner_contract.wrench_clearance_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "wrench_clearance_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "wrench_clearance_min_mm": 50
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-WRENCH",
+        "standard_code": "GB/T 1231—2024",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 5.0,
+        "clause_ref": "5.4.2 表5.4.2",
+        "contract_sha256": "a2a5add1278df6189a72b01973c5d6c901f4f84ad5187418c46ffb58643434d2",
+        "expected": 5,
+        "governing_source_id": "owner_contract.fillet_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "fillet_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "fillet_min_mm": 5
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "GB50661-EXT-FILLET",
+        "standard_code": "GB 50661—2011",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1.0,
+        "clause_ref": "5.1.5",
+        "contract_sha256": "18efc77111c45897ee1245d462a3bfe2c2726980a697d28b4fe68bf3a6b776c9",
+        "expected": 1,
+        "governing_source_id": "owner_contract.fatigue_fillet_grade_max",
+        "governing_tier": "owner_contract",
+        "key": "fatigue_fillet_grade_max",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "fatigue_fillet_grade_max": 1
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "GB50661-EXT-GRADE",
+        "standard_code": "GB 50661—2011",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 66,
+        "clause_ref": "5.4.4",
+        "contract_sha256": "58121b7b004ec973a290448d511ab46f0642b1bb974bd19f0f518dea8a8cb397",
+        "expected": 66,
+        "governing_source_id": "owner_contract.motor_ip_min",
+        "governing_tier": "owner_contract",
+        "key": "motor_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "motor_ip_min": 66
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 65,
+        "clause_ref": "5.4.4",
+        "contract_sha256": "0700e57cb93a8cc391c4534b8bda7c16382d85e53be3b9288b52c373cf13151d",
+        "expected": 65,
+        "governing_source_id": "owner_contract.control_cabinet_ip_min",
+        "governing_tier": "owner_contract",
+        "key": "control_cabinet_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "control_cabinet_ip_min": 65
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 55,
+        "clause_ref": "5.4.4",
+        "contract_sha256": "d980a80937142712578114044c45390a9387b4d66da8bdbefddc302cbb7bde7d",
+        "expected": 55,
+        "governing_source_id": "owner_contract.button_box_ip_min",
+        "governing_tier": "owner_contract",
+        "key": "button_box_ip_min",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "button_box_ip_min": 55
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-IP",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1250.0,
+        "clause_ref": "目录主题 · 工业防护栏杆",
+        "contract_sha256": "200563af665f73223cd59974237bd091bde3d0c587e1f3b2c05224842bac44ef",
+        "expected": 1250,
+        "governing_source_id": "owner_contract.guard_horizontal_load_n_per_m",
+        "governing_tier": "owner_contract",
+        "key": "guard_horizontal_load_n_per_m",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "guard_horizontal_load_n_per_m": 1250
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-GUARD",
+        "standard_code": "GB 4053.3—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 15.0,
+        "clause_ref": "5.1.4",
+        "contract_sha256": "8bcba8b174ed0c6fd5945b39e75779f8e630095f1a2ef4b49a774fdd201ba520",
+        "expected": 15,
+        "governing_source_id": "owner_contract.work_wind_m_s",
+        "governing_tier": "owner_contract",
+        "key": "work_wind_m_s",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "work_wind_m_s": 15
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 35.0,
+        "clause_ref": "目录主题 · 桥梁抗风设计",
+        "contract_sha256": "e741c38c63c4d11027ce4dc8bd166702178bcd5ce996685c85a569285d5a59e7",
+        "expected": 35,
+        "governing_source_id": "owner_contract.park_wind_m_s",
+        "governing_tier": "owner_contract",
+        "key": "park_wind_m_s",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "park_wind_m_s": 35
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-PARK-WIND",
+        "standard_code": "JTG/T 3360-01—2018",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1000.0,
+        "clause_ref": "目录主题 · 公路桥涵通用荷载",
+        "contract_sha256": "4124bd3e03e52f80340c536ba45cc85e897677cec3ea7dfecef1e83da8698092",
+        "expected": 1000,
+        "governing_source_id": "owner_contract.park_wind_pa",
+        "governing_tier": "owner_contract",
+        "key": "park_wind_pa",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "park_wind_pa": 1000
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-PARK-PRESSURE",
+        "standard_code": "JTG D60—2015",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2.5,
+        "clause_ref": "目录主题 · 桥涵荷载与连接接口",
+        "contract_sha256": "de2ddff623dea10f92d268ae4a6325786c89e0250aaa324fc168348b9c688bf5",
+        "expected": 2.5,
+        "governing_source_id": "owner_contract.hanger_pullout_safety_factor_min",
+        "governing_tier": "owner_contract",
+        "key": "hanger_pullout_safety_factor_min",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "hanger_pullout_safety_factor_min": 2.5
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-HANGER",
+        "standard_code": "JTG D60—2015",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 4.0,
+        "clause_ref": "5.1.3",
+        "contract_sha256": "a96d5a524fc0d31e1ddf54fe1800098ecc7e19af33755a00770e46e9cd631411",
+        "expected": 4,
+        "governing_source_id": "owner_contract.point_load_min_kn",
+        "governing_tier": "owner_contract",
+        "key": "point_load_min_kn",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "point_load_min_kn": 4
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 18.0,
+        "clause_ref": "5.1.3",
+        "contract_sha256": "2fd7d669f3ea07ca71976785d9fcc694f30dafa5e5da7e5e63e1cfd21fa8c6ce",
+        "expected": 18,
+        "governing_source_id": "owner_contract.rated_payload_min_kn",
+        "governing_tier": "owner_contract",
+        "key": "rated_payload_min_kn",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "rated_payload_min_kn": 18
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-02",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 350.0,
+        "clause_ref": "目录主题 · 钢结构防腐涂装",
+        "contract_sha256": "d7a9988a73af1b71ab3b7f22edf9da9a7d4bd2f8b08624b1ef0e4eeb22eb0ee3",
+        "expected": 350,
+        "governing_source_id": "owner_contract.coating_dft_um",
+        "governing_tier": "owner_contract",
+        "key": "coating_dft_um",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "coating_dft_um": 350
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-DFT",
+        "standard_code": "JT/T 722—2023",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 425.0,
+        "clause_ref": "目录主题 · 钢直梯梯宽",
+        "contract_sha256": "327546727be419f4c375639cdada13e91ba93386007886002c755160c4fe3755",
+        "expected": 425,
+        "governing_source_id": "owner_contract.ladder_width_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "ladder_width_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "ladder_width_min_mm": 425
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-LADDER-WIDTH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 575.0,
+        "clause_ref": "目录主题 · 钢直梯梯宽",
+        "contract_sha256": "a4308178a8040a4ef6ed64ced51059520da9778bb36fc25d06163686b65559b4",
+        "expected": 575,
+        "governing_source_id": "owner_contract.ladder_width_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "ladder_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "ladder_width_max_mm": 575
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-LADDER-WIDTH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 230.0,
+        "clause_ref": "目录主题 · 踏棍间距",
+        "contract_sha256": "1a33abfa18dfa5813dea935b9236f944e0dd3c0def6702e321db970a8d12c252",
+        "expected": 230,
+        "governing_source_id": "owner_contract.ladder_rung_pitch_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "ladder_rung_pitch_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "ladder_rung_pitch_min_mm": 230
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-LADDER-PITCH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 275.0,
+        "clause_ref": "目录主题 · 踏棍间距",
+        "contract_sha256": "2302b26fd26c6542dec569c559054237beda597170c91cf9f7d059376cd505a4",
+        "expected": 275,
+        "governing_source_id": "owner_contract.ladder_rung_pitch_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "ladder_rung_pitch_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "ladder_rung_pitch_max_mm": 275
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-LADDER-PITCH",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2500.0,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "contract_sha256": "d774c04d817dad43bc5b42232f1653398ad5e56ba3f0391e2f72d3aa7eb3bfe8",
+        "expected": 2500,
+        "governing_source_id": "owner_contract.cage_required_height_mm",
+        "governing_tier": "owner_contract",
+        "key": "cage_required_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "cage_required_height_mm": 2500
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2200.0,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "contract_sha256": "35c5193b806d76a814f298ee85edf1118173b40104c6f12e4cba2a7af3d4b6cb",
+        "expected": 2200,
+        "governing_source_id": "owner_contract.cage_start_height_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "cage_start_height_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "cage_start_height_min_mm": 2200
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2750.0,
+        "clause_ref": "目录主题 · 护笼设置及起高",
+        "contract_sha256": "7a97f49901408f5ae762d2e38410f3467b2bb8cb48a738cff77382a69716f763",
+        "expected": 2750,
+        "governing_source_id": "owner_contract.cage_start_height_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "cage_start_height_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "cage_start_height_max_mm": 2750
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-CAGE-START",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 675.0,
+        "clause_ref": "目录主题 · 护笼净空",
+        "contract_sha256": "49acbb9f00bb248bfcb589024f58b9571583d88045b222339f5bbfbcead12080",
+        "expected": 675,
+        "governing_source_id": "owner_contract.cage_diameter_min_mm",
+        "governing_tier": "owner_contract",
+        "key": "cage_diameter_min_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "cage_diameter_min_mm": 675
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-CAGE-DIAMETER",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 775.0,
+        "clause_ref": "目录主题 · 护笼净空",
+        "contract_sha256": "29eecaf0320362882a907a1b030e70a511c578ae5f87ce4b12042627b0fcb8ae",
+        "expected": 775,
+        "governing_source_id": "owner_contract.cage_diameter_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "cage_diameter_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "cage_diameter_max_mm": 775
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-CAGE-DIAMETER",
+        "standard_code": "GB 4053.1—2009",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 12000.0,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "contract_sha256": "d5b1314ffc8352b6bb7e437eaa0ac94cb67b86dfe2098acddcbebc33f956f788",
+        "expected": 12000,
+        "governing_source_id": "owner_contract.highway_transport_length_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "highway_transport_length_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "highway_transport_length_max_mm": 12000
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 2450.0,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "contract_sha256": "67c7ef0f682da6e6713254ccb1793c0053565b09f498f07ff16d9add6d3bc4a3",
+        "expected": 2450,
+        "governing_source_id": "owner_contract.highway_transport_width_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "highway_transport_width_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "highway_transport_width_max_mm": 2450
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 3850.0,
+        "clause_ref": "目录主题 · 公路运输外廓",
+        "contract_sha256": "7c724e05fd63099a7e0c11e09a099d43aae96a88137b51385cbdd6307f159fd0",
+        "expected": 3850,
+        "governing_source_id": "owner_contract.highway_transport_height_max_mm",
+        "governing_tier": "owner_contract",
+        "key": "highway_transport_height_max_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "owner_overrides": {
+            "highway_transport_height_max_mm": 3850
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "V4-TRANSPORT",
+        "standard_code": "GB 1589—2016",
+        "status": "PASS"
+      },
+      {
+        "accepted": true,
+        "actual": 1400.0,
+        "clause_ref": "6.2.1、6.2.2",
+        "contract_sha256": "c2d5a32d570abfb60518cbb6c30e58d694b2f35bd67f38ef8b7adf4fd4926636",
+        "expected": 1400,
+        "governing_source_id": "owner_contract.guard_height_mm",
+        "governing_tier": "owner_contract",
+        "key": "guard_height_mm",
+        "request": {
+          "corrosion_env": "C5",
+          "enterprise_overrides": {
+            "guard_height_mm": 1350
+          },
+          "owner_overrides": {
+            "guard_height_mm": 1400
+          }
+        },
+        "route": "owner_overrides",
+        "rule_id": "JT1430-EXT-GUARD",
+        "standard_code": "JT/T 1430—2022",
+        "status": "PASS"
+      }
+    ],
+    "false_block_rate": 0.0
+  }
+}

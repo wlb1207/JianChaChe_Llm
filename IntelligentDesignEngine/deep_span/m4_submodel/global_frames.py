@@ -1,4 +1,4 @@
-"""Pure Python R2 replay and matched six-DOF boundary recovery.
+"""V4-PROD replay and matched six-DOF boundary recovery.
 
 Only a live campaign opens the previously archived global BEAM188 RST. Geometry
 and APDL compilation are fully offline and require neither a CAD kernel nor MAPDL.
@@ -9,9 +9,13 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import json
+from contextlib import nullcontext
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, partial
+from inspect import signature
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -21,14 +25,14 @@ from ..m1_physics import native
 from ..m1_physics.graph_dsl import stock_record
 from ..m2_core import mechanics
 from .joints import DEFAULT_PRELOAD_N, ROOT, SPLICE, STAY, extract_innovative_joints
-from .r2_readback import read_r2_ledger
+from .r2_readback import checked_bytes, read_r2_ledger
 from .schema import DEFAULT_ANSYS_RUNS_DIR
 from .transfer import check_pair, recover_transfer, select_cycle
 
 CASES = {ROOT: "w2_root", STAY: "w2_stay", SPLICE: "w2_splice"}
 DOCS = REPO / "docs"
-R2 = DOCS / "l4_wave2" / "r2_flagships"
 V4 = DOCS / "v4_flagships"
+V4_MANIFEST = "v4_flagships_evidence.json"
 FLAGSHIPS = {"fish": "M1_L3_FISHBELLY_35_4M", "custom": "C02_DEEP_TWIN_OBS_38M"}
 MAX_FRAME_DU_MM = 1e-5
 MAX_FRAME_DROT_RAD = 1e-7
@@ -67,43 +71,97 @@ def vehicle_key(key):
     for k, name in FLAGSHIPS.items():
         if key == name:
             return k
-    raise ValueError(f"unknown R2 vehicle {key}")
+    raise ValueError(f"unknown V4 vehicle {key}")
 
 
 def active_docs(key, identity=None):
+    """Live compilation must never fall back to a historical global solve."""
     short = vehicle_key(key)
-    v4_m2 = V4 / f"{short}_m2.json"
-    if v4_m2.is_file():
-        if identity is None or ac.read(v4_m2).get("physics_sha256") == identity:
-            return V4
-    return R2
+    if identity is not None and ac.read(V4 / f"{short}_m2.json")["physics_sha256"] != identity:
+        raise ValueError("V4 physics identity mismatch")
+    return V4
 
 
-def _reconstruct(key, bolt_preload_n):
+def v4_manifest():
+    manifest = ac.read(V4 / V4_MANIFEST)
+    if (manifest["stage"] != "V4-PROD" or manifest["run_id"] != "v4prod"
+            or manifest["engineering_release"] is not False or manifest["wlb_pending"] != 0
+            or set(manifest["vehicles"]) != set(FLAGSHIPS)):
+        raise ValueError("invalid V4-PROD flagship manifest")
+    return manifest
+
+
+def v4_json(manifest, name):
+    return json.loads(checked_bytes(V4 / name, manifest["file_hashes"][name]))
+
+
+def v4_inputs(key):
+    """Rebuild the sealed shop in memory without changing the active fabrication defaults.
+
+    V4.1 changed the guard ends. Bind the original V4.0 Shop locally when the
+    revision switch exists. Require exact part and physics identities either way.
+    The M2 recipe tag predates v4prod. The manifest and native solve own the run ID.
+    """
     from ..m4_cad_sw import r2_physics as r2
 
     key = vehicle_key(key)
-    spec, data = r2.prepare(key)
-    _, shop, items, _, identity = data
-    base = active_docs(key, identity)
-    ref = ac.read(base / f"{key}_m2.json")
-    archive = ac.read(base / f"{key}_integrated.json")
-    if (ref["vehicle"] != spec.name or spec.name != FLAGSHIPS[key] or archive["vehicle"] != spec.name
-            or ref["engineering_release"] is not False or archive["engineering_release"] is not False
-            or not archive["all_passed"] or ref["failures"] or shop.get("geometry_revision") != "R1"
+    manifest = v4_manifest()
+    entry = manifest["vehicles"][key]
+    ref = v4_json(manifest, f"{key}_m2.json")
+    archive = v4_json(manifest, f"{key}_integrated.json")
+    audit = v4_json(manifest, f"{key}_occt.json")
+    spec, env = r2.profile(key)
+    with r2.stock_custom_profile(env) if env else nullcontext():
+        h = r2.dsl.h
+        prepare = mechanics.prepare
+        if "legacy_v4_0_guard" in signature(h.Shop).parameters:
+            stock = SimpleNamespace(**vars(h))
+            stock.generate = h.bind(h.generate, Shop=partial(h.Shop, legacy_v4_0_guard=True))
+            fabricate = h.bind(r2.dsl.fabricate, h=stock)
+            prepare = h.bind(mechanics.prepare, dsl=SimpleNamespace(fabricate=fabricate))
+        data = prepare(spec)
+    layout, shop, _, _, identity = data
+    if (not spec.name == FLAGSHIPS[key] == entry["vehicle"] == ref["vehicle"] == archive["vehicle"]
+            or any(obj["engineering_release"] is not False for obj in (ref, archive, entry, audit, shop))
+            or not archive["run_id"] == audit["run_id"] == manifest["run_id"]
+            or not archive["all_passed"] or ref["failures"] or not ref["dfm"]["passed"]
+            or archive["log"]["error_count"] or archive["log"]["warning_count"]
+            or archive["wlb_after"]["pending"] or shop.get("geometry_revision") != "R1"
+            or not archive["input_sha256"] == entry["integrated_ansys"]["input_sha256"]
+            == archive["files_sha256"]["frame.inp"]
             or not identity == ref["physics_sha256"] == archive["physics_sha256"]
-            or not ac.seal(shop) == ref["parts_sha256"] == archive["parts_sha256"]):
-        raise ValueError("R2 physics or fabrication identity mismatch")
+            == entry["physics_sha256"] == audit["physics_sha256"]
+            or not ac.seal(shop) == ref["parts_sha256"] == archive["parts_sha256"]
+            == entry["parts_sha256"] == audit["occt"]["parts_sha256"]
+            or ac.seal(layout["contours"]) != ac.seal(ref["contours"])):
+        raise ValueError(f"{key}: V4-PROD physics or fabrication identity mismatch")
+    if env and ac.seal(layout["contours"]) != ac.seal(v4_json(manifest, "raw_m2.json")["contours"]):
+        raise ValueError("V4 custom bridge geometry mismatch")
+    return spec, data, ref, archive, audit
+
+
+def _reconstruct(key, bolt_preload_n, *, factory_governing=False):
+    key = vehicle_key(key)
+    spec, data, ref, archive, audit = v4_inputs(key)
+    _, shop, items, _, _ = data
+    station = None
+    if factory_governing:
+        factory = v4_json(v4_manifest(), f"{key}_factory_checks.json")
+        group = factory["bolt_group_gb50017"]
+        if bolt_preload_n != 1000 * group["pretension_kn"]:
+            raise ValueError("factory splice requires the V4 bolt pretension in N")
+        station = group["station_id"]
     joints = extract_innovative_joints(spec, parts=shop["parts"], dfm=ref["dfm"],
-                                       include_splice=True, bolt_preload_n=bolt_preload_n)
+                                       include_splice=True, bolt_preload_n=bolt_preload_n,
+                                       splice_station_id=station)
     if tuple(j.joint_kind for j in joints) != tuple(CASES):
-        raise ValueError("missing representative R2 joints")
-    checks = read_r2_ledger(base, key, spec.name, shop, items, joints)
-    return spec, data, joints, ref, archive, checks
+        raise ValueError("missing representative V4 joints")
+    checks = read_r2_ledger(V4, key, spec.name, shop, items, joints)
+    return spec, data, joints, ref, archive, checks, audit
 
 
 def extract_flagship_joints(vehicle: str, *, bolt_preload_n=DEFAULT_PRELOAD_N):
-    """Resolve a short key or the full R2 design_id, and verify the selected CAD rows."""
+    """Resolve a short key or the full V4 design_id, and verify the selected CAD rows."""
     return _reconstruct(vehicle, bolt_preload_n)[2]
 
 
@@ -111,21 +169,17 @@ def _native_file(archive, history, graph):
     from ansys.mapdl import reader
 
     folder = Path(archive["folder"])
-    allowed_parents = (
-        Path(DEFAULT_ANSYS_RUNS_DIR) / "r2_flagships",
-        Path(DEFAULT_ANSYS_RUNS_DIR) / "v4_flagships",
-    )
-    if (folder.parent not in allowed_parents
+    if (folder.parent != Path(DEFAULT_ANSYS_RUNS_DIR) / "v4_flagships" or archive["run_id"] != "v4prod"
             or folder.name != archive["vehicle"] + "_" + archive["input_sha256"][:12]
             or folder.resolve() != folder):
-        raise ValueError("foreign R2 solver directory")
+        raise ValueError("foreign V4 solver directory")
     names = ("graph.json", "frame.inp", "frame.out", "frame.err", "launch.json", "static0.rst")
     for name in names:
         if ac.sha(folder / name) != archive["files_sha256"][name]:
-            raise ValueError(f"R2 archive mismatch {name}")
+            raise ValueError(f"V4 archive mismatch {name}")
     launch = ac.read(folder / "launch.json")
     if launch["exit_code"] != 0 or launch["input_sha256"] != archive["input_sha256"]:
-        raise ValueError("unverified R2 solve")
+        raise ValueError("unverified V4 solve")
     result = reader.read_binary(str(folder / "static0.rst"))
     if (not np.allclose(result.mesh.nodes[:len(graph["nodes"])], graph["nodes"], rtol=0, atol=1e-6)
             or not np.array_equal(result.time_values, np.arange(1, len(history) + 1))):
@@ -162,7 +216,7 @@ class FlagshipFrame:
     def recover(self, joint, case="working_peak"):
         """Keep baseline loads and interpolate live increment only in the linear global frame."""
         if joint not in self.joints:
-            raise ValueError("joint does not belong to the verified R2 shop")
+            raise ValueError("joint does not belong to the verified V4 shop")
         i, j, scale = self.indices(case)
         graph = self.graph
         nn = len(graph["nodes"])
@@ -210,7 +264,9 @@ class FlagshipFrame:
             input_sha256=self.archive["input_sha256"], native_graph_sha256=self.archive["graph_sha256"],
             native_rst_sha256=self.archive["files_sha256"]["static0.rst"],
             native_rst_verified=raw is not None, native_order=order,
-            origin=f"docs/l4_wave2/r2_flagships/{self.key}_m2.json",
+            origin=f"docs/v4_flagships/{self.key}_m2.json", run_id=self.archive["run_id"],
+            global_folder=self.archive["folder"], guard_revision="V4.0",
+            manifest_sha256=self.cad_checks[joint.joint_kind]["manifest_sha256"],
             origin_sha256=self.cad_checks[joint.joint_kind]["files_sha256"][f"{self.key}_m2.json"],
             cad_readback=self.cad_checks[joint.joint_kind],
             graph_nodes=nn, graph_beams=len(graph["beams"]), nodes_sha256=ac.seal(graph["nodes"]),
@@ -222,23 +278,22 @@ class FlagshipFrame:
         return tuple(transfers), source, _field_table(graph["nodes"], columns) if columns else None
 
 
-def prepare_flagship(vehicle, *, verify_native=False, bolt_preload_n=DEFAULT_PRELOAD_N):
-    """Rebuild the R2 stock, global solver input and displacement fields once per vehicle."""
+def prepare_flagship(vehicle, *, verify_native=False, bolt_preload_n=DEFAULT_PRELOAD_N,
+                      factory_governing=False):
+    """Rebuild V4 stock, global solver input and displacement fields once per vehicle."""
     from ..m4_cad_sw import r2_physics as r2
 
     key = vehicle_key(vehicle)
-    spec, data, joints, record, archive, checks = _reconstruct(key, bolt_preload_n)
+    spec, data, joints, record, archive, checks, audit = _reconstruct(
+        key, bolt_preload_n, factory_governing=factory_governing)
     graph = data[3]
-    base = active_docs(key, record["physics_sha256"])
-    audit = ac.read(base / f"{key}_occt.json")
     solver_graph, deck = r2.solver_inputs(spec, data, audit, integrated=True)
-    if archive.get("run_id") and solver_graph.get("run_id") != archive["run_id"]:
-        solver_graph = dict(solver_graph, run_id=archive["run_id"])
+    solver_graph = dict(solver_graph, run_id=archive["run_id"])
     if (hashlib.sha256(deck).hexdigest() != archive["input_sha256"]
             or ac.seal(solver_graph) != archive["graph_sha256"]
             or ac.seal(stock_record(spec)) != joints[0].structural_graph_sha256
             or audit["engineering_release"] is not False):
-        raise ValueError("R2 global APDL or graph mismatch")
+        raise ValueError("V4 global APDL or graph mismatch")
     history = native.states(graph)
     raw = _native_file(archive, history, graph) if verify_native else None
     _, fields, modal = mechanics.analyze(spec, graph)

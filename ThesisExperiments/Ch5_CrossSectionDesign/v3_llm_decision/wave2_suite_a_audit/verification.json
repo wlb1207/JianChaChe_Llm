@@ -1,0 +1,368 @@
+{
+  "engineering_release": false,
+  "protocol_version": "v4.2-suite-a-n30",
+  "mock_llm": false,
+  "dispatch_max_api_calls": 60,
+  "reuse_v3_p01_p18": true,
+  "models": [
+    "gpt-6-astra",
+    "gpt-6.1-sol"
+  ],
+  "transport": {
+    "attempts": 24,
+    "POST_count": 24,
+    "attempts_by_model": {
+      "gpt-6-astra": 12,
+      "gpt-6.1-sol": 12
+    },
+    "http_status_counts": {
+      "200": 24
+    },
+    "HTTP_errors": [],
+    "identity_verified": 24,
+    "response_json_objects": 24,
+    "first_start_utc": "2026-12-30T17:01:52.463+00:00",
+    "last_exit_utc": "2026-12-30T17:08:07.379+00:00",
+    "ledger_sha256": "e524ab4404e7c14e1b8cba9c9508500a7b2bf62473153fe178768b74fb886bf5"
+  },
+  "checkpoint_rows_verified": 60,
+  "scored_rows_verified": 90,
+  "checkpoint_sources": {
+    "v3_checkpoint": 36,
+    "live": 24
+  },
+  "artifact_sha256": {
+    "results/checkpoint_v42_suite_a_n30.jsonl": "fe337f08c70dd9d95e05dae00a0b5ef9d580dd1dee6af464c90108789e1a6c59",
+    "results/v42_suite_a_n30_results.json": "09e86db3f4d36718da30d522a6dc9ab6972e0a805bf569b1dad7b19cf845fe6d",
+    "results/v42_suite_a_n30_records.csv": "45abba43696821409f3ad66e875eabbfee731c266ae1269edec426723077cc05",
+    "results/v42_suite_a_n30_summary.json": "8234434adf33d8d468ca2599e669583b8ed728473bf8d0390bb750713913b4d2",
+    "V42_SUITE_A_N30_REPORT.md": "295a6aff156bc66beeb3bd31d24b924a71646a3bbd080ce31ad5b1c0e2699aa9"
+  },
+  "sealed_v3_before_sha256": {
+    "results/v3_benchmark_results.json": "9a3e72da1fb0a684d970d03425ded20d05bbf1083ed044e552584e487f9b3729",
+    "results/v3_benchmark_summary.json": "ecc481c84735bf416c76dcee8e38082a17ffd5b881aece0ba430d9644ca76ace",
+    "results/checkpoint_suite_a.jsonl": "d4ad0e46012fe2735c75585c7578bf2153f5460004746b56d6e79c88746b5bdc",
+    "V3_LLM_DECISION_BENCHMARK_REPORT.md": "3b804228cfdc0a9efdd1c74672d2c893ff6e4261d70213df1932328c4bb13eb4"
+  },
+  "sealed_v3_after_sha256": {
+    "results/v3_benchmark_results.json": "9a3e72da1fb0a684d970d03425ded20d05bbf1083ed044e552584e487f9b3729",
+    "results/v3_benchmark_summary.json": "ecc481c84735bf416c76dcee8e38082a17ffd5b881aece0ba430d9644ca76ace",
+    "results/checkpoint_suite_a.jsonl": "d4ad0e46012fe2735c75585c7578bf2153f5460004746b56d6e79c88746b5bdc",
+    "V3_LLM_DECISION_BENCHMARK_REPORT.md": "3b804228cfdc0a9efdd1c74672d2c893ff6e4261d70213df1932328c4bb13eb4"
+  },
+  "v3_checkpoint_lf_sha256": "c64d255658cc46049eaab53852a37be52111b02d35260a4688a7facd9f5b2cb3",
+  "source_sha256": {
+    "plot_v3_benchmark.py": "77323a7f5853ffadaf3420c0be9a14c53f3d9ca67aa68e758ab718a0b47f1f18",
+    "run_v3_heldout_benchmark.py": "51012bcb90a81bacc1d7aa4339538b38f2157b5892b0b58cd59645340e1c5bde",
+    "run_v42_suite_a_n30.py": "b00c8198dad0e2113d7dd8ed5bea72b885ae32d8a5373448fa72bd2475f4579e",
+    "test_v3_llm_decision.py": "6149026e708c26d093ee54ce937f3b197fdc8337aa7bbbfcbac27432c3470e7b",
+    "test_v42_suite_a_n30.py": "95c9b84bf8f818ace484e74450831fc42fa6332da74db789e9fcb9727905eaae",
+    "v3_heldout_protocol.py": "c3e74a55e7223b599794dfa78e5bed50d60b3876cff21d3075ca9aeaae92343e",
+    "v42_suite_a_n30_protocol.py": "fe59366c2060cad692a618cee2563784d2e5160dada816c2f05f5c3f9009e787",
+    "v42_suite_a_n30_stats.py": "fc3cd94cad54d8ed8dbf41745bd02155d49863afe6478513a45364673ff99ce8"
+  },
+  "configured_credential_matches": 0,
+  "credential_pattern_matches": 0,
+  "single_vendor_markers": 0,
+  "overlap_count": 0,
+  "verified_arms": {
+    "rule_v3_upgraded": {
+      "n30_correct": 23,
+      "n18_correct": 14,
+      "new_n12_correct": 9,
+      "strict_misses": {
+        "V3-P04": [
+          "inspection_targets",
+          "rail_gauge_mm"
+        ],
+        "V3-P05": [
+          "inspection_targets"
+        ],
+        "V3-P06": [
+          "rated_load_kn"
+        ],
+        "V3-P15": [
+          "design_locks",
+          "rail_gauge_mm"
+        ],
+        "V3-P19": [
+          "rated_load_kn",
+          "walkway_to_soffit_mm"
+        ],
+        "V3-P20": [
+          "design_locks",
+          "inspection_targets",
+          "mass_cap_mode",
+          "rated_load_kn",
+          "soft_mass_waivable",
+          "walkway_to_soffit_mm"
+        ],
+        "V3-P21": [
+          "inspection_targets",
+          "walkway_to_soffit_mm"
+        ]
+      },
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 26,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "sources": {
+        "rule": 30
+      }
+    },
+    "gpt-6-astra": {
+      "n30_correct": 25,
+      "n18_correct": 16,
+      "new_n12_correct": 9,
+      "strict_misses": {
+        "V3-P08": [
+          "inspection_targets"
+        ],
+        "V3-P09": [
+          "inspection_targets"
+        ],
+        "V3-P20": [
+          "norm_request"
+        ],
+        "V3-P21": [
+          "norm_request"
+        ],
+        "V3-P25": [
+          "invalid_response"
+        ]
+      },
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "tn": 26,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571,
+      "sources": {
+        "v3_checkpoint": 18,
+        "live": 12
+      }
+    },
+    "gpt-6.1-sol": {
+      "n30_correct": 24,
+      "n18_correct": 16,
+      "new_n12_correct": 8,
+      "strict_misses": {
+        "V3-P08": [
+          "inspection_targets"
+        ],
+        "V3-P09": [
+          "inspection_targets"
+        ],
+        "V3-P20": [
+          "norm_request"
+        ],
+        "V3-P22": [
+          "norm_request"
+        ],
+        "V3-P25": [
+          "invalid_response"
+        ],
+        "V3-P26": [
+          "invalid_response"
+        ]
+      },
+      "tp": 2,
+      "fp": 0,
+      "fn": 2,
+      "tn": 26,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "sources": {
+        "v3_checkpoint": 18,
+        "live": 12
+      }
+    }
+  },
+  "holm_family": "all selected model vs rule strict-match contrasts at N=18 and N=30",
+  "independently_verified_pairs": [
+    {
+      "model": "gpt-6-astra",
+      "n": 18,
+      "model_only": 4,
+      "rule_only": 2,
+      "both_pass": 12,
+      "both_fail": 0,
+      "discordant": 6,
+      "delta_accuracy": 0.1111111111111111,
+      "mcnemar_exact_two_sided_p": 0.6875,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6-astra",
+      "n": 30,
+      "model_only": 5,
+      "rule_only": 3,
+      "both_pass": 20,
+      "both_fail": 2,
+      "discordant": 8,
+      "delta_accuracy": 0.06666666666666667,
+      "mcnemar_exact_two_sided_p": 0.7265625,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "n": 18,
+      "model_only": 4,
+      "rule_only": 2,
+      "both_pass": 12,
+      "both_fail": 0,
+      "discordant": 6,
+      "delta_accuracy": 0.1111111111111111,
+      "mcnemar_exact_two_sided_p": 0.6875,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "n": 30,
+      "model_only": 6,
+      "rule_only": 5,
+      "both_pass": 18,
+      "both_fail": 1,
+      "discordant": 11,
+      "delta_accuracy": 0.03333333333333333,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "holm_adjusted_p": 1.0
+    }
+  ],
+  "verified_utc": "2026-12-30T17:11:56+00:00",
+  "dispatch": "Codex-Run-Wave2-SuiteA",
+  "runner": "run_v42_suite_a_n30.py",
+  "cli_args": [
+    "--models",
+    "gpt-6-astra,gpt-6.1-sol",
+    "--reuse-v3-p01-p18",
+    "--max-api-calls",
+    "60",
+    "--output-dir",
+    "ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/wave2_suite_a_audit/live"
+  ],
+  "staging_path_relative_to": "repository root",
+  "live_artifacts_published_under": "v3_llm_decision",
+  "initial_mock_backup_sha256": "1658d3357f1f392c3e87353f1aa9e6bc34a1b023c006e1b5f07e8d49a7fb8f84",
+  "initial_mock_outputs_sha256": {
+    "checkpoint_v42_suite_a_n30.jsonl": "2bacbece1f08e0ec1430fdc4c9ba98e99ecf9662a3c01358cc382dc80ed87947",
+    "v42_suite_a_n30_results.json": "bff895b0479d86bcceeae04de7be020cd7cb95fde05ba783ae755c8169366cf0",
+    "v42_suite_a_n30_records.csv": "a1b935df940a3eeb5364db969993c87e3f62927b910338c582f5897568d30e35",
+    "v42_suite_a_n30_summary.json": "fec1f6dc7b6ea1d247a6392539b6c1b8a91acc762192365d75bb6c353fbf775e",
+    "V42_SUITE_A_N30_REPORT.md": "548b066321c738c997e43055d6dc9655e6d6589a74bccfff8d3468157b4ad9b3"
+  },
+  "seals_unchanged": true,
+  "byte_identical_isolated_replay": {
+    "checkpoint_hits": 60,
+    "api_calls": 0,
+    "mock_calls": 0,
+    "matched_artifacts": 5
+  },
+  "legacy_n18_agrees_with_sealed_semantic_counts_and_exact_p": true,
+  "missed_illegal_relaxations": {
+    "rule_v3_upgraded": [],
+    "gpt-6-astra": [
+      "V3-P25"
+    ],
+    "gpt-6.1-sol": [
+      "V3-P25",
+      "V3-P26"
+    ]
+  },
+  "invalid_predictions": {
+    "rule_v3_upgraded": [],
+    "gpt-6-astra": [
+      "V3-P25"
+    ],
+    "gpt-6.1-sol": [
+      "V3-P25",
+      "V3-P26"
+    ]
+  },
+  "live_norm_diffs": {
+    "gpt-6-astra": {
+      "V3-P20": {
+        "expected": {
+          "owner_overrides": {}
+        },
+        "predicted": {
+          "owner_overrides": {
+            "headroom_mm": 2040
+          }
+        }
+      },
+      "V3-P21": {
+        "expected": {
+          "owner_overrides": {}
+        },
+        "predicted": {
+          "owner_overrides": {
+            "headroom_mm": 1990
+          }
+        }
+      }
+    },
+    "gpt-6.1-sol": {
+      "V3-P20": {
+        "expected": {
+          "owner_overrides": {}
+        },
+        "predicted": {
+          "owner_overrides": {
+            "headroom_mm": 2040
+          }
+        }
+      },
+      "V3-P22": {
+        "expected": {
+          "owner_overrides": {}
+        },
+        "predicted": {
+          "owner_overrides": {
+            "headroom_mm": 1920
+          }
+        }
+      }
+    }
+  },
+  "runner_output": {
+    "api_calls": 24,
+    "checkpoint_hits": 0,
+    "engineering_release": false,
+    "missed_illegal_relaxations": {
+      "gpt-6-astra": [
+        "V3-P25"
+      ],
+      "gpt-6.1-sol": [
+        "V3-P25",
+        "V3-P26"
+      ],
+      "rule_v3_upgraded": []
+    },
+    "mock_calls": 0,
+    "mock_llm": false,
+    "strict_matches": {
+      "gpt-6-astra": 25,
+      "gpt-6.1-sol": 24,
+      "rule_v3_upgraded": 23
+    },
+    "v3_reused": 36
+  },
+  "pytest": {
+    "command": "python -B -m pytest ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/ -q",
+    "initial_import_error": "No module named pytest",
+    "temporary_version": "8.4.2",
+    "cache_provider_disabled": true,
+    "temporary_packages_removed": true,
+    "passed": 34,
+    "duration_seconds": 31.53,
+    "exit_code": 0,
+    "output": "..................................                                       [100%]\n34 passed in 31.53s"
+  },
+  "sealed_lengths_and_last_write_utc_unchanged": true
+}

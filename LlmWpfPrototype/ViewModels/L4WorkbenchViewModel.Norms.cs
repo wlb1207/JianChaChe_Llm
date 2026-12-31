@@ -215,7 +215,9 @@ public sealed partial class L4WorkbenchViewModel
 
     public AsyncRelayCommand AdjudicateNormsCommand { get; }
     public NormEnvironment[] CorrosionEnvironments { get; } =
-        [new("inland", "内陆 · inland"), new("industrial", "工业 · industrial"), new("coastal", "沿海 · coastal")];
+        [new("inland", "内陆 · inland"), new("industrial", "工业 · industrial"), new("coastal", "沿海 · coastal"),
+         new("C2", "C2 · 内陆"), new("C3", "C3 · 内陆"), new("C4", "C4 · 工业"),
+         new("C5", "C5 · 沿海"), new("CX", "CX · 沿海")];
     public string WorkWindMS { get => _workWind; set => NormInput(ref _workWind, value); }
     public string ParkWindMS { get => _parkWind; set => NormInput(ref _parkWind, value); }
     public string CorrosionEnv { get => _corrosionEnv; set => NormInput(ref _corrosionEnv, value); }
@@ -258,7 +260,7 @@ public sealed partial class L4WorkbenchViewModel
         var terms = request.OwnerOverrides;
         SetProperty(ref _workWind, Value(request.WorkWindMS), nameof(WorkWindMS));
         SetProperty(ref _parkWind, Value(request.ParkWindMS), nameof(ParkWindMS));
-        SetProperty(ref _corrosionEnv, request.CorrosionEnv, nameof(CorrosionEnv));
+        SetProperty(ref _corrosionEnv, request.IsoClass ?? request.CorrosionEnv, nameof(CorrosionEnv));
         SetProperty(ref _headroom, Value(request.HeadroomMm), nameof(HeadroomMm));
         SetProperty(ref _guardHeight, terms.TryGetValue("guard_height_mm", out var guard) ? guard.ToString() : "", nameof(GuardHeightMm));
         SetProperty(ref _staticFactor, terms.TryGetValue("static_load_factor", out var factor) ? factor.ToString() : "", nameof(StaticTestFactor));
@@ -325,5 +327,7 @@ public sealed partial class L4WorkbenchViewModel
         Status = NormReview.HasConflicts ? "已阻断交付。请修正冲突条款，禁止突破国标底线。"
             : NormReview.HasWaivers ? "存在待豁免条款，须人工签字豁免。"
             : $"18 套标准仲裁完成，命中 {result.RagHits.Length} 条，主控限值 {result.GoverningLimits.Count} 项。";
+        if (result.Request.IsoClass is null && M4NormAdjudicationRequest.CorrosionProfile(CorrosionEnv) is { } profile)
+            Status += $" 当前引擎按 {profile} 环境仲裁，回执未记录 {CorrosionEnv} 等级。";
     }
 }

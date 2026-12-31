@@ -45,10 +45,12 @@ from .schema import (
 
 def __getattr__(name: str):
     """Keep numpy, scipy and graph imports out of the isolated COM worker."""
-    if name in {"export_manufacturing_pack", "verify_manufacturing_pack"}:
+    if name in {"export_manufacturing_pack", "verify_manufacturing_pack",
+                "export_legacy_manufacturing_pack", "audit_3d_2d_bom_consistency"}:
         from . import mfg_pack
         return getattr(mfg_pack, name)
-    if name in {"PreflightError", "build_sw_plan", "compile_level3_graph_to_sw_ir", "serialize_manifest"}:
+    if name in {"PreflightError", "build_sw_plan", "compile_level3_graph_to_sw_ir",
+                "compile_sw_manifest", "serialize_manifest"}:
         from . import compiler
         return getattr(compiler, name)
     raise AttributeError(name)
@@ -79,7 +81,10 @@ __all__ = [
     "canonical_json",
     "canonical_sha256",
     "compile_level3_graph_to_sw_ir",
+    "compile_sw_manifest",
+    "audit_3d_2d_bom_consistency",
     "export_manufacturing_pack",
+    "export_legacy_manufacturing_pack",
     "verify_manufacturing_pack",
     "is_raw_sw_dimension_name",
     "require_non_c_drive_path",

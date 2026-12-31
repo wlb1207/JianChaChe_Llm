@@ -1,0 +1,163 @@
+{
+  "engineering_release": false,
+  "figure": "fig06_3way_2d_drawing_benchmark",
+  "versions": {
+    "python": "3.12.0",
+    "matplotlib": "3.11.2",
+    "pymupdf": "1.27.2.3"
+  },
+  "data": {
+    "vehicles": [
+      {
+        "name": "M1",
+        "design": "M1_L3_FISHBELLY_35_4M",
+        "source": "docs/v4_flagships/fish_m2.json",
+        "max_mm": 109.860114,
+        "ncut": 522,
+        "nplate": 56,
+        "ndrawing": 4,
+        "flanges": {
+          "FAB-PL-04658E9B": 16,
+          "FAB-PL-7B0E173C": 16,
+          "FAB-PL-ADE7D8E1": 8,
+          "FAB-PL-FF157C91": 16
+        },
+        "matched_parts": 15,
+        "manifest_sha256": "7570e79ded96c67d37f234a650cfadcbae3f21fb7cb3791b9412a0cdd04ab2c3",
+        "pack_sha256": "b31b670ec15eaab452664fa787e350330ee30b7697358f02e9a91894c269e604",
+        "audit_sha256": "60210bbaab6d8699b903262f6c3b5bfed01bc7929cf54833a560553b581de1a5"
+      },
+      {
+        "name": "C02",
+        "design": "C02_DEEP_TWIN_OBS_38M",
+        "source": "docs/v4_flagships/custom_m2.json",
+        "max_mm": 132.851794,
+        "ncut": 416,
+        "nplate": 48,
+        "ndrawing": 4,
+        "flanges": {
+          "FAB-PL-48B9D76C": 8,
+          "FAB-PL-7B0E173C": 16,
+          "FAB-PL-7DF2F148": 16,
+          "FAB-PL-8680F441": 8
+        },
+        "matched_parts": 15,
+        "manifest_sha256": "d203315e1a924eef5b59a088c3f7abb4640c69da1d5d6ea072f32c82ce7812a5",
+        "pack_sha256": "57861a68e093bb3eb1c5a1302a168c8db5dac037e62fa2a73927ee18fdaf3229",
+        "audit_sha256": "82b450f1877606608b7216b57a41ba91668f7394abb28e70d92e7ef5bfedef19"
+      }
+    ],
+    "targets": 32,
+    "missing": [
+      0,
+      0,
+      7
+    ],
+    "timed": [
+      32,
+      32,
+      25
+    ],
+    "source_sha256": {
+      "ThesisExperiments/Ch6_Associative2DDrawing/benchmark_results/benchmark_3way_2d.json": "124a61fdddea95d892c829a1cf952c342da037eb9f7a13fd6d7713088ff7173d",
+      "docs/v4_flagships/v4_flagships_evidence.json": "dd05dc50b12afeefe0fc32cdc67f9edaf074bdddf37c633f4f5495c7224dcec2",
+      "docs/v4_flagships/fish_m2.json": "eec92699dfe2b39eb03773662c5410b03ab8e098de6645462572a5c4520dd9df",
+      "docs/v4_flagships/custom_m2.json": "c3e3b455a9452504910d3120be5fae064244a37982588f1348b40d904cc6a883"
+    },
+    "csv_rows": {
+      "a": 18,
+      "c": 13,
+      "b": 1310
+    }
+  },
+  "exports": {
+    "pdf_mm": [
+      179.99999,
+      116.0
+    ],
+    "svg_texts": 72,
+    "pdf_fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHei-Bold"
+    ],
+    "panel_text": {
+      "text_boxes": {
+        "a": 22,
+        "b": 22,
+        "c": 28
+      },
+      "min_horizontal_pt": 4.904,
+      "min_vertical_pt": 7.74,
+      "label_offset_pt": [
+        0,
+        5.5
+      ]
+    },
+    "glyph_margin_pt": [
+      10.0,
+      10.799,
+      10.482,
+      11.646
+    ],
+    "pixel_size": [
+      4251,
+      2740
+    ],
+    "png_dpi": 600,
+    "lossless_pixel_match": true,
+    "raster_rgba_sha256": "580afabd08d07e44be694820dd06d514fba073b462bdf86fb3ab3105a6b62e61",
+    "svg_pdf_text_sequence_equal": true,
+    "glyphs": 447,
+    "latin_tokens": [
+      "BOM",
+      "C",
+      "CNC",
+      "M",
+      "STEP",
+      "a",
+      "b",
+      "c",
+      "mm",
+      "s"
+    ],
+    "vendor_markers": []
+  },
+  "alignment": "PASS",
+  "validation": {
+    "PASS": 21,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "text_min_pt": 6.6,
+  "text_fail": 0,
+  "collision": {
+    "fail": 0,
+    "warn": 0,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "return_codes": {
+    "alignment": 0,
+    "validator": 0,
+    "pdf_text": 0,
+    "collision": 0
+  },
+  "files_sha256": {
+    "fig06_3way_2d_drawing_benchmark.alignment.json": "9adc5b215d3c1d0edc31a421a3cbe0e8b456a0ddd67cc35d58f25c1a926f8859",
+    "fig06_3way_2d_drawing_benchmark.alignment.svg": "43b55df792c5eb856255f9f6242d61e8d5e252f36a1c7706e8f20d1ef89fd105",
+    "fig06_3way_2d_drawing_benchmark.collision-audit.json": "8ae35b45883ec971505a6e871f3e269bbc8dd4865b746e0131d659c732f52b39",
+    "fig06_3way_2d_drawing_benchmark.collision-audit.pdf": "7aca8667edba6c95e4d2b1d4533ec76b2fab025cbbfaf0a9079f5cd15275528f",
+    "fig06_3way_2d_drawing_benchmark.pdf": "7e94206d30eabbe3551b7437d6c94a6e481f62fd299b40569eefac3655b04df1",
+    "fig06_3way_2d_drawing_benchmark.png": "345c1b92be5297d11faa85dc3612bf999f4597bbeb41827d171cbd67f39e0a22",
+    "fig06_3way_2d_drawing_benchmark.source-audit.json": "dbcb35b6d6ad05e8a04aacf267009298c21afde4c274c86d200a393ee0aaa026",
+    "fig06_3way_2d_drawing_benchmark.source-data.csv": "c098d7205e42dc9e4109dfe158bec8d8ad5fc6df08339a34c1ea56d183d179e5",
+    "fig06_3way_2d_drawing_benchmark.svg": "d169cf42481a64dc51adcf3b778ead852debee2f51c7be51e05244e0e49a6c9b",
+    "fig06_3way_2d_drawing_benchmark.text-audit.json": "5526938b0b776244fd8d1101222324410d209a8f439d37285adc36c79e23b5da"
+  },
+  "scripts_sha256": {
+    "plot_figures_cn.py": "8eb1a2691aec926f08d4fad157df51f3dddec4474210892d0af7429df2e45581",
+    "figure_sources.py": "6329c8f77ab795e9c7f9d6916f014ac70195d71f109955f8fa9dc1906bba1450",
+    "replay_manufacturing.py": "fcff7ba3e4938f314078076a8c478b2ff1bce1f9c9a95c7ccbf13dbd76920a09",
+    "figure_audit.py": "bf3d0e78e81d18284076f8490159766e6811abbee09a50b02fcdc8ae5ea8d63f"
+  }
+}

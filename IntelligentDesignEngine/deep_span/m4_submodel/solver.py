@@ -24,6 +24,7 @@ from .shell_geometry import geometry_for
 
 RUNS = Path(DEFAULT_ANSYS_RUNS_DIR)
 TMP = Path(DEFAULT_ANSYS_TMP_DIR)
+V4_PREFIX = "wave2_submodel_v4_"
 PYTHON = RUNS.parent / ".venv/Scripts/python.exe"
 EXE = fem.EXE
 STORAGE = REPO / "LlmWpfPrototype/Research/Storage/archive_results.py"
@@ -77,7 +78,16 @@ def preflight():
         status["wlb"] and not status["pending"] and Path(status["runs"]) == RUNS,
         "WLB or E-drive queue not ready",
     )
+    require_idle()
     return status
+
+
+def require_idle():
+    import psutil
+
+    busy = [p.pid for p in psutil.process_iter(["name"])
+            if re.fullmatch(r"(?:ansys|mapdl)\d*\.exe", p.info["name"] or "", re.I)]
+    require(not busy, f"another native solve is running: {busy}")
 
 
 def command(folder, job):
@@ -107,11 +117,9 @@ def command(folder, job):
 
 
 def launch(folder, job, deck):
-    import psutil
-
     require(
         folder.parent.parent == RUNS
-        and folder.parent.name.startswith("wave2_submodel_")
+        and folder.parent.name.startswith(V4_PREFIX)
         and folder.parent.resolve() == folder.parent
         and folder.name in (job, job + "_retry"),
         "invalid campaign folder",
@@ -123,12 +131,8 @@ def launch(folder, job, deck):
     # The established lock is shared with other bridge solver entry points.
     # Never terminate a process or open a second MAPDL job.
     with fem._lock():
-        busy = [
-            p.pid
-            for p in psutil.process_iter(["name"])
-            if re.fullmatch(r"(?:ansys|mapdl)\d*\.exe", p.info["name"] or "", re.I)
-        ]
-        require(not busy, f"another native solve is running: {busy}")
+        require_idle()
+        require(all(Path(env[k]) == TMP for k in SCRATCH_KEYS), "misdirected solver scratch")
         folder.mkdir(exist_ok=False)
         fem._create(folder / f"{job}.mac", macro)
         started = datetime.now(timezone.utc).isoformat()
@@ -263,7 +267,13 @@ def check_binary(path, joint, transfers, parsed):
     result_hash = fem.file_sha(path)
     binary = dict(summary, sets=sets, max_cut_du_mm=du, max_cut_drot_rad=dr, rst_bytes=path.stat().st_size,
                   rst_sha256=result_hash, engineering_release=False)
-    return binary, dict(sets=independent, clamp=clamp, differences=diff, rst_sha256=result_hash, engineering_release=False)
+    readback = dict(sets=independent, clamp=clamp, differences=diff, rst_sha256=result_hash, engineering_release=False)
+    if model.bolts:
+        rst_audit.compare_pretension_controls(rst_audit.pretension_controls(result), binary, clamp)
+        # The zero-displacement clamp step itself can induce reactions at the
+        # cuts. Subtract those when deriving the rigid-plane incremental load.
+        readback["preload_reactions"] = rst_audit._reactions(result, 0, model, None)
+    return binary, readback
 
 
 def archive(folder, job, launch_record, parsed, binary):

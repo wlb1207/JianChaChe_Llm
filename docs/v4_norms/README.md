@@ -4,6 +4,8 @@
 
 [18 套清单与摘要](v4_18_standards_catalog.json) · [整车合成样例](example_design.json) · [正版原文接入说明](../../IntelligentDesignEngine/deep_span/v4_norms/kb_v4/_pdfs/README.md)
 
+[离线检索和限值仲裁基准报告](v4_rag_benchmark_report.md) · [逐题排名与冲突记录](v4_rag_benchmark_results.json) · [螺栓群与 SHELL181 复核输入](../../IntelligentDesignEngine/deep_span/l4_delivery/V4_REVIEW.md)
+
 ## 使用方式
 
 在仓库根目录调用。输入支持冻结的蛇形命名 JSON 对象，以及同名 Python 关键字参数。`to_dict()` 返回可独立修改的副本，`to_json()` 返回一个对象的规范 JSON 字符串。
@@ -72,7 +74,35 @@ assert report["overall_pass"] and not report["engineering_release"]
 
 ## 仲裁与输入约定
 
-默认请求采用冻结示例的 35.4 m、3 轨、工作 13.8 m/s、驻车 30 m/s、内陆、净高 2180 mm。显式申报的尺寸不会自动裁剪。未提供净高时，默认值只在可行区间内取值。环境字段接受 `inland`、`industrial`、`coastal` 及对应中文，干膜筛查下限分别为 240、280、320 μm。
+默认请求采用冻结示例的 35.4 m、3 轨、工作 13.8 m/s、驻车 30 m/s、内陆、净高 2180 mm。显式申报的尺寸不会自动裁剪。未提供净高时，默认值只在可行区间内取值。
+
+### 腐蚀环境与项目干膜下限
+
+命令行、契约和设计审计接受下列环境名称或 ISO 12944 等级，忽略首尾空白和大小写。表中膜厚沿用本项目 `V4-DFT` 的筛查值，具体涂层体系仍须按耐久性要求复核。
+
+| 契约 `corrosion_env` | 其他环境名 | 可输入的等级 | 干膜下限 |
+| --- | --- | --- | ---: |
+| `inland` | 内陆、一般大气 | C2、C3 | 240 μm |
+| `industrial` | 工业、工业大气 | C4 | 280 μm |
+| `coastal` | 沿海、海洋 | C5、C5-M、C5-I、C5M、C5I、CX | 320 μm |
+
+```powershell
+python -B -m IntelligentDesignEngine.deep_span.m4_facade.cli adjudicate-norms --corrosion-env C4
+```
+
+```python
+from IntelligentDesignEngine.deep_span.v4_norms import normalize_corrosion_env
+
+profile = normalize_corrosion_env("c5-m")
+assert profile == {
+    "corrosion_env": "coastal", "iso_class": "C5-M", "dft_min_um": 320,
+    "coating_standard": "JT/T 722—2023", "coating_spec": "JT/T 722—2023 / coastal DFT 320 um",
+}
+```
+
+显式等级保存在 `request.iso_class` 并参与摘要和重放。只输入环境名时，辅助函数返回 `iso_class=None`，契约沿用旧请求字段和摘要。业主加严后的生效下限应读取 `governing_limits.coating_dft_um.governing_value`。辅助函数的 `dft_min_um` 仅提供环境基线。
+
+### 层级提案
 
 | 优先级 | 提案字段 | 等价层名 |
 | --- | --- | --- |
@@ -106,6 +136,13 @@ assert report["overall_pass"] and not report["engineering_release"]
 `coverage.ratio` 是适用参数中已有通过或失败结论的比例。`clause_coverage` 按标准代号与条款或目录主题去重，同组任一适用项待核验即未覆盖。`coverage.by_provenance_tier` 将本地摘录和目录主题分开统计。样例的 30 组中有 18 组摘录、12 组目录主题。覆盖率分母仅限本次适用项，覆盖完整也可能存在违标。
 
 ## 完整性与离线验收
+
+在仓库根目录用已装好依赖的 Python 环境运行下列命令。第一条重算基准并与两份文件比较。第二条运行 `IntelligentDesignEngine/tests/` 下的三组离线回归，覆盖腐蚀等级映射、检索与限值仲裁、命令行交付和 SHELL181 复核记录。
+
+```powershell
+python -B -m IntelligentDesignEngine.deep_span.v4_norms.benchmark --check
+python -B -m pytest IntelligentDesignEngine/tests/test_v4_norms.py IntelligentDesignEngine/tests/test_m4_facade.py IntelligentDesignEngine/tests/test_l4_delivery.py -q
+```
 
 `load_baseline()` 通过只读路径视图调用原 `KnowledgeBase.load(root=...)`，校验回执、11 个输入和六库摘要，并额外逐一校验 54 份摘录。此隔离副本直接无参加载会因行尾差异触发 `Wave 4B receipt mismatch`。只有整文件 LF 与 CRLF 转换后重新命中原 SHA-256 才允许在内存恢复封存字节。`registry.restored_line_endings` 列出涉及路径。混排行尾、改字或改空格均会导致校验失败。视图不修改磁盘、全局加载器或 Git 设置。
 

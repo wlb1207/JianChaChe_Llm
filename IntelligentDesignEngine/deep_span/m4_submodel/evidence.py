@@ -1,4 +1,4 @@
-"""Portable evidence bundle. Verification never requires MAPDL or the WLB drive."""
+"""Portable offline replay and an optional read-only native RST and WLB audit."""
 
 from __future__ import annotations
 
@@ -101,6 +101,13 @@ def _check_source(joint, source, parsed, data):
     part_ids = {p.part for p in (*tubes, *joint.plates)} | set(joint.bolt_parts)
     files = cad["files_sha256"]
     key = source["key"]
+    if cad["stage"] == "V4-PROD":
+        expected = solver.RUNS / "v4_flagships" / (joint.design_id + "_" + source["input_sha256"][:12])
+        require(source.get("run_id") == "v4prod" and source.get("guard_revision") == "V4.0"
+                and source["origin"] == f"docs/v4_flagships/{key}_m2.json"
+                and source["global_folder"] == str(expected)
+                and source["manifest_sha256"] == cad["manifest_sha256"]
+                and re.fullmatch("[0-9a-f]{64}", source["manifest_sha256"]), "wrong V4 global source")
     require(
         cad["stage"] in ("R2-R2", "R2-R3", "V4-PROD") and cad["engineering_release"] is False
         and cad["part_ids"] == sorted(part_ids) and cad["measured_planes"] == 2 * len(tubes)
@@ -249,7 +256,7 @@ def _check_artifacts(base, record):
     folder = Path(receipt["workdir"])
     _check_launch(receipt, folder, job)
     require(folder.name == job and folder.parent.parent == solver.RUNS
-            and folder.parent.name.startswith("wave2_submodel_r2r3_"), "launch mismatch")
+            and folder.parent.name.startswith(("wave2_submodel_r2r3_", solver.V4_PREFIX)), "launch mismatch")
     sub = base / job
     macro = _checked_bytes(sub / f"{job}.mac", receipt["input_sha256"])
     err = _checked_bytes(sub / f"{job}.err", receipt["err_sha256"])
@@ -356,15 +363,17 @@ def _check_release(obj):
 
 
 SEALED = DOCS / "l4_wave2/submodel"
-OUTPUT = DOCS / "l4_wave2/submodel_r2r3"
+HISTORICAL = DOCS / "l4_wave2/submodel_r2r3"
+OUTPUT = DOCS / "v4_flagships/submodel_v4"
 FORMAT = "R2-R3-SHELL181-IIW-2"
+V4_FORMAT = "V4-PROD-SHELL181-IIW-1"
 
 
 def output_location(path):
-    """Refuse the entire sealed subtree, including indirect paths and descendants."""
+    """Keep historical global and local campaigns read-only, including redirected paths."""
     target = Path(path).expanduser().absolute()
     real = target.resolve()
-    if (real == SEALED.resolve() or SEALED.resolve() in real.parents or real != target
+    if (real.is_relative_to(SEALED.parent.resolve()) or real != target
             or real.drive.upper() != "E:" or real == Path(real.anchor)):
         raise ValueError("use a fresh E-drive evidence directory outside the sealed submodel")
     return real
@@ -445,13 +454,13 @@ def aggregate(runs):
     return json.loads(canonical_json(results))
 
 
-def _reports(results):
+def _reports(results, *, v4=False):
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(("vehicle", "joint_kind", "path", "FAT_MPa", "t_mm", "cycles", "range_eq_MPa",
                      "D", "dfm_screen_passed", "reference_screening_only", "engineering_release"))
     lines = [
-        "# R2-R3 welded hot-spot screening", "", PROVENANCE_SCREENING_NOTICE, "",
+        "# " + ("V4-PROD" if v4 else "R2-R3") + " welded hot-spot screening", "", PROVENANCE_SCREENING_NOTICE, "",
         "reference_screening_only=True  engineering_release=False", "",
         results[0]["welded_fatigue"]["spectrum_assumption"], "",
         results[0]["welded_fatigue"]["basis"], "",
@@ -498,7 +507,7 @@ def _reports(results):
                         f"| {state['max_reported_slide_mm']:.7g} | {axial} | {change or '—'} |"
                     )
     lines.extend(["", "## Review limits", "",
-        "R1 plate and stay stock control the geometry. The two R2 flagships have no portal "
+        "R1 plate and stay stock control the geometry. The two " + ("V4" if v4 else "R2") + " flagships have no portal "
         "diaphragm or doubler. A tapered reinforcement is included only when present in the shop.",
         "The weld ramps and washer load footprints are shell idealisations. Bolt preload, "
         "the thickness exponent, FAT class and duty counts need project confirmation.",
@@ -533,10 +542,10 @@ def _write_bundle(base, runs):
             files[job + "/" + name] = sha(data)
         record.update(_check_artifacts(base, record))
     results = aggregate(runs)
-    for name, data in _reports(results).items():
+    for name, data in _reports(results, v4=True).items():
         (base / name).write_bytes(data)
         files[name] = sha(data)
-    doc = dict(schema=FORMAT, units="mm-N-MPa-tonne-s", runs=runs, results=results,
+    doc = dict(schema=V4_FORMAT, units="mm-N-MPa-tonne-s", runs=runs, results=results,
                reference_screening_only=True, engineering_release=False,
                provenance_notice=PROVENANCE_SCREENING_NOTICE, files_sha256=files)
     _check_release(doc)
@@ -552,7 +561,8 @@ def verify(base, *, verbose=True):
     doc = _bundle(base)
     if doc["schema"] == "Wave2.1-SHELL181-1":
         return verify_sealed_archive(base)
-    require(doc["schema"] == FORMAT and doc["units"] == "mm-N-MPa-tonne-s"
+    v4 = doc["schema"] == V4_FORMAT
+    require(doc["schema"] in (FORMAT, V4_FORMAT) and doc["units"] == "mm-N-MPa-tonne-s"
             and doc["provenance_notice"] == PROVENANCE_SCREENING_NOTICE, "unexpected evidence format")
     runs = doc["runs"]
     expected = {CSV, REPORT}
@@ -560,6 +570,24 @@ def verify(base, *, verbose=True):
     jobs = set()
     assumptions = {}
     for record in runs:
+        source = record["source"]
+        folder = Path(record["launch"]["workdir"])
+        require((source["cad_readback"]["stage"] == "V4-PROD") == v4
+                and folder.parent.name.startswith(solver.V4_PREFIX if v4 else "wave2_submodel_r2r3_"),
+                "mixed evidence generations")
+        if v4:
+            require(source["manifest_sha256"] == runs[0]["source"]["manifest_sha256"]
+                    and folder.parent == Path(runs[0]["launch"]["workdir"]).parent,
+                    "mixed V4 campaigns")
+            if record["joint"]["bolt_parts"]:
+                audit = record["independent"]
+                cuts = audit.get("preload_reactions", {})
+                loaded = audit["sets"][0]["reactions"]
+                require(cuts.keys() == loaded.keys() == {"CM_CUT_CHORD_L", "CM_CUT_CHORD_R"}
+                        and all(cut["count"] == loaded[name]["count"] > 0
+                                and all(len(cut[field]) == 3 and all(map(math.isfinite, cut[field]))
+                                        for field in ("force_n", "moment_nmm"))
+                                for name, cut in cuts.items()), "missing V4 preload reactions")
         job = record["job"]
         require(job not in jobs and re.fullmatch(r"[a-z0-9_]{1,32}", job), "duplicate or invalid job")
         jobs.add(job)
@@ -582,10 +610,52 @@ def verify(base, *, verbose=True):
             "overlapping solver jobs")
     results = aggregate(runs)
     require(doc["results"] == results, "spectrum replay mismatch")
-    for name, content in _reports(results).items():
+    for name, content in _reports(results, v4=v4).items():
         require(sha(content) == doc["files_sha256"][name], "summary replay mismatch")
     if verbose:
         print(f"PASS {len(jobs)} serial analyses, {len(results)} spectra, engineering_release=False")
+    return doc
+
+
+def verify_native(base):
+    """Read only. Re-open the six-DOF RSTs through the original paths and recheck WLB tickets."""
+    base = Path(base)
+    doc = verify(base, verbose=False)
+    require(doc["schema"] == V4_FORMAT, "native reread is limited to the V4 bundle")
+    solver.require_idle()
+    storage = solver.storage("--status")
+    require(storage["wlb"] and not storage["pending"], "WLB unavailable or pending")
+    total = 0
+    for record in doc["runs"]:
+        name = record["job"]
+        folder = Path(record["launch"]["workdir"])
+        require(folder.resolve(strict=True) == folder, "redirected native campaign")
+        deck = _checked_bytes(base / name / f"{name}.mac", record["launch"]["input_sha256"])
+        launch, _, _, raw = solver.read_job(folder, name, deck.decode("ascii"))
+        launch["command_sha256"] = canonical_sha256(launch["command"])
+        launch["command"][0] = solver.EXE.name
+        require(launch == record["launch"], "native execution log drift")
+        joint = joint_from_dict(record["joint"])
+        transfers = [transfer_from_dict(s["transfer"]) for s in record["source"]["states"]]
+        parsed = parse_results_summary(raw.decode("ascii"), joint)
+        binary, independent = solver.check_binary(folder / f"{name}.rst", joint, transfers, parsed)
+        require(binary == record["binary"] and canonical_sha256(independent) == canonical_sha256(record["independent"]),
+                "native binary readback has changed")
+        files = record["archive"]["files"]
+        require(json.loads((folder / "archive.json").read_bytes()) == record["archive"]["receipt"],
+                "archive acknowledgement drift")
+        for row in files:
+            file = row["file"]
+            suffix = Path(file).suffix
+            require(suffix in storage["formats"] and file == name + suffix, "unexpected archived filename")
+            ticket = solver.prior._archive_record(folder / file)
+            target = solver.prior.storage()._slot_path(ticket["slot"], suffix)
+            require(dict(ticket, original_path=str(folder / file), archive_path=str(target)) == row,
+                    "native ticket changed")
+        total += len(files)
+        print(f"PASS {name} | {binary['sets']} RST sets | {len(files)} verified WLB files", flush=True)
+    solver.require_idle()
+    print(f"PASS {len(doc['runs'])} native rereads, {total} WLB files, no solver launched")
     return doc
 
 
@@ -595,7 +665,7 @@ def publish(base, runs):
     if os.path.lexists(base):
         raise FileExistsError(f"choose a fresh campaign directory: {base}")
     base.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=base.parent, prefix=".r2r3_") as tmp:
+    with tempfile.TemporaryDirectory(dir=base.parent, prefix=".v4_submodel_") as tmp:
         stage = Path(tmp) / "ready"
         stage.mkdir()
         _write_bundle(stage, runs)

@@ -98,9 +98,28 @@ BOLT_DISTANCES = {
 INTERVALS = ("headroom", "clear_width", "ladder_width", "ladder_rung_pitch",
              "cage_start_height", "cage_diameter")
 
+# Project screening profiles, not a universal thickness prescription by ISO class.
+# Keep the public helper cheap enough to use per part. Binding checks the sealed DFT.
+_CORROSION_PROFILES = {
+    alias: (env, alias.upper() if alias in grades else None, dft)
+    for env, dft, names, grades in (
+        ("inland", 240, ("内陆", "一般大气"), ("c2", "c3")),
+        ("industrial", 280, ("工业", "工业大气"), ("c4",)),
+        ("coastal", 320, ("沿海", "海洋"), ("c5", "c5-m", "c5-i", "c5m", "c5i", "cx")),
+    )
+    for alias in (env, *names, *grades)
+}
+
+
+def corrosion_profile(value: str) -> tuple[str, str | None, int]:
+    key = value.strip().casefold() if isinstance(value, str) else ""
+    require(key in _CORROSION_PROFILES, "unknown corrosion_env")
+    return _CORROSION_PROFILES[key]
+
 
 def bind_limits(registry: NormativeRegistry, environment: str) -> dict[str, Bound]:
     """All numeric values come from the sealed index, including project screening floors."""
+    environment, _, dft = corrosion_profile(environment)
     bounds = {}
 
     def bind(key, rule_id, category, unit="mm", direction="min", *, field=None,
@@ -150,6 +169,7 @@ def bind_limits(registry: NormativeRegistry, environment: str) -> dict[str, Boun
     bind("wrench_clearance_min_mm", "V4-WRENCH", "bolts", field="wrench_clearance_mm", project=True)
     bind("bolt_grade_exclusive_min", "JT1430-EXT-FASTENERS", "bolts", "性能等级", "gt", field="bolt_grade")
     bind("coating_dft_um", "V4-DFT", "coating", "μm", source=f"coating_dft_{environment}_um", project=True)
+    require(bounds["coating_dft_um"].baseline == dft, "coating profile differs from V4-DFT")
     bind("fillet_min_mm", "GB50661-EXT-FILLET", "weld", source="fillet_thin_static_mm",
          field="fillet_weld_mm")
     bind("fatigue_fillet_grade_max", "GB50661-EXT-GRADE", "weld", "级", "max", field="weld_grade")

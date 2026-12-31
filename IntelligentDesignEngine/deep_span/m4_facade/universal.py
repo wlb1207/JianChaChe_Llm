@@ -204,7 +204,15 @@ def reconstruct(facade, design):
         grammar_actions(recipe)
     elif recipe not in recipes(req):
         raise ValueError("unknown candidate recipe")
+    summary = selected["cad_summary"]
+    if "guard_revision" in summary and summary["guard_revision"] != "V4.1":
+        raise ValueError("unknown survey guard revision")
     spec, data, verdict, _ = compile_scheme(facade, req, env, recipe)
+    # Unversioned R1 surveys may predate the guard fit. Only retry a geometry
+    # mismatch, never a failed load check. Both revisions must match every seal.
+    if ("guard_revision" not in summary and summary.get("geometry_revision") == "R1"
+            and geometry_sha(env, data) != design["geometry_sha256"]):
+        spec, data, verdict, _ = compile_scheme(facade, req, env, recipe, legacy_v4_0_guard=True)
     if design["steering_contract"]["temporary_obstacles"]:
         from .obstacles import zone_clearances
         surveyed = zone_clearances(data[0], data[1]["parts"])
@@ -224,8 +232,10 @@ def reconstruct(facade, design):
 
 def checked_manifest(facade, design, spec, data):
     from .compilation import manifest_for
-    manifest = manifest_for(facade, spec, data)
-    if manifest.manifest_sha256 != design["selected"]["cad_summary"]["manifest_sha256"]:
+    expected = design["selected"]["cad_summary"]["manifest_sha256"]
+    legacy = data[1].get("guard_revision") == "V4.0"
+    manifest = manifest_for(facade, spec, data, replay_v4_0_sha256=expected if legacy else None)
+    if manifest.manifest_sha256 != expected:
         raise ValueError("CAD manifest identity mismatch")
     return manifest
 

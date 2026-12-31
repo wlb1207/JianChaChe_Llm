@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from importlib import import_module
 import inspect
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ..l4_delivery.adapters import build_delivery_bundle_from_upstream
 from ..l4_delivery.bom_and_drawing import generate_bom_and_cost
@@ -86,6 +87,15 @@ def _manufacturing(target, source, bundle, ir, design, contract):
             source = source.get("manifest_path") or source.get("manufacturing_dir") or source.get("output_dir")
         if not source:
             raise ValueError("manufacturing directory or manifest path required")
+        root = Path(source).absolute()
+        if root.name == MANIFEST:
+            root = root.parent
+        elif not (root / MANIFEST).is_file():
+            root = root / "manufacturing"
+        if (root / "consistency_audit.json").is_file():
+            from ..m4_cad_sw.mfg_pack import export_legacy_manufacturing_pack
+            export_legacy_manufacturing_pack(ir, root, target)
+            return collect_pack(target / "manufacturing", target)
         return collect_pack(source, target)
     module_name = "IntelligentDesignEngine.deep_span.m4_cad_sw.mfg_pack"
     try:
@@ -99,6 +109,14 @@ def _manufacturing(target, source, bundle, ir, design, contract):
                    if callable(getattr(module, name, None))), None)
     if writer is None:
         return missing_pack("制造模块未提供离线导出入口，请指定制造包目录。"), {}
+    project = getattr(module, "export_legacy_manufacturing_pack", None)
+    if callable(project) and writer is getattr(module, "export_manufacturing_pack", None):
+        # L4-REPLAY-1 accepts only the two tables and annotated plates. Audit
+        # the full pack against the IR first and retain its seal in the subset.
+        with TemporaryDirectory(dir=target, prefix=".shop-") as stage:
+            writer(manifest=ir, output_dir=stage)
+            project(ir, stage, target)
+        return collect_pack(target / "manufacturing", target)
     options = dict(manifest=ir, sw_manifest=ir, cad_manifest=ir, ir=ir, bundle=bundle,
                    design=design, norm_contract=contract, contract=contract, output_dir=target, out_dir=target)
     signature = inspect.signature(writer)

@@ -244,7 +244,7 @@ def extract_proof_inputs(spec, data, contract, extra=None, *, reaction_gate=None
     supplied = dict(extra or {})
     allowed = {"point_load_kn", "distributed_load_kn", "dynamic_coefficient", "dynamic_cycles", "hold_minutes",
                "residual_deformation_mm", "no_residual_deformation", "weld", "welds", "hanger",
-               "bolt_group", "bolt_groups"}
+               "bolt_group", "bolt_groups", "submodel_prying_evidence"}
     if set(supplied) - allowed or any(k in supplied and k+"s" in supplied for k in ("weld", "bolt_group")):
         raise ValueError("unsupported or duplicate factory_inputs")
     limits = contract["governing_limits"]

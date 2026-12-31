@@ -9,6 +9,7 @@ permanent ``engineering_release=False``, and strict vendor neutrality.
 from __future__ import annotations
 
 import ast
+from copy import deepcopy
 import csv
 from dataclasses import FrozenInstanceError, replace
 import hashlib
@@ -46,6 +47,7 @@ from IntelligentDesignEngine.deep_span.l4_delivery import (
     build_full_delivery_package,
     canonical_json,
     compute_provenance_chain_sha256,
+    evaluate_factory_checks,
     extract_dfm_weld_angle_deg,
     extract_submodel_metrics,
     find_vendor_markers,
@@ -61,6 +63,7 @@ from IntelligentDesignEngine.deep_span.l4_delivery import (
     verify_replay_archive,
     verify_replay_manifest,
 )
+from IntelligentDesignEngine.deep_span.l4_delivery.factory_checks import validate_factory_checks
 
 
 def _sha_tag(seed: str) -> str:
@@ -2423,3 +2426,208 @@ def test_v4_incomplete_normative_record_is_invalid_even_with_new_digest(section,
     with pytest.raises(ValueError, match="norm_contract|governing limits"):
         run_factory_checks(_v4_inputs(), contract)
 
+
+# Synthetic SHELL181 receipts for bolt-group escalation and archive replay.
+BOLTS = "bolt_group_gb50017"
+EVIDENCE = "submodel_prying_evidence"
+ESCALATION = "multi_fidelity_escalation"
+PENDING = "ESCALATE_TO_SHELL181_SUBMODEL"
+RESOLVED = "RESOLVED_BY_SHELL181_SUBMODEL"
+FAILED = "STILL_FAIL_AFTER_SUBMODEL"
+
+
+def _prying_record(factor=1.1, name="SYNTHETIC-01"):
+    return dict(submodel_id=name, prying_factor=factor, result_sha256=_sha_tag(name),
+                ansys_zero_error=True, shell181_contact_verified=True, engineering_release=False,
+                stiffened_flange_note="Offline fixture", max_bolt_tension_kn=26.125)
+
+
+def _prying_group(station="S1", **fields):
+    group = _v4_inputs()["bolt_group"]
+    del group["prying_factor"]
+    return dict(group, station_id=station, prying_lever_mm=132) | fields
+
+
+def _prying_checks(group, **extra):
+    data = dict(_v4_inputs(), bolt_group=group)
+    return evaluate_factory_checks({"factory_inputs": dict(data, **extra)})
+
+
+def test_simplified_branch_boundary_and_missing_inputs():
+    base = _v4_inputs()
+    c = run_factory_checks(base)
+    assert c["overall_pass"] and c[BOLTS][ESCALATION]["status"] == "NOT_REQUIRED"
+    assert c[BOLTS]["simplified_passed"] and c[BOLTS]["prying_factor"] == 1.15
+    boundary = _prying_group(shear_kn=0, moment_knm=0, axial_kn=248, prying_lever_mm=33,
+                             submodel_prying_evidence=_prying_record(9))
+    result = _prying_checks(boundary)[BOLTS]
+    assert result["passed"] and result["simplified_governing_util"] == 1
+    assert result[ESCALATION]["status"] == "NOT_REQUIRED" and not result[ESCALATION]["evidence_used"]
+    assert result["prying_factor"] == 2
+    incomplete = _prying_checks(_prying_group(moment_knm=None, submodel_prying_evidence=_prying_record()))[BOLTS]
+    assert incomplete["status"] == "INSUFFICIENT_DATA" and not incomplete["passed"]
+    assert incomplete[ESCALATION]["status"] == "NOT_EVALUATED"
+    assert incomplete["simplified_governing_util"] is None
+
+
+def test_failed_simplification_stays_failed_without_matching_evidence():
+    for extra in ({}, {EVIDENCE: {"another-station": _prying_record()}}):
+        c = _prying_checks(_prying_group(), **extra)
+        row = c[BOLTS]
+        assert not c["overall_pass"] and not row["passed"] and not row["simplified_passed"]
+        assert row[ESCALATION]["status"] == PENDING and not row[ESCALATION]["evidence_used"]
+        assert row["prying_factor"] == row["simplified_prying_factor"] == 5
+        assert row["simplified_governing_util"] == pytest.approx(10 / (.9 * .35 * 155) + 23.75 * 5 / 124)
+        assert c[ESCALATION + "_summary"]["pending_count"] == 1
+
+
+@pytest.mark.parametrize("connection", ["friction", "bearing"])
+@pytest.mark.parametrize("factor,passed", [(1., True), (1.1, True), (6., False)])
+def test_interaction_recomputed_with_provenance(connection, factor, passed):
+    record = _prying_record(factor)
+    group = _prying_group(prying_factor=6., connection_type=connection, direct_dynamic=False,
+                          submodel_prying_evidence=record)
+    before = deepcopy(group)
+    c = _prying_checks(group)
+    row = c[BOLTS]
+    detail = row[ESCALATION]
+    assert group == before and c["engineering_release"] is detail["engineering_release"] is False
+    assert verify_payload_seal(c, "factory_checks_sha256") and not find_vendor_markers(canonical_json(c))
+    assert c["overall_pass"] is row["passed"] is passed and not row["simplified_passed"]
+    assert detail["status"] == (RESOLVED if passed else FAILED)
+    assert detail["evidence_used"] and detail["evidence_source"] == "bolt_group"
+    assert detail[EVIDENCE] == record
+    assert row["simplified_prying_factor"] == detail["simplified_prying_factor"] == 6.
+    assert row["simplified_governing_util"] == detail["simplified_governing_util"] > 1
+    assert row["prying_factor"] == row["submodel_prying_factor"] == detail["submodel_prying_factor"] == factor
+    assert row["submodel_id"] == detail["submodel_id"] == record["submodel_id"]
+    assert row["submodel_result_sha256"] == detail["submodel_result_sha256"] == record["result_sha256"]
+    assert row["max_bolt_tension_kn"] == 23.75
+    friction = 10 / (.9 * .35 * 155) + 23.75 * factor / 124
+    bearing = math.hypot(10 / (245 * .310), 23.75 * factor / (245 * .500))
+    assert row["friction_interaction_util"] == pytest.approx(friction)
+    assert row["bearing_interaction_util"] == pytest.approx(bearing)
+    assert row["governing_interaction_util"] == pytest.approx(friction if connection == "friction" else bearing)
+    assert row["prying_util"] == row["tension_util"] * factor
+
+
+@pytest.mark.parametrize("field,value", [
+    ("prying_factor", .99), ("prying_factor", True), ("prying_factor", float("inf")),
+    ("prying_factor", float("nan")), ("prying_factor", "1.1"),
+    ("submodel_id", "  "), ("submodel_id", 1), ("result_sha256", "a" * 63),
+    ("result_sha256", "z" * 64), ("result_sha256", "b" * 64 + "\n"), ("result_sha256", None),
+    ("ansys_zero_error", False), ("ansys_zero_error", 1), ("shell181_contact_verified", False),
+    ("shell181_contact_verified", "true"), ("engineering_release", True), ("engineering_release", 0),
+    ("max_bolt_tension_kn", -1), ("stiffened_flange_note", {}), ("station_id", "S2"),
+])
+def test_unverified_evidence_is_rejected(field, value):
+    invalid = {**_prying_record(), field: value}
+    with pytest.raises(ValueError):
+        _prying_checks(_prying_group(submodel_prying_evidence=invalid))
+    with pytest.raises(ValueError):
+        _prying_checks(_prying_group(), submodel_prying_evidence={"S1": invalid, "default": _prying_record()})
+
+
+@pytest.mark.parametrize("field", [
+    "prying_factor", "submodel_id", "result_sha256", "ansys_zero_error", "shell181_contact_verified",
+    "engineering_release",
+])
+def test_missing_attestation_cannot_fall_back_to_default(field):
+    record = _prying_record()
+    del record[field]
+    with pytest.raises(ValueError):
+        _prying_checks(_prying_group(submodel_prying_evidence=record),
+                       submodel_prying_evidence={"default": _prying_record()})
+
+
+@pytest.mark.parametrize("changes", [
+    {"edge_distance_mm": 32}, {"end_distance_mm": 43}, {"bolt_grade": "8.8S"}, {"hole_diameter_mm": 24},
+    {"pretension_kn": 120}, {"connection_type": "bearing"}, {"plate_thickness_mm": 1},
+])
+def test_factor_cannot_waive_independent_checks(changes):
+    c = _prying_checks(_prying_group(prying_factor=6, submodel_prying_evidence=_prying_record(1), **changes))
+    assert c[BOLTS][ESCALATION]["status"] == FAILED and not c[BOLTS]["passed"] and not c["overall_pass"]
+
+
+def test_station_resolution_precedence_and_governing_joint():
+    groups = [
+        _prying_group("A", submodel_prying_evidence=_prying_record(1, "LOCAL")),
+        _prying_group("B"), _prying_group("C"), _prying_group("D", prying_factor=1.1),
+    ]
+    mapping = {"A": _prying_record(6), "B": _prying_record(6, "STATION"), "default": _prying_record(1.3, "DEFAULT")}
+    c = evaluate_factory_checks({"factory_inputs": {"bolt_groups": groups, EVIDENCE: mapping}})
+    rows = c[BOLTS]["locations"]
+    assert [r[ESCALATION]["status"] for r in rows] == [RESOLVED, FAILED, RESOLVED, "NOT_REQUIRED"]
+    assert [r["submodel_id"] for r in rows[:3]] == ["LOCAL", "STATION", "DEFAULT"]
+    assert c[BOLTS]["station_id"] == "B" and c[BOLTS]["failed_count"] == 1
+    s = c[ESCALATION + "_summary"]
+    assert s["total_groups"] == 4 and s["escalated_count"] == 3 and s["resolved_count"] == 2
+    assert s["pending_count"] == 0 and s["still_failed_count"] == 1 and not s["engineering_release"]
+
+
+def test_flat_bolt_and_minimal_record_are_accepted():
+    record = _prying_record()
+    del record["stiffened_flange_note"], record["max_bolt_tension_kn"]
+    c = evaluate_factory_checks(_prying_group(submodel_prying_evidence=record))
+    assert c[BOLTS][ESCALATION]["evidence_source"] == "bolt_group"
+    assert c[BOLTS][ESCALATION]["status"] == RESOLVED and not c["overall_pass"]
+
+
+def test_extra_evidence_fields_and_unused_station_names_must_be_neutral():
+    from IntelligentDesignEngine.deep_span.l4_delivery.schema import _CORPORATE_MARKER_PATTERNS
+    marker = _CORPORATE_MARKER_PATTERNS[0].pattern
+    with pytest.raises(ValueError, match="non-neutral"):
+        _prying_checks(_prying_group(submodel_prying_evidence=dict(_prying_record(), extra_note=marker)))
+    with pytest.raises(ValueError, match="non-neutral"):
+        _prying_checks(_prying_group(), submodel_prying_evidence={marker: _prying_record()})
+
+
+@pytest.mark.parametrize("path,value", [
+    ((BOLTS, ESCALATION, EVIDENCE, "ansys_zero_error"), False),
+    ((BOLTS, ESCALATION, EVIDENCE, "shell181_contact_verified"), False),
+    ((BOLTS, ESCALATION, EVIDENCE, "prying_factor"), 2.0),
+    ((BOLTS, "submodel_result_sha256"), "f" * 64),
+    ((BOLTS, "simplified_governing_util"), .99),
+    ((BOLTS, "prying_util"), .05),
+    ((ESCALATION + "_summary", "resolved_count"), 100),
+])
+def test_tampered_submodel_cannot_be_used_in_a_resealed_book(path, value):
+    c = adjudicate_normative_contract()
+    checks = run_factory_checks(
+        dict(_v4_inputs(), bolt_group=_prying_group(submodel_prying_evidence=_prying_record())), c,
+    )
+    target = checks
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    with pytest.raises(ValueError):
+        validate_factory_checks(checks, c)
+    checks["factory_checks_sha256"] = seal_payload(checks, exclude_keys=("factory_checks_sha256",))
+    with pytest.raises(ValueError):
+        validate_factory_checks(checks, c)
+
+
+def test_multi_fidelity_book_and_archive_round_trip(tmp_path):
+    bundle = replace(_make_sample_bundle(), rated_capacity_kn=15)
+    inputs = _v4_inputs()
+    del inputs["bolt_group"]
+    inputs.update(bolt_groups=[_prying_group("A"), _prying_group("B"), _prying_group("C")],
+                  submodel_prying_evidence={"A": _prying_record(), "B": _prying_record(7, "SYNTHETIC-02")})
+    package = build_full_delivery_package(
+        bundle, tmp_path, factory_inputs=inputs, norm_request={"corrosion_env": "CX"},
+    )
+    assert package.replay_verification.verified and not package.engineering_release
+    checks = package.replay_manifest.to_dict()["factory_checks"]
+    assert not checks["overall_pass"] and verify_payload_seal(checks, "factory_checks_sha256")
+    markdown = Path(package.calc_book.markdown_path).read_text("utf-8-sig")
+    with zipfile.ZipFile(package.calc_book.docx_path) as doc:
+        assert doc.testzip() is None
+        xml = "".join(ET.fromstring(doc.read("word/document.xml")).itertext())
+    for text in (markdown, xml):
+        assert not find_vendor_markers(text)
+        for token in (
+            "SHELL181", "ISO 12944 CX", "320 μm", "简化利用比", "最终利用比", "SYNTHETIC-01",
+            _prying_record()["result_sha256"], "SYNTHETIC-02", RESOLVED, FAILED, PENDING,
+            "engineering_release: false",
+        ):
+            assert token in text

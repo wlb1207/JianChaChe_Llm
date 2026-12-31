@@ -1,12 +1,11 @@
 """Immutable, content-addressed copies of self-contained, native v26 part documents."""
 from __future__ import annotations
 
-from dataclasses import asdict
 from pathlib import Path
 import shutil
 import uuid
 
-from .bundle import digest, read, write
+from .bundle import digest, matches_repo_text, read, write
 from .hierarchy import require
 from .schema import (DEFAULT_EXPORTS_DIR, DEFAULT_MODELS_DIR, SW_VERSION_TARGET,
                      cad_path, canonical_sha256)
@@ -14,7 +13,7 @@ from .schema import (DEFAULT_EXPORTS_DIR, DEFAULT_MODELS_DIR, SW_VERSION_TARGET,
 
 def cache_key(part, context):
     """Omit assembly paths and quantities. Retain all local geometry and custom properties."""
-    shape = asdict(part)
+    shape = part.sealed_dict()
     for field in ("instance_ids", "instance_count", "part_path"):
         shape.pop(field)
     return canonical_sha256(dict(part=shape, context=context, engineering_release=False))
@@ -90,8 +89,8 @@ def validate_copy(part,rec,db_sha):
     require(cache["engineering_release"] is False and cache["native_sha256"]==rec["sha256"]
             ==item["sha256"] and not binary.samefile(target) and
             context["version"]==SW_VERSION_TARGET and context["database"]==db_sha and
-            context["features"]==digest(Path(__file__).with_name("features.py")) and
-            context["driver"]==digest(Path(__file__).with_name("com_driver.py")) and
+            matches_repo_text(Path(__file__).with_name("features.py"), context["features"]) and
+            matches_repo_text(Path(__file__).with_name("com_driver.py"), context["driver"]) and
             item["source_save"]==data["save"],"native part copy provenance "+part.part_key)
     if cache["hit"]:
         require(data["copy_verified"] and data["cache_open_mask"]==0 and

@@ -1,0 +1,68 @@
+﻿面板,对象,组别或工况,指标,数值,单位,分子,分母,95%区间下限,95%区间上限,来源,字段或计算依据,说明
+a,M1 P01083,简化撬力法,利用率,1.0935828341637608,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01083].simplified_governing_util,受压，已采纳子模型
+a,M1 P01083,站点复核后,利用率,0.6827384776519574,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01083].governing_util,受压，已采纳子模型
+a,M1 P01101,简化撬力法,利用率,1.0724224838677976,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01101].simplified_governing_util,受拉，已采纳子模型
+a,M1 P01101,站点复核后,利用率,0.572225668350377,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01101].governing_util,受拉，已采纳子模型
+a,M1 P01065,简化撬力法,利用率,1.0706973899522678,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01065].simplified_governing_util,受拉，已采纳子模型
+a,M1 P01065,站点复核后,利用率,0.571204232558608,无量纲,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after.bolt_group_gb50017.locations[P01065].governing_util,受拉，已采纳子模型
+a,C02 P00710,简化撬力法,利用率,0.8932253808381594,无量纲,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,vehicles.custom.after.bolt_group_gb50017.locations[P00710].simplified_governing_util,对照，未替换简化值
+a,C02 P00710,站点复核后,利用率,0.8932253808381594,无量纲,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,vehicles.custom.after.bolt_group_gb50017.locations[P00710].governing_util,对照，未替换简化值
+b,P01083,工作,螺栓轴力增量,-0.000890625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.derivation.step_2_minus_step_1_kn[0],P01089
+b,P01083,工作,螺栓轴力增量,-0.001609375,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.derivation.step_2_minus_step_1_kn[1],P01092
+b,P01083,工作,螺栓轴力增量,-0.008328125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.derivation.step_2_minus_step_1_kn[2],P01095
+b,P01083,工作,螺栓轴力增量,-0.007890625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.derivation.step_2_minus_step_1_kn[3],P01098
+b,P01083,工作,最大正增量,0.0,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.derivation.measured_bolt_axial_delta_kn,
+b,P01083,工作,加载峰值张开,0.0036894739605486393,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,prior_p01083.gap_readback.loaded_max_gap_mm,加载步接触检测点空间最大值
+b,P01101,工作,螺栓轴力增量,0.04990625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].derivation.step_2_minus_step_1_kn[0]",P01107
+b,P01101,工作,螺栓轴力增量,0.043296875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].derivation.step_2_minus_step_1_kn[1]",P01110
+b,P01101,工作,螺栓轴力增量,7.598046875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].derivation.step_2_minus_step_1_kn[2]",P01113
+b,P01101,工作,螺栓轴力增量,7.479421875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].derivation.step_2_minus_step_1_kn[3]",P01116
+b,P01101,工作,最大正增量,7.598046875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].derivation.measured_bolt_axial_delta_kn",
+b,P01101,工作,加载峰值张开,0.29816490411758423,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,working].gap_readback.loaded_max_gap_mm",加载步接触检测点空间最大值
+b,P01101,105%,螺栓轴力增量,0.05403125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].derivation.step_2_minus_step_1_kn[0]",P01107
+b,P01101,105%,螺栓轴力增量,0.0473125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].derivation.step_2_minus_step_1_kn[1]",P01110
+b,P01101,105%,螺栓轴力增量,7.918984375,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].derivation.step_2_minus_step_1_kn[2]",P01113
+b,P01101,105%,螺栓轴力增量,7.796953125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].derivation.step_2_minus_step_1_kn[3]",P01116
+b,P01101,105%,最大正增量,7.918984375,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].derivation.measured_bolt_axial_delta_kn",
+b,P01101,105%,加载峰值张开,0.304982990026474,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01101,proof105].gap_readback.loaded_max_gap_mm",加载步接触检测点空间最大值
+b,P01065,工作,螺栓轴力增量,0.043625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].derivation.step_2_minus_step_1_kn[0]",P01071
+b,P01065,工作,螺栓轴力增量,0.0491875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].derivation.step_2_minus_step_1_kn[1]",P01074
+b,P01065,工作,螺栓轴力增量,7.4793125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].derivation.step_2_minus_step_1_kn[2]",P01077
+b,P01065,工作,螺栓轴力增量,7.58040625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].derivation.step_2_minus_step_1_kn[3]",P01080
+b,P01065,工作,最大正增量,7.58040625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].derivation.measured_bolt_axial_delta_kn",
+b,P01065,工作,加载峰值张开,0.29797545075416565,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,working].gap_readback.loaded_max_gap_mm",加载步接触检测点空间最大值
+b,P01065,105%,螺栓轴力增量,0.047640625,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].derivation.step_2_minus_step_1_kn[0]",P01071
+b,P01065,105%,螺栓轴力增量,0.053296875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].derivation.step_2_minus_step_1_kn[1]",P01074
+b,P01065,105%,螺栓轴力增量,7.79596875,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].derivation.step_2_minus_step_1_kn[2]",P01077
+b,P01065,105%,螺栓轴力增量,7.900203125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].derivation.step_2_minus_step_1_kn[3]",P01080
+b,P01065,105%,最大正增量,7.900203125,kN,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].derivation.measured_bolt_axial_delta_kn",
+b,P01065,105%,加载峰值张开,0.30477526783943176,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,"local_runs[P01065,proof105].gap_readback.loaded_max_gap_mm",加载步接触检测点空间最大值
+c,w2_splice_f_working_peak,拼接法兰,接触穿透,0.0004862692439928651,mm,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_penetration_mm,
+c,w2_splice_c_working_peak,拼接法兰,接触穿透,0.001645635929889977,mm,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_penetration_mm,
+c,rb_p01101_working,拼接法兰,接触穿透,0.001658561872318387,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_penetration_mm,
+c,rb_p01101_proof105,拼接法兰,接触穿透,0.001658526947721839,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_penetration_mm,
+c,rb_p01065_working,拼接法兰,接触穿透,0.001658923807553947,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_penetration_mm,
+c,rb_p01065_proof105,拼接法兰,接触穿透,0.0016589192673563957,mm,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_penetration_mm,
+c,w2_splice_f_working_peak,拼接法兰,力残差,2.854175582219599e-07,%,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_force_residual_pct,
+c,w2_splice_c_working_peak,拼接法兰,力残差,2.634809493475161e-06,%,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_force_residual_pct,
+c,rb_p01101_working,拼接法兰,力残差,7.539758887424203e-07,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_force_residual_pct,
+c,rb_p01101_proof105,拼接法兰,力残差,7.672002284913778e-07,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_force_residual_pct,
+c,rb_p01065_working,拼接法兰,力残差,3.8204315398484833e-07,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_force_residual_pct,
+c,rb_p01065_proof105,拼接法兰,力残差,3.6534443003066523e-07,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_force_residual_pct,
+c,w2_splice_f_working_peak,拼接法兰,力矩残差,0.03308561705958885,%,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_moment_residual_pct,
+c,w2_splice_c_working_peak,拼接法兰,力矩残差,0.017061868214642575,%,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.max_moment_residual_pct,
+c,rb_p01101_working,拼接法兰,力矩残差,0.0010352401322637247,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_moment_residual_pct,
+c,rb_p01101_proof105,拼接法兰,力矩残差,0.0010649980417964807,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_moment_residual_pct,
+c,rb_p01065_working,拼接法兰,力矩残差,0.0009964494680460745,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_moment_residual_pct,
+c,rb_p01065_proof105,拼接法兰,力矩残差,0.0010205548418563992,%,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.max_moment_residual_pct,
+c,w2_splice_f_working_peak,拼接法兰,壳单元数,20954,个,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.shells,
+c,w2_splice_c_working_peak,拼接法兰,壳单元数,21586,个,,,,,docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json,runs.shells,
+c,rb_p01101_working,拼接法兰,壳单元数,20530,个,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.shells,
+c,rb_p01101_proof105,拼接法兰,壳单元数,20530,个,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.shells,
+c,rb_p01065_working,拼接法兰,壳单元数,20530,个,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.shells,
+c,rb_p01065_proof105,拼接法兰,壳单元数,20530,个,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.summary.shells,
+c,P01101,working,轴力读回绝对差,0.0,N,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.rst_minus_apdl_max_abs.axial_n,
+c,P01101,proof105,轴力读回绝对差,0.0,N,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.rst_minus_apdl_max_abs.axial_n,
+c,P01065,working,轴力读回绝对差,0.0,N,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.rst_minus_apdl_max_abs.axial_n,
+c,P01065,proof105,轴力读回绝对差,0.0,N,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,local_runs.rst_minus_apdl_max_abs.axial_n,
+c,M1,复核后,剩余待核,7,站,,,,,docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json,track_a.after_summary.escalation.pending_count,P00759、P00795、P00777、P00813、P00975、P01011、P01047

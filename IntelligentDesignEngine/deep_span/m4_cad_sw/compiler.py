@@ -22,7 +22,8 @@ from ..mfg.mfg_assembly import prism_caps
 from ..mfg.bridge_reference import check_reference_section, nominal_references
 from ..mfg.norm_gates import audit_geometry, DRAWING_PLATES
 from ..mfg.safety_modules import safety_preflight, summary as safety_summary
-from .manufacturing import attributes
+from .fabrication import cap_limits, cut_geometry, folded_section
+from .manufacturing import BOUGHT, attributes, corrosion_from
 from .mates import safety_links
 from ..elevation_v1.mechanistic_diagnosis import solid_properties
 from ..m1_physics.graph_dsl import Level3Graph, StructuralGraph, fabricate, grammar, stock_record
@@ -246,9 +247,9 @@ def _section_dims(profile, loops, height, thickness, depth, slopes, slopes_y):
             sketch, boss, boss_dim = "ContourSketch", "ExtrudePlate", "PlateThickness"
             mm.append(("ContourEdgeLength", edge(0,0)))
     if any(slopes) or any(slopes_y):
-        # Oversize the centered blank to include *both* independent finite caps.
-        extent = max((max(abs(x*sx + y*sy) for x, y in loops[0]) if loops else
-                      height*.5*math.hypot(sx, sy)) for sx, sy in zip(slopes, slopes_y))
+        # This is a symmetric construction boss, not the length ordered by the shop.
+        extent = max(abs(v) for sx, sy in zip(slopes, slopes_y)
+                     for v in cap_limits(loops, height, sx, sy))
         depth += 2*(extent+1.)
         boss_dim = "BlankLength"
     return tuple([(f"{key}@{sketch}", round(value, 8), "mm") for key, value in mm]
@@ -256,7 +257,7 @@ def _section_dims(profile, loops, height, thickness, depth, slopes, slopes_y):
 
 
 def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any],
-                           corrosion_env="inland") -> dict[str, Any]:
+                           corrosion_env=None, *, legacy_v4_0=False) -> dict[str, Any]:
     part_id = str(part.get("id", "")).strip()
     if not part_id:
         raise PreflightError("Part missing non-empty 'id'")
@@ -400,11 +401,22 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any],
     if not math.isfinite(unit_mass_kg) or unit_mass_kg <= 0.0:
         raise PreflightError(f"Non-positive mass computed for part {part_id}")
 
-    props = attributes(part,section_profile,(angle_a,angle_b),corrosion_env=corrosion_env)
+    geometry = cut_geometry(section_profile, length_mm, round(depth, 9), loops, round(sec_h, 6),
+                            slopes, slopes_y, kind=kind,
+                            fabricated=kind not in BOUGHT and not group.startswith(("10_", "11_")))
+    if typ == "prism" and (any(slopes) or any(slopes_y)):
+        # Independent check in world coordinates, including asymmetric and
+        # compound cap pairs. The chord of the AABB is not the axial projection.
+        projected = np.vstack(prism_caps(part)) @ n
+        if abs(float(np.ptp(projected)) - geometry["finished_overall_length_mm"]) > 1.e-5:
+            raise PreflightError("miter envelope differs from physical end faces on "+part_id)
+    props = attributes(part, section_profile, (angle_a, angle_b), corrosion_env=corrosion_env,
+                       geometry=geometry)
     if kind=="P17 folded tread":
         # The extrusion is the tread width, not the sheet thickness. The
         # bend radius and allowance need the shop's tooling confirmation.
-        props["section_spec"]=(f"PL 5 folded {depth:g} wide, legs {sec_w:.4f}x{sec_h:.4f}, "
+        _, gauge = folded_section(loops[0])
+        props["section_spec"]=(f"PL {gauge:g} folded {depth:g} wide, legs {sec_w:.4f}x{sec_h:.4f}, "
                                "bend allowance to confirm / "+props["standard_code"])
     elif (section_profile=="CONTOUR_PLATE" and section_callout.endswith(" contour")
           and "x" not in section_callout and not props["ref_only"]):
@@ -413,6 +425,13 @@ def _extract_part_geometry(part: dict[str, Any], registry: dict[str, Any],
     if kind in DRAWING_PLATES:
         load_axis = 0 if kind=="drive_motor_mount" else 1
         props["plate_end_axis"] = 0 if abs(u[load_axis])>.999999 else 1
+    if legacy_v4_0:
+        # The archived template key included the original shop length and
+        # predated the explicit blank, cap and environment fields.
+        for key in ("axis_length_mm", "finished_overall_length_mm", "miter_orientation",
+                    "saw_blank_length_mm", "corrosion_env"):
+            del props[key]
+        props["stock_length_mm"] = round(declared_len, 6)
     dedup_key_payload = {
         "manufacturing": props, "joint_callout": joint_callout,
         "kind": kind,
@@ -639,6 +658,10 @@ def compile_level3_graph_to_sw_ir(
     include_reference_parts: bool = False,
     run_id: str = "",
     source_details: dict[str, Any] | None = None,
+    corrosion_env: str | None = None,
+    contract: dict[str, Any] | None = None,
+    norm_contract: dict[str, Any] | None = None,
+    replay_v4_0_sha256: str | None = None,
 ) -> SwAssemblyManifest:
     """Compile a validated ``Level3Graph`` into a deterministic SOLIDWORKS 2018 manifest."""
     ws_root = require_non_c_drive_path(workspace_root, label="workspace_root")
@@ -661,6 +684,8 @@ def compile_level3_graph_to_sw_ir(
     stock = stock_record(spec)
     structural_graph_sha256 = seal(stock)
 
+    if replay_v4_0_sha256 is not None and (parts is None or layout is None or run_id):
+        raise PreflightError("V4.0 replay requires the archived shop and original assembly paths")
     if parts is None:
         fab_layout, fab_shop = fabricate(spec)
         layout = fab_layout if layout is None else layout
@@ -687,6 +712,10 @@ def compile_level3_graph_to_sw_ir(
         raise PreflightError("Fabrication layout required for clearance and norm gates")
     details = dict(source_details or {})
     try:
+        corrosion = corrosion_from(
+            {"corrosion_env": corrosion_env} if corrosion_env is not None else None,
+            contract, norm_contract, layout.get("norm_contract"), layout.get("contract"),
+            layout, details, details.get("norm_contract"), details.get("contract"))
         if len(structural_parts)==len(raw_parts):
             raw_parts.extend(nominal_references(layout,structural_parts))
             details["reference_source"]="reconstructed from layout for vehicle-only input"
@@ -697,13 +726,17 @@ def compile_level3_graph_to_sw_ir(
         details.update(normative_waivers=checks["normative_waivers"], norm_gates=checks,
                        safety_preflight=safety_preflight(ordered,layout),
                        bridge_reference=check_reference_section(ordered,layout),
-                       corrosion_env=(layout.get("norm_contract") or {}).get(
-                           "request",{}).get("corrosion_env","inland"), engineering_release=False)
+                       corrosion_env=corrosion, engineering_release=False)
     except (ValueError,KeyError,AssertionError) as exc:
         raise PreflightError(str(exc)) from exc
     return _compile_inventory(
         spec.name, structural_parts, spec.registry(), _extract_topology_tags(spec, l3_cfg),
-        structural_graph_sha256, physics_sha256, ws_root, connectivity_tol_mm, run_id, details)
+        structural_graph_sha256, physics_sha256, ws_root, connectivity_tol_mm, run_id, details,
+        replay_v4_0_sha256=replay_v4_0_sha256)
+
+
+# Short public name for callers which only need the sealed manufacturing IR.
+compile_sw_manifest = compile_level3_graph_to_sw_ir
 
 
 def _compile_inventory(
@@ -717,14 +750,16 @@ def _compile_inventory(
     connectivity_tol_mm: float,
     run_id: str,
     source_details: dict[str, Any] | None,
-    *, reference_parent: SwAssemblyManifest | None = None,
+    *, reference_parent: SwAssemblyManifest | None = None, replay_v4_0_sha256: str | None = None,
 ) -> SwAssemblyManifest:
     """Shared fabrication compiler for validated vehicle graphs and physical calibration fixtures."""
     # Deterministic cut-list hash over structural parts.
     cut_list_sha256 = canonical_sha256(_canonical_cut_list(structural_parts))
 
-    corrosion = (source_details or {}).get("corrosion_env","inland")
-    records = [_extract_part_geometry(p, registry, corrosion)
+    source = source_details or {}
+    corrosion = corrosion_from(source, source.get("norm_contract"), source.get("contract"))
+    legacy = replay_v4_0_sha256 is not None
+    records = [_extract_part_geometry(p, registry, corrosion, legacy_v4_0=legacy)
                for p in sorted(structural_parts, key=lambda x: str(x.get("id", "")))]
 
     # Reject duplicate part IDs.
@@ -747,6 +782,12 @@ def _compile_inventory(
     if not re.fullmatch(r"[A-Za-z0-9_-]*", run_id) or not re.fullmatch(r"[A-Za-z0-9_-]+", design_id):
         raise PreflightError("Unsafe design name or run ID")
     design_slug = f"{design_id}_{cut_list_sha256[:12]}"
+    # The historical cut-list hash is a physical inventory receipt. Keep it
+    # stable, but never let a different finish overwrite the same CAD path.
+    finishes = [(r["part_id"], r["manufacturing"]["corrosion_env"]) for r in records
+                if not legacy and r["manufacturing"]["corrosion_env"] != "inland"]
+    if finishes:
+        design_slug += "_" + canonical_sha256(finishes)[:10]
     models_dir = require_non_c_drive_path(ws_root / "models" / "r2_flagships" / run_id / design_slug)
     exports_dir = require_non_c_drive_path(ws_root / "exports" / "r2_flagships" / run_id / design_slug)
     if reference_parent is not None:
@@ -760,6 +801,14 @@ def _compile_inventory(
     for rec in records:
         grouped.setdefault(rec["part_key"], []).append(rec)
 
+    def make_part(**fields):
+        if not legacy:
+            return SwPartSpec(**fields)
+        # Decode through the normal legacy reader. It retains the old wire
+        # fields while deriving current cutting data for in-memory consumers.
+        fields.setdefault("plate_end_axis", None)
+        return SwPartSpec.from_dict(fields)
+
     part_specs: list[SwPartSpec] = []
     occ_counters: dict[str, int] = {}
     for part_key in sorted(grouped):
@@ -768,7 +817,7 @@ def _compile_inventory(
         file_name = f"{part_key}.SLDPRT"
         part_path = str(models_dir / "parts" / file_name)
         part_specs.append(
-            SwPartSpec(
+            make_part(
                 part_key=part_key,
                 part_no="V4-"+proto["group"][:2]+"-"+proto["dedup_hash"][:12].upper(),
                 **proto["manufacturing"],
@@ -874,7 +923,7 @@ def _compile_inventory(
         "step_export_file": step_export_file,
         "topology_tags": topology_tags,
         "datum_anchor_id": anchor_id,
-        "parts": [p.to_dict() for p in part_specs],
+        "parts": [p.sealed_dict() for p in part_specs],
         "instances": [inst.to_dict() for inst in instances],
         "mates": [m.to_dict() for m in mates],
         "expected_mass_kg": expected_mass_kg,
@@ -882,6 +931,8 @@ def _compile_inventory(
         "preflight_summary": preflight_summary,
     }
     manifest_sha256 = canonical_sha256(manifest_body)
+    if legacy and manifest_sha256 != replay_v4_0_sha256:
+        raise PreflightError("V4.0 CAD manifest identity mismatch")
 
     return SwAssemblyManifest(
         design_id=design_id,

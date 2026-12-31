@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import replace
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,8 +16,10 @@ from IntelligentDesignEngine.deep_span.l4_delivery.schema import find_vendor_mar
 from IntelligentDesignEngine.deep_span.v4_norms import (
     ENGINEERING_RELEASE, SCHEMA, NormativeDesignContract, OfflineRAG,
     adjudicate_normative_contract as decide, audit_design_against_contract as audit,
-    load_baseline, load_registry, search_rules, verify_contract, verify_contract_sha256,
+    benchmark, load_baseline, load_registry, normalize_corrosion_env, search_rules,
+    verify_contract, verify_contract_sha256,
 )
+from IntelligentDesignEngine.deep_span.v4_norms.limits import bind_limits
 from IntelligentDesignEngine.deep_span.v4_norms.registry import (
     BASELINE, CATALOG_PATH, CATALOG_SHA256, INCREMENTAL, KB_PATH, LOCAL, PUBLIC, RECEIPT,
 )
@@ -569,3 +572,97 @@ def test_all_outputs_vendor_neutral(contract, registry, vehicle):
             assert not find_vendor_markers(p.read_text("utf-8")), p.name
     for data in (contract.to_json(), registry.to_catalog(), audit(vehicle, contract), list(map(str, registry.rules))):
         assert not find_vendor_markers(json.dumps(data, ensure_ascii=False))
+
+
+@pytest.mark.parametrize("env,grade,dft,label", [
+    ("inland", "C2", 240, "c2"), ("inland", "C3", 240, "C3"),
+    ("inland", None, 240, "InLaNd"), ("inland", None, 240, "内陆"), ("inland", None, 240, "一般大气"),
+    ("industrial", "C4", 280, "c4"), ("industrial", None, 280, "INDUSTRIAL"),
+    ("industrial", None, 280, "工业"), ("industrial", None, 280, "工业大气"),
+    ("coastal", "C5", 320, "C5"), ("coastal", "C5-M", 320, "c5-M"), ("coastal", "C5-I", 320, "C5-i"),
+    ("coastal", "C5M", 320, "C5m"), ("coastal", "C5I", 320, "c5I"), ("coastal", "CX", 320, "cX"),
+    ("coastal", None, 320, "Coastal"), ("coastal", None, 320, "沿海"), ("coastal", None, 320, "海洋"),
+])
+def test_coating_profile_through_contract_and_audit(registry, vehicle, env, grade, dft, label):
+    raw = " " + label + " "
+    profile = normalize_corrosion_env(raw)
+    assert profile == dict(corrosion_env=env, iso_class=grade, dft_min_um=dft,
+                           coating_standard="JT/T 722—2023", coating_spec=f"JT/T 722—2023 / {env} DFT {dft} um")
+    assert bind_limits(registry, raw)["coating_dft_um"].baseline == dft
+    contract = decide(corrosion_env=raw, registry=registry)
+    assert contract.request["corrosion_env"] == env and contract.request.get("iso_class") == grade
+    assert contract.limit("coating_dft_um") == dft and contract.status == "PASS"
+    assert contract.engineering_release is False and len(contract.standard_packs) == 18
+    assert not find_vendor_markers(contract.to_json())
+    assert NormativeDesignContract.from_dict(json.loads(contract.to_json())) == contract
+    design = dict(vehicle, corrosion_env=raw, coating_dft_um=dft)
+    assert audit(design, contract)["overall_pass"]
+    failed = audit(dict(design, corrosion_env=env, coating_dft_um=dft - 1), contract)
+    assert [v["key"] for v in failed["violations"]] == ["coating_dft_um"]
+
+
+@pytest.mark.parametrize("env,digest", [
+    ("inland", "f0b649db8beb75553a10153bbb54f9ecbd13c3214dc8bfdfb7147f27618b006a"),
+    ("industrial", "676d09ccb881f95c8f7c6bfa39cdbc9ec5cb7a534dae438b58a9e4067ed43526"),
+    ("coastal", "9a0758f0d324ffa836e10b7a1657f655e42b430712dccfabd09dc2733077936d"),
+])
+def test_pre_iso_default_request_digests(registry, env, digest):
+    c = decide(registry=registry, corrosion_env=env)
+    assert "iso_class" not in c.request and c.contract_sha256 == digest and verify_contract(c)
+
+
+@pytest.mark.parametrize("bad", ["C1", "C6", "C5 -M", "", " ", 4, None, True])
+def test_unsupported_environment_fails_closed(registry, bad):
+    with pytest.raises(ValueError, match="corrosion_env"):
+        normalize_corrosion_env(bad)
+    with pytest.raises(ValueError, match="corrosion_env"):
+        bind_limits(registry, bad)
+
+
+def test_iso_replay_rejects_conflicting_grade_even_if_resealed(registry):
+    c = decide(registry=registry, corrosion_env="C4", owner_overrides={"coating_dft_um": 330})
+    assert c.limit("coating_dft_um") == 330 and verify_contract(c)
+    wrong = audit({"corrosion_env": "CX", "coating_dft_um": 350}, c)
+    assert any(v["key"] == "coating_dft_um" for v in wrong["violations"])
+    raw = c.to_dict()
+    raw["request"]["iso_class"] = "C5"
+    assert not verify_contract_sha256(raw)
+    raw["contract_sha256"] = seal(raw)
+    assert verify_contract_sha256(raw) and not verify_contract(raw)
+    blocked = decide(registry=registry, corrosion_env="CX", owner_overrides={"coating_dft_um": 280})
+    assert blocked.conflicts[0]["code"] == "CONFLICT_ILLEGAL_RELAXATION" and verify_contract(blocked)
+
+
+def test_benchmark_replays_every_rule_and_all_adjudication_controls(registry):
+    data = benchmark.run_benchmark()
+    assert json.loads((DOCS / "v4_rag_benchmark_results.json").read_bytes()) == data
+    report = (DOCS / "v4_rag_benchmark_report.md").read_text("utf-8")
+    assert benchmark.render_report(data) == report
+    assert not find_vendor_markers(report + json.dumps(data, ensure_ascii=False))
+    assert data["engineering_release"] is False and data["api_calls"] == 0
+    single = data["single_standard"]
+    assert {r["gold_rule_id"] for r in single["cases"]} == set(registry.by_id)
+    assert len(single["by_pack"]) == 18 and single["query_count"] == 99
+    for name in (benchmark.BASELINE, benchmark.V4):
+        for k in (1, 3, 5):
+            hits = sum(r["gold_rule_id"] in r[name]["top_5"][:k] for r in single["cases"])
+            assert single[name][f"recall_at_{k}"] == hits / len(single["cases"])
+        rr = [1 / r[name]["rank"] if r[name]["rank"] else 0 for r in single["cases"]]
+        assert single[name]["mrr"] == pytest.approx(sum(rr) / len(rr))
+    multi = data["multi_hop"]
+    assert multi["matching_contracts"] == multi["query_count"] >= 10
+    for row in multi["cases"]:
+        assert len({registry.get(c["gold_rule_id"])["pack_id"] for c in row["checks"]}) >= 2
+    illegal, stricter = data["illegal_relaxation"], data["tightening"]
+    assert illegal["blocked"] == illegal["attempts"] >= 20 and illegal["distinct_bounds"] == 56
+    assert all(c["conflict_code"] == "CONFLICT_ILLEGAL_RELAXATION" and c["actual"] == c["expected"]
+               for c in illegal["cases"])
+    assert stricter["accepted"] == stricter["attempts"] > 0 and stricter["false_block_rate"] == 0
+    assert data["bolt_grade_audit"]["status"] == "FAIL"
+
+
+def test_exact_signed_rank_zero_and_tied_differences():
+    assert benchmark._wilcoxon([0, 0])["p_value"] == 1
+    assert benchmark._wilcoxon([Fraction(1, 2)] * 6 + [0])["p_value"] == 2 / 64
+    result = benchmark._wilcoxon([Fraction(-1, 2), Fraction(1, 2), Fraction(2, 3), 0])
+    assert result["statistic"] == 1.5 and result["p_value"] == 6 / 8

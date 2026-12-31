@@ -231,7 +231,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--work-wind-m-s", type=float)
     parser.add_argument("--park-wind-m-s", type=float)
     parser.add_argument("--headroom-mm", type=float)
-    parser.add_argument("--corrosion-env")
+    # Forward the original label like JSON input so contract replay retains the ISO class.
+    parser.add_argument("--corrosion-env", help=(
+        "inland / industrial / coastal, Chinese equivalents, or ISO 12944 "
+        "C2, C3, C4, C5, C5-M, C5-I, C5M, C5I, CX (case-insensitive)"))
     parser.add_argument("--query")
     parser.add_argument("--owner-overrides", help="JSON object containing owner limits")
     parser.add_argument("--manufacturing-dir", "--manufacturing-pack-dir", dest="manufacturing_dir")

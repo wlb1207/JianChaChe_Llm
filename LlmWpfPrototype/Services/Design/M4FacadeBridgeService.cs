@@ -29,6 +29,15 @@ public sealed class M4FacadeBridgeService
     {
         ArgumentNullException.ThrowIfNull(request);
         ct.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(request.CorrosionEnv))
+            throw new InvalidDataException("请选择腐蚀环境。");
+        var code = request.CorrosionEnv.Trim().ToUpperInvariant();
+        if (M4NormAdjudicationRequest.CorrosionProfile(code) is { } profile)
+        {
+            if (request.IsoClass is not null && request.IsoClass != code)
+                throw new InvalidDataException("腐蚀等级与所选环境不一致。");
+            request = request with { CorrosionEnv = profile, IsoClass = code };
+        }
         if (!ValidNormInputs(request))
             throw new InvalidDataException("请核对跨度、轨道数、风速、腐蚀环境、净高和业主条款。");
         // Freeze the submitted conditions across the asynchronous round trip.
@@ -47,11 +56,24 @@ public sealed class M4FacadeBridgeService
                 throw new InvalidDataException("请勿重复填写同一条款。");
         }
         request = request with { OwnerOverrides = values };
-        var result = await InvokeAsync<M4NormContractResponse>("adjudicate-norms", request, ct).ConfigureAwait(false);
+        M4NormContractResponse result;
+        try
+        {
+            // An ISO-aware engine returns the canonical environment AND the requested class.
+            var wire = request with { CorrosionEnv = request.IsoClass ?? request.CorrosionEnv, IsoClass = null };
+            result = await InvokeAsync<M4NormContractResponse>("adjudicate-norms", wire, ct).ConfigureAwait(false);
+        }
+        catch (InvalidDataException ex) when (request.IsoClass is not null && ex.Message == "unknown corrosion_env")
+        {
+            // Only an explicit legacy vocabulary rejection permits a profile-only retry.
+            // Never synthesize iso_class in a sealed receipt or retry a negative decision.
+            request = request with { IsoClass = null };
+            result = await InvokeAsync<M4NormContractResponse>("adjudicate-norms", request, ct).ConfigureAwait(false);
+        }
         var echo = result.Request;
         if (echo.SpanM != request.SpanM || echo.RailCount != request.RailCount ||
             echo.WorkWindMS != request.WorkWindMS || echo.ParkWindMS != request.ParkWindMS ||
-            echo.CorrosionEnv != request.CorrosionEnv || echo.HeadroomMm != request.HeadroomMm ||
+            echo.CorrosionEnv != request.CorrosionEnv || echo.IsoClass != request.IsoClass || echo.HeadroomMm != request.HeadroomMm ||
             echo.OwnerOverrides.Count != request.OwnerOverrides.Count ||
             request.OwnerOverrides.Any(p => !echo.OwnerOverrides.TryGetValue(p.Key, out var value) || value != p.Value))
             throw new InvalidDataException("规范回执与本次提交的条件不一致。");
@@ -64,6 +86,7 @@ public sealed class M4FacadeBridgeService
         double.IsFinite(request.ParkWindMS) && request.ParkWindMS > 0 &&
         double.IsFinite(request.HeadroomMm) && request.HeadroomMm > 0 &&
         request.CorrosionEnv is "inland" or "industrial" or "coastal" &&
+        (request.IsoClass is null || M4NormAdjudicationRequest.CorrosionProfile(request.IsoClass) == request.CorrosionEnv) &&
         request.Query is not null && request.OwnerOverrides is not null && request.OwnerOverrides.All(pair =>
             !string.IsNullOrWhiteSpace(pair.Key) && pair.Value.IsValid &&
             pair.Key.Trim() is not ("engineering_release" or "allow_live_solvers" or "live_compute_claimed" or "live_sw_readback_passed"));
@@ -635,13 +658,22 @@ public sealed class M4FacadeBridgeService
         // the shared slot, even on UI cancellation. Killing it could strand a solver or CAD job.
         var token = heavy ? CancellationToken.None : lifetime.Token;
         using var child = new Process { StartInfo = CreateStartInfo(command) };
+        var input = payload.GetRawText();
+        if (command == "adjudicate-norms")
+        {
+            // The CLI rejects duplicate flag and stdin keys. Keep user terms and queries on stdin.
+            child.StartInfo.ArgumentList.Add("--corrosion-env");
+            child.StartInfo.ArgumentList.Add(payload.GetProperty("corrosion_env").GetString()!);
+            input = JsonSerializer.Serialize(payload.EnumerateObject()
+                .Where(p => p.Name != "corrosion_env").ToDictionary(p => p.Name, p => p.Value));
+        }
         ct.ThrowIfCancellationRequested();
         if (!child.Start()) throw new InvalidOperationException("设计引擎进程无法启动。");
         var output = child.StandardOutput.ReadToEndAsync(token);
         var diagnostics = child.StandardError.ReadToEndAsync(token);
         try
         {
-            try { await child.StandardInput.WriteAsync(payload.GetRawText().AsMemory(), token).ConfigureAwait(false); }
+            try { await child.StandardInput.WriteAsync(input.AsMemory(), token).ConfigureAwait(false); }
             finally { child.StandardInput.Close(); }
             await child.WaitForExitAsync(token).ConfigureAwait(false);
             await diagnostics.ConfigureAwait(false); // Do not echo Python environment details.

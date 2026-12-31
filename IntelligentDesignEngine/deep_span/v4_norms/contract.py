@@ -10,7 +10,7 @@ from typing import Any
 
 from IntelligentDesignEngine.normative_hierarchy import ILLEGAL, Tier
 
-from .limits import INTERVALS, Bound, bind_limits, number, parse_value
+from .limits import INTERVALS, Bound, bind_limits, corrosion_profile, number, parse_value
 from .rag import OfflineRAG
 from .registry import (
     NormativeRegistry, find_vendor_markers, freeze_value, load_registry, require, to_plain,
@@ -22,8 +22,6 @@ _LAYERS = (
     ("historical_overrides", Tier.HISTORY), ("national_overrides", Tier.NATIONAL),
     ("enterprise_overrides", Tier.ENTERPRISE), ("owner_overrides", Tier.OWNER),
 )
-_ENVIRONMENTS = {"inland": "inland", "industrial": "industrial", "coastal": "coastal",
-                 "内陆": "inland", "工业": "industrial", "沿海": "coastal"}
 _REQUEST_ALIASES = {
     **{t.value: name for name, t in _LAYERS},
     "allow_historical_headroom_waiver": "allow_historical_waiver",
@@ -47,6 +45,18 @@ _LIMIT_ALIASES = {
     "anti_derail_required": "anti_derail_hooks", "parking_lock_required": "wind_lock_clamps",
     "end_limits_required": "end_buffers_and_limits",
 }
+
+
+def normalize_corrosion_env(value: str) -> dict:
+    """Map a requested ISO 12944 class or environment to the project coating profile.
+
+    Named environments carry no inferred ISO grade. The specification retains the
+    manufacturing package's existing DFT syntax, including the ASCII unit.
+    """
+    env, iso_class, dft = corrosion_profile(value)
+    standard = "JT/T 722—2023"
+    return {"corrosion_env": env, "iso_class": iso_class, "dft_min_um": dft,
+            "coating_standard": standard, "coating_spec": f"{standard} / {env} DFT {dft} um"}
 
 
 def _canonical(value) -> str:
@@ -158,14 +168,21 @@ def _normalize(raw: dict, registry: NormativeRegistry):
     raw = _rename(raw, _REQUEST_ALIASES)
     require(raw.pop("engineering_release", False) is False, "engineering_release must be false")
     require(not find_vendor_markers(_canonical(raw)), "non-neutral request")
-    env = raw.pop("corrosion_env", "inland")
-    require(isinstance(env, str) and env.strip().lower() in _ENVIRONMENTS, "unknown corrosion_env")
-    env = _ENVIRONMENTS[env.strip().lower()]
+    coating = normalize_corrosion_env(raw.pop("corrosion_env", "inland"))
+    env, grade = coating["corrosion_env"], coating["iso_class"]
+    if "iso_class" in raw:
+        # A sealed ISO request replays with a canonical environment and an explicit class.
+        recorded = normalize_corrosion_env(raw.pop("iso_class"))
+        require(recorded["iso_class"] and recorded["corrosion_env"] == env
+                and grade in (None, recorded["iso_class"]), "iso_class contradicts corrosion_env")
+        grade = recorded["iso_class"]
     bounds = bind_limits(registry, env)
     span = number(raw.pop("span_m", 35.4), "span_m")
     rails = raw.pop("rail_count", 3)
     require(span > 0 and type(rails) is int and rails > 0, "invalid span or rail count")
     req = {"span_m": span, "rail_count": rails, "corrosion_env": env}
+    if grade is not None:  # Leave pre-ISO requests and their digests byte-for-byte intact.
+        req["iso_class"] = grade
     for key in ("work_wind_m_s", "park_wind_m_s"):
         req[key] = number(raw.pop(key, bounds[key].baseline), key)
     for key in ("query", "historical_case_id"):

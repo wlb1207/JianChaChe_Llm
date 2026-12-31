@@ -1,0 +1,145 @@
+{
+  "engineering_release": false,
+  "figure": "fig02_suite_a_neurosymbolic",
+  "versions": {
+    "python": "3.12.0",
+    "matplotlib": "3.11.2",
+    "pymupdf": "1.27.2.3"
+  },
+  "data": {
+    "n": 30,
+    "checkpoint_n": 18,
+    "verified_records": 60,
+    "paired": {
+      "strict_match": 1.0,
+      "downstream_pass": 1.0,
+      "illegal_blocked": 1.0
+    },
+    "states": {
+      "纯规则": {
+        "严格通过": 23,
+        "未通过": 3,
+        "仅下游通过": 4
+      },
+      "纯模型甲": {
+        "严格通过": 25,
+        "仅下游通过": 2,
+        "未通过": 2,
+        "漏拦": 1
+      },
+      "混合甲": {
+        "严格通过": 25,
+        "仅下游通过": 2,
+        "补救通过": 2,
+        "仅纠正漏拦": 1
+      },
+      "纯模型乙": {
+        "严格通过": 24,
+        "仅下游通过": 2,
+        "未通过": 2,
+        "漏拦": 2
+      },
+      "混合乙": {
+        "严格通过": 24,
+        "仅下游通过": 2,
+        "补救通过": 2,
+        "仅纠正漏拦": 2
+      }
+    },
+    "source_sha256": {
+      "ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json": "58aec101101275d8c14a32e1aa0e810e4c534b410c99243905bd4b79ab9a408a"
+    },
+    "csv_rows": {
+      "a": 20,
+      "b": 10,
+      "c": 150
+    }
+  },
+  "exports": {
+    "pdf_mm": [
+      179.99999,
+      123.0
+    ],
+    "svg_texts": 91,
+    "pdf_fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHei-Bold"
+    ],
+    "panel_text": {
+      "text_boxes": {
+        "a": 25,
+        "b": 19,
+        "c": 47
+      },
+      "min_horizontal_pt": 7.006,
+      "min_vertical_pt": 9.067,
+      "label_offset_pt": [
+        0,
+        5.5
+      ]
+    },
+    "glyph_margin_pt": [
+      10.0,
+      10.799,
+      10.434,
+      13.677
+    ],
+    "pixel_size": [
+      4251,
+      2905
+    ],
+    "png_dpi": 600,
+    "lossless_pixel_match": true,
+    "raster_rgba_sha256": "27107a48b639888d0e251e6c05f02959ce06e1a1bec1b86625d9cdc932983229",
+    "svg_pdf_text_sequence_equal": true,
+    "glyphs": 468,
+    "latin_tokens": [
+      "F",
+      "a",
+      "astra",
+      "b",
+      "c",
+      "gpt",
+      "sol"
+    ],
+    "vendor_markers": []
+  },
+  "alignment": "PASS",
+  "validation": {
+    "PASS": 21,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "text_min_pt": 6.6,
+  "text_fail": 0,
+  "collision": {
+    "fail": 0,
+    "warn": 0,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "return_codes": {
+    "alignment": 0,
+    "validator": 0,
+    "pdf_text": 0,
+    "collision": 0
+  },
+  "files_sha256": {
+    "fig02_suite_a_neurosymbolic.alignment.json": "61fcdffaedd1b5ee7ce896de140d2d213542062066fcddd6909c99bc0eb7d585",
+    "fig02_suite_a_neurosymbolic.alignment.svg": "b8c5774e90159254bd6822c6632707fe0079cff327a6781c86fb286a3eaa94ab",
+    "fig02_suite_a_neurosymbolic.collision-audit.json": "416d683665dfa8044703e427ce9d32a0deaebd399765a9e1beee6edfad9bdc19",
+    "fig02_suite_a_neurosymbolic.collision-audit.pdf": "05e6b29d3aae7c286258c202e5a3cf18301c1d20ccf57321fd39981695051f9d",
+    "fig02_suite_a_neurosymbolic.pdf": "adadbb8ca49336cd394df6f6a70cea0a02a71fb3edda18cc7573dd224aa7cc40",
+    "fig02_suite_a_neurosymbolic.png": "784ee242a40a482b0a4775a5caa268e9ca8abaed05b8349b2cd2c1256e097d79",
+    "fig02_suite_a_neurosymbolic.source-audit.json": "dbcb35b6d6ad05e8a04aacf267009298c21afde4c274c86d200a393ee0aaa026",
+    "fig02_suite_a_neurosymbolic.source-data.csv": "9075bf641223330c52954e0b0c6fe6c9fb661f4a924487a28a89d18340badd43",
+    "fig02_suite_a_neurosymbolic.svg": "8d2ae647a448117bd2d9d64553d1680e4ff6a635c864e8938366db08695e6551",
+    "fig02_suite_a_neurosymbolic.text-audit.json": "6ba9e64b00660667f7bc0698d130415c4c729145c977b21430d874fd569c633c"
+  },
+  "scripts_sha256": {
+    "plot_figures_cn.py": "8eb1a2691aec926f08d4fad157df51f3dddec4474210892d0af7429df2e45581",
+    "figure_sources.py": "6329c8f77ab795e9c7f9d6916f014ac70195d71f109955f8fa9dc1906bba1450",
+    "replay_manufacturing.py": "fcff7ba3e4938f314078076a8c478b2ff1bce1f9c9a95c7ccbf13dbd76920a09",
+    "figure_audit.py": "bf3d0e78e81d18284076f8490159766e6811abbee09a50b02fcdc8ae5ea8d63f"
+  }
+}

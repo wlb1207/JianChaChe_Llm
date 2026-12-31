@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 
-from .bundle import read,digest
+from .bundle import read,digest,matches_repo_text
 from .hierarchy import require
 from .session import check_idle,exclusive_session,lock_temp
 from .r2_worker import DOCS, ROOT, RUN_ID, VEHICLES, SCIENCE
@@ -69,7 +69,7 @@ def verify(key,m,occt):
             and item["run_id"]==RUN_ID and item["vehicle"]==VEHICLES[key] and item["start"]<item["end"]
             and item["physics_sha256"]==m["physics_sha256"]==occt["physics_sha256"]
             and item["step_sha256"]==occt["occt"]["step_sha256"] and
-            item["worker_sha256"]==digest(WORKER) and Path(item["step"])==path
+            matches_repo_text(WORKER, item["worker_sha256"]) and Path(item["step"])==path
             and target.parent==path.parent and target.resolve()==target and
             item["raw_sha256"]==digest(target) and item["parts_sha256"]==m["parts_sha256"]
             and item["index_sha256"]==digest(path.parent/"index.json")

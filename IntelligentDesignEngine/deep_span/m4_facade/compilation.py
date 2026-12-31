@@ -7,6 +7,7 @@ labels from the verified support segments and bind the survey to this invocation
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from types import SimpleNamespace
 
 import numpy as np
@@ -149,7 +150,7 @@ def _load_bindings(floor):
     return system, bind(mechanics.perturbed, le=loads, add_proof_cases=proof)
 
 
-def _prepare(spec, section, *, elbow_pitch_mm=None):
+def _prepare(spec, section, *, elbow_pitch_mm=None, legacy_v4_0_guard=False):
     h = dsl.h
     floor_y = -section.walkway_to_soffit_mm
 
@@ -190,13 +191,16 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
         return surveyed_layout(replace(graph, bridge=replace(graph.bridge, obstacles=())), fields)
 
     shop_bindings = SimpleNamespace(**vars(h))
-    shop_bindings.generate = h.bind(h.generate, tray=h.bind(h.tray, FLOOR=floor_y))
+    # Bind the revision to this survey alone. Other concurrent builds keep fitted joints.
+    shop_bindings.generate = h.bind(h.generate, tray=h.bind(h.tray, FLOOR=floor_y),
+                                    Shop=partial(h.Shop, legacy_v4_0_guard=legacy_v4_0_guard))
     fabricate_stock = bind_stock(dsl.fabricate, layout=layout, h=shop_bindings)
     datum = {k: v for k, v in (("floor_mm", floor_y), ("walkway_to_soffit_mm", -floor_y))
              if k in (fabricate_stock.__kwdefaults__ or {})}
 
     def fabricate(graph):
         measured, shop = fabricate_stock(graph, **datum)
+        shop["guard_revision"] = "V4.0" if legacy_v4_0_guard else "V4.1"
         # R1 ends are cut to both chord faces. The former lap plate would
         # duplicate a direct joint and is explicitly obsolete in the R1 audit.
         plates = [] if measured.get("ssot") else _k_toe_gussets(graph, measured, shop["parts"])
@@ -213,7 +217,7 @@ def _prepare(spec, section, *, elbow_pitch_mm=None):
     return data
 
 
-def compile_scheme(facade, req, env, recipe):
+def compile_scheme(facade, req, env, recipe, *, legacy_v4_0_guard=False):
     from .rewrites import grammar_actions
     actions = grammar_actions(recipe)
     section, profile, obstacles, seats, lo, hi, origin = _survey(env, req)
@@ -256,13 +260,15 @@ def compile_scheme(facade, req, env, recipe):
     verdict = facade.assess_cad_support_domain(spec)
     if not verdict.supported_by_sw_compiler:
         raise ValueError(verdict.reason)
-    data = _prepare(spec, section, elbow_pitch_mm=recipe.get("elbow_pitch_mm"))
+    data = _prepare(spec, section, elbow_pitch_mm=recipe.get("elbow_pitch_mm"),
+                    legacy_v4_0_guard=legacy_v4_0_guard)
     return spec, data, verdict.to_dict(), origin
 
 
-def manifest_for(facade, spec, data):
+def manifest_for(facade, spec, data, *, replay_v4_0_sha256=None):
     return compile_level3_graph_to_sw_ir(spec, layout=data[0], parts=data[1]["parts"],
-                                         physics_sha256=data[-1], workspace_root=facade.sw_workspace_root)
+                                         physics_sha256=data[-1], workspace_root=facade.sw_workspace_root,
+                                         replay_v4_0_sha256=replay_v4_0_sha256)
 
 
 def geometry_sha(env, data):

@@ -1,0 +1,112 @@
+﻿面板,对象,组别或工况,指标,数值,单位,分子,分母,95%区间下限,95%区间上限,来源,字段或计算依据,说明
+c,GB 4053.2,原有规范,主控规则,3,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[0].queries,GB 4053.2—2009
+a,GB 4053.2,关键词匹配,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[0].keyword_overlap.recall_at_1,
+a,GB 4053.2,关键词匹配,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[0].keyword_overlap.mrr,
+a,GB 4053.2,结构化混合检索,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[0].v4_bm25f.recall_at_1,
+a,GB 4053.2,结构化混合检索,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[0].v4_bm25f.mrr,
+c,GB 50017,原有规范,主控规则,12,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[1].queries,GB 50017—2017
+a,GB 50017,关键词匹配,首位命中率,0.9166666666666666,比例,11,12,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[1].keyword_overlap.recall_at_1,
+a,GB 50017,关键词匹配,平均倒数排名,0.9583333333333334,无量纲,,12,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[1].keyword_overlap.mrr,
+a,GB 50017,结构化混合检索,首位命中率,1.0,比例,12,12,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[1].v4_bm25f.recall_at_1,
+a,GB 50017,结构化混合检索,平均倒数排名,1.0,无量纲,,12,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[1].v4_bm25f.mrr,
+c,GB 50429,原有规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[2].queries,GB 50429—2007
+a,GB 50429,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[2].keyword_overlap.recall_at_1,
+a,GB 50429,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[2].keyword_overlap.mrr,
+a,GB 50429,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[2].v4_bm25f.recall_at_1,
+a,GB 50429,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[2].v4_bm25f.mrr,
+c,GB 50661,原有规范,主控规则,6,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[3].queries,GB 50661—2011
+a,GB 50661,关键词匹配,首位命中率,0.6666666666666666,比例,4,6,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[3].keyword_overlap.recall_at_1,
+a,GB 50661,关键词匹配,平均倒数排名,0.8333333333333334,无量纲,,6,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[3].keyword_overlap.mrr,
+a,GB 50661,结构化混合检索,首位命中率,1.0,比例,6,6,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[3].v4_bm25f.recall_at_1,
+a,GB 50661,结构化混合检索,平均倒数排名,1.0,无量纲,,6,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[3].v4_bm25f.mrr,
+c,GB/T 1591,原有规范,主控规则,3,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[4].queries,GB/T 1591—2018
+a,GB/T 1591,关键词匹配,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[4].keyword_overlap.recall_at_1,
+a,GB/T 1591,关键词匹配,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[4].keyword_overlap.mrr,
+a,GB/T 1591,结构化混合检索,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[4].v4_bm25f.recall_at_1,
+a,GB/T 1591,结构化混合检索,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[4].v4_bm25f.mrr,
+c,GB/T 3811,原有规范,主控规则,16,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[5].queries,GB/T 3811—2008
+a,GB/T 3811,关键词匹配,首位命中率,1.0,比例,16,16,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[5].keyword_overlap.recall_at_1,
+a,GB/T 3811,关键词匹配,平均倒数排名,1.0,无量纲,,16,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[5].keyword_overlap.mrr,
+a,GB/T 3811,结构化混合检索,首位命中率,0.9375,比例,15,16,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[5].v4_bm25f.recall_at_1,
+a,GB/T 3811,结构化混合检索,平均倒数排名,0.96875,无量纲,,16,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[5].v4_bm25f.mrr,
+c,GB/T 6728,原有规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[6].queries,GB/T 6728—2025
+a,GB/T 6728,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[6].keyword_overlap.recall_at_1,
+a,GB/T 6728,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[6].keyword_overlap.mrr,
+a,GB/T 6728,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[6].v4_bm25f.recall_at_1,
+a,GB/T 6728,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[6].v4_bm25f.mrr,
+c,机械制图,原有规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[7].queries,GB/T 制图规范组合包
+a,机械制图,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[7].keyword_overlap.recall_at_1,
+a,机械制图,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[7].keyword_overlap.mrr,
+a,机械制图,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[7].v4_bm25f.recall_at_1,
+a,机械制图,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[7].v4_bm25f.mrr,
+c,JT/T 1430,原有规范,主控规则,19,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[8].queries,JT/T 1430—2022
+a,JT/T 1430,关键词匹配,首位命中率,0.6842105263157895,比例,13,19,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[8].keyword_overlap.recall_at_1,
+a,JT/T 1430,关键词匹配,平均倒数排名,0.8333333333333334,无量纲,,19,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[8].keyword_overlap.mrr,
+a,JT/T 1430,结构化混合检索,首位命中率,1.0,比例,19,19,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[8].v4_bm25f.recall_at_1,
+a,JT/T 1430,结构化混合检索,平均倒数排名,1.0,无量纲,,19,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[8].v4_bm25f.mrr,
+c,GB 4053.1,增补规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[9].queries,GB 4053.1—2009
+a,GB 4053.1,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[9].keyword_overlap.recall_at_1,
+a,GB 4053.1,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[9].keyword_overlap.mrr,
+a,GB 4053.1,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[9].v4_bm25f.recall_at_1,
+a,GB 4053.1,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[9].v4_bm25f.mrr,
+c,GB 4053.3,增补规范,主控规则,2,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[10].queries,GB 4053.3—2009
+a,GB 4053.3,关键词匹配,首位命中率,1.0,比例,2,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[10].keyword_overlap.recall_at_1,
+a,GB 4053.3,关键词匹配,平均倒数排名,1.0,无量纲,,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[10].keyword_overlap.mrr,
+a,GB 4053.3,结构化混合检索,首位命中率,1.0,比例,2,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[10].v4_bm25f.recall_at_1,
+a,GB 4053.3,结构化混合检索,平均倒数排名,1.0,无量纲,,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[10].v4_bm25f.mrr,
+c,GB 1589,增补规范,主控规则,1,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[11].queries,GB 1589—2016
+a,GB 1589,关键词匹配,首位命中率,1.0,比例,1,1,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[11].keyword_overlap.recall_at_1,
+a,GB 1589,关键词匹配,平均倒数排名,1.0,无量纲,,1,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[11].keyword_overlap.mrr,
+a,GB 1589,结构化混合检索,首位命中率,1.0,比例,1,1,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[11].v4_bm25f.recall_at_1,
+a,GB 1589,结构化混合检索,平均倒数排名,1.0,无量纲,,1,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[11].v4_bm25f.mrr,
+c,交通安全设施,增补规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[12].queries,JT/T 646.1—2025、JT/T 646.2—2025、JT/T 646.4—2025、JTG D81—2017
+a,交通安全设施,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[12].keyword_overlap.recall_at_1,
+a,交通安全设施,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[12].keyword_overlap.mrr,
+a,交通安全设施,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[12].v4_bm25f.recall_at_1,
+a,交通安全设施,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[12].v4_bm25f.mrr,
+c,螺栓与紧固件,增补规范,主控规则,5,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[13].queries,GB/T 1231—2024、GB/T 3098.1—2010、GB/T 3098.6—2023、GB/T 3632—2008
+a,螺栓与紧固件,关键词匹配,首位命中率,1.0,比例,5,5,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[13].keyword_overlap.recall_at_1,
+a,螺栓与紧固件,关键词匹配,平均倒数排名,1.0,无量纲,,5,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[13].keyword_overlap.mrr,
+a,螺栓与紧固件,结构化混合检索,首位命中率,1.0,比例,5,5,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[13].v4_bm25f.recall_at_1,
+a,螺栓与紧固件,结构化混合检索,平均倒数排名,1.0,无量纲,,5,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[13].v4_bm25f.mrr,
+c,型材与板材,增补规范,主控规则,4,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[14].queries,GB/T 11263—2024、GB/T 3618—2006、GB/T 6892—2023、YB/T 4001.1—2019
+a,型材与板材,关键词匹配,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[14].keyword_overlap.recall_at_1,
+a,型材与板材,关键词匹配,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[14].keyword_overlap.mrr,
+a,型材与板材,结构化混合检索,首位命中率,1.0,比例,4,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[14].v4_bm25f.recall_at_1,
+a,型材与板材,结构化混合检索,平均倒数排名,1.0,无量纲,,4,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[14].v4_bm25f.mrr,
+c,涂装与公差,增补规范,主控规则,3,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[15].queries,GB/T 1804—2000、GB/T 19804—2005、JT/T 722—2023
+a,涂装与公差,关键词匹配,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[15].keyword_overlap.recall_at_1,
+a,涂装与公差,关键词匹配,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[15].keyword_overlap.mrr,
+a,涂装与公差,结构化混合检索,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[15].v4_bm25f.recall_at_1,
+a,涂装与公差,结构化混合检索,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[15].v4_bm25f.mrr,
+c,桥梁荷载与风,增补规范,主控规则,3,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[16].queries,JTG D60—2015、JTG/T 3360-01—2018
+a,桥梁荷载与风,关键词匹配,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[16].keyword_overlap.recall_at_1,
+a,桥梁荷载与风,关键词匹配,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[16].keyword_overlap.mrr,
+a,桥梁荷载与风,结构化混合检索,首位命中率,1.0,比例,3,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[16].v4_bm25f.recall_at_1,
+a,桥梁荷载与风,结构化混合检索,平均倒数排名,1.0,无量纲,,3,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[16].v4_bm25f.mrr,
+c,电气安全,增补规范,主控规则,2,条,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[17].queries,GB/T 4208—2017、GB/T 5226.1—2019
+a,电气安全,关键词匹配,首位命中率,1.0,比例,2,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[17].keyword_overlap.recall_at_1,
+a,电气安全,关键词匹配,平均倒数排名,1.0,无量纲,,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[17].keyword_overlap.mrr,
+a,电气安全,结构化混合检索,首位命中率,1.0,比例,2,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[17].v4_bm25f.recall_at_1,
+a,电气安全,结构化混合检索,平均倒数排名,1.0,无量纲,,2,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.by_pack[17].v4_bm25f.mrr,
+a,总体,关键词匹配,首位命中率,0.9090909090909091,比例,90,99,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.keyword_overlap.recall_at_1,
+a,总体,关键词匹配,平均倒数排名,0.9528619528619529,无量纲,,99,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.keyword_overlap.mrr,
+a,总体,结构化混合检索,首位命中率,0.98989898989899,比例,98,99,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.v4_bm25f.recall_at_1,
+a,总体,结构化混合检索,平均倒数排名,0.9949494949494949,无量纲,,99,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.v4_bm25f.mrr,
+a,总体,倒数排名,提升,9,题,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.wilcoxon.wins,
+a,总体,倒数排名,不变,89,题,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.wilcoxon.ties,
+a,总体,倒数排名,下降,1,题,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.wilcoxon.losses,
+a,总体,双侧符号秩检验,原始 p,0.01953125,概率,,,,,docs/v4_norms/v4_rag_benchmark_results.json,single_standard.wilcoxon.p_value,去除零差，绝对差相等时取平均秩
+b,非法放宽拦截,规范裁决,通过率,1.0,比例,59,59,0.9388706294732116,1.0,docs/v4_norms/v4_rag_benchmark_results.json,illegal_relaxation.blocked,威尔逊区间
+b,合法加严采纳,规范裁决,通过率,1.0,比例,43,43,0.9179901967742088,1.0,docs/v4_norms/v4_rag_benchmark_results.json,tightening.accepted,威尔逊区间
+b,加严特异度,规范裁决,未误拦率,1.0,比例,43,43,0.9179901967742088,1.0,docs/v4_norms/v4_rag_benchmark_results.json,1 − tightening.false_block_rate,与合法加严采纳共用同一批请求
+b,多跳复合检索,结构化混合检索,证据完整率,0.9166666666666666,比例,11,12,0.6461200888588832,0.9851349055950829,docs/v4_norms/v4_rag_benchmark_results.json,multi_hop.v4_bm25f.supported_answers,各跳前三位均命中，且全部裁决值一致
+c,C5,沿海,项目干膜厚度下限,320,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_coastal_um,基准 multi_hop.cases[0] 合同摘要已逐一比对
+c,C4,工业,项目干膜厚度下限,280,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_industrial_um,基准 multi_hop.cases[1] 合同摘要已逐一比对
+c,C3,内陆,项目干膜厚度下限,240,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_inland_um,基准 multi_hop.cases[2] 合同摘要已逐一比对
+c,C2,内陆,项目干膜厚度下限,240,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_inland_um,基准 multi_hop.cases[3] 合同摘要已逐一比对
+c,CX,沿海,项目干膜厚度下限,320,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_coastal_um,基准 multi_hop.cases[4] 合同摘要已逐一比对
+c,C5-M,沿海,项目干膜厚度下限,320,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_coastal_um,基准 multi_hop.cases[8] 合同摘要已逐一比对
+c,C5-I,沿海,项目干膜厚度下限,320,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_coastal_um,基准 multi_hop.cases[9] 合同摘要已逐一比对
+c,C4,工业,项目干膜厚度下限,280,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_industrial_um,基准 multi_hop.cases[10] 合同摘要已逐一比对
+c,C3,内陆,项目干膜厚度下限,240,μm,,,,,IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json,rules[V4-DFT].numeric_limits.coating_dft_inland_um,基准 multi_hop.cases[11] 合同摘要已逐一比对

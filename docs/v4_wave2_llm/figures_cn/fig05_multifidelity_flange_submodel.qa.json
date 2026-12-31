@@ -1,0 +1,134 @@
+{
+  "engineering_release": false,
+  "figure": "fig05_multifidelity_flange_submodel",
+  "versions": {
+    "python": "3.12.0",
+    "matplotlib": "3.11.2",
+    "pymupdf": "1.27.2.3"
+  },
+  "data": {
+    "contacts": 6,
+    "paired_readbacks": 4,
+    "pending": 7,
+    "mesh_sizes": [
+      20530,
+      20954,
+      21586
+    ],
+    "mesh_refinement_proven": false,
+    "reference_labels": [
+      "0.01 mm",
+      "1%",
+      "1%"
+    ],
+    "governing_stations": [
+      "P01083",
+      "P01101",
+      "P01065",
+      "P00710"
+    ],
+    "source_sha256": {
+      "docs/v4_flagships/submodel_v4/v41_multi_fidelity_factory_checks.json": "3b3d4d75684d9670d43a2d259e3366d7bcee371937018e05bc6cf662a4ec21a3",
+      "docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_evidence.json": "826dc613a9e50a2df8863a2f813483e1276019c56b5e21cbbfff31b4603b0ee2",
+      "docs/v4_flagships/submodel_v4/tensile_splice/m1_tensile_splice_report.md": "a20819f3e031d378b57a6e86688216495a0064ea8cc150aab12304c88a28a2ca"
+    },
+    "csv_rows": {
+      "a": 8,
+      "b": 30,
+      "c": 29
+    }
+  },
+  "exports": {
+    "pdf_mm": [
+      179.99999,
+      117.0
+    ],
+    "svg_texts": 90,
+    "pdf_fonts": [
+      "DejaVuSans-Bold",
+      "MicrosoftYaHei",
+      "MicrosoftYaHei-Bold"
+    ],
+    "panel_text": {
+      "text_boxes": {
+        "a": 36,
+        "b": 33,
+        "c": 21
+      },
+      "min_horizontal_pt": 4.145,
+      "min_vertical_pt": 5.208,
+      "label_offset_pt": [
+        0,
+        5.5
+      ]
+    },
+    "glyph_margin_pt": [
+      10.0,
+      10.799,
+      10.469,
+      11.646
+    ],
+    "pixel_size": [
+      4251,
+      2763
+    ],
+    "png_dpi": 600,
+    "lossless_pixel_match": true,
+    "raster_rgba_sha256": "2597279bf13e84a3bd2b6e15f5164adc25de7bef96f80097efe75573de45ebe9",
+    "svg_pdf_text_sequence_equal": true,
+    "glyphs": 561,
+    "latin_tokens": [
+      "C",
+      "M",
+      "N",
+      "P",
+      "RST",
+      "SHELL",
+      "U",
+      "a",
+      "b",
+      "c",
+      "kN",
+      "mm"
+    ],
+    "vendor_markers": []
+  },
+  "alignment": "PASS",
+  "validation": {
+    "PASS": 21,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "text_min_pt": 6.6,
+  "text_fail": 0,
+  "collision": {
+    "fail": 0,
+    "warn": 0,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "return_codes": {
+    "alignment": 0,
+    "validator": 0,
+    "pdf_text": 0,
+    "collision": 0
+  },
+  "files_sha256": {
+    "fig05_multifidelity_flange_submodel.alignment.json": "00dfa3271aa78c99f4bb466583495f98298db3c805ccea25ed3cc44f7914399b",
+    "fig05_multifidelity_flange_submodel.alignment.svg": "149354e98c5380a29daa48da64fc1500db58a3e053a68b6f467576e818d0c0da",
+    "fig05_multifidelity_flange_submodel.collision-audit.json": "3569d2772d89d6fcbc395b03d5abdeaa188b10377ee866e94efbc924a7228647",
+    "fig05_multifidelity_flange_submodel.collision-audit.pdf": "fec40df79eec00370f232ace0f4b3a3c40d4d59781440894e6d3fcb1b4531b28",
+    "fig05_multifidelity_flange_submodel.pdf": "605a52828e91de09d75c423fd11c2a357f16f49d8715808a498d828524c78de9",
+    "fig05_multifidelity_flange_submodel.png": "7d5d6f1081a1757dc0041d6b9314ac000a412478d7b4c1073d6a8a3540303a74",
+    "fig05_multifidelity_flange_submodel.source-audit.json": "dbcb35b6d6ad05e8a04aacf267009298c21afde4c274c86d200a393ee0aaa026",
+    "fig05_multifidelity_flange_submodel.source-data.csv": "1f19458a0ccc3d81386f2a2026b8af4f2383246d48a5c02c0aa7661ebab90cb0",
+    "fig05_multifidelity_flange_submodel.svg": "607e1a93bcbd5ab9a2764fb8b9de0b4f31fb4778b3c97fc04307411c3bc7c603",
+    "fig05_multifidelity_flange_submodel.text-audit.json": "b1fb6c1c48d4434a786ea6138c093a2c86f2e41b22d1ed8b1d6b82760f99b4e1"
+  },
+  "scripts_sha256": {
+    "plot_figures_cn.py": "8eb1a2691aec926f08d4fad157df51f3dddec4474210892d0af7429df2e45581",
+    "figure_sources.py": "6329c8f77ab795e9c7f9d6916f014ac70195d71f109955f8fa9dc1906bba1450",
+    "replay_manufacturing.py": "fcff7ba3e4938f314078076a8c478b2ff1bce1f9c9a95c7ccbf13dbd76920a09",
+    "figure_audit.py": "bf3d0e78e81d18284076f8490159766e6811abbee09a50b02fcdc8ae5ea8d63f"
+  }
+}

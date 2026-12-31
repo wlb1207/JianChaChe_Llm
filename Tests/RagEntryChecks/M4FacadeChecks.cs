@@ -110,6 +110,28 @@ internal static class M4FacadeChecks
             { OwnerOverrides = new() { ["static_test_factor"] = 1.6, ["static_load_factor"] = 1.7 } }), "duplicate aliases");
         Check(fixture.Calls.Count == calls, "Stage 29 invalid input reached transport");
 
+        foreach (var (label, profile) in new[] { ("C2", "inland"), ("C3", "inland"), ("C4", "industrial"),
+                     ("C5", "coastal"), ("CX", "coastal") })
+        {
+            // The ISO-aware facade canonicalizes the environment but retains the exact class.
+            fixture.EditResponse = (_, n) =>
+            {
+                n["request"]!["corrosion_env"] = profile;
+                n["request"]!["iso_class"] = label;
+            };
+            var iso = await service.AdjudicateNormsAsync(request with { CorrosionEnv = label });
+            Check(fixture.Calls.Last().Request.GetProperty("corrosion_env").GetString() == label &&
+                  iso.Request.CorrosionEnv == profile && iso.Request.IsoClass == label, "ISO echo " + label);
+        }
+        fixture.EditResponse = (_, n) =>
+        {
+            n["request"]!["corrosion_env"] = "inland";
+            n["request"]!["iso_class"] = "C2";
+        };
+        await RefusesAsync<InvalidDataException>(() => service.AdjudicateNormsAsync(request with { CorrosionEnv = "C3" }),
+            "different ISO class in same profile");
+        fixture.EditResponse = null;
+
         void Reject(Action<JsonObject> corrupt, string label, int exit = 0)
         {
             var node = JsonNode.Parse(normal.Raw.GetRawText())!.AsObject();
@@ -123,6 +145,7 @@ internal static class M4FacadeChecks
         Reject(n => n["request"]!["engineering_release"] = "false", "nested release");
         Reject(n => n["schema"] = "other", "schema");
         Reject(n => n["request"]!.AsObject().Remove("headroom_mm"), "missing echo field");
+        Reject(n => n["request"]!["iso_class"] = "CX", "contradictory ISO profile");
         Reject(n => n["governing_limits"]!["guard_height_mm"]!["governing_value"] = "1200", "untyped value");
         Reject(n => n["rag_hits"]![0]!["clause_ref"] = "", "unattributed hit");
         Reject(n => n["standard_packs"]!.AsArray().RemoveAt(0), "17 packs");

@@ -31,6 +31,12 @@ if (args is ["--stage29"])
     return;
 }
 
+if (args is ["--stage30"])
+{
+    M4RenderChecks.RunStage30();
+    return;
+}
+
 if (args is ["--render-m4", var renderRoot, var inputDxf, ..])
 {
     M4RenderChecks.Run(renderRoot, inputDxf, !args.Contains("--preview-only"));
@@ -10061,9 +10067,13 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
     Console.WriteLine("PASS Stage 28 Task-A Form Fidelity & Provenance: P21 2500mm preserved, P22 null never overwritten to 2400mm, tri-state mass cap (Hard/Soft/Pending), plate/chord locks, and P16 local check flag verified");
 }
 
-// Stage 25 has already shut down its STA dispatcher. Give Stage 29 a fresh
-// offline WPF application, separate from all optional live command paths.
-if (args.Length == 0) await M4RenderChecks.RunStage29IsolatedAsync();
+// Stage 25 has shut down the dispatcher. Each subsequent WPF check gets its own
+// host. Only the norms-only child uses the actual local Python stdio transport.
+if (args.Length == 0)
+{
+    await M4RenderChecks.RunIsolatedAsync(29);
+    await M4RenderChecks.RunIsolatedAsync(30);
+}
 
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
 {

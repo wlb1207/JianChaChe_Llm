@@ -1,0 +1,152 @@
+{
+  "engineering_release": false,
+  "figure": "fig01_norm_rag_arbitration",
+  "versions": {
+    "python": "3.12.0",
+    "matplotlib": "3.11.2",
+    "pymupdf": "1.27.2.3"
+  },
+  "data": {
+    "registry_sha256": {
+      "LlmWpfPrototype/KnowledgeBase/GB_4053_2_2009/gb_4053_2_key_rules.json": "d4dfefb212af07632d865a0d636b9bf33d0e7cd073cfbe389c175b9138215454",
+      "LlmWpfPrototype/KnowledgeBase/GB_50017_2017/gb_50017_key_rules.json": "cdc65a24167de37b0e5d0e89a3dd236fa7c8b606efd4b8c4e74b63b21c31d053",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/GB_50017_2017.json": "f08eecacff3c6162462e9ff79d097c4c1ca5f40cfe2a9feaf1022707f7497ff5",
+      "LlmWpfPrototype/KnowledgeBase/GB_50429_2007/gb_50429_key_rules.json": "e1bbc20fd1b272a74bd527f48cf08350803ab23e3dc65e61b19120cfa5cde606",
+      "LlmWpfPrototype/KnowledgeBase/GB_50661_2011/gb_50661_key_rules.json": "22e5640167c91d6c761c6379b66ff61a6b5ddb8670e9f68871110277fc6dbf8f",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/GB_50661_2011.json": "e59e32bb76f0293d92ed6f8130f1a9355eeec3ae133868fc03ba95d1af688ef2",
+      "LlmWpfPrototype/KnowledgeBase/GB_T_1591_2018/gb_t_1591_key_rules.json": "d696576c59bab94321b2f73b7dbe042f13fe76d1188717f7fb696b7810c5d9b6",
+      "LlmWpfPrototype/KnowledgeBase/GB_T_3811_2008/gb_t_3811_key_rules.json": "7cc93f0321b9dc6e55e9f65c5f113ef153eb26393472115a014104fae9c9c802",
+      "LlmWpfPrototype/KnowledgeBase/GB_T_6728_2025/gb_t_6728_key_rules.json": "21e7cbaaba46d2880807a2617a8a05bb412effdefb44dc4f0492a3feab54c48a",
+      "LlmWpfPrototype/KnowledgeBase/GB_T_DRAWING_SPEC/gb_t_drawing_spec_key_rules.json": "f8ad3f30ce334448525d89984ac7bfa3bb04661d4f80c72674f257a3f61f8c09",
+      "LlmWpfPrototype/KnowledgeBase/JT_T_1430_2022/jt_t_1430_key_rules.json": "daa4f3e7af5314630f9f0c8ec229b952d7eedbd9780b1b7762f6f8d0333d32fa",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/extensions/JT_T_1430_2022.json": "88f8c3650df6d5a108455f1494e4e2e6c5b1bf9c930e2c2977eec7721ad6486c",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_4053_1_2009.json": "676b90826608706da2484b7d7340799cd304f890b5ea46d9292a41e5e290dc22",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_4053_3_2009.json": "cccc7d336d52f544ab9d661e4d0fdf60e7c1b49ed1cbbe399ab089f27986ddf0",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_GB_1589_2016.json": "2a45c0ddb712bae1e6e56c3b4485389af7b9468a9c03df64d5951608967c566d",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_JTG_D81_2017_JTT_646.json": "37ef99f40ce2830e2b8f05c799efec7f841f2fcada15b286b1423573791bdd21",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_FASTENERS_GB_T_1231_3632_3098.json": "dd5b9adbc1cd973df27f537f19ab8cb97dfefe58e45c73cff7ff5ed6600806a4",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_SECTIONS_GB_T_11263_6892_YBT_4001_3618.json": "d9d8acf0480c08e9e31763e40b125a8747351042885833853137c03493298791",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json": "ba1f408ed69878c09816b14f43959b258ae2ab0e58e1ac15872c438a63ad0d2d",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_BRIDGE_LOAD_WIND_JTG_D60_3360.json": "12e25d5e87fbeb98536d2f5fa09346367f21ee025d24ee0cfa0eda859c773bf2",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_ELECTRICAL_SAFETY_GB_T_5226_1_4208.json": "2b632c1375ebbd57acf257b1d62e7f35c8cba142b44b4a423f17391574be5f3f"
+    },
+    "contracts_verified": 12,
+    "rule_count": 99,
+    "wilcoxon": {
+      "alternative": "two-sided",
+      "losses": 1,
+      "method": "exact sign flips with midranks, zero differences dropped",
+      "nonzero_pairs": 10,
+      "p_value": 0.01953125,
+      "statistic": 5.0,
+      "ties": 89,
+      "wins": 9
+    },
+    "pack_count": 18,
+    "source_sha256": {
+      "docs/v4_norms/v4_rag_benchmark_results.json": "f209affe212691c5507eeb92b4a2e66a1d79620864c2756c4bf6d57aa5e52ae7",
+      "IntelligentDesignEngine/deep_span/v4_norms/kb_v4/V4_COATING_TOLERANCE_JTT_722_1804_19804.json": "ba1f408ed69878c09816b14f43959b258ae2ab0e58e1ac15872c438a63ad0d2d",
+      "docs/v4_norms/v4_18_standards_catalog.json": "217470f8c3aad3030ac8ca15e75c4e511706b0c7606e8fe6bb4d381a6c74c0f7"
+    },
+    "csv_rows": {
+      "c": 27,
+      "a": 80,
+      "b": 4
+    }
+  },
+  "exports": {
+    "pdf_mm": [
+      179.99999,
+      123.0
+    ],
+    "svg_texts": 97,
+    "pdf_fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHei-Bold"
+    ],
+    "panel_text": {
+      "text_boxes": {
+        "a": 38,
+        "b": 18,
+        "c": 41
+      },
+      "min_horizontal_pt": 7.006,
+      "min_vertical_pt": 1.816,
+      "label_offset_pt": [
+        0,
+        5.5
+      ]
+    },
+    "glyph_margin_pt": [
+      10.0,
+      10.799,
+      10.499,
+      12.561
+    ],
+    "pixel_size": [
+      4251,
+      2905
+    ],
+    "png_dpi": 600,
+    "lossless_pixel_match": true,
+    "raster_rgba_sha256": "ba24276c0e4612540366ba925dd6d38dc43c5753868e818fd06c01de1de924a9",
+    "svg_pdf_text_sequence_equal": true,
+    "glyphs": 534,
+    "latin_tokens": [
+      "C",
+      "CX",
+      "GB",
+      "GB/T",
+      "I",
+      "ISO",
+      "JT/T",
+      "M",
+      "MRR",
+      "R",
+      "a",
+      "b",
+      "c",
+      "m",
+      "p"
+    ],
+    "vendor_markers": []
+  },
+  "alignment": "PASS",
+  "validation": {
+    "PASS": 21,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "text_min_pt": 6.6,
+  "text_fail": 0,
+  "collision": {
+    "fail": 0,
+    "warn": 0,
+    "contained_fill_overlays": 1,
+    "contained_image_overlays": 0
+  },
+  "return_codes": {
+    "alignment": 0,
+    "validator": 0,
+    "pdf_text": 0,
+    "collision": 0
+  },
+  "files_sha256": {
+    "fig01_norm_rag_arbitration.alignment.json": "9dc5986cf317e808502a66dd494d1714c9e9c1daf4bd90e8d7d5f2b07d4573b7",
+    "fig01_norm_rag_arbitration.alignment.svg": "50b0a2854be3a5d9e6f6c2d4bbce990d98f16f85c4787ceaa678f6550a459ad9",
+    "fig01_norm_rag_arbitration.collision-audit.json": "176a6f652fb09aa671d2e90b2dd7d73189b81514bc6ef46834c253c875fb5703",
+    "fig01_norm_rag_arbitration.collision-audit.pdf": "ad3441639a122bc68b7aaf1d2badf5348f46cf9d7b69b8871cb542fc13516d7d",
+    "fig01_norm_rag_arbitration.pdf": "bd035e21b0318dd3fad539cd7fd6ad6f205f78a507571583776e3fcbd660c4f2",
+    "fig01_norm_rag_arbitration.png": "303b38963e1c3a1377bb152809056d651d12d920b39ffe2ce6e3874bddb6caf6",
+    "fig01_norm_rag_arbitration.source-audit.json": "dbcb35b6d6ad05e8a04aacf267009298c21afde4c274c86d200a393ee0aaa026",
+    "fig01_norm_rag_arbitration.source-data.csv": "73d15012d21979bf2d6cbbc9255b9caadb44c077e9af4ecb9011b9cf093aeced",
+    "fig01_norm_rag_arbitration.svg": "cb85df1e2f678fcd70c74f18aff6c6fae6ba637f4ce8120c47351ebba4ae10f0",
+    "fig01_norm_rag_arbitration.text-audit.json": "b3a655f21a0ecc787b7441f39aa964ddb2857d1cadd5df87ea5e00c1d226bf80"
+  },
+  "scripts_sha256": {
+    "plot_figures_cn.py": "8eb1a2691aec926f08d4fad157df51f3dddec4474210892d0af7429df2e45581",
+    "figure_sources.py": "6329c8f77ab795e9c7f9d6916f014ac70195d71f109955f8fa9dc1906bba1450",
+    "replay_manufacturing.py": "fcff7ba3e4938f314078076a8c478b2ff1bce1f9c9a95c7ccbf13dbd76920a09",
+    "figure_audit.py": "bf3d0e78e81d18284076f8490159766e6811abbee09a50b02fcdc8ae5ea8d63f"
+  }
+}

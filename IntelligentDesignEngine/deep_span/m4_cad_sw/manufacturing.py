@@ -1,12 +1,15 @@
 """Shared drawing attributes for native documents and the shop package."""
 from __future__ import annotations
 
+from .fabrication import stock_cut
+
 # The private CAD worker loads m4_cad_sw directly on the deep_span path,
 # avoiding the scientific dependencies in deep_span.__init__.
 if __package__=="m4_cad_sw":
     from mfg import catalogue, norm_gates
 else:
     from ..mfg import catalogue, norm_gates
+    from .. import v4_norms
 
 HOLLOW = "GB/T 6728—2025"
 H_BEAM = "GB/T 11263—2024"
@@ -27,12 +30,51 @@ BOUGHT = M20_PARTS | M12_PARTS | {
     "bearing block","guide roller","spring hinge","insulating sleeve","insulating washer",
     "coupler bolt","coupler nut","hold down bolt","hold down nut","hold down head",
 }
+DFT_UM = {"inland": 240, "industrial": 280, "coastal": 320}
+_ENV_ALIASES = {
+    **dict.fromkeys(("c2", "c3", "inland", "内陆", "一般大气"), "inland"),
+    **dict.fromkeys(("c4", "industrial", "工业", "工业大气"), "industrial"),
+    **dict.fromkeys(("c5", "c5-m", "c5-i", "c5m", "c5i", "cx", "coastal", "沿海", "海洋"), "coastal"),
+}
 
 
-def attributes(part, profile, angles, *, corrosion_env="inland"):
+def normalize_corrosion_env(value) -> str:
+    """Return the canonical shop environment, keeping the private worker stdlib-only."""
+    shared = None if __package__ == "m4_cad_sw" else getattr(v4_norms, "normalize_corrosion_env", None)
+    if shared:
+        profile = shared(value)
+        # Older providers returned the environment directly. V4 returns a profile.
+        env = profile if isinstance(profile, str) else profile["corrosion_env"]
+        if not isinstance(env, str) or env not in DFT_UM:
+            raise ValueError("unknown corrosion_env")
+        return env
+    key = value.strip().casefold() if isinstance(value, str) else None
+    if key not in _ENV_ALIASES:
+        raise ValueError("unknown corrosion_env")
+    return _ENV_ALIASES[key]
+
+
+def corrosion_from(*sources):
+    """Read the most specific declaration first, including contract.request."""
+    for src in sources:
+        if not src:
+            continue
+        for data in (src, src.get("metadata"), src.get("request")):
+            if data and "corrosion_env" in data:
+                return normalize_corrosion_env(data["corrosion_env"])
+    return "inland"
+
+
+def attributes(part, profile, angles, *, corrosion_env=None, geometry=None):
     """Specify applicable processes. Never imply a weld rating on bought parts."""
     k, mat, stock = part["kind"],part["material"],part["section"]
     ref = part["group"].startswith(("10_","11_"))
+    corrosion_env = corrosion_from(part, part.get("norm_contract"), part.get("contract"),
+                                   {"corrosion_env": corrosion_env} if corrosion_env is not None else None)
+    if geometry is None:
+        geometry = stock_cut(part, profile, fabricated=not ref and k not in BOUGHT)
+    if geometry["cut_angles_deg"] != tuple(round(float(v), 6) for v in angles):
+        raise ValueError("angles disagree with projected miter planes")
     name = part.get("reference_name", catalogue.NAMES.get(k,"Ref_Rail_Track" if ref else ""))
     if (part.get("ref_only",ref) is not ref or part.get("bom_exclude",ref) is not ref
             or part.get("Ref_Only",ref) is not ref
@@ -84,7 +126,7 @@ def attributes(part, profile, angles, *, corrosion_env="inland"):
     weld = (WELD_DETAIL if mat.startswith("Q") else "GB 50429—2007 / WPS to approve") if welded else "N/A"
     coating = "N/A"
     if mat.startswith("Q") and not ref and k not in BOUGHT:
-        dft = {"inland":240, "coastal":320, "industrial":280}[corrosion_env]
+        dft = DFT_UM[corrosion_env]
         coating = f"{COATING} / {corrosion_env} DFT {dft} um"
         clauses.append(COATING)
     if weld!="N/A":
@@ -94,12 +136,38 @@ def attributes(part, profile, angles, *, corrosion_env="inland"):
     if not ref:
         clauses.extend(TOLERANCE.split(" / "))
     return dict(standard_code=standard, section_spec=f"{stock} / {standard}",
-                cut_angles_deg=tuple(round(float(v),6) for v in angles),
+                corrosion_env=corrosion_env, **geometry,
                 weld_grade=weld, coating_spec=coating, fastener_grade=fastener,
                 tolerance_spec=TOLERANCE if not ref else "N/A",
                 norm_clause_ids=tuple(dict.fromkeys(clauses)), ref_only=ref, bom_exclude=ref,
-                reference_name=name, stock_length_mm=round(float(part["length_mm"]),6),
+                reference_name=name,
                 fixing_count=len(part.get("fixing_pattern",{}).get("centers_mm",())))
+
+
+def r2_attributes(p, geometry):
+    """Classify an old sketch under the current rules without changing its receipt.
+
+    R2 recorded the shop instruction in joint_callout and had no process
+    columns. A WPS denotes a weld. Insulated joints and pins retain their
+    original callouts. Never choose between ambiguous drawing datums.
+    """
+    joint = "weld" if p.joint_callout.startswith("WPS ") else p.joint_callout
+    row = dict(kind=p.kind, group=p.group, section=p.section_callout,
+               material=p.material_grade, joint=joint)
+    props = attributes(row, p.section_profile, geometry["cut_angles_deg"],
+                       corrosion_env=p.corrosion_env or None, geometry=geometry)
+    props["part_no"] = p.part_key  # R2 had only the native template key
+    if p.kind in norm_gates.DRAWING_PLATES:
+        candidates = []
+        for axis in (0,1):
+            try:
+                norm_gates.drilled_plate_gate(p.kind,p.contours_mm[0],p.holes_mm,p.extrusion_mm,axis)
+            except ValueError:
+                continue
+            candidates.append(axis)
+        if len(candidates) == 1:
+            props["plate_end_axis"] = candidates[0]
+    return props
 
 
 def flags(reference):
@@ -111,6 +179,10 @@ def part_properties(p):
     return dict(part_key=p.part_key, part_sha256=p.part_sha256, material_grade=p.material_grade,
                 section_callout=p.section_callout, engineering_release="false", units="MMGS",
                 PartNo=p.part_no, MaterialGrade=p.material_grade, SectionSpec=p.section_spec,
+                MfgDrawingId=p.mfg_drawing_id or "N/A", CorrosionEnv=p.corrosion_env,
+                AxisLengthMm=f"{p.axis_length_mm:.6f}", MiterOrientation=p.miter_orientation,
+                FinishedOverallLengthMm=f"{p.finished_overall_length_mm:.6f}",
+                SawBlankLengthMm=f"{p.saw_blank_length_mm:.6f}", StockLengthMm=f"{p.stock_length_mm:.6f}",
                 CutAnglesDeg=" / ".join(f"{a:.6f}" for a in p.cut_angles_deg),
                 WeldGrade=p.weld_grade, CoatingSpec=p.coating_spec, FastenerGrade=p.fastener_grade,
                 ToleranceSpec=p.tolerance_spec, NormClauseIds=" | ".join(p.norm_clause_ids),
@@ -124,6 +196,7 @@ def assembly_properties(name, parts, reference):
     return dict(PartNo=name, MaterialGrade=join(p.material_grade for p in parts),
                 SectionSpec=join(p.standard_code for p in parts), CutAnglesDeg="See component drawings",
                 WeldGrade=join(p.weld_grade for p in parts),
+                CorrosionEnv=join(p.corrosion_env for p in parts),
                 CoatingSpec=join(p.coating_spec for p in parts),
                 FastenerGrade=join(p.fastener_grade for p in parts),
                 ToleranceSpec="N/A" if reference else TOLERANCE,

@@ -97,8 +97,15 @@ def verify_cad_rows(joint, occurrences, stock, volumes, mates):
 def read_r2_ledger(base, key, vehicle, shop, items, joints):
     v4_path = base / "v4_flagships_evidence.json"
     manifest_path = v4_path if v4_path.is_file() else (base / "r2_flagships_evidence.json")
-    manifest = json.loads(manifest_path.read_bytes())
-    if manifest["stage"] not in ("R2-R2", "R2-R3", "V4-PROD") or manifest["engineering_release"] is not False:
+    raw_manifest = manifest_path.read_bytes()
+    manifest = json.loads(raw_manifest)
+    if manifest_path == v4_path:
+        if (manifest["stage"] != "V4-PROD" or manifest["run_id"] != "v4prod"
+                or manifest["vehicles"][key]["vehicle"] != vehicle):
+            raise ValueError("wrong V4 CAD ledger")
+    elif base.name == "v4_flagships" or manifest["stage"] not in ("R2-R2", "R2-R3"):
+        raise ValueError("unexpected flagship archive")
+    if manifest["engineering_release"] is not False:
         raise ValueError("unexpected flagship archive")
     files = manifest["file_hashes"]
     csv_name = f"{vehicle}_occurrences.csv"
@@ -115,6 +122,7 @@ def read_r2_ledger(base, key, vehicle, shop, items, joints):
     return {
         joint.joint_kind: dict(
             stage=manifest["stage"], files_sha256={name: files[name] for name in names},
+            manifest_sha256=hashlib.sha256(raw_manifest).hexdigest(),
             **verify_cad_rows(joint, occurrences, stock, volumes, mates),
         )
         for joint in joints

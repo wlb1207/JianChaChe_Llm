@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="510.23622pt" height="328.818898pt" viewBox="0 0 510.23622 328.818898" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 328.818898 
+L 510.23622 328.818898 
+L 510.23622 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="a">
+   <g id="patch_2">
+    <path d="M 268 12 
+L 278 12 
+L 278 19 
+L 268 19 
+z
+" style="fill: #cbd5e1"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 347 12 
+L 357 12 
+L 357 19 
+L 347 19 
+z
+" style="fill: #6b9ac4"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 422 12 
+L 432 12 
+L 432 19 
+L 422 19 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 42 129.180519 
+L 500.23622 129.180519 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.7"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 42 108.385389 
+L 500.23622 108.385389 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 42 87.59026 
+L 500.23622 87.59026 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 42 66.79513 
+L 500.23622 66.79513 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 42 46 
+L 500.23622 46 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 63.223622 46 
+L 78.223622 46 
+L 78.223622 129.180519 
+L 63.223622 129.180519 
+z
+" style="fill: #cbd5e1"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 80.323622 52.16152 
+L 95.323622 52.16152 
+L 95.323622 129.180519 
+L 80.323622 129.180519 
+z
+" style="fill: #6b9ac4"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 97.423622 66.79513 
+L 112.423622 66.79513 
+L 112.423622 129.180519 
+L 97.423622 129.180519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 154.870866 73.72684 
+L 169.870866 73.72684 
+L 169.870866 129.180519 
+L 154.870866 129.180519 
+z
+" style="fill: #cbd5e1"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 171.970866 50.377922 
+L 186.970866 50.377922 
+L 186.970866 129.180519 
+L 171.970866 129.180519 
+z
+" style="fill: #6b9ac4"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 189.070866 91.968182 
+L 204.070866 91.968182 
+L 204.070866 129.180519 
+L 189.070866 129.180519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 246.51811 46 
+L 261.51811 46 
+L 261.51811 129.180519 
+L 246.51811 129.180519 
+z
+" style="fill: #cbd5e1"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 263.61811 46 
+L 278.61811 46 
+L 278.61811 129.180519 
+L 263.61811 129.180519 
+z
+" style="fill: #6b9ac4"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 280.71811 46 
+L 295.71811 46 
+L 295.71811 129.180519 
+L 280.71811 129.180519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 355.265354 46 
+L 370.265354 46 
+L 370.265354 129.180519 
+L 355.265354 129.180519 
+z
+" style="fill: #6b9ac4"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 372.365354 51.198782 
+L 387.365354 51.198782 
+L 387.365354 129.180519 
+L 372.365354 129.180519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 464.012598 46 
+L 479.012598 46 
+L 479.012598 129.180519 
+L 464.012598 129.180519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="10" y="18.013672" transform="rotate(-0 10 18.013672)">a</text>
+   </g>
+   <g id="line2d_6">
+    <path d="M 338.165354 129.180519 
+L 353.165354 129.180519 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 429.812598 129.180519 
+L 444.812598 129.180519 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 2.3"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 446.912598 129.180519 
+L 461.912598 129.180519 
+" style="fill: none; stroke: #6b9ac4; stroke-width: 2.3"/>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="23" y="17.835703" transform="rotate(-0 23 17.835703)">三路二维出图质量</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="121" y="17.485348" transform="rotate(-0 121 17.485348)">30 种零件及 2 套子装配</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="282" y="17.485348" transform="rotate(-0 282 17.485348)">外部 STEP</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="361" y="17.475785" transform="rotate(-0 361 17.475785)">原生关联</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="436" y="17.478973" transform="rotate(-0 436 17.478973)">语义制造包</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="10" y="32.992254" transform="rotate(-0 10 32.992254)">通过率（%）</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="34" y="131.079738" transform="rotate(-0 34 131.079738)">0</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="34" y="110.284608" transform="rotate(-0 34 110.284608)">25</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="34" y="89.489478" transform="rotate(-0 34 89.489478)">50</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="34" y="68.694349" transform="rotate(-0 34 68.694349)">75</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="34" y="47.899219" transform="rotate(-0 34 47.899219)">100</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="87.823622" y="143.29759" transform="rotate(-0 87.823622 143.29759)">几何保真</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="179.470866" y="143.305004" transform="rotate(-0 179.470866 143.305004)">尺寸完整</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a7c9b" x="179.470866" y="38.983008" transform="rotate(-0 179.470866 38.983008)">108/114</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="271.11811" y="143.219386" transform="rotate(-0 271.11811 143.219386)">图面无重叠</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="362.765354" y="143.294169" transform="rotate(-0 362.765354 143.294169)">BOM 属性一致</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a7c9b" x="362.765354" y="38.983008" transform="rotate(-0 362.765354 38.983008)">32/32</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="454.412598" y="143.301583" transform="rotate(-0 454.412598 143.301583)">CNC 净图纯净</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f766e" x="471.512598" y="38.983008" transform="rotate(-0 471.512598 38.983008)">8/8</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="10" y="163.172773" transform="rotate(-0 10 163.172773)">原生关联的零件尺寸完整率为 108/108，柱图计入子装配。</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #475b70" x="499.68622" y="163.172773" transform="rotate(-0 499.68622 163.172773)">制造包有 7 项缺图，无重叠率仅按有图样本计算。</text>
+   </g>
+  </g>
+  <g id="b">
+   <g id="line2d_9">
+    <path d="M 38 270.818898 
+L 120 270.818898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 38 222.180519 
+L 38 270.818898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 38 268.318898 
+L 38 271.318898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.75"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 65.333333 268.318898 
+L 65.333333 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 92.666667 268.318898 
+L 92.666667 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 120 268.318898 
+L 120 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 153 270.818898 
+L 224.22881 270.818898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 153 222.180519 
+L 153 270.818898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 153 268.318898 
+L 153 271.318898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 0.75"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 176.742937 268.318898 
+L 176.742937 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 200.485873 268.318898 
+L 200.485873 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 224.22881 268.318898 
+L 224.22881 271.318898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 38 233.380519 
+L 98.056862 233.380519 
+L 98.056862 240.980519 
+L 38 240.980519 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 38 256.018898 
+L 110.625647 256.018898 
+L 110.625647 263.618898 
+L 38 263.618898 
+z
+" style="fill: #0f766e"/>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="10" y="192.194191" transform="rotate(-0 10 192.194191)">b</text>
+   </g>
+   <g id="line2d_21">
+    <path d="M 219.480222 237.180519 
+L 157.748587 237.180519 
+" style="fill: none; stroke: #94a3b8; stroke-width: 1.1"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 209.983048 259.818898 
+L 157.748587 259.818898 
+" style="fill: none; stroke: #94a3b8; stroke-width: 1.1"/>
+   </g>
+   <g id="line2d_23">
+    <defs>
+     <path id="mff4b0c5622" d="M 0 2.9 
+C 0.769089 2.9 1.506782 2.594438 2.05061 2.05061 
+C 2.594438 1.506782 2.9 0.769089 2.9 0 
+C 2.9 -0.769089 2.594438 -1.506782 2.05061 -2.05061 
+C 1.506782 -2.594438 0.769089 -2.9 0 -2.9 
+C -0.769089 -2.9 -1.506782 -2.594438 -2.05061 -2.05061 
+C -2.594438 -1.506782 -2.9 -0.769089 -2.9 0 
+C -2.9 0.769089 -2.594438 1.506782 -2.05061 2.05061 
+C -1.506782 2.594438 -0.769089 2.9 0 2.9 
+z
+" style="stroke: #64748b; stroke-width: 0.85"/>
+    </defs>
+    <g>
+     <use xlink:href="#mff4b0c5622" x="219.480222" y="237.180519" style="fill: #ffffff; stroke: #64748b; stroke-width: 0.85"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <defs>
+     <path id="md115002959" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #0f766e; stroke-width: 0.4"/>
+    </defs>
+    <g>
+     <use xlink:href="#md115002959" x="157.748587" y="237.180519" style="fill: #0f766e; stroke: #0f766e; stroke-width: 0.4"/>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <g>
+     <use xlink:href="#mff4b0c5622" x="209.983048" y="259.818898" style="fill: #ffffff; stroke: #64748b; stroke-width: 0.85"/>
+    </g>
+   </g>
+   <g id="line2d_26">
+    <g>
+     <use xlink:href="#md115002959" x="157.748587" y="259.818898" style="fill: #0f766e; stroke: #0f766e; stroke-width: 0.4"/>
+    </g>
+   </g>
+   <g id="line2d_27">
+    <defs>
+     <path id="mcfb5967448" d="M 0 2.7 
+C 0.716048 2.7 1.402866 2.415511 1.909188 1.909188 
+C 2.415511 1.402866 2.7 0.716048 2.7 0 
+C 2.7 -0.716048 2.415511 -1.402866 1.909188 -1.909188 
+C 1.402866 -2.415511 0.716048 -2.7 0 -2.7 
+C -0.716048 -2.7 -1.402866 -2.415511 -1.909188 -1.909188 
+C -2.415511 -1.402866 -2.7 -0.716048 -2.7 0 
+C -2.7 0.716048 -2.415511 1.402866 -1.909188 1.909188 
+C -1.402866 2.415511 -0.716048 2.7 0 2.7 
+z
+" style="stroke: #64748b; stroke-width: 0.7"/>
+    </defs>
+    <g>
+     <use xlink:href="#mcfb5967448" x="13" y="296.818898" style="fill: #ffffff; stroke: #64748b; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <defs>
+     <path id="m0aea3e3811" d="M 0 2.3 
+C 0.609967 2.3 1.195034 2.057657 1.626346 1.626346 
+C 2.057657 1.195034 2.3 0.609967 2.3 0 
+C 2.3 -0.609967 2.057657 -1.195034 1.626346 -1.626346 
+C 1.195034 -2.057657 0.609967 -2.3 0 -2.3 
+C -0.609967 -2.3 -1.195034 -2.057657 -1.626346 -1.626346 
+C -2.057657 -1.195034 -2.3 -0.609967 -2.3 0 
+C -2.3 0.609967 -2.057657 1.195034 -1.626346 1.626346 
+C -1.195034 2.057657 -0.609967 2.3 0 2.3 
+z
+" style="stroke: #0f766e; stroke-width: 0.7"/>
+    </defs>
+    <g>
+     <use xlink:href="#m0aea3e3811" x="74" y="296.818898" style="fill: #0f766e; stroke: #0f766e; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="23" y="192.020597" transform="rotate(-0 23 192.020597)">整车制造包的下料修正与图样复用</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="10" y="210.165867" transform="rotate(-0 10 210.165867)">车型</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="79" y="210.186054" transform="rotate(-0 79 210.186054)">斜切毛坯最大补长（mm）</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="188.614405" y="210.169586" transform="rotate(-0 188.614405 210.169586)">法兰件数与图样数</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="38" y="281.162257" transform="rotate(-0 38 281.162257)">0</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="65.333333" y="281.162257" transform="rotate(-0 65.333333 281.162257)">50</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="92.666667" y="281.162257" transform="rotate(-0 92.666667 281.162257)">100</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="120" y="281.162257" transform="rotate(-0 120 281.162257)">150</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="153" y="281.162257" transform="rotate(-0 153 281.162257)">0</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="176.742937" y="281.162257" transform="rotate(-0 176.742937 281.162257)">20</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="200.485873" y="281.162257" transform="rotate(-0 200.485873 281.162257)">40</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="224.22881" y="281.162257" transform="rotate(-0 224.22881 281.162257)">60</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="10" y="239.163527" transform="rotate(-0 10 239.163527)">M1</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 7.05px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f766e" x="79" y="228.649562" transform="rotate(-0 79 228.649562)">+109.86</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="188.614405" y="228.639304" transform="rotate(-0 188.614405 228.639304)">56 件 → 4 种</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="10" y="261.801905" transform="rotate(-0 10 261.801905)">C02</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 700; font-size: 7.05px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f766e" x="79" y="251.287941" transform="rotate(-0 79 251.287941)">+132.85</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="188.614405" y="251.277683" transform="rotate(-0 188.614405 251.277683)">48 件 → 4 种</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="20" y="298.790964" transform="rotate(-0 20 298.790964)">法兰实例</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="81" y="298.824433" transform="rotate(-0 81 298.824433)">独立图样</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="10" y="315.82762" transform="rotate(-0 10 315.82762)">补长为锯切毛坯长与杆件轴线长之差。</text>
+   </g>
+  </g>
+  <g id="c">
+   <g id="line2d_29">
+    <path d="M 291.22881 217.180519 
+L 291.22881 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 310.630292 217.180519 
+L 310.630292 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 330.031774 217.180519 
+L 330.031774 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 349.433256 217.180519 
+L 349.433256 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 368.834738 217.180519 
+L 368.834738 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 388.23622 217.180519 
+L 388.23622 264.818898 
+" style="fill: none; stroke: #e2e8f0; stroke-width: 0.45"/>
+   </g>
+   <g id="line2d_35">
+    <path d="M 250.22881 281.818898 
+L 500.23622 281.818898 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 0.52"/>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="250.22881" y="192.194191" transform="rotate(-0 250.22881 192.194191)">c</text>
+   </g>
+   <g id="line2d_36">
+    <defs>
+     <path id="mc3c576b747" d="M 0 3.394113 
+L 3.394113 0 
+L 0 -3.394113 
+L -3.394113 0 
+z
+" style="stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter"/>
+    </defs>
+    <g>
+     <use xlink:href="#mc3c576b747" x="380.768515" y="225.180519" style="fill: #ffffff; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_37">
+    <defs>
+     <path id="m918cc0e276" d="M -2.4 2.4 
+L 2.4 2.4 
+L 2.4 -2.4 
+L -2.4 -2.4 
+z
+" style="stroke: #4a7c9b; stroke-width: 0.7; stroke-linejoin: miter"/>
+    </defs>
+    <g>
+     <use xlink:href="#m918cc0e276" x="380.835183" y="240.999708" style="fill: #ffffff; stroke: #4a7c9b; stroke-width: 0.7; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_38">
+    <defs>
+     <path id="m7d6b054ea7" d="M 0 2.4 
+C 0.636487 2.4 1.246992 2.147121 1.697056 1.697056 
+C 2.147121 1.246992 2.4 0.636487 2.4 0 
+C 2.4 -0.636487 2.147121 -1.246992 1.697056 -1.697056 
+C 1.246992 -2.147121 0.636487 -2.4 0 -2.4 
+C -0.636487 -2.4 -1.246992 -2.147121 -1.697056 -1.697056 
+C -2.147121 -1.246992 -2.4 -0.636487 -2.4 0 
+C -2.4 0.636487 -2.147121 1.246992 -1.697056 1.697056 
+C -1.246992 2.147121 -0.636487 2.4 0 2.4 
+z
+" style="stroke: #0f766e; stroke-width: 0.7"/>
+    </defs>
+    <g>
+     <use xlink:href="#m7d6b054ea7" x="306.519072" y="256.818898" style="fill: #0f766e; stroke: #0f766e; stroke-width: 0.7"/>
+    </g>
+   </g>
+   <g id="text_46">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="263.22881" y="192.000597" transform="rotate(-0 263.22881 192.000597)">出图耗时与计时范围</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="250.22881" y="210.146211" transform="rotate(-0 250.22881 210.146211)">出图方式</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="339.732515" y="210.159492" transform="rotate(-0 339.732515 210.159492)">累计耗时（对数轴）</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="415.23622" y="210.152586" transform="rotate(-0 415.23622 210.152586)">累计（s）</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="449.23622" y="210.159492" transform="rotate(-0 449.23622 210.159492)">计时件数</text>
+   </g>
+   <g id="text_51">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #192b3c" x="499.68622" y="210.169586" transform="rotate(-0 499.68622 210.169586)">均值（s）</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="291.22881" y="274.662257" transform="rotate(-0 291.22881 274.662257)">0.01</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="310.630292" y="274.662257" transform="rotate(-0 310.630292 274.662257)">0.1</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="330.031774" y="274.662257" transform="rotate(-0 330.031774 274.662257)">1</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="349.433256" y="274.662257" transform="rotate(-0 349.433256 274.662257)">10</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="368.834738" y="274.662257" transform="rotate(-0 368.834738 274.662257)">100</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #475b70" x="388.23622" y="274.662257" transform="rotate(-0 388.23622 274.662257)">1 000</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="250.22881" y="227.165867" transform="rotate(-0 250.22881 227.165867)">外部 STEP</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 7.05px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="415.23622" y="227.149562" transform="rotate(-0 415.23622 227.149562)">412.19</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="449.23622" y="227.079738" transform="rotate(-0 449.23622 227.079738)">32</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #64748b" x="498.23622" y="227.163527" transform="rotate(-0 498.23622 227.163527)">12.88</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #4a7c9b" x="250.22881" y="242.975494" transform="rotate(-0 250.22881 242.975494)">原生关联</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 7.05px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a7c9b" x="415.23622" y="242.968751" transform="rotate(-0 415.23622 242.968751)">415.46</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="449.23622" y="242.898927" transform="rotate(-0 449.23622 242.898927)">32</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4a7c9b" x="498.23622" y="242.982716" transform="rotate(-0 498.23622 242.982716)">12.98</text>
+   </g>
+   <g id="text_66">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f766e" x="250.22881" y="258.807964" transform="rotate(-0 250.22881 258.807964)">语义制造包</text>
+   </g>
+   <g id="text_67">
+    <text style="font-weight: 700; font-size: 7.05px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f766e" x="415.23622" y="258.787941" transform="rotate(-0 415.23622 258.787941)">0.06139</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #192b3c" x="449.23622" y="258.718116" transform="rotate(-0 449.23622 258.718116)">25</text>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f766e" x="498.23622" y="258.801905" transform="rotate(-0 498.23622 258.801905)">0.00246</text>
+   </g>
+   <g id="text_70">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #192b3c" x="250.22881" y="294.79787" transform="rotate(-0 250.22881 294.79787)">整批用时</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #192b3c" x="499.68622" y="294.821245" transform="rotate(-0 499.68622 294.821245)">原生关联 428.96 s    两台整车制造包 39.12 s</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 6.8px; font-family: 'Microsoft YaHei', 'SimHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475b70" x="250.22881" y="312.807964" transform="rotate(-0 250.22881 312.807964)">计时环节各异。外部基线仅报告逐图累计，未单列整批计时。</text>
+   </g>
+  </g>
+ </g>
+</svg>

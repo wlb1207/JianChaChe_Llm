@@ -204,6 +204,7 @@ def evaluate(facade, req, env, recipe, *, prepared=None, observation=None):
                 raise ValueError("IR and analysis identity mismatch")
             summary = dict(manifest_sha256=ir.manifest_sha256, cut_list_sha256=ir.cut_list_sha256,
                            assembly_file=ir.assembly_file, geometry_revision=data[1].get("geometry_revision"),
+                           guard_revision=data[1]["guard_revision"],
                            unique_parts=len(ir.parts), instances=len(ir.instances), mass_kg=ir.expected_mass_kg,
                            toe_gusset_ids=data[1].get("toe_gussets", []),
                            requires_live_sw_readback=True, engineering_release=False)

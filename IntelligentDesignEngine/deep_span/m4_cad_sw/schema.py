@@ -106,6 +106,8 @@ def cad_path(path: str | Path, root: str, suffix: str = "") -> Path:
 def _to_plain(obj: Any) -> Any:
     """Recursively convert dataclasses, tuples, Paths, mappings, and numpy arrays to JSON primitives."""
     if is_dataclass(obj) and not isinstance(obj, type):
+        if isinstance(obj, SwAssemblyManifest):
+            return obj.to_dict()  # include precisely the fields covered by the original seal
         return {f.name: _to_plain(getattr(obj, f.name)) for f in fields(obj)}
     if isinstance(obj, Mapping):
         return {str(k): _to_plain(v) for k, v in obj.items()}
@@ -158,6 +160,10 @@ def _validate_bounds(bounds: tuple[tuple[float, float, float], tuple[float, floa
     _validate_vec3(lo, f"{label}.lo")
     _validate_vec3(hi, f"{label}.hi")
     _require(all(hi[i] >= lo[i] - 1e-9 for i in range(3)), f"inverted bounds for {label}")
+
+
+def _tuples(value):
+    return tuple(_tuples(v) for v in value) if isinstance(value, (tuple, list)) else value
 
 
 @dataclass(frozen=True)
@@ -214,6 +220,12 @@ class SwPartSpec:
     plate_end_axis: int | None = None
     part_sha256: str = ""
     engineering_release: bool = False
+    axis_length_mm: float = 0.
+    finished_overall_length_mm: float = 0.
+    miter_orientation: str = ""
+    saw_blank_length_mm: float = 0.
+    corrosion_env: str = ""
+    mfg_drawing_id: str = ""
 
     def __post_init__(self) -> None:
         _require(self.engineering_release is False, "engineering_release must be False")
@@ -229,9 +241,13 @@ class SwPartSpec:
         _require(all(len(h) == 4 and all(_is_finite_number(v) for v in h) and
                      h[2] > 0 and 0 < h[3] <= self.extrusion_mm + 1e-6 for h in self.holes_mm),
                  "invalid hole dimensions")
-        _require(len(self.miter_slopes) == 2 and all(map(math.isfinite, self.miter_slopes))
-                 and len(self.miter_slopes_y) == 2 and all(map(math.isfinite, self.miter_slopes_y))
+        _require(len(self.miter_slopes) == 2 and all(map(_is_finite_number, self.miter_slopes))
+                 and len(self.miter_slopes_y) == 2 and all(map(_is_finite_number, self.miter_slopes_y))
                  and self.removed_volume_mm3 >= 0, "invalid cut")
+        # A signed zero is not a cut direction. Keep in-memory CSV and drawing
+        # labels byte-identical to an isolated export of the canonical JSON.
+        for key in ("miter_slopes", "miter_slopes_y"):
+            object.__setattr__(self, key, tuple(v or 0.0 for v in getattr(self, key)))
         _require(self.material_grade != "reference" or self.group.startswith("11_"),
                  "reference density is for excluded bridge solids only")
         for loop in self.contours_mm:
@@ -298,6 +314,57 @@ class SwPartSpec:
                      and len(self.cut_angles_deg)==2 and all(_is_finite_number(a) and
                         0<=a<=90 for a in self.cut_angles_deg) and self.fixing_count>=0,
                      "incomplete manufacturing properties")
+
+        from .fabrication import drawing_id, part_cut
+        from .manufacturing import DFT_UM, normalize_corrosion_env, r2_attributes
+        # Upgrade unversioned R2/V4 parts from their actual local cap equations.
+        # A supplied cut record, on the other hand, must agree in every field.
+        expected = part_cut(self)
+        if not any((self.axis_length_mm, self.finished_overall_length_mm,
+                    self.saw_blank_length_mm, self.miter_orientation)):
+            upgrade = r2_attributes(self, expected) if legacy_r2 else expected
+            for key, value in upgrade.items():
+                object.__setattr__(self, key, value)
+        else:
+            _require(all(_is_finite_number(v) for v in (self.axis_length_mm,
+                         self.finished_overall_length_mm, self.saw_blank_length_mm)) and
+                     all(getattr(self, k) == v for k, v in expected.items()),
+                     "cut record differs from physical geometry")
+        env = self.corrosion_env or next(
+            (k for k in DFT_UM if f" {k} DFT " in self.coating_spec), "inland")
+        env = normalize_corrosion_env(env)
+        if self.coating_spec and self.coating_spec != "N/A":
+            _require(f" {env} DFT {DFT_UM[env]} um" in self.coating_spec, "coating declaration mismatch")
+        object.__setattr__(self, "corrosion_env", env)
+        ident = drawing_id(self)
+        _require(not self.mfg_drawing_id or self.mfg_drawing_id == ident, "fabrication drawing ID mismatch")
+        object.__setattr__(self, "mfg_drawing_id", ident)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any], *, corrosion_env=None) -> SwPartSpec:
+        """Decode legacy parts without changing their sealed wire representation."""
+        values = {k: _tuples(v) for k, v in data.items()}
+        new = {"axis_length_mm", "finished_overall_length_mm", "saw_blank_length_mm", "miter_orientation"}
+        if new.intersection(values):
+            _require(new <= values.keys() and all(values[k] for k in new), "incomplete cut record")
+        if corrosion_env and "corrosion_env" not in values and " DFT " not in values.get("coating_spec", ""):
+            values["corrosion_env"] = corrosion_env
+        part = cls(**values)
+        if "mfg_drawing_id" in data:
+            _require(data["mfg_drawing_id"] == part.mfg_drawing_id, "fabrication drawing ID mismatch")
+        if not new.intersection(data):
+            object.__setattr__(part, "_legacy_keys", frozenset(data))
+            object.__setattr__(part, "_legacy_values", {
+                k:_to_plain(v) for k,v in data.items() if _tuples(v) != getattr(part,k)})
+        return part
+
+    def sealed_dict(self):
+        """Preserve the original assembly seal and native template cache identity."""
+        row = self.to_dict()
+        if hasattr(self, "_legacy_keys"):
+            row.update(_to_plain(self._legacy_values))
+            return {k: row[k] for k in self._legacy_keys}
+        return row
 
     def custom_properties_map(self) -> dict[str, str]:
         from .manufacturing import part_properties
@@ -498,18 +565,26 @@ class SwAssemblyManifest:
         digest = data.pop("manifest_sha256")
         _require(canonical_sha256(data) == digest, "invalid manifest seal")
         _require(data["schema_version"] == "m4_cad_sw.r2", "unsupported manifest schema")
-        def tuples(value):
-            if isinstance(value, list):
-                return tuple(tuples(v) for v in value)
-            return value
-        for key, model in (("parts", SwPartSpec), ("instances", SwComponentInstance),
-                           ("mates", SwMateSpec)):
-            data[key] = tuple(model(**{k: tuples(v) for k, v in obj.items()}) for obj in data[key])
-        data["expected_bounds_mm"] = tuples(data["expected_bounds_mm"])
-        return cls(**data, manifest_sha256=digest)
+        from .manufacturing import corrosion_from
+        source = data["preflight_summary"].get("source_details", {})
+        env = corrosion_from(source, source.get("norm_contract"), source.get("contract"))
+        data["parts"] = tuple(SwPartSpec.from_dict(obj, corrosion_env=env) for obj in data["parts"])
+        legacy_instances = all("mate_parent_id" not in obj for obj in data["instances"])
+        for key, model in (("instances", SwComponentInstance), ("mates", SwMateSpec)):
+            data[key] = tuple(model(**{k: _tuples(v) for k, v in obj.items()}) for obj in data[key])
+        data["expected_bounds_mm"] = _tuples(data["expected_bounds_mm"])
+        model = cls(**data, manifest_sha256=digest)
+        if legacy_instances:
+            object.__setattr__(model, "_legacy_instances", True)
+        return model
 
     def to_dict(self) -> dict[str, Any]:
-        return _to_plain(self)
+        data = {f.name:_to_plain(getattr(self, f.name)) for f in fields(self) if f.name != "parts"}
+        data["parts"] = [p.sealed_dict() for p in self.parts]
+        if getattr(self, "_legacy_instances", False):
+            for row in data["instances"]:
+                row.pop("mate_parent_id")
+        return data
 
     def to_json(self) -> str:
         return canonical_json(self)

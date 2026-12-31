@@ -121,9 +121,9 @@ def _union(names):
 def _flange_contact(m):
     """Deformable pair on the two inward (BOT) faces, with real thickness.
 
-    Normal Lagrange multipliers require nodal detection. Tangential penalty
-    permits frictional slip. Separate force-distributed MPC surfaces on TOP
-    transmit washer loads to independent beam ends, including finite rotations.
+    The augmented Lagrangian pair permits frictional slip. Separate
+    force-distributed MPC surfaces on TOP transmit washer loads to
+    independent beam ends.
     """
     s = m.spec
     yield from [

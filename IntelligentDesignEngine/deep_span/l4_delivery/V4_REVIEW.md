@@ -49,10 +49,27 @@ $request | ConvertTo-Json -Depth 6 -Compress | & $python -B -X utf8 -m $cli adju
 | point_load_kn、distributed_load_kn、dynamic_coefficient | 集中、均布荷载以 kN 计。倍率只作用于活载，动载系数作用于自重和放大后的活载。 |
 | dynamic_cycles、hold_minutes、residual_deformation_mm | 动载次数、静载持荷分钟数、实测卸载挠度差。缺少卸载记录时，低于屈服的计算结论仅属弹性预测。 |
 | bolt_group 或 bolt_groups | 附加法兰校核，保留模型原有接头。内力字段为 axial_kn、shear_kn、moment_knm。孔位 bolt_positions_mm 以板中心为原点，flange_dims_mm 顺序为高、宽、厚。撬力采用 prying_factor 或按 prying_lever_mm 与边距估算。 |
+| submodel_prying_evidence | 以 station_id 为键提供 SHELL181 加劲法兰复核记录。也可在单个 bolt_group 内直接附一条记录。 |
 | weld 或 welds | 焊脚 fillet_mm、每条毛长 length_mm、条数 weld_count、焊材设计强度 strength_mpa、质量等级 quality_grade。单一通用详图用于全部接头，分项详图按 station_id 匹配。保留各接头内力包络，未提供详图的接头仍待核。 |
 | hanger | 每轨吊杆数 hangers_per_rail、分担驻车风的吊杆数 wind_resisting_hangers、单杆抗拔承载力 pullout_capacity_kn。缺少承载力时仅给出需求，不能确认抗拔安全系数。 |
 
 `run_factory_checks(bundle_or_metrics, norm_contract=None)` 接收交付输入包或独立指标。独立算例可直接提供 dead_load_kn、rated_capacity_kn、dynamic_max_stress_mpa、static_max_stress_mpa、allowable_stress_mpa、yield_mpa，以及各组连接和吊杆参数。工作应力按荷载比外推仅供估算。`overall_pass` 表示五项计算及所附仲裁状态，签审还须检查条款矩阵、探伤报告和实体试验。
+
+### 加劲法兰撬力复核
+
+`evaluate_factory_checks` 与 `run_factory_checks` 调用同一实现。每组先按简化系数计算拉剪组合，取组合利用比和板件承压利用比的较大值。保留 `simplified_prying_factor`、`simplified_governing_util` 和 `simplified_passed`。单组记录优先，其次使用 `factory_inputs.submodel_prying_evidence[station_id]`，最后才查 `default`。只有记录适用于所有未单独指定的法兰时才应提供默认值。若记录另附 `station_id`，必须与使用该记录的组一致。
+
+记录必须包含非空字符串 `submodel_id`、64 位十六进制 `result_sha256`、有限数 `prying_factor >= 1`、布尔值 `ansys_zero_error=true`、`shell181_contact_verified=true` 和 `engineering_release=false`。可附文字 `stiffened_flange_note` 和非负 `max_bolt_tension_kn`，两者留在回执中供复查。复核保留原荷载和螺栓群分配的拉力，仅替换撬力系数。记录不合格会报错，不能用默认值掩盖。离线程序检查字段、重新计算并核对回执摘要。结果文件本体、来源、模型适用性和接触分析结论需要另行核实。
+
+| `multi_fidelity_escalation.status` | 判定 |
+| --- | --- |
+| `NOT_EVALUATED` | 资料不全或孔位无法计算，不能通过。 |
+| `NOT_REQUIRED` | 简化利用比不超过 1，保留原判定，独立构造检查仍须通过。 |
+| `ESCALATE_TO_SHELL181_SUBMODEL` | 简化利用比超过 1，缺少匹配的复核记录，保持未通过。 |
+| `RESOLVED_BY_SHELL181_SUBMODEL` | 采用复核系数后，利用比与独立检查均通过。 |
+| `STILL_FAIL_AFTER_SUBMODEL` | 已采用复核系数，仍有项目未通过。 |
+
+多组明细见 `bolt_group_gb50017.locations`。采用复核值时，各组保留 `submodel_id`、`submodel_result_sha256`、`submodel_prying_factor` 及相应记录。汇总见 `multi_fidelity_escalation_summary.status_counts` 和计算书附录 C.2。旧回执按原字段和原摘要核对。采用子模型的回执不能省略复核记录。
 
 ## 异地复核
 

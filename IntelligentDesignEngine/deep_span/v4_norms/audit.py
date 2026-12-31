@@ -8,7 +8,7 @@ from dataclasses import replace
 import json
 import re
 
-from .contract import _ENVIRONMENTS, _replay
+from .contract import _replay, normalize_corrosion_env
 from .limits import BOLT_DISTANCES, MODULES, Bound, bind_limits, number, parse_value
 from .registry import find_vendor_markers, load_registry, require, to_plain
 
@@ -194,9 +194,10 @@ def _measure(params, bound: Bound, limit, decisions, registry, env):
             detail = {"table_min_mm": floor, "effective_limit": limit,
                       "weld_thickness_mm": params["weld_thickness_mm"], "weld_dynamic": params["weld_dynamic"]}
     elif key == "coating_dft_um" and "corrosion_env" in params:
-        actual_env = params["corrosion_env"]
-        require(isinstance(actual_env, str) and _ENVIRONMENTS.get(actual_env.lower().strip()) == env,
-                "设计腐蚀环境与契约不一致，须按实际环境重新仲裁。")
+        coating = normalize_corrosion_env(params["corrosion_env"])
+        require(coating["corrosion_env"] == env, "设计腐蚀环境与契约不一致，须按实际环境重新仲裁。")
+        if coating["iso_class"]:
+            detail = coating
     elif key == "bolt_grade_exclusive_min" and raw is not None:
         raw = _grade(raw)
     if raw is None:

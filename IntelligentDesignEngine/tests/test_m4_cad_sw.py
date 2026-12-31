@@ -33,7 +33,6 @@ from IntelligentDesignEngine.deep_span.m1_physics.graph_dsl import (
     stock_record,
 )
 from IntelligentDesignEngine.deep_span.m4_cad_sw import (
-    DEFAULT_TMP_DIR,
     DEFAULT_WORKSPACE_ROOT,
     SW_VERSION_TARGET,
     UNITS_MMGS,
@@ -194,10 +193,24 @@ def test_v4_manufacturing_pack(v4_vehicle,tmp_path):
     from IntelligentDesignEngine.deep_span.m4_cad_sw import mfg_pack as pack
     from IntelligentDesignEngine.deep_span.m4_cad_sw import campaign
     from IntelligentDesignEngine.deep_span.mfg.catalogue import MODULES
+    from IntelligentDesignEngine.deep_span.l4_delivery.schema import find_vendor_markers
     key,m=v4_vehicle
     d = campaign.export_manufacturing_pack(m,tmp_path)
     root = tmp_path/"manufacturing"
-    assert pack.verify_manufacturing_pack(root)==d==pack.export_manufacturing_pack(m,root)
+    assert pack.verify_manufacturing_pack(root, m)==d==pack.export_manufacturing_pack(m,root)
+    audit = pack.audit_3d_2d_bom_consistency(m, root)
+    assert audit == json.loads((root/"consistency_audit.json").read_text("utf8"))
+    assert audit["passed"] and audit["engineering_release"] is False and not audit["errors"]
+    assert audit["vehicle_instances"] == audit["cut_instances"]+audit["purchased_instances"] == len(m.instances)
+    assert audit["cnc_text_entities"] == 0 and audit["dimension_entities"] >= 2*d["cut_rows"]
+    assert audit["miter_instances"] > 0 and audit["miter_blank_minus_axis_mm"]["minimum"] > 6.
+    assert audit["plate_instances"]+audit["member_instances"] == audit["cut_instances"]
+    assert audit["plate_drawings"] < audit["plate_templates"] < audit["plate_instances"]
+    assert audit["member_drawings"] < audit["member_templates"] < audit["member_instances"]
+    assert not find_vendor_markers(m.to_json())
+    for path in root.rglob("*"):
+        if path.is_file():
+            assert not find_vendor_markers(path.read_text("utf-8-sig")), path.name
     # The private worker starts with only the standard library. Verify that
     # an independent export from the serialized vehicle produces identical bytes.
     sealed=tmp_path/"vehicle_manifest.json"
@@ -228,13 +241,43 @@ def test_v4_manufacturing_pack(v4_vehicle,tmp_path):
             assert table.fieldnames==fields
             return list(table)
     cut=rows(d["cut_list_csv"],("part_key,part_no,zone,section_spec,standard_code,material_grade,length_mm,"
-        "cut_angle_start_deg,cut_angle_end_deg,qty,unit_mass_kg,total_mass_kg,weld_grade,coating_spec,clause_ids").split(","))
+        "cut_angle_start_deg,cut_angle_end_deg,qty,unit_mass_kg,total_mass_kg,weld_grade,coating_spec,clause_ids,"
+        "mfg_drawing_id,kind,quantity,instance_ids,part_keys,axis_length_mm,finished_overall_length_mm,"
+        "miter_orientation,saw_blank_length_mm,stock_length_mm,trim_allowance_mm,corrosion_env,"
+        "start_sx,start_sy,end_sx,end_sy").split(","))
     buy=rows(d["purchased_bom_csv"],("item_code,name,category,spec_model,standard_code,grade_or_rating,qty,"
-        "unit,unit_mass_kg,total_mass_kg,clause_ids,notes").split(","))
+        "unit,unit_mass_kg,total_mass_kg,clause_ids,notes,model_quantity,instance_ids").split(","))
     parts = {p.part_key:p for p in m.parts}
     assert len({r["part_key"] for r in cut})==len(cut)==d["cut_rows"]
-    assert all(not parts[r["part_key"]].ref_only and int(r["qty"])==parts[r["part_key"]].instance_count
-               and parts[r["part_key"]].part_no==r["part_no"] for r in cut)
+    assert len({r["mfg_drawing_id"] for r in cut}) == len(cut) == audit["unique_drawings"]
+    assert sorted(i for r in cut+buy for i in json.loads(r["instance_ids"])) == sorted(
+        i.instance_id for i in m.instances)
+    for r in cut:
+        members = [parts[k] for k in json.loads(r["part_keys"])]
+        assert not any(p.ref_only or p.bom_exclude for p in members)
+        assert parts[r["part_key"]].part_no == r["part_no"]
+        assert all(p.mfg_drawing_id == r["mfg_drawing_id"] for p in members)
+        assert int(r["qty"]) == int(r["quantity"]) == sum(p.instance_count for p in members)
+        assert json.loads(r["instance_ids"]) == sorted(i for p in members for i in p.instance_ids)
+        assert float(r["stock_length_mm"]) == float(r["length_mm"]) == float(r["saw_blank_length_mm"]) >= (
+            float(r["finished_overall_length_mm"])) >= float(r["axis_length_mm"]) > 0
+    flanges = [r for r in cut if r["kind"] == "bolted splice flange"]
+    assert len(flanges) == 4
+    assert sum(int(r["quantity"]) for r in flanges) == (56 if key == "fish" else 48)
+    index = json.loads((root/"drawing_index.json").read_text("utf8"))["drawings"]
+    assert {r["mfg_drawing_id"] for r in index} == {r["mfg_drawing_id"] for r in cut}
+    for record in index:
+        ident = record["mfg_drawing_id"]
+        cnc = _r12_entities(root/"plates_cnc"/(ident+".dxf"))
+        assert all(e[0] in ("POLYLINE","VERTEX","SEQEND","CIRCLE") and
+                   e[8] in ("OUTLINE","DRILL") for e in cnc)
+        assert all(int(e[70]) & 1 for e in cnc if e[0] == "POLYLINE")
+        fab = _r12_entities(root/"part_drawings"/(ident+".dxf"))
+        assert sum(e[0] == "DIMENSION" for e in fab) == len(record["dimensions"]) >= 2
+        if record["kind"] == "bolted splice flange":
+            assert {d["role"] for d in record["dimensions"]} >= {"PITCH","GAUGE","END","EDGE"}
+            assert "4-Φ22" in (root/record["part_drawing_svg"]).read_text("utf8")
+            assert (root/record["part_drawing_pdf"]).read_bytes().startswith(b"%PDF-")
     assert sum(float(r["total_mass_kg"] or 0.) for r in cut+buy)==pytest.approx(m.expected_mass_kg,abs=1.e-6)
     assert sum(int(r["qty"]) for r in buy if "10.9S" in r["grade_or_rating"])==sum(
         i.kind in ("M20 shank","lock bolt shank") for i in m.instances)
@@ -466,11 +509,13 @@ def test_additional_topologies_uniform_pratt_transverse_none_and_box(l3_fleet_fa
 # ---------------------------------------------------------------------------
 
 
-def test_serialize_manifest_and_build_plan_determinism(l3_fleet_fabricated):
+def test_serialize_manifest_and_build_plan_determinism(l3_fleet_fabricated, tmp_path, monkeypatch):
     spec, layout, shop = l3_fleet_fabricated["M1_L3_F06_ZERO_CLASH"]
     manifest = compile_level3_graph_to_sw_ir(spec, layout=layout, parts=shop["parts"])
 
-    scratch_dir = Path(DEFAULT_TMP_DIR) / f"pytest_m4_cad_sw_{uuid.uuid4().hex[:10]}"
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import schema
+    monkeypatch.setattr(schema, "DEFAULT_WORKSPACE_ROOT", str(tmp_path))
+    scratch_dir = tmp_path / "serialize"
     try:
         m_path, p_path = serialize_manifest(manifest, scratch_dir)
         assert m_path.is_file() and m_path.name == "manifest.json"
@@ -914,6 +959,8 @@ def test_generated_grade_library_with_density_only_buffer_and_e_only_paths(tmp_p
     for bad in (r"D:\unrelated\file.STEP", r"E:\other", r"E:\SolidWorks_CAD_Workspace\..\other"):
         with pytest.raises(ValueError, match="inside"):
             require_non_c_drive_path(bad)
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import schema
+    monkeypatch.setattr(schema, "DEFAULT_WORKSPACE_ROOT", str(tmp_path))
     folder = tmp_path / "grade_cards"
     try:
         path = material_database(folder)
@@ -1294,6 +1341,7 @@ def test_part_cache_copy_replay_and_tamper_fail_closed(tmp_path,monkeypatch):
     monkeypatch.setattr(pc,"DEFAULT_EXPORTS_DIR",str(exports))
     monkeypatch.setattr(bundle,"DEFAULT_EXPORTS_DIR",str(exports))
     base=campaign.smoke_manifest().parts[0]
+    monkeypatch.setattr(schema,"DEFAULT_WORKSPACE_ROOT",str(tmp_path))
     monkeypatch.setattr(schema,"DEFAULT_MODELS_DIR",str(models))
     assert isinstance(base,SwPartSpec)
     def spec(name):

@@ -720,6 +720,37 @@ def append_review(bundle, body, markdown, *, norm_contract=None, factory_checks=
     paragraph("承压型对照按 M20 螺纹有效面积 245 mm²，抗剪及抗拉设计强度分别取 310、500 MPa。"
               f"板件承压按直径 20 mm、板厚 {_value(b['plate_thickness_mm'])} mm、"
               f"承压设计强度 {_value(b['bearing_strength_mpa'])} MPa 计算，拉剪并存时承压限值除以 1.2。", small=True)
+    escalation = checks.get("multi_fidelity_escalation_summary")
+    if escalation:
+        title("SHELL181 加劲法兰撬力复核", 2)
+        counts = escalation["status_counts"]
+        paragraph(f"共 {escalation['total_groups']} 组。简化利用比未超限 {counts['NOT_REQUIRED']} 组，"
+                  f"资料或布置不足以计算 {counts['NOT_EVALUATED']} 组，待子模型复核 {escalation['pending_count']} 组，"
+                  f"复核通过 {escalation['resolved_count']} 组，复核后仍未通过 {escalation['still_failed_count']} 组。",
+                  alert=not b["passed"])
+        if escalation["escalated_count"]:
+            labels = {"ESCALATE_TO_SHELL181_SUBMODEL": "待复核，未通过",
+                      "RESOLVED_BY_SHELL181_SUBMODEL": "复核通过",
+                      "STILL_FAIL_AFTER_SUBMODEL": "仍未通过"}
+            flagged = [j for j in b.get("locations", [b]) if j["multi_fidelity_escalation"]["status"] in labels]
+            paragraph("下表仅列简化计算超限的法兰。利用比取拉剪组合与板件承压的较大值。"
+                      "复核仅替换撬力系数，孔距、螺栓规格和连接型式仍须合格。未提供有效记录时保留超限判定。",
+                      small=True, together=True)
+            table(("法兰", "简化系数", "简化利用比", "复核系数", "最终利用比", "结论"),
+                  [(j["station_id"], _value(j["simplified_prying_factor"], 4),
+                    _value(j["simplified_governing_util"], 4), _value(j.get("submodel_prying_factor"), 4),
+                    _value(j["governing_util"], 4), labels[j["multi_fidelity_escalation"]["status"]])
+                   for j in flagged], (23, 13, 16, 13, 16, 19))
+            for status, label in labels.items():
+                if counts[status]:
+                    paragraph(f"{label}　{counts[status]} 组　{status}", small=True)
+            if escalation["resolved_count"] or escalation["still_failed_count"]:
+                paragraph("子模型编号与结果摘要来自提交的复核记录。本次仅校验记录字段并重算螺栓组合，"
+                          "未运行求解器或读取外部结果文件。", small=True)
+                for j in flagged:
+                    if j["multi_fidelity_escalation"]["evidence_used"]:
+                        paragraph(f"{j['station_id']}　子模型 {j['submodel_id']}", small=True, together=True)
+                        paragraph(f"result_sha256　{j['submodel_result_sha256']}", small=True)
     title("C.3　GB 50661—2011 与 GB 50017—2017 角焊缝", 2)
     if "locations" in w:
         missing = sum(row["status"] == "INSUFFICIENT_DATA" for row in w["locations"])
@@ -781,6 +812,8 @@ def append_review(bundle, body, markdown, *, norm_contract=None, factory_checks=
     env = contract["request"]["corrosion_env"]
     dft = contract["governing_limits"].get("coating_dft_um", {}).get("governing_value")
     environment = {"inland": "内陆", "coastal": "沿海", "industrial": "工业"}.get(env, env)
+    if contract["request"].get("iso_class"):
+        environment += f"（ISO 12944 {contract['request']['iso_class']}）"
     paragraph(f"本次按{environment}环境审查，干膜厚度控制值为 {_value(dft)} μm。"
               "以下厚度为阶段 0 项目筛查值。应按实际腐蚀等级、设计耐久年限和涂层配套复核。")
     table(("工序", "依据", "车间检查与记录"),

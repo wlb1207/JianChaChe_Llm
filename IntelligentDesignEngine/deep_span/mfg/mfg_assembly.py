@@ -65,8 +65,10 @@ def trim_prism(row, planes):
 
 
 class Shop:
-    def __init__(self):
+    def __init__(self, *, legacy_v4_0_guard=False):
         self.parts=[]
+        # Only a sealed historical survey can request the pre-fit geometry.
+        self.legacy_v4_0_guard = legacy_v4_0_guard
 
     def part(self,g,kind,shape,length,spec,angle=0,joint="weld",mat="Q355B"):
         row = obj(id=f"P{len(self.parts)+1:05}",group=GROUPS[g-1],kind=kind,shape=shape,
@@ -195,8 +197,8 @@ def ramp_guards(shop,l,v):
         def point(x,offset):
             return (x,y+(x-a)*slope+offset)
         for z in TRUSS:
-            # Vertical end cuts, closed by two PL4 plates. Keep the uprights
-            # clear of both flange ribs and end fastener working space.
+            # Reserve PL4 at each vertical cut. Once the tower is built,
+            # finish_guard_joints fits the closures to their actual bearings.
             half=15.*scale
             rail(shop,6,"ramp handrail",*point(a+4,level),*point(b-4,level),z,30)
             for u in (a,b-4):
@@ -548,6 +550,87 @@ def tower_stations(width):
                 turn=min(430,ladder-410))
 
 
+def finish_guard_joints(parts, side):
+    """Fit the installed guards to the actual flange and tower faces, in mm.
+
+    The flight owns the low return. The tower owns the upper closure, so no
+    welded part straddles the removable splice. Preserve all occurrence IDs.
+    """
+    s, base, toe = side["sign"], side["base_x"], side["toe"]
+    H = side["base_y"] + side["height"]
+    flanges = [p for p in parts if p.get("cap_level") == "upper" and
+               p["kind"] == "bolted splice flange" and p["flange_side"] == s]
+    low = [p for p in flanges if abs(p["flange_station_mm"]-toe) < 1.e-6]
+    high = [p for p in flanges if p["tower_interface"] and
+            abs(p["flange_station_mm"] + s*p.get("tower_pad_mm", 0.) - base) < 1.e-6]
+    require(len(low) == len(high) == 2, "missing ramp guard flange seats")
+    split = high[0]["flange_station_mm"]
+    posts = [np.vstack(prism_caps(p)) for p in parts if p["kind"] == "tower post"]
+    bearings = [(p.min(axis=0),p.max(axis=0)) for p in posts]
+    for row in parts:
+        kind = row["kind"]
+        if kind == "ramp handrail":
+            _, loop, d, holes = row["shape"]
+            a = np.asarray(loop, float).mean(0)
+            if abs(a[0] + (d[0] if s > 0 else 0) - (split - 4*s)) > 1.e-6:
+                continue
+            # Extend only to the joint plane. The tube keeps its 30x30
+            # normal section, original slope and vertical miter faces.
+            extra = np.asarray(d, float) * (4. / d[0])
+            if s < 0:
+                loop = (np.asarray(loop) - extra).tolist()
+                holes = [(np.asarray(h) - extra).tolist() for h in holes]
+            d = np.asarray(d) + extra
+            row.update(shape=["prism", loop, d.tolist(), holes], length_mm=float(np.linalg.norm(d)))
+        elif kind == "ramp handrail cap":
+            _, loop, d, _ = row["shape"]
+            a, b, c, e = loop
+            z = a[2]
+            if abs((a if s > 0 else b)[0] - toe) < 1.e-6:
+                # Close the lower elbow down onto the top of its own flange.
+                plate, = [p for p in low for _,origin,size in [p["shape"]]
+                          if origin[0] <= a[0]+1.e-6 and origin[0]+size[0] >= b[0]-1.e-6
+                          and origin[2] <= z and origin[2]+size[2] >= z+d[2]]
+                bottom = plate["shape"][1][1] + plate["shape"][2][1]
+                require(bottom <= min(a[1], b[1]), "elbow return intersects flange")
+                outline = [(a[0], bottom), (b[0], bottom), c[:2], e[:2]]
+            elif abs((b if s > 0 else a)[0] - split) < 1.e-6:
+                # Flat return from the end of the miter to the post face.
+                bottom, top = (b[1], c[1]) if s > 0 else (a[1], e[1])
+                faces = [float((lo if s > 0 else hi)[0]) for lo,hi in bearings
+                         if lo[1] <= bottom and top <= hi[1] and lo[2] <= z and z+d[2] <= hi[2]
+                         and 0 < s*((lo if s > 0 else hi)[0]-split) < side["width"]/2]
+                require(len(faces) == 1, "missing or ambiguous landing post face")
+                face, = faces
+                x0, x1 = sorted((split, face))
+                require(bottom > max(p["shape"][1][1]+p["shape"][2][1] for p in high),
+                        "landing return intersects flange")
+                outline = [(x0, bottom), (x1, bottom), (x1, top), (x0, top)]
+            else:
+                continue
+            fitted = Shop().sheet(6, kind, outline, z, d[2])
+            row.update(shape=fitted["shape"], length_mm=fitted["length_mm"])
+        elif kind in ("hatch guard", "hatch cap"):
+            if kind == "hatch cap" and row["shape"][0] != "block":
+                continue  # already fitted at the opposite tower
+            x = (np.mean(row["shape"][1], axis=0)[0] if kind == "hatch guard"
+                 else row["shape"][1][0] + 20.)
+            u = s*(x-base)
+            if not 0 < u < side["width"]:
+                continue
+            # Cut the upright at the top rail centreline. A matching 45°
+            # closure lies entirely below the top surface. The full vertical
+            # tube wall still supports the rail, including its top 3 mm lip.
+            toward = s if u < side["width"]/2 else -s
+            if kind == "hatch guard":
+                trim_prism(row, [((x,H+8,0), (0,-1,0)), ((x,H+1180,0), (-toward,1,0))])
+            else:
+                near, far = x+20*toward, x-20*toward
+                z = row["shape"][1][2]
+                cap = Shop().sheet(7, kind, [(near,H+1200), (far,H+1200), (far,H+1160)], z, 40)
+                row.update(shape=cap["shape"], length_mm=40., section="PL40 triangular 45deg")
+
+
 def tower(shop,side,vh):
     s,x,y,h,w,n=[side[k] for k in ("sign","base_x","base_y","height","width","tiers")]
     H=y+h
@@ -734,6 +817,7 @@ def tower(shop,side,vh):
             if seated:
                 plate("hatch foot",gate-80 if u==gate else w-120,H,z-20,
                       110 if u==gate else 60,8,40)
+                # Both stock pieces are trimmed at the installed rail joint below.
                 pole("hatch guard",u,H+8,z,1192)
                 plate("hatch cap",u-20,H+1200,z-20,40,6,40)
             else:
@@ -779,6 +863,8 @@ def tower(shop,side,vh):
                   (r+d)*math.sin(a)+u*math.cos(a)) for d,u in ((0,-18),(6,-18),(6,18),(0,18))]
             length=levels[-1]+50-levels[0]
             shop.part(7,"cage strap",["prism",pts,(0,length,0),[]],length,"FB36x6")
+    if seated and not shop.legacy_v4_0_guard:
+        finish_guard_joints(shop.parts, side)
 
 
 def tray(shop,x,count,L,vh,datum=FLOOR):

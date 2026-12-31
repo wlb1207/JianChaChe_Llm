@@ -99,7 +99,7 @@ internal static partial class M4RenderChecks
                         Compare(ordered[i], ordered[j]);
                 }
             }
-            if (content.Count < 12) throw new InvalidOperationException($"Stage 29 empty layout {state}");
+            if (content.Count < 12) throw new InvalidOperationException($"Empty WPF layout {state}");
         }
     }
 
@@ -109,6 +109,116 @@ internal static partial class M4RenderChecks
         if (root is T control) yield return control;
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
             foreach (var child in VisibleChildren<T>(VisualTreeHelper.GetChild(root, i))) yield return child;
+    }
+
+    private sealed class BindingTrace : IDisposable
+    {
+        private readonly StringWriter _buffer = new();
+        private readonly TextWriterTraceListener _listener;
+        private readonly TraceSource _source;
+        private readonly SourceLevels _previous;
+
+        public BindingTrace()
+        {
+            PresentationTraceSources.Refresh();
+            _source = PresentationTraceSources.DataBindingSource;
+            _previous = _source.Switch.Level;
+            _source.Switch.Level = SourceLevels.Error;
+            _listener = new TextWriterTraceListener(_buffer);
+            _source.Listeners.Add(_listener);
+        }
+
+        public string ReadErrors()
+        {
+            _listener.Flush();
+            return _buffer.ToString().Trim();
+        }
+
+        public void Dispose()
+        {
+            _source.Listeners.Remove(_listener);
+            _source.Switch.Level = _previous;
+            _listener.Dispose();
+            _buffer.Dispose();
+        }
+    }
+
+    private sealed class PanelSnapshots(L4Workbench panel, string folder)
+    {
+        private const double scale = 1.5;
+        private List<object> Pages { get; } = [];
+        private LayoutAudit Audit { get; } = new();
+        private T Get<T>(string name) where T : FrameworkElement =>
+            panel.FindName(name) as T ?? throw new InvalidOperationException("Missing L4 control " + name);
+        private ScrollViewer Scroll => Get<ScrollViewer>("Scroller");
+
+        private static void Require(bool condition, string label)
+        {
+            if (!condition) throw new InvalidDataException("WPF snapshot " + label);
+        }
+
+        private async Task Arrange(int width, int height)
+        {
+            var size = new Size(width, height);
+            panel.Measure(size);
+            panel.Arrange(new Rect(size));
+            panel.UpdateLayout();
+            Scroll.ScrollToHome();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            panel.UpdateLayout();
+        }
+        public async Task Capture(string name, int width, int viewportHeight)
+        {
+            var before = Audit.Controls;
+            await Arrange(width, viewportHeight);
+            var visible = Get<FrameworkElement>(Get<RadioButton>("DesignPage").IsChecked == true ? "Columns" :
+                Get<RadioButton>("NormPage").IsChecked == true ? "NormPanel" : "ProductionPanel");
+            Require(visible.Visibility == Visibility.Visible && visible.ActualWidth > 0 &&
+                VisualTreeHelper.GetDpi(visible) is { DpiScaleX: scale, DpiScaleY: scale }, name + " inactive or wrong DPI");
+            Audit.Inspect(panel, name + "-viewport", false);
+            var scrollWidth = Scroll.ScrollableWidth;
+            var height = viewportHeight;
+            for (var attempt = 0; attempt < 3 && Scroll.ScrollableHeight > 0.5; attempt++)
+            {
+                height += (int)Math.Ceiling(Scroll.ScrollableHeight) + 2;
+                if (height % 2 != 0) height++;
+                await Arrange(width, height);
+            }
+            Require(scrollWidth <= 0.1 && Scroll.ScrollableWidth <= 0.1 && Scroll.ScrollableHeight <= 0.5,
+                name + " unexpectedly scrollable full capture");
+            Audit.Inspect(panel, name, true);
+            var bmp = new RenderTargetBitmap((int)(width * scale), (int)(height * scale),
+                144, 144, PixelFormats.Pbgra32);
+            bmp.Render(panel);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bmp));
+            using var file = File.Create(Path.Combine(folder, name + ".png"));
+            png.Save(file);
+            Pages.Add(new { name, width, viewport_height = viewportHeight, height,
+                pixels = new[] { bmp.PixelWidth, bmp.PixelHeight }, controls = Audit.Controls - before,
+                horizontal_overflow = scrollWidth });
+        }
+
+        public void Verify(int stage, BindingTrace trace)
+        {
+            var errors = trace.ReadErrors();
+            if (errors.Length != 0) File.WriteAllText(Path.Combine(folder, "bindings.log"), errors);
+            var report = new
+            {
+                engineering_release = false, offline_receipts = stage == 29, dpi = 144, scale, pages = Pages,
+                controls_checked = Audit.Controls, pairs_checked = Audit.Pairs,
+                layout_overflows = Audit.Overflows, overlaps = Audit.Overlaps, clips = Audit.Clips,
+                binding_errors = errors.Length == 0 ? 0 : errors.Split('\n').Length, issues = Audit.Issues
+            };
+            File.WriteAllText(Path.Combine(folder, "layout.json"), JsonSerializer.Serialize(report,
+                new JsonSerializerOptions { WriteIndented = true }));
+            Console.WriteLine($"Stage {stage} snapshots {folder}");
+            Require(Audit.Controls > 0 && Audit.Pairs > 0 && Audit.Issues.Count == 0 && errors.Length == 0,
+                string.Join("\n", Audit.Issues.Take(8)) + (errors.Length == 0 ? "" : " Binding errors in bindings.log"));
+            var label = stage == 29 ? "V4 WPF" : "Python stdio + WPF";
+            Console.WriteLine($"PASS Stage {stage} {label} 144 DPI, pages={Pages.Count}, controls={Audit.Controls}, pairs={Audit.Pairs}, " +
+                $"overflows={Audit.Overflows}, overlaps={Audit.Overlaps}, clips={Audit.Clips}, bindings={report.binding_errors}");
+        }
     }
 
     private static async Task RenderStage29Async(string folder)
@@ -121,12 +231,7 @@ internal static partial class M4RenderChecks
         var fixture = new M4OfflineFacade(Path.Combine(folder, "fixtures"));
         var previous = M4FacadeBridgeService.TestTransport.Value;
         M4FacadeBridgeService.TestTransport.Value = fixture.Send;
-        PresentationTraceSources.Refresh();
-        var trace = PresentationTraceSources.DataBindingSource;
-        trace.Switch.Level = SourceLevels.Error;
-        using var buffer = new StringWriter();
-        using var listener = new TextWriterTraceListener(buffer);
-        trace.Listeners.Add(listener);
+        using var trace = new BindingTrace();
         try
         {
             var opened = new List<string>();
@@ -136,9 +241,7 @@ internal static partial class M4RenderChecks
             VisualTreeHelper.SetRootDpi(panel, new DpiScale(scale, scale));
             T Get<T>(string name) where T : FrameworkElement =>
                 panel.FindName(name) as T ?? throw new InvalidOperationException("Missing L4 control " + name);
-            var scroll = Get<ScrollViewer>("Scroller");
-            var pages = new List<object>();
-            var audit = new LayoutAudit();
+            var snapshots = new PanelSnapshots(panel, folder);
             void Choose(string page) => Get<RadioButton>(page).IsChecked = true;
             void Edit(string input, string text) => Get<TextBox>(input).SetCurrentValue(TextBox.TextProperty, text);
             async Task Execute(string name)
@@ -148,47 +251,7 @@ internal static partial class M4RenderChecks
                 await ((AsyncRelayCommand)button.Command!).ExecuteAsync();
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             }
-            async Task Arrange(int width, int height)
-            {
-                var size = new Size(width, height);
-                panel.Measure(size);
-                panel.Arrange(new Rect(size));
-                panel.UpdateLayout();
-                scroll.ScrollToHome();
-                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                panel.UpdateLayout();
-            }
-            async Task Capture(string name, int width, int viewportHeight)
-            {
-                var before = audit.Controls;
-                await Arrange(width, viewportHeight);
-                var visible = Get<FrameworkElement>(Get<RadioButton>("DesignPage").IsChecked == true ? "Columns" :
-                    Get<RadioButton>("NormPage").IsChecked == true ? "NormPanel" : "ProductionPanel");
-                Require(visible.Visibility == Visibility.Visible && visible.ActualWidth > 0 &&
-                    VisualTreeHelper.GetDpi(visible) is { DpiScaleX: scale, DpiScaleY: scale }, name + " inactive or wrong DPI");
-                audit.Inspect(panel, name + "-viewport", false);
-                var scrollWidth = scroll.ScrollableWidth;
-                var height = viewportHeight;
-                for (var attempt = 0; attempt < 3 && scroll.ScrollableHeight > 0.5; attempt++)
-                {
-                    height += (int)Math.Ceiling(scroll.ScrollableHeight) + 2;
-                    if (height % 2 != 0) height++;
-                    await Arrange(width, height);
-                }
-                Require(scrollWidth <= 0.1 && scroll.ScrollableWidth <= 0.1 && scroll.ScrollableHeight <= 0.5,
-                    name + " unexpectedly scrollable full capture");
-                audit.Inspect(panel, name, true);
-                var bmp = new RenderTargetBitmap((int)(width * scale), (int)(height * scale),
-                    144, 144, PixelFormats.Pbgra32);
-                bmp.Render(panel);
-                var png = new PngBitmapEncoder();
-                png.Frames.Add(BitmapFrame.Create(bmp));
-                using var file = File.Create(Path.Combine(folder, name + ".png"));
-                png.Save(file);
-                pages.Add(new { name, width, viewport_height = viewportHeight, height,
-                    pixels = new[] { bmp.PixelWidth, bmp.PixelHeight }, controls = audit.Controls - before,
-                    horizontal_overflow = scrollWidth });
-            }
+            Task Capture(string name, int width, int height) => snapshots.Capture(name, width, height);
 
             await Capture("00-workbench", 1440, 900);
             await vm.DesignCommand.ExecuteAsync();
@@ -324,28 +387,11 @@ internal static partial class M4RenderChecks
             Require(VisibleChildren<TextBlock>(checks).Count(t => t.Text == "资料不足") == 1 &&
                     vm.Status.Contains("出厂校核　资料不足") && vm.FactoryColor == "#875214" &&
                     FileButtons().Count(b => b.IsEnabled) == 1 && FileButtons()[3].IsEnabled, "incomplete evidence or missing pack");
-            listener.Flush();
-            var errors = buffer.ToString().Trim();
-            if (errors.Length != 0) File.WriteAllText(Path.Combine(folder, "bindings.log"), errors);
-            var report = new
-            {
-                engineering_release = false, offline_receipts = true, dpi = 144, scale, pages,
-                controls_checked = audit.Controls, pairs_checked = audit.Pairs,
-                layout_overflows = audit.Overflows, overlaps = audit.Overlaps, clips = audit.Clips,
-                binding_errors = errors.Length == 0 ? 0 : errors.Split('\n').Length, issues = audit.Issues
-            };
-            File.WriteAllText(Path.Combine(folder, "layout.json"), JsonSerializer.Serialize(report,
-                new JsonSerializerOptions { WriteIndented = true }));
-            Console.WriteLine($"Stage 29 snapshots {folder}");
-            Require(audit.Controls > 0 && audit.Pairs > 0 && audit.Issues.Count == 0 && errors.Length == 0,
-                string.Join("\n", audit.Issues.Take(8)) + (errors.Length == 0 ? "" : " Binding errors in bindings.log"));
-            Console.WriteLine($"PASS Stage 29 V4 WPF 144 DPI, pages={pages.Count}, controls={audit.Controls}, pairs={audit.Pairs}, " +
-                $"overflows={audit.Overflows}, overlaps={audit.Overlaps}, clips={audit.Clips}, bindings={report.binding_errors}");
+            snapshots.Verify(29, trace);
         }
         finally
         {
             M4FacadeBridgeService.TestTransport.Value = previous;
-            trace.Listeners.Remove(listener);
         }
     }
 }

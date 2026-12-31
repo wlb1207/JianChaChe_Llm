@@ -1,4 +1,4 @@
-"""R2-R3. Compile in memory, run explicitly authorised serial jobs, or verify sealed results."""
+"""Compile V4-PROD, run serial jobs, or verify V4 and historical sealed results."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .schema import BoundaryDisplacementTransfer, SubmodelJointSpec, canonical_b
 from .shell181_compiler import compile_shell181_apdl, lint_apdl_script
 from .shell_geometry import geometry_for
 
-PREFIX = "wave2_submodel_r2r3_"
+PREFIX = solver.V4_PREFIX
 DEFAULT_SPECTRUM = {"working_peak": 1}
 SINGLE_NOTICE = (
     "One matched working-envelope excursion per detail. No measured operating counts. "
@@ -90,14 +90,16 @@ def _jobs(frame, root, spectrum, fat_class_mpa):
             yield CompiledJob(job, folder, joint, transfers, deck, source, table, fatigue)
 
 
-def compile_flagships(vehicle="both", *, spectrum=None, fat_class_mpa=90., bolt_preload_n=DEFAULT_PRELOAD_N):
+def compile_flagships(vehicle="both", *, spectrum=None, fat_class_mpa=90., bolt_preload_n=DEFAULT_PRELOAD_N,
+                      factory_governing=False):
     """Return all requested real-field decks. No filesystem output or native binary access."""
     _validate_inputs(fat_class_mpa, bolt_preload_n)
     _counts(spectrum)
     root = solver.RUNS / (PREFIX + "preview")
     jobs = []
     for key in _keys(vehicle):
-        frame = prepare_flagship(key, bolt_preload_n=bolt_preload_n)
+        frame = prepare_flagship(key, bolt_preload_n=bolt_preload_n,
+                                 **({"factory_governing": True} if factory_governing else {}))
         jobs.extend(_jobs(frame, root, spectrum, fat_class_mpa))
     return tuple(jobs)
 
@@ -121,15 +123,18 @@ def _preview(jobs, output_dir=None):
         manifest.append(row)
         if target is not None:
             (target / (j.job + ".mac")).write_bytes(data)
-        print(f"COMPILED {j.job} | {j.joint.design_id} | {mesh.element_count} shells "
-              f"| {len(mesh.samples)} signed samples per external state | no solver")
+        clamp = f"| {j.joint.plates[0].part} {j.joint.bolt_preload_n:g} N " if j.joint.bolt_count else ""
+        print(f"COMPILED {j.job} | {j.joint.design_id} | {j.source['origin']} | {j.source['run_id']} "
+              f"| {mesh.element_count} shells {clamp}"
+              f"| {len(mesh.samples)} signed samples per external state | no solver", flush=True)
     if target is not None:
         (target / "compiled.json").write_bytes(canonical_bytes(manifest))
     return manifest
 
 
 def _campaign(resume):
-    solver.preflight()
+    status = solver.preflight()
+    print(f"Preflight: WLB={status['wlb']}, pending={status['pending']}, MAPDL=0, 1 process / 2 threads", flush=True)
     if resume is not None:
         path = Path(resume).absolute()
         solver.require(path.resolve(strict=True) == path and path.parent == solver.RUNS
@@ -143,7 +148,7 @@ def _campaign(resume):
 def _accept(job):
     name, folder = job.job, job.folder
     solver.require(job.source["native_rst_verified"] and job.field_table,
-                   "live job requires verified R2 native fields")
+                   "live job requires verified V4 native fields")
     if not os.path.lexists(folder):
         solver.launch(folder, name, job.deck)
     solver.require(folder.resolve() == folder and (folder / "launch.json").is_file(),
@@ -163,28 +168,27 @@ def _accept(job):
 
 
 def run(resume=None, *, output_dir=OUTPUT, vehicle="both", spectrum=None,
-        fat_class_mpa=90., bolt_preload_n=DEFAULT_PRELOAD_N):
+        fat_class_mpa=90., bolt_preload_n=DEFAULT_PRELOAD_N, factory_governing=False):
     """Coordinator-only entry point. One campaign per directory and one native process at a time."""
     _validate_inputs(fat_class_mpa, bolt_preload_n)
     keys = _keys(vehicle)
     _counts(spectrum)
-    out = evidence.output_location(output_dir)
-    if out.exists() and not out.is_dir():
-        raise ValueError("output root must be a directory")
-    root = _campaign(resume)
-    target = evidence.output_location(out / root.name)
+    target = evidence.output_location(output_dir)
     if os.path.lexists(target):
         raise FileExistsError(f"already published, use --offline --output-dir {target}")
+    root = _campaign(resume)
     print(f"Campaign {root}", flush=True)
     runs = []
     for key in keys:
-        frame = prepare_flagship(key, verify_native=True, bolt_preload_n=bolt_preload_n)
+        frame = prepare_flagship(key, verify_native=True, bolt_preload_n=bolt_preload_n,
+                                 factory_governing=factory_governing)
         for job in _jobs(frame, root, spectrum, fat_class_mpa):
             runs.append(_accept(job))
         del frame
         gc.collect()
     status = solver.storage("--status")
     solver.require(status["wlb"] and not status["pending"], "incomplete archive, retain local jobs")
+    solver.require_idle()
     evidence.publish(target, json.loads(canonical_bytes(runs)))
     print(f"Published {target} | reference_screening_only=True | engineering_release=False")
     return target
@@ -208,9 +212,13 @@ def main(argv=None):
     mode.add_argument("--compile-only", action="store_true", help="in memory unless --output-dir is supplied")
     mode.add_argument("--run", action="store_true", help="serial native v180 jobs on E after integration")
     mode.add_argument("--offline", action="store_true", help="verify a published evidence directory")
+    mode.add_argument("--verify-native", action="store_true", help="read-only V4 RST and WLB ticket audit")
     mode.add_argument("--verify-sealed", action="store_true", help="read-only v1 integrity check")
     parser.add_argument("--vehicle", default="both", choices=("both", *FLAGSHIPS, *FLAGSHIPS.values()))
-    parser.add_argument("--output-dir", type=Path, help=f"live evidence root defaults to {OUTPUT.name}")
+    parser.add_argument("--output-dir", type=Path, help=f"fresh live evidence directory, default {OUTPUT.name}")
+    parser.add_argument("--np", type=int, choices=(2,), default=2, help="fixed at 2 SMP threads")
+    parser.add_argument("--factory-governing", action="store_true",
+                        help="use each V4 factory check's controlling flange ID and verify preload")
     parser.add_argument("--resume", type=Path, help="recheck finished jobs and run missing jobs only")
     parser.add_argument("--cycles", nargs="+", metavar="CASE=COUNT", help=" ".join(LOAD_CASES))
     parser.add_argument("--fat-class", type=int, choices=(90, 100), default=90)
@@ -222,12 +230,15 @@ def main(argv=None):
         evidence.verify_sealed_archive()
         print("PASS | historical hashes only, no R2 result claimed")
         return
+    if args.verify_native:
+        evidence.verify_native(args.output_dir or OUTPUT)
+        return
     if args.offline:
-        base = args.output_dir or OUTPUT
+        base = args.output_dir or evidence.HISTORICAL
         if not (base / evidence.BUNDLE).is_file():
-            dirs = sorted(p for p in base.glob(PREFIX + "*") if (p / evidence.SEAL).is_file())
+            dirs = sorted(p for p in base.glob("wave2_submodel_*") if (p / evidence.SEAL).is_file())
             if not dirs:
-                parser.error("no published R2-R3 evidence directory")
+                parser.error("no published submodel evidence directory")
             base = dirs[-1]
         evidence.verify(base)
         return
@@ -239,6 +250,8 @@ def main(argv=None):
     except ValueError as exc:
         parser.error(str(exc))
     options = dict(vehicle=args.vehicle, spectrum=spectrum, fat_class_mpa=args.fat_class, bolt_preload_n=args.preload_n)
+    if args.factory_governing:
+        options["factory_governing"] = True
     if args.run:
         return run(args.resume, output_dir=args.output_dir or OUTPUT, **options)
     return _preview(compile_flagships(**options), args.output_dir)

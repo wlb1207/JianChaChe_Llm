@@ -16,8 +16,9 @@ using LlmWpfPrototype.Views;
 
 internal static partial class M4RenderChecks
 {
-    internal static async Task RunStage29IsolatedAsync()
+    internal static async Task RunIsolatedAsync(int stage)
     {
+        if (stage is not (29 or 30)) throw new ArgumentOutOfRangeException(nameof(stage));
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Missing test host.");
         var start = new ProcessStartInfo(executable)
         {
@@ -27,20 +28,20 @@ internal static partial class M4RenderChecks
         };
         if (Path.GetFileNameWithoutExtension(executable).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
             start.ArgumentList.Add(typeof(M4RenderChecks).Assembly.Location);
-        start.ArgumentList.Add("--stage29");
-        start.Environment["JC_M4_OFFLINE"] = "1";
+        start.ArgumentList.Add($"--stage{stage}");
+        start.Environment["JC_M4_OFFLINE"] = stage == 29 ? "1" : "0";
         start.Environment["JC_RAG_ISOLATED_CAD"] = "1";
         start.Environment["JC_DISABLE_WEB_FALLBACK"] = "1";
         start.Environment.Remove("JC_USER_DATA_ROOT");
-        using var child = Process.Start(start) ?? throw new InvalidOperationException("Missing Stage 29 process.");
+        using var child = Process.Start(start) ?? throw new InvalidOperationException($"Missing Stage {stage} process.");
         var output = child.StandardOutput.ReadToEndAsync();
         var errors = child.StandardError.ReadToEndAsync();
         await child.WaitForExitAsync();
         var report = await output;
         Console.Write(report);
         var diagnostic = await errors;
-        if (child.ExitCode != 0 || !report.Contains("PASS Stage 29 ", StringComparison.Ordinal))
-            throw new InvalidOperationException("Stage 29 failed. " + diagnostic);
+        if (child.ExitCode != 0 || !report.Contains($"PASS Stage {stage} ", StringComparison.Ordinal))
+            throw new InvalidOperationException($"Stage {stage} failed. " + diagnostic);
     }
 
     internal static void RunStage29()

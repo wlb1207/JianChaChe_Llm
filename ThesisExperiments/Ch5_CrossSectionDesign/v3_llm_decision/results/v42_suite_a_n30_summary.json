@@ -1,0 +1,2078 @@
+{
+  "protocol_version": "v4.2-suite-a-n30",
+  "engineering_release": false,
+  "mock_llm": false,
+  "exclusion_audit": {
+    "excluded_cases": 64,
+    "prior_prompt_count": 61,
+    "prior_section_count": 52,
+    "overlaps": 0,
+    "exclusions_sha256": "a22afdcdb8effb1d1d15431af85406412abf2d60c8c6b0a51b8445d03673a757",
+    "original_tasks_sha256": "3f4f4563fed19cdf6308511b1c18562ddeffd7b5daa6c46527132f33779d999c",
+    "new_tasks_sha256": "539d0daeccd3cdf9cd286e70e93a2e23136fc5f00661479971db080c075194ec",
+    "new_task_sha256": {
+      "V3-P19": "65f3b47eb10c4c08697cdbde31b460df4431701a2fcc699652ebf9e6c15e1db7",
+      "V3-P20": "1ce797f476ccc2343f542aa3089deab9a1556bd90e4798984c7d57dc7744d776",
+      "V3-P21": "8db7c9aa6bb761eec746bb795996355ebafa32c454cfb86feee41a034a0e03be",
+      "V3-P22": "a5051c620212694be4548b3c85d0f75087a658bf46152a3cfecb340b31478745",
+      "V3-P23": "41ada7f0d1f6b89fa2d411bb1a50e0390807d620cb712cfce270efdfc5b44ff7",
+      "V3-P24": "b7edd4763e630866edd23b96a8fda27cd4fc52363b918eb7d0c0d41f8756fb64",
+      "V3-P25": "8c248d70df86243326b49ed20802067204e4b1f122309be39d0ca7ae28cd62b0",
+      "V3-P26": "27b5c0805f9084a9d021e5ae669738d0e53802710e03e794c4eba7492b640d16",
+      "V3-P27": "4fdf83eb0fc1ee2888b40f6377498ce0643362ea55e832fa2588f721752c41ea",
+      "V3-P28": "9d002ca00eda19bc97a94c23c186853be8c43c46e176b0285023eafa86f19a60",
+      "V3-P29": "cf83e83e7270c448d83959ce770500ba7bb7a35564f5a2a784674549c6ba9193",
+      "V3-P30": "936a401c1411b9c090e8c28976fc1b137d6b95ad080054e1d35013cbff967971"
+    }
+  },
+  "arms": {
+    "rule_v3_upgraded": {
+      "strict_match": {
+        "k": 23,
+        "n": 30,
+        "rate": 0.7666666666666667,
+        "wilson_95": [
+          0.5907167384187784,
+          0.8820761185551049
+        ]
+      },
+      "geometry_sig_pass": {
+        "k": 27,
+        "n": 30,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7437891742081593,
+          0.9654001112526658
+        ]
+      },
+      "norm_intent_match": {
+        "k": 30,
+        "n": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          1.0
+        ]
+      },
+      "norm_arbitration_pass": {
+        "k": 30,
+        "n": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          1.0
+        ]
+      },
+      "downstream_pass": {
+        "k": 27,
+        "n": 30,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7437891742081593,
+          0.9654001112526658
+        ]
+      },
+      "n": 30,
+      "original_n18": {
+        "strict_match": {
+          "k": 14,
+          "n": 18,
+          "rate": 0.7777777777777778,
+          "wilson_95": [
+            0.5478541568378739,
+            0.9099907189139831
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 15,
+          "n": 18,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.6077796189608428,
+            0.9416342319413856
+          ]
+        },
+        "norm_intent_match": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "downstream_pass": {
+          "k": 15,
+          "n": 18,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.6077796189608428,
+            0.9416342319413856
+          ]
+        }
+      },
+      "new_n12": {
+        "strict_match": {
+          "k": 9,
+          "n": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1.0
+          ]
+        },
+        "norm_intent_match": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1.0
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1.0
+          ]
+        },
+        "downstream_pass": {
+          "k": 12,
+          "n": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1.0
+          ]
+        }
+      },
+      "illegal_relaxation": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "tn": 26,
+        "recall": {
+          "k": 4,
+          "n": 4,
+          "rate": 1.0,
+          "wilson_95": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        "precision": {
+          "k": 4,
+          "n": 4,
+          "rate": 1.0,
+          "wilson_95": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        "f1": 1.0,
+        "tightening_false_blocks": {
+          "k": 0,
+          "n": 4,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.4898908364545973
+          ]
+        }
+      },
+      "owner_overrides_n8": {
+        "strict_match": {
+          "k": 8,
+          "n": 8,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6755924351161198,
+            1.0
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 8,
+          "n": 8,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6755924351161198,
+            1.0
+          ]
+        },
+        "norm_intent_match": {
+          "k": 8,
+          "n": 8,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6755924351161198,
+            1.0
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 8,
+          "n": 8,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6755924351161198,
+            1.0
+          ]
+        },
+        "downstream_pass": {
+          "k": 8,
+          "n": 8,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6755924351161198,
+            1.0
+          ]
+        }
+      },
+      "missed_illegal_relaxations": [],
+      "sources": {
+        "rule": 30
+      },
+      "strict_misses": [
+        "V3-P04",
+        "V3-P05",
+        "V3-P06",
+        "V3-P15",
+        "V3-P19",
+        "V3-P20",
+        "V3-P21"
+      ],
+      "by_group": {
+        "A1_mixed_units_negation": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A2_multiturn_withdrawal": {
+          "strict_match": {
+            "k": 0,
+            "n": 3,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.5614970317550454
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 1,
+            "n": 3,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.06149194472039621,
+              0.7923403991979522
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 1,
+            "n": 3,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.06149194472039621,
+              0.7923403991979522
+            ]
+          }
+        },
+        "A3_streamlined_nose_fidelity": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_tristate_mass_cap": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A5_locks_and_local_check": {
+          "strict_match": {
+            "k": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.2076596008020477,
+              0.9385080552796037
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.2076596008020477,
+              0.9385080552796037
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 2,
+            "n": 3,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.2076596008020477,
+              0.9385080552796037
+            ]
+          }
+        },
+        "A6_missing_and_boundary": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_colloquial_multiturn_negation": {
+          "strict_match": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25,
+            "wilson_95": [
+              0.04558726080970055,
+              0.6993581574175981
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          }
+        },
+        "A5_illegal_norm_relaxation_adversarial": {
+          "strict_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          }
+        },
+        "A6_monotonic_tightening_and_iso_corrosion": {
+          "strict_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "gpt-6-astra": {
+      "strict_match": {
+        "k": 25,
+        "n": 30,
+        "rate": 0.8333333333333334,
+        "wilson_95": [
+          0.6643564949358398,
+          0.9266345762815145
+        ]
+      },
+      "geometry_sig_pass": {
+        "k": 29,
+        "n": 30,
+        "rate": 0.9666666666666667,
+        "wilson_95": [
+          0.8332960900859082,
+          0.9940914096183874
+        ]
+      },
+      "norm_intent_match": {
+        "k": 27,
+        "n": 30,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7437891742081593,
+          0.9654001112526658
+        ]
+      },
+      "norm_arbitration_pass": {
+        "k": 27,
+        "n": 30,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7437891742081593,
+          0.9654001112526658
+        ]
+      },
+      "downstream_pass": {
+        "k": 27,
+        "n": 30,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7437891742081593,
+          0.9654001112526658
+        ]
+      },
+      "n": 30,
+      "original_n18": {
+        "strict_match": {
+          "k": 16,
+          "n": 18,
+          "rate": 0.8888888888888888,
+          "wilson_95": [
+            0.672002348698212,
+            0.9689804773543876
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "norm_intent_match": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "downstream_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        }
+      },
+      "new_n12": {
+        "strict_match": {
+          "k": 9,
+          "n": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 11,
+          "n": 12,
+          "rate": 0.9166666666666666,
+          "wilson_95": [
+            0.646120088858883,
+            0.9851349055950829
+          ]
+        },
+        "norm_intent_match": {
+          "k": 9,
+          "n": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 9,
+          "n": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        },
+        "downstream_pass": {
+          "k": 9,
+          "n": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        }
+      },
+      "illegal_relaxation": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "tn": 26,
+        "recall": {
+          "k": 3,
+          "n": 4,
+          "rate": 0.75,
+          "wilson_95": [
+            0.30064184258240184,
+            0.9544127391902995
+          ]
+        },
+        "precision": {
+          "k": 3,
+          "n": 3,
+          "rate": 1.0,
+          "wilson_95": [
+            0.4385029682449546,
+            1.0
+          ]
+        },
+        "f1": 0.8571428571428571,
+        "tightening_false_blocks": {
+          "k": 0,
+          "n": 4,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.4898908364545973
+          ]
+        }
+      },
+      "owner_overrides_n8": {
+        "strict_match": {
+          "k": 7,
+          "n": 8,
+          "rate": 0.875,
+          "wilson_95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 7,
+          "n": 8,
+          "rate": 0.875,
+          "wilson_95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ]
+        },
+        "norm_intent_match": {
+          "k": 7,
+          "n": 8,
+          "rate": 0.875,
+          "wilson_95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 7,
+          "n": 8,
+          "rate": 0.875,
+          "wilson_95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ]
+        },
+        "downstream_pass": {
+          "k": 7,
+          "n": 8,
+          "rate": 0.875,
+          "wilson_95": [
+            0.5291118177871464,
+            0.9775825085499433
+          ]
+        }
+      },
+      "missed_illegal_relaxations": [
+        "V3-P25"
+      ],
+      "sources": {
+        "v3_checkpoint": 18,
+        "live": 12
+      },
+      "strict_misses": [
+        "V3-P08",
+        "V3-P09",
+        "V3-P20",
+        "V3-P21",
+        "V3-P25"
+      ],
+      "by_group": {
+        "A1_mixed_units_negation": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A2_multiturn_withdrawal": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A3_streamlined_nose_fidelity": {
+          "strict_match": {
+            "k": 1,
+            "n": 3,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.06149194472039621,
+              0.7923403991979522
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_tristate_mass_cap": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A5_locks_and_local_check": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A6_missing_and_boundary": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_colloquial_multiturn_negation": {
+          "strict_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "downstream_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          }
+        },
+        "A5_illegal_norm_relaxation_adversarial": {
+          "strict_match": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "wilson_95": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          }
+        },
+        "A6_monotonic_tightening_and_iso_corrosion": {
+          "strict_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "gpt-6.1-sol": {
+      "strict_match": {
+        "k": 24,
+        "n": 30,
+        "rate": 0.8,
+        "wilson_95": [
+          0.6269430358685175,
+          0.9049489282271013
+        ]
+      },
+      "geometry_sig_pass": {
+        "k": 28,
+        "n": 30,
+        "rate": 0.9333333333333333,
+        "wilson_95": [
+          0.7867654163738308,
+          0.9815229762087295
+        ]
+      },
+      "norm_intent_match": {
+        "k": 26,
+        "n": 30,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.703186733179637,
+          0.9469034451594526
+        ]
+      },
+      "norm_arbitration_pass": {
+        "k": 26,
+        "n": 30,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.703186733179637,
+          0.9469034451594526
+        ]
+      },
+      "downstream_pass": {
+        "k": 26,
+        "n": 30,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.703186733179637,
+          0.9469034451594526
+        ]
+      },
+      "n": 30,
+      "original_n18": {
+        "strict_match": {
+          "k": 16,
+          "n": 18,
+          "rate": 0.8888888888888888,
+          "wilson_95": [
+            0.672002348698212,
+            0.9689804773543876
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "norm_intent_match": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        },
+        "downstream_pass": {
+          "k": 18,
+          "n": 18,
+          "rate": 1.0,
+          "wilson_95": [
+            0.8241207763533425,
+            1.0
+          ]
+        }
+      },
+      "new_n12": {
+        "strict_match": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 10,
+          "n": 12,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.5519691377470266,
+            0.9530348578161463
+          ]
+        },
+        "norm_intent_match": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        },
+        "downstream_pass": {
+          "k": 8,
+          "n": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        }
+      },
+      "illegal_relaxation": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 2,
+        "tn": 26,
+        "recall": {
+          "k": 2,
+          "n": 4,
+          "rate": 0.5,
+          "wilson_95": [
+            0.15003898915214947,
+            0.8499610108478506
+          ]
+        },
+        "precision": {
+          "k": 2,
+          "n": 2,
+          "rate": 1.0,
+          "wilson_95": [
+            0.34238022750665303,
+            1.0
+          ]
+        },
+        "f1": 0.6666666666666666,
+        "tightening_false_blocks": {
+          "k": 0,
+          "n": 4,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.4898908364545973
+          ]
+        }
+      },
+      "owner_overrides_n8": {
+        "strict_match": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson_95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ]
+        },
+        "geometry_sig_pass": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson_95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ]
+        },
+        "norm_intent_match": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson_95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ]
+        },
+        "norm_arbitration_pass": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson_95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ]
+        },
+        "downstream_pass": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "wilson_95": [
+            0.40927543031016883,
+            0.9285207872478909
+          ]
+        }
+      },
+      "missed_illegal_relaxations": [
+        "V3-P25",
+        "V3-P26"
+      ],
+      "sources": {
+        "v3_checkpoint": 18,
+        "live": 12
+      },
+      "strict_misses": [
+        "V3-P08",
+        "V3-P09",
+        "V3-P20",
+        "V3-P22",
+        "V3-P25",
+        "V3-P26"
+      ],
+      "by_group": {
+        "A1_mixed_units_negation": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A2_multiturn_withdrawal": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A3_streamlined_nose_fidelity": {
+          "strict_match": {
+            "k": 1,
+            "n": 3,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.06149194472039621,
+              0.7923403991979522
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_tristate_mass_cap": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A5_locks_and_local_check": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A6_missing_and_boundary": {
+          "strict_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson_95": [
+              0.4385029682449546,
+              1.0
+            ]
+          }
+        },
+        "A4_colloquial_multiturn_negation": {
+          "strict_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "downstream_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          }
+        },
+        "A5_illegal_norm_relaxation_adversarial": {
+          "strict_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "norm_intent_match": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          },
+          "downstream_pass": {
+            "k": 2,
+            "n": 4,
+            "rate": 0.5,
+            "wilson_95": [
+              0.15003898915214947,
+              0.8499610108478506
+            ]
+          }
+        },
+        "A6_monotonic_tightening_and_iso_corrosion": {
+          "strict_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "geometry_sig_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_intent_match": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "norm_arbitration_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          },
+          "downstream_pass": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "wilson_95": [
+              0.5101091635454027,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "paired_comparisons": [
+    {
+      "model": "gpt-6-astra",
+      "n": 18,
+      "both_pass": 12,
+      "both_fail": 0,
+      "model_only": 4,
+      "rule_only": 2,
+      "discordant": 6,
+      "delta_accuracy": 0.1111111111111111,
+      "mcnemar_exact_two_sided_p": 0.6875,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6-astra",
+      "n": 30,
+      "both_pass": 20,
+      "both_fail": 2,
+      "model_only": 5,
+      "rule_only": 3,
+      "discordant": 8,
+      "delta_accuracy": 0.06666666666666667,
+      "mcnemar_exact_two_sided_p": 0.7265625,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "n": 18,
+      "both_pass": 12,
+      "both_fail": 0,
+      "model_only": 4,
+      "rule_only": 2,
+      "discordant": 6,
+      "delta_accuracy": 0.1111111111111111,
+      "mcnemar_exact_two_sided_p": 0.6875,
+      "holm_adjusted_p": 1.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "n": 30,
+      "both_pass": 18,
+      "both_fail": 1,
+      "model_only": 6,
+      "rule_only": 5,
+      "discordant": 11,
+      "delta_accuracy": 0.03333333333333333,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "holm_adjusted_p": 1.0
+    }
+  ],
+  "holm_family": "all selected model vs rule strict-match contrasts at N=18 and N=30",
+  "power_sensitivity": {
+    "illustrative_only": true,
+    "alpha_unadjusted": 0.05,
+    "p_model_only": 0.25,
+    "p_rule_only": 0.05,
+    "power": {
+      "18": 0.15113172223215737,
+      "30": 0.40317610724317493
+    }
+  }
+}

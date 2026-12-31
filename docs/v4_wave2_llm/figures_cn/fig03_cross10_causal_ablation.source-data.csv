@@ -1,0 +1,241 @@
+﻿面板,对象,组别或工况,指标,数值,单位,分子,分母,95%区间下限,95%区间上限,来源,字段或计算依据,说明
+a,C01,筛选,跨度,26.0,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C01].qualification.span_mm / 1000,
+a,C01,筛选,初始失效项数,1,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C01].qualification.initial_failures,
+a,C01,筛选,候选池可行解数,6,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C01].qualification.feasible_pool_count,
+a,C02,筛选,跨度,28.4,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C02].qualification.span_mm / 1000,
+a,C02,筛选,初始失效项数,1,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C02].qualification.initial_failures,
+a,C02,筛选,候选池可行解数,2,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C02].qualification.feasible_pool_count,
+a,C03,筛选,跨度,30.7,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C03].qualification.span_mm / 1000,
+a,C03,筛选,初始失效项数,2,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C03].qualification.initial_failures,
+a,C03,筛选,候选池可行解数,3,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C03].qualification.feasible_pool_count,
+a,C04,筛选,跨度,33.5,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C04].qualification.span_mm / 1000,
+a,C04,筛选,初始失效项数,4,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C04].qualification.initial_failures,
+a,C04,筛选,候选池可行解数,2,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C04].qualification.feasible_pool_count,
+a,C05,筛选,跨度,34.3,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C05].qualification.span_mm / 1000,
+a,C05,筛选,初始失效项数,2,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C05].qualification.initial_failures,
+a,C05,筛选,候选池可行解数,6,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C05].qualification.feasible_pool_count,
+a,C06,筛选,跨度,36.4,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C06].qualification.span_mm / 1000,
+a,C06,筛选,初始失效项数,3,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C06].qualification.initial_failures,
+a,C06,筛选,候选池可行解数,6,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C06].qualification.feasible_pool_count,
+a,C07,筛选,跨度,39.1,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C07].qualification.span_mm / 1000,
+a,C07,筛选,初始失效项数,5,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C07].qualification.initial_failures,
+a,C07,筛选,候选池可行解数,3,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C07].qualification.feasible_pool_count,
+a,C08,筛选,跨度,41.2,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C08].qualification.span_mm / 1000,
+a,C08,筛选,初始失效项数,5,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C08].qualification.initial_failures,
+a,C08,筛选,候选池可行解数,4,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C08].qualification.feasible_pool_count,
+a,C09,筛选,跨度,43.9,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C09].qualification.span_mm / 1000,
+a,C09,筛选,初始失效项数,5,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C09].qualification.initial_failures,
+a,C09,筛选,候选池可行解数,2,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C09].qualification.feasible_pool_count,
+a,C10,筛选,跨度,46.0,m,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C10].qualification.span_mm / 1000,
+a,C10,筛选,初始失效项数,6,项,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C10].qualification.initial_failures,
+a,C10,筛选,候选池可行解数,2,个,,12,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,cohort[C10].qualification.feasible_pool_count,
+a,C01,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Causal].first_feasible − 基线序号",已修复
+b,C01,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Causal].capped_evals_to_feasible",
+a,C01,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Causal].evaluated_designs",上限 4 次
+a,C02,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Causal].first_feasible − 基线序号",已修复
+b,C02,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Causal].capped_evals_to_feasible",
+a,C02,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Causal].evaluated_designs",上限 4 次
+a,C03,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Causal].first_feasible − 基线序号",已修复
+b,C03,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Causal].capped_evals_to_feasible",
+a,C03,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Causal].evaluated_designs",上限 4 次
+a,C04,因果记忆,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Causal].first_feasible − 基线序号",已修复
+b,C04,因果记忆,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Causal].capped_evals_to_feasible",
+a,C04,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Causal].evaluated_designs",上限 4 次
+a,C05,因果记忆,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Causal].first_feasible − 基线序号",已修复
+b,C05,因果记忆,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Causal].capped_evals_to_feasible",
+a,C05,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Causal].evaluated_designs",上限 4 次
+a,C06,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Causal].first_feasible − 基线序号",已修复
+b,C06,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Causal].capped_evals_to_feasible",
+a,C06,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Causal].evaluated_designs",上限 4 次
+a,C07,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Causal].first_feasible − 基线序号",已修复
+b,C07,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Causal].capped_evals_to_feasible",
+a,C07,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Causal].evaluated_designs",上限 4 次
+a,C08,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Causal].first_feasible − 基线序号",已修复
+b,C08,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Causal].capped_evals_to_feasible",
+a,C08,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Causal].evaluated_designs",上限 4 次
+a,C09,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Causal].first_feasible − 基线序号",已修复
+b,C09,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Causal].capped_evals_to_feasible",
+a,C09,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Causal].evaluated_designs",上限 4 次
+a,C10,因果记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Causal].first_feasible − 基线序号",已修复
+b,C10,因果记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Causal].capped_evals_to_feasible",
+a,C10,因果记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Causal].evaluated_designs",上限 4 次
+b,因果记忆,跨桥修复,成功率,1.0,比例,10,10,0.7224672001371106,0.9999999999999999,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_Causal.pass_rate,威尔逊区间
+b,因果记忆,跨桥修复,平均首次可行计分,2.3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_Causal.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+a,C01,无记忆反馈,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_None].first_feasible − 基线序号",已修复
+b,C01,无记忆反馈,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_None].capped_evals_to_feasible",
+a,C01,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_None].evaluated_designs",上限 4 次
+a,C02,无记忆反馈,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_None].first_feasible − 基线序号",未修复
+b,C02,无记忆反馈,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_None].capped_evals_to_feasible",
+a,C02,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_None].evaluated_designs",上限 4 次
+a,C03,无记忆反馈,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_None].first_feasible − 基线序号",已修复
+b,C03,无记忆反馈,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_None].capped_evals_to_feasible",
+a,C03,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_None].evaluated_designs",上限 4 次
+a,C04,无记忆反馈,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_None].first_feasible − 基线序号",未修复
+b,C04,无记忆反馈,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_None].capped_evals_to_feasible",
+a,C04,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_None].evaluated_designs",上限 4 次
+a,C05,无记忆反馈,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_None].first_feasible − 基线序号",已修复
+b,C05,无记忆反馈,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_None].capped_evals_to_feasible",
+a,C05,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_None].evaluated_designs",上限 4 次
+a,C06,无记忆反馈,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_None].first_feasible − 基线序号",已修复
+b,C06,无记忆反馈,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_None].capped_evals_to_feasible",
+a,C06,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_None].evaluated_designs",上限 4 次
+a,C07,无记忆反馈,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_None].first_feasible − 基线序号",已修复
+b,C07,无记忆反馈,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_None].capped_evals_to_feasible",
+a,C07,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_None].evaluated_designs",上限 4 次
+a,C08,无记忆反馈,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_None].first_feasible − 基线序号",已修复
+b,C08,无记忆反馈,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_None].capped_evals_to_feasible",
+a,C08,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_None].evaluated_designs",上限 4 次
+a,C09,无记忆反馈,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_None].first_feasible − 基线序号",未修复
+b,C09,无记忆反馈,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_None].capped_evals_to_feasible",
+a,C09,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_None].evaluated_designs",上限 4 次
+a,C10,无记忆反馈,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_None].first_feasible − 基线序号",已修复
+b,C10,无记忆反馈,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_None].capped_evals_to_feasible",
+a,C10,无记忆反馈,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_None].evaluated_designs",上限 4 次
+b,无记忆反馈,跨桥修复,成功率,0.7,比例,7,10,0.3967781474611453,0.8922087325936988,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_None.pass_rate,威尔逊区间
+b,无记忆反馈,跨桥修复,平均首次可行计分,3.4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_None.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+a,C01,乱序记忆,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Shuffled].first_feasible − 基线序号",已修复
+b,C01,乱序记忆,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Shuffled].capped_evals_to_feasible",
+a,C01,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,M_Shuffled].evaluated_designs",上限 4 次
+a,C02,乱序记忆,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Shuffled].first_feasible − 基线序号",已修复
+b,C02,乱序记忆,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Shuffled].capped_evals_to_feasible",
+a,C02,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,M_Shuffled].evaluated_designs",上限 4 次
+a,C03,乱序记忆,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Shuffled].first_feasible − 基线序号",未修复
+b,C03,乱序记忆,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Shuffled].capped_evals_to_feasible",
+a,C03,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,M_Shuffled].evaluated_designs",上限 4 次
+a,C04,乱序记忆,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Shuffled].first_feasible − 基线序号",已修复
+b,C04,乱序记忆,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Shuffled].capped_evals_to_feasible",
+a,C04,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,M_Shuffled].evaluated_designs",上限 4 次
+a,C05,乱序记忆,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Shuffled].first_feasible − 基线序号",已修复
+b,C05,乱序记忆,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Shuffled].capped_evals_to_feasible",
+a,C05,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,M_Shuffled].evaluated_designs",上限 4 次
+a,C06,乱序记忆,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Shuffled].first_feasible − 基线序号",已修复
+b,C06,乱序记忆,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Shuffled].capped_evals_to_feasible",
+a,C06,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,M_Shuffled].evaluated_designs",上限 4 次
+a,C07,乱序记忆,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Shuffled].first_feasible − 基线序号",未修复
+b,C07,乱序记忆,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Shuffled].capped_evals_to_feasible",
+a,C07,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,M_Shuffled].evaluated_designs",上限 4 次
+a,C08,乱序记忆,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Shuffled].first_feasible − 基线序号",已修复
+b,C08,乱序记忆,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Shuffled].capped_evals_to_feasible",
+a,C08,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,M_Shuffled].evaluated_designs",上限 4 次
+a,C09,乱序记忆,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Shuffled].first_feasible − 基线序号",未修复
+b,C09,乱序记忆,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Shuffled].capped_evals_to_feasible",
+a,C09,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,M_Shuffled].evaluated_designs",上限 4 次
+a,C10,乱序记忆,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Shuffled].first_feasible − 基线序号",未修复
+b,C10,乱序记忆,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Shuffled].capped_evals_to_feasible",
+a,C10,乱序记忆,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,M_Shuffled].evaluated_designs",上限 4 次
+b,乱序记忆,跨桥修复,成功率,0.6,比例,6,10,0.3126737697336583,0.8318196702937638,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_Shuffled.pass_rate,威尔逊区间
+b,乱序记忆,跨桥修复,平均首次可行计分,3.9,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.M_Shuffled.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+a,C01,单次提议,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,SingleShot_LLM].first_feasible − 基线序号",已修复
+b,C01,单次提议,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,SingleShot_LLM].capped_evals_to_feasible",
+a,C01,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C02,单次提议,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,SingleShot_LLM].first_feasible − 基线序号",已修复
+b,C02,单次提议,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,SingleShot_LLM].capped_evals_to_feasible",
+a,C02,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C03,单次提议,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,SingleShot_LLM].first_feasible − 基线序号",未修复
+b,C03,单次提议,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,SingleShot_LLM].capped_evals_to_feasible",
+a,C03,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C04,单次提议,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,SingleShot_LLM].first_feasible − 基线序号",未修复
+b,C04,单次提议,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,SingleShot_LLM].capped_evals_to_feasible",
+a,C04,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C05,单次提议,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,SingleShot_LLM].first_feasible − 基线序号",未修复
+b,C05,单次提议,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,SingleShot_LLM].capped_evals_to_feasible",
+a,C05,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C06,单次提议,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,SingleShot_LLM].first_feasible − 基线序号",已修复
+b,C06,单次提议,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,SingleShot_LLM].capped_evals_to_feasible",
+a,C06,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C07,单次提议,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,SingleShot_LLM].first_feasible − 基线序号",已修复
+b,C07,单次提议,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,SingleShot_LLM].capped_evals_to_feasible",
+a,C07,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C08,单次提议,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,SingleShot_LLM].first_feasible − 基线序号",已修复
+b,C08,单次提议,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,SingleShot_LLM].capped_evals_to_feasible",
+a,C08,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C09,单次提议,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,SingleShot_LLM].first_feasible − 基线序号",未修复
+b,C09,单次提议,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,SingleShot_LLM].capped_evals_to_feasible",
+a,C09,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,SingleShot_LLM].evaluated_designs",上限 4 次
+a,C10,单次提议,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,SingleShot_LLM].first_feasible − 基线序号",未修复
+b,C10,单次提议,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,SingleShot_LLM].capped_evals_to_feasible",
+a,C10,单次提议,实际评估次数,2,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,SingleShot_LLM].evaluated_designs",上限 4 次
+b,单次提议,跨桥修复,成功率,0.5,比例,5,10,0.236593090512564,0.763406909487436,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.SingleShot_LLM.pass_rate,威尔逊区间
+b,单次提议,跨桥修复,平均首次可行计分,3.5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.SingleShot_LLM.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+a,C01,强规则,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,Strong_Rule].first_feasible − 基线序号",已修复
+b,C01,强规则,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,Strong_Rule].capped_evals_to_feasible",
+a,C01,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,Strong_Rule].evaluated_designs",上限 4 次
+a,C02,强规则,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,Strong_Rule].first_feasible − 基线序号",已修复
+b,C02,强规则,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,Strong_Rule].capped_evals_to_feasible",
+a,C02,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,Strong_Rule].evaluated_designs",上限 4 次
+a,C03,强规则,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,Strong_Rule].first_feasible − 基线序号",未修复
+b,C03,强规则,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,Strong_Rule].capped_evals_to_feasible",
+a,C03,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,Strong_Rule].evaluated_designs",上限 4 次
+a,C04,强规则,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,Strong_Rule].first_feasible − 基线序号",未修复
+b,C04,强规则,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,Strong_Rule].capped_evals_to_feasible",
+a,C04,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,Strong_Rule].evaluated_designs",上限 4 次
+a,C05,强规则,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,Strong_Rule].first_feasible − 基线序号",已修复
+b,C05,强规则,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,Strong_Rule].capped_evals_to_feasible",
+a,C05,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,Strong_Rule].evaluated_designs",上限 4 次
+a,C06,强规则,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,Strong_Rule].first_feasible − 基线序号",已修复
+b,C06,强规则,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,Strong_Rule].capped_evals_to_feasible",
+a,C06,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,Strong_Rule].evaluated_designs",上限 4 次
+a,C07,强规则,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,Strong_Rule].first_feasible − 基线序号",已修复
+b,C07,强规则,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,Strong_Rule].capped_evals_to_feasible",
+a,C07,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,Strong_Rule].evaluated_designs",上限 4 次
+a,C08,强规则,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,Strong_Rule].first_feasible − 基线序号",已修复
+b,C08,强规则,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,Strong_Rule].capped_evals_to_feasible",
+a,C08,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,Strong_Rule].evaluated_designs",上限 4 次
+a,C09,强规则,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,Strong_Rule].first_feasible − 基线序号",未修复
+b,C09,强规则,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,Strong_Rule].capped_evals_to_feasible",
+a,C09,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,Strong_Rule].evaluated_designs",上限 4 次
+a,C10,强规则,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,Strong_Rule].first_feasible − 基线序号",未修复
+b,C10,强规则,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,Strong_Rule].capped_evals_to_feasible",
+a,C10,强规则,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,Strong_Rule].evaluated_designs",上限 4 次
+b,强规则,跨桥修复,成功率,0.6,比例,6,10,0.3126737697336583,0.8318196702937638,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.Strong_Rule.pass_rate,威尔逊区间
+b,强规则,跨桥修复,平均首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.Strong_Rule.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+a,C01,NSGA-II,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,NSGA_II].first_feasible − 基线序号",已修复
+b,C01,NSGA-II,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,NSGA_II].capped_evals_to_feasible",
+a,C01,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C01,NSGA_II].evaluated_designs",上限 4 次
+a,C02,NSGA-II,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,NSGA_II].first_feasible − 基线序号",已修复
+b,C02,NSGA-II,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,NSGA_II].capped_evals_to_feasible",
+a,C02,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C02,NSGA_II].evaluated_designs",上限 4 次
+a,C03,NSGA-II,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,NSGA_II].first_feasible − 基线序号",已修复
+b,C03,NSGA-II,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,NSGA_II].capped_evals_to_feasible",
+a,C03,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C03,NSGA_II].evaluated_designs",上限 4 次
+a,C04,NSGA-II,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,NSGA_II].first_feasible − 基线序号",未修复
+b,C04,NSGA-II,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,NSGA_II].capped_evals_to_feasible",
+a,C04,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C04,NSGA_II].evaluated_designs",上限 4 次
+a,C05,NSGA-II,首次可行修复轮次,3,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,NSGA_II].first_feasible − 基线序号",已修复
+b,C05,NSGA-II,首次可行计分,4,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,NSGA_II].capped_evals_to_feasible",
+a,C05,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C05,NSGA_II].evaluated_designs",上限 4 次
+a,C06,NSGA-II,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,NSGA_II].first_feasible − 基线序号",已修复
+b,C06,NSGA-II,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,NSGA_II].capped_evals_to_feasible",
+a,C06,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C06,NSGA_II].evaluated_designs",上限 4 次
+a,C07,NSGA-II,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,NSGA_II].first_feasible − 基线序号",未修复
+b,C07,NSGA-II,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,NSGA_II].capped_evals_to_feasible",
+a,C07,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C07,NSGA_II].evaluated_designs",上限 4 次
+a,C08,NSGA-II,首次可行修复轮次,1,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,NSGA_II].first_feasible − 基线序号",已修复
+b,C08,NSGA-II,首次可行计分,2,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,NSGA_II].capped_evals_to_feasible",
+a,C08,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C08,NSGA_II].evaluated_designs",上限 4 次
+a,C09,NSGA-II,首次可行修复轮次,2,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,NSGA_II].first_feasible − 基线序号",已修复
+b,C09,NSGA-II,首次可行计分,3,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,NSGA_II].capped_evals_to_feasible",
+a,C09,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C09,NSGA_II].evaluated_designs",上限 4 次
+a,C10,NSGA-II,首次可行修复轮次,,轮,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,NSGA_II].first_feasible − 基线序号",未修复
+b,C10,NSGA-II,首次可行计分,5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,NSGA_II].capped_evals_to_feasible",
+a,C10,NSGA-II,实际评估次数,4,次,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,"trials[C10,NSGA_II].evaluated_designs",上限 4 次
+b,NSGA-II,跨桥修复,成功率,0.7,比例,7,10,0.3967781474611453,0.8922087325936988,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.NSGA_II.pass_rate,威尔逊区间
+b,NSGA-II,跨桥修复,平均首次可行计分,3.5,分,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,summary.NSGA_II.mean_capped_evals_to_feasible,计入基线，未修复记 5 分
+c,单次提议,H1,修复率差,50.0,百分点,,,20.0,80.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[0].metrics.feasible,双侧检验对应终点，因果记忆减对照，按桥配对自助法
+c,单次提议,H1,平均计分差,-1.2,分,,,-2.0,-0.4,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[0].metrics.capped_evals_to_feasible,补充描述，因果记忆减对照，按桥配对自助法
+c,单次提议,H1,原始 p,0.0625,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[0].primary.p_value,
+c,单次提议,H1,校正 p,0.0625,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[0].primary.holm_p,
+c,无记忆反馈,H2,修复率差,30.0,百分点,,,0.0,60.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[1].metrics.feasible,补充描述，因果记忆减对照，按桥配对自助法
+c,无记忆反馈,H2,平均计分差,-1.1,分,,,-1.8,-0.4,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[1].metrics.capped_evals_to_feasible,双侧检验对应终点，因果记忆减对照，按桥配对自助法
+c,无记忆反馈,H2,原始 p,0.03125,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[1].primary.p_value,
+c,无记忆反馈,H2,校正 p,0.0625,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[1].primary.holm_p,
+c,乱序记忆,H3,修复率差,40.0,百分点,,,10.0,70.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[2].metrics.feasible,补充描述，因果记忆减对照，按桥配对自助法
+c,乱序记忆,H3,平均计分差,-1.6,分,,,-2.4,-0.7975000000002184,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[2].metrics.capped_evals_to_feasible,双侧检验对应终点，因果记忆减对照，按桥配对自助法
+c,乱序记忆,H3,原始 p,0.01953125,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[2].primary.p_value,
+c,乱序记忆,H3,校正 p,0.05859375,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[2].primary.holm_p,
+c,强规则,探索,修复率差,40.0,百分点,,,10.0,70.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[3].metrics.feasible,补充描述，因果记忆减对照，按桥配对自助法
+c,强规则,探索,平均计分差,-1.7,分,,,-2.4,-1.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[3].metrics.capped_evals_to_feasible,双侧检验对应终点，因果记忆减对照，按桥配对自助法
+c,强规则,探索,原始 p,0.0078125,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[3].metrics.capped_evals_to_feasible.wilcoxon,
+c,NSGA-II,探索,修复率差,30.0,百分点,,,0.0,60.0,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[4].metrics.feasible,补充描述，因果记忆减对照，按桥配对自助法
+c,NSGA-II,探索,平均计分差,-1.2,分,,,-1.8,-0.6,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[4].metrics.capped_evals_to_feasible,双侧检验对应终点，因果记忆减对照，按桥配对自助法
+c,NSGA-II,探索,原始 p,0.0078125,概率,,,,,docs/v4_wave2_llm/v43_cross10/v43_cross10_results.json,contrasts[4].metrics.capped_evals_to_feasible.wilcoxon,

@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .bundle import digest,prepare,read
+from .bundle import digest,matches_repo_text,prepare,read
 from .hierarchy import require
 from .r2_worker import (VEHICLES, DOCS, SW_PYTHON, ROOT, SCIENCE, bundle_for,
                         serialized_gate, PROBE, RUN_ID)
@@ -353,6 +353,65 @@ def verify_case(key, *, publish=False, verify_files=False):
                 evidence_files=records,package_sha256=b.package["sha256"],engineering_release=False)
 
 
+def _replay_guard_revision(spec, current, occt):
+    """Replay the sealed historical input, then account for every current change.
+
+    Old native checks and load results belong to the original geometry only.
+    Rebuild its identity from the original shop, fit the guard joints in memory,
+    and require byte-canonical equality to the entire newly fabricated shop.
+    """
+    from ..m1_physics import clash_guard, ssot_audit
+    from ..m2_core import mechanics
+    from ..mfg.mfg_assembly import finish_guard_joints
+    from .r2_physics import ac
+
+    layout, shop, _, _, current_physics = current
+    path = Path(occt["step"]).parent / "parts.json"
+    archive = read(path)
+    original = ac.seal(archive)
+    require(original == digest(path) == occt["occt"]["parts_sha256"], "archived shop changed")
+    items = mechanics.md.takeoff(archive["parts"])
+    graph = mechanics.system(spec, layout, items)
+    physics = mechanics.identity(spec, graph, items).physics_sha256
+    for side in layout["sides"].values():
+        finish_guard_joints(archive["parts"], side)
+    require(ac.seal(archive) == ac.seal(shop), "unexpected change outside fitted guard joints")
+    require(current_physics != physics, "changed guards reused historical physics ID")
+    rows = shop["parts"]
+    ssot_audit.audit_transport(rows, layout)
+    seats = ssot_audit.audit_end_contacts(rows)
+    require(clash_guard.check(rows)["clash_count"] == 0, "revised guard clash")
+    print("CURRENT PYTHON", spec.name, len(rows), "including references,",
+          seats["end_checks"], "end checks, 0 clashes, no new native qualification", flush=True)
+    return original, physics
+
+
+def _check_current_drawings(spec, data, archived):
+    """Recompile and audit the revised shop in memory, keeping the native replay read-only."""
+    from ..l4_delivery.schema import find_vendor_markers
+    from .compiler import compile_sw_manifest
+    from .mfg_pack import _payload
+    from .shop_audit import readback
+
+    layout, shop, _, graph, physics = data
+    model = compile_sw_manifest(spec, layout, shop["parts"], physics_sha256=physics,
+                                source_details={"safety_weight": graph["safety_weight"]})
+    pack, files = _payload(model)
+    report = readback(pack, files)
+    require(report["passed"] and not report["engineering_release"] and
+            report["vehicle_instances"] == len(model.instances), "current drawing inventory mismatch")
+    def flanges(vehicle):
+        return {p.mfg_drawing_id for p in vehicle.parts if p.kind == "bolted splice flange"}
+    require(flanges(model) == flanges(archived) and len(flanges(model)) == 4,
+            "unchanged splice flange drawings drifted")
+    require(not find_vendor_markers(canonical_json(pack)) and all(
+            not find_vendor_markers(raw.decode("utf-8-sig")) for raw in files.values()),
+            "vendor marker in fabrication package")
+    print("CURRENT DRAWINGS", spec.name, report["plate_drawings"], "plates,",
+          report["member_drawings"], "members,", report["miter_instances"], "mitered instances,",
+          report["dimension_entities"], "dimensions, audit PASS", flush=True)
+
+
 def verify_v4_offline():
     """Verify the sealed V4-PROD flagship campaign and historical R2-R3 file integrity without launching solvers/CAD."""
     from ..l4_delivery.factory_checks import validate_factory_checks
@@ -369,13 +428,13 @@ def verify_v4_offline():
     require(v4["stage"] == "V4-PROD" and v4["run_id"] == "v4prod" and v4["engineering_release"] is False,
             "unexpected V4 flagship evidence stage")
     for name, sha in v4["file_hashes"].items():
-        require(digest(v4_docs / name) == sha, "V4 artifact changed " + name)
+        require(matches_repo_text(v4_docs / name, sha), "V4 artifact changed " + name)
 
     # Confirm historical R2-R3 published artifacts remain untouched and non-release.
     r2_ref = read(DOCS / "r2_flagships_evidence.json")
     check_engineering_release(r2_ref)
     for name, sha in r2_ref["file_hashes"].items():
-        require(digest(DOCS / name) == sha, "historical R2-R3 artifact mutated " + name)
+        require(matches_repo_text(DOCS / name, sha), "historical R2-R3 artifact mutated " + name)
 
     audit = ROOT / "LlmWpfPrototype/Research/Storage/archive_results.py"
     status = json.loads(subprocess.check_output(
@@ -395,10 +454,11 @@ def verify_v4_offline():
         proof_rec = read(v4_docs / f"{key}_proof_125_150.json")
         contract = read(v4_docs / f"{key}_norm_contract.json")
         factory = read(v4_docs / f"{key}_factory_checks.json")
+        original, physics_id = _replay_guard_revision(spec, data, occt_rec)
         require(
-            data[4] == m_rec["physics_sha256"] == occt_rec["physics_sha256"] == int_rec["physics_sha256"]
+            physics_id == m_rec["physics_sha256"] == occt_rec["physics_sha256"] == int_rec["physics_sha256"]
             == entry["physics_sha256"]
-            and r2.ac.seal(data[1]) == m_rec["parts_sha256"] == entry["parts_sha256"]
+            and original == m_rec["parts_sha256"] == entry["parts_sha256"]
             and not m_rec["failures"] and m_rec["dfm"]["passed"]
             and occt_rec["occt"]["internal_mm3"] == occt_rec["occt"]["bridge_mm3"]
             == occt_rec["occt"]["reference_reference_mm3"] == 0.0,
@@ -425,6 +485,7 @@ def verify_v4_offline():
         )
         validate_factory_checks(factory, contract)
         b = Bundle(Path(entry["export_folder"]))
+        _check_current_drawings(spec, data, b.model)
         orig_wdocs = r2_worker.DOCS
         try:
             r2_worker.DOCS = v4_docs
@@ -460,7 +521,6 @@ def verify_v4_offline():
 def offline():
     """Replay all checks from local files without launching any solver, OCCT or CAD."""
     from .chronology import trace
-    lock_temp()
     require(Path(sys.executable).resolve()==SCIENCE,"scientific interpreter required")
     if (ROOT / "docs" / "v4_flagships" / "v4_flagships_evidence.json").is_file():
         return verify_v4_offline()
@@ -499,3 +559,11 @@ def offline():
     print("PASS R2-R3 offline, pending",state["pending"],"active",sum(p["active"] for p in check_idle()),
           "engineering_release=false")
     return 0
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Read-only replay of the archived flagship campaign")
+    parser.add_argument("--offline", action="store_true", required=True)
+    parser.parse_args()
+    raise SystemExit(offline())

@@ -1,4 +1,4 @@
-"""Offline verification suite for R2-R3 SHELL181 submodels and IIW Miner screening.
+"""Offline verification for V4 SHELL181, historical R2-R3 and IIW Miner screening.
 
 Zero ANSYS 18.0, SolidWorks, or OCCT/CadQuery invocations.
 """
@@ -479,11 +479,11 @@ def frame(request):
 
 @pytest.fixture(scope="module")
 def jobs(frame):
-    root = solver.RUNS / "wave2_submodel_r2r3_preview"
+    root = solver.RUNS / "wave2_submodel_v4_preview"
     return {j.joint.joint_kind: j for j in runner._jobs(frame, root, None, 90)}
 
 
-def test_flagship_uses_r2_recipe_and_real_cut_fields(frame, jobs):
+def test_flagship_uses_v4_production_recipe_and_real_cut_fields(frame, jobs):
     assert tuple(jobs) == KINDS
     assert frame.record["dfm"]["passed"] is True
     assert frame.archive["physics_sha256"] == frame.record["physics_sha256"]
@@ -498,7 +498,9 @@ def test_flagship_uses_r2_recipe_and_real_cut_fields(frame, jobs):
         assert joint.fabrication_sha256 in job.deck
         assert not job.source["native_rst_verified"] and job.field_table is None
         check = job.source["cad_readback"]
-        assert check["stage"] in ("R2-R2", "R2-R3", "V4-PROD") and len(check["files_sha256"]) == 5
+        assert check["stage"] == "V4-PROD" and len(check["files_sha256"]) == 5
+        assert job.source["run_id"] == "v4prod"
+        assert job.source["origin"] == f"docs/v4_flagships/{frame.key}_m2.json"
         assert len(check["part_ids"]) == {ROOT: 3, STAY: 6, SPLICE: 12}[joint.joint_kind]
         assert check["measured_planes"] == (10 if joint.joint_kind == STAY else 4)
         assert check["max_plane_offset_mm"] < 1e-5 and check["max_extent_error_mm"] < 1e-5
@@ -1074,7 +1076,10 @@ def _no_external_call(*args, **kwargs):
 def test_cli_compiles_to_fresh_location_only(tmp_path, monkeypatch, jobs, frame, capsys):
     for name in ("preflight", "storage", "launch", "check_binary", "archive"):
         monkeypatch.setattr(solver, name, _no_external_call)
-    assert runner.OUTPUT == evidence.SEALED.with_name("submodel_r2r3")
+    assert evidence.HISTORICAL == evidence.SEALED.with_name("submodel_r2r3")
+    assert runner.OUTPUT == evidence.DOCS / "v4_flagships" / "submodel_v4"
+    with pytest.raises(ValueError):
+        evidence.output_location(evidence.HISTORICAL)
     preview = tmp_path / "preview"
     seen = []
     def compile_offline(**kwargs):

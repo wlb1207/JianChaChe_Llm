@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 
+from IntelligentDesignEngine.deep_span.l4_delivery import find_vendor_markers
 from IntelligentDesignEngine.deep_span.m4_facade import (
     FACADE_SCHEMA,
     CadSupportDomainVerdict,
@@ -31,6 +32,7 @@ from IntelligentDesignEngine.deep_span.m4_facade import (
     load_evolution_events_from_json,
     verify_response_seal,
 )
+from IntelligentDesignEngine.deep_span.v4_norms import verify_contract
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1051,9 +1053,13 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
     assert base_web in english["facade_request_patch"]["contract_caps"]["blacklisted_codes"]
     assert english["design"]["selected"]["zones"]["web_bracing"] != base_web
     assert "interface_lock" in english["steering_diff_card"]["preserved_locked_zones"]
-    followup = facade.steering("样例设备有限公司，Example Corp.，轻量化优先", design=english["design"])
+    # Build the synthetic redaction controls at runtime, as in the delivery tests.
+    sample_zh = "样例设备" + "有限" + "公司"
+    sample_en = "Example Co" + "rp"
+    assert find_vendor_markers(sample_zh) and find_vendor_markers(sample_en)
+    followup = facade.steering(f"{sample_zh}，{sample_en}.，轻量化优先", design=english["design"])
     assert followup["design"]["selected"]["zones"]["web_bracing"] != base_web
-    assert "样例设备" not in str(followup) and "example corp" not in str(followup).lower()
+    assert "样例设备" not in str(followup) and sample_en.lower() not in str(followup).lower()
     assert followup["design"]["physics_sha256"] == revised["physics_sha256"]
     assert followup["design"]["evidence_sha256"] != revised["evidence_sha256"]
     panel = _cli("evolution-panel", {})
@@ -1104,7 +1110,7 @@ def test_unseen_31_6m_dxf_obstacle_design_steering_delivery_and_defense_replay(f
             assert "132" in text and "engineering_release: false" in text
         else:
             text = path.read_text(encoding="utf-8-sig")
-        assert "样例设备" not in text and "example corp" not in text.lower()
+        assert "样例设备" not in text and sample_en.lower() not in text.lower()
     verify = dict(manifest_path=str(paths["manifest_json"]), expected_provenance=provenance)
     receipt = _cli("verify-replay", verify)
     assert receipt["verified"] and receipt["files_valid"] == receipt["files_checked"] == len(manifest["files"])
@@ -1198,6 +1204,7 @@ def test_k_brace_transition_gussets_survive_takeoff_and_ir(facade, tmp_path):
     assert design["decision_status"] == "READY"
     selected = design["selected"]
     assert set(selected["zones"]["web_topology"].values()) == {"k_brace"}
+    assert selected["cad_summary"]["guard_revision"] == "V4.1"
     assert all(selected["hard_gates"].values())
     assert selected["reaction_gate"]["states"] == 132
     cad = facade.cad_manifest(design, output_dir=tmp_path / "k")
@@ -1955,6 +1962,7 @@ def test_sealed_survey_dual_inventory_offline(stem, roots, instances, contacts, 
     from IntelligentDesignEngine.deep_span.m4_cad_sw import builder, hierarchy
     from IntelligentDesignEngine.deep_span.m4_cad_sw.schema import canonical_json as sw_json
     from IntelligentDesignEngine.deep_span.m4_facade import live
+    from IntelligentDesignEngine.deep_span.m4_facade.compilation import compile_scheme, geometry_sha
     from IntelligentDesignEngine.deep_span.m4_facade.native_package import SurveyBundle
     from IntelligentDesignEngine.deep_span.m4_facade.universal import reconstruct
 
@@ -1962,8 +1970,19 @@ def test_sealed_survey_dual_inventory_offline(stem, roots, instances, contacts, 
     with ZipFile(directory / (stem + "_delivery.zip")) as archive:
         design = json.loads(archive.read("design.json"))
     facade = UnifiedChiefFacade()
-    model, ref, package, paths = live._dual_inputs(
-        facade, design, *reconstruct(facade, design), "m4_aa90112233445566")
+    spec, data = reconstruct(facade, design)
+    env = design["envelope"]
+    assert data[1]["guard_revision"] == "V4.0"
+    assert geometry_sha(env, data) == design["geometry_sha256"] and data[-1] == design["physics_sha256"]
+    model, ref, package, paths = live._dual_inputs(facade, design, spec, data, "m4_aa90112233445566")
+    cad = design["selected"]["cad_summary"]
+    assert model.preflight_summary["source_details"]["source_manifest_sha256"] == cad["manifest_sha256"]
+    assert model.cut_list_sha256 == cad["cut_list_sha256"] and model.expected_mass_kg == cad["mass_kg"]
+    # The same recipe in a new build must not inherit the archive's guard cut or load identity.
+    req = UniversalDesignRequest.from_dict(dict(design["request"], envelope=env))
+    _, current, _, _ = compile_scheme(facade, req, env, design["selected"]["recipe"])
+    assert current[1]["guard_revision"] == "V4.1"
+    assert geometry_sha(env, current) != design["geometry_sha256"] and current[-1] != data[-1]
     tree = package["tree"]
     assert hierarchy.verify_tree(model, tree) == len(model.instances) == instances
     assert len(tree[-1]["children"]) == roots
@@ -2013,10 +2032,10 @@ def test_s02_five_steering_turns_keep_each_measurement_id_and_provenance(facade)
 
 def _norm_cli(*flags, payload=b"", rc=0):
     import hashlib
-    from IntelligentDesignEngine.deep_span.l4_delivery import find_vendor_markers
     proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "-m", _L4, "adjudicate-norms", *flags],
                           cwd=REPO_ROOT, input=payload, capture_output=True, timeout=180)
     assert proc.returncode == rc, (proc.stdout[:400], proc.stderr[-300:])
+    assert not proc.stderr, proc.stderr[-300:]
     body = proc.stdout.decode("utf-8")
     assert len(body.splitlines()) == 1 and not body.startswith("\ufeff") and not find_vendor_markers(body)
     result = json.loads(body)
@@ -2173,6 +2192,27 @@ def test_v4_optional_offline_mfg_writer_and_no_module_branch(tmp_path, monkeypat
     assert str(tmp_path) not in str(pack)
 
 
+def test_delivery_projects_only_an_audited_shop_pack(tmp_path):
+    from IntelligentDesignEngine.deep_span.m4_cad_sw import campaign, mfg_pack
+    from IntelligentDesignEngine.deep_span.m4_facade.delivery import _manufacturing
+    model = campaign.smoke_manifest()
+    full = mfg_pack.export_manufacturing_pack(model, tmp_path / "original")
+    source = tmp_path / "original" / "manufacturing"
+    for name, supplied in (("auto", None), ("supplied", source)):
+        dest = tmp_path / name
+        dest.mkdir()
+        pack, files = _manufacturing(dest, supplied, None, model, {}, {})
+        assert pack["full_pack_sha256"] == full["pack_sha256"] and pack["engineering_release"] is False
+        assert set(files) == {"cut_list_csv", "purchased_bom_csv", "plate_dxf_001", "manufacturing_pack_manifest_json"}
+        assert all(full["file_sha256"][k] == v for k, v in pack["file_sha256"].items())
+    assert mfg_pack.verify_manufacturing_pack(source, model) == full
+    audit = source / mfg_pack.AUDIT
+    audit.write_bytes(audit.read_bytes().replace(b'"passed":true', b'"passed":false'))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        _manufacturing(tmp_path / "invalid", source, None, model, {}, {})
+    assert not (tmp_path / "invalid").exists()
+
+
 def test_v4_export_delivery_and_cli_replay_cross_seal(tmp_path):
     from importlib.util import find_spec
     from xml.etree import ElementTree as ET
@@ -2180,8 +2220,8 @@ def test_v4_export_delivery_and_cli_replay_cross_seal(tmp_path):
     from IntelligentDesignEngine.deep_span.l4_delivery import (
         find_vendor_markers, sha256_file, verify_payload_seal, verify_replay_manifest)
     if find_spec("IntelligentDesignEngine.deep_span.m4_cad_sw.mfg_pack") is not None:
-        # A pre-V4 sample is replayable, but its sealed IR cannot be handed
-        # to the new compiler after the addition of safety parts and holes.
+        # Exercise the current shop revision here. The sealed survey cases
+        # separately cover historical geometry and CAD identities.
         facade = UnifiedChiefFacade()
         env = facade.parse_dxf(span_m=31.6, rail_count=3, polyline=_SURVEY + [_SURVEY[0]],
                                obstacles=[_OBSTACLE])["envelope"]
@@ -2354,3 +2394,58 @@ def test_v4_weld_schedule_keeps_every_modeled_joint_and_demand():
     assert "fillet_mm" not in actual[0] and "station_id" not in detail
     with pytest.raises(ValueError, match="duplicate"):
         _weld_schedule(actual, {"welds": [a, a]})
+
+
+@pytest.mark.parametrize("grade,env,dft", [
+    ("C2", "inland", 240), ("c3", "inland", 240), ("C4", "industrial", 280),
+    ("C5", "coastal", 320), ("cX", "coastal", 320), ("C5-m", "coastal", 320),
+])
+def test_cli_coating_grade_is_sealed(grade, env, dft):
+    obj, _ = _norm_cli("--corrosion-env", grade)
+    assert obj["status"] == "PASS" and verify_contract(obj)
+    assert obj["request"]["corrosion_env"] == env and obj["request"]["iso_class"] == grade.upper()
+    assert obj["governing_limits"]["coating_dft_um"]["governing_value"] == dft
+
+
+def test_cli_stdin_and_flag_preserve_grade_and_block_relaxation():
+    payload = {"corrosion_env": "c5-I", "owner_overrides": {"coating_dft_min_um": 280}}
+    obj, raw = _norm_cli("--stdin", payload=json.dumps(payload).encode())
+    _, flags = _norm_cli("--corrosion-env", "C5-i", "--owner-overrides", json.dumps(payload["owner_overrides"]))
+    assert raw == flags
+    assert obj["status"] == "CONFLICT_BLOCKED" and verify_contract(obj)
+    assert obj["conflicts"][0]["code"] == "CONFLICT_ILLEGAL_RELAXATION"
+    assert obj["request"]["iso_class"] == "C5-I" and obj["conflicts"][0]["governing_value"] == 320
+
+
+def test_cli_rejects_unknown_grade_without_fallback():
+    obj, _ = _norm_cli("--corrosion-env", "C6", rc=2)
+    assert obj["status"] == "ERROR" and "corrosion_env" in obj["error"]
+
+
+def test_export_preserves_modeled_groups_and_routes_a_supplemental_receipt(tmp_path):
+    facade = UnifiedChiefFacade()
+    env = facade.parse_dxf(span_m=31.6, rail_count=3, polyline=_SURVEY + [_SURVEY[0]], obstacles=[_OBSTACLE])
+    design = facade.design_universal(dict(envelope=env["envelope"], blind_isolation=True, search_budget=6))
+    assert design["decision_status"] == "READY"
+    group = dict(station_id="SUPPLEMENT", bolt_count=4, pitch_mm=80, end_distance_mm=44,
+                 edge_distance_mm=33, plate_thickness_mm=20, prying_lever_mm=132,
+                 moment_knm=3, axial_kn=20, shear_kn=40)
+    record = dict(submodel_id="OFFLINE-TEST", prying_factor=1.1, result_sha256="A" * 64,
+                  ansys_zero_error=True, shell181_contact_verified=True, engineering_release=False)
+    package = _cli("export-delivery", dict(
+        design=design, output_dir=str(tmp_path / "kit"), run_uq=False,
+        manufacturing_dir=str(_track2_fixture(tmp_path / "source")), corrosion_env="c4",
+        factory_inputs=dict(bolt_group=group, submodel_prying_evidence={"SUPPLEMENT": record})))
+    assert package["replay"]["verified"] and not package["engineering_release"]
+    contract = package["norm_contract"]
+    assert verify_contract(contract) and contract["request"]["iso_class"] == "C4"
+    assert contract["governing_limits"]["coating_dft_um"]["governing_value"] == 280
+    checks = package["factory_checks"]
+    rows = checks["bolt_group_gb50017"]["locations"]
+    assert len(rows) > 1 and len(rows) == checks["multi_fidelity_escalation_summary"]["total_groups"]
+    used = [r for r in rows if r["multi_fidelity_escalation"]["evidence_used"]]
+    assert [r["station_id"] for r in used] == ["SUPPLEMENT"]
+    assert used[0]["passed"] and not used[0]["simplified_passed"]
+    assert used[0]["submodel_result_sha256"] == "a" * 64
+    md = Path(package["paths"]["calc_book_md"]).read_text(encoding="utf-8-sig")
+    assert "OFFLINE-TEST" in md and "ISO 12944 C4" in md and not find_vendor_markers(md)
