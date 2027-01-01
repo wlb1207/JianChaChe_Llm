@@ -1,0 +1,41 @@
+{
+  "suites": [
+    {
+      "suite": "archive_checks.py",
+      "test_sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
+      "log_sha256": "f556e4fadc07ce53698a2eabdf372a5fa064103b2c58ca0b090515585985ca5c",
+      "exit_code": 0,
+      "tests": 26,
+      "failures": [],
+      "inventory_diff": [],
+      "engineering_release": false
+    },
+    {
+      "suite": "storage_entry_checks.py",
+      "test_sha256": "033fde316d9057c0d655d7f800c89de14d85c00ba6bb69ba5a0d88de6d336eb4",
+      "log_sha256": "0f7c0c021b07f40bbacd952b58a12765c0da8db5d2be6961dd3e9c3f6693b8f3",
+      "exit_code": 1,
+      "tests": 10,
+      "failures": [
+        "test_direct_solver_inventory"
+      ],
+      "inventory_diff": [
+        {
+          "path": "ThesisExperiments/Ch5_CrossSectionDesign/run_step1_pigp_v4.py",
+          "sha256": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e"
+        },
+        {
+          "path": "LlmWpfPrototype/.build_out/publish/LlmWpfPrototype/win-x64/Research/Paired/Solver/recheck.py",
+          "sha256": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135"
+        }
+      ],
+      "engineering_release": false
+    }
+  ],
+  "tests": 36,
+  "failed": 1,
+  "passed": 35,
+  "all_passed": false,
+  "live_solver_invoked": false,
+  "engineering_release": false
+}

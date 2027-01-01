@@ -1,0 +1,3036 @@
+{
+  "all_static_geometry_checks_passed": true,
+  "archive_files": [
+    "v5_native_cad_summary.json",
+    "v5_native_cad_report.md",
+    "SHA256SUMS"
+  ],
+  "archive_mode": "Readback of existing native session receipts, OCCT evidence and PNGs. Neither geometry engine was relaunched for archiving.",
+  "cases": [
+    {
+      "archive_recheck": {
+        "addmate5_status_1_and_endpoint_matches": 3104,
+        "all_pass": true,
+        "case_id": "V5-B12",
+        "cold_needs_rebuild_after_nonzero": 0,
+        "cold_rebuild_errors": 0,
+        "cold_rebuild_warnings": 0,
+        "cold_reopen_modules_checked": 25,
+        "engineering_release": false,
+        "evidence_sha256": {
+          "case_audit.json": "b484b943ed784c020e216b43e361fa42471da2b14ee6e0ba1406b01420312662",
+          "completed.json": "186a2d75e090139d7c66176284361d39fa305165318e0e9f684c8533ff440cc6",
+          "native_inventory.json": "0814c76b810a96ec891bb658d3b08d102f6c7823e461376f345d0f78b88642fb",
+          "occt_boxes.json": "9d8e321e4890a46bd856ad9df665d100b48d9ffb6c23f3234555d3ba0a7d6ba2",
+          "occt_independent.json": "4261cec18b12f64d6795b36a3c91e5367cf05286bc3f227cd470ee74b8b509b2"
+        },
+        "full_scan_pairs": 2593,
+        "graph_and_manifest_match": true,
+        "native_inventory_entries_verified": 625,
+        "open_mask_histogram": {
+          "0": 3,
+          "32": 22
+        },
+        "reference_bom_excluded": 32,
+        "sw_saved_warning_masks_nonzero": 0,
+        "sw_vehicle_and_scene_cold_open_masks": [
+          0,
+          0
+        ],
+        "validated_pngs": 5
+      },
+      "audit_sha256": "b484b943ed784c020e216b43e361fa42471da2b14ee6e0ba1406b01420312662",
+      "brace_counts": {
+        "bottom X": 0,
+        "portal stay": 24,
+        "sway X": 0,
+        "tier diagonal": 20
+      },
+      "bridge_barriers_mm": [
+        969,
+        0
+      ],
+      "case_id": "V5-B12",
+      "completed_utc": "2027-01-01T00:13:54.993329+00:00",
+      "engineering_release": false,
+      "evidence_root": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12",
+      "occt": {
+        "ap214": {
+          "cadquery": "2.6.1",
+          "common_tests": 1156,
+          "component_sizes": [
+            2593
+          ],
+          "engineering_release": false,
+          "internal_mm3": 0.0,
+          "kernel": "7.8.1.1.post1",
+          "max_bounds_error_mm": 5.000001692678779e-07,
+          "max_volume_relative_error": 6.460803114727298e-09,
+          "receipts": {
+            "contacts": "efea2d438717127ced62ad8e023f43e3b941e269bedb7ad787b4cb35b7b169c2",
+            "cut": "75a1a5b1f91bc4989d1e4f82a7a8a15698237d57cbe6fa56e52f99b5c3129ca4",
+            "index": "ebb767ee95306fceb4d153259b5629f6020b42e8cbff196d4351abb986a25e4f",
+            "occt": "95619494763261ea6bb2f46128c2f8f3465fbf8560fa7c73f1985cd0f9f5b329",
+            "parts": "046d8bd3241f45a9fcf60672b251b808d504a4e6538cd99ca7056018c10794eb"
+          },
+          "reference_reference_mm3": 0.0,
+          "reference_solids": 32,
+          "sha256": "fa6698af0c3f3733ce2e6fab393c9d787d8ea8864b3f39b1acbef0283693319b",
+          "solids": 2625,
+          "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\occt\\V5-B12.step",
+          "vehicle_references_mm3": 0.0,
+          "vehicle_solids": 2593
+        },
+        "by_reference": [
+          {
+            "id": "P02618",
+            "kind": "concrete",
+            "min_mm": 50.0,
+            "part": "P01601"
+          },
+          {
+            "id": "P02619",
+            "kind": "suspended duct",
+            "min_mm": 1227.0388874503874,
+            "part": "P00230"
+          },
+          {
+            "id": "P02620",
+            "kind": "duct hanger",
+            "min_mm": 1549.8698141725224,
+            "part": "P00230"
+          },
+          {
+            "id": "P02621",
+            "kind": "duct hanger",
+            "min_mm": 1549.8698141725224,
+            "part": "P00241"
+          },
+          {
+            "id": "P02622",
+            "kind": "duct hanger",
+            "min_mm": 1527.642163337188,
+            "part": "P00230"
+          },
+          {
+            "id": "P02623",
+            "kind": "duct hanger",
+            "min_mm": 1527.642163337188,
+            "part": "P00241"
+          },
+          {
+            "id": "P02624",
+            "kind": "parapet base",
+            "min_mm": 414.3356561736452,
+            "part": "P02122"
+          }
+        ],
+        "engineering_release": false,
+        "interference": {
+          "bbox_guard_mm": 1e-05,
+          "common_calls": 8749,
+          "engineering_release": false,
+          "groups": {
+            "reference_reference": {
+              "excluded_disjoint_bounds": 454,
+              "occt_common": 42,
+              "pairs": 496,
+              "volume_mm3": 0.0
+            },
+            "vehicle_bridge": {
+              "excluded_disjoint_bounds": 17897,
+              "occt_common": 254,
+              "pairs": 18151,
+              "volume_mm3": 0.0
+            },
+            "vehicle_obstacle": {
+              "excluded_disjoint_bounds": 2593,
+              "occt_common": 0,
+              "pairs": 2593,
+              "volume_mm3": 0.0
+            },
+            "vehicle_track": {
+              "excluded_disjoint_bounds": 61936,
+              "occt_common": 296,
+              "pairs": 62232,
+              "volume_mm3": 0.0
+            },
+            "vehicle_vehicle": {
+              "excluded_disjoint_bounds": 3352371,
+              "occt_common": 8157,
+              "pairs": 3360528,
+              "volume_mm3": 0.0
+            }
+          },
+          "hits": [],
+          "total_pairs": 3444000,
+          "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+        },
+        "kernel": "7.8.1.1.post1",
+        "matches": {
+          "independent": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2625,
+            "max_bounds_error_mm": 5.496531230164692e-09,
+            "max_centroid_error_mm": 0.0,
+            "max_volume_relative_error": 0.0,
+            "mode": "independent",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\occt\\V5-B12.step",
+            "step_sha256": "fa6698af0c3f3733ce2e6fab393c9d787d8ea8864b3f39b1acbef0283693319b",
+            "unassigned": 0
+          },
+          "scene": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2625,
+            "max_bounds_error_mm": 6.592017598450184e-09,
+            "max_centroid_error_mm": 1.423456063932596e-07,
+            "max_volume_relative_error": 7.717395611450684e-10,
+            "mode": "scene",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.STEP",
+            "step_sha256": "f5340d0ceb43a1ec3cc5f67b42dfcf621fc508280cdda3109c74c239b51ee319",
+            "unassigned": 0
+          },
+          "vehicle": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2593,
+            "max_bounds_error_mm": 6.592017598450184e-09,
+            "max_centroid_error_mm": 1.423456063932596e-07,
+            "max_volume_relative_error": 7.717395611450684e-10,
+            "mode": "vehicle",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12.STEP",
+            "step_sha256": "425e7d232e62825ca771b7c6af366d6e71a7b2141742e957757e41e68ce32d85",
+            "unassigned": 0
+          }
+        },
+        "max_reference_distance_drift_mm": 6.647724148933776e-09,
+        "no_pruning": {
+          "boxes": [
+            {
+              "common_calls": 2593,
+              "distance_calls": 2593,
+              "minimum_mm": 200.0,
+              "reference_id": "OBS01",
+              "tied_ids": [
+                "P02361"
+              ],
+              "volume_mm3": 0.0
+            }
+          ],
+          "controls": {
+            "diagonal_3_4_12_mm": 13.0,
+            "known_overlap_mm3": 23.999999999999996,
+            "touch_volume_mm3": 0.0
+          },
+          "details_sha256": "6f4dbc61ddcdafa1cd0827e8effc506849bb3892cc375e31f0607b59f5ee6d12",
+          "engineering_release": false,
+          "screened_out": 0,
+          "step_sha256": "f5340d0ceb43a1ec3cc5f67b42dfcf621fc508280cdda3109c74c239b51ee319"
+        },
+        "obstacles": [
+          {
+            "ap214_mm": 200.0,
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "V5-B12-cable",
+              "x_max_mm": 23696.0,
+              "x_min_mm": 23476.0,
+              "y_max_mm": 3126,
+              "y_min_mm": 2806,
+              "z_max_mm": 720.0,
+              "z_min_mm": 610.0,
+              "zone": "right_tower_under"
+            },
+            "common_pairs": 2593,
+            "engineering_release": false,
+            "exact_pairs": 2593,
+            "id": "OBS01",
+            "margin_mm": 140.0,
+            "nearest_id": "P02361",
+            "nearest_kind": "tower post",
+            "nearest_skipped_lower_mm": 220.22715545545242,
+            "occt_mm": 200.0,
+            "passes_60mm": true,
+            "pruned_confirmation_pairs": 1,
+            "reference_name": "Ref_Obstacle_3D_RightTower",
+            "required_mm": 60.0,
+            "screened": 2593,
+            "signed_delta_mm": 3.637978807091713e-12,
+            "sw_mm": 199.9999999999993,
+            "ties": [
+              "P02361"
+            ],
+            "v5_mm": 199.99999999999636,
+            "v5_nearest_id": "P02361",
+            "witness": {
+              "distance_mm": 200.0,
+              "id": "P02361",
+              "kind": "tower post",
+              "lower_mm": 200.0,
+              "member_point_mm": [
+                23276.0,
+                2806.0,
+                610.0
+              ],
+              "reference_point_mm": [
+                23476.0,
+                2806.0,
+                610.0
+              ],
+              "solutions": 4
+            },
+            "zone": "right_tower_under"
+          }
+        ],
+        "positive_controls": {
+          "diagonal_3_4_12_mm": 13.0,
+          "known_overlap_mm3": 23.999999999999996,
+          "touch_volume_mm3": 0.0
+        },
+        "receipts": {
+          "boxes": "9d8e321e4890a46bd856ad9df665d100b48d9ffb6c23f3234555d3ba0a7d6ba2",
+          "independent": "4261cec18b12f64d6795b36a3c91e5367cf05286bc3f227cd470ee74b8b509b2",
+          "scene": "a5d8894d9889d26152459a0db1a38d43fa844dd64fddb99b587ac8303f12b0b8",
+          "vehicle": "90c455d3b542d81ca2361248f0894028e8f6e89ed3b50913a996872f0d5421f9"
+        },
+        "volume_mass_with_native_density": {
+          "independent": {
+            "excluded": 32,
+            "included": 2593,
+            "mapping_sha256": "411e035a4f75597732ccf22f56003c51d88ad64a6a46d9d7d1d605811507ae5e",
+            "mass_kg": 15248.762650661905,
+            "signed_difference_to_sw_kg": 1.656735548749566e-08
+          },
+          "scene": {
+            "excluded": 32,
+            "included": 2593,
+            "mapping_sha256": "2da985a36a9cd07d7bdef42dcec50798c6f05ebccb23f8a3eb5e794b02ede702",
+            "mass_kg": 15248.762650645363,
+            "signed_difference_to_sw_kg": 2.546585164964199e-11
+          },
+          "vehicle": {
+            "excluded": 0,
+            "included": 2593,
+            "mapping_sha256": "c437d266f5bf8efd8ea39d39f29d86a584805e5ab431406eb51a5904281e18f9",
+            "mass_kg": 15248.762650645363,
+            "signed_difference_to_sw_kg": 2.546585164964199e-11
+          }
+        },
+        "volumes_mm3": {
+          "reference_reference": 0.0,
+          "vehicle_bridge": 0.0,
+          "vehicle_bridge_incl_track": 0.0,
+          "vehicle_obstacle": 0.0,
+          "vehicle_track": 0.0,
+          "vehicle_vehicle": 0.0
+        }
+      },
+      "portal_stays": "spatial_xz",
+      "reference_section": {
+        "engineering_release": false,
+        "reference_reference_mm3": 1.4551915228366852e-09,
+        "solid_count": 7,
+        "survey_count": 3,
+        "track_solid_count": 24
+      },
+      "replay": {
+        "analysis_input_sha256": "73dc53fd49a3893ec688fb3a987f3aa791afb71fb5e88216944bb37c5538b3f9",
+        "assembly_documents": 25,
+        "case_id": "V5-B12",
+        "compiler_mass_kg": 15248.762651,
+        "contract_sha256": "7094dfac361cc6e589a307cb4b9b90fef644965a8aed74c63dce2a2a1bf8681e",
+        "cut_list_sha256": "7fdfc202166ab20562e1bfaf7848724e10c551eb2345b29a6518eb719570931a",
+        "design_id": "V5-B12",
+        "engineering_release": false,
+        "gate_journals": {
+          "P02320": {
+            "center_mm": [
+              -22562.181818,
+              5145.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02316"
+          },
+          "P02321": {
+            "center_mm": [
+              -22562.181818,
+              5275.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02316"
+          },
+          "P02616": {
+            "center_mm": [
+              22464.181818,
+              4576.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02612"
+          },
+          "P02617": {
+            "center_mm": [
+              22464.181818,
+              4706.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02612"
+          }
+        },
+        "identical_graph_and_compiler_seal": true,
+        "identical_vehicle_parts_mates_and_poses": true,
+        "normative_status": "PASS",
+        "obstacles": [
+          {
+            "bounds_mm": [
+              [
+                23476.0,
+                2806,
+                610.0
+              ],
+              [
+                23696.0,
+                3126,
+                720.0
+              ]
+            ],
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "V5-B12-cable",
+              "x_max_mm": 23696.0,
+              "x_min_mm": 23476.0,
+              "y_max_mm": 3126,
+              "y_min_mm": 2806,
+              "z_max_mm": 720.0,
+              "z_min_mm": 610.0,
+              "zone": "right_tower_under"
+            },
+            "engineering_release": false,
+            "id": "OBS01",
+            "reference_name": "Ref_Obstacle_3D_RightTower",
+            "v5": {
+              "clearance_margin_mm": 60.0,
+              "clearance_mm": 199.99999999999636,
+              "engineering_release": false,
+              "intersects": false,
+              "margin_mm": 139.99999999999636,
+              "member_point_mm": [
+                23276.000000000004,
+                2917.6461916461917,
+                656.3157894736842
+              ],
+              "name": "V5-B12-cable",
+              "nearest_part_id": "P02361",
+              "nearest_part_kind": "tower post",
+              "nearest_part_zone": "end_tower",
+              "obstacle_point_mm": [
+                23476.0,
+                2917.646191646192,
+                656.3157894736842
+              ],
+              "passed": true,
+              "zone": "right_tower_under"
+            }
+          }
+        ],
+        "occt_input_sha256": "046d8bd3241f45a9fcf60672b251b808d504a4e6538cd99ca7056018c10794eb",
+        "original_flat_ir_entries": 2593,
+        "package_sha256": "c676d765970dabd458be41faeb1a50588aacb54eb15c568706d991009ba79e3a",
+        "physics_sha256": "922220ac464addf543bb588c120563927a205f924f247b3be80a8e9815e8745f",
+        "rails_mm": [
+          -11956.0,
+          -3985.333333333333,
+          3985.333333333334,
+          11956.0
+        ],
+        "reference_counts": {
+          "HN200 rail": 4,
+          "concrete": 1,
+          "duct hanger": 4,
+          "hanger sole": 12,
+          "obstacle envelope": 1,
+          "parapet base": 1,
+          "running strip": 8,
+          "suspended duct": 1
+        },
+        "reference_datum_radius_mm": 1800.0001,
+        "reference_instances": 32,
+        "reference_sha256": "127374e5493fbd7cc07a06be2149316751c342aaab1b38a020c251fe54215932",
+        "reference_templates": 9,
+        "relocated_manifest_sha256": "ae072059d569adb234a01b1f9496d1dcacc7a6d7c7362d729a064f14ed461eec",
+        "scene_assembly": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+        "selection_file_sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+        "selection_sha256": "d887b8d44a940405b06b1880b854c0e366ca0a0716ccf8f4c419894e7fd22467",
+        "span_mm": 43450.0,
+        "stage3a_mass_kg": 15248.76264996489,
+        "stage3a_source_sha256": "33b27fc62b9dcdef12e92d9182b53015168fdbe5dc10627ceb94b1a83c694522",
+        "stock_sha256": "ae7a5517342ed8c044d0b9e969432de57c54e70727848cef29a7bd251ffefdae",
+        "structural_graph_sha256": "0dc2dfccd53178c61406f3aaf60eb52e76700fc32621febdce9d93ea6b087450",
+        "sw_manifest_sha256": "28a5d2246bdc4a79bbf7d9295121e2e2af7760f7107777a40f960f1d171f834c",
+        "units": "MMGS",
+        "v5_mass_kg": 15248.76265066658,
+        "vehicle_assembly": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12.SLDASM",
+        "vehicle_instances": 2593,
+        "vehicle_templates": 266
+      },
+      "static_geometry_pass": true,
+      "sw": {
+        "assembly_files": 25,
+        "case_id": "V5-B12",
+        "engineering_release": false,
+        "exports": {
+          "scene": {
+            "bytes": 12482372,
+            "error_mask": 0,
+            "ok": true,
+            "open_mask": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.STEP",
+            "sha256": "f5340d0ceb43a1ec3cc5f67b42dfcf621fc508280cdda3109c74c239b51ee319",
+            "source_sha256": "7d4f21795770efb1896381207e6441b73d86d8a9698379554313bb13d5c2e71d",
+            "warning_mask": 0
+          },
+          "vehicle": {
+            "bytes": 12208993,
+            "error_mask": 0,
+            "ok": true,
+            "open_mask": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12.STEP",
+            "sha256": "425e7d232e62825ca771b7c6af366d6e71a7b2141742e957757e41e68ce32d85",
+            "source_sha256": "3a1f1ea48197eede830e3b8db1e07546adb3758e54f52d6b602a5a572ce7f95f",
+            "warning_mask": 0
+          }
+        },
+        "features": {
+          "assembly_build_checks": 25,
+          "assembly_build_features": 6303,
+          "cold_reopen_checks": 25,
+          "cold_reopen_features": 6303,
+          "export_checks": 2,
+          "export_features": 82,
+          "part_checks": 275,
+          "part_features": 7914,
+          "post_save_checks": 25,
+          "post_save_features": 6303,
+          "rebuild_errors": 0,
+          "rebuild_warnings": 0
+        },
+        "files": 300,
+        "inventory_sha256": "0814c76b810a96ec891bb658d3b08d102f6c7823e461376f345d0f78b88642fb",
+        "manufacturing_properties": {
+          "empty_required_fields": 0,
+          "engineering_release": false,
+          "legacy_v4_numbering": 275,
+          "required_nonempty": [
+            "PartNo",
+            "MaterialGrade",
+            "SectionSpec",
+            "CutAnglesDeg",
+            "CoatingSpec",
+            "WeldGrade",
+            "FastenerGrade",
+            "ToleranceSpec",
+            "NormClauseIds",
+            "BOM"
+          ],
+          "templates": 275,
+          "templates_by_material": {
+            "EPDM": 1,
+            "Q355B": 268,
+            "reference": 6
+          },
+          "unique_part_numbers": 275
+        },
+        "masks": {
+          "cold_reopen": {
+            "32": 22
+          },
+          "preload": {
+            "32": 24
+          }
+        },
+        "mass": {
+          "delta_stage3a_kg": 6.80447556078434e-07,
+          "native_reference_kg": 1212949.544055999,
+          "native_scene_kg": 1228198.3067066332,
+          "native_vehicle_kg": 15248.762650645338,
+          "scene_less_reference_kg": 15248.762650634162,
+          "signed_relative_to_stage3a_pct": 4.462319402875892e-09,
+          "signed_relative_to_v5_pct": -1.392996828997184e-10,
+          "stage3a_kg": 15248.76264996489,
+          "subtraction_difference_kg": -1.1175870895385742e-08,
+          "v5_kg": 15248.76265066658
+        },
+        "mate_types": {
+          "reference": {
+            "Lock": 31
+          },
+          "scene_direct": {
+            "Coincident": 3
+          },
+          "vehicle": {
+            "Coincident": 60,
+            "Concentric": 438,
+            "Distance": 438,
+            "Lock": 2134
+          }
+        },
+        "native_clearances": [
+          {
+            "checked": 1,
+            "engineering_release": false,
+            "id": "OBS01",
+            "method": "IModelDoc2.ClosestDistance",
+            "minimum_mm": 199.9999999999993,
+            "nearest_skipped_lower_mm": 220.22715545545242,
+            "pairs": [
+              {
+                "distance_mm": 199.9999999999993,
+                "id": "P02361",
+                "kind": "tower post",
+                "lower_mm": 200.0,
+                "member_point_mm": [
+                  23276.0,
+                  2806.0,
+                  655.3225806451613
+                ],
+                "obstacle_point_mm": [
+                  23476.0,
+                  2806.0,
+                  655.3225806451613
+                ]
+              }
+            ],
+            "screened": 2593
+          }
+        ],
+        "property_fields_covered": [
+          {
+            "field": "AxisLengthMm",
+            "templates": 275
+          },
+          {
+            "field": "BOM",
+            "templates": 275
+          },
+          {
+            "field": "BOMExclude",
+            "templates": 275
+          },
+          {
+            "field": "CoatingSpec",
+            "templates": 275
+          },
+          {
+            "field": "CorrosionEnv",
+            "templates": 275
+          },
+          {
+            "field": "CutAnglesDeg",
+            "templates": 275
+          },
+          {
+            "field": "FastenerGrade",
+            "templates": 275
+          },
+          {
+            "field": "FinishedOverallLengthMm",
+            "templates": 275
+          },
+          {
+            "field": "MaterialGrade",
+            "templates": 275
+          },
+          {
+            "field": "MfgDrawingId",
+            "templates": 275
+          },
+          {
+            "field": "MiterOrientation",
+            "templates": 275
+          },
+          {
+            "field": "NormClauseIds",
+            "templates": 275
+          },
+          {
+            "field": "PartNo",
+            "templates": 275
+          },
+          {
+            "field": "RefOnly",
+            "templates": 275
+          },
+          {
+            "field": "Ref_Only",
+            "templates": 275
+          },
+          {
+            "field": "ReferenceName",
+            "templates": 9
+          },
+          {
+            "field": "SawBlankLengthMm",
+            "templates": 275
+          },
+          {
+            "field": "SectionSpec",
+            "templates": 275
+          },
+          {
+            "field": "StockLengthMm",
+            "templates": 275
+          },
+          {
+            "field": "ToleranceSpec",
+            "templates": 275
+          },
+          {
+            "field": "WeldGrade",
+            "templates": 275
+          },
+          {
+            "field": "engineering_release",
+            "templates": 275
+          },
+          {
+            "field": "material_grade",
+            "templates": 275
+          },
+          {
+            "field": "part_key",
+            "templates": 275
+          },
+          {
+            "field": "part_sha256",
+            "templates": 275
+          },
+          {
+            "field": "section_callout",
+            "templates": 275
+          },
+          {
+            "field": "units",
+            "templates": 275
+          }
+        ],
+        "root_chord_readbacks": [
+          {
+            "extrude_mm": 12274.11764706,
+            "inner_hw_mm": [
+              140.0,
+              60.0
+            ],
+            "instance_ids": [
+              "P00050",
+              "P00051",
+              "P00071",
+              "P00072"
+            ],
+            "outer_hw_mm": [
+              160.0,
+              80.0
+            ],
+            "part_key": "PRT_root_chord_rhs_599d8011d7",
+            "section_spec": "RHS 160x80x10 / GB/T 6728—2025",
+            "thickness_mm": 10.0
+          },
+          {
+            "extrude_mm": 4144.2760181,
+            "inner_hw_mm": [
+              140.0,
+              60.0
+            ],
+            "instance_ids": [
+              "P00154",
+              "P00155",
+              "P00163",
+              "P00164"
+            ],
+            "outer_hw_mm": [
+              160.0,
+              80.0
+            ],
+            "part_key": "PRT_root_chord_rhs_da190da4ac",
+            "section_spec": "RHS 160x80x10 / GB/T 6728—2025",
+            "thickness_mm": 10.0
+          },
+          {
+            "extrude_mm": 11676.60633484,
+            "inner_hw_mm": [
+              140.0,
+              60.0
+            ],
+            "instance_ids": [
+              "P00102",
+              "P00103",
+              "P00123",
+              "P00124"
+            ],
+            "outer_hw_mm": [
+              160.0,
+              80.0
+            ],
+            "part_key": "PRT_root_chord_rhs_e4263c2fd8",
+            "section_spec": "RHS 160x80x10 / GB/T 6728—2025",
+            "thickness_mm": 10.0
+          }
+        ],
+        "roots": {
+          "reference": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\subassemblies\\SubAsm_Ref_Bridge_And_Rails.SLDASM",
+            "instances": 32,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_extent_error_mm": 3.333357199153397e-07,
+            "max_translation_mm": 0.0,
+            "name": "SubAsm_Ref_Bridge_And_Rails",
+            "needs_rebuild_after": 0,
+            "obstacles": {
+              "OBS01": {
+                "bom": "Exclude",
+                "bounds_mm": [
+                  [
+                    23476.0,
+                    2806.0,
+                    610.0
+                  ],
+                  [
+                    23695.999999999996,
+                    3126.0000000000005,
+                    720.0000000000001
+                  ]
+                ],
+                "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\subassemblies\\parts\\Ref_Obstacle_3D_RightTower_781c529026.SLDPRT",
+                "native_bom_exclusion": true,
+                "reference": "Ref_Obstacle_3D_RightTower",
+                "rgb": [
+                  255,
+                  85,
+                  8
+                ],
+                "transparency": 0.24
+              }
+            },
+            "open_mask": 32,
+            "physical": {
+              "density_kg_m3": 2400.684914549279,
+              "mass_kg": 1212949.544055999,
+              "volume_mm3": 505251454160.00024
+            },
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 85,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "dd7dd812717edef14d5d2fd2c07317cba88dbeee68bc0e57759ef9b44b3973df",
+            "sha256": "feb2502b45d9b0605f05efb42b0dc78ecaf503a174ee72d7bb341f83ea6e6733",
+            "templates": 9
+          },
+          "scene": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+            "instances": 2625,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_abs_wheel_gap_mm": 0.0,
+            "max_extent_error_mm": 5.000001692678779e-07,
+            "max_translation_mm": 3.582082587194985e-12,
+            "name": "V5-B12_BridgeScene",
+            "needs_rebuild_after": 0,
+            "open_mask": 0,
+            "physical": {
+              "density_kg_m3": 2421.531618324356,
+              "mass_kg": 1228198.3067066332,
+              "volume_mm3": 507198955162.31915
+            },
+            "rail_count": 4,
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 27,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "c5932138152661103ca014a7c6ea8359fd18b0d1376ac76b51ca770142a8c5fe",
+            "sha256": "7d4f21795770efb1896381207e6441b73d86d8a9698379554313bb13d5c2e71d",
+            "templates": 275,
+            "wheel_contact_count": 32
+          },
+          "vehicle": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12.SLDASM",
+            "instances": 2593,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_extent_error_mm": 5.000001692678779e-07,
+            "max_translation_mm": 3.582082587194985e-12,
+            "name": "V5-B12",
+            "needs_rebuild_after": 0,
+            "open_mask": 0,
+            "physical": {
+              "density_kg_m3": 7829.912607225165,
+              "mass_kg": 15248.762650645338,
+              "volume_mm3": 1947501002.3195307
+            },
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 55,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "74e7bc05bf5b035129347613037d98cfb7b265a71944b56a2801814789267bc6",
+            "sha256": "3a1f1ea48197eede830e3b8db1e07546adb3758e54f52d6b602a5a572ce7f95f",
+            "templates": 266
+          }
+        },
+        "sessions": [
+          {
+            "after": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "before": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "connected_utc": "2026-12-31T23:25:54.724982+00:00",
+            "ended_utc": "2026-12-31T23:58:59.402495+00:00",
+            "engineering_release": false,
+            "event_counts": {
+              "assembly_save": 25,
+              "audited": 25,
+              "build_part": 275,
+              "capture": 9,
+              "closing_session": 1,
+              "connected": 1,
+              "display_only": 1,
+              "drill": 19,
+              "exit_requested": 1,
+              "export_step": 2,
+              "extrude": 275,
+              "inserted": 16,
+              "interference": 3,
+              "interference_start": 3,
+              "launch": 1,
+              "leaf_readback": 19,
+              "mated": 42,
+              "material": 275,
+              "material_registered": 1,
+              "material_search_restored": 1,
+              "miter": 72,
+              "native_distances": 1,
+              "new_assembly": 25,
+              "part_rebuild": 275,
+              "part_save": 275,
+              "parts_progress": 27,
+              "parts_ready": 1,
+              "rebuilding": 25,
+              "reopen": 25,
+              "session_scratch": 2,
+              "shutdown_verified": 1,
+              "sketch_dimensions": 275,
+              "step_ready": 2,
+              "version": 1
+            },
+            "events": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\session\\build_2680_1798759529402930300.jsonl",
+            "events_sha256": "2e5287087c036f44ae87a5df924cb48ee17ca75ce323fd0eb8e1fe9aa0bb9570",
+            "exit_app_returned": true,
+            "exit_code": 0,
+            "finished_operations": true,
+            "header": {
+              "base": "sw2018_SP0",
+              "build": "d171006.001",
+              "display_version": "26.100.5031",
+              "ok": true,
+              "pid": 21532,
+              "revision": "26.0.0",
+              "templates": {
+                "1": "gb_part.prtdot",
+                "2": "gb_assembly.asmdot"
+              }
+            },
+            "mode": "build",
+            "owner": {
+              "active": true,
+              "exit_code": 259,
+              "name": "SLDWORKS.exe",
+              "pid": 21532,
+              "ppid": 2680,
+              "signaled": false,
+              "threads": 43
+            },
+            "package_sha256": "c676d765970dabd458be41faeb1a50588aacb54eb15c568706d991009ba79e3a",
+            "parent_pid": 2680,
+            "pid": 21532,
+            "record": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\session\\build_2680_1798759529402930300.json",
+            "record_sha256": "1e085e50b61a3308965b11959b8c6db7f0e2f01881f1d285f27aae3fc7ad1d3f",
+            "started_utc": "2026-12-31T23:25:29.402930+00:00",
+            "stopped": true,
+            "temporary": "E:\\SolidWorks_CAD_Workspace\\tmp"
+          },
+          {
+            "after": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "before": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "connected_utc": "2027-01-01T00:06:12.008003+00:00",
+            "ended_utc": "2027-01-01T00:12:01.960562+00:00",
+            "engineering_release": false,
+            "event_counts": {
+              "capture": 10,
+              "closing_session": 1,
+              "connected": 1,
+              "display_only": 1,
+              "exit_requested": 1,
+              "launch": 1,
+              "material_registered": 1,
+              "material_search_restored": 1,
+              "session_scratch": 2,
+              "shutdown_verified": 1,
+              "version": 1
+            },
+            "events": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\session\\views_53464_1798761953838995200.jsonl",
+            "events_sha256": "e801bedeadb3856d11d13065693356f16324d36f265e3d634af781309225f958",
+            "exit_app_returned": true,
+            "exit_code": 0,
+            "finished_operations": true,
+            "header": {
+              "base": "sw2018_SP0",
+              "build": "d171006.001",
+              "display_version": "26.100.5031",
+              "ok": true,
+              "pid": 48844,
+              "revision": "26.0.0",
+              "templates": {
+                "1": "gb_part.prtdot",
+                "2": "gb_assembly.asmdot"
+              }
+            },
+            "mode": "views",
+            "owner": {
+              "active": true,
+              "exit_code": 259,
+              "name": "SLDWORKS.exe",
+              "pid": 48844,
+              "ppid": 53464,
+              "signaled": false,
+              "threads": 42
+            },
+            "package_sha256": "c676d765970dabd458be41faeb1a50588aacb54eb15c568706d991009ba79e3a",
+            "parent_pid": 53464,
+            "pid": 48844,
+            "record": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\session\\views_53464_1798761953838995200.json",
+            "record_sha256": "3bc5a39161a3257f67a6eed59fae310f6178c64f3899d67de391dc489cb41cb0",
+            "started_utc": "2027-01-01T00:05:53.838995+00:00",
+            "stopped": true,
+            "temporary": "E:\\SolidWorks_CAD_Workspace\\tmp"
+          }
+        ],
+        "stats": {
+          "addmate5": 3104,
+          "cold_read_mates": 3104,
+          "fixed_datums": 25,
+          "fully_constrained_direct": 2649,
+          "reference_addmate5": 31,
+          "reference_part_files": 9,
+          "scene_direct_addmate5": 3,
+          "vehicle_addmate5": 3070,
+          "vehicle_part_files": 266
+        },
+        "templates": 275,
+        "units": "MMGS"
+      },
+      "views": [
+        {
+          "amber_pixels": 340,
+          "black_fraction": 0.03674201871141975,
+          "bounds_px": [
+            193,
+            142,
+            3648,
+            1936
+          ],
+          "camera": {
+            "center_mm": [
+              601.1091557872619,
+              1408.573047538664,
+              -515.2519949244106
+            ],
+            "eye": [
+              -0.83,
+              0.72,
+              1.0
+            ],
+            "height_mm": 23218.535298428735,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "all"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_01_iso_full.png",
+          "foreground_pixels": 2029313,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "49eb85cdae1ab9cd244e280ddaf9e893e9730963adc2d9bc815fee237621293f",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 340,
+              "expected_xyxy_px": [
+                3624,
+                314,
+                3647,
+                351
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "两端塔架、四轨、箱梁及右塔橙色管槽完整入画，障碍与立柱轮廓分离。",
+          "sha256": "4642c14640a14b39473d27129debf93ff010e8419746969dd3c1a3d0ce318de7",
+          "source_bmp_sha256": "4316694b379a00f64109950b8b843c25dfb2d6d20ee578164f8d0a70cee0c29f",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.7553393856095679
+        },
+        {
+          "amber_pixels": 345,
+          "black_fraction": 0.01677951388888889,
+          "bounds_px": [
+            144,
+            757,
+            3696,
+            1401
+          ],
+          "camera": {
+            "center_mm": [
+              161.0,
+              1255.0,
+              0.0
+            ],
+            "eye": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "height_mm": 28623.64864864865,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "all"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_02_elev_front.png",
+          "foreground_pixels": 1054577,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "188501daaa7273037b1fa4945d4838025ec0b1eb4244a86a0f6eed5f3a16348c",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 345,
+              "expected_xyxy_px": [
+                3679,
+                938,
+                3696,
+                963
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "正投影展示全宽和四处轨位，左右塔架、坡段、腹杆及右侧管槽可辨。",
+          "sha256": "e7a8209f2c091fef810a8e993f1e4bc7d841119b77e987a999fe939e14465546",
+          "source_bmp_sha256": "96337c35691d5c1661591451c6487006e402d7286313308bfe22c1f951263fa6",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.872856746720679
+        },
+        {
+          "amber_pixels": 117133,
+          "black_fraction": 0.025062210648148148,
+          "bounds_px": [
+            0,
+            0,
+            2905,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              22870,
+              2964,
+              635
+            ],
+            "eye": [
+              -0.33,
+              -0.22,
+              1.0
+            ],
+            "height_mm": 1780.0,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "OBS01"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_03_closeup_right_tower_obstacle.png",
+          "foreground_pixels": 3357321,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "b8a4e06ff953a5600e767cffce2bfbd07567c2838b97349d1714ae308d936804",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 117133,
+              "expected_xyxy_px": [
+                2608,
+                914,
+                2905,
+                1338
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "前侧塔柱与管槽之间保留清晰白色间隙，能同时看到门架交叉撑和梯档。",
+          "sha256": "14df867e4c97812f70dbe9058c9ee88b9163a6eafcf7b1e589d243a1f4b7647f",
+          "source_bmp_sha256": "fc86fa507db4f31598f86c58f2f9db7483e0e3a56cccbc54831ac693f32f70e9",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.595230396412037
+        },
+        {
+          "amber_pixels": 0,
+          "black_fraction": 0.02100272472993827,
+          "bounds_px": [
+            0,
+            0,
+            3839,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              11650,
+              -730,
+              620
+            ],
+            "eye": [
+              -1.08,
+              -0.24,
+              1.0
+            ],
+            "height_mm": 1490.0,
+            "hide_for_display": [
+              "P00124",
+              "P00134",
+              "P00594",
+              "P00595",
+              "P00596",
+              "P00597",
+              "P00598",
+              "P00599",
+              "P00600",
+              "P00601",
+              "P00602",
+              "P00603",
+              "P00604",
+              "P00605",
+              "P00606",
+              "P00607",
+              "P00608",
+              "P00609",
+              "P00610",
+              "P00611"
+            ],
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "P02026"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_04_closeup_truss_stays.png",
+          "foreground_pixels": 5359209,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "4308afb87cb3db8e82d8f96d9574ebae8329bb18abbafbbd4489da115f8db1fb",
+          "obstacle_projections": {},
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "第四轨门架及 P00164 的 160×80×10 mm 管口。仅在该视图临时隐藏相邻弦杆、腹杆及连接件共 20 件，未保存显示变更。",
+          "sha256": "4eb1ff224c8aba2d83c107f7f9b2827de7f49d21fd4d3ea97431da026915f45c",
+          "source_bmp_sha256": "dbe8e1377d2187e622101595e5038e4c8d3e36667370d9f5c9083fb0cf9b1250",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.35387622974537036
+        },
+        {
+          "amber_pixels": 0,
+          "black_fraction": 0.025230275848765433,
+          "bounds_px": [
+            0,
+            0,
+            3839,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              11600,
+              -750,
+              655
+            ],
+            "eye": [
+              -0.85,
+              -0.17,
+              1.0
+            ],
+            "height_mm": 1620.0,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "P02026"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_05_portal_splice_assembled.png",
+          "foreground_pixels": 5557602,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "5fb32cbdd4bda3462706cf434f83a56f8f261c3a63b2ad4121008233313562d2",
+          "obstacle_projections": {},
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "第四轨同一节点的原装配状态，保留相邻根弦、拼接法兰、紧固件与交叉撑。",
+          "sha256": "b0011ec8afa7e18a3ac95764fbf685dac5b45900d2987823a7e255b9bde35d04",
+          "source_bmp_sha256": "91873a6ecb215ad870ef65d65345c92efce4a72364fdffeefaf0b778ffda3b37",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_b12\\V5-B12_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.32995732060185184
+        }
+      ]
+    },
+    {
+      "archive_recheck": {
+        "addmate5_status_1_and_endpoint_matches": 2928,
+        "all_pass": true,
+        "case_id": "V5-N05",
+        "cold_needs_rebuild_after_nonzero": 0,
+        "cold_rebuild_errors": 0,
+        "cold_rebuild_warnings": 0,
+        "cold_reopen_modules_checked": 24,
+        "engineering_release": false,
+        "evidence_sha256": {
+          "case_audit.json": "86df53d16302fccd4f9f0c054571656e7bad3cdbead18b8ec9b224e6cd166ee4",
+          "completed.json": "f6288958f0b5ef6446104224c41a858226cbdeeba511346fd230f62b8960c736",
+          "native_inventory.json": "73c368b97f038b9d433176e1c6f92ac167c9cdbd75a38121f92e088abc072f26",
+          "occt_boxes.json": "10f73cd2899a8b9c49ba20bca456649915e03df604e5bbea3adaf01832f0a193",
+          "occt_independent.json": "5644f467b7744ac2dbe074c1c69647b55b9634377ebdf2d41f0c2ea62c81ed52"
+        },
+        "full_scan_pairs": 4964,
+        "graph_and_manifest_match": true,
+        "native_inventory_entries_verified": 620,
+        "open_mask_histogram": {
+          "0": 3,
+          "32": 21
+        },
+        "reference_bom_excluded": 21,
+        "sw_saved_warning_masks_nonzero": 0,
+        "sw_vehicle_and_scene_cold_open_masks": [
+          0,
+          0
+        ],
+        "validated_pngs": 5
+      },
+      "audit_sha256": "86df53d16302fccd4f9f0c054571656e7bad3cdbead18b8ec9b224e6cd166ee4",
+      "brace_counts": {
+        "bottom X": 48,
+        "portal stay": 0,
+        "sway X": 33,
+        "tier diagonal": 16
+      },
+      "bridge_barriers_mm": [
+        0,
+        0
+      ],
+      "case_id": "V5-N05",
+      "completed_utc": "2027-01-01T00:53:11.133650+00:00",
+      "engineering_release": false,
+      "evidence_root": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05",
+      "occt": {
+        "ap214": {
+          "cadquery": "2.6.1",
+          "common_tests": 1014,
+          "component_sizes": [
+            2482
+          ],
+          "engineering_release": false,
+          "internal_mm3": 0.0,
+          "kernel": "7.8.1.1.post1",
+          "max_bounds_error_mm": 5.000001692678779e-07,
+          "max_volume_relative_error": 6.460803114727298e-09,
+          "receipts": {
+            "contacts": "6f0746993e676adf329b1a328e237674937d2666ce7e4963644a35e8d358c32a",
+            "cut": "f0534920da39e3f91a09aa958777dc45b51063b1a524cf81bb7556f44f196811",
+            "index": "f80dc07e3821eae2fb057eac9ec731059b39b092eff7801631564cd2c6bc4f73",
+            "occt": "f05496ea63cb0cabce22c01a2c01bfbdbf3047a5e19594ec0af722e3637a094e",
+            "parts": "9dadc07bfa6802ad691bc1ca7d15937edaf08f8de05e1bb2c73d49660f7c24ee"
+          },
+          "reference_reference_mm3": 0.0,
+          "reference_solids": 21,
+          "sha256": "1f36616fcd9499fc561572620e42b829078729ca92753157a3ef03955b1cd3ee",
+          "solids": 2503,
+          "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\occt\\V5_36M_3R.step",
+          "vehicle_references_mm3": 0.0,
+          "vehicle_solids": 2482
+        },
+        "by_reference": [
+          {
+            "id": "P02501",
+            "kind": "concrete",
+            "min_mm": 50.0,
+            "part": "P01663"
+          }
+        ],
+        "engineering_release": false,
+        "interference": {
+          "bbox_guard_mm": 1e-05,
+          "common_calls": 8546,
+          "engineering_release": false,
+          "groups": {
+            "reference_reference": {
+              "excluded_disjoint_bounds": 186,
+              "occt_common": 24,
+              "pairs": 210,
+              "volume_mm3": 0.0
+            },
+            "vehicle_bridge": {
+              "excluded_disjoint_bounds": 2186,
+              "occt_common": 296,
+              "pairs": 2482,
+              "volume_mm3": 0.0
+            },
+            "vehicle_obstacle": {
+              "excluded_disjoint_bounds": 4964,
+              "occt_common": 0,
+              "pairs": 4964,
+              "volume_mm3": 0.0
+            },
+            "vehicle_track": {
+              "excluded_disjoint_bounds": 44454,
+              "occt_common": 222,
+              "pairs": 44676,
+              "volume_mm3": 0.0
+            },
+            "vehicle_vehicle": {
+              "excluded_disjoint_bounds": 3070917,
+              "occt_common": 8004,
+              "pairs": 3078921,
+              "volume_mm3": 0.0
+            }
+          },
+          "hits": [],
+          "total_pairs": 3131253,
+          "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+        },
+        "kernel": "7.8.1.1.post1",
+        "matches": {
+          "independent": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2503,
+            "max_bounds_error_mm": 6.475602276623249e-09,
+            "max_centroid_error_mm": 0.0,
+            "max_volume_relative_error": 0.0,
+            "mode": "independent",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\occt\\V5_36M_3R.step",
+            "step_sha256": "1f36616fcd9499fc561572620e42b829078729ca92753157a3ef03955b1cd3ee",
+            "unassigned": 0
+          },
+          "scene": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2503,
+            "max_bounds_error_mm": 8.902134140953422e-09,
+            "max_centroid_error_mm": 4.137421525630144e-08,
+            "max_volume_relative_error": 5.450668805195846e-10,
+            "mode": "scene",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.STEP",
+            "step_sha256": "6f2b586bb56b6f599ea0ec6d1ab268f0a3ca3b23014cbdc92bd56e4724cb05d0",
+            "unassigned": 0
+          },
+          "vehicle": {
+            "ambiguous": 0,
+            "engineering_release": false,
+            "invalid": 0,
+            "matched": 2482,
+            "max_bounds_error_mm": 8.902134140953422e-09,
+            "max_centroid_error_mm": 4.137421525630144e-08,
+            "max_volume_relative_error": 5.450668805195846e-10,
+            "mode": "vehicle",
+            "step": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R.STEP",
+            "step_sha256": "8c287546df5e9b74832d8b7179a303354bbbc5d670ce203f4bd764e7243ac008",
+            "unassigned": 0
+          }
+        },
+        "max_reference_distance_drift_mm": 0.0,
+        "no_pruning": {
+          "boxes": [
+            {
+              "common_calls": 2482,
+              "distance_calls": 2482,
+              "minimum_mm": 130.0,
+              "reference_id": "OBS01",
+              "tied_ids": [
+                "P00164"
+              ],
+              "volume_mm3": 0.0
+            },
+            {
+              "common_calls": 2482,
+              "distance_calls": 2482,
+              "minimum_mm": 139.2838827718412,
+              "reference_id": "OBS02",
+              "tied_ids": [
+                "P02169"
+              ],
+              "volume_mm3": 0.0
+            }
+          ],
+          "controls": {
+            "diagonal_3_4_12_mm": 13.0,
+            "known_overlap_mm3": 23.999999999999996,
+            "touch_volume_mm3": 0.0
+          },
+          "details_sha256": "6473d5464b9782a9fef06e8456659b88e1de7a46636e74f31cb6199247d2a697",
+          "engineering_release": false,
+          "screened_out": 0,
+          "step_sha256": "6f2b586bb56b6f599ea0ec6d1ab268f0a3ca3b23014cbdc92bd56e4724cb05d0"
+        },
+        "obstacles": [
+          {
+            "ap214_mm": 130.0,
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "跨中梁底电缆槽",
+              "x_max_mm": 370,
+              "x_min_mm": 270,
+              "y_max_mm": -600,
+              "y_min_mm": -780,
+              "z_max_mm": 710,
+              "z_min_mm": 590,
+              "zone": "midspan_soffit"
+            },
+            "common_pairs": 2482,
+            "engineering_release": false,
+            "exact_pairs": 2482,
+            "id": "OBS01",
+            "margin_mm": 70.0,
+            "nearest_id": "P00164",
+            "nearest_kind": "root chord",
+            "nearest_skipped_lower_mm": 220.0,
+            "occt_mm": 130.0,
+            "passes_60mm": true,
+            "pruned_confirmation_pairs": 1,
+            "reference_name": "Ref_Obstacle_3D_CableTrough",
+            "required_mm": 60.0,
+            "screened": 2482,
+            "signed_delta_mm": -1.1368683772161603e-13,
+            "sw_mm": 130.0,
+            "ties": [
+              "P00164"
+            ],
+            "v5_mm": 130.0000000000001,
+            "v5_nearest_id": "P00164",
+            "witness": {
+              "distance_mm": 130.0,
+              "id": "P00164",
+              "kind": "root chord",
+              "lower_mm": 130.0,
+              "member_point_mm": [
+                270.0,
+                -910.0,
+                610.0
+              ],
+              "reference_point_mm": [
+                270.0,
+                -780.0,
+                610.0
+              ],
+              "solutions": 4
+            },
+            "zone": "midspan_soffit"
+          },
+          {
+            "ap214_mm": 139.2838827718412,
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "左翼声屏障挑檐",
+              "x_max_mm": -19730,
+              "x_min_mm": -19940,
+              "y_max_mm": 4840,
+              "y_min_mm": 4000,
+              "z_max_mm": -480,
+              "z_min_mm": -640,
+              "zone": "wing_barrier"
+            },
+            "common_pairs": 2482,
+            "engineering_release": false,
+            "exact_pairs": 2482,
+            "id": "OBS02",
+            "margin_mm": 79.2838827718412,
+            "nearest_id": "P02169",
+            "nearest_kind": "P16 toe",
+            "nearest_skipped_lower_mm": 143.024473430249,
+            "occt_mm": 139.2838827718412,
+            "passes_60mm": true,
+            "pruned_confirmation_pairs": 1,
+            "reference_name": "Ref_Obstacle_3D_LeftWing",
+            "required_mm": 60.0,
+            "screened": 2482,
+            "signed_delta_mm": 0.0,
+            "sw_mm": 139.2838827718435,
+            "ties": [
+              "P02169"
+            ],
+            "v5_mm": 139.2838827718412,
+            "v5_nearest_id": "P02169",
+            "witness": {
+              "distance_mm": 139.2838827718412,
+              "id": "P02169",
+              "kind": "P16 toe",
+              "lower_mm": 139.2838827718412,
+              "member_point_mm": [
+                -19600.0,
+                3950.0,
+                -610.0
+              ],
+              "reference_point_mm": [
+                -19730.0,
+                4000.0,
+                -610.0
+              ],
+              "solutions": 2
+            },
+            "zone": "wing_barrier"
+          }
+        ],
+        "positive_controls": {
+          "diagonal_3_4_12_mm": 13.0,
+          "known_overlap_mm3": 23.999999999999996,
+          "touch_volume_mm3": 0.0
+        },
+        "receipts": {
+          "boxes": "10f73cd2899a8b9c49ba20bca456649915e03df604e5bbea3adaf01832f0a193",
+          "independent": "5644f467b7744ac2dbe074c1c69647b55b9634377ebdf2d41f0c2ea62c81ed52",
+          "scene": "35d63a52a49048ebd0e35d302d0857c10195e133a28e69a13d6b2157fc12d45f",
+          "vehicle": "8163b9fb879472941181d9e51fc2ad46c7d8d2192336ecfc55fa873b07b024cc"
+        },
+        "volume_mass_with_native_density": {
+          "independent": {
+            "excluded": 21,
+            "included": 2482,
+            "mapping_sha256": "44e7c5dff1f5852f61bed1e13ff902bb3da6137ab449ff992bc26c1c6a2629da",
+            "mass_kg": 12924.754393422185,
+            "signed_difference_to_sw_kg": 1.1247720976825804e-07
+          },
+          "scene": {
+            "excluded": 21,
+            "included": 2482,
+            "mapping_sha256": "9560332de5aa074f95f27762cb17ec64483269ba56c89aab43015396bda04bec",
+            "mass_kg": 12924.75439330999,
+            "signed_difference_to_sw_kg": 2.8194335754960775e-10
+          },
+          "vehicle": {
+            "excluded": 0,
+            "included": 2482,
+            "mapping_sha256": "8c0d92e07459611676570bfdaa46a0e77e0cdb49eaba555ba7935bbac5cca422",
+            "mass_kg": 12924.75439330999,
+            "signed_difference_to_sw_kg": 2.8194335754960775e-10
+          }
+        },
+        "volumes_mm3": {
+          "reference_reference": 0.0,
+          "vehicle_bridge": 0.0,
+          "vehicle_bridge_incl_track": 0.0,
+          "vehicle_obstacle": 0.0,
+          "vehicle_track": 0.0,
+          "vehicle_vehicle": 0.0
+        }
+      },
+      "portal_stays": "none",
+      "reference_section": {
+        "engineering_release": false,
+        "reference_reference_mm3": 0.0,
+        "solid_count": 1,
+        "survey_count": 1,
+        "track_solid_count": 18
+      },
+      "replay": {
+        "analysis_input_sha256": "32776431af7885264c4779d235891f3074c03d3bdc52afd7d89cf91b8dbe4c81",
+        "assembly_documents": 24,
+        "case_id": "V5-N05",
+        "compiler_mass_kg": 12924.754393,
+        "contract_sha256": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+        "cut_list_sha256": "97504ae328e51b1a782fc9e6c2f94e9089abea48805b4e82bfb5035d9e4f8d5c",
+        "design_id": "V5_36M_3R",
+        "engineering_release": false,
+        "gate_journals": {
+          "P02218": {
+            "center_mm": [
+              -18788.181818,
+              4710.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02214"
+          },
+          "P02219": {
+            "center_mm": [
+              -18788.181818,
+              4840.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02214"
+          },
+          "P02499": {
+            "center_mm": [
+              18788.181818,
+              4710.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02495"
+          },
+          "P02500": {
+            "center_mm": [
+              18788.181818,
+              4840.0,
+              -370.45454500000005
+            ],
+            "local_hole_mm": [
+              21.2727275,
+              0.0,
+              16.0,
+              20.0
+            ],
+            "offset_mm": 21.2727275,
+            "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+            "pin_id": "P02495"
+          }
+        },
+        "identical_graph_and_compiler_seal": true,
+        "identical_vehicle_parts_mates_and_poses": true,
+        "normative_status": "PASS",
+        "obstacles": [
+          {
+            "bounds_mm": [
+              [
+                270,
+                -780,
+                590
+              ],
+              [
+                370,
+                -600,
+                710
+              ]
+            ],
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "跨中梁底电缆槽",
+              "x_max_mm": 370,
+              "x_min_mm": 270,
+              "y_max_mm": -600,
+              "y_min_mm": -780,
+              "z_max_mm": 710,
+              "z_min_mm": 590,
+              "zone": "midspan_soffit"
+            },
+            "engineering_release": false,
+            "id": "OBS01",
+            "reference_name": "Ref_Obstacle_3D_CableTrough",
+            "v5": {
+              "clearance_margin_mm": 60.0,
+              "clearance_mm": 130.0000000000001,
+              "engineering_release": false,
+              "intersects": false,
+              "margin_mm": 70.00000000000011,
+              "member_point_mm": [
+                349.95943204868104,
+                -910.0,
+                611.6194726166328
+              ],
+              "name": "跨中梁底电缆槽",
+              "nearest_part_id": "P00164",
+              "nearest_part_kind": "root chord",
+              "nearest_part_zone": "root_truss",
+              "obstacle_point_mm": [
+                349.9594320486815,
+                -779.9999999999999,
+                611.6194726166328
+              ],
+              "passed": true,
+              "zone": "midspan_soffit"
+            }
+          },
+          {
+            "bounds_mm": [
+              [
+                -19940,
+                4000,
+                -640
+              ],
+              [
+                -19730,
+                4840,
+                -480
+              ]
+            ],
+            "box": {
+              "clearance_margin_mm": 60.0,
+              "name": "左翼声屏障挑檐",
+              "x_max_mm": -19730,
+              "x_min_mm": -19940,
+              "y_max_mm": 4840,
+              "y_min_mm": 4000,
+              "z_max_mm": -480,
+              "z_min_mm": -640,
+              "zone": "wing_barrier"
+            },
+            "engineering_release": false,
+            "id": "OBS02",
+            "reference_name": "Ref_Obstacle_3D_LeftWing",
+            "v5": {
+              "clearance_margin_mm": 60.0,
+              "clearance_mm": 139.2838827718412,
+              "engineering_release": false,
+              "intersects": false,
+              "margin_mm": 79.2838827718412,
+              "member_point_mm": [
+                -19600.0,
+                3950.0,
+                -610.0
+              ],
+              "name": "左翼声屏障挑檐",
+              "nearest_part_id": "P02169",
+              "nearest_part_kind": "P16 toe",
+              "nearest_part_zone": "end_tower",
+              "obstacle_point_mm": [
+                -19730.0,
+                4000.0,
+                -610.0
+              ],
+              "passed": true,
+              "zone": "wing_barrier"
+            }
+          }
+        ],
+        "occt_input_sha256": "9dadc07bfa6802ad691bc1ca7d15937edaf08f8de05e1bb2c73d49660f7c24ee",
+        "original_flat_ir_entries": 2482,
+        "package_sha256": "bd9a5b77ec5d6dace25c34c5ee317d3b391919a647408c3f14f3cc145c99bbca",
+        "physics_sha256": "63b276df265cea026241930d86985cee8da93c88a710edc8c5dad706db57c37b",
+        "rails_mm": [
+          -9000.0,
+          0.0,
+          9000.0
+        ],
+        "reference_counts": {
+          "HN200 rail": 3,
+          "concrete": 1,
+          "hanger sole": 9,
+          "obstacle envelope": 2,
+          "running strip": 6
+        },
+        "reference_datum_radius_mm": 1730.0001,
+        "reference_instances": 21,
+        "reference_sha256": "8008e39c17cea0ac39a82b436a985b29b1c492275e5bb5132611b8bbe1a47f30",
+        "reference_templates": 6,
+        "relocated_manifest_sha256": "87f48b36f767f437a5daaf73e3a2f0191b736d00d9e40d99878884e6ced5ecfd",
+        "scene_assembly": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+        "selection_file_sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+        "selection_sha256": "31ed2f3cdf4ab1950b28707d37564b0abfe66bb26ea929062274330083d6fecd",
+        "span_mm": 36000,
+        "stage3a_mass_kg": 12924.75439136009,
+        "stage3a_source_sha256": "33b27fc62b9dcdef12e92d9182b53015168fdbe5dc10627ceb94b1a83c694522",
+        "stock_sha256": "39e42a2da498df3b3cd2e8b3a372073f2109faa773cf9c3e731e0146f89bbc3b",
+        "structural_graph_sha256": "764a1425e44ceb23149dbdf928d11cf785627da455fdd7edf948b779e3a3f328",
+        "sw_manifest_sha256": "864e7afc293870698ad1a5a0289abac6364b071b43a4e20a2ba171bd6acadc85",
+        "units": "MMGS",
+        "v5_mass_kg": 12924.754393334524,
+        "vehicle_assembly": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R.SLDASM",
+        "vehicle_instances": 2482,
+        "vehicle_templates": 268
+      },
+      "static_geometry_pass": true,
+      "sw": {
+        "assembly_files": 24,
+        "case_id": "V5-N05",
+        "engineering_release": false,
+        "exports": {
+          "scene": {
+            "bytes": 12159665,
+            "error_mask": 0,
+            "ok": true,
+            "open_mask": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.STEP",
+            "sha256": "6f2b586bb56b6f599ea0ec6d1ab268f0a3ca3b23014cbdc92bd56e4724cb05d0",
+            "source_sha256": "ce3844426488c7829de2eddb67723aa46882652d56ddf8d41fd0552cb9b488ba",
+            "warning_mask": 0
+          },
+          "vehicle": {
+            "bytes": 11963779,
+            "error_mask": 0,
+            "ok": true,
+            "open_mask": 0,
+            "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R.STEP",
+            "sha256": "8c287546df5e9b74832d8b7179a303354bbbc5d670ce203f4bd764e7243ac008",
+            "source_sha256": "839b2a4d8c27b1f0f271a24935dfd97f77d8bf5bd5a5acd0224492cf57a078c6",
+            "warning_mask": 0
+          }
+        },
+        "features": {
+          "assembly_build_checks": 24,
+          "assembly_build_features": 5982,
+          "cold_reopen_checks": 24,
+          "cold_reopen_features": 5982,
+          "export_checks": 2,
+          "export_features": 78,
+          "part_checks": 274,
+          "part_features": 7977,
+          "post_save_checks": 24,
+          "post_save_features": 5982,
+          "rebuild_errors": 0,
+          "rebuild_warnings": 0
+        },
+        "files": 298,
+        "inventory_sha256": "73c368b97f038b9d433176e1c6f92ac167c9cdbd75a38121f92e088abc072f26",
+        "manufacturing_properties": {
+          "empty_required_fields": 0,
+          "engineering_release": false,
+          "legacy_v4_numbering": 274,
+          "required_nonempty": [
+            "PartNo",
+            "MaterialGrade",
+            "SectionSpec",
+            "CutAnglesDeg",
+            "CoatingSpec",
+            "WeldGrade",
+            "FastenerGrade",
+            "ToleranceSpec",
+            "NormClauseIds",
+            "BOM"
+          ],
+          "templates": 274,
+          "templates_by_material": {
+            "EPDM": 1,
+            "Q355B": 270,
+            "reference": 3
+          },
+          "unique_part_numbers": 274
+        },
+        "masks": {
+          "cold_reopen": {
+            "32": 21
+          },
+          "preload": {
+            "32": 23
+          }
+        },
+        "mass": {
+          "delta_stage3a_kg": 1.9496183085720986e-06,
+          "native_reference_kg": 1072195.1900247606,
+          "native_scene_kg": 1085119.9444180566,
+          "native_vehicle_kg": 12924.754393309708,
+          "scene_less_reference_kg": 12924.754393296083,
+          "signed_relative_to_stage3a_pct": 1.5084378190977077e-08,
+          "signed_relative_to_v5_pct": -1.9200196987867457e-10,
+          "stage3a_kg": 12924.75439136009,
+          "subtraction_difference_kg": -1.3624230632558465e-08,
+          "v5_kg": 12924.754393334524
+        },
+        "mate_types": {
+          "reference": {
+            "Lock": 20
+          },
+          "scene_direct": {
+            "Coincident": 3
+          },
+          "vehicle": {
+            "Coincident": 57,
+            "Concentric": 386,
+            "Distance": 386,
+            "Lock": 2076
+          }
+        },
+        "native_clearances": [
+          {
+            "checked": 1,
+            "engineering_release": false,
+            "id": "OBS01",
+            "method": "IModelDoc2.ClosestDistance",
+            "minimum_mm": 130.0,
+            "nearest_skipped_lower_mm": 220.0,
+            "pairs": [
+              {
+                "distance_mm": 130.0,
+                "id": "P00164",
+                "kind": "root chord",
+                "lower_mm": 130.0,
+                "member_point_mm": [
+                  369.9999999999992,
+                  -909.9999999999999,
+                  650.0
+                ],
+                "obstacle_point_mm": [
+                  369.99999999999966,
+                  -779.9999999999999,
+                  650.0
+                ]
+              }
+            ],
+            "screened": 2482
+          },
+          {
+            "checked": 1,
+            "engineering_release": false,
+            "id": "OBS02",
+            "method": "IModelDoc2.ClosestDistance",
+            "minimum_mm": 139.2838827718435,
+            "nearest_skipped_lower_mm": 143.024473430249,
+            "pairs": [
+              {
+                "distance_mm": 139.2838827718435,
+                "id": "P02169",
+                "kind": "P16 toe",
+                "lower_mm": 139.2838827718446,
+                "member_point_mm": [
+                  -19599.999999999996,
+                  3950.0,
+                  -555.2742616033755
+                ],
+                "obstacle_point_mm": [
+                  -19730.0,
+                  4000.0,
+                  -555.2742616033755
+                ]
+              }
+            ],
+            "screened": 2482
+          }
+        ],
+        "property_fields_covered": [
+          {
+            "field": "AxisLengthMm",
+            "templates": 274
+          },
+          {
+            "field": "BOM",
+            "templates": 274
+          },
+          {
+            "field": "BOMExclude",
+            "templates": 274
+          },
+          {
+            "field": "CoatingSpec",
+            "templates": 274
+          },
+          {
+            "field": "CorrosionEnv",
+            "templates": 274
+          },
+          {
+            "field": "CutAnglesDeg",
+            "templates": 274
+          },
+          {
+            "field": "FastenerGrade",
+            "templates": 274
+          },
+          {
+            "field": "FinishedOverallLengthMm",
+            "templates": 274
+          },
+          {
+            "field": "MaterialGrade",
+            "templates": 274
+          },
+          {
+            "field": "MfgDrawingId",
+            "templates": 274
+          },
+          {
+            "field": "MiterOrientation",
+            "templates": 274
+          },
+          {
+            "field": "NormClauseIds",
+            "templates": 274
+          },
+          {
+            "field": "PartNo",
+            "templates": 274
+          },
+          {
+            "field": "RefOnly",
+            "templates": 274
+          },
+          {
+            "field": "Ref_Only",
+            "templates": 274
+          },
+          {
+            "field": "ReferenceName",
+            "templates": 6
+          },
+          {
+            "field": "SawBlankLengthMm",
+            "templates": 274
+          },
+          {
+            "field": "SectionSpec",
+            "templates": 274
+          },
+          {
+            "field": "StockLengthMm",
+            "templates": 274
+          },
+          {
+            "field": "ToleranceSpec",
+            "templates": 274
+          },
+          {
+            "field": "WeldGrade",
+            "templates": 274
+          },
+          {
+            "field": "engineering_release",
+            "templates": 274
+          },
+          {
+            "field": "material_grade",
+            "templates": 274
+          },
+          {
+            "field": "part_key",
+            "templates": 274
+          },
+          {
+            "field": "part_sha256",
+            "templates": 274
+          },
+          {
+            "field": "section_callout",
+            "templates": 274
+          },
+          {
+            "field": "units",
+            "templates": 274
+          }
+        ],
+        "root_chord_readbacks": [
+          {
+            "extrude_mm": 7975.0,
+            "inner_hw_mm": [
+              128.0,
+              68.0
+            ],
+            "instance_ids": [
+              "P00075",
+              "P00076",
+              "P00090",
+              "P00091"
+            ],
+            "outer_hw_mm": [
+              140.0,
+              80.0
+            ],
+            "part_key": "PRT_root_chord_rhs_28bcc00818",
+            "section_spec": "RHS 140x80x6 / GB/T 6728—2025",
+            "thickness_mm": 6.0
+          },
+          {
+            "extrude_mm": 12225.0,
+            "inner_hw_mm": [
+              128.0,
+              68.0
+            ],
+            "instance_ids": [
+              "P00142",
+              "P00143",
+              "P00163",
+              "P00164"
+            ],
+            "outer_hw_mm": [
+              140.0,
+              80.0
+            ],
+            "part_key": "PRT_root_chord_rhs_a93a7c4c64",
+            "section_spec": "RHS 140x80x6 / GB/T 6728—2025",
+            "thickness_mm": 6.0
+          }
+        ],
+        "roots": {
+          "reference": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\subassemblies\\SubAsm_Ref_Bridge_And_Rails.SLDASM",
+            "instances": 21,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_extent_error_mm": 1.1368683772161603e-13,
+            "max_translation_mm": 0.0,
+            "name": "SubAsm_Ref_Bridge_And_Rails",
+            "needs_rebuild_after": 0,
+            "obstacles": {
+              "OBS01": {
+                "bom": "Exclude",
+                "bounds_mm": [
+                  [
+                    270.0,
+                    -779.9999999999999,
+                    590.0000000000001
+                  ],
+                  [
+                    370.0,
+                    -600.0,
+                    710.0
+                  ]
+                ],
+                "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\subassemblies\\parts\\Ref_Obstacle_3D_CableTrough_67b42cd7cd.SLDPRT",
+                "native_bom_exclusion": true,
+                "reference": "Ref_Obstacle_3D_CableTrough",
+                "rgb": [
+                  255,
+                  85,
+                  8
+                ],
+                "transparency": 0.24
+              },
+              "OBS02": {
+                "bom": "Exclude",
+                "bounds_mm": [
+                  [
+                    -19940.0,
+                    4000.0,
+                    -640.0
+                  ],
+                  [
+                    -19730.0,
+                    4840.0,
+                    -480.00000000000006
+                  ]
+                ],
+                "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\subassemblies\\parts\\Ref_Obstacle_3D_LeftWing_77b9dcec04.SLDPRT",
+                "native_bom_exclusion": true,
+                "reference": "Ref_Obstacle_3D_LeftWing",
+                "rgb": [
+                  255,
+                  85,
+                  8
+                ],
+                "transparency": 0.24
+              }
+            },
+            "open_mask": 32,
+            "physical": {
+              "density_kg_m3": 2400.5810958240863,
+              "mass_kg": 1072195.1900247606,
+              "volume_mm3": 446639853946.15076
+            },
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 63,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "9ab8a8c6f8ad719018cc4ead9ce1fcfcba751448359099818e4c7ea5842ddecc",
+            "sha256": "14c5fb9a6c1d039c3d749707407ecdbd194626d9602da8e47bc4eb0bf5204ec9",
+            "templates": 6
+          },
+          "scene": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+            "instances": 2503,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_abs_wheel_gap_mm": 0.0,
+            "max_extent_error_mm": 5.013566806155723e-07,
+            "max_translation_mm": 3.5613767340393215e-12,
+            "name": "V5_36M_3R_BridgeScene",
+            "needs_rebuild_after": 0,
+            "open_mask": 0,
+            "physical": {
+              "density_kg_m3": 2420.575534286397,
+              "mass_kg": 1085119.9444180566,
+              "volume_mm3": 448290057074.36334
+            },
+            "rail_count": 3,
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 27,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "9973750cac3714d4b37860c81d94ef7bd3a626f607bfc4777f0a1e7a6b39bef2",
+            "sha256": "ce3844426488c7829de2eddb67723aa46882652d56ddf8d41fd0552cb9b488ba",
+            "templates": 274,
+            "wheel_contact_count": 24
+          },
+          "vehicle": {
+            "ForceRebuild3": true,
+            "cold_reopened": true,
+            "engineering_release": false,
+            "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R.SLDASM",
+            "instances": 2482,
+            "interference": {
+              "all_pairs": [],
+              "ignore_hidden_bodies": false,
+              "treat_coincidence_as_interference": false,
+              "treat_subassemblies_as_components": false,
+              "volume_mm3": {
+                "reference_reference": 0.0,
+                "vehicle": 0.0,
+                "vehicle_bridge": 0.0
+              }
+            },
+            "max_extent_error_mm": 5.013566806155723e-07,
+            "max_translation_mm": 3.5613767340393215e-12,
+            "name": "V5_36M_3R",
+            "needs_rebuild_after": 0,
+            "open_mask": 0,
+            "physical": {
+              "density_kg_m3": 7832.220271752614,
+              "mass_kg": 12924.754393309708,
+              "volume_mm3": 1650203128.2143114
+            },
+            "rebuild": {
+              "clean": true,
+              "error_count": 0,
+              "errors": [],
+              "scanned": 51,
+              "warning_count": 0,
+              "warnings": []
+            },
+            "receipt_sha256": "077f6876572132f92ecc53b871bb7453166245e2626e6398dea3842c3f943145",
+            "sha256": "839b2a4d8c27b1f0f271a24935dfd97f77d8bf5bd5a5acd0224492cf57a078c6",
+            "templates": 268
+          }
+        },
+        "sessions": [
+          {
+            "after": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "before": [
+              {
+                "active": false,
+                "exit_code": 259,
+                "name": "SLDWORKS.exe",
+                "pid": 20820,
+                "ppid": 37836,
+                "signaled": true,
+                "threads": 0
+              }
+            ],
+            "connected_utc": "2027-01-01T00:17:15.624277+00:00",
+            "ended_utc": "2027-01-01T00:49:29.834095+00:00",
+            "engineering_release": false,
+            "event_counts": {
+              "assembly_save": 24,
+              "audited": 24,
+              "build_part": 274,
+              "capture": 19,
+              "closing_session": 1,
+              "connected": 1,
+              "drill": 17,
+              "exit_requested": 1,
+              "export_step": 2,
+              "extrude": 274,
+              "inserted": 16,
+              "interference": 3,
+              "interference_start": 3,
+              "launch": 1,
+              "leaf_readback": 20,
+              "mated": 38,
+              "material": 274,
+              "material_registered": 1,
+              "material_search_restored": 1,
+              "miter": 88,
+              "native_distances": 1,
+              "new_assembly": 24,
+              "part_rebuild": 274,
+              "part_save": 274,
+              "parts_progress": 27,
+              "parts_ready": 1,
+              "rebuilding": 24,
+              "reopen": 24,
+              "session_scratch": 2,
+              "shutdown_verified": 1,
+              "sketch_dimensions": 274,
+              "step_ready": 2,
+              "version": 1
+            },
+            "events": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\session\\build_31664_1798762621820941400.jsonl",
+            "events_sha256": "f35eaddb2a9f44c5ae0f945871fd423cdf1b85ef3f4a406136d619adee400f05",
+            "exit_app_returned": true,
+            "exit_code": 0,
+            "finished_operations": true,
+            "header": {
+              "base": "sw2018_SP0",
+              "build": "d171006.001",
+              "display_version": "26.100.5031",
+              "ok": true,
+              "pid": 19780,
+              "revision": "26.0.0",
+              "templates": {
+                "1": "gb_part.prtdot",
+                "2": "gb_assembly.asmdot"
+              }
+            },
+            "mode": "build",
+            "owner": {
+              "active": true,
+              "exit_code": 259,
+              "name": "SLDWORKS.exe",
+              "pid": 19780,
+              "ppid": 31664,
+              "signaled": false,
+              "threads": 43
+            },
+            "package_sha256": "bd9a5b77ec5d6dace25c34c5ee317d3b391919a647408c3f14f3cc145c99bbca",
+            "parent_pid": 31664,
+            "pid": 19780,
+            "record": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\session\\build_31664_1798762621820941400.json",
+            "record_sha256": "3db63be0925c38ed31db35189ba50c0a7c28276386347987fce12a6a4794d260",
+            "started_utc": "2027-01-01T00:17:01.820941+00:00",
+            "stopped": true,
+            "temporary": "E:\\SolidWorks_CAD_Workspace\\tmp"
+          }
+        ],
+        "stats": {
+          "addmate5": 2928,
+          "cold_read_mates": 2928,
+          "fixed_datums": 24,
+          "fully_constrained_direct": 2526,
+          "reference_addmate5": 20,
+          "reference_part_files": 6,
+          "scene_direct_addmate5": 3,
+          "vehicle_addmate5": 2905,
+          "vehicle_part_files": 268
+        },
+        "templates": 274,
+        "units": "MMGS"
+      },
+      "views": [
+        {
+          "amber_pixels": 2176,
+          "black_fraction": 0.05307050540123457,
+          "bounds_px": [
+            182,
+            142,
+            3659,
+            1925
+          ],
+          "camera": {
+            "center_mm": [
+              -541.1793911812974,
+              1440.4964873775912,
+              488.9742389766203
+            ],
+            "eye": [
+              -0.8,
+              -0.64,
+              1.0
+            ],
+            "height_mm": 19696.96118659414,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "all"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_01_iso_full.png",
+          "foreground_pixels": 2401070,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "313d81277f92c1c012b12313a90ae28acaea354e5533b49b63bdd3f4dae3986b",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 205,
+              "expected_xyxy_px": [
+                1996,
+                1296,
+                2014,
+                1322
+              ],
+              "pad_px": 9
+            },
+            "OBS02": {
+              "amber_pixels": 1971,
+              "expected_xyxy_px": [
+                181,
+                189,
+                211,
+                285
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "仰视全车，三轨与底部 X 撑完整入画，左上方挑檐和跨中橙色管槽同时可见。",
+          "sha256": "e68e141cd55163951749b263c5bbae321405e837197cdb212d85cfb2867aaa8c",
+          "source_bmp_sha256": "83f410e329f58f286fe309b4d8f05f90b4f6a3ae913c9e1400e105b6c6c9dc39",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.7105191454475308
+        },
+        {
+          "amber_pixels": 1399,
+          "black_fraction": 0.01697675540123457,
+          "bounds_px": [
+            144,
+            716,
+            3696,
+            1443
+          ],
+          "camera": {
+            "center_mm": [
+              -170.0,
+              1037.5,
+              0.0
+            ],
+            "eye": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "height_mm": 24044.594594594593,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "all"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_02_elev_front.png",
+          "foreground_pixels": 1284094,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "7b61d3a475362a93f1bb2630547fb59a91dec61f7064756861e9d3a45172e141",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 124,
+              "expected_xyxy_px": [
+                1959,
+                1227,
+                1969,
+                1244
+              ],
+              "pad_px": 9
+            },
+            "OBS02": {
+              "amber_pixels": 1275,
+              "expected_xyxy_px": [
+                144,
+                738,
+                163,
+                814
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "全宽正投影保留深梁、三轨和两端塔架。跨中电缆槽位于第二轨右侧，挑檐在左塔外侧。",
+          "sha256": "f181d386a83166909d1ab23e2b4d2fded8139762b9aba61c560d6f33e00448f7",
+          "source_bmp_sha256": "4451891d4dedaa2e718b9e1d2af5e9a80b696c0adfda04ee472309ec053e9bf6",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.8451854263117284
+        },
+        {
+          "amber_pixels": 105061,
+          "black_fraction": 0.015439814814814814,
+          "bounds_px": [
+            0,
+            0,
+            3839,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              234,
+              -717,
+              665
+            ],
+            "eye": [
+              0.41,
+              -0.15,
+              1.0
+            ],
+            "height_mm": 1050.0,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "OBS01"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_03_closeup_midspan_cable_trough.png",
+          "foreground_pixels": 5223374,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "1d4a120341c2ab08eccab15eab0e5704dd3886af8abca1667f5751cb57db57c8",
+          "obstacle_projections": {
+            "OBS01": {
+              "amber_pixels": 105061,
+              "expected_xyxy_px": [
+                1953,
+                815,
+                2238,
+                1225
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "第二轨门架、轮组及根弦同框。电缆槽下缘与根弦上表面之间的间隙可见。",
+          "sha256": "6ece0aa4e4a6c46a2bfeac2b9edb0556e7a5b5a4bb8c8274b25b33f640927cc3",
+          "source_bmp_sha256": "7b2f775f2581918ad712385b48e5953907da74f7bda06621256969dc6683bdb9",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.37025294174382717
+        },
+        {
+          "amber_pixels": 132464,
+          "black_fraction": 0.023648365162037038,
+          "bounds_px": [
+            1258,
+            324,
+            3839,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              -19300,
+              4380,
+              -560
+            ],
+            "eye": [
+              -0.44,
+              0.29,
+              1.0
+            ],
+            "height_mm": 2020.0,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "OBS02"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_04_closeup_left_wing_overhang.png",
+          "foreground_pixels": 2957918,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "88ef3b2c5f85ae3ecab8c1960f8f7d9f36c66a23b3f39486ae99d563057f5310",
+          "obstacle_projections": {
+            "OBS02": {
+              "amber_pixels": 132464,
+              "expected_xyxy_px": [
+                1259,
+                632,
+                1534,
+                1564
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "左翼橙色挑檐与上部护栏、踢脚板轮廓分离，可见平台和桥翼相对位置。",
+          "sha256": "6d33761dc33f06b9d8df7574a4b486cf706561df1a4ff0333226884a69542a16",
+          "source_bmp_sha256": "637f22ac3ccbb980074668b9fbadd01e139415e10903a071700a7de56e944c7e",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.6433837287808643
+        },
+        {
+          "amber_pixels": 281160,
+          "black_fraction": 0.008500072337962962,
+          "bounds_px": [
+            1183,
+            208,
+            3839,
+            2159
+          ],
+          "camera": {
+            "center_mm": [
+              -19360,
+              4390,
+              -550
+            ],
+            "eye": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "height_mm": 1700.0,
+            "output_px": [
+              3840,
+              2160
+            ],
+            "primary": "OBS02"
+          },
+          "engineering_release": false,
+          "file": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_05_left_wing_clearance.png",
+          "foreground_pixels": 1490470,
+          "format": "PNG",
+          "lossless_rgb_match": true,
+          "native_rgb_sha256": "8999866a3a43b5615d12da859b9ed8bfbc7ceef4a3c91b9c28a17fcd20f9426b",
+          "obstacle_projections": {
+            "OBS02": {
+              "amber_pixels": 281160,
+              "expected_xyxy_px": [
+                1183,
+                508,
+                1450,
+                1576
+              ],
+              "pad_px": 9
+            }
+          },
+          "px": [
+            3840,
+            2160
+          ],
+          "review": "左翼正投影。挑檐右下角与踢脚板左上角的横向和竖向间隙可分辨，最近点 Z 坐标重合。",
+          "sha256": "c9aadf2c8ce933665d73a7b41dcfd75324868f7f9c93ccb8e927726706102d9b",
+          "source_bmp_sha256": "833e56cb8453f1af03d125d3d42031ba92d36bde08aa8c00c8ec718494277eab",
+          "source_scene": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\v5_n05\\V5_36M_3R_BridgeScene.SLDASM",
+          "view_mode": 5,
+          "white_fraction": 0.8203040605709877
+        }
+      ]
+    }
+  ],
+  "engineering_release": false,
+  "evidence_verification": {
+    "all_png_rgb_equal_to_native_captures": true,
+    "blank_or_black_images": 0,
+    "closeup_count": 6,
+    "engineering_release": false,
+    "full_scene_pairs": 6575253,
+    "full_vehicle_obstacle_pairs": 7557,
+    "full_view_count": 4,
+    "full_views_unclipped": true,
+    "input_reports": 10,
+    "native_inventory_entries": 1245,
+    "source_tree_writes": 0,
+    "verified_assembly_mates": 6032,
+    "verified_assembly_modules": 49
+  },
+  "external_inventory_by_extension": {
+    ".json": 709,
+    ".jsonl": 3,
+    ".sldasm": 49,
+    ".sldmat": 2,
+    ".sldprt": 549,
+    ".step": 6
+  },
+  "find_vendor_markers": [],
+  "min_obstacle_clearance_mm": 130.0,
+  "min_obstacle_surplus_mm": 70.0,
+  "obstacle_margin_threshold_mm": 60.0,
+  "png_count": 10,
+  "postflight": {
+    "active_occt_workers": 0,
+    "active_origin": 0,
+    "active_owned_cad": 0,
+    "active_solvers": 0,
+    "archive_phase_occt_launches": 0,
+    "archive_phase_sw_launches": 0,
+    "available_mib": 2992.5,
+    "engineering_release": false,
+    "external_api_calls": 0,
+    "http_requests_in_workflow": 0,
+    "ignored_preexisting_pid": 20820,
+    "model_output": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native",
+    "native_lock_files": 0,
+    "native_temp": "E:\\SolidWorks_CAD_Workspace\\tmp",
+    "policy": "offline Python drivers, no network sources or live LLM",
+    "processes": [
+      {
+        "active": false,
+        "exit_code": 259,
+        "name": "SLDWORKS.exe",
+        "pid": 20820,
+        "ppid": 37836,
+        "signaled": true,
+        "threads": 0
+      }
+    ],
+    "utc": "2027-01-01T01:06:24.477688+00:00",
+    "wlb": {
+      "archive": "F:\\ANSYS_Archive\\Auto",
+      "completed": 1073,
+      "formats": [
+        ".rst",
+        ".mode",
+        ".full",
+        ".esav",
+        ".emat",
+        ".r001"
+      ],
+      "minimum_mib": 16,
+      "pending": 0,
+      "reserve": {
+        ".emat": 123,
+        ".esav": 65,
+        ".full": 1187,
+        ".mode": 1233,
+        ".r001": 138,
+        ".rst": 1881
+      },
+      "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+      "wlb": true
+    }
+  },
+  "prediction_record": "candidates[].offline_preflight.static_obstacle_recheck.per_obstacle",
+  "prediction_source": "IntelligentDesignEngine/deep_span/v5_unified/obstacle_reconfig.py",
+  "prediction_source_sha256": "10c64b859b0a1685ae32792cf0e4d1923e52ffd686d8d58fc7323503c74ab07c",
+  "protected": {
+    "branch": "feature-intelligent-design-v3",
+    "changed": 0,
+    "engineering_release": false,
+    "existing_v5_files": 197,
+    "git_commands": 0,
+    "historical_checksums": {
+      "native_cae": 158,
+      "v5_unified": 18
+    },
+    "immutable_v5_locks": {
+      "docs/v5_unified/evolution15/v5_evolution.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "docs/v5_unified/evolution15_v51/v5_evolution.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "docs/v5_unified/negotiation8/v5_negotiation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "docs/v5_unified/negotiation8_v51/v5_negotiation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "index_head_ref_unchanged": true,
+    "lock_changes": 0,
+    "original_model_accessed": false,
+    "protected_manifest_sha256": "12b13ad2b35d23bf1c94df58d3087abd2afccf8d65a9ce8d039ddad5aaad9d39",
+    "source_changes": 0,
+    "source_inventory_unchanged": true,
+    "unchanged": 3122
+  },
+  "provisional_due_to_incomplete_cohort": true,
+  "reference_screening_only": true,
+  "release_scope": "Static geometry only",
+  "schema": "V5.1-STAGE3B-NATIVE-CAD-1",
+  "scope": "Existing static, unloaded installation pose in a 3700 mm bridge reference slice. No dynamic sweep, loaded deflection, access or engineering release.",
+  "selection_file": "docs/v5_unified/stage3_native_selection_v51.json",
+  "selection_file_sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+  "sha256sums_entries": 91,
+  "single_lane_order": [
+    "V5-B12",
+    "V5-N05"
+  ],
+  "stage": "3B",
+  "stage3a_source": "docs/v5_unified/native_cae/v5_comparison.csv",
+  "stage3a_source_sha256": "33b27fc62b9dcdef12e92d9182b53015168fdbe5dc10627ceb94b1a83c694522",
+  "status": "PASS_STATIC_GEOMETRY",
+  "units": "MMGS",
+  "verified_external_evidence_files": 89,
+  "verified_utc": "2027-01-01T01:06:24.503197+00:00"
+}

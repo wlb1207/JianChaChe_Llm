@@ -1,0 +1,532 @@
+{
+  "registration": {
+    "schema": "V5-UNIFIED-CONTRACT-1",
+    "bridge_ids": [
+      "V5-B01",
+      "V5-B02",
+      "V5-B03",
+      "V5-B04",
+      "V5-B05",
+      "V5-B06",
+      "V5-B07",
+      "V5-B08",
+      "V5-B09",
+      "V5-B10",
+      "V5-B11",
+      "V5-B12",
+      "V5-B13",
+      "V5-B14",
+      "V5-B15"
+    ],
+    "development_ids": [
+      "V5-DEV01",
+      "V5-DEV02",
+      "V5-DEV03",
+      "V5-DEV04"
+    ],
+    "arms": [
+      "Strong_Rule",
+      "Hybrid_NSGA_II",
+      "FreeForm_NoGrammar_LLM",
+      "V5_NoMemory_DualLoop",
+      "V5_ShuffledMemory_DualLoop",
+      "V5_OnlineCausal_DualLoop"
+    ],
+    "eval_budget": 6,
+    "failed_score": 7,
+    "call_caps": {
+      "Strong_Rule": 0,
+      "Hybrid_NSGA_II": 0,
+      "FreeForm_NoGrammar_LLM": 5,
+      "V5_NoMemory_DualLoop": 4,
+      "V5_ShuffledMemory_DualLoop": 4,
+      "V5_OnlineCausal_DualLoop": 4
+    },
+    "hard_cap": 480,
+    "max_calls": 255,
+    "seed": 20261231,
+    "local_screen": "fixed-force axial area and two-axis Euler inertia loss, utilization <= 1",
+    "switching": {
+      "tau_ood": 3.0,
+      "tau_sigma": 0.12,
+      "alpha": 0.05,
+      "transfer_sigma": 0.01,
+      "safety_limit": 1.0,
+      "neighbor_count": 48,
+      "exclude_own_point_from_ood": true
+    },
+    "primary": [
+      {
+        "id": "H1",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "FreeForm_NoGrammar_LLM",
+        "endpoint": "feasible",
+        "test": "mcnemar_exact"
+      },
+      {
+        "id": "H2",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "V5_NoMemory_DualLoop",
+        "endpoint": "first_feasible_score",
+        "test": "wilcoxon_exact"
+      },
+      {
+        "id": "H3",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "V5_ShuffledMemory_DualLoop",
+        "endpoint": "first_feasible_score",
+        "test": "wilcoxon_exact"
+      }
+    ],
+    "secondary": {
+      "H1": "first_feasible_score",
+      "H2": "best_feasible_mass_kg_both_pass"
+    },
+    "exploratory": [
+      "Strong_Rule",
+      "Hybrid_NSGA_II",
+      "first_five_vs_last_five"
+    ],
+    "family": "Holm-Bonferroni",
+    "family_alpha": 0.05,
+    "holm_first_threshold": 0.016666666666666666,
+    "min_exact_two_sided_p": 6.103515625e-05,
+    "two_sided": true,
+    "bootstrap_samples": 20000,
+    "inferential_unit": "bridge",
+    "n": 15,
+    "first_score": "first feasible slot including shared baseline",
+    "memory": "paired decks frozen at bridge arrival, updates available to the next bridge",
+    "placebo": "same-use derangement, half-deck condition cap where supported by the prefix",
+    "attribution": "measured single or within-trial leave-one-out else conditional additive estimate",
+    "invalid_actions": "consume one slot and receive zero evaluation credit",
+    "hardest": "most failed baseline gates, then violation, then ascending bridge ID",
+    "engineering_release": false
+  },
+  "cases": [
+    "V5-B01",
+    "V5-B02",
+    "V5-B03",
+    "V5-B04",
+    "V5-B05",
+    "V5-B06",
+    "V5-B07",
+    "V5-B08",
+    "V5-B09",
+    "V5-B10",
+    "V5-B11",
+    "V5-B12",
+    "V5-B13",
+    "V5-B14",
+    "V5-B15"
+  ],
+  "surveys": [
+    [
+      "a30cf13bf9d6f9985595c49965ffebd4586b2a8705449e72984aea9150edc346",
+      "37a71f7896b36dd924295e005f291e9a5961805423c676685bdd7618a2f673de",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "931f11912c757500118291d91199766d9aa471d2ed6a74863aed3507484a0038",
+      "363e469eb823dd985e53e52d9795354b948e272454dd0e8a42e55eefd879bc83",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "c024bac31cdbc1cdab860e6074707e35f417f38598bf19ef4c99f0f982549af4",
+      "b15ab6f6a623254a47497b1213131ba10b640a3010d02c5739db87f9bec82bad",
+      [
+        "soffit",
+        "web",
+        "web",
+        "web",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web",
+        "web",
+        "web",
+        "web"
+      ],
+      []
+    ],
+    [
+      "6b8757ec6668121ffc7632f2cd8cf547cd4a12af7841f240edfb9122ccaf2b5a",
+      "0e99fa92e31d6e81c7c7bb4f1e7e67e7076bdb354ee27da19724a1222d01f94d",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      [
+        {
+          "name": "V5-DEV04-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 22817.0,
+          "x_max_mm": 23037.0,
+          "y_min_mm": 2845,
+          "y_max_mm": 3165,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ]
+    ],
+    [
+      "b5948e0f659d7b3078abac76571420ac55983e576a359d80f8956711cecb6184",
+      "752754c1ef2b875ab280c733d0d3f93b9aa9726b1014c6e6df5f1ac0e7f9dd65",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "74f04ce023c6c524ee26f8ef32fecd0009d13fd697672a10131e6347a45a923a",
+      "590c3342bc7392d6960d52e34fc42142240d748e0791b6542867a6ef9a6d375e",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "6f4b0d1c805177a7b98922aa90752af59a14b8e71bd63b73d4e551acb6940d6a",
+      "b14ce091f1453728e5a7590632e9b2d64cc864ba44dd934dae0677a72558dd27",
+      [
+        "soffit",
+        "web",
+        "web",
+        "web",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web",
+        "web",
+        "web",
+        "web"
+      ],
+      []
+    ],
+    [
+      "73a45d9ba17d798f442be10084e8bced0942f58bdac468fe1c0deb5a1aeef876",
+      "63339cf9ebc166854e5598afbe2b118b28c33da7284380e38c43699411aea131",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      [
+        {
+          "name": "V5-B04-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 18433.0,
+          "x_max_mm": 18653.0,
+          "y_min_mm": 2170,
+          "y_max_mm": 2490,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ]
+    ],
+    [
+      "d963d2d84282cc67b54e9ab2036a58b7944b35588b2e6919d5a1cf81d25ba69d",
+      "00bec40dc56d0a092c3f11520944663dca37af480933f553aecc630b28d782f1",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "e3fae8e7d1d9af3cb5a413415b4790d51698b44a62664ea7cf5b9bbaea15e972",
+      "72031f710fdaf4c389f74e03c400f832a2231d575a110191e344708e7e10297b",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "3e37803f196900a93235104324b4c64f93e92f6acc12fb3461175f299407a21e",
+      "e4e62590480c8ad9f6b312e0683b78a7903f56a724c6f4e8030faf58cd8f0703",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      [
+        {
+          "name": "V5-B07-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 20164.0,
+          "x_max_mm": 20384.0,
+          "y_min_mm": 2502,
+          "y_max_mm": 2822,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ]
+    ],
+    [
+      "4c5acf2576d50e637e4326a2e1b9e41d60e986bc4299063d63841f6b1df9fa53",
+      "f073bb57571a1ad607baa8cbb8994aea86577b091d65d566e783a2f7a5bb278f",
+      [
+        "soffit",
+        "web",
+        "web",
+        "web",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web",
+        "web",
+        "web",
+        "web"
+      ],
+      []
+    ],
+    [
+      "ee5aa929620f67bec3b0add86d597b546142d8f7760e3e032c30f76b91177855",
+      "f55cf3701f4daac97d8c416d67db51c77ca79cc2646342c75d7b34f0cccc4295",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "1eee6811f0577f715c21bc033394f9db0a507cc1f176ea13bc9115b9479f0bac",
+      "735719afb8d1f525526842fadc10d676b7560b51d71eb64da91c2880932625f8",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "2241e3c3a2696a86ef386f42ac6ae890be183a16ef5bcf2e7a45bcb8d44c3a4c",
+      "c85e320b3afe004deeb7f078eaace28716a199587eb324bd405c9f3a69fe6c86",
+      [
+        "soffit",
+        "web",
+        "web",
+        "web",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web",
+        "web",
+        "web",
+        "web"
+      ],
+      []
+    ],
+    [
+      "48af67012c79570137b16a28d6302442ecc74ff38df6138ac88a2219e98b651e",
+      "2aca0d86e3563239899e0a0ce76e7a47f8318b4b9412c387692a6211f8a7c405",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      [
+        {
+          "name": "V5-B12-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 23476.0,
+          "x_max_mm": 23696.0,
+          "y_min_mm": 2806,
+          "y_max_mm": 3126,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ]
+    ],
+    [
+      "4987e9a42679b24aa1e836bc8c6bad6704dab1aed17da3da30e80fe5ae031f30",
+      "2e3429eaedc282e79fea433a97e4ab80d6c54ba99516faf9c579b5e4ae0a13a6",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "8b79d6914a563ad717271f9ebde265fa04bca5c992d95d756b92c3507b3881bb",
+      "cec092b04e9305220792814817104fe322240bdb23d70df53f3c011903c42690",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "wing_soffit",
+        "web"
+      ],
+      []
+    ],
+    [
+      "f1cf1ab1da1b0046160aab1107aac2ccd920f1bf17e7aebeafe3996482d26120",
+      "4d6d4658ec147ee0a1103e5083f8d9977688409313096ea2d9bdc340559c4f0b",
+      [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      [
+        {
+          "name": "V5-B15-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 16278.0,
+          "x_max_mm": 16498.0,
+          "y_min_mm": 1942,
+          "y_max_mm": 2262,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ]
+    ]
+  ],
+  "evaluator": "84553ed6097d72bd181b2d0d55c07e201c2fc751b84ac2c2088624c8ffb88f0f",
+  "module_sha256": {
+    "cohort15.py": "9023a7e90779a221e900bbac40a7d61e5daab099e92cf5a3cc1fdccf57fbb4dc",
+    "dual_loop.py": "d0637150a1ba9abb09f610584fff162ecb4a88b73a36916656a4beb90d87c608",
+    "grammar.py": "abc9c4dc256a6b8708c51428c841a7148dcd1483728553bd01f8de2ba938b616",
+    "negotiation.py": "064cca72594a023d7d083c1576624e16e80c9c71fab4ebc5932ea879da2dbbf1",
+    "obstacle_reconfig.py": "10c64b859b0a1685ae32792cf0e4d1923e52ffd686d8d58fc7323503c74ab07c",
+    "online_causal.py": "3d8b9a857b82096298be7b4e1e20e3d6a6121a8b7b5bdc966e3ee6d2a8f01e0e",
+    "run_v5_evolution.py": "9cd3bef50696677abc0948db04640fc6d69013a085619c7eb3498e683d9869fa",
+    "run_v5_negotiation.py": "130bfc46148e1e9b2b0a820583faf7998549d768bc5bf610a92b6937d0d1da4a",
+    "_track2_fallback.py": "3de2b01113defc9aef7c4a9eaca84d0d4872a851aaac9086f15ec3eb656acd7b",
+    "_track3_fallback.py": "afe0c7b0cee699eaa22a35136a370af787538001de1031c227fc9bbde6457d63",
+    "__init__.py": "a62b04a0c743291d78bea3cca20b8eb42a59ddb23b2b200b02c07a27bb983ca6"
+  },
+  "implementation_sha256": "90b0079b0222558a5039730f7d11028e097a19aca116e5a58ba18ca7a953d48a",
+  "grammar_source": "v5_unified.grammar",
+  "primitive_sha256": "8e2200a1253bee7fb5b3e8001169c6af165c5cbaff6d3555033b79b4cd0d3e5d",
+  "engineering_release": false
+}

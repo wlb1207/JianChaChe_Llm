@@ -1,0 +1,827 @@
+{
+  "engineering_release": false,
+  "origin_version": 10.100178,
+  "sha256": "c4caf3a57c2ab764b211a1fb0f0ddc75084c562ec05d35322342f63a18630447",
+  "books": {
+    "Evidence": [
+      "RAG",
+      "RAG99",
+      "RAG12",
+      "Bounds",
+      "Suite",
+      "Suite30",
+      "Arms",
+      "Paired",
+      "Retest",
+      "Learning",
+      "Regret",
+      "N8",
+      "Front",
+      "Steer",
+      "Steer16",
+      "Stations",
+      "VV",
+      "B12",
+      "B12Ops",
+      "N05",
+      "N05Pref",
+      "Clearance",
+      "Witness",
+      "Drawing",
+      "Time",
+      "Drawing32",
+      "Grammar",
+      "Gate"
+    ],
+    "PlotData": [
+      "G41a",
+      "G41b",
+      "G51a",
+      "G51b",
+      "G52a",
+      "G52zoom",
+      "G52cost",
+      "G52b",
+      "G53",
+      "G54a",
+      "G54b",
+      "G54zoom",
+      "G61a",
+      "G61b",
+      "G55a",
+      "G55b"
+    ]
+  },
+  "graphs": [
+    {
+      "page": "G41a",
+      "title": "G41a  规范检索与非法放宽拦截",
+      "sheet": "G41a",
+      "data_table": "RAG",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            3.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            115.0,
+            20.0
+          ],
+          "series": [
+            "分组观测",
+            "区间留白",
+            "威尔逊区间"
+          ],
+          "plot_roles": [
+            "observation",
+            "knockout",
+            "interval"
+          ],
+          "position_pct": [
+            17.46,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G41b",
+      "title": "G41b  需求解析的分项通过率",
+      "sheet": "G41b",
+      "data_table": "Suite",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            3.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            115.0,
+            20.0
+          ],
+          "series": [
+            "分组观测",
+            "单模型斜纹",
+            "区间留白",
+            "威尔逊区间"
+          ],
+          "plot_roles": [
+            "observation",
+            "hatch",
+            "knockout",
+            "interval"
+          ],
+          "position_pct": [
+            17.46,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G51a",
+      "title": "G51a  六臂配对消融",
+      "sheet": "G51a",
+      "data_table": "Arms",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1
+          },
+          "xlim": [
+            0.5,
+            6.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            120.0,
+            20.0
+          ],
+          "series": [
+            "分组观测",
+            "混合搜索斜纹",
+            "无记忆反斜纹"
+          ],
+          "plot_roles": [
+            "observation",
+            "hatch",
+            "hatch"
+          ],
+          "position_pct": [
+            18.05,
+            19.03,
+            63.84,
+            57.73
+          ]
+        },
+        {
+          "ticks": {
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            6.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            8.0,
+            2.0
+          ],
+          "series": [
+            "首次可行均分"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            0.0,
+            0.0,
+            100.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G51b",
+      "title": "G51b  跨桥知识积累与 PI-GP 内环实评",
+      "sheet": "G51b",
+      "data_table": "Learning",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1
+          },
+          "xlim": [
+            0.5,
+            14.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            150.0,
+            30.0
+          ],
+          "series": [
+            "活跃因果边",
+            "反模式"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            18.05,
+            19.03,
+            63.84,
+            57.73
+          ]
+        },
+        {
+          "ticks": {
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            14.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            75.0,
+            15.0
+          ],
+          "series": [
+            "累计触发",
+            "累计通过"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            0.0,
+            0.0,
+            100.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G52a",
+      "title": "G52a  五目标前沿的二维投影",
+      "sheet": "G52a",
+      "data_table": "Front",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            11250.0,
+            14750.0,
+            500.0
+          ],
+          "ylim": [
+            29.5,
+            40.5,
+            2.0
+          ],
+          "series": [
+            "单场景候选（密集区 1）",
+            "单场景候选（密集区 2）",
+            "单场景候选",
+            "多场景同坐标候选",
+            "多场景同坐标候选（密集区 1）",
+            "谈判选中",
+            "谈判选中（密集区 1）",
+            "谈判选中 N03（密集区 1）"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation",
+            "observation",
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            17.12,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G52zoom",
+      "title": "G52zoom  选中解局部放大",
+      "sheet": "G52zoom",
+      "data_table": "Front",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            12885.0,
+            13245.0,
+            100.0
+          ],
+          "ylim": [
+            31.5,
+            31.695,
+            0.05
+          ],
+          "series": [
+            "单场景候选",
+            "多场景同坐标候选",
+            "谈判选中",
+            "谈判选中 N03"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            21.52,
+            28.88,
+            71.19,
+            40.69
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G52cost",
+      "title": "G52cost  34 万元附近放大",
+      "sheet": "G52cost",
+      "data_table": "Front",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            13105.0,
+            13365.0,
+            100.0
+          ],
+          "ylim": [
+            33.967,
+            34.121,
+            0.05
+          ],
+          "series": [
+            "单场景候选"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            29.12,
+            21.92,
+            61.4,
+            53.48
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G52b",
+      "title": "G52b  共同推荐场景的决策后悔值",
+      "sheet": "G52b",
+      "data_table": "Regret",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            3.5,
+            1.0
+          ],
+          "ylim": [
+            0.0001,
+            1.0,
+            1.0
+          ],
+          "series": [
+            "分组观测"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            18.86,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G53",
+      "title": "G53  设计变更的分组处理率",
+      "sheet": "G53",
+      "data_table": "Steer",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            9.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            118.0,
+            20.0
+          ],
+          "series": [
+            "分组观测",
+            "区间留白",
+            "威尔逊区间"
+          ],
+          "plot_roles": [
+            "observation",
+            "knockout",
+            "interval"
+          ],
+          "position_pct": [
+            8.613,
+            33.17,
+            87.38,
+            32.03
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G54a",
+      "title": "G54a  法兰站升级前后的利用率",
+      "sheet": "G54a",
+      "data_table": "Stations",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            10.5,
+            1.0
+          ],
+          "ylim": [
+            0.45,
+            1.16,
+            0.1
+          ],
+          "series": [
+            "升级门槛",
+            "简化公式",
+            "单栓综合利用率"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            17.46,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G54b",
+      "title": "G54b  原生求解相对评估器的偏差",
+      "sheet": "G54b",
+      "data_table": "VV",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            5.5,
+            1.0
+          ],
+          "ylim": [
+            -7.45,
+            1.25,
+            1.0
+          ],
+          "series": [
+            "零偏差",
+            "分组观测",
+            "步行基频引线"
+          ],
+          "plot_roles": [
+            "reference",
+            "observation",
+            "leader"
+          ],
+          "position_pct": [
+            17.46,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G54zoom",
+      "title": "G54zoom  静力偏差放大 (%)",
+      "sheet": "G54zoom",
+      "data_table": "VV",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            2.5,
+            1.0
+          ],
+          "ylim": [
+            -0.52,
+            0.32,
+            0.2
+          ],
+          "series": [
+            "零偏差",
+            "分组观测"
+          ],
+          "plot_roles": [
+            "reference",
+            "observation"
+          ],
+          "position_pct": [
+            22.03,
+            19.83,
+            69.28,
+            60.35
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G61a",
+      "title": "G61a  出图质量与属性一致性",
+      "sheet": "G61a",
+      "data_table": "Drawing",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            4.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            115.0,
+            20.0
+          ],
+          "series": [
+            "分组观测"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            17.46,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G61b",
+      "title": "G61b  单目标出图耗时分布",
+      "sheet": "G61b",
+      "data_table": "Time",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            3.5,
+            1.0
+          ],
+          "ylim": [
+            0.001,
+            100.0,
+            1.0
+          ],
+          "series": [
+            "原生关联均值",
+            "STEP 三视图均值",
+            "语义 IR均值",
+            "原生关联",
+            "STEP 三视图",
+            "语义 IR"
+          ],
+          "plot_roles": [
+            "mean",
+            "mean",
+            "mean",
+            "open",
+            "open",
+            "open"
+          ],
+          "position_pct": [
+            18.86,
+            20.11,
+            73.34,
+            61.3
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G55a",
+      "title": "G55a  右塔管槽的失效消除",
+      "sheet": "G55a",
+      "data_table": "B12",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1
+          },
+          "xlim": [
+            0.55,
+            6.45,
+            1.0
+          ],
+          "ylim": [
+            12500.0,
+            16500.0,
+            1000.0
+          ],
+          "series": [
+            "实评质量",
+            "保留解"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            20.71,
+            21.47,
+            61.49,
+            59.9
+          ]
+        },
+        {
+          "ticks": {
+            "y2": 1
+          },
+          "xlim": [
+            0.55,
+            6.45,
+            1.0
+          ],
+          "ylim": [
+            -0.5,
+            7.5,
+            1.0
+          ],
+          "series": [
+            "失效项数"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            0.0,
+            0.0,
+            100.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "page": "G55b",
+      "title": "G55b  双障碍下的候选权衡",
+      "sheet": "G55b",
+      "data_table": "N05",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            12860.0,
+            13260.0,
+            100.0
+          ],
+          "ylim": [
+            31.05,
+            34.65,
+            0.5
+          ],
+          "series": [
+            "按候选实评序号连接",
+            "净空失效",
+            "前沿候选",
+            "谈判选中"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            20.71,
+            21.47,
+            61.49,
+            59.9
+          ]
+        }
+      ]
+    }
+  ],
+  "reopened_readonly": true,
+  "live_pid": 11076,
+  "preexisting_pid_threads": [
+    [
+      32720,
+      0
+    ]
+  ],
+  "nonempty_evidence_cells_read_back": 5398,
+  "evidence_mismatches": 0,
+  "native_color_codes_checked": 67,
+  "decoration_coordinates_read_back": 772,
+  "other_coordinates_read_back": 950,
+  "native_plot_coordinates_read_back": 1722
+}

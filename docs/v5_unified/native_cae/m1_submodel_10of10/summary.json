@@ -1,0 +1,783 @@
+{
+  "schema": "M1-STATION-FACTORY-3A-1",
+  "engineering_release": false,
+  "reference_screening_only": true,
+  "baseline": {
+    "passed_count": 4,
+    "overall_pass": false,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": false,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P01083",
+    "controlling_utilization": 1.0935828341637608,
+    "failed_stations": [
+      "P00759",
+      "P00795",
+      "P00777",
+      "P00813",
+      "P00975",
+      "P01011",
+      "P01047",
+      "P01083",
+      "P01065",
+      "P01101"
+    ],
+    "escalation": {
+      "total_groups": 20,
+      "status_counts": {
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "ESCALATE_TO_SHELL181_SUBMODEL": 10,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 0,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "pending_count": 10,
+      "resolved_count": 0,
+      "still_failed_count": 0,
+      "escalated_count": 10,
+      "engineering_release": false
+    },
+    "engineering_release": false
+  },
+  "prior_three": {
+    "passed_count": 4,
+    "overall_pass": false,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": false,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P01047",
+    "controlling_utilization": 1.0929977770974477,
+    "failed_stations": [
+      "P00759",
+      "P00795",
+      "P00777",
+      "P00813",
+      "P00975",
+      "P01011",
+      "P01047"
+    ],
+    "escalation": {
+      "engineering_release": false,
+      "escalated_count": 10,
+      "pending_count": 7,
+      "resolved_count": 3,
+      "status_counts": {
+        "ESCALATE_TO_SHELL181_SUBMODEL": 7,
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 3,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "still_failed_count": 0,
+      "total_groups": 20
+    },
+    "engineering_release": false
+  },
+  "final": {
+    "passed_count": 5,
+    "overall_pass": true,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": true,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P00831",
+    "controlling_utilization": 0.9626682564889281,
+    "failed_stations": [],
+    "escalation": {
+      "total_groups": 20,
+      "status_counts": {
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "ESCALATE_TO_SHELL181_SUBMODEL": 0,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 10,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "pending_count": 0,
+      "resolved_count": 10,
+      "still_failed_count": 0,
+      "escalated_count": 10,
+      "engineering_release": false
+    },
+    "engineering_release": false
+  },
+  "groups": 20,
+  "stations": 10,
+  "prior_stations": 3,
+  "new_stations": 7,
+  "old_runs": 5,
+  "new_runs": 14,
+  "states_per_group": 798,
+  "station_results": [
+    {
+      "station_id": "P00759",
+      "group_type": "compression",
+      "simplified_util": 1.062606137701971,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.662353489319193,
+      "flange_nominal_mpa": 22.372129534401584,
+      "flange_peak_mpa": 47.80751840584328,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 1.2879754765558177e-05,
+      "signed_global_max_kn": -8.665053607732736,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": 0.0011093750000270575,
+      "local_loaded_axial_max_kn": 155.00065625,
+      "local_loaded_shear_max_kn": 0.5244832458647966,
+      "local_tension_util": 9.19858870971776e-06,
+      "local_shear_util": 0.010716592201871494,
+      "local_combined_util": 0.010724782726065106,
+      "factory_tension_util": 0.3502210673349308,
+      "factory_shear_util": 0.3121324219842622,
+      "factory_max_bolt_tension_kn": 43.42741234953142,
+      "factory_max_bolt_shear_kn": 15.239865503381603,
+      "factory_bearing_util": 0.09727573725562726,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p00759_working",
+      "nominal_source": "v5_p00759_proof105",
+      "peak_source": "v5_p00759_proof105",
+      "local_combined_source": "v5_p00759_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 19633,
+      "peak_node": 14632,
+      "surface": "BOT",
+      "plate_side": "R",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00777",
+      "group_type": "tension",
+      "simplified_util": 1.036175976379997,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.5518077480146524,
+      "flange_nominal_mpa": 75.19395574658614,
+      "flange_peak_mpa": 199.08437749161268,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 0.15724917596464136,
+      "signed_global_max_kn": 52.042948958333334,
+      "local_rigid_group": "tension",
+      "axial_increment_signed_max_kn": 7.5388593750000155,
+      "local_loaded_axial_max_kn": 162.538421875,
+      "local_loaded_shear_max_kn": 0.48109257440186165,
+      "local_tension_util": 0.0607976310483873,
+      "local_shear_util": 0.009870824654080824,
+      "local_combined_util": 0.07024360574680893,
+      "factory_tension_util": 0.42382219981967656,
+      "factory_shear_util": 0.12798554819497585,
+      "factory_max_bolt_tension_kn": 52.55395277763989,
+      "factory_max_bolt_shear_kn": 6.2488943906196965,
+      "factory_bearing_util": 0.03988655994012572,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p00777_proof105",
+      "nominal_source": "v5_p00777_proof105",
+      "peak_source": "v5_p00777_proof105",
+      "local_combined_source": "v5_p00777_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 10789,
+      "peak_node": 9529,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "bore_or_washer_MPC",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00795",
+      "group_type": "compression",
+      "simplified_util": 1.0630939777908226,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.6626937682636351,
+      "flange_nominal_mpa": 22.389238651268524,
+      "flange_peak_mpa": 47.8491710582145,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 1.2690894462601602e-05,
+      "signed_global_max_kn": -8.645558598310917,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": 0.0011093750000270575,
+      "local_loaded_axial_max_kn": 155.00065625,
+      "local_loaded_shear_max_kn": 0.5252409491347649,
+      "local_tension_util": 9.19858870971776e-06,
+      "local_shear_util": 0.01073211114387151,
+      "local_combined_util": 0.010740931708387831,
+      "factory_tension_util": 0.35035018333628914,
+      "factory_shear_util": 0.312343584927346,
+      "factory_max_bolt_tension_kn": 43.443422733699855,
+      "factory_max_bolt_shear_kn": 15.25017553407767,
+      "factory_bearing_util": 0.09734154596219788,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p00795_working",
+      "nominal_source": "v5_p00795_proof105",
+      "peak_source": "v5_p00795_proof105",
+      "local_combined_source": "v5_p00795_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 19616,
+      "peak_node": 14616,
+      "surface": "BOT",
+      "plate_side": "R",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00813",
+      "group_type": "tension",
+      "simplified_util": 1.0356867882141672,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.5514998635294299,
+      "flange_nominal_mpa": 75.14494165587908,
+      "flange_peak_mpa": 199.09540203059322,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 0.15720536114396289,
+      "signed_global_max_kn": 52.022812923177085,
+      "local_rigid_group": "tension",
+      "axial_increment_signed_max_kn": 7.533421875000016,
+      "local_loaded_axial_max_kn": 162.533,
+      "local_loaded_shear_max_kn": 0.4809344932302503,
+      "local_tension_util": 0.06075390625,
+      "local_shear_util": 0.009867586692627803,
+      "local_combined_util": 0.07021580899488956,
+      "factory_tension_util": 0.42366355909914505,
+      "factory_shear_util": 0.12783630443028485,
+      "factory_max_bolt_tension_kn": 52.534281328293986,
+      "factory_max_bolt_shear_kn": 6.241607563808658,
+      "factory_bearing_util": 0.03984004827962973,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p00813_proof105",
+      "nominal_source": "v5_p00813_proof105",
+      "peak_source": "v5_p00813_proof105",
+      "local_combined_source": "v5_p00813_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 10694,
+      "peak_node": 9528,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "bore_or_washer_MPC",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00975",
+      "group_type": "compression",
+      "simplified_util": 1.0854141517170957,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.5985710159996842,
+      "flange_nominal_mpa": 3.0555007302644652,
+      "flange_peak_mpa": 32.49125895633005,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 0.0,
+      "signed_global_max_kn": -11.353622200520833,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": -0.0006249999999852207,
+      "local_loaded_axial_max_kn": 154.998890625,
+      "local_loaded_shear_max_kn": 0.06376352919118583,
+      "local_tension_util": 0.0,
+      "local_shear_util": 0.0013058814837573996,
+      "local_combined_util": 0.0013058814837573996,
+      "factory_tension_util": 0.42598774375273496,
+      "factory_shear_util": 0.17258327224694928,
+      "factory_max_bolt_tension_kn": 52.822480225339135,
+      "factory_max_bolt_shear_kn": 8.426378267457299,
+      "factory_bearing_util": 0.043028314557228754,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p00975_working",
+      "nominal_source": "v5_p00975_proof105",
+      "peak_source": "v5_p00975_proof105",
+      "local_combined_source": "v5_p00975_proof105",
+      "plate_t_mm": 25.0,
+      "peak_element": 8515,
+      "peak_node": 8942,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01011",
+      "group_type": "compression",
+      "simplified_util": 1.085686300750001,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.5985444678191405,
+      "flange_nominal_mpa": 3.0547831990069447,
+      "flange_peak_mpa": 32.49635402226154,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 0.0,
+      "signed_global_max_kn": -11.332848242187497,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": -0.0006249999999852207,
+      "local_loaded_axial_max_kn": 154.998890625,
+      "local_loaded_shear_max_kn": 0.06450217809668835,
+      "local_tension_util": 0.0,
+      "local_shear_util": 0.0013210864147603504,
+      "local_combined_util": 0.0013210864147603504,
+      "factory_tension_util": 0.426249103814503,
+      "factory_shear_util": 0.17229536400463746,
+      "factory_max_bolt_tension_kn": 52.85488887299837,
+      "factory_max_bolt_shear_kn": 8.412321147526425,
+      "factory_bearing_util": 0.04295653351928388,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p01011_working",
+      "nominal_source": "v5_p01011_proof105",
+      "peak_source": "v5_p01011_proof105",
+      "local_combined_source": "v5_p01011_proof105",
+      "plate_t_mm": 25.0,
+      "peak_element": 8498,
+      "peak_node": 8926,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01047",
+      "group_type": "compression",
+      "simplified_util": 1.0929977770974477,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.6825016496920528,
+      "flange_nominal_mpa": 22.510870670143387,
+      "flange_peak_mpa": 45.36915614116943,
+      "status": "PASS",
+      "source_batch": "V5-3A",
+      "raw_ratio": 0.0,
+      "signed_global_max_kn": -8.948431450946122,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": -0.0005781250000040927,
+      "local_loaded_axial_max_kn": 154.999421875,
+      "local_loaded_shear_max_kn": 0.3528981372386084,
+      "local_tension_util": 0.0,
+      "local_shear_util": 0.007204435085315565,
+      "local_combined_util": 0.007204435085315565,
+      "factory_tension_util": 0.35918411147972046,
+      "factory_shear_util": 0.32331753821233233,
+      "factory_max_bolt_tension_kn": 44.53882982348534,
+      "factory_max_bolt_shear_kn": 15.785978803217128,
+      "factory_bearing_util": 0.1007615668290455,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "v5_p01047_working",
+      "nominal_source": "v5_p01047_proof105",
+      "peak_source": "v5_p01047_proof105",
+      "local_combined_source": "v5_p01047_working",
+      "plate_t_mm": 20.0,
+      "peak_element": 8567,
+      "peak_node": 8994,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 2,
+      "nu": 0.3,
+      "nlgeom": "ON",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01065",
+      "group_type": "tension",
+      "simplified_util": 1.0706973899522678,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.571204232558608,
+      "flange_nominal_mpa": 76.06895023232542,
+      "flange_peak_mpa": 202.87477894246817,
+      "status": "PASS",
+      "source_batch": "V4.2",
+      "raw_ratio": 0.1624939458618524,
+      "signed_global_max_kn": 53.52588102213542,
+      "local_rigid_group": "tension",
+      "axial_increment_signed_max_kn": 7.90020312499999,
+      "local_loaded_axial_max_kn": 162.900203125,
+      "local_loaded_shear_max_kn": 0.3248648552419289,
+      "local_tension_util": 0.06371131552419347,
+      "local_shear_util": 0.006666110484577125,
+      "local_combined_util": 0.07011981441371415,
+      "factory_tension_util": 0.4370565127194524,
+      "factory_shear_util": 0.13414771983915558,
+      "factory_max_bolt_tension_kn": 54.195007577212095,
+      "factory_max_bolt_shear_kn": 6.549762421146772,
+      "factory_bearing_util": 0.041806994177532586,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "rb_p01065_proof105",
+      "nominal_source": "rb_p01065_proof105",
+      "peak_source": "rb_p01065_proof105",
+      "local_combined_source": "rb_p01065_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 20405,
+      "peak_node": 12820,
+      "surface": "BOT",
+      "plate_side": "R",
+      "near_feature": "bore_or_washer_MPC",
+      "load_pairs": 2,
+      "nu": 0.28,
+      "nlgeom": "OFF",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01083",
+      "group_type": "compression",
+      "simplified_util": 1.0935828341637608,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.6827384776519574,
+      "flange_nominal_mpa": 21.79960951140515,
+      "flange_peak_mpa": 44.57865439081275,
+      "status": "PASS",
+      "source_batch": "V4.1",
+      "raw_ratio": 0.0,
+      "signed_global_max_kn": -8.959242226212536,
+      "local_rigid_group": "compression",
+      "axial_increment_signed_max_kn": -0.0008906250000109139,
+      "local_loaded_axial_max_kn": 154.999109375,
+      "local_loaded_shear_max_kn": 0.5274816505449487,
+      "local_tension_util": 0.0,
+      "local_shear_util": 0.010784033783623,
+      "local_combined_util": 0.010784033783623,
+      "factory_tension_util": 0.35948881194782806,
+      "factory_shear_util": 0.3232496657041294,
+      "factory_max_bolt_tension_kn": 44.576612681530676,
+      "factory_max_bolt_shear_kn": 15.782664928004118,
+      "factory_bearing_util": 0.10074041443406885,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "w2_splice_f_working_peak",
+      "nominal_source": "w2_splice_f_working_peak",
+      "peak_source": "w2_splice_f_working_peak",
+      "local_combined_source": "w2_splice_f_working_peak",
+      "plate_t_mm": 20.0,
+      "peak_element": 8550,
+      "peak_node": 8978,
+      "surface": "BOT",
+      "plate_side": "L",
+      "near_feature": "chord_or_rib_intersection",
+      "load_pairs": 1,
+      "nu": 0.28,
+      "nlgeom": "OFF",
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01101",
+      "group_type": "tension",
+      "simplified_util": 1.0724224838677976,
+      "shell181_prying_q": 1.0,
+      "shell181_bolt_util": 0.572225668350377,
+      "flange_nominal_mpa": 76.17260339217236,
+      "flange_peak_mpa": 203.17735323754994,
+      "status": "PASS",
+      "source_batch": "V4.2",
+      "raw_ratio": 0.16269375116540893,
+      "signed_global_max_kn": 53.6006106241862,
+      "local_rigid_group": "tension",
+      "axial_increment_signed_max_kn": 7.918984375000008,
+      "local_loaded_axial_max_kn": 162.918984375,
+      "local_loaded_shear_max_kn": 0.3258558711872698,
+      "local_tension_util": 0.063862777217742,
+      "local_shear_util": 0.006686410052774888,
+      "local_combined_util": 0.070334178828901,
+      "factory_tension_util": 0.43767221357774305,
+      "factory_shear_util": 0.134553454772634,
+      "factory_max_bolt_tension_kn": 54.27135448364014,
+      "factory_max_bolt_shear_kn": 6.5695724292738555,
+      "factory_bearing_util": 0.041933441037918226,
+      "factory_states": 798,
+      "escalation_status": "RESOLVED_BY_SHELL181_SUBMODEL",
+      "q_source": "rb_p01101_proof105",
+      "nominal_source": "rb_p01101_proof105",
+      "peak_source": "rb_p01101_proof105",
+      "local_combined_source": "rb_p01101_proof105",
+      "plate_t_mm": 20.0,
+      "peak_element": 20310,
+      "peak_node": 12819,
+      "surface": "BOT",
+      "plate_side": "R",
+      "near_feature": "bore_or_washer_MPC",
+      "load_pairs": 2,
+      "nu": 0.28,
+      "nlgeom": "OFF",
+      "engineering_release": false
+    }
+  ],
+  "ranges": {
+    "simplified_util": [
+      1.0356867882141672,
+      1.0935828341637608
+    ],
+    "shell181_bolt_util": [
+      0.5514998635294299,
+      0.6827384776519574
+    ],
+    "raw_ratio": [
+      0.0,
+      0.16269375116540893
+    ],
+    "shell181_prying_q": [
+      1.0,
+      1.0
+    ],
+    "flange_nominal_mpa": [
+      3.0547831990069447,
+      76.17260339217236
+    ],
+    "flange_peak_mpa": [
+      32.49125895633005,
+      203.17735323754994
+    ],
+    "factory_tension_util": [
+      0.3502210673349308,
+      0.43767221357774305
+    ],
+    "factory_shear_util": [
+      0.12783630443028485,
+      0.32331753821233233
+    ],
+    "local_tension_util": [
+      0.0,
+      0.063862777217742
+    ],
+    "local_shear_util": [
+      0.0013058814837573996,
+      0.010784033783623
+    ],
+    "local_combined_util": [
+      0.0013058814837573996,
+      0.070334178828901
+    ],
+    "local_loaded_axial_max_kn": [
+      154.998890625,
+      162.918984375
+    ],
+    "local_loaded_shear_max_kn": [
+      0.06376352919118583,
+      0.5274816505449487
+    ],
+    "all_20_factory_bolt_util": [
+      0.2248252780891132,
+      0.9626682564889281
+    ]
+  },
+  "source_files_sha256": {
+    "v41_multi_fidelity_factory_checks.json": "3b3d4d75684d9670d43a2d259e3366d7bcee371937018e05bc6cf662a4ec21a3",
+    "m4_submodel_evidence.json": "22f4e3b8ab977c73222be2a6f04d520738c4a5f9c76069ebd282df11420ac3ac",
+    "m1_tensile_splice_evidence.json": "826dc613a9e50a2df8863a2f813483e1276019c56b5e21cbbfff31b4603b0ee2"
+  },
+  "registered_inputs_sha256": "29b8772d09e30f39e773b5c7686adce54621ffa28514c4052d9dd0836937ad9c",
+  "contract_sha256": "ac9536e2379c55475f43cecc43971c21c70cbe0879f9a0bcf740d12954b97dd7",
+  "factory_module_sha256": "a048ccd180517633252e377ef3d3716cec5cbf4da2769ea0d7aab8ceb410dac4",
+  "factory_checks_sha256": "c8f2bc78102426f4a63df4303dfb87d80c4d26219aaa661c4057eb80cba00d59",
+  "proof_checks_unchanged": true,
+  "station_receipts_only": true,
+  "material_and_geometric_scope_mixed": true,
+  "quality": {
+    "maxima": {
+      "fsum_rel_force": {
+        "value": 2.6957987325943e-07,
+        "job": "v5_p00777_proof105",
+        "step": 2,
+        "engineering_release": false
+      },
+      "fsum_rel_moment": {
+        "value": 0.0011379766686710506,
+        "job": "v5_p01047_proof105",
+        "step": 1,
+        "engineering_release": false
+      },
+      "rf_deformed_rel_force": {
+        "value": 2.6795608553448733e-07,
+        "job": "v5_p00777_proof105",
+        "step": 2,
+        "engineering_release": false
+      },
+      "rf_deformed_rel_moment": {
+        "value": 0.0011381299260842883,
+        "job": "v5_p01047_working",
+        "step": 1,
+        "engineering_release": false
+      },
+      "pressure_mpa": {
+        "value": 853.3467407226562,
+        "job": "v5_p00777_working",
+        "step": 3,
+        "engineering_release": false
+      },
+      "penetration_mm": {
+        "value": 0.001656983862631023,
+        "job": "v5_p00777_working",
+        "step": 3,
+        "engineering_release": false
+      },
+      "gap_mm": {
+        "value": 0.29771888256073,
+        "job": "v5_p00813_proof105",
+        "step": 2,
+        "engineering_release": false
+      },
+      "slide_mm": {
+        "value": 0.014826253829562883,
+        "job": "v5_p01047_proof105",
+        "step": 2,
+        "engineering_release": false
+      },
+      "new_loaded": {
+        "fsum_rel_force": {
+          "value": 2.6957987325943e-07,
+          "job": "v5_p00777_proof105",
+          "step": 2,
+          "engineering_release": false
+        },
+        "fsum_rel_moment": {
+          "value": 3.282503204495764e-05,
+          "job": "v5_p00975_working",
+          "step": 2,
+          "engineering_release": false
+        },
+        "rf_deformed_rel_force": {
+          "value": 2.6795608553448733e-07,
+          "job": "v5_p00777_proof105",
+          "step": 2,
+          "engineering_release": false
+        },
+        "rf_deformed_rel_moment": {
+          "value": 3.2810343074500936e-05,
+          "job": "v5_p00975_working",
+          "step": 2,
+          "engineering_release": false
+        }
+      },
+      "old_loaded_and_tare": {
+        "fsum_rel_force": {
+          "value": 7.672002284913777e-09,
+          "job": "rb_p01101_proof105",
+          "step": 3,
+          "engineering_release": false
+        },
+        "fsum_rel_moment": {
+          "value": 0.0003308561705958885,
+          "job": "w2_splice_f_working_peak",
+          "step": 3,
+          "engineering_release": false
+        }
+      },
+      "transfer": {
+        "max_cut_translation_error_mm": {
+          "value": 7.105427357601002e-15,
+          "job": "v5_p01047_working",
+          "step": null,
+          "engineering_release": false
+        },
+        "max_cut_rotation_error_rad": {
+          "value": 5.204170427930421e-18,
+          "job": "v5_p00777_proof105",
+          "step": null,
+          "engineering_release": false
+        },
+        "max_lock_drift_mm": {
+          "value": 0.0,
+          "job": "v5_p00759_working",
+          "step": null,
+          "engineering_release": false
+        },
+        "local_over_full": {
+          "value": 2.031971234420035,
+          "job": "v5_p00795_proof105",
+          "step": null,
+          "engineering_release": false
+        }
+      }
+    },
+    "ranges": {
+      "local_over_full": [
+        0.9080899644126333,
+        2.031971234420035
+      ],
+      "max_loaded_axial_kn": [
+        154.998859375,
+        162.918984375
+      ],
+      "max_loaded_shear_kn": [
+        0.05827930237885807,
+        0.5274816505449487
+      ],
+      "raw_ratio": [
+        0.0,
+        0.16269375116540893
+      ],
+      "elements": [
+        19592,
+        20954
+      ],
+      "maximum_signed_increment_kn": [
+        -0.0008906250000109139,
+        7.918984375000008
+      ],
+      "nominal_area_fraction": [
+        0.16604273047570237,
+        0.3580351343326109
+      ]
+    },
+    "flags": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": true,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "raw_below_one": 19,
+    "warnings_new": 14,
+    "warnings_old": 0,
+    "max_reference_shift_in_raw": 0.0006190517725087885,
+    "max_reference_shift_in_q": 0.0,
+    "tension_stations": [
+      "P00777",
+      "P00813",
+      "P01065",
+      "P01101"
+    ],
+    "compression_stations": [
+      "P00759",
+      "P00795",
+      "P00975",
+      "P01011",
+      "P01047",
+      "P01083"
+    ],
+    "local_group_diff": [],
+    "peak_near_feature_count": {
+      "chord_or_rib_intersection": 6,
+      "bore_or_washer_MPC": 4
+    },
+    "engineering_release": false
+  }
+}

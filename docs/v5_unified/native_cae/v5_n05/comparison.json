@@ -1,0 +1,538 @@
+{
+  "case_id": "V5-N05",
+  "arm": "V5_LLM_Pareto_Negotiator",
+  "span_m": 36.0,
+  "rails": 3,
+  "binding": {
+    "E_mpa": 206000.0,
+    "aluminum_6082_T6": {
+      "E_mpa": 70000.0,
+      "allowable_mpa": 175.76,
+      "family": "aluminum",
+      "fy_mpa": 260.0,
+      "haz_factor": 0.4807692307692308,
+      "nu": 0.33,
+      "price_rmb_per_kg": 30.5,
+      "rho_t_mm3": 2.6999999999999998e-09
+    },
+    "aluminum_beams": 0,
+    "analysis_input_sha256": "32776431af7885264c4779d235891f3074c03d3bdc52afd7d89cf91b8dbe4c81",
+    "apdl_sha256": "06b273c6f1b6efc191dabcb0e4c6ccd1deb0a46401266ab55f5a90df7fa00841",
+    "beam_section": "HREC",
+    "beams": 911,
+    "case_id": "V5-N05",
+    "contract_sha256": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+    "engineering_release": false,
+    "executed_bytes": 19029723,
+    "executed_sha256": "f0e1658df35aaebd48b10224e01f8b9b33be4c0429cd40b68f1761db486f54bc",
+    "fsum_nodes": [
+      429,
+      432,
+      435,
+      438,
+      441,
+      444,
+      1537,
+      1538,
+      1539,
+      1540,
+      1541,
+      1542,
+      1543,
+      1544,
+      1545,
+      1546,
+      1547,
+      1548
+    ],
+    "grade_inventory": {
+      "Q355B": 911
+    },
+    "joints": 20,
+    "lineage": {
+      "chain_head": "43e42fad9f51acdccd13894b05a8b33a40136bc7e2a602031ec0dc8e20767e32",
+      "engineering_release": false,
+      "handoff_candidate_sha256": "4855da71462888aeb26525976d382b8bf35257043cfd5eaa150a575d24b165e5",
+      "handoff_file_sha256": "66dce9623682a8a9d20660ed7e6f024c1e9a633b564f9f815044c1dd9a1f0181",
+      "ledger_file_sha256": "1d2b7d13bedf1e1dd243a8e3c2d7c154386da2d51b659f5e9e2666fd94db7f37",
+      "lines": 75,
+      "results_sha256": "5d20af649dcef0f8ec94af40680e874e3f2bf4f0395069a3d0f5533fb353980b",
+      "selected_trial": {
+        "seq": 58,
+        "sha256": "0f4e8d966ef16934259bbda3beaaeb886ae4fd78a5d8616d78058f7ba80a4a36"
+      }
+    },
+    "load_check": {
+      "blocks": 266,
+      "buckling": 132,
+      "engineering_release": false,
+      "max_nodal_abs_n_or_nmm": 5.310436577008204e-10,
+      "modal": 2,
+      "passed": true,
+      "static": 132
+    },
+    "modal_preload": "RATED, PSTRES ON",
+    "modes": [
+      120,
+      120
+    ],
+    "nodes": 625,
+    "obstacles": [
+      {
+        "clearance_margin_mm": 60.0,
+        "name": "跨中梁底电缆槽",
+        "x_max_mm": 370,
+        "x_min_mm": 270,
+        "y_max_mm": -600,
+        "y_min_mm": -780,
+        "z_max_mm": 710,
+        "z_min_mm": 590,
+        "zone": "midspan_soffit"
+      },
+      {
+        "clearance_margin_mm": 60.0,
+        "name": "左翼声屏障挑檐",
+        "x_max_mm": -19730,
+        "x_min_mm": -19940,
+        "y_max_mm": 4840,
+        "y_min_mm": 4000,
+        "z_max_mm": -480,
+        "z_min_mm": -640,
+        "zone": "wing_barrier"
+      }
+    ],
+    "original_modes": [
+      36,
+      12
+    ],
+    "original_steel_nu": 0.28,
+    "physics_sha256": "63b276df265cea026241930d86985cee8da93c88a710edc8c5dad706db57c37b",
+    "rail_spec": {
+      "error": 0.4,
+      "kn_mm": 15,
+      "positions": [
+        -9000.0,
+        0.0,
+        9000.0
+      ]
+    },
+    "reproduced": true,
+    "rho_t_mm3": 7.85e-09,
+    "seat_n_mm": 7500,
+    "seat_segments": 2,
+    "selection_file_sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+    "selection_sha256": "31ed2f3cdf4ab1950b28707d37564b0abfe66bb26ea929062274330083d6fecd",
+    "source_deck_bytes": 19028604,
+    "source_deck_equals_executed": false,
+    "states": 132,
+    "steel_density_scales": [
+      0.805925926,
+      0.807362681,
+      0.851853109,
+      0.853930926,
+      0.882352941,
+      0.884633558,
+      0.893052838,
+      0.894278208,
+      0.910277423,
+      0.912209293,
+      0.912248981,
+      0.914163466,
+      0.914893617,
+      0.915934599,
+      0.915970993,
+      0.916449086,
+      0.917726861,
+      0.919356517,
+      0.91939001,
+      0.921006189,
+      0.922261484,
+      0.922510668,
+      0.922541593,
+      0.924034116,
+      0.925427307,
+      0.925455949,
+      0.926315789,
+      0.926838484,
+      0.927272727,
+      0.938461538,
+      0.938582677,
+      0.939984996,
+      0.946666667,
+      0.947368421,
+      0.947649353,
+      0.953846154,
+      0.959090909,
+      0.963636364,
+      0.966101695,
+      0.986130374,
+      0.99376947,
+      0.99592668,
+      1.0,
+      1.005687204,
+      1.545055103
+    ],
+    "steel_nu": 0.3,
+    "structural_graph_sha256": "764a1425e44ceb23149dbdf928d11cf785627da455fdd7edf948b779e3a3f328"
+  },
+  "measured": {
+    "stress_mpa": 174.91679158583827,
+    "stress_case": "0.4/105LC6RW+1S+0",
+    "lambda_cr": 13.631764145010008,
+    "buckling_case": "-0.4/105LC6RW-1S+0",
+    "engineering_release": false,
+    "live_arm_mm": 18.53961143228402,
+    "live_arm_ratio": 0.7001363833944115,
+    "live_arm_case": "0/105LC6RW-1S+0",
+    "live_arm_length_mm": 10592.0,
+    "live_bay_mm": 2.3119490743699345,
+    "live_bay_ratio": 0.2055065843884386,
+    "live_bay_case": "0/105LC6RW-1S+0",
+    "live_bay_length_mm": 9000.0,
+    "total_arm_mm": 40.4483867440445,
+    "total_arm_ratio": 0.9546919076672133,
+    "total_arm_case": "-0.4/105LC6RW+1S+0",
+    "total_arm_length_mm": 10592.0,
+    "total_bay_mm": 7.117035537059455,
+    "total_bay_ratio": 0.31631269053597577,
+    "total_bay_case": "-0.4/105LC6RW+1S+0",
+    "total_bay_length_mm": 9000.0,
+    "max_abs_uy_mm": 40.4483867440445,
+    "max_abs_uy_mm_case": "-0.4/105LC6RW+1S+0",
+    "live_max_uy_mm": 18.53961143228402,
+    "live_max_uy_mm_case": "0/105LC6RW-1S+0"
+  },
+  "reference": {
+    "stress_mpa": 175.60545205104324,
+    "stress_case": "0.4/105LC6RW+1S+0",
+    "lambda_cr": 14.564340951720231,
+    "buckling_case": "-0.4/105LC6RW-1S+0",
+    "engineering_release": false,
+    "live_arm_mm": 18.512175376379446,
+    "live_arm_ratio": 0.6991002785641784,
+    "live_arm_case": "0.4/105LC6RW+1S+0",
+    "live_arm_length_mm": 10592.0,
+    "live_bay_mm": 2.29280365060857,
+    "live_bay_ratio": 0.203804768942984,
+    "live_bay_case": "0.4/105LC6RW+1S+0",
+    "live_bay_length_mm": 9000.0,
+    "total_arm_mm": 40.38830168610958,
+    "total_arm_ratio": 0.9532737369266799,
+    "total_arm_case": "-0.4/105LC6RW+1S+0",
+    "total_arm_length_mm": 10592.0,
+    "total_bay_mm": 7.0628600867612334,
+    "total_bay_ratio": 0.3139048927449437,
+    "total_bay_case": "-0.4/105LC6RW+1S+0",
+    "total_bay_length_mm": 9000.0,
+    "max_abs_uy_mm": 40.38830168610958,
+    "max_abs_uy_mm_case": "-0.4/105LC6RW+1S+0",
+    "live_max_uy_mm": 18.512175376379446,
+    "live_max_uy_mm_case": "0.4/105LC6RW+1S+0"
+  },
+  "peak": {
+    "N_My_Mz": [
+      -69623.9296875,
+      -235595.921875,
+      -4691598.5
+    ],
+    "case": "0.4/105LC6RW+1S+0",
+    "components_mpa": [
+      50.59878611010174,
+      6.7068862127357125,
+      117.61111926300083
+    ],
+    "element": 211,
+    "end": "I",
+    "kind": "mid chord",
+    "member": "P00244",
+    "node": 214,
+    "section": [
+      "HREC",
+      100.0,
+      80.0,
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "smisc_31_40_peak_mpa": 174.91677856445312,
+    "smisc_max_difference_mpa": 1.3021385143474618e-05,
+    "stress_mpa": 174.91679158583827,
+    "xyz_mm": [
+      10970.0,
+      -2880.0,
+      650.0
+    ]
+  },
+  "buckling": {
+    "case": "-0.4/105LC6RW-1S+0",
+    "roots": [
+      13.631764145010008,
+      44.41157614001627
+    ],
+    "buckling_mode_peak_node": 593,
+    "buckling_mode_peak_xyz_mm": [
+      18460.0,
+      5000.0,
+      -590.0
+    ]
+  },
+  "reference_metrics": {
+    "replay": {
+      "stress_mpa": 175.60545205104324,
+      "mass_kg": 12924.754393334524,
+      "f1_walk_hz": 0.3930010888521149,
+      "live_arm_ratio": 0.6991002785641784,
+      "live_bay_ratio": 0.203804768942984,
+      "lambda_cr": 14.564340951720231
+    },
+    "sealed": {
+      "stress_mpa": 175.60545205104324,
+      "mass_kg": 12924.754393334524,
+      "f1_walk_hz": 0.3930010888521149,
+      "live_arm_ratio": 0.6991002785641784,
+      "live_bay_ratio": 0.203804768942984,
+      "lambda_cr": 14.564340951720231
+    },
+    "kg_state": "-0.4/105LC6RW-1S+0",
+    "hotspot": {
+      "element": 211,
+      "end": "I",
+      "part": "P00244",
+      "kind": "mid chord",
+      "zone": "mid_truss",
+      "case": "0.4/105LC6RW+1S+0"
+    },
+    "controlling": {
+      "buckling": "-0.4/105LC6RW+1S+0",
+      "rail": "0.4/105LC6RW+1S+0",
+      "strength": "0.4/105LC6RW+1S+0",
+      "arm": "0.4/105LC6RW+1S+0",
+      "bay": "0.4/105LC6RW+1S+0"
+    },
+    "engineering_release": false
+  },
+  "modes": {
+    "braking": {
+      "above_85pct": true,
+      "count": 120,
+      "engineering_release": false,
+      "f1_hz": 1.249197550305383,
+      "first_order_at_85pct": {
+        "X": 8,
+        "Y": 13,
+        "Z": 4
+      },
+      "last_hz": 55.02651067179981,
+      "mass_fraction": {
+        "X": 0.91587,
+        "Y": 0.998726,
+        "Z": 0.909733
+      },
+      "max_restrained_displacement": 0.0,
+      "original_order": 12,
+      "original_sum_in_expanded_solution": {
+        "X": 0.8874750378065199,
+        "Y": 0.40508071977124,
+        "Z": 0.8813166828310001
+      }
+    },
+    "walking": {
+      "above_85pct": true,
+      "count": 120,
+      "engineering_release": false,
+      "f1_hz": 0.3929164502702969,
+      "first_order_at_85pct": {
+        "X": 10,
+        "Y": 14,
+        "Z": 3
+      },
+      "last_hz": 54.91021615784712,
+      "mass_fraction": {
+        "X": 0.91587,
+        "Y": 0.998716,
+        "Z": 0.969908
+      },
+      "max_restrained_displacement": 0.0,
+      "original_order": 36,
+      "original_sum_in_expanded_solution": {
+        "X": 0.9148186128630172,
+        "Y": 0.9935165036068638,
+        "Z": 0.96533364463832
+      }
+    }
+  },
+  "comparison": {
+    "stress_mpa": {
+      "v5": 175.60545205104324,
+      "native": 174.91679158583827,
+      "signed_error_pct": -0.39216348761472536,
+      "abs_error_pct": 0.39216348761472536
+    },
+    "live_arm_mm": {
+      "v5": 18.512175376379446,
+      "native": 18.53961143228402,
+      "signed_error_pct": 0.14820546665509748,
+      "abs_error_pct": 0.14820546665509748
+    },
+    "live_bay_mm": {
+      "v5": 2.29280365060857,
+      "native": 2.3119490743699345,
+      "signed_error_pct": 0.8350223865128154,
+      "abs_error_pct": 0.8350223865128154
+    },
+    "lambda_cr": {
+      "v5": 14.564340951720231,
+      "native": 13.631764145010008,
+      "signed_error_pct": -6.403151435424712,
+      "abs_error_pct": 6.403151435424712
+    },
+    "live_arm_ratio": {
+      "v5": 0.6991002785641784,
+      "native": 0.7001363833944115,
+      "signed_error_pct": 0.14820546665509168,
+      "abs_error_pct": 0.14820546665509168
+    },
+    "live_bay_ratio": {
+      "v5": 0.203804768942984,
+      "native": 0.2055065843884386,
+      "signed_error_pct": 0.835022386512805,
+      "abs_error_pct": 0.835022386512805
+    },
+    "max_abs_uy_mm": {
+      "v5": 40.38830168610958,
+      "native": 40.4483867440445,
+      "signed_error_pct": 0.14876846865681526,
+      "abs_error_pct": 0.14876846865681526
+    },
+    "live_max_uy_mm": {
+      "v5": 18.512175376379446,
+      "native": 18.53961143228402,
+      "signed_error_pct": 0.14820546665509748,
+      "abs_error_pct": 0.14820546665509748
+    },
+    "total_arm_mm": {
+      "v5": 40.38830168610958,
+      "native": 40.4483867440445,
+      "signed_error_pct": 0.14876846865681526,
+      "abs_error_pct": 0.14876846865681526
+    },
+    "total_bay_mm": {
+      "v5": 7.0628600867612334,
+      "native": 7.117035537059455,
+      "signed_error_pct": 0.7670469134702135,
+      "abs_error_pct": 0.7670469134702135
+    },
+    "mass_kg": {
+      "v5": 12924.754393334524,
+      "native": 12924.75439136009,
+      "signed_error_pct": -1.5276381437645873e-08,
+      "abs_error_pct": 1.5276381437645873e-08
+    },
+    "f1_walk_hz": {
+      "v5": 0.3930010888521149,
+      "native": 0.3929164502702969,
+      "signed_error_pct": -0.021536475144424385,
+      "abs_error_pct": 0.021536475144424385
+    }
+  },
+  "matched_states": 132,
+  "matched_live": 105,
+  "equilibrium": {
+    "max_fsum_relative_force": 2.5050601688059907e-08,
+    "max_fsum_relative_moment": 1.3543885908157369e-05,
+    "max_midpoint_error_mm": 4.440892098500626e-16,
+    "max_rf_residual_n": 4.3429947372609e-05,
+    "max_rf_residual_nmm": 0.2236437952806035,
+    "max_spring_error_n": 1.0913936421275139e-11,
+    "max_stress_readback_difference_mpa": 2.3662950468406052e-05,
+    "min_rail_kn": 15.273224026576383,
+    "min_seat_kn": 7.63060333064895
+  },
+  "conditioning": null,
+  "log": {
+    "command": [
+      "ANSYS180.exe",
+      "-b",
+      "-p",
+      "ansys",
+      "-np",
+      "2",
+      "-smp",
+      "-s",
+      "noread",
+      "-m",
+      "1200",
+      "-db",
+      "256",
+      "-dir",
+      "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\n05",
+      "-j",
+      "frame",
+      "-i",
+      "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\n05\\frame.inp",
+      "-o",
+      "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\n05\\frame.out"
+    ],
+    "engineering_release": false,
+    "err_sha256": "bc80ae608c87c3bda4f733f797aa773ff3a4659223383643c5a7a26061ff55ad",
+    "error_count": 0,
+    "exe_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+    "exit_code": 0,
+    "finished_utc": "2026-12-31T18:55:00.662796+00:00",
+    "input_sha256": "f0e1658df35aaebd48b10224e01f8b9b33be4c0429cd40b68f1761db486f54bc",
+    "min_available_mib": 1901,
+    "output_sha256": "c769781c8e66fbf514ebfe865354c2cf2fbe5ce378e58b9ae211608c55fb04e8",
+    "peak_workers": 1,
+    "pid": 37004,
+    "post_exit": {
+      "available_mib": 3348,
+      "engineering_release": false,
+      "existing_inactive_cad_pid": [
+        20820
+      ],
+      "observed": [],
+      "other_processes": [],
+      "utc": "2026-12-31T18:55:00.745252+00:00",
+      "worker_pids": []
+    },
+    "samples": 57,
+    "scratch": {
+      "ANSYS_SCRATCH": "E:\\ANSYS_APDL_Workspace\\tmp",
+      "ANSYS_TMP": "E:\\ANSYS_APDL_Workspace\\tmp",
+      "TEMP": "E:\\ANSYS_APDL_Workspace\\tmp",
+      "TMP": "E:\\ANSYS_APDL_Workspace\\tmp",
+      "TMPDIR": "E:\\ANSYS_APDL_Workspace\\tmp"
+    },
+    "started_utc": "2026-12-31T18:52:49.523623+00:00",
+    "trace": {
+      "concurrent_solve_peak": 1,
+      "engineering_release": false,
+      "initial_ancestry": null,
+      "launchers": [
+        37004
+      ],
+      "post_exit": {
+        "available_mib": 3348,
+        "engineering_release": false,
+        "existing_inactive_cad_pid": [
+          20820
+        ],
+        "observed": [],
+        "other_processes": [],
+        "utc": "2026-12-31T18:55:00.745252+00:00",
+        "worker_pids": []
+      },
+      "samples": 57,
+      "trace_sha256": "e836a294fc5d900145f691932d8b5c234e16a820ea34ea4a6016ede2dab25b7e",
+      "workers": [
+        35292
+      ]
+    },
+    "wall_time_s": 131.13669559999835,
+    "warning_count": 0,
+    "workdir": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\n05"
+  },
+  "primary_folder": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\n05",
+  "engineering_release": false
+}

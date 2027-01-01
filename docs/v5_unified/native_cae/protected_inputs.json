@@ -1,0 +1,74 @@
+{
+  "baseline_sha256": "a49a27bf5d68dba75ad9708531745aa2fb70d1a0bd28623aa798f08ec24e9792",
+  "check": "relative path, bytes, mtime_ns, SHA-256",
+  "excluded": "docs/v5_unified/native_cae",
+  "files": 5643,
+  "changed": 0,
+  "groups": [
+    {
+      "scope": "IntelligentDesignEngine",
+      "files_before": 995,
+      "files_after": 995,
+      "before_sha256": "4b2958e059347886722917b0a77c11917958f6173cc0e2d37f93d1bc1279b90d",
+      "after_sha256": "4b2958e059347886722917b0a77c11917958f6173cc0e2d37f93d1bc1279b90d",
+      "changed": 0
+    },
+    {
+      "scope": "desktop_docx",
+      "files_before": 24,
+      "files_after": 24,
+      "before_sha256": "a802a5ba8e0326efbdee1646a4bc7cd442923af6c6e6f980eb9032d726fbba7d",
+      "after_sha256": "a802a5ba8e0326efbdee1646a4bc7cd442923af6c6e6f980eb9032d726fbba7d",
+      "changed": 0
+    },
+    {
+      "scope": "docs/l4_wave1",
+      "files_before": 16,
+      "files_after": 16,
+      "before_sha256": "28b9def1db7123af4a676a925edb6ffc9e06d81a2bd1796d918905acc4822fc5",
+      "after_sha256": "28b9def1db7123af4a676a925edb6ffc9e06d81a2bd1796d918905acc4822fc5",
+      "changed": 0
+    },
+    {
+      "scope": "docs/l4_wave2",
+      "files_before": 228,
+      "files_after": 228,
+      "before_sha256": "b29b001347d8e7506068c2e9444cdea2929bc1de66e03948b98db6e04cc4ba47",
+      "after_sha256": "b29b001347d8e7506068c2e9444cdea2929bc1de66e03948b98db6e04cc4ba47",
+      "changed": 0
+    },
+    {
+      "scope": "docs/v4_flagships",
+      "files_before": 63,
+      "files_after": 63,
+      "before_sha256": "25c186a8fd0d8b57f416a14960c2cfa11e43689a44237b30e997d4e09f20327d",
+      "after_sha256": "25c186a8fd0d8b57f416a14960c2cfa11e43689a44237b30e997d4e09f20327d",
+      "changed": 0
+    },
+    {
+      "scope": "docs/v4_wave2_llm",
+      "files_before": 102,
+      "files_after": 102,
+      "before_sha256": "a059eb178a4ba14b828f2521b4e1847b980a6862756ef298ded3f18c041b2a5a",
+      "after_sha256": "a059eb178a4ba14b828f2521b4e1847b980a6862756ef298ded3f18c041b2a5a",
+      "changed": 0
+    },
+    {
+      "scope": "docs/v5_unified",
+      "files_before": 38,
+      "files_after": 38,
+      "before_sha256": "a41e886af115a601f1d8521c7fb9ec16e743ba5fe76d50303aa4c67e7b7799d8",
+      "after_sha256": "a41e886af115a601f1d8521c7fb9ec16e743ba5fe76d50303aa4c67e7b7799d8",
+      "changed": 0
+    },
+    {
+      "scope": "original_models",
+      "files_before": 4177,
+      "files_after": 4177,
+      "before_sha256": "e21b70b34edaeda0accccf1d2e20c397d939e03814ed467c156c8616670cd5b9",
+      "after_sha256": "e21b70b34edaeda0accccf1d2e20c397d939e03814ed467c156c8616670cd5b9",
+      "changed": 0
+    }
+  ],
+  "engineering_release": false
+}

@@ -1,0 +1,41 @@
+{
+  "engineering_release": false,
+  "scope": [
+    "docs/v4_norms",
+    "docs/v4_wave2_llm",
+    "docs/v5_unified (excluding origin_figures)",
+    "ThesisExperiments/Ch6_Associative2DDrawing",
+    "ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results",
+    "ThesisExperiments/Ch3_ExtendedVV/build_ch3_origin_opju.py",
+    "ThesisExperiments/Ch0_CalibAndRefs/plot_ch2_figs_minimal.py"
+  ],
+  "comparison_fields": [
+    "relative_path",
+    "size",
+    "mtime_ns",
+    "sha256"
+  ],
+  "ledger_suffixes": [
+    ".lock",
+    ".head",
+    ".jsonl",
+    "/SHA256SUMS"
+  ],
+  "before": {
+    "file_count": 337,
+    "bytes": 85494031,
+    "sealed_files_sha256": "6f0d7946cb4b012357bc8741f41e0dcd0c5d2395eb9ed6ea5fb90c2f13dcd1ae",
+    "ledger_count": 30,
+    "ledgers_sha256": "4834d5378ff7d2a702e8828b12a3bdb0676bf64106a8d755d55a110d3d507599",
+    "lock_count": 6
+  },
+  "after": {
+    "file_count": 337,
+    "bytes": 85494031,
+    "sealed_files_sha256": "6f0d7946cb4b012357bc8741f41e0dcd0c5d2395eb9ed6ea5fb90c2f13dcd1ae",
+    "ledger_count": 30,
+    "ledgers_sha256": "4834d5378ff7d2a702e8828b12a3bdb0676bf64106a8d755d55a110d3d507599",
+    "lock_count": 6
+  },
+  "unchanged": true
+}

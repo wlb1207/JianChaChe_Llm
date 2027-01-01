@@ -1,0 +1,19 @@
+ *** LOAD STEP     1   SUBSTEP     1  COMPLETED.    CUM ITER =      3
+ *** LOAD STEP     1   SUBSTEP     2  COMPLETED.    CUM ITER =      4
+ *** LOAD STEP     1   SUBSTEP     3  COMPLETED.    CUM ITER =      5
+ *** LOAD STEP     1   SUBSTEP     4  COMPLETED.    CUM ITER =      7
+ *** LOAD STEP     2   SUBSTEP     1  COMPLETED.    CUM ITER =     15
+ *** LOAD STEP     2   SUBSTEP     2  COMPLETED.    CUM ITER =     19
+ *** LOAD STEP     2   SUBSTEP     3  COMPLETED.    CUM ITER =     25
+ *** LOAD STEP     2   SUBSTEP     4  COMPLETED.    CUM ITER =     32
+ *** LOAD STEP     3   SUBSTEP     1  COMPLETED.    CUM ITER =     35
+ *** LOAD STEP     3   SUBSTEP     2  COMPLETED.    CUM ITER =     36
+ *** LOAD STEP     3   SUBSTEP     3  COMPLETED.    CUM ITER =     38
+ *** LOAD STEP     3   SUBSTEP     4  COMPLETED.    CUM ITER =     41
+ NUMBER OF WARNING MESSAGES ENCOUNTERED=          1
+ NUMBER OF ERROR   MESSAGES ENCOUNTERED=          0
+Release: Release 18.0       Build: 18.0       Update: UP20161219   Platform: WINDOWS x64 
+Number of processes requested           :    1
+Number of threads per process requested :    2
+ |                            ANSYS RUN COMPLETED                            |
+ |        Elapsed Time (sec) =       1014.000       Date  =  01/01/2027      |

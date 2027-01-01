@@ -1,0 +1,100 @@
+{
+  "archive": [
+    {
+      "file": "v5_p00777_working.rst",
+      "ticket": "4720aef93a4c42ff85df3a255d698a2fa772ae05800d97c249c45b318cf7e975.json",
+      "sha256": "8739c84f10e15c65ed26e1b1f449e60ca6afb26e7b4f7eae3b5a80ec8336b9aa",
+      "bytes": 151781376,
+      "slot": "42084b53436b4ea28b7a8e1b26f7c238",
+      "readback": true,
+      "original_path": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\v5_p00777_working\\v5_p00777_working.rst",
+      "archive_path": "\\\\?\\Volume{8742a642-0000-0000-0000-100000000000}\\ANSYS_Archive\\Auto\\42\\42084b53436b4ea28b7a8e1b26f7c238.rst"
+    },
+    {
+      "file": "v5_p00777_working.full",
+      "ticket": "56e2dda8bc3b860e95dd6a2c4dbbd47e8727319c1a65333cdaaa463bb9f9b5df.json",
+      "sha256": "2b3dd2b2d17005c2e6d6c29cb1229cddc49351662a93bec050a24b1ed1fdf704",
+      "bytes": 121110528,
+      "slot": "0f82bbf2f5194ca5a8551e25b17901cf",
+      "readback": true,
+      "original_path": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\v5_p00777_working\\v5_p00777_working.full",
+      "archive_path": "\\\\?\\Volume{8742a642-0000-0000-0000-100000000000}\\ANSYS_Archive\\Auto\\0f\\0f82bbf2f5194ca5a8551e25b17901cf.full"
+    },
+    {
+      "file": "v5_p00777_working.esav",
+      "ticket": "649597f7e7b4b7b2678e017666a850b32f0e110223ae4e41b631f5f829bbde0f.json",
+      "sha256": "c1e5393cdfd0bb3d04b93b7ddbdbda9d9282a9471ccd5aa0e03c570c02f47042",
+      "bytes": 446431232,
+      "slot": "54f19bd5752c4113ac5e2f7db255566a",
+      "readback": true,
+      "original_path": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\v5_p00777_working\\v5_p00777_working.esav",
+      "archive_path": "\\\\?\\Volume{8742a642-0000-0000-0000-100000000000}\\ANSYS_Archive\\Auto\\54\\54f19bd5752c4113ac5e2f7db255566a.esav"
+    },
+    {
+      "file": "v5_p00777_working.r001",
+      "ticket": "c27ea85b649ad20a5d8329e131a0ec42e09bd793c6844322c85867b3edbc9c1e.json",
+      "sha256": "7dad5194a593ca9bdb00a5f0c1f99519edd68a3c3337cd3a773a6d1e514cef67",
+      "bytes": 447610880,
+      "slot": "1de50e070d464f8bb4474e7dd8ba60c5",
+      "readback": true,
+      "original_path": "E:\\ANSYS_APDL_Workspace\\runs\\v5_native_cae\\v5_p00777_working\\v5_p00777_working.r001",
+      "archive_path": "\\\\?\\Volume{8742a642-0000-0000-0000-100000000000}\\ANSYS_Archive\\Auto\\1d\\1de50e070d464f8bb4474e7dd8ba60c5.r001"
+    }
+  ],
+  "receipt": {
+    "station_id": "P00777",
+    "prying_factor": 1.0,
+    "submodel_id": "v5_p00777_working/P00777",
+    "result_sha256": "5623ade81e3cac5da95f799c33697cc9186a4789887222b182a8fb58971aa6ca",
+    "max_bolt_tension_kn": 162.217125,
+    "ansys_zero_error": true,
+    "shell181_contact_verified": true,
+    "engineering_release": false,
+    "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+  },
+  "postflight": {
+    "guard": {
+      "utc": "2026-12-31T20:27:45.786089+00:00",
+      "available_mib": 4501,
+      "observed": [],
+      "existing_inactive_cad_pid": [
+        20820
+      ],
+      "worker_pids": [],
+      "other_processes": [],
+      "engineering_release": false
+    },
+    "storage": {
+      "wlb": true,
+      "runs": "E:\\ANSYS_APDL_Workspace\\runs",
+      "archive": "F:\\ANSYS_Archive\\Auto",
+      "minimum_mib": 16,
+      "formats": [
+        ".rst",
+        ".mode",
+        ".full",
+        ".esav",
+        ".emat",
+        ".r001"
+      ],
+      "pending": 0,
+      "completed": 1037,
+      "reserve": {
+        ".rst": 1890,
+        ".mode": 1233,
+        ".full": 1196,
+        ".esav": 74,
+        ".emat": 123,
+        ".r001": 147
+      }
+    },
+    "engineering_release": false
+  },
+  "archive_sha256": "66122d14846295de4676d8fc6da78238fc657699e0f6d05bbbc5debfe56e0835",
+  "verified_sha256": "5623ade81e3cac5da95f799c33697cc9186a4789887222b182a8fb58971aa6ca",
+  "status": "VERIFIED",
+  "job": "v5_p00777_working",
+  "error_count": 0,
+  "exit_code": 0,
+  "engineering_release": false
+}

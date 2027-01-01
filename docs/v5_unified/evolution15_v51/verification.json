@@ -1,0 +1,2096 @@
+{
+  "schema": "V5.1-EVOLUTION-AUDIT-1",
+  "original_status": "budget_exhausted",
+  "pending": {
+    "case_id": "V5-B15",
+    "charged_calls": 210,
+    "completed_bridges": 14,
+    "engineering_release": false
+  },
+  "complete_bridges": [
+    "V5-B01",
+    "V5-B02",
+    "V5-B03",
+    "V5-B04",
+    "V5-B05",
+    "V5-B06",
+    "V5-B07",
+    "V5-B08",
+    "V5-B09",
+    "V5-B10",
+    "V5-B11",
+    "V5-B12",
+    "V5-B13",
+    "V5-B14"
+  ],
+  "preregistered_n": 15,
+  "completed_cells": 84,
+  "completed_slots": 504,
+  "completed_bridge_requests": 196,
+  "incomplete_bridge_requests": 14,
+  "registry": {
+    "schema": "V5-UNIFIED-CONTRACT-1",
+    "bridge_ids": [
+      "V5-B01",
+      "V5-B02",
+      "V5-B03",
+      "V5-B04",
+      "V5-B05",
+      "V5-B06",
+      "V5-B07",
+      "V5-B08",
+      "V5-B09",
+      "V5-B10",
+      "V5-B11",
+      "V5-B12",
+      "V5-B13",
+      "V5-B14",
+      "V5-B15"
+    ],
+    "development_ids": [
+      "V5-DEV01",
+      "V5-DEV02",
+      "V5-DEV03",
+      "V5-DEV04"
+    ],
+    "arms": [
+      "Strong_Rule",
+      "Hybrid_NSGA_II",
+      "FreeForm_NoGrammar_LLM",
+      "V5_NoMemory_DualLoop",
+      "V5_ShuffledMemory_DualLoop",
+      "V5_OnlineCausal_DualLoop"
+    ],
+    "eval_budget": 6,
+    "failed_score": 7,
+    "call_caps": {
+      "Strong_Rule": 0,
+      "Hybrid_NSGA_II": 0,
+      "FreeForm_NoGrammar_LLM": 5,
+      "V5_NoMemory_DualLoop": 4,
+      "V5_ShuffledMemory_DualLoop": 4,
+      "V5_OnlineCausal_DualLoop": 4
+    },
+    "hard_cap": 480,
+    "max_calls": 255,
+    "seed": 20261231,
+    "local_screen": "fixed-force axial area and two-axis Euler inertia loss, utilization <= 1",
+    "switching": {
+      "tau_ood": 3.0,
+      "tau_sigma": 0.12,
+      "alpha": 0.05,
+      "transfer_sigma": 0.01,
+      "safety_limit": 1.0,
+      "neighbor_count": 48,
+      "exclude_own_point_from_ood": true
+    },
+    "primary": [
+      {
+        "id": "H1",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "FreeForm_NoGrammar_LLM",
+        "endpoint": "feasible",
+        "test": "mcnemar_exact"
+      },
+      {
+        "id": "H2",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "V5_NoMemory_DualLoop",
+        "endpoint": "first_feasible_score",
+        "test": "wilcoxon_exact"
+      },
+      {
+        "id": "H3",
+        "arm_a": "V5_OnlineCausal_DualLoop",
+        "arm_b": "V5_ShuffledMemory_DualLoop",
+        "endpoint": "first_feasible_score",
+        "test": "wilcoxon_exact"
+      }
+    ],
+    "secondary": {
+      "H1": "first_feasible_score",
+      "H2": "best_feasible_mass_kg_both_pass"
+    },
+    "exploratory": [
+      "Strong_Rule",
+      "Hybrid_NSGA_II",
+      "first_five_vs_last_five"
+    ],
+    "family": "Holm-Bonferroni",
+    "family_alpha": 0.05,
+    "holm_first_threshold": 0.016666666666666666,
+    "min_exact_two_sided_p": 6.103515625e-05,
+    "two_sided": true,
+    "bootstrap_samples": 20000,
+    "inferential_unit": "bridge",
+    "n": 15,
+    "first_score": "first feasible slot including shared baseline",
+    "memory": "paired decks frozen at bridge arrival, updates available to the next bridge",
+    "placebo": "same-use derangement, half-deck condition cap where supported by the prefix",
+    "attribution": "measured single or within-trial leave-one-out else conditional additive estimate",
+    "invalid_actions": "consume one slot and receive zero evaluation credit",
+    "hardest": "most failed baseline gates, then violation, then ascending bridge ID",
+    "engineering_release": false
+  },
+  "budget": {
+    "max_api_calls": 210,
+    "calls_used": 210,
+    "http_attempts": 210,
+    "mock_llm": false,
+    "model": "gpt-6-astra",
+    "usage": {
+      "prompt_tokens": 843131,
+      "completion_tokens": 106823,
+      "total_tokens": 949954
+    },
+    "token_source": "reported_only",
+    "missing_usage": 2,
+    "statuses": {
+      "invalid_action": 63,
+      "ok": 145,
+      "transport_error": 2
+    },
+    "completed_trials": 84,
+    "protocol_sha256": "868e22ec728c2d493799d5a3f1ac73487ce087486a4cd621e734577fcd7a314f",
+    "ledger_sha256": "d38e1aed074ed6dbf92829bef41be8f8b066f2c5bf92a80465e5a8e743379bcd",
+    "engineering_release": false,
+    "calls_this_run": 210,
+    "decision_ledger_measurements": 0,
+    "physical_measurements": 387
+  },
+  "journal": {
+    "engineering_release": false,
+    "lines": 505,
+    "sha256": "d38e1aed074ed6dbf92829bef41be8f8b066f2c5bf92a80465e5a8e743379bcd"
+  },
+  "physics": {
+    "charged_designs": 387,
+    "unique_trial_designs": 309,
+    "computed_this_run": 177,
+    "cache_hits_this_run": 194,
+    "accessed_rows": 341,
+    "numerical_sha256": "6631b88c011da5c6b05c8d4a28122f6cb8886f40ef0a3a68d7e048e92794a2a8",
+    "cache_rows": 593,
+    "cache_sha256": "92cfc83c2ba4c5b5f36f9a4ba855eebb65769724b81708e09fe7024ae8f057a5",
+    "cache_file": "v5_physics_cache.jsonl",
+    "engineering_release": false
+  },
+  "registered_tests_available": false,
+  "interpretation": "Supplementary paired analyses on completed bridges only. No missing trial has been imputed. Within-version deltas are OnlineCausal minus the comparator. Cross-version deltas are V5.1 minus V5.0.",
+  "correction": "Separate Holm families for three primary definitions, two secondary definitions, and remaining estimable exploratory contrasts. Intervals are unadjusted paired percentile intervals.",
+  "validation": {
+    "inputs_bound": 341,
+    "evaluated_slots_bound": 387,
+    "prompt_signatures_verified": 210,
+    "declared_physics_prefix_bytes": 7849896,
+    "protocol_header_rows": 1,
+    "original_measurement_rows": 416,
+    "original_prefix_sha256": "cbfc4d1fc089aeb5f9a215a1d80bc816c151984d1fe256d0c5c1b282946f8294",
+    "original_cache_ledger_head": "b2a4e31681d0003ef598b10f862436b92ec77add61518fdb74810c5410e979c2",
+    "new_rows": 177,
+    "original_measurement_keys_recomputed": 0,
+    "identical_deterministic_baseline_trials": 28,
+    "matched_prompt_pairs": 34,
+    "last_complete_memory_sha256": "caf670b4e79da3099d1b9a8681934291e993b95add2ab2f9d96eda4177985bd5",
+    "terminal_memory_sha256": "5947d45eee57d6494159c9096c23bec08254b7bd919c72d0c2d62e16c77cf104",
+    "offline_only_replay": true,
+    "unscored_case": "V5-B15",
+    "terminal_memory_includes_three_B15_transitions": true,
+    "complete_bridge_test_attributions": {
+      "measured_single": 34,
+      "measured_leave_one_out": 1,
+      "conditional_additive_estimate": 91
+    },
+    "engineering_release": false
+  },
+  "by_request": {
+    "all": {
+      "all_v50": {
+        "reservations": 235,
+        "status_counts": {
+          "invalid_action": 147,
+          "ok": 88
+        },
+        "invalid_fraction": 0.625531914893617,
+        "engineering_release": false
+      },
+      "all_v51": {
+        "reservations": 210,
+        "status_counts": {
+          "invalid_action": 63,
+          "ok": 145,
+          "transport_error": 2
+        },
+        "invalid_fraction": 0.3,
+        "engineering_release": false
+      },
+      "matched_v50": {
+        "reservations": 218,
+        "status_counts": {
+          "invalid_action": 136,
+          "ok": 82
+        },
+        "invalid_fraction": 0.6238532110091743,
+        "engineering_release": false
+      },
+      "matched_v51": {
+        "reservations": 196,
+        "status_counts": {
+          "invalid_action": 62,
+          "ok": 132,
+          "transport_error": 2
+        },
+        "invalid_fraction": 0.3163265306122449,
+        "engineering_release": false
+      },
+      "matched_delta_pp": -30.752668039692942,
+      "matched_delta_pp_bootstrap95": [
+        -38.04496496628549,
+        -24.272012651411035
+      ],
+      "v51_accepted_actions_against_legacy_checks": {
+        "ok": 145,
+        "old_blocks": 54,
+        "punctuation": 29,
+        "keys": 15,
+        "length": 32
+      },
+      "engineering_release": false
+    },
+    "FreeForm_NoGrammar_LLM": {
+      "all_v50": {
+        "reservations": 75,
+        "status_counts": {
+          "invalid_action": 75
+        },
+        "invalid_fraction": 1.0,
+        "engineering_release": false
+      },
+      "all_v51": {
+        "reservations": 74,
+        "status_counts": {
+          "invalid_action": 58,
+          "ok": 15,
+          "transport_error": 1
+        },
+        "invalid_fraction": 0.7837837837837838,
+        "engineering_release": false
+      },
+      "matched_v50": {
+        "reservations": 70,
+        "status_counts": {
+          "invalid_action": 70
+        },
+        "invalid_fraction": 1.0,
+        "engineering_release": false
+      },
+      "matched_v51": {
+        "reservations": 70,
+        "status_counts": {
+          "invalid_action": 57,
+          "ok": 12,
+          "transport_error": 1
+        },
+        "invalid_fraction": 0.8142857142857143,
+        "engineering_release": false
+      },
+      "matched_delta_pp": -18.571428571428573,
+      "matched_delta_pp_bootstrap95": [
+        -34.285714285714285,
+        -5.714285714285716
+      ],
+      "v51_accepted_actions_against_legacy_checks": {
+        "ok": 15,
+        "punctuation": 11,
+        "keys": 15,
+        "old_blocks": 15,
+        "length": 4
+      },
+      "engineering_release": false
+    },
+    "V5_NoMemory_DualLoop": {
+      "all_v50": {
+        "reservations": 58,
+        "status_counts": {
+          "ok": 22,
+          "invalid_action": 36
+        },
+        "invalid_fraction": 0.6206896551724138,
+        "engineering_release": false
+      },
+      "all_v51": {
+        "reservations": 50,
+        "status_counts": {
+          "ok": 47,
+          "invalid_action": 2,
+          "transport_error": 1
+        },
+        "invalid_fraction": 0.04,
+        "engineering_release": false
+      },
+      "matched_v50": {
+        "reservations": 54,
+        "status_counts": {
+          "ok": 21,
+          "invalid_action": 33
+        },
+        "invalid_fraction": 0.6111111111111112,
+        "engineering_release": false
+      },
+      "matched_v51": {
+        "reservations": 46,
+        "status_counts": {
+          "ok": 43,
+          "invalid_action": 2,
+          "transport_error": 1
+        },
+        "invalid_fraction": 0.043478260869565216,
+        "engineering_release": false
+      },
+      "matched_delta_pp": -56.7632850241546,
+      "matched_delta_pp_bootstrap95": [
+        -71.63504968383016,
+        -41.83673469387755
+      ],
+      "v51_accepted_actions_against_legacy_checks": {
+        "ok": 47,
+        "old_blocks": 19,
+        "length": 12,
+        "punctuation": 11
+      },
+      "engineering_release": false
+    },
+    "V5_ShuffledMemory_DualLoop": {
+      "all_v50": {
+        "reservations": 51,
+        "status_counts": {
+          "ok": 32,
+          "invalid_action": 19
+        },
+        "invalid_fraction": 0.37254901960784315,
+        "engineering_release": false
+      },
+      "all_v51": {
+        "reservations": 44,
+        "status_counts": {
+          "ok": 42,
+          "invalid_action": 2
+        },
+        "invalid_fraction": 0.045454545454545456,
+        "engineering_release": false
+      },
+      "matched_v50": {
+        "reservations": 47,
+        "status_counts": {
+          "ok": 30,
+          "invalid_action": 17
+        },
+        "invalid_fraction": 0.3617021276595745,
+        "engineering_release": false
+      },
+      "matched_v51": {
+        "reservations": 41,
+        "status_counts": {
+          "ok": 39,
+          "invalid_action": 2
+        },
+        "invalid_fraction": 0.04878048780487805,
+        "engineering_release": false
+      },
+      "matched_delta_pp": -31.292163985469646,
+      "matched_delta_pp_bootstrap95": [
+        -46.07916367932626,
+        -17.179318068690904
+      ],
+      "v51_accepted_actions_against_legacy_checks": {
+        "ok": 42,
+        "old_blocks": 9,
+        "punctuation": 2,
+        "length": 8
+      },
+      "engineering_release": false
+    },
+    "V5_OnlineCausal_DualLoop": {
+      "all_v50": {
+        "reservations": 51,
+        "status_counts": {
+          "ok": 34,
+          "invalid_action": 17
+        },
+        "invalid_fraction": 0.3333333333333333,
+        "engineering_release": false
+      },
+      "all_v51": {
+        "reservations": 42,
+        "status_counts": {
+          "ok": 41,
+          "invalid_action": 1
+        },
+        "invalid_fraction": 0.023809523809523808,
+        "engineering_release": false
+      },
+      "matched_v50": {
+        "reservations": 47,
+        "status_counts": {
+          "ok": 31,
+          "invalid_action": 16
+        },
+        "invalid_fraction": 0.3404255319148936,
+        "engineering_release": false
+      },
+      "matched_v51": {
+        "reservations": 39,
+        "status_counts": {
+          "ok": 38,
+          "invalid_action": 1
+        },
+        "invalid_fraction": 0.02564102564102564,
+        "engineering_release": false
+      },
+      "matched_delta_pp": -31.478450627386795,
+      "matched_delta_pp_bootstrap95": [
+        -52.63157894736842,
+        -11.943032296650742
+      ],
+      "v51_accepted_actions_against_legacy_checks": {
+        "ok": 41,
+        "old_blocks": 11,
+        "punctuation": 5,
+        "length": 8
+      },
+      "engineering_release": false
+    }
+  },
+  "matched_across_versions": [
+    {
+      "arm": "Strong_Rule",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 14,
+      "new_successes": 14,
+      "gained": [],
+      "lost": [],
+      "feasible_delta": 0,
+      "feasible_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "first_score_delta": 0,
+      "first_score_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "paired_mass_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "mass_delta_kg": 0.0,
+      "mass_delta_bootstrap95_kg": [
+        0.0,
+        0.0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 6,
+      "new_successes": 6,
+      "gained": [],
+      "lost": [],
+      "feasible_delta": 0,
+      "feasible_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "first_score_delta": 0,
+      "first_score_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "paired_mass_ids": [
+        "V5-B01",
+        "V5-B05",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "mass_delta_kg": 0.0,
+      "mass_delta_bootstrap95_kg": [
+        0.0,
+        0.0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 0,
+      "new_successes": 0,
+      "gained": [],
+      "lost": [],
+      "feasible_delta": 0,
+      "feasible_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "first_score_delta": 0,
+      "first_score_delta_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "paired_mass_ids": [],
+      "mass_delta_kg": null,
+      "mass_delta_bootstrap95_kg": null,
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 2,
+      "new_successes": 7,
+      "gained": [
+        "V5-B03",
+        "V5-B06",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11"
+      ],
+      "lost": [],
+      "feasible_delta": 0.35714285714285715,
+      "feasible_delta_bootstrap95": [
+        0.14285714285714285,
+        0.6428571428571429
+      ],
+      "first_score_delta": -1.2142857142857142,
+      "first_score_delta_bootstrap95": [
+        -2.2142857142857144,
+        -0.35714285714285715
+      ],
+      "paired_mass_ids": [
+        "V5-B08",
+        "V5-B12"
+      ],
+      "mass_delta_kg": -95.55486777282204,
+      "mass_delta_bootstrap95_kg": [
+        -1930.310520512572,
+        1739.200784966928
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 6,
+      "new_successes": 9,
+      "gained": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B07",
+        "V5-B11"
+      ],
+      "lost": [
+        "V5-B10"
+      ],
+      "feasible_delta": 0.21428571428571427,
+      "feasible_delta_bootstrap95": [
+        -0.07142857142857142,
+        0.5
+      ],
+      "first_score_delta": -0.8571428571428571,
+      "first_score_delta_bootstrap95": [
+        -2.142857142857143,
+        0.5
+      ],
+      "paired_mass_ids": [
+        "V5-B04",
+        "V5-B05",
+        "V5-B08",
+        "V5-B12",
+        "V5-B13"
+      ],
+      "mass_delta_kg": 254.70874067170917,
+      "mass_delta_bootstrap95_kg": [
+        -365.27527164962555,
+        1097.5353841871906
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_OnlineCausal_DualLoop",
+      "matched_ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "old_successes": 6,
+      "new_successes": 11,
+      "gained": [
+        "V5-B02",
+        "V5-B09",
+        "V5-B10",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "lost": [],
+      "feasible_delta": 0.35714285714285715,
+      "feasible_delta_bootstrap95": [
+        0.14285714285714285,
+        0.6428571428571429
+      ],
+      "first_score_delta": -1.6428571428571428,
+      "first_score_delta_bootstrap95": [
+        -2.7142857142857144,
+        -0.6428571428571429
+      ],
+      "paired_mass_ids": [
+        "V5-B01",
+        "V5-B03",
+        "V5-B04",
+        "V5-B07",
+        "V5-B08",
+        "V5-B12"
+      ],
+      "mass_delta_kg": -338.83773113319666,
+      "mass_delta_bootstrap95_kg": [
+        -820.901674775092,
+        35.96219629410704
+      ],
+      "engineering_release": false
+    }
+  ],
+  "learning_blocks": [
+    {
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05"
+      ],
+      "feasible": 4,
+      "score": 3.2,
+      "gap": -3.2,
+      "mass": 11664.594402482524,
+      "calls": 11,
+      "inner": 13,
+      "edge_start": 10,
+      "edge_end": 71,
+      "negatives": 17,
+      "engineering_release": false
+    },
+    {
+      "ids": [
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10"
+      ],
+      "feasible": 4,
+      "score": 4,
+      "gap": -0.8,
+      "mass": 14226.164738953967,
+      "calls": 16,
+      "inner": 7,
+      "edge_start": 71,
+      "edge_end": 128,
+      "negatives": 34,
+      "engineering_release": false
+    },
+    {
+      "ids": [
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "feasible": 3,
+      "score": 4,
+      "gap": -0.5,
+      "mass": 13325.427908616155,
+      "calls": 12,
+      "inner": 7,
+      "edge_start": 128,
+      "edge_end": 141,
+      "negatives": 45,
+      "engineering_release": false
+    }
+  ],
+  "supplementary_contrasts_v51": [
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "feasible",
+      "family": "primary",
+      "hypothesis": "H1",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 11,
+      "delta": 0.7857142857142857,
+      "ci": [
+        0.5714285714285714,
+        1.0
+      ],
+      "p": 0.0009765625,
+      "adjusted": 0.0029296875,
+      "deltas": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "first_feasible_score",
+      "family": "primary",
+      "hypothesis": "H2",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 11,
+      "delta": -1.5714285714285714,
+      "ci": [
+        -3.0,
+        0.0
+      ],
+      "p": 0.107421875,
+      "adjusted": 0.21484375,
+      "deltas": [
+        -5,
+        -5,
+        -1,
+        -5,
+        0,
+        3,
+        -3,
+        -2,
+        0,
+        -2,
+        5,
+        0,
+        -4,
+        -3
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "first_feasible_score",
+      "family": "primary",
+      "hypothesis": "H3",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 8,
+      "delta": -0.6428571428571429,
+      "ci": [
+        -2.0,
+        0.7857142857142857
+      ],
+      "p": 0.5390625,
+      "adjusted": 0.5390625,
+      "deltas": [
+        0,
+        -2,
+        -4,
+        0,
+        4,
+        0,
+        0,
+        0,
+        -4,
+        -4,
+        5,
+        -1,
+        0,
+        -3
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "first_feasible_score",
+      "family": "secondary",
+      "hypothesis": "H1",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 11,
+      "delta": -3.2857142857142856,
+      "ci": [
+        -4.214285714285714,
+        -2.2857142857142856
+      ],
+      "p": 0.0009765625,
+      "adjusted": 0.001953125,
+      "deltas": [
+        -5,
+        -5,
+        -4,
+        -5,
+        0,
+        0,
+        -3,
+        -4,
+        -4,
+        -4,
+        0,
+        -5,
+        -4,
+        -3
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "secondary",
+      "hypothesis": "H2",
+      "ids": [
+        "V5-B03",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B12"
+      ],
+      "n": 5,
+      "nonzero": 5,
+      "delta": -2521.058596741398,
+      "ci": [
+        -3467.667184193294,
+        -1427.4047541737473
+      ],
+      "p": 0.0625,
+      "adjusted": 0.0625,
+      "deltas": [
+        -2672.894526593165,
+        -4001.5078515400564,
+        -597.0782392274687,
+        -2447.1928658173747,
+        -2886.6195005289264
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [],
+      "n": 0,
+      "nonzero": 0,
+      "delta": null,
+      "ci": null,
+      "p": null,
+      "adjusted": null,
+      "deltas": [],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 8,
+      "delta": 0.2857142857142857,
+      "ci": [
+        -0.07142857142857142,
+        0.6428571428571429
+      ],
+      "p": 0.2890625,
+      "adjusted": 1,
+      "deltas": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 6,
+      "delta": 0.14285714285714285,
+      "ci": [
+        -0.21428571428571427,
+        0.5
+      ],
+      "p": 0.6875,
+      "adjusted": 1,
+      "deltas": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B04",
+        "V5-B07",
+        "V5-B08",
+        "V5-B12",
+        "V5-B13"
+      ],
+      "n": 7,
+      "nonzero": 5,
+      "delta": -190.14546441128627,
+      "ci": [
+        -1030.0392025009212,
+        834.5444788585462
+      ],
+      "p": 0.8125,
+      "adjusted": 1,
+      "deltas": [
+        0.0,
+        2434.99178304815,
+        0.0,
+        -1722.1321917896475,
+        -1425.4014563594137,
+        -731.5819985673133,
+        113.10561278922069
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 3,
+      "delta": -0.21428571428571427,
+      "ci": [
+        -0.42857142857142855,
+        0.0
+      ],
+      "p": 0.25,
+      "adjusted": 1,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "first_feasible_score",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 10,
+      "delta": 1.5714285714285714,
+      "ci": [
+        0.5714285714285714,
+        2.642857142857143
+      ],
+      "p": 0.01171875,
+      "adjusted": 0.10546875,
+      "deltas": [
+        0,
+        0,
+        1,
+        0,
+        5,
+        5,
+        2,
+        1,
+        -1,
+        1,
+        5,
+        0,
+        1,
+        2
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 11,
+      "nonzero": 11,
+      "delta": 327.2950382943063,
+      "ci": [
+        -212.8966573691591,
+        953.3615171600253
+      ],
+      "p": 0.8310546875,
+      "adjusted": 1,
+      "deltas": [
+        -159.59026169302797,
+        2339.516995151944,
+        -46.042976101460226,
+        -231.76335034063595,
+        -715.4823091846338,
+        -63.252834159773556,
+        -392.2425405652775,
+        1525.637636503663,
+        -243.77412404861934,
+        -227.7443365833151,
+        1814.9835222585061
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 9,
+      "delta": 0.35714285714285715,
+      "ci": [
+        0.0,
+        0.7142857142857143
+      ],
+      "p": 0.1796875,
+      "adjusted": 1,
+      "deltas": [
+        0,
+        1,
+        1,
+        1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "first_feasible_score",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 11,
+      "delta": -1.6428571428571428,
+      "ci": [
+        -3.2142857142857144,
+        0.14285714285714285
+      ],
+      "p": 0.232421875,
+      "adjusted": 1,
+      "deltas": [
+        0,
+        -5,
+        -4,
+        -5,
+        5,
+        0,
+        -3,
+        -4,
+        -4,
+        -4,
+        5,
+        0,
+        -3,
+        -1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 4,
+      "nonzero": 4,
+      "delta": -1123.8888155566724,
+      "ci": [
+        -1617.1813266533309,
+        -630.5963044600139
+      ],
+      "p": 0.125,
+      "adjusted": 1,
+      "deltas": [
+        -461.7219731997375,
+        -799.4706357202904,
+        -1809.267258351927,
+        -1425.0953949547347
+      ],
+      "engineering_release": false
+    }
+  ],
+  "supplementary_contrasts_v50_same_bridges": [
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "feasible",
+      "family": "primary",
+      "hypothesis": "H1",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 6,
+      "delta": 0.42857142857142855,
+      "ci": [
+        0.14285714285714285,
+        0.7142857142857143
+      ],
+      "p": 0.03125,
+      "adjusted": 0.09375,
+      "deltas": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "first_feasible_score",
+      "family": "primary",
+      "hypothesis": "H2",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 6,
+      "delta": -1.1428571428571428,
+      "ci": [
+        -2.0,
+        -0.42857142857142855
+      ],
+      "p": 0.03125,
+      "adjusted": 0.09375,
+      "deltas": [
+        -2,
+        0,
+        -3,
+        -5,
+        0,
+        0,
+        -3,
+        -2,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "first_feasible_score",
+      "family": "primary",
+      "hypothesis": "H3",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 7,
+      "delta": 0.14285714285714285,
+      "ci": [
+        -0.9285714285714286,
+        1.3571428571428572
+      ],
+      "p": 0.8125,
+      "adjusted": 0.8125,
+      "deltas": [
+        -2,
+        0,
+        -3,
+        -1,
+        3,
+        0,
+        -3,
+        0,
+        0,
+        5,
+        0,
+        0,
+        3,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "first_feasible_score",
+      "family": "secondary",
+      "hypothesis": "H1",
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 6,
+      "delta": -1.6428571428571428,
+      "ci": [
+        -2.7142857142857144,
+        -0.5714285714285714
+      ],
+      "p": 0.03125,
+      "adjusted": 0.0625,
+      "deltas": [
+        -2,
+        0,
+        -3,
+        -5,
+        0,
+        0,
+        -3,
+        -5,
+        0,
+        0,
+        0,
+        -5,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "secondary",
+      "hypothesis": "H2",
+      "ids": [
+        "V5-B08",
+        "V5-B12"
+      ],
+      "n": 2,
+      "nonzero": 2,
+      "delta": -3624.185991474099,
+      "ci": [
+        -4770.141543830516,
+        -2478.230439117682
+      ],
+      "p": 0.5,
+      "adjusted": 0.5,
+      "deltas": [
+        -2478.230439117682,
+        -4770.141543830516
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "FreeForm_NoGrammar_LLM",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [],
+      "n": 0,
+      "nonzero": 0,
+      "delta": null,
+      "ci": null,
+      "p": null,
+      "adjusted": null,
+      "deltas": [],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_NoMemory_DualLoop",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 4,
+      "delta": 0.2857142857142857,
+      "ci": [
+        0.07142857142857142,
+        0.5
+      ],
+      "p": 0.125,
+      "adjusted": 0.875,
+      "deltas": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 6,
+      "delta": 0,
+      "ci": [
+        -0.35714285714285715,
+        0.35714285714285715
+      ],
+      "p": 1.0,
+      "adjusted": 1,
+      "deltas": [
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "V5_ShuffledMemory_DualLoop",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B04",
+        "V5-B08",
+        "V5-B12"
+      ],
+      "n": 3,
+      "nonzero": 3,
+      "delta": 382.08417189206494,
+      "ci": [
+        -407.9680336000001,
+        1366.319737868178
+      ],
+      "p": 0.75,
+      "adjusted": 1,
+      "deltas": [
+        1366.319737868178,
+        187.90081140801703,
+        -407.9680336000001
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 8,
+      "delta": -0.5714285714285714,
+      "ci": [
+        -0.8571428571428571,
+        -0.2857142857142857
+      ],
+      "p": 0.0078125,
+      "adjusted": 0.0625,
+      "deltas": [
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        -1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "first_feasible_score",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 11,
+      "delta": 3.2142857142857144,
+      "ci": [
+        2.142857142857143,
+        4.214285714285714
+      ],
+      "p": 0.0009765625,
+      "adjusted": 0.0087890625,
+      "deltas": [
+        3,
+        5,
+        2,
+        0,
+        5,
+        5,
+        2,
+        0,
+        3,
+        5,
+        5,
+        0,
+        5,
+        5
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Strong_Rule",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B03",
+        "V5-B04",
+        "V5-B07",
+        "V5-B08",
+        "V5-B12"
+      ],
+      "n": 6,
+      "nonzero": 6,
+      "delta": 95.5200885451715,
+      "ci": [
+        -340.01470128999944,
+        608.5334295596487
+      ],
+      "p": 1.0,
+      "adjusted": 1,
+      "deltas": [
+        553.7546696690451,
+        6.692802726516675,
+        1134.556387527542,
+        -645.721475110111,
+        -279.17620670432734,
+        -196.98564683763652
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "feasible",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 8,
+      "delta": 0,
+      "ci": [
+        -0.42857142857142855,
+        0.42857142857142855
+      ],
+      "p": 1.0,
+      "adjusted": 1,
+      "deltas": [
+        0,
+        0,
+        1,
+        1,
+        -1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        -1,
+        -1
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "first_feasible_score",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B02",
+        "V5-B03",
+        "V5-B04",
+        "V5-B05",
+        "V5-B06",
+        "V5-B07",
+        "V5-B08",
+        "V5-B09",
+        "V5-B10",
+        "V5-B11",
+        "V5-B12",
+        "V5-B13",
+        "V5-B14"
+      ],
+      "n": 14,
+      "nonzero": 9,
+      "delta": 0,
+      "ci": [
+        -1.6428571428571428,
+        1.5714285714285714
+      ],
+      "p": 0.984375,
+      "adjusted": 1,
+      "deltas": [
+        3,
+        0,
+        -3,
+        -5,
+        5,
+        0,
+        -3,
+        -5,
+        0,
+        0,
+        5,
+        0,
+        1,
+        2
+      ],
+      "engineering_release": false
+    },
+    {
+      "arm": "Hybrid_NSGA_II",
+      "endpoint": "best_feasible_mass_kg",
+      "family": "exploratory",
+      "hypothesis": null,
+      "ids": [
+        "V5-B01",
+        "V5-B12"
+      ],
+      "n": 2,
+      "nonzero": 2,
+      "delta": -250.52960017348596,
+      "ci": [
+        -752.6821585093076,
+        251.62295816233564
+      ],
+      "p": 1.0,
+      "adjusted": 1,
+      "deltas": [
+        251.62295816233564,
+        -752.6821585093076
+      ],
+      "engineering_release": false
+    }
+  ],
+  "missing_case_sensitivity": {
+    "hypothetical_assignments": 1296,
+    "primary_holm_bounds": {
+      "H1": [
+        0.00146484375,
+        0.01904296875
+      ],
+      "H2": [
+        0.12109375,
+        0.580078125
+      ],
+      "H3": [
+        0.359375,
+        1
+      ]
+    },
+    "scope": "Only the range under all theoretical scores from 2 through 7. Not trial data.",
+    "engineering_release": false
+  },
+  "offline_tests": {
+    "pytest_passed": 56,
+    "pytest_failed": 0,
+    "elapsed_seconds": 3358.5,
+    "assembly_warnings": 0,
+    "assembly_errors": 0,
+    "rag_entry_exit": 0,
+    "assembly_hash_equal": true,
+    "engineering_release": false
+  },
+  "implementation_sha256": "90b0079b0222558a5039730f7d11028e097a19aca116e5a58ba18ca7a953d48a",
+  "engineering_release": false,
+  "output_sha256": {
+    "deep_case_traces.json": "8c076998ab5a71126622e162a75274a14f240d232bf1cd6dd5f53336c6f67d48",
+    "learning_curve.csv": "d709244dd484cb5159c5356a70b0d72ef6725db3836eb5e624ac7b262285a90d",
+    "preregistration.json": "64583c003bc81f960168e67534274319f94271c27f23bab51466591b34b72997",
+    "v5_evolution.head": "2ec378c8b1b43d76e078e47c4844a441206e1fb6e8d60480ad86ec88aec58214",
+    "v5_evolution.jsonl": "e8f65233962c34988293ae2868492625e4c2dfcbc02925db9af3afaae1956089",
+    "v5_evolution.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v5_evolution_report.md": "b4ebbaee042f83c408a301f954b6e2c33cf342051b3ba6af034cf4f21e8907cd",
+    "v5_evolution_results.json": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001"
+  },
+  "native_cad_verified": false,
+  "native_fea_verified": false,
+  "native_occt_verified": false
+}

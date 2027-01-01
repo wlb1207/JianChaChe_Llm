@@ -1,0 +1,3811 @@
+{
+  "engineering_release": false,
+  "summary": {
+    "targeted_pass": 7,
+    "targeted_fail": 0,
+    "targeted_warn": 0,
+    "palette_violations": 0,
+    "standalone_widths_verified": 15,
+    "main_figures": 8,
+    "standalone_graphs": 15,
+    "pdf_png_pairs": 23,
+    "svg": 24,
+    "main_plot_frames": 16,
+    "axes_sides": 64,
+    "interior_major_ticks": 330,
+    "readback_geometry_points_or_bars": 276,
+    "nonrendered_zero_height_bars": 3,
+    "exact_interval_shapes": 30,
+    "max_anchor_error_pt": 0.090921,
+    "main_glyphs": 2402,
+    "minimum_font_pt": 6.25,
+    "main_minimum_edge_clearance_pt": 3.3726,
+    "aligned_groups": 6,
+    "collisions": 0,
+    "warnings": 0,
+    "clipping": 0,
+    "wrong_fonts": 0,
+    "broken_borders": 0,
+    "wrong_tick_direction": 0,
+    "verdict": "PASS"
+  },
+  "methods": [
+    "PyMuPDF 1.27.2.3",
+    "Pillow",
+    "audit_figure_collisions.py",
+    "audit_panel_alignment.py",
+    "audit_pdf_text.py",
+    "audit_svg_schematic.py",
+    "refinement_audit.py"
+  ],
+  "palette": {
+    "series_palette": [
+      "#0F4D92",
+      "#B64342",
+      "#2A8C82",
+      "#A9C8E2",
+      "#7C3AED"
+    ],
+    "pdf_paths": 2358,
+    "pdf_text_runs": 940,
+    "svg_data_and_mechanism_paths": 1532,
+    "scope": "Vector paths and text, excluding photograph pixels and edge antialiasing. White is paper or knockout.",
+    "off_palette": 0,
+    "black_data_paths": 0
+  },
+  "targeted_checks": {
+    "Fig4_1_NormRAG_NeuroSymbolic": {
+      "verdict": "PASS",
+      "single_model": {
+        "fill": "#B64342",
+        "stroke": "#A9C8E2",
+        "bar_slots": [
+          2,
+          5,
+          8
+        ],
+        "strokes_per_bar": [
+          22,
+          24,
+          24
+        ],
+        "slope_on_paper": -1,
+        "hatch_rgb_pixels": [
+          11564,
+          12578,
+          12588
+        ],
+        "absolute_luma_difference": 92.424
+      },
+      "legend_hatch_lines": 5
+    },
+    "Fig5_0_V5_Unified_Architecture": {
+      "verdict": "PASS",
+      "gate_color": "#0F4D92",
+      "merge_color": "#2A8C82",
+      "verified_segments": 7,
+      "verification_title": "入选方案原生复核"
+    },
+    "Fig5_1_V5_Evolution_6Arm_Learning": {
+      "verdict": "PASS",
+      "nsga": {
+        "fill": "#A9C8E2",
+        "stroke": "#0F4D92",
+        "bar_slots": [
+          2
+        ],
+        "strokes_per_bar": [
+          14
+        ],
+        "slope_on_paper": -1,
+        "hatch_rgb_pixels": [
+          9029
+        ],
+        "absolute_luma_difference": 127.367
+      },
+      "no_memory": {
+        "fill": "#7C3AED",
+        "stroke": "#A9C8E2",
+        "bar_slots": [
+          3
+        ],
+        "strokes_per_bar": [
+          16
+        ],
+        "slope_on_paper": 1,
+        "hatch_rgb_pixels": [
+          9928
+        ],
+        "absolute_luma_difference": 95.555
+      },
+      "learning": {
+        "symbols": 56,
+        "minimum_outline_gap_pt": 1.240482,
+        "max_position_error_pt": 0.119216,
+        "verified_centres": 56
+      },
+      "b01": [
+        {
+          "series": "活跃因果边",
+          "category_displacement": -0.06,
+          "sealed_y": 10,
+          "anchor_px": [
+            2477.708562,
+            1391.111183
+          ]
+        },
+        {
+          "series": "反模式",
+          "category_displacement": 0.2,
+          "sealed_y": 8,
+          "anchor_px": [
+            2507.794698,
+            1406.153361
+          ]
+        },
+        {
+          "series": "累计触发",
+          "category_displacement": -0.2,
+          "sealed_y": 8,
+          "anchor_px": [
+            2461.110179,
+            1346.083408
+          ]
+        },
+        {
+          "series": "累计通过",
+          "category_displacement": 0.12,
+          "sealed_y": 8,
+          "anchor_px": [
+            2498.300425,
+            1346.624459
+          ]
+        }
+      ],
+      "b01_min_outline_gap_pt": 1.240482
+    },
+    "Fig5_2_Pareto_Negotiation": {
+      "verdict": "PASS",
+      "front_records": 26,
+      "distinct_xy": {
+        "symbols": 15,
+        "minimum_outline_gap_pt": 0.35599,
+        "max_position_error_pt": 0.10627,
+        "verified_centres": 15
+      },
+      "insets": {
+        "G52zoom": {
+          "symbols": 6,
+          "minimum_outline_gap_pt": 2.010174,
+          "max_position_error_pt": 0.050009,
+          "verified_centres": 6
+        },
+        "G52cost": {
+          "symbols": 3,
+          "minimum_outline_gap_pt": 5.087705,
+          "max_position_error_pt": 0.021912,
+          "verified_centres": 3
+        }
+      },
+      "band_xy": [
+        [
+          13153.161241716305,
+          34.01440287143064
+        ],
+        [
+          13187.616317511855,
+          34.03393618343065
+        ],
+        [
+          13315.52536989094,
+          34.07928783143064
+        ]
+      ],
+      "band_min_outline_gap_pt": 0.803225,
+      "white_separator_columns_600dpi": 6,
+      "fixed_nsga": "#7C3AED"
+    },
+    "Fig5_4_MultiFidelity_M1_NativeVV": {
+      "verdict": "PASS",
+      "case": "V5-N05",
+      "quantity": "f1_walk_hz",
+      "relative_error_pct": -0.021536475144424385,
+      "label": "−0.022%",
+      "bar_ink": "#2A8C82",
+      "bar_rect_pt": [
+        485.718964,
+        60.415695,
+        502.354767,
+        60.749878
+      ],
+      "visible_green_pixels_600dpi": 276,
+      "exact_height_pt": 0.334187,
+      "final_bar_height_pt": 0.334183,
+      "leader_tip_pt": [
+        494.032837,
+        60.149078
+      ],
+      "baseline_below_bar": true
+    },
+    "Fig5_5_Champion_Reasoning_3D_Composite": {
+      "verdict": "PASS",
+      "evaluation_dashes": 42,
+      "stroke": "#0F4D92",
+      "stroke_pt": 0.57,
+      "static_clearance_only": true,
+      "dimension_pairs": [
+        {
+          "case": "V5-B12",
+          "obstacle": "OBS01",
+          "zone": "右塔管槽",
+          "view_index": 1,
+          "file": "v5_b12_03_closeup_right_tower_obstacle.png",
+          "geometry": "tower post",
+          "member_id": "P02361",
+          "distance_mm": 200.0,
+          "limit_mm": 60.0,
+          "reference_mm": [
+            23476.0,
+            2806.0,
+            610.0
+          ],
+          "member_mm": [
+            23276.0,
+            2806.0,
+            610.0
+          ],
+          "delta_mm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "reference_px": [
+            2608.8222101137653,
+            1320.6972519482872
+          ],
+          "member_px": [
+            2378.3505379719786,
+            1305.143642238489
+          ],
+          "box_px": [
+            2608,
+            914,
+            2905,
+            1338
+          ],
+          "reference_pt": [
+            354.4873007224118,
+            193.97837513916338
+          ],
+          "member_pt": [
+            338.0250384265699,
+            192.86740301703492
+          ],
+          "distance_pt": 16.499707238410178,
+          "direction_degrees": -176.13919147897215,
+          "image_rect_pt": [
+            249.0,
+            145.0,
+            402.0,
+            228.0
+          ],
+          "crop_px": [
+            1132,
+            635,
+            3274,
+            1797
+          ],
+          "endpoint_max_error_pt": 1.4e-05,
+          "angle_on_page_deg": -176.139171,
+          "source_corner_bbox_px": [
+            2608,
+            914,
+            2905,
+            1338
+          ],
+          "heads_verified": 2,
+          "endpoint_cores_verified": 2
+        },
+        {
+          "case": "V5-N05",
+          "obstacle": "OBS01",
+          "zone": "跨中管槽",
+          "view_index": 3,
+          "file": "v5_n05_03_closeup_midspan_cable_trough.png",
+          "geometry": "root chord",
+          "member_id": "P00164",
+          "distance_mm": 130.0,
+          "limit_mm": 60.0,
+          "reference_mm": [
+            270.0,
+            -780.0,
+            610.0
+          ],
+          "member_mm": [
+            270.0,
+            -910.0,
+            610.0
+          ],
+          "delta_mm": [
+            0.0,
+            -130.0,
+            0.0
+          ],
+          "reference_px": [
+            2031.4426266170437,
+            1218.89865387074
+          ],
+          "member_px": [
+            2031.4426266170437,
+            1483.7882354064066
+          ],
+          "box_px": [
+            1953,
+            815,
+            2238,
+            1225
+          ],
+          "reference_pt": [
+            308.85951802107746,
+            422.18675701478946
+          ],
+          "member_pt": [
+            308.85951802107746,
+            435.2754186906695
+          ],
+          "distance_pt": 13.088661675880019,
+          "direction_degrees": 90.0,
+          "image_rect_pt": [
+            249.0,
+            374.4105882352941,
+            375.0,
+            443.38941176470587
+          ],
+          "crop_px": [
+            820,
+            252,
+            3370,
+            1648
+          ],
+          "endpoint_max_error_pt": 1.4e-05,
+          "angle_on_page_deg": 90.0,
+          "source_corner_bbox_px": [
+            1953,
+            815,
+            2238,
+            1225
+          ],
+          "heads_verified": 2,
+          "endpoint_cores_verified": 2
+        },
+        {
+          "case": "V5-N05",
+          "obstacle": "OBS02",
+          "zone": "左翼挑檐",
+          "view_index": 4,
+          "file": "v5_n05_05_left_wing_clearance.png",
+          "geometry": "P16 toe",
+          "member_id": "P02169",
+          "distance_mm": 139.2838827718412,
+          "limit_mm": 60.0,
+          "reference_mm": [
+            -19730.0,
+            4000.0,
+            -610.0
+          ],
+          "member_mm": [
+            -19600.0,
+            3950.0,
+            -610.0
+          ],
+          "delta_mm": [
+            130.0,
+            -50.0,
+            0.0
+          ],
+          "reference_px": [
+            1449.8823529411766,
+            1575.5294117647059
+          ],
+          "member_px": [
+            1615.0588235294117,
+            1639.0588235294117
+          ],
+          "box_px": [
+            1183,
+            508,
+            1450,
+            1576
+          ],
+          "reference_pt": [
+            410.99237296215085,
+            431.00766040613973
+          ],
+          "member_pt": [
+            419.4252073600915,
+            434.25105825150155
+          ],
+          "distance_pt": 9.035060905516298,
+          "direction_degrees": 21.03751102542192,
+          "image_rect_pt": [
+            382.0,
+            374.4133711507293,
+            508.0,
+            443.3866288492706
+          ],
+          "crop_px": [
+            882,
+            467,
+            3350,
+            1818
+          ],
+          "endpoint_max_error_pt": 1.3e-05,
+          "angle_on_page_deg": 21.03749,
+          "source_corner_bbox_px": [
+            1183,
+            508,
+            1450,
+            1576
+          ],
+          "heads_verified": 2,
+          "endpoint_cores_verified": 2
+        }
+      ]
+    },
+    "Fig6_1_Ch6_3Way_2DDrawing": {
+      "verdict": "PASS",
+      "measurements": {
+        "symbols": 89,
+        "minimum_outline_gap_pt": 0.175855,
+        "max_position_error_pt": 0.124257,
+        "verified_centres": 89
+      },
+      "groups": [
+        {
+          "method": "原生关联",
+          "n": 32,
+          "ink": "#2A8C82",
+          "open_marker": "circle",
+          "mean_s": 12.98321884375
+        },
+        {
+          "method": "STEP 三视图",
+          "n": 32,
+          "ink": "#A9C8E2",
+          "open_marker": "square",
+          "mean_s": 12.880898399995203
+        },
+        {
+          "method": "语义 IR",
+          "n": 25,
+          "ink": "#0F4D92",
+          "open_marker": "down_triangle",
+          "mean_s": 0.002455604
+        }
+      ],
+      "step_blue_outlines": 32,
+      "mean_lines": 3,
+      "mean_stroke_pt": 0.38,
+      "means_drawn_first": true,
+      "legend_shapes_verified": 3
+    }
+  },
+  "origin_geometry": {
+    "G41a": {
+      "graph": "G41a",
+      "pdf_sha256": "0e4c507625f4d25a929dd47041f1d3cad983bf38d7193b046e87f453f4e58b6a",
+      "png_sha256": "fc2c72e9e01c330fdbfa73a47aeb32cf7b5aea94703cdbe09b7e30dd438e6715",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        134.8790283203125,
+        118.91939544677734,
+        701.0349731445312,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 5,
+      "zero_bars": 0,
+      "asymmetric_intervals": 3,
+      "max_abs_anchor_or_limit_error_pt": 0.041368
+    },
+    "G41b": {
+      "graph": "G41b",
+      "pdf_sha256": "7ee9787cfad55b99c987bbe6334b631299b03cd5d07d46b3506f4cddf1014b13",
+      "png_sha256": "cde849b9f35c22a6d733f5e59cc243900d705fbcf114ef553b1c5b8497297e16",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        134.8790283203125,
+        118.91939544677734,
+        701.0349731445312,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 9,
+      "zero_bars": 0,
+      "asymmetric_intervals": 9,
+      "max_abs_anchor_or_limit_error_pt": 0.045316
+    },
+    "G51a": {
+      "graph": "G51a",
+      "pdf_sha256": "c142ca2fe0d583ca55bcc552a6869cde98fa299e65badaa96ea36bc92b0694ff",
+      "png_sha256": "85019b68421fea44a9a89f29ea7c8b6a527b17c87d46d71f4616abe66f4a023b",
+      "png_px": [
+        2546,
+        1948
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        139.43899536132812,
+        112.66741943359375,
+        632.1506958007812,
+        453.70599365234375
+      ],
+      "scaled_line_widths_pt": [
+        0.8549,
+        0.8549,
+        0.8549,
+        0.8549
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 11,
+      "zero_bars": 1,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.083906
+    },
+    "G51b": {
+      "graph": "G51b",
+      "pdf_sha256": "aa67a0d552d0d7f3967cb1a7a14a53028a2744242e1a3e514c9ba639ba33c2ec",
+      "png_sha256": "43abf5c6aa5dd990d690b1a47a2cd4430d695d9bde47f30744b2a94344b05bc0",
+      "png_px": [
+        2546,
+        1948
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        139.43899536132812,
+        112.66741943359375,
+        632.1506958007812,
+        453.70599365234375
+      ],
+      "scaled_line_widths_pt": [
+        0.8549,
+        0.8549,
+        0.8549,
+        0.8549
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 14
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 14
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 56,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.090921
+    },
+    "G52a": {
+      "graph": "G52a",
+      "pdf_sha256": "7f00c554e1b9cfd6dd6715a6344b125206a4bdee3bf260ed27c8331c96e07797",
+      "png_sha256": "c6f9a2852273d9e936fa70da9a9f6e72176c301c71c25bee37234accc3a4759d",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        132.2366485595703,
+        118.91939544677734,
+        698.392578125,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 15,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.086801
+    },
+    "G52zoom": {
+      "graph": "G52zoom",
+      "pdf_sha256": "87f0b44ecc16e1144d7d081bfb945fa2b7220ebd1e754cbc0d96d62d2182eb20",
+      "png_sha256": "b1f0215923ae66c90a04c133bf9ab6df4420675fa32271da710ed13f1d4e9158",
+      "png_px": [
+        1124,
+        860
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        166.08120727539062,
+        170.75918579101562,
+        715.665283203125,
+        411.23577880859375
+      ],
+      "scaled_line_widths_pt": [
+        1.1319,
+        1.1319,
+        1.1319,
+        1.1319
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 6,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.037574
+    },
+    "G52cost": {
+      "graph": "G52cost",
+      "pdf_sha256": "2bac89b4bd1b2a9489d38a5a85b2a5ffc045f8adfbf5b0f256caa483b8aafce9",
+      "png_sha256": "733b86737f9e4a7e3a2726693c14171889870b62060f28d0127d06186b993449",
+      "png_px": [
+        814,
+        623
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        224.8735809326172,
+        129.7217559814453,
+        698.8677978515625,
+        445.793212890625
+      ],
+      "scaled_line_widths_pt": [
+        0.8506,
+        0.8506,
+        0.8506,
+        0.8506
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 3,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.020353
+    },
+    "G52b": {
+      "graph": "G52b",
+      "pdf_sha256": "d186fa6e511e4ace75cbf179ae5f6af70a7edaae991cd75766ee11f90b5a9387",
+      "png_sha256": "e1bff57189ee50c72e25b5c51b7781000ffef3683eaf3de5da2d9b88f62feab4",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        145.6717529296875,
+        118.91939544677734,
+        711.8276977539062,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 3,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.040219
+    },
+    "G53": {
+      "graph": "G53",
+      "pdf_sha256": "4902dac876afcedaa781ee68c9e40916afbcec07f00d757719be69936f1d6065",
+      "png_sha256": "235fe2769d27ff40c01c75f7513cc16827dca65c80cfde26efdc4aa042538892",
+      "png_px": [
+        4454,
+        3409
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        66.467529296875,
+        196.19667053222656,
+        740.88427734375,
+        385.55108642578125
+      ],
+      "scaled_line_widths_pt": [
+        0.9971,
+        0.9971,
+        0.9971,
+        0.9971
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 9
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 9
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 17,
+      "zero_bars": 1,
+      "asymmetric_intervals": 18,
+      "max_abs_anchor_or_limit_error_pt": 0.084516
+    },
+    "G54a": {
+      "graph": "G54a",
+      "pdf_sha256": "c6ab5082203b34f1de12e326d7cf30b7e2961e64e11ea31e93960dfc5e2ed851",
+      "png_sha256": "ef0da8f0985c117e842985ab4e29e9c6677b52cc35da1af21734d99cdd756200",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        134.8790283203125,
+        118.91939544677734,
+        701.0349731445312,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 10
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 10
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 20,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.086762
+    },
+    "G54b": {
+      "graph": "G54b",
+      "pdf_sha256": "4978f5a157b0e786d3782eceeff8ab5bd4d00976538177705e7622d5bf424791",
+      "png_sha256": "39d8b42f8dd4b26821c73879c842f72485135d8a41d7dbe81d249afb446bbdbc",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        134.8790283203125,
+        118.91939544677734,
+        701.0349731445312,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 9
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 9
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 10,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.047361
+    },
+    "G54zoom": {
+      "graph": "G54zoom",
+      "pdf_sha256": "13fb33424ef7dd1cdcd6cea3ad1a1b77b5cd50a820226af0c88c7ae7326a6141",
+      "png_sha256": "2ec612e97415480bdbeeb48f63a98c50e98595b70b9d8787d7ebf5f89ac5014b",
+      "png_px": [
+        974,
+        745
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        170.1683807373047,
+        117.2394027709961,
+        704.87255859375,
+        473.8755187988281
+      ],
+      "scaled_line_widths_pt": [
+        1.127,
+        1.127,
+        1.127,
+        1.127
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 4,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.016611
+    },
+    "G61a": {
+      "graph": "G61a",
+      "pdf_sha256": "5e70d3d5e260b28aa05f580d5bb076111dad9df0ce8682b79cbd897dcbeb1164",
+      "png_sha256": "371cde395f4a35bd966cd5ab03a4a2f39035d49baf67ef44e47767b4fa9c5afc",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        134.8790283203125,
+        118.91939544677734,
+        701.0349731445312,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 11,
+      "zero_bars": 1,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.020115
+    },
+    "G61b": {
+      "graph": "G61b",
+      "pdf_sha256": "a945555d5a2e51d3e2bc6ab71ffe7d191ae40c2dbd32416cd56a93f3766161d5",
+      "png_sha256": "748e1e8bd815a88f5befd22760a62e3f3fb4436f62eec394f65aa2f57ac2f09b",
+      "png_px": [
+        2398,
+        1835
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        145.6717529296875,
+        118.91939544677734,
+        711.8276977539062,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        1.1628,
+        1.1628,
+        1.1628,
+        1.1628
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 89,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.090301
+    },
+    "G55a": {
+      "graph": "G55a",
+      "pdf_sha256": "d1ead83e3ef49d8e70ed4070701b7bcdf812e569afa75806e30f66be46f012d2",
+      "png_sha256": "8b0a09c714098a6735a7589499ba3dc0ac58dd32211662d72a166a8424cd24ea",
+      "png_px": [
+        2236,
+        1711
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        159.84844970703125,
+        127.07696533203125,
+        634.5674438476562,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        0.9176,
+        0.9176,
+        0.9176,
+        0.9176
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 8
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 13,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.079415
+    },
+    "G55b": {
+      "graph": "G55b",
+      "pdf_sha256": "305f79066432be9c9e6ec1f814aa61772bacf8891805e9fcc1eb206caff4f608",
+      "png_sha256": "9d0dbfc8ca3ee784ed4b6c18a0667b5d90c32d498bc69620bfe3a4239fbccc3f",
+      "png_px": [
+        2236,
+        1711
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        159.84844970703125,
+        127.07696533203125,
+        634.5674438476562,
+        481.0706787109375
+      ],
+      "scaled_line_widths_pt": [
+        0.9176,
+        0.9176,
+        0.9176,
+        0.9176
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 4,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.078786
+    }
+  },
+  "figures": [
+    {
+      "pdf": "Fig4_1_NormRAG_NeuroSymbolic.pdf",
+      "png": "Fig4_1_NormRAG_NeuroSymbolic.png",
+      "pixels": [
+        4320,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.357248,
+      "pdf_sha256": "f99576da8319a90838c90da67a64d877650bd78bee10171a146ccb20896ea15a",
+      "png_sha256": "5695072715ab78402086a6ecb47810183ba204a5379c6dcd5f5f0766defd4f8b",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.35
+        ],
+        "unicode_glyphs_checked": 200,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 40
+      },
+      "frames": {
+        "G41a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "G41b": {
+          "rect_pt": [
+            295.2,
+            41.0,
+            506.2,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "row",
+        "primary_panel_size_pt": [
+          211.0,
+          135.0
+        ],
+        "panel_ids": [
+          "G41a",
+          "G41b"
+        ],
+        "local_magnifications": [],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_0_V5_Unified_Architecture.pdf",
+      "png": "Fig5_0_V5_Unified_Architecture.png",
+      "pixels": [
+        4320,
+        3420
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        144.78
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.070319,
+      "pdf_sha256": "5064f9f9a950eacfb5c264f2b90763b8ef525896f0e9220416cd4f44f7fcd14d",
+      "png_sha256": "8f619cd5bb51bfdb877cd4e51b21567d94ea1f3af0f8af3a19c24a070ebe09bf",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Italic",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.8,
+          10.8
+        ],
+        "unicode_glyphs_checked": 383,
+        "minimum_text_inset_pt": 17.8708,
+        "labels": 44
+      },
+      "frames": {},
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 40,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_1_V5_Evolution_6Arm_Learning.pdf",
+      "png": "Fig5_1_V5_Evolution_6Arm_Learning.png",
+      "pixels": [
+        4320,
+        1890
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        80.01
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.129475,
+      "pdf_sha256": "b78b7e98a284dc018760397744a6961b63280ab9e5793d18627dcfe11257bcbd",
+      "png_sha256": "37184661ceffbe89efa8727de425355194919a61a51f56c95b2f2b14a656dab9",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.55,
+          10.35
+        ],
+        "unicode_glyphs_checked": 339,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 68
+      },
+      "frames": {
+        "G51a": {
+          "rect_pt": [
+            32.0,
+            41.0,
+            227.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        },
+        "G51b": {
+          "rect_pt": [
+            291.2,
+            41.0,
+            486.2,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 14
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 14
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "row",
+        "primary_panel_size_pt": [
+          195.0,
+          135.0
+        ],
+        "panel_ids": [
+          "G51a",
+          "G51b"
+        ],
+        "local_magnifications": [],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 1,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_2_Pareto_Negotiation.pdf",
+      "png": "Fig5_2_Pareto_Negotiation.png",
+      "pixels": [
+        4320,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.157031,
+      "pdf_sha256": "5ed8146e294e43d45246653b5f9082b4b8e088640672cc80a7d97ad2eb613a21",
+      "png_sha256": "a55ec741e34771bb136bc786ecc83549ce4eca611d021cbba7e7ed5b408ca8aa",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.25,
+          10.35
+        ],
+        "unicode_glyphs_checked": 341,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 58
+      },
+      "frames": {
+        "G52a": {
+          "rect_pt": [
+            35.0,
+            41.0,
+            246.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            }
+          }
+        },
+        "G52b": {
+          "rect_pt": [
+            299.2,
+            41.0,
+            510.2,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        },
+        "G52zoom": {
+          "rect_pt": [
+            145.3,
+            57.3,
+            241.3,
+            99.3
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        },
+        "G52cost": {
+          "rect_pt": [
+            63.2,
+            82.5,
+            123.2,
+            122.5
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "row",
+        "primary_panel_size_pt": [
+          211.0,
+          135.0
+        ],
+        "panel_ids": [
+          "G52a",
+          "G52b"
+        ],
+        "local_magnifications": [
+          "G52zoom",
+          "G52cost"
+        ],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_3_Steering16_HotReconfig.pdf",
+      "png": "Fig5_3_Steering16_HotReconfig.png",
+      "pixels": [
+        4320,
+        1680
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        71.12
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.334939,
+      "pdf_sha256": "ef33d86d55fc23b877fae76cb31f05e515316e317a3c6d2aef48e55f8a6011ba",
+      "png_sha256": "46381ab170fc39c6936bbe2b14970aa880a5e5b4f428f6269ead971a4d505dcd",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          8.6
+        ],
+        "unicode_glyphs_checked": 190,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 38
+      },
+      "frames": {
+        "G53": {
+          "rect_pt": [
+            38.0,
+            32,
+            505.0,
+            163
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_4_MultiFidelity_M1_NativeVV.pdf",
+      "png": "Fig5_4_MultiFidelity_M1_NativeVV.png",
+      "pixels": [
+        4320,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.089098,
+      "pdf_sha256": "5d974525d12619a57bcc7e23edf4c573ed3fd3d3b565e7b99b12791a09097da4",
+      "png_sha256": "fe6cbc9036212309554ae55c4a49baa92459c8d66375ed673fa75a2a66d848a0",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.55,
+          10.35
+        ],
+        "unicode_glyphs_checked": 253,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 58
+      },
+      "frames": {
+        "G54a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            }
+          }
+        },
+        "G54b": {
+          "rect_pt": [
+            295.2,
+            41.0,
+            506.2,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            }
+          }
+        },
+        "G54zoom": {
+          "rect_pt": [
+            322.2,
+            93,
+            403.2,
+            147
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "row",
+        "primary_panel_size_pt": [
+          211.0,
+          135.0
+        ],
+        "panel_ids": [
+          "G54a",
+          "G54b"
+        ],
+        "local_magnifications": [
+          "G54zoom"
+        ],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_5_Champion_Reasoning_3D_Composite.pdf",
+      "png": "Fig5_5_Champion_Reasoning_3D_Composite.png",
+      "pixels": [
+        4320,
+        4020
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        170.18
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.146426,
+      "pdf_sha256": "c047150d2a2a75b5a9e53463f59dd96fcedb87772d272f04b66182fc00d2eb9b",
+      "png_sha256": "bfc7bdc6ea734bee640cf4d00315e1378b29f8514e3ab374f2bca9f01cf42c6f",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.15,
+          12.1
+        ],
+        "unicode_glyphs_checked": 474,
+        "minimum_text_inset_pt": 3.3726,
+        "labels": 69
+      },
+      "frames": {
+        "G55a": {
+          "rect_pt": [
+            41,
+            62.0,
+            206,
+            185.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 8
+            }
+          }
+        },
+        "G55b": {
+          "rect_pt": [
+            41,
+            295.4,
+            206,
+            418.4
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "column",
+        "primary_panel_size_pt": [
+          165,
+          123.0
+        ],
+        "panel_ids": [
+          "G55a",
+          "G55b"
+        ],
+        "local_magnifications": [],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [
+        {
+          "name": "v5_b12_01_iso_full.png",
+          "source_sha256": "4642c14640a14b39473d27129debf93ff010e8419746969dd3c1a3d0ce318de7",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            112,
+            65,
+            3734,
+            2012
+          ],
+          "rgb_sha256": "b660a45677fd201b203fc1d1a01d6e792d3d55f85bda57500fd2abf79ef545c3",
+          "rect_pt": [
+            274.3233179250128,
+            29.0,
+            482.6766820749871,
+            141.0
+          ],
+          "effective_ppi": 1251.642857142857,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_b12_03_closeup_right_tower_obstacle.png",
+          "source_sha256": "14df867e4c97812f70dbe9058c9ee88b9163a6eafcf7b1e589d243a1f4b7647f",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            1132,
+            635,
+            3274,
+            1797
+          ],
+          "rgb_sha256": "43eda96d3fc4cb925140b967c44fe20340782eec6fe4fa6bb186cf82f7a81241",
+          "rect_pt": [
+            249.0,
+            145.0,
+            402.0,
+            228.0
+          ],
+          "effective_ppi": 1008.0,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_n05_01_iso_full.png",
+          "source_sha256": "e68e141cd55163951749b263c5bbae321405e837197cdb212d85cfb2867aaa8c",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            100,
+            65,
+            3750,
+            2002
+          ],
+          "rgb_sha256": "8a441c0d4a7bd2de57a8f31e6c6aa2de63675c63d8998de9ed4947ceb5d39273",
+          "rect_pt": [
+            274.86035105833764,
+            260.4,
+            482.13964894166236,
+            370.4
+          ],
+          "effective_ppi": 1267.8545454545456,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_n05_03_closeup_midspan_cable_trough.png",
+          "source_sha256": "6ece0aa4e4a6c46a2bfeac2b9edb0556e7a5b5a4bb8c8274b25b33f640927cc3",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            820,
+            252,
+            3370,
+            1648
+          ],
+          "rgb_sha256": "b57961e406e1f92e747dd8fa5afea28b319a360dc73c84166f62c3504f57a6de",
+          "rect_pt": [
+            249.0,
+            374.4105882352941,
+            375.0,
+            443.38941176470587
+          ],
+          "effective_ppi": 1457.1428571428573,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_n05_05_left_wing_clearance.png",
+          "source_sha256": "c9aadf2c8ce933665d73a7b41dcfd75324868f7f9c93ccb8e927726706102d9b",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            882,
+            467,
+            3350,
+            1818
+          ],
+          "rgb_sha256": "4f70f76097d7baeabdf077c65fb6bfe0c8682fb2525681c2f8752fccae9be250",
+          "rect_pt": [
+            382.0,
+            374.4133711507293,
+            508.0,
+            443.3866288492706
+          ],
+          "effective_ppi": 1410.2857142857142,
+          "pdf_rgb_matches_source_crop": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig6_1_Ch6_3Way_2DDrawing.pdf",
+      "png": "Fig6_1_Ch6_3Way_2DDrawing.png",
+      "pixels": [
+        4320,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.180108,
+      "pdf_sha256": "b8b96ecce392a3e82930a48e03f79a3c22747edc3d8602d2a7a6f6225bef240f",
+      "png_sha256": "77690cae065aca53f1604fcffa579ba1f79790d7c20d5b9e048a0dca6e9cb9e2",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          10.35
+        ],
+        "unicode_glyphs_checked": 222,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 38
+      },
+      "frames": {
+        "G61a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "G61b": {
+          "rect_pt": [
+            299.2,
+            41.0,
+            510.2,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "orientation": "row",
+        "primary_panel_size_pt": [
+          211.0,
+          135.0
+        ],
+        "panel_ids": [
+          "G61a",
+          "G61b"
+        ],
+        "local_magnifications": [],
+        "tolerance_pt": 0.1
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G41a.pdf",
+      "png": "panels/G41a.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.362812,
+      "pdf_sha256": "94a6c334679647a2da44c1d7917aeb780ba45f73c2ce7d56176f3b9fcf5e782d",
+      "png_sha256": "cdc92de780ff34fcf69c13038ca2203653b8ac45504b6f364526b1f2b6325a5b",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.35
+        ],
+        "unicode_glyphs_checked": 110,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 21
+      },
+      "frames": {
+        "G41a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G41b.pdf",
+      "png": "panels/G41b.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.351684,
+      "pdf_sha256": "10d6423454a112879126be42fd27e9f9df49430a924e200a87240041efaf1b3d",
+      "png_sha256": "491dd018ddd58ceb0fee9efb8265052a4fdceb57a44426d69ff3554c57648530",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.15,
+          10.35
+        ],
+        "unicode_glyphs_checked": 90,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 19
+      },
+      "frames": {
+        "G41b": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G51a.pdf",
+      "png": "panels/G51a.png",
+      "pixels": [
+        2160,
+        1890
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        80.01
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.206325,
+      "pdf_sha256": "06f5b13a24b1acd3cf19673ad271f19e10b42e5a938dd0d86d16e037ed2eb3b6",
+      "png_sha256": "a0d1825fb94848caf0d0a111d3ec00873701190fa5045e81b5d7d067b9ce03fc",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.35
+        ],
+        "unicode_glyphs_checked": 168,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 32
+      },
+      "frames": {
+        "G51a": {
+          "rect_pt": [
+            32,
+            41.0,
+            227,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 1,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G51b.pdf",
+      "png": "panels/G51b.png",
+      "pixels": [
+        2160,
+        1890
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        80.01
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.052626,
+      "pdf_sha256": "c39bfea2cf51ac890976a9c02eef76c70ef5ee0a46ebde636b3d786bcdc40f0a",
+      "png_sha256": "954a5687251de74b306c9e7f5921b1e890a1da8e88e86afcdfccb9aee21e3ac9",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.55,
+          10.35
+        ],
+        "unicode_glyphs_checked": 171,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 36
+      },
+      "frames": {
+        "G51b": {
+          "rect_pt": [
+            32,
+            41.0,
+            227,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 14
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 14
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G52a.pdf",
+      "png": "panels/G52a.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.036555,
+      "pdf_sha256": "8a9d5da57821cd62f99c13c3e66bc4f1896168e281d340fcb2257087f0e26354",
+      "png_sha256": "6b1d257daa54954cbdfe011149b4ab6cc123ba2a209329fe1e15a2a8d273a49b",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.35
+        ],
+        "unicode_glyphs_checked": 111,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 24
+      },
+      "frames": {
+        "G52a": {
+          "rect_pt": [
+            35,
+            41.0,
+            246,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G52zoom.pdf",
+      "png": "panels/G52zoom.png",
+      "pixels": [
+        1090,
+        580
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        46.143,
+        24.553
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.080887,
+      "pdf_sha256": "4e14869c1841e35c1d6fe8cec9c36c9401e4ac4b1540753a6a21484072c01951",
+      "png_sha256": "535009dede0cd4278cbb6b6757da479ce63e1aa442340ebd0f9ff634413aa82a",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.25,
+          6.9
+        ],
+        "unicode_glyphs_checked": 56,
+        "minimum_text_inset_pt": 2.0303,
+        "labels": 12
+      },
+      "frames": {
+        "G52zoom": {
+          "rect_pt": [
+            27,
+            13,
+            123,
+            55
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G52cost.pdf",
+      "png": "panels/G52cost.png",
+      "pixels": [
+        790,
+        600
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        33.443,
+        25.4
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.06116,
+      "pdf_sha256": "d9c133656654ebaa0e30e1c1efd3bd326f8d42178e8f6da563f3ff816ba67c5b",
+      "png_sha256": "765a98c9ad25d40e888d64e11edc1e9d62aefd9c04532a7ef55d63fa9cb22465",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.25,
+          6.9
+        ],
+        "unicode_glyphs_checked": 34,
+        "minimum_text_inset_pt": 2.0303,
+        "labels": 6
+      },
+      "frames": {
+        "G52cost": {
+          "rect_pt": [
+            27,
+            15,
+            87,
+            55
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G52b.pdf",
+      "png": "panels/G52b.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.256532,
+      "pdf_sha256": "95f5309902b5363e9546332e7d1d664c5ae7c5401e54550591b7d20d7889dbba",
+      "png_sha256": "4590325ab3a2fe3a516e382bec861f33613b02ab54e8b474c4e3247d32902b0b",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          10.35
+        ],
+        "unicode_glyphs_checked": 140,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 16
+      },
+      "frames": {
+        "G52b": {
+          "rect_pt": [
+            40,
+            41.0,
+            251,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G54a.pdf",
+      "png": "panels/G54a.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.050686,
+      "pdf_sha256": "c65cb2189debc195e12a837052eda5ce913e579340510c927aa45b8d5022c4ce",
+      "png_sha256": "3ee6e8ddad2c50b28eeaa48dc1c279572f469b00219577becd1f6adf6374c234",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          10.35
+        ],
+        "unicode_glyphs_checked": 104,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 26
+      },
+      "frames": {
+        "G54a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G54b.pdf",
+      "png": "panels/G54b.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.104714,
+      "pdf_sha256": "78d779d9cef50f410aec4a14fad8eb4f1a6faf9c2c6f4224441066bdb3c0f981",
+      "png_sha256": "15312c6361af0fe9c22f590b9961b9c514a89e7a677529ce86f8f53660d7635d",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.35
+        ],
+        "unicode_glyphs_checked": 117,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 25
+      },
+      "frames": {
+        "G54b": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 9
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G54zoom.pdf",
+      "png": "panels/G54zoom.png",
+      "pixels": [
+        945,
+        700
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        40.005,
+        29.633
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.132482,
+      "pdf_sha256": "7243d05ccab9b6f777c3131f6f3a2f41ee76965998da9678f2e1d928cb92e50b",
+      "png_sha256": "057d285bb0eb92f01b9a9680e88d7b74f50441b2e0376e3360a137e3131d6d89",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.55,
+          6.9
+        ],
+        "unicode_glyphs_checked": 32,
+        "minimum_text_inset_pt": 2.0303,
+        "labels": 7
+      },
+      "frames": {
+        "G54zoom": {
+          "rect_pt": [
+            24,
+            15,
+            105,
+            69
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G61a.pdf",
+      "png": "panels/G61a.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.320356,
+      "pdf_sha256": "cf381d3a335598b06b6bd0ee73a2c3492cd54a1d7f45d8cc5808f5853820c5bc",
+      "png_sha256": "20f7c13d2faceb171195bf39cab3584e732855f3fedd71029aea5e35e45b82af",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          10.35
+        ],
+        "unicode_glyphs_checked": 92,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 18
+      },
+      "frames": {
+        "G61a": {
+          "rect_pt": [
+            36.0,
+            41.0,
+            247.0,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G61b.pdf",
+      "png": "panels/G61b.png",
+      "pixels": [
+        2160,
+        1780
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        91.44,
+        75.353
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.039859,
+      "pdf_sha256": "f594d6d0706a96ac9eaba92fd7c3356cbcee73d635bde4ba27c20943f475ec49",
+      "png_sha256": "86a40ccbd407cdebda5a1e4b672a40d1979fffeb760464e1069603ac49985709",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.35,
+          10.35
+        ],
+        "unicode_glyphs_checked": 130,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 20
+      },
+      "frames": {
+        "G61b": {
+          "rect_pt": [
+            40,
+            41.0,
+            251,
+            176.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G55a.pdf",
+      "png": "panels/G55a.png",
+      "pixels": [
+        1960,
+        1660
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        82.973,
+        70.273
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.050078,
+      "pdf_sha256": "932f74b9d2302c714c1d9d10cc23178d5c01ef7a996e13d6f97c66fa0223679e",
+      "png_sha256": "275792df54ec97fd22b79c8f76d3e788688e699882547598a3389806bda33295",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.15,
+          10.35
+        ],
+        "unicode_glyphs_checked": 111,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 29
+      },
+      "frames": {
+        "G55a": {
+          "rect_pt": [
+            39,
+            41,
+            204,
+            164
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 8
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "panels/G55b.pdf",
+      "png": "panels/G55b.png",
+      "pixels": [
+        1960,
+        1660
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        82.973,
+        70.273
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.042427,
+      "pdf_sha256": "3dbf09a52467849403c64601d9f28416b0495d4f08692e81b44971096403c980",
+      "png_sha256": "deb37df9a455aef5f9a2e5c02f5f107fb0c1f28a9922964a6d1466953e182bdc",
+      "text": {
+        "embedded_fonts": [
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.2,
+          10.35
+        ],
+        "unicode_glyphs_checked": 126,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 24
+      },
+      "frames": {
+        "G55b": {
+          "rect_pt": [
+            39,
+            41,
+            204,
+            164
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            }
+          }
+        }
+      },
+      "alignment": null,
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    }
+  ],
+  "svg": [
+    {
+      "file": "Fig5_0_V5_Unified_Architecture.svg",
+      "sha256": "4060550a7eb7ce6847df7e998914699164256241655c332692787e11b24d0e75",
+      "verdict": "PASS",
+      "text_count": 56,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 148,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 7.8,
+      "maximum_pt": 10.8
+    },
+    {
+      "file": "Fig5_5_Champion_Reasoning_3D_Composite.svg",
+      "sha256": "79ed18ed0ab2438bb4049316e2c566bfe569f9b41aa772ec8c760c8fcfb29be4",
+      "verdict": "PASS",
+      "text_count": 105,
+      "embedded_images": 5,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 185,
+      "embedded_font_subsets": 3,
+      "vector_only": false,
+      "minimum_pt": 7.15,
+      "maximum_pt": 12.1
+    },
+    {
+      "file": "layers/Fig5_5_Champion_Reasoning_3D_Composite_vector.svg",
+      "sha256": "5ad119db6b7434c3a6b46dff2238d5548ab32490a4c20c6bdf62f734f194c8e0",
+      "verdict": "PASS",
+      "text_count": 105,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 185,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.15,
+      "maximum_pt": 12.1
+    },
+    {
+      "file": "panels/G41a.svg",
+      "sha256": "d508618abc62c96a01a46124066bc8ccdb26a3b1f74940892736be0537564ba2",
+      "verdict": "PASS",
+      "text_count": 27,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 34,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G41b.svg",
+      "sha256": "7ff0d1d99dd6bd641dc5c872248460cbfa6afc1882e2031386938e5db6bb7edb",
+      "verdict": "PASS",
+      "text_count": 24,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 125,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.15,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G51a.svg",
+      "sha256": "da8a6e805a048b23b604527beca272f02736b369064f8df5255931a8a2a6b9bd",
+      "verdict": "PASS",
+      "text_count": 35,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 84,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G51b.svg",
+      "sha256": "d7e7b57be4e5ade3a8ae1cb6f56b76259ae2f468d6b01c0371ca590e8045be5e",
+      "verdict": "PASS",
+      "text_count": 50,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 187,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 6.55,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G52a.svg",
+      "sha256": "651cd61b6e85a091139ef2ee878ea6f402f6439739a82ded311fde05aa376642",
+      "verdict": "PASS",
+      "text_count": 29,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 49,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G52b.svg",
+      "sha256": "04ecab5e07098e665845c9af54cc45ef4dbf362f960b6451e294da317ddb1ab9",
+      "verdict": "PASS",
+      "text_count": 25,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 19,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G52cost.svg",
+      "sha256": "d706b3f781532fb95d27479c997722790dc90a20684c97420ba3b29064334a2b",
+      "verdict": "PASS",
+      "text_count": 7,
+      "embedded_images": 0,
+      "print_width_mm": 33.44333,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 33.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 17,
+      "embedded_font_subsets": 2,
+      "vector_only": true,
+      "minimum_pt": 6.25,
+      "maximum_pt": 6.9
+    },
+    {
+      "file": "panels/G52zoom.svg",
+      "sha256": "bead2d7e7e967f20e7c253718b09133c67e772f067b9eec07161570b465d8fff",
+      "verdict": "PASS",
+      "text_count": 12,
+      "embedded_images": 0,
+      "print_width_mm": 46.14333,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 46.1 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 24,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 6.25,
+      "maximum_pt": 6.9
+    },
+    {
+      "file": "panels/G54a.svg",
+      "sha256": "eb4d088a5c5a434f72175fb309d59b0396bc0cd57cd234eba7abcc3a71422d19",
+      "verdict": "PASS",
+      "text_count": 29,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 104,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G54b.svg",
+      "sha256": "f36cf0604b2cc1b0c71d584f43f9c837f0b5ea2ac83649d91ef9095da014f319",
+      "verdict": "PASS",
+      "text_count": 27,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 46,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G54zoom.svg",
+      "sha256": "9c16aa33a9fa31e9107c2e6c343a5f912ef8364d784fb09f1a2c414a6db90a7c",
+      "verdict": "PASS",
+      "text_count": 8,
+      "embedded_images": 0,
+      "print_width_mm": 40.005,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 40.0 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 21,
+      "embedded_font_subsets": 2,
+      "vector_only": true,
+      "minimum_pt": 6.55,
+      "maximum_pt": 6.9
+    },
+    {
+      "file": "panels/G55a.svg",
+      "sha256": "612f81833dd834fe0856d549a17349f70e96723724d3235935ed41e39a85a726",
+      "verdict": "PASS",
+      "text_count": 34,
+      "embedded_images": 0,
+      "print_width_mm": 82.97333,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 83.0 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 74,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.15,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G55b.svg",
+      "sha256": "7d3b83ffbeab1f11a72131da46a9abbc515fa3dc806b9f148bab4b2ffcc05adf",
+      "verdict": "PASS",
+      "text_count": 34,
+      "embedded_images": 0,
+      "print_width_mm": 82.97333,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 83.0 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 75,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.2,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G61a.svg",
+      "sha256": "f67d6226e1b6578e22d338cbae244e37abe299237b65c59311c8aa1a2e38c96d",
+      "verdict": "PASS",
+      "text_count": 25,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 36,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "panels/G61b.svg",
+      "sha256": "aa141aa17c910f9ffa01ad927db2fab6b9ba8b3ece7cbf2f52edb4ac3aa9cb5d",
+      "verdict": "PASS",
+      "text_count": 33,
+      "embedded_images": 0,
+      "print_width_mm": 91.44,
+      "width_criterion": "panel at original scale",
+      "journal_preset_notes": [
+        "width 91.4 mm is not 89 mm or 183 mm"
+      ],
+      "pdf_matching_vector_objects": 147,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "vectors/Fig4_1_NormRAG_NeuroSymbolic.svg",
+      "sha256": "d7e1930a117f96d6640fc85f81b951105cd03c34c393d8aea653098f06033e66",
+      "verdict": "PASS",
+      "text_count": 51,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 159,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "vectors/Fig5_1_V5_Evolution_6Arm_Learning.svg",
+      "sha256": "62fded7c97f5dbcb7d96125d4afe21aeef15796b42fbf1ee49374449dedece92",
+      "verdict": "PASS",
+      "text_count": 85,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 271,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 6.55,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "vectors/Fig5_2_Pareto_Negotiation.svg",
+      "sha256": "5d199a7a9a940d61efc15dd54ca24d9ea4f63be2046dd080c90be2cd67707fb9",
+      "verdict": "PASS",
+      "text_count": 73,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 109,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 6.25,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "vectors/Fig5_3_Steering16_HotReconfig.svg",
+      "sha256": "07a33f9417eccbbb65d69673167488c0e6f4102328daf8957c950018721f0548",
+      "verdict": "PASS",
+      "text_count": 49,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 90,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 8.6
+    },
+    {
+      "file": "vectors/Fig5_4_MultiFidelity_M1_NativeVV.svg",
+      "sha256": "adde321c97e8d7e3debe9b5f20dbadcf3f26ab461a7bb99ef4c12f88b48c210a",
+      "verdict": "PASS",
+      "text_count": 64,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 171,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 6.55,
+      "maximum_pt": 10.35
+    },
+    {
+      "file": "vectors/Fig6_1_Ch6_3Way_2DDrawing.svg",
+      "sha256": "3374b222f212a77f17d4598a72ad80a89425c3396ec84bcf9c5217981339ef54",
+      "verdict": "PASS",
+      "text_count": 58,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 183,
+      "embedded_font_subsets": 3,
+      "vector_only": true,
+      "minimum_pt": 7.35,
+      "maximum_pt": 10.35
+    }
+  ]
+}

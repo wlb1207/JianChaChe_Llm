@@ -61,6 +61,24 @@ def implementation_digest():
                    if not any(part.startswith(".") for part in path.relative_to(root).parts)})
 
 
+def implementation_digest_lf(extra_packages: tuple[str, ...] = ("v5_unified",)) -> str:
+    """Bind new protocols to source content independently of checkout line endings.
+
+    Keep the legacy package set and path framing. Only CRLF pairs are folded,
+    so a BOM, trailing spaces or a missing final newline still change the seal.
+    """
+    root = Path(__file__).resolve().parents[1]
+    packages = ("l4_benchmark", "l4_steering", "l4_causal", "l4_physics", "l4_surrogate",
+                "m1_physics", "m1_governance", "m2_core", "m3_blind", "m4_facade",
+                "elevation_v1", "v4_norms") + extra_packages
+    return digest({
+        path.relative_to(root).as_posix(): hashlib.sha256(
+            path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for package in packages for path in (root / package).rglob("*.py")
+        if not any(part.startswith(".") for part in path.relative_to(root).parts)
+    })
+
+
 def _validate(value):
     if isinstance(value, dict):
         if value.get("engineering_release", False) is not False:

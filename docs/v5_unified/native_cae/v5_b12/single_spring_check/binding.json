@@ -1,0 +1,161 @@
+{
+  "E_mpa": 206000.0,
+  "aluminum_6082_T6": {
+    "E_mpa": 70000.0,
+    "allowable_mpa": 175.76,
+    "family": "aluminum",
+    "fy_mpa": 260.0,
+    "haz_factor": 0.4807692307692308,
+    "nu": 0.33,
+    "price_rmb_per_kg": 30.5,
+    "rho_t_mm3": 2.6999999999999998e-09
+  },
+  "aluminum_beams": 0,
+  "analysis_input_sha256": "73dc53fd49a3893ec688fb3a987f3aa791afb71fb5e88216944bb37c5538b3f9",
+  "apdl_sha256": "318d7b5fbc0370f7afb63ca1c23b1551c7aa0b4283f6c5fbdb91a00a302f3e05",
+  "beam_section": "HREC",
+  "beams": 923,
+  "case_id": "V5-B12",
+  "contract_sha256": "7094dfac361cc6e589a307cb4b9b90fef644965a8aed74c63dce2a2a1bf8681e",
+  "engineering_release": false,
+  "executed_bytes": 41011735,
+  "executed_sha256": "f86e198c44a805f68c995d3878f0e4788f7491520f8737c559ce34aa8022340e",
+  "fsum_nodes": [
+    413,
+    416,
+    421,
+    424,
+    429,
+    432,
+    437,
+    440,
+    1582,
+    1583,
+    1584,
+    1585,
+    1586,
+    1587,
+    1588,
+    1589
+  ],
+  "grade_inventory": {
+    "Q355B": 923
+  },
+  "joints": 20,
+  "lineage": {
+    "chain_head": "d38e1aed074ed6dbf92829bef41be8f8b066f2c5bf92a80465e5a8e743379bcd",
+    "engineering_release": false,
+    "envelope_sha256": "48af67012c79570137b16a28d6302442ecc74ff38df6138ac88a2219e98b651e",
+    "ledger_file_sha256": "e8f65233962c34988293ae2868492625e4c2dfcbc02925db9af3afaae1956089",
+    "lines": 505,
+    "results_sha256": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001",
+    "section_edge_zones": [
+      "soffit",
+      "web",
+      "wing_soffit",
+      "skip",
+      "skip",
+      "skip",
+      "wing_soffit",
+      "web"
+    ],
+    "selected_trial": {
+      "seq": 398,
+      "sha256": "51cec86296d7a715d98dd5e5a55bdf1149eeb941c30e116c222ad5f8c22a85c3"
+    }
+  },
+  "load_check": {
+    "blocks": 434,
+    "buckling": 216,
+    "engineering_release": false,
+    "max_nodal_abs_n_or_nmm": 5.022588723291679e-10,
+    "modal": 2,
+    "passed": true,
+    "static": 216
+  },
+  "modal_preload": "RATED, PSTRES ON",
+  "modes": [
+    120,
+    120
+  ],
+  "nodes": 658,
+  "obstacles": [
+    {
+      "clearance_margin_mm": 60.0,
+      "name": "V5-B12-cable",
+      "x_max_mm": 23696.0,
+      "x_min_mm": 23476.0,
+      "y_max_mm": 3126,
+      "y_min_mm": 2806,
+      "z_max_mm": 720.0,
+      "z_min_mm": 610.0,
+      "zone": "right_tower_under"
+    }
+  ],
+  "original_modes": [
+    36,
+    12
+  ],
+  "original_steel_nu": 0.28,
+  "physics_sha256": "922220ac464addf543bb588c120563927a205f924f247b3be80a8e9815e8745f",
+  "rail_spec": {
+    "error": 0.4,
+    "kn_mm": 10,
+    "positions": [
+      -11956.0,
+      -3985.333333333333,
+      3985.333333333334,
+      11956.0
+    ]
+  },
+  "reproduced": true,
+  "rho_t_mm3": 7.85e-09,
+  "seat_n_mm": 5000,
+  "seat_segments": 1,
+  "selection_file_sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+  "selection_sha256": "d887b8d44a940405b06b1880b854c0e366ca0a0716ccf8f4c419894e7fd22467",
+  "source_deck_bytes": 41011134,
+  "source_deck_equals_executed": false,
+  "states": 216,
+  "steel_density_scales": [
+    0.765294772,
+    0.765508685,
+    0.791111111,
+    0.915789474,
+    0.922261484,
+    0.925521186,
+    0.927121895,
+    0.92715505,
+    0.927272727,
+    0.928741107,
+    0.93020886,
+    0.930239268,
+    0.931694153,
+    0.933044856,
+    0.933072844,
+    0.934412184,
+    0.935659301,
+    0.935685147,
+    0.936842105,
+    0.936922181,
+    0.938077188,
+    0.938101129,
+    0.938461538,
+    0.938582677,
+    0.939247147,
+    0.953846154,
+    0.963636364,
+    0.966101695,
+    0.97715736,
+    0.985875706,
+    0.989258287,
+    0.995736192,
+    0.995942914,
+    1.0,
+    1.004479283,
+    1.005687204,
+    1.541231229
+  ],
+  "steel_nu": 0.3,
+  "structural_graph_sha256": "0dc2dfccd53178c61406f3aaf60eb52e76700fc32621febdce9d93ea6b087450"
+}

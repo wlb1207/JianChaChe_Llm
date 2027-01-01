@@ -1,0 +1,128 @@
+{
+  "engineering_release": false,
+  "sources": {
+    "R": {
+      "path": "docs/v4_norms/v4_rag_benchmark_results.json",
+      "sha256": "f209affe212691c5507eeb92b4a2e66a1d79620864c2756c4bf6d57aa5e52ae7"
+    },
+    "S": {
+      "path": "ThesisExperiments/Ch5_CrossSectionDesign/v3_llm_decision/results/v43_suite_a_neurosymbolic_summary.json",
+      "sha256": "58aec101101275d8c14a32e1aa0e810e4c534b410c99243905bd4b79ab9a408a"
+    },
+    "T": {
+      "path": "docs/v4_wave2_llm/v43_steering16/v43_steering16_results.json",
+      "sha256": "0072a6fc603c28e15c2ee2179b1296f127d006c44166ebefffa8eeeb2296e830"
+    },
+    "E0": {
+      "path": "docs/v5_unified/evolution15/v5_evolution_results.json",
+      "sha256": "87ec5d8d28213572e50184cf0fb88df67391dd8dc0216db4cd8a20fd0117258a"
+    },
+    "E": {
+      "path": "docs/v5_unified/evolution15_v51/v5_evolution_results.json",
+      "sha256": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001"
+    },
+    "L": {
+      "path": "docs/v5_unified/evolution15_v51/learning_curve.csv",
+      "sha256": "d709244dd484cb5159c5356a70b0d72ef6725db3836eb5e624ac7b262285a90d"
+    },
+    "V": {
+      "path": "docs/v5_unified/evolution15_v51/verification.json",
+      "sha256": "69f741c303280facba71ffc3e01b3fe6f83243ec7b645dcfc032c10f4dc80836"
+    },
+    "P": {
+      "path": "docs/v5_unified/evolution15_v51/preregistration.json",
+      "sha256": "64583c003bc81f960168e67534274319f94271c27f23bab51466591b34b72997"
+    },
+    "N": {
+      "path": "docs/v5_unified/negotiation8_v51/v5_negotiation_results.json",
+      "sha256": "5d20af649dcef0f8ec94af40680e874e3f2bf4f0395069a3d0f5533fb353980b"
+    },
+    "F": {
+      "path": "docs/v5_unified/negotiation8_v51/v5_pareto_frontier.csv",
+      "sha256": "272e3931976a2b17f95f91a1a2b30e1d5c9b622a7d3905bcda7cfc1f5bc3d901"
+    },
+    "Q": {
+      "path": "docs/v5_unified/negotiation8_v51/verification.json",
+      "sha256": "5104adb728d3143c5247743e53a8f7b868d5fd4e35776d367c2c31f11ba36876"
+    },
+    "H": {
+      "path": "docs/v5_unified/stage3_native_selection_v51.json",
+      "sha256": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208"
+    },
+    "M": {
+      "path": "docs/v5_unified/native_cae/m1_10of10_stations.csv",
+      "sha256": "a7fde41ff3897093081bbaa103db76579dbd187bbf71a0cd3124800fc01d94a7"
+    },
+    "A": {
+      "path": "docs/v5_unified/native_cae/v5_native_cae_summary.json",
+      "sha256": "107e6d911d105907693bc89161adb465a8500e4337c09af36915386c883a5fe5"
+    },
+    "J": {
+      "path": "docs/v5_unified/native_cae/v5_comparison.csv",
+      "sha256": "33b27fc62b9dcdef12e92d9182b53015168fdbe5dc10627ceb94b1a83c694522"
+    },
+    "C": {
+      "path": "docs/v5_unified/native_cad/v5_native_cad_summary.json",
+      "sha256": "365b5dd27e819a382f6703703cb83988f2d819598998cdd19df67be3ff09f2ec"
+    },
+    "D": {
+      "path": "ThesisExperiments/Ch6_Associative2DDrawing/benchmark_results/benchmark_3way_2d.json",
+      "sha256": "124a61fdddea95d892c829a1cf952c342da037eb9f7a13fd6d7713088ff7173d"
+    },
+    "IMG1": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_01_iso_full.png",
+      "sha256": "4642c14640a14b39473d27129debf93ff010e8419746969dd3c1a3d0ce318de7",
+      "px": [
+        3840,
+        2160
+      ]
+    },
+    "IMG2": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_b12_03_closeup_right_tower_obstacle.png",
+      "sha256": "14df867e4c97812f70dbe9058c9ee88b9163a6eafcf7b1e589d243a1f4b7647f",
+      "px": [
+        3840,
+        2160
+      ]
+    },
+    "IMG3": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_01_iso_full.png",
+      "sha256": "e68e141cd55163951749b263c5bbae321405e837197cdb212d85cfb2867aaa8c",
+      "px": [
+        3840,
+        2160
+      ]
+    },
+    "IMG4": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_03_closeup_midspan_cable_trough.png",
+      "sha256": "6ece0aa4e4a6c46a2bfeac2b9edb0556e7a5b5a4bb8c8274b25b33f640927cc3",
+      "px": [
+        3840,
+        2160
+      ]
+    },
+    "IMG5": {
+      "path": "E:\\SolidWorks_CAD_Workspace\\exports\\v5_native\\views\\v5_n05_05_left_wing_clearance.png",
+      "sha256": "c9aadf2c8ce933665d73a7b41dcfd75324868f7f9c93ccb8e927726706102d9b",
+      "px": [
+        3840,
+        2160
+      ]
+    },
+    "P.grammar": {
+      "path": "IntelligentDesignEngine/deep_span/v5_unified/grammar.py",
+      "sha256": "abc9c4dc256a6b8708c51428c841a7148dcd1483728553bd01f8de2ba938b616",
+      "pinned_by": "P.module_sha256"
+    }
+  },
+  "figure_sources": {
+    "41": "R S",
+    "50": "R P E0 E A C H",
+    "51": "E0 E L V P",
+    "52": "N F Q",
+    "53": "T",
+    "54": "M A J",
+    "55": "E N F C A H",
+    "61": "D"
+  }
+}

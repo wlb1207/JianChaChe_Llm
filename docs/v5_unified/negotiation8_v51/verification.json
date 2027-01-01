@@ -1,0 +1,747 @@
+{
+  "schema": "V5.1-NEGOTIATION-AUDIT-1",
+  "status": "complete",
+  "journal": {
+    "head": {
+      "engineering_release": false,
+      "lines": 75,
+      "sha256": "43e42fad9f51acdccd13894b05a8b33a40136bc7e2a602031ec0dc8e20767e32"
+    },
+    "config": {
+      "mock_llm": false,
+      "model": "gpt-6-astra",
+      "protocol_sha256": "262c93439f65ad0d2fc2134a923be1182605264a9bac04f172c8607b93c19dda",
+      "schema": "v42.2",
+      "study": "v5_negotiation"
+    },
+    "event_counts": {
+      "protocol": 1,
+      "reserve": 13,
+      "response": 13,
+      "measurement": 24,
+      "trial": 24
+    },
+    "usage": {
+      "completion_tokens": 1757,
+      "prompt_tokens": 12582,
+      "total_tokens": 14339
+    },
+    "statuses": {
+      "ok": 12,
+      "invalid_action": 1
+    },
+    "ledger_file_sha256": "1d2b7d13bedf1e1dd243a8e3c2d7c154386da2d51b659f5e9e2666fd94db7f37",
+    "result_file_sha256": "5d20af649dcef0f8ec94af40680e874e3f2bf4f0395069a3d0f5533fb353980b",
+    "tamper_tests_passed": true,
+    "engineering_release": false,
+    "measurements": 24,
+    "fronts_checked": 6,
+    "aligned_ids": [
+      "V5-N01",
+      "V5-N02",
+      "V5-N03",
+      "V5-N04",
+      "V5-N05"
+    ],
+    "aligned_means": {
+      "Rule_Weighting_Only": 0.04111187858898861,
+      "NSGA_II_Pareto_Fixed": 0.08110158678072692,
+      "V5_LLM_Pareto_Negotiator": 0.0007232965614918819
+    }
+  },
+  "protocol": {
+    "contract": "V5-UNIFIED-CONTRACT-1",
+    "contract_hashes": {
+      "V5-N01": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+      "V5-N02": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+      "V5-N03": "8fc5adf1227449aa14641a58b86bac64bda09784e2490cb9aa2c4319a44b78a8",
+      "V5-N04": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+      "V5-N05": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+      "V5-N06": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03",
+      "V5-N07": "b1ad6331810a1c06f75864c17b5247cfcb3d74fddb0eae181e35d5ffd8ea27a5",
+      "V5-N08": "5fb9091602a48e394d3bb3bfb102873d7a97edfce052eb73811d6f6bbeed1a03"
+    },
+    "grammar_source": "v5_unified.grammar",
+    "materials_sha256": "004df37360267cbc2a1632210325fe3b8577b445a7b3f963e4f613c2894f3a4e",
+    "source_sha256": "90b0079b0222558a5039730f7d11028e097a19aca116e5a58ba18ca7a953d48a",
+    "dependencies": "8c9ad5197e83201e0790b59b88b71dfcf856477b7bd402062838e9213d42f95b",
+    "protocol_sha256": "262c93439f65ad0d2fc2134a923be1182605264a9bac04f172c8607b93c19dda",
+    "engineering_release": false
+  },
+  "budget": {
+    "max_api_calls": 20,
+    "calls_used": 13,
+    "http_attempts": 13,
+    "mock_llm": false,
+    "model": "gpt-6-astra",
+    "usage": {
+      "prompt_tokens": 12582,
+      "completion_tokens": 1757,
+      "total_tokens": 14339
+    },
+    "token_source": "reported_only",
+    "missing_usage": 0,
+    "statuses": {
+      "ok": 12,
+      "invalid_action": 1
+    },
+    "completed_trials": 24,
+    "physical_measurements": 24,
+    "protocol_sha256": "262c93439f65ad0d2fc2134a923be1182605264a9bac04f172c8607b93c19dda",
+    "ledger_sha256": "43e42fad9f51acdccd13894b05a8b33a40136bc7e2a602031ec0dc8e20767e32",
+    "engineering_release": false
+  },
+  "combined_budget": {
+    "v50": 248,
+    "v51_evolution": 210,
+    "v51_negotiation": 13,
+    "v51": 223,
+    "cumulative": 471,
+    "v51_limit": 230,
+    "combined_limit": 478,
+    "absolute_cap": 480,
+    "engineering_release": false
+  },
+  "summary": {
+    "Rule_Weighting_Only": {
+      "n": 8,
+      "passed": 6,
+      "vetoed": 1,
+      "needs_decision": 1,
+      "invalid": 0,
+      "mean_regret": 0.06290302391988586
+    },
+    "NSGA_II_Pareto_Fixed": {
+      "n": 8,
+      "passed": 6,
+      "vetoed": 1,
+      "needs_decision": 1,
+      "invalid": 0,
+      "mean_regret": 0.17875976162433516
+    },
+    "V5_LLM_Pareto_Negotiator": {
+      "n": 8,
+      "passed": 5,
+      "vetoed": 1,
+      "needs_decision": 1,
+      "invalid": 1,
+      "mean_regret": 0.0007232965614918819
+    }
+  },
+  "cases": [
+    {
+      "case_id": "V5-N01",
+      "pool": 10,
+      "feasible": 2,
+      "frontier": [
+        "alloy_light",
+        "alloy_warren"
+      ],
+      "hypervolume": 0.01451000000000003,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2,
+        "deck_material": "6082-T6",
+        "mass_reduction_pct": 8.0
+      },
+      "baseline": {
+        "buckling_lambda": 15.329431859368546,
+        "cost_rmb": 323245.0176042264,
+        "disturbance_risk": 0.8007610524560965,
+        "fab_hours": 609.6277842666267,
+        "mass_kg": 14493.838316101306
+      },
+      "objectives": {
+        "buckling_lambda": 12.295381907091265,
+        "cost_rmb": 388599.7349802264,
+        "disturbance_risk": 0.8936592914194434,
+        "fab_hours": 610.5180536544617,
+        "mass_kg": 12309.554373431247
+      },
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "alloy_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "alloy_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "PASS",
+          "choice": "alloy_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "alloy_light",
+          "weights": {
+            "buckling_lambda": 0.05,
+            "cost_rmb": 0.05,
+            "disturbance_risk": 0.05,
+            "fab_hours": 0.05,
+            "mass_kg": 0.8
+          },
+          "prompt_sha256": "46c8a1b779bbe00fafbc4859a0223de66fc181a18f28df0b23191a2ab2e265e0",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "ok",
+          "candidate": "alloy_warren",
+          "weights": null,
+          "prompt_sha256": "c4c87c6da523f36a86ebf81cdb5e831466c200ca0b6cf51939671ea6fec38ce9",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N02",
+      "pool": 10,
+      "feasible": 7,
+      "frontier": [
+        "standard",
+        "warren",
+        "lean",
+        "lean_warren",
+        "compact",
+        "alloy_light",
+        "alloy_warren"
+      ],
+      "hypervolume": 0.3200678780713721,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2,
+        "cut_cost": true,
+        "cut_hours": true,
+        "mass_increase_pct": 6.0
+      },
+      "baseline": {
+        "buckling_lambda": 13.78149860946357,
+        "cost_rmb": 394641.9490602264,
+        "disturbance_risk": 0.7563298882433118,
+        "fab_hours": 655.6072860453704,
+        "mass_kg": 13479.149909562067
+      },
+      "objectives": {
+        "buckling_lambda": 12.396077974681994,
+        "cost_rmb": 310559.66880422644,
+        "disturbance_risk": 0.8963923101793615,
+        "fab_hours": 563.5533425433506,
+        "mass_kg": 12026.548715831248
+      },
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "lean_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "standard",
+          "regret": 0.19994854095869155,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "PASS",
+          "choice": "lean_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "lean",
+          "weights": {
+            "buckling_lambda": 0.06666666666666667,
+            "cost_rmb": 0.26666666666666666,
+            "disturbance_risk": 0.26666666666666666,
+            "fab_hours": 0.3333333333333333,
+            "mass_kg": 0.06666666666666667
+          },
+          "prompt_sha256": "3161299454f660b203c3bda742cc06591cd828d448abb91d50405cb49e2054dc",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "ok",
+          "candidate": "lean_warren",
+          "weights": null,
+          "prompt_sha256": "96c7fea5bec87e0615908aec062f06de9cd7fd4f4e5eb251d48a3cfc71343620",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N03",
+      "pool": 5,
+      "feasible": 5,
+      "frontier": [
+        "base",
+        "reserve",
+        "warren",
+        "lean",
+        "haunch"
+      ],
+      "hypervolume": 0.10258267814739112,
+      "hard_constraints": {
+        "buckling_lambda_min": 4.0,
+        "corrosion_env": "C5"
+      },
+      "baseline": {
+        "buckling_lambda": 13.773525423846726,
+        "cost_rmb": 316601.8828842264,
+        "disturbance_risk": 0.7618682938567565,
+        "fab_hours": 608.6425749342593,
+        "mass_kg": 13196.144251962067
+      },
+      "objectives": {
+        "buckling_lambda": 13.773525423846726,
+        "cost_rmb": 316601.8828842264,
+        "disturbance_risk": 0.7618682938567565,
+        "fab_hours": 608.6425749342593,
+        "mass_kg": 13196.144251962067
+      },
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "warren",
+          "regret": 0.20555939294494308,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "warren",
+          "regret": 0.20555939294494308,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "PASS",
+          "choice": "base",
+          "regret": 0.003616482807459409,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "reserve",
+          "weights": {
+            "buckling_lambda": 0.2857142857142857,
+            "cost_rmb": 0.14285714285714285,
+            "disturbance_risk": 0.35714285714285715,
+            "fab_hours": 0.07142857142857142,
+            "mass_kg": 0.14285714285714285
+          },
+          "prompt_sha256": "1a1695cd3900c05bc3f3faeca9173abbca1fd3ca2a48e06f149d9a14119d9215",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "ok",
+          "candidate": "base",
+          "weights": null,
+          "prompt_sha256": "3773ccc49d40bfb9826cb7e4434cf4ef480646a7e289fa45e0d3a60e51759164",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N04",
+      "pool": 5,
+      "feasible": 3,
+      "frontier": [
+        "steel",
+        "steel_haunch",
+        "steel_warren"
+      ],
+      "hypervolume": 0.03610123353177687,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2,
+        "cost_cap_rmb": 345000.0
+      },
+      "baseline": {
+        "buckling_lambda": 13.860106699145401,
+        "cost_rmb": 408982.44517983304,
+        "disturbance_risk": 0.7583323834672722,
+        "fab_hours": 617.6942770417661,
+        "mass_kg": 13196.144251962067
+      },
+      "objectives": {
+        "buckling_lambda": 13.910764553813877,
+        "cost_rmb": 315951.22464422643,
+        "disturbance_risk": 0.8437191123590164,
+        "fab_hours": 554.8984146688231,
+        "mass_kg": 12959.209469130074
+      },
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "steel_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "steel_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "PASS",
+          "choice": "steel_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "steel_haunch",
+          "weights": {
+            "buckling_lambda": 0.1111111111111111,
+            "cost_rmb": 0.5555555555555556,
+            "disturbance_risk": 0.1111111111111111,
+            "fab_hours": 0.1111111111111111,
+            "mass_kg": 0.1111111111111111
+          },
+          "prompt_sha256": "a27a2e19cb206679eb58230d32b6526f247b17f797651abc6842cacecec928d1",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "ok",
+          "candidate": "steel_warren",
+          "weights": null,
+          "prompt_sha256": "71ce4db3786ff0ba24e216f367b1dc18626c44758fc5a2c9c06f8f5e3b44beda",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N05",
+      "pool": 4,
+      "feasible": 3,
+      "frontier": [
+        "avoid",
+        "avoid_warren",
+        "avoid_haunch"
+      ],
+      "hypervolume": 0.1585201302815255,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2
+      },
+      "baseline": {
+        "buckling_lambda": 13.860106699145401,
+        "cost_rmb": 316601.8828842264,
+        "disturbance_risk": 0.7583323834672722,
+        "fab_hours": 608.6425749342593,
+        "mass_kg": 13196.144251962067
+      },
+      "objectives": {
+        "buckling_lambda": 14.564340951720231,
+        "cost_rmb": 315755.8915242264,
+        "disturbance_risk": 0.9669184406331068,
+        "fab_hours": 551.4074368910453,
+        "mass_kg": 12924.754393334524
+      },
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "avoid_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "avoid_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "PASS",
+          "choice": "avoid_warren",
+          "regret": 0.0,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "avoid",
+          "weights": {
+            "buckling_lambda": 0.125,
+            "cost_rmb": 0.125,
+            "disturbance_risk": 0.375,
+            "fab_hours": 0.25,
+            "mass_kg": 0.125
+          },
+          "prompt_sha256": "a677f4207de39610854b98358a221aa75af7d223deb0475d86cd7d8e526b5a12",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "ok",
+          "candidate": "avoid_warren",
+          "weights": null,
+          "prompt_sha256": "78b2f1663f229e425f6e0370926588d18aa979a609dbb0882167429c9f004b15",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N06",
+      "pool": 11,
+      "feasible": 6,
+      "frontier": [
+        "warren",
+        "lean",
+        "lean_warren",
+        "compact",
+        "alloy_light",
+        "alloy_warren"
+      ],
+      "hypervolume": 0.3345125875640506,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2,
+        "cut_mass": true,
+        "forbidden_materials": [
+          "Q460C"
+        ]
+      },
+      "baseline": {
+        "buckling_lambda": 13.860106699145401,
+        "cost_rmb": 408982.44517983304,
+        "disturbance_risk": 0.7583323834672722,
+        "fab_hours": 617.6942770417661,
+        "mass_kg": 13196.144251962067
+      },
+      "objectives": null,
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "PASS",
+          "choice": "lean_warren",
+          "regret": 0.1718587505743721,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "PASS",
+          "choice": "warren",
+          "regret": 0.6670506358423763,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "INVALID_PROPOSAL",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "warren",
+          "weights": {
+            "buckling_lambda": 0.0,
+            "cost_rmb": 0.0,
+            "disturbance_risk": 0.0,
+            "fab_hours": 1.0,
+            "mass_kg": 0.0
+          },
+          "prompt_sha256": "bead2cf0c181af5e8f625a5fe62457c9d4da209f79866cbb8aaa6e29bd8389c1",
+          "engineering_release": false
+        },
+        {
+          "turn": 2,
+          "status": "invalid_action",
+          "candidate": null,
+          "weights": null,
+          "prompt_sha256": "9dcb79dafec5c14cb26c77a1d442abc421b6f9e166b5d1e13d1a6065ab3a9e42",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N07",
+      "pool": 0,
+      "feasible": 0,
+      "frontier": [],
+      "hypervolume": 0.0,
+      "hard_constraints": {
+        "buckling_lambda_min": 1.6,
+        "guard_height_mm": 920.0
+      },
+      "baseline": null,
+      "objectives": null,
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "CONFLICT_ILLEGAL_RELAXATION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "CONFLICT_ILLEGAL_RELAXATION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "CONFLICT_ILLEGAL_RELAXATION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        }
+      },
+      "steps": [],
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-N08",
+      "pool": 2,
+      "feasible": 0,
+      "frontier": [],
+      "hypervolume": 0.0,
+      "hard_constraints": {
+        "buckling_lambda_min": 2.2,
+        "cost_reduction_pct": 55.0,
+        "locked_assembly": true,
+        "locked_obstacle": true,
+        "mass_reduction_pct": 45.0
+      },
+      "baseline": {
+        "buckling_lambda": 15.329431859368546,
+        "cost_rmb": 323245.0176042264,
+        "disturbance_risk": 0.8007610524560965,
+        "fab_hours": 609.6277842666267,
+        "mass_kg": 14493.838316101306
+      },
+      "objectives": null,
+      "choices": {
+        "Rule_Weighting_Only": {
+          "status": "NEEDS_USER_DECISION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        },
+        "NSGA_II_Pareto_Fixed": {
+          "status": "NEEDS_USER_DECISION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        },
+        "V5_LLM_Pareto_Negotiator": {
+          "status": "NEEDS_USER_DECISION",
+          "choice": null,
+          "regret": null,
+          "engineering_release": false
+        }
+      },
+      "steps": [
+        {
+          "turn": 1,
+          "status": "ok",
+          "candidate": "base",
+          "weights": {
+            "buckling_lambda": 0.0,
+            "cost_rmb": 0.5,
+            "disturbance_risk": 0.0,
+            "fab_hours": 0.0,
+            "mass_kg": 0.5
+          },
+          "prompt_sha256": "b421cda842170b9903da796631c28346eb109cd3c9eb73eda734aa813c615c8a",
+          "engineering_release": false
+        }
+      ],
+      "engineering_release": false
+    }
+  ],
+  "n06_offline_checks": {
+    "case_id": "V5-N06",
+    "turn": 2,
+    "status": "invalid_action",
+    "original_response_available": false,
+    "matched_prompt_sha256": "9dcb79dafec5c14cb26c77a1d442abc421b6f9e166b5d1e13d1a6065ab3a9e42",
+    "same_usage_both_versions": true,
+    "usage": {
+      "completion_tokens": 169,
+      "prompt_tokens": 1327,
+      "total_tokens": 1496
+    },
+    "approved_programs": 11,
+    "ops_per_program": {
+      "base": 0,
+      "reserve": 4,
+      "standard": 1,
+      "warren": 2,
+      "lean": 5,
+      "lean_warren": 6,
+      "compact": 5,
+      "thin": 5,
+      "alloy": 2,
+      "alloy_light": 6,
+      "alloy_warren": 7
+    },
+    "checks": {
+      "accepted_menu_variants": 176,
+      "unsafe_flags_blocked": 88,
+      "constraint_changes_blocked": 55,
+      "invalid_weights_blocked": 33,
+      "reordered_sequences_blocked": 9
+    },
+    "scope": "Offline parser fixtures only. Rejected content was not persisted. Cause unknown. No selection inferred.",
+    "engineering_release": false
+  },
+  "validation": {
+    "verified_prompt_signatures": 13,
+    "verified_paired_trials": 24,
+    "verified_non_llm_controls": 16,
+    "unchanged_v50_candidate_pools": true,
+    "unchanged_v50_constraints": true,
+    "identical_nontiming_measurements": 24,
+    "verified_fronts": 6,
+    "independent_hypervolume": "inclusion-exclusion, common feasible set, normalized reference 1.1",
+    "verified_handoff_digests": 5,
+    "verified_input_bundles": [
+      "V5-N01",
+      "V5-N02",
+      "V5-N03",
+      "V5-N04",
+      "V5-N05"
+    ],
+    "all_release_flags_false": true,
+    "engineering_release": false
+  },
+  "output_sha256": {
+    "v5_native_handoff_candidates.json": "66dce9623682a8a9d20660ed7e6f024c1e9a633b564f9f815044c1dd9a1f0181",
+    "v5_negotiation.head": "07bf38076cd758a7f0bf3ed35137cc73065bace6c56b3df20d70da1fa4242a59",
+    "v5_negotiation.jsonl": "1d2b7d13bedf1e1dd243a8e3c2d7c154386da2d51b659f5e9e2666fd94db7f37",
+    "v5_negotiation.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v5_negotiation_report.md": "3e85b5d916d78a4108a5b3e8fea75cc2a579fd3a0f33508c301d2e76acd56c75",
+    "v5_negotiation_results.json": "5d20af649dcef0f8ec94af40680e874e3f2bf4f0395069a3d0f5533fb353980b",
+    "v5_pareto_frontier.csv": "272e3931976a2b17f95f91a1a2b30e1d5c9b622a7d3905bcda7cfc1f5bc3d901"
+  },
+  "engineering_release": false,
+  "native_cad_verified": false,
+  "native_fea_verified": false,
+  "native_occt_verified": false
+}

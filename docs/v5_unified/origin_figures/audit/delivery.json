@@ -1,0 +1,86 @@
+{
+  "engineering_release": false,
+  "origin": {
+    "sampled_at": "2027-01-01T10:52:07+08:00",
+    "sources": [
+      "Get-Process",
+      "Win32_Process",
+      "tasklist.exe"
+    ],
+    "system_entries": 1,
+    "active_entries": 0,
+    "strict_zero": false,
+    "processes": [
+      {
+        "name": "Origin64.exe",
+        "pid": 32720,
+        "parent": 46208,
+        "threads": 0,
+        "handles": 0,
+        "virtual_bytes": 0,
+        "cpu_100ns": 0,
+        "created": "2027-01-01T09:28:33+08:00"
+      }
+    ],
+    "origin_build_pid": 11076,
+    "origin_build_exited": true,
+    "preexisting_entries_still_enumerated": [
+      32720
+    ],
+    "new_entries_still_enumerated": []
+  },
+  "marker_check": {
+    "files_checked": 92,
+    "spreadsheet_parts": 38,
+    "pdfs": 23,
+    "hits": [],
+    "module": "IntelligentDesignEngine/deep_span/l4_delivery/schema.py"
+  },
+  "links_checked": 112,
+  "scope": "Offline research figures only",
+  "external_workflow": {
+    "online_requests_in_build": 0,
+    "engineering_apps_started_in_build": 0,
+    "version_control_commands": 0,
+    "basis": "Offline command and script review, no host-wide traffic interception"
+  },
+  "native_export_note": "Origin graph data, symbols and axis paths retained. Final text typeset separately to remove export overbars.",
+  "live_process_note": "Windows still enumerates a zero-thread, zero-handle record. The strict zero-entry requirement is not certified.",
+  "guarded_inputs": {
+    "file_count": 337,
+    "bytes": 85494031,
+    "sealed_files_sha256": "6f0d7946cb4b012357bc8741f41e0dcd0c5d2395eb9ed6ea5fb90c2f13dcd1ae",
+    "ledger_count": 30,
+    "ledgers_sha256": "4834d5378ff7d2a702e8828b12a3bdb0676bf64106a8d755d55a110d3d507599",
+    "lock_count": 6
+  },
+  "figures": {
+    "targeted_pass": 7,
+    "targeted_fail": 0,
+    "targeted_warn": 0,
+    "palette_violations": 0,
+    "standalone_widths_verified": 15,
+    "main_figures": 8,
+    "standalone_graphs": 15,
+    "pdf_png_pairs": 23,
+    "svg": 24,
+    "main_plot_frames": 16,
+    "axes_sides": 64,
+    "interior_major_ticks": 330,
+    "readback_geometry_points_or_bars": 276,
+    "nonrendered_zero_height_bars": 3,
+    "exact_interval_shapes": 30,
+    "max_anchor_error_pt": 0.090921,
+    "main_glyphs": 2402,
+    "minimum_font_pt": 6.25,
+    "main_minimum_edge_clearance_pt": 3.3726,
+    "aligned_groups": 6,
+    "collisions": 0,
+    "warnings": 0,
+    "clipping": 0,
+    "wrong_fonts": 0,
+    "broken_borders": 0,
+    "wrong_tick_direction": 0,
+    "verdict": "PASS"
+  }
+}

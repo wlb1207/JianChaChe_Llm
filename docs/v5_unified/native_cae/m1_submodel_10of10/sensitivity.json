@@ -1,0 +1,132 @@
+{
+  "stations": [
+    {
+      "station_id": "P00759",
+      "half_t_mpa": 32.6075611136083,
+      "one_t_mpa": 22.372129534401584,
+      "one_half_t_mpa": 16.23782530185572,
+      "loaded_contact_mpa": 253.04818725585938,
+      "loaded_contact_job": "v5_p00759_proof105",
+      "loaded_contact_element": 25424,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00777",
+      "half_t_mpa": 88.20982453554961,
+      "one_t_mpa": 75.19395574658614,
+      "one_half_t_mpa": 65.63526567467731,
+      "loaded_contact_mpa": 794.0103759765625,
+      "loaded_contact_job": "v5_p00777_working",
+      "loaded_contact_element": 28781,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00795",
+      "half_t_mpa": 32.63227104646229,
+      "one_t_mpa": 22.389238651268524,
+      "one_half_t_mpa": 16.250337997479942,
+      "loaded_contact_mpa": 253.0806427001953,
+      "loaded_contact_job": "v5_p00795_proof105",
+      "loaded_contact_element": 29287,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00813",
+      "half_t_mpa": 88.24676146248477,
+      "one_t_mpa": 75.14494165587908,
+      "one_half_t_mpa": 65.64630170721784,
+      "loaded_contact_mpa": 793.7464599609375,
+      "loaded_contact_job": "v5_p00813_working",
+      "loaded_contact_element": 28910,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P00975",
+      "half_t_mpa": 5.996112561867945,
+      "one_t_mpa": 3.0555007302644652,
+      "one_half_t_mpa": 2.2591496784966347,
+      "loaded_contact_mpa": 251.03067016601562,
+      "loaded_contact_job": "v5_p00975_proof105",
+      "loaded_contact_element": 27720,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01011",
+      "half_t_mpa": 5.997529484762052,
+      "one_t_mpa": 3.0547831990069447,
+      "one_half_t_mpa": 2.253747421402363,
+      "loaded_contact_mpa": 251.03208923339844,
+      "loaded_contact_job": "v5_p01011_proof105",
+      "loaded_contact_element": 27583,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01047",
+      "half_t_mpa": 32.80900574681714,
+      "one_t_mpa": 22.510870670143387,
+      "one_half_t_mpa": 16.285847888979585,
+      "loaded_contact_mpa": 251.94610595703125,
+      "loaded_contact_job": "v5_p01047_proof105",
+      "loaded_contact_element": 25246,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01065",
+      "half_t_mpa": 90.95824434175712,
+      "one_t_mpa": 76.06895023232542,
+      "one_half_t_mpa": 67.35064788015764,
+      "loaded_contact_mpa": 781.3176879882812,
+      "loaded_contact_job": "rb_p01065_working",
+      "loaded_contact_element": 28792,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01083",
+      "half_t_mpa": 31.982277922907354,
+      "one_t_mpa": 21.79960951140515,
+      "one_half_t_mpa": 15.7374254102725,
+      "loaded_contact_mpa": 250.4286651611328,
+      "loaded_contact_job": "w2_splice_f_working_peak",
+      "loaded_contact_element": 29303,
+      "engineering_release": false
+    },
+    {
+      "station_id": "P01101",
+      "half_t_mpa": 90.99862922666603,
+      "one_t_mpa": 76.17260339217236,
+      "one_half_t_mpa": 67.40792232623426,
+      "loaded_contact_mpa": 781.3199462890625,
+      "loaded_contact_job": "rb_p01101_working",
+      "loaded_contact_element": 28915,
+      "engineering_release": false
+    }
+  ],
+  "max_loaded_pressure": {
+    "station_id": "P00777",
+    "half_t_mpa": 88.20982453554961,
+    "one_t_mpa": 75.19395574658614,
+    "one_half_t_mpa": 65.63526567467731,
+    "loaded_contact_mpa": 794.0103759765625,
+    "loaded_contact_job": "v5_p00777_working",
+    "loaded_contact_element": 28781,
+    "engineering_release": false
+  },
+  "all_point_pressure": {
+    "station_id": "P01065",
+    "scenario": "working",
+    "job": "rb_p01065_working",
+    "step": 3,
+    "max_contact_pressure_mpa": 854.3457641601562,
+    "contact_element": 28798,
+    "output_index": 3,
+    "contact_status": 3.0,
+    "facet_center_x_mm": 0.0001,
+    "facet_center_y_mm": 65.99597785,
+    "facet_center_z_mm": -69.354568375,
+    "engineering_release": false
+  },
+  "fixed_primary": "1.0t washer and joint, 0.5t edge. Stress tensor averaged within each element before VM",
+  "pressure_location": "CONTA174 detection output and undeformed facet centroid, real set 1 only",
+  "empty_mask_count": 0,
+  "engineering_release": false
+}
